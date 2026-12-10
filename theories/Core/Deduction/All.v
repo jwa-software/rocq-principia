@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* The connectives, [Verum], [Falsum], [forsome] and the syllogisms. *)
+(* The connectives, [\Verum], [\Falsum], [\forsome] and the syllogisms. *)
 
 (* [Require Export], not a plain [Require]: a notation reaches a file that
  * requires this one only through [Import].

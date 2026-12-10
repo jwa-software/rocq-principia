@@ -34,12 +34,12 @@ Module Map. (* Map *)
 
 (* Two pairs are related when their keys are, whatever their values. *)
 (* Map.keyed *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type},
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe},
  *    Setoid.Decidable (fun p q . R (\pi_1 p) (\pi_1 q))]
  *)
 Definition keyed
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} .
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} .
   ({| Setoid.Decidable.setoid :=
         {| Equivalence.reflexivity :=
              {| Reflexive.reflexivity :=
@@ -64,9 +64,9 @@ Definition keyed
  * The values need no class.
  *)
 (* Map.T *)
-Inductive T (K : Type) {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type) : Type :=
+Inductive T (K : \Universe) {R : K -> K -> \Prop} {D : Setoid.Decidable R} (V : \Universe) : \Universe :=
   | introduction
-      : forall (l : List (K \Product V)),
+      : \forall (l : List (K \Product V)),
           Assert (@List.test.distinct _ _ (@keyed K R D V) l) -> T K V.
 
 Arguments introduction {K} {R} {D} {V} l p.
@@ -80,10 +80,10 @@ Module list. (* Map.list *)
 
 (* The value of the first pair whose key is related to [k]. *)
 (* Map.list.find *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K -> List (K \Product V) -> Option V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> List (K \Product V) -> Option V]
  *)
-Fixpoint find {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+Fixpoint find {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
   (k : K) (l : List (K \Product V)) : Option V :=
   match l with
   | []      => None
@@ -96,11 +96,11 @@ Fixpoint find {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type
 
 (* [l] without the pairs whose key is related to [k]. *)
 (* Map.list.remove *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K -> List (K \Product V) -> List (K \Product V)]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> List (K \Product V) -> List (K \Product V)]
  *)
 Definition remove
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (l : List (K \Product V)) .
   List.filter (fun (q : K \Product V) . k =/= (\pi_1 q)) l.
 
@@ -115,7 +115,7 @@ Import Map.list.
 (* An element of a list that passes [p] makes the list pass [test.any p]. *)
 (* Map.Law.list.anywhere *)
 Local Lemma anywhere
-  : forall {A : Type} (p : A -> Bool) (a : A) (l : List A),
+  : \forall {A : \Universe} (p : A -> Bool) (a : A) (l : List A),
       a \in l -> p a = true -> List.test.any p l = true.
 Proof.
   intros A p a l.
@@ -136,7 +136,7 @@ Module search. (* Map.Law.list.search *)
 (* Keys related to each other find the same value. *)
 (* Map.Law.list.search.respect *)
 Theorem respect
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (l : List (K \Product V)),
       R j k -> find j l = find k l.
 Proof.
@@ -152,9 +152,9 @@ Qed.
 (* A value found at [k] is the value of a pair whose key is related to [k]. *)
 (* Map.Law.list.search.provenance *)
 Theorem provenance
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (l : List (K \Product V)),
-      find k l = Some v -> forsome (k' : K), R k k' /\ ((k' \product v) \in l).
+      find k l = Some v -> \forsome (k' : K), R k k' \Conjunction ((k' \product v) \in l).
 Proof.
   intros K R D V k v l.
   match &l with | | q l' by IH end per List.induction.
@@ -184,7 +184,7 @@ Qed.
 (* When no two keys are related, the key of a pair finds the value of that pair. *)
 (* Map.Law.list.search.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (q : K \Product V) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> (q \in l) -> find (\pi_1 q) l = Some (\pi_2 q).
@@ -222,7 +222,7 @@ Module removal. (* Map.Law.list.removal *)
 
 (* Map.Law.list.removal.negation *)
 Local Lemma negation
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (a : K) (b : K),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} (a : K) (b : K),
       (a =/= b) = \not (a == b).
 Proof.
   intros K R D a b.
@@ -231,7 +231,7 @@ Qed.
 
 (* Map.Law.list.removal.absence *)
 Theorem absence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       find k (remove k l) = None.
 Proof.
@@ -251,9 +251,9 @@ Qed.
 
 (* Map.Law.list.removal.independence *)
 Theorem independence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (l : List (K \Product V)),
-      ~ (R j k) -> find j (remove k l) = find j l.
+      \neg (R j k) -> find j (remove k l) = find j l.
 Proof.
   intros K R D V j k l jk.
   simpl remove in |- *.
@@ -277,7 +277,7 @@ Qed.
 (* Removing the pairs whose key is related to [k] keeps no two keys related. *)
 (* Map.Law.list.removal.distinctness *)
 Theorem distinctness
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> @List.test.distinct _ _ (@keyed K R D V) (remove k l) = true.
@@ -289,7 +289,7 @@ Qed.
 (* Putting [p] before the pairs without its key keeps no two keys related. *)
 (* Map.Law.list.removal.insertion *)
 Theorem insertion
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (p : K \Product V) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> @List.test.distinct _ _ (@keyed K R D V) (p :: remove (\pi_1 p) l) = true.
@@ -305,7 +305,7 @@ Proof.
              (fun (x : &K \Product &V) . @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &p x)
              (remove (\pi_1 &p) &l)) with | | end |- a.
     - lemma respects
-        : forall (x : &K \Product &V) (y : &K \Product &V),
+        : \forall (x : &K \Product &V) (y : &K \Product &V),
             &R (\pi_1 x) (\pi_1 y)
             -> ((\pi_1 &p) =/= (\pi_1 x)) = ((\pi_1 &p) =/= (\pi_1 y)).
       {
@@ -336,7 +336,7 @@ Module mapping. (* Map.Law.list.mapping *)
 
 (* Map.Law.list.mapping.any *)
 Local Lemma any
-  : forall {A : Type} {B : Type} (p : B -> Bool) (g : A -> B) (l : List A),
+  : \forall {A : \Universe} {B : \Universe} (p : B -> Bool) (g : A -> B) (l : List A),
       List.test.any p (\map g l) = List.test.any (fun (x : A) . p (g x)) l.
 Proof.
   intros A B p g l.
@@ -348,7 +348,7 @@ Qed.
 (* A new value for each pair, its key kept, keeps no two keys related. *)
 (* Map.Law.list.mapping.distinctness *)
 Theorem distinctness
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (g : K \Product V -> W) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> @List.test.distinct _ _ (@keyed K R D W)
@@ -393,9 +393,9 @@ End Law1. (* Map.Law *)
 
 (* The map with no pair. *)
 (* Map.empty *)
-(* [forall {K : Type} {R : K -> K -> Prop}, Setoid.Decidable R -> forall {V : Type}, Map K V] *)
+(* [\forall {K : \Universe} {R : K -> K -> \Prop}, Setoid.Decidable R -> \forall {V : \Universe}, Map K V] *)
 Definition empty
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} .
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} .
   @Map.introduction K R D V [] I.
 
 (* The empty map. *)
@@ -404,11 +404,11 @@ Notation "{}" := Map.empty
 
 (* The value at the key of [m] related to [k], or [None] for a key the map does not hold. *)
 (* Map.find *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Option V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> Map K V -> Option V]
  *)
 Definition find
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V) .
   match m with
   | Map.introduction l _ => Map.list.find k l
@@ -416,11 +416,11 @@ Definition find
 
 (* [m] with the pair [p] in place of any pair whose key is related to that of [p]. *)
 (* Map.insert *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K \Product V -> Map K V -> Map K V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K \Product V -> Map K V -> Map K V]
  *)
 Definition insert
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (p : K \Product V) (m : T K V) .
   match m with
   | Map.introduction l d =>
@@ -433,11 +433,11 @@ Definition insert
 
 (* [m] without the pair at a key related to [k]. *)
 (* Map.remove *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Map K V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> Map K V -> Map K V]
  *)
 Definition remove
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V) .
   match m with
   | Map.introduction l d =>
@@ -450,11 +450,11 @@ Definition remove
 
 (* [m] with the pair [p] when [m] holds no key related to that of [p], else [m] as it is. *)
 (* Map.extend *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K \Product V -> Map K V -> Map K V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K \Product V -> Map K V -> Map K V]
  *)
 Definition extend
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (p : K \Product V) (m : T K V) .
   match find (\pi_1 p) m with
   | None   => insert p m
@@ -467,11 +467,11 @@ Module into. (* Map.convert.into *)
 
 (* The pairs of [m]. *)
 (* Map.convert.into.list *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Map K V -> List (K \Product V)]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> List (K \Product V)]
  *)
 Definition list
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
   match m with
   | Map.introduction l _ => l
   end.
@@ -482,11 +482,11 @@ Module from. (* Map.convert.from *)
 
 (* The map of the pairs of [l]; of two pairs with related keys, the later one stands. *)
 (* Map.convert.from.list *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, List (K \Product V) -> Map K V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, List (K \Product V) -> Map K V]
  *)
 Definition list
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (l : List (K \Product V)) .
   List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) empty l.
 
@@ -505,11 +505,11 @@ Notation "{ x , .. , y }" :=
 
 (* The pairs whose key and value pass [p]. *)
 (* Map.filter *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, (K -> V -> Bool) -> Map K V -> Map K V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, (K -> V -> Bool) -> Map K V -> Map K V]
  *)
 Definition filter
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (p : K -> V -> Bool) (m : T K V) .
   match m with
   | Map.introduction l d =>
@@ -522,11 +522,11 @@ Definition filter
 
 (* [f] applied to every value, the keys left as they are. *)
 (* Map.map *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type} {W : Type}, (V -> W) -> Map K V -> Map K W]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe} {W : \Universe}, (V -> W) -> Map K V -> Map K W]
  *)
 Definition map
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V) .
   match m with
   | Map.introduction l d =>
@@ -541,11 +541,11 @@ Definition map
  * [m2], and a key of one map keeps its value.
  *)
 (* Map.union *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, (V -> V -> V) -> Map K V -> Map K V -> Map K V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, (V -> V -> V) -> Map K V -> Map K V -> Map K V]
  *)
 Definition union
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V) .
   List.fold.left
     (fun (acc : T K V) (q : K \Product V) .
@@ -562,11 +562,11 @@ Definition union
  * in [m2].
  *)
 (* Map.intersection *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, (V -> V -> V) -> Map K V -> Map K V -> Map K V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, (V -> V -> V) -> Map K V -> Map K V -> Map K V]
  *)
 Definition intersection
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V) .
   List.fold.left
     (fun (acc : T K V) (q : K \Product V) .
@@ -590,40 +590,40 @@ Module keys. (* Map.keys *)
 
 (* The keys of [m], as a list. *)
 (* Map.keys.list *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Map K V -> List K]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> List K]
  *)
 Definition list
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
   \map \pi_1 (convert.into.list m).
 
 (* The keys of [m], as a set. *)
 (* Map.keys.menge *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Menge K]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> Menge K]
  *)
 Definition menge
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
   Menge.convert.from.list (list m).
 
 End keys. (* Map.keys *)
 
 (* The values of [m], in the same order as [keys m]. *)
 (* Map.values *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Map K V -> List V]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> List V]
  *)
 Definition values
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
   \map \pi_2 (convert.into.list m).
 
 (* [f] applied to the accumulator and each key with its value. *)
 (* Map.fold *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type} {B : Type}, (B -> K -> V -> B) -> B -> Map K V -> B]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe} {B : \Universe}, (B -> K -> V -> B) -> B -> Map K V -> B]
  *)
 Definition fold
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {B : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {B : \Universe}
       (f : B -> K -> V -> B) (z : B) (m : T K V) .
   List.fold.left
     (fun (acc : B) (p : K \Product V) . f acc (\pi_1 p) (\pi_2 p))
@@ -631,22 +631,22 @@ Definition fold
 
 (* The number of keys. *)
 (* Map.size *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Nat0.Fast]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> Nat0.Fast]
  *)
 Definition size
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
   \cardinality (convert.into.list m).
 
 Module test. (* Map.test *)
 
 (* Whether [m] holds a key related to [k]. *)
 (* Map.test.member *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Bool]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> Map K V -> Bool]
  *)
 Definition member
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V) .
   match find k m with
   | None   => false
@@ -655,11 +655,11 @@ Definition member
 
 (* Whether [m1] is a submap of [m2], its values compared by [==]. *)
 (* Map.test.included *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Comparable V -> Map K V -> Map K V -> Bool]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Comparable V -> Map K V -> Map K V -> Bool]
  *)
 Definition included
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V) .
   List.test.all
     (fun (p : K \Product V) .
@@ -673,49 +673,49 @@ End test. (* Map.test *)
 
 (* [k] is related to a key of [m], which [test.member] decides. *)
 (* Map.Contains *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Prop]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> Map K V -> \Prop]
  *)
 Definition Contains
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V) .
   test.member k m = true.
 
 (* [m1] is a submap of [m2] when every value at a key in [m1] is the value there in [m2]. *)
 (* Map.Included *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Map K V -> Prop]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> Map K V -> \Prop]
  *)
 Definition Included
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V) .
-  forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
+  \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
 (* Two maps are equivalent when they have the same value, or none, at every key. *)
 (* Map.Equivalent *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Map K V -> Prop]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> Map K V -> \Prop]
  *)
 Definition Equivalent
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V) .
-  forall (k : K), find k m1 = find k m2.
+  \forall (k : K), find k m1 = find k m2.
 
 (* Whether two maps are equivalent: each a submap of the other. *)
 (* Map.equal_to *)
-(* [forall {K : Type} {R : K -> K -> Prop},
- *    Setoid.Decidable R -> forall {V : Type}, Comparable V -> Map K V -> Map K V -> Bool]
+(* [\forall {K : \Universe} {R : K -> K -> \Prop},
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Comparable V -> Map K V -> Map K V -> Bool]
  *)
 Definition equal_to
-  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V) .
   (test.included m1 m2) \and (test.included m2 m1).
 
 (* A map walks through its pairs. *)
 Instance Map_iterable
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Iterable (T K V) (K \Product V) :=
-  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
     ({| Iterable.State := List (K \Product V)
       ; Iterable.seed := fun (m : T K V) . convert.into.list m
       ; Iterable.iterator :=
@@ -727,7 +727,7 @@ Module Law2. (* Map.Law *)
 (* When [k] finds nothing, removing [k] leaves the pairs as they are. *)
 (* Map.Law.untouched *)
 Local Lemma untouched
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       Map.list.find k l = None -> Map.list.remove k l = l.
 Proof.
@@ -749,7 +749,7 @@ Qed.
 (* When no two keys are related, removing a key that finds a value drops one pair. *)
 (* Map.Law.dropped *)
 Local Lemma dropped
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (w : V) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = Some w
@@ -818,7 +818,7 @@ Module conversion1. (* Map.Law.conversion *)
 
 (* Map.Law.conversion.distinctness *)
 Theorem distinctness
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
       @List.test.distinct _ _ (@keyed K R D V) (convert.into.list m) = true.
 Proof.
   intros K R D V m.
@@ -828,7 +828,7 @@ Qed.
 
 (* Map.Law.conversion.search *)
 Theorem search
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
       find k m = Map.list.find k (convert.into.list m).
 Proof.
@@ -840,10 +840,10 @@ Qed.
 (* The value at [k] is [v] exactly when [m] pairs [v] with a key related to [k]. *)
 (* Map.Law.conversion.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       find k m = Some v
-      <-> (forsome (k' : K), R k k' /\ ((k' \product v) \in convert.into.list m)).
+      \Biconditional (\forsome (k' : K), R k k' \Conjunction ((k' \product v) \in convert.into.list m)).
 Proof.
   intros K R D V k v m.
   leibniz (search &k &m) in |- *.
@@ -861,7 +861,7 @@ Qed.
 
 (* Map.Law.conversion.size *)
 Theorem size
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
       \cardinality (convert.into.list m) = Map.size m.
 Proof.
   intros K R D V m.
@@ -875,7 +875,7 @@ Module search. (* Map.Law.search *)
 (* Related keys find the same value. *)
 (* Map.Law.search.respect *)
 Theorem respect
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
       R j k -> find j m = find k m.
 Proof.
@@ -888,7 +888,7 @@ End search. (* Map.Law.search *)
 
 (* Map.Law.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type) (k : K),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} (V : \Universe) (k : K),
       find k (@empty K R D V) = None.
 Proof.
   intros K R D V k.
@@ -899,9 +899,9 @@ Module membership. (* Map.Law.membership *)
 
 (* Map.Law.membership.specification *)
 Theorem specification
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = true <-> (forsome (v : V), find k m = Some v).
+      test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K R D V k m.
   simpl test.member in |- *.
@@ -921,7 +921,7 @@ Qed.
 
 (* Map.Law.membership.respect *)
 Theorem respect
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
       R j k -> test.member j m = test.member k m.
 Proof.
@@ -937,7 +937,7 @@ Module insertion. (* Map.Law.insertion *)
 
 (* Map.Law.insertion.conversion *)
 Theorem conversion
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (p : K \Product V) (m : T K V),
       convert.into.list (insert p m) = p :: Map.list.remove (\pi_1 p) (convert.into.list m).
 Proof.
@@ -948,7 +948,7 @@ Qed.
 
 (* Map.Law.insertion.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       find k (insert (k \product v) m) = Some v.
 Proof.
@@ -962,9 +962,9 @@ Qed.
 
 (* Map.Law.insertion.independence *)
 Theorem independence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (R j k) -> find j (insert (k \product v) m) = find j m.
+      \neg (R j k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K R D V j k v m jk.
   leibniz (conversion1.search &j (insert (&k \product &v) &m)) in |- *.
@@ -978,9 +978,9 @@ Qed.
 
 (* Map.Law.insertion.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (v : V) (m : T K V),
-      test.member j (insert (k \product v) m) = true <-> R j k \/ test.member j m = true.
+      test.member j (insert (k \product v) m) = true \Biconditional R j k \Disjunction test.member j m = true.
 Proof.
   intros K R D V j k v m.
   match (&j == &k) with | | end |- c.
@@ -1008,9 +1008,9 @@ Qed.
 (* Inserting at two unrelated keys in either order gives equivalent maps. *)
 (* Map.Law.insertion.commutation *)
 Theorem commutation
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (v : V) (w : V) (m : T K V),
-      ~ (R j k)
+      \neg (R j k)
       -> Equivalent
           (insert (j \product v) (insert (k \product w) m))
           (insert (k \product w) (insert (j \product v) m)).
@@ -1020,7 +1020,7 @@ Proof.
   intro i.
   match (&i == &j) with | | end |- c.
   - modus aequans (Setoid.Decidable.reflection &i &j), &c |- ij.
-    lemma ik : ~ (&R &i &k).
+    lemma ik : \neg (&R &i &k).
     {
       intro r.
       ex (&jk (@Transitive.transitivity &K &R _ &j &i &k
@@ -1051,7 +1051,7 @@ Module size. (* Map.Law.insertion.size *)
 
 (* Map.Law.insertion.size.growth *)
 Theorem growth
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
 Proof.
@@ -1068,7 +1068,7 @@ Qed.
 
 (* Map.Law.insertion.size.invariance *)
 Theorem invariance
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       test.member k m = true -> size (insert (k \product v) m) = size m.
 Proof.
@@ -1089,9 +1089,9 @@ Module iteration. (* Map.Law.insertion.iteration *)
 (* Inserting pairs whose keys are not related to [k] leaves the value at [k] as it was. *)
 (* Map.Law.insertion.iteration.absence *)
 Theorem absence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m0 : T K V) (l : List (K \Product V)),
-      (forall (k' : K) (v : V), ((k' \product v) \in l)%list -> ~ (R k k')) ->
+      (\forall (k' : K) (v : V), ((k' \product v) \in l)%list -> \neg (R k k')) ->
       find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
       = find k m0.
 Proof.
@@ -1102,12 +1102,12 @@ Proof.
     quod idem est.
   - intros m0 h.
     match &q with | introduction j w end.
-    lemma ne : ~ (&R &k &j).
+    lemma ne : \neg (&R &k &j).
     {
       ipso (&h &j &w ((Identity.reflexivity _) \disj _)).
     }
     lemma h'
-      : forall (k' : &K) (v : &V), ((k' \product v) \in &l')%list -> ~ (&R &k k').
+      : \forall (k' : &K) (v : &V), ((k' \product v) \in &l')%list -> \neg (&R &k k').
     {
       intros k' v c.
       ipso (&h k' v (_ \disj &c)).
@@ -1124,7 +1124,7 @@ Qed.
  *)
 (* Map.Law.insertion.iteration.presence *)
 Theorem presence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (k' : K) (v : V) (m0 : T K V) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true ->
       ((k' \product v) \in l)%list ->
@@ -1145,7 +1145,7 @@ Proof.
     match &c with | e | c' end.
     + leibniz <- &e in &n |- *.
       lemma none
-        : forall (k'' : &K) (u : &V), ((k'' \product u) \in &l')%list -> ~ (&R &k k'').
+        : \forall (k'' : &K) (u : &V), ((k'' \product u) \in &l')%list -> \neg (&R &k k'').
       {
         intros k'' u cu rk.
         let proof kk := @Transitive.transitivity &K &R _ &k' &k &k''
@@ -1179,7 +1179,7 @@ End insertion. (* Map.Law.insertion *)
 
 (* Map.Law.extended *)
 Local Lemma extended
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       extend (k \product v) m
       = match find k m with
@@ -1195,7 +1195,7 @@ Module extension. (* Map.Law.extension *)
 
 (* Map.Law.extension.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       test.member k m = false -> find k (extend (k \product v) m) = Some v.
 Proof.
@@ -1209,7 +1209,7 @@ Qed.
 
 (* Map.Law.extension.preservation *)
 Theorem preservation
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       test.member k m = true -> extend (k \product v) m = m.
 Proof.
@@ -1223,9 +1223,9 @@ Qed.
 
 (* Map.Law.extension.independence *)
 Theorem independence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (R j k) -> find j (extend (k \product v) m) = find j m.
+      \neg (R j k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K R D V j k v m jk.
   leibniz (extended &k &v &m) in |- *.
@@ -1238,7 +1238,7 @@ Module size. (* Map.Law.extension.size *)
 
 (* Map.Law.extension.size.growth *)
 Theorem growth
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
 Proof.
@@ -1253,7 +1253,7 @@ Qed.
 
 (* Map.Law.extension.size.invariance *)
 Theorem invariance
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       test.member k m = true -> size (extend (k \product v) m) = size m.
 Proof.
@@ -1270,7 +1270,7 @@ Module removal. (* Map.Law.removal *)
 
 (* Map.Law.removal.conversion *)
 Theorem conversion
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
       convert.into.list (remove k m) = Map.list.remove k (convert.into.list m).
 Proof.
@@ -1281,7 +1281,7 @@ Qed.
 
 (* Map.Law.removal.absence *)
 Theorem absence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
       find k (remove k m) = None.
 Proof.
@@ -1293,9 +1293,9 @@ Qed.
 
 (* Map.Law.removal.independence *)
 Theorem independence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
-      ~ (R j k) -> find j (remove k m) = find j m.
+      \neg (R j k) -> find j (remove k m) = find j m.
 Proof.
   intros K R D V j k m jk.
   leibniz (conversion1.search &j (remove &k &m)) in |- *.
@@ -1306,9 +1306,9 @@ Qed.
 
 (* Map.Law.removal.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true <-> test.member j m = true /\ ~ (R j k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (R j k).
 Proof.
   intros K R D V j k m.
   match (&j == &k) with | | end |- c.
@@ -1336,7 +1336,7 @@ Module size. (* Map.Law.removal.size *)
 
 (* Map.Law.removal.size.shrinkage *)
 Theorem shrinkage
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
       test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
 Proof.
@@ -1352,7 +1352,7 @@ Qed.
 
 (* Map.Law.removal.size.invariance *)
 Theorem invariance
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
       test.member k m = false -> size (remove k m) = size m.
 Proof.
@@ -1374,11 +1374,11 @@ End removal. (* Map.Law.removal *)
 (* When [k] finds nothing, no pair has a key related to [k]. *)
 (* Map.Law.unrelated *)
 Local Lemma unrelated
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = None
-      -> forall (q : K \Product V), (q \in l)%list -> ~ (R k (\pi_1 q)).
+      -> \forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)).
 Proof.
   intros K R D V k l d n q c r.
   let proof f := Law1.list.search.membership &q &l &d &c.
@@ -1390,7 +1390,7 @@ Qed.
 (* Inserting each pair with a new value is inserting the new pairs. *)
 (* Map.Law.fused *)
 Local Lemma fused
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (m0 : T K V) (l : List (K \Product V)),
       List.fold.left
         (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l
@@ -1409,9 +1409,9 @@ Qed.
 (* Inserting pairs at keys not related to [k], each with a new value, leaves the value at [k]. *)
 (* Map.Law.untraversed *)
 Local Lemma untraversed
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (k : K) (m0 : T K V) (l : List (K \Product V)),
-      (forall (q : K \Product V), (q \in l)%list -> ~ (R k (\pi_1 q)))
+      (\forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)))
       -> find k
           (List.fold.left
             (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l)
@@ -1419,9 +1419,9 @@ Local Lemma untraversed
 Proof.
   intros K R D V g k m0 l h.
   lemma none
-    : forall (k' : &K) (v : &V),
+    : \forall (k' : &K) (v : &V),
         ((k' \product v) \in \map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l)%list
-        -> ~ (&R &k k').
+        -> \neg (&R &k k').
   {
     intros k' v c.
     modus aequans (List.Law.mapping.membership.specification _ _ _), &c |- w.
@@ -1443,7 +1443,7 @@ Qed.
  *)
 (* Map.Law.traversed *)
 Local Lemma traversed
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (k : K) (k' : K) (w : V) (m0 : T K V) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> ((k' \product w) \in l)%list
@@ -1471,7 +1471,7 @@ Module union. (* Map.Law.union *)
 
 (* Map.Law.union.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       find k (union f m1 m2) = Option.adjoin f (find k m1) (find k m2).
 Proof.
@@ -1512,9 +1512,9 @@ Qed.
 
 (* Map.Law.union.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      test.member k (union f m1 m2) = true <-> test.member k m1 = true \/ test.member k m2 = true.
+      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K R D V f k m1 m2.
   simpl test.member in |- *.
@@ -1543,7 +1543,7 @@ Qed.
 
 (* Map.Law.union.associativity *)
 Theorem associativity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) {S : Semi.Group f} (m1 : T K V) (m2 : T K V) (m3 : T K V),
       Equivalent (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
 Proof.
@@ -1559,7 +1559,7 @@ Qed.
 
 (* Map.Law.union.commutativity *)
 Theorem commutativity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) {C : Commutative f} (m1 : T K V) (m2 : T K V),
       Equivalent (union f m1 m2) (union f m2 m1).
 Proof.
@@ -1573,7 +1573,7 @@ Qed.
 
 (* Map.Law.union.idempotence *)
 Theorem idempotence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) {I : Idempotent f} (m : T K V),
       Equivalent (union f m m) m.
 Proof.
@@ -1588,7 +1588,7 @@ Module left. (* Map.Law.union.left *)
 
 (* Map.Law.union.left.identity *)
 Theorem identity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m : T K V),
       Equivalent (union f empty m) m.
 Proof.
@@ -1606,7 +1606,7 @@ Module right. (* Map.Law.union.right *)
 
 (* Map.Law.union.right.identity *)
 Theorem identity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m : T K V),
       Equivalent (union f m empty) m.
 Proof.
@@ -1626,7 +1626,7 @@ Module intersection. (* Map.Law.intersection *)
 
 (* Map.Law.intersection.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       find k (intersection f m1 m2)
       = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
@@ -1635,7 +1635,7 @@ Proof.
   leibniz (conversion1.search &k &m1) in |- *.
   match (Map.list.find &k (convert.into.list &m1)) with | | a end |- found.
   - lemma h
-      : forall (q : &K \Product &V),
+      : \forall (q : &K \Product &V),
           (q
             \in List.filter
                   (fun (x : &K \Product &V) .
@@ -1644,7 +1644,7 @@ Proof.
                     | Some _ => true
                     end)
                   (convert.into.list &m1))%list
-          -> ~ (&R &k (\pi_1 q)).
+          -> \neg (&R &k (\pi_1 q)).
     {
       intros q c.
       modus aequans (List.Law.filtering.specification _ _ _), &c |- parts.
@@ -1666,7 +1666,7 @@ Proof.
     leibniz (search.respect &k &k' &m2 &r) in |- *.
     match (find &k' &m2) with | | b end |- e.
     + lemma h
-        : forall (q : &K \Product &V),
+        : \forall (q : &K \Product &V),
             (q
               \in List.filter
                     (fun (x : &K \Product &V) .
@@ -1675,7 +1675,7 @@ Proof.
                       | Some _ => true
                       end)
                     (convert.into.list &m1))%list
-            -> ~ (&R &k (\pi_1 q)).
+            -> \neg (&R &k (\pi_1 q)).
       {
         intros q cq rq.
         modus aequans (List.Law.filtering.specification _ _ _), &cq |- parts'.
@@ -1741,10 +1741,10 @@ Qed.
 
 (* Map.Law.intersection.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       test.member k (intersection f m1 m2) = true
-      <-> test.member k m1 = true /\ test.member k m2 = true.
+      \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
 Proof.
   intros K R D V f k m1 m2.
   simpl test.member in |- *.
@@ -1774,7 +1774,7 @@ Qed.
 
 (* Map.Law.intersection.associativity *)
 Theorem associativity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) {S : Semi.Group f} (m1 : T K V) (m2 : T K V) (m3 : T K V),
       Equivalent (intersection f (intersection f m1 m2) m3)
         (intersection f m1 (intersection f m2 m3)).
@@ -1796,7 +1796,7 @@ Qed.
 
 (* Map.Law.intersection.commutativity *)
 Theorem commutativity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) {C : Commutative f} (m1 : T K V) (m2 : T K V),
       Equivalent (intersection f m1 m2) (intersection f m2 m1).
 Proof.
@@ -1813,7 +1813,7 @@ Qed.
 
 (* Map.Law.intersection.idempotence *)
 Theorem idempotence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) {I : Idempotent f} (m : T K V),
       Equivalent (intersection f m m) m.
 Proof.
@@ -1830,9 +1830,9 @@ Qed.
 (* The intersection with the empty map, on either side, is empty. *)
 (* Map.Law.intersection.annihilativity *)
 Theorem annihilativity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m : T K V),
-      Equivalent (intersection f empty m) empty /\ Equivalent (intersection f m empty) empty.
+      Equivalent (intersection f empty m) empty \Conjunction Equivalent (intersection f m empty) empty.
 Proof.
   intros K R D V f m.
   lemma left : Equivalent (intersection &f empty &m) empty.
@@ -1860,7 +1860,7 @@ Module filtering. (* Map.Law.filtering *)
 
 (* Map.Law.filtering.conversion *)
 Theorem conversion
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (p : K -> V -> Bool) (m : T K V),
       convert.into.list (filter p m)
       = List.filter (fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (convert.into.list m).
@@ -1875,10 +1875,10 @@ Qed.
  *)
 (* Map.Law.filtering.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (p : K -> V -> Bool) (k : K) (v : V) (m : T K V),
-      (forall (k1 : K) (k2 : K) (w : V), R k1 k2 -> p k1 w = p k2 w)
-      -> (find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true).
+      (\forall (k1 : K) (k2 : K) (w : V), R k1 k2 -> p k1 w = p k2 w)
+      -> (find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true).
 Proof.
   intros K R D V p k v m h.
   divide et impera.
@@ -1922,7 +1922,7 @@ End filtering. (* Map.Law.filtering *)
 
 (* Map.Law.mapped *)
 Local Lemma mapped
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (k : K) (l : List (K \Product V)),
       Map.list.find k (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
       = \map f (Map.list.find k l).
@@ -1939,7 +1939,7 @@ Module mapping. (* Map.Law.mapping *)
 
 (* Map.Law.mapping.conversion *)
 Theorem conversion
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V),
       convert.into.list (map f m)
       = \map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) (convert.into.list m).
@@ -1951,7 +1951,7 @@ Qed.
 
 (* Map.Law.mapping.search *)
 Theorem search
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (k : K) (m : T K V),
       find k (map f m) = \map f (find k m).
 Proof.
@@ -1964,7 +1964,7 @@ Qed.
 
 (* Map.Law.mapping.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (k : K) (m : T K V),
       test.member k (map f m) = test.member k m.
 Proof.
@@ -1976,7 +1976,7 @@ Qed.
 
 (* Map.Law.mapping.keys *)
 Theorem keys
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V),
       keys.list (map f m) = keys.list m.
 Proof.
@@ -1989,7 +1989,7 @@ Qed.
 
 (* Map.Law.mapping.values *)
 Theorem values
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V),
       values (map f m) = \map f (values m).
 Proof.
@@ -2004,7 +2004,7 @@ Qed.
 
 (* Map.Law.mapping.size *)
 Theorem size
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V),
       size (map f m) = size m.
 Proof.
@@ -2024,9 +2024,9 @@ Module list. (* Map.Law.keys.list *)
 (* A map holds [k] exactly when [k] is related to one of its keys. *)
 (* Map.Law.keys.list.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = true <-> (forsome (k' : K), R k k' /\ (k' \in keys.list m)%list).
+      test.member k m = true \Biconditional (\forsome (k' : K), R k k' \Conjunction (k' \in keys.list m)%list).
 Proof.
   intros K R D V k m.
   let proof s := membership.specification &k &m.
@@ -2048,7 +2048,7 @@ Proof.
     match &parts' with | inside e end.
     let proof f := Law1.list.search.membership &q _ (conversion1.distinctness &m) &inside.
     leibniz <- &e in &f.
-    lemma w : forsome (v : &V), find &k &m = Some v.
+    lemma w : \forsome (v : &V), find &k &m = Some v.
     {
       exists (\pi_2 &q).
       ipso (Identity.transitivity (conversion1.search &k &m)
@@ -2059,7 +2059,7 @@ Qed.
 
 (* Map.Law.keys.list.length *)
 Theorem length
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
       \cardinality (keys.list m) = size m.
 Proof.
   intros K R D V m.
@@ -2072,7 +2072,7 @@ Module menge. (* Map.Law.keys.menge *)
 
 (* Map.Law.keys.menge.membership *)
 Theorem membership
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (k : K) (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (k : K) (m : T K V),
       Menge.test.member k (keys.menge m) = test.member k m.
 Proof.
   intros K R D V k m.
@@ -2081,7 +2081,7 @@ Proof.
   let proof a := List.Law.quantification.any.reflection (fun (x : &K) . &k == x) (keys.list &m).
   let proof b
     := List.Law.quantification.any.specification (fun (x : &K) . (&k == x) = true) (keys.list &m).
-  lemma x : Menge.test.member &k (keys.menge &m) = true <-> test.member &k &m = true.
+  lemma x : Menge.test.member &k (keys.menge &m) = true \Biconditional test.member &k &m = true.
   {
     divide et impera.
     - intro t.
@@ -2090,7 +2090,7 @@ Proof.
         ex &e quodlibet.
       + match (modus aequans &b, (modus aequans &a, &y)) with | introduction k' parts end.
         match &parts with | c r end.
-        lemma w : forsome (z : &K), &R &k z /\ (z \in keys.list &m).
+        lemma w : \forsome (z : &K), &R &k z \Conjunction (z \in keys.list &m).
         {
           exists &k'.
           ipso ((modus aequans (Setoid.Decidable.reflection &k &k'), &r) \conj &c).
@@ -2099,7 +2099,7 @@ Proof.
     - intro t.
       match (modus aequans &s, &t) with | introduction k' parts end.
       match &parts with | r c end.
-      lemma w : forsome (z : &K), (z \in keys.list &m) /\ (&k == z) = true.
+      lemma w : \forsome (z : &K), (z \in keys.list &m) \Conjunction (&k == z) = true.
       {
         exists &k'.
         ipso (&c \conj (modus aequans (Setoid.Decidable.reflection &k &k'), &r)).
@@ -2112,7 +2112,7 @@ Qed.
 (* The empty map has no keys. *)
 (* Map.Law.keys.menge.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} (V : \Universe),
       Menge.Equivalent (keys.menge (@empty K R D V)) Menge.empty.
 Proof.
   intros K R D V.
@@ -2126,7 +2126,7 @@ Qed.
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
 (* Map.Law.keys.menge.union *)
 Theorem union
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
       Menge.Equivalent (keys.menge (union f m1 m2))
         (Menge.union (keys.menge m1) (keys.menge m2)).
@@ -2145,7 +2145,7 @@ Qed.
 (* The keys of an intersection are the keys of both maps. *)
 (* Map.Law.keys.menge.intersection *)
 Theorem intersection
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
       Menge.Equivalent (keys.menge (intersection f m1 m2))
         (Menge.intersection (keys.menge m1) (keys.menge m2)).
@@ -2169,7 +2169,7 @@ Module values. (* Map.Law.values *)
 
 (* Map.Law.values.length *)
 Theorem length
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
       \cardinality (values m) = size m.
 Proof.
   intros K R D V m.
@@ -2184,7 +2184,7 @@ Module list. (* Map.Law.conversion.list *)
 
 (* Map.Law.conversion.list.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} (V : \Universe),
       @convert.from.list K R D V []%list = empty.
 Proof.
   intros K R D V.
@@ -2193,7 +2193,7 @@ Qed.
 
 (* Map.Law.conversion.list.appending *)
 Theorem appending
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (l : List (K \Product V)) (p : K \Product V),
       convert.from.list (List.append l p) = insert p (convert.from.list l).
 Proof.
@@ -2210,7 +2210,7 @@ Qed.
 
 (* Map.Law.conversion.list.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (l : List (K \Product V)) (k : K) (v : V),
       find k (convert.from.list (List.append l (k \product v))) = Some v.
 Proof.
@@ -2221,9 +2221,9 @@ Qed.
 
 (* Map.Law.conversion.list.independence *)
 Theorem independence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (l : List (K \Product V)) (p : K \Product V) (j : K),
-      ~ (R j (\pi_1 p)) ->
+      \neg (R j (\pi_1 p)) ->
       find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
   intros K R D V l p j ne.
@@ -2242,7 +2242,7 @@ Module equivalence. (* Map.Law.equivalence *)
 
 (* Map.Law.equivalence.reflexivity *)
 Theorem reflexivity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
       Equivalent m m.
 Proof.
   intros K R D V m.
@@ -2253,7 +2253,7 @@ Qed.
 
 (* Map.Law.equivalence.symmetry *)
 Theorem symmetry
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V),
       Equivalent m1 m2 -> Equivalent m2 m1.
 Proof.
@@ -2265,7 +2265,7 @@ Qed.
 
 (* Map.Law.equivalence.transitivity *)
 Theorem transitivity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
       Equivalent m1 m2 -> Equivalent m2 m3 -> Equivalent m1 m3.
 Proof.
@@ -2281,7 +2281,7 @@ Module inclusion. (* Map.Law.inclusion *)
 
 (* Map.Law.inclusion.reflexivity *)
 Theorem reflexivity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
       Included m m.
 Proof.
   intros K R D V m.
@@ -2292,7 +2292,7 @@ Qed.
 
 (* Map.Law.inclusion.transitivity *)
 Theorem transitivity
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
       Included m1 m2 -> Included m2 m3 -> Included m1 m3.
 Proof.
@@ -2304,7 +2304,7 @@ Qed.
 
 (* Map.Law.inclusion.antisymmetry *)
 Theorem antisymmetry
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V),
       Included m1 m2 -> Included m2 m1 -> Equivalent m1 m2.
 Proof.
@@ -2323,19 +2323,19 @@ Qed.
 
 (* Map.Law.inclusion.reflection *)
 Theorem reflection
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V),
-      test.included m1 m2 = true <-> Included m1 m2.
+      test.included m1 m2 = true \Biconditional Included m1 m2.
 Proof.
   intros K R D V DV m1 m2.
   simpl test.included, Included in |- *.
   lemma passes
-    : forall (p : &K \Product &V),
+    : \forall (p : &K \Product &V),
         (match find (\pi_1 p) &m2 with
          | None   => false
          | Some w => (\pi_2 p) == w
          end) = true
-        <-> find (\pi_1 p) &m2 = Some (\pi_2 p).
+        \Biconditional find (\pi_1 p) &m2 = Some (\pi_2 p).
   {
     intro p.
     match (find (\pi_1 &p) &m2) with | | w end.
@@ -2373,7 +2373,7 @@ Proof.
     ipso (trans (search.respect &k &k' &m2 &r), &g).
   - intro h.
     lemma each
-      : forall (p : &K \Product &V),
+      : \forall (p : &K \Product &V),
           (p \in convert.into.list &m1)
           -> (match find (\pi_1 p) &m2 with
               | None   => false
@@ -2396,9 +2396,9 @@ Module equality. (* Map.Law.equality *)
 
 (* Map.Law.equality.reflection *)
 Theorem reflection
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V),
-      equal_to m1 m2 = true <-> Equivalent m1 m2.
+      equal_to m1 m2 = true \Biconditional Equivalent m1 m2.
 Proof.
   intros K R D V DV m1 m2.
   simpl equal_to in |- *.
@@ -2435,7 +2435,7 @@ Module iteration. (* Map.Law.iteration *)
 
 (* Map.Law.iteration.specification *)
 Theorem specification
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
       List.convert.from.iterator (Iterable.seed m) = convert.into.list m.
 Proof.
   intros K R D V m.
@@ -2457,22 +2457,22 @@ Abbreviation Map := Map.T.
 Existing Instance Map.Map_iterable.
 
 Instance Map_sized
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Sized (Map K V) :=
-  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
     ({| Sized.cardinality := @Map.size K R D V |}).
 
 (* A map contains its keys. *)
 Instance Map_container
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Container (Map K V) K :=
-  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
     ({| Container.Contains := @Map.Contains K R D V |}).
 
 Instance Map_Equivalent_equivalence
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Equivalence (@Map.Equivalent K R D V) :=
-  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Map.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
@@ -2482,10 +2482,10 @@ Instance Map_Equivalent_equivalence
 
 (* [==] decides whether two maps are equivalent. *)
 Instance Map_Equivalent_setoid_decidable
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V},
       Setoid.Decidable (@Map.Equivalent K R D V) :=
-  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
+  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe)
     (DV : Comparable V) .
     ({| Setoid.Decidable.equal_to := @Map.equal_to K R D V DV
       ; Setoid.Decidable.reflection := @Map.Law.equality.reflection K R D V DV |}).
@@ -2494,9 +2494,9 @@ Instance Map_Equivalent_setoid_decidable
  * need not be equal.
  *)
 Instance Map_included_pre_order
-  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Order.Pre (@Map.Included K R D V) :=
-  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
     ({| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Map.Law.inclusion.reflexivity |}
       ; Order.Pre.transitivity :=

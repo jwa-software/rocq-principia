@@ -13,7 +13,7 @@ Local Unset Elimination Schemes.
 Module Disjunction. (* Disjunction *)
 
 (* Disjunction.T *)
-Inductive T (A : Prop) (B : Prop) : Prop :=
+Inductive T (A : \Prop) (B : \Prop) : \Prop :=
   | introduction_left  : A -> T A B
   | introduction_right : B -> T A B.
 
@@ -33,7 +33,7 @@ Notation "A \/ B" := (Disjunction A B)
 Notation "A \Disjunction B" := (Disjunction A B) (only parsing)
   : principia_type_scope.
 
-(* [a \disj _] : [A \/ B] from [a : A], and [_ \disj b] from [b : B]; the side
+(* [a \disj _] : [A \Disjunction B] from [a : A], and [_ \disj b] from [b : B]; the side
  * written [_] comes from the expected type.
  *)
 Notation "a \disj '_'" := (Disjunction.introduction_left a)
@@ -45,7 +45,7 @@ Module Law. (* Disjunction.Law *)
 
 (* Disjunction.Law.commutativity *)
 Theorem commutativity
-  : forall {A : Prop} {B : Prop}, A \/ B -> B \/ A.
+  : \forall {A : \Prop} {B : \Prop}, A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B.
   intro h.
@@ -60,7 +60,7 @@ Qed.
 
 (* Disjunction.Law.associativity *)
 Theorem associativity
-  : forall (A : Prop) (B : Prop) (C : Prop), (A \/ B) \/ C <-> A \/ (B \/ C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A \Disjunction B) \Disjunction C \Biconditional A \Disjunction (B \Disjunction C).
 Proof.
   intros A B C.
   divide et impera.
@@ -84,7 +84,7 @@ Module over. (* Disjunction.Law.distributivity.over *)
 
 (* Disjunction.Law.distributivity.over.conjunction *)
 Theorem conjunction
-  : forall (A : Prop) (B : Prop) (C : Prop), A \/ (B /\ C) <-> (A \/ B) /\ (A \/ C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop), A \Disjunction (B \Conjunction C) \Biconditional (A \Disjunction B) \Conjunction (A \Disjunction C).
 Proof.
   intros A B C.
   divide et impera.
@@ -112,7 +112,7 @@ End distributivity. (* Disjunction.Law.distributivity *)
 
 (* Disjunction.Law.universality *)
 Theorem universality
-  : forall (A : Prop) (B : Prop) (C : Prop), (A \/ B -> C) <-> (A -> C) /\ (B -> C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A \Disjunction B -> C) \Biconditional (A -> C) \Conjunction (B -> C).
 Proof.
   intros A B C.
   divide et impera.
@@ -132,8 +132,8 @@ Qed.
 
 (* Disjunction.Law.congruence *)
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
-      (A1 <-> A2) -> (B1 <-> B2) -> (A1 \/ B1 <-> A2 \/ B2).
+  : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
+      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Disjunction B1 \Biconditional A2 \Disjunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro a.
@@ -141,13 +141,13 @@ Proof.
   match a with | a12 a21 end.
   match b with | b12 b21 end.
   divide et impera; intro h.
-  - (* [h : A1 \/ B1]: [|- A2 \/ B2] *)
+  - (* [h : A1 \Disjunction B1]: [|- A2 \Disjunction B2] *)
     match h with | a1 | b1 end.
     + let proof a2 := a12 a1.
       ipso (a2 \disj _).
     + let proof b2 := b12 b1.
       ipso (_ \disj b2).
-  - (* [h : A2 \/ B2]: [|- A1 \/ B1] *)
+  - (* [h : A2 \Disjunction B2]: [|- A1 \Disjunction B1] *)
     match h with | a2 | b2 end.
     + let proof a1 := a21 a2.
       ipso (a1 \disj _).
@@ -176,7 +176,7 @@ Module over. (* Conjunction.Law.distributivity.over *)
 
 (* Conjunction.Law.distributivity.over.disjunction *)
 Theorem disjunction
-  : forall (A : Prop) (B : Prop) (C : Prop), A /\ (B \/ C) <-> (A /\ B) \/ (A /\ C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop), A \Conjunction (B \Disjunction C) \Biconditional (A \Conjunction B) \Disjunction (A \Conjunction C).
 Proof.
   intros A B C.
   divide et impera.

@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Total. (* Total *)
 
 (* Total.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { totality
-    : forall (x : A) (y : A), R x y \/ R y x }.
+    : \forall (x : A) (y : A), R x y \Disjunction R y x }.
 
 Abbreviation Total := T.
 

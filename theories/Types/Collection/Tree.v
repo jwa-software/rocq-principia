@@ -32,7 +32,7 @@ Module Binary. (* Tree.Binary *)
  * between a left and a right subtree.
  *)
 (* Tree.Binary.T *)
-Inductive T (A : Type) : Type :=
+Inductive T (A : \Universe) : \Universe :=
   | Leaf : T A
   | Node : T A -> A -> T A -> T A.
 
@@ -50,14 +50,14 @@ Local Open Scope principia_list_scope.
  *)
 (* Tree.Binary.induction *)
 Definition induction
-  : forall (A : Type) (P : Binary A -> Prop),
+  : \forall (A : \Universe) (P : Binary A -> \Prop),
       P Leaf ->
-      (forall (l : Binary A), P l ->
-        forall (a : A) (r : Binary A), P r -> P (Node l a r)) ->
-      (forall (t : Binary A), P t)
-  := fun (A : Type) (P : Binary A -> Prop) (base : P Leaf)
-      (step : forall (l : Binary A), P l ->
-        forall (a : A) (r : Binary A), P r -> P (Node l a r)) .
+      (\forall (l : Binary A), P l ->
+        \forall (a : A) (r : Binary A), P r -> P (Node l a r)) ->
+      (\forall (t : Binary A), P t)
+  := fun (A : \Universe) (P : Binary A -> \Prop) (base : P Leaf)
+      (step : \forall (l : Binary A), P l ->
+        \forall (a : A) (r : Binary A), P r -> P (Node l a r)) .
       fix go (t : Binary A) : P t :=
         match t with
         | Leaf       => base
@@ -66,8 +66,8 @@ Definition induction
 
 (* [size] counts the elements, so a leaf counts for nothing. *)
 (* Tree.Binary.size *)
-(* [forall {A : Type}, Binary A -> Nat0.Fast] *)
-Fixpoint size {A : Type} (t : Binary A) : Nat0.Fast :=
+(* [\forall {A : \Universe}, Binary A -> Nat0.Fast] *)
+Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
   | Node l _ r => ++ (size l + size r)
@@ -75,8 +75,8 @@ Fixpoint size {A : Type} (t : Binary A) : Nat0.Fast :=
 
 (* The height of a leaf is zero, so a tree of one element has height one. *)
 (* Tree.Binary.height *)
-(* [forall {A : Type}, Binary A -> Nat0.Fast] *)
-Fixpoint height {A : Type} (t : Binary A) : Nat0.Fast :=
+(* [\forall {A : \Universe}, Binary A -> Nat0.Fast] *)
+Fixpoint height {A : \Universe} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
   | Node l _ r => ++ (\max (height l) (height r))
@@ -90,8 +90,8 @@ Module into. (* Tree.Binary.convert.into *)
  * then those of the right subtree.
  *)
 (* Tree.Binary.convert.into.list *)
-(* [forall {A : Type}, Binary A -> List A] *)
-Fixpoint list {A : Type} (t : Binary A) : List A :=
+(* [\forall {A : \Universe}, Binary A -> List A] *)
+Fixpoint list {A : \Universe} (t : Binary A) : List A :=
   match t with
   | Leaf       => []
   | Node l a r => list l ++ a :: list r
@@ -103,8 +103,8 @@ End convert. (* Tree.Binary.convert *)
 
 (* [map] applies [f] to every element and keeps the shape. *)
 (* Tree.Binary.map *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> Binary A -> Binary B] *)
-Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Binary A)
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> Binary A -> Binary B] *)
+Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A)
   : Binary B :=
   match t with
   | Leaf       => Leaf
@@ -113,50 +113,50 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Binary A)
 
 (* [mirror] exchanges the two subtrees of every node. *)
 (* Tree.Binary.mirror *)
-(* [forall {A : Type}, Binary A -> Binary A] *)
-Fixpoint mirror {A : Type} (t : Binary A) : Binary A :=
+(* [\forall {A : \Universe}, Binary A -> Binary A] *)
+Fixpoint mirror {A : \Universe} (t : Binary A) : Binary A :=
   match t with
   | Leaf       => Leaf
   | Node l a r => Node (mirror r) a (mirror l)
   end.
 
-(* Membership, defined by recursion into [Prop]: a leaf has no member, and
+(* Membership, defined by recursion into [\Prop]: a leaf has no member, and
  * a member of a node is one of the left subtree, the element itself, or
  * one of the right subtree, in the order [convert.into.list] gives.
  *)
 (* Tree.Binary.Contains *)
-(* [forall {A : Type}, A -> Binary A -> Prop] *)
-Fixpoint Contains {A : Type} (a : A) (t : Binary A) : Prop :=
+(* [\forall {A : \Universe}, A -> Binary A -> \Prop] *)
+Fixpoint Contains {A : \Universe} (a : A) (t : Binary A) : \Prop :=
   match t with
-  | Leaf       => Falsum
-  | Node l b r => Contains a l \/ a = b \/ Contains a r
+  | Leaf       => \Falsum
+  | Node l b r => Contains a l \Disjunction a = b \Disjunction Contains a r
   end.
 
 (* [All P] holds when every element satisfies [P], [Any P] when some
- * element does. Both recurse into [Prop] as [Contains] does: a leaf gives
+ * element does. Both recurse into [\Prop] as [Contains] does: a leaf gives
  * the neutral proposition, a node a conjunction or a disjunction.
  *)
 
 (* Tree.Binary.All *)
-(* [forall {A : Type}, (A -> Prop) -> Binary A -> Prop] *)
-Fixpoint All {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
+(* [\forall {A : \Universe}, (A -> \Prop) -> Binary A -> \Prop] *)
+Fixpoint All {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   match t with
-  | Leaf       => Verum
-  | Node l a r => All P l /\ P a /\ All P r
+  | Leaf       => \Verum
+  | Node l a r => All P l \Conjunction P a \Conjunction All P r
   end.
 
 (* Tree.Binary.Any *)
-(* [forall {A : Type}, (A -> Prop) -> Binary A -> Prop] *)
-Fixpoint Any {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
+(* [\forall {A : \Universe}, (A -> \Prop) -> Binary A -> \Prop] *)
+Fixpoint Any {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   match t with
-  | Leaf       => Falsum
-  | Node l a r => Any P l \/ P a \/ Any P r
+  | Leaf       => \Falsum
+  | Node l a r => Any P l \Disjunction P a \Disjunction Any P r
   end.
 
 (* The test that every element passes [p], answered as a [Bool]. *)
 (* Tree.Binary.all *)
-(* [forall {A : Type}, (A -> Bool) -> Binary A -> Bool] *)
-Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
+(* [\forall {A : \Universe}, (A -> Bool) -> Binary A -> Bool] *)
+Fixpoint all {A : \Universe} (p : A -> Bool) (t : Binary A) : Bool :=
   match t with
   | Leaf       => true
   | Node l a r => (all p l) \and ((p a) \and (all p r))
@@ -167,8 +167,8 @@ Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
  * trees only.
  *)
 (* Tree.Binary.equal_to *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Binary A -> Binary A -> Bool] *)
-Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Binary A -> Binary A -> Bool] *)
+Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool) .
   fix go (t : Binary A) (u : Binary A) : Bool :=
     match t, u with
     | Leaf,         Leaf         => true
@@ -183,10 +183,10 @@ Module hash. (* Tree.Binary.hash *)
  * end where its last leaf does, so those of one tree never begin another's.
  *)
 (* Tree.Binary.hash.absorb *)
-(* [forall {A : Type} {S : Type} {Code : Type},
+(* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> Binary A -> S -> S]
  *)
-Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) .
   fix go (t : Binary A) (s : S) : S :=
     match t with
@@ -202,8 +202,8 @@ Module test. (* Tree.Binary.test *)
  * the order of [Contains].
  *)
 (* Tree.Binary.test.member *)
-(* [forall {A : Type} {C : Comparable A}, A -> Binary A -> Bool] *)
-Fixpoint member {A : Type} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
+(* [\forall {A : \Universe} {C : Comparable A}, A -> Binary A -> Bool] *)
+Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
   match t with
   | Leaf       => false
   | Node l b r => (member a l \or ((a == b) \or member a r))
@@ -213,8 +213,8 @@ End test. (* Tree.Binary.test *)
 
 (* A tree walks as the list of its elements in order. *)
 Instance Tree_Binary_iterable
-  : forall {A : Type}, Iterable (Binary A) A :=
-  fun (A : Type) .
+  : \forall {A : \Universe}, Iterable (Binary A) A :=
+  fun (A : \Universe) .
     ({| Iterable.State := List A
       ; Iterable.seed := fun (t : Binary A) . convert.into.list t
       ; Iterable.iterator :=
@@ -229,7 +229,7 @@ Module height. (* Tree.Binary.Law.height *)
  *)
 (* Tree.Binary.Law.height.bound *)
 Theorem bound
-  : forall {A : Type} (t : Binary A), height t <= size t.
+  : \forall {A : \Universe} (t : Binary A), height t <= size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -272,7 +272,7 @@ Module mapping. (* Tree.Binary.Law.mapping *)
 
 (* Tree.Binary.Law.mapping.identity *)
 Theorem identity
-  : forall (A : Type) (t : Binary A), map (fun (a : A) . a) t = t.
+  : \forall (A : \Universe) (t : Binary A), map (fun (a : A) . a) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
@@ -284,7 +284,7 @@ Qed.
 
 (* Tree.Binary.Law.mapping.composition *)
 Theorem composition
-  : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
+  : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C)
       (t : Binary A),
       map g (map f t) = map (fun (a : A) . g (f a)) t.
 Proof.
@@ -300,7 +300,7 @@ Module preservation. (* Tree.Binary.Law.mapping.preservation *)
 
 (* Tree.Binary.Law.mapping.preservation.size *)
 Theorem size
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A),
       size (map f t) = size t.
 Proof.
   intros A B f t.
@@ -313,7 +313,7 @@ Qed.
 
 (* Tree.Binary.Law.mapping.preservation.height *)
 Theorem height
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A),
       height (map f t) = height t.
 Proof.
   intros A B f t.
@@ -329,7 +329,7 @@ Qed.
  *)
 (* Tree.Binary.Law.mapping.preservation.membership *)
 Theorem membership
-  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : Binary A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (t : Binary A),
       Contains a t -> Contains (f a) (map f t).
 Proof.
   intros A B f a t.
@@ -360,7 +360,7 @@ Module mirroring. (* Tree.Binary.Law.mirroring *)
 
 (* Tree.Binary.Law.mirroring.involution *)
 Theorem involution
-  : forall {A : Type} (t : Binary A), mirror (mirror t) = t.
+  : \forall {A : \Universe} (t : Binary A), mirror (mirror t) = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
@@ -374,7 +374,7 @@ Module preservation. (* Tree.Binary.Law.mirroring.preservation *)
 
 (* Tree.Binary.Law.mirroring.preservation.size *)
 Theorem size
-  : forall {A : Type} (t : Binary A), size (mirror t) = size t.
+  : \forall {A : \Universe} (t : Binary A), size (mirror t) = size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
@@ -387,7 +387,7 @@ Qed.
 
 (* Tree.Binary.Law.mirroring.preservation.height *)
 Theorem height
-  : forall {A : Type} (t : Binary A), height (mirror t) = height t.
+  : \forall {A : \Universe} (t : Binary A), height (mirror t) = height t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
@@ -400,8 +400,8 @@ Qed.
 
 (* Tree.Binary.Law.mirroring.preservation.membership *)
 Theorem membership
-  : forall {A : Type} (a : A) (t : Binary A),
-      Contains a (mirror t) <-> Contains a t.
+  : \forall {A : \Universe} (a : A) (t : Binary A),
+      Contains a (mirror t) \Biconditional Contains a t.
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -442,7 +442,7 @@ Module conversion. (* Tree.Binary.Law.conversion *)
 
 (* Tree.Binary.Law.conversion.size *)
 Theorem size
-  : forall {A : Type} (t : Binary A), \cardinality (convert.into.list t) = size t.
+  : \forall {A : \Universe} (t : Binary A), \cardinality (convert.into.list t) = size t.
 Proof.
   intros A t.
   simpl (\cardinality _), List_sized in |- *.
@@ -464,7 +464,7 @@ Qed.
 
 (* Tree.Binary.Law.conversion.mapping *)
 Theorem mapping
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A),
       convert.into.list (map f t) = \map f (convert.into.list t).
 Proof.
   intros A B f t.
@@ -479,7 +479,7 @@ Qed.
 
 (* Tree.Binary.Law.conversion.mirroring *)
 Theorem mirroring
-  : forall {A : Type} (t : Binary A),
+  : \forall {A : \Universe} (t : Binary A),
       convert.into.list (mirror t) = List.reverse (convert.into.list t).
 Proof.
   intros A t.
@@ -500,8 +500,8 @@ Qed.
 
 (* Tree.Binary.Law.conversion.membership *)
 Theorem membership
-  : forall {A : Type} (a : A) (t : Binary A),
-      Contains a t <-> List.Contains a (convert.into.list t).
+  : \forall {A : \Universe} (a : A) (t : Binary A),
+      Contains a t \Biconditional List.Contains a (convert.into.list t).
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -510,12 +510,12 @@ Proof.
   - simpl in |- *.
     let proof split
       : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
-        <-> List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r)
+        \Biconditional List.Contains &a (convert.into.list &l) \Disjunction &a = &b \Disjunction List.Contains &a (convert.into.list &r)
       := List.Law.membership.distributivity.over.concatenation &a (convert.into.list &l) (&b :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r).
+        : List.Contains &a (convert.into.list &l) \Disjunction &a = &b \Disjunction List.Contains &a (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -540,8 +540,8 @@ Qed.
 
 (* Tree.Binary.Law.conversion.all *)
 Theorem all
-  : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      All P t <-> List.All P (convert.into.list t).
+  : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
+      All P t \Biconditional List.All P (convert.into.list t).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -550,7 +550,7 @@ Proof.
   - simpl in |- *.
     let proof split
       : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        <-> List.All &P (convert.into.list &l) /\ &P &a /\ List.All &P (convert.into.list &r)
+        \Biconditional List.All &P (convert.into.list &l) \Conjunction &P &a \Conjunction List.All &P (convert.into.list &r)
       := List.Law.quantification.all.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
@@ -571,8 +571,8 @@ Qed.
 
 (* Tree.Binary.Law.conversion.any *)
 Theorem any
-  : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      Any P t <-> List.Any P (convert.into.list t).
+  : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
+      Any P t \Biconditional List.Any P (convert.into.list t).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -581,13 +581,13 @@ Proof.
   - simpl in |- *.
     let proof split
       : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        <-> List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r)
+        \Biconditional List.Any &P (convert.into.list &l) \Disjunction &P &a \Disjunction List.Any &P (convert.into.list &r)
       := List.Law.quantification.any.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r).
+        : List.Any &P (convert.into.list &l) \Disjunction &P &a \Disjunction List.Any &P (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -622,8 +622,8 @@ Module all. (* Tree.Binary.Law.quantification.all *)
 
 (* Tree.Binary.Law.quantification.all.specification *)
 Theorem specification
-  : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      All P t <-> (forall (a : A), Contains a t -> P a).
+  : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
+      All P t \Biconditional (\forall (a : A), Contains a t -> P a).
 Proof.
   intros A P t.
   let proof listed := conversion.all &P &t.
@@ -635,7 +635,7 @@ Proof.
     modus aequans (conversion.membership &a &t), &m |- m'.
     ipso (&every &a &m').
   - intro h.
-    lemma every : forall (a : &A), List.Contains a (convert.into.list &t) -> &P a.
+    lemma every : \forall (a : &A), List.Contains a (convert.into.list &t) -> &P a.
     {
       intros a m'.
       modus aequans (conversion.membership &a &t), &m' |- m.
@@ -647,12 +647,12 @@ Qed.
 
 (* Tree.Binary.Law.quantification.all.monotonicity *)
 Theorem monotonicity
-  : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {t : Binary A},
-      (forall (a : A), P a -> Q a) -> All P t -> All Q t.
+  : \forall {A : \Universe} {P : A -> \Prop} {Q : A -> \Prop} {t : Binary A},
+      (\forall (a : A), P a -> Q a) -> All P t -> All Q t.
 Proof.
   intros A P Q t weaker h.
   modus aequans (quantification.all.specification &P &t), &h |- each.
-  lemma every : forall (a : &A), Contains a &t -> &Q a.
+  lemma every : \forall (a : &A), Contains a &t -> &Q a.
   {
     intros a m.
     ipso (&weaker &a (&each &a &m)).
@@ -662,8 +662,8 @@ Qed.
 
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
-  : forall {A : Type} (p : A -> Bool) (t : Binary A),
-      Assert (all p t) <-> All (fun (a : A) . Assert (p a)) t.
+  : \forall {A : \Universe} (p : A -> Bool) (t : Binary A),
+      Assert (all p t) \Biconditional All (fun (a : A) . Assert (p a)) t.
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -698,8 +698,8 @@ Module any. (* Tree.Binary.Law.quantification.any *)
 
 (* Tree.Binary.Law.quantification.any.specification *)
 Theorem specification
-  : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      Any P t <-> (forsome (a : A), Contains a t /\ P a).
+  : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
+      Any P t \Biconditional (\forsome (a : A), Contains a t \Conjunction P a).
 Proof.
   intros A P t.
   let proof listed := conversion.any &P &t.
@@ -717,7 +717,7 @@ Proof.
     match &h with | a both end.
     match &both with | m pa end.
     modus aequans (conversion.membership &a &t), &m |- m'.
-    lemma found : forsome (b : &A), List.Contains b (convert.into.list &t) /\ &P b.
+    lemma found : \forsome (b : &A), List.Contains b (convert.into.list &t) \Conjunction &P b.
     {
       exists &a.
       conj &m', &pa.
@@ -734,11 +734,11 @@ Module membership. (* Tree.Binary.Law.membership *)
 
 (* Tree.Binary.Law.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (a : A) (t : Binary A),
-      Assert (test.member a t) <-> Contains a t.
+  : \forall {A : \Universe} {C : Comparable A} (a : A) (t : Binary A),
+      Assert (test.member a t) \Biconditional Contains a t.
 Proof.
   intros A C a t.
-  lemma head : forall (b : &A), Assert (&a == b) <-> &a = b.
+  lemma head : \forall (b : &A), Assert (&a == b) \Biconditional &a = b.
   {
     intro b.
     let proof facto
@@ -766,8 +766,8 @@ Module equality. (* Tree.Binary.Law.equality *)
 
 (* Tree.Binary.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (t : Binary A) (u : Binary A),
-      equal_to (==) t u = true <-> t = u.
+  : \forall {A : \Universe} {C : Comparable A} (t : Binary A) (u : Binary A),
+      equal_to (==) t u = true \Biconditional t = u.
 Proof.
   intros A C t u.
   divide et impera.
@@ -784,7 +784,7 @@ Proof.
       modus aequans (Bool.Law.and.truth.specification _ _), &rest |- s2.
       match &s2 with | ea er end.
       let proof ra
-        : (&a == &a2) = true <-> &a = &a2
+        : (&a == &a2) = true \Biconditional &a = &a2
         := Setoid.Decidable.reflection &a &a2.
       leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
       quod idem est.
@@ -794,7 +794,7 @@ Proof.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
       try? [quod idem est].
     let proof ra
-      : (&a == &a) = true <-> &a = &a
+      : (&a == &a) = true \Biconditional &a = &a
       := Setoid.Decidable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof right_part := &ta \conj &IHr.
@@ -817,7 +817,7 @@ Module iteration. (* Tree.Binary.Law.iteration *)
 
 (* Tree.Binary.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} (t : Binary A),
+  : \forall {A : \Universe} (t : Binary A),
       List.convert.from.iterator (Iterable.seed t) = convert.into.list t.
 Proof.
   intros A t.
@@ -830,15 +830,15 @@ End Law. (* Tree.Binary.Law *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance Binary_comparable
-  : forall {A : Type} {C : Comparable A}, Comparable (Binary A) :=
-  fun (A : Type) (C : Comparable A) .
+  : \forall {A : \Universe} {C : Comparable A}, Comparable (Binary A) :=
+  fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Tree.Binary.Law.equality.reflection |}).
 
 Instance Binary_hash
-  : forall {A : Type} {X : Hash A}, Hash (Binary A) :=
-  fun (A : Type) (X : Hash A) .
-    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  : \forall {A : \Universe} {X : Hash A}, Hash (Binary A) :=
+  fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Binary. (* Tree.Binary *)
 
@@ -854,14 +854,14 @@ Existing Instance Tree.Binary.Tree_Binary_iterable.
 
 Instance Tree_Binary_functor
   : Functor Tree.Binary :=
-  {| Functor.map := fun (A : Type) (B : Type) . Tree.Binary.map
+  {| Functor.map := fun (A : \Universe) (B : \Universe) . Tree.Binary.map
    ; Functor.identity := Tree.Binary.Law.mapping.identity
    ; Functor.composition := Tree.Binary.Law.mapping.composition |}.
 
 Instance Tree_Binary_sized
-  : forall {A : Type}, Sized (Tree.Binary A) :=
-  fun (A : Type) . ({| Sized.cardinality := @Tree.Binary.size A |}).
+  : \forall {A : \Universe}, Sized (Tree.Binary A) :=
+  fun (A : \Universe) . ({| Sized.cardinality := @Tree.Binary.size A |}).
 
 Instance Tree_Binary_container
-  : forall {A : Type}, Container (Tree.Binary A) A :=
-  fun (A : Type) . ({| Container.Contains := @Tree.Binary.Contains A |}).
+  : \forall {A : \Universe}, Container (Tree.Binary A) A :=
+  fun (A : \Universe) . ({| Container.Contains := @Tree.Binary.Contains A |}).

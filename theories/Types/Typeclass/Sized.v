@@ -16,7 +16,7 @@ Module Sized. (* Sized *)
  * belongs to the class of that operation.
  *)
 (* Sized.T *)
-Class T (C : Type) : Type :=
+Class T (C : \Universe) : \Universe :=
   { cardinality : C -> Nat0.Fast }.
 
 Abbreviation Sized := T.
@@ -24,8 +24,8 @@ Abbreviation Sized := T.
 Module test. (* Sized.test *)
 
 (* Sized.test.empty *)
-(* [forall {C : Type} {S : Sized C}, C -> Bool] *)
-Definition empty := fun {C : Type} {S : Sized C} (x : C) .
+(* [\forall {C : \Universe} {S : Sized C}, C -> Bool] *)
+Definition empty := fun {C : \Universe} {S : Sized C} (x : C) .
   match cardinality x with
   | Nat0.Fast.Zero       => true
   | Nat0.Fast.Positive _ => false
@@ -34,8 +34,8 @@ Definition empty := fun {C : Type} {S : Sized C} (x : C) .
 Module not. (* Sized.test.not *)
 
 (* Sized.test.not.empty *)
-(* [forall {C : Type} {S : Sized C}, C -> Bool] *)
-Definition empty := fun {C : Type} {S : Sized C} (x : C) . \not test.empty x.
+(* [\forall {C : \Universe} {S : Sized C}, C -> Bool] *)
+Definition empty := fun {C : \Universe} {S : Sized C} (x : C) . \not test.empty x.
 
 End not. (* Sized.test.not *)
 
@@ -47,8 +47,8 @@ Module emptiness. (* Sized.Law.emptiness *)
 
 (* Sized.Law.emptiness.reflection *)
 Theorem reflection
-  : forall {C : Type} {S : Sized C} (x : C),
-      Assert (test.empty x) <-> cardinality x = Nat0.Fast.Zero.
+  : \forall {C : \Universe} {S : Sized C} (x : C),
+      Assert (test.empty x) \Biconditional cardinality x = Nat0.Fast.Zero.
 Proof.
   intros C S x.
   simpl test.empty in |- *.
@@ -71,8 +71,8 @@ Module inhabitation. (* Sized.Law.inhabitation *)
 
 (* Sized.Law.inhabitation.reflection *)
 Theorem reflection
-  : forall {C : Type} {S : Sized C} (x : C),
-      Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Fast.Zero).
+  : \forall {C : \Universe} {S : Sized C} (x : C),
+      Assert (test.not.empty x) \Biconditional \neg (cardinality x = Nat0.Fast.Zero).
 Proof.
   intros C S x.
   simpl test.not.empty in |- *.

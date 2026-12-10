@@ -36,11 +36,11 @@ Module Annotated. (* Map.Avl.Annotated *)
 
 (* The value at [k], read as [zero] where [m] holds none. *)
 (* Map.Avl.Annotated.annotation *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type}, A -> K -> Avl K A -> A]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe}, A -> K -> Avl K A -> A]
  *)
 Definition annotation
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (zero : A) (k : K) (m : Map.Avl K A) .
   match Map.Avl.find k m with
   | None   => zero
@@ -49,31 +49,31 @@ Definition annotation
 
 (* The same annotation at every key. *)
 (* Map.Avl.Annotated.Coincident *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type}, A -> Avl K A -> Avl K A -> Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe}, A -> Avl K A -> Avl K A -> \Prop]
  *)
 Definition Coincident
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (zero : A) (m1 : Map.Avl K A) (m2 : Map.Avl K A) .
-  forall (k : K), annotation zero k m1 = annotation zero k m2.
+  \forall (k : K), annotation zero k m1 = annotation zero k m2.
 
 (* [a] at [k], [zero] elsewhere. *)
 (* Map.Avl.Annotated.singleton *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type}, K -> A -> Avl K A]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe}, K -> A -> Avl K A]
  *)
 Definition singleton
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type} (k : K)
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe} (k : K)
       (a : A) .
   Map.Avl.insert (k \product a) Map.Avl.empty.
 
 (* [g] applied to every annotation; the laws ask that [g] send [zero] to [zero]. *)
 (* Map.Avl.Annotated.map *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type} {B : Type}, (A -> B) -> Avl K A -> Avl K B]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe} {B : \Universe}, (A -> B) -> Avl K A -> Avl K B]
  *)
 Definition map
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type} {B : Type}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe} {B : \Universe}
       (g : A -> B) (m : Map.Avl K A) .
   Map.Avl.map g m.
 
@@ -81,8 +81,8 @@ Module tree. (* Map.Avl.Annotated.tree *)
 
 (* The pair [q] with its value replaced by [g] of its key and value. *)
 (* Map.Avl.Annotated.tree.revalue *)
-(* [forall {K : Type} {V : Type} {W : Type}, (K -> V -> W) -> Product K V -> Product K W] *)
-Definition revalue := fun {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (q : Product K V) .
+(* [\forall {K : \Universe} {V : \Universe} {W : \Universe}, (K -> V -> W) -> Product K V -> Product K W] *)
+Definition revalue := fun {K : \Universe} {V : \Universe} {W : \Universe} (g : K -> V -> W) (q : Product K V) .
   ((\pi_1 q) \product (g (\pi_1 q) (\pi_2 q))).
 
 End tree. (* Map.Avl.Annotated.tree *)
@@ -97,12 +97,12 @@ Module revaluation. (* Map.Avl.Annotated.Law.tree.revaluation *)
 
 (* Map.Avl.Annotated.Law.tree.revaluation.projection *)
 Theorem projection
-  : forall {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (t : Tree.Avl (Product K V)),
+  : \forall {K : \Universe} {V : \Universe} {W : \Universe} (g : K -> V -> W) (t : Tree.Avl (Product K V)),
       Tree.Avl.map \pi_1 (Tree.Avl.map (revalue g) t) = Tree.Avl.map \pi_1 t.
 Proof.
   intros K V W g t.
   lemma same
-    : forall (q : Product &K &V), \pi_1 (revalue &g q) = \pi_1 q.
+    : \forall (q : Product &K &V), \pi_1 (revalue &g q) = \pi_1 q.
   {
     intro q.
     match &q with | introduction a b end.
@@ -117,7 +117,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.tree.revaluation.validity *)
 Theorem validity
-  : forall {K : Type} {V : Type} {W : Type} {E : Comparable K} {lt : K -> K -> Prop}
+  : \forall {K : \Universe} {V : \Universe} {W : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (g : K -> V -> W)
       (t : Tree.Avl (Product K V)),
       Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
@@ -130,8 +130,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.tree.revaluation.search *)
 Theorem search
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {W : Type} (g : K -> V -> W) (k : K) (t : Tree.Avl (Product K V)),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {W : \Universe} (g : K -> V -> W) (k : K) (t : Tree.Avl (Product K V)),
       Map.Avl.tree.find k (Tree.Avl.map (revalue g) t)
       = \map (g k) (Map.Avl.tree.find k t).
 Proof.
@@ -157,11 +157,11 @@ Import Law1.
 
 (* Each annotation multiplied on the left by [f] at its key. *)
 (* Map.Avl.Annotated.scale *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> (K -> A) -> Avl K A -> Avl K A]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe}, (A -> A -> A) -> (K -> A) -> Avl K A -> Avl K A]
  *)
 Definition scale
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (times : A -> A -> A) (f : K -> A) (m : Map.Avl K A) .
   match m with
   | Map.Avl.introduction t p =>
@@ -172,25 +172,25 @@ Definition scale
 
 (* The sum of the annotations, in the order of the keys. *)
 (* Map.Avl.Annotated.sum *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> A -> Avl K A -> A]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe}, (A -> A -> A) -> A -> Avl K A -> A]
  *)
 Definition sum
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (plus : A -> A -> A) (zero : A) (m : Map.Avl K A) .
   Map.Avl.fold (fun (acc : A) (_ : K) (a : A) . plus acc a) zero m.
 
 (* [init] with [g k v] added at [h k] for each pair [k \product v] of [m]. *)
 (* Map.Avl.Annotated.accumulate *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
- *   {A : Type}
- *   {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
+ *   {A : \Universe}
+ *   {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop},
  *   Ordered lt' -> (A -> A -> A) -> A -> (K -> K') -> (K -> V -> A) ->
  *   Avl K V -> Avl K' A -> Avl K' A]
  *)
 Definition accumulate
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop} {O' : Ordered lt'}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe} {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop} {O' : Ordered lt'}
       (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
       (m : Map.Avl K V) (init : Map.Avl K' A) .
   Map.Avl.fold
@@ -200,11 +200,11 @@ Definition accumulate
 
 (* The pointwise sum of [m1] and [m2]. *)
 (* Map.Avl.Annotated.add *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> A -> Avl K A -> Avl K A -> Avl K A]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe}, (A -> A -> A) -> A -> Avl K A -> Avl K A -> Avl K A]
  *)
 Definition add
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) .
   accumulate plus zero (fun (k : K) . k) (fun (_ : K) (a : A) . a) m2 m1.
@@ -215,15 +215,15 @@ Module push. (* Map.Avl.Annotated.push *)
  * [k] that [h] sends there.
  *)
 (* Map.Avl.Annotated.push.forward *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> A ->
- *   forall {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe}, (A -> A -> A) -> A ->
+ *   \forall {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop},
  *   Ordered lt' -> (K -> K') -> Avl K A -> Avl K' A]
  *)
 Definition forward
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (plus : A -> A -> A) (zero : A)
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop} {O' : Ordered lt'} (h : K -> K')
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop} {O' : Ordered lt'} (h : K -> K')
       (m : Map.Avl K A) .
   accumulate plus zero h (fun (_ : K) (a : A) . a) m Map.Avl.empty.
 
@@ -233,17 +233,17 @@ End push. (* Map.Avl.Annotated.push *)
  * [h k1 k2].
  *)
 (* Map.Avl.Annotated.convolve *)
-(* [forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
- *   {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop},
- *   Ordered lt2 -> forall {A : Type}, (A -> A -> A) -> A -> (A -> A -> A) ->
- *   forall {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop},
+(* [\forall {K1 : \Universe} {E1 : Comparable K1} {lt1 : K1 -> K1 -> \Prop} {O1 : Ordered lt1} {K2 : \Universe}
+ *   {E2 : Comparable K2} {lt2 : K2 -> K2 -> \Prop},
+ *   Ordered lt2 -> \forall {A : \Universe}, (A -> A -> A) -> A -> (A -> A -> A) ->
+ *   \forall {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop},
  *   Ordered lt' -> (K1 -> K2 -> K') -> Avl K1 A -> Avl K2 A -> Avl K' A]
  *)
 Definition convolve
-  := fun {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
-      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
+  := fun {K1 : \Universe} {E1 : Comparable K1} {lt1 : K1 -> K1 -> \Prop} {O1 : Ordered lt1} {K2 : \Universe}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> \Prop} {O2 : Ordered lt2} {A : \Universe}
       (plus : A -> A -> A) (zero : A)
-      (times : A -> A -> A) {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      (times : A -> A -> A) {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'}
       (h : K1 -> K2 -> K')
       (m1 : Map.Avl K1 A) (m2 : Map.Avl K2 A) .
@@ -254,13 +254,13 @@ Definition convolve
 
 (* The pairs of [m] whose value is not [zero]; two coinciding maps have one normal form. *)
 (* Map.Avl.Annotated.normalize *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe},
  *   Comparable A -> A -> Avl K A -> Avl K A]
  *)
 Definition normalize
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) .
   Map.Avl.convert.from.list
     (List.filter (fun (p : Product K A) . Support.test zero (\pi_2 p))
@@ -270,13 +270,13 @@ Module test. (* Map.Avl.Annotated.test *)
 
 (* Whether two maps coincide, decided on their normal forms. *)
 (* Map.Avl.Annotated.test.coincident *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {A : Type},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *   Ordered lt -> \forall {A : \Universe},
  *   Comparable A -> A -> Avl K A -> Avl K A -> Bool]
  *)
 Definition coincident
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) .
   (normalize zero m1) == (normalize zero m2).
 
@@ -288,7 +288,7 @@ Module annotation. (* Map.Avl.Annotated.Law.annotation *)
 
 (* Map.Avl.Annotated.Law.annotation.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (zero : A) (k : K),
       annotation zero k Map.Avl.empty = zero.
 Proof.
@@ -300,8 +300,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.annotation.insertion *)
 Theorem insertion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} (zero : A) (k : K) (a : A) (u : K) (m : Map.Avl K A),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} (zero : A) (k : K) (a : A) (u : K) (m : Map.Avl K A),
       annotation zero u (Map.Avl.insert (k \product a) m)
       = Support.iverson (annotation zero u m) a (k == u).
 Proof.
@@ -326,8 +326,8 @@ Qed.
  *)
 (* Map.Avl.Annotated.Law.annotation.expansion *)
 Theorem expansion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (u : K) (m : Map.Avl K A),
       annotation zero u m
       = List.summation plus zero
@@ -338,8 +338,8 @@ Proof.
   intros K E lt O A plus zero M u m.
   let proof s := Map.Avl.Law.conversion.order &m.
   lemma ht
-    : forall (p : Product &K &A),
-        ((\pi_1 p) == &u) = true <-> \pi_1 p = &u.
+    : \forall (p : Product &K &A),
+        ((\pi_1 p) == &u) = true \Biconditional \pi_1 p = &u.
   {
     intro p.
     ipso (Setoid.Decidable.reflection (\pi_1 p) &u).
@@ -347,7 +347,7 @@ Proof.
   simpl annotation in |- *.
   match (Map.Avl.find &u &m) with | | v end |- f.
   - lemma none
-      : forall (p : Product &K &A), (p \in Map.Avl.convert.into.list &m)%list ->
+      : \forall (p : Product &K &A), (p \in Map.Avl.convert.into.list &m)%list ->
           ((\pi_1 p) == &u) = false.
     {
       intros p cp.
@@ -382,8 +382,8 @@ Module singleton. (* Map.Avl.Annotated.Law.singleton *)
 
 (* Map.Avl.Annotated.Law.singleton.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} (zero : A) (k : K) (a : A) (u : K),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} (zero : A) (k : K) (a : A) (u : K),
       annotation zero u (singleton k a) = Support.iverson zero a (k == u).
 Proof.
   intros K E lt O A zero k a u.
@@ -399,9 +399,9 @@ Module membership. (* Map.Avl.Annotated.Law.membership *)
 
 (* Map.Avl.Annotated.Law.membership.insertion *)
 Theorem insertion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} (j : K) (k : K) (a : A) (m : Map.Avl K A),
-      j = k \/ Map.Avl.test.member j m = true ->
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} (j : K) (k : K) (a : A) (m : Map.Avl K A),
+      j = k \Disjunction Map.Avl.test.member j m = true ->
       Map.Avl.test.member j (Map.Avl.insert (k \product a) m) = true.
 Proof.
   intros K E lt O A j k a m h.
@@ -421,8 +421,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.membership.scaling *)
 Theorem scaling
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} (times : A -> A -> A) (f : K -> A) (k : K) (m : Map.Avl K A),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} (times : A -> A -> A) (f : K -> A) (k : K) (m : Map.Avl K A),
       Map.Avl.test.member k (scale times f m) = Map.Avl.test.member k m.
 Proof.
   intros K E lt O A times f k m.
@@ -436,20 +436,20 @@ Qed.
 
 (* Map.Avl.Annotated.Law.membership.accumulation *)
 Theorem accumulation
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
+      {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
       (m : Map.Avl K V) (init : Map.Avl K' A)
       (u : K'),
       Map.Avl.test.member u init = true
-      \/ (forsome (p : Product K V),
-            (p \in Map.Avl.convert.into.list m)%list /\ h (\pi_1 p) = u) ->
+      \Disjunction (\forsome (p : Product K V),
+                      (p \in Map.Avl.convert.into.list m)%list \Conjunction h (\pi_1 p) = u) ->
       Map.Avl.test.member u (accumulate plus zero h g m init) = true.
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero h g m init u hu.
   lemma kept
-    : forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
         Map.Avl.test.member &u acc = true ->
         Map.Avl.test.member &u
           (List.fold.left
@@ -476,8 +476,8 @@ Proof.
       ipso facto.
   }
   lemma added
-    : forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
-        (forsome (p : Product &K &V), (p \in l)%list /\ &h (\pi_1 p) = &u) ->
+    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+        (\forsome (p : Product &K &V), (p \in l)%list \Conjunction &h (\pi_1 p) = &u) ->
         Map.Avl.test.member &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
@@ -510,7 +510,7 @@ Proof.
                 acc ((Identity.symmetry &e) \disj _)).
         ipso facto.
       + lemma w'
-          : forsome (p0 : Product &K &V), (p0 \in &l')%list /\ &h (\pi_1 p0) = &u.
+          : \forsome (p0 : Product &K &V), (p0 \in &l')%list \Conjunction &h (\pi_1 p0) = &u.
         {
           exists &p.
           conj &pl, &e.
@@ -530,10 +530,10 @@ Qed.
 
 (* Map.Avl.Annotated.Law.membership.addition *)
 Theorem addition
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} (plus : A -> A -> A) (zero : A) (m1 : Map.Avl K A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} (plus : A -> A -> A) (zero : A) (m1 : Map.Avl K A)
       (m2 : Map.Avl K A) (k : K),
-      Map.Avl.test.member k m1 = true \/ Map.Avl.test.member k m2 = true ->
+      Map.Avl.test.member k m1 = true \Disjunction Map.Avl.test.member k m2 = true ->
       Map.Avl.test.member k (add plus zero m1 m2) = true.
 Proof.
   intros K E lt O A plus zero m1 m2 k h.
@@ -546,9 +546,9 @@ Proof.
     match (Map.Avl.find &k &m2) with | | v end |- f; try? [quod est absurdum].
     let proof cp := modus aequans (Map.Avl.Law.conversion.retrieval &k &v &m2), &f.
     lemma w
-      : forsome (p : Product &K &A),
+      : \forsome (p : Product &K &A),
           (p \in Map.Avl.convert.into.list &m2)%list
-          /\ (fun (j : &K) . j) (\pi_1 p) = &k.
+          \Conjunction (fun (j : &K) . j) (\pi_1 p) = &k.
     {
       exists (&k \product &v).
       ipso (&cp \conj (Identity.reflexivity &k)).
@@ -565,8 +565,8 @@ Module scaling. (* Map.Avl.Annotated.Law.scaling *)
 
 (* Map.Avl.Annotated.Law.scaling.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (k : K) (m : Map.Avl K A),
       annotation zero k (scale times f m) = times (f k) (annotation zero k m).
 Proof.
@@ -584,8 +584,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.scaling.congruence *)
 Theorem congruence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (m1 : Map.Avl K A)
       (m2 : Map.Avl K A),
       Coincident zero m1 m2 -> Coincident zero (scale times f m1) (scale times f m2).
@@ -599,10 +599,10 @@ Qed.
 
 (* Map.Avl.Annotated.Law.scaling.extensionality *)
 Theorem extensionality
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (g : K -> A) (m : Map.Avl K A),
-      (forall (k : K), f k = g k \/ annotation zero k m = zero) ->
+      (\forall (k : K), f k = g k \Disjunction annotation zero k m = zero) ->
       Coincident zero (scale times f m) (scale times g m).
 Proof.
   intros K E lt O A plus zero times one S f g m h.
@@ -620,7 +620,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.scaling.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (times : A -> A -> A) (f : K -> A)
       (m : Map.Avl K A),
       Map.Avl.convert.into.list (scale times f m)
@@ -645,9 +645,9 @@ Module accumulation. (* Map.Avl.Annotated.Law.accumulation *)
 
 (* Map.Avl.Annotated.Law.accumulation.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
+      {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (h : K -> K') (g : K -> V -> A) (m : Map.Avl K V) (init : Map.Avl K' A)
       (u : K'),
@@ -661,7 +661,7 @@ Theorem specification
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero M h g m init u.
   lemma step
-    : forall (acc : Map.Avl &K' &A) (k : &K) (v : &V),
+    : \forall (acc : Map.Avl &K' &A) (k : &K) (v : &V),
         annotation &zero &u
           (Map.Avl.insert ((&h k) \product (&plus (annotation &zero (&h k) acc) (&g k v))) acc)
         = &plus (annotation &zero &u acc)
@@ -681,7 +681,7 @@ Proof.
       ipso &r.
   }
   lemma general
-    : forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
         annotation &zero &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
@@ -717,8 +717,8 @@ Qed.
 (* In a list ordered by its keys, the head's key is below every later key. *)
 (* Map.Avl.Annotated.Law.accumulation.ordering *)
 Local Lemma ordering
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {V : Type} (p : Product K V) (l : List (Product K V))
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {V : \Universe} (p : Product K V) (l : List (Product K V))
       (q : Product K V),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
@@ -744,17 +744,17 @@ Qed.
 (* A key below the head's key of a list ordered by its keys is no key of it. *)
 (* Map.Avl.Annotated.Law.accumulation.absence *)
 Local Lemma absence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {V : \Universe} (k : K) (p : Product K V) (l : List (Product K V)),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
           ((\pi_1 a) \less_than (\pi_1 b)))
         (p :: l)%list ->
       lt k (\pi_1 p) ->
-      forall (w : V), ~ ((k \product w) \in (p :: l)%list)%list.
+      \forall (w : V), \neg ((k \product w) \in (p :: l)%list)%list.
 Proof.
   intros K E lt O V k p l s below w.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro c.
   match &c with | same | later end.
   - leibniz <- &same in &below.
@@ -769,7 +769,7 @@ Qed.
 (* A pair whose value [f] sends to [zero] adds nothing to the sum. *)
 (* Map.Avl.Annotated.Law.accumulation.dropping *)
 Local Lemma dropping
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (f : X -> A) (x : X) (l : List X),
       f x = zero -> List.summation plus zero f (x :: l)%list = List.summation plus zero f l.
 Proof.
@@ -791,11 +791,11 @@ Qed.
  *)
 (* Map.Avl.Annotated.Law.accumulation.merging *)
 Local Lemma merging
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {V : \Universe} (zeroV : V) {A : \Universe} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (f : Product K V -> A) (l1 : List (Product K V))
       (l2 : List (Product K V)),
-      (forall (k : K), f (k \product zeroV) = zero) ->
+      (\forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
           ((\pi_1 a) \less_than (\pi_1 b)))
@@ -804,15 +804,15 @@ Local Lemma merging
         (fun (a : Product K V) (b : Product K V) .
           ((\pi_1 a) \less_than (\pi_1 b)))
         l2 ->
-      (forall (k : K) (v1 : V) (v2 : V),
+      (\forall (k : K) (v1 : V) (v2 : V),
         ((k \product v1) \in l1)%list ->
         ((k \product v2) \in l2)%list -> v1 = v2) ->
-      (forall (k : K) (v : V),
+      (\forall (k : K) (v : V),
         ((k \product v) \in l1)%list ->
-        (forall (w : V), ~ ((k \product w) \in l2)%list) -> v = zeroV) ->
-      (forall (k : K) (v : V),
+        (\forall (w : V), \neg ((k \product w) \in l2)%list) -> v = zeroV) ->
+      (\forall (k : K) (v : V),
         ((k \product v) \in l2)%list ->
-        (forall (w : V), ~ ((k \product w) \in l1)%list) -> v = zeroV) ->
+        (\forall (w : V), \neg ((k \product w) \in l1)%list) -> v = zeroV) ->
       List.summation plus zero f l1 = List.summation plus zero f l2.
 Proof.
   intros K E lt O V zeroV A plus zero M f l1.
@@ -824,8 +824,8 @@ Proof.
     + intros z s1 s2 h1 h2 h3.
       match &p2 with | introduction k2 v2 end.
       lemma none
-        : forall (w : &V),
-            ~ ((&k2 \product w) \in @List.Nil (Product &K &V))%list.
+        : \forall (w : &V),
+            \neg ((&k2 \product w) \in @List.Nil (Product &K &V))%list.
       {
         quod est absurdum.
       }
@@ -834,25 +834,25 @@ Proof.
       leibniz (accumulation.dropping &f (&k2 \product &zeroV) &l2' (&z &k2)) in |- *.
       match &s2 with | _ s2' end.
       lemma h1'
-        : forall (k : &K) (a : &V) (b : &V),
+        : \forall (k : &K) (a : &V) (b : &V),
             ((k \product a) \in @List.Nil (Product &K &V))%list ->
             ((k \product b) \in &l2')%list -> a = b.
       {
         quod est absurdum.
       }
       lemma h2'
-        : forall (k : &K) (v : &V),
+        : \forall (k : &K) (v : &V),
             ((k \product v) \in @List.Nil (Product &K &V))%list ->
-            (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
+            (\forall (w : &V), \neg ((k \product w) \in &l2')%list) ->
             v = &zeroV.
       {
         quod est absurdum.
       }
       lemma h3'
-        : forall (k : &K) (v : &V),
+        : \forall (k : &K) (v : &V),
             ((k \product v) \in &l2')%list ->
-            (forall (w : &V),
-              ~ ((k \product w) \in @List.Nil (Product &K &V))%list) ->
+            (\forall (w : &V),
+              \neg ((k \product w) \in @List.Nil (Product &K &V))%list) ->
             v = &zeroV.
       {
         intros k v cb n.
@@ -864,8 +864,8 @@ Proof.
     match &l2 with | | p2 l2' by IH2 end per List.induction.
     + intros z s1 s2 h1 h2 h3.
       lemma none
-        : forall (w : &V),
-            ~ ((&k1 \product w) \in @List.Nil (Product &K &V))%list.
+        : \forall (w : &V),
+            \neg ((&k1 \product w) \in @List.Nil (Product &K &V))%list.
       {
         quod est absurdum.
       }
@@ -874,26 +874,26 @@ Proof.
       leibniz (accumulation.dropping &f (&k1 \product &zeroV) &l1' (&z &k1)) in |- *.
       match &s1 with | _ s1' end.
       lemma h1'
-        : forall (k : &K) (a : &V) (b : &V),
+        : \forall (k : &K) (a : &V) (b : &V),
             ((k \product a) \in &l1')%list ->
             ((k \product b) \in @List.Nil (Product &K &V))%list -> a = b.
       {
         quod est absurdum.
       }
       lemma h2'
-        : forall (k : &K) (v : &V),
+        : \forall (k : &K) (v : &V),
             ((k \product v) \in &l1')%list ->
-            (forall (w : &V),
-              ~ ((k \product w) \in @List.Nil (Product &K &V))%list) ->
+            (\forall (w : &V),
+              \neg ((k \product w) \in @List.Nil (Product &K &V))%list) ->
             v = &zeroV.
       {
         intros k v ca n.
         ipso (&h2 k v (_ \disj &ca) &n).
       }
       lemma h3'
-        : forall (k : &K) (v : &V),
+        : \forall (k : &K) (v : &V),
             ((k \product v) \in @List.Nil (Product &K &V))%list ->
-            (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
+            (\forall (w : &V), \neg ((k \product w) \in &l1')%list) ->
             v = &zeroV.
       {
         quod est absurdum.
@@ -913,7 +913,7 @@ Proof.
         leibniz &v0 in |- *.
         leibniz (accumulation.dropping &f (&k1 \product &zeroV) &l1' (&z &k1)) in |- *.
         lemma h1'
-          : forall (k : &K) (a : &V) (b : &V),
+          : \forall (k : &K) (a : &V) (b : &V),
               ((k \product a) \in &l1')%list ->
               ((k \product b) \in ((&k2 \product &v2) :: &l2')%list)%list ->
               a = b.
@@ -922,10 +922,10 @@ Proof.
           ipso (&h1 k a b (_ \disj &ca) &cb).
         }
         lemma h2'
-          : forall (k : &K) (v : &V),
+          : \forall (k : &K) (v : &V),
               ((k \product v) \in &l1')%list ->
-              (forall (w : &V),
-                ~ ((k \product w)
+              (\forall (w : &V),
+                \neg ((k \product w)
                   \in ((&k2 \product &v2) :: &l2')%list)%list) ->
               v = &zeroV.
         {
@@ -933,18 +933,18 @@ Proof.
           ipso (&h2 k v (_ \disj &ca) &n).
         }
         lemma h3'
-          : forall (k : &K) (v : &V),
+          : \forall (k : &K) (v : &V),
               ((k \product v) \in ((&k2 \product &v2) :: &l2')%list)%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
+              (\forall (w : &V), \neg ((k \product w) \in &l1')%list) ->
               v = &zeroV.
         {
           intros k v cb n.
           lemma n'
-            : forall (w : &V),
-                ~ ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
+            : \forall (w : &V),
+                \neg ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ca.
             match &ca with | same | later end.
             - match (Product.Law.introduction.injectivity &same) with | kk _ end.
@@ -975,7 +975,7 @@ Proof.
         }
         leibniz &step1, &step2 in |- *.
         lemma h1'
-          : forall (k : &K) (a : &V) (b : &V),
+          : \forall (k : &K) (a : &V) (b : &V),
               ((k \product a) \in &l1')%list ->
               ((k \product b) \in &l2')%list -> a = b.
         {
@@ -983,18 +983,18 @@ Proof.
           ipso (&h1 k a b (_ \disj &ca) (_ \disj &cb)).
         }
         lemma h2'
-          : forall (k : &K) (v : &V),
+          : \forall (k : &K) (v : &V),
               ((k \product v) \in &l1')%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
+              (\forall (w : &V), \neg ((k \product w) \in &l2')%list) ->
               v = &zeroV.
         {
           intros k v ca n.
           lemma n'
-            : forall (w : &V),
-                ~ ((k \product w) \in ((&k1 \product &v1) :: &l2')%list)%list.
+            : \forall (w : &V),
+                \neg ((k \product w) \in ((&k1 \product &v1) :: &l2')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro cb.
             match &cb with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
@@ -1008,18 +1008,18 @@ Proof.
           ipso (&h2 k v (_ \disj &ca) &n').
         }
         lemma h3'
-          : forall (k : &K) (v : &V),
+          : \forall (k : &K) (v : &V),
               ((k \product v) \in &l2')%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
+              (\forall (w : &V), \neg ((k \product w) \in &l1')%list) ->
               v = &zeroV.
         {
           intros k v cb n.
           lemma n'
-            : forall (w : &V),
-                ~ ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
+            : \forall (w : &V),
+                \neg ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ca.
             match &ca with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
@@ -1042,7 +1042,7 @@ Proof.
         leibniz &v0 in |- *.
         leibniz (accumulation.dropping &f (&k2 \product &zeroV) &l2' (&z &k2)) in |- *.
         lemma h1'
-          : forall (k : &K) (a : &V) (b : &V),
+          : \forall (k : &K) (a : &V) (b : &V),
               ((k \product a) \in ((&k1 \product &v1) :: &l1')%list)%list ->
               ((k \product b) \in &l2')%list -> a = b.
         {
@@ -1050,18 +1050,18 @@ Proof.
           ipso (&h1 k a b &ca (_ \disj &cb)).
         }
         lemma h2'
-          : forall (k : &K) (v : &V),
+          : \forall (k : &K) (v : &V),
               ((k \product v) \in ((&k1 \product &v1) :: &l1')%list)%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
+              (\forall (w : &V), \neg ((k \product w) \in &l2')%list) ->
               v = &zeroV.
         {
           intros k v ca n.
           lemma n'
-            : forall (w : &V),
-                ~ ((k \product w) \in ((&k2 \product &v2) :: &l2')%list)%list.
+            : \forall (w : &V),
+                \neg ((k \product w) \in ((&k2 \product &v2) :: &l2')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro cb.
             match &cb with | same | later end.
             - match (Product.Law.introduction.injectivity &same) with | kk _ end.
@@ -1072,10 +1072,10 @@ Proof.
           ipso (&h2 k v &ca &n').
         }
         lemma h3'
-          : forall (k : &K) (v : &V),
+          : \forall (k : &K) (v : &V),
               ((k \product v) \in &l2')%list ->
-              (forall (w : &V),
-                ~ ((k \product w)
+              (\forall (w : &V),
+                \neg ((k \product w)
                   \in ((&k1 \product &v1) :: &l1')%list)%list) ->
               v = &zeroV.
         {
@@ -1088,8 +1088,8 @@ Qed.
 (* A key is annotated with the value of its pair in [m]. *)
 (* Map.Avl.Annotated.Law.accumulation.retrieval *)
 Local Lemma retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {V : Type} (zeroV : V) (m : Map.Avl K V) (k : K) (v : V),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K) (v : V),
       ((k \product v) \in Map.Avl.convert.into.list m)%list ->
       annotation zeroV k m = v.
 Proof.
@@ -1102,10 +1102,10 @@ Qed.
 (* A key with no pair in [m] is annotated [zeroV]. *)
 (* Map.Avl.Annotated.Law.accumulation.vacancy *)
 Local Lemma vacancy
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {V : Type} (zeroV : V) (m : Map.Avl K V) (k : K),
-      (forall (w : V),
-        ~ ((k \product w) \in Map.Avl.convert.into.list m)%list) ->
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K),
+      (\forall (w : V),
+        \neg ((k \product w) \in Map.Avl.convert.into.list m)%list) ->
       annotation zeroV k m = zeroV.
 Proof.
   intros K E lt O V zeroV m k n.
@@ -1119,7 +1119,7 @@ Qed.
  *)
 (* Map.Avl.Annotated.Law.accumulation.pairing *)
 Local Lemma pairing
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (a : K -> V) (L : List K),
       List.Sorted (\less_than) L ->
       List.Sorted
@@ -1129,7 +1129,7 @@ Local Lemma pairing
 Proof.
   intros K E lt O V a L.
   lemma all
-    : forall (x : &K) (l : List &K),
+    : \forall (x : &K) (l : List &K),
         List.All (fun (b : &K) . (x \less_than b) = true) l ->
         List.All
           (fun (q : Product &K &V) . (x \less_than (\pi_1 q)) = true)
@@ -1154,11 +1154,11 @@ Qed.
 (* Coinciding maps have one sum over their pairs under an [f] that sends [zeroV] to [zero]. *)
 (* Map.Avl.Annotated.Law.accumulation.coincidence *)
 Local Lemma coincidence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {V : \Universe} (zeroV : V) {A : \Universe} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (f : Product K V -> A) (m1 : Map.Avl K V)
       (m2 : Map.Avl K V),
-      (forall (k : K), f (k \product zeroV) = zero) ->
+      (\forall (k : K), f (k \product zeroV) = zero) ->
       Coincident zeroV m1 m2 ->
       List.summation plus zero f (Map.Avl.convert.into.list m1)
       = List.summation plus zero f (Map.Avl.convert.into.list m2).
@@ -1168,7 +1168,7 @@ Proof.
   let proof value := accumulation.retrieval &zeroV.
   let proof vacancy := accumulation.vacancy &zeroV.
   lemma h1
-    : forall (k : &K) (a : &V) (b : &V),
+    : \forall (k : &K) (a : &V) (b : &V),
         ((k \product a) \in Map.Avl.convert.into.list &m1)%list ->
         ((k \product b) \in Map.Avl.convert.into.list &m2)%list -> a = b.
   {
@@ -1177,10 +1177,10 @@ Proof.
     ipso (&e k).
   }
   lemma h2
-    : forall (k : &K) (v : &V),
+    : \forall (k : &K) (v : &V),
         ((k \product v) \in Map.Avl.convert.into.list &m1)%list ->
-        (forall (w : &V),
-          ~ ((k \product w) \in Map.Avl.convert.into.list &m2)%list) ->
+        (\forall (w : &V),
+          \neg ((k \product w) \in Map.Avl.convert.into.list &m2)%list) ->
         v = &zeroV.
   {
     intros k v ca n.
@@ -1188,10 +1188,10 @@ Proof.
     ipso (&vacancy &m2 k &n).
   }
   lemma h3
-    : forall (k : &K) (v : &V),
+    : \forall (k : &K) (v : &V),
         ((k \product v) \in Map.Avl.convert.into.list &m2)%list ->
-        (forall (w : &V),
-          ~ ((k \product w) \in Map.Avl.convert.into.list &m1)%list) ->
+        (\forall (w : &V),
+          \neg ((k \product w) \in Map.Avl.convert.into.list &m1)%list) ->
         v = &zeroV.
   {
     intros k v cb n.
@@ -1208,14 +1208,14 @@ Qed.
 (* [accumulate] respects [Coincident] where [g] sends [zeroV] to [zero]. *)
 (* Map.Avl.Annotated.Law.accumulation.congruence *)
 Theorem congruence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {V : Type} (zeroV : V)
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {V : \Universe} (zeroV : V)
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'}
       (h : K -> K') (g : K -> V -> A)
       (m1 : Map.Avl K V) (m2 : Map.Avl K V) (init : Map.Avl K' A),
-      (forall (k : K), g k zeroV = zero) ->
+      (\forall (k : K), g k zeroV = zero) ->
       Coincident zeroV m1 m2 ->
       Coincident zero (accumulate plus zero h g m1 init) (accumulate plus zero h g m2 init).
 Proof.
@@ -1226,7 +1226,7 @@ Proof.
     (accumulation.specification &h &g &m1 &init &u), (accumulation.specification &h &g &m2 &init &u)
     in |- *.
   lemma z'
-    : forall (k : &K),
+    : \forall (k : &K),
         (fun (p : Product &K &V) .
           Support.iverson &zero (&g (\pi_1 p) (\pi_2 p))
             ((&h (\pi_1 p)) == &u))
@@ -1258,8 +1258,8 @@ Module addition. (* Map.Avl.Annotated.Law.addition *)
 
 (* Map.Avl.Annotated.Law.addition.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (u : K),
       annotation zero u (add plus zero m1 m2) = plus (annotation zero u m1) (annotation zero u m2).
 Proof.
@@ -1273,8 +1273,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.addition.congruence *)
 Theorem congruence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m1 : Map.Avl K A) (m1' : Map.Avl K A) (m2 : Map.Avl K A)
       (m2' : Map.Avl K A),
       Coincident zero m1 m1' -> Coincident zero m2 m2' ->
@@ -1292,8 +1292,8 @@ Qed.
 (* A key of [m1] is among the keys of [add plus zero m1 m2]. *)
 (* Map.Avl.Annotated.Law.addition.left_inclusion *)
 Local Lemma left_inclusion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {A : Type} (plus : A -> A -> A) (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
       Map.Avl.test.member k m1 = true ->
       (k \in Map.Avl.keys.list (add plus zero m1 m2))%list.
@@ -1308,8 +1308,8 @@ Qed.
 (* A key of [m2] is among the keys of [add plus zero m1 m2]. *)
 (* Map.Avl.Annotated.Law.addition.right_inclusion *)
 Local Lemma right_inclusion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {A : Type} (plus : A -> A -> A) (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
       Map.Avl.test.member k m2 = true ->
       (k \in Map.Avl.keys.list (add plus zero m1 m2))%list.
@@ -1327,7 +1327,7 @@ Module sum. (* Map.Avl.Annotated.Law.sum *)
 
 (* Map.Avl.Annotated.Law.sum.expansion *)
 Theorem expansion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Map.Avl K A),
       sum plus zero m = List.summation plus zero \pi_2 (Map.Avl.convert.into.list m).
@@ -1344,16 +1344,16 @@ Qed.
 (* The sum may run over any sorted list of keys that holds every key of [m]. *)
 (* Map.Avl.Annotated.Law.sum.representation *)
 Theorem representation
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Avl K A) (L : List K),
       List.Sorted (\less_than) L ->
-      (forall (k : K), Map.Avl.test.member k m = true -> (k \in L)%list) ->
+      (\forall (k : K), Map.Avl.test.member k m = true -> (k \in L)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
   intros K E lt O A plus zero M m L sL hL.
   lemma origin
-    : forall (k : &K) (b : &A),
+    : \forall (k : &K) (b : &A),
         ((k \product b)
           \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         b = annotation &zero k &m.
@@ -1370,7 +1370,7 @@ Proof.
     quod idem est.
   }
   lemma h1
-    : forall (k : &K) (a : &A) (b : &A),
+    : \forall (k : &K) (a : &A) (b : &A),
         ((k \product a) \in Map.Avl.convert.into.list &m)%list ->
         ((k \product b)
           \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
@@ -1381,10 +1381,10 @@ Proof.
     ipso (symm (accumulation.retrieval &zero &m k a &ca)).
   }
   lemma h2
-    : forall (k : &K) (a : &A),
+    : \forall (k : &K) (a : &A),
         ((k \product a) \in Map.Avl.convert.into.list &m)%list ->
-        (forall (w : &A),
-          ~ ((k \product w)
+        (\forall (w : &A),
+          \neg ((k \product w)
             \in \map (fun (j : &K) . (j \product (annotation &zero j &m)))
               &L)%list) ->
         a = &zero.
@@ -1402,11 +1402,11 @@ Proof.
     ex (&n (annotation &zero k &m) &mapped) quodlibet.
   }
   lemma h3
-    : forall (k : &K) (b : &A),
+    : \forall (k : &K) (b : &A),
         ((k \product b)
           \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
-        (forall (w : &A),
-          ~ ((k \product w) \in Map.Avl.convert.into.list &m)%list) ->
+        (\forall (w : &A),
+          \neg ((k \product w) \in Map.Avl.convert.into.list &m)%list) ->
         b = &zero.
   {
     intros k b cb n.
@@ -1428,7 +1428,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (plus : A -> A -> A) (zero : A),
       sum plus zero Map.Avl.empty = zero.
 Proof.
@@ -1438,7 +1438,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.values *)
 Theorem values
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Map.Avl K A),
       sum plus zero m = List.summation plus zero (fun (a : A) . a) (Map.Avl.values m).
@@ -1455,7 +1455,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.scaling *)
 Theorem scaling
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (times : A -> A -> A) (f : K -> A) (m : Map.Avl K A),
       sum plus zero (scale times f m)
@@ -1473,8 +1473,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.congruence *)
 Theorem congruence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
       Coincident zero m1 m2 -> sum plus zero m1 = sum plus zero m2.
 Proof.
@@ -1488,8 +1488,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.additivity *)
 Theorem additivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
       sum plus zero (add plus zero m1 m2) = plus (sum plus zero m1) (sum plus zero m2).
 Proof.
@@ -1498,7 +1498,7 @@ Proof.
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
   lemma in3
-    : forall (k : &K), Map.Avl.test.member k (add &plus &zero &m1 &m2) = true ->
+    : \forall (k : &K), Map.Avl.test.member k (add &plus &zero &m1 &m2) = true ->
         (k \in Map.Avl.keys.list (add &plus &zero &m1 &m2))%list.
   {
     intros k c.
@@ -1507,7 +1507,7 @@ Proof.
     ipso facto.
   }
   lemma pointwise
-    : forall (k : &K), (k \in Map.Avl.keys.list (add &plus &zero &m1 &m2))%list ->
+    : \forall (k : &K), (k \in Map.Avl.keys.list (add &plus &zero &m1 &m2))%list ->
         annotation &zero k (add &plus &zero &m1 &m2)
         = &plus (annotation &zero k &m1) (annotation &zero k &m2).
   {
@@ -1534,7 +1534,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.homogeneity *)
 Theorem homogeneity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (a : A)
       (m : Map.Avl K A),
@@ -1551,7 +1551,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.splitting *)
 Theorem splitting
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (p : K -> Bool)
       (m : Map.Avl K A),
@@ -1562,7 +1562,7 @@ Theorem splitting
 Proof.
   intros K E lt O A plus zero times one S p m.
   lemma point
-    : forall (q : Product &K &A),
+    : \forall (q : Product &K &A),
         (q \in Map.Avl.convert.into.list &m)%list ->
         \pi_2 q
         = &plus (&times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
@@ -1612,8 +1612,8 @@ Qed.
 (* Adding [w] at [u] adds [w], weighted by [f u], to the weighted sum. *)
 (* Map.Avl.Annotated.Law.sum.insertion *)
 Theorem insertion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (u : K) (w : A) (acc : Map.Avl K A),
       sum plus zero (scale times f (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))
       = plus (sum plus zero (scale times f acc)) (times (f u) w).
@@ -1622,7 +1622,7 @@ Proof.
   let proof sL
     := Map.Avl.Law.keys.list.order (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc).
   lemma inN
-    : forall (k : &K),
+    : \forall (k : &K),
         Map.Avl.test.member k
           (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
         = true ->
@@ -1642,7 +1642,7 @@ Proof.
     ipso facto.
   }
   lemma inacc
-    : forall (k : &K), Map.Avl.test.member k (scale &times &f &acc) = true ->
+    : \forall (k : &K), Map.Avl.test.member k (scale &times &f &acc) = true ->
         (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
@@ -1668,7 +1668,7 @@ Proof.
     ipso facto.
   }
   lemma point
-    : forall (k : &K),
+    : \forall (k : &K),
         (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list ->
         annotation &zero k
@@ -1694,7 +1694,7 @@ Proof.
       | _ r end.
       ipso &r.
   }
-  lemma ht : forall (k : &K), (&u == k) = true <-> k = &u.
+  lemma ht : \forall (k : &K), (&u == k) = true \Biconditional k = &u.
   {
     intro k.
     let proof r := Setoid.Decidable.reflection &u k.
@@ -1752,9 +1752,9 @@ Qed.
  *)
 (* Map.Avl.Annotated.Law.sum.weighting *)
 Theorem weighting
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
+      {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K' -> A) (h : K -> K') (g : K -> V -> A)
       (m : Map.Avl K V) (init : Map.Avl K' A),
@@ -1767,7 +1767,7 @@ Theorem weighting
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero times one S f h g m init.
   lemma general
-    : forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
         sum &plus &zero
           (scale &times &f
             (List.fold.left
@@ -1807,7 +1807,7 @@ Qed.
 (* Scaling every annotation by [one] leaves the sum unchanged. *)
 (* Map.Avl.Annotated.Law.sum.neutrality *)
 Local Lemma neutrality
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one}
       (m : Map.Avl K A),
@@ -1821,8 +1821,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.invariance *)
 Theorem invariance
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Avl K A),
       sum plus zero (push.forward plus zero h m) = sum plus zero m.
@@ -1851,9 +1851,9 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.multiplicativity *)
 Theorem multiplicativity
-  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
-      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K1 : \Universe} {E1 : Comparable K1} {lt1 : K1 -> K1 -> \Prop} {O1 : Ordered lt1} {K2 : \Universe}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> \Prop} {O2 : Ordered lt2} {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Avl K1 A)
       (m2 : Map.Avl K2 A),
@@ -1862,7 +1862,7 @@ Theorem multiplicativity
 Proof.
   intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S h m1 m2.
   lemma inner
-    : forall (a : &A),
+    : \forall (a : &A),
         List.summation &plus &zero
           (fun (p : Product &K2 &A) . &times &one (&times a (\pi_2 p)))
           (Map.Avl.convert.into.list &m2)
@@ -1870,7 +1870,7 @@ Proof.
   {
     intro a.
     lemma unit
-      : forall (p : Product &K2 &A), (p \in Map.Avl.convert.into.list &m2)%list ->
+      : \forall (p : Product &K2 &A), (p \in Map.Avl.convert.into.list &m2)%list ->
           &times &one (&times a (\pi_2 p))
           = (fun (q : Product &K2 &A) . &times a (\pi_2 q)) p.
     {
@@ -1889,7 +1889,7 @@ Proof.
     ipso facto.
   }
   lemma step
-    : forall (k1 : &K1) (a : &A) (acc : Map.Avl &K' &A),
+    : \forall (k1 : &K1) (a : &A) (acc : Map.Avl &K' &A),
         sum &plus &zero
           (accumulate &plus &zero (&h k1) (fun (_ : &K2) (b : &A) . &times a b) &m2 acc)
         = &plus (sum &plus &zero acc) (&times a (sum &plus &zero &m2)).
@@ -1909,7 +1909,7 @@ Proof.
     ipso facto.
   }
   lemma general
-    : forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
+    : \forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
         sum &plus &zero
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K1 &A) .
@@ -1967,9 +1967,9 @@ Module weighting. (* Map.Avl.Annotated.Law.sum.weighting *)
  *)
 (* Map.Avl.Annotated.Law.sum.weighting.convolution *)
 Theorem convolution
-  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
-      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K1 : \Universe} {E1 : Comparable K1} {lt1 : K1 -> K1 -> \Prop} {O1 : Ordered lt1} {K2 : \Universe}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> \Prop} {O2 : Ordered lt2} {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K' -> A) (h : K1 -> K2 -> K')
       (m1 : Map.Avl K1 A) (m2 : Map.Avl K2 A),
@@ -1985,7 +1985,7 @@ Theorem convolution
 Proof.
   intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S f h m1 m2.
   lemma general
-    : forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
+    : \forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
         sum &plus &zero
           (scale &times &f
             (List.fold.left
@@ -2057,12 +2057,12 @@ End weighting. (* Map.Avl.Annotated.Law.sum.weighting *)
  *)
 (* Map.Avl.Annotated.Law.sum.monotonicity *)
 Theorem monotonicity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> \Prop)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
       R zero zero ->
-      (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
-      (forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
+      (\forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
+      (\forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
       R (sum plus zero m1) (sum plus zero m2).
 Proof.
   intros K E lt O A plus zero M R m1 m2 base step h.
@@ -2070,7 +2070,7 @@ Proof.
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
   lemma pointwise
-    : forall (L : List &K),
+    : \forall (L : List &K),
         &R (List.summation &plus &zero (fun (k : &K) . annotation &zero k &m1) L)
           (List.summation &plus &zero (fun (k : &K) . annotation &zero k &m2) L).
   {
@@ -2098,17 +2098,17 @@ Qed.
  *)
 (* Map.Avl.Annotated.Law.sum.bound *)
 Theorem bound
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> \Prop)
       (m : Map.Avl K A) (k : K),
-      (forall (a : A), R a a) ->
-      (forall (a : A), R zero a) ->
-      (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
+      (\forall (a : A), R a a) ->
+      (\forall (a : A), R zero a) ->
+      (\forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
       R (annotation zero k m) (sum plus zero m).
 Proof.
   intros K E lt O A plus zero M R m k reflexive bottom step.
   lemma bounded
-    : forall (L : List &K), (&k \in L)%list ->
+    : \forall (L : List &K), (&k \in L)%list ->
         &R (annotation &zero &k &m)
           (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m) L).
   {
@@ -2136,7 +2136,7 @@ Proof.
         ipso &s.
   }
   lemma listed
-    : forall (j : &K), Map.Avl.test.member j &m = true ->
+    : \forall (j : &K), Map.Avl.test.member j &m = true ->
         (j \in Map.Avl.keys.list &m)%list.
   {
     intros j c.
@@ -2164,8 +2164,8 @@ Module mapping. (* Map.Avl.Annotated.Law.mapping *)
 
 (* Map.Avl.Annotated.Law.mapping.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
-      {B : Type} (zero : A) (zero' : B)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
+      {B : \Universe} (zero : A) (zero' : B)
       (g : A -> B) (k : K) (m : Map.Avl K A),
       g zero = zero' -> annotation zero' k (map g m) = g (annotation zero k m).
 Proof.
@@ -2179,8 +2179,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.mapping.congruence *)
 Theorem congruence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
-      {B : Type} (zero : A) (zero' : B)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
+      {B : \Universe} (zero : A) (zero' : B)
       (g : A -> B) (m1 : Map.Avl K A) (m2 : Map.Avl K A),
       g zero = zero' -> Coincident zero m1 m2 -> Coincident zero' (map g m1) (map g m2).
 Proof.
@@ -2195,8 +2195,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.mapping.homomorphism *)
 Theorem homomorphism
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
-      {B : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
+      {B : \Universe}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one}
       {plus' : B -> B -> B} {zero' : B} {times' : B -> B -> B} {one' : B}
@@ -2229,8 +2229,8 @@ Module forward. (* Map.Avl.Annotated.Law.pushing.forward *)
 
 (* Map.Avl.Annotated.Law.pushing.forward.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Avl K A) (u : K'),
       annotation zero u (push.forward plus zero h m)
@@ -2239,7 +2239,7 @@ Theorem specification
 Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S h m u.
   lemma point
-    : forall (p : Product &K &A), (p \in Map.Avl.convert.into.list &m)%list ->
+    : \forall (p : Product &K &A), (p \in Map.Avl.convert.into.list &m)%list ->
         Support.iverson &zero (\pi_2 p) ((&h (\pi_1 p)) == &u)
         = &times (Support.iverson &zero &one ((&h (\pi_1 p)) == &u))
             (\pi_2 p).
@@ -2295,8 +2295,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.pushing.forward.congruence *)
 Theorem congruence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (h : K -> K') (m1 : Map.Avl K A) (m2 : Map.Avl K A),
       Coincident zero m1 m2 ->
@@ -2311,10 +2311,10 @@ Qed.
 
 (* Map.Avl.Annotated.Law.pushing.forward.composition *)
 Theorem composition
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
-      {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop}
-      {O1 : Ordered lt1} {K2 : Type} {E2 : Comparable K2}
-      {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
+      {K1 : \Universe} {E1 : Comparable K1} {lt1 : K1 -> K1 -> \Prop}
+      {O1 : Ordered lt1} {K2 : \Universe} {E2 : Comparable K2}
+      {lt2 : K2 -> K2 -> \Prop} {O2 : Ordered lt2}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h1 : K -> K1) (h2 : K1 -> K2) (m : Map.Avl K A),
       Coincident zero
@@ -2354,21 +2354,21 @@ Qed.
 
 (* Map.Avl.Annotated.Law.pushing.forward.extensionality *)
 Theorem extensionality
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h1 : K -> K') (h2 : K -> K') (m : Map.Avl K A),
-      (forall (k : K), h1 k = h2 k \/ annotation zero k m = zero) ->
+      (\forall (k : K), h1 k = h2 k \Disjunction annotation zero k m = zero) ->
       Coincident zero (push.forward plus zero h1 m) (push.forward plus zero h2 m).
 Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S h1 h2 m h.
   simpl Coincident in |- *.
   intro u.
   lemma weights
-    : forall (k : &K),
+    : \forall (k : &K),
         Support.iverson &zero &one ((&h1 k) == &u)
         = Support.iverson &zero &one ((&h2 k) == &u)
-        \/ annotation &zero k &m = &zero.
+        \Disjunction annotation &zero k &m = &zero.
   {
     intro k.
     match (&h k) with | e | z end.
@@ -2394,20 +2394,20 @@ Qed.
  *)
 (* Map.Avl.Annotated.Law.pushing.forward.monotonicity *)
 Theorem monotonicity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (R : A -> A -> Prop) (h : K -> K')
+      {S : Semi.Ring plus zero times one} (R : A -> A -> \Prop) (h : K -> K')
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (u : K'),
       R zero zero ->
-      (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
-      (forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
+      (\forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
+      (\forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
       R (annotation zero u (push.forward plus zero h m1))
         (annotation zero u (push.forward plus zero h m2)).
 Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S R h m1 m2 u base step below.
   lemma weighted
-    : forall (k : &K),
+    : \forall (k : &K),
         &R
           (annotation &zero k
             (scale &times
@@ -2450,23 +2450,23 @@ Qed.
  *)
 (* Map.Avl.Annotated.Law.pushing.forward.inversion *)
 Theorem inversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K -> K') (g : K' -> K) (m : Map.Avl K A)
       (u : K'),
-      (forall (k : K), g (h k) = k \/ annotation zero k m = zero) ->
+      (\forall (k : K), g (h k) = k \Disjunction annotation zero k m = zero) ->
       annotation zero u (push.forward plus zero h m)
       = Support.iverson zero (annotation zero (g u) m) ((h (g u)) == u).
 Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S h g m u inverse.
   lemma weights
-    : forall (k : &K),
+    : \forall (k : &K),
         Support.iverson &zero &one ((&h k) == &u)
         = Support.iverson &zero
             (Support.iverson &zero &one ((&h (&g &u)) == &u))
             (k == (&g &u))
-        \/ annotation &zero k &m = &zero.
+        \Disjunction annotation &zero k &m = &zero.
   {
     intro k.
     match (&inverse &k) with | e | z end.
@@ -2508,7 +2508,7 @@ Proof.
     ipso facto.
   }
   lemma point
-    : forall (p : Product &K &A), (p \in Map.Avl.convert.into.list &m)%list ->
+    : \forall (p : Product &K &A), (p \in Map.Avl.convert.into.list &m)%list ->
         &times
           (Support.iverson &zero
             (Support.iverson &zero &one ((&h (&g &u)) == &u))
@@ -2587,9 +2587,9 @@ Module convolution. (* Map.Avl.Annotated.Law.convolution *)
 
 (* Map.Avl.Annotated.Law.convolution.specification *)
 Theorem specification
-  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
-      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K1 : \Universe} {E1 : Comparable K1} {lt1 : K1 -> K1 -> \Prop} {O1 : Ordered lt1} {K2 : \Universe}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> \Prop} {O2 : Ordered lt2} {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Avl K1 A)
       (m2 : Map.Avl K2 A) (u : K'),
@@ -2602,7 +2602,7 @@ Theorem specification
 Proof.
   intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S h m1 m2 u.
   lemma general
-    : forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
+    : \forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
         annotation &zero &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K1 &A) .
@@ -2663,7 +2663,7 @@ Proof.
     ipso (Identity.transitivity &g &z).
   }
   lemma cell
-    : forall (a1 : &A) (b2 : &A) (b : Bool),
+    : \forall (a1 : &A) (b2 : &A) (b : Bool),
         &times (&times (Support.iverson &zero &one b) a1) b2
         = Support.iverson &zero (&times a1 b2) b.
   {
@@ -2680,7 +2680,7 @@ Proof.
       ipso &z'.
   }
   lemma inner
-    : forall (k2 : &K2),
+    : \forall (k2 : &K2),
         annotation &zero &u (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
@@ -2699,7 +2699,7 @@ Proof.
     ipso facto.
   }
   lemma point
-    : forall (p2 : Product &K2 &A), (p2 \in Map.Avl.convert.into.list &m2)%list ->
+    : \forall (p2 : Product &K2 &A), (p2 \in Map.Avl.convert.into.list &m2)%list ->
         &times
           (annotation &zero &u
             (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p2)) &m1))
@@ -2722,7 +2722,7 @@ Proof.
           (Map.Avl.convert.into.list &m1))
       in |- *.
     lemma each
-      : forall (p1 : Product &K1 &A), (p1 \in Map.Avl.convert.into.list &m1)%list ->
+      : \forall (p1 : Product &K1 &A), (p1 \in Map.Avl.convert.into.list &m1)%list ->
           &times
             (&times
               (Support.iverson &zero &one
@@ -2786,10 +2786,10 @@ Qed.
 
 (* Map.Avl.Annotated.Law.convolution.congruence *)
 Theorem congruence
-  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop}
-      {O1 : Ordered lt1} {K2 : Type} {E2 : Comparable K2}
-      {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
-      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+  : \forall {K1 : \Universe} {E1 : Comparable K1} {lt1 : K1 -> K1 -> \Prop}
+      {O1 : Ordered lt1} {K2 : \Universe} {E2 : Comparable K2}
+      {lt2 : K2 -> K2 -> \Prop} {O2 : Ordered lt2} {A : \Universe}
+      {K' : \Universe} {E' : Comparable K'} {lt' : K' -> K' -> \Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Avl K1 A)
       (m1' : Map.Avl K1 A) (m2 : Map.Avl K2 A) (m2' : Map.Avl K2 A),
@@ -2805,7 +2805,7 @@ Proof.
     (convolution.specification (one := &one) &h &m1' &m2' &u)
     in |- *.
   lemma same
-    : forall (p : Product &K2 &A), (p \in Map.Avl.convert.into.list &m2')%list ->
+    : \forall (p : Product &K2 &A), (p \in Map.Avl.convert.into.list &m2')%list ->
         &times
           (annotation &zero &u
             (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1))
@@ -2876,13 +2876,13 @@ Module normalization. (* Map.Avl.Annotated.Law.normalization *)
  *)
 (* Map.Avl.Annotated.Law.normalization.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) (k : K) (v : A),
       ((k \product v)
         \in List.filter (fun (p : Product K A) . Support.test zero (\pi_2 p))
           (Map.Avl.convert.into.list m))%list
-      <-> annotation zero k m = v /\ Support.test zero v = true.
+      \Biconditional annotation zero k m = v \Conjunction Support.test zero v = true.
 Proof.
   intros K E lt O A D zero m k v.
   let proof f
@@ -2917,9 +2917,9 @@ Proof.
       leibniz &z in &g.
       lemma both
         : ((&k \product &v) \in Map.Avl.convert.into.list &m)%list
-          /\ (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
-              (&k \product &v)
-              = true.
+          \Conjunction (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
+                        (&k \product &v)
+                        = true.
       {
         let proof facto
           := (modus aequans (Map.Avl.Law.conversion.retrieval &k &v &m), &g) \conj &t.
@@ -2930,8 +2930,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.normalization.presence *)
 Theorem presence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) (k : K),
       Support.test zero (annotation zero k m) = true ->
       Map.Avl.find k (normalize zero m) = Some (annotation zero k m).
@@ -2957,21 +2957,21 @@ Qed.
 
 (* Map.Avl.Annotated.Law.normalization.absence *)
 Theorem absence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) (k : K),
       Support.test zero (annotation zero k m) = false ->
       Map.Avl.find k (normalize zero m) = None.
 Proof.
   intros K E lt O A D zero m k t.
   lemma none
-    : forall (v : &A),
-        ~ ((&k \product v)
+    : \forall (v : &A),
+        \neg ((&k \product v)
           \in List.filter (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
             (Map.Avl.convert.into.list &m))%list.
   {
     intro v.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro c.
     match (modus aequans (normalization.membership &zero &m &k v), &c) with | a tv end.
     leibniz &a, &tv in &t.
@@ -2989,8 +2989,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.normalization.coincidence *)
 Theorem coincidence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A),
       Coincident zero (normalize zero m) m.
 Proof.
@@ -3011,8 +3011,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.normalization.support *)
 Theorem support
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) (k : K),
       Map.Avl.test.member k (normalize zero m) = Support.test zero (annotation zero k m).
 Proof.
@@ -3028,18 +3028,18 @@ Qed.
 
 (* Map.Avl.Annotated.Law.normalization.canonicity *)
 Theorem canonicity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
       Coincident zero m1 m2 -> normalize zero m1 = normalize zero m2.
 Proof.
   intros K E lt O A D zero m1 m2 h.
   simpl Coincident in &h.
   lemma same
-    : forall (p : Product &K &A),
+    : \forall (p : Product &K &A),
         (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Avl.convert.into.list &m1))%list
-        <-> (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
+        \Biconditional (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
               (Map.Avl.convert.into.list &m2))%list.
   {
     intro p.
@@ -3083,8 +3083,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.normalization.idempotence *)
 Theorem idempotence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A),
       normalize zero (normalize zero m) = normalize zero m.
 Proof.
@@ -3100,7 +3100,7 @@ Module coincidence. (* Map.Avl.Annotated.Law.coincidence *)
 
 (* Map.Avl.Annotated.Law.coincidence.reflexivity *)
 Theorem reflexivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (zero : A)
       (m : Map.Avl K A),
       Coincident zero m m.
@@ -3113,7 +3113,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.coincidence.symmetry *)
 Theorem symmetry
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
       Coincident zero m1 m2 -> Coincident zero m2 m1.
@@ -3126,7 +3126,7 @@ Qed.
 
 (* Map.Avl.Annotated.Law.coincidence.transitivity *)
 Theorem transitivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (m3 : Map.Avl K A),
       Coincident zero m1 m2 -> Coincident zero m2 m3 -> Coincident zero m1 m3.
@@ -3139,10 +3139,10 @@ Qed.
 
 (* Map.Avl.Annotated.Law.coincidence.reflection *)
 Theorem reflection
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {A : Type} {D : Comparable A} (zero : A)
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {A : \Universe} {D : Comparable A} (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      test.coincident zero m1 m2 = true <-> Coincident zero m1 m2.
+      test.coincident zero m1 m2 = true \Biconditional Coincident zero m1 m2.
 Proof.
   intros K E lt O A D zero m1 m2.
   simpl test.coincident in |- *.
@@ -3198,10 +3198,10 @@ End Avl. (* Map.Avl *)
 End Map. (* Map *)
 
 Instance Map_Avl_Annotated_Coincident_equivalence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (zero : A),
       Equivalence (@Map.Avl.Annotated.Coincident K E lt O A zero) :=
-  fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type} (zero : A) .
+  fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe} (zero : A) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Annotated.Law.coincidence.reflexivity zero |}
       ; Equivalence.symmetry :=

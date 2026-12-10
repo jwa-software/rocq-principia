@@ -19,7 +19,7 @@ Module Identity. (* Identity *)
  * something will exist only when that something is [x].
  *)
 (* Identity.T *)
-Inductive T (A : Type) (x : A) : A -> Prop :=
+Inductive T (A : \Universe) (x : A) : A -> \Prop :=
   | introduction : T A x x.
 
 Arguments Identity.T            {A} x _.
@@ -50,11 +50,11 @@ Notation "'(=)'" := Identity (only parsing)
  *)
 (* Identity.induction *)
 Theorem induction
-  : forall {A : Type} (x : A) (P : A -> Prop), P x ->
-    forall (y : A), x = y -> P y.
+  : \forall {A : \Universe} (x : A) (P : A -> \Prop), P x ->
+    \forall (y : A), x = y -> P y.
 Proof.
   (* The context gains [A], [x], [P] and [p]:
-   * [|- forall (y : A), x = y -> P y]
+   * [|- \forall (y : A), x = y -> P y]
    *)
   intros A x P p.
   (* The context gains [y] and [e]: [|- P y] *)
@@ -72,7 +72,7 @@ Defined.
 (* Every term equals itself: the reflexivity law of [=]. *)
 (* Identity.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} (x : A), x = x.
+  : \forall {A : \Universe} (x : A), x = x.
 Proof.
   intros A x.
   ipso (Identity.introduction x).
@@ -80,7 +80,7 @@ Defined.
 
 (* Identity.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {x : A} {y : A}, x = y -> y = x.
+  : \forall {A : \Universe} {x : A} {y : A}, x = y -> y = x.
 Proof.
   intros A x y e.
   match e with end.
@@ -89,7 +89,7 @@ Defined.
 
 (* Identity.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {x : A} {y : A} {z : A}, x = y -> y = z -> x = z.
+  : \forall {A : \Universe} {x : A} {y : A} {z : A}, x = y -> y = z -> x = z.
 Proof.
   intros A x y z e1 e2.
   match e2 with end.
@@ -98,7 +98,7 @@ Defined.
 
 (* Identity.congruence *)
 Theorem congruence
-  : forall {A : Type} {B : Type} {x : A} {y : A} (f : A -> B), x = y -> f x = f y.
+  : \forall {A : \Universe} {B : \Universe} {x : A} {y : A} (f : A -> B), x = y -> f x = f y.
 Proof.
   intros A B x y f e.
   match e with end.
@@ -110,7 +110,7 @@ Defined.
  *)
 (* Identity.Leibniz *)
 Theorem Leibniz
-  : forall {A : Type} {x : A} {y : A} (P : A -> Prop), x = y -> P x -> P y.
+  : \forall {A : \Universe} {x : A} {y : A} (P : A -> \Prop), x = y -> P x -> P y.
 Proof.
   intros A x y P e p.
   match e with end.
@@ -119,19 +119,19 @@ Defined.
 
 Module Hedberg. (* Identity.Hedberg *)
 
-(* [forall {A : Type},
- *    (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
- *    forall (x : A) (y : A), x = y -> x = y]
+(* [\forall {A : \Universe},
+ *    (\forall (x : A) (y : A), x = y \Disjunction \neg (x = y)) ->
+ *    \forall (x : A) (y : A), x = y -> x = y]
  *)
 (* Identity.Hedberg.decided *)
 Local Definition decided
   :=
-  fun {A : Type}
-    (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+  fun {A : \Universe}
+    (decide : \forall (x : A) (y : A), x = y \Disjunction \neg (x = y))
     (x : A) (y : A) (e : x = y) .
     match decide x y with
     | l \disj _ => l
-    | _ \disj r => let falsum: Falsum := (r e) in Falsum.Law.elimination (x = y) falsum
+    | _ \disj r => let falsum: \Falsum := (r e) in Falsum.Law.elimination (x = y) falsum
     end.
 
 End Hedberg. (* Identity.Hedberg *)
@@ -140,7 +140,7 @@ Module Law. (* Identity.Law *)
 
 (* Identity.Law.cancellation *)
 Local Theorem cancellation
-  : forall {A : Type} {x : A} {y : A} (r : x = y),
+  : \forall {A : \Universe} {x : A} {y : A} (r : x = y),
       transitivity (symmetry r) r = reflexivity y.
 Proof.
   intros A x y r.
@@ -181,8 +181,8 @@ Module Hedberg. (* Identity.Law.Hedberg *)
 
 (* Identity.Law.Hedberg.constancy *)
 Local Theorem constancy
-  : forall {A : Type}
-      (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+  : \forall {A : \Universe}
+      (decide : \forall (x : A) (y : A), x = y \Disjunction \neg (x = y))
       (x : A) (y : A) (p : x = y) (q : x = y),
       Hedberg.decided decide x y p = Hedberg.decided decide x y q.
 Proof.
@@ -190,15 +190,15 @@ Proof.
   simpl Hedberg.decided in |- *.
   match (decide x y) with | r | n end.
   - quod idem est.
-  - simpl (~ _) in n.
+  - simpl (\neg _) in n.
     let proof falso := n p.
     ex falso quodlibet.
 Qed.
 
 (* Identity.Law.Hedberg.retraction *)
 Local Theorem retraction
-  : forall {A : Type}
-      (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+  : \forall {A : \Universe}
+      (decide : \forall (x : A) (y : A), x = y \Disjunction \neg (x = y))
       (x : A) (y : A) (e : x = y),
       transitivity
         (symmetry (Hedberg.decided decide x x (reflexivity x)))
@@ -212,9 +212,9 @@ Qed.
 
 (* Identity.Law.Hedberg.uniqueness *)
 Theorem uniqueness
-  : forall {A : Type},
-      (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
-      forall (x : A) (y : A) (p : x = y) (q : x = y), p = q.
+  : \forall {A : \Universe},
+      (\forall (x : A) (y : A), x = y \Disjunction \neg (x = y)) ->
+      \forall (x : A) (y : A) (p : x = y) (q : x = y), p = q.
 Proof.
   intros A decide x y p q.
 

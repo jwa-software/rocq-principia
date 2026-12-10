@@ -12,7 +12,7 @@ Module Comparable. (* Comparable *)
  * equivalence is [=], so that [a == b] answers [true] exactly on equal values.
  *)
 (* Comparable.T *)
-(* [Type -> Type] *)
+(* [\Universe -> \Universe] *)
 Abbreviation T A := (Setoid.Decidable (@Identity A)).
 
 Abbreviation Comparable A := (T A).
@@ -26,8 +26,8 @@ Module equality. (* Comparable.Law.equality *)
  *)
 (* Comparable.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (a : A) (b : A),
-      (a == b) = true <-> a = b.
+  : \forall {A : \Universe} {C : Comparable A} (a : A) (b : A),
+      (a == b) = true \Biconditional a = b.
 Proof.
   intros A C a b.
   ipso (Setoid.Decidable.reflection &a &b).
@@ -36,9 +36,9 @@ Qed.
 (* An injective [f] keeps the answer of [==]. *)
 (* Comparable.Law.equality.injection *)
 Theorem injection
-  : forall {A : Type} {CA : Comparable A} {B : Type} {CB : Comparable B} (f : A -> B),
-      (forall (a : A) (b : A), f a = f b -> a = b) ->
-      forall (a : A) (b : A), (a == b) = (f a == f b).
+  : \forall {A : \Universe} {CA : Comparable A} {B : \Universe} {CB : Comparable B} (f : A -> B),
+      (\forall (a : A) (b : A), f a = f b -> a = b) ->
+      \forall (a : A) (b : A), (a == b) = (f a == f b).
 Proof.
   intros A CA B CB f h a b.
   match (&a == &b) with | true | false end |- c.

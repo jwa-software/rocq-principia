@@ -16,14 +16,14 @@ Local Unset Elimination Schemes.
 Module Sejunction. (* Sejunction *)
 
 (* Sejunction is exclusive disjunction: one side holds and the other does
- * not. [Theorem t : Verum _\/_ Verum.] is accepted and [Proof.] opens, but no
- * step reaches [Qed.]: either ctor demands [~ Verum], and no term has that
+ * not. [Theorem t : \Verum \Sejunction \Verum.] is accepted and [Proof.] opens, but no
+ * step reaches [Qed.]: either ctor demands [\neg \Verum], and no term has that
  * type. Being writable does not make a statement provable.
  *)
 (* Sejunction.T *)
-Inductive T (A : Prop) (B : Prop) : Prop :=
-  | introduction_left  : A -> ~ B -> T A B
-  | introduction_right : ~ A -> B -> T A B.
+Inductive T (A : \Prop) (B : \Prop) : \Prop :=
+  | introduction_left  : A -> \neg B -> T A B
+  | introduction_right : \neg A -> B -> T A B.
 
 Arguments Sejunction.introduction_left  {A} {B} a  nb.
 Arguments Sejunction.introduction_right {A} {B} na b.
@@ -37,8 +37,8 @@ Notation "A _\/_ B" := (Sejunction A B)
 Notation "A \Sejunction B" := (Sejunction A B) (only parsing)
   : principia_type_scope.
 
-(* [a \sej nb] : [A _\/_ B] from [a : A] and [nb : ~ B], and [na \sej b] from
- * [na : ~ A] and [b : B]: the types of the two decide the side.
+(* [a \sej nb] : [A \Sejunction B] from [a : A] and [nb : \neg B], and [na \sej b] from
+ * [na : \neg A] and [b : B]: the types of the two decide the side.
  *)
 Notation "a \sej b"
     := (ltac2:(Control.once_plus
@@ -58,14 +58,14 @@ Module Law. (* Sejunction.Law *)
 
 (* Sejunction.Law.commutativity *)
 Theorem commutativity
-  : forall {A : Prop} {B : Prop}, A _\/_ B -> B _\/_ A.
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> B \Sejunction A.
 Proof.
   intros A B.
   intro h.
   (* [Sejunction] has two ctors with two fields each,
    * so [h] gives two same goals with different contexts:
-   * - one with [a : A]    and [nb : ~ B],
-   * - one with [na : ~ A] and [b : B].
+   * - one with [a : A]    and [nb : \neg B],
+   * - one with [na : \neg A] and [b : B].
    *)
   match h with | a nb | na b end.
   - ipso (nb \sej a).
@@ -81,7 +81,7 @@ Module into. (* Sejunction.Law.decomposition.into *)
  *)
 (* Sejunction.Law.decomposition.into.abjunction *)
 Theorem abjunction
-  : forall (A : Prop) (B : Prop), A _\/_ B <-> (A -/> B) \/ (B -/> A).
+  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Abjunction B) \Disjunction (B \Abjunction A).
 Proof.
   intros A B.
   divide et impera.
@@ -106,40 +106,40 @@ End decomposition. (* Sejunction.Law.decomposition *)
  *)
 (* Sejunction.Law.specification *)
 Theorem specification
-  : forall (A : Prop) (B : Prop), A _\/_ B <-> (A \/ B) /\ ~ (A /\ B).
+  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction \neg (A \Conjunction B).
 Proof.
   intros A B.
   divide et impera.
   - intro h.
     match h with | a nb | na b end; divide et impera.
     + ipso (a \disj _).
-    + simpl (~ _) in nb |- *.
+    + simpl (\neg _) in nb |- *.
       intro ab.
       match ab with | _ b end.
       ipso (nb b).
     + ipso (_ \disj b).
-    + simpl (~ _) in na |- *.
+    + simpl (\neg _) in na |- *.
       intro ab.
       match ab with | a _ end.
       ipso (na a).
   - intro h.
     match h with | ab nab end.
-    simpl (~ _) in nab.
+    simpl (\neg _) in nab.
     match ab with | a | b end.
     + let proof nb
-        : ~ B
+        : \neg B
         := fun (b : B) . nab (a \conj b).
       ipso (a \sej nb).
     + let proof na
-        : ~ A
+        : \neg A
         := fun (a : A) . nab (a \conj b).
       ipso (na \sej b).
 Qed.
 
 (* Sejunction.Law.congruence *)
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
-      (A1 <-> A2) -> (B1 <-> B2) -> (A1 _\/_ B1 <-> A2 _\/_ B2).
+  : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
+      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Sejunction B1 \Biconditional A2 \Sejunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro ea.
@@ -149,20 +149,20 @@ Proof.
   divide et impera; intro h.
   - match h with | a1 nb1 | na1 b1 end.
     + let proof nb2
-        : ~ B2
+        : \neg B2
         := fun (b2 : B2) . nb1 (b21 b2).
       ipso ((a12 a1) \sej nb2).
     + let proof na2
-        : ~ A2
+        : \neg A2
         := fun (a2 : A2) . na1 (a21 a2).
       ipso (na2 \sej (b12 b1)).
   - match h with | a2 nb2 | na2 b2 end.
     + let proof nb1
-        : ~ B1
+        : \neg B1
         := fun (b1 : B1) . nb2 (b12 b1).
       ipso ((a21 a2) \sej nb1).
     + let proof na1
-        : ~ A1
+        : \neg A1
         := fun (a1 : A1) . na2 (a12 a1).
       ipso (na1 \sej (b21 b2)).
 Qed.
@@ -174,7 +174,7 @@ Module to. (* Sejunction.Law.weakening.to *)
 (* A sejunction is a disjunction that has forgotten which side fails. *)
 (* Sejunction.Law.weakening.to.disjunction *)
 Theorem disjunction
-  : forall {A : Prop} {B : Prop}, A _\/_ B -> A \/ B.
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> A \Disjunction B.
 Proof.
   intros A B.
   intro h.
@@ -196,11 +196,11 @@ Module exclusion. (* Sejunction.Law.exclusion *)
 
 (* Sejunction.Law.exclusion.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop}, A _\/_ B -> ~ (A /\ B).
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> \neg (A \Conjunction B).
 Proof.
   intros A B.
   intro h.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro ab.
   match ab with | a b end.
   match h  with | _ nb | na _ end.
@@ -210,19 +210,19 @@ Qed.
 
 (* Sejunction.Law.exclusion.biconditional *)
 Theorem biconditional
-  : forall {A : Prop} {B : Prop}, A _\/_ B -> ~ (A <-> B).
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> \neg (A \Biconditional B).
 Proof.
   intros A B.
   intro h.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   match e with | ab ba end.
   match h with | a nb | na b end.
-  - simpl (~ _) in nb.
+  - simpl (\neg _) in nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - simpl (~ _) in na.
+  - simpl (\neg _) in na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.
@@ -242,7 +242,7 @@ Abbreviation Sejunction := Sejunction.T.
 Export (notations) Sejunction.
 
 (* The same incompatibility read from the biconditional's side belongs to
- * [Biconditional], but it can be stated only here, where [_\/_] is known. A
+ * [Biconditional], but it can be stated only here, where [\Sejunction] is known. A
  * second module of that name carries it, and a file that imports this one
  * reads [Biconditional.Law.exclusion.sejunction].
  *)
@@ -254,19 +254,19 @@ Module exclusion. (* Biconditional.Law.exclusion *)
 
 (* Biconditional.Law.exclusion.sejunction *)
 Theorem sejunction
-  : forall {A : Prop} {B : Prop}, (A <-> B) -> ~ (A _\/_ B).
+  : \forall {A : \Prop} {B : \Prop}, (A \Biconditional B) -> \neg (A \Sejunction B).
 Proof.
   intros A B.
   intro e.
   match e with | ab ba end.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   match h with | a nb | na b end.
-  - simpl (~ _) in nb.
+  - simpl (\neg _) in nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - simpl (~ _) in na.
+  - simpl (\neg _) in na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.

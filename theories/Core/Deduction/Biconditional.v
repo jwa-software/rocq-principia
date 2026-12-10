@@ -11,7 +11,7 @@ Local Unset Elimination Schemes.
 Module Biconditional. (* Biconditional *)
 
 (* Biconditional.T *)
-Inductive T (P : Prop) (Q : Prop) : Prop :=
+Inductive T (P : \Prop) (Q : \Prop) : \Prop :=
   | introduction : (P -> Q) -> (Q -> P) -> T P Q.
 
 Arguments Biconditional.introduction {P} {Q} forward backward.
@@ -25,14 +25,14 @@ Notation "P <-> Q" := (Biconditional P Q)
 Notation "P \Biconditional Q" := (Biconditional P Q) (only parsing)
   : principia_type_scope.
 
-(* [f \iff g] : [P <-> Q], from [f : P -> Q] and [g : Q -> P]. *)
+(* [f \iff g] : [P \Biconditional Q], from [f : P -> Q] and [g : Q -> P]. *)
 Notation "f \iff g" := (Biconditional.introduction f g)
   : principia_type_scope.
 
 Module Law. (* Biconditional.Law *)
 
 (* Biconditional.Law.reflexivity *)
-Theorem reflexivity : forall (P : Prop), P <-> P.
+Theorem reflexivity : \forall (P : \Prop), P \Biconditional P.
 Proof.
   intro P.
   divide et impera; intro p; ipso p.
@@ -40,7 +40,7 @@ Qed.
 
 (* Biconditional.Law.symmetry *)
 Theorem symmetry
-  : forall {P : Prop} {Q : Prop}, (P <-> Q) -> (Q <-> P).
+  : \forall {P : \Prop} {Q : \Prop}, (P \Biconditional Q) -> (Q \Biconditional P).
 Proof.
   intros P Q.
   intro h.
@@ -50,8 +50,8 @@ Qed.
 
 (* Biconditional.Law.transitivity *)
 Theorem transitivity
-  : forall {P : Prop} {Q : Prop} {R : Prop},
-      (P <-> Q) -> (Q <-> R) -> (P <-> R).
+  : \forall {P : \Prop} {Q : \Prop} {R : \Prop},
+      (P \Biconditional Q) -> (Q \Biconditional R) -> (P \Biconditional R).
 Proof.
   intros P Q R.
   intro hpq.
@@ -73,7 +73,7 @@ Module forward. (* Biconditional.Law.forward *)
 
 (* Biconditional.Law.forward.elimination *)
 Theorem elimination
-  : forall {P : Prop} {Q : Prop}, (P <-> Q) -> P -> Q.
+  : \forall {P : \Prop} {Q : \Prop}, (P \Biconditional Q) -> P -> Q.
 Proof.
   intros P Q.
   intro e.
@@ -87,7 +87,7 @@ Module backward. (* Biconditional.Law.backward *)
 
 (* Biconditional.Law.backward.elimination *)
 Theorem elimination
-  : forall {P : Prop} {Q : Prop}, (P <-> Q) -> Q -> P.
+  : \forall {P : \Prop} {Q : \Prop}, (P \Biconditional Q) -> Q -> P.
 Proof.
   intros P Q.
   intro e.
@@ -99,8 +99,8 @@ End backward. (* Biconditional.Law.backward *)
 
 (* Biconditional.Law.congruence *)
 Theorem congruence
-  : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
-      (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 <-> Q1) <-> (P2 <-> Q2)).
+  : \forall {P1 : \Prop} {P2 : \Prop} {Q1 : \Prop} {Q2 : \Prop},
+      (P1 \Biconditional P2) -> (Q1 \Biconditional Q2) -> ((P1 \Biconditional Q1) \Biconditional (P2 \Biconditional Q2)).
 Proof.
   intros P1 P2 Q1 Q2.
   intro a.
@@ -151,7 +151,7 @@ Abbreviation Biconditional := Biconditional.T.
 Export (notations) Biconditional.
 
 (* The congruence of [->] belongs to [Conditional], but its statement needs
- * [<->], so it can be stated only here. A second module of that name
+ * [\Biconditional], so it can be stated only here. A second module of that name
  * carries it, and a file that imports this one reads
  * [Conditional.Law.congruence].
  *)
@@ -161,8 +161,8 @@ Module Law. (* Conditional.Law *)
 
 (* Conditional.Law.congruence *)
 Theorem congruence
-  : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
-      (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 -> Q1) <-> (P2 -> Q2)).
+  : \forall {P1 : \Prop} {P2 : \Prop} {Q1 : \Prop} {Q2 : \Prop},
+      (P1 \Biconditional P2) -> (Q1 \Biconditional Q2) -> ((P1 -> Q1) \Biconditional (P2 -> Q2)).
 Proof.
   intros P1 P2 Q1 Q2.
   intro a.

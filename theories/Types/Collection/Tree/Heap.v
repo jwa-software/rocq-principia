@@ -34,7 +34,7 @@ Module Heap. (* Tree.Heap *)
  * its rank.
  *)
 (* Tree.Heap.T *)
-Inductive T (A : Type) : Type :=
+Inductive T (A : \Universe) : \Universe :=
   | Leaf : T A
   | Node : T A -> A -> T A -> Nat0.Fast -> T A.
 
@@ -49,14 +49,14 @@ Local Open Scope principia_list_scope.
 (* The eliminator that [match ... per] takes, written out. *)
 (* Tree.Heap.induction *)
 Definition induction
-  : forall (A : Type) (P : Heap A -> Prop),
+  : \forall (A : \Universe) (P : Heap A -> \Prop),
       P Leaf ->
-      (forall (l : Heap A), P l ->
-        forall (a : A) (r : Heap A), P r -> forall (k : Nat0.Fast), P (Node l a r k)) ->
-      (forall (h : Heap A), P h)
-  := fun (A : Type) (P : Heap A -> Prop) (base : P Leaf)
-      (step : forall (l : Heap A), P l ->
-        forall (a : A) (r : Heap A), P r -> forall (k : Nat0.Fast), P (Node l a r k)) .
+      (\forall (l : Heap A), P l ->
+        \forall (a : A) (r : Heap A), P r -> \forall (k : Nat0.Fast), P (Node l a r k)) ->
+      (\forall (h : Heap A), P h)
+  := fun (A : \Universe) (P : Heap A -> \Prop) (base : P Leaf)
+      (step : \forall (l : Heap A), P l ->
+        \forall (a : A) (r : Heap A), P r -> \forall (k : Nat0.Fast), P (Node l a r k)) .
       fix go (h : Heap A) : P h :=
         match h with
         | Leaf         => base
@@ -65,8 +65,8 @@ Definition induction
 
 (* The stored rank, read in one step; a leaf has rank zero. *)
 (* Tree.Heap.rank *)
-(* [forall {A : Type}, Heap A -> Nat0.Fast] *)
-Definition rank := fun {A : Type} (h : Heap A) .
+(* [\forall {A : \Universe}, Heap A -> Nat0.Fast] *)
+Definition rank := fun {A : \Universe} (h : Heap A) .
   match h with
   | Tree.Heap.Leaf         => Nat0.Fast.Zero
   | Tree.Heap.Node _ _ _ k => k
@@ -74,8 +74,8 @@ Definition rank := fun {A : Type} (h : Heap A) .
 
 (* A node over [l] and [r] that puts the subtree of higher rank on the left. *)
 (* Tree.Heap.node *)
-(* [forall {A : Type}, Heap A -> A -> Heap A -> Heap A] *)
-Definition node := fun {A : Type} (l : Heap A) (a : A) (r : Heap A) .
+(* [\forall {A : \Universe}, Heap A -> A -> Heap A -> Heap A] *)
+Definition node := fun {A : \Universe} (l : Heap A) (a : A) (r : Heap A) .
   match ((rank l) <=> (rank r)) with
   | Comparison.Less    => Tree.Heap.Node r a l (++ rank l)
   | Comparison.Equal   => Tree.Heap.Node l a r (++ rank r)
@@ -84,8 +84,8 @@ Definition node := fun {A : Type} (l : Heap A) (a : A) (r : Heap A) .
 
 (* The element at the root, and [None] on a leaf. *)
 (* Tree.Heap.top *)
-(* [forall {A : Type}, Heap A -> Option A] *)
-Definition top := fun {A : Type} (h : Heap A) .
+(* [\forall {A : \Universe}, Heap A -> Option A] *)
+Definition top := fun {A : \Universe} (h : Heap A) .
   match h with
   | Tree.Heap.Leaf         => None
   | Tree.Heap.Node _ a _ _ => Some a
@@ -99,8 +99,8 @@ Module into. (* Tree.Heap.convert.into *)
  * then the right subtree.
  *)
 (* Tree.Heap.convert.into.list *)
-(* [forall {A : Type}, Heap A -> List A] *)
-Fixpoint list {A : Type} (h : Heap A) : List A :=
+(* [\forall {A : \Universe}, Heap A -> List A] *)
+Fixpoint list {A : \Universe} (h : Heap A) : List A :=
   match h with
   | Leaf         => []
   | Node l a r _ => list l ++ a :: list r
@@ -112,43 +112,43 @@ End convert. (* Tree.Heap.convert *)
 
 (* [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.Contains *)
-(* [forall {A : Type}, A -> Heap A -> Prop] *)
-Definition Contains := fun {A : Type} (a : A) (h : Heap A) .
+(* [\forall {A : \Universe}, A -> Heap A -> \Prop] *)
+Definition Contains := fun {A : \Universe} (a : A) (h : Heap A) .
   List.Contains a (convert.into.list h).
 
 (* Tree.Heap.All *)
-(* [forall {A : Type}, (A -> Prop) -> Heap A -> Prop] *)
-Fixpoint All {A : Type} (P : A -> Prop) (h : Heap A) : Prop :=
+(* [\forall {A : \Universe}, (A -> \Prop) -> Heap A -> \Prop] *)
+Fixpoint All {A : \Universe} (P : A -> \Prop) (h : Heap A) : \Prop :=
   match h with
-  | Leaf         => Verum
-  | Node l a r _ => All P l /\ P a /\ All P r
+  | Leaf         => \Verum
+  | Node l a r _ => All P l \Conjunction P a \Conjunction All P r
   end.
 
 (* The leftist property: each stored rank is one above the right subtree's,
  * and no right subtree has a higher rank than its left sibling.
  *)
 (* Tree.Heap.Ranked *)
-(* [forall {A : Type}, Heap A -> Prop] *)
-Fixpoint Ranked {A : Type} (h : Heap A) : Prop :=
+(* [\forall {A : \Universe}, Heap A -> \Prop] *)
+Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
   match h with
-  | Leaf         => Verum
-  | Node l _ r k => k = (++ rank r) /\ rank r <= rank l /\ Ranked l /\ Ranked r
+  | Leaf         => \Verum
+  | Node l _ r k => k = (++ rank r) \Conjunction rank r <= rank l \Conjunction Ranked l \Conjunction Ranked r
   end.
 
 Module test. (* Tree.Heap.test *)
 
 (* Whether [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.test.member *)
-(* [forall {A : Type} {C : Comparable A}, A -> Heap A -> Bool] *)
-Definition member := fun {A : Type} {C : Comparable A} (a : A) (h : Heap A) .
+(* [\forall {A : \Universe} {C : Comparable A}, A -> Heap A -> Bool] *)
+Definition member := fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A) .
   List.test.member a (convert.into.list h).
 
 End test. (* Tree.Heap.test *)
 
 (* A heap walks as the list of its elements as the tree holds them. *)
 Instance Tree_Heap_iterable
-  : forall {A : Type}, Iterable (Heap A) A :=
-  fun (A : Type) .
+  : \forall {A : \Universe}, Iterable (Heap A) A :=
+  fun (A : \Universe) .
     ({| Iterable.State := List A
       ; Iterable.seed := fun (h : Heap A) . convert.into.list h
       ; Iterable.iterator :=
@@ -162,8 +162,8 @@ Module all. (* Tree.Heap.Law.quantification.all *)
 
 (* Tree.Heap.Law.quantification.all.monotonicity *)
 Theorem monotonicity
-  : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {h : Heap A},
-      (forall (a : A), P a -> Q a) -> All P h -> All Q h.
+  : \forall {A : \Universe} {P : A -> \Prop} {Q : A -> \Prop} {h : Heap A},
+      (\forall (a : A), P a -> Q a) -> All P h -> All Q h.
 Proof.
   intros A P Q h weaker.
   match &h with | Leaf | Node (l by IHl) a (r by IHr) k end per Tree.Heap.induction.
@@ -184,7 +184,7 @@ Module conversion. (* Tree.Heap.Law.conversion *)
 
 (* Tree.Heap.Law.conversion.counting *)
 Theorem counting
-  : forall {A : Type} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A) (k : Nat0.Fast),
+  : \forall {A : \Universe} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A) (k : Nat0.Fast),
       List.count p (convert.into.list (Node l a r k))
       = List.count p (convert.into.list l)
         + (List.count p (a :: []) + List.count p (convert.into.list r)).
@@ -208,8 +208,8 @@ Module membership. (* Tree.Heap.Law.membership *)
 
 (* Tree.Heap.Law.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (a : A) (h : Heap A),
-      Assert (test.member a h) <-> Contains a h.
+  : \forall {A : \Universe} {C : Comparable A} (a : A) (h : Heap A),
+      Assert (test.member a h) \Biconditional Contains a h.
 Proof.
   intros A C a h.
   simpl test.member, Contains in |- *.
@@ -224,7 +224,7 @@ End membership. (* Tree.Heap.Law.membership *)
 (* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Tree.Heap.Law.addition_left_commutativity *)
 Local Lemma addition_left_commutativity
-  : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
+  : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
@@ -235,7 +235,7 @@ Module construction. (* Tree.Heap.Law.construction *)
 
 (* Tree.Heap.Law.construction.quantification *)
 Theorem quantification
-  : forall {A : Type} (P : A -> Prop) (l : Heap A) (a : A) (r : Heap A),
+  : \forall {A : \Universe} (P : A -> \Prop) (l : Heap A) (a : A) (r : Heap A),
       All P l -> P a -> All P r -> All P (node l a r).
 Proof.
   intros A P l a r pl pa pr.
@@ -251,7 +251,7 @@ Qed.
 
 (* Tree.Heap.Law.construction.counting *)
 Theorem counting
-  : forall {A : Type} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A),
+  : \forall {A : \Universe} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A),
       List.count p (convert.into.list (node l a r))
       = List.count p (convert.into.list l)
         + (List.count p (a :: []) + List.count p (convert.into.list r)).
@@ -280,7 +280,7 @@ Qed.
 
 (* Tree.Heap.Law.construction.rank *)
 Theorem rank
-  : forall {A : Type} (l : Heap A) (a : A) (r : Heap A),
+  : \forall {A : \Universe} (l : Heap A) (a : A) (r : Heap A),
       Ranked l -> Ranked r -> Ranked (node l a r).
 Proof.
   intros A l a r rl rr.
@@ -306,7 +306,7 @@ Module iteration. (* Tree.Heap.Law.iteration *)
 
 (* Tree.Heap.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} (h : Heap A),
+  : \forall {A : \Universe} (h : Heap A),
       List.convert.from.iterator (Iterable.seed h) = convert.into.list h.
 Proof.
   intros A h.
@@ -322,15 +322,15 @@ Module Min. (* Tree.Heap.Min *)
 
 (* Heap order: each element may come before every element below it. *)
 (* Tree.Heap.Min.Ordered *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Prop] *)
-Fixpoint Ordered {A : Type} (le : A -> A -> Bool) (h : Heap A) : Prop :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> \Prop] *)
+Fixpoint Ordered {A : \Universe} (le : A -> A -> Bool) (h : Heap A) : \Prop :=
   match h with
-  | Leaf         => Verum
+  | Leaf         => \Verum
   | Node l a r _ =>
       All (fun (b : A) . le a b = true) l
-      /\ All (fun (b : A) . le a b = true) r
-      /\ Ordered le l
-      /\ Ordered le r
+      \Conjunction All (fun (b : A) . le a b = true) r
+      \Conjunction Ordered le l
+      \Conjunction Ordered le r
   end.
 
 (* [merge] walks down the right paths of both heaps and takes, at each step,
@@ -338,8 +338,8 @@ Fixpoint Ordered {A : Type} (le : A -> A -> Bool) (h : Heap A) : Prop :=
  * heap alone.
  *)
 (* Tree.Heap.Min.merge *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Heap A -> Heap A] *)
-Fixpoint merge {A : Type} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A) : Heap A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> Heap A -> Heap A] *)
+Fixpoint merge {A : \Universe} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A) : Heap A :=
   match h1 with
   | Leaf            => h2
   | Node l1 a1 r1 _ =>
@@ -355,14 +355,14 @@ Fixpoint merge {A : Type} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A) : He
   end.
 
 (* Tree.Heap.Min.push *)
-(* [forall {A : Type}, (A -> A -> Bool) -> A -> Heap A -> Heap A] *)
-Definition push := fun {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> A -> Heap A -> Heap A] *)
+Definition push := fun {A : \Universe} (le : A -> A -> Bool) (a : A) (h : Heap A) .
   merge le (node Leaf a Leaf) h.
 
 (* The root, with the merge of its two subtrees, and [None] on a leaf. *)
 (* Tree.Heap.Min.pop *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
-Definition pop := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
+Definition pop := fun {A : \Universe} (le : A -> A -> Bool) (h : Heap A) .
   match h return Option (A \Product Heap A) with
   | Leaf         => None
   | Node l a r _ => Some (a \product (merge le l r))
@@ -374,7 +374,7 @@ Module construction. (* Tree.Heap.Min.Law.construction *)
 
 (* Tree.Heap.Min.Law.construction.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
       All (fun (b : A) . le a b = true) l ->
       All (fun (b : A) . le a b = true) r ->
       Ordered le l -> Ordered le r -> Ordered le (node l a r).
@@ -396,9 +396,9 @@ Module top. (* Tree.Heap.Min.Law.top *)
 
 (* Tree.Heap.Min.Law.top.minimality *)
 Theorem minimality
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      forall (h : Heap A) (m : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      \forall (h : Heap A) (m : A),
         Ordered le h -> top h = Some m -> All (fun (b : A) . le m b = true) h.
 Proof.
   intros A le total h m s e.
@@ -425,7 +425,7 @@ Module left. (* Tree.Heap.Min.Law.merging.left *)
 
 (* Tree.Heap.Min.Law.merging.left.identity *)
 Theorem identity
-  : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le Leaf h = h.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h : Heap A), merge le Leaf h = h.
 Proof.
   intros A le h.
   quod idem est.
@@ -433,7 +433,7 @@ Qed.
 
 (* Tree.Heap.Min.Law.merging.left.specification *)
 Theorem specification
-  : forall {A : Type} (le : A -> A -> Bool)
+  : \forall {A : \Universe} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
       (l2 : Heap A) (a2 : A) (r2 : Heap A) (k2 : Nat0.Fast),
       le a1 a2 = true ->
@@ -452,7 +452,7 @@ Module right. (* Tree.Heap.Min.Law.merging.right *)
 
 (* Tree.Heap.Min.Law.merging.right.identity *)
 Theorem identity
-  : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le h Leaf = h.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h : Heap A), merge le h Leaf = h.
 Proof.
   intros A le h.
   match &h with | | l a r k end; quod idem est.
@@ -460,7 +460,7 @@ Qed.
 
 (* Tree.Heap.Min.Law.merging.right.specification *)
 Theorem specification
-  : forall {A : Type} (le : A -> A -> Bool)
+  : \forall {A : \Universe} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
       (l2 : Heap A) (a2 : A) (r2 : Heap A) (k2 : Nat0.Fast),
       le a1 a2 = false ->
@@ -479,7 +479,7 @@ Module preservation. (* Tree.Heap.Min.Law.merging.preservation *)
 
 (* Tree.Heap.Min.Law.merging.preservation.quantification *)
 Theorem quantification
-  : forall {A : Type} (le : A -> A -> Bool) (P : A -> Prop) (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (P : A -> \Prop) (h1 : Heap A) (h2 : Heap A),
       All P h1 -> All P h2 -> All P (merge le h1 h2).
 Proof.
   intros A le P h1.
@@ -511,10 +511,10 @@ Qed.
 
 (* Tree.Heap.Min.Law.merging.preservation.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      \forall (h1 : Heap A) (h2 : Heap A),
         Ordered le h1 -> Ordered le h2 -> Ordered le (merge le h1 h2).
 Proof.
   intros A le total transitive h1.
@@ -572,7 +572,7 @@ Qed.
 
 (* Tree.Heap.Min.Law.merging.preservation.rank *)
 Theorem rank
-  : forall {A : Type} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A),
       Ranked h1 -> Ranked h2 -> Ranked (merge le h1 h2).
 Proof.
   intros A le h1.
@@ -605,7 +605,7 @@ End preservation. (* Tree.Heap.Min.Law.merging.preservation *)
 
 (* Tree.Heap.Min.Law.merging.counting *)
 Theorem counting
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
       List.count p (convert.into.list (merge le h1 h2))
       = List.count p (convert.into.list h1) + List.count p (convert.into.list h2).
 Proof.
@@ -671,10 +671,10 @@ Module preservation. (* Tree.Heap.Min.Law.pushing.preservation *)
 
 (* Tree.Heap.Min.Law.pushing.preservation.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (a : A) (h : Heap A), Ordered le h -> Ordered le (push le a h).
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      \forall (a : A) (h : Heap A), Ordered le h -> Ordered le (push le a h).
 Proof.
   intros A le total transitive a h s.
   simpl push in |- *.
@@ -686,7 +686,7 @@ Qed.
 
 (* Tree.Heap.Min.Law.pushing.preservation.rank *)
 Theorem rank
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (h : Heap A),
       Ranked h -> Ranked (push le a h).
 Proof.
   intros A le a h g.
@@ -699,7 +699,7 @@ End preservation. (* Tree.Heap.Min.Law.pushing.preservation *)
 
 (* Tree.Heap.Min.Law.pushing.counting *)
 Theorem counting
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (h : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (h : Heap A),
       List.count p (convert.into.list (push le a h)) = List.count p (a :: convert.into.list h).
 Proof.
   intros A le p a h.
@@ -725,10 +725,10 @@ Module preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 
 (* Tree.Heap.Min.Law.popping.preservation.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      \forall (h : Heap A) (a : A) (h' : Heap A),
         Ordered le h -> pop le h = Some (a \product h') -> Ordered le h'.
 Proof.
   intros A le total transitive h a h' s e.
@@ -746,7 +746,7 @@ Qed.
 
 (* Tree.Heap.Min.Law.popping.preservation.rank *)
 Theorem rank
-  : forall {A : Type} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       Ranked h -> pop le h = Some (a \product h') -> Ranked h'.
 Proof.
   intros A le h a h' g e.
@@ -766,7 +766,7 @@ End preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 
 (* Tree.Heap.Min.Law.popping.minimality *)
 Theorem minimality
-  : forall {A : Type} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
       Ordered le h -> pop le h = Some (a \product h') -> All (fun (b : A) . le a b = true) h'.
 Proof.
   intros A le h a h' s e.
@@ -783,7 +783,7 @@ Qed.
 
 (* Tree.Heap.Min.Law.popping.counting *)
 Theorem counting
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       pop le h = Some (a \product h') ->
       List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
 Proof.
@@ -825,23 +825,23 @@ End Min. (* Tree.Heap.Min *)
 Module Max. (* Tree.Heap.Max *)
 
 (* Tree.Heap.Max.Ordered *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Prop] *)
-Definition Ordered := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> \Prop] *)
+Definition Ordered := fun {A : \Universe} (le : A -> A -> Bool) (h : Heap A) .
   Min.Ordered (fun (x : A) (y : A) . le y x) h.
 
 (* Tree.Heap.Max.merge *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Heap A -> Heap A] *)
-Definition merge := fun {A : Type} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> Heap A -> Heap A] *)
+Definition merge := fun {A : \Universe} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A) .
   Min.merge (fun (x : A) (y : A) . le y x) h1 h2.
 
 (* Tree.Heap.Max.push *)
-(* [forall {A : Type}, (A -> A -> Bool) -> A -> Heap A -> Heap A] *)
-Definition push := fun {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> A -> Heap A -> Heap A] *)
+Definition push := fun {A : \Universe} (le : A -> A -> Bool) (a : A) (h : Heap A) .
   Min.push (fun (x : A) (y : A) . le y x) a h.
 
 (* Tree.Heap.Max.pop *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
-Definition pop := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
+Definition pop := fun {A : \Universe} (le : A -> A -> Bool) (h : Heap A) .
   Min.pop (fun (x : A) (y : A) . le y x) h.
 
 Module Law. (* Tree.Heap.Max.Law *)
@@ -850,7 +850,7 @@ Module construction. (* Tree.Heap.Max.Law.construction *)
 
 (* Tree.Heap.Max.Law.construction.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
       All (fun (b : A) . le b a = true) l ->
       All (fun (b : A) . le b a = true) r ->
       Ordered le l -> Ordered le r -> Ordered le (node l a r).
@@ -867,9 +867,9 @@ Module top. (* Tree.Heap.Max.Law.top *)
 
 (* Tree.Heap.Max.Law.top.maximality *)
 Theorem maximality
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      forall (h : Heap A) (m : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      \forall (h : Heap A) (m : A),
         Ordered le h -> top h = Some m -> All (fun (b : A) . le b m = true) h.
 Proof.
   intros A le total h m s e.
@@ -887,7 +887,7 @@ Module left. (* Tree.Heap.Max.Law.merging.left *)
 
 (* Tree.Heap.Max.Law.merging.left.identity *)
 Theorem identity
-  : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le Leaf h = h.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h : Heap A), merge le Leaf h = h.
 Proof.
   intros A le h.
   ipso (Tree.Heap.Min.Law.merging.left.identity (fun (x : &A) (y : &A) . &le y x) &h).
@@ -895,7 +895,7 @@ Qed.
 
 (* Tree.Heap.Max.Law.merging.left.specification *)
 Theorem specification
-  : forall {A : Type} (le : A -> A -> Bool)
+  : \forall {A : \Universe} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
       (l2 : Heap A) (a2 : A) (r2 : Heap A) (k2 : Nat0.Fast),
       le a2 a1 = true ->
@@ -915,7 +915,7 @@ Module right. (* Tree.Heap.Max.Law.merging.right *)
 
 (* Tree.Heap.Max.Law.merging.right.identity *)
 Theorem identity
-  : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le h Leaf = h.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h : Heap A), merge le h Leaf = h.
 Proof.
   intros A le h.
   ipso (Tree.Heap.Min.Law.merging.right.identity (fun (x : &A) (y : &A) . &le y x) &h).
@@ -923,7 +923,7 @@ Qed.
 
 (* Tree.Heap.Max.Law.merging.right.specification *)
 Theorem specification
-  : forall {A : Type} (le : A -> A -> Bool)
+  : \forall {A : \Universe} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
       (l2 : Heap A) (a2 : A) (r2 : Heap A) (k2 : Nat0.Fast),
       le a2 a1 = false ->
@@ -943,7 +943,7 @@ Module preservation. (* Tree.Heap.Max.Law.merging.preservation *)
 
 (* Tree.Heap.Max.Law.merging.preservation.quantification *)
 Theorem quantification
-  : forall {A : Type} (le : A -> A -> Bool) (P : A -> Prop) (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (P : A -> \Prop) (h1 : Heap A) (h2 : Heap A),
       All P h1 -> All P h2 -> All P (merge le h1 h2).
 Proof.
   intros A le P h1 h2 p1 p2.
@@ -955,10 +955,10 @@ Qed.
 
 (* Tree.Heap.Max.Law.merging.preservation.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      \forall (h1 : Heap A) (h2 : Heap A),
         Ordered le h1 -> Ordered le h2 -> Ordered le (merge le h1 h2).
 Proof.
   intros A le total transitive h1 h2 s1 s2.
@@ -973,7 +973,7 @@ Qed.
 
 (* Tree.Heap.Max.Law.merging.preservation.rank *)
 Theorem rank
-  : forall {A : Type} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A),
       Ranked h1 -> Ranked h2 -> Ranked (merge le h1 h2).
 Proof.
   intros A le h1 h2 g1 g2.
@@ -986,7 +986,7 @@ End preservation. (* Tree.Heap.Max.Law.merging.preservation *)
 
 (* Tree.Heap.Max.Law.merging.counting *)
 Theorem counting
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
       List.count p (convert.into.list (merge le h1 h2))
       = List.count p (convert.into.list h1) + List.count p (convert.into.list h2).
 Proof.
@@ -1002,10 +1002,10 @@ Module preservation. (* Tree.Heap.Max.Law.pushing.preservation *)
 
 (* Tree.Heap.Max.Law.pushing.preservation.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (a : A) (h : Heap A), Ordered le h -> Ordered le (push le a h).
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      \forall (a : A) (h : Heap A), Ordered le h -> Ordered le (push le a h).
 Proof.
   intros A le total transitive a h s.
   let proof facto
@@ -1019,7 +1019,7 @@ Qed.
 
 (* Tree.Heap.Max.Law.pushing.preservation.rank *)
 Theorem rank
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (h : Heap A),
       Ranked h -> Ranked (push le a h).
 Proof.
   intros A le a h g.
@@ -1031,7 +1031,7 @@ End preservation. (* Tree.Heap.Max.Law.pushing.preservation *)
 
 (* Tree.Heap.Max.Law.pushing.counting *)
 Theorem counting
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (h : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (h : Heap A),
       List.count p (convert.into.list (push le a h)) = List.count p (a :: convert.into.list h).
 Proof.
   intros A le p a h.
@@ -1046,10 +1046,10 @@ Module preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 
 (* Tree.Heap.Max.Law.popping.preservation.order *)
 Theorem order
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      \forall (h : Heap A) (a : A) (h' : Heap A),
         Ordered le h -> pop le h = Some (a \product h') -> Ordered le h'.
 Proof.
   intros A le total transitive h a h' s e.
@@ -1064,7 +1064,7 @@ Qed.
 
 (* Tree.Heap.Max.Law.popping.preservation.rank *)
 Theorem rank
-  : forall {A : Type} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       Ranked h -> pop le h = Some (a \product h') -> Ranked h'.
 Proof.
   intros A le h a h' g e.
@@ -1077,7 +1077,7 @@ End preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 
 (* Tree.Heap.Max.Law.popping.maximality *)
 Theorem maximality
-  : forall {A : Type} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
       Ordered le h -> pop le h = Some (a \product h') -> All (fun (b : A) . le b a = true) h'.
 Proof.
   intros A le h a h' s e.
@@ -1087,7 +1087,7 @@ Qed.
 
 (* Tree.Heap.Max.Law.popping.counting *)
 Theorem counting
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       pop le h = Some (a \product h') ->
       List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
 Proof.
@@ -1110,11 +1110,11 @@ End Tree. (* Tree *)
 Existing Instance Tree.Heap.Tree_Heap_iterable.
 
 Instance Tree_Heap_sized
-  : forall {A : Type}, Sized (Tree.Heap A) :=
-  fun (A : Type) .
+  : \forall {A : \Universe}, Sized (Tree.Heap A) :=
+  fun (A : \Universe) .
     ({| Sized.cardinality :=
           fun (h : Tree.Heap A) . \cardinality (Tree.Heap.convert.into.list h) |}).
 
 Instance Tree_Heap_container
-  : forall {A : Type}, Container (Tree.Heap A) A :=
-  fun (A : Type) . ({| Container.Contains := @Tree.Heap.Contains A |}).
+  : \forall {A : \Universe}, Container (Tree.Heap A) A :=
+  fun (A : \Universe) . ({| Container.Contains := @Tree.Heap.Contains A |}).

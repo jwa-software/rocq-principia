@@ -51,7 +51,7 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 ## Sigma
 
 - **The problem.** An answer sometimes comes with a proof about itself: a text read from a longer one, with the evidence that it is a part of it. The type of the proof depends on the answer, which a `Product` cannot express.
-- **The type.** `Sigma A B` is the dependent sum, where `B` is a type for each value of `A`. `Sigma.introduction a b` holds a witness `a : A` and the evidence `b : B a`.
+- **The type.** `\Sigma (a : A), B a` is the dependent sum, where `B a` is a type for each value `a` of `A`. `Sigma.introduction a b` holds a witness `a : A` and the evidence `b : B a`.
 - **The operations.** `Sigma.witness` and `Sigma.evidence` give the two parts.
 
 ---

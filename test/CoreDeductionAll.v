@@ -27,26 +27,21 @@ Example core_deduction_all_delivers_negation_names
   : forall (A : Prop) (B : Prop),
       (\Negation A) = (~ A) /\ (\Negation A /\ B) = (~ A /\ B)
       /\ (\Negation \Negation A) = (~ ~ A)
-  := fun (A : Prop) (B : Prop) .
-    Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
-
-Example core_deduction_all_delivers_conditional_names
-  : forall (A : Prop) (B : Prop),
-      (A \Conditional B) = (A -> B) /\ (A \cond B) = (A -> B)
-      /\ (A \cond B \cond A) = (A -> B -> A)
-      /\ (A /\ B \cond ~ A) = (A /\ B -> ~ A)
-      /\ (A \Biconditional B) = (A <-> B)
+      /\ (\neg A) = (~ A) /\ (\neg A /\ B) = (~ A /\ B) /\ (\neg \neg A) = (~ ~ A)
   := fun (A : Prop) (B : Prop) .
     Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
-      \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
 
-Fail Example core_deduction_all_refuses_conditional_of_a_type
-  : Type -> Prop
-  := fun (A : Type) . A \Conditional A.
+Example core_deduction_all_delivers_biconditional_name
+  : forall (A : Prop) (B : Prop),
+      (A \Biconditional B) = (A <-> B)
+      /\ (A /\ B \Biconditional \neg A) = (A /\ B <-> ~ A)
+  := fun (A : Prop) (B : Prop) .
+    Identity.reflexivity _ \conj Identity.reflexivity _.
 
-Fail Example core_deduction_all_refuses_cond_of_a_type
+Fail Example core_deduction_all_refuses_biconditional_of_a_type
   : Type -> Prop
-  := fun (A : Type) . A \cond A.
+  := fun (A : Type) . A \Biconditional A.
 
 Example core_deduction_all_delivers_biconditional_proof
   : forall (A : Prop) (B : Prop) (f : A -> B) (g : B -> A),

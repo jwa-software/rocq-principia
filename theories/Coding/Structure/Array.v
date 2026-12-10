@@ -38,8 +38,8 @@ Module convert := List.Fixed.convert. (* Array.convert *)
 Module make. (* Array.make *)
 
 (* Array.make.nat *)
-(* [forall {A : Type} (k : Nat), A -> List.Fixed.Plus k A] *)
-Fixpoint nat {A : Type} (k : Nat) (a : A) : List.Fixed.Plus k A :=
+(* [\forall {A : \Universe} (k : Nat), A -> List.Fixed.Plus k A] *)
+Fixpoint nat {A : \Universe} (k : Nat) (a : A) : List.Fixed.Plus k A :=
   match k return List.Fixed.Plus k A with
   | Nat.One          => (a \product Unit.introduction)
   | Nat.Successor k' => (a \product (nat k' a))
@@ -49,10 +49,10 @@ End make. (* Array.make *)
 
 (* [n] copies of [a]. *)
 (* Array.make *)
-(* [forall (n : Nat0) {A : Type}, A -> Array n A] *)
+(* [\forall (n : Nat0) {A : \Universe}, A -> Array n A] *)
 Definition make
-  : forall (n : Nat0) {A : Type}, A -> Array n A
-  := fun (n : Nat0) {A : Type} (a : A) .
+  : \forall (n : Nat0) {A : \Universe}, A -> Array n A
+  := fun (n : Nat0) {A : \Universe} (a : A) .
       match n return Array n A with
       | Nat0.Zero       => Unit.introduction
       | Nat0.Positive k => make.nat k a
@@ -62,8 +62,8 @@ Module set. (* Array.set *)
 
 (* The place [i] is counted down by one at each element passed. *)
 (* Array.set.plus *)
-(* [forall {A : Type} {k : Nat}, List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A] *)
-Fixpoint plus {A : Type} {k : Nat}
+(* [\forall {A : \Universe} {k : Nat}, List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A] *)
+Fixpoint plus {A : \Universe} {k : Nat}
   : List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A :=
   match k return List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A with
   | Nat.One          =>
@@ -91,10 +91,10 @@ End set. (* Array.set *)
 
 (* [x] with the element at place [i] made [b]; past the end, [x] itself. *)
 (* Array.set *)
-(* [forall {n : Nat0} {A : Type}, Array n A -> Nat0.Fast -> A -> Array n A] *)
+(* [\forall {n : Nat0} {A : \Universe}, Array n A -> Nat0.Fast -> A -> Array n A] *)
 Definition set
-  : forall {n : Nat0} {A : Type}, Array n A -> Nat0.Fast -> A -> Array n A
-  := fun {n : Nat0} {A : Type} .
+  : \forall {n : Nat0} {A : \Universe}, Array n A -> Nat0.Fast -> A -> Array n A
+  := fun {n : Nat0} {A : \Universe} .
       match n return Array n A -> Nat0.Fast -> A -> Array n A with
       | Nat0.Zero       => fun (x : Unit) (_ : Nat0.Fast) (_ : A) . x
       | Nat0.Positive k => set.plus (k := k)
@@ -114,7 +114,7 @@ Module nat. (* Array.Law.making.nat *)
 
 (* Array.Law.making.nat.conversion *)
 Lemma conversion
-  : forall {A : Type} (k : Nat) (a : A),
+  : \forall {A : \Universe} (k : Nat) (a : A),
       List.Fixed.Plus.convert.into.list (make.nat k a) = List.replicate.nat k a.
 Proof.
   intros A k a.
@@ -132,7 +132,7 @@ End nat. (* Array.Law.making.nat *)
  *)
 (* Array.Law.making.conversion *)
 Theorem conversion
-  : forall (n : Nat0) {A : Type} (a : A),
+  : \forall (n : Nat0) {A : \Universe} (a : A),
       List.Fixed.convert.into.list (make n a)
       = List.replicate (Nat0.Fast.convert.from.nat0 n) a.
 Proof.
@@ -164,7 +164,7 @@ Module plus. (* Array.Law.setting.plus *)
 
 (* Array.Law.setting.plus.retrieval *)
 Lemma retrieval
-  : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (b : A),
+  : \forall {A : \Universe} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (b : A),
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) i
       = \map (fun (_ : A) . b) (List.nth (List.Fixed.Plus.convert.into.list x) i).
 Proof.
@@ -186,15 +186,15 @@ Qed.
  *)
 (* Array.Law.setting.plus.independence *)
 Lemma independence
-  : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (j : Nat0.Fast)
+  : \forall {A : \Universe} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (j : Nat0.Fast)
       (b : A),
-      ~ (i = j) ->
+      \neg (i = j) ->
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) j
       = List.nth (List.Fixed.Plus.convert.into.list x) j.
 Proof.
   intros A k.
   lemma step
-    : forall (q : Nat.Fast),
+    : \forall (q : Nat.Fast),
         Nat0.Fast.Positive q
         = Nat0.Fast.increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast).
   {
@@ -220,7 +220,7 @@ Proof.
     + quod idem est.
     + simpl in |- *.
       lemma d
-        : ~ (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
+        : \neg (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
             = Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
       {
         intro e.
@@ -240,7 +240,7 @@ End plus. (* Array.Law.setting.plus *)
 
 (* Array.Law.setting.retrieval *)
 Theorem retrieval
-  : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (b : A),
+  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (b : A),
       get (set x i b) i = \map (fun (_ : A) . b) (get x i).
 Proof.
   intros n A x i b.
@@ -252,8 +252,8 @@ Qed.
 
 (* Array.Law.setting.independence *)
 Theorem independence
-  : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
-      ~ (i = j) -> get (set x i b) j = get x j.
+  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
+      \neg (i = j) -> get (set x i b) j = get x j.
 Proof.
   intros n A x i j b ne.
   match &n with | | k end.

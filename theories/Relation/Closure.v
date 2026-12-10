@@ -14,10 +14,10 @@ Module Reflexive. (* Closure.Reflexive *)
  * [y] under [R]: the strict order [<] gives [<=].
  *)
 (* Closure.Reflexive.T *)
-(* [forall {A : Type}, (A -> A -> Prop) -> A -> A -> Prop] *)
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> A -> A -> \Prop] *)
 Definition T :=
-  fun {A : Type} (R : A -> A -> Prop) (x : A) (y : A) .
-    (x = y \/ R x y).
+  fun {A : \Universe} (R : A -> A -> \Prop) (x : A) (y : A) .
+    (x = y \Disjunction R x y).
 
 (* Inside [Module Closure] the name [Reflexive] is the closure; no law here
  * asks for the class of reflexive relations.
@@ -28,7 +28,7 @@ Module Law. (* Closure.Reflexive.Law *)
 
 (* Closure.Reflexive.Law.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} {R : A -> A -> Prop} (x : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} (x : A),
       Reflexive R x x.
 Proof.
   intros A R x.
@@ -37,7 +37,7 @@ Qed.
 
 (* Closure.Reflexive.Law.inclusion *)
 Theorem inclusion
-  : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} (x : A) (y : A),
       R x y -> Reflexive R x y.
 Proof.
   intros A R x y h.
@@ -46,7 +46,7 @@ Qed.
 
 (* Closure.Reflexive.Law.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} (l : A) (m : A) (n : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {Tr : Transitive R} (l : A) (m : A) (n : A),
       Reflexive R l m -> Reflexive R m n -> Reflexive R l n.
 Proof.
   intros A R Tr l m n h1 h2.
@@ -67,7 +67,7 @@ Module left. (* Closure.Reflexive.Law.left *)
  *)
 (* Closure.Reflexive.Law.left.absorption *)
 Theorem absorption
-  : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
       Reflexive R l m -> R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
@@ -87,7 +87,7 @@ Module right. (* Closure.Reflexive.Law.right *)
  *)
 (* Closure.Reflexive.Law.right.absorption *)
 Theorem absorption
-  : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
       R l m -> Reflexive R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
@@ -105,7 +105,7 @@ End right. (* Closure.Reflexive.Law.right *)
  *)
 (* Closure.Reflexive.Law.antisymmetry *)
 Theorem antisymmetry
-  : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} (m : A) (n : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R} (m : A) (n : A),
       Reflexive R m n -> Reflexive R n m -> m = n.
 Proof.
   intros A R S m n h1 h2.
@@ -119,8 +119,8 @@ Qed.
 
 (* Closure.Reflexive.Law.totality *)
 Theorem totality
-  : forall {A : Type} {R : A -> A -> Prop} {Tc : Trichotomous R} (m : A) (n : A),
-      Reflexive R m n \/ Reflexive R n m.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {Tc : Trichotomous R} (m : A) (n : A),
+      Reflexive R m n \Disjunction Reflexive R n m.
 Proof.
   intros A R Tc m n.
   simpl T in |- *.
@@ -137,8 +137,8 @@ Qed.
  *)
 (* Closure.Reflexive.Law.negation *)
 Theorem negation
-  : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} (m : A) (n : A),
-      ~ R m n <-> Reflexive R n m.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Total.Strict R} (m : A) (n : A),
+      \neg R m n \Biconditional Reflexive R n m.
 Proof.
   intros A R S m n.
   simpl T in |- *.
@@ -150,7 +150,7 @@ Proof.
       * ipso ((Identity.symmetry &e) \disj _).
       * disj _, &above.
   - intro h.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro below.
     match &h with | e | above end.
     + leibniz &e in &below.
@@ -168,23 +168,23 @@ Abbreviation Reflexive := Reflexive.T.
 Module Transitive. (* Closure.Transitive *)
 
 (* Closure.Transitive.T *)
-(* [forall {A : Type}, (A -> A -> Prop) -> A -> A -> Prop] *)
-Inductive T {A : Type} (R : A -> A -> Prop) : A -> A -> Prop :=
-  | step : forall (x : A) (y : A), R x y -> T R x y
-  | extension : forall (x : A) (y : A) (z : A), R x y -> T R y z -> T R x z.
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> A -> A -> \Prop] *)
+Inductive T {A : \Universe} (R : A -> A -> \Prop) : A -> A -> \Prop :=
+  | step : \forall (x : A) (y : A), R x y -> T R x y
+  | extension : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> T R x z.
 
 Abbreviation Transitive := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Closure.Transitive.induction *)
 Definition induction
-  : forall (A : Type) (R : A -> A -> Prop) (P : A -> A -> Prop),
-      (forall (x : A) (y : A), R x y -> P x y) ->
-      (forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) ->
-      forall (x : A) (y : A), T R x y -> P x y
-  := fun (A : Type) (R : A -> A -> Prop) (P : A -> A -> Prop)
-      (base : forall (x : A) (y : A), R x y -> P x y)
-      (more : forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) .
+  : \forall (A : \Universe) (R : A -> A -> \Prop) (P : A -> A -> \Prop),
+      (\forall (x : A) (y : A), R x y -> P x y) ->
+      (\forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) ->
+      \forall (x : A) (y : A), T R x y -> P x y
+  := fun (A : \Universe) (R : A -> A -> \Prop) (P : A -> A -> \Prop)
+      (base : \forall (x : A) (y : A), R x y -> P x y)
+      (more : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) .
       fix go (x : A) (y : A) (t : T R x y) {struct t} : P x y :=
         match t in T _ a b return P a b with
         | step _ a b r        => base a b r
@@ -195,7 +195,7 @@ Module Law. (* Closure.Transitive.Law *)
 
 (* Closure.Transitive.Law.inclusion *)
 Theorem inclusion
-  : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} (x : A) (y : A),
       R x y -> Transitive R x y.
 Proof.
   intros A R x y h.
@@ -204,17 +204,17 @@ Qed.
 
 (* Closure.Transitive.Law.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A) (z : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} (x : A) (y : A) (z : A),
       Transitive R x y -> Transitive R y z -> Transitive R x z.
 Proof.
   intros A R x y z h1 h2.
   ipso
     (Closure.Transitive.induction &A &R
-      (fun (a : &A) (b : &A) . forall (c : &A), Transitive &R b c -> Transitive &R a c)
+      (fun (a : &A) (b : &A) . \forall (c : &A), Transitive &R b c -> Transitive &R a c)
       (fun (a : &A) (b : &A) (r : &R a b) (c : &A) (k : Transitive &R b c) .
         extension &R a b c r k)
       (fun (a : &A) (b : &A) (d : &A) (r : &R a b) (u : Transitive &R b d)
-          (IH : forall (c : &A), Transitive &R d c -> Transitive &R b c) (c : &A)
+          (IH : \forall (c : &A), Transitive &R d c -> Transitive &R b c) (c : &A)
           (k : Transitive &R d c) .
         extension &R a b c r (IH c k))
       &x &y &h1 &z &h2).
@@ -233,9 +233,9 @@ End Closure. (* Closure *)
  *)
 
 Instance Closure_Reflexive_partial_order
-  : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R},
       Order.Partial (Closure.Reflexive R) :=
-  fun {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} .
+  fun {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R} .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Closure.Reflexive.Law.reflexivity |}
@@ -245,16 +245,16 @@ Instance Closure_Reflexive_partial_order
           {| Antisymmetric.antisymmetry := Closure.Reflexive.Law.antisymmetry |} |}).
 
 Instance Closure_Reflexive_total_order
-  : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Total.Strict R},
       Order.Total (Closure.Reflexive R) :=
-  fun {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} .
+  fun {A : \Universe} {R : A -> A -> \Prop} {S : Order.Total.Strict R} .
     ({| Order.Total.partial_order := Closure_Reflexive_partial_order
       ; Order.Total.totality :=
           {| Total.totality := Closure.Reflexive.Law.totality |} |}).
 
 Instance Closure_Transitive_transitive
-  : forall {A : Type} {R : A -> A -> Prop}, Transitive (Closure.Transitive R) :=
-  fun {A : Type} {R : A -> A -> Prop} .
+  : \forall {A : \Universe} {R : A -> A -> \Prop}, Transitive (Closure.Transitive R) :=
+  fun {A : \Universe} {R : A -> A -> \Prop} .
     ({| Transitive.transitivity := Closure.Transitive.Law.transitivity |}).
 
 (* What [euclid] reads a step of an order by, and the laws it joins two such

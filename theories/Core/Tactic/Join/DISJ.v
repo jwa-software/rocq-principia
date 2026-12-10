@@ -10,9 +10,9 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Message.
 
-(* disj <c>          <c> : A or <c> : B    closes |- A \/ B
- * disj <a>, _       <a> : A               closes |- A \/ B
- * disj _, <b>       <b> : B               closes |- A \/ B
+(* disj <c>          <c> : A or <c> : B    closes |- A \Disjunction B
+ * disj <a>, _       <a> : A               closes |- A \Disjunction B
+ * disj _, <b>       <b> : B               closes |- A \Disjunction B
  *
  * Each form takes a [?] after [disj] ([disj? <c>], [disj? <a>, _],
  * [disj? _, <b>]), which leaves the goal as it was when it is not closed.

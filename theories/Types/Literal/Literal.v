@@ -29,7 +29,7 @@ Module Literal. (* Literal *)
 Module Unsigned. (* Literal.Unsigned *)
 
 (* Literal.Unsigned.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | DEC     : Literal.DEC.Unsigned -> T
   | HEX : Literal.HEX.Unsigned -> T.
 
@@ -49,8 +49,8 @@ Module hash. (* Literal.Unsigned.hash *)
 
 (* [u] read into a hasher: [0] for [DEC] or [1] for [HEX], then the digits. *)
 (* Literal.Unsigned.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Unsigned -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (u : Unsigned) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unsigned -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unsigned) (s : S) .
   match u with
   | Unsigned.DEC d => Literal.DEC.Unsigned.hash.absorb d (Hasher.absorb false s)
   | Unsigned.HEX h => Literal.HEX.Unsigned.hash.absorb h (Hasher.absorb true s)
@@ -64,7 +64,7 @@ Module equality. (* Literal.Unsigned.Law.equality *)
 
 (* Literal.Unsigned.Law.equality.reflection *)
 Theorem reflection
-  : forall (u1 : Unsigned) (u2 : Unsigned), equal_to u1 u2 = true <-> u1 = u2.
+  : \forall (u1 : Unsigned) (u2 : Unsigned), equal_to u1 u2 = true \Biconditional u1 = u2.
 Proof.
   intros u1 u2.
   divide et impera.
@@ -98,7 +98,7 @@ Instance Unsigned_comparable
 
 Instance Unsigned_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unsigned. (* Literal.Unsigned *)
 
@@ -107,7 +107,7 @@ Abbreviation Unsigned := Unsigned.T.
 Module Signed. (* Literal.Signed *)
 
 (* Literal.Signed.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | DEC     : Literal.DEC.Signed -> T
   | HEX : Literal.HEX.Signed -> T.
 
@@ -129,8 +129,8 @@ Module hash. (* Literal.Signed.hash *)
  * digits.
  *)
 (* Literal.Signed.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (z : Signed) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
   match z with
   | Signed.DEC d => Literal.DEC.Signed.hash.absorb d (Hasher.absorb false s)
   | Signed.HEX h => Literal.HEX.Signed.hash.absorb h (Hasher.absorb true s)
@@ -144,7 +144,7 @@ Module equality. (* Literal.Signed.Law.equality *)
 
 (* Literal.Signed.Law.equality.reflection *)
 Theorem reflection
-  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
+  : \forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true \Biconditional s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -178,7 +178,7 @@ Instance Signed_comparable
 
 Instance Signed_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Signed. (* Literal.Signed *)
 
@@ -187,7 +187,7 @@ Abbreviation Signed := Signed.T.
 Module Fractional. (* Literal.Fractional *)
 
 (* Literal.Fractional.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | DEC     : Literal.DEC.Fractional -> T
   | HEX : Literal.HEX.Fractional -> T.
 
@@ -207,8 +207,8 @@ Module hash. (* Literal.Fractional.hash *)
 
 (* [f] read into a hasher: [0] for [DEC] or [1] for [HEX], then its parts. *)
 (* Literal.Fractional.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fractional -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (f : Fractional) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fractional -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
   match f with
   | Fractional.DEC d => Literal.DEC.Fractional.hash.absorb d (Hasher.absorb false s)
   | Fractional.HEX h => Literal.HEX.Fractional.hash.absorb h (Hasher.absorb true s)
@@ -222,7 +222,7 @@ Module equality. (* Literal.Fractional.Law.equality *)
 
 (* Literal.Fractional.Law.equality.reflection *)
 Theorem reflection
-  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
+  : \forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true \Biconditional f1 = f2.
 Proof.
   intros f1 f2.
   divide et impera.
@@ -257,7 +257,7 @@ Instance Fractional_comparable
 
 Instance Fractional_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Fractional. (* Literal.Fractional *)
 
@@ -271,7 +271,7 @@ Module Byte. (* Literal.Byte *)
  * code order. It is written [0x41%literal_byte].
  *)
 (* Literal.Byte.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | x00 : T
   | x01 : T
   | x02 : T
@@ -1167,8 +1167,8 @@ Module hash. (* Literal.Byte.hash *)
 
 (* [b] read into a hasher as its two hexadecimal digits. *)
 (* Literal.Byte.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Byte -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (b : Byte) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Byte) (s : S) .
   Literal.HEX.Unsigned.hash.absorb (convert.into.hex b) s.
 
 End hash. (* Literal.Byte.hash *)
@@ -1180,7 +1180,7 @@ Module conversion. (* Literal.Byte.Law.conversion *)
 Module hex. (* Literal.Byte.Law.conversion.hex *)
 
 (* Literal.Byte.Law.conversion.hex.section *)
-Theorem section : forall (b : Byte), convert.from.hex (convert.into.hex b) = Some b.
+Theorem section : \forall (b : Byte), convert.from.hex (convert.into.hex b) = Some b.
 Proof.
   intros b.
   match &b with
@@ -1212,7 +1212,7 @@ Module equality. (* Literal.Byte.Law.equality *)
 
 (* Literal.Byte.Law.equality.reflection *)
 Theorem reflection
-  : forall (b1 : Byte) (b2 : Byte), equal_to b1 b2 = true <-> b1 = b2.
+  : \forall (b1 : Byte) (b2 : Byte), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
   divide et impera.
@@ -1242,7 +1242,7 @@ Instance Literal_Byte_comparable
 
 Instance Literal_Byte_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Byte. (* Literal.Byte *)
 

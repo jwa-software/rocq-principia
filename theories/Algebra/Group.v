@@ -11,11 +11,11 @@ From Principia Require Import Core.All.
 Module Group. (* Group *)
 
 (* Group.T *)
-Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) (identity : A) (inverse : A -> A) : \Prop :=
   { monoid
     :: Monoid op identity
   ; inverse
-    : forall (x : A), op (inverse x) x = identity /\ op x (inverse x) = identity }.
+    : \forall (x : A), op (inverse x) x = identity \Conjunction op x (inverse x) = identity }.
 
 Abbreviation Group := T.
 
@@ -30,7 +30,7 @@ Module left. (* Group.Law.inversion.left *)
 
 (* Group.Law.inversion.left.outer *)
 Theorem outer
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
       op (inv x) (op x y) = y.
 Proof.
@@ -45,7 +45,7 @@ Qed.
 
 (* Group.Law.inversion.left.inner *)
 Theorem inner
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
       op x (op (inv x) y) = y.
 Proof.
@@ -64,7 +64,7 @@ Module right. (* Group.Law.inversion.right *)
 
 (* Group.Law.inversion.right.outer *)
 Theorem outer
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
       op (op y x) (inv x) = y.
 Proof.
@@ -79,7 +79,7 @@ Qed.
 
 (* Group.Law.inversion.right.inner *)
 Theorem inner
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
       op (op y (inv x)) x = y.
 Proof.
@@ -99,7 +99,7 @@ Module uniqueness. (* Group.Law.inversion.uniqueness *)
 (* [x] is [op (op x y) (inv y)], which is [op e (inv y)]. *)
 (* Group.Law.inversion.uniqueness.left *)
 Theorem left
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       {x : A} {y : A},
       op x y = e -> x = inv y.
 Proof.
@@ -112,7 +112,7 @@ Qed.
 (* [y] is [op (inv x) (op x y)], which is [op (inv x) e]. *)
 (* Group.Law.inversion.uniqueness.right *)
 Theorem right
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       {x : A} {y : A},
       op x y = e -> y = inv x.
 Proof.
@@ -127,9 +127,9 @@ End uniqueness. (* Group.Law.inversion.uniqueness *)
 (* A one-sided inverse is an inverse from both sides. *)
 (* Group.Law.inversion.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
-      op x y = e <-> op y x = e.
+      op x y = e \Biconditional op y x = e.
 Proof.
   intros A op e inv G x y.
   divide et impera.
@@ -145,7 +145,7 @@ Qed.
 
 (* Group.Law.inversion.involution *)
 Theorem involution
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A),
       inv (inv x) = x.
 Proof.
@@ -156,7 +156,7 @@ Qed.
 
 (* Group.Law.inversion.identity *)
 Theorem identity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv},
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv},
       inv e = e.
 Proof.
   intros A op e inv G.
@@ -166,7 +166,7 @@ Qed.
 
 (* Group.Law.inversion.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       {x : A} {y : A},
       inv x = inv y -> x = y.
 Proof.
@@ -179,9 +179,9 @@ Qed.
 
 (* Group.Law.inversion.triviality *)
 Theorem triviality
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A),
-      inv x = e <-> x = e.
+      inv x = e \Biconditional x = e.
 Proof.
   intros A op e inv G x.
   divide et impera.
@@ -198,7 +198,7 @@ Qed.
  *)
 (* Group.Law.inversion.reversal *)
 Theorem reversal
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
       inv (op x y) = op (inv y) (inv x).
 Proof.
@@ -223,9 +223,9 @@ End inversion. (* Group.Law.inversion *)
 (* The field of [Cancellative], so that every group is an instance of it. *)
 (* Group.Law.cancellativity *)
 Theorem cancellativity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A) (z : A),
-      (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z).
+      (op x y = op x z -> y = z) \Conjunction (op x y = op z y -> x = z).
 Proof.
   intros A op e inv G x y z.
   divide et impera.
@@ -245,9 +245,9 @@ Module solution. (* Group.Law.solution *)
 
 (* Group.Law.solution.left *)
 Theorem left
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (a : A) (x : A) (b : A),
-      op a x = b <-> x = op (inv a) b.
+      op a x = b \Biconditional x = op (inv a) b.
 Proof.
   intros A op e inv G a x b.
   divide et impera.
@@ -261,9 +261,9 @@ Qed.
 
 (* Group.Law.solution.right *)
 Theorem right
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (a : A) (x : A) (b : A),
-      op x a = b <-> x = op b (inv a).
+      op x a = b \Biconditional x = op b (inv a).
 Proof.
   intros A op e inv G a x b.
   divide et impera.
@@ -282,7 +282,7 @@ End Law. (* Group.Law *)
 Module Abelian. (* Group.Abelian *)
 
 (* Group.Abelian.T *)
-Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) (identity : A) (inverse : A -> A) : \Prop :=
   { group
     :: Group op identity inverse
   ; commutativity
@@ -296,7 +296,7 @@ Module inversion. (* Group.Abelian.Law.inversion *)
 
 (* Group.Abelian.Law.inversion.homomorphism *)
 Theorem homomorphism
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Abelian op e inv}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Abelian op e inv}
       (x : A) (y : A),
       inv (op x y) = op (inv x) (inv y).
 Proof.
@@ -322,10 +322,10 @@ Module Homomorphism. (* Group.Homomorphism *)
  * another; the inverses follow, by [Group.Homomorphism.Law.inversion].
  *)
 (* Group.Homomorphism.T *)
-Class T {A : Type} {B : Type}
+Class T {A : \Universe} {B : \Universe}
         (op : A -> A -> A) (identity : A) (inverse : A -> A)
         (op' : B -> B -> B) (identity' : B) (inverse' : B -> B) (f : A -> B)
-        : Prop :=
+        : \Prop :=
   { monoid_homomorphism
     :: Monoid.Homomorphism op identity op' identity' f }.
 
@@ -335,7 +335,7 @@ Module Law. (* Group.Homomorphism.Law *)
 
 (* Group.Homomorphism.Law.identity *)
 Theorem identity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
       Homomorphism op e inv op e inv (fun (x : A) . x).
 Proof.
   intros A op e inv.
@@ -344,7 +344,7 @@ Qed.
 
 (* Group.Homomorphism.Law.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe}
       {op : A -> A -> A} {e : A} {inv : A -> A}
       {op' : B -> B -> B} {e' : B} {inv' : B -> B}
       {op'' : C -> C -> C} {e'' : C} {inv'' : C -> C}
@@ -364,7 +364,7 @@ Qed.
  *)
 (* Group.Homomorphism.Law.inversion *)
 Theorem inversion
-  : forall {A : Type} {B : Type}
+  : \forall {A : \Universe} {B : \Universe}
       {op : A -> A -> A} {e : A} {inv : A -> A} {op' : B -> B -> B} {e' : B} {inv' : B -> B}
       {G : Group op e inv} {G' : Group op' e' inv'} {f : A -> B}
       {H : Homomorphism op e inv op' e' inv' f} (x : A),
@@ -400,14 +400,14 @@ Abbreviation Group := Group.T.
 #[export] Existing Instance Group.Homomorphism.monoid_homomorphism.
 
 Instance Group_cancellative
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group op e inv -> Cancellative op :=
-  fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
+  fun {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
     ({| Cancellative.cancellativity := Group.Law.cancellativity |}).
 
 Instance Group_Abelian_abelian_monoid
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group.Abelian op e inv -> Monoid.Abelian op e :=
-  fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group.Abelian op e inv) .
+  fun {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group.Abelian op e inv) .
     ({| Monoid.Abelian.monoid      := Group.monoid
       ; Monoid.Abelian.commutativity := Group.Abelian.commutativity |}).

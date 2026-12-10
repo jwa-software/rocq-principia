@@ -27,7 +27,7 @@ Module Model (R : Hasher.Polynomial.Ring). (* Hasher.Polynomial.Octet.Model *)
  * the last octet, after a leading [1] that tells how many there are.
  *)
 (* Hasher.Polynomial.Octet.Model.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction : Nat0.Fast -> Nat0.Fast -> T.
 
 (* Hasher.Polynomial.Octet.Model.radix *)
@@ -83,7 +83,7 @@ Module absorbing. (* Hasher.Polynomial.Octet.Model.Law.absorbing *)
 (* A completed octet is one step of Horner's rule. *)
 (* Hasher.Polynomial.Octet.Model.Law.absorbing.completion *)
 Theorem completion
-  : forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
+  : \forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
       Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = true
       -> hasher.absorb b (introduction h buffer)
          = introduction
@@ -107,7 +107,7 @@ Qed.
 (* A bit short of an octet is only kept. *)
 (* Hasher.Polynomial.Octet.Model.Law.absorbing.accumulation *)
 Theorem accumulation
-  : forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
+  : \forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
       Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = false
       -> hasher.absorb b (introduction h buffer) = introduction h (Nat0.Fast.append.bit b buffer).
 Proof.
@@ -124,7 +124,7 @@ Module squeezing. (* Hasher.Polynomial.Octet.Model.Law.squeezing *)
 (* Every code is below [modulus]. *)
 (* Hasher.Polynomial.Octet.Model.Law.squeezing.boundedness *)
 Theorem boundedness
-  : forall (p : T), (hasher.squeeze p < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (p : T), (hasher.squeeze p < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   intros p.
   match &p with | h buffer end.

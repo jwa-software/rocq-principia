@@ -11,10 +11,10 @@ From Principia Require Import Core.All.
 Module Ring. (* Ring *)
 
 (* Ring.T *)
-Class T {A : Type}
+Class T {A : \Universe}
         (add : A -> A -> A) (zero : A) (negate : A -> A)
         (mul : A -> A -> A) (one : A)
-        : Prop :=
+        : \Prop :=
   { abelian_group
     :: Group.Abelian add zero negate
   ; monoid
@@ -32,9 +32,9 @@ Module Law. (* Ring.Law *)
  *)
 (* Ring.Law.annihilativity *)
 Theorem annihilativity
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
-      mul zero x = zero /\ mul x zero = zero.
+      mul zero x = zero \Conjunction mul x zero = zero.
 Proof.
   intros A add zero negate mul one R x.
   match (Monoid.identity (op := &add) &zero) with | z _ end.
@@ -49,7 +49,7 @@ Qed.
 (* [x] is [mul one x], which is [mul zero x], which is [zero]. *)
 (* Ring.Law.triviality *)
 Theorem triviality
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
       one = zero -> x = zero.
 Proof.
@@ -69,7 +69,7 @@ Module left. (* Ring.Law.multiplication.left *)
  *)
 (* Ring.Law.multiplication.left.negation *)
 Theorem negation
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
       mul (negate x) y = negate (mul x y).
 Proof.
@@ -93,7 +93,7 @@ Module right. (* Ring.Law.multiplication.right *)
 
 (* Ring.Law.multiplication.right.negation *)
 Theorem negation
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
       mul x (negate y) = negate (mul x y).
 Proof.
@@ -122,11 +122,11 @@ Module over. (* Ring.Law.multiplication.distributivity.over *)
  *)
 (* Ring.Law.multiplication.distributivity.over.difference *)
 Theorem difference
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one}
       (x : A) (y : A) (z : A),
       mul x (add y (negate z)) = add (mul x y) (negate (mul x z))
-      /\ mul (add y (negate z)) x = add (mul y x) (negate (mul z x)).
+      \Conjunction mul (add y (negate z)) x = add (mul y x) (negate (mul z x)).
 Proof.
   intros A add zero negate mul one R x y z.
   match (Distributive.distributivity &x &y (&negate &z)) with | l r end.
@@ -145,7 +145,7 @@ Module negation. (* Ring.Law.multiplication.negation *)
 
 (* Ring.Law.multiplication.negation.double *)
 Theorem double
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
       mul (negate x) (negate y) = mul x y.
 Proof.
@@ -159,7 +159,7 @@ Qed.
 
 (* Ring.Law.multiplication.negation.identity *)
 Theorem identity
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one},
       mul (negate one) (negate one) = one.
 Proof.
@@ -179,7 +179,7 @@ Module specification. (* Ring.Law.negation.specification *)
 
 (* Ring.Law.negation.specification.left *)
 Theorem left
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
       negate x = mul (negate one) x.
 Proof.
@@ -192,7 +192,7 @@ Qed.
 
 (* Ring.Law.negation.specification.right *)
 Theorem right
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
       negate x = mul x (negate one).
 Proof.
@@ -215,11 +215,11 @@ Module Homomorphism. (* Ring.Homomorphism *)
  * another; the negatives follow, by [Ring.Homomorphism.Law.negation].
  *)
 (* Ring.Homomorphism.T *)
-Class T {A : Type} {B : Type}
+Class T {A : \Universe} {B : \Universe}
         (add  : A -> A -> A) (zero  : A) (negate  : A -> A) (mul  : A -> A -> A) (one  : A)
         (add' : B -> B -> B) (zero' : B) (negate' : B -> B) (mul' : B -> B -> B) (one' : B)
         (f : A -> B)
-        : Prop :=
+        : \Prop :=
   { semi_ring_homomorphism
     :: Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f }.
 
@@ -229,7 +229,7 @@ Module Law. (* Ring.Homomorphism.Law *)
 
 (* Ring.Homomorphism.Law.identity *)
 Theorem identity
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A},
       Homomorphism add zero negate mul one add zero negate mul one (fun (x : A) . x).
 Proof.
@@ -239,7 +239,7 @@ Qed.
 
 (* Ring.Homomorphism.Law.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe}
       {add   : A -> A -> A} {zero   : A} {negate   : A -> A} {mul   : A -> A -> A} {one   : A}
       {add'  : B -> B -> B} {zero'  : B} {negate'  : B -> B} {mul'  : B -> B -> B} {one'  : B}
       {add'' : C -> C -> C} {zero'' : C} {negate'' : C -> C} {mul'' : C -> C -> C} {one'' : C}
@@ -261,7 +261,7 @@ Qed.
  *)
 (* Ring.Homomorphism.Law.negation *)
 Theorem negation
-  : forall {A : Type} {B : Type}
+  : \forall {A : \Universe} {B : \Universe}
       {add  : A -> A -> A} {zero  : A} {negate  : A -> A} {mul  : A -> A -> A} {one  : A}
       {add' : B -> B -> B} {zero' : B} {negate' : B -> B} {mul' : B -> B -> B} {one' : B}
       {R : Ring add zero negate mul one} {R' : Ring add' zero' negate' mul' one'} {f : A -> B}
@@ -299,10 +299,10 @@ Abbreviation Ring := Ring.T.
 #[export] Existing Instance Ring.Homomorphism.semi_ring_homomorphism.
 
 Instance Ring_semiring
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A},
       Ring add zero negate mul one -> Semi.Ring add zero mul one :=
-  fun {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  fun {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
     {mul : A -> A -> A} {one : A} (R : Ring add zero negate mul one) .
     ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
       ; Semi.Ring.monoid         := Ring.monoid

@@ -266,13 +266,6 @@ Delimit Scope principia_imp_pointer_scope with imp_pointer.
   that boolean row what [~] is to this one, below all of it. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).
-(* [->] between two propositions, spelled by the name of its connective and by
- * its start.
- *)
-Reserved Notation "x \Conditional y"
-  (at level 99, right associativity, y at level 200).
-Reserved Notation "x \cond y"
-  (at level 99, right associativity, y at level 200).
 Reserved Notation "x = y"
   (at level 70, no associativity).
 Reserved Notation "x < y"
@@ -329,8 +322,10 @@ Reserved Notation "x \Biconditional y"
   (at level 95, no associativity).
 Reserved Notation "~ x"
   (at level 75, right associativity).
-(* [~] spelled by the name of its connective, as the junctions are. *)
+(* [~] spelled by the name of its connective, as the junctions are, and by its start. *)
 Reserved Notation "\Negation x"
+  (at level 75, right associativity).
+Reserved Notation "\neg x"
   (at level 75, right associativity).
 Reserved Notation "x ^ y"
   (at level 30, right associativity).
@@ -498,7 +493,7 @@ Reserved Notation "'congru' F , H"
 
 (* The introduction of each junction written between its two proofs, at the
  * level of the junction's symbol, so that a proof groups as its type does:
- * [a \conj b \conj c] proves [A /\ B /\ C]. The meanings belong beside each
+ * [a \conj b \conj c] proves [A \Conjunction B \Conjunction C]. The meanings belong beside each
  * connective in [Core.Deduction], and the tactics [conj], [disj], [sej] and
  * [abj] to [Core.Tactic.Join]. [_] marks the side of a disjunction that comes
  * from the expected type.
@@ -514,7 +509,7 @@ Reserved Notation "'_' \disj b"
   (at level 85, right associativity).
 Reserved Notation "a \abj b"
   (at level 90, no associativity).
-(* The introduction of [<->] in the same way, between its two directions. *)
+(* The introduction of [\Biconditional] in the same way, between its two directions. *)
 Reserved Notation "f \iff g"
   (at level 95, no associativity).
 
@@ -551,6 +546,11 @@ Reserved Notation "x <-> y 'per' t"
   [..] is what lets one [forsome] carry several of them. *)
 Reserved Notation "'forsome' x .. y , p"
   (at level 10, x binder, y binder, p at level 200).
+(* [forall] and [forsome] spelled as words. *)
+Reserved Notation "\forall x .. y , p"
+  (at level 10, x binder, y binder, p at level 200).
+Reserved Notation "\forsome x .. y , p"
+  (at level 10, x binder, y binder, p at level 200).
 
 (* The lambda as it is written on paper, [fun x . body], beside the
  * kernel's [fun x => body], which keeps working. It is declared here and
@@ -561,3 +561,11 @@ Reserved Notation "'forsome' x .. y , p"
  *)
 Notation "'fun' x .. y '.' body" := (fun x => .. (fun y => body) ..)
   (at level 10, x binder, y binder, body at level 200).
+
+(* [forall], [Type] and [Prop] spelled as words; a goal still shows the kernel's forms. *)
+Notation "\forall x .. y , p" := (forall x, .. (forall y, p) ..) (only parsing)
+  : principia_type_scope.
+Notation "\Universe" := Type (only parsing)
+  : principia_type_scope.
+Notation "\Prop" := Prop (only parsing)
+  : principia_type_scope.

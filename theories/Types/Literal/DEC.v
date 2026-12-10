@@ -24,7 +24,7 @@ Module DEC. (* Literal.DEC *)
 Module Unsigned. (* Literal.DEC.Unsigned *)
 
 (* Literal.DEC.Unsigned.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | End   : T
   | Zero  : T -> T
   | One   : T -> T
@@ -42,30 +42,30 @@ Abbreviation Unsigned := T.
 (* The eliminator that [match ... per] takes, written out. *)
 (* Literal.DEC.Unsigned.induction *)
 Definition induction
-  : forall (P : Unsigned -> Prop),
+  : \forall (P : Unsigned -> \Prop),
       P Unsigned.End ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Zero d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.One d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Two d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Three d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Four d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Five d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Six d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Seven d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Eight d)) ->
-      (forall (d : Unsigned), P d -> P (Unsigned.Nine d)) ->
-      (forall (d : Unsigned), P d)
-  := fun (P : Unsigned -> Prop) (base : P Unsigned.End)
-      (zero : forall (d : Unsigned), P d -> P (Unsigned.Zero d))
-      (one : forall (d : Unsigned), P d -> P (Unsigned.One d))
-      (two : forall (d : Unsigned), P d -> P (Unsigned.Two d))
-      (three : forall (d : Unsigned), P d -> P (Unsigned.Three d))
-      (four : forall (d : Unsigned), P d -> P (Unsigned.Four d))
-      (five : forall (d : Unsigned), P d -> P (Unsigned.Five d))
-      (six : forall (d : Unsigned), P d -> P (Unsigned.Six d))
-      (seven : forall (d : Unsigned), P d -> P (Unsigned.Seven d))
-      (eight : forall (d : Unsigned), P d -> P (Unsigned.Eight d))
-      (nine : forall (d : Unsigned), P d -> P (Unsigned.Nine d)) .
+      (\forall (d : Unsigned), P d -> P (Unsigned.Zero d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.One d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Two d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Three d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Four d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Five d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Six d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Seven d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Eight d)) ->
+      (\forall (d : Unsigned), P d -> P (Unsigned.Nine d)) ->
+      (\forall (d : Unsigned), P d)
+  := fun (P : Unsigned -> \Prop) (base : P Unsigned.End)
+      (zero : \forall (d : Unsigned), P d -> P (Unsigned.Zero d))
+      (one : \forall (d : Unsigned), P d -> P (Unsigned.One d))
+      (two : \forall (d : Unsigned), P d -> P (Unsigned.Two d))
+      (three : \forall (d : Unsigned), P d -> P (Unsigned.Three d))
+      (four : \forall (d : Unsigned), P d -> P (Unsigned.Four d))
+      (five : \forall (d : Unsigned), P d -> P (Unsigned.Five d))
+      (six : \forall (d : Unsigned), P d -> P (Unsigned.Six d))
+      (seven : \forall (d : Unsigned), P d -> P (Unsigned.Seven d))
+      (eight : \forall (d : Unsigned), P d -> P (Unsigned.Eight d))
+      (nine : \forall (d : Unsigned), P d -> P (Unsigned.Nine d)) .
       fix go (d : Unsigned) : P d :=
         match d with
         | Unsigned.End      => base
@@ -106,10 +106,10 @@ Module absorb. (* Literal.DEC.Unsigned.hash.absorb *)
 
 (* A [1], then the four bits of a digit, the most significant first. *)
 (* Literal.DEC.Unsigned.hash.absorb.digit *)
-(* [forall {S : Type} {Code : Type},
+(* [\forall {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Bool -> Bool -> Bool -> Bool -> S -> S]
  *)
-Definition digit := fun {S : Type} {Code : Type} {H : Hasher S Code}
+Definition digit := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (b3 : Bool) (b2 : Bool) (b1 : Bool) (b0 : Bool) (s : S) .
   Hasher.absorb b0 (Hasher.absorb b1 (Hasher.absorb b2 (Hasher.absorb b3 (Hasher.absorb true s)))).
 
@@ -120,8 +120,8 @@ End absorb. (* Literal.DEC.Unsigned.hash.absorb *)
  * another.
  *)
 (* Literal.DEC.Unsigned.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Unsigned -> S -> S] *)
-Fixpoint absorb {S : Type} {Code : Type} {H : Hasher S Code} (d : Unsigned) (s : S) : S :=
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unsigned -> S -> S] *)
+Fixpoint absorb {S : \Universe} {Code : \Universe} {H : Hasher S Code} (d : Unsigned) (s : S) : S :=
   match d with
   | Unsigned.End      => Hasher.absorb false s
   | Unsigned.Zero d'  => absorb d' (absorb.digit false false false false s)
@@ -144,7 +144,7 @@ Module equality. (* Literal.DEC.Unsigned.Law.equality *)
 
 (* Literal.DEC.Unsigned.Law.equality.reflection *)
 Theorem reflection
-  : forall (d1 : Unsigned) (d2 : Unsigned), equal_to d1 d2 = true <-> d1 = d2.
+  : \forall (d1 : Unsigned) (d2 : Unsigned), equal_to d1 d2 = true \Biconditional d1 = d2.
 Proof.
   intros d1 d2.
   divide et impera.
@@ -359,7 +359,7 @@ Instance Unsigned_comparable
 
 Instance Unsigned_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unsigned. (* Literal.DEC.Unsigned *)
 
@@ -368,7 +368,7 @@ Abbreviation Unsigned := Unsigned.T.
 Module Signed. (* Literal.DEC.Signed *)
 
 (* Literal.DEC.Signed.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Positive : Unsigned -> T
   | Negative : Unsigned -> T.
 
@@ -390,8 +390,8 @@ Module hash. (* Literal.DEC.Signed.hash *)
  * the digits by [Unsigned.hash.absorb].
  *)
 (* Literal.DEC.Signed.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (z : Signed) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
   match z with
   | Signed.Positive d => Unsigned.hash.absorb d (Hasher.absorb false s)
   | Signed.Negative d => Unsigned.hash.absorb d (Hasher.absorb true s)
@@ -405,7 +405,7 @@ Module equality. (* Literal.DEC.Signed.Law.equality *)
 
 (* Literal.DEC.Signed.Law.equality.reflection *)
 Theorem reflection
-  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
+  : \forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true \Biconditional s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -436,7 +436,7 @@ Instance Signed_comparable
 
 Instance Signed_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Signed. (* Literal.DEC.Signed *)
 
@@ -446,7 +446,7 @@ Abbreviation Signed := Signed.T.
 Module Fractional. (* Literal.DEC.Fractional *)
 
 (* Literal.DEC.Fractional.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Point         : Signed -> Unsigned -> T
   | PointExponent : Signed -> Unsigned -> Signed -> T.
 
@@ -470,8 +470,8 @@ Module hash. (* Literal.DEC.Fractional.hash *)
  * its parts in order.
  *)
 (* Literal.DEC.Fractional.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fractional -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (f : Fractional) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fractional -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
   match f with
   | Fractional.Point z d =>
       Unsigned.hash.absorb d (Signed.hash.absorb z (Hasher.absorb false s))
@@ -487,7 +487,7 @@ Module equality. (* Literal.DEC.Fractional.Law.equality *)
 
 (* Literal.DEC.Fractional.Law.equality.reflection *)
 Theorem reflection
-  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
+  : \forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true \Biconditional f1 = f2.
 Proof.
   intros f1 f2.
   divide et impera.
@@ -541,7 +541,7 @@ Instance Fractional_comparable
 
 Instance Fractional_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Fractional. (* Literal.DEC.Fractional *)
 

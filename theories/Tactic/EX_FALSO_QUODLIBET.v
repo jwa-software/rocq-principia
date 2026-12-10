@@ -26,7 +26,7 @@ From Ltac2 Require Constr Control Ind Int Message Std.
  * that two different constructors build, at the head or at any depth below
  * it, which no proof can be. Anything else is refused: an equation that
  * needs a case analysis to be seen as impossible, and a function such as
- * [~ A], to be applied first: [ex (<H> <argument>) quodlibet].
+ * [\neg A], to be applied first: [ex (<H> <argument>) quodlibet].
  *
  * A type with no constructor closes the goal by
  * [match <H> return <goal> with end], which has no branch to write.

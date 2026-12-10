@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Absorptive. (* Absorptive *)
 
 (* Absorptive.T *)
-Class T {A : Type} (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
+Class T {A : \Universe} (meet : A -> A -> A) (join : A -> A -> A) : \Prop :=
   { absorptivity
-    : forall (a : A) (b : A), meet a (join a b) = a /\ join a (meet a b) = a }.
+    : \forall (a : A) (b : A), meet a (join a b) = a \Conjunction join a (meet a b) = a }.
 
 Abbreviation Absorptive := T.
 

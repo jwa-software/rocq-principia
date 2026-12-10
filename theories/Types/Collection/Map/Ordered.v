@@ -48,10 +48,10 @@ Module Ordered. (* Map.Ordered *)
  *)
 (* Map.Ordered.T *)
 Inductive T
-  (K : Type) {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-  (V : Type) {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV} : Type :=
+  (K : \Universe) {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  (V : \Universe) {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV} : \Universe :=
   | introduction
-      : forall (t : Tree.Canonical (K \Product V)),
+      : \forall (t : Tree.Canonical (K \Product V)),
           Assert
             (Tree.Bst.test.ordered (Tree.Binary.map \pi_1 (Tree.Canonical.convert.into.tree t)))
           -> T K V.
@@ -65,10 +65,10 @@ Module list. (* Map.Ordered.list *)
 
 (* The pairs of [l] with [p] added, in place of the pair with its key if there is one. *)
 (* Map.Ordered.list.insert *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type}, K \Product V -> List (K \Product V) -> List (K \Product V)]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe}, K \Product V -> List (K \Product V) -> List (K \Product V)]
  *)
-Fixpoint insert {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint insert {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (p : K \Product V) (l : List (K \Product V)) : List (K \Product V) :=
   match l with
   | []      => p :: []
@@ -82,10 +82,10 @@ Fixpoint insert {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered
 
 (* The pairs of [l] without the one whose key is [k]. *)
 (* Map.Ordered.list.remove *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type}, K -> List (K \Product V) -> List (K \Product V)]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe}, K -> List (K \Product V) -> List (K \Product V)]
  *)
-Fixpoint remove {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint remove {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (k : K) (l : List (K \Product V)) : List (K \Product V) :=
   match l with
   | []      => []
@@ -101,11 +101,11 @@ Fixpoint remove {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered
  * in [m].
  *)
 (* Map.Ordered.list.merge *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe},
  *    (V -> V -> V) -> List (K \Product V) -> List (K \Product V) -> List (K \Product V)]
  *)
-Fixpoint merge {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint merge {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (f : V -> V -> V) (l : List (K \Product V)) (m : List (K \Product V)) : List (K \Product V) :=
   match l with
   | []      => m
@@ -127,11 +127,11 @@ Fixpoint merge {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered 
  * [m].
  *)
 (* Map.Ordered.list.intersect *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe},
  *    (V -> V -> V) -> List (K \Product V) -> List (K \Product V) -> List (K \Product V)]
  *)
-Fixpoint intersect {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint intersect {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (f : V -> V -> V) (l : List (K \Product V)) (m : List (K \Product V)) : List (K \Product V) :=
   match l with
   | []      => []
@@ -154,12 +154,12 @@ Fixpoint intersect {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Orde
  * value in [r] standing at a key of both, and carries the result to the next slot.
  *)
 (* Map.Ordered.list.push *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe},
  *    List (K \Product V) -> List (Option (List (K \Product V)))
  *    -> List (Option (List (K \Product V)))]
  *)
-Fixpoint push {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint push {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (r : List (K \Product V)) (s : List (Option (List (K \Product V))))
   : List (Option (List (K \Product V))) :=
   match s with
@@ -170,11 +170,11 @@ Fixpoint push {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered l
 
 (* The runs of [s] merged into one; at a key of two runs, the run nearer the head stands. *)
 (* Map.Ordered.list.flush *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe},
  *    List (Option (List (K \Product V))) -> List (K \Product V)]
  *)
-Fixpoint flush {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint flush {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (s : List (Option (List (K \Product V)))) : List (K \Product V) :=
   match s with
   | []           => []
@@ -184,10 +184,10 @@ Fixpoint flush {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered 
 
 (* The value of the pair of [l] whose key is [k]. *)
 (* Map.Ordered.list.find *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type}, K -> List (K \Product V) -> Option V]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe}, K -> List (K \Product V) -> Option V]
  *)
-Fixpoint find {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint find {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (k : K) (l : List (K \Product V)) : Option V :=
   match l with
   | []      => None
@@ -206,10 +206,10 @@ Module tree. (* Map.Ordered.tree *)
 
 (* The value of the pair of [t] whose key is [k]. *)
 (* Map.Ordered.tree.find *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type}, K -> Tree.Binary (K \Product V) -> Option V]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option V]
  *)
-Fixpoint find {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint find {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (k : K) (t : Tree.Binary (K \Product V)) : Option V :=
   match t with
   | Tree.Binary.Leaf       => None
@@ -223,10 +223,10 @@ Fixpoint find {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered l
 
 (* The pair whose key is the greatest at or below [k]. *)
 (* Map.Ordered.tree.floor *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
  *)
-Fixpoint floor {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint floor {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (k : K) (t : Tree.Binary (K \Product V)) : Option (K \Product V) :=
   match t with
   | Tree.Binary.Leaf       => None
@@ -244,10 +244,10 @@ Fixpoint floor {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered 
 
 (* The pair whose key is the least at or above [k]. *)
 (* Map.Ordered.tree.ceiling *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
  *)
-Fixpoint ceiling {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+Fixpoint ceiling {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
   (k : K) (t : Tree.Binary (K \Product V)) : Option (K \Product V) :=
   match t with
   | Tree.Binary.Leaf       => None
@@ -277,8 +277,8 @@ Module order. (* Map.Ordered.Law.list.order *)
 (* Keys that increase make pairs that increase. *)
 (* Map.Ordered.Law.list.order.lexicography *)
 Theorem lexicography
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (l : List (K \Product V)),
       List.Sorted (fun (p : K \Product V) (q : K \Product V) . (\pi_1 p) \less_than (\pi_1 q)) l
       -> List.Sorted (\less_than) l.
@@ -305,7 +305,7 @@ Module search. (* Map.Ordered.Law.list.search *)
 (* Pairs whose keys are all above [k] have no value at [k]. *)
 (* Map.Ordered.Law.list.search.lower *)
 Theorem lower
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       List.All (fun (q : K \Product V) . (k \less_than (\pi_1 q)) = true) l -> find k l = None.
 Proof.
@@ -326,7 +326,7 @@ Qed.
 (* Appending pairs that have no value at [k] leaves the value at [k] as it was. *)
 (* Map.Ordered.Law.list.search.prefix *)
 Theorem prefix
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : List (K \Product V)) (m : List (K \Product V)),
       find k m = None -> find k (l ++ m) = find k l.
 Proof.
@@ -343,7 +343,7 @@ Qed.
 (* Pairs put in front whose keys are all below [k] leave the value at [k] as it was. *)
 (* Map.Ordered.Law.list.search.suffix *)
 Theorem suffix
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : List (K \Product V)) (m : List (K \Product V)),
       List.All (fun (q : K \Product V) . ((\pi_1 q) \less_than k) = true) l
       -> find k (l ++ m) = find k m.
@@ -369,7 +369,7 @@ Module insertion. (* Map.Ordered.Law.list.insertion *)
 
 (* Map.Ordered.Law.list.insertion.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (v : V) (l : List (K \Product V)),
       find k (insert (k \product v) l) = Some v.
 Proof.
@@ -393,9 +393,9 @@ Qed.
 
 (* Map.Ordered.Law.list.insertion.independence *)
 Theorem independence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (j : K) (k : K) (v : V) (l : List (K \Product V)),
-      ~ (j = k) -> find j (insert (k \product v) l) = find j l.
+      \neg (j = k) -> find j (insert (k \product v) l) = find j l.
 Proof.
   intros K E lt O V j k v l jk.
   match &l with | | q l' by IH end per List.induction.
@@ -435,9 +435,9 @@ Qed.
 
 (* Map.Ordered.Law.list.insertion.inclusion *)
 Theorem inclusion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (p : K \Product V) (x : K \Product V) (l : List (K \Product V)),
-      x \in insert p l -> x = p \/ x \in l.
+      x \in insert p l -> x = p \Disjunction x \in l.
 Proof.
   intros K E lt O V p x l.
   match &l with | | q l' by IH end per List.induction.
@@ -465,7 +465,7 @@ Qed.
 
 (* Map.Ordered.Law.list.insertion.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (p : K \Product V) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> List.Sorted
@@ -497,7 +497,7 @@ Proof.
         |- qp.
       modus aequans (Ordered.reflection (\pi_1 &q) (\pi_1 &p)), &qp |- qp'.
       lemma above
-        : forall (x : &K \Product &V), x \in insert &p &l' -> ((\pi_1 &q) \less_than (\pi_1 x)) = true.
+        : \forall (x : &K \Product &V), x \in insert &p &l' -> ((\pi_1 &q) \less_than (\pi_1 x)) = true.
       {
         intros x m.
         match (inclusion &p x &l' &m) with | xp | xl end.
@@ -514,7 +514,7 @@ Module removal. (* Map.Ordered.Law.list.removal *)
 
 (* Map.Ordered.Law.list.removal.absence *)
 Theorem absence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> find k (remove k l) = None.
@@ -541,10 +541,10 @@ Qed.
 
 (* Map.Ordered.Law.list.removal.independence *)
 Theorem independence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (j : K) (k : K) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
-      -> ~ (j = k) -> find j (remove k l) = find j l.
+      -> \neg (j = k) -> find j (remove k l) = find j l.
 Proof.
   intros K E lt O V j k l.
   match &l with | | q l' by IH end per List.induction.
@@ -578,7 +578,7 @@ Qed.
 
 (* Map.Ordered.Law.list.removal.inclusion *)
 Theorem inclusion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (x : K \Product V) (l : List (K \Product V)),
       x \in remove k l -> x \in l.
 Proof.
@@ -601,7 +601,7 @@ Qed.
 
 (* Map.Ordered.Law.list.removal.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> List.Sorted
@@ -620,7 +620,7 @@ Proof.
     + ipso &s.
     + ipso &sl.
     + lemma above
-        : forall (x : &K \Product &V), x \in remove &k &l' -> ((\pi_1 &q) \less_than (\pi_1 x)) = true.
+        : \forall (x : &K \Product &V), x \in remove &k &l' -> ((\pi_1 &q) \less_than (\pi_1 x)) = true.
       {
         intros x m.
         ipso (List.Law.quantification.all.forward.specification &ql &x (inclusion &k &x &l' &m)).
@@ -635,7 +635,7 @@ Module merging. (* Map.Ordered.Law.list.merging *)
 (* A key below every key of [l] and of [m] is below every key of their merge. *)
 (* Map.Ordered.Law.list.merging.bound *)
 Theorem bound
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (f : V -> V -> V) (b : K) (l : List (K \Product V)) (m : List (K \Product V)),
       List.All (fun (x : K \Product V) . (b \less_than (\pi_1 x)) = true) l
       -> List.All (fun (x : K \Product V) . (b \less_than (\pi_1 x)) = true) m
@@ -663,7 +663,7 @@ Qed.
 
 (* Map.Ordered.Law.list.merging.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (f : V -> V -> V) (l : List (K \Product V)) (m : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) m
@@ -717,12 +717,12 @@ Qed.
 (* At a key of both [l] and [m], [f] merges the two values; at a key of one, its value stays. *)
 (* Map.Ordered.Law.list.merging.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (f : V -> V -> V) (k : K) (l : List (K \Product V)) (m : List (K \Product V)),
       find k (merge f l m) = Option.adjoin f (find k l) (find k m).
 Proof.
   intros K E lt O V f k l.
-  lemma right : forall (o : Option &V), Option.adjoin &f o None = o.
+  lemma right : \forall (o : Option &V), Option.adjoin &f o None = o.
   {
     intro o.
     match &o with | | a end; quod idem est.
@@ -786,7 +786,7 @@ Module intersecting. (* Map.Ordered.Law.list.intersecting *)
 (* A key below every key of [l] is below every key of its intersection with [m]. *)
 (* Map.Ordered.Law.list.intersecting.bound *)
 Theorem bound
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (f : V -> V -> V) (b : K) (l : List (K \Product V)) (m : List (K \Product V)),
       List.All (fun (x : K \Product V) . (b \less_than (\pi_1 x)) = true) l
       -> List.All (fun (x : K \Product V) . (b \less_than (\pi_1 x)) = true) (intersect f l m).
@@ -811,7 +811,7 @@ Qed.
 
 (* Map.Ordered.Law.list.intersecting.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (f : V -> V -> V) (l : List (K \Product V)) (m : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> List.Sorted
@@ -839,7 +839,7 @@ Qed.
 (* At a key of both [l] and [m], [f] merges the two values; any other key is missing. *)
 (* Map.Ordered.Law.list.intersecting.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (f : V -> V -> V) (k : K) (l : List (K \Product V)) (m : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> find k (intersect f l m)
@@ -850,9 +850,9 @@ Proof.
    * nothing.
    *)
   lemma tail
-    : forall (p : &K \Product &V) (n : List (&K \Product &V)) (o : List (&K \Product &V)),
+    : \forall (p : &K \Product &V) (n : List (&K \Product &V)) (o : List (&K \Product &V)),
         List.All (fun (x : &K \Product &V) . ((\pi_1 p) \less_than (\pi_1 x)) = true) n
-        -> (&k <=> (\pi_1 p)) = Comparison.Less \/ (&k <=> (\pi_1 p)) = Comparison.Equal
+        -> (&k <=> (\pi_1 p)) = Comparison.Less \Disjunction (&k <=> (\pi_1 p)) = Comparison.Equal
         -> find &k (intersect &f n o) = None.
   {
     intros p n o a d.
@@ -915,7 +915,7 @@ Proof.
         lemma ahead
           : lt &k (\pi_1 &p)
             -> find &k (intersect &f (&p :: &l') &m') = None
-               /\ (&k <=> (\pi_1 &p)) = Comparison.Less.
+               \Conjunction (&k <=> (\pi_1 &p)) = Comparison.Less.
         {
           intro kp.
           modus aequans (Ordered.reflection &k (\pi_1 &p)), &kp |- kp'.
@@ -949,8 +949,8 @@ Module mapping. (* Map.Ordered.Law.list.mapping *)
 (* A function on the values leaves the keys, and so their order. *)
 (* Map.Ordered.Law.list.mapping.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {W : Type} (f : V -> W) (l : List (K \Product V)),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {W : \Universe} (f : V -> W) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> List.Sorted
           (fun (a : K \Product W) (b : K \Product W) . (\pi_1 a) \less_than (\pi_1 b))
@@ -968,13 +968,13 @@ Module stacking. (* Map.Ordered.Law.list.stacking *)
 
 (* Map.Ordered.Law.list.stacking.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (r : List (K \Product V)) (s : List (Option (List (K \Product V)))),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) r
       -> List.All
           (fun (o : Option (List (K \Product V))) .
             match o with
-            | None   => Verum
+            | None   => \Verum
             | Some q =>
                 List.Sorted
                   (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
@@ -983,7 +983,7 @@ Theorem order
       -> List.All
           (fun (o : Option (List (K \Product V))) .
             match o with
-            | None   => Verum
+            | None   => \Verum
             | Some q =>
                 List.Sorted
                   (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
@@ -1006,12 +1006,12 @@ Qed.
 
 (* Map.Ordered.Law.list.stacking.flattening *)
 Theorem flattening
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (s : List (Option (List (K \Product V)))),
       List.All
         (fun (o : Option (List (K \Product V))) .
           match o with
-          | None   => Verum
+          | None   => \Verum
           | Some q =>
               List.Sorted
                 (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
@@ -1035,12 +1035,12 @@ Qed.
 
 (* Map.Ordered.Law.list.stacking.iteration *)
 Theorem iteration
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (l : List (K \Product V)) (s : List (Option (List (K \Product V)))),
       List.All
         (fun (o : Option (List (K \Product V))) .
           match o with
-          | None   => Verum
+          | None   => \Verum
           | Some q =>
               List.Sorted
                 (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
@@ -1049,7 +1049,7 @@ Theorem iteration
       -> List.All
           (fun (o : Option (List (K \Product V))) .
             match o with
-            | None   => Verum
+            | None   => \Verum
             | Some q =>
                 List.Sorted
                   (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
@@ -1069,14 +1069,14 @@ Qed.
 (* A run pushed onto a stack stands over the earlier runs at a key of both. *)
 (* Map.Ordered.Law.list.stacking.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (r : List (K \Product V)) (s : List (Option (List (K \Product V)))),
       find k (flush (push r s))
       = Option.adjoin (fun (_ : V) (b : V) . b) (find k (flush s)) (find k r).
 Proof.
   intros K E lt O V k r s.
   lemma assoc
-    : forall (a : Option &V) (b : Option &V) (c : Option &V),
+    : \forall (a : Option &V) (b : Option &V) (c : Option &V),
         Option.adjoin (fun (_ : &V) (y : &V) . y) (Option.adjoin (fun (_ : &V) (y : &V) . y) a b) c
         = Option.adjoin (fun (_ : &V) (y : &V) . y) a (Option.adjoin (fun (_ : &V) (y : &V) . y) b c).
   {
@@ -1104,15 +1104,15 @@ End stacking. (* Map.Ordered.Law.list.stacking *)
 (* Two lists of pairs in increasing order of their keys that agree at every key are equal. *)
 (* Map.Ordered.Law.list.extensionality *)
 Theorem extensionality
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (l : List (K \Product V)) (m : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) m
-      -> (forall (k : K), find k l = find k m)
+      -> (\forall (k : K), find k l = find k m)
       -> l = m.
 Proof.
   intros K E lt O V l.
-  lemma at_key : forall (n : List (&K \Product &V)) (p : &K \Product &V), find (\pi_1 p) (p :: n) = Some (\pi_2 p).
+  lemma at_key : \forall (n : List (&K \Product &V)) (p : &K \Product &V), find (\pi_1 p) (p :: n) = Some (\pi_2 p).
   {
     intros n p.
     simpl in |- *.
@@ -1121,9 +1121,9 @@ Proof.
   }
   (* At or below the key of [p], pairs whose keys are above it find nothing. *)
   lemma tail
-    : forall (n : List (&K \Product &V)) (p : &K \Product &V) (k : &K),
+    : \forall (n : List (&K \Product &V)) (p : &K \Product &V) (k : &K),
         List.All (fun (x : &K \Product &V) . ((\pi_1 p) \less_than (\pi_1 x)) = true) n
-        -> (k <=> (\pi_1 p)) = Comparison.Less \/ (k <=> (\pi_1 p)) = Comparison.Equal
+        -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
         -> find k n = None.
   {
     intros n p k a d.
@@ -1181,7 +1181,7 @@ Proof.
           leibniz &pq, &vq in |- *.
           quod idem est.
         }
-        lemma tails : forall (k : &K), find k &l' = find k &m'.
+        lemma tails : \forall (k : &K), find k &l' = find k &m'.
         {
           intro k.
           let proof hk := &h &k.
@@ -1217,7 +1217,7 @@ Module tree. (* Map.Ordered.Law.tree *)
 (* When [find] finds [v] at [k], the pair of [k] and [v] is in [t]. *)
 (* Map.Ordered.Law.tree.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (v : V) (t : Tree.Binary (K \Product V)),
       Map.Ordered.tree.find k t = Some v -> Tree.Binary.Contains (k \product v) t.
 Proof.
@@ -1246,7 +1246,7 @@ Module search. (* Map.Ordered.Law.tree.search *)
  *)
 (* Map.Ordered.Law.tree.search.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
       -> Map.Ordered.tree.find k t = Map.Ordered.list.find k (Tree.Binary.convert.into.list t).
@@ -1262,7 +1262,7 @@ Proof.
     match &rest' with | ol or end.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
     lemma inside
-      : forall (q : &K \Product &V),
+      : \forall (q : &K \Product &V),
           (q \in Tree.Binary.convert.into.list &l) -> ((\pi_1 q) \less_than (\pi_1 &b)) = true.
     {
       intros q m.
@@ -1315,7 +1315,7 @@ Module assertion. (* Map.Ordered.Law.assertion *)
 (* Taking the keys and listing a tree in order can be done in either order. *)
 (* Map.Ordered.Law.assertion.keys *)
 Local Lemma keys
-  : forall {K : Type} {V : Type} (t : Tree.Binary (K \Product V)),
+  : \forall {K : \Universe} {V : \Universe} (t : Tree.Binary (K \Product V)),
       Tree.Binary.convert.into.list (Tree.Binary.map \pi_1 t)
       = List.map \pi_1 (Tree.Binary.convert.into.list t).
 Proof.
@@ -1325,7 +1325,7 @@ Qed.
 
 (* Map.Ordered.Law.assertion.building *)
 Theorem building
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> Assert (Tree.Bst.test.ordered (Tree.Binary.map \pi_1 (Tree.Canonical.build l))).
@@ -1340,7 +1340,7 @@ Qed.
 
 (* Map.Ordered.Law.assertion.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (t : Tree.Binary (K \Product V)),
       Assert (Tree.Bst.test.ordered (Tree.Binary.map \pi_1 t))
       -> List.Sorted
@@ -1356,7 +1356,7 @@ Qed.
 
 (* Map.Ordered.Law.assertion.search *)
 Theorem search
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (t : Tree.Binary (K \Product V)),
       Assert (Tree.Bst.test.ordered (Tree.Binary.map \pi_1 t))
       -> Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t).
@@ -1371,14 +1371,14 @@ End Law1. (* Map.Ordered.Law *)
 
 (* The map whose pairs are those of [l], given that the keys of [l] increase. *)
 (* Map.Ordered.build *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
- *    Ordered ltV -> forall (l : List (K \Product V)),
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
+ *    Ordered ltV -> \forall (l : List (K \Product V)),
  *    List.Sorted (fun a b . (\pi_1 a) \less_than (\pi_1 b)) l -> Map.Ordered K V]
  *)
 Definition build
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (l : List (K \Product V))
       (s : List.Sorted
             (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l) .
@@ -1392,13 +1392,13 @@ Definition build
 
 (* The map with no pair. *)
 (* Map.Ordered.empty *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V]
  *)
 Definition empty
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV} .
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV} .
   @Map.Ordered.introduction K E lt O V EV ltV OV
     (Tree.Canonical.introduction Tree.Binary.Leaf I) I.
 
@@ -1408,13 +1408,13 @@ Notation "{}" := Map.Ordered.empty
 
 (* The value at [k], or [None] when [m] does not hold [k]. *)
 (* Map.Ordered.find *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> K -> Map.Ordered K V -> Option V]
  *)
 Definition find
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V) .
   match m with
   | Map.Ordered.introduction t _ =>
@@ -1423,13 +1423,13 @@ Definition find
 
 (* [m] with the pair [p], which replaces any value at the key of [p]. *)
 (* Map.Ordered.insert *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> K \Product V -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition insert
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (p : K \Product V) (m : T K V) .
   match m with
   | Map.Ordered.introduction t q =>
@@ -1440,13 +1440,13 @@ Definition insert
 
 (* [m] without the pair at [k]. *)
 (* Map.Ordered.remove *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> K -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition remove
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V) .
   match m with
   | Map.Ordered.introduction t q =>
@@ -1457,13 +1457,13 @@ Definition remove
 
 (* [m] with the pair [p] when [m] does not hold its key, and [m] as it is otherwise. *)
 (* Map.Ordered.extend *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> K \Product V -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition extend
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (p : K \Product V) (m : T K V) .
   match find (\pi_1 p) m with
   | None   => insert p m
@@ -1476,13 +1476,13 @@ Module into. (* Map.Ordered.convert.into *)
 
 (* The canonical tree of the pairs of [m]. *)
 (* Map.Ordered.convert.into.tree *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Tree.Canonical (K \Product V)]
  *)
 Definition tree
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   match m with
   | Map.Ordered.introduction t _ => t
@@ -1490,13 +1490,13 @@ Definition tree
 
 (* The pairs in the order of their keys. *)
 (* Map.Ordered.convert.into.list *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> List (K \Product V)]
  *)
 Definition list
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   Tree.Canonical.convert.into.list (convert.into.tree m).
 
@@ -1506,13 +1506,13 @@ Module from. (* Map.Ordered.convert.from *)
 
 (* The map of the pairs of [l]; of two pairs with one key, the later one stands. *)
 (* Map.Ordered.convert.from.list *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> List (K \Product V) -> Map.Ordered K V]
  *)
 Definition list
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (l : List (K \Product V)) .
   build
     (Map.Ordered.list.flush
@@ -1539,13 +1539,13 @@ Notation "{ x , .. , y }" :=
  * [m2], and a key of one map keeps its value.
  *)
 (* Map.Ordered.union *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> (V -> V -> V) -> Map.Ordered K V -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition union
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V) .
   match m1, m2 with
   | Map.Ordered.introduction t1 q1, Map.Ordered.introduction t2 q2 =>
@@ -1559,13 +1559,13 @@ Definition union
  * in [m2].
  *)
 (* Map.Ordered.intersection *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> (V -> V -> V) -> Map.Ordered K V -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition intersection
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V) .
   match m1 with
   | Map.Ordered.introduction t1 q1 =>
@@ -1577,13 +1577,13 @@ Definition intersection
 
 (* The pairs whose key and value pass [p]. *)
 (* Map.Ordered.filter *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> (K -> V -> Bool) -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition filter
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (p : K -> V -> Bool) (m : T K V) .
   match m with
   | Map.Ordered.introduction t q =>
@@ -1595,27 +1595,27 @@ Definition filter
 
 (* The pairs whose key lies in the interval [i]. *)
 (* Map.Ordered.restrict *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Interval K -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition restrict
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (i : Interval K) (m : T K V) .
   filter (fun (k : K) (_ : V) . Interval.test.member k i) m.
 
 (* [f] applied to every value, the keys left as they are. *)
 (* Map.Ordered.map *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
- *    Ordered ltV -> forall {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
+ *    Ordered ltV -> \forall {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop},
  *    Ordered ltW -> (V -> W) -> Map.Ordered K V -> Map.Ordered K W]
  *)
 Definition map
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop} {OW : Ordered ltW}
       (f : V -> W) (m : T K V) .
   match m with
   | Map.Ordered.introduction t q =>
@@ -1629,25 +1629,25 @@ Module keys. (* Map.Ordered.keys *)
 
 (* The keys in increasing order, as a list. *)
 (* Map.Ordered.keys.list *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> List K]
  *)
 Definition list
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   \map \pi_1 (convert.into.list m).
 
 (* The keys of [m], as a set. *)
 (* Map.Ordered.keys.menge *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Menge.Ordered K]
  *)
 Definition menge
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   Menge.Ordered.convert.from.list (list m).
 
@@ -1655,13 +1655,13 @@ End keys. (* Map.Ordered.keys *)
 
 (* The values in the order of their keys. *)
 (* Map.Ordered.values *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> List V]
  *)
 Definition values
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   \map \pi_2 (convert.into.list m).
 
@@ -1669,75 +1669,75 @@ Definition values
  * first.
  *)
 (* Map.Ordered.fold *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
- *    Ordered ltV -> forall {B : Type}, (B -> K -> V -> B) -> B -> Map.Ordered K V -> B]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
+ *    Ordered ltV -> \forall {B : \Universe}, (B -> K -> V -> B) -> B -> Map.Ordered K V -> B]
  *)
 Definition fold
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {B : Type} (f : B -> K -> V -> B) (z : B) (m : T K V) .
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {B : \Universe} (f : B -> K -> V -> B) (z : B) (m : T K V) .
   List.fold.left
     (fun (acc : B) (p : K \Product V) . f acc (\pi_1 p) (\pi_2 p))
     z (convert.into.list m).
 
 (* The number of keys. *)
 (* Map.Ordered.size *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Nat0.Fast]
  *)
 Definition size
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   \cardinality (convert.into.tree m).
 
 (* The pair of the least key. *)
 (* Map.Ordered.minimum *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Option (K \Product V)]
  *)
 Definition minimum
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   Tree.Bst.minimum (Tree.Canonical.convert.into.tree (convert.into.tree m)).
 
 (* The pair of the greatest key. *)
 (* Map.Ordered.maximum *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Option (K \Product V)]
  *)
 Definition maximum
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V) .
   Tree.Bst.maximum (Tree.Canonical.convert.into.tree (convert.into.tree m)).
 
 (* The pair whose key is the greatest at or below [k]. *)
 (* Map.Ordered.floor *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> K -> Map.Ordered K V -> Option (K \Product V)]
  *)
 Definition floor
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V) .
   Map.Ordered.tree.floor k (Tree.Canonical.convert.into.tree (convert.into.tree m)).
 
 (* The pair whose key is the least at or above [k]. *)
 (* Map.Ordered.ceiling *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> K -> Map.Ordered K V -> Option (K \Product V)]
  *)
 Definition ceiling
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V) .
   Map.Ordered.tree.ceiling k (Tree.Canonical.convert.into.tree (convert.into.tree m)).
 
@@ -1745,13 +1745,13 @@ Module test. (* Map.Ordered.test *)
 
 (* Whether [m] holds [k]. *)
 (* Map.Ordered.test.member *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> K -> Map.Ordered K V -> Bool]
  *)
 Definition member
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V) .
   match find k m with
   | None   => false
@@ -1760,13 +1760,13 @@ Definition member
 
 (* Whether every pair of [m1] is a pair of [m2]. *)
 (* Map.Ordered.test.included *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Map.Ordered K V -> Bool]
  *)
 Definition included
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V) .
   List.test.all
     (fun (p : K \Product V) .
@@ -1780,37 +1780,37 @@ End test. (* Map.Ordered.test *)
 
 (* [k] is a key of [m], which [test.member] decides. *)
 (* Map.Ordered.Contains *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
- *    Ordered ltV -> K -> Map.Ordered K V -> Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
+ *    Ordered ltV -> K -> Map.Ordered K V -> \Prop]
  *)
 Definition Contains
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V) .
   test.member k m = true.
 
 (* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
 (* Map.Ordered.Included *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
- *    Ordered ltV -> Map.Ordered K V -> Map.Ordered K V -> Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
+ *    Ordered ltV -> Map.Ordered K V -> Map.Ordered K V -> \Prop]
  *)
 Definition Included
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V) .
-  forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
+  \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
 (* Whether [m1] and [m2] hold the same pairs. *)
 (* Map.Ordered.equal_to *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Map.Ordered K V -> Bool]
  *)
 Definition equal_to
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V) .
   (convert.into.tree m1) == (convert.into.tree m2).
 
@@ -1818,24 +1818,24 @@ Definition equal_to
  * lexicographically.
  *)
 (* Map.Ordered.LessThan *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
- *    Ordered ltV -> Map.Ordered K V -> Map.Ordered K V -> Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
+ *    Ordered ltV -> Map.Ordered K V -> Map.Ordered K V -> \Prop]
  *)
 Definition LessThan
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V) .
   List.LessThan (Product.LessThan lt ltV) (convert.into.list m1) (convert.into.list m2).
 
 (* Map.Ordered.less_than *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
  *    Ordered ltV -> Map.Ordered K V -> Map.Ordered K V -> Bool]
  *)
 Definition less_than
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V) .
   (convert.into.list m1) \less_than (convert.into.list m2).
 
@@ -1843,26 +1843,26 @@ Module hash. (* Map.Ordered.hash *)
 
 (* A map is hashed as the canonical tree of its pairs. *)
 (* Map.Ordered.hash.absorb *)
-(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
- *    Ordered ltV -> forall {S : Type} {Code : Type},
+(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
+ *    Ordered lt -> \forall {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop},
+ *    Ordered ltV -> \forall {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Hash K -> Hash V -> Map.Ordered K V -> S -> S]
  *)
 Definition absorb
-  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {S : Type} {Code : Type} {H : Hasher S Code} {XK : Hash K} {XV : Hash V} (m : T K V) .
+  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {S : \Universe} {Code : \Universe} {H : Hasher S Code} {XK : Hash K} {XV : Hash V} (m : T K V) .
   Hash.absorb (convert.into.tree m).
 
 End hash. (* Map.Ordered.hash *)
 
 (* A map is iterated as its pairs in increasing order of their keys. *)
 Instance Map_Ordered_iterable
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       Iterable (T K V) (K \Product V) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV) .
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV) .
     ({| Iterable.State := List (K \Product V)
       ; Iterable.seed := fun (m : T K V) . convert.into.list m
       ; Iterable.iterator :=
@@ -1876,10 +1876,10 @@ Module Law2. (* Map.Ordered.Law *)
  *)
 (* Map.Ordered.Law.found *)
 Local Lemma found
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (v : V) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
-      -> (Map.Ordered.list.find k l = Some v <-> (k \product v) \in l).
+      -> (Map.Ordered.list.find k l = Some v \Biconditional (k \product v) \in l).
 Proof.
   intros K E lt O V k v l.
   match &l with | | q l' by IH end per List.induction.
@@ -1943,7 +1943,7 @@ Qed.
  *)
 (* Map.Ordered.Law.filtered *)
 Local Lemma filtered
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (p : K -> V -> Bool) (k : K) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
       -> Map.Ordered.list.find k (List.filter (fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) l)
@@ -1960,14 +1960,14 @@ Proof.
     let proof rest := &IH &sl.
     (* A filter of the tail finds nothing at or below the key of [q]. *)
     lemma below
-      : (&k <=> (\pi_1 &q)) = Comparison.Less \/ (&k <=> (\pi_1 &q)) = Comparison.Equal
+      : (&k <=> (\pi_1 &q)) = Comparison.Less \Disjunction (&k <=> (\pi_1 &q)) = Comparison.Equal
         -> Map.Ordered.list.find &k
              (List.filter (fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) &l')
            = None.
     {
       intro d.
       lemma kept
-        : forall (x : &K \Product &V),
+        : \forall (x : &K \Product &V),
             (x \in List.filter (fun (y : &K \Product &V) . &p (\pi_1 y) (\pi_2 y)) &l')
             -> ((\pi_1 &q) \less_than (\pi_1 x)) = true.
       {
@@ -2017,8 +2017,8 @@ Module conversion1. (* Map.Ordered.Law.conversion *)
 
 (* Map.Ordered.Law.conversion.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       List.Sorted
         (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b))
@@ -2032,8 +2032,8 @@ Qed.
 (* The pairs of the map built from [l] are those of [l], in order. *)
 (* Map.Ordered.Law.conversion.building *)
 Theorem building
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (l : List (K \Product V))
       (s : List.Sorted
             (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l),
@@ -2046,8 +2046,8 @@ Qed.
 (* The value at [k] in [m] is the value at [k] among the pairs of [m]. *)
 (* Map.Ordered.Law.conversion.search *)
 Theorem search
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
       find k m = Map.Ordered.list.find k (convert.into.list m).
 Proof.
@@ -2058,10 +2058,10 @@ Qed.
 
 (* Map.Ordered.Law.conversion.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
-      find k m = Some v <-> ((k \product v) \in convert.into.list m).
+      find k m = Some v \Biconditional ((k \product v) \in convert.into.list m).
 Proof.
   intros K E lt O V EV ltV OV k v m.
   leibniz (search &k &m) in |- *.
@@ -2071,8 +2071,8 @@ Qed.
 (* Two maps with the same pairs in order are equal. *)
 (* Map.Ordered.Law.conversion.injectivity *)
 Theorem injectivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
       convert.into.list m1 = convert.into.list m2 -> m1 = m2.
 Proof.
@@ -2089,8 +2089,8 @@ Qed.
 
 (* Map.Ordered.Law.conversion.size *)
 Theorem size
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       \cardinality (convert.into.list m) = Map.Ordered.size m.
 Proof.
@@ -2103,14 +2103,14 @@ End conversion1. (* Map.Ordered.Law.conversion *)
 (* Two maps with the same value, or none, at every key are equal. *)
 (* Map.Ordered.Law.extensionality *)
 Theorem extensionality
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      (forall (k : K), find k m1 = find k m2) -> m1 = m2.
+      (\forall (k : K), find k m1 = find k m2) -> m1 = m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2 h.
   lemma same
-    : forall (k : &K),
+    : \forall (k : &K),
         Map.Ordered.list.find k (convert.into.list &m1)
         = Map.Ordered.list.find k (convert.into.list &m2).
   {
@@ -2124,8 +2124,8 @@ Qed.
 
 (* Map.Ordered.Law.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV} (k : K),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV} (k : K),
       find k (@empty K E lt O V EV ltV OV) = None.
 Proof.
   intros K E lt O V EV ltV OV k.
@@ -2136,10 +2136,10 @@ Module membership. (* Map.Ordered.Law.membership *)
 
 (* Map.Ordered.Law.membership.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      test.member k m = true <-> (forsome (v : V), find k m = Some v).
+      test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K E lt O V EV ltV OV k m.
   simpl test.member in |- *.
@@ -2162,8 +2162,8 @@ End membership. (* Map.Ordered.Law.membership *)
 (* A map has as many pairs as its size. *)
 (* Map.Ordered.Law.counted *)
 Local Lemma counted
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       List.length (convert.into.list m) = size m.
 Proof.
@@ -2173,7 +2173,7 @@ Qed.
 
 (* Map.Ordered.Law.lengthened *)
 Local Lemma lengthened
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (v : V) (l : List (K \Product V)),
       Map.Ordered.list.find k l = None
       -> List.length (Map.Ordered.list.insert (k \product v) l) = (++ (List.length l))%nat0_fast.
@@ -2196,7 +2196,7 @@ Qed.
 
 (* Map.Ordered.Law.kept *)
 Local Lemma kept
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (v : V) (w : V) (l : List (K \Product V)),
       Map.Ordered.list.find k l = Some w
       -> List.length (Map.Ordered.list.insert (k \product v) l) = List.length l.
@@ -2219,7 +2219,7 @@ Qed.
 
 (* Map.Ordered.Law.shortened *)
 Local Lemma shortened
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (w : V) (l : List (K \Product V)),
       Map.Ordered.list.find k l = Some w
       -> (++ (List.length (Map.Ordered.list.remove k l)))%nat0_fast = List.length l.
@@ -2242,7 +2242,7 @@ Qed.
 
 (* Map.Ordered.Law.unshortened *)
 Local Lemma unshortened
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : List (K \Product V)),
       Map.Ordered.list.find k l = None
       -> List.length (Map.Ordered.list.remove k l) = List.length l.
@@ -2267,8 +2267,8 @@ Module insertion. (* Map.Ordered.Law.insertion *)
 
 (* Map.Ordered.Law.insertion.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (p : K \Product V) (m : T K V),
       convert.into.list (insert p m) = Map.Ordered.list.insert p (convert.into.list m).
 Proof.
@@ -2279,8 +2279,8 @@ Qed.
 
 (* Map.Ordered.Law.insertion.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       find k (insert (k \product v) m) = Some v.
 Proof.
@@ -2292,10 +2292,10 @@ Qed.
 
 (* Map.Ordered.Law.insertion.independence *)
 Theorem independence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (j = k) -> find j (insert (k \product v) m) = find j m.
+      \neg (j = k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k v m jk.
   leibniz (Law2.conversion1.search &j (insert (&k \product &v) &m)) in |- *.
@@ -2306,10 +2306,10 @@ Qed.
 
 (* Map.Ordered.Law.insertion.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (m : T K V),
-      test.member j (insert (k \product v) m) = true <-> j = k \/ test.member j m = true.
+      test.member j (insert (k \product v) m) = true \Biconditional j = k \Disjunction test.member j m = true.
 Proof.
   intros K E lt O V EV ltV OV j k v m.
   simpl test.member in |- *.
@@ -2336,21 +2336,21 @@ Qed.
 (* Inserting at two keys in either order gives one map. *)
 (* Map.Ordered.Law.insertion.commutation *)
 Theorem commutation
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (w : V) (m : T K V),
-      ~ (j = k)
+      \neg (j = k)
       -> insert (j \product v) (insert (k \product w) m)
          = insert (k \product w) (insert (j \product v) m).
 Proof.
   intros K E lt O V EV ltV OV j k v w m jk.
-  lemma kj : ~ (&k = &j).
+  lemma kj : \neg (&k = &j).
   {
     intro e.
     ipso (&jk (symm &e)).
   }
   lemma same
-    : forall (i : &K),
+    : \forall (i : &K),
         find i (insert (&j \product &v) (insert (&k \product &w) &m))
         = find i (insert (&k \product &w) (insert (&j \product &v) &m)).
   {
@@ -2380,8 +2380,8 @@ Module size. (* Map.Ordered.Law.insertion.size *)
 
 (* Map.Ordered.Law.insertion.size.growth *)
 Theorem growth
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
 Proof.
@@ -2397,8 +2397,8 @@ Qed.
 
 (* Map.Ordered.Law.insertion.size.invariance *)
 Theorem invariance
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       test.member k m = true -> size (insert (k \product v) m) = size m.
 Proof.
@@ -2419,10 +2419,10 @@ Module iteration. (* Map.Ordered.Law.insertion.iteration *)
 (* Inserting pairs none of whose keys is [k] leaves the value at [k] as it was. *)
 (* Map.Ordered.Law.insertion.iteration.absence *)
 Theorem absence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m0 : T K V) (l : List (K \Product V)),
-      (forall (v : V), ~ ((k \product v) \in l)%list) ->
+      (\forall (v : V), \neg ((k \product v) \in l)%list) ->
       find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
       = find k m0.
 Proof.
@@ -2433,9 +2433,9 @@ Proof.
     quod idem est.
   - intros m0 h.
     match &q with | introduction j w end.
-    lemma ne : ~ (&k = &j).
+    lemma ne : \neg (&k = &j).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2445,10 +2445,10 @@ Proof.
       }
       ex (&h &w &c) quodlibet.
     }
-    lemma h' : forall (v : &V), ~ ((&k \product v) \in &l')%list.
+    lemma h' : \forall (v : &V), \neg ((&k \product v) \in &l')%list.
     {
       intro v.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2469,8 +2469,8 @@ Qed.
  *)
 (* Map.Ordered.Law.insertion.iteration.presence *)
 Theorem presence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m0 : T K V) (l : List (K \Product V)),
       List.Sorted
         (fun (p : K \Product V) (q : K \Product V) . ((\pi_1 p) \less_than (\pi_1 q)))
@@ -2493,10 +2493,10 @@ Proof.
       let proof vw := congru \pi_2, &e.
       simpl in &kj, &vw.
       leibniz &kj, &vw in |- *.
-      lemma none : forall (u : &V), ~ ((&j \product u) \in &l')%list.
+      lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro cu.
         let proof b
           : (&j \less_than &j) = true
@@ -2520,8 +2520,8 @@ Module extension. (* Map.Ordered.Law.extension *)
 
 (* Map.Ordered.Law.extension.extended *)
 Local Lemma extended
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       extend (k \product v) m
       = match find k m with
@@ -2535,8 +2535,8 @@ Qed.
 
 (* Map.Ordered.Law.extension.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       test.member k m = false -> find k (extend (k \product v) m) = Some v.
 Proof.
@@ -2551,8 +2551,8 @@ Qed.
 (* A map that holds the key is left as it is. *)
 (* Map.Ordered.Law.extension.preservation *)
 Theorem preservation
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       test.member k m = true -> extend (k \product v) m = m.
 Proof.
@@ -2566,10 +2566,10 @@ Qed.
 
 (* Map.Ordered.Law.extension.independence *)
 Theorem independence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (j = k) -> find j (extend (k \product v) m) = find j m.
+      \neg (j = k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k v m jk.
   leibniz (extended &k &v &m) in |- *.
@@ -2582,8 +2582,8 @@ Module size. (* Map.Ordered.Law.extension.size *)
 
 (* Map.Ordered.Law.extension.size.growth *)
 Theorem growth
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
 Proof.
@@ -2598,8 +2598,8 @@ Qed.
 
 (* Map.Ordered.Law.extension.size.invariance *)
 Theorem invariance
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       test.member k m = true -> size (extend (k \product v) m) = size m.
 Proof.
@@ -2616,8 +2616,8 @@ Module removal. (* Map.Ordered.Law.removal *)
 
 (* Map.Ordered.Law.removal.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
       convert.into.list (remove k m) = Map.Ordered.list.remove k (convert.into.list m).
 Proof.
@@ -2628,8 +2628,8 @@ Qed.
 
 (* Map.Ordered.Law.removal.absence *)
 Theorem absence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
       find k (remove k m) = None.
 Proof.
@@ -2641,10 +2641,10 @@ Qed.
 
 (* Map.Ordered.Law.removal.independence *)
 Theorem independence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (j : K) (k : K) (m : T K V),
-      ~ (j = k) -> find j (remove k m) = find j m.
+      \neg (j = k) -> find j (remove k m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k m jk.
   leibniz (Law2.conversion1.search &j (remove &k &m)) in |- *.
@@ -2655,10 +2655,10 @@ Qed.
 
 (* Map.Ordered.Law.removal.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true <-> test.member j m = true /\ ~ (j = k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (j = k).
 Proof.
   intros K E lt O V EV ltV OV j k m.
   simpl test.member in |- *.
@@ -2685,8 +2685,8 @@ Module size. (* Map.Ordered.Law.removal.size *)
 
 (* Map.Ordered.Law.removal.size.shrinkage *)
 Theorem shrinkage
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
       test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
 Proof.
@@ -2702,8 +2702,8 @@ Qed.
 
 (* Map.Ordered.Law.removal.size.invariance *)
 Theorem invariance
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
       test.member k m = false -> size (remove k m) = size m.
 Proof.
@@ -2725,8 +2725,8 @@ Module union. (* Map.Ordered.Law.union *)
 
 (* Map.Ordered.Law.union.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
       convert.into.list (union f m1 m2)
       = Map.Ordered.list.merge f (convert.into.list m1) (convert.into.list m2).
@@ -2739,8 +2739,8 @@ Qed.
 
 (* Map.Ordered.Law.union.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       find k (union f m1 m2) = Option.adjoin f (find k m1) (find k m2).
 Proof.
@@ -2754,10 +2754,10 @@ Qed.
 
 (* Map.Ordered.Law.union.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      test.member k (union f m1 m2) = true <-> test.member k m1 = true \/ test.member k m2 = true.
+      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K E lt O V EV ltV OV f k m1 m2.
   simpl test.member in |- *.
@@ -2786,14 +2786,14 @@ Qed.
 
 (* Map.Ordered.Law.union.associativity *)
 Theorem associativity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) {S : Semi.Group f} (m1 : T K V) (m2 : T K V) (m3 : T K V),
       union f (union f m1 m2) m3 = union f m1 (union f m2 m3).
 Proof.
   intros K E lt O V EV ltV OV f S m1 m2 m3.
   lemma same
-    : forall (k : &K),
+    : \forall (k : &K),
         find k (union &f (union &f &m1 &m2) &m3) = find k (union &f &m1 (union &f &m2 &m3)).
   {
     intro k.
@@ -2808,13 +2808,13 @@ Qed.
 
 (* Map.Ordered.Law.union.commutativity *)
 Theorem commutativity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) {C : Commutative f} (m1 : T K V) (m2 : T K V),
       union f m1 m2 = union f m2 m1.
 Proof.
   intros K E lt O V EV ltV OV f C m1 m2.
-  lemma same : forall (k : &K), find k (union &f &m1 &m2) = find k (union &f &m2 &m1).
+  lemma same : \forall (k : &K), find k (union &f &m1 &m2) = find k (union &f &m2 &m1).
   {
     intro k.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
@@ -2826,13 +2826,13 @@ Qed.
 
 (* Map.Ordered.Law.union.idempotence *)
 Theorem idempotence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) {D : Idempotent f} (m : T K V),
       union f m m = m.
 Proof.
   intros K E lt O V EV ltV OV f D m.
-  lemma same : forall (k : &K), find k (union &f &m &m) = find k &m.
+  lemma same : \forall (k : &K), find k (union &f &m &m) = find k &m.
   {
     intro k.
     leibniz (retrieval &f &k &m &m) in |- *.
@@ -2845,13 +2845,13 @@ Module left. (* Map.Ordered.Law.union.left *)
 
 (* Map.Ordered.Law.union.left.identity *)
 Theorem identity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m : T K V),
       union f empty m = m.
 Proof.
   intros K E lt O V EV ltV OV f m.
-  lemma same : forall (k : &K), find k (union &f empty &m) = find k &m.
+  lemma same : \forall (k : &K), find k (union &f empty &m) = find k &m.
   {
     intro k.
     leibniz (retrieval &f &k empty &m) in |- *.
@@ -2867,13 +2867,13 @@ Module right. (* Map.Ordered.Law.union.right *)
 
 (* Map.Ordered.Law.union.right.identity *)
 Theorem identity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m : T K V),
       union f m empty = m.
 Proof.
   intros K E lt O V EV ltV OV f m.
-  lemma same : forall (k : &K), find k (union &f &m empty) = find k &m.
+  lemma same : \forall (k : &K), find k (union &f &m empty) = find k &m.
   {
     intro k.
     leibniz (retrieval &f &k &m empty) in |- *.
@@ -2891,8 +2891,8 @@ Module intersection. (* Map.Ordered.Law.intersection *)
 
 (* Map.Ordered.Law.intersection.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
       convert.into.list (intersection f m1 m2)
       = Map.Ordered.list.intersect f (convert.into.list m1) (convert.into.list m2).
@@ -2904,8 +2904,8 @@ Qed.
 
 (* Map.Ordered.Law.intersection.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       find k (intersection f m1 m2)
       = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
@@ -2920,11 +2920,11 @@ Qed.
 
 (* Map.Ordered.Law.intersection.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       test.member k (intersection f m1 m2) = true
-      <-> test.member k m1 = true /\ test.member k m2 = true.
+      \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
 Proof.
   intros K E lt O V EV ltV OV f k m1 m2.
   simpl test.member in |- *.
@@ -2954,14 +2954,14 @@ Qed.
 
 (* Map.Ordered.Law.intersection.associativity *)
 Theorem associativity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) {S : Semi.Group f} (m1 : T K V) (m2 : T K V) (m3 : T K V),
       intersection f (intersection f m1 m2) m3 = intersection f m1 (intersection f m2 m3).
 Proof.
   intros K E lt O V EV ltV OV f S m1 m2 m3.
   lemma same
-    : forall (k : &K),
+    : \forall (k : &K),
         find k (intersection &f (intersection &f &m1 &m2) &m3)
         = find k (intersection &f &m1 (intersection &f &m2 &m3)).
   {
@@ -2982,14 +2982,14 @@ Qed.
 
 (* Map.Ordered.Law.intersection.commutativity *)
 Theorem commutativity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) {C : Commutative f} (m1 : T K V) (m2 : T K V),
       intersection f m1 m2 = intersection f m2 m1.
 Proof.
   intros K E lt O V EV ltV OV f C m1 m2.
   lemma same
-    : forall (k : &K), find k (intersection &f &m1 &m2) = find k (intersection &f &m2 &m1).
+    : \forall (k : &K), find k (intersection &f &m1 &m2) = find k (intersection &f &m2 &m1).
   {
     intro k.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
@@ -3004,13 +3004,13 @@ Qed.
 
 (* Map.Ordered.Law.intersection.idempotence *)
 Theorem idempotence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) {D : Idempotent f} (m : T K V),
       intersection f m m = m.
 Proof.
   intros K E lt O V EV ltV OV f D m.
-  lemma same : forall (k : &K), find k (intersection &f &m &m) = find k &m.
+  lemma same : \forall (k : &K), find k (intersection &f &m &m) = find k &m.
   {
     intro k.
     leibniz (retrieval &f &k &m &m) in |- *.
@@ -3025,19 +3025,19 @@ Qed.
 (* The empty map annihilates on either side. *)
 (* Map.Ordered.Law.intersection.annihilativity *)
 Theorem annihilativity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m : T K V),
-      intersection f empty m = empty /\ intersection f m empty = empty.
+      intersection f empty m = empty \Conjunction intersection f m empty = empty.
 Proof.
   intros K E lt O V EV ltV OV f m.
-  lemma left : forall (k : &K), find k (intersection &f empty &m) = find k empty.
+  lemma left : \forall (k : &K), find k (intersection &f empty &m) = find k empty.
   {
     intro k.
     leibniz (retrieval &f &k empty &m) in |- *.
     quod idem est.
   }
-  lemma right : forall (k : &K), find k (intersection &f &m empty) = find k empty.
+  lemma right : \forall (k : &K), find k (intersection &f &m empty) = find k empty.
   {
     intro k.
     leibniz (retrieval &f &k &m empty) in |- *.
@@ -3052,8 +3052,8 @@ Module filtering. (* Map.Ordered.Law.filtering *)
 
 (* Map.Ordered.Law.filtering.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (p : K -> V -> Bool) (m : T K V),
       convert.into.list (filter p m)
       = List.filter (fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (convert.into.list m).
@@ -3065,10 +3065,10 @@ Qed.
 
 (* Map.Ordered.Law.filtering.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (p : K -> V -> Bool) (k : K) (v : V) (m : T K V),
-      find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true.
+      find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true.
 Proof.
   intros K E lt O V EV ltV OV p k v m.
   leibniz (Law2.conversion1.search &k (filter &p &m)) in |- *.
@@ -3109,10 +3109,10 @@ Module restriction. (* Map.Ordered.Law.restriction *)
 
 (* Map.Ordered.Law.restriction.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (i : Interval K) (k : K) (v : V) (m : T K V),
-      find k (restrict i m) = Some v <-> find k m = Some v /\ Interval.Contains k i.
+      find k (restrict i m) = Some v \Biconditional find k m = Some v \Conjunction Interval.Contains k i.
 Proof.
   intros K E lt O V EV ltV OV i k v m.
   let proof r := filtering.retrieval (fun (j : &K) (_ : &V) . Interval.test.member j &i) &k &v &m.
@@ -3132,8 +3132,8 @@ End restriction. (* Map.Ordered.Law.restriction *)
 (* Applying [f] to the values of pairs applies [f] to the value at [k]. *)
 (* Map.Ordered.Law.mapped *)
 Local Lemma mapped
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {W : Type} (f : V -> W) (k : K) (l : List (K \Product V)),
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {W : \Universe} (f : V -> W) (k : K) (l : List (K \Product V)),
       Map.Ordered.list.find k (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
       = \map f (Map.Ordered.list.find k l).
 Proof.
@@ -3149,9 +3149,9 @@ Module mapping. (* Map.Ordered.Law.mapping *)
 
 (* Map.Ordered.Law.mapping.conversion *)
 Theorem conversion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop} {OW : Ordered ltW}
       (f : V -> W) (m : T K V),
       convert.into.list (map f m)
       = \map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) (convert.into.list m).
@@ -3163,9 +3163,9 @@ Qed.
 
 (* Map.Ordered.Law.mapping.search *)
 Theorem search
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop} {OW : Ordered ltW}
       (f : V -> W) (k : K) (m : T K V),
       find k (map f m) = \map f (find k m).
 Proof.
@@ -3178,9 +3178,9 @@ Qed.
 
 (* Map.Ordered.Law.mapping.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop} {OW : Ordered ltW}
       (f : V -> W) (k : K) (m : T K V),
       test.member k (map f m) = test.member k m.
 Proof.
@@ -3192,9 +3192,9 @@ Qed.
 
 (* Map.Ordered.Law.mapping.keys *)
 Theorem keys
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop} {OW : Ordered ltW}
       (f : V -> W) (m : T K V),
       keys.list (map f m) = keys.list m.
 Proof.
@@ -3207,9 +3207,9 @@ Qed.
 
 (* Map.Ordered.Law.mapping.values *)
 Theorem values
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop} {OW : Ordered ltW}
       (f : V -> W) (m : T K V),
       values (map f m) = \map f (values m).
 Proof.
@@ -3224,9 +3224,9 @@ Qed.
 
 (* Map.Ordered.Law.mapping.size *)
 Theorem size
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
+      {W : \Universe} {EW : Comparable W} {ltW : W -> W -> \Prop} {OW : Ordered ltW}
       (f : V -> W) (m : T K V),
       size (map f m) = size m.
 Proof.
@@ -3249,8 +3249,8 @@ Module list. (* Map.Ordered.Law.keys.list *)
 
 (* Map.Ordered.Law.keys.list.order *)
 Theorem order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       List.Sorted (\less_than) (keys.list m).
 Proof.
@@ -3261,10 +3261,10 @@ Qed.
 
 (* Map.Ordered.Law.keys.list.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      test.member k m = true <-> (k \in keys.list m).
+      test.member k m = true \Biconditional (k \in keys.list m).
 Proof.
   intros K E lt O V EV ltV OV k m.
   let proof s := List.Law.mapping.membership.specification \pi_1 &k (convert.into.list &m).
@@ -3273,7 +3273,7 @@ Proof.
     modus aequans (membership.specification &k &m), &t |- w.
     match &w with | introduction v f end.
     let proof c := modus aequans (Law2.conversion1.retrieval &k &v &m), &f.
-    lemma pair : forsome (a : &K \Product &V), (a \in convert.into.list &m) /\ &k = \pi_1 a.
+    lemma pair : \forsome (a : &K \Product &V), (a \in convert.into.list &m) \Conjunction &k = \pi_1 a.
     {
       exists (&k \product &v).
       ipso (&c \conj (Identity.reflexivity _)).
@@ -3287,7 +3287,7 @@ Proof.
     simpl in &ka.
     leibniz <- &ka in &ca.
     let proof f := modus aequans (Law2.conversion1.retrieval &k &v &m), &ca.
-    lemma some : forsome (w : &V), find &k &m = Some w.
+    lemma some : \forsome (w : &V), find &k &m = Some w.
     {
       exists &v.
       ipso &f.
@@ -3297,8 +3297,8 @@ Qed.
 
 (* Map.Ordered.Law.keys.list.length *)
 Theorem length
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       \cardinality (keys.list m) = size m.
 Proof.
@@ -3315,8 +3315,8 @@ Module menge. (* Map.Ordered.Law.keys.menge *)
 
 (* Map.Ordered.Law.keys.menge.membership *)
 Theorem membership
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
       Menge.Ordered.test.member k (keys.menge m) = test.member k m.
 Proof.
@@ -3330,13 +3330,13 @@ Qed.
 (* The empty map has no keys. *)
 (* Map.Ordered.Law.keys.menge.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      (V : Type) {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      (V : \Universe) {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       keys.menge (@empty K E lt O V EV ltV OV) = Menge.Ordered.empty.
 Proof.
   intros K E lt O V EV ltV OV.
   lemma h
-    : forall (a : &K),
+    : \forall (a : &K),
         Menge.Ordered.test.member a (keys.menge (@empty &K &E &lt &O &V &EV &ltV &OV))
         = Menge.Ordered.test.member a Menge.Ordered.empty.
   {
@@ -3351,15 +3351,15 @@ Qed.
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
 (* Map.Ordered.Law.keys.menge.union *)
 Theorem union
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
       keys.menge (union f m1 m2)
       = Menge.Ordered.union (keys.menge m1) (keys.menge m2).
 Proof.
   intros K E lt O V EV ltV OV f m1 m2.
   lemma h
-    : forall (a : &K),
+    : \forall (a : &K),
         Menge.Ordered.test.member a (keys.menge (Map.Ordered.union &f &m1 &m2))
         = Menge.Ordered.test.member a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)).
   {
@@ -3377,15 +3377,15 @@ Qed.
 (* The keys of an intersection are the keys of both maps. *)
 (* Map.Ordered.Law.keys.menge.intersection *)
 Theorem intersection
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
       keys.menge (intersection f m1 m2)
       = Menge.Ordered.intersection (keys.menge m1) (keys.menge m2).
 Proof.
   intros K E lt O V EV ltV OV f m1 m2.
   lemma h
-    : forall (a : &K),
+    : \forall (a : &K),
         Menge.Ordered.test.member a (keys.menge (Map.Ordered.intersection &f &m1 &m2))
         = Menge.Ordered.test.member a
             (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)).
@@ -3409,8 +3409,8 @@ Module values. (* Map.Ordered.Law.values *)
 
 (* Map.Ordered.Law.values.length *)
 Theorem length
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       \cardinality (values m) = size m.
 Proof.
@@ -3426,8 +3426,8 @@ End values. (* Map.Ordered.Law.values *)
 (* The value at [k] in the map of [l] is the one in the merged stack of the pairs of [l]. *)
 (* Map.Ordered.Law.stacked *)
 Local Lemma stacked
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (l : List (K \Product V)),
       find k (convert.from.list l)
       = Map.Ordered.list.find k
@@ -3445,7 +3445,7 @@ Qed.
 (* The stack of a list with a pair at its end is that pair pushed onto the stack of the list. *)
 (* Map.Ordered.Law.pushed *)
 Local Lemma pushed
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (l : List (K \Product V)) (p : K \Product V),
       List.fold.left
         (fun (s : List (Option (List (K \Product V)))) (q : K \Product V) .
@@ -3474,12 +3474,12 @@ Module list. (* Map.Ordered.Law.conversion.list *)
 
 (* Map.Ordered.Law.conversion.list.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      (V : Type) {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      (V : \Universe) {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       @convert.from.list K E lt O V EV ltV OV []%list = empty.
 Proof.
   intros K E lt O V EV ltV OV.
-  lemma same : forall (k : &K), find k (@convert.from.list &K &E &lt &O &V &EV &ltV &OV []%list) = find k empty.
+  lemma same : \forall (k : &K), find k (@convert.from.list &K &E &lt &O &V &EV &ltV &OV []%list) = find k empty.
   {
     intro k.
     quod idem est.
@@ -3489,15 +3489,15 @@ Qed.
 
 (* Map.Ordered.Law.conversion.list.appending *)
 Theorem appending
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (l : List (K \Product V)) (p : K \Product V),
       convert.from.list (List.append l p) = insert p (convert.from.list l).
 Proof.
   intros K E lt O V EV ltV OV l p.
   match &p with | introduction j v end.
   lemma same
-    : forall (k : &K),
+    : \forall (k : &K),
         find k (convert.from.list (List.append &l (&j \product &v)))
         = find k (insert (&j \product &v) (convert.from.list &l)).
   {
@@ -3557,8 +3557,8 @@ Qed.
 
 (* Map.Ordered.Law.conversion.list.retrieval *)
 Theorem retrieval
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (l : List (K \Product V)) (k : K) (v : V),
       find k (convert.from.list (List.append l (k \product v))) = Some v.
 Proof.
@@ -3569,10 +3569,10 @@ Qed.
 
 (* Map.Ordered.Law.conversion.list.independence *)
 Theorem independence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (l : List (K \Product V)) (p : K \Product V) (j : K),
-      ~ (j = \pi_1 p) -> find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+      \neg (j = \pi_1 p) -> find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
   intros K E lt O V EV ltV OV l p j n.
   leibniz (appending &l &p) in |- *.
@@ -3590,10 +3590,10 @@ Module equality. (* Map.Ordered.Law.equality *)
 
 (* Map.Ordered.Law.equality.reflection *)
 Theorem reflection
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      equal_to m1 m2 = true <-> m1 = m2.
+      equal_to m1 m2 = true \Biconditional m1 = m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   lemma forward : equal_to &m1 &m2 = true -> &m1 = &m2.
@@ -3622,10 +3622,10 @@ Module strict. (* Map.Ordered.Law.order.strict *)
 
 (* Map.Ordered.Law.order.strict.reflection *)
 Theorem reflection
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      less_than m1 m2 = true <-> LessThan m1 m2.
+      less_than m1 m2 = true \Biconditional LessThan m1 m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   ipso (List.Law.order.strict.reflection (convert.into.list &m1) (convert.into.list &m2)).
@@ -3636,10 +3636,10 @@ Qed.
 
 (* Map.Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
-      ~ (LessThan m m).
+      \neg (LessThan m m).
 Proof.
   intros K E lt O V EV ltV OV m.
   ipso (List.Law.order.strict.irreflexivity (convert.into.list &m)).
@@ -3647,8 +3647,8 @@ Qed.
 
 (* Map.Ordered.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
       LessThan m1 m2 -> LessThan m2 m3 -> LessThan m1 m3.
 Proof.
@@ -3658,10 +3658,10 @@ Qed.
 
 (* Map.Ordered.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      LessThan m1 m2 \/ m1 = m2 \/ LessThan m2 m1.
+      LessThan m1 m2 \Disjunction m1 = m2 \Disjunction LessThan m2 m1.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   let proof cases
@@ -3681,8 +3681,8 @@ Module inclusion. (* Map.Ordered.Law.inclusion *)
 
 (* Map.Ordered.Law.inclusion.reflexivity *)
 Theorem reflexivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       Included m m.
 Proof.
@@ -3694,8 +3694,8 @@ Qed.
 
 (* Map.Ordered.Law.inclusion.transitivity *)
 Theorem transitivity
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
       Included m1 m2 -> Included m2 m3 -> Included m1 m3.
 Proof.
@@ -3707,14 +3707,14 @@ Qed.
 
 (* Map.Ordered.Law.inclusion.antisymmetry *)
 Theorem antisymmetry
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
       Included m1 m2 -> Included m2 m1 -> m1 = m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2 h12 h21.
   simpl Included in &h12, &h21.
-  lemma same : forall (k : &K), find k &m1 = find k &m2.
+  lemma same : \forall (k : &K), find k &m1 = find k &m2.
   {
     intro k.
     match (find &k &m1) with | | v end |- f1.
@@ -3730,21 +3730,21 @@ Qed.
 
 (* Map.Ordered.Law.inclusion.reflection *)
 Theorem reflection
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      test.included m1 m2 = true <-> Included m1 m2.
+      test.included m1 m2 = true \Biconditional Included m1 m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   simpl test.included, Included in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
-    : forall (p : &K \Product &V),
+    : \forall (p : &K \Product &V),
         (match find (\pi_1 p) &m2 with
          | None   => false
          | Some w => (\pi_2 p) == w
          end) = true
-        <-> find (\pi_1 p) &m2 = Some (\pi_2 p).
+        \Biconditional find (\pi_1 p) &m2 = Some (\pi_2 p).
   {
     intro p.
     match (find (\pi_1 &p) &m2) with | | w end.
@@ -3778,7 +3778,7 @@ Proof.
     ipso (modus aequans (&passes (&k \product &v)), &passed).
   - intro h.
     lemma each
-      : forall (p : &K \Product &V),
+      : \forall (p : &K \Product &V),
           (p \in convert.into.list &m1)
           -> (match find (\pi_1 p) &m2 with
               | None   => false
@@ -3798,11 +3798,11 @@ End inclusion. (* Map.Ordered.Law.inclusion *)
 (* The tree of [m] holds the pair of [k] and [v] exactly when [v] is the value at [k]. *)
 (* Map.Ordered.Law.contained *)
 Local Lemma contained
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       Tree.Binary.Contains (k \product v) (Tree.Canonical.convert.into.tree (convert.into.tree m))
-      <-> find k m = Some v.
+      \Biconditional find k m = Some v.
 Proof.
   intros K E lt O V EV ltV OV k v m.
   let proof c := Tree.Binary.Law.conversion.membership (&k \product &v)
@@ -3814,12 +3814,12 @@ Qed.
 (* Two pairs of one map are in order, or equal, exactly when their keys are. *)
 (* Map.Ordered.Law.lexical *)
 Local Lemma lexical
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (j : K) (w : V) (m : T K V),
       find k m = Some v -> find j m = Some w
       -> (Closure.Reflexive (Product.LessThan lt ltV) (k \product v) (j \product w)
-          <-> Closure.Reflexive lt k j).
+          \Biconditional Closure.Reflexive lt k j).
 Proof.
   intros K E lt O V EV ltV OV k v j w m fk fj.
   simpl Closure.Reflexive in |- *.
@@ -3845,7 +3845,7 @@ Qed.
 (* Facts about [find] at a node of a tree ordered by its keys. *)
 (* Map.Ordered.Law.node_left *)
 Local Lemma node_left
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (j : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       lt j (\pi_1 b)
       -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = Map.Ordered.tree.find j l.
@@ -3859,7 +3859,7 @@ Qed.
 
 (* Map.Ordered.Law.node_right *)
 Local Lemma node_right
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (j : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       lt (\pi_1 b) j
       -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = Map.Ordered.tree.find j r.
@@ -3873,7 +3873,7 @@ Qed.
 
 (* Map.Ordered.Law.node_root *)
 Local Lemma node_root
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Map.Ordered.tree.find (\pi_1 b) (Tree.Binary.Node l b r) = Some (\pi_2 b).
 Proof.
@@ -3885,7 +3885,7 @@ Qed.
 
 (* Map.Ordered.Law.key_left *)
 Local Lemma key_left
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (j : K) (w : V)
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 (Tree.Binary.Node l b r))
@@ -3901,7 +3901,7 @@ Qed.
 
 (* Map.Ordered.Law.key_right *)
 Local Lemma key_right
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (j : K) (w : V)
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 (Tree.Binary.Node l b r))
@@ -3918,7 +3918,7 @@ Qed.
 
 (* Map.Ordered.Law.eta *)
 Local Lemma eta
-  : forall {K : Type} {V : Type} (p : K \Product V), p = ((\pi_1 p) \product (\pi_2 p)).
+  : \forall {K : \Universe} {V : \Universe} (p : K \Product V), p = ((\pi_1 p) \product (\pi_2 p)).
 Proof.
   intros K V p.
   match &p with | introduction x y end.
@@ -3927,7 +3927,7 @@ Qed.
 
 (* Map.Ordered.Law.floor_node *)
 Local Lemma floor_node
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Map.Ordered.tree.floor k (Tree.Binary.Node l b r)
       = match (k <=> (\pi_1 b)) with
@@ -3946,11 +3946,11 @@ Qed.
 
 (* Map.Ordered.Law.floor_absence *)
 Local Lemma floor_absence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
       -> (Map.Ordered.tree.floor k t = None
-          <-> (forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt k j)).
+          \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt k j)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -3985,7 +3985,7 @@ Proof.
            ipso (Ordered.transitivity &k (\pi_1 &b) &j &kb &bj).
       * intro h.
         lemma inner
-          : forall (j : &K) (w : &V), Map.Ordered.tree.find j &l = Some w -> &lt &k j.
+          : \forall (j : &K) (w : &V), Map.Ordered.tree.find j &l = Some w -> &lt &k j.
         {
           intros j w f.
           let proof jb := key_left &j &w &l &b &r &o &f.
@@ -4020,15 +4020,15 @@ Qed.
 
 (* Map.Ordered.Law.floor_specification *)
 Local Lemma floor_specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
-      -> forall (k' : K) (v : V),
+      -> \forall (k' : K) (v : V),
           (Map.Ordered.tree.floor k t = Some (k' \product v)
-           <-> Map.Ordered.tree.find k' t = Some v
-               /\ Closure.Reflexive lt k' k
-               /\ (forall (j : K),
-                     lt k' j -> Closure.Reflexive lt j k -> Map.Ordered.tree.find j t = None)).
+           \Biconditional Map.Ordered.tree.find k' t = Some v
+               \Conjunction Closure.Reflexive lt k' k
+               \Conjunction (\forall (j : K),
+                               lt k' j -> Closure.Reflexive lt j k -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4049,7 +4049,7 @@ Proof.
     match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
     + modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &b)), &c |- kb.
       lemma same
-        : forall (j : &K),
+        : \forall (j : &K),
             Closure.Reflexive &lt j &k
             -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = Map.Ordered.tree.find j &l.
       {
@@ -4070,7 +4070,7 @@ Proof.
         match &rest with | le gaps end.
         leibniz <- (&same &k' &le) in &f.
         lemma gaps'
-          : forall (j : &K),
+          : \forall (j : &K),
               &lt &k' j -> Closure.Reflexive &lt j &k
               -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
         {
@@ -4084,7 +4084,7 @@ Proof.
         match &rest with | le gaps end.
         leibniz (&same &k' &le) in &f.
         lemma gaps'
-          : forall (j : &K),
+          : \forall (j : &K),
               &lt &k' j -> Closure.Reflexive &lt j &k -> Map.Ordered.tree.find j &l = None.
         {
           intros j a d.
@@ -4100,7 +4100,7 @@ Proof.
         let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
         leibniz <- &e1, <- &e2 in |- *.
         lemma gaps
-          : forall (j : &K),
+          : \forall (j : &K),
               &lt (\pi_1 &b) j -> Closure.Reflexive &lt j &k
               -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
         {
@@ -4138,7 +4138,7 @@ Proof.
            let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
            leibniz <- &e1, <- &e2 in |- *.
            lemma gaps
-             : forall (j : &K),
+             : \forall (j : &K),
                  &lt (\pi_1 &b) j -> Closure.Reflexive &lt j &k
                  -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
            {
@@ -4187,7 +4187,7 @@ Proof.
            let proof bk' := key_right &k' &v &l &b &r &o &f.
            leibniz <- (node_right &k' &l &b &r &bk') in &f.
            lemma gaps'
-             : forall (j : &K),
+             : \forall (j : &K),
                  &lt &k' j -> Closure.Reflexive &lt j &k
                  -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
            {
@@ -4216,7 +4216,7 @@ Proof.
                 (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d |- bk'.
               leibniz (node_right &k' &l &b &r &bk') in &f.
               lemma gaps'
-                : forall (j : &K),
+                : \forall (j : &K),
                     &lt &k' j -> Closure.Reflexive &lt j &k -> Map.Ordered.tree.find j &r = None.
               {
                 intros j a jk.
@@ -4233,10 +4233,10 @@ Module absence. (* Map.Ordered.Law.floor.absence *)
 
 (* Map.Ordered.Law.floor.absence.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      floor k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt k j).
+      floor k m = None \Biconditional (\forall (j : K) (w : V), find j m = Some w -> lt k j).
 Proof.
   intros K E lt O V EV ltV OV k m.
   match &m with | introduction t q end.
@@ -4247,13 +4247,13 @@ End absence. (* Map.Ordered.Law.floor.absence *)
 
 (* Map.Ordered.Law.floor.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (k' : K) (v : V) (m : T K V),
       floor k m = Some (k' \product v)
-      <-> find k' m = Some v
-          /\ Closure.Reflexive lt k' k
-          /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
+      \Biconditional find k' m = Some v
+          \Conjunction Closure.Reflexive lt k' k
+          \Conjunction (\forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
 Proof.
   intros K E lt O V EV ltV OV k k' v m.
   match &m with | introduction t q end.
@@ -4264,7 +4264,7 @@ End floor. (* Map.Ordered.Law.floor *)
 
 (* Map.Ordered.Law.ceiling_node *)
 Local Lemma ceiling_node
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Map.Ordered.tree.ceiling k (Tree.Binary.Node l b r)
       = match (k <=> (\pi_1 b)) with
@@ -4283,11 +4283,11 @@ Qed.
 
 (* Map.Ordered.Law.ceiling_absence *)
 Local Lemma ceiling_absence
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
       -> (Map.Ordered.tree.ceiling k t = None
-          <-> (forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt j k)).
+          \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt j k)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4345,7 +4345,7 @@ Proof.
            ipso (&hr &j &w &h).
       * intro h.
         lemma inner
-          : forall (j : &K) (w : &V), Map.Ordered.tree.find j &r = Some w -> &lt j &k.
+          : \forall (j : &K) (w : &V), Map.Ordered.tree.find j &r = Some w -> &lt j &k.
         {
           intros j w f.
           let proof bj := key_right &j &w &l &b &r &o &f.
@@ -4357,15 +4357,15 @@ Qed.
 
 (* Map.Ordered.Law.ceiling_specification *)
 Local Lemma ceiling_specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
-      -> forall (k' : K) (v : V),
+      -> \forall (k' : K) (v : V),
           (Map.Ordered.tree.ceiling k t = Some (k' \product v)
-           <-> Map.Ordered.tree.find k' t = Some v
-               /\ Closure.Reflexive lt k k'
-               /\ (forall (j : K),
-                     lt j k' -> Closure.Reflexive lt k j -> Map.Ordered.tree.find j t = None)).
+           \Biconditional Map.Ordered.tree.find k' t = Some v
+               \Conjunction Closure.Reflexive lt k k'
+               \Conjunction (\forall (j : K),
+                               lt j k' -> Closure.Reflexive lt k j -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4395,7 +4395,7 @@ Proof.
            let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
            leibniz <- &e1, <- &e2 in |- *.
            lemma gaps
-             : forall (j : &K),
+             : \forall (j : &K),
                  &lt j (\pi_1 &b) -> Closure.Reflexive &lt &k j
                  -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
            {
@@ -4444,7 +4444,7 @@ Proof.
            let proof kb' := key_left &k' &v &l &b &r &o &f.
            leibniz <- (node_left &k' &l &b &r &kb') in &f.
            lemma gaps'
-             : forall (j : &K),
+             : \forall (j : &K),
                  &lt j &k' -> Closure.Reflexive &lt &k j
                  -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
            {
@@ -4461,7 +4461,7 @@ Proof.
            ++ modus aequans (Ordered.Law.comparison.strict.specification &k' (\pi_1 &b)), &d |- kb'.
               leibniz (node_left &k' &l &b &r &kb') in &f.
               lemma gaps'
-                : forall (j : &K),
+                : \forall (j : &K),
                     &lt j &k' -> Closure.Reflexive &lt &k j -> Map.Ordered.tree.find j &l = None.
               {
                 intros j a kj.
@@ -4490,7 +4490,7 @@ Proof.
         let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
         leibniz <- &e1, <- &e2 in |- *.
         lemma gaps
-          : forall (j : &K),
+          : \forall (j : &K),
               &lt j (\pi_1 &b) -> Closure.Reflexive &lt &k j
               -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
         {
@@ -4519,7 +4519,7 @@ Proof.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &b)), &c
         |- bk.
       lemma same
-        : forall (j : &K),
+        : \forall (j : &K),
             Closure.Reflexive &lt &k j
             -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = Map.Ordered.tree.find j &r.
       {
@@ -4540,7 +4540,7 @@ Proof.
         match &rest with | le gaps end.
         leibniz <- (&same &k' &le) in &f.
         lemma gaps'
-          : forall (j : &K),
+          : \forall (j : &K),
               &lt j &k' -> Closure.Reflexive &lt &k j
               -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
         {
@@ -4554,7 +4554,7 @@ Proof.
         match &rest with | le gaps end.
         leibniz (&same &k' &le) in &f.
         lemma gaps'
-          : forall (j : &K),
+          : \forall (j : &K),
               &lt j &k' -> Closure.Reflexive &lt &k j -> Map.Ordered.tree.find j &r = None.
         {
           intros j a d.
@@ -4570,10 +4570,10 @@ Module absence. (* Map.Ordered.Law.ceiling.absence *)
 
 (* Map.Ordered.Law.ceiling.absence.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      ceiling k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt j k).
+      ceiling k m = None \Biconditional (\forall (j : K) (w : V), find j m = Some w -> lt j k).
 Proof.
   intros K E lt O V EV ltV OV k m.
   match &m with | introduction t q end.
@@ -4584,13 +4584,13 @@ End absence. (* Map.Ordered.Law.ceiling.absence *)
 
 (* Map.Ordered.Law.ceiling.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (k' : K) (v : V) (m : T K V),
       ceiling k m = Some (k' \product v)
-      <-> find k' m = Some v
-          /\ Closure.Reflexive lt k k'
-          /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
+      \Biconditional find k' m = Some v
+          \Conjunction Closure.Reflexive lt k k'
+          \Conjunction (\forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
 Proof.
   intros K E lt O V EV ltV OV k k' v m.
   match &m with | introduction t q end.
@@ -4605,10 +4605,10 @@ Module absence. (* Map.Ordered.Law.minimum.absence *)
 
 (* Map.Ordered.Law.minimum.absence.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
-      minimum m = None <-> (forall (k : K), find k m = None).
+      minimum m = None \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E lt O V EV ltV OV m.
   let proof b := Tree.Bst.Law.minimum.absence.specification
@@ -4621,8 +4621,8 @@ Proof.
     + ex (&none (&k \product &v) (modus aequans (contained &k &v &m), &f)) quodlibet.
   - intro h.
     lemma empty
-      : forall (a : &K \Product &V),
-          ~ Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+      : \forall (a : &K \Product &V),
+          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -4637,12 +4637,12 @@ End absence. (* Map.Ordered.Law.minimum.absence *)
 
 (* Map.Ordered.Law.minimum.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       minimum m = Some (k \product v)
-      <-> find k m = Some v
-          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
+      \Biconditional find k m = Some v
+          \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
 Proof.
   intros K E lt O V EV ltV OV k v m.
   let proof b := Tree.Bst.Law.minimum.specification (&k \product &v)
@@ -4653,7 +4653,7 @@ Proof.
     match (modus aequans &b, &e) with | c least end.
     let proof fk := modus aequans (contained &k &v &m), &c.
     lemma keys
-      : forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &lt &k j.
+      : \forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &lt &k j.
     {
       intros j w fj.
       let proof cj := modus aequans (contained &j &w &m), &fj.
@@ -4663,7 +4663,7 @@ Proof.
   - intro h.
     match &h with | fk least end.
     lemma pairs
-      : forall (p : &K \Product &V),
+      : \forall (p : &K \Product &V),
           Tree.Binary.Contains p (Tree.Canonical.convert.into.tree (convert.into.tree &m))
           -> Closure.Reflexive (Product.LessThan &lt &ltV) (&k \product &v) p.
     {
@@ -4683,10 +4683,10 @@ Module absence. (* Map.Ordered.Law.maximum.absence *)
 
 (* Map.Ordered.Law.maximum.absence.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
-      maximum m = None <-> (forall (k : K), find k m = None).
+      maximum m = None \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E lt O V EV ltV OV m.
   let proof b := Tree.Bst.Law.maximum.absence.specification
@@ -4699,8 +4699,8 @@ Proof.
     + ex (&none (&k \product &v) (modus aequans (contained &k &v &m), &f)) quodlibet.
   - intro h.
     lemma empty
-      : forall (a : &K \Product &V),
-          ~ Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+      : \forall (a : &K \Product &V),
+          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -4715,12 +4715,12 @@ End absence. (* Map.Ordered.Law.maximum.absence *)
 
 (* Map.Ordered.Law.maximum.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       maximum m = Some (k \product v)
-      <-> find k m = Some v
-          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
+      \Biconditional find k m = Some v
+          \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
 Proof.
   intros K E lt O V EV ltV OV k v m.
   let proof b := Tree.Bst.Law.maximum.specification (&k \product &v)
@@ -4731,7 +4731,7 @@ Proof.
     match (modus aequans &b, &e) with | c greatest end.
     let proof fk := modus aequans (contained &k &v &m), &c.
     lemma keys
-      : forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &lt j &k.
+      : \forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &lt j &k.
     {
       intros j w fj.
       let proof cj := modus aequans (contained &j &w &m), &fj.
@@ -4741,7 +4741,7 @@ Proof.
   - intro h.
     match &h with | fk greatest end.
     lemma pairs
-      : forall (p : &K \Product &V),
+      : \forall (p : &K \Product &V),
           Tree.Binary.Contains p (Tree.Canonical.convert.into.tree (convert.into.tree &m))
           -> Closure.Reflexive (Product.LessThan &lt &ltV) p (&k \product &v).
     {
@@ -4759,8 +4759,8 @@ Module iteration. (* Map.Ordered.Law.iteration *)
 
 (* Map.Ordered.Law.iteration.specification *)
 Theorem specification
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (m : T K V),
       List.convert.from.iterator (Iterable.seed m) = convert.into.list m.
 Proof.
@@ -4786,32 +4786,32 @@ Existing Instance Map.Ordered.Map_Ordered_iterable.
 
 (* Two maps are equal exactly when they hold the same pairs, which [==] decides. *)
 Instance Map_Ordered_comparable
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       Comparable (Map.Ordered K V) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV) .
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV) .
     ({| Setoid.Decidable.equal_to := @Map.Ordered.equal_to K E lt O V EV ltV OV
       ; Setoid.Decidable.reflection := @Map.Ordered.Law.equality.reflection K E lt O V EV ltV OV |}).
 
 Instance Map_Ordered_hash
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {XK : Hash K} {XV : Hash V},
       Hash (Map.Ordered K V) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (XK : Hash K) (XV : Hash V) .
     ({| Hash.absorb :=
-          fun (S : Type) (Code : Type) (H : Hasher S Code) . Map.Ordered.hash.absorb |}).
+          fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Map.Ordered.hash.absorb |}).
 
 (* Maps are ordered by their pairs in order, lexicographically. *)
 Instance Map_Ordered_ordered
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       Ordered (@Map.Ordered.LessThan K E lt O V EV ltV OV) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV) .
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV) .
     ({| Ordered.less_than     := @Map.Ordered.less_than K E lt O V EV ltV OV
       ; Ordered.reflection    := Map.Ordered.Law.order.strict.reflection
       ; Ordered.irreflexivity := Map.Ordered.Law.order.strict.irreflexivity
@@ -4820,28 +4820,28 @@ Instance Map_Ordered_ordered
 
 (* A map contains its keys. *)
 Instance Map_Ordered_container
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       Container (Map.Ordered K V) K :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV) .
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV) .
     ({| Container.Contains := @Map.Ordered.Contains K E lt O V EV ltV OV |}).
 
 Instance Map_Ordered_sized
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       Sized (Map.Ordered K V) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV) .
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV) .
     ({| Sized.cardinality := @Map.Ordered.size K E lt O V EV ltV OV |}).
 
 (* One map is below another when its pairs are pairs of the other: a submap. *)
 Instance Map_Ordered_included_partial_order
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV},
       Order.Partial (@Map.Ordered.Included K E lt O V EV ltV OV) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV) .
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Map.Ordered.Law.inclusion.reflexivity |}
@@ -4852,12 +4852,12 @@ Instance Map_Ordered_included_partial_order
 
 (* The union by an associative [f] is a monoid, with the empty map as its identity. *)
 Instance Map_Ordered_union_monoid
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V} {S : Semi.Group f},
       Monoid (@Map.Ordered.union K E lt O V EV ltV OV f) Map.Ordered.empty :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) (S : Semi.Group f) .
     ({| Monoid.semi_group :=
           {| Semi.Group.associativity :=
@@ -4868,33 +4868,33 @@ Instance Map_Ordered_union_monoid
               \conj (Map.Ordered.Law.union.right.identity f m) |}).
 
 Instance Map_Ordered_union_commutative
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V} {C : Commutative f},
       Commutative (@Map.Ordered.union K E lt O V EV ltV OV f) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) (C : Commutative f) .
     ({| Commutative.commutativity := Map.Ordered.Law.union.commutativity f |}).
 
 Instance Map_Ordered_union_abelian_monoid
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V} {S : Semi.Group f} {C : Commutative f},
       Monoid.Abelian (@Map.Ordered.union K E lt O V EV ltV OV f) Map.Ordered.empty :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) (S : Semi.Group f) (C : Commutative f) .
     ({| Monoid.Abelian.monoid := Map_Ordered_union_monoid
       ; Monoid.Abelian.commutativity := Map_Ordered_union_commutative |}).
 
 Instance Map_Ordered_union_idempotent
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V} {D : Idempotent f},
       Idempotent (@Map.Ordered.union K E lt O V EV ltV OV f) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) (D : Idempotent f) .
     ({| Idempotent.idempotence := Map.Ordered.Law.union.idempotence f |}).
 
@@ -4902,56 +4902,56 @@ Instance Map_Ordered_union_idempotent
  * holds every key.
  *)
 Instance Map_Ordered_intersection_semi_group
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V} {S : Semi.Group f},
       Semi.Group (@Map.Ordered.intersection K E lt O V EV ltV OV f) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) (S : Semi.Group f) .
     ({| Semi.Group.associativity :=
           {| Associative.associativity := Map.Ordered.Law.intersection.associativity f |} |}).
 
 Instance Map_Ordered_intersection_commutative
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V} {C : Commutative f},
       Commutative (@Map.Ordered.intersection K E lt O V EV ltV OV f) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) (C : Commutative f) .
     ({| Commutative.commutativity := Map.Ordered.Law.intersection.commutativity f |}).
 
 Instance Map_Ordered_intersection_idempotent
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V} {D : Idempotent f},
       Idempotent (@Map.Ordered.intersection K E lt O V EV ltV OV f) :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) (D : Idempotent f) .
     ({| Idempotent.idempotence := Map.Ordered.Law.intersection.idempotence f |}).
 
 (* The empty map annihilates an intersection by any [f]. *)
 Instance Map_Ordered_intersection_annihilative
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V},
       Annihilative (@Map.Ordered.intersection K E lt O V EV ltV OV f) Map.Ordered.empty :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) .
     ({| Annihilative.annihilativity := Map.Ordered.Law.intersection.annihilativity f |}).
 
 (* [keys.menge] carries a union of maps, by any [f], to the union of their keys. *)
 Instance Map_Ordered_keys_menge_union_monoid_homomorphism
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V},
       Monoid.Homomorphism (@Map.Ordered.union K E lt O V EV ltV OV f) Map.Ordered.empty
         (@Menge.Ordered.union K E lt O) Menge.Ordered.empty Map.Ordered.keys.menge :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) .
     ({| Monoid.Homomorphism.semi_group_homomorphism :=
           {| Semi.Group.Homomorphism.preservation := Map.Ordered.Law.keys.menge.union f |}
@@ -4961,12 +4961,12 @@ Instance Map_Ordered_keys_menge_union_monoid_homomorphism
  * keys.
  *)
 Instance Map_Ordered_keys_menge_intersection_semi_group_homomorphism
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+      {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {f : V -> V -> V},
       Semi.Group.Homomorphism (@Map.Ordered.intersection K E lt O V EV ltV OV f)
         (@Menge.Ordered.intersection K E lt O) Map.Ordered.keys.menge :=
-  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt)
+    (V : \Universe) (EV : Comparable V) (ltV : V -> V -> \Prop) (OV : Ordered ltV)
     (f : V -> V -> V) .
     ({| Semi.Group.Homomorphism.preservation := Map.Ordered.Law.keys.menge.intersection f |}).

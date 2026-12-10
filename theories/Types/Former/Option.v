@@ -19,7 +19,7 @@ Local Unset Elimination Schemes.
 Module Option. (* Option *)
 
 (* Option.T *)
-Inductive T (A : Type) : Type :=
+Inductive T (A : \Universe) : \Universe :=
   | None : T A
   | Some : A -> T A.
 
@@ -29,8 +29,8 @@ Arguments Some {A} a.
 Abbreviation Option := T.
 
 (* Option.map *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> Option A -> Option B] *)
-Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> Option A -> Option B] *)
+Definition map := fun {A : \Universe} {B : \Universe} (f : A -> B) (o : Option A) .
   match o return Option B with
   | None   => None
   | Some a => Some (f a)
@@ -38,8 +38,8 @@ Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
 
 (* The value handed on to [f], which may fail in turn; [None] stays [None]. *)
 (* Option.bind *)
-(* [forall {A : Type} {B : Type}, Option A -> (A -> Option B) -> Option B] *)
-Definition bind := fun {A : Type} {B : Type} (o : Option A) (f : A -> Option B) .
+(* [\forall {A : \Universe} {B : \Universe}, Option A -> (A -> Option B) -> Option B] *)
+Definition bind := fun {A : \Universe} {B : \Universe} (o : Option A) (f : A -> Option B) .
   match o with
   | None   => None
   | Some a => f a
@@ -49,8 +49,8 @@ Module unwrap. (* Option.unwrap *)
 
 (* The value held, or [d] when there is none. *)
 (* Option.unwrap.or *)
-(* [forall {A : Type}, A -> Option A -> A] *)
-Definition or := fun {A : Type} (d : A) (o : Option A) .
+(* [\forall {A : \Universe}, A -> Option A -> A] *)
+Definition or := fun {A : \Universe} (d : A) (o : Option A) .
   match o with
   | None   => d
   | Some a => a
@@ -60,30 +60,30 @@ End unwrap. (* Option.unwrap *)
 
 (* The value held, given a proof that there is one: at [None] the proof
  * refutes [None = None], so no call reaches that branch and it answers by
- * eliminating [Falsum].
+ * eliminating [\Falsum].
  *)
 (* Option.unwrap *)
-(* [forall {A : Type} (o : Option A), ~ (o = None) -> A] *)
-Definition unwrap := fun {A : Type} (o : Option A) .
-  match o as p return ~ (p = None) -> A with
-  | None   => fun (h : ~ (None = None)) .
+(* [\forall {A : \Universe} (o : Option A), \neg (o = None) -> A] *)
+Definition unwrap := fun {A : \Universe} (o : Option A) .
+  match o as p return \neg (p = None) -> A with
+  | None   => fun (h : \neg (None = None)) .
                 match h (refl None) return A with end
-  | Some a => fun (_ : ~ (Some a = None)) . a
+  | Some a => fun (_ : \neg (Some a = None)) . a
   end.
 
 Module test. (* Option.test *)
 
 (* Option.test.some *)
-(* [forall {A : Type}, Option A -> Bool] *)
-Definition some := fun {A : Type} (o : Option A) .
+(* [\forall {A : \Universe}, Option A -> Bool] *)
+Definition some := fun {A : \Universe} (o : Option A) .
   match o with
   | None   => false
   | Some _ => true
   end.
 
 (* Option.test.none *)
-(* [forall {A : Type}, Option A -> Bool] *)
-Definition none := fun {A : Type} (o : Option A) .
+(* [\forall {A : \Universe}, Option A -> Bool] *)
+Definition none := fun {A : \Universe} (o : Option A) .
   match o with
   | None   => true
   | Some _ => false
@@ -93,8 +93,8 @@ End test. (* Option.test *)
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
 (* Option.equal_to *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
-Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
+Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
   match o1, o2 with
   | None,   None   => true
   | Some a, Some b => tester a b
@@ -105,10 +105,10 @@ Module hash. (* Option.hash *)
 
 (* A bit for the constructor, then the value by [absorber]. *)
 (* Option.hash.absorb *)
-(* [forall {A : Type} {S : Type} {Code : Type},
+(* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> Option A -> S -> S]
  *)
-Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) (o : Option A) (s : S) .
   match o with
   | None   => Hasher.absorb false s
@@ -121,8 +121,8 @@ End hash. (* Option.hash *)
  * [None] leaves the other side as it is.
  *)
 (* Option.adjoin *)
-(* [forall {A : Type}, (A -> A -> A) -> Option A -> Option A -> Option A] *)
-Definition adjoin := fun {A : Type} (op : A -> A -> A) (o1 : Option A) (o2 : Option A) .
+(* [\forall {A : \Universe}, (A -> A -> A) -> Option A -> Option A -> Option A] *)
+Definition adjoin := fun {A : \Universe} (op : A -> A -> A) (o1 : Option A) (o2 : Option A) .
   match o1 with
   | None   => o2
   | Some a =>
@@ -138,7 +138,7 @@ Module some. (* Option.Law.some *)
 
 (* Option.Law.some.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {a : A} {b : A}, Some a = Some b -> a = b.
+  : \forall {A : \Universe} {a : A} {b : A}, Some a = Some b -> a = b.
 Proof.
   intros A a b e.
   exue &e |- facto.
@@ -151,7 +151,7 @@ Module mapping. (* Option.Law.mapping *)
 
 (* Option.Law.mapping.identity *)
 Theorem identity
-  : forall {A : Type} (o : Option A), map (fun (a : A) . a) o = o.
+  : \forall {A : \Universe} (o : Option A), map (fun (a : A) . a) o = o.
 Proof.
   intros A o.
   match o with | | a end; quod idem est.
@@ -159,7 +159,7 @@ Qed.
 
 (* Option.Law.mapping.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (o : Option A),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (o : Option A),
       map g (map f o) = map (fun (a : A) . g (f a)) o.
 Proof.
   intros A B C f g o.
@@ -174,7 +174,7 @@ Module left. (* Option.Law.binding.left *)
 
 (* Option.Law.binding.left.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (a : A) (f : A -> Option B), bind (Some a) f = f a.
+  : \forall {A : \Universe} {B : \Universe} (a : A) (f : A -> Option B), bind (Some a) f = f a.
 Proof.
   intros A B a f.
   quod idem est.
@@ -186,7 +186,7 @@ Module right. (* Option.Law.binding.right *)
 
 (* Option.Law.binding.right.identity *)
 Theorem identity
-  : forall {A : Type} (o : Option A), bind o (fun (a : A) . Some a) = o.
+  : \forall {A : \Universe} (o : Option A), bind o (fun (a : A) . Some a) = o.
 Proof.
   intros A o.
   match o with | | a end; quod idem est.
@@ -196,7 +196,7 @@ End right. (* Option.Law.binding.right *)
 
 (* Option.Law.binding.associativity *)
 Theorem associativity
-  : forall {A : Type} {B : Type} {C : Type} (o : Option A) (f : A -> Option B)
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (o : Option A) (f : A -> Option B)
       (g : B -> Option C),
       bind (bind o f) g = bind o (fun (a : A) . bind (f a) g).
 Proof.
@@ -212,7 +212,7 @@ Module or. (* Option.Law.unwrapping.or *)
 
 (* Option.Law.unwrapping.or.retraction *)
 Theorem retraction
-  : forall {A : Type} (d : A) (a : A), unwrap.or d (Some a) = a.
+  : \forall {A : \Universe} (d : A) (a : A), unwrap.or d (Some a) = a.
 Proof.
   intros A d a.
   quod idem est.
@@ -220,7 +220,7 @@ Qed.
 
 (* Option.Law.unwrapping.or.fallback *)
 Theorem fallback
-  : forall {A : Type} (d : A), unwrap.or d None = d.
+  : \forall {A : \Universe} (d : A), unwrap.or d None = d.
 Proof.
   intros A d.
   quod idem est.
@@ -230,7 +230,7 @@ End or. (* Option.Law.unwrapping.or *)
 
 (* Option.Law.unwrapping.retraction *)
 Theorem retraction
-  : forall {A : Type} (a : A) (h : ~ (Some a = None)), unwrap (Some a) h = a.
+  : \forall {A : \Universe} (a : A) (h : \neg (Some a = None)), unwrap (Some a) h = a.
 Proof.
   intros A a h.
   quod idem est.
@@ -238,7 +238,7 @@ Qed.
 
 (* Option.Law.unwrapping.restoration *)
 Theorem restoration
-  : forall {A : Type} (o : Option A) (h : ~ (o = None)), Some (unwrap o h) = o.
+  : \forall {A : \Universe} (o : Option A) (h : \neg (o = None)), Some (unwrap o h) = o.
 Proof.
   intros A o h.
   match o with | None | Some a end.
@@ -246,10 +246,10 @@ Proof.
   - quod idem est.
 Qed.
 
-(* The value does not depend on which proof of [~ (o = None)] is given. *)
+(* The value does not depend on which proof of [\neg (o = None)] is given. *)
 (* Option.Law.unwrapping.irrelevance *)
 Theorem irrelevance
-  : forall {A : Type} (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)),
+  : \forall {A : \Universe} (o : Option A) (h1 : \neg (o = None)) (h2 : \neg (o = None)),
       unwrap o h1 = unwrap o h2.
 Proof.
   intros A o h1 h2.
@@ -266,7 +266,7 @@ Module some. (* Option.Law.classification.some *)
 
 (* Option.Law.classification.some.specification *)
 Theorem specification
-  : forall {A : Type} (o : Option A), test.some o = true <-> forsome (a : A), o = Some a.
+  : \forall {A : \Universe} (o : Option A), test.some o = true \Biconditional \forsome (a : A), o = Some a.
 Proof.
   intros A o.
   divide et impera.
@@ -287,7 +287,7 @@ Module none. (* Option.Law.classification.none *)
 
 (* Option.Law.classification.none.specification *)
 Theorem specification
-  : forall {A : Type} (o : Option A), test.none o = true <-> o = None.
+  : \forall {A : \Universe} (o : Option A), test.none o = true \Biconditional o = None.
 Proof.
   intros A o.
   divide et impera.
@@ -308,8 +308,8 @@ Module equality. (* Option.Law.equality *)
 
 (* Option.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (o1 : Option A) (o2 : Option A),
-      equal_to (==) o1 o2 = true <-> o1 = o2.
+  : \forall {A : \Universe} {C : Comparable A} (o1 : Option A) (o2 : Option A),
+      equal_to (==) o1 o2 = true \Biconditional o1 = o2.
 Proof.
   intros A C o1 o2.
   match &o1 with | | a end; match &o2 with | | b end; simpl in |- *.
@@ -317,7 +317,7 @@ Proof.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
   - let proof r
-      : (&a == &b) = true <-> &a = &b
+      : (&a == &b) = true \Biconditional &a = &b
       := Setoid.Decidable.reflection &a &b.
     divide et impera.
     + intro e.
@@ -335,7 +335,7 @@ Module left. (* Option.Law.adjoining.left *)
 
 (* Option.Law.adjoining.left.identity *)
 Theorem identity
-  : forall {A : Type} (op : A -> A -> A) (o : Option A), adjoin op None o = o.
+  : \forall {A : \Universe} (op : A -> A -> A) (o : Option A), adjoin op None o = o.
 Proof.
   intros A op o.
   quod idem est.
@@ -347,7 +347,7 @@ Module right. (* Option.Law.adjoining.right *)
 
 (* Option.Law.adjoining.right.identity *)
 Theorem identity
-  : forall {A : Type} (op : A -> A -> A) (o : Option A), adjoin op o None = o.
+  : \forall {A : \Universe} (op : A -> A -> A) (o : Option A), adjoin op o None = o.
 Proof.
   intros A op o.
   match &o with | | a end.
@@ -359,7 +359,7 @@ End right. (* Option.Law.adjoining.right *)
 
 (* Option.Law.adjoining.associativity *)
 Theorem associativity
-  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op}
       (o1 : Option A) (o2 : Option A) (o3 : Option A),
       adjoin op (adjoin op o1 o2) o3 = adjoin op o1 (adjoin op o2 o3).
 Proof.
@@ -377,7 +377,7 @@ Qed.
 
 (* Option.Law.adjoining.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {op : A -> A -> A} {C : Commutative op} (o1 : Option A) (o2 : Option A),
+  : \forall {A : \Universe} {op : A -> A -> A} {C : Commutative op} (o1 : Option A) (o2 : Option A),
       adjoin op o1 o2 = adjoin op o2 o1.
 Proof.
   intros A op C o1 o2.
@@ -394,7 +394,7 @@ Qed.
 
 (* Option.Law.adjoining.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {D : Idempotent op} (o : Option A), adjoin op o o = o.
+  : \forall {A : \Universe} {op : A -> A -> A} {D : Idempotent op} (o : Option A), adjoin op o o = o.
 Proof.
   intros A op D o.
   match &o with | | a end.
@@ -410,15 +410,15 @@ End Law. (* Option.Law *)
 
 (* An option tells its values apart when the values it holds do. *)
 Instance Option_comparable
-  : forall {A : Type} {C : Comparable A}, Comparable (Option A) :=
-  fun (A : Type) (C : Comparable A) .
+  : \forall {A : \Universe} {C : Comparable A}, Comparable (Option A) :=
+  fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Option.Law.equality.reflection |}).
 
 Instance Option_hash
-  : forall {A : Type} {X : Hash A}, Hash (Option A) :=
-  fun (A : Type) (X : Hash A) .
-    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  : \forall {A : \Universe} {X : Hash A}, Hash (Option A) :=
+  fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Option. (* Option *)
 
@@ -441,23 +441,23 @@ Register Option as core.option.type.
 
 Instance Option_functor
   : Functor Option :=
-  {| Functor.map         := fun (A : Type) (B : Type) . Option.map
+  {| Functor.map         := fun (A : \Universe) (B : \Universe) . Option.map
    ; Functor.identity    := @Option.Law.mapping.identity
    ; Functor.composition := @Option.Law.mapping.composition |}.
 
 Instance Option_monad
   : Monad Option :=
-  {| Monad.unit          := fun (A : Type) (a : A) . Some a
-   ; Monad.bind          := fun (A : Type) (B : Type) . Option.bind
+  {| Monad.unit          := fun (A : \Universe) (a : A) . Some a
+   ; Monad.bind          := fun (A : \Universe) (B : \Universe) . Option.bind
    ; Monad.identity      :=
-      fun (A : Type) (B : Type) (a : A) (f : A -> Option B) (o : Option A) .
+      fun (A : \Universe) (B : \Universe) (a : A) (f : A -> Option B) (o : Option A) .
         (Option.Law.binding.left.identity a f) \conj (Option.Law.binding.right.identity o)
    ; Monad.associativity := @Option.Law.binding.associativity |}.
 
 (* An associative operation with [None] adjoined is a monoid. *)
 Instance Option_adjoin_monoid
-  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
-  fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) .
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
+  fun (A : \Universe) (op : A -> A -> A) (S : Semi.Group op) .
     ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := @Option.Law.adjoining.associativity A op S |} |}
       ; Monoid.identity :=
@@ -466,18 +466,18 @@ Instance Option_adjoin_monoid
               (Option.Law.adjoining.right.identity op o) |}).
 
 Instance Option_adjoin_commutative
-  : forall {A : Type} {op : A -> A -> A} {C : Commutative op}, Commutative (Option.adjoin op) :=
-  fun (A : Type) (op : A -> A -> A) (C : Commutative op) .
+  : \forall {A : \Universe} {op : A -> A -> A} {C : Commutative op}, Commutative (Option.adjoin op) :=
+  fun (A : \Universe) (op : A -> A -> A) (C : Commutative op) .
     ({| Commutative.commutativity := @Option.Law.adjoining.commutativity A op C |}).
 
 Instance Option_adjoin_abelian_monoid
-  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op},
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op},
       Monoid.Abelian (Option.adjoin op) None :=
-  fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) (C : Commutative op) .
+  fun (A : \Universe) (op : A -> A -> A) (S : Semi.Group op) (C : Commutative op) .
     ({| Monoid.Abelian.monoid := Option_adjoin_monoid
       ; Monoid.Abelian.commutativity := Option_adjoin_commutative |}).
 
 Instance Option_adjoin_idempotent
-  : forall {A : Type} {op : A -> A -> A} {D : Idempotent op}, Idempotent (Option.adjoin op) :=
-  fun (A : Type) (op : A -> A -> A) (D : Idempotent op) .
+  : \forall {A : \Universe} {op : A -> A -> A} {D : Idempotent op}, Idempotent (Option.adjoin op) :=
+  fun (A : \Universe) (op : A -> A -> A) (D : Idempotent op) .
     ({| Idempotent.idempotence := @Option.Law.adjoining.idempotence A op D |}).

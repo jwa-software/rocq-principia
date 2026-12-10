@@ -20,7 +20,7 @@ Module Order. (* Order *)
 Module Pre. (* Order.Pre *)
 
 (* Order.Pre.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { reflexivity  :: Reflexive  R
   ; transitivity :: Transitive R }.
 
@@ -33,7 +33,7 @@ Abbreviation Pre := Pre.T.
 Module Partial. (* Order.Partial *)
 
 (* Order.Partial.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { pre_order    :: Order.Pre     R
   ; antisymmetry :: Antisymmetric R }.
 
@@ -42,7 +42,7 @@ Abbreviation Partial := T.
 Module Strict. (* Order.Partial.Strict *)
 
 (* Order.Partial.Strict.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { irreflexivity :: Irreflexive R
   ; transitivity  :: Transitive  R }.
 
@@ -55,11 +55,11 @@ Module Law. (* Order.Partial.Strict.Law *)
  *)
 (* Order.Partial.Strict.Law.asymmetry *)
 Theorem asymmetry
-  : forall {A : Type} {R : A -> A -> Prop} {S : Strict R} (x : A) (y : A),
-      R x y -> ~ R y x.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Strict R} (x : A) (y : A),
+      R x y -> \neg R y x.
 Proof.
   intros A R S x y forward.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro backward.
   ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
     quodlibet.
@@ -78,7 +78,7 @@ Abbreviation Partial := Partial.T.
 Module Total. (* Order.Total *)
 
 (* Order.Total.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { partial_order :: Order.Partial        R
   ; totality      :: Relation.Total.Total R }.
 
@@ -87,7 +87,7 @@ Abbreviation Total := T.
 Module Strict. (* Order.Total.Strict *)
 
 (* Order.Total.Strict.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { strict_partial_order :: Order.Partial.Strict R
   ; trichotomy           :: Trichotomous         R }.
 

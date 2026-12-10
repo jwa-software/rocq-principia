@@ -15,10 +15,10 @@ Module Semi. (* Semi *)
 Module Ring. (* Semi.Ring *)
 
 (* Semi.Ring.T *)
-Class T {A : Type}
+Class T {A : \Universe}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
-        : Prop :=
+        : \Prop :=
   { abelian_monoid
     :: Monoid.Abelian add zero
   ; monoid
@@ -37,11 +37,11 @@ Module Homomorphism. (* Semi.Ring.Homomorphism *)
  * holds no [Semi.Ring] of either side.
  *)
 (* Semi.Ring.Homomorphism.T *)
-Class T {A : Type} {B : Type}
+Class T {A : \Universe} {B : \Universe}
         (add  : A -> A -> A) (zero  : A) (mul  : A -> A -> A) (one  : A)
         (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
         (f : A -> B)
-        : Prop :=
+        : \Prop :=
   { additivity
     :: Additive add zero add' zero' f
   ; multiplicativity
@@ -53,7 +53,7 @@ Module Law. (* Semi.Ring.Homomorphism.Law *)
 
 (* Semi.Ring.Homomorphism.Law.identity *)
 Theorem identity
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A},
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A},
       Homomorphism add zero mul one add zero mul one (fun (x : A) . x).
 Proof.
   intros A add zero mul one.
@@ -63,7 +63,7 @@ Qed.
 
 (* Semi.Ring.Homomorphism.Law.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe}
       {add   : A -> A -> A} {zero   : A} {mul   : A -> A -> A} {one   : A}
       {add'  : B -> B -> B} {zero'  : B} {mul'  : B -> B -> B} {one'  : B}
       {add'' : C -> C -> C} {zero'' : C} {mul'' : C -> C -> C} {one'' : C}
@@ -91,15 +91,15 @@ Module Conical. (* Semi.Ring.Conical *)
  * trivial: [add x (negate x)] is [zero] for every [x].
  *)
 (* Semi.Ring.Conical.T *)
-Class T {A : Type}
+Class T {A : \Universe}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
-        : Prop :=
+        : \Prop :=
   { semi_ring
     :: Ring add zero mul one
   ; conicality
-    : forall (x : A) (y : A),
-      add x y = zero -> x = zero /\ y = zero }.
+    : \forall (x : A) (y : A),
+      add x y = zero -> x = zero \Conjunction y = zero }.
 
 Abbreviation Conical := T.
 
@@ -111,15 +111,15 @@ Module Integral. (* Semi.Ring.Integral *)
 
 (* A product is [zero] only when a factor is. *)
 (* Semi.Ring.Integral.T *)
-Class T {A : Type}
+Class T {A : \Universe}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
-        : Prop :=
+        : \Prop :=
   { semi_ring
     :: Ring add zero mul one
   ; integrality
-    : forall (x : A) (y : A),
-      mul x y = zero -> x = zero \/ y = zero }.
+    : \forall (x : A) (y : A),
+      mul x y = zero -> x = zero \Disjunction y = zero }.
 
 Abbreviation Integral := T.
 
@@ -134,10 +134,10 @@ Module Idempotent. (* Semi.Ring.Idempotent *)
  * inverse [y] of [x] under [add] gives [x = add x (add x y) = add x y = zero].
  *)
 (* Semi.Ring.Idempotent.T *)
-Class T {A : Type}
+Class T {A : \Universe}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
-        : Prop :=
+        : \Prop :=
   { semi_ring
     :: Ring add zero mul one
   ; idempotence
@@ -153,7 +153,7 @@ Module Law. (* Semi.Ring.Law *)
 
 (* Semi.Ring.Law.expansion *)
 Theorem expansion
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Ring add zero mul one} (w : A) (x : A) (y : A) (z : A),
       mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z)).
 Proof.

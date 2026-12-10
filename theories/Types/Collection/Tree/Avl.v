@@ -38,7 +38,7 @@ Module Avl. (* Tree.Avl *)
  * the height of the subtree it roots.
  *)
 (* Tree.Avl.T *)
-Inductive T (A : Type) : Type :=
+Inductive T (A : \Universe) : \Universe :=
   | Leaf : T A
   | Node : T A -> A -> T A -> Nat0.Fast -> T A.
 
@@ -54,14 +54,14 @@ Local Open Scope principia_nat0_fast_scope.
  *)
 (* Tree.Avl.induction *)
 Definition induction
-  : forall (A : Type) (P : Avl A -> Prop),
+  : \forall (A : \Universe) (P : Avl A -> \Prop),
       P Leaf ->
-      (forall (l : Avl A), P l ->
-        forall (a : A) (r : Avl A), P r -> forall (h : Nat0.Fast), P (Node l a r h)) ->
-      (forall (t : Avl A), P t)
-  := fun (A : Type) (P : Avl A -> Prop) (base : P Leaf)
-      (step : forall (l : Avl A), P l ->
-        forall (a : A) (r : Avl A), P r -> forall (h : Nat0.Fast), P (Node l a r h)) .
+      (\forall (l : Avl A), P l ->
+        \forall (a : A) (r : Avl A), P r -> \forall (h : Nat0.Fast), P (Node l a r h)) ->
+      (\forall (t : Avl A), P t)
+  := fun (A : \Universe) (P : Avl A -> \Prop) (base : P Leaf)
+      (step : \forall (l : Avl A), P l ->
+        \forall (a : A) (r : Avl A), P r -> \forall (h : Nat0.Fast), P (Node l a r h)) .
       fix go (t : Avl A) : P t :=
         match t with
         | Leaf         => base
@@ -70,8 +70,8 @@ Definition induction
 
 (* The stored height, read in one step; a leaf has height zero. *)
 (* Tree.Avl.height *)
-(* [forall {A : Type}, Avl A -> Nat0.Fast] *)
-Definition height := fun {A : Type} (t : Avl A) .
+(* [\forall {A : \Universe}, Avl A -> Nat0.Fast] *)
+Definition height := fun {A : \Universe} (t : Avl A) .
   match t with
   | Tree.Avl.Leaf         => Nat0.Fast.Zero
   | Tree.Avl.Node _ _ _ h => h
@@ -81,8 +81,8 @@ Definition height := fun {A : Type} (t : Avl A) .
  * the two.
  *)
 (* Tree.Avl.node *)
-(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
-Definition node := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
+(* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
+Definition node := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   Tree.Avl.Node l a r (++ (\max (height l) (height r))).
 
 Module convert. (* Tree.Avl.convert *)
@@ -91,8 +91,8 @@ Module into. (* Tree.Avl.convert.into *)
 
 (* The same tree without its heights. *)
 (* Tree.Avl.convert.into.tree *)
-(* [forall {A : Type}, Avl A -> Tree.Binary A] *)
-Fixpoint tree {A : Type} (t : Avl A) : Tree.Binary A :=
+(* [\forall {A : \Universe}, Avl A -> Tree.Binary A] *)
+Fixpoint tree {A : \Universe} (t : Avl A) : Tree.Binary A :=
   match t with
   | Tree.Avl.Leaf         => Tree.Binary.Leaf
   | Tree.Avl.Node l a r _ => Tree.Binary.Node (tree l) a (tree r)
@@ -104,8 +104,8 @@ End convert. (* Tree.Avl.convert *)
 
 (* [a] is an element of [t], read on the tree without its heights. *)
 (* Tree.Avl.Contains *)
-(* [forall {A : Type}, A -> Avl A -> Prop] *)
-Definition Contains := fun {A : Type} (a : A) (t : Avl A) .
+(* [\forall {A : \Universe}, A -> Avl A -> \Prop] *)
+Definition Contains := fun {A : \Universe} (a : A) (t : Avl A) .
   Tree.Binary.Contains a (convert.into.tree t).
 
 (* Every stored height is right: at each node, one above the higher of the
@@ -115,25 +115,25 @@ Definition Contains := fun {A : Type} (a : A) (t : Avl A) .
  * [measurement.specification].
  *)
 (* Tree.Avl.Measured *)
-(* [forall {A : Type}, Avl A -> Prop] *)
-Fixpoint Measured {A : Type} (t : Avl A) : Prop :=
+(* [\forall {A : \Universe}, Avl A -> \Prop] *)
+Fixpoint Measured {A : \Universe} (t : Avl A) : \Prop :=
   match t with
-  | Tree.Avl.Leaf         => Verum
-  | Tree.Avl.Node l _ r h => h = ++ (\max (height l) (height r)) /\ Measured l /\ Measured r
+  | Tree.Avl.Leaf         => \Verum
+  | Tree.Avl.Node l _ r h => h = ++ (\max (height l) (height r)) \Conjunction Measured l \Conjunction Measured r
   end.
 
 (* At each node the heights of the two subtrees are equal or one apart. Each
  * case is an equation, so that a proof meets no inequality.
  *)
 (* Tree.Avl.Balanced *)
-(* [forall {A : Type}, Avl A -> Prop] *)
-Fixpoint Balanced {A : Type} (t : Avl A) : Prop :=
+(* [\forall {A : \Universe}, Avl A -> \Prop] *)
+Fixpoint Balanced {A : \Universe} (t : Avl A) : \Prop :=
   match t with
-  | Tree.Avl.Leaf         => Verum
+  | Tree.Avl.Leaf         => \Verum
   | Tree.Avl.Node l _ r _ =>
-      (height l = height r \/ height l = ++ (height r) \/ height r = ++ (height l))
-      /\ Balanced l
-      /\ Balanced r
+      (height l = height r \Disjunction height l = ++ (height r) \Disjunction height r = ++ (height l))
+      \Conjunction Balanced l
+      \Conjunction Balanced r
   end.
 
 (* The order of a search tree, read on the tree without its heights: at
@@ -141,16 +141,16 @@ Fixpoint Balanced {A : Type} (t : Avl A) : Prop :=
  * the right subtree what is above it.
  *)
 (* Tree.Avl.Ordered *)
-(* [forall {A : Type}, (A -> A -> Prop) -> Avl A -> Prop] *)
-Definition Ordered := fun {A : Type} (lt : A -> A -> Prop) (t : Avl A) .
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> Avl A -> \Prop] *)
+Definition Ordered := fun {A : \Universe} (lt : A -> A -> \Prop) (t : Avl A) .
   Tree.Bst.Ordered lt (convert.into.tree t).
 
 Module test. (* Tree.Avl.test *)
 
 (* The test that a tree is [Measured], answered as a [Bool]. *)
 (* Tree.Avl.test.measured *)
-(* [forall {A : Type}, Avl A -> Bool] *)
-Fixpoint measured {A : Type} (t : Avl A) : Bool :=
+(* [\forall {A : \Universe}, Avl A -> Bool] *)
+Fixpoint measured {A : \Universe} (t : Avl A) : Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r h =>
@@ -160,8 +160,8 @@ Fixpoint measured {A : Type} (t : Avl A) : Bool :=
 
 (* The test that a tree is [Balanced], answered as a [Bool]. *)
 (* Tree.Avl.test.balanced *)
-(* [forall {A : Type}, Avl A -> Bool] *)
-Fixpoint balanced {A : Type} (t : Avl A) : Bool :=
+(* [\forall {A : \Universe}, Avl A -> Bool] *)
+Fixpoint balanced {A : \Universe} (t : Avl A) : Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r _ =>
@@ -172,22 +172,22 @@ Fixpoint balanced {A : Type} (t : Avl A) : Bool :=
 
 (* The test that a tree is ordered, read on the tree without its heights. *)
 (* Tree.Avl.test.ordered *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered.Ordered lt -> Avl A -> Bool]
  *)
 Definition ordered
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt} (t : Avl A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt} (t : Avl A) .
   Tree.Bst.test.ordered (convert.into.tree t).
 
 (* The three tests at once: a tree that passes is one that [insert] and
  * [remove] keep in shape.
  *)
 (* Tree.Avl.test.valid *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered.Ordered lt -> Avl A -> Bool]
  *)
 Definition valid
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt} (t : Avl A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt} (t : Avl A) .
   (test.measured t) \and ((test.balanced t) \and (test.ordered t)).
 
 (* [a <=> b] picks one subtree at each node, so the search follows one path
@@ -195,10 +195,10 @@ Definition valid
  * tree is [Ordered].
  *)
 (* Tree.Avl.test.member *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered.Ordered lt -> A -> Avl A -> Bool]
  *)
-Fixpoint member {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+Fixpoint member {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
   (a : A) (t : Avl A) : Bool :=
   match t with
   | Tree.Avl.Leaf         => false
@@ -217,8 +217,8 @@ End test. (* Tree.Avl.test *)
  * recursion carries the two trees only.
  *)
 (* Tree.Avl.equal_to *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Avl A -> Avl A -> Bool] *)
-Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> Avl A -> Avl A -> Bool] *)
+Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool) .
   fix go (t : Avl A) (u : Avl A) : Bool :=
     match t, u with
     | Leaf,             Leaf             => true
@@ -234,10 +234,10 @@ Module hash. (* Tree.Avl.hash *)
  * compares the heights too.
  *)
 (* Tree.Avl.hash.absorb *)
-(* [forall {A : Type} {S : Type} {Code : Type},
+(* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> Avl A -> S -> S]
  *)
-Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) .
   fix go (t : Avl A) (s : S) : S :=
     match t with
@@ -255,8 +255,8 @@ Module rotate. (* Tree.Avl.rotate *)
  * left subtree's root does: a single one.
  *)
 (* Tree.Avl.rotate.right *)
-(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
-Definition right := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
+(* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
+Definition right := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match l with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node ll b lr _ =>
@@ -272,8 +272,8 @@ Definition right := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
 
 (* The mirror of [rotate.right], for a right subtree two above the left. *)
 (* Tree.Avl.rotate.left *)
-(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
-Definition left := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
+(* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
+Definition left := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match r with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node rl b rr _ =>
@@ -293,8 +293,8 @@ End rotate. (* Tree.Avl.rotate *)
  * rotated down, and otherwise the node is built as it stands.
  *)
 (* Tree.Avl.balance *)
-(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
-Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
+(* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
+Definition balance := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match ((height l) == (++ (++ (height r)))) with
   | true  => rotate.right l a r
   | false =>
@@ -309,10 +309,10 @@ Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
  * tree already holds is not added again.
  *)
 (* Tree.Avl.insert *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered.Ordered lt -> A -> Avl A -> Avl A]
  *)
-Fixpoint insert {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+Fixpoint insert {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
   (a : A) (t : Avl A) : Avl A :=
   match t with
   | Tree.Avl.Leaf         => node Tree.Avl.Leaf a Tree.Avl.Leaf
@@ -332,8 +332,8 @@ Module pop. (* Tree.Avl.pop *)
  * [popping.minimum.minimality].
  *)
 (* Tree.Avl.pop.minimum *)
-(* [forall {A : Type}, Avl A -> Option (Product A (Avl A))] *)
-Fixpoint minimum {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
+(* [\forall {A : \Universe}, Avl A -> Option (Product A (Avl A))] *)
+Fixpoint minimum {A : \Universe} (t : Avl A) : Option (Product A (Avl A)) :=
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l a r _ =>
@@ -350,8 +350,8 @@ End pop. (* Tree.Avl.pop *)
  * the two.
  *)
 (* Tree.Avl.join *)
-(* [forall {A : Type}, Avl A -> Avl A -> Avl A] *)
-Definition join := fun {A : Type} (l : Avl A) (r : Avl A) .
+(* [\forall {A : \Universe}, Avl A -> Avl A -> Avl A] *)
+Definition join := fun {A : \Universe} (l : Avl A) (r : Avl A) .
   match pop.minimum r with
   | None                 => l
   | Some (m \product r') => balance l m r'
@@ -362,10 +362,10 @@ Definition join := fun {A : Type} (l : Avl A) (r : Avl A) .
  * up is rebalanced.
  *)
 (* Tree.Avl.remove *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered.Ordered lt -> A -> Avl A -> Avl A]
  *)
-Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+Fixpoint remove {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
   (a : A) (t : Avl A) : Avl A :=
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
@@ -381,8 +381,8 @@ Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
  * heights.
  *)
 (* Tree.Avl.map *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> Avl A -> Avl B] *)
-Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Avl A) : Avl B :=
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> Avl A -> Avl B] *)
+Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A) : Avl B :=
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
   | Tree.Avl.Node l a r h => Tree.Avl.Node (map f l) (f a) (map f r) h
@@ -390,8 +390,8 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Avl A) : Avl B :=
 
 (* The first element in order, the leftmost one; [None] on a leaf. *)
 (* Tree.Avl.minimum *)
-(* [forall {A : Type}, Avl A -> Option A] *)
-Fixpoint minimum {A : Type} (t : Avl A) : Option A :=
+(* [\forall {A : \Universe}, Avl A -> Option A] *)
+Fixpoint minimum {A : \Universe} (t : Avl A) : Option A :=
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l a _ _ =>
@@ -403,8 +403,8 @@ Fixpoint minimum {A : Type} (t : Avl A) : Option A :=
 
 (* The last element in order, the rightmost one; [None] on a leaf. *)
 (* Tree.Avl.maximum *)
-(* [forall {A : Type}, Avl A -> Option A] *)
-Fixpoint maximum {A : Type} (t : Avl A) : Option A :=
+(* [\forall {A : \Universe}, Avl A -> Option A] *)
+Fixpoint maximum {A : \Universe} (t : Avl A) : Option A :=
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node _ a r _ =>
@@ -418,10 +418,10 @@ Fixpoint maximum {A : Type} (t : Avl A) : Option A :=
  * path that [(<=>) k] picks; [None] where every key is above [k].
  *)
 (* Tree.Avl.floor *)
-(* [forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+(* [\forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
  *    Ordered.Ordered lt -> (A -> K) -> K -> Avl A -> Option A]
  *)
-Fixpoint floor {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+Fixpoint floor {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
   {O : Ordered.Ordered lt} (key : A -> K) (k : K) (t : Avl A) : Option A :=
   match t with
   | Tree.Avl.Leaf         => None
@@ -441,10 +441,10 @@ Fixpoint floor {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
  * path that [(<=>) k] picks; [None] where every key is below [k].
  *)
 (* Tree.Avl.ceiling *)
-(* [forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+(* [\forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
  *    Ordered.Ordered lt -> (A -> K) -> K -> Avl A -> Option A]
  *)
-Fixpoint ceiling {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+Fixpoint ceiling {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
   {O : Ordered.Ordered lt} (key : A -> K) (k : K) (t : Avl A) : Option A :=
   match t with
   | Tree.Avl.Leaf         => None
@@ -468,8 +468,8 @@ Module link. (* Tree.Avl.link *)
  * way back up.
  *)
 (* Tree.Avl.link.right *)
-(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
-Fixpoint right {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
+(* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
+Fixpoint right {A : \Universe} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
   match ((++ (height r)) <=> (height l)) with
   | Comparison.Less    =>
       match l with
@@ -482,8 +482,8 @@ Fixpoint right {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
 
 (* The mirror of [link.right], for an [r] more than one level above [l]. *)
 (* Tree.Avl.link.left *)
-(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
-Fixpoint left {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
+(* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
+Fixpoint left {A : \Universe} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
   match ((++ (height l)) <=> (height r)) with
   | Comparison.Less    =>
       match r with
@@ -501,8 +501,8 @@ End link. (* Tree.Avl.link *)
  * only, so it takes as many steps as the heights differ.
  *)
 (* Tree.Avl.link *)
-(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
-Definition link := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
+(* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
+Definition link := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match ((height l) <=> (height r)) with
   | Comparison.Less    => link.left l a r
   | Comparison.Equal   => link.right l a r
@@ -515,11 +515,11 @@ Definition link := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
  * the way back up.
  *)
 (* Tree.Avl.split *)
-(* [forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+(* [\forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
  *    Ordered.Ordered lt -> (A -> K) -> K -> Avl A
  *    -> Product (Avl A) (Product (Option A) (Avl A))]
  *)
-Fixpoint split {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+Fixpoint split {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
   {O : Ordered.Ordered lt} (key : A -> K) (k : K) (t : Avl A)
   : Product (Avl A) (Product (Option A) (Avl A)) :=
   match t with
@@ -543,8 +543,8 @@ Fixpoint split {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
 
 (* A tree walks as the list of its elements in order, its heights left out. *)
 Instance Tree_Avl_iterable
-  : forall {A : Type}, Iterable (Avl A) A :=
-  fun (A : Type) .
+  : \forall {A : \Universe}, Iterable (Avl A) A :=
+  fun (A : \Universe) .
     ({| Iterable.State := List A
       ; Iterable.seed := fun (t : Avl A) . Tree.Binary.convert.into.list (convert.into.tree t)
       ; Iterable.iterator :=
@@ -556,7 +556,7 @@ Module construction. (* Tree.Avl.Law.construction *)
 
 (* Tree.Avl.Law.construction.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (node l a r).
 Proof.
   intros A l a r ml mr.
@@ -571,7 +571,7 @@ Module measurement. (* Tree.Avl.Law.measurement *)
 
 (* Tree.Avl.Law.measurement.specification *)
 Theorem specification
-  : forall {A : Type} (t : Avl A), Measured t -> height t = Tree.Binary.height (convert.into.tree t).
+  : \forall {A : \Universe} (t : Avl A), Measured t -> height t = Tree.Binary.height (convert.into.tree t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -590,7 +590,7 @@ Qed.
 
 (* Tree.Avl.Law.measurement.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : Avl A), Assert (test.measured t) <-> Measured t.
+  : \forall {A : \Universe} (t : Avl A), Assert (test.measured t) \Biconditional Measured t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -634,11 +634,11 @@ Module equilibrium. (* Tree.Avl.Law.equilibrium *)
 
 (* Tree.Avl.Law.equilibrium.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : Avl A), Assert (test.balanced t) <-> Balanced t.
+  : \forall {A : \Universe} (t : Avl A), Assert (test.balanced t) \Biconditional Balanced t.
 Proof.
   intros A t.
   lemma equation
-    : forall (m : Nat0.Fast) (n : Nat0.Fast), Assert (m == n) <-> m = n.
+    : \forall (m : Nat0.Fast) (n : Nat0.Fast), Assert (m == n) \Biconditional m = n.
   {
     intros m n.
     let proof facto
@@ -656,9 +656,9 @@ Proof.
           (((height &l) == (height &r)) \or
             (((height &l) == (++ (height &r))) \or
               ((height &r) == (++ (height &l)))))
-        <-> height &l = height &r
-          \/ height &l = ++ (height &r)
-          \/ height &r = ++ (height &l).
+        \Biconditional height &l = height &r
+          \Disjunction height &l = ++ (height &r)
+          \Disjunction height &r = ++ (height &l).
     {
       let proof d1
         := Assert.Law.disjunction
@@ -722,8 +722,8 @@ Module order. (* Tree.Avl.Law.order *)
 
 (* Tree.Avl.Law.order.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
-      (t : Avl A), Assert (test.ordered t) <-> Ordered lt t.
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
+      (t : Avl A), Assert (test.ordered t) \Biconditional Ordered lt t.
 Proof.
   intros A E lt O t.
   ipso (Tree.Bst.Law.order.reflection (convert.into.tree &t)).
@@ -738,9 +738,9 @@ Module validity. (* Tree.Avl.Law.validity *)
 
 (* Tree.Avl.Law.validity.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (t : Avl A),
-        Assert (test.valid t) <-> Measured t /\ Balanced t /\ Ordered lt t.
+        Assert (test.valid t) \Biconditional Measured t \Conjunction Balanced t \Conjunction Ordered lt t.
 Proof.
   intros A E lt O t.
   let proof qm := measurement.reflection &t.
@@ -776,9 +776,9 @@ Module search. (* Tree.Avl.Law.search *)
 
 (* Tree.Avl.Law.search.specification *)
 Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
-        Ordered lt t -> (test.member a t = true <-> Tree.Binary.Contains a (convert.into.tree t)).
+        Ordered lt t -> (test.member a t = true \Biconditional Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A E lt O a t.
   lemma same : test.member &a &t = Tree.Bst.test.member &a (convert.into.tree &t).
@@ -801,7 +801,7 @@ End search. (* Tree.Avl.Law.search *)
 (* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Tree.Avl.Law.incrementation_injectivity *)
 Local Lemma incrementation_injectivity
-  : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
+  : \forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
 Proof.
   intros m n e.
   mutatis mutandis in &e |- *.
@@ -809,7 +809,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_extensivity *)
-Local Lemma incrementation_order_extensivity : forall (n : Nat0.Fast), n < ++ n.
+Local Lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), n < ++ n.
 Proof.
   intros n.
   mutatis mutandis in |- *.
@@ -817,7 +817,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_positivity *)
-Local Lemma incrementation_order_positivity : forall (n : Nat0.Fast), 0 < ++ n.
+Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), 0 < ++ n.
 Proof.
   intros n.
   mutatis mutandis in |- *.
@@ -825,7 +825,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.order_strict_distinction *)
-Local Lemma order_strict_distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
+Local Lemma order_strict_distinction : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> \neg (m = n).
 Proof.
   intros m n lt.
   mutatis mutandis in &lt |- *.
@@ -833,7 +833,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_twice *)
-Local Lemma incrementation_order_twice : forall (n : Nat0.Fast), n < ++ (++ n).
+Local Lemma incrementation_order_twice : \forall (n : Nat0.Fast), n < ++ (++ n).
 Proof.
   intros n.
   let proof facto
@@ -843,7 +843,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_thrice *)
-Local Lemma incrementation_order_thrice : forall (n : Nat0.Fast), n < ++ (++ (++ n)).
+Local Lemma incrementation_order_thrice : \forall (n : Nat0.Fast), n < ++ (++ (++ n)).
 Proof.
   intros n.
   let proof facto
@@ -854,7 +854,7 @@ Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_left *)
 Local Lemma maximum_incrementation_left
-  : forall (n : Nat0.Fast), \max (++ n) n = ++ n.
+  : \forall (n : Nat0.Fast), \max (++ n) n = ++ n.
 Proof.
   intros n.
   lemma r : Closure.Reflexive Nat0.Fast.LessThan &n (++ &n).
@@ -867,7 +867,7 @@ Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_right *)
 Local Lemma maximum_incrementation_right
-  : forall (n : Nat0.Fast), \max n (++ n) = ++ n.
+  : \forall (n : Nat0.Fast), \max n (++ n) = ++ n.
 Proof.
   intros n.
   leibniz (Ordered.Law.maximum.commutativity &n (++ &n)) in |- *.
@@ -884,7 +884,7 @@ Module right. (* Tree.Avl.Law.rotation.right *)
  *)
 (* Tree.Avl.Law.rotation.right.sequence *)
 Lemma sequence
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Tree.Binary.convert.into.list (convert.into.tree (rotate.right l a r))
       = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
@@ -934,9 +934,9 @@ Qed.
 
 (* Tree.Avl.Law.rotation.right.membership *)
 Theorem membership
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (rotate.right l a r))
-      <-> Tree.Binary.Contains b (convert.into.tree (node l a r)).
+      \Biconditional Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
   let proof here := Tree.Binary.Law.conversion.membership &b (convert.into.tree (rotate.right &l &a &r)).
@@ -947,7 +947,7 @@ Qed.
 
 (* Tree.Avl.Law.rotation.right.size *)
 Theorem size
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       \cardinality (convert.into.tree (rotate.right l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
@@ -965,9 +965,9 @@ Qed.
  *)
 (* Tree.Avl.Law.rotation.right.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (rotate.right l a r).
 Proof.
   intros A lt tr l a r o.
@@ -1027,7 +1027,7 @@ Qed.
 
 (* Tree.Avl.Law.rotation.right.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (rotate.right l a r).
 Proof.
   intros A l a r ml mr.
@@ -1056,7 +1056,7 @@ Qed.
  *)
 (* Tree.Avl.Law.rotation.right.balance *)
 Theorem balance
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> Balanced r ->
       height l = ++ (++ (height r)) -> Balanced (rotate.right l a r).
 Proof.
@@ -1202,9 +1202,9 @@ Qed.
  *)
 (* Tree.Avl.Law.rotation.right.growth *)
 Theorem growth
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> height l = ++ (++ (height r)) ->
-      height (rotate.right l a r) = height l \/ height (rotate.right l a r) = ++ (height l).
+      height (rotate.right l a r) = height l \Disjunction height (rotate.right l a r) = ++ (height l).
 Proof.
   intros A l a r ml bl h.
   match &l with | Leaf | Node ll b lr hl end.
@@ -1341,7 +1341,7 @@ Module left. (* Tree.Avl.Law.rotation.left *)
 
 (* Tree.Avl.Law.rotation.left.sequence *)
 Lemma sequence
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Tree.Binary.convert.into.list (convert.into.tree (rotate.left l a r))
       = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
@@ -1381,9 +1381,9 @@ Qed.
 
 (* Tree.Avl.Law.rotation.left.membership *)
 Theorem membership
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (rotate.left l a r))
-      <-> Tree.Binary.Contains b (convert.into.tree (node l a r)).
+      \Biconditional Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
   let proof here := Tree.Binary.Law.conversion.membership &b (convert.into.tree (rotate.left &l &a &r)).
@@ -1394,7 +1394,7 @@ Qed.
 
 (* Tree.Avl.Law.rotation.left.size *)
 Theorem size
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       \cardinality (convert.into.tree (rotate.left l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
@@ -1409,9 +1409,9 @@ Qed.
 
 (* Tree.Avl.Law.rotation.left.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (rotate.left l a r).
 Proof.
   intros A lt tr l a r o.
@@ -1471,7 +1471,7 @@ Qed.
 
 (* Tree.Avl.Law.rotation.left.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (rotate.left l a r).
 Proof.
   intros A l a r ml mr.
@@ -1496,7 +1496,7 @@ Qed.
 
 (* Tree.Avl.Law.rotation.left.balance *)
 Theorem balance
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced l -> Balanced r ->
       height r = ++ (++ (height l)) -> Balanced (rotate.left l a r).
 Proof.
@@ -1640,9 +1640,9 @@ Qed.
 
 (* Tree.Avl.Law.rotation.left.growth *)
 Theorem growth
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced r -> height r = ++ (++ (height l)) ->
-      height (rotate.left l a r) = height r \/ height (rotate.left l a r) = ++ (height r).
+      height (rotate.left l a r) = height r \Disjunction height (rotate.left l a r) = ++ (height r).
 Proof.
   intros A l a r mr br h.
   match &r with | Leaf | Node rl b rr hr end.
@@ -1781,7 +1781,7 @@ Module balancing. (* Tree.Avl.Law.balancing *)
 
 (* Tree.Avl.Law.balancing.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (balance l a r).
 Proof.
   intros A l a r ml mr.
@@ -1798,13 +1798,13 @@ Qed.
  *)
 (* Tree.Avl.Law.balancing.balance *)
 Theorem balance
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r
-        \/ height l = ++ (height r)
-        \/ height r = ++ (height l)
-        \/ height l = ++ (++ (height r))
-        \/ height r = ++ (++ (height l)) ->
+        \Disjunction height l = ++ (height r)
+        \Disjunction height r = ++ (height l)
+        \Disjunction height l = ++ (++ (height r))
+        \Disjunction height r = ++ (++ (height l)) ->
       Balanced (balance l a r).
 Proof.
   intros A l a r ml mr bl br near.
@@ -1820,7 +1820,7 @@ Proof.
         |- e.
       ipso (rotation.left.balance &l &a &r &mr &bl &br &e).
     + lemma rel
-      : height &l = height &r \/ height &l = ++ (height &r) \/ height &r = ++ (height &l).
+      : height &l = height &r \Disjunction height &l = ++ (height &r) \Disjunction height &r = ++ (height &l).
       {
         match &near with | e | n1 end.
         - disj &e, _.
@@ -1853,9 +1853,9 @@ Qed.
 
 (* Tree.Avl.Law.balancing.membership *)
 Theorem membership
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (Tree.Avl.balance l a r))
-      <-> Tree.Binary.Contains b (convert.into.tree (node l a r)).
+      \Biconditional Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
   simpl Tree.Avl.balance in |- *.
@@ -1868,9 +1868,9 @@ Qed.
 
 (* Tree.Avl.Law.balancing.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (Tree.Avl.balance l a r).
 Proof.
   intros A lt tr l a r o.
@@ -1884,7 +1884,7 @@ Qed.
 
 (* Tree.Avl.Law.balancing.size *)
 Theorem size
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       \cardinality (convert.into.tree (Tree.Avl.balance l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
@@ -1904,12 +1904,12 @@ Module shrinkage. (* Tree.Avl.Law.balancing.shrinkage *)
  *)
 (* Tree.Avl.Law.balancing.shrinkage.left *)
 Lemma left
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
       Measured r -> Balanced r ->
-      h = height r \/ h = ++ (height r) \/ height r = ++ h ->
-      height l = h \/ ++ (height l) = h ->
+      h = height r \Disjunction h = ++ (height r) \Disjunction height r = ++ h ->
+      height l = h \Disjunction ++ (height l) = h ->
       height (Tree.Avl.balance l a r) = ++ (\max h (height r))
-      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (\max h (height r)).
+      \Disjunction ++ (height (Tree.Avl.balance l a r)) = ++ (\max h (height r)).
 Proof.
   intros A l a r h mr br rel g.
   simpl Tree.Avl.balance in |- *.
@@ -2035,12 +2035,12 @@ Qed.
 (* The mirror of [balancing.shrinkage.left], for the right subtree. *)
 (* Tree.Avl.Law.balancing.shrinkage.right *)
 Lemma right
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
       Measured l -> Balanced l ->
-      height l = h \/ height l = ++ h \/ h = ++ (height l) ->
-      height r = h \/ ++ (height r) = h ->
+      height l = h \Disjunction height l = ++ h \Disjunction h = ++ (height l) ->
+      height r = h \Disjunction ++ (height r) = h ->
       height (Tree.Avl.balance l a r) = ++ (\max (height l) h)
-      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (\max (height l) h).
+      \Disjunction ++ (height (Tree.Avl.balance l a r)) = ++ (\max (height l) h).
 Proof.
   intros A l a r h ml bl rel g.
   simpl Tree.Avl.balance in |- *.
@@ -2174,10 +2174,10 @@ Module insertion. (* Tree.Avl.Law.insertion *)
  *)
 (* Tree.Avl.Law.insertion.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (b : A) (t : Avl A),
         Tree.Binary.Contains b (convert.into.tree (insert a t))
-        <-> b = a \/ Tree.Binary.Contains b (convert.into.tree t).
+        \Biconditional b = a \Disjunction Tree.Binary.Contains b (convert.into.tree t).
 Proof.
   intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
@@ -2197,12 +2197,12 @@ Proof.
       simpl in &bm.
       lemma shift
         : (Tree.Binary.Contains &b (convert.into.tree (insert &a &l))
-            \/ &b = &c
-            \/ Tree.Binary.Contains &b (convert.into.tree &r))
-          <-> &b = &a
-            \/ Tree.Binary.Contains &b (convert.into.tree &l)
-            \/ &b = &c
-            \/ Tree.Binary.Contains &b (convert.into.tree &r).
+            \Disjunction &b = &c
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree &r))
+          \Biconditional &b = &a
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree &l)
+            \Disjunction &b = &c
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree &r).
       {
         divide et impera.
         - intro h.
@@ -2239,12 +2239,12 @@ Proof.
       simpl in &bm.
       lemma shift
         : (Tree.Binary.Contains &b (convert.into.tree &l)
-            \/ &b = &c
-            \/ Tree.Binary.Contains &b (convert.into.tree (insert &a &r)))
-          <-> &b = &a
-            \/ Tree.Binary.Contains &b (convert.into.tree &l)
-            \/ &b = &c
-            \/ Tree.Binary.Contains &b (convert.into.tree &r).
+            \Disjunction &b = &c
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree (insert &a &r)))
+          \Biconditional &b = &a
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree &l)
+            \Disjunction &b = &c
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree &r).
       {
         divide et impera.
         - intro h.
@@ -2275,7 +2275,7 @@ Module preservation. (* Tree.Avl.Law.insertion.preservation *)
 
 (* Tree.Avl.Law.insertion.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Measured (insert a t).
 Proof.
@@ -2298,7 +2298,7 @@ Qed.
 
 (* Tree.Avl.Law.insertion.preservation.order *)
 Theorem order
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A), Ordered lt t -> Ordered lt (insert a t).
 Proof.
   intros A E lt O a t.
@@ -2320,7 +2320,7 @@ Proof.
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
       modus ponens &IHl, &ordl |- kept.
       lemma each
-        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &a &l)) -> &lt x &b.
+        : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &a &l)) -> &lt x &b.
       {
         intros x m.
         modus aequans (insertion.membership &a &x &l), &m |- w.
@@ -2355,7 +2355,7 @@ Proof.
         (Ordered.Law.comparison.strict.transposition.specification &a &b), &c |- ba.
       modus ponens &IHr, &ordr |- kept.
       lemma each
-        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &a &r)) -> &lt &b x.
+        : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &a &r)) -> &lt &b x.
       {
         intros x m.
         modus aequans (insertion.membership &a &x &r), &m |- w.
@@ -2393,11 +2393,11 @@ Qed.
  *)
 (* Tree.Avl.Law.insertion.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
         Balanced (insert a t)
-        /\ (height (insert a t) = height t \/ height (insert a t) = ++ (height t)).
+        \Conjunction (height (insert a t) = height t \Disjunction height (insert a t) = ++ (height t)).
 Proof.
   intros A E lt O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -2422,10 +2422,10 @@ Proof.
       let proof ml' := insertion.preservation.measurement &a &l &ml.
       lemma near
         : height (insert &a &l) = height &r
-          \/ height (insert &a &l) = ++ (height &r)
-          \/ height &r = ++ (height (insert &a &l))
-          \/ height (insert &a &l) = ++ (++ (height &r))
-          \/ height &r = ++ (++ (height (insert &a &l))).
+          \Disjunction height (insert &a &l) = ++ (height &r)
+          \Disjunction height &r = ++ (height (insert &a &l))
+          \Disjunction height (insert &a &l) = ++ (++ (height &r))
+          \Disjunction height &r = ++ (++ (height (insert &a &l))).
       {
         match &rel with | q | rel' end.
         - match &g with | k | k end.
@@ -2577,10 +2577,10 @@ Proof.
       let proof mr' := insertion.preservation.measurement &a &r &mr.
       lemma near
         : height &l = height (insert &a &r)
-          \/ height &l = ++ (height (insert &a &r))
-          \/ height (insert &a &r) = ++ (height &l)
-          \/ height &l = ++ (++ (height (insert &a &r)))
-          \/ height (insert &a &r) = ++ (++ (height &l)).
+          \Disjunction height &l = ++ (height (insert &a &r))
+          \Disjunction height (insert &a &r) = ++ (height &l)
+          \Disjunction height &l = ++ (++ (height (insert &a &r)))
+          \Disjunction height (insert &a &r) = ++ (++ (height &l)).
       {
         match &rel with | q | rel' end.
         - match &g with | k | k end.
@@ -2734,7 +2734,7 @@ Qed.
 
 (* Tree.Avl.Law.insertion.preservation.balance *)
 Theorem balance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Balanced t -> Balanced (insert a t).
 Proof.
@@ -2747,10 +2747,10 @@ End preservation. (* Tree.Avl.Law.insertion.preservation *)
 
 (* Tree.Avl.Law.insertion.growth *)
 Theorem growth
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
-      height (insert a t) = height t \/ height (insert a t) = ++ (height t).
+      height (insert a t) = height t \Disjunction height (insert a t) = ++ (height t).
 Proof.
   intros A E lt O a t m bt.
   match (insertion.preservation.invariance &a &t &m &bt) with | _ grown end.
@@ -2764,7 +2764,7 @@ Module size. (* Tree.Avl.Law.insertion.size *)
 
 (* Tree.Avl.Law.insertion.size.growth *)
 Theorem growth
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = false ->
       \cardinality (convert.into.tree (insert a t)) = ++ (\cardinality (convert.into.tree t)).
@@ -2815,7 +2815,7 @@ Qed.
 
 (* Tree.Avl.Law.insertion.size.invariance *)
 Theorem invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = true ->
       \cardinality (convert.into.tree (insert a t)) = \cardinality (convert.into.tree t).
@@ -2857,7 +2857,7 @@ Module absence. (* Tree.Avl.Law.popping.minimum.absence *)
 
 (* Tree.Avl.Law.popping.minimum.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : Avl A), pop.minimum t = None <-> t = Tree.Avl.Leaf.
+  : \forall {A : \Universe} (t : Avl A), pop.minimum t = None \Biconditional t = Tree.Avl.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -2881,10 +2881,10 @@ End absence. (* Tree.Avl.Law.popping.minimum.absence *)
  *)
 (* Tree.Avl.Law.popping.minimum.membership *)
 Theorem membership
-  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       pop.minimum t = Some (m \product rest) ->
-      forall (b : A),
-        Tree.Binary.Contains b (convert.into.tree t) <-> b = m \/ Tree.Binary.Contains b (convert.into.tree rest).
+      \forall (b : A),
+        Tree.Binary.Contains b (convert.into.tree t) \Biconditional b = m \Disjunction Tree.Binary.Contains b (convert.into.tree rest).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
@@ -2945,9 +2945,9 @@ Qed.
  *)
 (* Tree.Avl.Law.popping.minimum.minimality *)
 Theorem minimality
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (t : Avl A) (m : A) (rest : Avl A),
         Ordered lt t -> pop.minimum t = Some (m \product rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) (convert.into.tree rest).
 Proof.
@@ -3008,7 +3008,7 @@ Proof.
         &whole
         |- every.
       lemma moved
-        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (balance &l' &a &r)) -> &lt &m' x.
+        : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree (balance &l' &a &r)) -> &lt &m' x.
       {
         intros x member.
         modus aequans (balancing.membership &l' &a &r &x), &member |- there.
@@ -3027,9 +3027,9 @@ Module preservation. (* Tree.Avl.Law.popping.minimum.preservation *)
 (* What is left of the left subtree was in it, so it is still below [a]. *)
 (* Tree.Avl.Law.popping.minimum.preservation.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (t : Avl A) (m : A) (rest : Avl A),
         Ordered lt t -> pop.minimum t = Some (m \product rest) -> Ordered lt rest.
 Proof.
   intros A lt transitive t.
@@ -3057,7 +3057,7 @@ Proof.
         (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
         &below
         |- each.
-      lemma every : forall (x : &A), Tree.Binary.Contains x (convert.into.tree &l') -> &lt x &a.
+      lemma every : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree &l') -> &lt x &a.
       {
         intros x member.
         modus aequans (popping.minimum.membership &l &m' &l' &found &x), (_ \disj &member)
@@ -3079,7 +3079,7 @@ Qed.
 
 (* Tree.Avl.Law.popping.minimum.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> pop.minimum t = Some (m \product rest) -> Measured rest.
 Proof.
   intros A t.
@@ -3110,9 +3110,9 @@ Qed.
  *)
 (* Tree.Avl.Law.popping.minimum.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop.minimum t = Some (m \product rest) ->
-      Balanced rest /\ (height rest = height t \/ ++ (height rest) = height t).
+      Balanced rest \Conjunction (height rest = height t \Disjunction ++ (height rest) = height t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -3151,10 +3151,10 @@ Proof.
       match &ih with | bl' g end.
       lemma near
         : height &l' = height &r
-          \/ height &l' = ++ (height &r)
-          \/ height &r = ++ (height &l')
-          \/ height &l' = ++ (++ (height &r))
-          \/ height &r = ++ (++ (height &l')).
+          \Disjunction height &l' = ++ (height &r)
+          \Disjunction height &r = ++ (height &l')
+          \Disjunction height &l' = ++ (++ (height &r))
+          \Disjunction height &r = ++ (++ (height &l')).
       {
         match &rel with | q | rel' end.
         - match &g with | k | k end.
@@ -3178,7 +3178,7 @@ Qed.
 
 (* Tree.Avl.Law.popping.minimum.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop.minimum t = Some (m \product rest) ->
       Balanced rest.
 Proof.
@@ -3191,9 +3191,9 @@ End preservation. (* Tree.Avl.Law.popping.minimum.preservation *)
 
 (* Tree.Avl.Law.popping.minimum.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop.minimum t = Some (m \product rest) ->
-      height rest = height t \/ ++ (height rest) = height t.
+      height rest = height t \Disjunction ++ (height rest) = height t.
 Proof.
   intros A t m rest mt bt e.
   match (popping.minimum.preservation.invariance &t &m &rest &mt &bt &e) with | _ shrunk end.
@@ -3202,7 +3202,7 @@ Qed.
 
 (* Tree.Avl.Law.popping.minimum.size *)
 Theorem size
-  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
+  : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       pop.minimum t = Some (m \product rest) ->
       ++ (\cardinality (convert.into.tree rest)) = \cardinality (convert.into.tree t).
 Proof.
@@ -3249,9 +3249,9 @@ Module joining. (* Tree.Avl.Law.joining *)
 
 (* Tree.Avl.Law.joining.membership *)
 Theorem membership
-  : forall {A : Type} (l : Avl A) (r : Avl A) (b : A),
+  : \forall {A : \Universe} (l : Avl A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (join l r))
-      <-> Tree.Binary.Contains b (convert.into.tree l) \/ Tree.Binary.Contains b (convert.into.tree r).
+      \Biconditional Tree.Binary.Contains b (convert.into.tree l) \Disjunction Tree.Binary.Contains b (convert.into.tree r).
 Proof.
   intros A l r b.
   simpl join in |- *.
@@ -3287,7 +3287,7 @@ Qed.
 
 (* Tree.Avl.Law.joining.size *)
 Theorem size
-  : forall {A : Type} (l : Avl A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (r : Avl A),
       \cardinality (convert.into.tree (join l r))
       = (\cardinality (convert.into.tree l)) + (\cardinality (convert.into.tree r)).
 Proof.
@@ -3327,9 +3327,9 @@ Module preservation. (* Tree.Avl.Law.joining.preservation *)
  *)
 (* Tree.Avl.Law.joining.preservation.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (b : A) (l : Avl A) (r : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (b : A) (l : Avl A) (r : Avl A),
         Tree.Binary.All (fun (x : A) . lt x b) (convert.into.tree l) ->
         Tree.Binary.All (fun (x : A) . lt b x) (convert.into.tree r) ->
         Ordered lt l -> Ordered lt r -> Ordered lt (join l r).
@@ -3373,7 +3373,7 @@ Qed.
 
 (* Tree.Avl.Law.joining.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Measured (join l r).
 Proof.
   intros A l r ml mr.
@@ -3392,9 +3392,9 @@ Qed.
  *)
 (* Tree.Avl.Law.joining.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (l : Avl A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
-      height l = height r \/ height l = ++ (height r) \/ height r = ++ (height l) ->
+      height l = height r \Disjunction height l = ++ (height r) \Disjunction height r = ++ (height l) ->
       Balanced (join l r).
 Proof.
   intros A l r ml mr bl br rel.
@@ -3407,10 +3407,10 @@ Proof.
     match &inv with | br' g end.
     lemma near
       : height &l = height &r'
-        \/ height &l = ++ (height &r')
-        \/ height &r' = ++ (height &l)
-        \/ height &l = ++ (++ (height &r'))
-        \/ height &r' = ++ (++ (height &l)).
+        \Disjunction height &l = ++ (height &r')
+        \Disjunction height &r' = ++ (height &l)
+        \Disjunction height &l = ++ (++ (height &r'))
+        \Disjunction height &r' = ++ (++ (height &l)).
     {
       match &rel with | q | rel' end.
       - match &g with | k | k end.
@@ -3438,7 +3438,7 @@ End joining. (* Tree.Avl.Law.joining *)
  *)
 (* Tree.Avl.Law.incrementation_order_discreteness *)
 Local Lemma incrementation_order_discreteness
-  : forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
+  : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
 Proof.
   intros m n h.
   mutatis mutandis in &h |- *.
@@ -3452,15 +3452,15 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.strict_decision *)
-Local Lemma strict_decision : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \/ ~ (m < n).
+Local Lemma strict_decision : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \Disjunction \neg (m < n).
 Proof.
   intros m n.
   match (&m <=> &n) with | Less | Equal | Greater end |- c.
   - ipso ((modus aequans (Ordered.Law.comparison.strict.specification &m &n), &c) \disj _).
   - let proof e := modus aequans (Ordered.Law.comparison.equality.specification &m &n), &c.
-    lemma n' : ~ (&m < &n).
+    lemma n' : \neg (&m < &n).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro g.
       leibniz &e in &g.
       ex (Ordered.irreflexivity &n &g) quodlibet.
@@ -3471,10 +3471,10 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.zero_exclusion *)
-Local Lemma zero_exclusion : forall (n : Nat0.Fast), ~ (++ n < 0).
+Local Lemma zero_exclusion : \forall (n : Nat0.Fast), \neg (++ n < 0).
 Proof.
   intros n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro g.
   let proof z := Ordered.transitivity 0 (++ &n) 0 (incrementation_order_positivity &n) &g.
   ex (Ordered.irreflexivity 0 &z) quodlibet.
@@ -3483,7 +3483,7 @@ Qed.
 (* What is not below [z] and not more than one above it is [z] or one above. *)
 (* Tree.Avl.Law.closeness *)
 Local Lemma closeness
-  : forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> ~ (++ z < w) -> w = z \/ w = ++ z.
+  : \forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> \neg (++ z < w) -> w = z \Disjunction w = ++ z.
 Proof.
   intros z w le n.
   match ((++ &z) <=> &w) with | Less | Equal | Greater end |- c.
@@ -3507,8 +3507,8 @@ Qed.
  *)
 (* Tree.Avl.Law.descent_bound *)
 Local Lemma descent_bound
-  : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
-      x = y \/ x = ++ y \/ y = ++ x -> ++ z < ++ (\max x y) -> z <= y.
+  : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
+      x = y \Disjunction x = ++ y \Disjunction y = ++ x -> ++ z < ++ (\max x y) -> z <= y.
 Proof.
   intros x y z rel g.
   let proof g' := incrementation_order_discreteness (++ &z) (\max &x &y) &g.
@@ -3542,8 +3542,8 @@ Qed.
 (* Heights two apart are none of equal and one apart. *)
 (* Tree.Avl.Law.gap_exclusion *)
 Local Lemma gap_exclusion
-  : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      m = ++ (++ n) -> m = n \/ m = ++ n \/ n = ++ m -> Falsum.
+  : \forall (m : Nat0.Fast) (n : Nat0.Fast),
+      m = ++ (++ n) -> m = n \Disjunction m = ++ n \Disjunction n = ++ m -> \Falsum.
 Proof.
   intros m n e rel.
   match &rel with | f | rel' end.
@@ -3562,7 +3562,7 @@ Qed.
 
 (* Tree.Avl.Law.node_height *)
 Local Lemma node_height
-  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
       height (node p b q) = ++ (\max (height p) (height q)).
 Proof.
   intros A p b q.
@@ -3571,8 +3571,8 @@ Qed.
 
 (* Tree.Avl.Law.balance_as_node *)
 Local Lemma balance_as_node
-  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
-      height p = height q \/ height p = ++ (height q) \/ height q = ++ (height p)
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
+      height p = height q \Disjunction height p = ++ (height q) \Disjunction height q = ++ (height p)
       -> Tree.Avl.balance p b q = node p b q.
 Proof.
   intros A p b q rel.
@@ -3588,7 +3588,7 @@ Proof.
       := modus aequans
           (Setoid.Decidable.reflection (height &q) (++ (++ (height &p)))), &t2.
     lemma flipped
-      : height &q = height &p \/ height &q = ++ (height &p) \/ height &p = ++ (height &q).
+      : height &q = height &p \Disjunction height &q = ++ (height &p) \Disjunction height &p = ++ (height &q).
     {
       match &rel with | f | rel' end.
       - ipso ((symm &f) \disj _).
@@ -3601,7 +3601,7 @@ Qed.
 
 (* Tree.Avl.Law.balance_as_rotation_left *)
 Local Lemma balance_as_rotation_left
-  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
       height q = ++ (++ (height p)) -> Tree.Avl.balance p b q = rotate.left p b q.
 Proof.
   intros A p b q e.
@@ -3625,7 +3625,7 @@ Qed.
 
 (* Tree.Avl.Law.balance_as_rotation_right *)
 Local Lemma balance_as_rotation_right
-  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
       height p = ++ (++ (height q)) -> Tree.Avl.balance p b q = rotate.right p b q.
 Proof.
   intros A p b q e.
@@ -3644,13 +3644,13 @@ Qed.
  *)
 (* Tree.Avl.Law.rebalance_right *)
 Local Lemma rebalance_right
-  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
-      height p = y \/ height p = ++ y \/ y = ++ (height p) ->
-      height q = y \/ height q = ++ y ->
+      height p = y \Disjunction height p = ++ y \Disjunction y = ++ (height p) ->
+      height q = y \Disjunction height q = ++ y ->
       Balanced (Tree.Avl.balance p b q)
-      /\ (height (Tree.Avl.balance p b q) = ++ (\max (height p) y)
-          \/ height (Tree.Avl.balance p b q) = ++ (++ (\max (height p) y))).
+      \Conjunction (height (Tree.Avl.balance p b q) = ++ (\max (height p) y)
+                    \Disjunction height (Tree.Avl.balance p b q) = ++ (++ (\max (height p) y))).
 Proof.
   intros A p b q y mp mq bp bq rp rq.
   let proof m1 := maximum_incrementation_left (height &p).
@@ -3749,13 +3749,13 @@ Qed.
  *)
 (* Tree.Avl.Law.rebalance_left *)
 Local Lemma rebalance_left
-  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
-      y = height q \/ y = ++ (height q) \/ height q = ++ y ->
-      height p = y \/ height p = ++ y ->
+      y = height q \Disjunction y = ++ (height q) \Disjunction height q = ++ y ->
+      height p = y \Disjunction height p = ++ y ->
       Balanced (Tree.Avl.balance p b q)
-      /\ (height (Tree.Avl.balance p b q) = ++ (\max y (height q))
-          \/ height (Tree.Avl.balance p b q) = ++ (++ (\max y (height q)))).
+      \Conjunction (height (Tree.Avl.balance p b q) = ++ (\max y (height q))
+                    \Disjunction height (Tree.Avl.balance p b q) = ++ (++ (\max y (height q)))).
 Proof.
   intros A p b q y mp mq bp bq rq rp.
   let proof m1 := maximum_incrementation_left (height &q).
@@ -3851,7 +3851,7 @@ Qed.
 (* One step of [link.right] down a node, and its end. *)
 (* Tree.Avl.Law.link_right_descent *)
 Local Lemma link_right_descent
-  : forall {A : Type} (ll : Avl A) (b : A) (lr : Avl A) (h : Nat0.Fast) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (ll : Avl A) (b : A) (lr : Avl A) (h : Nat0.Fast) (a : A) (r : Avl A),
       ++ (height r) < h
       -> link.right (Tree.Avl.Node ll b lr h) a r = Tree.Avl.balance ll b (link.right lr a r).
 Proof.
@@ -3864,8 +3864,8 @@ Qed.
 
 (* Tree.Avl.Law.link_right_stop *)
 Local Lemma link_right_stop
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
-      ~ (++ (height r) < height l) -> link.right l a r = node l a r.
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
+      \neg (++ (height r) < height l) -> link.right l a r = node l a r.
 Proof.
   intros A l a r n.
   match &l with | Leaf | Node ll b lr h end.
@@ -3881,7 +3881,7 @@ Qed.
 
 (* Tree.Avl.Law.link_left_descent *)
 Local Lemma link_left_descent
-  : forall {A : Type} (l : Avl A) (a : A) (rl : Avl A) (b : A) (rr : Avl A) (h : Nat0.Fast),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (rl : Avl A) (b : A) (rr : Avl A) (h : Nat0.Fast),
       ++ (height l) < h
       -> link.left l a (Tree.Avl.Node rl b rr h) = Tree.Avl.balance (link.left l a rl) b rr.
 Proof.
@@ -3894,8 +3894,8 @@ Qed.
 
 (* Tree.Avl.Law.link_left_stop *)
 Local Lemma link_left_stop
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
-      ~ (++ (height l) < height r) -> link.left l a r = node l a r.
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
+      \neg (++ (height l) < height r) -> link.left l a r = node l a r.
 Proof.
   intros A l a r n.
   match &r with | Leaf | Node rl b rr h end.
@@ -3912,14 +3912,14 @@ Qed.
 (* A node where [link.right] stops: no rotation, one level above [l]. *)
 (* Tree.Avl.Law.link_base_right *)
 Local Lemma link_base_right
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
-      Balanced l -> Balanced r -> height r <= height l -> ~ (++ (height r) < height l) ->
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
+      Balanced l -> Balanced r -> height r <= height l -> \neg (++ (height r) < height l) ->
       Balanced (node l a r)
-      /\ (height (node l a r) = height l \/ height (node l a r) = ++ (height l)).
+      \Conjunction (height (node l a r) = height l \Disjunction height (node l a r) = ++ (height l)).
 Proof.
   intros A l a r bl br le n.
   let proof rel := closeness (height &r) (height &l) &le &n.
-  lemma rel3 : height &l = height &r \/ height &l = ++ (height &r) \/ height &r = ++ (height &l).
+  lemma rel3 : height &l = height &r \Disjunction height &l = ++ (height &r) \Disjunction height &r = ++ (height &l).
   {
     match &rel with | e | e end.
     - disj &e, _.
@@ -3936,14 +3936,14 @@ Qed.
 
 (* Tree.Avl.Law.link_base_left *)
 Local Lemma link_base_left
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
-      Balanced l -> Balanced r -> height l <= height r -> ~ (++ (height l) < height r) ->
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
+      Balanced l -> Balanced r -> height l <= height r -> \neg (++ (height l) < height r) ->
       Balanced (node l a r)
-      /\ (height (node l a r) = height r \/ height (node l a r) = ++ (height r)).
+      \Conjunction (height (node l a r) = height r \Disjunction height (node l a r) = ++ (height r)).
 Proof.
   intros A l a r bl br le n.
   let proof rel := closeness (height &l) (height &r) &le &n.
-  lemma rel3 : height &l = height &r \/ height &l = ++ (height &r) \/ height &r = ++ (height &l).
+  lemma rel3 : height &l = height &r \Disjunction height &l = ++ (height &r) \Disjunction height &r = ++ (height &l).
   {
     match &rel with | e | e end.
     - ipso ((symm &e) \disj _).
@@ -3965,8 +3965,8 @@ Qed.
  *)
 (* Tree.Avl.Law.regrouping *)
 Local Lemma regrouping
-  : forall (P : Prop) (Q : Prop) (R : Prop) (S : Prop) (T : Prop),
-      P \/ Q \/ (R \/ S \/ T) <-> (P \/ Q \/ R) \/ S \/ T.
+  : \forall (P : \Prop) (Q : \Prop) (R : \Prop) (S : \Prop) (T : \Prop),
+      P \Disjunction Q \Disjunction (R \Disjunction S \Disjunction T) \Biconditional (P \Disjunction Q \Disjunction R) \Disjunction S \Disjunction T.
 Proof.
   intros P Q R S T.
   divide et impera.
@@ -3990,8 +3990,8 @@ Qed.
 
 (* Tree.Avl.Law.disjunction_last_congruence *)
 Local Lemma disjunction_last_congruence
-  : forall (P : Prop) (Q : Prop) (R : Prop) (R' : Prop),
-      (R <-> R') -> (P \/ Q \/ R <-> P \/ Q \/ R').
+  : \forall (P : \Prop) (Q : \Prop) (R : \Prop) (R' : \Prop),
+      (R \Biconditional R') -> (P \Disjunction Q \Disjunction R \Biconditional P \Disjunction Q \Disjunction R').
 Proof.
   intros P Q R R' e.
   divide et impera.
@@ -4011,8 +4011,8 @@ Qed.
 
 (* Tree.Avl.Law.disjunction_first_congruence *)
 Local Lemma disjunction_first_congruence
-  : forall (P : Prop) (P' : Prop) (Q : Prop) (R : Prop),
-      (P <-> P') -> (P \/ Q \/ R <-> P' \/ Q \/ R).
+  : \forall (P : \Prop) (P' : \Prop) (Q : \Prop) (R : \Prop),
+      (P \Biconditional P') -> (P \Disjunction Q \Disjunction R \Biconditional P' \Disjunction Q \Disjunction R).
 Proof.
   intros P P' Q R e.
   divide et impera.
@@ -4032,9 +4032,9 @@ Module right. (* Tree.Avl.Law.linking.right *)
 
 (* Tree.Avl.Law.linking.right.membership *)
 Theorem membership
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (c : A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (c : A),
       Tree.Binary.Contains c (convert.into.tree (link.right l a r))
-      <-> Tree.Binary.Contains c (convert.into.tree (node l a r)).
+      \Biconditional Tree.Binary.Contains c (convert.into.tree (node l a r)).
 Proof.
   intros A l a r c.
   match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
@@ -4062,7 +4062,7 @@ Qed.
 
 (* Tree.Avl.Law.linking.right.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (link.right l a r).
 Proof.
   intros A l a r.
@@ -4090,10 +4090,10 @@ Qed.
  *)
 (* Tree.Avl.Law.linking.right.invariance *)
 Lemma invariance
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r -> height r <= height l ->
       Balanced (link.right l a r)
-      /\ (height (link.right l a r) = height l \/ height (link.right l a r) = ++ (height l)).
+      \Conjunction (height (link.right l a r) = height l \Disjunction height (link.right l a r) = ++ (height l)).
 Proof.
   intros A l a r.
   match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
@@ -4124,9 +4124,9 @@ Qed.
 
 (* Tree.Avl.Law.linking.right.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (link.right l a r).
 Proof.
   intros A lt transitive l a r.
@@ -4157,7 +4157,7 @@ Proof.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &b_lr |- b_lr'.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &above |- above'.
       lemma after
-        : forall (c : &A),
+        : \forall (c : &A),
             Tree.Binary.Contains c (convert.into.tree (link.right &lr &a &r)) -> &lt &b c.
       {
         intros c m.
@@ -4186,9 +4186,9 @@ Module left. (* Tree.Avl.Law.linking.left *)
 
 (* Tree.Avl.Law.linking.left.membership *)
 Theorem membership
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (c : A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (c : A),
       Tree.Binary.Contains c (convert.into.tree (link.left l a r))
-      <-> Tree.Binary.Contains c (convert.into.tree (node l a r)).
+      \Biconditional Tree.Binary.Contains c (convert.into.tree (node l a r)).
 Proof.
   intros A l a r c.
   match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
@@ -4217,7 +4217,7 @@ Qed.
 
 (* Tree.Avl.Law.linking.left.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (link.left l a r).
 Proof.
   intros A l a r.
@@ -4243,10 +4243,10 @@ Qed.
 (* The mirror of [linking.right.invariance], on an [r] no lower than [l]. *)
 (* Tree.Avl.Law.linking.left.invariance *)
 Lemma invariance
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r -> height l <= height r ->
       Balanced (link.left l a r)
-      /\ (height (link.left l a r) = height r \/ height (link.left l a r) = ++ (height r)).
+      \Conjunction (height (link.left l a r) = height r \Disjunction height (link.left l a r) = ++ (height r)).
 Proof.
   intros A l a r.
   match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
@@ -4265,7 +4265,7 @@ Proof.
       match &rest' with | brl brr end.
       leibniz &mh, (Ordered.Law.maximum.commutativity (height &rl) (height &rr)) in &g.
       lemma flipped
-        : height &rr = height &rl \/ height &rr = ++ (height &rl) \/ height &rl = ++ (height &rr).
+        : height &rr = height &rl \Disjunction height &rr = ++ (height &rl) \Disjunction height &rl = ++ (height &rr).
       {
         match &rel with | e | rel' end.
         - ipso ((symm &e) \disj _).
@@ -4287,9 +4287,9 @@ Qed.
 
 (* Tree.Avl.Law.linking.left.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (link.left l a r).
 Proof.
   intros A lt transitive l a r.
@@ -4320,7 +4320,7 @@ Proof.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &rl_b |- rl_b'.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &below |- below'.
       lemma before
-        : forall (c : &A),
+        : \forall (c : &A),
             Tree.Binary.Contains c (convert.into.tree (link.left &l &a &rl)) -> &lt c &b.
       {
         intros c m.
@@ -4351,11 +4351,11 @@ End left. (* Tree.Avl.Law.linking.left *)
  *)
 (* Tree.Avl.Law.linking.link_invariance *)
 Local Lemma link_invariance
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       Balanced (link l a r)
-      /\ (height (link l a r) = \max (height l) (height r)
-          \/ height (link l a r) = ++ (\max (height l) (height r))).
+      \Conjunction (height (link l a r) = \max (height l) (height r)
+                    \Disjunction height (link l a r) = ++ (\max (height l) (height r))).
 Proof.
   intros A l a r ml mr bl br.
   simpl link in |- *.
@@ -4395,9 +4395,9 @@ Qed.
 
 (* Tree.Avl.Law.linking.membership *)
 Theorem membership
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (c : A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (c : A),
       Tree.Binary.Contains c (convert.into.tree (link l a r))
-      <-> Tree.Binary.Contains c (convert.into.tree (node l a r)).
+      \Biconditional Tree.Binary.Contains c (convert.into.tree (node l a r)).
 Proof.
   intros A l a r c.
   simpl link in |- *.
@@ -4411,9 +4411,9 @@ Module preservation. (* Tree.Avl.Law.linking.preservation *)
 
 (* Tree.Avl.Law.linking.preservation.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop},
-      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {lt : A -> A -> \Prop},
+      (\forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      \forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (link l a r).
 Proof.
   intros A lt transitive l a r o.
@@ -4426,7 +4426,7 @@ Qed.
 
 (* Tree.Avl.Law.linking.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (link l a r).
 Proof.
   intros A l a r ml mr.
@@ -4439,7 +4439,7 @@ Qed.
 
 (* Tree.Avl.Law.linking.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r -> Balanced (link l a r).
 Proof.
   intros A l a r ml mr bl br.
@@ -4452,10 +4452,10 @@ End preservation. (* Tree.Avl.Law.linking.preservation *)
 (* As high as the higher of [l] and [r], or one higher. *)
 (* Tree.Avl.Law.linking.height *)
 Theorem height
-  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height (link l a r) = \max (height l) (height r)
-      \/ height (link l a r) = ++ (\max (height l) (height r)).
+      \Disjunction height (link l a r) = ++ (\max (height l) (height r)).
 Proof.
   intros A l a r ml mr bl br.
   match (linking.link_invariance &l &a &r &ml &mr &bl &br) with | bal h end.
@@ -4468,11 +4468,11 @@ Module removal. (* Tree.Avl.Law.removal *)
 
 (* Tree.Avl.Law.removal.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (b : A) (t : Avl A),
         Ordered lt t ->
         (Tree.Binary.Contains b (convert.into.tree (remove a t))
-          <-> Tree.Binary.Contains b (convert.into.tree t) /\ ~ (b = a)).
+          \Biconditional Tree.Binary.Contains b (convert.into.tree t) \Conjunction \neg (b = a)).
 Proof.
   intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
@@ -4508,12 +4508,12 @@ Proof.
       simpl in &bm.
       lemma shift
         : (Tree.Binary.Contains &b (convert.into.tree (remove &a &l))
-            \/ &b = &c
-            \/ Tree.Binary.Contains &b (convert.into.tree &r))
-          <-> (Tree.Binary.Contains &b (convert.into.tree &l)
-                \/ &b = &c
-                \/ Tree.Binary.Contains &b (convert.into.tree &r))
-              /\ ~ (&b = &a).
+            \Disjunction &b = &c
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree &r))
+          \Biconditional (Tree.Binary.Contains &b (convert.into.tree &l)
+                \Disjunction &b = &c
+                \Disjunction Tree.Binary.Contains &b (convert.into.tree &r))
+              \Conjunction \neg (&b = &a).
       {
         divide et impera.
         - intro h.
@@ -4522,18 +4522,18 @@ Proof.
             match &both with | inside differs end.
             ipso ((&inside \disj _) \conj &differs).
           + match &h' with | e | m end.
-            * lemma differs : ~ (&b = &a).
+            * lemma differs : \neg (&b = &a).
               {
-                simpl (~ _) in |- *.
+                simpl (\neg _) in |- *.
                 intro ba.
                 leibniz <- &ba in &ac.
                 leibniz &e in &ac.
                 ex (Ordered.irreflexivity &c &ac) quodlibet.
               }
               ipso ((_ \disj (&e \disj _)) \conj &differs).
-            * lemma differs : ~ (&b = &a).
+            * lemma differs : \neg (&b = &a).
               {
-                simpl (~ _) in |- *.
+                simpl (\neg _) in |- *.
                 intro ba.
                 let proof cb
                   : &lt &c &b
@@ -4558,9 +4558,9 @@ Proof.
         modus aequans &joined, &h |- either.
         match &either with | m | m end.
         --
-          lemma differs : ~ (&b = &a).
+          lemma differs : \neg (&b = &a).
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ba.
             let proof bc
               : &lt &b &c
@@ -4571,9 +4571,9 @@ Proof.
           }
           ipso ((&m \disj _) \conj &differs).
         --
-          lemma differs : ~ (&b = &a).
+          lemma differs : \neg (&b = &a).
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ba.
             let proof cb
               : &lt &c &b
@@ -4601,19 +4601,19 @@ Proof.
       simpl in &bm.
       lemma shift
         : (Tree.Binary.Contains &b (convert.into.tree &l)
-            \/ &b = &c
-            \/ Tree.Binary.Contains &b (convert.into.tree (remove &a &r)))
-          <-> (Tree.Binary.Contains &b (convert.into.tree &l)
-                \/ &b = &c
-                \/ Tree.Binary.Contains &b (convert.into.tree &r))
-              /\ ~ (&b = &a).
+            \Disjunction &b = &c
+            \Disjunction Tree.Binary.Contains &b (convert.into.tree (remove &a &r)))
+          \Biconditional (Tree.Binary.Contains &b (convert.into.tree &l)
+                \Disjunction &b = &c
+                \Disjunction Tree.Binary.Contains &b (convert.into.tree &r))
+              \Conjunction \neg (&b = &a).
       {
         divide et impera.
         - intro h.
           match &h with | m | h' end.
-          + lemma differs : ~ (&b = &a).
+          + lemma differs : \neg (&b = &a).
             {
-              simpl (~ _) in |- *.
+              simpl (\neg _) in |- *.
               intro ba.
               let proof bc
                 : &lt &b &c
@@ -4623,9 +4623,9 @@ Proof.
             }
             ipso ((&m \disj _) \conj &differs).
           + match &h' with | e | m end.
-            * lemma differs : ~ (&b = &a).
+            * lemma differs : \neg (&b = &a).
               {
-                simpl (~ _) in |- *.
+                simpl (\neg _) in |- *.
                 intro ba.
                 leibniz <- &ba in &ca.
                 leibniz &e in &ca.
@@ -4651,7 +4651,7 @@ Module preservation. (* Tree.Avl.Law.removal.preservation *)
 
 (* Tree.Avl.Law.removal.preservation.order *)
 Theorem order
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A), Ordered lt t -> Ordered lt (remove a t).
 Proof.
   intros A E lt O a t.
@@ -4673,7 +4673,7 @@ Proof.
         &below
         |- under.
       lemma every
-        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (remove &a &l)) -> &lt x &c.
+        : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree (remove &a &l)) -> &lt x &c.
       {
         intros x member.
         modus aequans (removal.membership &a &x &l &lower), &member |- both.
@@ -4708,7 +4708,7 @@ Proof.
         &above
         |- over.
       lemma every
-        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (remove &a &r)) -> &lt &c x.
+        : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree (remove &a &r)) -> &lt &c x.
       {
         intros x member.
         modus aequans (removal.membership &a &x &r &upper), &member |- both.
@@ -4735,7 +4735,7 @@ Qed.
 
 (* Tree.Avl.Law.removal.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Measured (remove a t).
 Proof.
@@ -4762,11 +4762,11 @@ Qed.
  *)
 (* Tree.Avl.Law.removal.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
         Balanced (remove a t)
-        /\ (height (remove a t) = height t \/ ++ (height (remove a t)) = height t).
+        \Conjunction (height (remove a t) = height t \Disjunction ++ (height (remove a t)) = height t).
 Proof.
   intros A E lt O a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) h end per Tree.Avl.induction.
@@ -4788,10 +4788,10 @@ Proof.
       let proof ml' := removal.preservation.measurement &a &l &ml.
       lemma near
         : height (remove &a &l) = height &r
-          \/ height (remove &a &l) = ++ (height &r)
-          \/ height &r = ++ (height (remove &a &l))
-          \/ height (remove &a &l) = ++ (++ (height &r))
-          \/ height &r = ++ (++ (height (remove &a &l))).
+          \Disjunction height (remove &a &l) = ++ (height &r)
+          \Disjunction height &r = ++ (height (remove &a &l))
+          \Disjunction height (remove &a &l) = ++ (++ (height &r))
+          \Disjunction height &r = ++ (++ (height (remove &a &l))).
       {
         match &rel with | q | rel' end.
         - match &g with | k' | k' end.
@@ -4843,10 +4843,10 @@ Proof.
       let proof mr' := removal.preservation.measurement &a &r &mr.
       lemma near
         : height &l = height (remove &a &r)
-          \/ height &l = ++ (height (remove &a &r))
-          \/ height (remove &a &r) = ++ (height &l)
-          \/ height &l = ++ (++ (height (remove &a &r)))
-          \/ height (remove &a &r) = ++ (++ (height &l)).
+          \Disjunction height &l = ++ (height (remove &a &r))
+          \Disjunction height (remove &a &r) = ++ (height &l)
+          \Disjunction height &l = ++ (++ (height (remove &a &r)))
+          \Disjunction height (remove &a &r) = ++ (++ (height &l)).
       {
         match &rel with | q | rel' end.
         - match &g with | k' | k' end.
@@ -4873,7 +4873,7 @@ Qed.
 
 (* Tree.Avl.Law.removal.preservation.balance *)
 Theorem balance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Balanced t -> Balanced (remove a t).
 Proof.
@@ -4886,10 +4886,10 @@ End preservation. (* Tree.Avl.Law.removal.preservation *)
 
 (* Tree.Avl.Law.removal.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
-      height (remove a t) = height t \/ ++ (height (remove a t)) = height t.
+      height (remove a t) = height t \Disjunction ++ (height (remove a t)) = height t.
 Proof.
   intros A E lt O a t m bt.
   match (removal.preservation.invariance &a &t &m &bt) with | _ shrunk end.
@@ -4903,7 +4903,7 @@ Module size. (* Tree.Avl.Law.removal.size *)
 
 (* Tree.Avl.Law.removal.size.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = true ->
       ++ (\cardinality (convert.into.tree (remove a t))) = \cardinality (convert.into.tree t).
@@ -4956,7 +4956,7 @@ Qed.
 
 (* Tree.Avl.Law.removal.size.invariance *)
 Theorem invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = false ->
       \cardinality (convert.into.tree (remove a t)) = \cardinality (convert.into.tree t).
@@ -5001,7 +5001,7 @@ Module invariance. (* Tree.Avl.Law.mapping.invariance *)
 
 (* Tree.Avl.Law.mapping.invariance.height *)
 Theorem height
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), height (map f t) = height t.
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A), height (map f t) = height t.
 Proof.
   intros A B f t.
   match &t with | Leaf | Node l a r h end; quod idem est.
@@ -5013,7 +5013,7 @@ Module commutation. (* Tree.Avl.Law.mapping.commutation *)
 
 (* Tree.Avl.Law.mapping.commutation.construction *)
 Theorem construction
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (node l a r) = node (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -5027,7 +5027,7 @@ Module rotation. (* Tree.Avl.Law.mapping.commutation.rotation *)
 
 (* Tree.Avl.Law.mapping.commutation.rotation.right *)
 Theorem right
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (rotate.right l a r) = rotate.right (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -5067,7 +5067,7 @@ Qed.
 
 (* Tree.Avl.Law.mapping.commutation.rotation.left *)
 Theorem left
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (rotate.left l a r) = rotate.left (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -5109,7 +5109,7 @@ End rotation. (* Tree.Avl.Law.mapping.commutation.rotation *)
 
 (* Tree.Avl.Law.mapping.commutation.balancing *)
 Theorem balancing
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (balance l a r) = balance (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -5126,7 +5126,7 @@ Module popping. (* Tree.Avl.Law.mapping.commutation.popping *)
 
 (* Tree.Avl.Law.mapping.commutation.popping.minimum *)
 Theorem minimum
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
       pop.minimum (map f t) = \map (Product.map f (map f)) (pop.minimum t).
 Proof.
   intros A B f t.
@@ -5145,7 +5145,7 @@ End popping. (* Tree.Avl.Law.mapping.commutation.popping *)
 
 (* Tree.Avl.Law.mapping.commutation.joining *)
 Theorem joining
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (r : Avl A),
       map f (join l r) = join (map f l) (map f r).
 Proof.
   intros A B f l r.
@@ -5162,14 +5162,14 @@ Qed.
  *)
 (* Tree.Avl.Law.mapping.commutation.link_right_mapping *)
 Local Lemma link_right_mapping
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (link.right l a r) = link.right (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
   match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
   - match (strict_decision (++ (height &r)) 0) with | g | n end.
     + ex (zero_exclusion (height &r) &g) quodlibet.
-    + lemma n' : ~ (++ (height (map &f &r)) < height (map &f (@Tree.Avl.Leaf &A))).
+    + lemma n' : \neg (++ (height (map &f &r)) < height (map &f (@Tree.Avl.Leaf &A))).
       {
         leibniz (mapping.invariance.height &f &r) in |- *.
         ipso &n.
@@ -5200,7 +5200,7 @@ Proof.
         in |- *.
       quod idem est.
     + lemma n'
-        : ~ (++ (height (map &f &r))
+        : \neg (++ (height (map &f &r))
               < height (Tree.Avl.Node (map &f &ll) (&f &b) (map &f &lr) &h)).
       {
         leibniz (mapping.invariance.height &f &r) in |- *.
@@ -5218,14 +5218,14 @@ Qed.
 
 (* Tree.Avl.Law.mapping.commutation.link_left_mapping *)
 Local Lemma link_left_mapping
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (link.left l a r) = link.left (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
   match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
   - match (strict_decision (++ (height &l)) 0) with | g | n end.
     + ex (zero_exclusion (height &l) &g) quodlibet.
-    + lemma n' : ~ (++ (height (map &f &l)) < height (map &f (@Tree.Avl.Leaf &A))).
+    + lemma n' : \neg (++ (height (map &f &l)) < height (map &f (@Tree.Avl.Leaf &A))).
       {
         leibniz (mapping.invariance.height &f &l) in |- *.
         ipso &n.
@@ -5256,7 +5256,7 @@ Proof.
         in |- *.
       quod idem est.
     + lemma n'
-        : ~ (++ (height (map &f &l))
+        : \neg (++ (height (map &f &l))
               < height (Tree.Avl.Node (map &f &rl) (&f &b) (map &f &rr) &h)).
       {
         leibniz (mapping.invariance.height &f &l) in |- *.
@@ -5274,7 +5274,7 @@ Qed.
 
 (* Tree.Avl.Law.mapping.commutation.linking *)
 Theorem linking
-  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (link l a r) = link (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -5291,7 +5291,7 @@ Qed.
  *)
 (* Tree.Avl.Law.mapping.commutation.splitting *)
 Theorem splitting
-  : forall {A : Type} {B : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+  : \forall {A : \Universe} {B : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered.Ordered lt} (key : B -> K) (f : A -> B) (k : K) (t : Avl A),
       split key k (map f t)
       = Product.map (map f) (Product.map ((\map) f) (map f))
@@ -5321,7 +5321,7 @@ Module conversion. (* Tree.Avl.Law.mapping.commutation.conversion *)
 
 (* Tree.Avl.Law.mapping.commutation.conversion.tree *)
 Theorem tree
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
       convert.into.tree (map f t) = \map f (convert.into.tree t).
 Proof.
   intros A B f t.
@@ -5340,7 +5340,7 @@ Module preservation. (* Tree.Avl.Law.mapping.preservation *)
 
 (* Tree.Avl.Law.mapping.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), Measured t -> Measured (map f t).
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A), Measured t -> Measured (map f t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -5358,7 +5358,7 @@ Qed.
 
 (* Tree.Avl.Law.mapping.preservation.balance *)
 Theorem balance
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), Balanced t -> Balanced (map f t).
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A), Balanced t -> Balanced (map f t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -5376,7 +5376,7 @@ Qed.
 
 (* Tree.Avl.Law.mapping.preservation.size *)
 Theorem size
-  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
       \cardinality (convert.into.tree (map f t)) = \cardinality (convert.into.tree t).
 Proof.
   intros A B f t.
@@ -5389,7 +5389,7 @@ Qed.
  *)
 (* Tree.Avl.Law.mapping.preservation.membership *)
 Theorem membership
-  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : Avl A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (t : Avl A),
       Tree.Binary.Contains a (convert.into.tree t)
       -> Tree.Binary.Contains (f a) (convert.into.tree (map f t)).
 Proof.
@@ -5403,7 +5403,7 @@ End preservation. (* Tree.Avl.Law.mapping.preservation *)
 
 (* Tree.Avl.Law.mapping.identity *)
 Theorem identity
-  : forall {A : Type} (t : Avl A), map (fun (a : A) . a) t = t.
+  : \forall {A : \Universe} (t : Avl A), map (fun (a : A) . a) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -5415,7 +5415,7 @@ Qed.
 
 (* Tree.Avl.Law.mapping.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (t : Avl A),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (t : Avl A),
       map g (map f t) = map (fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
@@ -5428,8 +5428,8 @@ Qed.
 
 (* Tree.Avl.Law.mapping.extensionality *)
 Theorem extensionality
-  : forall {A : Type} {B : Type} (f : A -> B) (g : A -> B) (t : Avl A),
-      (forall (a : A), f a = g a) -> map f t = map g t.
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (t : Avl A),
+      (\forall (a : A), f a = g a) -> map f t = map g t.
 Proof.
   intros A B f g t e.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -5445,8 +5445,8 @@ Module equality. (* Tree.Avl.Law.equality *)
 
 (* Tree.Avl.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (t : Avl A) (u : Avl A),
-      equal_to (==) t u = true <-> t = u.
+  : \forall {A : \Universe} {C : Comparable A} (t : Avl A) (u : Avl A),
+      equal_to (==) t u = true \Biconditional t = u.
 Proof.
   intros A C t u.
   divide et impera.
@@ -5465,10 +5465,10 @@ Proof.
       modus aequans (Bool.Law.and.truth.specification _ _), &rest2 |- s3.
       match &s3 with | er eh end.
       let proof ra
-        : (&a == &a2) = true <-> &a = &a2
+        : (&a == &a2) = true \Biconditional &a = &a2
         := Setoid.Decidable.reflection &a &a2.
       let proof rh
-        : (&h == &h2) = true <-> &h = &h2
+        : (&h == &h2) = true \Biconditional &h = &h2
         := Setoid.Decidable.reflection &h &h2.
       leibniz
         (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er), (modus aequans &rh, &eh)
@@ -5480,11 +5480,11 @@ Proof.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
       try? [quod idem est].
     let proof ra
-      : (&a == &a) = true <-> &a = &a
+      : (&a == &a) = true \Biconditional &a = &a
       := Setoid.Decidable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof rh
-      : (&h == &h) = true <-> &h = &h
+      : (&h == &h) = true \Biconditional &h = &h
       := Setoid.Decidable.reflection &h &h.
     let proof th := modus aequans &rh, (Identity.reflexivity &h).
     let proof part3 := &IHr \conj &th.
@@ -5513,13 +5513,13 @@ End equality. (* Tree.Avl.Law.equality *)
  *)
 (* Tree.Avl.Law.order_decomposition *)
 Local Lemma order_decomposition
-  : forall {A : Type} {K : Type} {lt : K -> K -> Prop} (key : A -> K) (l : Avl A) (b : A)
+  : \forall {A : \Universe} {K : \Universe} {lt : K -> K -> \Prop} (key : A -> K) (l : Avl A) (b : A)
       (r : Avl A) (h : Nat0.Fast),
       Ordered lt (map key (Tree.Avl.Node l b r h))
-      -> (forall (c : A), Tree.Binary.Contains c (convert.into.tree l) -> lt (key c) (key b))
-        /\ (forall (c : A), Tree.Binary.Contains c (convert.into.tree r) -> lt (key b) (key c))
-        /\ Ordered lt (map key l)
-        /\ Ordered lt (map key r).
+      -> (\forall (c : A), Tree.Binary.Contains c (convert.into.tree l) -> lt (key c) (key b))
+        \Conjunction (\forall (c : A), Tree.Binary.Contains c (convert.into.tree r) -> lt (key b) (key c))
+        \Conjunction Ordered lt (map key l)
+        \Conjunction Ordered lt (map key r).
 Proof.
   intros A K lt key l b r h o.
   simpl Tree.Avl.Ordered in &o.
@@ -5530,13 +5530,13 @@ Proof.
   modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
   modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
   lemma left
-    : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &l) -> &lt (&key c) (&key &b).
+    : \forall (c : &A), Tree.Binary.Contains c (convert.into.tree &l) -> &lt (&key c) (&key &b).
   {
     intros c m.
     ipso (&below (&key c) (mapping.preservation.membership &key c &l &m)).
   }
   lemma right
-    : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &r) -> &lt (&key &b) (&key c).
+    : \forall (c : &A), Tree.Binary.Contains c (convert.into.tree &r) -> &lt (&key &b) (&key c).
   {
     intros c m.
     ipso (&above (&key c) (mapping.preservation.membership &key c &r &m)).
@@ -5547,11 +5547,11 @@ Qed.
 (* What is below [y] is not at or above it. *)
 (* Tree.Avl.Law.closure_exclusion *)
 Local Lemma closure_exclusion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt},
-      forall (x : K) (y : K), lt x y -> ~ Closure.Reflexive lt y x.
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt},
+      \forall (x : K) (y : K), lt x y -> \neg Closure.Reflexive lt y x.
 Proof.
   intros K E lt O x y g.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   simpl Closure.Reflexive in |- *.
   intro d.
   match &d with | e | g' end.
@@ -5563,8 +5563,8 @@ Qed.
 (* What is not at or below [x] is above it. *)
 (* Tree.Avl.Law.closure_complement *)
 Local Lemma closure_complement
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt},
-      forall (x : K) (y : K), ~ Closure.Reflexive lt y x -> lt x y.
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt},
+      \forall (x : K) (y : K), \neg Closure.Reflexive lt y x -> lt x y.
 Proof.
   intros K E lt O x y n.
   match (Ordered.trichotomy &x &y) with | g | d end.
@@ -5585,8 +5585,8 @@ Module absence. (* Tree.Avl.Law.minimum.absence *)
 
 (* Tree.Avl.Law.minimum.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : Avl A),
-      minimum t = None <-> (forall (a : A), ~ Tree.Binary.Contains a (convert.into.tree t)).
+  : \forall {A : \Universe} (t : Avl A),
+      minimum t = None \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r h end.
@@ -5606,14 +5606,14 @@ End absence. (* Tree.Avl.Law.minimum.absence *)
 
 (* Tree.Avl.Law.minimum.specification *)
 Theorem specification
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (minimum t = Some a
-            <-> Tree.Binary.Contains a (convert.into.tree t)
-                /\ (forall (b : A),
-                      Tree.Binary.Contains b (convert.into.tree t)
-                      -> Closure.Reflexive lt (key a) (key b))).
+            \Biconditional Tree.Binary.Contains a (convert.into.tree t)
+                \Conjunction (\forall (b : A),
+                                Tree.Binary.Contains b (convert.into.tree t)
+                                -> Closure.Reflexive lt (key a) (key b))).
 Proof.
   intros A K E lt O key a t.
   extro &a.
@@ -5636,7 +5636,7 @@ Proof.
         let proof xa := Option.Law.some.injectivity &e.
         leibniz <- &xa in |- *.
         lemma least
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
               -> Closure.Reflexive &lt (&key &x) (&key b).
         {
@@ -5670,7 +5670,7 @@ Proof.
         let proof ya := Option.Law.some.injectivity &e.
         leibniz <- &ya in |- *.
         lemma least
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
               -> Closure.Reflexive &lt (&key &y) (&key b).
         {
@@ -5693,7 +5693,7 @@ Proof.
         match &m with | ml | m' end.
         --
           lemma inside
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree &l)
               -> Closure.Reflexive &lt (&key &a) (&key b).
           {
@@ -5722,8 +5722,8 @@ Module absence. (* Tree.Avl.Law.maximum.absence *)
 
 (* Tree.Avl.Law.maximum.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : Avl A),
-      maximum t = None <-> (forall (a : A), ~ Tree.Binary.Contains a (convert.into.tree t)).
+  : \forall {A : \Universe} (t : Avl A),
+      maximum t = None \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r h end.
@@ -5743,14 +5743,14 @@ End absence. (* Tree.Avl.Law.maximum.absence *)
 
 (* Tree.Avl.Law.maximum.specification *)
 Theorem specification
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (maximum t = Some a
-            <-> Tree.Binary.Contains a (convert.into.tree t)
-                /\ (forall (b : A),
-                      Tree.Binary.Contains b (convert.into.tree t)
-                      -> Closure.Reflexive lt (key b) (key a))).
+            \Biconditional Tree.Binary.Contains a (convert.into.tree t)
+                \Conjunction (\forall (b : A),
+                                Tree.Binary.Contains b (convert.into.tree t)
+                                -> Closure.Reflexive lt (key b) (key a))).
 Proof.
   intros A K E lt O key a t.
   extro &a.
@@ -5773,7 +5773,7 @@ Proof.
         let proof xa := Option.Law.some.injectivity &e.
         leibniz <- &xa in |- *.
         lemma greatest
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
               -> Closure.Reflexive &lt (&key b) (&key &x).
         {
@@ -5807,7 +5807,7 @@ Proof.
         let proof ya := Option.Law.some.injectivity &e.
         leibniz <- &ya in |- *.
         lemma greatest
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
               -> Closure.Reflexive &lt (&key b) (&key &y).
         {
@@ -5841,7 +5841,7 @@ Proof.
             ex (closure_exclusion (&key &x) (&key &y) (&above &y &my) &yx) quodlibet.
           ++
             lemma inside
-            : forall (b : &A),
+            : \forall (b : &A),
                 Tree.Binary.Contains b (convert.into.tree &r)
                 -> Closure.Reflexive &lt (&key b) (&key &a).
             {
@@ -5859,11 +5859,11 @@ Module absence. (* Tree.Avl.Law.floor.absence *)
 
 (* Tree.Avl.Law.floor.absence.specification *)
 Theorem specification
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A),
         Ordered lt (map key t)
         -> (floor key k t = None
-            <-> (forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> lt k (key a))).
+            \Biconditional (\forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> lt k (key a))).
 Proof.
   intros A K E lt O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -5895,7 +5895,7 @@ Proof.
             ipso facto.
       * intro every.
         lemma left
-          : forall (a : &A), Tree.Binary.Contains a (convert.into.tree &l) -> &lt &k (&key a).
+          : \forall (a : &A), Tree.Binary.Contains a (convert.into.tree &l) -> &lt &k (&key a).
         {
           intros a m.
           ipso (&every &a (&m \disj _)).
@@ -5922,15 +5922,15 @@ End absence. (* Tree.Avl.Law.floor.absence *)
 
 (* Tree.Avl.Law.floor.specification *)
 Theorem specification
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (floor key k t = Some a
-            <-> Tree.Binary.Contains a (convert.into.tree t)
-                /\ Closure.Reflexive lt (key a) k
-                /\ (forall (b : A),
-                      Tree.Binary.Contains b (convert.into.tree t)
-                      -> lt (key a) (key b) -> ~ Closure.Reflexive lt (key b) k)).
+            \Biconditional Tree.Binary.Contains a (convert.into.tree t)
+                \Conjunction Closure.Reflexive lt (key a) k
+                \Conjunction (\forall (b : A),
+                                Tree.Binary.Contains b (convert.into.tree t)
+                                -> lt (key a) (key b) -> \neg Closure.Reflexive lt (key b) k)).
 Proof.
   intros A K E lt O key k a t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -5953,9 +5953,9 @@ Proof.
         match &found with | ml rest2 end.
         match &rest2 with | ak between end.
         lemma beyond
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-              -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+              -> &lt (&key &a) (&key b) -> \neg Closure.Reflexive &lt (&key b) &k.
         {
           intros b m g.
           simpl in &m.
@@ -5974,9 +5974,9 @@ Proof.
         match &m with | ml | m' end.
         --
           lemma inside
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree &l)
-              -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+              -> &lt (&key &a) (&key b) -> \neg Closure.Reflexive &lt (&key b) &k.
           {
             intros b mb g.
             ipso (&between &b (&mb \disj _) &g).
@@ -6002,9 +6002,9 @@ Proof.
         let proof xa := Option.Law.some.injectivity &e.
         leibniz <- &xa in |- *.
         lemma beyond
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-              -> &lt (&key &x) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+              -> &lt (&key &x) (&key b) -> \neg Closure.Reflexive &lt (&key b) &k.
         {
           intros b m g.
           leibniz <- &kx in &g.
@@ -6034,9 +6034,9 @@ Proof.
           leibniz <- &xa in |- *.
           modus aequans (floor.absence.specification &key &k &r &or), &found |- higher.
           lemma beyond
-            : forall (b : &A),
+            : \forall (b : &A),
                 Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-                -> &lt (&key &x) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+                -> &lt (&key &x) (&key b) -> \neg Closure.Reflexive &lt (&key b) &k.
           {
             intros b m g.
             simpl in &m.
@@ -6055,9 +6055,9 @@ Proof.
           match &inner with | mr rest2 end.
           match &rest2 with | ak between end.
           lemma beyond
-            : forall (b : &A),
+            : \forall (b : &A),
                 Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-                -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+                -> &lt (&key &a) (&key b) -> \neg Closure.Reflexive &lt (&key b) &k.
           {
             intros b m g.
             simpl in &m.
@@ -6085,7 +6085,7 @@ Proof.
           ++
             leibniz &same in &between |- *.
             lemma higher
-              : forall (b : &A), Tree.Binary.Contains b (convert.into.tree &r) -> &lt &k (&key b).
+              : \forall (b : &A), Tree.Binary.Contains b (convert.into.tree &r) -> &lt &k (&key b).
             {
               intros b mb.
               let proof n := &between &b (_ \disj (_ \disj &mb)) (&above &b &mb).
@@ -6096,9 +6096,9 @@ Proof.
             quod idem est.
           ++
             lemma inside
-            : forall (b : &A),
+            : \forall (b : &A),
                 Tree.Binary.Contains b (convert.into.tree &r)
-                -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+                -> &lt (&key &a) (&key b) -> \neg Closure.Reflexive &lt (&key b) &k.
             {
               intros b mb g.
               ipso (&between &b (_ \disj (_ \disj &mb)) &g).
@@ -6116,11 +6116,11 @@ Module absence. (* Tree.Avl.Law.ceiling.absence *)
 
 (* Tree.Avl.Law.ceiling.absence.specification *)
 Theorem specification
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A),
         Ordered lt (map key t)
         -> (ceiling key k t = None
-            <-> (forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> lt (key a) k)).
+            \Biconditional (\forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> lt (key a) k)).
 Proof.
   intros A K E lt O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6167,7 +6167,7 @@ Proof.
             ipso (&every &a &mr).
       * intro every.
         lemma right
-          : forall (a : &A), Tree.Binary.Contains a (convert.into.tree &r) -> &lt (&key a) &k.
+          : \forall (a : &A), Tree.Binary.Contains a (convert.into.tree &r) -> &lt (&key a) &k.
         {
           intros a m.
           ipso (&every &a (_ \disj (_ \disj &m))).
@@ -6179,15 +6179,15 @@ End absence. (* Tree.Avl.Law.ceiling.absence *)
 
 (* Tree.Avl.Law.ceiling.specification *)
 Theorem specification
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (ceiling key k t = Some a
-            <-> Tree.Binary.Contains a (convert.into.tree t)
-                /\ Closure.Reflexive lt k (key a)
-                /\ (forall (b : A),
-                      Tree.Binary.Contains b (convert.into.tree t)
-                      -> lt (key b) (key a) -> ~ Closure.Reflexive lt k (key b))).
+            \Biconditional Tree.Binary.Contains a (convert.into.tree t)
+                \Conjunction Closure.Reflexive lt k (key a)
+                \Conjunction (\forall (b : A),
+                                Tree.Binary.Contains b (convert.into.tree t)
+                                -> lt (key b) (key a) -> \neg Closure.Reflexive lt k (key b))).
 Proof.
   intros A K E lt O key k a t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6212,9 +6212,9 @@ Proof.
           leibniz <- &xa in |- *.
           modus aequans (ceiling.absence.specification &key &k &l &ol), &found |- lower.
           lemma beyond
-            : forall (b : &A),
+            : \forall (b : &A),
                 Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-                -> &lt (&key b) (&key &x) -> ~ Closure.Reflexive &lt &k (&key b).
+                -> &lt (&key b) (&key &x) -> \neg Closure.Reflexive &lt &k (&key b).
           {
             intros b m g.
             simpl in &m.
@@ -6233,9 +6233,9 @@ Proof.
           match &inner with | ml rest2 end.
           match &rest2 with | ak between end.
           lemma beyond
-            : forall (b : &A),
+            : \forall (b : &A),
                 Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-                -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+                -> &lt (&key b) (&key &a) -> \neg Closure.Reflexive &lt &k (&key b).
           {
             intros b m g.
             simpl in &m.
@@ -6257,9 +6257,9 @@ Proof.
         match &m with | ml | m' end.
         --
           lemma inside
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree &l)
-              -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+              -> &lt (&key b) (&key &a) -> \neg Closure.Reflexive &lt &k (&key b).
           {
             intros b mb g.
             ipso (&between &b (&mb \disj _) &g).
@@ -6272,7 +6272,7 @@ Proof.
           ++
             leibniz &same in &between |- *.
             lemma lower
-              : forall (b : &A), Tree.Binary.Contains b (convert.into.tree &l) -> &lt (&key b) &k.
+              : \forall (b : &A), Tree.Binary.Contains b (convert.into.tree &l) -> &lt (&key b) &k.
             {
               intros b mb.
               let proof n := &between &b (&mb \disj _) (&below &b &mb).
@@ -6295,9 +6295,9 @@ Proof.
         let proof xa := Option.Law.some.injectivity &e.
         leibniz <- &xa in |- *.
         lemma beyond
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-              -> &lt (&key b) (&key &x) -> ~ Closure.Reflexive &lt &k (&key b).
+              -> &lt (&key b) (&key &x) -> \neg Closure.Reflexive &lt &k (&key b).
         {
           intros b m g.
           leibniz <- &kx in &g.
@@ -6325,9 +6325,9 @@ Proof.
         match &inner with | mr rest2 end.
         match &rest2 with | ak between end.
         lemma beyond
-          : forall (b : &A),
+          : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
-              -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+              -> &lt (&key b) (&key &a) -> \neg Closure.Reflexive &lt &k (&key b).
         {
           intros b m g.
           simpl in &m.
@@ -6354,9 +6354,9 @@ Proof.
             ex (closure_exclusion (&key &x) &k &xk &ak) quodlibet.
           ++
             lemma inside
-            : forall (b : &A),
+            : \forall (b : &A),
                 Tree.Binary.Contains b (convert.into.tree &r)
-                -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+                -> &lt (&key b) (&key &a) -> \neg Closure.Reflexive &lt &k (&key b).
             {
               intros b mb g.
               ipso (&between &b (_ \disj (_ \disj &mb)) &g).
@@ -6372,8 +6372,8 @@ End ceiling. (* Tree.Avl.Law.ceiling *)
  *)
 (* Tree.Avl.Law.all_mapping *)
 Local Lemma all_mapping
-  : forall {A : Type} {B : Type} (f : A -> B) (P : B -> Prop) (t : Avl A),
-      (forall (c : A), Tree.Binary.Contains c (convert.into.tree t) -> P (f c))
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (P : B -> \Prop) (t : Avl A),
+      (\forall (c : A), Tree.Binary.Contains c (convert.into.tree t) -> P (f c))
       -> Tree.Binary.All P (convert.into.tree (map f t)).
 Proof.
   intros A B f P t.
@@ -6381,12 +6381,12 @@ Proof.
   - intro every.
     ipso I.
   - intro every.
-    lemma left : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &l) -> &P (&f c).
+    lemma left : \forall (c : &A), Tree.Binary.Contains c (convert.into.tree &l) -> &P (&f c).
     {
       intros c m.
       ipso (&every &c (&m \disj _)).
     }
-    lemma right : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &r) -> &P (&f c).
+    lemma right : \forall (c : &A), Tree.Binary.Contains c (convert.into.tree &r) -> &P (&f c).
     {
       intros c m.
       ipso (&every &c (_ \disj (_ \disj &m))).
@@ -6399,11 +6399,11 @@ Module splitting. (* Tree.Avl.Law.splitting *)
 
 (* Tree.Avl.Law.splitting.below *)
 Theorem below
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered lt (map key t)
         -> (Tree.Binary.Contains c (convert.into.tree (\pi_1 (split key k t)))
-            <-> Tree.Binary.Contains c (convert.into.tree t) /\ lt (key c) k).
+            \Biconditional Tree.Binary.Contains c (convert.into.tree t) \Conjunction lt (key c) k).
 Proof.
   intros A K E lt O key k t c.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6500,11 +6500,11 @@ Qed.
 
 (* Tree.Avl.Law.splitting.middle *)
 Theorem middle
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A) (b : A),
         Ordered lt (map key t)
         -> (\pi_1 (\pi_2 (split key k t)) = Some b
-            <-> Tree.Binary.Contains b (convert.into.tree t) /\ key b = k).
+            \Biconditional Tree.Binary.Contains b (convert.into.tree t) \Conjunction key b = k).
 Proof.
   intros A K E lt O key k t b.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6595,12 +6595,12 @@ Qed.
 
 (* Tree.Avl.Law.splitting.above *)
 Theorem above
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered lt (map key t)
         -> (Tree.Binary.Contains c
               (convert.into.tree (\pi_2 (\pi_2 (split key k t))))
-            <-> Tree.Binary.Contains c (convert.into.tree t) /\ lt k (key c)).
+            \Biconditional Tree.Binary.Contains c (convert.into.tree t) \Conjunction lt k (key c)).
 Proof.
   intros A K E lt O key k t c.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6701,12 +6701,12 @@ Module preservation. (* Tree.Avl.Law.splitting.preservation *)
 
 (* Tree.Avl.Law.splitting.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K)
       (t : Avl A),
       Measured t
       -> Measured (\pi_1 (split key k t))
-        /\ Measured (\pi_2 (\pi_2 (split key k t))).
+        \Conjunction Measured (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E lt O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6735,12 +6735,12 @@ Qed.
 
 (* Tree.Avl.Law.splitting.preservation.balance *)
 Theorem balance
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K)
       (t : Avl A),
       Measured t -> Balanced t
       -> Balanced (\pi_1 (split key k t))
-        /\ Balanced (\pi_2 (\pi_2 (split key k t))).
+        \Conjunction Balanced (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E lt O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6777,15 +6777,15 @@ Qed.
 
 (* Tree.Avl.Law.splitting.preservation.order *)
 Theorem order
-  : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A),
         Ordered lt (map key t)
         -> Ordered lt (map key (\pi_1 (split key k t)))
-          /\ Ordered lt (map key (\pi_2 (\pi_2 (split key k t)))).
+          \Conjunction Ordered lt (map key (\pi_2 (\pi_2 (split key k t)))).
 Proof.
   intros A K E lt O key k t.
   let proof transitive
-    : forall (x : &K) (y : &K) (z : &K), &lt x y -> &lt y z -> &lt x z
+    : \forall (x : &K) (y : &K) (z : &K), &lt x y -> &lt y z -> &lt x z
     := Ordered.transitivity.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
@@ -6798,7 +6798,7 @@ Proof.
     match (&k <=> (&key &x)) with | Less | Equal | Greater end.
     + let proof ih := &IHl &ol.
       lemma sub
-        : forall (c : &A),
+        : \forall (c : &A),
             Tree.Binary.Contains c
               (convert.into.tree (\pi_2 (\pi_2 (split &key &k &l))))
             -> Tree.Binary.Contains c (convert.into.tree &l).
@@ -6826,7 +6826,7 @@ Proof.
     + conj &ol, &or.
     + let proof ih := &IHr &or.
       lemma sub
-        : forall (c : &A),
+        : \forall (c : &A),
             Tree.Binary.Contains c (convert.into.tree (\pi_1 (split &key &k &r)))
             -> Tree.Binary.Contains c (convert.into.tree &r).
       {
@@ -6860,7 +6860,7 @@ Module iteration. (* Tree.Avl.Law.iteration *)
 
 (* Tree.Avl.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} (t : Avl A),
+  : \forall {A : \Universe} (t : Avl A),
       List.convert.from.iterator (Iterable.seed t)
       = Tree.Binary.convert.into.list (convert.into.tree t).
 Proof.
@@ -6876,15 +6876,15 @@ End Law. (* Tree.Avl.Law *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance Avl_comparable
-  : forall {A : Type} {C : Comparable A}, Comparable (Avl A) :=
-  fun (A : Type) (C : Comparable A) .
+  : \forall {A : \Universe} {C : Comparable A}, Comparable (Avl A) :=
+  fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Tree.Avl.Law.equality.reflection |}).
 
 Instance Avl_hash
-  : forall {A : Type} {X : Hash A}, Hash (Avl A) :=
-  fun (A : Type) (X : Hash A) .
-    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  : \forall {A : \Universe} {X : Hash A}, Hash (Avl A) :=
+  fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Avl. (* Tree.Avl *)
 
@@ -6899,11 +6899,11 @@ Existing Instance Tree.Avl.Avl_hash.
 Existing Instance Tree.Avl.Tree_Avl_iterable.
 
 Instance Tree_Avl_sized
-  : forall {A : Type}, Sized (Tree.Avl A) :=
-  fun (A : Type) .
+  : \forall {A : \Universe}, Sized (Tree.Avl A) :=
+  fun (A : \Universe) .
     ({| Sized.cardinality :=
           fun (t : Tree.Avl A) . \cardinality (Tree.Avl.convert.into.tree t) |}).
 
 Instance Tree_Avl_container
-  : forall {A : Type}, Container (Tree.Avl A) A :=
-  fun (A : Type) . ({| Container.Contains := @Tree.Avl.Contains A |}).
+  : \forall {A : \Universe}, Container (Tree.Avl A) A :=
+  fun (A : \Universe) . ({| Container.Contains := @Tree.Avl.Contains A |}).

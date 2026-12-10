@@ -11,7 +11,7 @@ Module Semi. (* Semi *)
 Module Group. (* Semi.Group *)
 
 (* Semi.Group.T *)
-Class T {A : Type} (op : A -> A -> A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   { magma
     :: Magma op
   ; associativity
@@ -23,7 +23,7 @@ Module Law. (* Semi.Group.Law *)
 
 (* Semi.Group.Law.reassociation *)
 Theorem reassociation
-  : forall {A : Type} {op : A -> A -> A} {S : Group op} (w : A) (x : A) (y : A) (z : A),
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Group op} (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op w (op (op x y) z).
 Proof.
   intros A op S w x y z.
@@ -43,9 +43,9 @@ Module Homomorphism. (* Semi.Group.Homomorphism *)
  * [Semi.Group] of either side.
  *)
 (* Semi.Group.Homomorphism.T *)
-Class T {A : Type} {B : Type} (op : A -> A -> A) (op' : B -> B -> B) (f : A -> B) : Prop :=
+Class T {A : \Universe} {B : \Universe} (op : A -> A -> A) (op' : B -> B -> B) (f : A -> B) : \Prop :=
   { preservation
-    : forall (x : A) (y : A), f (op x y) = op' (f x) (f y) }.
+    : \forall (x : A) (y : A), f (op x y) = op' (f x) (f y) }.
 
 Abbreviation Homomorphism := T.
 
@@ -53,7 +53,7 @@ Module Law. (* Semi.Group.Homomorphism.Law *)
 
 (* Semi.Group.Homomorphism.Law.identity *)
 Theorem identity
-  : forall {A : Type} {op : A -> A -> A}, Homomorphism op op (fun (x : A) . x).
+  : \forall {A : \Universe} {op : A -> A -> A}, Homomorphism op op (fun (x : A) . x).
 Proof.
   intros A op.
   ipso {| preservation := fun (x : A) (y : A) . Identity.reflexivity (op x y) |}.
@@ -61,7 +61,7 @@ Qed.
 
 (* Semi.Group.Homomorphism.Law.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe}
       {op : A -> A -> A} {op' : B -> B -> B} {op'' : C -> C -> C} {f : A -> B} {g : B -> C},
       Homomorphism op op' f
       -> Homomorphism op' op'' g
@@ -71,7 +71,7 @@ Proof.
   match &F with | fp end.
   match &G with | gp end.
   lemma product
-    : forall (x : &A) (y : &A), &g (&f (&op x y)) = &op'' (&g (&f x)) (&g (&f y)).
+    : \forall (x : &A) (y : &A), &g (&f (&op x y)) = &op'' (&g (&f x)) (&g (&f y)).
   {
     intros x y.
     leibniz (&fp &x &y), (&gp (&f &x) (&f &y)) in |- *.

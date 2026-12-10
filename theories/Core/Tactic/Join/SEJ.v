@@ -10,8 +10,8 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Message.
 
-(* sej <a>, <nb>     <a> : A, <nb> : ~ B    closes |- A _\/_ B
- * sej <na>, <b>     <na> : ~ A, <b> : B    closes |- A _\/_ B
+(* sej <a>, <nb>     <a> : A, <nb> : \neg B    closes |- A \Sejunction B
+ * sej <na>, <b>     <na> : \neg A, <b> : B    closes |- A \Sejunction B
  * sej? <a>, <b>     as [sej], and the goal is left as it was when it is not
  *                   closed
  *

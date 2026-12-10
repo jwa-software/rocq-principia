@@ -228,9 +228,9 @@ End test. (* Date.test *)
  * month has that day, so no other value can be built.
  *)
 (* Date.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction
-    : forall (y : Year) (m : Month) (d : Day), Assert (test.valid y m d) -> T.
+    : \forall (y : Year) (m : Month) (d : Day), Assert (test.valid y m d) -> T.
 
 Abbreviation Date := T.
 
@@ -448,8 +448,8 @@ Module hash. (* Date.hash *)
  * then its day.
  *)
 (* Date.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Date -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Date) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Date -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Date) (s : S) .
   Nat.Fast.hash.absorb (day x) (Month.hash.absorb (month x) (Nat.Fast.hash.absorb (year x) s)).
 
 End hash. (* Date.hash *)
@@ -464,7 +464,7 @@ Definition less_than := fun (x1 : Date) (x2 : Date) .
 
 (* [x1] comes before [x2] in the order of time. *)
 (* Date.LessThan *)
-(* [Date -> Date -> Prop] *)
+(* [Date -> Date -> \Prop] *)
 Definition LessThan := fun (x1 : Date) (x2 : Date) .
   Product.LessThan Nat.Fast.LessThan (Product.LessThan Month.LessThan Nat.Fast.LessThan)
     ((year x1) \product ((month x1) \product (day x1)))
@@ -474,7 +474,7 @@ Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : principia_date_scope.
 
 (* Date.LessThanOrEqualTo *)
-(* [Date -> Date -> Prop] *)
+(* [Date -> Date -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x1 <= x2" := (LessThanOrEqualTo x1 x2) (only parsing)
@@ -492,7 +492,7 @@ Module Law1. (* Date.Law *)
  *)
 (* Date.Law.extensionality *)
 Theorem extensionality
-  : forall (x1 : Date) (x2 : Date),
+  : \forall (x1 : Date) (x2 : Date),
       year x1 = year x2 -> month x1 = month x2 -> day x1 = day x2 -> x1 = x2.
 Proof.
   intros x1 x2.
@@ -516,7 +516,7 @@ Local Open Scope principia_nat_fast_scope.
 Local Open Scope principia_nat_fast_decimal_scope.
 
 (* Date.Law.leap.periodicity *)
-Theorem periodicity : forall (y : Year), test.leap (y + 400) = test.leap y.
+Theorem periodicity : \forall (y : Year), test.leap (y + 400) = test.leap y.
 Proof.
   intro y.
   lemma four : (y + 400) %. 4 = y %. 4.
@@ -569,7 +569,7 @@ Local Open Scope principia_nat_fast_decimal_scope.
 
 (* Date.Law.months.length.boundedness *)
 Theorem boundedness
-  : forall (y : Year) (m : Month), 28 <= days.in'.month y m /\ days.in'.month y m <= 31.
+  : \forall (y : Year) (m : Month), 28 <= days.in'.month y m \Conjunction days.in'.month y m <= 31.
 Proof.
   intros y m.
   lemma lower : (28 \less_than_or_equal_to (days.in'.month y m)) = true.
@@ -602,8 +602,8 @@ End length. (* Date.Law.months.length *)
  *)
 (* Date.Law.months.succession *)
 Theorem succession
-  : forall (y : Year) (m : Month),
-      ~ (m = Month.December)
+  : \forall (y : Year) (m : Month),
+      \neg (m = Month.December)
       -> days.before.month y (Month.next m) = days.before.month y m + days.in'.month y m.
 Proof.
   intros y m h.
@@ -627,7 +627,7 @@ Qed.
 
 (* Date.Law.months.completion *)
 Theorem completion
-  : forall (y : Year), days.before.month y Month.December + 31 = days.in'.year y.
+  : \forall (y : Year), days.before.month y Month.December + 31 = days.in'.year y.
 Proof.
   intro y.
   simpl days.before.month, days.in'.month, days.in'.year in |- *.
@@ -638,7 +638,7 @@ Qed.
 
 (* Date.Law.months.boundedness *)
 Theorem boundedness
-  : forall (y : Year) (m : Month),
+  : \forall (y : Year) (m : Month),
       days.before.month y m + days.in'.month y m <= days.in'.year y.
 Proof.
   intros y m.
@@ -667,7 +667,7 @@ Qed.
  *)
 (* Date.Law.months.monotonicity *)
 Theorem monotonicity
-  : forall (y : Year) (m1 : Month) (m2 : Month),
+  : \forall (y : Year) (m1 : Month) (m2 : Month),
       (m1 <=> m2) = Comparison.Less
       -> days.before.month y m1 + days.in'.month y m1 <= days.before.month y m2.
 Proof.
@@ -705,7 +705,7 @@ Qed.
 Module validity. (* Date.Law.months.validity *)
 
 (* Date.Law.months.validity.minimum *)
-Theorem minimum : forall (y : Year) (m : Month), Assert (test.valid y m 1).
+Theorem minimum : \forall (y : Year) (m : Month), Assert (test.valid y m 1).
 Proof.
   intros y m.
   lemma facto : test.valid y m 1 = true.
@@ -721,7 +721,7 @@ Proof.
 Qed.
 
 (* Date.Law.months.validity.maximum *)
-Theorem maximum : forall (y : Year) (m : Month), Assert (test.valid y m (days.in'.month y m)).
+Theorem maximum : \forall (y : Year) (m : Month), Assert (test.valid y m (days.in'.month y m)).
 Proof.
   intros y m.
   lemma facto : test.valid y m (days.in'.month y m) = true.
@@ -739,7 +739,7 @@ Qed.
 (* A day held at the month's length is at most the month's length. *)
 (* Date.Law.months.validity.clamping *)
 Theorem clamping
-  : forall (y : Year) (m : Month) (n : Day),
+  : \forall (y : Year) (m : Month) (n : Day),
       Assert (test.valid y m (\min n (days.in'.month y m))).
 Proof.
   intros y m n.
@@ -760,7 +760,7 @@ End validity. (* Date.Law.months.validity *)
  *)
 (* Date.Law.months.totality *)
 Theorem totality
-  : forall (n : Nat0.Fast), ~ (Month.convert.from.nat0.fast (n %. Month.months.in'.year) = None).
+  : \forall (n : Nat0.Fast), \neg (Month.convert.from.nat0.fast (n %. Month.months.in'.year) = None).
 Proof.
   intro n.
   lemma below
@@ -774,7 +774,7 @@ Proof.
   }
   let r := n %. Month.months.in'.year in &below |- *.
   let proof r := &r.
-  lemma pin : forall (k : Nat0.Fast), r < k + 1 -> r = k \/ r < k.
+  lemma pin : \forall (k : Nat0.Fast), r < k + 1 -> r = k \Disjunction r < k.
   {
     intros k h.
     match (Ordered.trichotomy r k) with | smaller | rest end.
@@ -786,7 +786,7 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   match (&pin 11 &below) with | eleven | below11 end.
   {
@@ -861,7 +861,7 @@ End months. (* Date.Law.months *)
 (* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Date.Law.division_dividend_reconstruction *)
 Local Lemma division_dividend_reconstruction
-  : forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
+  : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
 Proof.
   intros m d.
   mutatis mutandis in |- *.
@@ -873,7 +873,7 @@ Qed.
 
 (* Date.Law.division_remainder_boundedness *)
 Local Lemma division_remainder_boundedness
-  : forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
+  : \forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intros m d.
   mutatis mutandis in |- *.
@@ -885,7 +885,7 @@ Qed.
 
 (* Date.Law.modulo_nesting *)
 Local Lemma modulo_nesting
-  : forall (m : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+  : \forall (m : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       ((m %. (d * k)%nat_fast) %. d = m %. d)%nat0_fast.
 Proof.
   intros m d k.
@@ -898,7 +898,7 @@ Module year. (* Date.Law.year *)
 Module length. (* Date.Law.year.length *)
 
 (* Date.Law.year.length.dichotomy *)
-Theorem dichotomy : forall (y : Year), days.in'.year y = 365 \/ days.in'.year y = 366.
+Theorem dichotomy : \forall (y : Year), days.in'.year y = 365 \Disjunction days.in'.year y = 366.
 Proof.
   intro y.
   simpl days.in'.year in |- *.
@@ -908,7 +908,7 @@ Proof.
 Qed.
 
 (* Date.Law.year.length.specification *)
-Theorem specification : forall (y : Year), days.in'.year y = 366 <-> test.leap y = true.
+Theorem specification : \forall (y : Year), days.in'.year y = 366 \Biconditional test.leap y = true.
 Proof.
   intro y.
   simpl days.in'.year in |- *.
@@ -934,7 +934,7 @@ Module antecedence. (* Date.Law.year.antecedence *)
  *)
 (* Date.Law.year.antecedence.translation *)
 Theorem translation
-  : forall (y : Year) (k : Nat.Fast), years.before (y + k)%nat_fast = years.before y + k.
+  : \forall (y : Year) (k : Nat.Fast), years.before (y + k)%nat_fast = years.before y + k.
 Proof.
   intros y k.
   lemma facto
@@ -964,7 +964,7 @@ Qed.
  * case computes.
  *)
 (* Date.Law.year.antecedence.restoration *)
-Theorem restoration : forall (y : Year), years.before y + 1 = y.
+Theorem restoration : \forall (y : Year), years.before y + 1 = y.
 Proof.
   intro y.
   lemma facto : Nat0.Fast.convert.into.nat0 (years.before y + 1) = Nat0.Fast.convert.into.nat0 y.
@@ -993,7 +993,7 @@ Proof.
 Qed.
 
 (* Date.Law.year.antecedence.section *)
-Theorem section : forall (y : Year), Nat0.Fast.successor (years.before y) = y.
+Theorem section : \forall (y : Year), Nat0.Fast.successor (years.before y) = y.
 Proof.
   intro y.
   lemma specification
@@ -1013,7 +1013,7 @@ End antecedence. (* Date.Law.year.antecedence *)
  *)
 (* Date.Law.year.periodicity *)
 Theorem periodicity
-  : forall (y : Year),
+  : \forall (y : Year),
       days.before.year (y + 400%nat_fast_decimal)%nat_fast
       = days.before.year y + days.in'.quadricentennium.
 Proof.
@@ -1044,7 +1044,7 @@ Proof.
   match (Nat0.Fast.Law.multiplication.identity days.in'.quadricentennium) with | _ right end.
   leibniz &right in |- *.
   lemma swap
-    : forall (u : Nat0.Fast) (v : Nat0.Fast),
+    : \forall (u : Nat0.Fast) (v : Nat0.Fast),
         (u + days.in'.quadricentennium) + v = (u + v) + days.in'.quadricentennium.
   {
     intros u v.
@@ -1072,7 +1072,7 @@ Qed.
  *)
 (* Date.Law.year.succession *)
 Theorem succession
-  : forall (y : Year),
+  : \forall (y : Year),
       days.before.year (y + 1)%nat_fast = days.before.year y + days.in'.year y.
 Proof.
   intro y.
@@ -1083,16 +1083,16 @@ Proof.
   let proof restored := year.antecedence.restoration &y.
   let &n in &restored.
   lemma after
-    : forall (m : Nat0.Fast) (k : Nat0.Fast), (m < k)%nat0_fast -> (m + 1 <= k)%nat0_fast.
+    : \forall (m : Nat0.Fast) (k : Nat0.Fast), (m < k)%nat0_fast -> (m + 1 <= k)%nat0_fast.
   {
     intros m k h.
     mutatis mutandis in &h |- *.
     ipso (Nat0.Law.order.succession _ _ &h).
   }
   lemma carry
-    : forall (m : Nat0.Fast) (d : Nat.Fast),
+    : \forall (m : Nat0.Fast) (d : Nat.Fast),
         ((m %. d) + 1 = Nat0.Fast.Positive d)%nat0_fast
-        -> ((m + 1) /. d = (m /. d) + 1)%nat0_fast /\ ((m + 1) %. d = 0)%nat0_fast.
+        -> ((m + 1) /. d = (m /. d) + 1)%nat0_fast \Conjunction ((m + 1) %. d = 0)%nat0_fast.
   {
     intros m d h.
     mutatis mutandis in &h.
@@ -1104,9 +1104,9 @@ Proof.
       ipso &r.
   }
   lemma interior
-    : forall (m : Nat0.Fast) (d : Nat.Fast),
+    : \forall (m : Nat0.Fast) (d : Nat.Fast),
         ((m %. d) + 1 < Nat0.Fast.Positive d)%nat0_fast
-        -> ((m + 1) /. d = m /. d)%nat0_fast /\ ((m + 1) %. d = (m %. d) + 1)%nat0_fast.
+        -> ((m + 1) /. d = m /. d)%nat0_fast \Conjunction ((m + 1) %. d = (m %. d) + 1)%nat0_fast.
   {
     intros m d h.
     mutatis mutandis in &h.
@@ -1437,7 +1437,7 @@ Qed.
  *)
 (* Date.Law.year.monotonicity *)
 Theorem monotonicity
-  : forall (y : Year) (k : Nat.Fast),
+  : \forall (y : Year) (k : Nat.Fast),
       days.before.year y + days.in'.year y <= days.before.year (y + k)%nat_fast.
 Proof.
   intros y k.
@@ -1453,7 +1453,7 @@ Proof.
       ipso ((refl (days.before.year &y + days.in'.year &y)) \disj _).
     }
     ipso &facto.
-  - lemma shift : forall (b : Nat.Fast), (y + (++ b))%nat_fast = ((y + b) + 1)%nat_fast.
+  - lemma shift : \forall (b : Nat.Fast), (y + (++ b))%nat_fast = ((y + b) + 1)%nat_fast.
     {
       intro b.
       lemma facto : Nat.Fast.convert.into.nat (y + (++ b))%nat_fast = Nat.Fast.convert.into.nat ((y + b) + 1)%nat_fast.
@@ -1511,18 +1511,18 @@ Qed.
  *)
 (* Date.Law.year.uniqueness *)
 Theorem uniqueness
-  : forall {y1 : Year} {y2 : Year} {n : Days},
+  : \forall {y1 : Year} {y2 : Year} {n : Days},
       days.before.year y1 <= n -> n < days.before.year (y1 + 1)%nat_fast
       -> days.before.year y2 <= n -> n < days.before.year (y2 + 1)%nat_fast
       -> y1 = y2.
 Proof.
   intros y1 y2 n l1 u1 l2 u2.
   lemma apart
-    : forall (a : Year) (b : Year),
-        n < days.before.year (a + 1)%nat_fast -> days.before.year b <= n -> ~ ((a < b)%nat_fast).
+    : \forall (a : Year) (b : Year),
+        n < days.before.year (a + 1)%nat_fast -> days.before.year b <= n -> \neg ((a < b)%nat_fast).
   {
     intros a b ua lb.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro h.
     match &h with | k e end.
     let proof m := year.monotonicity &a &k.
@@ -1551,26 +1551,26 @@ Module calendar. (* Date.Law.calendar *)
  *)
 (* Date.Law.calendar.boundedness *)
 Theorem boundedness
-  : forall (y : Year) (days : Days),
+  : \forall (y : Year) (days : Days),
       days < days.in'.year y
       -> days.before.month y (month.after.days y days) <= days
-        /\ days
-            < days.before.month y (month.after.days y days)
-              + days.in'.month y (month.after.days y days).
+        \Conjunction days
+                      < days.before.month y (month.after.days y days)
+                        + days.in'.month y (month.after.days y days).
 Proof.
   intros y days h.
   lemma placed
-    : forall (m : Month),
+    : \forall (m : Month),
         ((days.before.month y m) \less_than_or_equal_to days) = true
         -> days < days.before.month y m + days.in'.month y m
-        -> days.before.month y m <= days /\ days < days.before.month y m + days.in'.month y m.
+        -> days.before.month y m <= days \Conjunction days < days.before.month y m + days.in'.month y m.
   {
     intros m after before.
     let proof facto := (modus aequans (Ordered.Law.order.reflection (days.before.month &y &m) &days), &after) \conj
       &before.
     ipso facto.
   }
-  lemma below : forall (x : Nat0.Fast), (x \less_than_or_equal_to days) = false -> days < x.
+  lemma below : \forall (x : Nat0.Fast), (x \less_than_or_equal_to days) = false -> days < x.
   {
     intros x f.
     match (Ordered.trichotomy days x) with | smaller | rest end.
@@ -1645,7 +1645,7 @@ Qed.
 
 (* Date.Law.calendar.validity *)
 Theorem validity
-  : forall (y : Year) (days : Days),
+  : \forall (y : Year) (days : Days),
       days < days.in'.year y
       -> Assert (test.valid y (month.after.days y days) (day.after.days y days)).
 Proof.
@@ -1704,7 +1704,7 @@ Module ordinal. (* Date.Law.calendar.ordinal *)
  *)
 (* Date.Law.calendar.ordinal.validity *)
 Theorem validity
-  : forall (y : Year) (d : Day),
+  : \forall (y : Year) (d : Day),
       Assert (d \less_than_or_equal_to (days.in'.year y))
       -> Assert
           (test.valid y
@@ -1747,7 +1747,7 @@ End ordinal. (* Date.Law.calendar.ordinal *)
  *)
 (* Date.Law.calendar.inversion *)
 Theorem inversion
-  : forall (y : Year) (m : Month) (d : Day),
+  : \forall (y : Year) (m : Month) (d : Day),
       Assert (test.valid y m d)
       -> calendar y (days.before.month y m + Nat0.Fast.sub.saturating d 1) = (m \product d).
 Proof.
@@ -1872,7 +1872,7 @@ Qed.
  *)
 (* Date.Law.calendar.reconstruction *)
 Theorem reconstruction
-  : forall (y : Year) (days : Days),
+  : \forall (y : Year) (days : Days),
       days < days.in'.year y
       -> days.before.month y (month.after.days y days)
           + Nat0.Fast.sub.saturating (day.after.days y days) 1
@@ -1923,13 +1923,13 @@ Module remainder. (* Date.Law.division.clamped.remainder *)
  *)
 (* Date.Law.division.clamped.remainder.boundedness *)
 Lemma boundedness
-  : forall (r : Nat0.Fast) (d : Nat.Fast),
+  : \forall (r : Nat0.Fast) (d : Nat.Fast),
       r < (4 * d) + 1
       -> \pi_2 (div.clamped.at'.three r d) < d
-        \/ (r = 4 * d /\ \pi_2 (div.clamped.at'.three r d) = d /\ \pi_1 (div.clamped.at'.three r d) = 3).
+        \Disjunction (r = 4 * d \Conjunction \pi_2 (div.clamped.at'.three r d) = d \Conjunction \pi_1 (div.clamped.at'.three r d) = 3).
 Proof.
   intros r d h.
-  lemma discreteness : forall (x : Nat0.Fast) (y : Nat0.Fast), x < y + 1 -> x <= y.
+  lemma discreteness : \forall (x : Nat0.Fast) (y : Nat0.Fast), x < y + 1 -> x <= y.
   {
     intros x y g.
     match (Ordered.trichotomy x y) with | smaller | rest end.
@@ -2025,7 +2025,7 @@ Proof.
     leibniz &left in &right.
     ipso &right.
   }
-  lemma facto : r = 4 * d /\ Nat0.Fast.sub.saturating r (3 * d) = d /\ (3 : Nat0.Fast) = 3.
+  lemma facto : r = 4 * d \Conjunction Nat0.Fast.sub.saturating r (3 * d) = d \Conjunction (3 : Nat0.Fast) = 3.
   {
     divide et impera.
     - ipso &equal.
@@ -2044,7 +2044,7 @@ Module dividend. (* Date.Law.division.clamped.dividend *)
 
 (* Date.Law.division.clamped.dividend.reconstruction *)
 Lemma reconstruction
-  : forall (r : Nat0.Fast) (d : Nat.Fast),
+  : \forall (r : Nat0.Fast) (d : Nat.Fast),
       (\pi_1 (div.clamped.at'.three r d) * d) + \pi_2 (div.clamped.at'.three r d) = r.
 Proof.
   intros r d.
@@ -2104,7 +2104,7 @@ End dividend. (* Date.Law.division.clamped.dividend *)
 Module quotient. (* Date.Law.division.clamped.quotient *)
 
 (* Date.Law.division.clamped.quotient.boundedness *)
-Lemma boundedness : forall (r : Nat0.Fast) (d : Nat.Fast), \pi_1 (div.clamped.at'.three r d) <= 3.
+Lemma boundedness : \forall (r : Nat0.Fast) (d : Nat.Fast), \pi_1 (div.clamped.at'.three r d) <= 3.
 Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
@@ -2124,11 +2124,11 @@ Module year. (* Date.Law.division.year *)
  *)
 (* Date.Law.division.year.boundedness *)
 Theorem boundedness
-  : forall (n : Days),
+  : \forall (n : Days),
       \pi_2 (div.year n) < days.in'.year (Nat0.Fast.successor (\pi_1 (div.year n))).
 Proof.
   intro n.
-  lemma absorption : forall (k : Nat.Fast) (a : Nat0.Fast) (b : Nat0.Fast), ((k * a) + b) %. k = b %. k.
+  lemma absorption : \forall (k : Nat.Fast) (a : Nat0.Fast) (b : Nat0.Fast), ((k * a) + b) %. k = b %. k.
   {
     intros k a b.
     lemma whole : (Nat0.Fast.Positive k) %. k = 0%nat0_fast.
@@ -2389,11 +2389,11 @@ Qed.
  *)
 (* Date.Law.division.year.reconstruction *)
 Theorem reconstruction
-  : forall (n : Days),
+  : \forall (n : Days),
       days.before.year (Nat0.Fast.successor (\pi_1 (div.year n))) + \pi_2 (div.year n) = n.
 Proof.
   intro n.
-  lemma scaled : forall (k : Nat.Fast) (a : Nat0.Fast) (b : Nat0.Fast), a <= b -> a * k <= b * k.
+  lemma scaled : \forall (k : Nat.Fast) (a : Nat0.Fast) (b : Nat0.Fast), a <= b -> a * k <= b * k.
   {
     intros k a b h.
     match &h with | same | smaller end.
@@ -2410,7 +2410,7 @@ Proof.
         in &f.
       disj _, &f.
   }
-  lemma next : forall (a : Nat0.Fast) (b : Nat0.Fast), a <= b -> a < b + 1.
+  lemma next : \forall (a : Nat0.Fast) (b : Nat0.Fast), a <= b -> a < b + 1.
   {
     intros a b h.
     lemma step : b < b + 1.
@@ -2424,9 +2424,9 @@ Proof.
       <  &b + 1   per &step.
   }
   lemma unique
-    : forall (m : Nat0.Fast) (d : Nat.Fast) (r : Nat0.Fast),
+    : \forall (m : Nat0.Fast) (d : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive d)%nat0_fast
-        -> ((((m * d) + r) /. d = m)%nat0_fast) /\ ((((m * d) + r) %. d = r)%nat0_fast).
+        -> ((((m * d) + r) /. d = m)%nat0_fast) \Conjunction ((((m * d) + r) %. d = r)%nat0_fast).
   {
     intros m d r h.
     mutatis mutandis in &h.
@@ -2528,7 +2528,7 @@ Proof.
             in &t.
           ex &t quodlibet.
     }
-    lemma antecedence : forall (x : Nat0.Fast), years.before (Nat0.Fast.successor x) = x.
+    lemma antecedence : \forall (x : Nat0.Fast), years.before (Nat0.Fast.successor x) = x.
     {
       intro x.
       simpl years.before in |- *.
@@ -2854,7 +2854,7 @@ Module Law2. (* Date.Law *)
 Module equality. (* Date.Law.equality *)
 
 (* Date.Law.equality.reflection *)
-Theorem reflection : forall (x1 : Date) (x2 : Date), equal_to x1 x2 = true <-> x1 = x2.
+Theorem reflection : \forall (x1 : Date) (x2 : Date), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
   simpl equal_to in |- *.
@@ -2880,7 +2880,7 @@ Module order. (* Date.Law.order *)
 Module strict. (* Date.Law.order.strict *)
 
 (* Date.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Date), ~ (x < x)%date.
+Theorem irreflexivity : \forall (x : Date), \neg (x < x)%date.
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -2889,7 +2889,7 @@ Qed.
 
 (* Date.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {x1 : Date} {x2 : Date} {x3 : Date},
+  : \forall {x1 : Date} {x2 : Date} {x3 : Date},
       (x1 < x2)%date -> (x2 < x3)%date -> (x1 < x3)%date.
 Proof.
   intros x1 x2 x3 h1 h2.
@@ -2899,7 +2899,7 @@ Qed.
 
 (* Date.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x1 : Date) (x2 : Date), (x1 < x2)%date \/ x1 = x2 \/ (x2 < x1)%date.
+  : \forall (x1 : Date) (x2 : Date), (x1 < x2)%date \Disjunction x1 = x2 \Disjunction (x2 < x1)%date.
 Proof.
   intros x1 x2.
   simpl LessThan in |- *.
@@ -2917,7 +2917,7 @@ Proof.
 Qed.
 
 (* Date.Law.order.strict.reflection *)
-Theorem reflection : forall (x1 : Date) (x2 : Date), less_than x1 x2 = true <-> (x1 < x2)%date.
+Theorem reflection : \forall (x1 : Date) (x2 : Date), less_than x1 x2 = true \Biconditional (x1 < x2)%date.
 Proof.
   intros x1 x2.
   simpl less_than, LessThan in |- *.
@@ -2935,7 +2935,7 @@ Module ordinal. (* Date.Law.ordinal *)
 
 (* Date.Law.ordinal.decomposition *)
 Theorem decomposition
-  : forall (d : Date), (day.of'.year d : Nat0.Fast) = days.before.month (year d) (month d) + day d.
+  : \forall (d : Date), (day.of'.year d : Nat0.Fast) = days.before.month (year d) (month d) + day d.
 Proof.
   intro d.
   simpl day.of'.year in |- *.
@@ -2945,7 +2945,7 @@ Proof.
 Qed.
 
 (* Date.Law.ordinal.boundedness *)
-Theorem boundedness : forall (d : Date), day.of'.year d <= days.in'.year (year d).
+Theorem boundedness : \forall (d : Date), day.of'.year d <= days.in'.year (year d).
 Proof.
   intro d.
   leibniz (ordinal.decomposition &d) in |- *.
@@ -2989,7 +2989,7 @@ Qed.
  * and the month search finds the date back by [calendar.inversion].
  *)
 (* Date.Law.ordinal.section *)
-Theorem section : forall (d : Date), convert.from.ordinal (year d) (day.of'.year d) = Some d.
+Theorem section : \forall (d : Date), convert.from.ordinal (year d) (day.of'.year d) = Some d.
 Proof.
   intro d.
   match &d with | introduction y m d a end.
@@ -3067,7 +3067,7 @@ Module validity. (* Date.Law.validity *)
 
 (* The constructor's proof, read as an order between numbers. *)
 (* Date.Law.validity.boundedness *)
-Theorem boundedness : forall (d : Date), day d <= days.in'.month (year d) (month d).
+Theorem boundedness : \forall (d : Date), day d <= days.in'.month (year d) (month d).
 Proof.
   intro d.
   match &d with | introduction y m d a end.
@@ -3096,7 +3096,7 @@ Module number. (* Date.Law.number *)
  *)
 (* Date.Law.number.decomposition *)
 Theorem decomposition
-  : forall (d : Date), day.number d + 1 = days.before.year (year d) + day.of'.year d.
+  : \forall (d : Date), day.number d + 1 = days.before.year (year d) + day.of'.year d.
 Proof.
   intro d.
   simpl day.number in |- *.
@@ -3123,9 +3123,9 @@ Qed.
  *)
 (* Date.Law.number.boundedness *)
 Theorem boundedness
-  : forall (d : Date),
+  : \forall (d : Date),
       days.before.year (year d) <= day.number d
-      /\ day.number d < days.before.year (year d + 1)%nat_fast.
+      \Conjunction day.number d < days.before.year (year d + 1)%nat_fast.
 Proof.
   intro d.
   divide et impera.
@@ -3164,12 +3164,12 @@ Qed.
  *)
 (* Date.Law.number.monotonicity *)
 Theorem monotonicity
-  : forall (d1 : Date) (d2 : Date), LessThan d1 d2 -> Nat0.Fast.LessThan (day.number d1) (day.number d2).
+  : \forall (d1 : Date) (d2 : Date), LessThan d1 d2 -> Nat0.Fast.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2 h.
   simpl LessThan in &h.
   lemma cancelled
-    : forall (a : Nat0.Fast) (b : Nat0.Fast), a + 1 < b + 1 -> a < b.
+    : \forall (a : Nat0.Fast) (b : Nat0.Fast), a + 1 < b + 1 -> a < b.
   {
     intros a b g.
     simpl Nat0.Fast.LessThan in &g |- *.
@@ -3184,7 +3184,7 @@ Proof.
     ipso (&right &e).
   }
   lemma widened
-    : forall (n1 : Nat.Fast) (n2 : Nat.Fast), (n1 < n2)%nat_fast -> (n1 : Nat0.Fast) < n2.
+    : \forall (n1 : Nat.Fast) (n2 : Nat.Fast), (n1 < n2)%nat_fast -> (n1 : Nat0.Fast) < n2.
   {
     intros n1 n2 g.
     match &g with | k e end.
@@ -3315,7 +3315,7 @@ Qed.
 (* Spec law 9: the order of dates is the order of their day numbers. *)
 (* Date.Law.number.order *)
 Theorem order
-  : forall (d1 : Date) (d2 : Date), LessThan d1 d2 <-> Nat0.Fast.LessThan (day.number d1) (day.number d2).
+  : \forall (d1 : Date) (d2 : Date), LessThan d1 d2 \Biconditional Nat0.Fast.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2.
   divide et impera.
@@ -3338,7 +3338,7 @@ Qed.
 (* Spec law 10. *)
 (* Date.Law.number.injectivity *)
 Theorem injectivity
-  : forall {d1 : Date} {d2 : Date}, day.number d1 = day.number d2 -> d1 = d2.
+  : \forall {d1 : Date} {d2 : Date}, day.number d1 = day.number d2 -> d1 = d2.
 Proof.
   intros d1 d2 e.
   match (order.strict.trichotomy &d1 &d2) : Disjunction with
@@ -3359,7 +3359,7 @@ Qed.
  * year they give back [n], by [division.year.reconstruction].
  *)
 (* Date.Law.number.retraction *)
-Theorem retraction : forall (n : Days), day.number (convert.from.days n) = n.
+Theorem retraction : \forall (n : Days), day.number (convert.from.days n) = n.
 Proof.
   intro n.
   lemma facto
@@ -3383,7 +3383,7 @@ Qed.
 
 (* [day.number] is injective, so [retraction] decides it. *)
 (* Date.Law.number.section *)
-Theorem section : forall (x : Date), convert.from.days (day.number x) = x.
+Theorem section : \forall (x : Date), convert.from.days (day.number x) = x.
 Proof.
   intro x.
   ipso (number.injectivity (number.retraction (day.number &x))).
@@ -3401,7 +3401,7 @@ Module weekdays. (* Date.Law.weekdays *)
  *)
 (* Date.Law.weekdays.totality *)
 Theorem totality
-  : forall (n : Days), ~ (Weekday.convert.from.nat0.fast (n %. Weekday.days.in'.week) = None).
+  : \forall (n : Days), \neg (Weekday.convert.from.nat0.fast (n %. Weekday.days.in'.week) = None).
 Proof.
   intro n.
   lemma below
@@ -3415,7 +3415,7 @@ Proof.
   }
   let r := n %. Weekday.days.in'.week in &below |- *.
   let proof r := &r.
-  lemma pin : forall (k : Nat0.Fast), r < k + 1 -> r = k \/ r < k.
+  lemma pin : \forall (k : Nat0.Fast), r < k + 1 -> r = k \Disjunction r < k.
   {
     intros k h.
     match (Ordered.trichotomy r k) with | smaller | rest end.
@@ -3427,7 +3427,7 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   match (&pin 6 &below) with | six | below6 end.
   {
@@ -3477,7 +3477,7 @@ Qed.
  *)
 (* Date.Law.weekdays.specification *)
 Theorem specification
-  : forall (n : Days),
+  : \forall (n : Days),
       Weekday.convert.into.nat0.fast (weekday.of'.day.number n) = n %. Weekday.days.in'.week.
 Proof.
   intro n.
@@ -3495,7 +3495,7 @@ Qed.
  *)
 (* Date.Law.weekdays.succession *)
 Theorem succession
-  : forall (n : Days),
+  : \forall (n : Days),
       weekday.of'.day.number (n + 1) = Weekday.next (weekday.of'.day.number n).
 Proof.
   intro n.
@@ -3546,7 +3546,7 @@ Proof.
     let proof r := &r.
     match (Ordered.Law.comparison.specification (&r + 1) Weekday.days.in'.week) with | strict _ end.
     let proof c := modus aequans &strict, &interior.
-    lemma pin : forall (k : Nat0.Fast), r < k + 1 -> r = k \/ r < k.
+    lemma pin : \forall (k : Nat0.Fast), r < k + 1 -> r = k \Disjunction r < k.
     {
       intros k h.
       match (Ordered.trichotomy r k) with | smaller | rest end.
@@ -3603,7 +3603,7 @@ Qed.
 
 (* Date.Law.weekdays.periodicity *)
 Theorem periodicity
-  : forall (n : Days),
+  : \forall (n : Days),
       weekday.of'.day.number (n + Weekday.days.in'.week) = weekday.of'.day.number n.
 Proof.
   intro n.
@@ -3627,7 +3627,7 @@ Module quadricentennium. (* Date.Law.weekdays.quadricentennium *)
 (* A quadricentennium is 20871 whole weeks. *)
 (* Date.Law.weekdays.quadricentennium.periodicity *)
 Theorem periodicity
-  : forall (n : Days),
+  : \forall (n : Days),
       weekday.of'.day.number (n + days.in'.quadricentennium) = weekday.of'.day.number n.
 Proof.
   intro n.
@@ -3659,10 +3659,10 @@ Module month. (* Date.Law.first.month *)
 
 (* Date.Law.first.month.specification *)
 Theorem specification
-  : forall (d : Date),
+  : \forall (d : Date),
       year (month's.first.day d) = year d
-      /\ month (month's.first.day d) = month d
-      /\ day (month's.first.day d) = 1.
+      \Conjunction month (month's.first.day d) = month d
+      \Conjunction day (month's.first.day d) = 1.
 Proof.
   intro d.
   ipso ((refl (year &d)) \conj ((refl (month &d)) \conj (refl 1))).
@@ -3670,7 +3670,7 @@ Qed.
 
 (* Date.Law.first.month.decomposition *)
 Theorem decomposition
-  : forall (d : Date),
+  : \forall (d : Date),
       day.number (month's.first.day d)
       = days.before.year (year d) + days.before.month (year d) (month d).
 Proof.
@@ -3691,7 +3691,7 @@ Proof.
 Qed.
 
 (* Date.Law.first.month.order *)
-Theorem order : forall (d : Date), day.number (month's.first.day d) <= day.number d.
+Theorem order : \forall (d : Date), day.number (month's.first.day d) <= day.number d.
 Proof.
   intro d.
   leibniz (first.month.decomposition &d) in |- *.
@@ -3711,10 +3711,10 @@ Module year. (* Date.Law.first.year *)
 
 (* Date.Law.first.year.specification *)
 Theorem specification
-  : forall (d : Date),
+  : \forall (d : Date),
       year (year's.first.day d) = year d
-      /\ month (year's.first.day d) = Month.January
-      /\ day (year's.first.day d) = 1.
+      \Conjunction month (year's.first.day d) = Month.January
+      \Conjunction day (year's.first.day d) = 1.
 Proof.
   intro d.
   ipso ((refl (year &d)) \conj ((refl Month.January) \conj (refl 1))).
@@ -3722,7 +3722,7 @@ Qed.
 
 (* Date.Law.first.year.decomposition *)
 Theorem decomposition
-  : forall (d : Date), day.number (year's.first.day d) = days.before.year (year d).
+  : \forall (d : Date), day.number (year's.first.day d) = days.before.year (year d).
 Proof.
   intro d.
   match (first.year.specification &d) with | year_kept rest end.
@@ -3744,7 +3744,7 @@ Proof.
 Qed.
 
 (* Date.Law.first.year.order *)
-Theorem order : forall (d : Date), day.number (year's.first.day d) <= day.number d.
+Theorem order : \forall (d : Date), day.number (year's.first.day d) <= day.number d.
 Proof.
   intro d.
   leibniz (first.year.decomposition &d) in |- *.
@@ -3773,10 +3773,10 @@ Module month. (* Date.Law.last.month *)
 
 (* Date.Law.last.month.specification *)
 Theorem specification
-  : forall (d : Date),
+  : \forall (d : Date),
       year (month's.last.day d) = year d
-      /\ month (month's.last.day d) = month d
-      /\ day (month's.last.day d) = days.in'.month (year d) (month d).
+      \Conjunction month (month's.last.day d) = month d
+      \Conjunction day (month's.last.day d) = days.in'.month (year d) (month d).
 Proof.
   intro d.
   let proof facto := (refl (year &d)) \conj
@@ -3789,7 +3789,7 @@ Qed.
  *)
 (* Date.Law.last.month.decomposition *)
 Theorem decomposition
-  : forall (d : Date),
+  : \forall (d : Date),
       day.number (month's.last.day d) + 1
       = days.before.year (year d)
         + (days.before.month (year d) (month d) + days.in'.month (year d) (month d)).
@@ -3809,7 +3809,7 @@ Qed.
  * the days through the month.
  *)
 (* Date.Law.last.month.order *)
-Theorem order : forall (d : Date), day.number d <= day.number (month's.last.day d).
+Theorem order : \forall (d : Date), day.number d <= day.number (month's.last.day d).
 Proof.
   intro d.
   lemma raised : day.number d + 1 <= day.number (month's.last.day d) + 1.
@@ -3838,10 +3838,10 @@ Module year. (* Date.Law.last.year *)
 
 (* Date.Law.last.year.specification *)
 Theorem specification
-  : forall (d : Date),
+  : \forall (d : Date),
       year (year's.last.day d) = year d
-      /\ month (year's.last.day d) = Month.December
-      /\ day (year's.last.day d) = 31.
+      \Conjunction month (year's.last.day d) = Month.December
+      \Conjunction day (year's.last.day d) = 31.
 Proof.
   intro d.
   ipso ((refl (year &d)) \conj ((refl Month.December) \conj (refl 31))).
@@ -3852,7 +3852,7 @@ Qed.
  *)
 (* Date.Law.last.year.decomposition *)
 Theorem decomposition
-  : forall (d : Date),
+  : \forall (d : Date),
       day.number (year's.last.day d) + 1 = days.before.year (year d) + days.in'.year (year d).
 Proof.
   intro d.
@@ -3869,7 +3869,7 @@ Qed.
 
 (* The day's place in its year is at most the year's length. *)
 (* Date.Law.last.year.order *)
-Theorem order : forall (d : Date), day.number d <= day.number (year's.last.day d).
+Theorem order : \forall (d : Date), day.number d <= day.number (year's.last.day d).
 Proof.
   intro d.
   lemma raised : day.number d + 1 <= day.number (year's.last.day d) + 1.
@@ -3897,7 +3897,7 @@ Module days. (* Date.Law.addition.days *)
 
 (* Date.Law.addition.days.specification *)
 Theorem specification
-  : forall (x : Date) (k : Days), day.number (add.days x k) = day.number x + k.
+  : \forall (x : Date) (k : Days), day.number (add.days x k) = day.number x + k.
 Proof.
   intros x k.
   simpl add.days in |- *.
@@ -3905,7 +3905,7 @@ Proof.
 Qed.
 
 (* Date.Law.addition.days.identity *)
-Theorem identity : forall (x : Date), add.days x 0%nat0_fast = x.
+Theorem identity : \forall (x : Date), add.days x 0%nat0_fast = x.
 Proof.
   intro x.
   lemma facto : day.number (add.days x 0%nat0_fast) = day.number x.
@@ -3919,7 +3919,7 @@ Qed.
 
 (* Date.Law.addition.days.associativity *)
 Theorem associativity
-  : forall (x : Date) (k : Days) (l : Days), add.days (add.days x k) l = add.days x (k + l).
+  : \forall (x : Date) (k : Days) (l : Days), add.days (add.days x k) l = add.days x (k + l).
 Proof.
   intros x k l.
   lemma facto : day.number (add.days (add.days x k) l) = day.number (add.days x (k + l)).
@@ -3943,10 +3943,10 @@ Module months. (* Date.Law.addition.months *)
  *)
 (* Date.Law.addition.months.specification *)
 Theorem specification
-  : forall (d : Date) (k : Nat0.Fast),
+  : \forall (d : Date) (k : Nat0.Fast),
       month.number (add.months d k) = month.number d + k
-      /\ day (add.months d k)
-          = \min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))).
+      \Conjunction day (add.months d k)
+                    = \min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))).
 Proof.
   intros d k.
   lemma facto
@@ -3992,7 +3992,7 @@ Qed.
 
 (* Date.Law.addition.months.preservation *)
 Theorem preservation
-  : forall (d : Date) (k : Nat0.Fast),
+  : \forall (d : Date) (k : Nat0.Fast),
       (day d <= days.in'.month (year (add.months d k)) (month (add.months d k)))%nat_fast
       -> day (add.months d k) = day d.
 Proof.
@@ -4019,7 +4019,7 @@ Qed.
  * month's place, below 12, so every part comes back.
  *)
 (* Date.Law.addition.months.identity *)
-Theorem identity : forall (d : Date), add.months d 0%nat0_fast = d.
+Theorem identity : \forall (d : Date), add.months d 0%nat0_fast = d.
 Proof.
   intro d.
   match &d with | introduction y m n a end.
@@ -4039,9 +4039,9 @@ Proof.
     ipso (modus aequans &strict, &facto).
   }
   lemma unique
-    : forall (q : Nat0.Fast) (d : Nat.Fast) (r : Nat0.Fast),
+    : \forall (q : Nat0.Fast) (d : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive d)%nat0_fast
-        -> ((((q * d) + r) /. d = q)%nat0_fast) /\ ((((q * d) + r) %. d = r)%nat0_fast).
+        -> ((((q * d) + r) /. d = q)%nat0_fast) \Conjunction ((((q * d) + r) %. d = r)%nat0_fast).
   {
     intros q d r h.
     mutatis mutandis in &h.
@@ -4111,10 +4111,10 @@ Module years. (* Date.Law.addition.years *)
 
 (* Date.Law.addition.years.specification *)
 Theorem specification
-  : forall (d : Date) (k : Nat0.Fast),
+  : \forall (d : Date) (k : Nat0.Fast),
       (year (add.years d k) : Nat0.Fast) = year d + k
-      /\ month (add.years d k) = month d
-      /\ day (add.years d k) = \min (day d) (days.in'.month (year (add.years d k)) (month d)).
+      \Conjunction month (add.years d k) = month d
+      \Conjunction day (add.years d k) = \min (day d) (days.in'.month (year (add.years d k)) (month d)).
 Proof.
   intros d k.
   lemma facto : (Nat0.Fast.successor (years.before (year d) + k) : Nat0.Fast) = year d + k.
@@ -4140,7 +4140,7 @@ Qed.
 
 (* Date.Law.addition.years.preservation *)
 Theorem preservation
-  : forall (d : Date) (k : Nat0.Fast),
+  : \forall (d : Date) (k : Nat0.Fast),
       (day d <= days.in'.month (year (add.years d k)) (month d))%nat_fast
       -> day (add.years d k) = day d.
 Proof.
@@ -4162,7 +4162,7 @@ Proof.
 Qed.
 
 (* Date.Law.addition.years.identity *)
-Theorem identity : forall (d : Date), add.years d 0%nat0_fast = d.
+Theorem identity : \forall (d : Date), add.years d 0%nat0_fast = d.
 Proof.
   intro d.
   match &d with | introduction y m n a end.
@@ -4204,7 +4204,7 @@ Qed.
  *)
 (* Date.Law.addition.years.reduction *)
 Theorem reduction
-  : forall (d : Date) (k : Nat0.Fast), add.years d k = add.months d (k * Month.months.in'.year).
+  : \forall (d : Date) (k : Nat0.Fast), add.years d k = add.months d (k * Month.months.in'.year).
 Proof.
   intros d k.
   match &d with | introduction y m n a end.
@@ -4249,9 +4249,9 @@ Proof.
                 (&k * Month.months.in'.year).
   }
   lemma unique
-    : forall (q : Nat0.Fast) (w : Nat.Fast) (r : Nat0.Fast) (t : Nat0.Fast),
+    : \forall (q : Nat0.Fast) (w : Nat.Fast) (r : Nat0.Fast) (t : Nat0.Fast),
         ((q * w) + r = t)%nat0_fast -> (r < Nat0.Fast.Positive w)%nat0_fast
-        -> ((t /. w = q)%nat0_fast) /\ ((t %. w = r)%nat0_fast).
+        -> ((t /. w = q)%nat0_fast) \Conjunction ((t %. w = r)%nat0_fast).
   {
     intros q w r t sum bound.
     mutatis mutandis in &sum, &bound.
@@ -4324,7 +4324,7 @@ Module subtraction. (* Date.Law.subtraction *)
 Module inversion. (* Date.Law.subtraction.inversion *)
 
 (* Date.Law.subtraction.inversion.addition *)
-Theorem addition : forall (x : Date) (k : Days), sub.days (add.days x k) k = Some x.
+Theorem addition : \forall (x : Date) (k : Days), sub.days (add.days x k) k = Some x.
 Proof.
   intros x k.
   simpl sub.days in |- *.
@@ -4359,7 +4359,7 @@ End inversion. (* Date.Law.subtraction.inversion *)
  *)
 (* Date.Law.subtraction.specification *)
 Theorem specification
-  : forall (x : Date) (k : Days) (y : Date), sub.days x k = Some y <-> add.days y k = x.
+  : \forall (x : Date) (k : Days) (y : Date), sub.days x k = Some y \Biconditional add.days y k = x.
 Proof.
   intros x k y.
   divide et impera.
@@ -4396,7 +4396,7 @@ Proof.
 Qed.
 
 (* Date.Law.subtraction.failure *)
-Theorem failure : forall (x : Date) (k : Days), sub.days x k = None <-> day.number x < k.
+Theorem failure : \forall (x : Date) (k : Days), sub.days x k = None \Biconditional day.number x < k.
 Proof.
   intros x k.
   simpl sub.days in |- *.
@@ -4447,7 +4447,7 @@ End subtraction. (* Date.Law.subtraction *)
 Module succession. (* Date.Law.succession *)
 
 (* Date.Law.succession.specification *)
-Theorem specification : forall (x : Date), day.number (next.day x) = day.number x + 1.
+Theorem specification : \forall (x : Date), day.number (next.day x) = day.number x + 1.
 Proof.
   intro x.
   simpl next.day in |- *.
@@ -4455,7 +4455,7 @@ Proof.
 Qed.
 
 (* Date.Law.succession.inversion *)
-Theorem inversion : forall (x : Date) (y : Date), previous.day x = Some y <-> next.day y = x.
+Theorem inversion : \forall (x : Date) (y : Date), previous.day x = Some y \Biconditional next.day y = x.
 Proof.
   intros x y.
   simpl previous.day, next.day in |- *.
@@ -4467,7 +4467,7 @@ Qed.
  *)
 (* Date.Law.succession.origin *)
 Theorem origin
-  : forall (d : Date), previous.day d = None <-> (year d = 1 /\ d = year's.first.day d).
+  : \forall (d : Date), previous.day d = None \Biconditional (year d = 1 \Conjunction d = year's.first.day d).
 Proof.
   intro d.
   simpl previous.day in |- *.
@@ -4527,7 +4527,7 @@ Module difference. (* Date.Law.difference *)
 (* The days from [x] to [k] days later balance as [k] against none. *)
 (* Date.Law.difference.specification *)
 Theorem specification
-  : forall (x : Date) (k : Days), between.days x (add.days x k) = Bin.Signed.convert.from.nat0.fast k.
+  : \forall (x : Date) (k : Days), between.days x (add.days x k) = Bin.Signed.convert.from.nat0.fast k.
 Proof.
   intros x k.
   simpl between.days in |- *.
@@ -4549,7 +4549,7 @@ Module unix. (* Date.Law.unix *)
 
 (* Date.Law.unix.addition *)
 Theorem addition
-  : forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d + k)%b.
+  : \forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d + k)%b.
 Proof.
   intros d k.
   simpl convert.into.unix.day, between.days in |- *.
@@ -4571,7 +4571,7 @@ Qed.
  * which [Bin.Signed.convert.into.nat0.fast] keeps.
  *)
 (* Date.Law.unix.section *)
-Theorem section : forall (d : Date), convert.from.unix.day (convert.into.unix.day d) = Some d.
+Theorem section : \forall (d : Date), convert.from.unix.day (convert.into.unix.day d) = Some d.
 Proof.
   intro d.
   lemma shifted : (convert.into.unix.day d + day.number epoch.unix)%b = day.number d.
@@ -4602,7 +4602,7 @@ Qed.
  *)
 (* Date.Law.unix.specification *)
 Theorem specification
-  : forall (u : Bin.Signed) (d : Date), convert.from.unix.day u = Some d <-> convert.into.unix.day d = u.
+  : \forall (u : Bin.Signed) (d : Date), convert.from.unix.day u = Some d \Biconditional convert.into.unix.day d = u.
 Proof.
   intros u d.
   divide et impera.
@@ -4659,7 +4659,7 @@ Instance Date_comparable
 
 Instance Date_hash
   : Hash Date :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Date_ordered
   : Ordered LessThan :=

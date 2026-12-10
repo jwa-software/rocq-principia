@@ -31,7 +31,7 @@ Module Law. (* Stack.Law *)
 Module pushing. (* Stack.Law.pushing *)
 
 (* Stack.Law.pushing.retrieval *)
-Theorem retrieval : forall {A : Type} (a : A) (s : Stack A), top (push a s) = Some a.
+Theorem retrieval : \forall {A : \Universe} (a : A) (s : Stack A), top (push a s) = Some a.
 Proof.
   intros A a s.
   quod idem est.
@@ -44,7 +44,7 @@ Module popping. (* Stack.Law.popping *)
 Module inversion. (* Stack.Law.popping.inversion *)
 
 (* Stack.Law.popping.inversion.pushing *)
-Theorem pushing : forall {A : Type} (a : A) (s : Stack A), pop (push a s) = Some (a \product s).
+Theorem pushing : \forall {A : \Universe} (a : A) (s : Stack A), pop (push a s) = Some (a \product s).
 Proof.
   intros A a s.
   quod idem est.

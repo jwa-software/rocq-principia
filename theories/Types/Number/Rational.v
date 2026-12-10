@@ -36,9 +36,9 @@ Module Rational. (* Rational *)
  * every value and not only of what [make] returned.
  *)
 (* Rational.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction
-      : forall (n : Integer) (d : Nat),
+      : \forall (n : Integer) (d : Nat),
           Nat0.gcd.nat (Integer.abs n) d = Nat.One -> T.
 
 Abbreviation Rational := T.
@@ -159,7 +159,7 @@ Definition reciprocal := fun (x : Rational) .
   end.
 
 (* Rational.LessThan *)
-(* [Rational -> Rational -> Prop] *)
+(* [Rational -> Rational -> \Prop] *)
 Definition LessThan := fun (x : Rational) (y : Rational) .
   (numerator x * denominator y
     < numerator y * denominator x)%z.
@@ -168,7 +168,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : principia_rational_scope.
 
 (* Rational.LessThanOrEqualTo *)
-(* [Rational -> Rational -> Prop] *)
+(* [Rational -> Rational -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -194,8 +194,8 @@ Module hash. (* Rational.hash *)
  * in lowest terms, so equal values give the same bits.
  *)
 (* Rational.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Rational -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Rational) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Rational -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Rational) (s : S) .
   Nat.hash.absorb (denominator x) (Integer.hash.absorb (numerator x) s).
 
 End hash. (* Rational.hash *)
@@ -264,7 +264,7 @@ Module Law. (* Rational.Law *)
 
 (* Rational.Law.extensionality *)
 Theorem extensionality
-  : forall (x : Rational) (y : Rational),
+  : \forall (x : Rational) (y : Rational),
       numerator x = numerator y
       -> denominator x = denominator y
       -> x = y.
@@ -283,7 +283,7 @@ Qed.
 
 (* Rational.Law.irreducibility *)
 Theorem irreducibility
-  : forall (x : Rational),
+  : \forall (x : Rational),
       Nat0.gcd.nat (Integer.abs (numerator x)) (denominator x)
       = Nat.One.
 Proof.
@@ -298,7 +298,7 @@ Module making. (* Rational.Law.making *)
 
 (* Rational.Law.making.retraction *)
 Theorem retraction
-  : forall (x : Rational), make (numerator x) (denominator x) = x.
+  : \forall (x : Rational), make (numerator x) (denominator x) = x.
 Proof.
   intro x.
   match x with | n d h end.
@@ -363,7 +363,7 @@ Qed.
 
 (* Rational.Law.making.invariance *)
 Theorem invariance
-  : forall (n : Integer) (d : Nat) (k : Nat),
+  : \forall (n : Integer) (d : Nat) (k : Nat),
       make (k * n)%z (k * d)%n = make n d.
 Proof.
   intros n d k.
@@ -439,7 +439,7 @@ Qed.
 
 (* Rational.Law.making.proportionality *)
 Theorem proportionality
-  : forall (a : Integer) (b : Nat),
+  : \forall (a : Integer) (b : Nat),
       (numerator (make a b) * b)%z
       = (a * denominator (make a b))%z.
 Proof.
@@ -511,14 +511,14 @@ Qed.
 
 (* Rational.Law.making.characterisation *)
 Theorem characterisation
-  : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
+  : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       make a b = make c d
-      <-> (a * d)%z
+      \Biconditional (a * d)%z
         = (c * b)%z.
 Proof.
   intros a b c d.
 
-  lemma swap : forall (x : Integer) (y : Integer) (z : Integer),
+  lemma swap : \forall (x : Integer) (y : Integer) (z : Integer),
               (x * y * z)%z
               = (x * z * y)%z.
   {
@@ -540,12 +540,12 @@ Proof.
   match (make c d) with | r s I2 end |- E2.
   simpl numerator, denominator in P1, P2.
 
-  lemma nzq : ~ (Integer.Positive q = Integer.Zero).
+  lemma nzq : \neg (Integer.Positive q = Integer.Zero).
   {
     quod est absurdum.
   }
 
-  lemma nzs : ~ (Integer.Positive s = Integer.Zero).
+  lemma nzs : \neg (Integer.Positive s = Integer.Zero).
   {
     quod est absurdum.
   }
@@ -592,7 +592,7 @@ Proof.
 
   - intro e.
 
-    lemma nzbd : ~ ((b * d)%z
+    lemma nzbd : \neg ((b * d)%z
             = Integer.Zero).
     {
       quod est absurdum.
@@ -704,7 +704,7 @@ Qed.
 
 (* Rational.Law.making.annihilation *)
 Theorem annihilation
-  : forall (b : Nat), make Integer.Zero b = Zero.
+  : \forall (b : Nat), make Integer.Zero b = Zero.
 Proof.
   intro b.
 
@@ -734,7 +734,7 @@ Module addition. (* Rational.Law.making.addition *)
 
 (* Rational.Law.making.addition.homomorphism *)
 Theorem homomorphism
-  : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
+  : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       (make a b) + (make c d)
       = make (a * d + c * b)%z
             (b * d)%n.
@@ -810,7 +810,7 @@ Module multiplication. (* Rational.Law.making.multiplication *)
 
 (* Rational.Law.making.multiplication.homomorphism *)
 Theorem homomorphism
-  : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
+  : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
     (make a b) * (make c d) = make (a * c)%z (b * d)%n.
 Proof.
   intros a b c d.
@@ -855,7 +855,7 @@ Module negation. (* Rational.Law.making.negation *)
 
 (* Rational.Law.making.negation.homomorphism *)
 Theorem homomorphism
-  : forall (a : Integer) (b : Nat),
+  : \forall (a : Integer) (b : Nat),
       negate (make a b) = make (Integer.negate a) b.
 Proof.
   intros a b.
@@ -890,9 +890,9 @@ Module strict. (* Rational.Law.making.order.strict *)
 
 (* Rational.Law.making.order.strict.characterisation *)
 Theorem characterisation
-  : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
+  : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       LessThan (make a b) (make c d)
-      <-> Integer.LessThan (a * d)%z (c * b)%z.
+      \Biconditional Integer.LessThan (a * d)%z (c * b)%z.
 Proof.
   intros a b c d.
   let proof P1 := making.proportionality a b.
@@ -903,9 +903,9 @@ Proof.
   let r := numerator   (make &c &d) in *.
   let s := denominator (make &c &d) in *.
 
-  lemma scaling : forall (m : Integer) (n : Integer) (k : Nat),
+  lemma scaling : \forall (m : Integer) (n : Integer) (k : Nat),
               (m < n)%z
-              <-> (m * k
+              \Biconditional (m * k
                   < n * k)%z.
   {
     intros m n k.
@@ -1003,9 +1003,9 @@ End making. (* Rational.Law.making *)
 
 (* Rational.Law.characterisation *)
 Theorem characterisation
-  : forall (x : Rational) (y : Rational),
+  : \forall (x : Rational) (y : Rational),
       x = y
-      <-> (numerator x * denominator y)%z
+      \Biconditional (numerator x * denominator y)%z
         = (numerator y * denominator x)%z.
 Proof.
   intros x y.
@@ -1021,12 +1021,12 @@ Module addition. (* Rational.Law.addition *)
 
 (* Rational.Law.addition.associativity *)
 Theorem associativity
-  : forall (x : Rational) (y : Rational) (z : Rational),
+  : \forall (x : Rational) (y : Rational) (z : Rational),
       (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
 
-  lemma general : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat) (e : Integer) (f : Nat),
+  lemma general : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat) (e : Integer) (f : Nat),
               ((make a b) + (make c d)) + (make e f)
             = (make a b) + ((make c d) + (make e f)).
   {
@@ -1091,7 +1091,7 @@ Qed.
 
 (* Rational.Law.addition.commutativity *)
 Theorem commutativity
-  : forall (x : Rational) (y : Rational), x + y = y + x.
+  : \forall (x : Rational) (y : Rational), x + y = y + x.
 Proof.
   intros x y.
   simpl add in |- *.
@@ -1105,7 +1105,7 @@ Qed.
 Module left. (* Rational.Law.addition.left *)
 
 (* Rational.Law.addition.left.identity *)
-Theorem identity : forall (x : Rational), Zero + x = x.
+Theorem identity : \forall (x : Rational), Zero + x = x.
 Proof.
   intro x.
   simpl add in |- *.
@@ -1125,11 +1125,11 @@ Proof.
 Qed.
 
 (* Rational.Law.addition.left.inverse *)
-Theorem inverse : forall (x : Rational), (negate x) + x = Zero.
+Theorem inverse : \forall (x : Rational), (negate x) + x = Zero.
 Proof.
   intro x.
 
-  lemma general : forall (a : Integer) (b : Nat), (negate (make a b)) + (make a b) = Zero.
+  lemma general : \forall (a : Integer) (b : Nat), (negate (make a b)) + (make a b) = Zero.
   {
     intros a b.
     leibniz (making.negation.homomorphism a b) in |- *.
@@ -1146,7 +1146,7 @@ Qed.
 
 (* Rational.Law.addition.left.cancellation *)
 Theorem cancellation
-  : forall (k : Rational) (m : Rational) (n : Rational),
+  : \forall (k : Rational) (m : Rational) (n : Rational),
       k + m = k + n -> m = n.
 Proof.
   intros k m n e.
@@ -1171,7 +1171,7 @@ End left. (* Rational.Law.addition.left *)
 Module right. (* Rational.Law.addition.right *)
 
 (* Rational.Law.addition.right.identity *)
-Theorem identity : forall (x : Rational), x + Zero = x.
+Theorem identity : \forall (x : Rational), x + Zero = x.
 Proof.
   intro x.
   simpl add in |- *.
@@ -1190,11 +1190,11 @@ Proof.
 Qed.
 
 (* Rational.Law.addition.right.inverse *)
-Theorem inverse : forall (x : Rational), x + (negate x) = Zero.
+Theorem inverse : \forall (x : Rational), x + (negate x) = Zero.
 Proof.
   intro x.
 
-  lemma general : forall (a : Integer) (b : Nat),
+  lemma general : \forall (a : Integer) (b : Nat),
               add (make a b) (negate (make a b)) = Zero.
   {
     intros a b.
@@ -1214,7 +1214,7 @@ Qed.
 
 (* Rational.Law.addition.right.cancellation *)
 Theorem cancellation
-  : forall (k : Rational) (m : Rational) (n : Rational),
+  : \forall (k : Rational) (m : Rational) (n : Rational),
       add m k = add n k -> m = n.
 Proof.
   intros k m n e.
@@ -1238,7 +1238,7 @@ End right. (* Rational.Law.addition.right *)
 
 (* Rational.Law.addition.identity *)
 Theorem identity
-  : forall (x : Rational), (Zero + x = x) /\ (x + Zero = x).
+  : \forall (x : Rational), (Zero + x = x) \Conjunction (x + Zero = x).
 Proof.
   intro x.
   divide et impera.
@@ -1248,8 +1248,8 @@ Qed.
 
 (* Rational.Law.addition.inverse *)
 Theorem inverse
-  : forall (x : Rational),
-      ((negate x) + x = Zero) /\ (x + (negate x) = Zero).
+  : \forall (x : Rational),
+      ((negate x) + x = Zero) \Conjunction (x + (negate x) = Zero).
 Proof.
   intro x.
   divide et impera.
@@ -1259,8 +1259,8 @@ Qed.
 
 (* Rational.Law.addition.cancellativity *)
 Theorem cancellativity
-  : forall (m : Rational) (n : Rational) (k : Rational),
-      (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
+  : \forall (m : Rational) (n : Rational) (k : Rational),
+      (m + n = m + k -> n = k) \Conjunction (m + n = k + n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -1272,7 +1272,7 @@ Module inversion. (* Rational.Law.addition.inversion *)
 
 (* Rational.Law.addition.inversion.subtraction *)
 Theorem subtraction
-  : forall (x : Rational) (y : Rational), (x - y) + y = x.
+  : \forall (x : Rational) (y : Rational), (x - y) + y = x.
 Proof.
   intros x y.
   let proof s
@@ -1292,7 +1292,7 @@ Module strict. (* Rational.Law.addition.order.strict *)
 
 (* Rational.Law.addition.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (z : Rational) (x : Rational) (y : Rational),
+  : \forall (z : Rational) (x : Rational) (y : Rational),
       x < y -> z + x < z + y.
 Proof.
   intros z x y h.
@@ -1378,7 +1378,7 @@ Module subtraction. (* Rational.Law.subtraction *)
 
 (* Rational.Law.subtraction.specification *)
 Theorem specification
-  : forall (x : Rational) (y : Rational), x - y = x + (negate y).
+  : \forall (x : Rational) (y : Rational), x - y = x + (negate y).
 Proof.
   intros x y.
   quod idem est.
@@ -1388,7 +1388,7 @@ Module inversion. (* Rational.Law.subtraction.inversion *)
 
 (* Rational.Law.subtraction.inversion.addition *)
 Theorem addition
-  : forall (x : Rational) (y : Rational), (x + y) - y = x.
+  : \forall (x : Rational) (y : Rational), (x + y) - y = x.
 Proof.
   intros x y.
   leibniz (subtraction.specification (&x + &y) &y) in |- *.
@@ -1406,7 +1406,7 @@ Module right. (* Rational.Law.subtraction.right *)
  * [addition.inversion] instead needs no fact about [negate Zero].
  *)
 (* Rational.Law.subtraction.right.identity *)
-Theorem identity : forall (x : Rational), x - Zero = x.
+Theorem identity : \forall (x : Rational), x - Zero = x.
 Proof.
   intros x.
   leibniz <- (addition.right.identity (&x - Zero)) in |- *.
@@ -1417,7 +1417,7 @@ End right. (* Rational.Law.subtraction.right *)
 
 (* [b - a] and [a - b] sum to [Zero], so [a - b] is the inverse of [b - a]. *)
 (* Rational.Law.subtraction.anticommutativity *)
-Theorem anticommutativity : forall (a : Rational) (b : Rational), negate (b - a) = a - b.
+Theorem anticommutativity : \forall (a : Rational) (b : Rational), negate (b - a) = a - b.
 Proof.
   intros a b.
   lemma sum : (&b - &a) + (&a - &b) = Zero.
@@ -1444,7 +1444,7 @@ Module multiplication. (* Rational.Law.multiplication *)
 
 (* Rational.Law.multiplication.commutativity *)
 Theorem commutativity
-  : forall (x : Rational) (y : Rational), x * y = y * x.
+  : \forall (x : Rational) (y : Rational), x * y = y * x.
 Proof.
   intros x y.
   simpl mul in |- *.
@@ -1455,12 +1455,12 @@ Qed.
 
 (* Rational.Law.multiplication.associativity *)
 Theorem associativity
-  : forall (x : Rational) (y : Rational) (z : Rational),
+  : \forall (x : Rational) (y : Rational) (z : Rational),
       (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
 
-  lemma general : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat) (e : Integer) (f : Nat),
+  lemma general : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat) (e : Integer) (f : Nat),
               ((make a b) * (make c d)) * (make e f)
             = (make a b) * ((make c d) * (make e f)).
   {
@@ -1489,7 +1489,7 @@ Qed.
 Module left. (* Rational.Law.multiplication.left *)
 
 (* Rational.Law.multiplication.left.identity *)
-Theorem identity : forall (x : Rational), mul One x = x.
+Theorem identity : \forall (x : Rational), mul One x = x.
 Proof.
   intro x.
   simpl mul in |- *.
@@ -1503,7 +1503,7 @@ Proof.
 Qed.
 
 (* Rational.Law.multiplication.left.annihilation *)
-Theorem annihilation : forall (x : Rational), Zero * x = Zero.
+Theorem annihilation : \forall (x : Rational), Zero * x = Zero.
 Proof.
   intro x.
   simpl mul in |- *.
@@ -1522,12 +1522,12 @@ Module over. (* Rational.Law.multiplication.left.distributivity.over *)
 
 (* Rational.Law.multiplication.left.distributivity.over.addition *)
 Theorem addition
-  : forall (x : Rational) (y : Rational) (z : Rational),
+  : \forall (x : Rational) (y : Rational) (z : Rational),
       x * (y + z) = (x * y) + (x * z).
 Proof.
   intros x y z.
 
-  lemma general : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat)
+  lemma general : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat)
                     (e : Integer) (f : Nat),
               (make a b) * ((make c d) + (make e f))
             = ((make a b) * (make c d)) + ((make a b) * (make e f)).
@@ -1615,7 +1615,7 @@ Module strict. (* Rational.Law.multiplication.left.order.strict *)
 
 (* Rational.Law.multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (z : Rational) (x : Rational) (y : Rational),
+  : \forall (z : Rational) (x : Rational) (y : Rational),
       Zero < z -> x < y -> z * x < z * y.
 Proof.
   intros z x y positive h.
@@ -1688,7 +1688,7 @@ End left. (* Rational.Law.multiplication.left *)
 Module right. (* Rational.Law.multiplication.right *)
 
 (* Rational.Law.multiplication.right.identity *)
-Theorem identity : forall (x : Rational), x * One = x.
+Theorem identity : \forall (x : Rational), x * One = x.
 Proof.
   intro x.
   leibniz (multiplication.commutativity x One) in |- *.
@@ -1696,7 +1696,7 @@ Proof.
 Qed.
 
 (* Rational.Law.multiplication.right.annihilation *)
-Theorem annihilation : forall (x : Rational), x * Zero = Zero.
+Theorem annihilation : \forall (x : Rational), x * Zero = Zero.
 Proof.
   intro x.
   leibniz (multiplication.commutativity x Zero) in |- *.
@@ -1709,7 +1709,7 @@ Module over. (* Rational.Law.multiplication.right.distributivity.over *)
 
 (* Rational.Law.multiplication.right.distributivity.over.addition *)
 Theorem addition
-  : forall (x : Rational) (y : Rational) (z : Rational),
+  : \forall (x : Rational) (y : Rational) (z : Rational),
       (y + z) * x = (y * x) + (z * x).
 Proof.
   intros x y z.
@@ -1728,7 +1728,7 @@ End right. (* Rational.Law.multiplication.right *)
 
 (* Rational.Law.multiplication.identity *)
 Theorem identity
-  : forall (x : Rational), (One * x = x) /\ (x * One = x).
+  : \forall (x : Rational), (One * x = x) \Conjunction (x * One = x).
 Proof.
   intro x.
   divide et impera.
@@ -1742,9 +1742,9 @@ Module over. (* Rational.Law.multiplication.distributivity.over *)
 
 (* Rational.Law.multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (x : Rational) (y : Rational) (z : Rational),
+  : \forall (x : Rational) (y : Rational) (z : Rational),
       (x * (y + z) = (x * y) + (x * z))
-    /\ ((y + z) * x = (y * x) + (z * x)).
+    \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1762,7 +1762,7 @@ Module inverse. (* Rational.Law.inverse *)
 
 (* Rational.Law.inverse.specification *)
 Theorem specification
-  : forall (x : Rational) (y : Rational),
+  : \forall (x : Rational) (y : Rational),
       inverse x = Some y -> x * y = One.
 Proof.
   intros x y e.
@@ -1860,7 +1860,7 @@ Qed.
  *)
 (* Rational.Law.inverse.definedness *)
 Theorem definedness
-  : forall (x : Rational), inverse x = None <-> x = Zero.
+  : \forall (x : Rational), inverse x = None \Biconditional x = Zero.
 Proof.
   intros x.
   divide et impera.
@@ -1884,7 +1884,7 @@ Module reciprocal. (* Rational.Law.reciprocal *)
 
 (* Rational.Law.reciprocal.inversion *)
 Theorem inversion
-  : forall (x : Rational), ~ (x = Zero) -> x * reciprocal x = One.
+  : \forall (x : Rational), \neg (x = Zero) -> x * reciprocal x = One.
 Proof.
   intros x n.
   simpl reciprocal in |- *.
@@ -1898,7 +1898,7 @@ End reciprocal. (* Rational.Law.reciprocal *)
 
 (* The zero of [Rational] is not its one: their numerators differ. *)
 (* Rational.Law.nontriviality *)
-Theorem nontriviality : ~ (Zero = One).
+Theorem nontriviality : \neg (Zero = One).
 Proof.
   intros e.
   congru numerator, e |- f.
@@ -1911,7 +1911,7 @@ Module strict. (* Rational.Law.order.strict *)
 
 (* Rational.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall (x : Rational) (y : Rational) (z : Rational),
+  : \forall (x : Rational) (y : Rational) (z : Rational),
       x < y -> y < z -> x < z.
 Proof.
   intros x y z H1 H2.
@@ -2008,7 +2008,7 @@ Proof.
 Qed.
 
 (* Rational.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Rational), ~ (x < x).
+Theorem irreflexivity : \forall (x : Rational), \neg (x < x).
 Proof.
   intro x.
   simpl ( _ < _ ) in |- *.
@@ -2017,7 +2017,7 @@ Qed.
 
 (* Rational.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (x : Rational) (y : Rational), less_than x y = true <-> x < y.
+  : \forall (x : Rational) (y : Rational), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   simpl less_than, ( _ < _ ) in |- *.
@@ -2026,7 +2026,7 @@ Qed.
 
 (* Rational.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x : Rational) (y : Rational), (x < y) \/ (x = y) \/ (y < x).
+  : \forall (x : Rational) (y : Rational), (x < y) \Disjunction (x = y) \Disjunction (y < x).
 Proof.
   intros x y.
   let proof t
@@ -2049,7 +2049,7 @@ Module strict. (* Rational.Law.order.negation.strict *)
  * [negate y < negate x].
  *)
 (* Rational.Law.order.negation.strict.reversal *)
-Theorem reversal : forall (x : Rational) (y : Rational), x < y -> negate y < negate x.
+Theorem reversal : \forall (x : Rational) (y : Rational), x < y -> negate y < negate x.
 Proof.
   intros x y h.
   let proof g := addition.order.strict.monotonicity (negate &x + negate &y) &x &y &h.
@@ -2076,7 +2076,7 @@ Module left. (* Rational.Law.order.subtraction.left *)
 
 (* Rational.Law.order.subtraction.left.monotonicity *)
 Theorem monotonicity
-  : forall (x : Rational) (y : Rational) (z : Rational), x < y -> x - z < y - z.
+  : \forall (x : Rational) (y : Rational) (z : Rational), x < y -> x - z < y - z.
 Proof.
   intros x y z h.
   let proof g := addition.order.strict.monotonicity (negate &z) &x &y &h.
@@ -2095,7 +2095,7 @@ Module right. (* Rational.Law.order.subtraction.right *)
 
 (* Rational.Law.order.subtraction.right.antitonicity *)
 Theorem antitonicity
-  : forall (x : Rational) (y : Rational) (z : Rational), x < y -> z - y < z - x.
+  : \forall (x : Rational) (y : Rational) (z : Rational), x < y -> z - y < z - x.
 Proof.
   intros x y z h.
   let proof g
@@ -2107,7 +2107,7 @@ Qed.
 End right. (* Rational.Law.order.subtraction.right *)
 
 (* Rational.Law.order.subtraction.positivity *)
-Theorem positivity : forall (a : Rational) (b : Rational), a < b <-> Zero < b - a.
+Theorem positivity : \forall (a : Rational) (b : Rational), a < b \Biconditional Zero < b - a.
 Proof.
   intros a b.
   leibniz (subtraction.specification &b &a) in |- *.
@@ -2136,7 +2136,7 @@ Module equality. (* Rational.Law.equality *)
 
 (* Rational.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : Rational) (y : Rational), equal_to x y = true <-> x = y.
+  : \forall (x : Rational) (y : Rational), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   simpl equal_to in |- *.
@@ -2155,7 +2155,7 @@ End equality. (* Rational.Law.equality *)
 Module magnitude. (* Rational.Law.magnitude *)
 
 (* Rational.Law.magnitude.identity *)
-Theorem identity : forall (c : Rational), Zero <= c -> abs c = c.
+Theorem identity : \forall (c : Rational), Zero <= c -> abs c = c.
 Proof.
   intros c h.
   simpl abs in |- *.
@@ -2172,7 +2172,7 @@ Proof.
 Qed.
 
 (* Rational.Law.magnitude.nonnegativity *)
-Theorem nonnegativity : forall (w : Rational), Zero <= abs w.
+Theorem nonnegativity : \forall (w : Rational), Zero <= abs w.
 Proof.
   intro w.
   simpl abs in |- *.
@@ -2202,7 +2202,7 @@ Module negation. (* Rational.Law.negation *)
  * [addition.left.cancellation].
  *)
 (* Rational.Law.negation.magnitude *)
-Theorem magnitude : forall (w : Rational), abs (negate w) = abs w.
+Theorem magnitude : \forall (w : Rational), abs (negate w) = abs w.
 Proof.
   intro w.
   lemma involution : negate (negate &w) = &w.
@@ -2245,7 +2245,7 @@ Module embedding. (* Rational.Law.embedding *)
 
 (* Rational.Law.embedding.injectivity *)
 Theorem injectivity
-  : forall {m : Integer} {n : Integer},
+  : \forall {m : Integer} {n : Integer},
       convert.from.integer m = convert.from.integer n -> m = n.
 Proof.
   intros m n e.
@@ -2261,7 +2261,7 @@ Qed.
 
 (* Rational.Law.embedding.addition *)
 Theorem addition
-  : forall (m : Integer) (n : Integer),
+  : \forall (m : Integer) (n : Integer),
       convert.from.integer (m + n)%z
     = (convert.from.integer m) + (convert.from.integer n).
 Proof.
@@ -2286,7 +2286,7 @@ Qed.
 
 (* Rational.Law.embedding.multiplication *)
 Theorem multiplication
-  : forall (m : Integer) (n : Integer),
+  : \forall (m : Integer) (n : Integer),
       convert.from.integer (m * n)%z
     = (convert.from.integer m) * (convert.from.integer n).
 Proof.
@@ -2302,9 +2302,9 @@ Qed.
 
 (* Rational.Law.embedding.order *)
 Theorem order
-  : forall (m : Integer) (n : Integer),
+  : \forall (m : Integer) (n : Integer),
       Integer.LessThan m n
-      <-> LessThan (convert.from.integer m) (convert.from.integer n).
+      \Biconditional LessThan (convert.from.integer m) (convert.from.integer n).
 Proof.
   intros m n.
   simpl convert.from.integer in |- *.
@@ -2319,7 +2319,7 @@ Qed.
  *)
 (* Rational.Law.embedding.introduction *)
 Lemma introduction
-  : forall (n : Integer),
+  : \forall (n : Integer),
       convert.from.integer n
       = Rational.introduction n Nat.One
           (Nat0.Law.gcd.nat.right.annihilation (Integer.abs n)).
@@ -2340,7 +2340,7 @@ Module integer. (* Rational.Law.narrowing.integer *)
 
 (* Rational.Law.narrowing.integer.retraction *)
 Theorem retraction
-  : forall (n : Integer), convert.into.integer (convert.from.integer n) = Some n.
+  : \forall (n : Integer), convert.into.integer (convert.from.integer n) = Some n.
 Proof.
   intro n.
   leibniz (embedding.introduction n) in |- *.
@@ -2349,8 +2349,8 @@ Qed.
 
 (* Rational.Law.narrowing.integer.specification *)
 Theorem specification
-  : forall (x : Rational) (n : Integer),
-      convert.into.integer x = Some n <-> x = convert.from.integer n.
+  : \forall (x : Rational) (n : Integer),
+      convert.into.integer x = Some n \Biconditional x = convert.from.integer n.
 Proof.
   intros x n.
   divide et impera.
@@ -2375,7 +2375,7 @@ Qed.
 
 (* Rational.Law.narrowing.integer.failure *)
 Theorem failure
-  : forall (x : Rational), convert.into.integer x = None <-> ~ (denominator x = Nat.One).
+  : \forall (x : Rational), convert.into.integer x = None \Biconditional \neg (denominator x = Nat.One).
 Proof.
   intro x.
   match x with | m d h end.
@@ -2394,7 +2394,7 @@ Module nat0. (* Rational.Law.narrowing.nat0 *)
 
 (* Rational.Law.narrowing.nat0.retraction *)
 Theorem retraction
-  : forall (n : Nat0), convert.into.nat0 (convert.from.integer n) = Some n.
+  : \forall (n : Nat0), convert.into.nat0 (convert.from.integer n) = Some n.
 Proof.
   intro n.
   simpl convert.into.nat0 in |- *.
@@ -2405,8 +2405,8 @@ Qed.
 
 (* Rational.Law.narrowing.nat0.specification *)
 Theorem specification
-  : forall (x : Rational) (n : Nat0),
-      convert.into.nat0 x = Some n <-> x = convert.from.integer n.
+  : \forall (x : Rational) (n : Nat0),
+      convert.into.nat0 x = Some n \Biconditional x = convert.from.integer n.
 Proof.
   intros x n.
   divide et impera.
@@ -2424,9 +2424,9 @@ Qed.
 
 (* Rational.Law.narrowing.nat0.failure *)
 Theorem failure
-  : forall (x : Rational),
+  : \forall (x : Rational),
       convert.into.nat0 x = None
-      <-> ~ (denominator x = Nat.One) \/ (numerator x < Integer.Zero)%z.
+      \Biconditional \neg (denominator x = Nat.One) \Disjunction (numerator x < Integer.Zero)%z.
 Proof.
   intro x.
   simpl convert.into.nat0 in |- *.
@@ -2459,7 +2459,7 @@ Module nat. (* Rational.Law.narrowing.nat *)
 
 (* Rational.Law.narrowing.nat.retraction *)
 Theorem retraction
-  : forall (p : Nat), convert.into.nat (convert.from.integer p) = Some p.
+  : \forall (p : Nat), convert.into.nat (convert.from.integer p) = Some p.
 Proof.
   intro p.
   simpl convert.into.nat in |- *.
@@ -2470,8 +2470,8 @@ Qed.
 
 (* Rational.Law.narrowing.nat.specification *)
 Theorem specification
-  : forall (x : Rational) (p : Nat),
-      convert.into.nat x = Some p <-> x = convert.from.integer p.
+  : \forall (x : Rational) (p : Nat),
+      convert.into.nat x = Some p \Biconditional x = convert.from.integer p.
 Proof.
   intros x p.
   divide et impera.
@@ -2492,9 +2492,9 @@ Qed.
 
 (* Rational.Law.narrowing.nat.failure *)
 Theorem failure
-  : forall (x : Rational),
+  : \forall (x : Rational),
       convert.into.nat x = None
-      <-> ~ (denominator x = Nat.One) \/ (numerator x <= Integer.Zero)%z.
+      \Biconditional \neg (denominator x = Nat.One) \Disjunction (numerator x <= Integer.Zero)%z.
 Proof.
   intro x.
   simpl convert.into.nat in |- *.
@@ -2552,7 +2552,7 @@ Instance Rational_comparable
 
 Instance Rational_hash
   : Hash Rational :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Rational.hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.hash.absorb |}.
 
 Instance Rational_ordered
   : Ordered (<)%q :=

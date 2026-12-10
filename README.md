@@ -131,6 +131,7 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 - [Usage](docs/usage.md): the library in a project of your own.
 - [Layout](docs/layout.md): the layers and what each depends on.
+- [Style](docs/style.md): why the code writes `\Conjunction` and `\forall` for `/\` and `forall`, and how an editor shows them as symbols.
 - [The tactic language](docs/tactic.md): the tactics that take the place of Rocq's own.
 - [Algebra](docs/algebra.md): the algebraic classes, `Magma`, `Monoid`, `Ring`, etc.
 - [Relations](docs/relations.md): the properties of a relation, well-founded relations, and from there the orders and the lattices.
@@ -146,4 +147,4 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*

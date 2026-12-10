@@ -30,7 +30,7 @@ From Principia Require Import Types.Typeclass.Ordered.
 Module Type Width. (* Word.Width *)
 
 (* Word.Width.T *)
-Parameter Inline T : Type.
+Parameter Inline T : \Universe.
 
 (* The number of bits, after which a rotation comes back. *)
 (* Word.Width.bits *)
@@ -152,42 +152,42 @@ Module bytes. (* Word.Width.Law.conversion.bytes *)
 
 (* Word.Width.Law.conversion.bytes.section *)
 Parameter section
-  : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
+  : \forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 
 (* [Zero] is a zero byte in every place of a word, so it has as many as
  * [x], whichever word [x] is.
  *)
 (* Word.Width.Law.conversion.bytes.zero *)
 Parameter zero
-  : forall (e : Endian) (x : T),
+  : \forall (e : Endian) (x : T),
       convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.not *)
 Parameter not
-  : forall (e : Endian) (x : T),
+  : \forall (e : Endian) (x : T),
       convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.and *)
 Parameter and
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
 
 (* Word.Width.Law.conversion.bytes.or *)
 Parameter or
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
 
 (* Word.Width.Law.conversion.bytes.xor *)
 Parameter xor
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
 
 (* Word.Width.Law.conversion.bytes.equality *)
 Parameter equality
-  : forall (x : T) (y : T),
+  : \forall (x : T) (y : T),
       equal_to x y
       = List.equal_to Byte.equal_to
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
@@ -200,16 +200,16 @@ Module fast. (* Word.Width.Law.conversion.nat0.fast *)
 
 (* Word.Width.Law.conversion.nat0.fast.boundedness *)
 Parameter boundedness
-  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 
 (* Word.Width.Law.conversion.nat0.fast.reduction *)
 Parameter reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 
 (* Word.Width.Law.conversion.nat0.fast.section *)
 Parameter section
-  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 
 (* Word.Width.Law.conversion.nat0.fast.zero *)
 Parameter zero : convert.into.nat0.fast Zero = 0%nat0_fast.
@@ -217,25 +217,25 @@ Parameter zero : convert.into.nat0.fast Zero = 0%nat0_fast.
 (* [10] is two in binary digits. *)
 (* Word.Width.Law.conversion.nat0.fast.doubling *)
 Parameter doubling
-  : forall (x : T),
+  : \forall (x : T),
       (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
 
 (* Word.Width.Law.conversion.nat0.fast.halving *)
 Parameter halving
-  : forall (x : T),
+  : \forall (x : T),
       convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
 
 Module highest. (* Word.Width.Law.conversion.nat0.fast.highest *)
 
 (* Word.Width.Law.conversion.nat0.fast.highest.clear *)
 Parameter clear
-  : forall (x : T),
+  : \forall (x : T),
       bit.highest x = Bit.Zero ->
       (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
 
 (* Word.Width.Law.conversion.nat0.fast.highest.set *)
 Parameter set
-  : forall (x : T),
+  : \forall (x : T),
       bit.highest x = Bit.One ->
       (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
 
@@ -245,7 +245,7 @@ Module halving. (* Word.Width.Law.conversion.nat0.fast.halving *)
 
 (* Word.Width.Law.conversion.nat0.fast.halving.signed *)
 Parameter signed
-  : forall (x : T),
+  : \forall (x : T),
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           + Bit.convert.into.nat0.fast (bit.highest x)
@@ -266,7 +266,7 @@ Module left. (* Word.Width.Law.rotation.left *)
 Module once. (* Word.Width.Law.rotation.left.once *)
 
 (* Word.Width.Law.rotation.left.once.inverse *)
-Parameter inverse : forall (x : T), rotate.right.once (rotate.left.once x) = x.
+Parameter inverse : \forall (x : T), rotate.right.once (rotate.left.once x) = x.
 
 End once. (* Word.Width.Law.rotation.left.once *)
 
@@ -277,7 +277,7 @@ Module right. (* Word.Width.Law.rotation.right *)
 Module once. (* Word.Width.Law.rotation.right.once *)
 
 (* Word.Width.Law.rotation.right.once.inverse *)
-Parameter inverse : forall (x : T), rotate.left.once (rotate.right.once x) = x.
+Parameter inverse : \forall (x : T), rotate.left.once (rotate.right.once x) = x.
 
 End once. (* Word.Width.Law.rotation.right.once *)
 
@@ -529,7 +529,7 @@ Module bytes. (* Word.Model.Law.conversion.bytes *)
  *)
 (* Word.Model.Law.conversion.bytes.section *)
 Theorem section
-  : forall (e : Endian) (x : W.T), W.convert.from.bytes e (W.convert.into.bytes e x) = Some x.
+  : \forall (e : Endian) (x : W.T), W.convert.from.bytes e (W.convert.into.bytes e x) = Some x.
 Proof.
   intros e x.
   ipso (W.Law.conversion.bytes.section &e &x).
@@ -538,7 +538,7 @@ Qed.
 (* Two words laid out alike are one word. *)
 (* Word.Model.Law.conversion.bytes.injectivity *)
 Theorem injectivity
-  : forall (e : Endian) (x : W.T) (y : W.T),
+  : \forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e x = W.convert.into.bytes e y -> x = y.
 Proof.
   intros e x y h.
@@ -551,7 +551,7 @@ Qed.
 
 (* Word.Model.Law.conversion.bytes.zero *)
 Theorem zero
-  : forall (e : Endian) (x : W.T),
+  : \forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
       = \map (fun (b : Byte) . Byte.Zero) (W.convert.into.bytes e x).
 Proof.
@@ -561,7 +561,7 @@ Qed.
 
 (* Word.Model.Law.conversion.bytes.not *)
 Theorem not
-  : forall (e : Endian) (x : W.T),
+  : \forall (e : Endian) (x : W.T),
       W.convert.into.bytes e (~. x) = \map Byte.not (W.convert.into.bytes e x).
 Proof.
   intros e x.
@@ -570,7 +570,7 @@ Qed.
 
 (* Word.Model.Law.conversion.bytes.and *)
 Theorem and
-  : forall (e : Endian) (x : W.T) (y : W.T),
+  : \forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x && y)
       = List.zip.with' Byte.and (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
@@ -580,7 +580,7 @@ Qed.
 
 (* Word.Model.Law.conversion.bytes.or *)
 Theorem or
-  : forall (e : Endian) (x : W.T) (y : W.T),
+  : \forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x || y)
       = List.zip.with' Byte.or (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
@@ -590,7 +590,7 @@ Qed.
 
 (* Word.Model.Law.conversion.bytes.xor *)
 Theorem xor
-  : forall (e : Endian) (x : W.T) (y : W.T),
+  : \forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x ^^ y)
       = List.zip.with' Byte.xor (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
@@ -600,7 +600,7 @@ Qed.
 
 (* Word.Model.Law.conversion.bytes.equality *)
 Theorem equality
-  : forall (x : W.T) (y : W.T),
+  : \forall (x : W.T) (y : W.T),
       W.equal_to x y
       = List.equal_to Byte.equal_to
           (W.convert.into.bytes Endian.Big x) (W.convert.into.bytes Endian.Big y).
@@ -618,7 +618,7 @@ Module fast. (* Word.Model.Law.conversion.nat0.fast *)
 (* The number a word is read as is below the number of its values. *)
 (* Word.Model.Law.conversion.nat0.fast.boundedness *)
 Theorem boundedness
-  : forall (x : W.T),
+  : \forall (x : W.T),
       (W.convert.into.nat0.fast x < Nat0.Fast.Positive W.modulus)%nat0_fast.
 Proof.
   intro x.
@@ -630,7 +630,7 @@ Qed.
  *)
 (* Word.Model.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n %. W.modulus)%nat0_fast.
 Proof.
   intro n.
@@ -640,7 +640,7 @@ Qed.
 (* A word read as a number and written back is unchanged. *)
 (* Word.Model.Law.conversion.nat0.fast.section *)
 Theorem section
-  : forall (x : W.T), W.convert.from.nat0.fast (W.convert.into.nat0.fast x) = x.
+  : \forall (x : W.T), W.convert.from.nat0.fast (W.convert.into.nat0.fast x) = x.
 Proof.
   intro x.
   ipso (W.Law.conversion.nat0.fast.section &x).
@@ -657,7 +657,7 @@ Qed.
  *)
 (* Word.Model.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
-  : forall (x : W.T),
+  : \forall (x : W.T),
       (W.convert.into.nat0.fast (W.double x)
         = (10 * W.convert.into.nat0.fast x) %. W.modulus)%nat0_fast.
 Proof.
@@ -668,7 +668,7 @@ Qed.
 (* A shift by one place to the right halves the number. *)
 (* Word.Model.Law.conversion.nat0.fast.halving *)
 Theorem halving
-  : forall (x : W.T),
+  : \forall (x : W.T),
       W.convert.into.nat0.fast (W.halve x) = Nat0.Fast.halve (W.convert.into.nat0.fast x).
 Proof.
   intro x.
@@ -682,7 +682,7 @@ Module highest. (* Word.Model.Law.conversion.nat0.fast.highest *)
  *)
 (* Word.Model.Law.conversion.nat0.fast.highest.clear *)
 Theorem clear
-  : forall (x : W.T),
+  : \forall (x : W.T),
       W.bit.highest x = Bit.Zero ->
       (W.convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive W.modulus))%nat0_fast.
 Proof.
@@ -695,7 +695,7 @@ Qed.
  *)
 (* Word.Model.Law.conversion.nat0.fast.highest.set *)
 Theorem set
-  : forall (x : W.T),
+  : \forall (x : W.T),
       W.bit.highest x = Bit.One ->
       (Nat0.Fast.halve (Nat0.Fast.Positive W.modulus) <= W.convert.into.nat0.fast x)%nat0_fast.
 Proof.
@@ -712,7 +712,7 @@ Module halving. (* Word.Model.Law.conversion.nat0.fast.halving *)
  *)
 (* Word.Model.Law.conversion.nat0.fast.halving.signed *)
 Theorem signed
-  : forall (x : W.T),
+  : \forall (x : W.T),
       (W.convert.into.nat0.fast (W.halve.signed x)
         = Nat0.Fast.halve (W.convert.into.nat0.fast x)
           + Bit.convert.into.nat0.fast (W.bit.highest x)
@@ -733,11 +733,11 @@ Local Abbreviation into := W.convert.into.nat0.fast (only parsing).
  *)
 (* Word.Model.Law.conversion.nat0.fast.shifting.left *)
 Theorem left
-  : forall (x : W.T) (k : Nat0.Fast),
+  : \forall (x : W.T) (k : Nat0.Fast),
       (into (shift.left x k) = Nat0.Fast.shift.left (into x) k %. W.modulus)%nat0_fast.
 Proof.
   lemma additivity
-    : forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
+    : \forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
         Nat0.Fast.shift.left v (Nat0.Fast.Positive (i + j)%nat_fast)
         = Nat0.Fast.shift.left
             (Nat0.Fast.shift.left v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
@@ -751,7 +751,7 @@ Proof.
         (Nat0.Positive (Nat.Fast.convert.into.nat &j))).
   }
   lemma absorbed
-    : forall (y : Nat0.Fast) (j : Nat0.Fast),
+    : \forall (y : Nat0.Fast) (j : Nat0.Fast),
         (Nat0.Fast.shift.left (y %. W.modulus) j %. W.modulus
           = Nat0.Fast.shift.left y j %. W.modulus)%nat0_fast.
   {
@@ -769,13 +769,13 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma doubled : forall (v : Nat0.Fast), (Nat0.Fast.shift.left v 1 = 10 * v)%nat0_fast.
+  lemma doubled : \forall (v : Nat0.Fast), (Nat0.Fast.shift.left v 1 = 10 * v)%nat0_fast.
   {
     intros v.
     match &v with | Zero | Positive p end; quod idem est.
   }
   lemma once
-    : forall (b : W.T),
+    : \forall (b : W.T),
         (into (shift.left.nat.fast b Nat.Fast.Unity)
           = Nat0.Fast.shift.left (into b) 1 %. W.modulus)%nat0_fast.
   {
@@ -788,7 +788,7 @@ Proof.
     quod idem est.
   }
   lemma placed
-    : forall (n : Nat.Fast) (b : W.T),
+    : \forall (n : Nat.Fast) (b : W.T),
         (into (shift.left.nat.fast b n)
           = Nat0.Fast.shift.left (into b) (Nat0.Fast.Positive n) %. W.modulus)%nat0_fast.
   {
@@ -803,7 +803,7 @@ Proof.
         quod idem est.
       }
       lemma twice
-        : forall (v : Nat0.Fast),
+        : \forall (v : Nat0.Fast),
             Nat0.Fast.shift.left v (Nat0.Fast.Positive (Nat.Fast.AppendZero &n'))
             = Nat0.Fast.shift.left
                 (Nat0.Fast.shift.left v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
@@ -829,7 +829,7 @@ Proof.
         quod idem est.
       }
       lemma thrice
-        : forall (v : Nat0.Fast),
+        : \forall (v : Nat0.Fast),
             Nat0.Fast.shift.left v (Nat0.Fast.Positive (Nat.Fast.AppendOne &n'))
             = Nat0.Fast.shift.left
                 (Nat0.Fast.shift.left
@@ -856,7 +856,7 @@ Proof.
       quod idem est.
   }
   lemma multiple
-    : forall (v : Nat0.Fast),
+    : \forall (v : Nat0.Fast),
         (Nat0.Fast.shift.left v (Nat0.Fast.Positive W.bits) %. W.modulus = 0)%nat0_fast.
   {
     intros v.
@@ -873,14 +873,14 @@ Proof.
       with | _ rest end.
     ipso &rest.
   }
-  lemma emptied : forall (b : W.T), into (shift.left.nat.fast b W.bits) = 0%nat0_fast.
+  lemma emptied : \forall (b : W.T), into (shift.left.nat.fast b W.bits) = 0%nat0_fast.
   {
     intros b.
     leibniz (&placed W.bits &b), (&multiple (into &b)) in |- *.
     quod idem est.
   }
   lemma vanishing
-    : forall (j : Nat0.Fast), (Nat0.Fast.shift.left 0 j %. W.modulus = 0)%nat0_fast.
+    : \forall (j : Nat0.Fast), (Nat0.Fast.shift.left 0 j %. W.modulus = 0)%nat0_fast.
   {
     intros j.
     mutatis mutandis in |- *.
@@ -955,11 +955,11 @@ Qed.
 (* A shift of the bits to the right is the shift of the number. *)
 (* Word.Model.Law.conversion.nat0.fast.shifting.right *)
 Theorem right
-  : forall (x : W.T) (k : Nat0.Fast),
+  : \forall (x : W.T) (k : Nat0.Fast),
       into (shift.right x k) = Nat0.Fast.shift.right (into x) k.
 Proof.
   lemma additivity
-    : forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
+    : \forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
         Nat0.Fast.shift.right v (Nat0.Fast.Positive (i + j)%nat_fast)
         = Nat0.Fast.shift.right
             (Nat0.Fast.shift.right v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
@@ -973,13 +973,13 @@ Proof.
         (Nat0.Positive (Nat.Fast.convert.into.nat &j))).
   }
   lemma halved
-    : forall (v : Nat0.Fast), Nat0.Fast.shift.right v 1%nat0_fast = Nat0.Fast.halve v.
+    : \forall (v : Nat0.Fast), Nat0.Fast.shift.right v 1%nat0_fast = Nat0.Fast.halve v.
   {
     intros v.
     quod idem est.
   }
   lemma once
-    : forall (b : W.T),
+    : \forall (b : W.T),
         into (shift.right.nat.fast b Nat.Fast.Unity)
         = Nat0.Fast.shift.right (into b) 1%nat0_fast.
   {
@@ -992,7 +992,7 @@ Proof.
     quod idem est.
   }
   lemma placed
-    : forall (n : Nat.Fast) (b : W.T),
+    : \forall (n : Nat.Fast) (b : W.T),
         into (shift.right.nat.fast b n)
         = Nat0.Fast.shift.right (into b) (Nat0.Fast.Positive n).
   {
@@ -1007,7 +1007,7 @@ Proof.
         quod idem est.
       }
       lemma twice
-        : forall (v : Nat0.Fast),
+        : \forall (v : Nat0.Fast),
             Nat0.Fast.shift.right v (Nat0.Fast.Positive (Nat.Fast.AppendZero &n'))
             = Nat0.Fast.shift.right
                 (Nat0.Fast.shift.right v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
@@ -1028,7 +1028,7 @@ Proof.
         quod idem est.
       }
       lemma thrice
-        : forall (v : Nat0.Fast),
+        : \forall (v : Nat0.Fast),
             Nat0.Fast.shift.right v (Nat0.Fast.Positive (Nat.Fast.AppendOne &n'))
             = Nat0.Fast.shift.right
                 (Nat0.Fast.shift.right
@@ -1047,7 +1047,7 @@ Proof.
         in |- *.
       quod idem est.
   }
-  lemma emptied : forall (b : W.T), into (shift.right.nat.fast b W.bits) = 0%nat0_fast.
+  lemma emptied : \forall (b : W.T), into (shift.right.nat.fast b W.bits) = 0%nat0_fast.
   {
     intros b.
     leibniz (&placed W.bits &b) in |- *.
@@ -1070,7 +1070,7 @@ Proof.
     ipso &quotient.
   }
   lemma vanishing
-    : forall (j : Nat.Fast),
+    : \forall (j : Nat.Fast),
         Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive j) = 0%nat0_fast.
   {
     intro j.
@@ -1162,7 +1162,7 @@ End conversion. (* Word.Model.Law.conversion *)
 Module not. (* Word.Model.Law.not *)
 
 (* Word.Model.Law.not.involution *)
-Theorem involution : forall (x : W.T), ~. ~. x = x.
+Theorem involution : \forall (x : W.T), ~. ~. x = x.
 Proof.
   intros x.
   lemma bytes
@@ -1185,7 +1185,7 @@ Module and. (* Word.Model.Law.and *)
 
 (* Word.Model.Law.and.associativity *)
 Theorem associativity
-  : forall (x : W.T) (y : W.T) (z : W.T),
+  : \forall (x : W.T) (y : W.T) (z : W.T),
       (x && y) && z = x && (y && z).
 Proof.
   intros x y z.
@@ -1206,7 +1206,7 @@ Qed.
 
 (* Word.Model.Law.and.commutativity *)
 Theorem commutativity
-  : forall (x : W.T) (y : W.T), x && y = y && x.
+  : \forall (x : W.T) (y : W.T), x && y = y && x.
 Proof.
   intros x y.
   lemma bytes
@@ -1223,16 +1223,16 @@ Qed.
 
 (* Word.Model.Law.and.identity *)
 Theorem identity
-  : forall (x : W.T), (~. W.Zero && x = x) /\ (x && ~. W.Zero = x).
+  : \forall (x : W.T), (~. W.Zero && x = x) \Conjunction (x && ~. W.Zero = x).
 Proof.
   intros x.
-  lemma on_left : forall (a : Byte), Byte.and (Byte.not Byte.Zero) a = a.
+  lemma on_left : \forall (a : Byte), Byte.and (Byte.not Byte.Zero) a = a.
   {
     intros a.
     match (Byte.Law.and.identity &a) with | l r end.
     ipso &l.
   }
-  lemma on_right : forall (a : Byte), Byte.and a (Byte.not Byte.Zero) = a.
+  lemma on_right : \forall (a : Byte), Byte.and a (Byte.not Byte.Zero) = a.
   {
     intros a.
     match (Byte.Law.and.identity &a) with | l r end.
@@ -1272,7 +1272,7 @@ Proof.
 Qed.
 
 (* Word.Model.Law.and.idempotence *)
-Theorem idempotence : forall (x : W.T), x && x = x.
+Theorem idempotence : \forall (x : W.T), x && x = x.
 Proof.
   intros x.
   lemma bytes
@@ -1296,7 +1296,7 @@ Module over. (* Word.Model.Law.and.left.distributivity.over *)
 
 (* Word.Model.Law.and.left.distributivity.over.xor *)
 Theorem xor
-  : forall (x : W.T) (y : W.T) (z : W.T),
+  : \forall (x : W.T) (y : W.T) (z : W.T),
       x && (y ^^ z) = (x && y) ^^ (x && z).
 Proof.
   intros x y z.
@@ -1332,7 +1332,7 @@ Module over. (* Word.Model.Law.and.right.distributivity.over *)
 
 (* Word.Model.Law.and.right.distributivity.over.xor *)
 Theorem xor
-  : forall (x : W.T) (y : W.T) (z : W.T),
+  : \forall (x : W.T) (y : W.T) (z : W.T),
       (y ^^ z) && x = (y && x) ^^ (z && x).
 Proof.
   intros x y z.
@@ -1366,9 +1366,9 @@ Module over. (* Word.Model.Law.and.distributivity.over *)
 
 (* Word.Model.Law.and.distributivity.over.xor *)
 Theorem xor
-  : forall (x : W.T) (y : W.T) (z : W.T),
+  : \forall (x : W.T) (y : W.T) (z : W.T),
       (x && (y ^^ z) = (x && y) ^^ (x && z))
-    /\ ((y ^^ z) && x = (y && x) ^^ (z && x)).
+    \Conjunction ((y ^^ z) && x = (y && x) ^^ (z && x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1386,7 +1386,7 @@ Module or. (* Word.Model.Law.or *)
 
 (* Word.Model.Law.or.associativity *)
 Theorem associativity
-  : forall (x : W.T) (y : W.T) (z : W.T),
+  : \forall (x : W.T) (y : W.T) (z : W.T),
       (x || y) || z = x || (y || z).
 Proof.
   intros x y z.
@@ -1407,7 +1407,7 @@ Qed.
 
 (* Word.Model.Law.or.commutativity *)
 Theorem commutativity
-  : forall (x : W.T) (y : W.T), x || y = y || x.
+  : \forall (x : W.T) (y : W.T), x || y = y || x.
 Proof.
   intros x y.
   lemma bytes
@@ -1424,16 +1424,16 @@ Qed.
 
 (* Word.Model.Law.or.identity *)
 Theorem identity
-  : forall (x : W.T), (W.Zero || x = x) /\ (x || W.Zero = x).
+  : \forall (x : W.T), (W.Zero || x = x) \Conjunction (x || W.Zero = x).
 Proof.
   intros x.
-  lemma on_left : forall (a : Byte), Byte.or Byte.Zero a = a.
+  lemma on_left : \forall (a : Byte), Byte.or Byte.Zero a = a.
   {
     intros a.
     match (Byte.Law.or.identity &a) with | l r end.
     ipso &l.
   }
-  lemma on_right : forall (a : Byte), Byte.or a Byte.Zero = a.
+  lemma on_right : \forall (a : Byte), Byte.or a Byte.Zero = a.
   {
     intros a.
     match (Byte.Law.or.identity &a) with | l r end.
@@ -1467,7 +1467,7 @@ Proof.
 Qed.
 
 (* Word.Model.Law.or.idempotence *)
-Theorem idempotence : forall (x : W.T), x || x = x.
+Theorem idempotence : \forall (x : W.T), x || x = x.
 Proof.
   intros x.
   lemma bytes
@@ -1489,7 +1489,7 @@ Module xor. (* Word.Model.Law.xor *)
 
 (* Word.Model.Law.xor.associativity *)
 Theorem associativity
-  : forall (x : W.T) (y : W.T) (z : W.T),
+  : \forall (x : W.T) (y : W.T) (z : W.T),
       (x ^^ y) ^^ z = x ^^ (y ^^ z).
 Proof.
   intros x y z.
@@ -1510,7 +1510,7 @@ Qed.
 
 (* Word.Model.Law.xor.commutativity *)
 Theorem commutativity
-  : forall (x : W.T) (y : W.T), x ^^ y = y ^^ x.
+  : \forall (x : W.T) (y : W.T), x ^^ y = y ^^ x.
 Proof.
   intros x y.
   lemma bytes
@@ -1527,16 +1527,16 @@ Qed.
 
 (* Word.Model.Law.xor.identity *)
 Theorem identity
-  : forall (x : W.T), (W.Zero ^^ x = x) /\ (x ^^ W.Zero = x).
+  : \forall (x : W.T), (W.Zero ^^ x = x) \Conjunction (x ^^ W.Zero = x).
 Proof.
   intros x.
-  lemma on_left : forall (a : Byte), Byte.xor Byte.Zero a = a.
+  lemma on_left : \forall (a : Byte), Byte.xor Byte.Zero a = a.
   {
     intros a.
     match (Byte.Law.xor.identity &a) with | l r end.
     ipso &l.
   }
-  lemma on_right : forall (a : Byte), Byte.xor a Byte.Zero = a.
+  lemma on_right : \forall (a : Byte), Byte.xor a Byte.Zero = a.
   {
     intros a.
     match (Byte.Law.xor.identity &a) with | l r end.
@@ -1570,7 +1570,7 @@ Proof.
 Qed.
 
 (* Word.Model.Law.xor.irreflexivity *)
-Theorem irreflexivity : forall (x : W.T), x ^^ x = W.Zero.
+Theorem irreflexivity : \forall (x : W.T), x ^^ x = W.Zero.
 Proof.
   intros x.
   lemma bytes
@@ -1589,7 +1589,7 @@ Qed.
 
 (* Word.Model.Law.xor.inverse *)
 Theorem inverse
-  : forall (x : W.T), (x ^^ x = W.Zero) /\ (x ^^ x = W.Zero).
+  : \forall (x : W.T), (x ^^ x = W.Zero) \Conjunction (x ^^ x = W.Zero).
 Proof.
   intros x.
   divide et impera; ipso (xor.irreflexivity &x).
@@ -1601,7 +1601,7 @@ Module equality. (* Word.Model.Law.equality *)
 
 (* Word.Model.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : W.T) (y : W.T), W.equal_to x y = true <-> x = y.
+  : \forall (x : W.T) (y : W.T), W.equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   leibniz (W.Law.conversion.bytes.equality &x &y) in |- *.
@@ -1610,7 +1610,7 @@ Proof.
     let proof bytes
       : List.equal_to Byte.equal_to
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &y) = true
-        <-> W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &y
+        \Biconditional W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &y
       := List.Law.equality.reflection
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &y).
     ipso (conversion.bytes.injectivity Endian.Big _ _ (modus aequans &bytes, &e)).
@@ -1619,7 +1619,7 @@ Proof.
     let proof bytes
       : List.equal_to Byte.equal_to
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &x) = true
-        <-> W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &x
+        \Biconditional W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &x
       := List.Law.equality.reflection
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &x).
     ipso (modus aequans &bytes, (Identity.reflexivity (W.convert.into.bytes Endian.Big &x))).
@@ -1632,7 +1632,7 @@ Module rotation. (* Word.Model.Law.rotation *)
 (* A number leaves no remainder by itself. *)
 (* Word.Model.Law.rotation.remainder_vanishing *)
 Local Lemma remainder_vanishing
-  : forall (m : Nat.Fast), (Nat0.Fast.Positive m %. m = 0)%nat0_fast.
+  : \forall (m : Nat.Fast), (Nat0.Fast.Positive m %. m = 0)%nat0_fast.
 Proof.
   intros m.
   mutatis mutandis in |- *.
@@ -1646,7 +1646,7 @@ Qed.
 Module left. (* Word.Model.Law.rotation.left *)
 
 (* Word.Model.Law.rotation.left.period *)
-Theorem period : forall (x : W.T), rotate.left x W.bits = x.
+Theorem period : \forall (x : W.T), rotate.left x W.bits = x.
 Proof.
   intros x.
   simpl rotate.left in |- *.
@@ -1656,16 +1656,16 @@ Qed.
 
 (* Word.Model.Law.rotation.left.inverse *)
 Theorem inverse
-  : forall (x : W.T) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
+  : \forall (x : W.T) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 Proof.
   lemma placed
-    : forall (y : W.T),
+    : \forall (y : W.T),
         rotate.right.nat.fast (rotate.left.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
   {
     ipso W.Law.rotation.left.once.inverse.
   }
   lemma undone
-    : forall (n : Nat.Fast) (y : W.T), rotate.right.nat.fast (rotate.left.nat.fast y n) n = y.
+    : \forall (n : Nat.Fast) (y : W.T), rotate.right.nat.fast (rotate.left.nat.fast y n) n = y.
   {
     intro n.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
@@ -1710,7 +1710,7 @@ End left. (* Word.Model.Law.rotation.left *)
 Module right. (* Word.Model.Law.rotation.right *)
 
 (* Word.Model.Law.rotation.right.period *)
-Theorem period : forall (x : W.T), rotate.right x W.bits = x.
+Theorem period : \forall (x : W.T), rotate.right x W.bits = x.
 Proof.
   intros x.
   simpl rotate.right in |- *.
@@ -1720,16 +1720,16 @@ Qed.
 
 (* Word.Model.Law.rotation.right.inverse *)
 Theorem inverse
-  : forall (x : W.T) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
+  : \forall (x : W.T) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 Proof.
   lemma placed
-    : forall (y : W.T),
+    : \forall (y : W.T),
         rotate.left.nat.fast (rotate.right.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
   {
     ipso W.Law.rotation.right.once.inverse.
   }
   lemma undone
-    : forall (n : Nat.Fast) (y : W.T), rotate.left.nat.fast (rotate.right.nat.fast y n) n = y.
+    : \forall (n : Nat.Fast) (y : W.T), rotate.left.nat.fast (rotate.right.nat.fast y n) n = y.
   {
     intro n.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
@@ -1776,7 +1776,7 @@ End rotation. (* Word.Model.Law.rotation *)
 Module nand. (* Word.Model.Law.nand *)
 
 (* Word.Model.Law.nand.specification *)
-Theorem specification : forall (x : W.T) (y : W.T), nand x y = ~. (x && y).
+Theorem specification : \forall (x : W.T) (y : W.T), nand x y = ~. (x && y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nand &x &y)).
@@ -1787,7 +1787,7 @@ End nand. (* Word.Model.Law.nand *)
 Module nor. (* Word.Model.Law.nor *)
 
 (* Word.Model.Law.nor.specification *)
-Theorem specification : forall (x : W.T) (y : W.T), nor x y = ~. (x || y).
+Theorem specification : \forall (x : W.T) (y : W.T), nor x y = ~. (x || y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nor &x &y)).
@@ -1798,7 +1798,7 @@ End nor. (* Word.Model.Law.nor *)
 Module xnor. (* Word.Model.Law.xnor *)
 
 (* Word.Model.Law.xnor.specification *)
-Theorem specification : forall (x : W.T) (y : W.T), xnor x y = ~. (x ^^ y).
+Theorem specification : \forall (x : W.T) (y : W.T), xnor x y = ~. (x ^^ y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (xnor &x &y)).
@@ -1809,7 +1809,7 @@ End xnor. (* Word.Model.Law.xnor *)
 Module implies. (* Word.Model.Law.implies *)
 
 (* Word.Model.Law.implies.specification *)
-Theorem specification : forall (x : W.T) (y : W.T), implies x y = ~. x || y.
+Theorem specification : \forall (x : W.T) (y : W.T), implies x y = ~. x || y.
 Proof.
   intros x y.
   ipso (Identity.reflexivity (implies &x &y)).
@@ -1820,7 +1820,7 @@ End implies. (* Word.Model.Law.implies *)
 Module nimplies. (* Word.Model.Law.nimplies *)
 
 (* Word.Model.Law.nimplies.specification *)
-Theorem specification : forall (x : W.T) (y : W.T), nimplies x y = x && ~. y.
+Theorem specification : \forall (x : W.T) (y : W.T), nimplies x y = x && ~. y.
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nimplies &x &y)).

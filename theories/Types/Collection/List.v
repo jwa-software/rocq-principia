@@ -42,7 +42,7 @@ Module List. (* List *)
  * every element has the one type.
  *)
 (* List.T *)
-Inductive T (A : Type) : Type :=
+Inductive T (A : \Universe) : \Universe :=
   | Nil  : T A
   | Cons : A -> T A -> T A.
 
@@ -66,13 +66,13 @@ Local Open Scope principia_list_scope.
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.induction *)
 Definition induction
-  : forall (A : Type) (P : List A -> Prop),
+  : \forall (A : \Universe) (P : List A -> \Prop),
       P Nil ->
-      (forall (a : A) (l : List A), P l -> P (Cons a l)) ->
-      forall (l : List A), P l
-  := fun (A : Type) (P : List A -> Prop)
+      (\forall (a : A) (l : List A), P l -> P (Cons a l)) ->
+      \forall (l : List A), P l
+  := fun (A : \Universe) (P : List A -> \Prop)
       (base : P Nil)
-      (step : forall (a : A) (l : List A), P l -> P (Cons a l)) .
+      (step : \forall (a : A) (l : List A), P l -> P (Cons a l)) .
       fix go (l : List A) : P l :=
         match l with
         | Nil       => base
@@ -88,8 +88,8 @@ Local Open Scope principia_nat0_fast_scope.
  * of [l1] is put back in front of the result.
  *)
 (* List.concat *)
-(* [forall {A : Type}, List A -> List A -> List A] *)
-Fixpoint concat {A : Type} (l1 : List A) (l2 : List A) : List A :=
+(* [\forall {A : \Universe}, List A -> List A -> List A] *)
+Fixpoint concat {A : \Universe} (l1 : List A) (l2 : List A) : List A :=
   match l1 with
   | []       => l2
   | a :: l1' => a :: concat l1' l2
@@ -104,12 +104,12 @@ Notation "l1 ++ l2" := (concat l1 l2)
  * law of [concat] carries over by unfolding.
  *)
 (* List.append *)
-(* [forall {A : Type}, List A -> A -> List A] *)
-Definition append := fun {A : Type} (l : List A) (a : A) . l ++ (a :: []).
+(* [\forall {A : \Universe}, List A -> A -> List A] *)
+Definition append := fun {A : \Universe} (l : List A) (a : A) . l ++ (a :: []).
 
 (* List.length *)
-(* [forall {A : Type}, List A -> Nat0.Fast] *)
-Fixpoint length {A : Type} (l : List A) : Nat0.Fast :=
+(* [\forall {A : \Universe}, List A -> Nat0.Fast] *)
+Fixpoint length {A : \Universe} (l : List A) : Nat0.Fast :=
   match l with
   | []      => Nat0.Fast.Zero
   | _ :: l' => ++ length l'
@@ -117,8 +117,8 @@ Fixpoint length {A : Type} (l : List A) : Nat0.Fast :=
 
 (* [map] applies [f] to every element and keeps the shape. *)
 (* List.map *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> List A -> List B] *)
-Fixpoint map {A : Type} {B : Type} (f : A -> B) (l : List A) : List B :=
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> List A -> List B] *)
+Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (l : List A) : List B :=
   match l with
   | []      => []
   | a :: l' => f a :: map f l'
@@ -126,8 +126,8 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (l : List A) : List B :=
 
 (* Each element handed to [f], and the lists [f] gives joined in order. *)
 (* List.bind *)
-(* [forall {A : Type} {B : Type}, List A -> (A -> List B) -> List B] *)
-Fixpoint bind {A : Type} {B : Type} (l : List A) (f : A -> List B) : List B :=
+(* [\forall {A : \Universe} {B : \Universe}, List A -> (A -> List B) -> List B] *)
+Fixpoint bind {A : \Universe} {B : \Universe} (l : List A) (f : A -> List B) : List B :=
   match l with
   | []      => []
   | a :: l' => f a ++ bind l' f
@@ -138,8 +138,8 @@ Fixpoint bind {A : Type} {B : Type} (l : List A) (f : A -> List B) : List B :=
  * version, proved to agree with it.
  *)
 (* List.reverse *)
-(* [forall {A : Type}, List A -> List A] *)
-Fixpoint reverse {A : Type} (l : List A) : List A :=
+(* [\forall {A : \Universe}, List A -> List A] *)
+Fixpoint reverse {A : \Universe} (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' => append (reverse l') a
@@ -151,8 +151,8 @@ Module fold. (* List.fold *)
  * working from the right: [Cons a (Cons b Nil)] becomes [f a (f b z)].
  *)
 (* List.fold.right *)
-(* [forall {A : Type} {B : Type}, (A -> B -> B) -> B -> List A -> B] *)
-Fixpoint right {A : Type} {B : Type} (f : A -> B -> B) (z : B) (l : List A) : B :=
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> List A -> B] *)
+Fixpoint right {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l : List A) : B :=
   match l with
   | []      => z
   | a :: l' => f a (right f z l')
@@ -162,8 +162,8 @@ Fixpoint right {A : Type} {B : Type} (f : A -> B -> B) (z : B) (l : List A) : B 
  * b Nil)] becomes [f (f z a) b].
  *)
 (* List.fold.left *)
-(* [forall {A : Type} {B : Type}, (B -> A -> B) -> B -> List A -> B] *)
-Fixpoint left {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A) : B :=
+(* [\forall {A : \Universe} {B : \Universe}, (B -> A -> B) -> B -> List A -> B] *)
+Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : List A) : B :=
   match l with
   | []      => z
   | a :: l' => left f (f z a) l'
@@ -175,35 +175,35 @@ Module reverse. (* List.reverse *)
 
 (* Each element is put in front of an accumulator, so one pass suffices. *)
 (* List.reverse.fast *)
-(* [forall {A : Type}, List A -> List A] *)
-Definition fast := fun {A : Type} (l : List A) .
+(* [\forall {A : \Universe}, List A -> List A] *)
+Definition fast := fun {A : \Universe} (l : List A) .
   fold.left (fun (r : List A) (a : A) . a :: r) [] l.
 
 End reverse. (* List.reverse *)
 
-(* Membership, defined by recursion into [Prop]: [Contains a Nil] computes
- * to [Falsum] and [Contains a (Cons b l)] to [a = b \/ Contains a l], so
+(* Membership, defined by recursion into [\Prop]: [Contains a Nil] computes
+ * to [\Falsum] and [Contains a (Cons b l)] to [a = b \Disjunction Contains a l], so
  * [simpl] exposes the cases and every proof below is a case analysis.
  *)
 (* List.Contains *)
-(* [forall {A : Type}, A -> List A -> Prop] *)
-Fixpoint Contains {A : Type} (a : A) (l : List A) : Prop :=
+(* [\forall {A : \Universe}, A -> List A -> \Prop] *)
+Fixpoint Contains {A : \Universe} (a : A) (l : List A) : \Prop :=
   match l with
-  | []      => Falsum
-  | b :: l' => a = b \/ Contains a l'
+  | []      => \Falsum
+  | b :: l' => a = b \Disjunction Contains a l'
   end.
 
 (* The laws below write membership with the notations of [Container], so the
  * instance stands here rather than with the others.
  *)
 Instance List_container
-  : forall {A : Type}, Container (List A) A :=
-  fun (A : Type) . ({| Container.Contains := @Contains A |}).
+  : \forall {A : \Universe}, Container (List A) A :=
+  fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
 
 (* [filter p] keeps the elements [p] answers [true] on, in their order. *)
 (* List.filter *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> List A] *)
-Fixpoint filter {A : Type} (p : A -> Bool) (l : List A) : List A :=
+(* [\forall {A : \Universe}, (A -> Bool) -> List A -> List A] *)
+Fixpoint filter {A : \Universe} (p : A -> Bool) (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' =>
@@ -214,57 +214,57 @@ Fixpoint filter {A : Type} (p : A -> Bool) (l : List A) : List A :=
   end.
 
 (* [All P] holds when every element satisfies [P], [Any P] when some
- * element does. Both recurse into [Prop] as [Contains] does: [Nil] gives
+ * element does. Both recurse into [\Prop] as [Contains] does: [Nil] gives
  * the neutral proposition, [Cons] a conjunction or a disjunction.
  *)
 
 (* List.All *)
-(* [forall {A : Type}, (A -> Prop) -> List A -> Prop] *)
-Fixpoint All {A : Type} (P : A -> Prop) (l : List A) : Prop :=
+(* [\forall {A : \Universe}, (A -> \Prop) -> List A -> \Prop] *)
+Fixpoint All {A : \Universe} (P : A -> \Prop) (l : List A) : \Prop :=
   match l with
-  | []      => Verum
-  | a :: l' => P a /\ All P l'
+  | []      => \Verum
+  | a :: l' => P a \Conjunction All P l'
   end.
 
 (* List.Any *)
-(* [forall {A : Type}, (A -> Prop) -> List A -> Prop] *)
-Fixpoint Any {A : Type} (P : A -> Prop) (l : List A) : Prop :=
+(* [\forall {A : \Universe}, (A -> \Prop) -> List A -> \Prop] *)
+Fixpoint Any {A : \Universe} (P : A -> \Prop) (l : List A) : \Prop :=
   match l with
-  | []      => Falsum
-  | a :: l' => P a \/ Any P l'
+  | []      => \Falsum
+  | a :: l' => P a \Disjunction Any P l'
   end.
 
 (* List.head *)
-(* [forall {A : Type}, List A -> Option A] *)
-Definition head := fun {A : Type} (l : List A) .
+(* [\forall {A : \Universe}, List A -> Option A] *)
+Definition head := fun {A : \Universe} (l : List A) .
   match l with
   | []     => None
   | a :: _ => Some a
   end.
 
 (* List.tail *)
-(* [forall {A : Type}, List A -> Option (List A)] *)
-Definition tail := fun {A : Type} (l : List A) .
+(* [\forall {A : \Universe}, List A -> Option (List A)] *)
+Definition tail := fun {A : \Universe} (l : List A) .
   match l with
   | []      => None
   | _ :: l' => Some l'
   end.
 
 (* List.last *)
-(* [forall {A : Type}, List A -> Option A] *)
-Definition last := fun {A : Type} (l : List A) . head (reverse.fast l).
+(* [\forall {A : \Universe}, List A -> Option A] *)
+Definition last := fun {A : \Universe} (l : List A) . head (reverse.fast l).
 
 (* List.initial *)
-(* [forall {A : Type}, List A -> Option (List A)] *)
-Definition initial := fun {A : Type} (l : List A) .
+(* [\forall {A : \Universe}, List A -> Option (List A)] *)
+Definition initial := fun {A : \Universe} (l : List A) .
   \map reverse.fast (tail (reverse.fast l)).
 
 (* [head] and [tail] in one answer: [None] on the empty list, else the
  * first element paired with the rest.
  *)
 (* List.pop *)
-(* [forall {A : Type}, List A -> Option (A \Product List A)] *)
-Definition pop := fun {A : Type} (l : List A) .
+(* [\forall {A : \Universe}, List A -> Option (A \Product List A)] *)
+Definition pop := fun {A : \Universe} (l : List A) .
   match l return Option (A \Product List A) with
   | []      => None
   | a :: l' => Some (a \product l')
@@ -275,13 +275,13 @@ Definition pop := fun {A : Type} (l : List A) .
  *)
 (* List.wf *)
 Theorem wf
-  : forall {A : Type},
-      WF (fun (l' : List A) (l : List A) . forsome (a : A), pop l = Some (a \product l')).
+  : \forall {A : \Universe},
+      WF (fun (l' : List A) (l : List A) . \forsome (a : A), pop l = Some (a \product l')).
 Proof.
   intros A.
   lemma decrease
-    : forall (l' : List &A) (l : List &A),
-        (forsome (a : &A), pop l = Some (a \product l')) -> (length l' < length l)%nat0_fast.
+    : \forall (l' : List &A) (l : List &A),
+        (\forsome (a : &A), pop l = Some (a \product l')) -> (length l' < length l)%nat0_fast.
   {
     intros l' l h.
     match &h with | a e end.
@@ -296,26 +296,26 @@ Proof.
     ipso (Nat0.Law.incrementation.order.extensivity _).
   }
   lemma reach
-    : forall (b : Nat0.Fast),
+    : \forall (b : Nat0.Fast),
         Accessible (<)%nat0_fast b ->
-        forall (l : List &A),
+        \forall (l : List &A),
           (length l < b)%nat0_fast ->
           Accessible
-            (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a \product l'))
+            (fun (l' : List &A) (l : List &A) . \forsome (a : &A), pop l = Some (a \product l'))
             l.
   {
     lemma descent
       : Induction.Step (<)%nat0_fast
           (fun (b : Nat0.Fast) .
-            forall (l : List &A),
+            \forall (l : List &A),
               (length l < b)%nat0_fast ->
               Accessible
-                (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a \product l'))
+                (fun (l' : List &A) (l : List &A) . \forsome (a : &A), pop l = Some (a \product l'))
                 l).
     {
       intros b recurse l r.
       let proof facto := Accessible.introduction
-        (fun (y : List A) (h : forsome (a : A), pop l = Some (a \product y)) .
+        (fun (y : List A) (h : \forsome (a : A), pop l = Some (a \product y)) .
           recurse (length l) r y (decrease y l h)).
       ipso facto.
     }
@@ -325,7 +325,7 @@ Proof.
   ipso {| WF.accessibility :=
             fun (l : List A) .
               Accessible.introduction
-                (fun (y : List A) (h : forsome (a : A), pop l = Some (a \product y)) .
+                (fun (y : List A) (h : \forsome (a : A), pop l = Some (a \product y)) .
                   reach (length l) (WF.accessibility (length l)) y (decrease y l h)) |}.
 Defined.
 
@@ -333,13 +333,13 @@ Defined.
  * type [List A] iterates only where an [Iterable] instance names it.
  *)
 (* List.iterator *)
-(* [forall {A : Type}, Iterator (List A) A] *)
-Definition iterator := fun {A : Type} .
+(* [\forall {A : \Universe}, Iterator (List A) A] *)
+Definition iterator := fun {A : \Universe} .
   ({| Iterator.next := @pop A ; Iterator.wf := @wf A |} : Iterator (List A) A).
 
 (* List.zip *)
-(* [forall {A : Type} {B : Type}, List A -> List B -> List (A \Product B)] *)
-Fixpoint zip {A : Type} {B : Type} (l1 : List A) (l2 : List B)
+(* [\forall {A : \Universe} {B : \Universe}, List A -> List B -> List (A \Product B)] *)
+Fixpoint zip {A : \Universe} {B : \Universe} (l1 : List A) (l2 : List B)
   : List (A \Product B) :=
   match l1, l2 with
   | a :: l1', b :: l2' => (a \product b) :: zip l1' l2'
@@ -354,8 +354,8 @@ Module zip. (* List.zip *)
  * then the second, and so on; it stops with the shorter list, as [zip].
  *)
 (* List.zip.with' *)
-(* [forall {A : Type} {B : Type} {C : Type}, (A -> B -> C) -> List A -> List B -> List C] *)
-Fixpoint with' {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (l1 : List A) (l2 : List B)
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> B -> C) -> List A -> List B -> List C] *)
+Fixpoint with' {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (l1 : List A) (l2 : List B)
   : List C :=
   match l1, l2 with
   | a :: l1', b :: l2' => f a b :: with' f l1' l2'
@@ -369,8 +369,8 @@ End zip. (* List.zip *)
  * over.
  *)
 (* List.unzip *)
-(* [forall {A : Type} {B : Type}, List (A \Product B) -> List A \Product List B] *)
-Definition unzip := fun {A : Type} {B : Type} (l : List (A \Product B)) .
+(* [\forall {A : \Universe} {B : \Universe}, List (A \Product B) -> List A \Product List B] *)
+Definition unzip := fun {A : \Universe} {B : \Universe} (l : List (A \Product B)) .
   ((map \pi_1 l) \product (map \pi_2 l)).
 
 (* Splits a list into the elements [p] accepts and the ones it rejects, in
@@ -378,8 +378,8 @@ Definition unzip := fun {A : Type} {B : Type} (l : List (A \Product B)) .
  * are extended in place.
  *)
 (* List.partition *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> List A \Product List A] *)
-Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
+(* [\forall {A : \Universe}, (A -> Bool) -> List A -> List A \Product List A] *)
+Fixpoint partition {A : \Universe} (p : A -> Bool) (l : List A)
   : List A \Product List A :=
   match l with
   | []      => ([] \product [])
@@ -398,8 +398,8 @@ Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
  * takes one from the index, a borrow that stops at its lowest 1 bit.
  *)
 (* List.nth *)
-(* [forall {A : Type}, List A -> Nat0.Fast -> Option A] *)
-Fixpoint nth {A : Type} (l : List A) (i : Nat0.Fast) : Option A :=
+(* [\forall {A : \Universe}, List A -> Nat0.Fast -> Option A] *)
+Fixpoint nth {A : \Universe} (l : List A) (i : Nat0.Fast) : Option A :=
   match l with
   | []      => None
   | a :: l' =>
@@ -414,8 +414,8 @@ Fixpoint nth {A : Type} (l : List A) (i : Nat0.Fast) : Option A :=
  * count at each step, as [nth] does.
  *)
 (* List.take *)
-(* [forall {A : Type}, Nat0.Fast -> List A -> List A] *)
-Fixpoint take {A : Type} (n : Nat0.Fast) (l : List A) : List A :=
+(* [\forall {A : \Universe}, Nat0.Fast -> List A -> List A] *)
+Fixpoint take {A : \Universe} (n : Nat0.Fast) (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' =>
@@ -426,8 +426,8 @@ Fixpoint take {A : Type} (n : Nat0.Fast) (l : List A) : List A :=
   end.
 
 (* List.drop *)
-(* [forall {A : Type}, Nat0.Fast -> List A -> List A] *)
-Fixpoint drop {A : Type} (n : Nat0.Fast) (l : List A) : List A :=
+(* [\forall {A : \Universe}, Nat0.Fast -> List A -> List A] *)
+Fixpoint drop {A : \Universe} (n : Nat0.Fast) (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' =>
@@ -441,8 +441,8 @@ Module drop. (* List.drop *)
 
 (* [l] from its first element [p] answers [false] on. *)
 (* List.drop.while *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> List A] *)
-Fixpoint while {A : Type} (p : A -> Bool) (l : List A) : List A :=
+(* [\forall {A : \Universe}, (A -> Bool) -> List A -> List A] *)
+Fixpoint while {A : \Universe} (p : A -> Bool) (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' =>
@@ -457,8 +457,8 @@ End drop. (* List.drop *)
 Module split. (* List.split *)
 
 (* List.split.at' *)
-(* [forall {A : Type}, Nat0.Fast -> List A -> List A \Product List A] *)
-Definition at' := fun {A : Type} (n : Nat0.Fast) (l : List A) .
+(* [\forall {A : \Universe}, Nat0.Fast -> List A -> List A \Product List A] *)
+Definition at' := fun {A : \Universe} (n : Nat0.Fast) (l : List A) .
   ((take n l) \product (drop n l)).
 
 End split. (* List.split *)
@@ -469,8 +469,8 @@ Module replicate. (* List.replicate *)
  * of the unary [k].
  *)
 (* List.replicate.nat *)
-(* [forall {A : Type}, Nat -> A -> List A] *)
-Fixpoint nat {A : Type} (k : Nat) (a : A) : List A :=
+(* [\forall {A : \Universe}, Nat -> A -> List A] *)
+Fixpoint nat {A : \Universe} (k : Nat) (a : A) : List A :=
   match k with
   | Nat.One          => a :: []
   | Nat.Successor k' => a :: nat k' a
@@ -484,8 +484,8 @@ End replicate. (* List.replicate *)
  * steps are as many as the bits.
  *)
 (* List.replicate *)
-(* [forall {A : Type}, Nat0.Fast -> A -> List A] *)
-Definition replicate := fun {A : Type} (n : Nat0.Fast) (a : A) .
+(* [\forall {A : \Universe}, Nat0.Fast -> A -> List A] *)
+Definition replicate := fun {A : \Universe} (n : Nat0.Fast) (a : A) .
   match n with
   | Nat0.Fast.Zero       => []
   | Nat0.Fast.Positive p =>
@@ -506,8 +506,8 @@ Definition sum := fun (l : List Nat0.Fast) . fold.right Nat0.Fast.add Nat0.Fast.
  * [plus] and [zero]; its laws ask the class the two must belong to.
  *)
 (* List.summation *)
-(* [forall {X : Type} {A : Type}, (A -> A -> A) -> A -> (X -> A) -> List X -> A] *)
-Fixpoint summation {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X -> A)
+(* [\forall {X : \Universe} {A : \Universe}, (A -> A -> A) -> A -> (X -> A) -> List X -> A] *)
+Fixpoint summation {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
   (l : List X) : A :=
   match l with
   | []      => zero
@@ -521,8 +521,8 @@ Definition product := fun (l : List Nat0.Fast) .
 
 (* [count p l] is how many elements [p] answers [true] on. *)
 (* List.count *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> Nat0.Fast] *)
-Fixpoint count {A : Type} (p : A -> Bool) (l : List A) : Nat0.Fast :=
+(* [\forall {A : \Universe}, (A -> Bool) -> List A -> Nat0.Fast] *)
+Fixpoint count {A : \Universe} (p : A -> Bool) (l : List A) : Nat0.Fast :=
   match l with
   | []      => Nat0.Fast.Zero
   | a :: l' =>
@@ -537,8 +537,8 @@ Fixpoint count {A : Type} (p : A -> Bool) (l : List A) : Nat0.Fast :=
  * that may precede [a] and puts [a] in front of the first that may not.
  *)
 (* List.insert *)
-(* [forall {A : Type}, (A -> A -> Bool) -> A -> List A -> List A] *)
-Fixpoint insert {A : Type} (le : A -> A -> Bool) (a : A) (l : List A) : List A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> A -> List A -> List A] *)
+Fixpoint insert {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A) : List A :=
   match l with
   | []      => a :: []
   | b :: l' =>
@@ -553,8 +553,8 @@ Fixpoint insert {A : Type} (le : A -> A -> Bool) (a : A) (l : List A) : List A :
  * is on one list.
  *)
 (* List.merge *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A -> List A] *)
-Fixpoint merge {A : Type} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) : List A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List A -> List A] *)
+Fixpoint merge {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) : List A :=
   match l1 with
   | []       => l2
   | a :: l1' =>
@@ -573,8 +573,8 @@ Fixpoint merge {A : Type} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) : Li
 Module sort. (* List.sort *)
 
 (* List.sort.insertion *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A] *)
-Fixpoint insertion {A : Type} (le : A -> A -> Bool) (l : List A) : List A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List A] *)
+Fixpoint insertion {A : \Universe} (le : A -> A -> Bool) (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' => insert le a (insertion le l')
@@ -587,8 +587,8 @@ Module merge. (* List.sort.merge *)
  * merge passed on to the next place.
  *)
 (* List.sort.merge.push *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> List (List A) -> List (List A)] *)
-Fixpoint push {A : Type} (le : A -> A -> Bool) (l : List A) (s : List (List A))
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List (List A) -> List (List A)] *)
+Fixpoint push {A : \Universe} (le : A -> A -> Bool) (l : List A) (s : List (List A))
   : List (List A) :=
   match s with
   | []      => l :: []
@@ -607,8 +607,8 @@ End merge. (* List.sort.merge *)
  * order is needed.
  *)
 (* List.sort.merge *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A] *)
-Definition merge := fun {A : Type} (le : A -> A -> Bool) (l : List A) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List A] *)
+Definition merge := fun {A : \Universe} (le : A -> A -> Bool) (l : List A) .
   fold.right (List.merge le) []
     (fold.right (fun (a : A) (s : List (List A)) . sort.merge.push le (a :: []) s) [] l).
 
@@ -621,11 +621,11 @@ End sort. (* List.sort *)
  * time.
  *)
 (* List.Sorted *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> Prop] *)
-Fixpoint Sorted {A : Type} (r : A -> A -> Bool) (l : List A) : Prop :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> \Prop] *)
+Fixpoint Sorted {A : \Universe} (r : A -> A -> Bool) (l : List A) : \Prop :=
   match l with
-  | []      => Verum
-  | a :: l' => All (fun (b : A) . r a b = true) l' /\ Sorted r l'
+  | []      => \Verum
+  | a :: l' => All (fun (b : A) . r a b = true) l' \Conjunction Sorted r l'
   end.
 
 (* Operations on lists strictly increasing by the order of their elements, each in one pass
@@ -635,10 +635,10 @@ Module sorted. (* List.sorted *)
 
 (* [l] with [a] put in its place; a list that holds [a] is left as it is. *)
 (* List.sorted.insert *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> A -> List A -> List A]
  *)
-Fixpoint insert {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+Fixpoint insert {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
   (a : A) (l : List A) : List A :=
   match l with
   | []      => a :: []
@@ -652,10 +652,10 @@ Fixpoint insert {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
 
 (* [l] without [a], walked no further than the place of [a]. *)
 (* List.sorted.remove *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> A -> List A -> List A]
  *)
-Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+Fixpoint remove {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
   (a : A) (l : List A) : List A :=
   match l with
   | []      => []
@@ -672,10 +672,10 @@ Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
  * on one list.
  *)
 (* List.sorted.union *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> List A -> List A -> List A]
  *)
-Fixpoint union {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+Fixpoint union {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
   (l : List A) (m : List A) : List A :=
   match l with
   | []      => m
@@ -695,10 +695,10 @@ Fixpoint union {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered 
 
 (* The elements of both [l] and [m], the two lists walked together. *)
 (* List.sorted.intersection *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> List A -> List A -> List A]
  *)
-Fixpoint intersection {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+Fixpoint intersection {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
   (l : List A) (m : List A) : List A :=
   match l with
   | []      => []
@@ -718,10 +718,10 @@ Fixpoint intersection {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : O
 
 (* The elements of [l] that are not in [m], the two lists walked together. *)
 (* List.sorted.difference *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> List A -> List A -> List A]
  *)
-Fixpoint difference {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+Fixpoint difference {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
   (l : List A) (m : List A) : List A :=
   match l with
   | []      => []
@@ -743,8 +743,8 @@ Fixpoint difference {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ord
  * becomes strictly increasing.
  *)
 (* List.sorted.deduplicate *)
-(* [forall {A : Type} {E : Comparable A}, List A -> List A] *)
-Fixpoint deduplicate {A : Type} {E : Comparable A} (l : List A) : List A :=
+(* [\forall {A : \Universe} {E : Comparable A}, List A -> List A] *)
+Fixpoint deduplicate {A : \Universe} {E : Comparable A} (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' =>
@@ -798,8 +798,8 @@ Definition range := fun (start : Nat0.Fast) (stop : Nat0.Fast) .
  * its head and the maximum of its tail, so the empty list has none.
  *)
 (* List.maximum *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> Option A] *)
-Fixpoint maximum {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> Option A] *)
+Fixpoint maximum {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :=
   match l with
   | []      => None
   | a :: l' =>
@@ -814,8 +814,8 @@ Fixpoint maximum {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
   end.
 
 (* List.minimum *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> Option A] *)
-Fixpoint minimum {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> Option A] *)
+Fixpoint minimum {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :=
   match l with
   | []      => None
   | a :: l' =>
@@ -833,10 +833,10 @@ Fixpoint minimum {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
  * tails only when the heads are equal, so a proper prefix comes first.
  *)
 (* List.less_than *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> List A -> List A -> Bool]
  *)
-Fixpoint less_than {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+Fixpoint less_than {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
   (l : List A) (m : List A) : Bool :=
   match l, m with
   | [],      []      => false
@@ -854,13 +854,13 @@ Fixpoint less_than {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Orde
   end.
 
 (* List.LessThan *)
-(* [forall {A : Type}, (A -> A -> Prop) -> List A -> List A -> Prop] *)
-Fixpoint LessThan {A : Type} (lt : A -> A -> Prop) (l : List A) (m : List A) : Prop :=
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> List A -> List A -> \Prop] *)
+Fixpoint LessThan {A : \Universe} (lt : A -> A -> \Prop) (l : List A) (m : List A) : \Prop :=
   match l, m with
-  | [],      []      => Falsum
-  | [],      _ :: _  => Verum
-  | _ :: _,  []      => Falsum
-  | a :: l', b :: m' => lt a b \/ (a = b /\ LessThan lt l' m')
+  | [],      []      => \Falsum
+  | [],      _ :: _  => \Verum
+  | _ :: _,  []      => \Falsum
+  | a :: l', b :: m' => lt a b \Disjunction (a = b \Conjunction LessThan lt l' m')
   end.
 
 (* [l] and [m] are as long as each other, and [tester] passes each element of
@@ -868,8 +868,8 @@ Fixpoint LessThan {A : Type} (lt : A -> A -> Prop) (l : List A) (m : List A) : P
  * [fix], so the recursion carries the two lists only.
  *)
 (* List.equal_to *)
-(* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A -> Bool] *)
-Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List A -> Bool] *)
+Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool) .
   fix go (l : List A) (m : List A) : Bool :=
     match l, m with
     | [],      []      => true
@@ -884,10 +884,10 @@ Module hash. (* List.hash *)
  * another.
  *)
 (* List.hash.absorb *)
-(* [forall {A : Type} {S : Type} {Code : Type},
+(* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> List A -> S -> S]
  *)
-Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) (l : List A) (s : S) .
   Hasher.absorb false
     (fold.left (fun (t : S) (a : A) . absorber a (Hasher.absorb true t)) s l).
@@ -900,8 +900,8 @@ Module from. (* List.convert.from *)
 
 (* The value an option holds, as a list of one element, or the empty list. *)
 (* List.convert.from.option *)
-(* [forall {A : Type}, Option A -> List A] *)
-Definition option := fun {A : Type} (o : Option A) .
+(* [\forall {A : \Universe}, Option A -> List A] *)
+Definition option := fun {A : \Universe} (o : Option A) .
   match o with
   | None   => []
   | Some a => a :: []
@@ -909,8 +909,8 @@ Definition option := fun {A : Type} (o : Option A) .
 
 (* The elements in the order [Iterator.next] yields them from [s]. *)
 (* List.convert.from.iterator *)
-(* [forall {S : Type} {A : Type} {I : Iterator S A}, S -> List A] *)
-Definition iterator := fun {S : Type} {A : Type} {I : Iterator S A} (s : S) .
+(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A}, S -> List A] *)
+Definition iterator := fun {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) .
   WF.recursion (W := Iterator.wf) (Iterator.fold.step [] (fun (a : A) (l : List A) . a :: l)) s.
 
 End from. (* List.convert.from *)
@@ -921,8 +921,8 @@ Module test. (* List.test *)
 
 (* Whether [a] is an element of [l], each element tested by [Comparable]. *)
 (* List.test.member *)
-(* [forall {A : Type} {C : Comparable A}, A -> List A -> Bool] *)
-Fixpoint member {A : Type} {C : Comparable A} (a : A) (l : List A) : Bool :=
+(* [\forall {A : \Universe} {C : Comparable A}, A -> List A -> Bool] *)
+Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (l : List A) : Bool :=
   match l with
   | []      => false
   | b :: l' => ((a == b) \or member a l')
@@ -930,8 +930,8 @@ Fixpoint member {A : Type} {C : Comparable A} (a : A) (l : List A) : Bool :=
 
 (* Whether some element of [l] passes [p]. *)
 (* List.test.any *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> Bool] *)
-Fixpoint any {A : Type} (p : A -> Bool) (l : List A) : Bool :=
+(* [\forall {A : \Universe}, (A -> Bool) -> List A -> Bool] *)
+Fixpoint any {A : \Universe} (p : A -> Bool) (l : List A) : Bool :=
   match l with
   | []      => false
   | a :: l' => p a \or any p l'
@@ -939,8 +939,8 @@ Fixpoint any {A : Type} (p : A -> Bool) (l : List A) : Bool :=
 
 (* Whether every element of [l] passes [p]. *)
 (* List.test.all *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> Bool] *)
-Fixpoint all {A : Type} (p : A -> Bool) (l : List A) : Bool :=
+(* [\forall {A : \Universe}, (A -> Bool) -> List A -> Bool] *)
+Fixpoint all {A : \Universe} (p : A -> Bool) (l : List A) : Bool :=
   match l with
   | []      => true
   | a :: l' => p a \and all p l'
@@ -948,8 +948,8 @@ Fixpoint all {A : Type} (p : A -> Bool) (l : List A) : Bool :=
 
 (* Whether no two elements of [l] are related by the equivalence that [==] decides. *)
 (* List.test.distinct *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> List A -> Bool] *)
-Fixpoint distinct {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) : Bool :=
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> List A -> Bool] *)
+Fixpoint distinct {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : List A) : Bool :=
   match l with
   | []      => true
   | a :: l' => \not (test.any (fun (b : A) . a == b) l') \and distinct l'
@@ -964,9 +964,9 @@ Module distinct. (* List.distinct *)
 
 (* [a] put in front of [l]; a list that holds an element related to [a] is left as it is. *)
 (* List.distinct.insert *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> List A -> List A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> List A -> List A] *)
 Definition insert
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (l : List A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (l : List A) .
   match test.any (fun (b : A) . a == b) l with
   | true  => l
   | false => a :: l
@@ -979,8 +979,8 @@ End distinct. (* List.distinct *)
  * that the value restriction leaves polymorphic.
  *)
 Instance List_iterable
-  : forall {A : Type}, Iterable (List A) A :=
-  fun (A : Type) .
+  : \forall {A : \Universe}, Iterable (List A) A :=
+  fun (A : \Universe) .
     ({| Iterable.State := List A
       ; Iterable.seed := fun (l : List A) . l
       ; Iterable.iterator :=
@@ -993,7 +993,7 @@ Module Law. (* List.Law *)
  *)
 (* List.Law.distinctness *)
 Theorem distinctness
-  : forall {A : Type} (a : A) (l : List A), ~ (a :: l = []).
+  : \forall {A : \Universe} (a : A) (l : List A), \neg (a :: l = []).
 Proof.
   quod est absurdum.
 Qed.
@@ -1002,8 +1002,8 @@ Module cons. (* List.Law.cons *)
 
 (* List.Law.cons.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {a : A} {b : A} {l : List A} {m : List A},
-      a :: l = b :: m -> a = b /\ l = m.
+  : \forall {A : \Universe} {a : A} {b : A} {l : List A} {m : List A},
+      a :: l = b :: m -> a = b \Conjunction l = m.
 Proof.
   intros A a b l m e.
   exue &e |- head tail.
@@ -1016,7 +1016,7 @@ Module concatenation. (* List.Law.concatenation *)
 
 (* List.Law.concatenation.associativity *)
 Theorem associativity
-  : forall {A : Type} (l1 : List A) (l2 : List A) (l3 : List A),
+  : \forall {A : \Universe} (l1 : List A) (l2 : List A) (l3 : List A),
       (l1 ++ l2) ++ l3 = l1 ++ (l2 ++ l3).
 Proof.
   intros A l1 l2 l3.
@@ -1029,7 +1029,7 @@ Qed.
 Module left. (* List.Law.concatenation.left *)
 
 (* List.Law.concatenation.left.identity *)
-Lemma identity : forall {A : Type} (l : List A), [] ++ l = l.
+Lemma identity : \forall {A : \Universe} (l : List A), [] ++ l = l.
 Proof.
   intros A l.
   quod idem est.
@@ -1040,7 +1040,7 @@ End left. (* List.Law.concatenation.left *)
 Module right. (* List.Law.concatenation.right *)
 
 (* List.Law.concatenation.right.identity *)
-Lemma identity : forall {A : Type} (l : List A), l ++ [] = l.
+Lemma identity : \forall {A : \Universe} (l : List A), l ++ [] = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -1053,7 +1053,7 @@ End right. (* List.Law.concatenation.right *)
 
 (* List.Law.concatenation.identity *)
 Theorem identity
-  : forall {A : Type} (l : List A), ([] ++ l = l) /\ (l ++ [] = l).
+  : \forall {A : \Universe} (l : List A), ([] ++ l = l) \Conjunction (l ++ [] = l).
 Proof.
   intros A l.
   divide et impera.
@@ -1063,7 +1063,7 @@ Qed.
 
 (* List.Law.concatenation.catamorphism *)
 Theorem catamorphism
-  : forall {A : Type} (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (l1 : List A) (l2 : List A),
       l1 ++ l2 = fold.right Cons l2 l1.
 Proof.
   intros A l1 l2.
@@ -1078,9 +1078,9 @@ Module suffix. (* List.Law.concatenation.suffix *)
 
 (* List.Law.concatenation.suffix.transitivity *)
 Theorem transitivity
-  : forall {A : Type} (l : List A) (m : List A) (r : List A),
-      (forsome (p : List A), l = p ++ m) -> (forsome (q : List A), m = q ++ r) ->
-      forsome (s : List A), l = s ++ r.
+  : \forall {A : \Universe} (l : List A) (m : List A) (r : List A),
+      (\forsome (p : List A), l = p ++ m) -> (\forsome (q : List A), m = q ++ r) ->
+      \forsome (s : List A), l = s ++ r.
 Proof.
   intros A l m r h1 h2.
   match &h1 with | introduction p e1 end.
@@ -1096,8 +1096,8 @@ Qed.
  *)
 (* List.Law.concatenation.suffix.descent *)
 Theorem descent
-  : forall {A : Type} (a : A) (l : List A) (b : A) (r : List A),
-      (forsome (q : List A), a :: l = q ++ b :: r) -> forsome (q' : List A), l = q' ++ r.
+  : \forall {A : \Universe} (a : A) (l : List A) (b : A) (r : List A),
+      (\forsome (q : List A), a :: l = q ++ b :: r) -> \forsome (q' : List A), l = q' ++ r.
 Proof.
   intros A a l b r h.
   match &h with | introduction q e end.
@@ -1125,7 +1125,7 @@ Module over. (* List.Law.length.additivity.over *)
 
 (* List.Law.length.additivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (l1 : List A) (l2 : List A),
       length (l1 ++ l2) = length l1 + length l2.
 Proof.
   intros A l1 l2.
@@ -1147,7 +1147,7 @@ End additivity. (* List.Law.length.additivity *)
 
 (* List.Law.length.catamorphism *)
 Theorem catamorphism
-  : forall {A : Type} (l : List A),
+  : \forall {A : \Universe} (l : List A),
       length l
       = fold.right (fun (_ : A) (n : Nat0.Fast) . (++ n))
                   Nat0.Fast.Zero
@@ -1165,8 +1165,8 @@ Module suffix. (* List.Law.length.suffix *)
 (* A suffix that leaves out at least the element before it is shorter. *)
 (* List.Law.length.suffix.strictness *)
 Theorem strictness
-  : forall {A : Type} (l : List A) (a : A) (r : List A),
-      (forsome (q : List A), l = q ++ a :: r) -> length r < length l.
+  : \forall {A : \Universe} (l : List A) (a : A) (r : List A),
+      (\forsome (q : List A), l = q ++ a :: r) -> length r < length l.
 Proof.
   intros A l a r h.
   match &h with | introduction q e end.
@@ -1195,7 +1195,7 @@ Module mapping. (* List.Law.mapping *)
 
 (* List.Law.mapping.identity *)
 Theorem identity
-  : forall {A : Type} (l : List A), map (fun a . a) l = l.
+  : \forall {A : \Universe} (l : List A), map (fun a . a) l = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -1206,7 +1206,7 @@ Qed.
 
 (* List.Law.mapping.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C)
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
       (l : List A),
     map g (map f l) = map (fun a . g (f a)) l.
 Proof.
@@ -1220,9 +1220,9 @@ Qed.
 (* A function that undoes itself, mapped twice, gives the list back. *)
 (* List.Law.mapping.involution *)
 Theorem involution
-  : forall {A : Type} (f : A -> A),
-      (forall (a : A), f (f a) = a) ->
-      forall (l : List A), map f (map f l) = l.
+  : \forall {A : \Universe} (f : A -> A),
+      (\forall (a : A), f (f a) = a) ->
+      \forall (l : List A), map f (map f l) = l.
 Proof.
   intros A f h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -1237,7 +1237,7 @@ Module over. (* List.Law.mapping.distributivity.over *)
 
 (* List.Law.mapping.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} {B : Type} (f : A -> B) (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l1 : List A) (l2 : List A),
       map f (l1 ++ l2) = map f l1 ++ map f l2.
 Proof.
   intros A B f l1 l2.
@@ -1253,7 +1253,7 @@ End distributivity. (* List.Law.mapping.distributivity *)
 
 (* List.Law.mapping.catamorphism *)
 Theorem catamorphism
-  : forall {A : Type} {B : Type} (f : A -> B) (l : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : List A),
       map f l
       = fold.right (fun (a : A) (mapped : List B) . f a :: mapped)
                   []
@@ -1273,7 +1273,7 @@ Module preservation. (* List.Law.mapping.preservation *)
  *)
 (* List.Law.mapping.preservation.membership *)
 Theorem membership
-  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (l : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (l : List A),
       a \in l -> f a \in map f l.
 Proof.
   intros A B f a l.
@@ -1294,7 +1294,7 @@ Qed.
 
 (* List.Law.mapping.preservation.length *)
 Theorem length
-  : forall {A : Type} {B : Type} (f : A -> B) (l : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : List A),
       length (map f l) = length l.
 Proof.
   intros A B f l.
@@ -1313,9 +1313,9 @@ Module membership. (* List.Law.mapping.membership *)
  *)
 (* List.Law.mapping.membership.specification *)
 Theorem specification
-  : forall {A : Type} {B : Type} (f : A -> B) (b : B) (l : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (b : B) (l : List A),
       b \in map f l
-      <-> forsome (a : A), a \in l /\ b = f a.
+      \Biconditional \forsome (a : A), a \in l \Conjunction b = f a.
 Proof.
   intros A B f b l.
   divide et impera.
@@ -1349,7 +1349,7 @@ Module left. (* List.Law.binding.left *)
 
 (* List.Law.binding.left.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (a : A) (f : A -> List B), bind (a :: []) f = f a.
+  : \forall {A : \Universe} {B : \Universe} (a : A) (f : A -> List B), bind (a :: []) f = f a.
 Proof.
   intros A B a f.
   simpl bind in |- *.
@@ -1363,7 +1363,7 @@ Module right. (* List.Law.binding.right *)
 
 (* List.Law.binding.right.identity *)
 Theorem identity
-  : forall {A : Type} (l : List A), bind l (fun (a : A) . a :: []) = l.
+  : \forall {A : \Universe} (l : List A), bind l (fun (a : A) . a :: []) = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -1380,7 +1380,7 @@ Module over. (* List.Law.binding.distributivity.over *)
 
 (* List.Law.binding.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} {B : Type} (l1 : List A) (l2 : List A) (f : A -> List B),
+  : \forall {A : \Universe} {B : \Universe} (l1 : List A) (l2 : List A) (f : A -> List B),
       bind (l1 ++ l2) f = bind l1 f ++ bind l2 f.
 Proof.
   intros A B l1 l2 f.
@@ -1397,7 +1397,7 @@ End distributivity. (* List.Law.binding.distributivity *)
 
 (* List.Law.binding.associativity *)
 Theorem associativity
-  : forall {A : Type} {B : Type} {C : Type} (l : List A) (f : A -> List B)
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (l : List A) (f : A -> List B)
       (g : B -> List C),
       bind (bind l f) g = bind l (fun (a : A) . bind (f a) g).
 Proof.
@@ -1411,9 +1411,9 @@ Qed.
 
 (* List.Law.binding.membership *)
 Theorem membership
-  : forall {A : Type} {B : Type} (l : List A) (f : A -> List B) (b : B),
+  : \forall {A : \Universe} {B : \Universe} (l : List A) (f : A -> List B) (b : B),
       b \in bind l f
-      <-> forsome (a : A), a \in l /\ b \in f a.
+      \Biconditional \forsome (a : A), a \in l \Conjunction b \in f a.
 Proof.
   intros A B l f b.
   match &l with | | a l' by IH end per List.induction.
@@ -1426,8 +1426,8 @@ Proof.
       ex &m quodlibet.
   - simpl bind in |- *.
     lemma joined
-      : forall (l1 : List &B) (l2 : List &B),
-          &b \in l1 ++ l2 <-> &b \in l1 \/ &b \in l2.
+      : \forall (l1 : List &B) (l2 : List &B),
+          &b \in l1 ++ l2 \Biconditional &b \in l1 \Disjunction &b \in l2.
     {
       intros l1 l2.
       simpl (_ \in _), List_container in |- *.
@@ -1492,7 +1492,7 @@ Module over. (* List.Law.folding.right.composition.over *)
 
 (* List.Law.folding.right.composition.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} {B : Type} (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
       fold.right f z (l1 ++ l2) = fold.right f (fold.right f z l2) l1.
 Proof.
   intros A B f z l1 l2.
@@ -1516,7 +1516,7 @@ Module over. (* List.Law.folding.left.composition.over *)
 
 (* List.Law.folding.left.composition.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l1 : List A) (l2 : List A),
       fold.left f z (l1 ++ l2) = fold.left f (fold.left f z l1) l2.
 Proof.
   intros A B f z l1 l2.
@@ -1538,7 +1538,7 @@ End composition. (* List.Law.folding.left.composition *)
  *)
 (* List.Law.folding.left.reversal *)
 Theorem reversal
-  : forall {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A),
+  : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : List A),
       fold.left f z l = fold.right (fun (a : A) (b : B) . f b a) z (reverse l).
 Proof.
   intros A B f z l.
@@ -1566,10 +1566,10 @@ Module membership. (* List.Law.membership *)
 (* Nothing belongs to the empty list, so its membership is vacuously false. *)
 (* List.Law.membership.vacuity *)
 Theorem vacuity
-  : forall {A : Type} (a : A), a \notin [].
+  : \forall {A : \Universe} (a : A), a \notin [].
 Proof.
   intros A a.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   simpl in |- *.
   ut supra.
 Qed.
@@ -1582,8 +1582,8 @@ Module over. (* List.Law.membership.forward.distributivity.over *)
 
 (* List.Law.membership.forward.distributivity.over.concatenation *)
 Lemma concatenation
-  : forall {A : Type} {a : A} {l1 : List A} {l2 : List A},
-      a \in l1 ++ l2 -> a \in l1 \/ a \in l2.
+  : \forall {A : \Universe} {a : A} {l1 : List A} {l2 : List A},
+      a \in l1 ++ l2 -> a \in l1 \Disjunction a \in l2.
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -1613,8 +1613,8 @@ Module over. (* List.Law.membership.backward.distributivity.over *)
 
 (* List.Law.membership.backward.distributivity.over.concatenation *)
 Lemma concatenation
-  : forall {A : Type} {a : A} {l1 : List A} {l2 : List A},
-      a \in l1 \/ a \in l2 -> a \in l1 ++ l2.
+  : \forall {A : \Universe} {a : A} {l1 : List A} {l2 : List A},
+      a \in l1 \Disjunction a \in l2 -> a \in l1 ++ l2.
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -1643,8 +1643,8 @@ Module over. (* List.Law.membership.distributivity.over *)
 
 (* List.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (a : A) (l1 : List A) (l2 : List A),
-      a \in l1 ++ l2 <-> a \in l1 \/ a \in l2.
+  : \forall {A : \Universe} (a : A) (l1 : List A) (l2 : List A),
+      a \in l1 ++ l2 \Biconditional a \in l1 \Disjunction a \in l2.
 Proof.
   intros A a l1 l2.
   divide et impera.
@@ -1658,9 +1658,9 @@ End distributivity. (* List.Law.membership.distributivity *)
 
 (* List.Law.membership.catamorphism *)
 Theorem catamorphism
-  : forall {A : Type} (a : A) (l : List A),
+  : \forall {A : \Universe} (a : A) (l : List A),
       (a \in l)
-      = fold.right (fun (b : A) (rest : Prop) . a = b \/ rest) Falsum l.
+      = fold.right (fun (b : A) (rest : \Prop) . a = b \Disjunction rest) \Falsum l.
 Proof.
   intros A a l.
   simpl (_ \in _), List_container in |- *.
@@ -1672,11 +1672,11 @@ Qed.
 
 (* List.Law.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (a : A) (l : List A),
-      Assert (test.member a l) <-> a \in l.
+  : \forall {A : \Universe} {C : Comparable A} (a : A) (l : List A),
+      Assert (test.member a l) \Biconditional a \in l.
 Proof.
   intros A C a l.
-  lemma head : forall (b : &A), Assert (&a == b) <-> &a = b.
+  lemma head : \forall (b : &A), Assert (&a == b) \Biconditional &a = b.
   {
     intro b.
     let proof facto
@@ -1710,7 +1710,7 @@ Module over. (* List.Law.reversal.antidistributivity.over *)
 
 (* List.Law.reversal.antidistributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (l1 : List A) (l2 : List A),
       reverse (l1 ++ l2) = reverse l2 ++ reverse l1.
 Proof.
   intros A l1 l2.
@@ -1731,7 +1731,7 @@ End antidistributivity. (* List.Law.reversal.antidistributivity *)
 
 (* List.Law.reversal.involution *)
 Theorem involution
-  : forall {A : Type} (l : List A), reverse (reverse l) = l.
+  : \forall {A : \Universe} (l : List A), reverse (reverse l) = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -1749,7 +1749,7 @@ Module preservation. (* List.Law.reversal.forward.preservation *)
 
 (* List.Law.reversal.forward.preservation.membership *)
 Lemma membership
-  : forall {A : Type} {a : A} {l : List A},
+  : \forall {A : \Universe} {a : A} {l : List A},
       a \in reverse l -> a \in l.
 Proof.
   intros A a l.
@@ -1775,7 +1775,7 @@ Module preservation. (* List.Law.reversal.backward.preservation *)
 
 (* List.Law.reversal.backward.preservation.membership *)
 Lemma membership
-  : forall {A : Type} {a : A} {l : List A},
+  : \forall {A : \Universe} {a : A} {l : List A},
       a \in l -> a \in reverse l.
 Proof.
   intros A a l.
@@ -1784,7 +1784,7 @@ Proof.
     ut supra.
   - simpl in |- *.
     intro h.
-    lemma facto : &a \in reverse &l' \/ &a \in (&b :: []).
+    lemma facto : &a \in reverse &l' \Disjunction &a \in (&b :: []).
     {
       match h with | e | h' end.
       + lemma singleton : &a \in (&b :: []).
@@ -1806,8 +1806,8 @@ Module preservation. (* List.Law.reversal.preservation *)
 
 (* List.Law.reversal.preservation.membership *)
 Theorem membership
-  : forall {A : Type} (a : A) (l : List A),
-      a \in reverse l <-> a \in l.
+  : \forall {A : \Universe} (a : A) (l : List A),
+      a \in reverse l \Biconditional a \in l.
 Proof.
   intros A a l.
   divide et impera.
@@ -1821,7 +1821,7 @@ Module fast. (* List.Law.reversal.fast *)
 
 (* List.Law.reversal.fast.specification *)
 Theorem specification
-  : forall {A : Type} (l : List A), reverse.fast l = reverse l.
+  : \forall {A : \Universe} (l : List A), reverse.fast l = reverse l.
 Proof.
   intros A l.
   simpl reverse.fast in |- *.
@@ -1845,7 +1845,7 @@ Module appending. (* List.Law.appending *)
 
 (* List.Law.appending.specification *)
 Theorem specification
-  : forall {A : Type} (l : List A) (a : A), append l a = l ++ (a :: []).
+  : \forall {A : \Universe} (l : List A) (a : A), append l a = l ++ (a :: []).
 Proof.
   intros A l a.
   quod idem est.
@@ -1853,7 +1853,7 @@ Qed.
 
 (* List.Law.appending.length *)
 Theorem length
-  : forall {A : Type} (l : List A) (a : A), length (append l a) = ++ length l.
+  : \forall {A : \Universe} (l : List A) (a : A), length (append l a) = ++ length l.
 Proof.
   intros A l a.
   leibniz (appending.specification l a) in |- *.
@@ -1868,8 +1868,8 @@ Qed.
 
 (* List.Law.appending.membership *)
 Theorem membership
-  : forall {A : Type} (l : List A) (a : A) (b : A),
-      b \in append l a <-> b = a \/ b \in l.
+  : \forall {A : \Universe} (l : List A) (a : A) (b : A),
+      b \in append l a \Biconditional b = a \Disjunction b \in l.
 Proof.
   intros A l a b.
   leibniz (appending.specification l a) in |- *.
@@ -1881,7 +1881,7 @@ Proof.
       match h2 with | e | f end; try? [quod est absurdum].
       ipso (e \disj _).
   - intro h.
-    lemma facto : &b \in &l \/ &b \in (&a :: []).
+    lemma facto : &b \in &l \Disjunction &b \in (&a :: []).
     {
       match h with | e | h' end.
       + lemma singleton : &b \in (&a :: []).
@@ -1897,7 +1897,7 @@ Qed.
 
 (* List.Law.appending.reversal *)
 Theorem reversal
-  : forall {A : Type} (l : List A) (a : A), reverse (append l a) = a :: reverse l.
+  : \forall {A : \Universe} (l : List A) (a : A), reverse (append l a) = a :: reverse l.
 Proof.
   intros A l a.
   leibniz (appending.specification l a) in |- *.
@@ -1915,7 +1915,7 @@ Module over. (* List.Law.filtering.distributivity.over *)
 
 (* List.Law.filtering.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (p : A -> Bool) (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (p : A -> Bool) (l1 : List A) (l2 : List A),
       filter p (l1 ++ l2) = filter p l1 ++ filter p l2.
 Proof.
   intros A p l1 l2.
@@ -1934,7 +1934,7 @@ End distributivity. (* List.Law.filtering.distributivity *)
 
 (* List.Law.filtering.catamorphism *)
 Theorem catamorphism
-  : forall {A : Type} (p : A -> Bool) (l : List A),
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A),
       filter p l
       = fold.right (fun (a : A) (rest : List A) .
                       match p a with
@@ -1955,8 +1955,8 @@ Module forward. (* List.Law.filtering.forward *)
 
 (* List.Law.filtering.forward.specification *)
 Lemma specification
-  : forall {A : Type} {p : A -> Bool} {a : A} {l : List A},
-      a \in filter p l -> a \in l /\ p a = true.
+  : \forall {A : \Universe} {p : A -> Bool} {a : A} {l : List A},
+      a \in filter p l -> a \in l \Conjunction p a = true.
 Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
@@ -1989,8 +1989,8 @@ Module backward. (* List.Law.filtering.backward *)
 
 (* List.Law.filtering.backward.specification *)
 Lemma specification
-  : forall {A : Type} {p : A -> Bool} {a : A} {l : List A},
-      a \in l /\ p a = true -> a \in filter p l.
+  : \forall {A : \Universe} {p : A -> Bool} {a : A} {l : List A},
+      a \in l \Conjunction p a = true -> a \in filter p l.
 Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
@@ -2016,8 +2016,8 @@ End backward. (* List.Law.filtering.backward *)
 
 (* List.Law.filtering.specification *)
 Theorem specification
-  : forall {A : Type} (p : A -> Bool) (a : A) (l : List A),
-      a \in filter p l <-> a \in l /\ p a = true.
+  : \forall {A : \Universe} (p : A -> Bool) (a : A) (l : List A),
+      a \in filter p l \Biconditional a \in l \Conjunction p a = true.
 Proof.
   intros A p a l.
   divide et impera.
@@ -2030,7 +2030,7 @@ Module any. (* List.Law.filtering.any *)
 (* An element of [filter p l] that passes [q] is an element of [l] that passes [q]. *)
 (* List.Law.filtering.any.monotonicity *)
 Theorem monotonicity
-  : forall {A : Type} (p : A -> Bool) (q : A -> Bool) (l : List A),
+  : \forall {A : \Universe} (p : A -> Bool) (q : A -> Bool) (l : List A),
       test.any q (filter p l) = true -> test.any q l = true.
 Proof.
   intros A p q l.
@@ -2068,8 +2068,8 @@ Module over. (* List.Law.quantification.all.forward.distributivity.over *)
 
 (* List.Law.quantification.all.forward.distributivity.over.concatenation *)
 Lemma concatenation
-  : forall {A : Type} {P : A -> Prop} {l1 : List A} {l2 : List A},
-      All P (l1 ++ l2) -> All P l1 /\ All P l2.
+  : \forall {A : \Universe} {P : A -> \Prop} {l1 : List A} {l2 : List A},
+      All P (l1 ++ l2) -> All P l1 \Conjunction All P l2.
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -2093,8 +2093,8 @@ End distributivity. (* List.Law.quantification.all.forward.distributivity *)
 
 (* List.Law.quantification.all.forward.specification *)
 Lemma specification
-  : forall {A : Type} {P : A -> Prop} {l : List A},
-      All P l -> forall (a : A), a \in l -> P a.
+  : \forall {A : \Universe} {P : A -> \Prop} {l : List A},
+      All P l -> \forall (a : A), a \in l -> P a.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -2120,8 +2120,8 @@ Module over. (* List.Law.quantification.all.backward.distributivity.over *)
 
 (* List.Law.quantification.all.backward.distributivity.over.concatenation *)
 Lemma concatenation
-  : forall {A : Type} {P : A -> Prop} {l1 : List A} {l2 : List A},
-      All P l1 /\ All P l2 -> All P (l1 ++ l2).
+  : \forall {A : \Universe} {P : A -> \Prop} {l1 : List A} {l2 : List A},
+      All P l1 \Conjunction All P l2 -> All P (l1 ++ l2).
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -2144,8 +2144,8 @@ End distributivity. (* List.Law.quantification.all.backward.distributivity *)
 
 (* List.Law.quantification.all.backward.specification *)
 Lemma specification
-  : forall {A : Type} {P : A -> Prop} {l : List A},
-      (forall (a : A), a \in l -> P a) -> All P l.
+  : \forall {A : \Universe} {P : A -> \Prop} {l : List A},
+      (\forall (a : A), a \in l -> P a) -> All P l.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -2156,7 +2156,7 @@ Proof.
     intro h.
     divide et impera.
     + ipso (&h &b ((refl &b) \disj _)).
-    + lemma members : forall (a : &A), a \in &l' -> &P a.
+    + lemma members : \forall (a : &A), a \in &l' -> &P a.
       {
         intros a ha.
         ipso (&h &a (_ \disj &ha)).
@@ -2172,8 +2172,8 @@ Module over. (* List.Law.quantification.all.distributivity.over *)
 
 (* List.Law.quantification.all.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (P : A -> Prop) (l1 : List A) (l2 : List A),
-      All P (l1 ++ l2) <-> All P l1 /\ All P l2.
+  : \forall {A : \Universe} (P : A -> \Prop) (l1 : List A) (l2 : List A),
+      All P (l1 ++ l2) \Biconditional All P l1 \Conjunction All P l2.
 Proof.
   intros A P l1 l2.
   divide et impera.
@@ -2189,8 +2189,8 @@ End distributivity. (* List.Law.quantification.all.distributivity *)
 
 (* List.Law.quantification.all.specification *)
 Theorem specification
-  : forall {A : Type} (P : A -> Prop) (l : List A),
-      All P l <-> (forall (a : A), a \in l -> P a).
+  : \forall {A : \Universe} (P : A -> \Prop) (l : List A),
+      All P l \Biconditional (\forall (a : A), a \in l -> P a).
 Proof.
   intros A P l.
   divide et impera.
@@ -2201,8 +2201,8 @@ Qed.
 (* [test.all p] decides that every element passes [p]. *)
 (* List.Law.quantification.all.reflection *)
 Theorem reflection
-  : forall {A : Type} (p : A -> Bool) (l : List A),
-      test.all p l = true <-> All (fun (a : A) . p a = true) l.
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A),
+      test.all p l = true \Biconditional All (fun (a : A) . p a = true) l.
 Proof.
   intros A p l.
   match &l with | | a l' by IH end per List.induction.
@@ -2225,8 +2225,8 @@ Qed.
 
 (* List.Law.quantification.all.monotonicity *)
 Lemma monotonicity
-  : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {l : List A},
-      (forall (a : A), P a -> Q a) -> All P l -> All Q l.
+  : \forall {A : \Universe} {P : A -> \Prop} {Q : A -> \Prop} {l : List A},
+      (\forall (a : A), P a -> Q a) -> All P l -> All Q l.
 Proof.
   intros A P Q l h.
   match l with | | b l' by IH end per List.induction.
@@ -2240,8 +2240,8 @@ Qed.
 
 (* List.Law.quantification.all.catamorphism *)
 Theorem catamorphism
-  : forall {A : Type} (P : A -> Prop) (l : List A),
-      All P l = fold.right (fun (a : A) (rest : Prop) . P a /\ rest) Verum l.
+  : \forall {A : \Universe} (P : A -> \Prop) (l : List A),
+      All P l = fold.right (fun (a : A) (rest : \Prop) . P a \Conjunction rest) \Verum l.
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -2263,8 +2263,8 @@ Module over. (* List.Law.quantification.any.forward.distributivity.over *)
 (* [Any] over a concatenation is [Any] over either half. *)
 (* List.Law.quantification.any.forward.distributivity.over.concatenation *)
 Lemma concatenation
-  : forall {A : Type} {P : A -> Prop} {l1 : List A} {l2 : List A},
-      Any P (l1 ++ l2) -> Any P l1 \/ Any P l2.
+  : \forall {A : \Universe} {P : A -> \Prop} {l1 : List A} {l2 : List A},
+      Any P (l1 ++ l2) -> Any P l1 \Disjunction Any P l2.
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -2286,8 +2286,8 @@ End distributivity. (* List.Law.quantification.any.forward.distributivity *)
 
 (* List.Law.quantification.any.forward.specification *)
 Lemma specification
-  : forall {A : Type} {P : A -> Prop} {l : List A},
-      Any P l -> forsome (a : A), a \in l /\ P a.
+  : \forall {A : \Universe} {P : A -> \Prop} {l : List A},
+      Any P l -> \forsome (a : A), a \in l \Conjunction P a.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -2318,8 +2318,8 @@ Module over. (* List.Law.quantification.any.backward.distributivity.over *)
 
 (* List.Law.quantification.any.backward.distributivity.over.concatenation *)
 Lemma concatenation
-  : forall {A : Type} {P : A -> Prop} {l1 : List A} {l2 : List A},
-      Any P l1 \/ Any P l2 -> Any P (l1 ++ l2).
+  : \forall {A : \Universe} {P : A -> \Prop} {l1 : List A} {l2 : List A},
+      Any P l1 \Disjunction Any P l2 -> Any P (l1 ++ l2).
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -2342,8 +2342,8 @@ End distributivity. (* List.Law.quantification.any.backward.distributivity *)
 
 (* List.Law.quantification.any.backward.specification *)
 Lemma specification
-  : forall {A : Type} {P : A -> Prop} {l : List A},
-      (forsome (a : A), a \in l /\ P a) -> Any P l.
+  : \forall {A : \Universe} {P : A -> \Prop} {l : List A},
+      (\forsome (a : A), a \in l \Conjunction P a) -> Any P l.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -2359,7 +2359,7 @@ Proof.
     match ha' with | e | ha'' end.
     + leibniz e in pa.
       ipso (pa \disj _).
-    + lemma witness : forsome (x : &A), x \in &l' /\ &P x.
+    + lemma witness : \forsome (x : &A), x \in &l' \Conjunction &P x.
       {
         exists &a.
         conj &ha'', &pa.
@@ -2375,8 +2375,8 @@ Module over. (* List.Law.quantification.any.distributivity.over *)
 
 (* List.Law.quantification.any.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (P : A -> Prop) (l1 : List A) (l2 : List A),
-      Any P (l1 ++ l2) <-> Any P l1 \/ Any P l2.
+  : \forall {A : \Universe} (P : A -> \Prop) (l1 : List A) (l2 : List A),
+      Any P (l1 ++ l2) \Biconditional Any P l1 \Disjunction Any P l2.
 Proof.
   intros A P l1 l2.
   divide et impera.
@@ -2392,8 +2392,8 @@ End distributivity. (* List.Law.quantification.any.distributivity *)
 
 (* List.Law.quantification.any.specification *)
 Theorem specification
-  : forall {A : Type} (P : A -> Prop) (l : List A),
-      Any P l <-> (forsome (a : A), a \in l /\ P a).
+  : \forall {A : \Universe} (P : A -> \Prop) (l : List A),
+      Any P l \Biconditional (\forsome (a : A), a \in l \Conjunction P a).
 Proof.
   intros A P l.
   divide et impera.
@@ -2403,8 +2403,8 @@ Qed.
 
 (* List.Law.quantification.any.catamorphism *)
 Theorem catamorphism
-  : forall {A : Type} (P : A -> Prop) (l : List A),
-      Any P l = fold.right (fun (a : A) (rest : Prop) . P a \/ rest) Falsum l.
+  : \forall {A : \Universe} (P : A -> \Prop) (l : List A),
+      Any P l = fold.right (fun (a : A) (rest : \Prop) . P a \Disjunction rest) \Falsum l.
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -2415,8 +2415,8 @@ Qed.
 
 (* List.Law.quantification.any.reflection *)
 Theorem reflection
-  : forall {A : Type} (p : A -> Bool) (l : List A),
-      test.any p l = true <-> Any (fun (a : A) . p a = true) l.
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A),
+      test.any p l = true \Biconditional Any (fun (a : A) . p a = true) l.
 Proof.
   intros A p l.
   match &l with | | a l' by IH end per List.induction.
@@ -2449,8 +2449,8 @@ Module forward. (* List.Law.head.forward *)
 
 (* List.Law.head.forward.specification *)
 Lemma specification
-  : forall {A : Type} {a : A} {l : List A},
-      head l = Some a -> forsome (l' : List A), l = a :: l'.
+  : \forall {A : \Universe} {a : A} {l : List A},
+      head l = Some a -> \forsome (l' : List A), l = a :: l'.
 Proof.
   intros A a l.
   match l with | | b rest end.
@@ -2470,8 +2470,8 @@ Module backward. (* List.Law.head.backward *)
 
 (* List.Law.head.backward.specification *)
 Lemma specification
-  : forall {A : Type} {a : A} {l : List A},
-      (forsome (l' : List A), l = a :: l') -> head l = Some a.
+  : \forall {A : \Universe} {a : A} {l : List A},
+      (\forsome (l' : List A), l = a :: l') -> head l = Some a.
 Proof.
   intros A a l.
   intro h.
@@ -2484,8 +2484,8 @@ End backward. (* List.Law.head.backward *)
 
 (* List.Law.head.specification *)
 Theorem specification
-  : forall {A : Type} (a : A) (l : List A),
-      head l = Some a <-> (forsome (l' : List A), l = a :: l').
+  : \forall {A : \Universe} (a : A) (l : List A),
+      head l = Some a \Biconditional (\forsome (l' : List A), l = a :: l').
 Proof.
   intros A a l.
   divide et impera.
@@ -2501,8 +2501,8 @@ Module forward. (* List.Law.tail.forward *)
 
 (* List.Law.tail.forward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {l' : List A},
-      tail l = Some l' -> forsome (a : A), l = a :: l'.
+  : \forall {A : \Universe} {l : List A} {l' : List A},
+      tail l = Some l' -> \forsome (a : A), l = a :: l'.
 Proof.
   intros A l l'.
   match l with | | b rest end.
@@ -2522,8 +2522,8 @@ Module backward. (* List.Law.tail.backward *)
 
 (* List.Law.tail.backward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {l' : List A},
-      (forsome (a : A), l = a :: l') -> tail l = Some l'.
+  : \forall {A : \Universe} {l : List A} {l' : List A},
+      (\forsome (a : A), l = a :: l') -> tail l = Some l'.
 Proof.
   intros A l l'.
   intro h.
@@ -2536,8 +2536,8 @@ End backward. (* List.Law.tail.backward *)
 
 (* List.Law.tail.specification *)
 Theorem specification
-  : forall {A : Type} (l : List A) (l' : List A),
-      tail l = Some l' <-> (forsome (a : A), l = a :: l').
+  : \forall {A : \Universe} (l : List A) (l' : List A),
+      tail l = Some l' \Biconditional (\forsome (a : A), l = a :: l').
 Proof.
   intros A l l'.
   divide et impera.
@@ -2553,8 +2553,8 @@ Module forward. (* List.Law.last.forward *)
 
 (* List.Law.last.forward.specification *)
 Lemma specification
-  : forall {A : Type} {a : A} {l : List A},
-      last l = Some a -> forsome (l' : List A), l = append l' a.
+  : \forall {A : \Universe} {a : A} {l : List A},
+      last l = Some a -> \forsome (l' : List A), l = append l' a.
 Proof.
   intros A a l.
   simpl last in |- *.
@@ -2574,8 +2574,8 @@ Module backward. (* List.Law.last.backward *)
 
 (* List.Law.last.backward.specification *)
 Lemma specification
-  : forall {A : Type} {a : A} {l : List A},
-      (forsome (l' : List A), l = append l' a) -> last l = Some a.
+  : \forall {A : \Universe} {a : A} {l : List A},
+      (\forsome (l' : List A), l = append l' a) -> last l = Some a.
 Proof.
   intros A a l.
   intro h.
@@ -2591,8 +2591,8 @@ End backward. (* List.Law.last.backward *)
 
 (* List.Law.last.specification *)
 Theorem specification
-  : forall {A : Type} (a : A) (l : List A),
-      last l = Some a <-> (forsome (l' : List A), l = append l' a).
+  : \forall {A : \Universe} (a : A) (l : List A),
+      last l = Some a \Biconditional (\forsome (l' : List A), l = append l' a).
 Proof.
   intros A a l.
   divide et impera.
@@ -2608,8 +2608,8 @@ Module forward. (* List.Law.initial.forward *)
 
 (* List.Law.initial.forward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {l' : List A},
-      initial l = Some l' -> forsome (a : A), l = append l' a.
+  : \forall {A : \Universe} {l : List A} {l' : List A},
+      initial l = Some l' -> \forsome (a : A), l = append l' a.
 Proof.
   intros A l l'.
   simpl initial in |- *.
@@ -2635,8 +2635,8 @@ Module backward. (* List.Law.initial.backward *)
 
 (* List.Law.initial.backward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {l' : List A},
-      (forsome (a : A), l = append l' a) -> initial l = Some l'.
+  : \forall {A : \Universe} {l : List A} {l' : List A},
+      (\forsome (a : A), l = append l' a) -> initial l = Some l'.
 Proof.
   intros A l l'.
   intro h.
@@ -2655,8 +2655,8 @@ End backward. (* List.Law.initial.backward *)
 
 (* List.Law.initial.specification *)
 Theorem specification
-  : forall {A : Type} (l : List A) (l' : List A),
-      initial l = Some l' <-> (forsome (a : A), l = append l' a).
+  : \forall {A : \Universe} (l : List A) (l' : List A),
+      initial l = Some l' \Biconditional (\forsome (a : A), l = append l' a).
 Proof.
   intros A l l'.
   divide et impera.
@@ -2672,7 +2672,7 @@ Module forward. (* List.Law.popping.forward *)
 
 (* List.Law.popping.forward.specification *)
 Lemma specification
-  : forall {A : Type} {a : A} {l' : List A} {l : List A},
+  : \forall {A : \Universe} {a : A} {l' : List A} {l : List A},
       pop l = Some (a \product l') -> l = a :: l'.
 Proof.
   intros A a l' l.
@@ -2695,7 +2695,7 @@ Module backward. (* List.Law.popping.backward *)
 
 (* List.Law.popping.backward.specification *)
 Lemma specification
-  : forall {A : Type} {a : A} {l' : List A} {l : List A},
+  : \forall {A : \Universe} {a : A} {l' : List A} {l : List A},
       l = a :: l' -> pop l = Some (a \product l').
 Proof.
   intros A a l' l e.
@@ -2708,8 +2708,8 @@ End backward. (* List.Law.popping.backward *)
 (* [pop] answers [Some (a \product l')] exactly on [Cons a l']. *)
 (* List.Law.popping.specification *)
 Theorem specification
-  : forall {A : Type} (a : A) (l' : List A) (l : List A),
-      pop l = Some (a \product l') <-> l = a :: l'.
+  : \forall {A : \Universe} (a : A) (l' : List A) (l : List A),
+      pop l = Some (a \product l') \Biconditional l = a :: l'.
 Proof.
   intros A a l' l.
   divide et impera.
@@ -2723,7 +2723,7 @@ Module head. (* List.Law.popping.head *)
 
 (* List.Law.popping.head.projection *)
 Theorem projection
-  : forall {A : Type} (l : List A), \map \pi_1 (pop l) = head l.
+  : \forall {A : \Universe} (l : List A), \map \pi_1 (pop l) = head l.
 Proof.
   intros A l.
   match l with | | a l' end; quod idem est.
@@ -2735,7 +2735,7 @@ Module tail. (* List.Law.popping.tail *)
 
 (* List.Law.popping.tail.projection *)
 Theorem projection
-  : forall {A : Type} (l : List A), \map \pi_2 (pop l) = tail l.
+  : \forall {A : \Universe} (l : List A), \map \pi_2 (pop l) = tail l.
 Proof.
   intros A l.
   match l with | | a l' end; quod idem est.
@@ -2754,7 +2754,7 @@ Module inversion. (* List.Law.zipping.inversion *)
  *)
 (* List.Law.zipping.inversion.unzipping *)
 Theorem unzipping
-  : forall {A : Type} {B : Type} (l : List (A \Product B)),
+  : \forall {A : \Universe} {B : \Universe} (l : List (A \Product B)),
       zip (\pi_1 (unzip l)) (\pi_2 (unzip l)) = l.
 Proof.
   intros A B l.
@@ -2774,7 +2774,7 @@ End inversion. (* List.Law.zipping.inversion *)
  *)
 (* List.Law.zipping.length *)
 Theorem length
-  : forall {A : Type} {B : Type} (l1 : List A) (l2 : List B),
+  : \forall {A : \Universe} {B : \Universe} (l1 : List A) (l2 : List B),
       length (zip l1 l2) = \min (length l1) (length l2).
 Proof.
   intros A B l1.
@@ -2813,9 +2813,9 @@ Module with'. (* List.Law.zipping.with' *)
 
 (* List.Law.zipping.with'.associativity *)
 Theorem associativity
-  : forall {A : Type} (f : A -> A -> A),
-      (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
-      forall (l : List A) (m : List A) (n : List A),
+  : \forall {A : \Universe} (f : A -> A -> A),
+      (\forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
+      \forall (l : List A) (m : List A) (n : List A),
         zip.with' f (zip.with' f l m) n = zip.with' f l (zip.with' f m n).
 Proof.
   intros A f h l.
@@ -2832,9 +2832,9 @@ Qed.
 
 (* List.Law.zipping.with'.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {B : Type} (f : A -> A -> B),
-      (forall (a : A) (b : A), f a b = f b a) ->
-      forall (l : List A) (m : List A), zip.with' f l m = zip.with' f m l.
+  : \forall {A : \Universe} {B : \Universe} (f : A -> A -> B),
+      (\forall (a : A) (b : A), f a b = f b a) ->
+      \forall (l : List A) (m : List A), zip.with' f l m = zip.with' f m l.
 Proof.
   intros A B f h l.
   match l with | | a l' by IH end per List.induction.
@@ -2850,9 +2850,9 @@ Qed.
 (* [f] applied to each element and to that element under [g]. *)
 (* List.Law.zipping.with'.diagonal *)
 Theorem diagonal
-  : forall {A : Type} {B : Type} (f : A -> A -> B) (g : A -> B),
-      (forall (a : A), f a a = g a) ->
-      forall (l : List A), zip.with' f l l = map g l.
+  : \forall {A : \Universe} {B : \Universe} (f : A -> A -> B) (g : A -> B),
+      (\forall (a : A), f a a = g a) ->
+      \forall (l : List A), zip.with' f l l = map g l.
 Proof.
   intros A B f g h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -2868,9 +2868,9 @@ Module left. (* List.Law.zipping.with'.left *)
  *)
 (* List.Law.zipping.with'.left.identity *)
 Theorem identity
-  : forall {A : Type} (f : A -> A -> A) (g : A -> A),
-      (forall (a : A), f (g a) a = a) ->
-      forall (l : List A), zip.with' f (map g l) l = l.
+  : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A),
+      (\forall (a : A), f (g a) a = a) ->
+      \forall (l : List A), zip.with' f (map g l) l = l.
 Proof.
   intros A f g h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -2881,9 +2881,9 @@ Qed.
 
 (* List.Law.zipping.with'.left.distributivity *)
 Theorem distributivity
-  : forall {A : Type} (f : A -> A -> A) (g : A -> A -> A),
-      (forall (a : A) (b : A) (c : A), f a (g b c) = g (f a b) (f a c)) ->
-      forall (l : List A) (m : List A) (n : List A),
+  : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A -> A),
+      (\forall (a : A) (b : A) (c : A), f a (g b c) = g (f a b) (f a c)) ->
+      \forall (l : List A) (m : List A) (n : List A),
         zip.with' f l (zip.with' g m n) = zip.with' g (zip.with' f l m) (zip.with' f l n).
 Proof.
   intros A f g h l.
@@ -2904,9 +2904,9 @@ Module right. (* List.Law.zipping.with'.right *)
 
 (* List.Law.zipping.with'.right.identity *)
 Theorem identity
-  : forall {A : Type} (f : A -> A -> A) (g : A -> A),
-      (forall (a : A), f a (g a) = a) ->
-      forall (l : List A), zip.with' f l (map g l) = l.
+  : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A),
+      (\forall (a : A), f a (g a) = a) ->
+      \forall (l : List A), zip.with' f l (map g l) = l.
 Proof.
   intros A f g h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -2917,9 +2917,9 @@ Qed.
 
 (* List.Law.zipping.with'.right.distributivity *)
 Theorem distributivity
-  : forall {A : Type} (f : A -> A -> A) (g : A -> A -> A),
-      (forall (a : A) (b : A) (c : A), f (g b c) a = g (f b a) (f c a)) ->
-      forall (m : List A) (n : List A) (l : List A),
+  : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A -> A),
+      (\forall (a : A) (b : A) (c : A), f (g b c) a = g (f b a) (f c a)) ->
+      \forall (m : List A) (n : List A) (l : List A),
         zip.with' f (zip.with' g m n) l = zip.with' g (zip.with' f m l) (zip.with' f n l).
 Proof.
   intros A f g h m.
@@ -2952,7 +2952,7 @@ Module inversion. (* List.Law.unzipping.inversion *)
  *)
 (* List.Law.unzipping.inversion.zipping *)
 Theorem zipping
-  : forall {A : Type} {B : Type} {l1 : List A} {l2 : List B},
+  : \forall {A : \Universe} {B : \Universe} {l1 : List A} {l2 : List B},
       length l1 = length l2 -> unzip (zip l1 l2) = (l1 \product l2).
 Proof.
   intros A B l1.
@@ -2966,7 +2966,7 @@ Proof.
     leibniz (Nat0.Law.incrementation.specification &y) in e'.
     leibniz (Nat0.Law.addition.commutativity Nat.One &y) in e'.
     let proof h := Nat0.Law.addition.right.identity.absence &y Nat.One.
-    simpl (~ _) in h.
+    simpl (\neg _) in h.
     modus ponens h, e' |- f.
     ex f quodlibet.
   - intros l2 e.
@@ -2977,7 +2977,7 @@ Proof.
       leibniz (Nat0.Law.incrementation.specification &x) in e.
       leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
       let proof h := Nat0.Law.addition.right.identity.absence &x Nat.One.
-      simpl (~ _) in h.
+      simpl (\neg _) in h.
       modus ponens h, e |- f.
       ex f quodlibet.
     + simpl in e.
@@ -3007,7 +3007,7 @@ Module partitioning. (* List.Law.partitioning *)
 
 (* List.Law.partitioning.specification *)
 Theorem specification
-  : forall {A : Type} (p : A -> Bool) (l : List A),
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A),
       partition p l
       = ((filter p l) \product (filter (fun (a : A) . \not p a) l)).
 Proof.
@@ -3023,7 +3023,7 @@ End partitioning. (* List.Law.partitioning *)
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_positivity *)
 Local Lemma incrementation_positivity
-  : forall (n : Nat0.Fast), forsome (q : Nat.Fast), ++ n = Nat0.Fast.Positive q.
+  : \forall (n : Nat0.Fast), \forsome (q : Nat.Fast), ++ n = Nat0.Fast.Positive q.
 Proof.
   intro n.
   match &n with | | p end.
@@ -3038,7 +3038,7 @@ Module indexing. (* List.Law.indexing *)
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.indexing.incrementation_order_strict_cancellation *)
 Local Lemma incrementation_order_strict_cancellation
-  : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
+  : \forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
 Proof.
   intros m n lt.
   mutatis mutandis in &lt |- *.
@@ -3050,7 +3050,7 @@ Qed.
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.indexing.positive_predecessor *)
 Local Lemma positive_predecessor
-  : forall (q : Nat.Fast),
+  : \forall (q : Nat.Fast),
       Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
 Proof.
   intro q.
@@ -3068,8 +3068,8 @@ Module forward. (* List.Law.indexing.forward *)
 
 (* List.Law.indexing.forward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {i : Nat0.Fast},
-      (forsome (a : A), nth l i = Some a) -> i < length l.
+  : \forall {A : \Universe} {l : List A} {i : Nat0.Fast},
+      (\forsome (a : A), nth l i = Some a) -> i < length l.
 Proof.
   intros A l.
   match l with | | b l' by IH end per List.induction.
@@ -3083,7 +3083,7 @@ Proof.
       let proof facto
         := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l')).
       ipso facto.
-    + lemma lift : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ++ m < ++ n.
+    + lemma lift : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ++ m < ++ n.
       {
         intros m n lt.
         mutatis mutandis in &lt |- *.
@@ -3104,8 +3104,8 @@ Module backward. (* List.Law.indexing.backward *)
 
 (* List.Law.indexing.backward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {i : Nat0.Fast},
-      i < length l -> forsome (a : A), nth l i = Some a.
+  : \forall {A : \Universe} {l : List A} {i : Nat0.Fast},
+      i < length l -> \forsome (a : A), nth l i = Some a.
 Proof.
   intros A l.
   match l with | | b l' by IH end per List.induction.
@@ -3115,7 +3115,7 @@ Proof.
     simpl ( _ < _ )%n0 in h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
-    simpl (~ _) in r.
+    simpl (\neg _) in r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
@@ -3134,8 +3134,8 @@ End backward. (* List.Law.indexing.backward *)
 
 (* List.Law.indexing.specification *)
 Theorem specification
-  : forall {A : Type} (l : List A) (i : Nat0.Fast),
-      (forsome (a : A), nth l i = Some a) <-> i < length l.
+  : \forall {A : \Universe} (l : List A) (i : Nat0.Fast),
+      (\forsome (a : A), nth l i = Some a) \Biconditional i < length l.
 Proof.
   intros A l i.
   divide et impera.
@@ -3146,7 +3146,7 @@ Qed.
 (* One step past the head is one step of the index. *)
 (* List.Law.indexing.increment *)
 Lemma increment
-  : forall {A : Type} (a : A) (l : List A) (i : Nat0.Fast), nth (a :: l) (++ i) = nth l i.
+  : \forall {A : \Universe} (a : A) (l : List A) (i : Nat0.Fast), nth (a :: l) (++ i) = nth l i.
 Proof.
   intros A a l i.
   lemma back : Nat0.Fast.sub.saturating (++ &i) 1 = &i.
@@ -3171,7 +3171,7 @@ Module left. (* List.Law.indexing.left *)
 (* An index below the length of [l1] reads [l1], whatever follows it. *)
 (* List.Law.indexing.left.invariance *)
 Theorem invariance
-  : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
+  : \forall {A : \Universe} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
       i < length l1 -> nth (l1 ++ l2) i = nth l1 i.
 Proof.
   intros A l1 l2.
@@ -3182,7 +3182,7 @@ Proof.
     simpl ( _ < _ )%n0 in h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
-    simpl (~ _) in r.
+    simpl (\neg _) in r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
@@ -3201,7 +3201,7 @@ Module right. (* List.Law.indexing.right *)
 (* An index past [l1] reads [l2], moved down by the length of [l1]. *)
 (* List.Law.indexing.right.translation *)
 Theorem translation
-  : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
+  : \forall {A : \Universe} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
       nth (l1 ++ l2) (length l1 + i) = nth l2 i.
 Proof.
   intros A l1 l2 i.
@@ -3231,12 +3231,12 @@ End indexing. (* List.Law.indexing *)
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_exhaustion *)
 Local Lemma incrementation_exhaustion
-  : forall (n : Nat0.Fast), n = 0 \/ forsome (j : Nat0.Fast), n = ++ j.
+  : \forall (n : Nat0.Fast), n = 0 \Disjunction \forsome (j : Nat0.Fast), n = ++ j.
 Proof.
   intros n.
   match &n with | | p end.
   - ipso ((refl Nat0.Fast.Zero) \disj _).
-  - lemma facto : forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
+  - lemma facto : \forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
     {
       exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
       mutatis mutandis in |- *.
@@ -3250,7 +3250,7 @@ Module taking. (* List.Law.taking *)
 (* One more to take past the head is one more element kept. *)
 (* List.Law.taking.increment *)
 Lemma increment
-  : forall {A : Type} (a : A) (l : List A) (n : Nat0.Fast), take (++ n) (a :: l) = a :: take n l.
+  : \forall {A : \Universe} (a : A) (l : List A) (n : Nat0.Fast), take (++ n) (a :: l) = a :: take n l.
 Proof.
   intros A a l n.
   lemma back : Nat0.Fast.sub.saturating (++ &n) 1 = &n.
@@ -3272,7 +3272,7 @@ Qed.
 
 (* List.Law.taking.length *)
 Theorem length
-  : forall {A : Type} (l : List A) (n : Nat0.Fast),
+  : \forall {A : \Universe} (l : List A) (n : Nat0.Fast),
       length (take n l) = \min n (length l).
 Proof.
   intros A l.
@@ -3309,7 +3309,7 @@ Qed.
 
 (* Taking as many as there are keeps them all. *)
 (* List.Law.taking.identity *)
-Theorem identity : forall {A : Type} (l : List A), take (List.length l) l = l.
+Theorem identity : \forall {A : \Universe} (l : List A), take (List.length l) l = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -3327,11 +3327,11 @@ Module dropping. (* List.Law.dropping *)
 
 (* List.Law.dropping.length *)
 Theorem length
-  : forall {A : Type} (l : List A) (n : Nat0.Fast),
+  : \forall {A : \Universe} (l : List A) (n : Nat0.Fast),
       length (drop n l) = Nat0.Fast.sub.saturating (length l) n.
 Proof.
   intros A l.
-  lemma past : forall (b : A) (m : List A) (k : Nat0.Fast), drop (++ k) (b :: m) = drop k m.
+  lemma past : \forall (b : A) (m : List A) (k : Nat0.Fast), drop (++ k) (b :: m) = drop k m.
   {
     intros b m k.
     lemma back : Nat0.Fast.sub.saturating (++ &k) 1 = &k.
@@ -3378,7 +3378,7 @@ Qed.
 
 (* Dropping none keeps them all. *)
 (* List.Law.dropping.identity *)
-Theorem identity : forall {A : Type} (l : List A), drop Nat0.Fast.Zero l = l.
+Theorem identity : \forall {A : \Universe} (l : List A), drop Nat0.Fast.Zero l = l.
 Proof.
   intros A l.
   match l with | | a l' end; quod idem est.
@@ -3389,8 +3389,8 @@ Module while. (* List.Law.dropping.while *)
 (* What [drop.while p] leaves of [l] is a suffix of [l]. *)
 (* List.Law.dropping.while.suffix *)
 Theorem suffix
-  : forall {A : Type} (p : A -> Bool) (l : List A),
-      forsome (q : List A), l = q ++ drop.while p l.
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A),
+      \forsome (q : List A), l = q ++ drop.while p l.
 Proof.
   intros A p l.
   match &l with | | a l' by IH end per List.induction.
@@ -3415,7 +3415,7 @@ Module splitting. (* List.Law.splitting *)
 
 (* List.Law.splitting.decomposition *)
 Theorem decomposition
-  : forall {A : Type} (l : List A) (n : Nat0.Fast),
+  : \forall {A : \Universe} (l : List A) (n : Nat0.Fast),
       take n l ++ drop n l = l.
 Proof.
   intros A l.
@@ -3436,12 +3436,12 @@ Module replication. (* List.Law.replication *)
 (* [replicate] reads its count from the bits; [replicate.nat] walks it in unary. *)
 (* List.Law.replication.specification *)
 Theorem specification
-  : forall {A : Type} (q : Nat.Fast) (a : A),
+  : \forall {A : \Universe} (q : Nat.Fast) (a : A),
       replicate (Nat0.Fast.Positive q) a = replicate.nat (Nat.Fast.convert.into.nat q) a.
 Proof.
   intros A q a.
   lemma split
-    : forall (m : Nat) (k : Nat),
+    : \forall (m : Nat) (k : Nat),
         replicate.nat (m + k)%n &a = concat (replicate.nat m &a) (replicate.nat k &a).
   {
     intros m k.
@@ -3469,11 +3469,11 @@ Qed.
  *)
 (* List.Law.replication.length *)
 Theorem length
-  : forall {A : Type} (n : Nat0.Fast) (a : A), length (replicate n a) = n.
+  : \forall {A : \Universe} (n : Nat0.Fast) (a : A), length (replicate n a) = n.
 Proof.
   intros A n a.
   lemma even
-    : forall (r : List A) (q : Nat.Fast),
+    : \forall (r : List A) (q : Nat.Fast),
         length r = Nat0.Fast.Positive q
         -> length (r ++ r) = Nat0.Fast.Positive (Nat.Fast.AppendZero q).
   {
@@ -3483,7 +3483,7 @@ Proof.
     quod idem est.
   }
   lemma odd
-    : forall (r : List A) (q : Nat.Fast),
+    : \forall (r : List A) (q : Nat.Fast),
         length r = Nat0.Fast.Positive q
         -> length (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
   {
@@ -3511,7 +3511,7 @@ Module over. (* List.Law.sum.additivity.over *)
 
 (* List.Law.sum.additivity.over.concatenation *)
 Theorem concatenation
-  : forall (l1 : List Nat0.Fast) (l2 : List Nat0.Fast),
+  : \forall (l1 : List Nat0.Fast) (l2 : List Nat0.Fast),
       sum (l1 ++ l2) = sum l1 + sum l2.
 Proof.
   intros l1 l2.
@@ -3540,7 +3540,7 @@ Module over. (* List.Law.product.multiplicativity.over *)
 
 (* List.Law.product.multiplicativity.over.concatenation *)
 Theorem concatenation
-  : forall (l1 : List Nat0.Fast) (l2 : List Nat0.Fast),
+  : \forall (l1 : List Nat0.Fast) (l2 : List Nat0.Fast),
       product (l1 ++ l2) = product l1 * product l2.
 Proof.
   intros l1 l2.
@@ -3575,7 +3575,7 @@ Module counting. (* List.Law.counting *)
 
 (* List.Law.counting.specification *)
 Theorem specification
-  : forall {A : Type} (p : A -> Bool) (l : List A), count p l = length (filter p l).
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A), count p l = length (filter p l).
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -3593,7 +3593,7 @@ Module over. (* List.Law.counting.additivity.over *)
 
 (* List.Law.counting.additivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (p : A -> Bool) (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (p : A -> Bool) (l1 : List A) (l2 : List A),
       count p (l1 ++ l2) = count p l1 + count p l2.
 Proof.
   intros A p l1 l2.
@@ -3621,14 +3621,14 @@ End additivity. (* List.Law.counting.additivity *)
  *)
 (* List.Law.counting.replication *)
 Theorem replication
-  : forall {A : Type} (p : A -> Bool) (n : Nat0.Fast) (a : A),
+  : \forall {A : \Universe} (p : A -> Bool) (n : Nat0.Fast) (a : A),
       count p (replicate n a) = Support.iverson Nat0.Fast.Zero n (p a).
 Proof.
   intros A p n a.
   match (&p &a) with | | end |- c.
   - simpl Support.iverson in |- *.
     lemma even
-      : forall (r : List A) (q : Nat.Fast),
+      : \forall (r : List A) (q : Nat.Fast),
           count &p r = Nat0.Fast.Positive q
           -> count &p (r ++ r) = Nat0.Fast.Positive (Nat.Fast.AppendZero q).
     {
@@ -3638,7 +3638,7 @@ Proof.
       quod idem est.
     }
     lemma odd
-      : forall (r : List A) (q : Nat.Fast),
+      : \forall (r : List A) (q : Nat.Fast),
           count &p r = Nat0.Fast.Positive q
           -> count &p (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
     {
@@ -3661,14 +3661,14 @@ Proof.
     + ipso (&odd _ _ &IH).
   - simpl Support.iverson in |- *.
     lemma even
-      : forall (r : List A), count &p r = 0 -> count &p (r ++ r) = 0.
+      : \forall (r : List A), count &p r = 0 -> count &p (r ++ r) = 0.
     {
       intros r e.
       leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
       quod idem est.
     }
     lemma odd
-      : forall (r : List A), count &p r = 0 -> count &p (&a :: (r ++ r)) = 0.
+      : \forall (r : List A), count &p r = 0 -> count &p (&a :: (r ++ r)) = 0.
     {
       intros r e.
       simpl in |- *.
@@ -3691,8 +3691,8 @@ Module zero. (* List.Law.counting.zero *)
 
 (* List.Law.counting.zero.specification *)
 Theorem specification
-  : forall {A : Type} (p : A -> Bool) (l : List A),
-      count p l = Nat0.Fast.Zero <-> All (fun (a : A) . p a = false) l.
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A),
+      count p l = Nat0.Fast.Zero \Biconditional All (fun (a : A) . p a = false) l.
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction.
@@ -3711,7 +3711,7 @@ Proof.
         leibniz (Nat0.Law.incrementation.specification &x) in e.
         leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
         let proof r := Nat0.Law.addition.right.identity.absence &x Nat.One.
-        simpl (~ _) in r.
+        simpl (\neg _) in r.
         modus ponens r, e |- f.
         ex f quodlibet.
       * intro c.
@@ -3738,9 +3738,9 @@ Module sortedness. (* List.Law.sortedness *)
  *)
 (* List.Law.sortedness.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (le : A -> A -> Bool),
-      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (l : List A) (a : A) (m : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool),
+      (\forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      \forall (l : List A) (a : A) (m : List A),
         Sorted le l -> Sorted le m ->
         All (fun (b : A) . le b a = true) l -> All (fun (b : A) . le a b = true) m ->
         Sorted le (l ++ a :: m).
@@ -3778,10 +3778,10 @@ Qed.
  *)
 (* List.Law.sortedness.decomposition *)
 Theorem decomposition
-  : forall {A : Type} (le : A -> A -> Bool) (l : List A) (a : A) (m : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A) (a : A) (m : List A),
       Sorted le (l ++ a :: m) ->
-        Sorted le l /\ Sorted le m
-        /\ All (fun (b : A) . le b a = true) l /\ All (fun (b : A) . le a b = true) m.
+        Sorted le l \Conjunction Sorted le m
+        \Conjunction All (fun (b : A) . le b a = true) l \Conjunction All (fun (b : A) . le a b = true) m.
 Proof.
   intros A le l a m.
   match &l with | | b l' by IH end per List.induction.
@@ -3805,13 +3805,13 @@ Qed.
 
 (* List.Law.sortedness.mapping *)
 Theorem mapping
-  : forall {A : Type} {B : Type} (le : B -> B -> Bool) (f : A -> B) (l : List A),
-      Sorted le (map f l) <-> Sorted (fun (a : A) (b : A) . le (f a) (f b)) l.
+  : \forall {A : \Universe} {B : \Universe} (le : B -> B -> Bool) (f : A -> B) (l : List A),
+      Sorted le (map f l) \Biconditional Sorted (fun (a : A) (b : A) . le (f a) (f b)) l.
 Proof.
   intros A B le f l.
   lemma under
-    : forall (P : &B -> Prop) (k : List &A),
-        All P (map &f k) <-> All (fun (a : &A) . P (&f a)) k.
+    : \forall (P : &B -> \Prop) (k : List &A),
+        All P (map &f k) \Biconditional All (fun (a : &A) . P (&f a)) k.
   {
     intros P k.
     match &k with | | a k' by IH end per List.induction.
@@ -3842,7 +3842,7 @@ Qed.
 
 (* List.Law.sortedness.filtering *)
 Theorem filtering
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
       Sorted le l -> Sorted le (filter p l).
 Proof.
   intros A le p l.
@@ -3854,7 +3854,7 @@ Proof.
     simpl in |- *.
     match (&p &a) with | | end.
     + simpl in |- *.
-      lemma below : forall (b : &A), b \in filter &p &l' -> &le &a b = true.
+      lemma below : \forall (b : &A), b \in filter &p &l' -> &le &a b = true.
       {
         intros b c.
         let proof m := modus aequans (filtering.specification &p b &l'), &c.
@@ -3872,12 +3872,12 @@ Qed.
  *)
 (* List.Law.sortedness.uniqueness *)
 Theorem uniqueness
-  : forall {A : Type} (lt : A -> A -> Bool),
-      (forall (a : A), lt a a = false) ->
-      (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
-      forall (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (lt : A -> A -> Bool),
+      (\forall (a : A), lt a a = false) ->
+      (\forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
+      \forall (l1 : List A) (l2 : List A),
         Sorted lt l1 -> Sorted lt l2 ->
-        (forall (a : A), a \in l1 <-> a \in l2) ->
+        (\forall (a : A), a \in l1 \Biconditional a \in l2) ->
         l1 = l2.
 Proof.
   intros A lt irreflexive transitive l1.
@@ -3925,7 +3925,7 @@ Proof.
             leibniz (&irreflexive &a) in &aa.
             ex &aa quodlibet.
       }
-      lemma same' : forall (x : &A), x \in &l1' <-> x \in &l2'.
+      lemma same' : \forall (x : &A), x \in &l1' \Biconditional x \in &l2'.
       {
         intro x.
         divide et impera.
@@ -3973,20 +3973,20 @@ Module length. (* List.Law.sortedness.length *)
  *)
 (* List.Law.sortedness.length.monotonicity *)
 Theorem monotonicity
-  : forall {A : Type} (lt : A -> A -> Bool),
-      (forall (a : A), lt a a = false) ->
-      (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
-      forall (l : List A) (m : List A),
-        Sorted lt l -> Sorted lt m -> (forall (a : A), a \in l -> a \in m) -> length l <= length m.
+  : \forall {A : \Universe} (lt : A -> A -> Bool),
+      (\forall (a : A), lt a a = false) ->
+      (\forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
+      \forall (l : List A) (m : List A),
+        Sorted lt l -> Sorted lt m -> (\forall (a : A), a \in l -> a \in m) -> length l <= length m.
 Proof.
   intros A lt irreflexive transitive l m.
-  lemma bottom : forall (x : Nat0.Fast), 0 <= x.
+  lemma bottom : \forall (x : Nat0.Fast), 0 <= x.
   {
     intro x.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.order.bottom _).
   }
-  lemma lift : forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> ++ x <= ++ y.
+  lemma lift : \forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> ++ x <= ++ y.
   {
     intros x y h.
     mutatis mutandis in &h |- *.
@@ -3994,7 +3994,7 @@ Proof.
             (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &y)) in |- *.
     ipso (Nat0.Law.addition.order.monotonicity 1%n0 _ _ &h).
   }
-  lemma step : forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> x <= ++ y.
+  lemma step : \forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> x <= ++ y.
   {
     intros x y h.
     lemma g : &y < ++ &y.
@@ -4030,7 +4030,7 @@ Proof.
       let proof am := &inside &a &held.
       simpl in &am.
       match &am with | ab | am' end.
-      * lemma within : forall (x : &A), x \in &l' -> x \in &m'.
+      * lemma within : \forall (x : &A), x \in &l' -> x \in &m'.
         {
           intros x xl.
           lemma xl' : &x \in (&a :: &l').
@@ -4053,7 +4053,7 @@ Proof.
       * let proof ba
           : &lt &b &a = true
           := quantification.all.forward.specification &bm &a &am'.
-        lemma within : forall (x : &A), x \in (&a :: &l') -> x \in &m'.
+        lemma within : \forall (x : &A), x \in (&a :: &l') -> x \in &m'.
         {
           intros x xl.
           let proof xm := &inside &x &xl.
@@ -4087,7 +4087,7 @@ Module preservation. (* List.Law.insertion.preservation *)
 
 (* List.Law.insertion.preservation.all *)
 Lemma all
-  : forall {A : Type} (le : A -> A -> Bool) (P : A -> Prop) (a : A) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (P : A -> \Prop) (a : A) (l : List A),
       P a -> All P l -> All P (insert le a l).
 Proof.
   intros A le P a l pa.
@@ -4109,11 +4109,11 @@ End preservation. (* List.Law.insertion.preservation *)
 
 (* List.Law.insertion.sortedness *)
 Lemma sortedness
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      forall (a : A) (l : List A), Sorted le l -> Sorted le (insert le a l).
+      \forall (a : A) (l : List A), Sorted le l -> Sorted le (insert le a l).
 Proof.
   intros A le total transitive a l.
   match l with | | b l' by IH end per List.induction.
@@ -4147,8 +4147,8 @@ Module forward. (* List.Law.insertion.forward *)
 
 (* List.Law.insertion.forward.membership *)
 Lemma membership
-  : forall {A : Type} {le : A -> A -> Bool} {a : A} {b : A} {l : List A},
-      b \in insert le a l -> b = a \/ b \in l.
+  : \forall {A : \Universe} {le : A -> A -> Bool} {a : A} {b : A} {l : List A},
+      b \in insert le a l -> b = a \Disjunction b \in l.
 Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
@@ -4174,8 +4174,8 @@ Module backward. (* List.Law.insertion.backward *)
 
 (* List.Law.insertion.backward.membership *)
 Lemma membership
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      b = a \/ b \in l -> b \in insert le a l.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
+      b = a \Disjunction b \in l -> b \in insert le a l.
 Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
@@ -4198,8 +4198,8 @@ End backward. (* List.Law.insertion.backward *)
 
 (* List.Law.insertion.membership *)
 Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      b \in insert le a l <-> b = a \/ b \in l.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
+      b \in insert le a l \Biconditional b = a \Disjunction b \in l.
 Proof.
   intros A le a b l.
   divide et impera.
@@ -4209,7 +4209,7 @@ Qed.
 
 (* List.Law.insertion.length *)
 Lemma length
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
       length (insert le a l) = ++ length l.
 Proof.
   intros A le a l.
@@ -4223,7 +4223,7 @@ Qed.
 
 (* List.Law.insertion.count *)
 Lemma count
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
       count p (insert le a l) = count p (a :: l).
 Proof.
   intros A le p a l.
@@ -4242,9 +4242,9 @@ Module merging. (* List.Law.merging *)
 
 (* List.Law.merging.membership *)
 Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
       b \in merge le l1 l2
-      <-> b \in l1 \/ b \in l2.
+      \Biconditional b \in l1 \Disjunction b \in l2.
 Proof.
   intros A le l1.
   match &l1 with | | a l1' by IH1 end per List.induction.
@@ -4311,7 +4311,7 @@ Qed.
 
 (* List.Law.merging.length *)
 Theorem length
-  : forall {A : Type} (le : A -> A -> Bool) (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A),
       length (merge le l1 l2) = length l1 + length l2.
 Proof.
   intros A le l1.
@@ -4351,11 +4351,11 @@ Qed.
 
 (* List.Law.merging.count *)
 Theorem count
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
       count p (merge le l1 l2) = count p l1 + count p l2.
 Proof.
   intros A le p l1.
-  lemma left_incrementation : forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = ++ x + y.
+  lemma left_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = ++ x + y.
   {
     intros x y.
     mutatis mutandis in |- *.
@@ -4366,7 +4366,7 @@ Proof.
             (Nat0.Law.addition.associativity Nat.One &u &v) in |- *.
     quod idem est.
   }
-  lemma right_incrementation : forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = x + ++ y.
+  lemma right_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = x + ++ y.
   {
     intros x y.
     mutatis mutandis in |- *.
@@ -4399,11 +4399,11 @@ Qed.
 
 (* List.Law.merging.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      forall (l1 : List A) (l2 : List A),
+      \forall (l1 : List A) (l2 : List A),
         Sorted le l1 -> Sorted le l2 -> Sorted le (merge le l1 l2).
 Proof.
   intros A le total transitive l1.
@@ -4421,7 +4421,7 @@ Proof.
       match (&le &a &c) with | | end |- e.
       * simpl in |- *.
         lemma each
-          : forall (x : &A), x \in merge &le &l1' (&c :: &l2') -> &le &a x = true.
+          : \forall (x : &A), x \in merge &le &l1' (&c :: &l2') -> &le &a x = true.
         {
           intros x h.
           match (modus aequans (merging.membership &le &l1' (&c :: &l2') &x), &h)
@@ -4447,7 +4447,7 @@ Proof.
           - ipso &ca'.
         }
         lemma each
-          : forall (x : &A), x \in merge &le (&a :: &l1') &l2' -> &le &c x = true.
+          : \forall (x : &A), x \in merge &le (&a :: &l1') &l2' -> &le &c x = true.
         {
           intros x h.
           match (modus aequans (merging.membership &le (&a :: &l1') &l2' &x), &h)
@@ -4474,11 +4474,11 @@ Module insertion. (* List.Law.sorting.insertion *)
 
 (* List.Law.sorting.insertion.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      forall (l : List A), Sorted le (sort.insertion le l).
+      \forall (l : List A), Sorted le (sort.insertion le l).
 Proof.
   intros A le total transitive l.
   match l with | | a l' by IH end per List.induction.
@@ -4496,7 +4496,7 @@ Module preservation. (* List.Law.sorting.insertion.forward.preservation *)
 
 (* List.Law.sorting.insertion.forward.preservation.membership *)
 Lemma membership
-  : forall {A : Type} {le : A -> A -> Bool} {a : A} {l : List A},
+  : \forall {A : \Universe} {le : A -> A -> Bool} {a : A} {l : List A},
       a \in sort.insertion le l -> a \in l.
 Proof.
   intros A le a l.
@@ -4521,7 +4521,7 @@ Module preservation. (* List.Law.sorting.insertion.backward.preservation *)
 
 (* List.Law.sorting.insertion.backward.preservation.membership *)
 Lemma membership
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
       a \in l -> a \in sort.insertion le l.
 Proof.
   intros A le a l.
@@ -4530,7 +4530,7 @@ Proof.
     ut supra.
   - simpl in |- *.
     intro h.
-    lemma facto : &a = &b \/ &a \in sort.insertion &le &l'.
+    lemma facto : &a = &b \Disjunction &a \in sort.insertion &le &l'.
     {
       match h with | e | h' end.
       + ipso (e \disj _).
@@ -4548,8 +4548,8 @@ Module preservation. (* List.Law.sorting.insertion.preservation *)
 
 (* List.Law.sorting.insertion.preservation.membership *)
 Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in sort.insertion le l <-> a \in l.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
+      a \in sort.insertion le l \Biconditional a \in l.
 Proof.
   intros A le a l.
   divide et impera.
@@ -4559,7 +4559,7 @@ Qed.
 
 (* List.Law.sorting.insertion.preservation.length *)
 Theorem length
-  : forall {A : Type} (le : A -> A -> Bool) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
       length (sort.insertion le l) = length l.
 Proof.
   intros A le l.
@@ -4572,7 +4572,7 @@ Qed.
 
 (* List.Law.sorting.insertion.preservation.count *)
 Theorem count
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
       count p (sort.insertion le l) = count p l.
 Proof.
   intros A le p l.
@@ -4597,7 +4597,7 @@ Module push. (* List.Law.sorting.merge.push *)
  *)
 (* List.Law.sorting.merge.push.push_unfolding *)
 Local Lemma push_unfolding
-  : forall {A : Type} (le : A -> A -> Bool) (l : List A) (d : A) (m' : List A)
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A) (d : A) (m' : List A)
       (s : List (List A)),
       fold.right (List.merge le) [] (sort.merge.push le l ((d :: m') :: s))
       = fold.right (List.merge le) [] (sort.merge.push le (List.merge le l (d :: m')) s).
@@ -4609,7 +4609,7 @@ Qed.
 (* Merging the slots from the right takes the first slot last. *)
 (* List.Law.sorting.merge.push.fold_merging *)
 Local Lemma fold_merging
-  : forall {A : Type} (le : A -> A -> Bool) (m : List A) (s : List (List A)),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (m : List A) (s : List (List A)),
       fold.right (List.merge le) [] (m :: s)
       = List.merge le m (fold.right (List.merge le) [] s).
 Proof.
@@ -4619,9 +4619,9 @@ Qed.
 
 (* List.Law.sorting.merge.push.membership *)
 Lemma membership
-  : forall {A : Type} (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
       b \in fold.right (List.merge le) [] (sort.merge.push le l s)
-      <-> b \in l \/ b \in fold.right (List.merge le) [] s.
+      \Biconditional b \in l \Disjunction b \in fold.right (List.merge le) [] s.
 Proof.
   intros A le s.
   match &s with | | m s' by IH end per List.induction.
@@ -4661,7 +4661,7 @@ Qed.
 
 (* List.Law.sorting.merge.push.length *)
 Lemma length
-  : forall {A : Type} (le : A -> A -> Bool) (s : List (List A)) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (s : List (List A)) (l : List A),
       length (fold.right (List.merge le) [] (sort.merge.push le l s))
       = length l + length (fold.right (List.merge le) [] s).
 Proof.
@@ -4692,7 +4692,7 @@ Qed.
 
 (* List.Law.sorting.merge.push.count *)
 Lemma count
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
       count p (fold.right (List.merge le) [] (sort.merge.push le l s))
       = count p l + count p (fold.right (List.merge le) [] s).
 Proof.
@@ -4720,11 +4720,11 @@ Qed.
 
 (* List.Law.sorting.merge.push.sortedness *)
 Lemma sortedness
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      forall (s : List (List A)) (l : List A),
+      \forall (s : List (List A)) (l : List A),
         Sorted le l -> All (Sorted le) s -> All (Sorted le) (sort.merge.push le l s).
 Proof.
   intros A le total transitive s.
@@ -4750,11 +4750,11 @@ End push. (* List.Law.sorting.merge.push *)
 
 (* List.Law.sorting.merge.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      forall (l : List A), Sorted le (sort.merge le l).
+      \forall (l : List A), Sorted le (sort.merge le l).
 Proof.
   intros A le total transitive l.
   simpl sort.merge in |- *.
@@ -4775,7 +4775,7 @@ Proof.
       ipso facto.
   }
   lemma collapse
-    : forall (s : List (List &A)),
+    : \forall (s : List (List &A)),
         All (Sorted &le) s -> Sorted &le (fold.right (List.merge &le) [] s).
   {
     intros s.
@@ -4798,7 +4798,7 @@ Module preservation. (* List.Law.sorting.merge.forward.preservation *)
 
 (* List.Law.sorting.merge.forward.preservation.membership *)
 Lemma membership
-  : forall {A : Type} {le : A -> A -> Bool} {a : A} {l : List A},
+  : \forall {A : \Universe} {le : A -> A -> Bool} {a : A} {l : List A},
       a \in sort.merge le l -> a \in l.
 Proof.
   intros A le a l.
@@ -4831,7 +4831,7 @@ Module preservation. (* List.Law.sorting.merge.backward.preservation *)
 
 (* List.Law.sorting.merge.backward.preservation.membership *)
 Lemma membership
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
       a \in l -> a \in sort.merge le l.
 Proof.
   intros A le a l.
@@ -4843,9 +4843,9 @@ Proof.
     simpl in &h.
     lemma facto
       : &a \in (&b :: [])
-        \/ &a \in fold.right (List.merge &le) []
-            (fold.right
-              (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l').
+        \Disjunction &a \in fold.right (List.merge &le) []
+                      (fold.right
+                        (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l').
     {
       match &h with | e | h' end.
       + lemma single : &a \in (&b :: []).
@@ -4874,7 +4874,7 @@ Module preservation. (* List.Law.sorting.merge.preservation *)
 (* The first element of the list goes in last, as a list of its own. *)
 (* List.Law.sorting.merge.preservation.sort_unfolding *)
 Local Lemma sort_unfolding
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
       fold.right (List.merge le) []
         (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push le (x :: []) s) [] (a :: l))
       = fold.right (List.merge le) []
@@ -4887,8 +4887,8 @@ Qed.
 
 (* List.Law.sorting.merge.preservation.membership *)
 Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in sort.merge le l <-> a \in l.
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
+      a \in sort.merge le l \Biconditional a \in l.
 Proof.
   intros A le a l.
   divide et impera.
@@ -4898,7 +4898,7 @@ Qed.
 
 (* List.Law.sorting.merge.preservation.length *)
 Theorem length
-  : forall {A : Type} (le : A -> A -> Bool) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
       length (sort.merge le l) = length l.
 Proof.
   intros A le l.
@@ -4924,7 +4924,7 @@ Qed.
 
 (* List.Law.sorting.merge.preservation.count *)
 Theorem count
-  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
       count p (sort.merge le l) = count p l.
 Proof.
   intros A le p l.
@@ -4952,9 +4952,9 @@ Module insertion. (* List.Law.sorted.insertion *)
 
 (* List.Law.sorted.insertion.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (b : A) (l : List A),
-      b \in sorted.insert a l <-> b = a \/ b \in l.
+      b \in sorted.insert a l \Biconditional b = a \Disjunction b \in l.
 Proof.
   intros A E lt O a b l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
@@ -4996,7 +4996,7 @@ Qed.
 
 (* List.Law.sorted.insertion.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
       Sorted (\less_than) l -> Sorted (\less_than) (sorted.insert a l).
 Proof.
@@ -5020,7 +5020,7 @@ Proof.
     + ipso (&cl \conj &sl).
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
       modus aequans (Ordered.reflection &c &a), &ca |- ca'.
-      lemma above : forall (x : &A), x \in sorted.insert &a &l' -> (&c \less_than x) = true.
+      lemma above : \forall (x : &A), x \in sorted.insert &a &l' -> (&c \less_than x) = true.
       {
         intros x m.
         modus aequans (sorted.insertion.membership &a &x &l'), &m |- d.
@@ -5036,9 +5036,9 @@ Module length. (* List.Law.sorted.insertion.length *)
 
 (* List.Law.sorted.insertion.length.growth *)
 Theorem growth
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
-      ~ (a \in l) -> length (sorted.insert a l) = ++ length l.
+      \neg (a \in l) -> length (sorted.insert a l) = ++ length l.
 Proof.
   intros A E lt O a l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
@@ -5055,9 +5055,9 @@ Proof.
         disj &ac, _.
       }
       ex (&n &held) quodlibet.
-    + lemma n' : ~ (&a \in &l').
+    + lemma n' : \neg (&a \in &l').
       {
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
@@ -5073,7 +5073,7 @@ Qed.
 
 (* List.Law.sorted.insertion.length.invariance *)
 Theorem invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
       Sorted (\less_than) l -> a \in l -> length (sorted.insert a l) = length l.
 Proof.
@@ -5114,9 +5114,9 @@ Module removal. (* List.Law.sorted.removal *)
 
 (* List.Law.sorted.removal.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (b : A) (l : List A),
-      Sorted (\less_than) l -> (b \in sorted.remove a l <-> b \in l /\ ~ (b = a)).
+      Sorted (\less_than) l -> (b \in sorted.remove a l \Biconditional b \in l \Conjunction \neg (b = a)).
 Proof.
   intros A E lt O a b l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
@@ -5134,10 +5134,10 @@ Proof.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + simpl in |- *.
       modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
-      lemma differs : &b \in (&c :: &l') -> ~ (&b = &a).
+      lemma differs : &b \in (&c :: &l') -> \neg (&b = &a).
       {
         intro h.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro ba.
         simpl in &h.
         match &h with | bc | bl end.
@@ -5160,9 +5160,9 @@ Proof.
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       divide et impera.
       * intro h.
-        lemma differs : ~ (&b = &a).
+        lemma differs : \neg (&b = &a).
         {
-          simpl (~ _) in |- *.
+          simpl (\neg _) in |- *.
           intro ba.
           let proof cb
             : (&c \less_than &b) = true
@@ -5184,9 +5184,9 @@ Proof.
       * intro h.
         match &h with | bc | inside end.
         --
-          lemma differs : ~ (&b = &a).
+          lemma differs : \neg (&b = &a).
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ba.
             leibniz &bc in &ba.
             leibniz &ba in &ca.
@@ -5206,7 +5206,7 @@ Qed.
 
 (* List.Law.sorted.removal.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
       Sorted (\less_than) l -> Sorted (\less_than) (sorted.remove a l).
 Proof.
@@ -5220,7 +5220,7 @@ Proof.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + ipso (&cl \conj &sl).
     + ipso &sl.
-    + lemma above : forall (x : &A), x \in sorted.remove &a &l' -> (&c \less_than x) = true.
+    + lemma above : \forall (x : &A), x \in sorted.remove &a &l' -> (&c \less_than x) = true.
       {
         intros x m.
         modus aequans (sorted.removal.membership &a &x &l' &sl), &m |- d.
@@ -5234,7 +5234,7 @@ Module length. (* List.Law.sorted.removal.length *)
 
 (* List.Law.sorted.removal.length.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
       Sorted (\less_than) l -> a \in l -> ++ length (sorted.remove a l) = length l.
 Proof.
@@ -5269,9 +5269,9 @@ Qed.
 
 (* List.Law.sorted.removal.length.invariance *)
 Theorem invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
-      ~ (a \in l) -> length (sorted.remove a l) = length l.
+      \neg (a \in l) -> length (sorted.remove a l) = length l.
 Proof.
   intros A E lt O a l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
@@ -5288,9 +5288,9 @@ Proof.
         disj &ac, _.
       }
       ex (&n &held) quodlibet.
-    + lemma n' : ~ (&a \in &l').
+    + lemma n' : \neg (&a \in &l').
       {
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
@@ -5312,9 +5312,9 @@ Module union. (* List.Law.sorted.union *)
 
 (* List.Law.sorted.union.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A) (b : A),
-      b \in sorted.union l m <-> b \in l \/ b \in m.
+      b \in sorted.union l m \Biconditional b \in l \Disjunction b \in m.
 Proof.
   intros A E lt O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
@@ -5404,7 +5404,7 @@ Qed.
 
 (* List.Law.sorted.union.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A),
       Sorted (\less_than) l -> Sorted (\less_than) m -> Sorted (\less_than) (sorted.union l m).
 Proof.
@@ -5424,7 +5424,7 @@ Proof.
       * modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
         modus aequans (Ordered.reflection &a &c), &ac |- ac'.
         lemma above
-          : forall (x : &A), x \in sorted.union &l' (&c :: &m') -> (&a \less_than x) = true.
+          : \forall (x : &A), x \in sorted.union &l' (&c :: &m') -> (&a \less_than x) = true.
         {
           intros x h.
           match (modus aequans (sorted.union.membership &l' (&c :: &m') &x), &h) with | xl | xm end.
@@ -5439,7 +5439,7 @@ Proof.
         ipso ((quantification.all.backward.specification &above) \conj (&IH1 (&c :: &m') &rl &s2)).
       * modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
         lemma above
-          : forall (x : &A), x \in sorted.union &l' &m' -> (&a \less_than x) = true.
+          : \forall (x : &A), x \in sorted.union &l' &m' -> (&a \less_than x) = true.
         {
           intros x h.
           match (modus aequans (sorted.union.membership &l' &m' &x), &h) with | xl | xm end.
@@ -5454,7 +5454,7 @@ Proof.
       * modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
         modus aequans (Ordered.reflection &c &a), &ca |- ca'.
         lemma above
-          : forall (x : &A), x \in sorted.union (&a :: &l') &m' -> (&c \less_than x) = true.
+          : \forall (x : &A), x \in sorted.union (&a :: &l') &m' -> (&c \less_than x) = true.
         {
           intros x h.
           match (modus aequans (sorted.union.membership (&a :: &l') &m' &x), &h) with | xl | xm end.
@@ -5475,10 +5475,10 @@ Module intersection. (* List.Law.sorted.intersection *)
 
 (* List.Law.sorted.intersection.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A) (b : A),
       Sorted (\less_than) l -> Sorted (\less_than) m
-      -> (b \in sorted.intersection l m <-> b \in l /\ b \in m).
+      -> (b \in sorted.intersection l m \Biconditional b \in l \Conjunction b \in m).
 Proof.
   intros A E lt O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
@@ -5580,7 +5580,7 @@ Qed.
 
 (* List.Law.sorted.intersection.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A),
       Sorted (\less_than) l -> Sorted (\less_than) m
       -> Sorted (\less_than) (sorted.intersection l m).
@@ -5602,7 +5602,7 @@ Proof.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
       * ipso (&IH1 (&c :: &m') &rl &s2).
       * lemma above
-          : forall (x : &A), x \in sorted.intersection &l' &m' -> (&a \less_than x) = true.
+          : \forall (x : &A), x \in sorted.intersection &l' &m' -> (&a \less_than x) = true.
         {
           intros x h.
           modus aequans (sorted.intersection.membership &l' &m' &x &rl &rm), &h |- both.
@@ -5619,10 +5619,10 @@ Module difference. (* List.Law.sorted.difference *)
 
 (* List.Law.sorted.difference.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A) (b : A),
       Sorted (\less_than) l -> Sorted (\less_than) m
-      -> (b \in sorted.difference l m <-> b \in l /\ ~ (b \in m)).
+      -> (b \in sorted.difference l m \Biconditional b \in l \Conjunction \neg (b \in m)).
 Proof.
   intros A E lt O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
@@ -5636,7 +5636,7 @@ Proof.
   - intro m.
     match &m with | Nil | Cons c (m' by IH2) end per List.induction.
     + intros b s1 s2.
-      lemma absent : ~ (&b \in ([] : List &A)).
+      lemma absent : \neg (&b \in ([] : List &A)).
       {
         quod est absurdum.
       }
@@ -5656,9 +5656,9 @@ Proof.
       * simpl in |- *.
         modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
         let proof r := &IH1 (&c :: &m') &b &rl &s2.
-        lemma outside : ~ (&a \in (&c :: &m')).
+        lemma outside : \neg (&a \in (&c :: &m')).
         {
-          simpl (~ _) in |- *.
+          simpl (\neg _) in |- *.
           intro h.
           simpl in &h.
           match &h with | ac' | am end.
@@ -5694,9 +5694,9 @@ Proof.
           intro h.
           modus aequans &r, &h |- both.
           match &both with | bl n end.
-          lemma outside : ~ (&b = &c \/ &b \in &m').
+          lemma outside : \neg (&b = &c \Disjunction &b \in &m').
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro d.
             match &d with | bc | bm end.
             - leibniz &bc, <- &ac in &bl.
@@ -5716,9 +5716,9 @@ Proof.
             let proof bc := trans &ba, &ac.
             ex (&n (&bc \disj _)) quodlibet.
           ++
-            lemma n' : ~ (&b \in &m').
+            lemma n' : \neg (&b \in &m').
             {
-              simpl (~ _) in |- *.
+              simpl (\neg _) in |- *.
               intro bm.
               ex (&n (_ \disj &bm)) quodlibet.
             }
@@ -5730,9 +5730,9 @@ Proof.
           intro h.
           modus aequans &r, &h |- both.
           match &both with | bl n end.
-          lemma outside : ~ (&b = &c \/ &b \in &m').
+          lemma outside : \neg (&b = &c \Disjunction &b \in &m').
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro d.
             match &d with | bc | bm end.
             - leibniz &bc in &bl.
@@ -5751,9 +5751,9 @@ Proof.
         --
           intro h.
           match &h with | bl n end.
-          lemma n' : ~ (&b \in &m').
+          lemma n' : \neg (&b \in &m').
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro bm.
             ex (&n (_ \disj &bm)) quodlibet.
           }
@@ -5762,7 +5762,7 @@ Qed.
 
 (* List.Law.sorted.difference.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A),
       Sorted (\less_than) l -> Sorted (\less_than) m
       -> Sorted (\less_than) (sorted.difference l m).
@@ -5782,7 +5782,7 @@ Proof.
       simpl in |- *.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
       * lemma above
-          : forall (x : &A), x \in sorted.difference &l' (&c :: &m') -> (&a \less_than x) = true.
+          : \forall (x : &A), x \in sorted.difference &l' (&c :: &m') -> (&a \less_than x) = true.
         {
           intros x h.
           modus aequans (sorted.difference.membership &l' (&c :: &m') &x &rl &s2), &h |- both.
@@ -5800,8 +5800,8 @@ Module deduplication. (* List.Law.sorted.deduplication *)
 
 (* List.Law.sorted.deduplication.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} (b : A) (l : List A),
-      b \in sorted.deduplicate l <-> b \in l.
+  : \forall {A : \Universe} {E : Comparable A} (b : A) (l : List A),
+      b \in sorted.deduplicate l \Biconditional b \in l.
 Proof.
   intros A E b l.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
@@ -5836,7 +5836,7 @@ Qed.
 
 (* List.Law.sorted.deduplication.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (l : List A),
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A),
       Sorted (\less_than_or_equal_to) l -> Sorted (\less_than) (sorted.deduplicate l).
 Proof.
   intros A E lt O l.
@@ -5848,7 +5848,7 @@ Proof.
     + intro s.
       let proof s0
         : All (fun (x : &A) . (&a \less_than_or_equal_to x) = true) (&c :: &k)
-          /\ Sorted (\less_than_or_equal_to) (&c :: &k)
+          \Conjunction Sorted (\less_than_or_equal_to) (&c :: &k)
         := &s.
       match &s0 with | al sc end.
       simpl in |- *.
@@ -5864,7 +5864,7 @@ Proof.
           : (&a \less_than_or_equal_to &c) = true
           := quantification.all.forward.specification &al &c &held.
         lemma above
-          : forall (x : &A), x \in sorted.deduplicate (&c :: &k) -> (&a \less_than x) = true.
+          : \forall (x : &A), x \in sorted.deduplicate (&c :: &k) -> (&a \less_than x) = true.
         {
           intros x h.
           modus aequans (sorted.deduplication.membership &x (&c :: &k)), &h |- xm.
@@ -5880,7 +5880,7 @@ Proof.
             + ex (&ac &same') quodlibet.
             + let proof sc0
                 : All (fun (y : &A) . (&c \less_than_or_equal_to y) = true) &k
-                  /\ Sorted (\less_than_or_equal_to) &k
+                  \Conjunction Sorted (\less_than_or_equal_to) &k
                 := &sc.
               match &sc0 with | ck _ end.
               let proof above
@@ -5907,14 +5907,14 @@ Module membership. (* List.Law.distinct.membership *)
 (* A value related to [b] is in the same lists as [b], up to [==]. *)
 (* List.Law.distinct.membership.respect *)
 Theorem respect
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (c : A) (l : List A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (b : A) (c : A) (l : List A),
       R b c -> test.any (fun (x : A) . b == x) l = test.any (fun (x : A) . c == x) l.
 Proof.
   intros A R D b c l r.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
   - quod idem est.
   - lemma step
-      : forall (d : &A),
+      : \forall (d : &A),
           test.any (fun (x : &A) . d == x) (&a :: &l')
           = (d == &a) \or test.any (fun (x : &A) . d == x) &l'.
     {
@@ -5932,9 +5932,9 @@ Module insertion. (* List.Law.distinct.insertion *)
 
 (* List.Law.distinct.insertion.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (l : List A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (b : A) (l : List A),
       test.any (fun (x : A) . b == x) (distinct.insert a l) = true
-      <-> R b a \/ test.any (fun (x : A) . b == x) l = true.
+      \Biconditional R b a \Disjunction test.any (fun (x : A) . b == x) l = true.
 Proof.
   intros A R D a b l.
   simpl distinct.insert in |- *.
@@ -5965,7 +5965,7 @@ Qed.
 
 (* List.Law.distinct.insertion.distinctness *)
 Theorem distinctness
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (l : List A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (l : List A),
       test.distinct l = true -> test.distinct (distinct.insert a l) = true.
 Proof.
   intros A R D a l d.
@@ -5988,7 +5988,7 @@ Module filtering. (* List.Law.distinct.filtering *)
 
 (* List.Law.distinct.filtering.distinctness *)
 Theorem distinctness
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (l : List A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (l : List A),
       test.distinct l = true -> test.distinct (filter p l) = true.
 Proof.
   intros A R D p l.
@@ -6040,11 +6040,11 @@ Qed.
 (* Filtering by a test that gives related values the same answer keeps what passes it. *)
 (* List.Law.distinct.filtering.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
       (l : List A),
-      (forall (x : A) (y : A), R x y -> p x = p y) ->
+      (\forall (x : A) (y : A), R x y -> p x = p y) ->
       test.any (fun (x : A) . b == x) (filter p l) = true
-      <-> test.any (fun (x : A) . b == x) l = true /\ p b = true.
+      \Biconditional test.any (fun (x : A) . b == x) l = true \Conjunction p b = true.
 Proof.
   intros A R D p b l respectful.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
@@ -6109,12 +6109,12 @@ Module enumeration. (* List.Law.enumeration *)
 (* The range walks a list as long as it, so its length is that list's. *)
 (* List.Law.enumeration.length *)
 Theorem length
-  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
+  : \forall (start : Nat0.Fast) (stop : Nat0.Fast),
       length (range start stop) = Nat0.Fast.sub.saturating stop start.
 Proof.
   intros start stop.
   lemma walk
-    : forall (l : List Unit) (n : Nat0.Fast),
+    : \forall (l : List Unit) (n : Nat0.Fast),
         length
           ((fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
             match l with
@@ -6147,17 +6147,17 @@ Module membership. (* List.Law.enumeration.membership *)
  *)
 (* List.Law.enumeration.membership.specification *)
 Theorem specification
-  : forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
-      i \in range start stop <-> start <= i /\ i < stop.
+  : \forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
+      i \in range start stop \Biconditional start <= i \Conjunction i < stop.
 Proof.
   intros start stop i.
-  lemma next : forall (m : Nat0.Fast), m < ++ m.
+  lemma next : \forall (m : Nat0.Fast), m < ++ m.
   {
     intros m.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity _).
   }
-  lemma shift : forall (m : Nat0.Fast) (k : Nat0.Fast), ++ m + k = m + ++ k.
+  lemma shift : \forall (m : Nat0.Fast) (k : Nat0.Fast), ++ m + k = m + ++ k.
   {
     intros m k.
     mutatis mutandis in |- *.
@@ -6168,7 +6168,7 @@ Proof.
             (Nat0.Law.addition.associativity Nat.One &x &y) in |- *.
     ipso (Nat0.Law.addition.left.commutativity Nat.One &x &y).
   }
-  lemma succession : forall (m : Nat0.Fast) (k : Nat0.Fast), m < k -> ++ m <= k.
+  lemma succession : \forall (m : Nat0.Fast) (k : Nat0.Fast), m < k -> ++ m <= k.
   {
     intros m k h.
     mutatis mutandis in &h |- *.
@@ -6178,14 +6178,14 @@ Proof.
     ipso (Nat0.Law.order.succession _ _ &h).
   }
   lemma walk
-    : forall (l : List Unit) (n : Nat0.Fast) (j : Nat0.Fast),
+    : \forall (l : List Unit) (n : Nat0.Fast) (j : Nat0.Fast),
         j \in (fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
           match l with
           | []      => []
           | _ :: l' => n :: go l' (++ n)
           end)
           l n
-        <-> n <= j /\ j < n + List.length l.
+        \Biconditional n <= j \Conjunction j < n + List.length l.
   {
     intros l.
     match &l with | | u l' by IH end per List.induction.
@@ -6283,13 +6283,13 @@ Module closed. (* List.Law.enumeration.sum.closed *)
  *)
 (* List.Law.enumeration.sum.closed.form *)
 Theorem form
-  : forall (p : Nat.Fast),
+  : \forall (p : Nat.Fast),
       2%nat0_fast_decimal * sum (range 0 (Nat.Fast.increment p))
       = p * Nat.Fast.increment p.
 Proof.
   intros p.
   lemma arithmetic
-    : forall (x : Nat0) (f : Nat0) (k : Nat0),
+    : \forall (x : Nat0) (f : Nat0) (k : Nat0),
         (f + f + k = k * ((++ x + ++ x) + k)
         -> (x + f) + (x + f) + ++ k = ++ k * ((x + x) + ++ k))%n0.
   {
@@ -6327,7 +6327,7 @@ Proof.
     quod idem est.
   }
   lemma gauss
-    : forall (l : List Unit) (n : Nat0.Fast),
+    : \forall (l : List Unit) (n : Nat0.Fast),
         fold.right Nat0.Fast.add 0
           ((fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
             match l with
@@ -6355,7 +6355,7 @@ Proof.
       mutatis mutandis in &h |- *.
       ipso (&arithmetic _ _ _ &h).
   }
-  lemma twice : forall (s : Nat0.Fast), 2%nat0_fast_decimal * s = s + s.
+  lemma twice : \forall (s : Nat0.Fast), 2%nat0_fast_decimal * s = s + s.
   {
     intros s.
     lemma two : 2%nat0_fast_decimal = 1 + 1.
@@ -6371,7 +6371,7 @@ Proof.
     quod idem est.
   }
   lemma cancellation
-    : forall (s : Nat0.Fast) (q : Nat.Fast),
+    : \forall (s : Nat0.Fast) (q : Nat.Fast),
         s + s + Nat.Fast.increment q = Nat.Fast.increment q * Nat.Fast.increment q
         -> s + s = q * Nat.Fast.increment q.
   {
@@ -6420,7 +6420,7 @@ Module inclusive. (* List.Law.enumeration.inclusive *)
 
 (* List.Law.enumeration.inclusive.specification *)
 Theorem specification
-  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
+  : \forall (start : Nat0.Fast) (stop : Nat0.Fast),
       range.inclusive start stop = range start (++ stop).
 Proof.
   intros start stop.
@@ -6429,7 +6429,7 @@ Qed.
 
 (* List.Law.enumeration.inclusive.length *)
 Theorem length
-  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
+  : \forall (start : Nat0.Fast) (stop : Nat0.Fast),
       List.length (range.inclusive start stop)
       = Nat0.Fast.sub.saturating (++ stop) start.
 Proof.
@@ -6442,11 +6442,11 @@ Module membership. (* List.Law.enumeration.inclusive.membership *)
 
 (* List.Law.enumeration.inclusive.membership.specification *)
 Theorem specification
-  : forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
-      i \in range.inclusive start stop <-> start <= i /\ i <= stop.
+  : \forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
+      i \in range.inclusive start stop \Biconditional start <= i \Conjunction i <= stop.
 Proof.
   intros start stop i.
-  lemma lower : forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
+  lemma lower : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
   {
     intros m n h.
     mutatis mutandis in &h |- *.
@@ -6457,7 +6457,7 @@ Proof.
       := modus aequans (Nat0.Law.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h.
     ipso facto.
   }
-  lemma upper : forall (m : Nat0.Fast) (n : Nat0.Fast), m <= n -> m < ++ n.
+  lemma upper : \forall (m : Nat0.Fast) (n : Nat0.Fast), m <= n -> m < ++ n.
   {
     intros m n h.
     mutatis mutandis in &h |- *.
@@ -6476,7 +6476,7 @@ Proof.
     ipso (low \conj (&lower _ _ high)).
   - intro c.
     match c with | low high end.
-    lemma bounds : start <= i /\ i < ++ stop.
+    lemma bounds : start <= i \Conjunction i < ++ stop.
     {
       ipso (low \conj (&upper _ _ high)).
     }
@@ -6501,9 +6501,9 @@ Module comparison. (* List.Law.comparison *)
 
 (* List.Law.comparison.reflexivity *)
 Lemma reflexivity
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      forall (a : A), le a a = true.
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      \forall (a : A), le a a = true.
 Proof.
   intros A le total a.
   match (total a a) with | h | h end; ipso h.
@@ -6511,9 +6511,9 @@ Qed.
 
 (* List.Law.comparison.contraposition *)
 Lemma contraposition
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      forall {a : A} {b : A}, le a b = false -> le b a = true.
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      \forall {a : A} {b : A}, le a b = false -> le b a = true.
 Proof.
   intros A le total a b s.
   symm in s.
@@ -6529,9 +6529,9 @@ Module strict. (* List.Law.order.strict *)
 
 (* List.Law.order.strict.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A),
-      less_than l m = true <-> LessThan lt l m.
+      less_than l m = true \Biconditional LessThan lt l m.
 Proof.
   intros A E lt O l.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
@@ -6597,8 +6597,8 @@ Qed.
 
 (* List.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (l : List A),
-      ~ (LessThan lt l l).
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A),
+      \neg (LessThan lt l l).
 Proof.
   intros A E lt O l.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
@@ -6615,7 +6615,7 @@ Qed.
 
 (* List.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A) (n : List A),
       LessThan lt l m -> LessThan lt m n -> LessThan lt l n.
 Proof.
@@ -6647,9 +6647,9 @@ Qed.
 
 (* List.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A),
-      LessThan lt l m \/ l = m \/ LessThan lt m l.
+      LessThan lt l m \Disjunction l = m \Disjunction LessThan lt m l.
 Proof.
   intros A E lt O l.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
@@ -6690,8 +6690,8 @@ Module absence. (* List.Law.maximum.absence *)
 
 (* List.Law.maximum.absence.specification *)
 Lemma specification
-  : forall {A : Type} (le : A -> A -> Bool) (l : List A),
-      maximum le l = None <-> l = [].
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
+      maximum le l = None \Biconditional l = [].
 Proof.
   intros A le l.
   divide et impera.
@@ -6709,11 +6709,11 @@ End absence. (* List.Law.maximum.absence *)
 
 (* List.Law.maximum.bound *)
 Theorem bound
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      forall {l : List A} {m : A},
+      \forall {l : List A} {m : A},
         maximum le l = Some m -> All (fun (a : A) . le a m = true) l.
 Proof.
   intros A le total transitive l.
@@ -6752,7 +6752,7 @@ Qed.
 
 (* List.Law.maximum.membership *)
 Theorem membership
-  : forall {A : Type} {le : A -> A -> Bool} {l : List A} {m : A},
+  : \forall {A : \Universe} {le : A -> A -> Bool} {l : List A} {m : A},
       maximum le l = Some m -> m \in l.
 Proof.
   intros A le l.
@@ -6782,8 +6782,8 @@ Module absence. (* List.Law.minimum.absence *)
 
 (* List.Law.minimum.absence.specification *)
 Lemma specification
-  : forall {A : Type} (le : A -> A -> Bool) (l : List A),
-      minimum le l = None <-> l = [].
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
+      minimum le l = None \Biconditional l = [].
 Proof.
   intros A le l.
   divide et impera.
@@ -6801,11 +6801,11 @@ End absence. (* List.Law.minimum.absence *)
 
 (* List.Law.minimum.bound *)
 Theorem bound
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {le : A -> A -> Bool},
+      (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
+      (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      forall {l : List A} {m : A},
+      \forall {l : List A} {m : A},
         minimum le l = Some m -> All (fun (a : A) . le m a = true) l.
 Proof.
   intros A le total transitive l.
@@ -6843,7 +6843,7 @@ Qed.
 
 (* List.Law.minimum.membership *)
 Theorem membership
-  : forall {A : Type} {le : A -> A -> Bool} {l : List A} {m : A},
+  : \forall {A : \Universe} {le : A -> A -> Bool} {l : List A} {m : A},
       minimum le l = Some m -> m \in l.
 Proof.
   intros A le l.
@@ -6873,8 +6873,8 @@ Module option. (* List.Law.conversion.option *)
 
 (* List.Law.conversion.option.membership *)
 Theorem membership
-  : forall {A : Type} (o : Option A) (a : A),
-      a \in convert.from.option o <-> o = Some a.
+  : \forall {A : \Universe} (o : Option A) (a : A),
+      a \in convert.from.option o \Biconditional o = Some a.
 Proof.
   intros A o a.
   match o with | | b end; simpl in |- *.
@@ -6905,7 +6905,7 @@ Module iterator. (* List.Law.conversion.iterator *)
 
 (* List.Law.conversion.iterator.exhaustion *)
 Theorem exhaustion
-  : forall {S : Type} {A : Type} {I : Iterator S A} (s : S),
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S),
       Iterator.next s = None -> convert.from.iterator s = [].
 Proof.
   intros S A I s e.
@@ -6916,7 +6916,7 @@ Qed.
 
 (* List.Law.conversion.iterator.recurrence *)
 Theorem recurrence
-  : forall {S : Type} {A : Type} {I : Iterator S A} (s : S) (a : A) (s' : S),
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) (a : A) (s' : S),
       Iterator.next s = Some (a \product s') ->
       convert.from.iterator s = a :: convert.from.iterator s'.
 Proof.
@@ -6928,15 +6928,15 @@ Qed.
 
 (* List.Law.conversion.iterator.folding *)
 Theorem folding
-  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S),
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B) (s : S),
       Iterator.fold f z s = fold.left f z (convert.from.iterator s).
 Proof.
   intros S A I B f z s.
   lemma step
     : Induction.Step
-        (fun (x' : &S) (x : &S) . forsome (a : &A), Iterator.next x = Some (a \product x'))
+        (fun (x' : &S) (x : &S) . \forsome (a : &A), Iterator.next x = Some (a \product x'))
         (fun (x : &S) .
-          forall (y : &B), Iterator.fold &f y x = fold.left &f y (convert.from.iterator x)).
+          \forall (y : &B), Iterator.fold &f y x = fold.left &f y (convert.from.iterator x)).
   {
     simpl Induction.Step in |- *.
     intros x recurse y.
@@ -6957,7 +6957,7 @@ Qed.
 
 (* List.Law.conversion.iterator.identity *)
 Theorem identity
-  : forall {A : Type} (l : List A), convert.from.iterator (I := iterator) l = l.
+  : \forall {A : \Universe} (l : List A), convert.from.iterator (I := iterator) l = l.
 Proof.
   intros A l.
   match &l with | | a l' by IH end per List.induction.
@@ -6972,7 +6972,7 @@ Module fuel. (* List.Law.conversion.iterator.fuel *)
 
 (* List.Law.conversion.iterator.fuel.sufficiency *)
 Theorem sufficiency
-  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       length (convert.from.iterator s) < fuel ->
       Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None).
@@ -6980,7 +6980,7 @@ Proof.
   intros S A I B fuel f z s h.
   mutatis mutandis in &h.
   lemma step
-    : forall (x : &S) (a : &A) (x' : &S),
+    : \forall (x : &S) (a : &A) (x' : &S),
         Iterator.next x = Some (a \product x') ->
         Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
         = (Nat.One + Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x')))%n0.
@@ -6993,7 +6993,7 @@ Proof.
     ipso facto.
   }
   lemma doubling
-    : forall (b : Nat.Fast),
+    : \forall (b : Nat.Fast),
         Nat0.Positive (Nat.Fast.convert.into.nat (Nat.Fast.AppendZero b))
         = (Nat.Fast.convert.into.nat b + Nat.Fast.convert.into.nat b)%n0.
   {
@@ -7006,7 +7006,7 @@ Proof.
     quod idem est.
   }
   lemma succession
-    : forall (b : Nat.Fast),
+    : \forall (b : Nat.Fast),
         Nat0.Positive (Nat.Fast.convert.into.nat (Nat.Fast.AppendOne b))
         = (Nat.One + (Nat.Fast.convert.into.nat b + Nat.Fast.convert.into.nat b))%n0.
   {
@@ -7019,7 +7019,7 @@ Proof.
     quod idem est.
   }
   lemma consumption
-    : forall (n : Nat.Fast) (y : &B) (x : &S) (y' : &B) (x' : &S),
+    : \forall (n : Nat.Fast) (y : &B) (x : &S) (y' : &B) (x' : &S),
         Iterator.fold.with'.fuel n &f y x = (y' \product (Some x')) ->
         (Nat.Fast.convert.into.nat n
           + Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x')))%n0
@@ -7100,7 +7100,7 @@ Proof.
                 per &step &x &a &x0 &en.
   }
   lemma main
-    : forall (n : Nat.Fast) (y : &B) (x : &S),
+    : \forall (n : Nat.Fast) (y : &B) (x : &S),
         (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
           < Nat.Fast.convert.into.nat n)%n0 ->
         Iterator.fold.with'.fuel n &f y x = ((Iterator.fold &f y x) \product None).
@@ -7187,7 +7187,7 @@ Module iteration. (* List.Law.iteration *)
 
 (* List.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} (l : List A), convert.from.iterator (Iterable.seed l) = l.
+  : \forall {A : \Universe} (l : List A), convert.from.iterator (Iterable.seed l) = l.
 Proof.
   intros A l.
   ipso (conversion.iterator.identity &l).
@@ -7202,9 +7202,9 @@ Module local. (* List.Law.equality.local *)
 (* [tester] has to decide equality only for the elements of [l]. *)
 (* List.Law.equality.local.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool) (l : List A),
-      All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
-      forall (m : List A), equal_to tester l m = true <-> l = m.
+  : \forall {A : \Universe} (tester : A -> A -> Bool) (l : List A),
+      All (fun (a : A) . \forall (b : A), tester a b = true \Biconditional a = b) l ->
+      \forall (m : List A), equal_to tester l m = true \Biconditional l = m.
 Proof.
   intros A tester l.
   match &l with | | a l' by IH end per List.induction.
@@ -7251,11 +7251,11 @@ End local. (* List.Law.equality.local *)
 
 (* List.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (l : List A) (m : List A),
-      equal_to (==) l m = true <-> l = m.
+  : \forall {A : \Universe} {C : Comparable A} (l : List A) (m : List A),
+      equal_to (==) l m = true \Biconditional l = m.
 Proof.
   intros A C l m.
-  lemma all : All (fun (a : A) . forall (b : A), (a == b) = true <-> a = b) &l.
+  lemma all : All (fun (a : A) . \forall (b : A), (a == b) = true \Biconditional a = b) &l.
   {
     let proof facto
       := quantification.all.backward.specification
@@ -7271,7 +7271,7 @@ Module summation. (* List.Law.summation *)
 
 (* List.Law.summation.folding *)
 Theorem folding
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (g : X -> A) (l : List X) (a : A),
       fold.left (fun (acc : A) (x : X) . plus acc (g x)) a l = plus a (summation plus zero g l).
 Proof.
@@ -7289,7 +7289,7 @@ Qed.
 
 (* List.Law.summation.vanishing *)
 Theorem vanishing
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (l : List X),
       summation plus zero (fun (_ : X) . zero) l = zero.
 Proof.
@@ -7303,7 +7303,7 @@ Qed.
 
 (* List.Law.summation.concatenation *)
 Theorem concatenation
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (g : X -> A) (l1 : List X) (l2 : List X),
       summation plus zero g (l1 ++ l2)
       = plus (summation plus zero g l1) (summation plus zero g l2).
@@ -7323,7 +7323,7 @@ Qed.
 
 (* List.Law.summation.additivity *)
 Theorem additivity
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
       (g1 : X -> A) (g2 : X -> A) (l : List X),
       summation plus zero (fun (x : X) . plus (g1 x) (g2 x)) l
       = plus (summation plus zero g1 l) (summation plus zero g2 l).
@@ -7345,7 +7345,7 @@ Module homogeneity. (* List.Law.summation.homogeneity *)
 
 (* List.Law.summation.homogeneity.left *)
 Theorem left
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (c : A) (g : X -> A) (l : List X),
       summation plus zero (fun (x : X) . times c (g x)) l = times c (summation plus zero g l).
 Proof.
@@ -7362,7 +7362,7 @@ Qed.
 
 (* List.Law.summation.homogeneity.right *)
 Theorem right
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (c : A) (g : X -> A) (l : List X),
       summation plus zero (fun (x : X) . times (g x) c) l = times (summation plus zero g l) c.
 Proof.
@@ -7381,9 +7381,9 @@ End homogeneity. (* List.Law.summation.homogeneity *)
 
 (* List.Law.summation.extensionality *)
 Theorem extensionality
-  : forall {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g1 : X -> A) (g2 : X -> A)
+  : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g1 : X -> A) (g2 : X -> A)
       (l : List X),
-      (forall (x : X), x \in l -> g1 x = g2 x) ->
+      (\forall (x : X), x \in l -> g1 x = g2 x) ->
       summation plus zero g1 l = summation plus zero g2 l.
 Proof.
   intros X A plus zero g1 g2 l.
@@ -7397,7 +7397,7 @@ Proof.
       simpl in |- *.
       ipso ((Identity.reflexivity &x) \disj _).
     }
-    lemma h' : forall (y : &X), y \in &l' -> &g1 y = &g2 y.
+    lemma h' : \forall (y : &X), y \in &l' -> &g1 y = &g2 y.
     {
       intros y c.
       lemma c' : y \in (&x :: &l').
@@ -7413,7 +7413,7 @@ Qed.
 
 (* List.Law.summation.interchange *)
 Theorem interchange
-  : forall {X : Type} {Y : Type} {A : Type} {plus : A -> A -> A} {zero : A}
+  : \forall {X : \Universe} {Y : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A}
       {M : Monoid.Abelian plus zero} (f : X -> Y -> A) (l1 : List X) (l2 : List Y),
       summation plus zero (fun (x : X) . summation plus zero (fun (y : Y) . f x y) l2) l1
       = summation plus zero (fun (y : Y) . summation plus zero (fun (x : X) . f x y) l1) l2.
@@ -7434,9 +7434,9 @@ Qed.
 
 (* List.Law.summation.homomorphism *)
 Theorem homomorphism
-  : forall {X : Type} {A : Type} {B : Type} (plus : A -> A -> A) (zero : A)
+  : \forall {X : \Universe} {A : \Universe} {B : \Universe} (plus : A -> A -> A) (zero : A)
       (plus' : B -> B -> B) (zero' : B) (f : A -> B) (g : X -> A) (l : List X),
-      (forall (a : A) (b : A), f (plus a b) = plus' (f a) (f b)) /\ f zero = zero' ->
+      (\forall (a : A) (b : A), f (plus a b) = plus' (f a) (f b)) \Conjunction f zero = zero' ->
       f (summation plus zero g l) = summation plus' zero' (fun (x : X) . f (g x)) l.
 Proof.
   intros X A B plus zero plus' zero' f g l h.
@@ -7451,7 +7451,7 @@ Qed.
 
 (* List.Law.summation.mapping *)
 Theorem mapping
-  : forall {X : Type} {Y : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : Y -> A)
+  : \forall {X : \Universe} {Y : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : Y -> A)
       (phi : X -> Y) (l : List X),
       summation plus zero g (map phi l) = summation plus zero (fun (x : X) . g (phi x)) l.
 Proof.
@@ -7464,14 +7464,14 @@ Qed.
 
 (* List.Law.summation.rejection *)
 Theorem rejection
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (t : X -> Bool) (g : X -> A) (l : List X),
-      (forall (x : X), x \in l -> t x = false) ->
+      (\forall (x : X), x \in l -> t x = false) ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = zero.
 Proof.
   intros X A plus zero M t g l h.
   lemma same
-    : forall (x : &X), x \in &l ->
+    : \forall (x : &X), x \in &l ->
         Support.iverson &zero (&g x) (&t x) = (fun (_ : &X) . &zero) x.
   {
     intros x c.
@@ -7491,10 +7491,10 @@ Qed.
  *)
 (* List.Law.summation.selection *)
 Theorem selection
-  : forall {X : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : \forall {X : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
+      {O : Ordered lt} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (key : X -> K) (u : K) (t : X -> Bool) (g : X -> A) (l : List X) (y : X),
-      (forall (x : X), t x = true <-> key x = u) ->
+      (\forall (x : X), t x = true \Biconditional key x = u) ->
       Sorted (fun (x1 : X) (x2 : X) . ((key x1) \less_than (key x2))) l ->
       y \in l -> key y = u ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
@@ -7512,7 +7512,7 @@ Proof.
       leibniz &yx in |- *.
       let proof tx := modus aequans (&ht &x), &e.
       leibniz &tx in |- *.
-      lemma rest : forall (z : &X), z \in &l' -> &t z = false.
+      lemma rest : \forall (z : &X), z \in &l' -> &t z = false.
       {
         intros z cz.
         let proof az := quantification.all.forward.specification &ax z &cz.
@@ -7543,7 +7543,7 @@ Qed.
 
 (* List.Law.summation.catamorphism *)
 Theorem catamorphism
-  : forall {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
+  : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
       summation plus zero g l
       = fold.right (fun (x : X) (acc : A) . plus (g x) acc) zero l.
 Proof.
@@ -7562,7 +7562,7 @@ Module specialization. (* List.Law.summation.specialization *)
 
 (* List.Law.summation.specialization.sum *)
 Theorem sum
-  : forall (l : List Nat0.Fast),
+  : \forall (l : List Nat0.Fast),
       summation Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) l = List.sum l.
 Proof.
   intro l.
@@ -7573,7 +7573,7 @@ Qed.
 
 (* List.Law.summation.specialization.product *)
 Theorem product
-  : forall (l : List Nat0.Fast),
+  : \forall (l : List Nat0.Fast),
       summation Nat0.Fast.mul 1 (fun (x : Nat0.Fast) . x) l = List.product l.
 Proof.
   intro l.
@@ -7588,21 +7588,21 @@ End Law. (* List.Law *)
 
 (* A list tells its values apart when its elements do. *)
 Instance List_comparable
-  : forall {A : Type} {C : Comparable A}, Comparable (List A) :=
-  fun (A : Type) (C : Comparable A) .
+  : \forall {A : \Universe} {C : Comparable A}, Comparable (List A) :=
+  fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := List.Law.equality.reflection |}).
 
 Instance List_hash
-  : forall {A : Type} {X : Hash A}, Hash (List A) :=
-  fun (A : Type) (X : Hash A) .
-    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  : \forall {A : \Universe} {X : Hash A}, Hash (List A) :=
+  fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 (* A list is ordered lexicographically when its elements are ordered. *)
 Instance List_ordered
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
       Ordered (LessThan lt) :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
     ({| Ordered.less_than     := less_than
       ; Ordered.reflection    := List.Law.order.strict.reflection
       ; Ordered.irreflexivity := List.Law.order.strict.irreflexivity
@@ -7636,17 +7636,17 @@ Export (notations) List.
 Register List as core.list.type.
 
 Instance List_concat_monoid
-  : forall {A : Type}, Monoid (@List.concat A) List.Nil :=
-  fun (A : Type) .
+  : \forall {A : \Universe}, Monoid (@List.concat A) List.Nil :=
+  fun (A : \Universe) .
     ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
 
 (* [length] carries concatenation to addition and the empty list to [0]. *)
 Instance List_length_homomorphism
-  : forall {A : Type},
+  : \forall {A : \Universe},
       Monoid.Homomorphism (@List.concat A) List.Nil Nat0.Fast.add Nat0.Fast.Zero (@List.length A) :=
-  fun (A : Type) .
+  fun (A : \Universe) .
     ({| Monoid.Homomorphism.semi_group_homomorphism :=
           {| Semi.Group.Homomorphism.preservation :=
                @List.Law.length.additivity.over.concatenation A |}
@@ -7655,19 +7655,19 @@ Instance List_length_homomorphism
 
 Instance List_functor
   : Functor List :=
-  {| Functor.map         := fun (A : Type) (B : Type) . List.map
+  {| Functor.map         := fun (A : \Universe) (B : \Universe) . List.map
    ; Functor.identity    := @List.Law.mapping.identity
    ; Functor.composition := @List.Law.mapping.composition |}.
 
 Instance List_monad
   : Monad List :=
-  {| Monad.unit          := fun (A : Type) (a : A) . (a :: [])%list
-   ; Monad.bind          := fun (A : Type) (B : Type) . List.bind
+  {| Monad.unit          := fun (A : \Universe) (a : A) . (a :: [])%list
+   ; Monad.bind          := fun (A : \Universe) (B : \Universe) . List.bind
    ; Monad.identity      :=
-      fun (A : Type) (B : Type) (a : A) (f : A -> List B) (l : List A) .
+      fun (A : \Universe) (B : \Universe) (a : A) (f : A -> List B) (l : List A) .
         (List.Law.binding.left.identity a f) \conj (List.Law.binding.right.identity l)
    ; Monad.associativity := @List.Law.binding.associativity |}.
 
 Instance List_sized
-  : forall {A : Type}, Sized (List A) :=
-  fun (A : Type) . ({| Sized.cardinality := @List.length A |}).
+  : \forall {A : \Universe}, Sized (List A) :=
+  fun (A : \Universe) . ({| Sized.cardinality := @List.length A |}).

@@ -31,7 +31,7 @@ Module F64. (* F64 *)
 Module Format <: IEEE754.Format. (* F64.Format *)
 
 (* F64.Format.Bits *)
-(* [Type] *)
+(* [\Universe] *)
 Definition Bits := U64.
 
 Module width. (* F64.Format.width *)
@@ -163,14 +163,14 @@ Module conversion. (* F64.Format.Law.conversion *)
 
 (* F64.Format.Law.conversion.boundedness *)
 Theorem boundedness
-  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   ipso U64.Law.conversion.boundedness.
 Qed.
 
 (* F64.Format.Law.conversion.reduction *)
 Theorem reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   ipso U64.Law.conversion.reduction.
@@ -178,7 +178,7 @@ Qed.
 
 (* F64.Format.Law.conversion.section *)
 Theorem section
-  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   ipso U64.Law.conversion.section.
 Qed.
@@ -202,8 +202,8 @@ Module hash. (* F64.hash *)
  * compares the bits, so [-0] and [+0] differ and a NaN equals itself.
  *)
 (* F64.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> F64 -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : F64) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> F64 -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : F64) (s : S) .
   match x with
   | introduction u => U64.hash.absorb u s
   end.
@@ -217,7 +217,7 @@ Instance F64_comparable
 
 Instance F64_hash
   : Hash F64 :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance F64_ordered
   : Ordered totalOrder.LessThan :=

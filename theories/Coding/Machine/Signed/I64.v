@@ -138,14 +138,14 @@ Module conversion. (* I64.Width.Law.conversion *)
 
 (* I64.Width.Law.conversion.boundedness *)
 Theorem boundedness
-  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.boundedness.
 Qed.
 
 (* I64.Width.Law.conversion.reduction *)
 Theorem reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.reduction.
@@ -153,7 +153,7 @@ Qed.
 
 (* I64.Width.Law.conversion.section *)
 Theorem section
-  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.section.
 Qed.
@@ -162,7 +162,7 @@ Module highest. (* I64.Width.Law.conversion.highest *)
 
 (* I64.Width.Law.conversion.highest.clear *)
 Theorem clear
-  : forall (x : Bits),
+  : \forall (x : Bits),
       bit.highest x = Bit.Zero ->
       (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
 Proof.
@@ -171,7 +171,7 @@ Qed.
 
 (* I64.Width.Law.conversion.highest.set *)
 Theorem set
-  : forall (x : Bits),
+  : \forall (x : Bits),
       bit.highest x = Bit.One ->
       (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
@@ -186,7 +186,7 @@ Module right. (* I64.Width.Law.conversion.shifting.right *)
 
 (* I64.Width.Law.conversion.shifting.right.halving *)
 Theorem halving
-  : forall (x : Bits),
+  : \forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
@@ -245,8 +245,8 @@ Module hash. (* I64.hash *)
 
 (* [x] read into a hasher as the bits of its word, by [Word.W64.hash.absorb]. *)
 (* I64.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> I64 -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : I64) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> I64 -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : I64) (s : S) .
   match x with
   | introduction w => Word.W64.hash.absorb w s
   end.
@@ -260,7 +260,7 @@ Instance I64_comparable
 
 Instance I64_hash
   : Hash I64 :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance I64_ordered
   : Ordered (<) :=

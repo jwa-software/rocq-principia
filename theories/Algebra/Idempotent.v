@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Idempotent. (* Idempotent *)
 
 (* Idempotent.T *)
-Class T {A : Type} (op : A -> A -> A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   { idempotence
-    : forall (x : A), op x x = x }.
+    : \forall (x : A), op x x = x }.
 
 Abbreviation Idempotent := T.
 

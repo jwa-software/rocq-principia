@@ -14,10 +14,10 @@ Module Induced. (* Induced *)
  * under [R].
  *)
 (* Induced.T *)
-(* [forall {A : Type} {B : Type}, (B -> B -> Prop) -> (A -> B) -> A -> A -> Prop] *)
+(* [\forall {A : \Universe} {B : \Universe}, (B -> B -> \Prop) -> (A -> B) -> A -> A -> \Prop] *)
 Definition T :=
-  fun {A : Type} {B : Type}
-    (R : B -> B -> Prop) (f : A -> B) (y : A) (x : A) .
+  fun {A : \Universe} {B : \Universe}
+    (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A) .
     (R (f y) (f x)).
 
 Abbreviation Induced := T.
@@ -26,7 +26,7 @@ Module Law. (* Induced.Law *)
 
 (* Induced.Law.introduction *)
 Theorem introduction
-  : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
+  : \forall {A : \Universe} {B : \Universe} {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
       R (f y) (f x) -> Induced R f y x.
 Proof.
   ut supra.
@@ -34,7 +34,7 @@ Qed.
 
 (* Induced.Law.elimination *)
 Theorem elimination
-  : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
+  : \forall {A : \Universe} {B : \Universe} {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
       Induced R f y x -> R (f y) (f x).
 Proof.
   ut supra.
@@ -48,7 +48,7 @@ Qed.
 
 (* Induced.Law.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
       Reflexive R -> Reflexive (Induced R f).
 Proof.
   intros A B R f P.
@@ -57,7 +57,7 @@ Qed.
 
 (* Induced.Law.irreflexivity *)
 Theorem irreflexivity
-  : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
       Irreflexive R -> Irreflexive (Induced R f).
 Proof.
   intros A B R f P.
@@ -66,7 +66,7 @@ Qed.
 
 (* Induced.Law.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
       Symmetric R -> Symmetric (Induced R f).
 Proof.
   intros A B R f P.
@@ -77,7 +77,7 @@ Qed.
 
 (* Induced.Law.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
       Transitive R -> Transitive (Induced R f).
 Proof.
   intros A B R f P.

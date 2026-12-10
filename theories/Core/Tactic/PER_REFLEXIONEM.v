@@ -28,22 +28,22 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
  * A law of reflection is a biconditional with a test on its left side and
  * the statement that the test decides on its right side:
  *
- *   forall ..., f x1 ... xn = true <-> P x1 ... xn
- *   forall ..., Assert (f x1 ... xn) <-> P x1 ... xn
+ *   \forall ..., f x1 ... xn = true \Biconditional P x1 ... xn
+ *   \forall ..., Assert (f x1 ... xn) \Biconditional P x1 ... xn
  *
- * The goal is [P a1 ... an] or [~ P a1 ... an], and the test [f a1 ... an]
+ * The goal is [P a1 ... an] or [\neg P a1 ... an], and the test [f a1 ... an]
  * is computed. [P a1 ... an] is closed where the test holds, and
- * [~ P a1 ... an] where it fails. Refused: a statement whose test fails, a
+ * [\neg P a1 ... an] where it fails. Refused: a statement whose test fails, a
  * negation whose test holds, and a test that computes to neither, as a test
  * on a variable does.
  *
  * In general the left side is an equation or another proposition. An
  * equation holds where its sides compute to the same term and fails where
  * they compute to two different constructors; another proposition holds
- * where it computes to [Verum] and fails where it computes to [Falsum].
+ * where it computes to [\Verum] and fails where it computes to [\Falsum].
  *
  * Without <law>, exactly one registered law must fit: its right side has
- * the head of the goal, or of the statement under [~], and becomes that
+ * the head of the goal, or of the statement under [\neg], and becomes that
  * statement for some values of its binders. <law> is a law by name, a law
  * put to arguments in parentheses, or a name of the context; a law that
  * takes a proof before its statement is written with that proof. The right
@@ -92,7 +92,7 @@ Ltac2 sides (t : constr) : (constr * constr) option :=
   | _ => None
   end.
 
-(* The statement under [~] when <t> is a negation as written. *)
+(* The statement under [\neg] when <t> is a negation as written. *)
 Ltac2 negated (t : constr) : constr option :=
   match Constr.Unsafe.kind t with
   | Constr.Unsafe.App f args =>
@@ -197,9 +197,9 @@ Ltac2 weak_head (t : constr) : constr :=
 Ltac2 computed (left : constr) : verdict * constr :=
   let proposition () :=
     let v := weak_head left in
-    if Constr.equal v constr:(Verum)
+    if Constr.equal v constr:(\Verum)
     then (Holds, v)
-    else if Constr.equal v constr:(Falsum) then (Fails, v) else (Neither, v) in
+    else if Constr.equal v constr:(\Falsum) then (Fails, v) else (Neither, v) in
   match Constr.Unsafe.kind left with
   | Constr.Unsafe.App f args =>
       if Constr.equal f constr:(@Identity)
@@ -282,7 +282,7 @@ Ltac2 closing (instance : constr) : message :=
     (Message.concat (Message.of_constr (head instance)) (says "` closes the goal")).
 
 (* <candidates> gives the laws that reflect a statement; <none> is the
- * refusal when neither the goal nor the statement under its [~] has one.
+ * refusal when neither the goal nor the statement under its [\neg] has one.
  * With <verbose>, the law that closes the goal is printed; the line is
  * worded before the goal is closed and printed after.
  *)

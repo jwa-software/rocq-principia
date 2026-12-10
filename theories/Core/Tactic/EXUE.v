@@ -89,7 +89,7 @@ Ltac2 argument_equation
   (e : constr) (ty : constr) (arities : int list) (index : int) (a : constr) (b : constr)
   (i : int) : constr :=
   let t := Constr.type a in
-  let f := constr:(ltac2:(project arities index i a) : forall (_ : $ty), $t) in
+  let f := constr:(ltac2:(project arities index i a) : \forall (_ : $ty), $t) in
   constr:(Identity.congruence $f $e : $a = $b).
 
 Ltac2 exue (h : unit -> constr) (names : ident list) :=

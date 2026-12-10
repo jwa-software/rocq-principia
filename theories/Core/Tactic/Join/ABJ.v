@@ -10,7 +10,7 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control.
 
-(* abj <a>, <nb>     <a> : A, <nb> : ~ B    closes |- A -/> B
+(* abj <a>, <nb>     <a> : A, <nb> : \neg B    closes |- A \Abjunction B
  * abj? <a>, <nb>    as [abj], and the goal is left as it was when it is not
  *                   closed
  *

@@ -8,9 +8,9 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Std.
 
-(* barbara <Hmp>, <Hsm>    forall x, M x -> P x,
- *                         forall x, S x -> M x
- *                         |- forall x, S x -> P x
+(* barbara <Hmp>, <Hsm>    \forall x, M x -> P x,
+ *                         \forall x, S x -> M x
+ *                         |- \forall x, S x -> P x
  *
  * Two premises meeting in a middle term compose into a third. Bare, it is
  * not a tactic but a term, so it closes nothing and stands where its

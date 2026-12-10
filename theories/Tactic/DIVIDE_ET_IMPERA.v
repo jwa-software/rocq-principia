@@ -9,7 +9,7 @@ From Ltac2 Require Control Std.
  *                     goal per premise of it, as Rocq's [split] does
  *
  * Latin for "divide and rule": the goal is divided here, and each part is
- * proved after. [A /\ B] leaves [A] and [B]; [P <-> Q] leaves [P -> Q] and
+ * proved after. [A \Conjunction B] leaves [A] and [B]; [P \Biconditional Q] leaves [P -> Q] and
  * [Q -> P]. A tactic notation, not a term notation, so [divide], [et] and
  * [impera] stay free as names.
  *)

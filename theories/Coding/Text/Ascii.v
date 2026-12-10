@@ -33,7 +33,7 @@ Module Ascii. (* Ascii *)
  * Latin-1, which maps them one to one onto U+0080 to U+00FF.
  *)
 (* Ascii.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction : Byte -> T.
 
 Abbreviation Ascii := T.
@@ -126,14 +126,14 @@ End convert. (* Ascii.convert *)
 
 (* Characters are ordered by their codes. *)
 (* Ascii.LessThan *)
-(* [Ascii -> Ascii -> Prop] *)
+(* [Ascii -> Ascii -> \Prop] *)
 Definition LessThan := fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_ascii_scope.
 
 (* Ascii.LessThanOrEqualTo *)
-(* [Ascii -> Ascii -> Prop] *)
+(* [Ascii -> Ascii -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -158,8 +158,8 @@ Module hash. (* Ascii.hash *)
 
 (* [x] read into a hasher as its code, by [U8.hash.absorb]. *)
 (* Ascii.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Ascii -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Ascii) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Ascii -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
   U8.hash.absorb (convert.into.u8 x) s.
 
 End hash. (* Ascii.hash *)
@@ -260,14 +260,14 @@ Module byte. (* Ascii.Law.conversion.byte *)
  * undoes [convert.from.byte], [section] when [convert.from.byte] undoes it.
  *)
 (* Ascii.Law.conversion.byte.retraction *)
-Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
+Theorem retraction : \forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
   intros b.
   quod idem est.
 Qed.
 
 (* Ascii.Law.conversion.byte.section *)
-Theorem section : forall (c : Ascii), convert.from.byte (convert.into.byte c) = c.
+Theorem section : \forall (c : Ascii), convert.from.byte (convert.into.byte c) = c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -279,7 +279,7 @@ End byte. (* Ascii.Law.conversion.byte *)
 Module u8. (* Ascii.Law.conversion.u8 *)
 
 (* Ascii.Law.conversion.u8.injectivity *)
-Theorem injectivity : forall {x : Ascii} {y : Ascii}, convert.into.u8 x = convert.into.u8 y -> x = y.
+Theorem injectivity : \forall {x : Ascii} {y : Ascii}, convert.into.u8 x = convert.into.u8 y -> x = y.
 Proof.
   intros x y e.
   simpl convert.into.u8 in &e.
@@ -301,7 +301,7 @@ Module bytes. (* Ascii.Law.conversion.literal.bytes *)
 
 (* Every character prints as a literal that reads back. *)
 (* Ascii.Law.conversion.literal.bytes.section *)
-Theorem section : forall (c : Ascii), convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
+Theorem section : \forall (c : Ascii), convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -332,7 +332,7 @@ End conversion. (* Ascii.conversion *)
 Module equality. (* Ascii.Law.equality *)
 
 (* Ascii.Law.equality.reflection *)
-Theorem reflection : forall (x : Ascii) (y : Ascii), equal_to x y = true <-> x = y.
+Theorem reflection : \forall (x : Ascii) (y : Ascii), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   simpl equal_to in |- *.
@@ -352,7 +352,7 @@ Module strict. (* Ascii.Law.order.strict *)
 
 (* Ascii.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {x : Ascii} {y : Ascii} {z : Ascii}, x < y -> y < z -> x < z.
+  : \forall {x : Ascii} {y : Ascii} {z : Ascii}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
   simpl LessThan in &h1, &h2 |- *.
@@ -361,7 +361,7 @@ Qed.
 
 
 (* Ascii.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Ascii), ~ (x < x).
+Theorem irreflexivity : \forall (x : Ascii), \neg (x < x).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -369,7 +369,7 @@ Proof.
 Qed.
 
 (* Ascii.Law.order.strict.trichotomy *)
-Theorem trichotomy : forall (x : Ascii) (y : Ascii), x < y \/ x = y \/ y < x.
+Theorem trichotomy : \forall (x : Ascii) (y : Ascii), x < y \Disjunction x = y \Disjunction y < x.
 Proof.
   intros x y.
   let proof t := U8.Law.order.strict.trichotomy (convert.into.u8 &x) (convert.into.u8 &y).
@@ -381,7 +381,7 @@ Proof.
 Qed.
 
 (* Ascii.Law.order.strict.reflection *)
-Theorem reflection : forall (x : Ascii) (y : Ascii), less_than x y = true <-> x < y.
+Theorem reflection : \forall (x : Ascii) (y : Ascii), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   simpl less_than, LessThan in |- *.
@@ -405,7 +405,7 @@ Instance Ascii_comparable
 
 Instance Ascii_hash
   : Hash Ascii :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Ascii_ordered
   : Ordered (<) :=
@@ -424,9 +424,9 @@ Module range. (* Ascii.Law.classification.range *)
 (* The two comparisons a class makes, read as the two orders they decide. *)
 (* Ascii.Law.classification.range.specification *)
 Lemma specification
-  : forall (low : Ascii) (high : Ascii) (c : Ascii),
+  : \forall (low : Ascii) (high : Ascii) (c : Ascii),
       (low \less_than_or_equal_to c) \and (c \less_than_or_equal_to high) = true
-      <-> low <= c /\ c <= high.
+      \Biconditional low <= c \Conjunction c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
@@ -457,8 +457,8 @@ Module digit. (* Ascii.Law.classification.digit *)
 
 (* Ascii.Law.classification.digit.specification *)
 Theorem specification
-  : forall (c : Ascii),
-      test.digit c = true <-> convert.from.byte 0x30%byte <= c /\ c <= convert.from.byte 0x39%byte.
+  : \forall (c : Ascii),
+      test.digit c = true \Biconditional convert.from.byte 0x30%byte <= c \Conjunction c <= convert.from.byte 0x39%byte.
 Proof.
   intros c.
   simpl test.digit in |- *.
@@ -471,8 +471,8 @@ Module upper. (* Ascii.Law.classification.upper *)
 
 (* Ascii.Law.classification.upper.specification *)
 Theorem specification
-  : forall (c : Ascii),
-      test.en.upper c = true <-> convert.from.byte 0x41%byte <= c /\ c <= convert.from.byte 0x5a%byte.
+  : \forall (c : Ascii),
+      test.en.upper c = true \Biconditional convert.from.byte 0x41%byte <= c \Conjunction c <= convert.from.byte 0x5a%byte.
 Proof.
   intros c.
   simpl test.en.upper in |- *.
@@ -485,8 +485,8 @@ Module lower. (* Ascii.Law.classification.lower *)
 
 (* Ascii.Law.classification.lower.specification *)
 Theorem specification
-  : forall (c : Ascii),
-      test.en.lower c = true <-> convert.from.byte 0x61%byte <= c /\ c <= convert.from.byte 0x7a%byte.
+  : \forall (c : Ascii),
+      test.en.lower c = true \Biconditional convert.from.byte 0x61%byte <= c \Conjunction c <= convert.from.byte 0x7a%byte.
 Proof.
   intros c.
   simpl test.en.lower in |- *.
@@ -499,7 +499,7 @@ Module letter. (* Ascii.Law.classification.letter *)
 
 (* Ascii.Law.classification.letter.specification *)
 Theorem specification
-  : forall (c : Ascii), test.en.letter c = true <-> test.en.upper c = true \/ test.en.lower c = true.
+  : \forall (c : Ascii), test.en.letter c = true \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
 Proof.
   intros c.
   simpl test.en.letter in |- *.
@@ -525,9 +525,9 @@ Module whitespace. (* Ascii.Law.classification.whitespace *)
 
 (* Ascii.Law.classification.whitespace.specification *)
 Theorem specification
-  : forall (c : Ascii),
+  : \forall (c : Ascii),
       test.whitespace c = true
-      <-> c = convert.from.byte 0x20%byte \/ (convert.from.byte 0x09%byte <= c /\ c <= convert.from.byte 0x0d%byte).
+      \Biconditional c = convert.from.byte 0x20%byte \Disjunction (convert.from.byte 0x09%byte <= c \Conjunction c <= convert.from.byte 0x0d%byte).
 Proof.
   intros c.
   let proof r
@@ -559,7 +559,7 @@ End whitespace. (* Ascii.Law.classification.whitespace *)
 
 (* No character is both upper and lower case. *)
 (* Ascii.Law.classification.exclusion *)
-Theorem exclusion : forall (c : Ascii), (test.en.upper c) \and (test.en.lower c) = false.
+Theorem exclusion : \forall (c : Ascii), (test.en.upper c) \and (test.en.lower c) = false.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -584,7 +584,7 @@ Module en. (* Ascii.Law.casing.en *)
 Module upper. (* Ascii.Law.casing.en.upper *)
 
 (* Ascii.Law.casing.en.upper.invariance *)
-Theorem invariance : forall (c : Ascii), test.en.lower c = false -> case.en.upper c = c.
+Theorem invariance : \forall (c : Ascii), test.en.lower c = false -> case.en.upper c = c.
 Proof.
   intros c h.
   simpl case.en.upper in |- *.
@@ -593,7 +593,7 @@ Proof.
 Qed.
 
 (* Ascii.Law.casing.en.upper.idempotence *)
-Theorem idempotence : forall (c : Ascii), case.en.upper (case.en.upper c) = case.en.upper c.
+Theorem idempotence : \forall (c : Ascii), case.en.upper (case.en.upper c) = case.en.upper c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -613,7 +613,7 @@ Qed.
  * it.
  *)
 (* Ascii.Law.casing.en.upper.absorption *)
-Theorem absorption : forall (c : Ascii), case.en.upper (case.en.lower c) = case.en.upper c.
+Theorem absorption : \forall (c : Ascii), case.en.upper (case.en.lower c) = case.en.upper c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -632,7 +632,7 @@ Qed.
 Module inversion. (* Ascii.Law.casing.en.upper.inversion *)
 
 (* Ascii.Law.casing.en.upper.inversion.lower *)
-Theorem lower : forall (c : Ascii), test.en.upper c = true -> case.en.upper (case.en.lower c) = c.
+Theorem lower : \forall (c : Ascii), test.en.upper c = true -> case.en.upper (case.en.lower c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
@@ -650,7 +650,7 @@ End upper. (* Ascii.Law.casing.en.upper *)
 Module lower. (* Ascii.Law.casing.en.lower *)
 
 (* Ascii.Law.casing.en.lower.invariance *)
-Theorem invariance : forall (c : Ascii), test.en.upper c = false -> case.en.lower c = c.
+Theorem invariance : \forall (c : Ascii), test.en.upper c = false -> case.en.lower c = c.
 Proof.
   intros c h.
   simpl case.en.lower in |- *.
@@ -659,7 +659,7 @@ Proof.
 Qed.
 
 (* Ascii.Law.casing.en.lower.idempotence *)
-Theorem idempotence : forall (c : Ascii), case.en.lower (case.en.lower c) = case.en.lower c.
+Theorem idempotence : \forall (c : Ascii), case.en.lower (case.en.lower c) = case.en.lower c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -679,7 +679,7 @@ Qed.
  * it.
  *)
 (* Ascii.Law.casing.en.lower.absorption *)
-Theorem absorption : forall (c : Ascii), case.en.lower (case.en.upper c) = case.en.lower c.
+Theorem absorption : \forall (c : Ascii), case.en.lower (case.en.upper c) = case.en.lower c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -698,7 +698,7 @@ Qed.
 Module inversion. (* Ascii.Law.casing.en.lower.inversion *)
 
 (* Ascii.Law.casing.en.lower.inversion.upper *)
-Theorem upper : forall (c : Ascii), test.en.lower c = true -> case.en.lower (case.en.upper c) = c.
+Theorem upper : \forall (c : Ascii), test.en.lower c = true -> case.en.lower (case.en.upper c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
@@ -728,7 +728,7 @@ Module String. (* Ascii.String *)
 
 (* A string of [Ascii] characters, the first character first. *)
 (* Ascii.String.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction : List Ascii -> T.
 
 Abbreviation String := T.
@@ -858,7 +858,7 @@ Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
 (* [c] is a character of [s]. *)
 (* Ascii.String.Contains *)
-(* [Ascii -> String -> Prop] *)
+(* [Ascii -> String -> \Prop] *)
 Definition Contains := fun (c : Ascii) (s : String) . List.Contains c (convert.into.list s).
 
 Module test. (* Ascii.String.test *)
@@ -919,8 +919,8 @@ Module hash. (* Ascii.String.hash *)
  * [Ascii.hash.absorb].
  *)
 (* Ascii.String.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> String -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (t : String) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
   List.hash.absorb Ascii.hash.absorb (convert.into.list t) s.
 
 End hash. (* Ascii.String.hash *)
@@ -931,7 +931,7 @@ Definition less_than := fun (s : String) (t : String) .
   ((convert.into.list s) \less_than (convert.into.list t)).
 
 (* Ascii.String.LessThan *)
-(* [String -> String -> Prop] *)
+(* [String -> String -> \Prop] *)
 Definition LessThan := fun (s : String) (t : String) .
   List.LessThan Ascii.LessThan (convert.into.list s) (convert.into.list t).
 
@@ -939,7 +939,7 @@ Notation "s < t" := (LessThan s t) (only parsing)
   : principia_ascii_string_scope.
 
 (* Ascii.String.LessThanOrEqualTo *)
-(* [String -> String -> Prop] *)
+(* [String -> String -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "s <= t" := (LessThanOrEqualTo s t) (only parsing)
@@ -1006,14 +1006,14 @@ Module list. (* Ascii.String.Law.conversion.list *)
  * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
 (* Ascii.String.Law.conversion.list.retraction *)
-Theorem retraction : forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
+Theorem retraction : \forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
   quod idem est.
 Qed.
 
 (* Ascii.String.Law.conversion.list.section *)
-Theorem section : forall (s : String), convert.from.list (convert.into.list s) = s.
+Theorem section : \forall (s : String), convert.from.list (convert.into.list s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1031,7 +1031,7 @@ Module bytes. (* Ascii.String.Law.conversion.literal.bytes *)
  *)
 (* Ascii.String.Law.conversion.literal.bytes.prefix *)
 Lemma prefix
-  : forall (c : Ascii) (rest : List Literal.Byte),
+  : \forall (c : Ascii) (rest : List Literal.Byte),
       list.from.literal.bytes (Ascii.convert.into.literal.bytes c ++ rest)
       = \map (List.Cons c) (list.from.literal.bytes rest).
 Proof.
@@ -1075,12 +1075,12 @@ Qed.
 
 (* Every string prints as a literal that reads back. *)
 (* Ascii.String.Law.conversion.literal.bytes.section *)
-Theorem section : forall (s : String), convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
+Theorem section : \forall (s : String), convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : forall (cs : List Ascii),
+    : \forall (cs : List Ascii),
         list.from.literal.bytes
           (List.fold.right
             (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
@@ -1124,7 +1124,7 @@ Module dec. (* Ascii.String.Law.conversion.dec *)
 
 (* Ascii.String.Law.conversion.dec.retraction *)
 Local Lemma retraction
-  : forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
+  : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
   simpl conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
@@ -1148,7 +1148,7 @@ Qed.
 (* Two numerals written with the same characters have the same digits. *)
 (* Ascii.String.Law.conversion.dec.injectivity *)
 Theorem injectivity
-  : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
+  : \forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
       convert.from.dec d1 = convert.from.dec d2 -> d1 = d2.
 Proof.
   intros d1 d2 e.
@@ -1164,7 +1164,7 @@ End conversion. (* Ascii.String.conversion *)
 Module membership. (* Ascii.String.membership *)
 
 (* Ascii.String.Law.membership.reflection *)
-Theorem reflection : forall (c : Ascii) (s : String), Assert (test.member c s) <-> Contains c s.
+Theorem reflection : \forall (c : Ascii) (s : String), Assert (test.member c s) \Biconditional Contains c s.
 Proof.
   intros c s.
   simpl test.member, Contains in |- *.
@@ -1180,7 +1180,7 @@ Module concatenation. (* Ascii.String.concatenation *)
 
 (* Ascii.String.Law.concatenation.associativity *)
 Theorem associativity
-  : forall (s : String) (t : String) (u : String), ((s ++ t) ++ u = s ++ (t ++ u))%a.
+  : \forall (s : String) (t : String) (u : String), ((s ++ t) ++ u = s ++ (t ++ u))%a.
 Proof.
   intros s t u.
   match &s with | introduction l1 end.
@@ -1193,7 +1193,7 @@ Qed.
 
 (* Ascii.String.Law.concatenation.identity *)
 Theorem identity
-  : forall (s : String), ((empty ++ s = s) /\ (s ++ empty = s))%a.
+  : \forall (s : String), ((empty ++ s = s) \Conjunction (s ++ empty = s))%a.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1217,7 +1217,7 @@ Module over. (* Ascii.String.Law.length.additivity.over *)
 
 (* Ascii.String.Law.length.additivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : String) (t : String),
+  : \forall (s : String) (t : String),
       length (s ++ t)%a = (length s + length t)%nat0_fast.
 Proof.
   intros s t.
@@ -1242,7 +1242,7 @@ Module upper. (* Ascii.String.Law.casing.en.upper *)
 Module preservation. (* Ascii.String.Law.casing.en.upper.preservation *)
 
 (* Ascii.String.Law.casing.en.upper.preservation.length *)
-Theorem length : forall (s : String), length (case.en.upper s) = length s.
+Theorem length : \forall (s : String), length (case.en.upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1258,7 +1258,7 @@ Module over. (* Ascii.String.Law.casing.en.upper.distributivity.over *)
 
 (* Ascii.String.Law.casing.en.upper.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : String) (t : String), (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%a.
+  : \forall (s : String) (t : String), (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -1280,7 +1280,7 @@ Module lower. (* Ascii.String.Law.casing.en.lower *)
 Module preservation. (* Ascii.String.Law.casing.en.lower.preservation *)
 
 (* Ascii.String.Law.casing.en.lower.preservation.length *)
-Theorem length : forall (s : String), length (case.en.lower s) = length s.
+Theorem length : \forall (s : String), length (case.en.lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1296,7 +1296,7 @@ Module over. (* Ascii.String.Law.casing.en.lower.distributivity.over *)
 
 (* Ascii.String.Law.casing.en.lower.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : String) (t : String), (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%a.
+  : \forall (s : String) (t : String), (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -1321,8 +1321,8 @@ Module indexing. (* Ascii.String.indexing *)
 
 (* Ascii.String.Law.indexing.specification *)
 Theorem specification
-  : forall (s : String) (i : Nat0.Fast),
-      (forsome (c : Ascii), get s i = Some c) <-> (i < length s)%nat0_fast.
+  : \forall (s : String) (i : Nat0.Fast),
+      (\forsome (c : Ascii), get s i = Some c) \Biconditional (i < length s)%nat0_fast.
 Proof.
   intros s i.
   match &s with | introduction l end.
@@ -1334,7 +1334,7 @@ Module left. (* Ascii.String.Law.indexing.left *)
 
 (* Ascii.String.Law.indexing.left.invariance *)
 Theorem invariance
-  : forall (s : String) (t : String) (i : Nat0.Fast),
+  : \forall (s : String) (t : String) (i : Nat0.Fast),
       (i < length s)%nat0_fast -> get (s ++ t)%a i = get s i.
 Proof.
   intros s t i h.
@@ -1351,7 +1351,7 @@ Module right. (* Ascii.String.Law.indexing.right *)
 
 (* Ascii.String.Law.indexing.right.translation *)
 Theorem translation
-  : forall (s : String) (t : String) (i : Nat0.Fast),
+  : \forall (s : String) (t : String) (i : Nat0.Fast),
       get (s ++ t)%a (length s + i)%nat0_fast = get t i.
 Proof.
   intros s t i.
@@ -1368,7 +1368,7 @@ End indexing. (* Ascii.String.indexing *)
 Module substring. (* Ascii.String.substring *)
 
 (* Ascii.String.Law.substring.identity *)
-Theorem identity : forall (s : String), substring s Nat0.Fast.Zero (length s) = s.
+Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (length s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1379,7 +1379,7 @@ Qed.
 
 (* Ascii.String.Law.substring.length *)
 Theorem length
-  : forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
+  : \forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
       length (substring s start len)
       = \min len (Nat0.Fast.sub.saturating (length s) start).
 Proof.
@@ -1398,7 +1398,7 @@ End substring. (* Ascii.String.substring *)
 Module equality. (* Ascii.String.Law.equality *)
 
 (* Ascii.String.Law.equality.reflection *)
-Theorem reflection : forall (s : String) (t : String), equal_to s t = true <-> s = t.
+Theorem reflection : \forall (s : String) (t : String), equal_to s t = true \Biconditional s = t.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -1422,7 +1422,7 @@ Module strict. (* Ascii.String.Law.order.strict *)
 
 (* Ascii.String.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%a.
+  : \forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%a.
 Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
@@ -1431,7 +1431,7 @@ Qed.
 
 
 (* Ascii.String.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (s : String), ~ (LessThan s s).
+Theorem irreflexivity : \forall (s : String), \neg (LessThan s s).
 Proof.
   intro s.
   simpl LessThan in |- *.
@@ -1439,7 +1439,7 @@ Proof.
 Qed.
 
 (* Ascii.String.Law.order.strict.trichotomy *)
-Theorem trichotomy : forall (s : String) (t : String), LessThan s t \/ s = t \/ LessThan t s.
+Theorem trichotomy : \forall (s : String) (t : String), LessThan s t \Disjunction s = t \Disjunction LessThan t s.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -1455,7 +1455,7 @@ Proof.
 Qed.
 
 (* Ascii.String.Law.order.strict.reflection *)
-Theorem reflection : forall (s : String) (t : String), less_than s t = true <-> LessThan s t.
+Theorem reflection : \forall (s : String) (t : String), less_than s t = true \Biconditional LessThan s t.
 Proof.
   intros s t.
   simpl less_than, LessThan in |- *.
@@ -1473,7 +1473,7 @@ Module iteration. (* Ascii.String.iteration *)
 
 (* Ascii.String.Law.iteration.specification *)
 Theorem specification
-  : forall (s : String), List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+  : \forall (s : String), List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
 Proof.
   intros s.
   ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
@@ -1490,7 +1490,7 @@ Instance Ascii_String_comparable
 
 Instance Ascii_String_hash
   : Hash String :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Ascii_String_ordered
   : Ordered LessThan :=

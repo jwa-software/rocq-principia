@@ -14,35 +14,35 @@ Module Menge. (* Menge *)
 Module Predicate. (* Menge.Predicate *)
 
 (* Menge.Predicate.T *)
-(* [Type -> Type] *)
-Definition T := fun (A : Type) . A -> Prop.
+(* [\Universe -> \Universe] *)
+Definition T := fun (A : \Universe) . A -> \Prop.
 
 Abbreviation Predicate := T.
 
 (* [a] is in [s]. *)
 (* Menge.Predicate.Contains *)
-(* [forall {A : Type}, A -> Predicate A -> Prop] *)
-Definition Contains := fun {A : Type} (a : A) (s : Predicate A) . s a.
+(* [\forall {A : \Universe}, A -> Predicate A -> \Prop] *)
+Definition Contains := fun {A : \Universe} (a : A) (s : Predicate A) . s a.
 
 (* Every member of [s] is in [t]. *)
 (* Menge.Predicate.Included *)
-(* [forall {A : Type}, Predicate A -> Predicate A -> Prop] *)
-Definition Included := fun {A : Type} (s : Predicate A) (t : Predicate A) .
-  forall (a : A), Contains a s -> Contains a t.
+(* [\forall {A : \Universe}, Predicate A -> Predicate A -> \Prop] *)
+Definition Included := fun {A : \Universe} (s : Predicate A) (t : Predicate A) .
+  \forall (a : A), Contains a s -> Contains a t.
 
 (* The elements in [s] or in [t]. *)
 (* Menge.Predicate.union *)
-(* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
+(* [\forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A] *)
 Definition union
-  : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \/ Contains a t.
+  : \forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A
+  := fun {A : \Universe} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \Disjunction Contains a t.
 
 (* The elements in both [s] and [t]. *)
 (* Menge.Predicate.intersection *)
-(* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
+(* [\forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A] *)
 Definition intersection
-  : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s /\ Contains a t.
+  : \forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A
+  := fun {A : \Universe} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \Conjunction Contains a t.
 
 Module Law. (* Menge.Predicate.Law *)
 
@@ -50,18 +50,18 @@ Module union. (* Menge.Predicate.Law.union *)
 
 (* Menge.Predicate.Law.union.membership *)
 Theorem membership
-  : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Contains b (union s t) <-> Contains b s \/ Contains b t.
+  : \forall {A : \Universe} (b : A) (s : Predicate A) (t : Predicate A),
+      Contains b (union s t) \Biconditional Contains b s \Disjunction Contains b t.
 Proof.
   intros A b s t.
   simpl union in |- *.
-  ipso (Biconditional.Law.reflexivity (Contains &b &s \/ Contains &b &t)).
+  ipso (Biconditional.Law.reflexivity (Contains &b &s \Disjunction Contains &b &t)).
 Qed.
 
 (* Menge.Predicate.Law.union.supremum *)
 Theorem supremum
-  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
-      Included (union s t) u <-> (Included s u /\ Included t u).
+  : \forall {A : \Universe} (s : Predicate A) (t : Predicate A) (u : Predicate A),
+      Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
   intros A s t u.
   simpl Included in |- *.
@@ -87,18 +87,18 @@ Module intersection. (* Menge.Predicate.Law.intersection *)
 
 (* Menge.Predicate.Law.intersection.membership *)
 Theorem membership
-  : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Contains b (intersection s t) <-> Contains b s /\ Contains b t.
+  : \forall {A : \Universe} (b : A) (s : Predicate A) (t : Predicate A),
+      Contains b (intersection s t) \Biconditional Contains b s \Conjunction Contains b t.
 Proof.
   intros A b s t.
   simpl intersection in |- *.
-  ipso (Biconditional.Law.reflexivity (Contains &b &s /\ Contains &b &t)).
+  ipso (Biconditional.Law.reflexivity (Contains &b &s \Conjunction Contains &b &t)).
 Qed.
 
 (* Menge.Predicate.Law.intersection.infimum *)
 Theorem infimum
-  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
-      Included u (intersection s t) <-> (Included u s /\ Included u t).
+  : \forall {A : \Universe} (s : Predicate A) (t : Predicate A) (u : Predicate A),
+      Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
   intros A s t u.
   simpl Included in |- *.
@@ -124,7 +124,7 @@ End intersection. (* Menge.Predicate.Law.intersection *)
 Module inclusion. (* Menge.Predicate.Law.inclusion *)
 
 (* Menge.Predicate.Law.inclusion.reflexivity *)
-Theorem reflexivity : forall {A : Type} (s : Predicate A), Included s s.
+Theorem reflexivity : \forall {A : \Universe} (s : Predicate A), Included s s.
 Proof.
   intros A s.
   simpl Included in |- *.
@@ -133,7 +133,7 @@ Qed.
 
 (* Menge.Predicate.Law.inclusion.transitivity *)
 Theorem transitivity
-  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
+  : \forall {A : \Universe} (s : Predicate A) (t : Predicate A) (u : Predicate A),
       Included s t -> Included t u -> Included s u.
 Proof.
   intros A s t u st tu.
@@ -153,17 +153,17 @@ Abbreviation Predicate := Predicate.T.
 End Menge. (* Menge *)
 
 Instance Menge_Predicate_container
-  : forall {A : Type}, Container (Menge.Predicate A) A :=
-  fun (A : Type) . ({| Container.Contains := @Menge.Predicate.Contains A |}).
+  : \forall {A : \Universe}, Container (Menge.Predicate A) A :=
+  fun (A : \Universe) . ({| Container.Contains := @Menge.Predicate.Contains A |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound. Two sets with the same members are equivalent, not equal.
  *)
 #[export] Instance Menge_Predicate_intersection_union_lattice
-  : forall {A : Type},
+  : \forall {A : \Universe},
       Lattice (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
         (@Menge.Predicate.union A) :=
-  fun (A : Type) .
+  fun (A : \Universe) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Predicate.Law.inclusion.reflexivity |}
@@ -176,36 +176,36 @@ Instance Menge_Predicate_container
  * in some member.
  *)
 #[export] Instance Menge_Predicate_intersection_union_complete_lattice
-  : forall {A : Type},
+  : \forall {A : \Universe},
       Lattice.Complete (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
         (@Menge.Predicate.union A) :=
-  fun (A : Type) .
+  fun (A : \Universe) .
     ({| Lattice.Complete.lattice := Menge_Predicate_intersection_union_lattice
       ; Lattice.Complete.infimum :=
-          fun (S : Menge.Predicate A -> Prop) .
+          fun (S : Menge.Predicate A -> \Prop) .
             Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Infimum S m)
-              (fun (a : A) . forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
+              (fun (a : A) . \forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
               (fun (c : Menge.Predicate A) .
-                  (fun (h : forall (a : A), Menge.Predicate.Contains a c
-                          -> forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
+                  (fun (h : \forall (a : A), Menge.Predicate.Contains a c
+                          -> \forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
                       (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a c) .
                     h a m s e) \iff
-                  (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included c s)
+                  (fun (h : \forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included c s)
                       (a : A) (m : Menge.Predicate.Contains a c) (s : Menge.Predicate A) (e : S s) .
                     h s e a m))
       ; Lattice.Complete.supremum :=
-          fun (S : Menge.Predicate A -> Prop) .
+          fun (S : Menge.Predicate A -> \Prop) .
             Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Supremum S m)
-              (fun (a : A) . forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
+              (fun (a : A) . \forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s)
               (fun (c : Menge.Predicate A) .
-                  (fun (h : forall (a : A),
-                          (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
+                  (fun (h : \forall (a : A),
+                          (\forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s)
                           -> Menge.Predicate.Contains a c)
                       (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a s) .
                     h a (Exists.introduction s (e \conj m))) \iff
-                  (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
+                  (fun (h : \forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
                       (a : A)
-                      (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s) .
+                      (m : \forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s) .
                     match m with
                     | Exists.introduction s (Conjunction.introduction e n) => h s e a n
                     end)) |}).

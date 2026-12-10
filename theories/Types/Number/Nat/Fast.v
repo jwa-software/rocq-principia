@@ -36,7 +36,7 @@ Module Fast. (* Nat.Fast *)
  * adds zero on top.
  *)
 (* Nat.Fast.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Unity      : T
   | AppendZero : T -> T
   | AppendOne  : T -> T.
@@ -63,15 +63,15 @@ Local Open Scope principia_nat_fast_scope.
 
 (* Nat.Fast.induction *)
 Definition induction
-  : forall (P : Fast -> Prop),
+  : \forall (P : Fast -> \Prop),
       P Unity ->
-      (forall (b : Fast), P b -> P (b :: 0)) ->
-      (forall (b : Fast), P b -> P (b :: 1)) ->
-      forall (b : Fast), P b
-  := fun (P : Fast -> Prop)
+      (\forall (b : Fast), P b -> P (b :: 0)) ->
+      (\forall (b : Fast), P b -> P (b :: 1)) ->
+      \forall (b : Fast), P b
+  := fun (P : Fast -> \Prop)
       (unity : P Unity)
-      (append_zero : forall (b : Fast), P b -> P (b :: 0))
-      (append_one : forall (b : Fast), P b -> P (b :: 1)) .
+      (append_zero : \forall (b : Fast), P b -> P (b :: 0))
+      (append_one : \forall (b : Fast), P b -> P (b :: 1)) .
       fix go (b : Fast) : P b :=
         match b with
         | Unity   => unity
@@ -211,7 +211,7 @@ Module Difference. (* Nat.Fast.Difference *)
  * positives exist: less, equal, or greater by this much.
  *)
 (* Nat.Fast.Difference.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Less : T
   | Equal : T
   | Greater : Fast -> T.
@@ -305,8 +305,8 @@ End difference. (* Nat.Fast.difference *)
 Definition difference := fun (a : Fast) (b : Fast) . difference.with'.borrow false a b.
 
 (* Nat.Fast.LessThan *)
-(* [Fast -> Fast -> Prop] *)
-Definition LessThan := fun (a : Fast) (b : Fast) . forsome (k : Fast), a + k = b.
+(* [Fast -> Fast -> \Prop] *)
+Definition LessThan := fun (a : Fast) (b : Fast) . \forsome (k : Fast), a + k = b.
 
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_fast_scope.
@@ -315,7 +315,7 @@ Notation "a < b" := (LessThan a b) (only parsing)
   : principia_nat_fast_scope.
 
 (* Nat.Fast.LessThanOrEqualTo *)
-(* [Fast -> Fast -> Prop] *)
+(* [Fast -> Fast -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
@@ -346,8 +346,8 @@ Module absorb. (* Nat.Fast.hash.absorb *)
  * after a [1].
  *)
 (* Nat.Fast.hash.absorb.digits *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fast -> S -> S] *)
-Fixpoint digits {S : Type} {Code : Type} {H : Hasher S Code} (a : Fast) (s : S) : S :=
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fast -> S -> S] *)
+Fixpoint digits {S : \Universe} {Code : \Universe} {H : Hasher S Code} (a : Fast) (s : S) : S :=
   match a with
   | Unity         => s
   | AppendZero a' => Hasher.absorb false (Hasher.absorb true (digits a' s))
@@ -360,8 +360,8 @@ End absorb. (* Nat.Fast.hash.absorb *)
  * number never begin those of another.
  *)
 (* Nat.Fast.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fast -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (a : Fast) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fast -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (a : Fast) (s : S) .
   Hasher.absorb false (absorb.digits a s).
 
 End hash. (* Nat.Fast.hash *)
@@ -647,7 +647,7 @@ Module conversion. (* Nat.Fast.Law.conversion *)
 
 (* Nat.Fast.Law.conversion.incrementation *)
 Theorem incrementation
-  : forall (b : Fast), convert.into.nat (++ b) = Nat.Successor (convert.into.nat b).
+  : \forall (b : Fast), convert.into.nat (++ b) = Nat.Successor (convert.into.nat b).
 Proof.
   intro b.
   match b with
@@ -664,7 +664,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.retraction *)
 Theorem retraction
-  : forall (n : Nat), convert.into.nat (convert.from.nat n) = n.
+  : \forall (n : Nat), convert.into.nat (convert.from.nat n) = n.
 Proof.
   intro n.
   match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
@@ -676,7 +676,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.doubling *)
 Lemma doubling
-  : forall (n : Nat), convert.from.nat (n + n)%n = (convert.from.nat n) :: 0.
+  : \forall (n : Nat), convert.from.nat (n + n)%n = (convert.from.nat n) :: 0.
 Proof.
   intro n.
   match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
@@ -689,7 +689,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.section *)
 Theorem section
-  : forall (b : Fast), convert.from.nat (convert.into.nat b) = b.
+  : \forall (b : Fast), convert.from.nat (convert.into.nat b) = b.
 Proof.
   intro b.
   match b with
@@ -713,7 +713,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.carry *)
 Lemma carry
-  : forall (carry : Bool) (a : Fast) (b : Fast),
+  : \forall (carry : Bool) (a : Fast) (b : Fast),
       convert.into.nat (add.with'.carry carry a b)
       = match carry with
         | true  => Nat.Successor (convert.into.nat a + convert.into.nat b)%n
@@ -900,7 +900,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.addition *)
 Theorem addition
-  : forall (a : Fast) (b : Fast), convert.into.nat (a + b) = (convert.into.nat a + convert.into.nat b)%n.
+  : \forall (a : Fast) (b : Fast), convert.into.nat (a + b) = (convert.into.nat a + convert.into.nat b)%n.
 Proof.
   intros a b.
   simpl add in |- *.
@@ -909,7 +909,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.multiplication *)
 Theorem multiplication
-  : forall (a : Fast) (b : Fast), convert.into.nat (a * b) = (convert.into.nat a * convert.into.nat b)%n.
+  : \forall (a : Fast) (b : Fast), convert.into.nat (a * b) = (convert.into.nat a * convert.into.nat b)%n.
 Proof.
   intros a b.
   match a with
@@ -937,7 +937,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.squaring *)
 Theorem squaring
-  : forall (b : Fast), convert.into.nat (square b) = Nat.square (convert.into.nat b).
+  : \forall (b : Fast), convert.into.nat (square b) = Nat.square (convert.into.nat b).
 Proof.
   intro b.
   simpl square, Nat.square in |- *.
@@ -946,7 +946,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.appending *)
 Theorem appending
-  : forall (bit : Bool) (b : Fast),
+  : \forall (bit : Bool) (b : Fast),
       convert.into.nat (append.bit bit b) = Nat.append.bit bit (convert.into.nat b).
 Proof.
   intros bit b.
@@ -955,10 +955,10 @@ Qed.
 
 (* Nat.Fast.Law.conversion.exponentiation *)
 Theorem exponentiation
-  : forall (a : Fast) (n : Fast), convert.into.nat (a ^ n) = (convert.into.nat a ^ convert.into.nat n)%n.
+  : \forall (a : Fast) (n : Fast), convert.into.nat (a ^ n) = (convert.into.nat a ^ convert.into.nat n)%n.
 Proof.
   intros a n.
-  lemma split : forall (x : Nat) (k : Nat) (l : Nat), (x ^ k * x ^ l = x ^ (k + l))%n.
+  lemma split : \forall (x : Nat) (k : Nat) (l : Nat), (x ^ k * x ^ l = x ^ (k + l))%n.
   {
     intros x k l.
     match k with | One | Successor (k' by IH') end per Nat.induction; try? [quod idem est].
@@ -999,7 +999,7 @@ Module difference. (* Nat.Fast.Law.conversion.difference *)
  *)
 (* Nat.Fast.Law.conversion.difference.doubling *)
 Lemma doubling
-  : forall (d : Difference) (m : Nat) (n : Nat),
+  : \forall (d : Difference) (m : Nat) (n : Nat),
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
@@ -1041,7 +1041,7 @@ Module doubling. (* Nat.Fast.Law.conversion.difference.doubling *)
 
 (* Nat.Fast.Law.conversion.difference.doubling.successor *)
 Lemma successor
-  : forall (d : Difference) (m : Nat) (n : Nat),
+  : \forall (d : Difference) (m : Nat) (n : Nat),
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
@@ -1097,13 +1097,13 @@ End doubling. (* Nat.Fast.Law.conversion.difference.doubling *)
 
 (* Nat.Fast.Law.conversion.difference.cancellation *)
 Lemma cancellation
-  : forall (d : Difference) (m : Nat) (n : Nat),
+  : \forall (d : Difference) (m : Nat) (n : Nat),
       match d with
       | Difference.Less      => (Nat.Successor m < Nat.Successor n)%n
       | Difference.Equal     => Nat.Successor m = Nat.Successor n
       | Difference.Greater p => (Nat.Successor n + convert.into.nat p)%n = Nat.Successor m
       end
-      <->
+      \Biconditional
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
@@ -1142,7 +1142,7 @@ End difference. (* Nat.Fast.Law.conversion.difference *)
 
 (* Nat.Fast.Law.conversion.borrow *)
 Lemma borrow
-  : forall (borrow : Bool) (a : Fast) (b : Fast),
+  : \forall (borrow : Bool) (a : Fast) (b : Fast),
       match borrow with
       | true  =>
           match difference.with'.borrow true a b with
@@ -1347,7 +1347,7 @@ Qed.
 (* What each outcome of [difference] says of the two numbers. *)
 (* Nat.Fast.Law.conversion.difference *)
 Lemma difference
-  : forall (a : Fast) (b : Fast),
+  : \forall (a : Fast) (b : Fast),
       match Nat.Fast.difference a b with
       | Difference.Less      => (convert.into.nat a < convert.into.nat b)%n
       | Difference.Equal     => convert.into.nat a = convert.into.nat b
@@ -1362,7 +1362,7 @@ Module comparison. (* Nat.Fast.Law.conversion.comparison *)
 
 (* Nat.Fast.Law.conversion.comparison.equality *)
 Theorem equality
-  : forall (a : Fast) (b : Fast),
+  : \forall (a : Fast) (b : Fast),
       equal_to a b = ((convert.into.nat a) == (convert.into.nat b)).
 Proof.
   intros a b.
@@ -1399,7 +1399,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.comparison.strict *)
 Theorem strict
-  : forall (a : Fast) (b : Fast),
+  : \forall (a : Fast) (b : Fast),
       less_than a b = ((convert.into.nat a) \less_than (convert.into.nat b)).
 Proof.
   intros a b.
@@ -1440,7 +1440,7 @@ End comparison. (* Nat.Fast.Law.conversion.comparison *)
 
 (* Nat.Fast.Law.conversion.subtraction *)
 Theorem subtraction
-  : forall (a : Fast) (b : Fast),
+  : \forall (a : Fast) (b : Fast),
       \map convert.into.nat (sub a b) = Nat.sub (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
@@ -1482,7 +1482,7 @@ Module subtraction. (* Nat.Fast.Law.conversion.subtraction *)
 
 (* Nat.Fast.Law.conversion.subtraction.saturating *)
 Theorem saturating
-  : forall (a : Fast) (b : Fast),
+  : \forall (a : Fast) (b : Fast),
       convert.into.nat (sub.saturating a b) = Nat.sub.saturating (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
@@ -1509,7 +1509,7 @@ End subtraction. (* Nat.Fast.Law.conversion.subtraction *)
 
 (* Nat.Fast.Law.conversion.injectivity *)
 Theorem injectivity
-  : forall {a : Fast} {b : Fast}, convert.into.nat a = convert.into.nat b -> a = b.
+  : \forall {a : Fast} {b : Fast}, convert.into.nat a = convert.into.nat b -> a = b.
 Proof.
   intros a b e.
   leibniz
@@ -1521,7 +1521,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.order *)
 Theorem order
-  : forall (a : Fast) (b : Fast), LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b).
+  : \forall (a : Fast) (b : Fast), LessThan a b \Biconditional Nat.LessThan (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   divide et impera.
@@ -1560,8 +1560,8 @@ Module reflexive. (* Nat.Fast.Law.conversion.reflexive *)
 
 (* Nat.Fast.Law.conversion.reflexive.order *)
 Theorem order
-  : forall (a : Fast) (b : Fast),
-      LessThanOrEqualTo a b <-> Nat.LessThanOrEqualTo (convert.into.nat a) (convert.into.nat b).
+  : \forall (a : Fast) (b : Fast),
+      LessThanOrEqualTo a b \Biconditional Nat.LessThanOrEqualTo (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   simpl LessThanOrEqualTo, Nat.LessThanOrEqualTo in |- *.
@@ -1607,11 +1607,11 @@ End reflexive. (* Nat.Fast.Law.conversion.reflexive *)
      * at every bit.
      *)
     :: constr:(((fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.false b)
-                : forall (b : Fast),
+                : \forall (b : Fast),
                     Nat.Fast.convert.into.nat (Nat.Fast.AppendZero b)
                     = Nat.append.bit Bool.false (Nat.Fast.convert.into.nat b)))
     :: constr:(((fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.true b)
-                : forall (b : Fast),
+                : \forall (b : Fast),
                     Nat.Fast.convert.into.nat (Nat.Fast.AppendOne b)
                     = Nat.append.bit Bool.true (Nat.Fast.convert.into.nat b)))
     :: constr:(@Nat.Fast.Law1.conversion.exponentiation)
@@ -1629,7 +1629,7 @@ Module addition. (* Nat.Fast.Law.addition *)
 
 (* Nat.Fast.Law.addition.associativity *)
 Theorem associativity
-  : forall (a : Fast) (b : Fast) (c : Fast), (a + b) + c = a + (b + c).
+  : \forall (a : Fast) (b : Fast) (c : Fast), (a + b) + c = a + (b + c).
 Proof.
   intros a b c.
   lemma f
@@ -1645,7 +1645,7 @@ Proof.
 Qed.
 
 (* Nat.Fast.Law.addition.commutativity *)
-Theorem commutativity : forall (a : Fast) (b : Fast), a + b = b + a.
+Theorem commutativity : \forall (a : Fast) (b : Fast), a + b = b + a.
 Proof.
   intros a b.
   lemma f : convert.into.nat (&a + &b) = convert.into.nat (&b + &a).
@@ -1659,8 +1659,8 @@ Qed.
 
 (* Nat.Fast.Law.addition.cancellativity *)
 Theorem cancellativity
-  : forall (a : Fast) (b : Fast) (c : Fast),
-    (a + b = a + c -> b = c) /\ (a + b = c + b -> a = c).
+  : \forall (a : Fast) (b : Fast) (c : Fast),
+    (a + b = a + c -> b = c) \Conjunction (a + b = c + b -> a = c).
 Proof.
   intros a b c.
   let proof n := Nat.Law.addition.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1684,7 +1684,7 @@ Module multiplication. (* Nat.Fast.Law.multiplication *)
 
 (* Nat.Fast.Law.multiplication.associativity *)
 Theorem associativity
-  : forall (a : Fast) (b : Fast) (c : Fast), (a * b) * c = a * (b * c).
+  : \forall (a : Fast) (b : Fast) (c : Fast), (a * b) * c = a * (b * c).
 Proof.
   intros a b c.
   lemma f : convert.into.nat ((&a * &b) * &c) = convert.into.nat (&a * (&b * &c)).
@@ -1700,7 +1700,7 @@ Proof.
 Qed.
 
 (* Nat.Fast.Law.multiplication.commutativity *)
-Theorem commutativity : forall (a : Fast) (b : Fast), a * b = b * a.
+Theorem commutativity : \forall (a : Fast) (b : Fast), a * b = b * a.
 Proof.
   intros a b.
   lemma f : convert.into.nat (&a * &b) = convert.into.nat (&b * &a).
@@ -1714,7 +1714,7 @@ Qed.
 
 (* Nat.Fast.Law.multiplication.identity *)
 Theorem identity
-  : forall (b : Fast), (Unity * b = b) /\ (b * Unity = b).
+  : \forall (b : Fast), (Unity * b = b) \Conjunction (b * Unity = b).
 Proof.
   intro b.
   divide et impera; try? [quod idem est].
@@ -1728,8 +1728,8 @@ Qed.
 
 (* Nat.Fast.Law.multiplication.cancellativity *)
 Theorem cancellativity
-  : forall (a : Fast) (b : Fast) (c : Fast),
-      (a * b = a * c -> b = c) /\ (a * b = c * b -> a = c).
+  : \forall (a : Fast) (b : Fast) (c : Fast),
+      (a * b = a * c -> b = c) \Conjunction (a * b = c * b -> a = c).
 Proof.
   intros a b c.
   let proof n := Nat.Law.multiplication.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1755,7 +1755,7 @@ Module strict. (* Nat.Fast.Law.order.strict *)
 
 (* Nat.Fast.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {a : Fast} {b : Fast} {c : Fast}, a < b -> b < c -> a < c.
+  : \forall {a : Fast} {b : Fast} {c : Fast}, a < b -> b < c -> a < c.
 Proof.
   intros a b c h1 h2.
   let proof n := Nat.Law.order.strict.transitivity
@@ -1765,7 +1765,7 @@ Proof.
 Qed.
 
 (* Nat.Fast.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (b : Fast), ~ (b < b).
+Theorem irreflexivity : \forall (b : Fast), \neg (b < b).
 Proof.
   intro b.
   mutatis mutandis in |- *.
@@ -1774,7 +1774,7 @@ Qed.
 
 (* Nat.Fast.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (a : Fast) (b : Fast), (a < b) \/ (a = b) \/ (b < a).
+  : \forall (a : Fast) (b : Fast), (a < b) \Disjunction (a = b) \Disjunction (b < a).
 Proof.
   intros a b.
   let proof t := Nat.Law.order.strict.trichotomy (convert.into.nat &a) (convert.into.nat &b).
@@ -1787,7 +1787,7 @@ Qed.
 
 (* Nat.Fast.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (a : Fast) (b : Fast), less_than a b = true <-> a < b.
+  : \forall (a : Fast) (b : Fast), less_than a b = true \Biconditional a < b.
 Proof.
   intros a b.
   leibniz (conversion.comparison.strict &a &b) in |- *.
@@ -1807,7 +1807,7 @@ Module equality. (* Nat.Fast.Law.equality *)
 
 (* Nat.Fast.Law.equality.reflection *)
 Theorem reflection
-  : forall (a : Fast) (b : Fast), equal_to a b = true <-> a = b.
+  : \forall (a : Fast) (b : Fast), equal_to a b = true \Biconditional a = b.
 Proof.
   intros a b.
   leibniz (conversion.comparison.equality &a &b) in |- *.
@@ -1826,16 +1826,16 @@ Module length. (* Nat.Fast.Law.length *)
 (* [b] has [length b] bits: [2^(length b - 1) <= b < 2^(length b)]. *)
 (* Nat.Fast.Law.length.boundedness *)
 Theorem boundedness
-  : forall (b : Fast), b < (Unity :: 0) ^ length b /\ (Unity :: 0) ^ length b <= (b :: 0).
+  : \forall (b : Fast), b < (Unity :: 0) ^ length b \Conjunction (Unity :: 0) ^ length b <= (b :: 0).
 Proof.
   intro b.
-  lemma doubling : forall (l : Fast), (Unity :: 0) ^ (++ l) = ((Unity :: 0) ^ l) :: 0.
+  lemma doubling : \forall (l : Fast), (Unity :: 0) ^ (++ l) = ((Unity :: 0) ^ l) :: 0.
   {
     intro l.
     mutatis mutandis in |- *.
     quod idem est.
   }
-  lemma doubled : forall (x : Fast) (y : Fast), x < y -> (x :: 0) < (y :: 0).
+  lemma doubled : \forall (x : Fast) (y : Fast), x < y -> (x :: 0) < (y :: 0).
   {
     intros x y h.
     simpl LessThan in &h |- *.
@@ -1844,7 +1844,7 @@ Proof.
     leibniz <- &e in |- *.
     quod idem est.
   }
-  lemma kept : forall (x : Fast) (y : Fast), x <= y -> (x :: 0) <= (y :: 0).
+  lemma kept : \forall (x : Fast) (y : Fast), x <= y -> (x :: 0) <= (y :: 0).
   {
     intros x y h.
     match &h : Disjunction with | introduction_left same | introduction_right less end.
@@ -1852,7 +1852,7 @@ Proof.
       ipso (Closure.Reflexive.Law.reflexivity (&y :: 0)).
     - ipso (Closure.Reflexive.Law.inclusion _ _ (&doubled &x &y &less)).
   }
-  lemma left : forall (x : Fast) (y : Fast) (z : Fast), x <= y -> y < z -> x < z.
+  lemma left : \forall (x : Fast) (y : Fast) (z : Fast), x <= y -> y < z -> x < z.
   {
     intros x y z h k.
     match &h : Disjunction with | introduction_left same | introduction_right less end.
@@ -1860,7 +1860,7 @@ Proof.
       ipso &k.
     - ipso (order.strict.transitivity &less &k).
   }
-  lemma right : forall (x : Fast) (y : Fast) (z : Fast), x < y -> y <= z -> x < z.
+  lemma right : \forall (x : Fast) (y : Fast) (z : Fast), x < y -> y <= z -> x < z.
   {
     intros x y z h k.
     match &k : Disjunction with | introduction_left same | introduction_right less end.
@@ -1868,7 +1868,7 @@ Proof.
       ipso &h.
     - ipso (order.strict.transitivity &h &less).
   }
-  lemma tight : forall (c : Fast), ++ c <= (Unity :: 0) ^ length c.
+  lemma tight : \forall (c : Fast), ++ c <= (Unity :: 0) ^ length c.
   {
     intro c.
     match &c with
@@ -1895,7 +1895,7 @@ Proof.
       leibniz &unfolding, (&doubling (length &c')) in |- *.
       ipso (&kept _ _ &IH).
   }
-  lemma lower : forall (c : Fast), (Unity :: 0) ^ length c <= (c :: 0).
+  lemma lower : \forall (c : Fast), (Unity :: 0) ^ length c <= (c :: 0).
   {
     intro c.
     match &c with
@@ -1949,11 +1949,11 @@ Module leading. (* Nat.Fast.Law.dec.leading *)
  *)
 (* Nat.Fast.Law.dec.leading.positivity *)
 Theorem positivity
-  : forall (b : Fast),
+  : \forall (b : Fast),
       match convert.into.dec b with
-      | Literal.DEC.Unsigned.End    => Falsum
-      | Literal.DEC.Unsigned.Zero _ => Falsum
-      | _                             => Verum
+      | Literal.DEC.Unsigned.End    => \Falsum
+      | Literal.DEC.Unsigned.Zero _ => \Falsum
+      | _                             => \Verum
       end.
 Proof.
   intro b.
@@ -2049,7 +2049,7 @@ Instance Nat_Fast_comparable
 
 Instance Nat_Fast_hash
   : Hash Fast :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Nat_Fast_ordered
   : Ordered (<) :=
@@ -2087,7 +2087,7 @@ Module maximum. (* Nat.Fast.Law.maximum *)
 
 (* Nat.Fast.Law.maximum.identity *)
 Theorem identity
-  : forall (b : Fast), (\max Unity b = b) /\ (\max b Unity = b).
+  : \forall (b : Fast), (\max Unity b = b) \Conjunction (\max b Unity = b).
 Proof.
   intro b.
   divide et impera.
@@ -2112,7 +2112,7 @@ Module order. (* Nat.Fast.order *)
 Module strict. (* Nat.Fast.order.strict *)
 
 (* Nat.Fast.order.strict.wellfoundedness *)
-Theorem wellfoundedness : forall (b : Fast), Accessible (<) b.
+Theorem wellfoundedness : \forall (b : Fast), Accessible (<) b.
 Proof.
   intro b.
   lemma descent

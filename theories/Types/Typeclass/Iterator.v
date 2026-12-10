@@ -16,12 +16,12 @@ Module Iterator. (* Iterator *)
  * after it, or [None] when nothing is left.
  *)
 (* Iterator.T *)
-Class T (S : Type) (A : Type) : Type :=
+Class T (S : \Universe) (A : \Universe) : \Universe :=
   { next
     : S -> Option (A \Product S)
     (* [next] cannot step forever, so [fold] terminates by [WF.recursion]. *)
   ; wf
-    : WF (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a \product s')) }.
+    : WF (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s')) }.
 
 Abbreviation Iterator := T.
 
@@ -31,18 +31,18 @@ Module fold. (* Iterator.fold *)
  * [next s] is [Some (a \product s')] and [r] is the answer at [s'].
  *)
 (* Iterator.fold.step *)
-(* [forall {S : Type} {A : Type} {I : Iterator S A} {P : Type},
+(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe},
  *    P -> (A -> P -> P) ->
- *    Induction.Step (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s'))
+ *    Induction.Step (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a, s'))
  *      (fun (_ : S) . P)]
  *)
 Definition step
-  : forall {S : Type} {A : Type} {I : Iterator S A} {P : Type},
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe},
       P -> (A -> P -> P) ->
-      Induction.Step (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a \product s'))
+      Induction.Step (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s'))
         (fun (_ : S) . P)
-  := fun {S : Type} {A : Type} {I : Iterator S A} {P : Type} (base : P) (combine : A -> P -> P)
-      (s : S) (recurse : forall (s' : S), (forsome (a : A), next s = Some (a \product s')) -> P) .
+  := fun {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe} (base : P) (combine : A -> P -> P)
+      (s : S) (recurse : \forall (s' : S), (\forsome (a : A), next s = Some (a \product s')) -> P) .
       match next s as o return next s = o -> P with
       | None                 => fun (_ : next s = None) . base
       | Some (a \product s') =>
@@ -57,10 +57,10 @@ Module with'. (* Iterator.fold.with' *)
  * run out at [s'].
  *)
 (* Iterator.fold.with'.fuel *)
-(* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type},
+(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
  *    Nat.Fast -> (B -> A -> B) -> B -> S -> B \Product Option S]
  *)
-Fixpoint fuel {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+Fixpoint fuel {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
   (bound : Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B \Product Option S :=
   match bound with
   | Nat.Fast.Unity =>
@@ -90,9 +90,9 @@ End fold. (* Iterator.fold *)
 
 (* From the left, the accumulator first: the elements [a1], [a2] give [f (f z a1) a2]. *)
 (* Iterator.fold *)
-(* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}, (B -> A -> B) -> B -> S -> B] *)
+(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}, (B -> A -> B) -> B -> S -> B] *)
 Definition fold :=
-  fun {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S) .
+  fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B) (s : S) .
     WF.recursion (W := wf)
       (fold.step (fun (b : B) . b) (fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
 
@@ -100,7 +100,7 @@ Module Law. (* Iterator.Law *)
 
 (* Iterator.Law.unfolding *)
 Theorem unfolding
-  : forall {S : Type} {A : Type} {I : Iterator S A} {P : Type}
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe}
       (base : P) (combine : A -> P -> P) (s : S),
       WF.recursion (W := wf) (fold.step base combine) s
     = match next s with
@@ -115,7 +115,7 @@ Proof.
     intros x f g h.
     simpl fold.step in |- *.
     lemma general
-      : forall (o : Option (&A \Product &S)) (e : next &x = o),
+      : \forall (o : Option (&A \Product &S)) (e : next &x = o),
           match o as o' return next &x = o' -> &P with
           | None                 => fun (_ : next &x = None) . &base
           | Some (a \product s') =>
@@ -152,7 +152,7 @@ Module folding. (* Iterator.Law.folding *)
 
 (* Iterator.Law.folding.exhaustion *)
 Theorem exhaustion
-  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S),
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B) (s : S),
       next s = None -> fold f z s = z.
 Proof.
   intros S A I B f z s e.
@@ -166,7 +166,7 @@ Qed.
 
 (* Iterator.Law.folding.recurrence *)
 Theorem recurrence
-  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
       next s = Some (a \product s') -> fold f z s = fold f (f z a) s'.
 Proof.
@@ -183,7 +183,7 @@ Module fuel. (* Iterator.Law.folding.fuel *)
 
 (* Iterator.Law.folding.fuel.resumption *)
 Theorem resumption
-  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       fold f z s
     = match fold.with'.fuel fuel f z s with

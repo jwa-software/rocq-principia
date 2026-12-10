@@ -7,18 +7,18 @@ From Principia Require Import Core.All.
 Module Monad. (* Monad *)
 
 (* Monad.T *)
-Class T (F : Type -> Type) : Type :=
+Class T (F : \Universe -> \Universe) : \Universe :=
   { unit
-    : forall {A : Type},
+    : \forall {A : \Universe},
       A -> F A
   ; bind
-    : forall {A : Type} {B : Type},
+    : \forall {A : \Universe} {B : \Universe},
       F A -> (A -> F B) -> F B
   ; identity
-    : forall (A : Type) (B : Type) (a : A) (f : A -> F B) (m : F A),
-      bind (unit a) f = f a /\ bind m (fun (x : A) . unit x) = m
+    : \forall (A : \Universe) (B : \Universe) (a : A) (f : A -> F B) (m : F A),
+      bind (unit a) f = f a \Conjunction bind m (fun (x : A) . unit x) = m
   ; associativity
-    : forall (A : Type) (B : Type) (C : Type) (m : F A) (f : A -> F B) (g : B -> F C),
+    : \forall (A : \Universe) (B : \Universe) (C : \Universe) (m : F A) (f : A -> F B) (g : B -> F C),
       bind (bind m f) g = bind m (fun (a : A) . bind (f a) g) }.
 
 Abbreviation Monad := T.

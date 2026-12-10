@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Irreflexive. (* Irreflexive *)
 
 (* Irreflexive.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { irreflexivity
-    : forall (x : A), ~ R x x }.
+    : \forall (x : A), \neg R x x }.
 
 Abbreviation Irreflexive := T.
 

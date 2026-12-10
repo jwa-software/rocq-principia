@@ -7,10 +7,10 @@ From Principia Require Import Core.All.
 Module Cancellative. (* Cancellative *)
 
 (* Cancellative.T *)
-Class T {A : Type} (op : A -> A -> A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   { cancellativity
-    : forall (x : A) (y : A) (z : A),
-      (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z) }.
+    : \forall (x : A) (y : A) (z : A),
+      (op x y = op x z -> y = z) \Conjunction (op x y = op z y -> x = z) }.
 
 Abbreviation Cancellative := T.
 

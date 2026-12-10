@@ -13,7 +13,7 @@ Module Hasher. (* Hasher *)
  * and its instance is found by that type.
  *)
 (* Hasher.T *)
-Class T (S : Type) (Code : Type) : Type :=
+Class T (S : \Universe) (Code : \Universe) : \Universe :=
   { initial
     : S
   ; absorb

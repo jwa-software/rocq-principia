@@ -18,8 +18,8 @@ Module Support. (* Support *)
 
 (* [true] when [x] is not [zero]. *)
 (* Support.test *)
-(* [forall {A : Type} {C : Comparable A}, A -> A -> Bool] *)
-Definition test := fun {A : Type} {C : Comparable A}
+(* [\forall {A : \Universe} {C : Comparable A}, A -> A -> Bool] *)
+Definition test := fun {A : \Universe} {C : Comparable A}
                     (zero : A) (x : A) .
   \not (x == zero).
 
@@ -27,8 +27,8 @@ Definition test := fun {A : Type} {C : Comparable A}
  * semiring.
  *)
 (* Support.iverson *)
-(* [forall {A : Type}, A -> A -> Bool -> A] *)
-Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
+(* [\forall {A : \Universe}, A -> A -> Bool -> A] *)
+Definition iverson := fun {A : \Universe} (zero : A) (one : A) (b : Bool) .
   match b with
   | Bool.true  => one
   | Bool.false => zero
@@ -36,8 +36,8 @@ Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
 
 (* [one] where [x] is in the support, [zero] elsewhere. *)
 (* Support.Law.indicator *)
-(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
-Definition indicator := fun {A : Type} {C : Comparable A}
+(* [\forall {A : \Universe} {C : Comparable A}, A -> A -> A -> A] *)
+Definition indicator := fun {A : \Universe} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (test zero x).
 
@@ -45,8 +45,8 @@ Module complement. (* Support.complement *)
 
 (* [zero] where [x] is in the support, [one] elsewhere. *)
 (* Support.complement.indicator *)
-(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
-Definition indicator := fun {A : Type} {C : Comparable A}
+(* [\forall {A : \Universe} {C : Comparable A}, A -> A -> A -> A] *)
+Definition indicator := fun {A : \Universe} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (\not (test zero x)).
 
@@ -58,8 +58,8 @@ Module testing. (* Support.Law.testing *)
 
 (* Support.Law.testing.reflection *)
 Theorem reflection
-  : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
-      test zero x = true <-> ~ (x = zero).
+  : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A),
+      test zero x = true \Biconditional \neg (x = zero).
 Proof.
   intros A C zero x.
   simpl test in |- *.
@@ -82,8 +82,8 @@ Qed.
 
 (* Support.Law.testing.refutation *)
 Theorem refutation
-  : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
-      test zero x = false <-> x = zero.
+  : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A),
+      test zero x = false \Biconditional x = zero.
 Proof.
   intros A C zero x.
   simpl test in |- *.
@@ -104,7 +104,7 @@ Qed.
 (* Every value is [zero] or is not, as [test] answers. *)
 (* Support.Law.testing.decision *)
 Theorem decision
-  : forall {A : Type} {C : Comparable A} (zero : A) (x : A), x = zero \/ ~ (x = zero).
+  : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A), x = zero \Disjunction \neg (x = zero).
 Proof.
   intros A C zero x.
   match (test &zero &x) with | | end |- t.
@@ -112,16 +112,16 @@ Proof.
   - ipso ((modus aequans (refutation &zero &x), &t) \disj _).
 Qed.
 
-(* Without [~ (one = zero)], [test zero one] is [false] where [true] is due.
+(* Without [\neg (one = zero)], [test zero one] is [false] where [true] is due.
  * The sum keeps a value in the support by [conicality], the product by
  * [integrality].
  *)
 (* Support.Law.testing.homomorphism *)
 Theorem homomorphism
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {N : Semi.Ring.Conical add zero mul one} {D : Semi.Ring.Integral add zero mul one}
       {C : Comparable A},
-      ~ (one = zero)
+      \neg (one = zero)
       -> Semi.Ring.Homomorphism add zero mul one (\or) false (\and) true (test zero).
 Proof.
   intros A add zero mul one N D C h.
@@ -130,7 +130,7 @@ Proof.
     divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
-      * lemma n : ~ (&add &x &y = &zero).
+      * lemma n : \neg (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
@@ -138,7 +138,7 @@ Proof.
           ex (&nx &hx) quodlibet.
         }
         ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
-      * lemma n : ~ (&add &x &y = &zero).
+      * lemma n : \neg (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
@@ -146,7 +146,7 @@ Proof.
           ex (&nx &hx) quodlibet.
         }
         ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
-      * lemma n : ~ (&add &x &y = &zero).
+      * lemma n : \neg (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | _ hy end.
@@ -168,7 +168,7 @@ Proof.
     divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
-      * lemma n : ~ (&mul &x &y = &zero).
+      * lemma n : \neg (&mul &x &y = &zero).
         {
           intro e.
           let proof nx := modus aequans (testing.reflection &zero &x), &cx.
@@ -211,10 +211,10 @@ Module indicator. (* Support.Law.indicator *)
 
 (* Support.Law.indicator.specification *)
 Theorem specification
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
-      indicator zero one x = zero <-> x = zero.
+      indicator zero one x = zero \Biconditional x = zero.
 Proof.
   intros A add zero mul one S C x.
   simpl indicator in |- *.
@@ -239,16 +239,16 @@ Proof.
       quod idem est.
 Qed.
 
-(* No [~ (one = zero)] is needed: when [one] is [zero], every indicator is
+(* No [\neg (one = zero)] is needed: when [one] is [zero], every indicator is
  * [zero].
  *)
 (* Support.Law.indicator.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
       indicator zero one (indicator zero one x) = indicator zero one x
-      /\ mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
+      \Conjunction mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
 Proof.
   intros A add zero mul one S C x.
   match (test &zero &x) with | | end |- c.
@@ -285,11 +285,11 @@ Qed.
 
 (* Support.Law.indicator.complementarity *)
 Theorem complementarity
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
       add (indicator zero one x) (complement.indicator zero one x) = one
-      /\ mul (indicator zero one x) (complement.indicator zero one x) = zero.
+      \Conjunction mul (indicator zero one x) (complement.indicator zero one x) = zero.
 Proof.
   intros A add zero mul one S C x.
   simpl indicator, complement.indicator in |- *.
@@ -316,10 +316,10 @@ End Support. (* Support *)
  * [Comparable] tells it; the law is [Semi.Field.Law.integrality].
  *)
 Instance Semi_Field_integral
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {C : Comparable A},
       Semi.Field add zero mul one inverse -> Semi.Ring.Integral add zero mul one :=
-  fun {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  fun {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
     {inverse : A -> A} {C : Comparable A} (F : Semi.Field add zero mul one inverse) .
     ({| Semi.Ring.Integral.semi_ring    := Semi.Field.semi_ring
       ; Semi.Ring.Integral.integrality :=

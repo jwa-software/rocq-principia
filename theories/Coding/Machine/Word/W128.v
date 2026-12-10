@@ -39,7 +39,7 @@ Module W128. (* Word.W128 *)
  * where it is laid out as bytes, by [convert.into.bytes].
  *)
 (* Word.W128.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction
       : Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte ->
         Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> T.
@@ -669,8 +669,8 @@ Module hash. (* Word.W128.hash *)
  * those of one never begin another's.
  *)
 (* Word.W128.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> W128 -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : W128) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W128 -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W128) (s : S) .
   List.fold.left (fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
 
 End hash. (* Word.W128.hash *)
@@ -870,7 +870,7 @@ Module bytes. (* Word.W128.Width.Law.conversion.bytes *)
 
 (* Word.W128.Width.Law.conversion.bytes.section *)
 Theorem section
-  : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
+  : \forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 Proof.
   intros e x.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -879,7 +879,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.bytes.zero *)
 Theorem zero
-  : forall (e : Endian) (x : T),
+  : \forall (e : Endian) (x : T),
       convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
 Proof.
   intros e x.
@@ -889,7 +889,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.bytes.not *)
 Theorem not
-  : forall (e : Endian) (x : T),
+  : \forall (e : Endian) (x : T),
       convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 Proof.
   intros e x.
@@ -899,7 +899,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.bytes.and *)
 Theorem and
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
@@ -911,7 +911,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.bytes.or *)
 Theorem or
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
@@ -923,7 +923,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.bytes.xor *)
 Theorem xor
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
@@ -935,7 +935,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.bytes.equality *)
 Theorem equality
-  : forall (x : T) (y : T),
+  : \forall (x : T) (y : T),
       equal_to x y
       = List.equal_to Byte.equal_to
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
@@ -952,7 +952,7 @@ Module fast. (* Word.W128.Width.Law.conversion.nat0.fast *)
 
 (* Word.W128.Width.Law.conversion.nat0.fast.boundedness *)
 Theorem boundedness
-  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   intro x.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -963,7 +963,7 @@ Proof.
     quod idem est.
   }
   lemma grown
-    : forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
+    : \forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
         (m < k -> Byte.append.nat0.fast m y < k * Byte.modulus)%nat0_fast.
   {
     intros m k y h.
@@ -979,12 +979,12 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   intro n.
   lemma step
-    : forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
+    : \forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
         t = ((\pi_2 (Byte.split.nat0.fast m)) %. k)%nat0_fast ->
         Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
         = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
@@ -1033,11 +1033,11 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.nat0.fast.section *)
 Theorem section
-  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   intro x.
   lemma injective
-    : forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
+    : \forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
   {
     intros u v e.
     match &u with | introduction u15 u14 u13 u12 u11 u10 u9 u8 u7 u6 u5 u4 u3 u2 u1 u0 end.
@@ -1065,7 +1065,7 @@ Proof.
     quod idem est.
   }
   lemma small
-    : forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m %. modulus = m)%nat0_fast.
+    : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m %. modulus = m)%nat0_fast.
   {
     intros m h.
     mutatis mutandis in &h |- *.
@@ -1092,7 +1092,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
-  : forall (x : T),
+  : \forall (x : T),
       (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
 Proof.
   intro x.
@@ -1141,12 +1141,12 @@ Proof.
     quod idem est.
   }
   lemma twice
-    : forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+    : \forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
   {
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
+  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
   {
     intro n.
     mutatis mutandis in |- *.
@@ -1167,7 +1167,7 @@ Proof.
   }
   leibniz &same, (&twice (convert.into.nat0.fast &whole)) in |- *.
   lemma step
-    : forall (m : Nat0.Fast) (y : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
+    : \forall (m : Nat0.Fast) (y : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
         t = (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest y)) m %. k)%nat0_fast ->
         Byte.append.nat0.fast t (Byte.append.bit c y)
         = (Nat0.Fast.append.bit (Bit.convert.into.bool c) (Byte.append.nat0.fast m y)
@@ -1231,7 +1231,7 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.nat0.fast.halving *)
 Theorem halving
-  : forall (x : T),
+  : \forall (x : T),
       convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
 Proof.
   intro x.
@@ -1281,7 +1281,7 @@ Proof.
   }
   leibniz &same in |- *.
   lemma step
-    : forall (m : Nat0.Fast) (z : Byte) (y : Byte) (t : Nat0.Fast),
+    : \forall (m : Nat0.Fast) (z : Byte) (y : Byte) (t : Nat0.Fast),
         t = Nat0.Fast.halve (Byte.append.nat0.fast m z) ->
         Byte.append.nat0.fast t (Byte.prepend.bit (Byte.bit.lowest z) y)
         = Nat0.Fast.halve (Byte.append.nat0.fast (Byte.append.nat0.fast m z) y).
@@ -1326,14 +1326,14 @@ Module highest. (* Word.W128.Width.Law.conversion.nat0.fast.highest *)
 
 (* Word.W128.Width.Law.conversion.nat0.fast.highest.clear *)
 Theorem clear
-  : forall (x : T),
+  : \forall (x : T),
       bit.highest x = Bit.Zero ->
       (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
 Proof.
   intros x h.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma grown
-    : forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
+    : \forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
         (m < k -> Byte.append.nat0.fast m y < k * Byte.modulus)%nat0_fast.
   {
     intros m k y l.
@@ -1359,14 +1359,14 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.nat0.fast.highest.set *)
 Theorem set
-  : forall (x : T),
+  : \forall (x : T),
       bit.highest x = Bit.One ->
       (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma raised
-    : forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
+    : \forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
         (k <= m -> k * Byte.modulus <= Byte.append.nat0.fast m y)%nat0_fast.
   {
     intros m k y l.
@@ -1396,7 +1396,7 @@ Module halving. (* Word.W128.Width.Law.conversion.nat0.fast.halving *)
 
 (* Word.W128.Width.Law.conversion.nat0.fast.halving.signed *)
 Theorem signed
-  : forall (x : T),
+  : \forall (x : T),
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           + Bit.convert.into.nat0.fast (bit.highest x)
@@ -1476,7 +1476,7 @@ Proof.
   }
   leibniz &same, &halved in |- *.
   lemma carried
-    : forall (n : Nat0.Fast) (c : Nat0.Fast) (y : Byte) (t : Nat0.Fast),
+    : \forall (n : Nat0.Fast) (c : Nat0.Fast) (y : Byte) (t : Nat0.Fast),
         t = (n + c)%nat0_fast ->
         (Byte.append.nat0.fast t y = Byte.append.nat0.fast n y + c * Byte.modulus)%nat0_fast.
   {
@@ -1519,7 +1519,7 @@ Module left. (* Word.W128.Width.Law.rotation.left *)
 Module once. (* Word.W128.Width.Law.rotation.left.once *)
 
 (* Word.W128.Width.Law.rotation.left.once.inverse *)
-Theorem inverse : forall (x : W128), rotate.right.once (rotate.left.once x) = x.
+Theorem inverse : \forall (x : W128), rotate.right.once (rotate.left.once x) = x.
 Proof.
   intros x.
   match &x with | introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 end.
@@ -1551,7 +1551,7 @@ Module right. (* Word.W128.Width.Law.rotation.right *)
 Module once. (* Word.W128.Width.Law.rotation.right.once *)
 
 (* Word.W128.Width.Law.rotation.right.once.inverse *)
-Theorem inverse : forall (x : W128), rotate.left.once (rotate.right.once x) = x.
+Theorem inverse : \forall (x : W128), rotate.left.once (rotate.right.once x) = x.
 Proof.
   intros x.
   match &x with | introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 end.
@@ -1593,7 +1593,7 @@ Instance W128_comparable
 
 Instance W128_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W128. (* Word.W128 *)
 

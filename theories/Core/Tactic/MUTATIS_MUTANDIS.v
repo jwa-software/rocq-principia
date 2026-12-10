@@ -24,7 +24,7 @@ From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
  * An equation [x = y] of the type becomes [into x = into y], on the goal by
  * the injectivity law of [into] and on a hypothesis by [Identity.congruence];
  * a relation with a law, such as [x < y], becomes what its law says; either
- * may stand beneath any number of [~]. Then [into] is pushed through every
+ * may stand beneath any number of [\neg]. Then [into] is pushed through every
  * operation with a law, and through a constructor by computing [into] on it,
  * until it stands on variables and on terms with no law, which it keeps.
  * A law is tried only at a term that has the head of its left side.
@@ -34,14 +34,14 @@ From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
  *)
 
 (* Each conversion [into : A -> B] with its injectivity law
- * [forall {x : A} {y : A}, into x = into y -> x = y]. The file proving them
+ * [\forall {x : A} {y : A}, into x = into y -> x = y]. The file proving them
  * adds them with [#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known],
  * so that they hold wherever that file is loaded.
  *)
 Ltac2 mutable conversions : unit -> (constr * constr) list := fun () => [].
 
 (* The laws, added the same way: equations [into (f x) = g (into x)] and
- * biconditionals [R x y <-> R' (into x) (into y)]. A law stated in another
+ * biconditionals [R x y \Biconditional R' (into x) (into y)]. A law stated in another
  * shape may be added cast to the statement the tactic is to read.
  *)
 Ltac2 mutable laws : unit -> constr list := fun () => [].
