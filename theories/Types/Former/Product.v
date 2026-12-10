@@ -654,6 +654,24 @@ Proof.
     + ipso (_ \disj (_ \disj (&g \disj _))).
 Qed.
 
+(* Two pairs whose first components differ are ordered by those alone. *)
+(* Product.Law.order.strict.precedence *)
+Theorem precedence
+  : forall {A : Type} {B : Type}
+      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
+      (p : Product A B) (q : Product A B),
+      ((first p) \less_than (first q)) = true -> less_than p q = true.
+Proof.
+  intros A B EA ltA OA EB ltB OB p q.
+  match &p with | introduction a x end.
+  match &q with | introduction b y end.
+  simpl in |- *.
+  intro h.
+  leibniz &h in |- *.
+  quod idem est.
+Qed.
+
 End strict. (* Product.Law.order.strict *)
 
 End order. (* Product.Law.order *)
