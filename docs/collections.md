@@ -146,7 +146,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 ## Maps
 
 - **The problem.** A table gives a value for a key: the age of a person, the successors of a vertex. A list of pairs can hold a key twice and is searched from its head.
-- **The maps.** `Map.Avl K V` holds the pairs in an AVL tree, with no key twice, and `Map.Avl.Annotated` reads a map whose values lie in a semiring as a function on every key.
+- **The maps.** `Map.Avl K V` holds the pairs in an AVL tree, with no key twice, and `Map.Avl.Annotated` reads a map whose values lie in a semiring as a function on every key. `Map.Ordered K V` holds them in the canonical tree of its pairs, so that one mapping is one value and the map is ordered itself.
 - **Where they are explained.** [Maps](types/collection/map.md) describes each map, what its operations cost and what its `==` means, and sets them side by side in one table.
 
 ---

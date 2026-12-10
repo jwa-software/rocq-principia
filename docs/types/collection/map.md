@@ -50,28 +50,56 @@ Compute (m == Map.Avl.insert 1 true (Map.Avl.insert 2 false Map.Avl.empty)).
 
 ---
 
+## Map.Ordered
+
+- **The problem.** One mapping in two AVL trees is two values, so a proof about `Map.Avl` keeps carrying `Map.Avl.Equivalent` and cannot put one map in place of another. A map that is itself a key of a map, or an element of an ordered set, needs `==` to be `=` and needs an order of its own.
+- **The type.** `Map.Ordered K V`, in `theories/Types/Collection/Map/Ordered.v`, holds the canonical tree of its pairs, a `Tree.Canonical (K \Product V)`, together with the proof that the keys of the tree are ordered: no key occurs twice. Both the keys and the values need an `Ordered` instance, so that the map is ordered too.
+- **One mapping, one value.** The shape of a canonical tree depends on the number of its pairs only, so two maps with the same pairs are the same tree and the same value. `Map.Ordered.Law.extensionality` states it: two maps that find the same value, or none, at every key are equal by `=`.
+- **The operations.** `Map.Ordered.insert p m` takes a pair and replaces the value at its key. `Map.Ordered.find`, `Map.Ordered.floor`, `Map.Ordered.ceiling`, `Map.Ordered.minimum` and `Map.Ordered.maximum` walk one path down the tree. `insert`, `remove`, `union f`, `intersection f`, `filter`, `restrict` and `map` take the list of the pairs, change it in one pass, and build the canonical tree again.
+- **Union and intersection.** `Map.Ordered.union f m1 m2` holds the keys of both maps, `f` merging the values at a key of both; `Map.Ordered.intersection f m1 m2` holds the keys of both maps only, each with the merge by `f` of its two values. `union f` is a monoid with `empty` as its identity where `f` is associative, and commutative or idempotent where `f` is; `intersection f` is a semigroup where `f` is associative, and `empty` annihilates it.
+- **Equality and order.** `m1 == m2` compares the two trees, and `Map.Ordered.Law.equality.reflection` states that it decides `m1 = m2`. `m1 \less_than m2` compares the lists of the pairs lexicographically. `Map.Ordered.Included m1 m2`, every pair of `m1` a pair of `m2`, is a partial order, decided by `Map.Ordered.test.included`.
+- **What it does not say.** That it is fast to change. Rebuilding the canonical tree costs the whole map, so `insert` and `remove` take time in the number of keys; `Map.Avl` takes the logarithm of it. And it does not take values without an order, such as functions: `Map.Avl` holds those.
+
+```
+From Principia Require Import Coding.All.
+
+Local Open Scope principia_nat0_scope.
+
+Definition o : Map.Ordered Nat0 Nat0 :=
+  Map.Ordered.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
+Compute Map.Ordered.convert.into.list o.                  (* (1 \product 10) :: (3 \product 33) :: [] *)
+Compute Map.Ordered.floor 2 o.                            (* Some (1 \product 10) *)
+Compute (o == Map.Ordered.insert (1 \product 10) (Map.Ordered.insert (3 \product 33) Map.Ordered.empty)).
+                                                          (* true *)
+```
+
+---
+
 ## The maps side by side
 
 With `n` and `m` the numbers of keys of the maps involved:
 
-| | `Map.Avl K V` |
-|:---|:---|
-| Keys need | `Ordered` |
-| Values need | nothing; `Comparable` for `==` |
-| Inside | an AVL tree of pairs |
-| One mapping, one value | no: the shape follows the order of the insertions |
-| `find`, `insert`, `remove` | O(log n) |
-| `minimum`, `maximum`, `floor`, `ceiling` | O(log n) |
-| `restrict` | O(log n), by splitting the tree |
-| `union f m1 m2` | O(m log (n + m)), each pair of `m2` put into `m1` |
-| `filter` | O(n log n), each pair that fails removed |
-| `map`, `keys`, `values`, `fold`, `size` | O(n) |
-| `convert.from.list` | O(n log n); of two pairs with one key the later stands |
-| `m1 == m2` | O(n + m), on the two lists of pairs |
-| `==` decides | `Map.Avl.Equivalent`: the same value, or none, at every key |
-| Walks its keys | in increasing order |
-| Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys) |
-| Used by | `Memory.Heap`, `Graph.Directed`, `Multiset.Sorted`, `Json` |
+| | `Map.Avl K V` | `Map.Ordered K V` |
+|:---|:---|:---|
+| Keys need | `Ordered` | `Ordered` |
+| Values need | nothing; `Comparable` for `==` | `Ordered` |
+| Inside | an AVL tree of pairs | the canonical tree of the pairs |
+| One mapping, one value | no: the shape follows the order of the insertions | yes: the shape follows the number of pairs |
+| `find` | O(log n) | O(log n) |
+| `insert`, `remove` | O(log n) | O(n), the tree built again |
+| `minimum`, `maximum`, `floor`, `ceiling` | O(log n) | O(log n) |
+| `restrict` | O(log n), by splitting the tree | O(n), a filter of the list |
+| `union f m1 m2` | O(m log (n + m)), each pair of `m2` put into `m1` | O(n + m), one merge of the two lists |
+| `intersection f m1 m2` | none | O(n + m), one merge of the two lists |
+| `filter` | O(n log n), each pair that fails removed | O(n) |
+| `map`, `keys`, `values`, `fold`, `size` | O(n) | O(n) |
+| `convert.from.list` | O(n log n); of two pairs with one key the later stands | O(n^2), each pair inserted; the later stands |
+| `m1 == m2` | O(n + m), on the two lists of pairs | O(n), on the two trees |
+| `==` decides | `Map.Avl.Equivalent`: the same value, or none, at every key | `=` |
+| Ordered itself | no | yes, lexicographically on the pairs |
+| Walks its keys | in increasing order | in increasing order |
+| Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys) | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Partial` of `Included`; `Monoid`, `Commutative`, `Idempotent` of `union f`; `Semi.Group`, `Commutative`, `Idempotent`, `Annihilative` of `intersection f` |
+| Used by | `Memory.Heap`, `Graph.Directed`, `Multiset.Sorted`, `Json` | none yet |
 
 ---
 
