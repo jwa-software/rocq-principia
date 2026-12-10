@@ -130,7 +130,7 @@ Definition meeting_of_propositions
 
 The recursion runs on the proof of accessibility, so it reduces only where that proof is transparent. The proofs for `<` on the natural numbers are written so, as is `WF.induced.preservation`, and all end in `Defined`: a descent on any of them, or on an order carried into one by `Induced`, reduces to its value. The facts about the order that a step passes down may stay opaque, since the recursion only hands them along.
 
-- **An answer can carry its evidence.** `Sigma A B` is the dependent sum: a `Sigma.witness` of type `A` with a `Sigma.evidence` of type `B` at that witness, built by `Sigma.introduction`. The readers of `Json.convert.from.utf8.string` answer with the evidence that any rest they hand back is a suffix of the text they read, which is what lets the step ask again at the rest.
+- **An answer can carry its evidence.** `\Sigma (a : A), B a` is the dependent sum: a `Sigma.witness` of type `A` with a `Sigma.evidence` of type `B a` at that witness `a`, built by `Sigma.introduction`. The readers of `Json.convert.from.utf8.string` answer with the evidence that any rest they hand back is a suffix of the text they read, which is what lets the step ask again at the rest.
 - **The gcds run on fuel instead.** `Nat0.gcd` and `Nat0.Fast.gcd` recurse on fuel, an argument that shrinks at every call, so `Nat0.gcd 12 18` reduces to `6`.
 
 ---
@@ -144,4 +144,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-10*
