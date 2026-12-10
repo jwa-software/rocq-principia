@@ -12,7 +12,7 @@ Example coding_machine_all_delivers_bit
 
 Example coding_machine_all_delivers_bit_notation
   : forall (b1 : Bit) (b2 : Bit), (b1 \band b2)%bit = (b2 \band b1)%bit
-  := Bit.Law.AND.commutativity.
+  := Bit.Law.and.commutativity.
 
 Example coding_machine_all_binds_bit_scope
   : Bit.convert.into.bool 1 = true
@@ -20,11 +20,11 @@ Example coding_machine_all_binds_bit_scope
 
 Example coding_machine_all_delivers_bit_and_idempotence
   : forall (b : Bit), (b \band b)%bit = b
-  := Bit.Law.AND.idempotence.
+  := Bit.Law.and.idempotence.
 
 Example coding_machine_all_delivers_bit_or_idempotence
   : forall (b : Bit), (b \bor b)%bit = b
-  := Bit.Law.OR.idempotence.
+  := Bit.Law.or.idempotence.
 
 Example coding_machine_all_delivers_bit_words
   : (\bnot 1 \bor 0 \band 1)%bit = 0%bit
@@ -69,19 +69,19 @@ Example coding_machine_all_delivers_byte
 
 Example coding_machine_all_delivers_byte_notation
   : forall (x : Byte) (y : Byte), (x && y)%byte = (y && x)%byte
-  := Byte.Law.AND.commutativity.
+  := Byte.Law.and.commutativity.
 
 Example coding_machine_all_binds_byte_scope
   : forall (x : Byte), Byte.not (~. x) = x
-  := Byte.Law.NOT.involution.
+  := Byte.Law.not.involution.
 
 Example coding_machine_all_delivers_byte_and_idempotence
   : forall (x : Byte), (x && x)%byte = x
-  := Byte.Law.AND.idempotence.
+  := Byte.Law.and.idempotence.
 
 Example coding_machine_all_delivers_byte_or_idempotence
   : forall (x : Byte), (x || x)%byte = x
-  := Byte.Law.OR.idempotence.
+  := Byte.Law.or.idempotence.
 
 Example coding_machine_all_computes_byte_gates
   : Byte.nand 0xF0 0x3C = 0xCF%byte /\ Byte.nor 0xF0 0x3C = 0x03%byte
@@ -92,7 +92,7 @@ Example coding_machine_all_computes_byte_gates
 
 Example coding_machine_all_delivers_word_nand
   : forall (x : Word.W16) (y : Word.W16), Word.W16.nand x y = (~. (x && y))%w16
-  := Word.W16.Law.NAND.specification.
+  := Word.W16.Law.nand.specification.
 
 Example coding_machine_all_delivers_byte_rotation_inverse
   : forall (x : Byte) (k : Nat0.Fast), Word.W8.rotate.right (Word.W8.rotate.left x k) k = x
@@ -1705,11 +1705,11 @@ Example coding_machine_all_delivers_w16
 
 Example coding_machine_all_delivers_w16_notation
   : forall (x : Word.W16) (y : Word.W16), (x && y)%w16 = (y && x)%w16
-  := Word.W16.Law.AND.commutativity.
+  := Word.W16.Law.and.commutativity.
 
 Example coding_machine_all_binds_w16_scope
   : forall (x : Word.W16), Word.W16.not (~. x) = x
-  := Word.W16.Law.NOT.involution.
+  := Word.W16.Law.not.involution.
 
 Example coding_machine_all_delivers_w16_rotation_inverse
   : forall (x : Word.W16) (k : Nat0.Fast), Word.W16.rotate.right (Word.W16.rotate.left x k) k = x
@@ -1755,7 +1755,7 @@ Example coding_machine_all_delivers_w16_conversion_bytes_and
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
       Word.W16.convert.into.bytes e (x && y)%w16
       = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
-  := Word.W16.Law.conversion.bytes.AND.
+  := Word.W16.Law.conversion.bytes.and.
 
 (* Each width, and so each architecture's name for it, is a [Word.Width]. *)
 Module coding_machine_all_delivers_word_width_w16 : Word.Width := Word.W16.Width.
@@ -1766,19 +1766,19 @@ Module coding_machine_all_delivers_word_width_arm : Word.Width := Word.ARM.Q.Wid
 
 Example coding_machine_all_delivers_w128_xor_irreflexivity
   : forall (x : Word.W128), (x ^^ x)%w128 = Word.W128.Zero
-  := Word.W128.Law.XOR.irreflexivity.
+  := Word.W128.Law.xor.irreflexivity.
 
 Example coding_machine_all_delivers_w128_xor_inverse
   : forall (x : Word.W128), (x ^^ x)%w128 = Word.W128.Zero /\ (x ^^ x)%w128 = Word.W128.Zero
-  := Word.W128.Law.XOR.inverse.
+  := Word.W128.Law.xor.inverse.
 
 Example coding_machine_all_delivers_w128_and_idempotence
   : forall (x : Word.W128), (x && x)%w128 = x
-  := Word.W128.Law.AND.idempotence.
+  := Word.W128.Law.and.idempotence.
 
 Example coding_machine_all_delivers_w128_or_idempotence
   : forall (x : Word.W128), (x || x)%w128 = x
-  := Word.W128.Law.OR.idempotence.
+  := Word.W128.Law.or.idempotence.
 
 Example coding_machine_all_computes_w64_equal_to
   : Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEF = true
@@ -2133,11 +2133,11 @@ Example coding_machine_all_delivers_w32
 
 Example coding_machine_all_delivers_w32_notation
   : forall (x : Word.W32) (y : Word.W32), (x || y)%w32 = (y || x)%w32
-  := Word.W32.Law.OR.commutativity.
+  := Word.W32.Law.or.commutativity.
 
 Example coding_machine_all_binds_w32_scope
   : forall (x : Word.W32), Word.W32.not (~. x) = x
-  := Word.W32.Law.NOT.involution.
+  := Word.W32.Law.not.involution.
 
 Example coding_machine_all_delivers_w32_rotation_inverse
   : forall (x : Word.W32) (k : Nat0.Fast), Word.W32.rotate.left (Word.W32.rotate.right x k) k = x
@@ -2532,11 +2532,11 @@ Example coding_machine_all_delivers_w64
 
 Example coding_machine_all_delivers_w64_notation
   : forall (x : Word.W64) (y : Word.W64), (x ^^ y)%w64 = (y ^^ x)%w64
-  := Word.W64.Law.XOR.commutativity.
+  := Word.W64.Law.xor.commutativity.
 
 Example coding_machine_all_binds_w64_scope
   : forall (x : Word.W64), Word.W64.not (~. x) = x
-  := Word.W64.Law.NOT.involution.
+  := Word.W64.Law.not.involution.
 
 Example coding_machine_all_delivers_w64_rotation_inverse
   : forall (x : Word.W64) (k : Nat0.Fast), Word.W64.rotate.right (Word.W64.rotate.left x k) k = x
@@ -2933,11 +2933,11 @@ Example coding_machine_all_delivers_w128
 
 Example coding_machine_all_delivers_w128_notation
   : forall (x : Word.W128) (y : Word.W128), (x || y)%w128 = (y || x)%w128
-  := Word.W128.Law.OR.commutativity.
+  := Word.W128.Law.or.commutativity.
 
 Example coding_machine_all_binds_w128_scope
   : forall (x : Word.W128), Word.W128.not (~. x) = x
-  := Word.W128.Law.NOT.involution.
+  := Word.W128.Law.not.involution.
 
 Example coding_machine_all_delivers_w128_rotation_inverse
   : forall (x : Word.W128) (k : Nat0.Fast), Word.W128.rotate.left (Word.W128.rotate.right x k) k = x

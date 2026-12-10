@@ -2016,7 +2016,7 @@ Proof.
     - intro a.
       simpl List.fold.left in |- *.
       let proof step := &IH (&a \and &p &w).
-      let proof split := Bool.Law.AND.truth.specification &a (&p &w).
+      let proof split := Bool.Law.and.truth.specification &a (&p &w).
       divide et impera.
       + intro h.
         modus aequans &step, &h |- d.
@@ -2056,7 +2056,7 @@ Proof.
   }
   simpl test.equivalent in |- *.
   let proof both
-    := Bool.Law.AND.truth.specification
+    := Bool.Law.and.truth.specification
         (List.equal_to (==) (vertices &g1) (vertices &g2))
         (List.fold.left
           (fun (b : Bool) (u : &K) .

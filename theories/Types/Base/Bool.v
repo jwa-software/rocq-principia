@@ -216,45 +216,45 @@ Proof.
   - ipso (_ \disj (refl false)).
 Qed.
 
-Module NOT. (* Bool.Law.NOT *)
+Module not. (* Bool.Law.not *)
 
-(* Bool.Law.NOT.involution *)
+(* Bool.Law.not.involution *)
 Theorem involution : forall (b : Bool), \not \not b = b.
 Proof.
   intros b.
   match b with | | end; quod idem est.
 Qed.
 
-Module De. (* Bool.Law.NOT.De *)
+Module De. (* Bool.Law.not.De *)
 
-Module Morgan. (* Bool.Law.NOT.De.Morgan *)
+Module Morgan. (* Bool.Law.not.De.Morgan *)
 
 (* An equation both ways, where [Negation.Law.De.Morgan.conjunction] holds one
  * way only: a [Bool] is already decided.
  *)
-(* Bool.Law.NOT.De.Morgan.AND *)
-Theorem AND
+(* Bool.Law.not.De.Morgan.and *)
+Theorem and
   : forall (b1 : Bool) (b2 : Bool), \not (b1 \and b2) = \not b1 \or \not b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.NOT.De.Morgan.OR *)
-Theorem OR
+(* Bool.Law.not.De.Morgan.or *)
+Theorem or
   : forall (b1 : Bool) (b2 : Bool), \not (b1 \or b2) = \not b1 \and \not b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-End Morgan. (* Bool.Law.NOT.De.Morgan *)
+End Morgan. (* Bool.Law.not.De.Morgan *)
 
-End De. (* Bool.Law.NOT.De *)
+End De. (* Bool.Law.not.De *)
 
-Module truth. (* Bool.Law.NOT.truth *)
+Module truth. (* Bool.Law.not.truth *)
 
-(* Bool.Law.NOT.truth.specification *)
+(* Bool.Law.not.truth.specification *)
 Theorem specification : forall (b : Bool), \not b = true <-> b = false.
 Proof.
   intro b.
@@ -269,13 +269,13 @@ Proof.
       quod idem est.
 Qed.
 
-End truth. (* Bool.Law.NOT.truth *)
+End truth. (* Bool.Law.not.truth *)
 
-End NOT. (* Bool.Law.NOT *)
+End not. (* Bool.Law.not *)
 
-Module AND. (* Bool.Law.AND *)
+Module and. (* Bool.Law.and *)
 
-(* Bool.Law.AND.associativity *)
+(* Bool.Law.and.associativity *)
 Theorem associativity
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 \and b2) \and b3 = b1 \and (b2 \and b3).
@@ -284,7 +284,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.AND.commutativity *)
+(* Bool.Law.and.commutativity *)
 Theorem commutativity
   : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = b2 \and b1.
 Proof.
@@ -292,25 +292,25 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.AND.identity *)
+(* Bool.Law.and.identity *)
 Theorem identity
   : forall (b : Bool), (true \and b = b) /\ (b \and true = b).
 Proof.
   intros b.
   divide et impera.
   - quod idem est.
-  - leibniz (AND.commutativity b true) in |- *.
+  - leibniz (and.commutativity b true) in |- *.
     quod idem est.
 Qed.
 
-(* Bool.Law.AND.idempotence *)
+(* Bool.Law.and.idempotence *)
 Theorem idempotence : forall (b : Bool), b \and b = b.
 Proof.
   intros b.
   match b with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.AND.annihilativity *)
+(* Bool.Law.and.annihilativity *)
 Theorem annihilativity
   : forall (b : Bool), (false \and b = false) /\ (b \and false = false).
 Proof.
@@ -321,7 +321,7 @@ Proof.
 Qed.
 
 (* The one value that is not [false] is its own inverse under [&&]. *)
-(* Bool.Law.AND.inversion *)
+(* Bool.Law.and.inversion *)
 Theorem inversion
   : forall (b : Bool), ~ (b = false) -> b \and b = true.
 Proof.
@@ -331,7 +331,7 @@ Proof.
   - ex (n (Identity.reflexivity false)) quodlibet.
 Qed.
 
-(* Bool.Law.AND.integrality *)
+(* Bool.Law.and.integrality *)
 Theorem integrality
   : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = false -> b1 = false \/ b2 = false.
 Proof.
@@ -343,9 +343,9 @@ Proof.
   - ipso ((Identity.reflexivity false) \disj _).
 Qed.
 
-Module truth. (* Bool.Law.AND.truth *)
+Module truth. (* Bool.Law.and.truth *)
 
-(* Bool.Law.AND.truth.specification *)
+(* Bool.Law.and.truth.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true <-> b1 = true /\ b2 = true.
 Proof.
@@ -373,10 +373,10 @@ Proof.
       ex &e quodlibet.
 Qed.
 
-End truth. (* Bool.Law.AND.truth *)
+End truth. (* Bool.Law.and.truth *)
 
 (* [c] is below [b1 \and b2] exactly when it is below both. *)
-(* Bool.Law.AND.infimum *)
+(* Bool.Law.and.infimum *)
 Local Lemma infimum
   : forall (b1 : Bool) (b2 : Bool) (c : Bool),
       LessThanOrEqualTo c (b1 \and b2) <-> (LessThanOrEqualTo c b1 /\ LessThanOrEqualTo c b2).
@@ -387,27 +387,27 @@ Proof.
   - intro h.
     divide et impera.
     + intro hc.
-      let proof both := modus aequans (AND.truth.specification &b1 &b2), (&h &hc).
+      let proof both := modus aequans (and.truth.specification &b1 &b2), (&h &hc).
       match &both with | e1 _ end.
       ipso &e1.
     + intro hc.
-      let proof both := modus aequans (AND.truth.specification &b1 &b2), (&h &hc).
+      let proof both := modus aequans (and.truth.specification &b1 &b2), (&h &hc).
       match &both with | _ e2 end.
       ipso &e2.
   - intro h.
     match &h with | h1 h2 end.
     intro hc.
-    ipso (modus aequans (AND.truth.specification &b1 &b2), ((&h1 &hc) \conj (&h2 &hc))).
+    ipso (modus aequans (and.truth.specification &b1 &b2), ((&h1 &hc) \conj (&h2 &hc))).
 Qed.
 
-Module left. (* Bool.Law.AND.left *)
+Module left. (* Bool.Law.and.left *)
 
-Module distributivity. (* Bool.Law.AND.left.distributivity *)
+Module distributivity. (* Bool.Law.and.left.distributivity *)
 
-Module over. (* Bool.Law.AND.left.distributivity.over *)
+Module over. (* Bool.Law.and.left.distributivity.over *)
 
-(* Bool.Law.AND.left.distributivity.over.XOR *)
-Theorem XOR
+(* Bool.Law.and.left.distributivity.over.xor *)
+Theorem xor
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       b1 \and (b2 \xor b3) = (b1 \and b2) \xor (b1 \and b3).
 Proof.
@@ -415,8 +415,8 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.AND.left.distributivity.over.OR *)
-Theorem OR
+(* Bool.Law.and.left.distributivity.over.or *)
+Theorem or
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       b1 \and (b2 \or b3) = (b1 \and b2) \or (b1 \and b3).
 Proof.
@@ -424,20 +424,20 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-End over. (* Bool.Law.AND.left.distributivity.over *)
+End over. (* Bool.Law.and.left.distributivity.over *)
 
-End distributivity. (* Bool.Law.AND.left.distributivity *)
+End distributivity. (* Bool.Law.and.left.distributivity *)
 
-End left. (* Bool.Law.AND.left *)
+End left. (* Bool.Law.and.left *)
 
-Module right. (* Bool.Law.AND.right *)
+Module right. (* Bool.Law.and.right *)
 
-Module distributivity. (* Bool.Law.AND.right.distributivity *)
+Module distributivity. (* Bool.Law.and.right.distributivity *)
 
-Module over. (* Bool.Law.AND.right.distributivity.over *)
+Module over. (* Bool.Law.and.right.distributivity.over *)
 
-(* Bool.Law.AND.right.distributivity.over.XOR *)
-Theorem XOR
+(* Bool.Law.and.right.distributivity.over.xor *)
+Theorem xor
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b2 \xor b3) \and b1 = (b2 \and b1) \xor (b3 \and b1).
 Proof.
@@ -445,8 +445,8 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.AND.right.distributivity.over.OR *)
-Theorem OR
+(* Bool.Law.and.right.distributivity.over.or *)
+Theorem or
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b2 \or b3) \and b1 = (b2 \and b1) \or (b3 \and b1).
 Proof.
@@ -454,49 +454,49 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-End over. (* Bool.Law.AND.right.distributivity.over *)
+End over. (* Bool.Law.and.right.distributivity.over *)
 
-End distributivity. (* Bool.Law.AND.right.distributivity *)
+End distributivity. (* Bool.Law.and.right.distributivity *)
 
-End right. (* Bool.Law.AND.right *)
+End right. (* Bool.Law.and.right *)
 
-Module distributivity. (* Bool.Law.AND.distributivity *)
+Module distributivity. (* Bool.Law.and.distributivity *)
 
-Module over. (* Bool.Law.AND.distributivity.over *)
+Module over. (* Bool.Law.and.distributivity.over *)
 
-(* Bool.Law.AND.distributivity.over.XOR *)
-Theorem XOR
+(* Bool.Law.and.distributivity.over.xor *)
+Theorem xor
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 \and (b2 \xor b3) = (b1 \and b2) \xor (b1 \and b3))
     /\ ((b2 \xor b3) \and b1 = (b2 \and b1) \xor (b3 \and b1)).
 Proof.
   intros b1 b2 b3.
   divide et impera.
-  - ipso (AND.left.distributivity.over.XOR  b1 b2 b3).
-  - ipso (AND.right.distributivity.over.XOR b1 b2 b3).
+  - ipso (and.left.distributivity.over.xor  b1 b2 b3).
+  - ipso (and.right.distributivity.over.xor b1 b2 b3).
 Qed.
 
-(* Bool.Law.AND.distributivity.over.OR *)
-Theorem OR
+(* Bool.Law.and.distributivity.over.or *)
+Theorem or
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 \and (b2 \or b3) = (b1 \and b2) \or (b1 \and b3))
     /\ ((b2 \or b3) \and b1 = (b2 \and b1) \or (b3 \and b1)).
 Proof.
   intros b1 b2 b3.
   divide et impera.
-  - ipso (AND.left.distributivity.over.OR  b1 b2 b3).
-  - ipso (AND.right.distributivity.over.OR b1 b2 b3).
+  - ipso (and.left.distributivity.over.or  b1 b2 b3).
+  - ipso (and.right.distributivity.over.or b1 b2 b3).
 Qed.
 
-End over. (* Bool.Law.AND.distributivity.over *)
+End over. (* Bool.Law.and.distributivity.over *)
 
-End distributivity. (* Bool.Law.AND.distributivity *)
+End distributivity. (* Bool.Law.and.distributivity *)
 
-End AND. (* Bool.Law.AND *)
+End and. (* Bool.Law.and *)
 
-Module OR. (* Bool.Law.OR *)
+Module or. (* Bool.Law.or *)
 
-(* Bool.Law.OR.associativity *)
+(* Bool.Law.or.associativity *)
 Theorem associativity
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 \or b2) \or b3 = b1 \or (b2 \or b3).
@@ -505,32 +505,32 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.OR.commutativity *)
+(* Bool.Law.or.commutativity *)
 Theorem commutativity : forall (b1 : Bool) (b2 : Bool), b1 \or b2 = b2 \or b1.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.OR.identity *)
+(* Bool.Law.or.identity *)
 Theorem identity
   : forall (b : Bool), (false \or b = b) /\ (b \or false = b).
 Proof.
   intros b.
   divide et impera.
   - quod idem est.
-  - leibniz (OR.commutativity b false) in |- *.
+  - leibniz (or.commutativity b false) in |- *.
     quod idem est.
 Qed.
 
-(* Bool.Law.OR.idempotence *)
+(* Bool.Law.or.idempotence *)
 Theorem idempotence : forall (b : Bool), b \or b = b.
 Proof.
   intros b.
   match b with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.OR.conicality *)
+(* Bool.Law.or.conicality *)
 Theorem conicality
   : forall (b1 : Bool) (b2 : Bool), b1 \or b2 = false -> b1 = false /\ b2 = false.
 Proof.
@@ -545,7 +545,7 @@ Proof.
 Qed.
 
 (* [b1 \or b2] is below [c] exactly when both are. *)
-(* Bool.Law.OR.supremum *)
+(* Bool.Law.or.supremum *)
 Local Lemma supremum
   : forall (b1 : Bool) (b2 : Bool) (c : Bool),
       LessThanOrEqualTo (b1 \or b2) c <-> (LessThanOrEqualTo b1 c /\ LessThanOrEqualTo b2 c).
@@ -578,9 +578,9 @@ Proof.
       ipso (&h2 &e).
 Qed.
 
-Module truth. (* Bool.Law.OR.truth *)
+Module truth. (* Bool.Law.or.truth *)
 
-(* Bool.Law.OR.truth.specification *)
+(* Bool.Law.or.truth.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \or b2 = true <-> b1 = true \/ b2 = true.
 Proof.
@@ -607,14 +607,14 @@ Proof.
       match &h with | e | f end; quod est absurdum.
 Qed.
 
-End truth. (* Bool.Law.OR.truth *)
+End truth. (* Bool.Law.or.truth *)
 
-Module distributivity. (* Bool.Law.OR.distributivity *)
+Module distributivity. (* Bool.Law.or.distributivity *)
 
-Module over. (* Bool.Law.OR.distributivity.over *)
+Module over. (* Bool.Law.or.distributivity.over *)
 
-(* Bool.Law.OR.distributivity.over.AND *)
-Theorem AND
+(* Bool.Law.or.distributivity.over.and *)
+Theorem and
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 \or (b2 \and b3) = (b1 \or b2) \and (b1 \or b3))
     /\ ((b2 \and b3) \or b1 = (b2 \or b1) \and (b3 \or b1)).
@@ -624,15 +624,15 @@ Proof.
     match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-End over. (* Bool.Law.OR.distributivity.over *)
+End over. (* Bool.Law.or.distributivity.over *)
 
-End distributivity. (* Bool.Law.OR.distributivity *)
+End distributivity. (* Bool.Law.or.distributivity *)
 
-End OR. (* Bool.Law.OR *)
+End or. (* Bool.Law.or *)
 
-Module XOR. (* Bool.Law.XOR *)
+Module xor. (* Bool.Law.xor *)
 
-(* Bool.Law.XOR.associativity *)
+(* Bool.Law.xor.associativity *)
 Theorem associativity
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 \xor b2) \xor b3 = b1 \xor (b2 \xor b3).
@@ -641,7 +641,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.XOR.commutativity *)
+(* Bool.Law.xor.commutativity *)
 Theorem commutativity
   : forall (b1 : Bool) (b2 : Bool), b1 \xor b2 = b2 \xor b1.
 Proof.
@@ -649,38 +649,38 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.XOR.identity *)
+(* Bool.Law.xor.identity *)
 Theorem identity
   : forall (b : Bool), (false \xor b = b) /\ (b \xor false = b).
 Proof.
   intros b.
   divide et impera.
   - quod idem est.
-  - leibniz (XOR.commutativity b false) in |- *.
+  - leibniz (xor.commutativity b false) in |- *.
     quod idem est.
 Qed.
 
-(* Bool.Law.XOR.irreflexivity *)
+(* Bool.Law.xor.irreflexivity *)
 Theorem irreflexivity : forall (b : Bool), b \xor b = false.
 Proof.
   intros b.
   match b with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.XOR.inverse *)
+(* Bool.Law.xor.inverse *)
 Theorem inverse
   : forall (b : Bool), (b \xor b = false) /\ (b \xor b = false).
 Proof.
   intros b.
-  divide et impera; ipso (XOR.irreflexivity b).
+  divide et impera; ipso (xor.irreflexivity b).
 Qed.
 
-End XOR. (* Bool.Law.XOR *)
+End xor. (* Bool.Law.xor *)
 
-Module NAND. (* Bool.Law.NAND *)
+Module nand. (* Bool.Law.nand *)
 
 (* [nand] is [and] followed by [not]. *)
-(* Bool.Law.NAND.specification *)
+(* Bool.Law.nand.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \nand b2 = \not (b1 \and b2).
 Proof.
@@ -688,12 +688,12 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-End NAND. (* Bool.Law.NAND *)
+End nand. (* Bool.Law.nand *)
 
-Module NOR. (* Bool.Law.NOR *)
+Module nor. (* Bool.Law.nor *)
 
 (* [nor] is [or] followed by [not]. *)
-(* Bool.Law.NOR.specification *)
+(* Bool.Law.nor.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \nor b2 = \not (b1 \or b2).
 Proof.
@@ -701,12 +701,12 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-End NOR. (* Bool.Law.NOR *)
+End nor. (* Bool.Law.nor *)
 
-Module XNOR. (* Bool.Law.XNOR *)
+Module xnor. (* Bool.Law.xnor *)
 
 (* [xnor] is [xor] followed by [not]. *)
-(* Bool.Law.XNOR.specification *)
+(* Bool.Law.xnor.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \xnor b2 = \not (b1 \xor b2).
 Proof.
@@ -714,12 +714,12 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-End XNOR. (* Bool.Law.XNOR *)
+End xnor. (* Bool.Law.xnor *)
 
-Module IMPLIES. (* Bool.Law.IMPLIES *)
+Module implies. (* Bool.Law.implies *)
 
 (* [implies] is [or] with its left side negated. *)
-(* Bool.Law.IMPLIES.specification *)
+(* Bool.Law.implies.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \implies b2 = \not b1 \or b2.
 Proof.
@@ -727,12 +727,12 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-End IMPLIES. (* Bool.Law.IMPLIES *)
+End implies. (* Bool.Law.implies *)
 
-Module NIMPLIES. (* Bool.Law.NIMPLIES *)
+Module nimplies. (* Bool.Law.nimplies *)
 
 (* [nimplies] is [implies] followed by [not]. *)
-(* Bool.Law.NIMPLIES.specification *)
+(* Bool.Law.nimplies.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \nimplies b2 = \not (b1 \implies b2).
 Proof.
@@ -740,7 +740,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-End NIMPLIES. (* Bool.Law.NIMPLIES *)
+End nimplies. (* Bool.Law.nimplies *)
 
 Module equality. (* Bool.Law.equality *)
 
@@ -771,45 +771,45 @@ Export (notations) Bool.
 Instance Bool_and_monoid
   : Monoid (\and) true :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.AND.associativity |} |}
-   ; Monoid.identity       := Bool.Law.AND.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.and.associativity |} |}
+   ; Monoid.identity       := Bool.Law.and.identity |}.
 
 Instance Bool_or_monoid
   : Monoid (\or) false :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.OR.associativity |} |}
-   ; Monoid.identity       := Bool.Law.OR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.or.associativity |} |}
+   ; Monoid.identity       := Bool.Law.or.identity |}.
 
 Instance Bool_xor_monoid
   : Monoid (\xor) false :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.XOR.associativity |} |}
-   ; Monoid.identity       := Bool.Law.XOR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.xor.associativity |} |}
+   ; Monoid.identity       := Bool.Law.xor.identity |}.
 
 Instance Bool_and_commutative
   : Commutative (\and) :=
-  {| Commutative.commutativity := Bool.Law.AND.commutativity |}.
+  {| Commutative.commutativity := Bool.Law.and.commutativity |}.
 
 Instance Bool_or_commutative
   : Commutative (\or) :=
-  {| Commutative.commutativity := Bool.Law.OR.commutativity |}.
+  {| Commutative.commutativity := Bool.Law.or.commutativity |}.
 
 Instance Bool_xor_commutative
   : Commutative (\xor) :=
-  {| Commutative.commutativity := Bool.Law.XOR.commutativity |}.
+  {| Commutative.commutativity := Bool.Law.xor.commutativity |}.
 
 Instance Bool_and_idempotent
   : Idempotent (\and) :=
-  {| Idempotent.idempotence := Bool.Law.AND.idempotence |}.
+  {| Idempotent.idempotence := Bool.Law.and.idempotence |}.
 
 Instance Bool_or_idempotent
   : Idempotent (\or) :=
-  {| Idempotent.idempotence := Bool.Law.OR.idempotence |}.
+  {| Idempotent.idempotence := Bool.Law.or.idempotence |}.
 
 Instance Bool_xor_group
   : Group (\xor) false (fun (b : Bool) . b) :=
   {| Group.monoid  := Bool_xor_monoid
-   ; Group.inverse := Bool.Law.XOR.inverse |}.
+   ; Group.inverse := Bool.Law.xor.inverse |}.
 
 Instance Bool_xor_abelian_group
   : Group.Abelian (\xor) false (fun (b : Bool) . b) :=
@@ -820,7 +820,7 @@ Instance Bool_ring
   : Ring (\xor) false (fun (b : Bool) . b) (\and) true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.AND.distributivity.over.XOR |} |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.and.distributivity.over.xor |} |}.
 
 (* The sum is [or] here, where [Bool_ring] takes [xor]: the two share the
  * product [and].
@@ -831,26 +831,26 @@ Instance Bool_or_and_semiring
       {| Monoid.Abelian.monoid      := Bool_or_monoid
        ; Monoid.Abelian.commutativity := Bool_or_commutative |}
    ; Semi.Ring.monoid         := Bool_and_monoid
-   ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.AND.distributivity.over.OR |}
-   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.AND.annihilativity |} |}.
+   ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.and.distributivity.over.or |}
+   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.and.annihilativity |} |}.
 
 (* [true] is its own inverse; [false], which has none, is sent to itself. *)
 Instance Bool_or_and_semifield
   : Semi.Field (\or) false (\and) true (fun (b : Bool) . b) :=
   {| Semi.Field.semi_ring      := Bool_or_and_semiring
    ; Semi.Field.commutativity := Bool_and_commutative
-   ; Semi.Field.inversion     := Bool.Law.AND.inversion
+   ; Semi.Field.inversion     := Bool.Law.and.inversion
    ; Semi.Field.nontriviality := Bool.Law.distinctness.backward |}.
 
 Instance Bool_or_and_conical_semiring
   : Semi.Ring.Conical (\or) false (\and) true :=
   {| Semi.Ring.Conical.semi_ring   := Bool_or_and_semiring
-   ; Semi.Ring.Conical.conicality := Bool.Law.OR.conicality |}.
+   ; Semi.Ring.Conical.conicality := Bool.Law.or.conicality |}.
 
 Instance Bool_or_and_integral_semiring
   : Semi.Ring.Integral (\or) false (\and) true :=
   {| Semi.Ring.Integral.semi_ring    := Bool_or_and_semiring
-   ; Semi.Ring.Integral.integrality := Bool.Law.AND.integrality |}.
+   ; Semi.Ring.Integral.integrality := Bool.Law.and.integrality |}.
 
 Instance Bool_or_and_idempotent_semiring
   : Semi.Ring.Idempotent (\or) false (\and) true :=
@@ -859,29 +859,29 @@ Instance Bool_or_and_idempotent_semiring
 
 Instance Bool_and_xor_distributive
   : Distributive (\and) (\xor) :=
-  {| Distributive.distributivity := Bool.Law.AND.distributivity.over.XOR |}.
+  {| Distributive.distributivity := Bool.Law.and.distributivity.over.xor |}.
 
 Instance Bool_and_or_distributive
   : Distributive (\and) (\or) :=
-  {| Distributive.distributivity := Bool.Law.AND.distributivity.over.OR |}.
+  {| Distributive.distributivity := Bool.Law.and.distributivity.over.or |}.
 
 (* Unlike the sum of a ring, [or] distributes over [and] too. *)
 Instance Bool_or_and_distributive
   : Distributive (\or) (\and) :=
-  {| Distributive.distributivity := Bool.Law.OR.distributivity.over.AND |}.
+  {| Distributive.distributivity := Bool.Law.or.distributivity.over.and |}.
 
 (* De Morgan: [not] carries [and] and [true] to [or] and [false]. *)
 Instance Bool_not_and_or_homomorphism
   : Monoid.Homomorphism (\and) true (\or) false (\not) :=
   {| Monoid.Homomorphism.semi_group_homomorphism :=
-       {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.AND |}
+       {| Semi.Group.Homomorphism.preservation := Bool.Law.not.De.Morgan.and |}
    ; Monoid.Homomorphism.unitality := Identity.reflexivity false : \not true = false |}.
 
 (* De Morgan: [not] carries [or] and [false] to [and] and [true]. *)
 Instance Bool_not_or_and_homomorphism
   : Monoid.Homomorphism (\or) false (\and) true (\not) :=
   {| Monoid.Homomorphism.semi_group_homomorphism :=
-       {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.OR |}
+       {| Semi.Group.Homomorphism.preservation := Bool.Law.not.De.Morgan.or |}
    ; Monoid.Homomorphism.unitality := Identity.reflexivity true : \not false = true |}.
 
 #[export] Instance Bool_and_or_lattice
@@ -895,8 +895,8 @@ Instance Bool_not_or_and_homomorphism
                 (ab : Bool.LessThanOrEqualTo a b) (bc : Bool.LessThanOrEqualTo b c)
                 (h : a = true) .
                 bc (ab h) |} |}
-  ; Lattice.infimum := Bool.Law.AND.infimum
-  ; Lattice.supremum := Bool.Law.OR.supremum |}.
+  ; Lattice.infimum := Bool.Law.and.infimum
+  ; Lattice.supremum := Bool.Law.or.supremum |}.
 
 (* [false] is below every value, and every value is below [true]. *)
 #[export] Instance Bool_and_or_bounded_lattice
@@ -917,5 +917,5 @@ Instance Bool_not_or_and_homomorphism
   ; Lattice.Distributive.distributivity :=
       fun (a : Bool) (b : Bool) (c : Bool) .
         Identity.Leibniz (fun (d : Bool) . Lattice.Equivalent (a \and (b \or c)) d)
-          (Bool.Law.AND.left.distributivity.over.OR a b c)
+          (Bool.Law.and.left.distributivity.over.or a b c)
           (Lattice.Law.equivalence.reflexivity (a \and (b \or c))) |}.

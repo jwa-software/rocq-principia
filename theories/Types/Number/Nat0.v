@@ -6134,24 +6134,24 @@ Proof.
         quod idem est.
 Qed.
 
-(* Nat0.Law.appending.fuel.AND *)
-Lemma AND
+(* Nat0.Law.appending.fuel.and *)
+Lemma and
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> and.with'.fuel f m n = and.with'.fuel g m n.
 Proof.
   ipso (appending.fuel.every_operation (\and) false).
 Qed.
 
-(* Nat0.Law.appending.fuel.OR *)
-Lemma OR
+(* Nat0.Law.appending.fuel.or *)
+Lemma or
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> or.with'.fuel f m n = or.with'.fuel g m n.
 Proof.
   ipso (appending.fuel.every_operation (\or) true).
 Qed.
 
-(* Nat0.Law.appending.fuel.XOR *)
-Lemma XOR
+(* Nat0.Law.appending.fuel.xor *)
+Lemma xor
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> xor.with'.fuel f m n = xor.with'.fuel g m n.
 Proof.
@@ -6254,8 +6254,8 @@ Qed.
 
 End combination. (* Nat0.Law.appending.distributivity.over.combination *)
 
-(* Nat0.Law.appending.distributivity.over.AND *)
-Theorem AND
+(* Nat0.Law.appending.distributivity.over.and *)
+Theorem and
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b \and c) (m && n) = append.bit b m && append.bit c n.
 Proof.
@@ -6264,8 +6264,8 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.Law.appending.distributivity.over.OR *)
-Theorem OR
+(* Nat0.Law.appending.distributivity.over.or *)
+Theorem or
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b \or c) (m || n) = append.bit b m || append.bit c n.
 Proof.
@@ -6273,8 +6273,8 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.Law.appending.distributivity.over.XOR *)
-Theorem XOR
+(* Nat0.Law.appending.distributivity.over.xor *)
+Theorem xor
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b \xor c) (m ^^ n) = append.bit b m ^^ append.bit c n.
 Proof.
@@ -6485,9 +6485,9 @@ Qed.
 
 Module bitwise. (* Nat0.Law.bitwise *)
 
-Module AND. (* Nat0.Law.bitwise.AND *)
+Module and. (* Nat0.Law.bitwise.and *)
 
-(* Nat0.Law.bitwise.AND.annihilativity *)
+(* Nat0.Law.bitwise.and.annihilativity *)
 Theorem annihilativity
   : forall (n : Nat0), (0 && n = 0) /\ (n && 0 = 0).
 Proof.
@@ -6498,40 +6498,40 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.AND.commutativity *)
+(* Nat0.Law.bitwise.and.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m && n = n && m.
 Proof.
   let proof facto
     := bitwise_commutativity (\and) false bitwise_and_left bitwise_and_right
-        Bool.Law.AND.commutativity.
+        Bool.Law.and.commutativity.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.AND.associativity *)
+(* Nat0.Law.bitwise.and.associativity *)
 Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m && n) && o = m && (n && o).
 Proof.
   let proof facto
     := bitwise_associativity (\and) false bitwise_and_left bitwise_and_right
-        Bool.Law.AND.associativity.
+        Bool.Law.and.associativity.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.AND.idempotence *)
+(* Nat0.Law.bitwise.and.idempotence *)
 Theorem idempotence
   : forall (n : Nat0), n && n = n.
 Proof.
   let proof facto
-    := bitwise_idempotence (\and) false bitwise_and_left Bool.Law.AND.idempotence.
+    := bitwise_idempotence (\and) false bitwise_and_left Bool.Law.and.idempotence.
   ipso facto.
 Qed.
 
-Module remainder. (* Nat0.Law.bitwise.AND.remainder *)
+Module remainder. (* Nat0.Law.bitwise.and.remainder *)
 
 (* The Mersenne number [2^k - 1], whose [k] binary digits are all [1]. *)
-(* Nat0.Law.bitwise.AND.remainder.mersenne *)
+(* Nat0.Law.bitwise.and.remainder.mersenne *)
 (* [Nat -> Nat0] *)
 Local Fixpoint mersenne (k : Nat) : Nat0 :=
   match k with
@@ -6539,7 +6539,7 @@ Local Fixpoint mersenne (k : Nat) : Nat0 :=
   | Nat.Successor k' => append.bit true (mersenne k')
   end.
 
-(* Nat0.Law.bitwise.AND.remainder.succession *)
+(* Nat0.Law.bitwise.and.remainder.succession *)
 Local Lemma succession
   : forall (k : Nat), mersenne k + (+ Nat.One) = + (two ^ k)%n.
 Proof.
@@ -6563,7 +6563,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Nat0.Law.bitwise.AND.remainder.rearrangement *)
+(* Nat0.Law.bitwise.and.remainder.rearrangement *)
 Local Lemma rearrangement
   : forall (a : Nat0) (r : Nat0), (a + a) + (r + r) = (a + r) + (a + r).
 Proof.
@@ -6577,7 +6577,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.Law.bitwise.AND.remainder.appending *)
+(* Nat0.Law.bitwise.and.remainder.appending *)
 Local Lemma appending
   : forall (b : Bool) (a : Nat0) (r : Nat0),
       (a + a) + append.bit b r = append.bit b (a + r).
@@ -6596,7 +6596,7 @@ Proof.
   - ipso (rearrangement &a &r).
 Qed.
 
-(* Nat0.Law.bitwise.AND.remainder.boundedness *)
+(* Nat0.Law.bitwise.and.remainder.boundedness *)
 Local Lemma boundedness
   : forall (b : Bool) (r : Nat0) (d : Nat0), r < d -> append.bit b r < d + d.
 Proof.
@@ -6611,7 +6611,7 @@ Qed.
 (* A bit appended to [h] is appended to its remainder modulo [d], once the
  * divisor is doubled.
  *)
-(* Nat0.Law.bitwise.AND.remainder.doubling *)
+(* Nat0.Law.bitwise.and.remainder.doubling *)
 Local Lemma doubling
   : forall (b : Bool) (h : Nat0) (d : Nat),
       append.bit b h %. (two * d)%n = append.bit b (h %. d).
@@ -6639,7 +6639,7 @@ Proof.
   ipso &r.
 Qed.
 
-(* Nat0.Law.bitwise.AND.remainder.unity *)
+(* Nat0.Law.bitwise.and.remainder.unity *)
 Local Lemma unity : forall (h : Nat0), h %. Nat.One = 0.
 Proof.
   intros h.
@@ -6655,13 +6655,13 @@ Proof.
   ipso &r.
 Qed.
 
-(* Nat0.Law.bitwise.AND.remainder.step *)
+(* Nat0.Law.bitwise.and.remainder.step *)
 Local Lemma step
   : forall (b : Bool) (h : Nat0) (m : Nat0) (d : Nat),
       h && m = h %. d -> append.bit b h && append.bit true m = append.bit b h %. (two * d)%n.
 Proof.
   intros b h m d e.
-  leibniz <- (appending.distributivity.over.AND &b true &h &m),
+  leibniz <- (appending.distributivity.over.and &b true &h &m),
     (doubling &b &h &d), &e in |- *.
   match &b with | | end; quod idem est.
 Qed.
@@ -6669,7 +6669,7 @@ Qed.
 (* [n] with all but its [k] lowest bits cleared is its remainder modulo
  * [2^k].
  *)
-(* Nat0.Law.bitwise.AND.remainder.characterization *)
+(* Nat0.Law.bitwise.and.remainder.characterization *)
 Local Lemma characterization
   : forall (k : Nat) (n : Nat0), n && mersenne k = n %. (two ^ k)%n.
 Proof.
@@ -6685,7 +6685,7 @@ Proof.
     lemma base : halve &n && 0 = halve &n %. Nat.One.
     {
       leibniz (unity (halve &n)) in |- *.
-      match (AND.annihilativity (halve &n)) with | _ z end.
+      match (and.annihilativity (halve &n)) with | _ z end.
       ipso &z.
     }
     ipso (step (test.bit &n 0) (halve &n) 0 Nat.One &base).
@@ -6699,14 +6699,14 @@ Proof.
     ipso (step (test.bit &n 0) (halve &n) (mersenne &k') (two ^ &k')%n (&IH (halve &n))).
 Qed.
 
-End remainder. (* Nat0.Law.bitwise.AND.remainder *)
+End remainder. (* Nat0.Law.bitwise.and.remainder *)
 
 (* A number one below [2^k] has the [k] lowest bits set, so [n] with only
  * those bits kept is its remainder modulo [2^k]: a remainder by a power of
  * two may be computed by [&&], which walks the bits once, in place of a
  * division.
  *)
-(* Nat0.Law.bitwise.AND.remainder *)
+(* Nat0.Law.bitwise.and.remainder *)
 Theorem remainder
   : forall (k : Nat) (m : Nat0) (n : Nat0),
       m + (+ Nat.One) = + (two ^ k)%n -> n && m = n %. (two ^ k)%n.
@@ -6723,7 +6723,7 @@ Qed.
  * first term vanishes, so a remainder by a Mersenne number may be taken of a
  * number about [k] bits shorter.
  *)
-(* Nat0.Law.bitwise.AND.folding *)
+(* Nat0.Law.bitwise.and.folding *)
 Theorem folding
   : forall (k : Nat) (d : Nat) (n : Nat0),
       (+ d) + (+ Nat.One) = + (two ^ k)%n
@@ -6767,11 +6767,11 @@ Proof.
   ipso &v.
 Qed.
 
-End AND. (* Nat0.Law.bitwise.AND *)
+End and. (* Nat0.Law.bitwise.and *)
 
-Module OR. (* Nat0.Law.bitwise.OR *)
+Module or. (* Nat0.Law.bitwise.or *)
 
-(* Nat0.Law.bitwise.OR.identity *)
+(* Nat0.Law.bitwise.or.identity *)
 Theorem identity
   : forall (n : Nat0), (0 || n = n) /\ (n || 0 = n).
 Proof.
@@ -6782,40 +6782,40 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.OR.commutativity *)
+(* Nat0.Law.bitwise.or.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m || n = n || m.
 Proof.
   let proof facto
     := bitwise_commutativity (\or) true bitwise_or_left bitwise_or_right
-        Bool.Law.OR.commutativity.
+        Bool.Law.or.commutativity.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.OR.associativity *)
+(* Nat0.Law.bitwise.or.associativity *)
 Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m || n) || o = m || (n || o).
 Proof.
   let proof facto
     := bitwise_associativity (\or) true bitwise_or_left bitwise_or_right
-        Bool.Law.OR.associativity.
+        Bool.Law.or.associativity.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.OR.idempotence *)
+(* Nat0.Law.bitwise.or.idempotence *)
 Theorem idempotence
   : forall (n : Nat0), n || n = n.
 Proof.
-  let proof facto := bitwise_idempotence (\or) true bitwise_or_left Bool.Law.OR.idempotence.
+  let proof facto := bitwise_idempotence (\or) true bitwise_or_left Bool.Law.or.idempotence.
   ipso facto.
 Qed.
 
-End OR. (* Nat0.Law.bitwise.OR *)
+End or. (* Nat0.Law.bitwise.or *)
 
-Module XOR. (* Nat0.Law.bitwise.XOR *)
+Module xor. (* Nat0.Law.bitwise.xor *)
 
-(* Nat0.Law.bitwise.XOR.identity *)
+(* Nat0.Law.bitwise.xor.identity *)
 Theorem identity
   : forall (n : Nat0), (0 ^^ n = n) /\ (n ^^ 0 = n).
 Proof.
@@ -6826,48 +6826,48 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.XOR.commutativity *)
+(* Nat0.Law.bitwise.xor.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m ^^ n = n ^^ m.
 Proof.
   let proof facto
     := bitwise_commutativity (\xor) true bitwise_xor_left bitwise_xor_right
-        Bool.Law.XOR.commutativity.
+        Bool.Law.xor.commutativity.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.XOR.associativity *)
+(* Nat0.Law.bitwise.xor.associativity *)
 Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m ^^ n) ^^ o = m ^^ (n ^^ o).
 Proof.
   let proof facto
     := bitwise_associativity (\xor) true bitwise_xor_left bitwise_xor_right
-        Bool.Law.XOR.associativity.
+        Bool.Law.xor.associativity.
   ipso facto.
 Qed.
 
-(* Nat0.Law.bitwise.XOR.irreflexivity *)
+(* Nat0.Law.bitwise.xor.irreflexivity *)
 Theorem irreflexivity
   : forall (n : Nat0), n ^^ n = 0.
 Proof.
   let proof facto
-    := bitwise_nilpotence (\xor) true bitwise_xor_left Bool.Law.XOR.irreflexivity.
+    := bitwise_nilpotence (\xor) true bitwise_xor_left Bool.Law.xor.irreflexivity.
   ipso facto.
 Qed.
 
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
- * are [irreflexivity], as in [Bool.Law.XOR.inverse].
+ * are [irreflexivity], as in [Bool.Law.xor.inverse].
  *)
-(* Nat0.Law.bitwise.XOR.inverse *)
+(* Nat0.Law.bitwise.xor.inverse *)
 Theorem inverse
   : forall (n : Nat0), (n ^^ n = 0) /\ (n ^^ n = 0).
 Proof.
   intros n.
-  divide et impera; ipso (XOR.irreflexivity &n).
+  divide et impera; ipso (xor.irreflexivity &n).
 Qed.
 
-End XOR. (* Nat0.Law.bitwise.XOR *)
+End xor. (* Nat0.Law.bitwise.xor *)
 
 End bitwise. (* Nat0.Law.bitwise *)
 

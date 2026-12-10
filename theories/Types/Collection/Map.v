@@ -124,7 +124,7 @@ Proof.
     ex &c quodlibet.
   - intros c t.
     simpl in &c |- *.
-    let proof o := Bool.Law.OR.truth.specification (&p &x) (List.test.any &p &l').
+    let proof o := Bool.Law.or.truth.specification (&p &x) (List.test.any &p &l').
     match &c with | ax | inside end.
     + leibniz &ax in &t.
       ipso (modus aequans &o, (&t \disj _)).
@@ -195,7 +195,7 @@ Proof.
     ex &c quodlibet.
   - intros d c.
     simpl in &d.
-    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
     simpl in &c |- *.
     match &c with | qx | inside end.
@@ -361,7 +361,7 @@ Proof.
     quod idem est.
   - intro d.
     simpl in &d.
-    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
     let proof e
       := any
@@ -382,7 +382,7 @@ Proof.
       leibniz &e in |- *.
       ipso &n.
     }
-    ipso (modus aequans (Bool.Law.AND.truth.specification _ _), (&n' \conj (&IH &d'))).
+    ipso (modus aequans (Bool.Law.and.truth.specification _ _), (&n' \conj (&IH &d'))).
 Qed.
 
 End mapping. (* Map.Law.list.mapping *)
@@ -761,7 +761,7 @@ Proof.
     ex &h quodlibet.
   - intro d.
     simpl in &d.
-    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
     simpl in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
@@ -1139,7 +1139,7 @@ Proof.
     ex &c quodlibet.
   - intros m0 d c r.
     simpl in &d.
-    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
     simpl in &c.
     match &c with | e | c' end.
@@ -2402,7 +2402,7 @@ Theorem reflection
 Proof.
   intros K R D V DV m1 m2.
   simpl equal_to in |- *.
-  let proof a := Bool.Law.AND.truth.specification (test.included &m1 &m2) (test.included &m2 &m1).
+  let proof a := Bool.Law.and.truth.specification (test.included &m1 &m2) (test.included &m2 &m1).
   let proof i12 := inclusion.reflection &m1 &m2.
   let proof i21 := inclusion.reflection &m2 &m1.
   divide et impera.

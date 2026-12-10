@@ -10,7 +10,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **Each type lives in a module of its name.** The type is written by that name, `Bool`, and the constructors stand behind it: `Comparison.Less`, `Kleene3.unknown`.
 - **Only `Bool` gives its constructors bare.** `true` and `false` are `Bool.true` and `Bool.false`. Every other constructor is written with the prefix of its type, so a bare `true` is the one of `Bool`, beside `Kleene3.true`.
 - **`Bool` is written with words, the other types with symbols.** `b1 \and b2` needs no scope. The symbols of `Kleene3` are in scopes of their own, which are not opened: `%k3` and `%k3_strong`.
-- **The laws of a type stand in its file**, in its module `Law`: those of `Bool` in `theories/Types/Base/Bool.v`, such as `Bool.Law.AND.commutativity`. `Search _ inside Bool.Law.` lists them.
+- **The laws of a type stand in its file**, in its module `Law`: those of `Bool` in `theories/Types/Base/Bool.v`, such as `Bool.Law.and.commutativity`. `Search _ inside Bool.Law.` lists them.
 
 `From Principia Require Import Types.Base.All` brings the types and their notations.
 
@@ -37,7 +37,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **The type.** `Bool` has `true` and `false`.
 - **The operations.** `Bool.not`, `Bool.and`, `Bool.or` and `Bool.xor`; their negations `Bool.nand`, `Bool.nor` and `Bool.xnor`; and the implication `Bool.implies` with its negation `Bool.nimplies`. They are written as words in every file, with no scope to open: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor`, `\xnor`, `\implies` and `\nimplies`. Each takes only `Bool`s. `\not` binds tightest, then `\and` and `\nand`, `\xor` and `\xnor`, and `\or` and `\nor`, as `!`, `&&`, `^^` and `||` do for the other types; `\nimplies` and `\implies` come after, and `\implies` groups to the right: `\not true \or false \and true` is `false`, and `a \and b \implies c` is `(a \and b) \implies c`.
 - **Only the words, outside `Bool.v`.** The functions are written by their words everywhere else, and Rocq prints them so. An operation by itself, as an argument, is written in parentheses: `(\and)` is `Bool.and` and `(\not)` is `Bool.not`, as in `Distributive (\and) (\xor)`, `List.summation (\and) true l` or `\map (\not) o`.
-- **The laws are under the gate names**, `Bool.Law.NOT`, `AND`, `OR`, `XOR`, `NAND`, `NOR`, `XNOR`, `IMPLIES` and `NIMPLIES`: `Bool.Law.AND.commutativity`, `Bool.Law.NOT.De.Morgan.AND`, `Bool.Law.NAND.specification`. The names `conjunction`, `disjunction` and the like are kept for the connectives of propositions.
+- **The laws are under the gate names**, `Bool.Law.not`, `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `implies` and `nimplies`: `Bool.Law.and.commutativity`, `Bool.Law.not.De.Morgan.and`, `Bool.Law.nand.specification`. The names `conjunction`, `disjunction` and the like are kept for the connectives of propositions.
 - **As a proposition.** `Assert b`, in `Types.Former.Assert`, reads a `Bool` as the proposition that it is `true`, for the laws that tie a test to its statement.
 - **What it does not say.** That a value may be unknown; that is `Kleene3`.
 
@@ -57,7 +57,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **The type.** `Kleene3` has `Kleene3.true`, `Kleene3.unknown` and `Kleene3.false`. The negation, the conversions and the two orders belong to the type, and their notations stand under `%k3`.
 - **The logics.** The connectives `and`, `or` and `implies` belong to a logic on these values, and there are two. `Kleene3.Strong` is the strong three-valued logic of Kleene, also called K3, and `Kleene3.Weak` is his weak one. `Kleene3.Logic` lists what a logic on these values has, its operations and the laws of both, and Rocq checks each logic against it.
 - **The files.** `theories/Types/Base/Kleene3.v` holds the type, `Kleene3/Logic.v` holds `Kleene3.Logic`, and `Kleene3/Strong.v` and `Kleene3/Weak.v` hold the two logics.
-- **The operations.** `Kleene3.not`, `Kleene3.Strong.and` and `Kleene3.Strong.or`, written `!`, `&&` and `||` under `%k3_strong`, which also holds the orders, so one scope writes a whole formula. Their laws are under the gate names, `Kleene3.Strong.Law.AND.commutativity`, as those of `Bool` are. `!` swaps `true` and `false` and keeps `unknown`. `&&` takes the lesser of its arguments, and `||` the greater:
+- **The operations.** `Kleene3.not`, `Kleene3.Strong.and` and `Kleene3.Strong.or`, written `!`, `&&` and `||` under `%k3_strong`, which also holds the orders, so one scope writes a whole formula. Their laws are under the gate names, `Kleene3.Strong.Law.and.commutativity`, as those of `Bool` are. `!` swaps `true` and `false` and keeps `unknown`. `&&` takes the lesser of its arguments, and `||` the greater:
 
 | `&&` | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
@@ -102,8 +102,8 @@ The two logics give different results only where one argument is `unknown` and t
 
 - **What it keeps.** Every law of `Kleene3.Logic`: associativity, distributivity, De Morgan, etc.
 - **What it loses.** Absorption: `(Kleene3.false && (Kleene3.false || Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
-- **`unknown` decides.** `Kleene3.Weak.Law.AND.annihilativity` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.Law.AND.unknown.specification` that an `&&` is `unknown` exactly when an argument is. `Kleene3.Weak.Law.OR` has the same two laws.
-- **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.AND` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
+- **`unknown` decides.** `Kleene3.Weak.Law.and.annihilativity` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.Law.and.unknown.specification` that an `&&` is `unknown` exactly when an argument is. `Kleene3.Weak.Law.or` has the same two laws.
+- **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.and` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
 
 ### All and any
 

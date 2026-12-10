@@ -1649,7 +1649,7 @@ Proof.
       }
       leibniz &step in |- *.
       let proof i := &IH (&all &b0 &a).
-      let proof both := Bool.Law.AND.truth.specification &b0 (test.member &a &t).
+      let proof both := Bool.Law.and.truth.specification &b0 (test.member &a &t).
       divide et impera.
       + intro h.
         modus aequans &i, &h |- h'.

@@ -229,7 +229,7 @@ The new goal follows from the old goal in three steps, one for each use of a reg
 | 2 | `\not (into (flip s)) = into s` | `flipping (flip s)` |
 | 3 | `\not (\not (into s)) = into s` | `flipping s` |
 
-`into s` stays, because `s` is a variable. A law of `Bool` proves the last goal: `ipso (Bool.Law.NOT.involution (into &s)).`
+`into s` stays, because `s` is a variable. A law of `Bool` proves the last goal: `ipso (Bool.Law.not.involution (into &s)).`
 
 What each step of the registration gives:
 
@@ -307,4 +307,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*

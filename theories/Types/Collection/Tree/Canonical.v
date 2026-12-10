@@ -661,7 +661,7 @@ Proof.
   modus aequans (Tree.Bst.Law.order.reflection (build &l)), (building.order &l &s) |- o.
   modus aequans (Assert.Law.specification _), &o |- o'.
   modus aequans (Comparable.Law.equality.reflection (build &l) (build &l)), (refl (build &l)) |- q.
-  ipso (modus aequans (Bool.Law.AND.truth.specification _ _), (&o' \conj &q)).
+  ipso (modus aequans (Bool.Law.and.truth.specification _ _), (&o' \conj &q)).
 Qed.
 
 (* The height of a canonical tree of [n] elements is at most the base-two

@@ -161,7 +161,7 @@ Definition modulus := 1000000000000000000000000000000000000000000000000000000000
 Definition mersenne := 1111111111111111111111111111111111111111111111111111111111111111%nat0_fast.
 
 (* The remainder taken by keeping the bits of [mersenne]: exactly the
- * remainder modulo 2^64, by [Nat0.Fast.Law.bitwise.AND.remainder], and about
+ * remainder modulo 2^64, by [Nat0.Fast.Law.bitwise.and.remainder], and about
  * twice as fast as the division, which it replaces.
  *)
 (* Hasher.Polynomial.Power.reduce *)
@@ -177,7 +177,7 @@ Theorem specification
   : forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
 Proof.
   intros n.
-  ipso (Nat0.Fast.Law.bitwise.AND.remainder 1000000%nat_fast mersenne &n (Identity.reflexivity _)).
+  ipso (Nat0.Fast.Law.bitwise.and.remainder 1000000%nat_fast mersenne &n (Identity.reflexivity _)).
 Qed.
 
 End reduction. (* Hasher.Polynomial.Power.Law.reduction *)
@@ -204,7 +204,7 @@ Definition radix := 11110100001001000011%nat0_fast.
 Definition modulus := 1111111111111111111111111111111111111111111111111111111111111%nat_fast.
 
 (* The remainder of a number of the bits above the lowest 61 folded onto
- * them: the same remainder, by [Nat0.Fast.Law.bitwise.AND.folding], of a
+ * them: the same remainder, by [Nat0.Fast.Law.bitwise.and.folding], of a
  * number at most a few bits longer than [modulus], so that the division
  * that follows is short.
  *)
@@ -222,7 +222,7 @@ Theorem specification
   : forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
 Proof.
   intros n.
-  let proof f := Nat0.Fast.Law.bitwise.AND.folding 111101%nat_fast modulus &n (Identity.reflexivity _).
+  let proof f := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).
   symm in &f.
   ipso &f.
 Qed.

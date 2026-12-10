@@ -194,18 +194,18 @@ Notation "v1 [= v2" := (InformationLessThanOrEqualTo v1 v2) (only parsing)
 
 Module Law. (* Kleene3.Law *)
 
-Module NOT. (* Kleene3.Law.NOT *)
+Module not. (* Kleene3.Law.not *)
 
-(* Kleene3.Law.NOT.involution *)
+(* Kleene3.Law.not.involution *)
 Theorem involution : forall (v : Kleene3), ! ! v = v.
 Proof.
   intros v.
   match v with | true | unknown | false end; quod idem est.
 Qed.
 
-Module truth. (* Kleene3.Law.NOT.truth *)
+Module truth. (* Kleene3.Law.not.truth *)
 
-(* Kleene3.Law.NOT.truth.specification *)
+(* Kleene3.Law.not.truth.specification *)
 Theorem specification : forall (v : Kleene3), ! v = true <-> v = false.
 Proof.
   intros v.
@@ -213,11 +213,11 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End truth. (* Kleene3.Law.NOT.truth *)
+End truth. (* Kleene3.Law.not.truth *)
 
-Module falsity. (* Kleene3.Law.NOT.falsity *)
+Module falsity. (* Kleene3.Law.not.falsity *)
 
-(* Kleene3.Law.NOT.falsity.specification *)
+(* Kleene3.Law.not.falsity.specification *)
 Theorem specification : forall (v : Kleene3), ! v = false <-> v = true.
 Proof.
   intros v.
@@ -225,11 +225,11 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End falsity. (* Kleene3.Law.NOT.falsity *)
+End falsity. (* Kleene3.Law.not.falsity *)
 
-Module unknown. (* Kleene3.Law.NOT.unknown *)
+Module unknown. (* Kleene3.Law.not.unknown *)
 
-(* Kleene3.Law.NOT.unknown.specification *)
+(* Kleene3.Law.not.unknown.specification *)
 Theorem specification : forall (v : Kleene3), ! v = unknown <-> v = unknown.
 Proof.
   intros v.
@@ -237,9 +237,9 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End unknown. (* Kleene3.Law.NOT.unknown *)
+End unknown. (* Kleene3.Law.not.unknown *)
 
-End NOT. (* Kleene3.Law.NOT *)
+End not. (* Kleene3.Law.not *)
 
 Module conversion. (* Kleene3.Law.conversion *)
 
@@ -260,8 +260,8 @@ Proof.
   match b with | true | false end; ex &e quodlibet.
 Qed.
 
-(* Kleene3.Law.conversion.NOT *)
-Theorem NOT : forall (b : Bool), convert.from.bool (\not b) = ! convert.from.bool b.
+(* Kleene3.Law.conversion.not *)
+Theorem not : forall (b : Bool), convert.from.bool (\not b) = ! convert.from.bool b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -360,8 +360,8 @@ Proof.
   match &b with | true | false end; quod idem est.
 Qed.
 
-(* Kleene3.Law.testing.truth.NOT *)
-Theorem NOT : forall (v : Kleene3), test.true (! v) = \not (test.not.false v).
+(* Kleene3.Law.testing.truth.not *)
+Theorem not : forall (v : Kleene3), test.true (! v) = \not (test.not.false v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -386,8 +386,8 @@ Proof.
   match &b with | true | false end; quod idem est.
 Qed.
 
-(* Kleene3.Law.testing.falsity.NOT *)
-Theorem NOT : forall (v : Kleene3), test.not.false (! v) = \not (test.true v).
+(* Kleene3.Law.testing.falsity.not *)
+Theorem not : forall (v : Kleene3), test.not.false (! v) = \not (test.true v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -570,8 +570,8 @@ Qed.
 
 Module monotonicity. (* Kleene3.Law.information.monotonicity *)
 
-(* Kleene3.Law.information.monotonicity.NOT *)
-Theorem NOT : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
+(* Kleene3.Law.information.monotonicity.not *)
+Theorem not : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
 Proof.
   intros v1 v2 h.
   simpl (_ [= _) in &h |- *.

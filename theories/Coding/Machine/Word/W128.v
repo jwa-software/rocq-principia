@@ -887,8 +887,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W128.Width.Law.conversion.bytes.NOT *)
-Theorem NOT
+(* Word.W128.Width.Law.conversion.bytes.not *)
+Theorem not
   : forall (e : Endian) (x : T),
       convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 Proof.
@@ -897,8 +897,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W128.Width.Law.conversion.bytes.AND *)
-Theorem AND
+(* Word.W128.Width.Law.conversion.bytes.and *)
+Theorem and
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
@@ -909,8 +909,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W128.Width.Law.conversion.bytes.OR *)
-Theorem OR
+(* Word.W128.Width.Law.conversion.bytes.or *)
+Theorem or
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
@@ -921,8 +921,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W128.Width.Law.conversion.bytes.XOR *)
-Theorem XOR
+(* Word.W128.Width.Law.conversion.bytes.xor *)
+Theorem xor
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
@@ -1619,45 +1619,45 @@ Bind Scope principia_w128_scope with Word.W128.
 Instance W128_and_monoid
   : Monoid Word.W128.and (Word.W128.not Word.W128.Zero) :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.AND.associativity |} |}
-   ; Monoid.identity := Word.W128.Law.AND.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.and.associativity |} |}
+   ; Monoid.identity := Word.W128.Law.and.identity |}.
 
 Instance W128_or_monoid
   : Monoid Word.W128.or Word.W128.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.OR.associativity |} |}
-   ; Monoid.identity := Word.W128.Law.OR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.or.associativity |} |}
+   ; Monoid.identity := Word.W128.Law.or.identity |}.
 
 Instance W128_xor_monoid
   : Monoid Word.W128.xor Word.W128.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.XOR.associativity |} |}
-   ; Monoid.identity := Word.W128.Law.XOR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.xor.associativity |} |}
+   ; Monoid.identity := Word.W128.Law.xor.identity |}.
 
 Instance W128_and_commutative
   : Commutative Word.W128.and :=
-  {| Commutative.commutativity := Word.W128.Law.AND.commutativity |}.
+  {| Commutative.commutativity := Word.W128.Law.and.commutativity |}.
 
 Instance W128_or_commutative
   : Commutative Word.W128.or :=
-  {| Commutative.commutativity := Word.W128.Law.OR.commutativity |}.
+  {| Commutative.commutativity := Word.W128.Law.or.commutativity |}.
 
 Instance W128_xor_commutative
   : Commutative Word.W128.xor :=
-  {| Commutative.commutativity := Word.W128.Law.XOR.commutativity |}.
+  {| Commutative.commutativity := Word.W128.Law.xor.commutativity |}.
 
 Instance W128_and_idempotent
   : Idempotent Word.W128.and :=
-  {| Idempotent.idempotence := Word.W128.Law.AND.idempotence |}.
+  {| Idempotent.idempotence := Word.W128.Law.and.idempotence |}.
 
 Instance W128_or_idempotent
   : Idempotent Word.W128.or :=
-  {| Idempotent.idempotence := Word.W128.Law.OR.idempotence |}.
+  {| Idempotent.idempotence := Word.W128.Law.or.idempotence |}.
 
 Instance W128_xor_group
   : Group Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x) :=
   {| Group.monoid := W128_xor_monoid
-   ; Group.inverse := Word.W128.Law.XOR.inverse |}.
+   ; Group.inverse := Word.W128.Law.xor.inverse |}.
 
 Instance W128_xor_abelian_group
   : Group.Abelian Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x) :=
@@ -1670,4 +1670,4 @@ Instance W128_ring
       Word.W128.and (Word.W128.not Word.W128.Zero) :=
   {| Ring.abelian_group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Word.W128.Law.AND.distributivity.over.XOR |} |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W128.Law.and.distributivity.over.xor |} |}.
