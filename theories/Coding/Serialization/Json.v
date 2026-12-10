@@ -1548,8 +1548,8 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-(* The scan of the members answers what [Map.Sorted.find] answers in the map
- * the members make. [Map.Sorted.convert.from.list] folds the members into a
+(* The scan of the members answers what [Map.Avl.find] answers in the map
+ * the members make. [Map.Avl.convert.from.list] folds the members into a
  * map from the left, so the proof runs over a map [m0] that stands for the
  * members already inserted.
  *)
@@ -1557,18 +1557,18 @@ Qed.
 Theorem projection
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
       member name (Json.Object l)
-      = Map.Sorted.find name (Map.Sorted.convert.from.list l).
+      = Map.Avl.find name (Map.Avl.convert.from.list l).
 Proof.
   intros name l.
   let ins
-    := fun (m : Map.Sorted Utf8.String Json) (p : Utf8.String \Product Json) .
-        Map.Sorted.insert (\pi_1 p) (\pi_2 p) m.
+    := fun (m : Map.Avl Utf8.String Json) (p : Utf8.String \Product Json) .
+        Map.Avl.insert (\pi_1 p) (\pi_2 p) m.
   lemma general
-    : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Sorted Utf8.String Json),
-        Map.Sorted.find &name (List.fold.left &ins m0 k)
+    : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Avl Utf8.String Json),
+        Map.Avl.find &name (List.fold.left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
-          | None   => Map.Sorted.find &name m0
+          | None   => Map.Avl.find &name m0
           end.
   {
     intro k.
@@ -1610,20 +1610,20 @@ Proof.
             := modus aequans
                 (Setoid.Decidable.reflection &name (\pi_1 &p)), &q.
           leibniz &q' in |- *.
-          ipso (Map.Sorted.Law.insertion.retrieval (\pi_1 &p) (\pi_2 &p) &m0).
+          ipso (Map.Avl.Law.insertion.retrieval (\pi_1 &p) (\pi_2 &p) &m0).
         * let proof ne
             := modus aequans
                 (Setoid.Decidable.Law.equality.refutation &name (\pi_1 &p)), &q.
           ipso
-            (Map.Sorted.Law.insertion.independence
+            (Map.Avl.Law.insertion.independence
               &name (\pi_1 &p) (\pi_2 &p) &m0 &ne).
       + quod idem est.
   }
-  simpl Map.Sorted.convert.from.list in |- *.
+  simpl Map.Avl.convert.from.list in |- *.
   let &ins in |- *.
   leibniz
-    (&general &l (Map.Sorted.empty : Map.Sorted Utf8.String Json)),
-    (Map.Sorted.Law.emptiness Json &name)
+    (&general &l (Map.Avl.empty : Map.Avl Utf8.String Json)),
+    (Map.Avl.Law.emptiness Json &name)
     in |- *.
   match (member &name (Json.Object &l)) with | | v end.
   - quod idem est.
@@ -1637,7 +1637,7 @@ Theorem retrieval
 Proof.
   intros name l v.
   leibniz (member.projection &name (List.append &l (&name \product &v))) in |- *.
-  ipso (Map.Sorted.Law.conversion.list.retrieval &l &name &v).
+  ipso (Map.Avl.Law.conversion.list.retrieval &l &name &v).
 Qed.
 
 (* Json.Law.member.independence *)
@@ -1649,7 +1649,7 @@ Theorem independence
 Proof.
   intros name l p ne.
   leibniz (member.projection &name (List.append &l &p)), (member.projection &name &l) in |- *.
-  ipso (Map.Sorted.Law.conversion.list.independence &l &p &name &ne).
+  ipso (Map.Avl.Law.conversion.list.independence &l &p &name &ne).
 Qed.
 
 End member. (* Json.Law.member *)

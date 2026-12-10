@@ -2,5 +2,5 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From Principia Require Export Types.Collection.Map.Sorted.
-From Principia Require Export Types.Collection.Map.Sorted.Annotated.
+From Principia Require Export Types.Collection.Map.Avl.
+From Principia Require Export Types.Collection.Map.Avl.Annotated.

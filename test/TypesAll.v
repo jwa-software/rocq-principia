@@ -1177,13 +1177,13 @@ Example types_all_delivers_support_indicator_complementarity
 (* The support of the sum is the sum of the supports: [Support.test] is a
  * homomorphism, and [mapping.homomorphism] carries it through [sum].
  *)
-Example types_all_delivers_map_sorted_annotated_mapping_homomorphism
+Example types_all_delivers_map_avl_annotated_mapping_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
-    forall (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum (\or) false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
-      = Support.test Nat0.Zero (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
-  := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0 Nat0) .
-      Map.Sorted.Annotated.Law.mapping.homomorphism (Support.test Nat0.Zero) m (Support.Law.testing.homomorphism n).
+    forall (m : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum (\or) false (Map.Avl.Annotated.map (Support.test Nat0.Zero) m)
+      = Support.test Nat0.Zero (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m)
+  := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Avl Nat0 Nat0) .
+      Map.Avl.Annotated.Law.mapping.homomorphism (Support.test Nat0.Zero) m (Support.Law.testing.homomorphism n).
 
 Example types_all_delivers_group
   : forall (x : Integer),
@@ -1678,23 +1678,26 @@ Example types_all_delivers_menge_ordered_comparable
       (a : Menge.Ordered A) (b : Menge.Ordered A) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
-Example types_all_delivers_map_sorted_comparable
+(* A map's [==] decides [Map.Avl.Equivalent], not [=]: two trees of one
+ * mapping are two values.
+ *)
+Example types_all_delivers_map_avl_setoid_decidable
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
       (CV : Comparable V)
-      (a : Map.Sorted K V) (b : Map.Sorted K V),
-      ((a == b) = true <-> a = b)
-      /\ ((a == b) = false <-> ~ (a = b))
+      (a : Map.Avl K V) (b : Map.Avl K V),
+      ((a == b) = true <-> Map.Avl.Equivalent a b)
+      /\ ((a == b) = false <-> ~ (Map.Avl.Equivalent a b))
   := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
       (CV : Comparable V)
-      (a : Map.Sorted K V) (b : Map.Sorted K V) .
+      (a : Map.Avl K V) (b : Map.Avl K V) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
-Example types_all_computes_map_sorted_equal
-  : ((Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false Map.Sorted.empty)) ==
-      (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false Map.Sorted.empty)))
+Example types_all_computes_map_avl_equal
+  : ((Map.Avl.insert 2%n0 true (Map.Avl.insert 1%n0 false Map.Avl.empty)) ==
+      (Map.Avl.insert 2%n0 true (Map.Avl.insert 1%n0 false Map.Avl.empty)))
     = true
-    /\ ((Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false Map.Sorted.empty)) ==
-        (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 false Map.Sorted.empty)))
+    /\ ((Map.Avl.insert 2%n0 true (Map.Avl.insert 1%n0 false Map.Avl.empty)) ==
+        (Map.Avl.insert 2%n0 false (Map.Avl.insert 1%n0 false Map.Avl.empty)))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -1815,10 +1818,10 @@ Example types_all_delivers_numeral_fractional_comparable
   := fun (a : Literal.Fractional) (b : Literal.Fractional) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
-Example types_all_delivers_map_sorted_annotated_coincident_equivalence
-  : forall (zero : Nat0) (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
-  := fun (zero : Nat0) (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0) .
+Example types_all_delivers_map_avl_annotated_coincident_equivalence
+  : forall (zero : Nat0) (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.Coincident zero m1 m2 -> Map.Avl.Annotated.Coincident zero m2 m1
+  := fun (zero : Nat0) (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0) .
       Symmetric.symmetry m1 m2.
 
 Example types_all_computes_extended_compare_negative_infinity

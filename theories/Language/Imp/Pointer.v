@@ -159,16 +159,16 @@ Inductive T : Pointer -> Imp.State -> Memory.Heap -> Outcome -> Prop :=
               (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h)
   | lookup
       : forall (x : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-          Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+          Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
           -> T (Imp.Pointer.Lookup x e) s h
               (Imp.Pointer.Outcome.Normal (Assignment.McCarthy.store s [x := v]%assignment) h)
   | mutation
       : forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
           (v : Integer),
-          Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+          Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
           -> T (Imp.Pointer.Mutation e e') s h
               (Imp.Pointer.Outcome.Normal s
-                (Map.Sorted.insert
+                (Map.Avl.insert
                   (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
   | allocation
       : forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
@@ -184,13 +184,13 @@ Inductive T : Pointer -> Imp.State -> Memory.Heap -> Outcome -> Prop :=
                     (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))))
   | deallocation
       : forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-          Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+          Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
           -> T (Imp.Pointer.Deallocation e) s h
               (Imp.Pointer.Outcome.Normal s
-                (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h))
+                (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h))
   | fault
       : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
-          Imp.Pointer.address c s = Some a -> Map.Sorted.find a h = None
+          Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
           -> T c s h Imp.Pointer.Outcome.Fault
   | sequence
       : forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
@@ -232,15 +232,15 @@ Definition induction
           (Imp.Pointer.Outcome.Normal
             (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h)) ->
       (forall (x : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> P (Imp.Pointer.Lookup x e) s h
             (Imp.Pointer.Outcome.Normal (Assignment.McCarthy.store s [x := v]%assignment) h)) ->
       (forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
           (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
-              (Map.Sorted.insert
+              (Map.Avl.insert
                 (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))) ->
       (forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
           (a : Integer),
@@ -255,12 +255,12 @@ Definition induction
                   (\map
                     (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))))) ->
       (forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> P (Imp.Pointer.Deallocation e) s h
             (Imp.Pointer.Outcome.Normal s
-              (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h))) ->
+              (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h))) ->
       (forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
-        Imp.Pointer.address c s = Some a -> Map.Sorted.find a h = None
+        Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
         -> P c s h Imp.Pointer.Outcome.Fault) ->
       (forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
           (k : Memory.Heap) (o : Outcome),
@@ -295,17 +295,17 @@ Definition induction
             (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h))
       (at_lookup
         : forall (x : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-            Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+            Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
             -> P (Imp.Pointer.Lookup x e) s h
                 (Imp.Pointer.Outcome.Normal
                   (Assignment.McCarthy.store s [x := v]%assignment) h))
       (at_mutation
         : forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
             (v : Integer),
-            Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+            Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
             -> P (Imp.Pointer.Mutation e e') s h
                 (Imp.Pointer.Outcome.Normal s
-                  (Map.Sorted.insert
+                  (Map.Avl.insert
                     (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h)))
       (at_allocation
         : forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
@@ -322,12 +322,12 @@ Definition induction
                         (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))))
       (at_deallocation
         : forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-            Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+            Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
             -> P (Imp.Pointer.Deallocation e) s h
                 (Imp.Pointer.Outcome.Normal s
-                  (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h)))
+                  (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h)))
       (at_fault : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
-        Imp.Pointer.address c s = Some a -> Map.Sorted.find a h = None
+        Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
         -> P c s h Imp.Pointer.Outcome.Fault)
       (at_sequence
         : forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
@@ -391,13 +391,13 @@ Module Law1. (* Imp.Pointer.Law *)
 (* Imp.Pointer.Law.union_absence *)
 Local Lemma union_absence
   : forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer),
-      Map.Sorted.Equivalent h (Memory.Heap.union h1 h0) -> Map.Sorted.find a h = None
-      -> Map.Sorted.find a h1 = None /\ Map.Sorted.find a h0 = None.
+      Map.Avl.Equivalent h (Memory.Heap.union h1 h0) -> Map.Avl.find a h = None
+      -> Map.Avl.find a h1 = None /\ Map.Avl.find a h0 = None.
 Proof.
   intros h h1 h0 a e n.
   let proof m := &e &a.
   leibniz &n, (Memory.Heap.Law.union.retrieval &h1 &h0 &a) in &m.
-  match (Map.Sorted.find &a &h1) with | | v1 end; match (Map.Sorted.find &a &h0) with | | v0 end;
+  match (Map.Avl.find &a &h1) with | | v1 end; match (Map.Avl.find &a &h0) with | | v0 end;
     try [ipso ((Identity.reflexivity None) \conj (Identity.reflexivity None))
         | quod est absurdum].
 Qed.
@@ -408,30 +408,30 @@ Qed.
 (* Imp.Pointer.Law.union_presence *)
 Local Lemma union_presence
   : forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer) (v : Integer),
-      Map.Sorted.Equivalent h (Memory.Heap.union h1 h0) -> Map.Sorted.find a h1 = Some v
-      -> Map.Sorted.find a h = Some v.
+      Map.Avl.Equivalent h (Memory.Heap.union h1 h0) -> Map.Avl.find a h1 = Some v
+      -> Map.Avl.find a h = Some v.
 Proof.
   intros h h1 h0 a v e f.
   let proof m := &e &a.
   leibniz (Memory.Heap.Law.union.retrieval &h1 &h0 &a), &f in &m.
-  match (Map.Sorted.find &a &h0) with | | w end; ipso &m.
+  match (Map.Avl.find &a &h0) with | | w end; ipso &m.
 Qed.
 
 (* The union of equivalent heaps is equivalent. *)
 (* Imp.Pointer.Law.union_congruence *)
 Local Lemma union_congruence
   : forall (h : Memory.Heap) (h' : Memory.Heap) (k : Memory.Heap) (k' : Memory.Heap),
-      Map.Sorted.Equivalent h h' -> Map.Sorted.Equivalent k k'
-      -> Map.Sorted.Equivalent (Memory.Heap.union h k) (Memory.Heap.union h' k').
+      Map.Avl.Equivalent h h' -> Map.Avl.Equivalent k k'
+      -> Map.Avl.Equivalent (Memory.Heap.union h k) (Memory.Heap.union h' k').
 Proof.
   intros h h' k k' e f.
-  simpl Map.Sorted.Equivalent in |- *.
+  simpl Map.Avl.Equivalent in |- *.
   intro a.
-  euclid Map.Sorted.find &a (Memory.Heap.union &h &k)
+  euclid Map.Avl.find &a (Memory.Heap.union &h &k)
     = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
-        (Map.Sorted.find &a &h') (Map.Sorted.find &a &k')
+        (Map.Avl.find &a &h') (Map.Avl.find &a &k')
       per Memory.Heap.Law.union.retrieval &h &k &a, &e &a, &f &a
-    = Map.Sorted.find &a (Memory.Heap.union &h' &k')
+    = Map.Avl.find &a (Memory.Heap.union &h' &k')
       per Memory.Heap.Law.union.retrieval &h' &k' &a.
 Qed.
 
@@ -439,7 +439,7 @@ Qed.
 (* Imp.Pointer.Law.disjointness_congruence *)
 Local Lemma disjointness_congruence
   : forall (h : Memory.Heap) (h' : Memory.Heap) (k : Memory.Heap),
-      Map.Sorted.Equivalent h h' -> Memory.Heap.Disjoint h k -> Memory.Heap.Disjoint h' k.
+      Map.Avl.Equivalent h h' -> Memory.Heap.Disjoint h k -> Memory.Heap.Disjoint h' k.
 Proof.
   intros h h' k e d.
   simpl Memory.Heap.Disjoint in &d |- *.
@@ -464,7 +464,7 @@ Proof.
       match (&d &a) with | n | n end.
       * let proof both
           := union_absence (Memory.Heap.union &h1 &h2) &h1 &h2 &a
-              (Map.Sorted.Law.equivalence.reflexivity _) &n.
+              (Map.Avl.Law.equivalence.reflexivity _) &n.
         match &both with | n1 n2 end.
         disj &n1, _.
       * disj _, &n.
@@ -472,7 +472,7 @@ Proof.
       match (&d &a) with | n | n end.
       * let proof both
           := union_absence (Memory.Heap.union &h1 &h2) &h1 &h2 &a
-              (Map.Sorted.Law.equivalence.reflexivity _) &n.
+              (Map.Avl.Law.equivalence.reflexivity _) &n.
         match &both with | n1 n2 end.
         disj &n2, _.
       * disj _, &n.
@@ -494,14 +494,14 @@ Qed.
 Local Lemma union_insertion
   : forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer) (v : Integer)
       (w : Integer),
-      Memory.Heap.Disjoint h1 h0 -> Map.Sorted.Equivalent h (Memory.Heap.union h1 h0)
-      -> Map.Sorted.find a h1 = Some w
-      -> Memory.Heap.Disjoint (Map.Sorted.insert a v h1) h0
-        /\ Map.Sorted.Equivalent
-            (Map.Sorted.insert a v h) (Memory.Heap.union (Map.Sorted.insert a v h1) h0).
+      Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
+      -> Map.Avl.find a h1 = Some w
+      -> Memory.Heap.Disjoint (Map.Avl.insert a v h1) h0
+        /\ Map.Avl.Equivalent
+            (Map.Avl.insert a v h) (Memory.Heap.union (Map.Avl.insert a v h1) h0).
 Proof.
   intros h h1 h0 a v w d e f.
-  lemma n : Map.Sorted.find &a &h0 = None.
+  lemma n : Map.Avl.find &a &h0 = None.
   {
     match (&d &a) with | n1 | n0 end.
     - leibniz &f in &n1.
@@ -520,32 +520,32 @@ Proof.
     + let proof q
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      leibniz (Map.Sorted.Law.insertion.independence &b &a &v &h1 &q) in |- *.
+      leibniz (Map.Avl.Law.insertion.independence &b &a &v &h1 &q) in |- *.
       ipso (&d &b).
-  - simpl Map.Sorted.Equivalent in |- *.
+  - simpl Map.Avl.Equivalent in |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Setoid.Decidable.reflection &b &a), &t.
       leibniz &q in |- *.
-      let proof l := Map.Sorted.Law.insertion.retrieval &a &v &h.
+      let proof l := Map.Avl.Law.insertion.retrieval &a &v &h.
       let proof r
-        := union_presence (Memory.Heap.union (Map.Sorted.insert &a &v &h1) &h0)
-            (Map.Sorted.insert &a &v &h1) &h0 &a &v
-            (Map.Sorted.Law.equivalence.reflexivity _) (Map.Sorted.Law.insertion.retrieval &a &v &h1).
+        := union_presence (Memory.Heap.union (Map.Avl.insert &a &v &h1) &h0)
+            (Map.Avl.insert &a &v &h1) &h0 &a &v
+            (Map.Avl.Law.equivalence.reflexivity _) (Map.Avl.Law.insertion.retrieval &a &v &h1).
       ipso (trans &l, (symm &r)).
     + let proof q
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      euclid Map.Sorted.find &b (Map.Sorted.insert &a &v &h)
+      euclid Map.Avl.find &b (Map.Avl.insert &a &v &h)
         = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
-            (Map.Sorted.find &b &h1) (Map.Sorted.find &b &h0)
-          per Map.Sorted.Law.insertion.independence &b &a &v &h &q, &e &b,
+            (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
+          per Map.Avl.Law.insertion.independence &b &a &v &h &q, &e &b,
               Memory.Heap.Law.union.retrieval &h1 &h0 &b
-        = Map.Sorted.find &b (Memory.Heap.union (Map.Sorted.insert &a &v &h1) &h0)
-          per Map.Sorted.Law.insertion.independence &b &a &v &h1 &q,
-              Memory.Heap.Law.union.retrieval (Map.Sorted.insert &a &v &h1) &h0 &b.
+        = Map.Avl.find &b (Memory.Heap.union (Map.Avl.insert &a &v &h1) &h0)
+          per Map.Avl.Law.insertion.independence &b &a &v &h1 &q,
+              Memory.Heap.Law.union.retrieval (Map.Avl.insert &a &v &h1) &h0 &b.
 Qed.
 
 (* Freeing a cell of [h1] in [h], equivalent to [union h1 h0], frees it in
@@ -554,14 +554,14 @@ Qed.
 (* Imp.Pointer.Law.union_removal *)
 Local Lemma union_removal
   : forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer) (w : Integer),
-      Memory.Heap.Disjoint h1 h0 -> Map.Sorted.Equivalent h (Memory.Heap.union h1 h0)
-      -> Map.Sorted.find a h1 = Some w
-      -> Memory.Heap.Disjoint (Map.Sorted.remove a h1) h0
-        /\ Map.Sorted.Equivalent
-            (Map.Sorted.remove a h) (Memory.Heap.union (Map.Sorted.remove a h1) h0).
+      Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
+      -> Map.Avl.find a h1 = Some w
+      -> Memory.Heap.Disjoint (Map.Avl.remove a h1) h0
+        /\ Map.Avl.Equivalent
+            (Map.Avl.remove a h) (Memory.Heap.union (Map.Avl.remove a h1) h0).
 Proof.
   intros h h1 h0 a w d e f.
-  lemma n : Map.Sorted.find &a &h0 = None.
+  lemma n : Map.Avl.find &a &h0 = None.
   {
     match (&d &a) with | n1 | n0 end.
     - leibniz &f in &n1.
@@ -580,29 +580,29 @@ Proof.
     + let proof q
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      leibniz (Map.Sorted.Law.removal.independence &b &a &h1 &q) in |- *.
+      leibniz (Map.Avl.Law.removal.independence &b &a &h1 &q) in |- *.
       ipso (&d &b).
-  - simpl Map.Sorted.Equivalent in |- *.
+  - simpl Map.Avl.Equivalent in |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Setoid.Decidable.reflection &b &a), &t.
-      leibniz &q, (Map.Sorted.Law.removal.absence &a &h) in |- *.
-      let proof m := Memory.Heap.Law.union.retrieval (Map.Sorted.remove &a &h1) &h0 &a.
-      leibniz (Map.Sorted.Law.removal.absence &a &h1), &n in &m.
+      leibniz &q, (Map.Avl.Law.removal.absence &a &h) in |- *.
+      let proof m := Memory.Heap.Law.union.retrieval (Map.Avl.remove &a &h1) &h0 &a.
+      leibniz (Map.Avl.Law.removal.absence &a &h1), &n in &m.
       ipso (symm &m).
     + let proof q
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      euclid Map.Sorted.find &b (Map.Sorted.remove &a &h)
+      euclid Map.Avl.find &b (Map.Avl.remove &a &h)
         = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
-            (Map.Sorted.find &b &h1) (Map.Sorted.find &b &h0)
-          per Map.Sorted.Law.removal.independence &b &a &h &q, &e &b,
+            (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
+          per Map.Avl.Law.removal.independence &b &a &h &q, &e &b,
               Memory.Heap.Law.union.retrieval &h1 &h0 &b
-        = Map.Sorted.find &b (Memory.Heap.union (Map.Sorted.remove &a &h1) &h0)
-          per Map.Sorted.Law.removal.independence &b &a &h1 &q,
-              Memory.Heap.Law.union.retrieval (Map.Sorted.remove &a &h1) &h0 &b.
+        = Map.Avl.find &b (Memory.Heap.union (Map.Avl.remove &a &h1) &h0)
+          per Map.Avl.Law.removal.independence &b &a &h1 &q,
+              Memory.Heap.Law.union.retrieval (Map.Avl.remove &a &h1) &h0 &b.
 Qed.
 
 (* Cells [k] added to [h], equivalent to [union h1 h0], can be added to [h1]
@@ -611,11 +611,11 @@ Qed.
 (* Imp.Pointer.Law.union_allocation *)
 Local Lemma union_allocation
   : forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (k : Memory.Heap),
-      Memory.Heap.Disjoint h1 h0 -> Map.Sorted.Equivalent h (Memory.Heap.union h1 h0)
+      Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
       -> Memory.Heap.Disjoint h k
       -> Memory.Heap.Disjoint h1 k
         /\ Memory.Heap.Disjoint (Memory.Heap.union h1 k) h0
-        /\ Map.Sorted.Equivalent
+        /\ Map.Avl.Equivalent
             (Memory.Heap.union h k) (Memory.Heap.union (Memory.Heap.union h1 k) h0).
 Proof.
   intros h h1 h0 k d e g.
@@ -627,19 +627,19 @@ Proof.
         (&d \conj (Memory.Heap.Law.disjointness.symmetry &h0 &k &g0)).
   let proof e1
     := union_congruence &h (Memory.Heap.union &h1 &h0) &k &k
-        &e (Map.Sorted.Law.equivalence.reflexivity &k).
+        &e (Map.Avl.Law.equivalence.reflexivity &k).
   let proof e2
-    := Map.Sorted.Law.equivalence.transitivity _ _ _
+    := Map.Avl.Law.equivalence.transitivity _ _ _
         &e1 (Memory.Heap.Law.union.associativity &h1 &h0 &k).
   let proof e3
-    := Map.Sorted.Law.equivalence.transitivity _ _ _
+    := Map.Avl.Law.equivalence.transitivity _ _ _
         &e2
         (union_congruence &h1 &h1 (Memory.Heap.union &h0 &k) (Memory.Heap.union &k &h0)
-          (Map.Sorted.Law.equivalence.reflexivity &h1) (Memory.Heap.Law.union.commutativity &h0 &k &g0)).
+          (Map.Avl.Law.equivalence.reflexivity &h1) (Memory.Heap.Law.union.commutativity &h0 &k &g0)).
   let proof e4
-    := Map.Sorted.Law.equivalence.transitivity _ _ _
+    := Map.Avl.Law.equivalence.transitivity _ _ _
         &e3
-        (Map.Sorted.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity &h1 &k &h0)).
+        (Map.Avl.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity &h1 &k &h0)).
   ipso (&g1 \conj (&d' \conj &e4)).
 Qed.
 
@@ -647,11 +647,11 @@ Qed.
 (* Imp.Pointer.Law.points_to_retrieval *)
 Local Lemma points_to_retrieval
   : forall (h : Memory.Heap) (a : Integer) (v : Integer),
-      Map.Sorted.Equivalent h (Map.Sorted.insert a v Memory.Heap.empty)
-      -> Map.Sorted.find a h = Some v.
+      Map.Avl.Equivalent h (Map.Avl.insert a v Memory.Heap.empty)
+      -> Map.Avl.find a h = Some v.
 Proof.
   intros h a v e.
-  ipso (trans (&e &a), (Map.Sorted.Law.insertion.retrieval &a &v Memory.Heap.empty)).
+  ipso (trans (&e &a), (Map.Avl.Law.insertion.retrieval &a &v Memory.Heap.empty)).
 Qed.
 
 (* Writing [w] at [a] in a heap equivalent to [m] with [v] at [a] gives [m]
@@ -660,52 +660,52 @@ Qed.
 (* Imp.Pointer.Law.insertion_overwriting *)
 Local Lemma insertion_overwriting
   : forall (h : Memory.Heap) (m : Memory.Heap) (a : Integer) (v : Integer) (w : Integer),
-      Map.Sorted.Equivalent h (Map.Sorted.insert a v m)
-      -> Map.Sorted.Equivalent (Map.Sorted.insert a w h) (Map.Sorted.insert a w m).
+      Map.Avl.Equivalent h (Map.Avl.insert a v m)
+      -> Map.Avl.Equivalent (Map.Avl.insert a w h) (Map.Avl.insert a w m).
 Proof.
   intros h m a v w e.
-  simpl Map.Sorted.Equivalent in |- *.
+  simpl Map.Avl.Equivalent in |- *.
   intro b.
   match (&b == &a) with | | end |- t.
   - let proof q
       := modus aequans
           (Setoid.Decidable.reflection &b &a), &t.
     leibniz &q in |- *.
-    ipso (trans (Map.Sorted.Law.insertion.retrieval &a &w &h),
-            (symm (Map.Sorted.Law.insertion.retrieval &a &w &m))).
+    ipso (trans (Map.Avl.Law.insertion.retrieval &a &w &h),
+            (symm (Map.Avl.Law.insertion.retrieval &a &w &m))).
   - let proof q
       := modus aequans
           (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-    euclid Map.Sorted.find &b (Map.Sorted.insert &a &w &h)
-      = Map.Sorted.find &b (Map.Sorted.insert &a &w &m)
-        per Map.Sorted.Law.insertion.independence &b &a &w &h &q, &e &b,
-            Map.Sorted.Law.insertion.independence &b &a &v &m &q,
-            Map.Sorted.Law.insertion.independence &b &a &w &m &q.
+    euclid Map.Avl.find &b (Map.Avl.insert &a &w &h)
+      = Map.Avl.find &b (Map.Avl.insert &a &w &m)
+        per Map.Avl.Law.insertion.independence &b &a &w &h &q, &e &b,
+            Map.Avl.Law.insertion.independence &b &a &v &m &q,
+            Map.Avl.Law.insertion.independence &b &a &w &m &q.
 Qed.
 
 (* Freeing the one cell of a heap leaves no cell. *)
 (* Imp.Pointer.Law.removal_emptiness *)
 Local Lemma removal_emptiness
   : forall (h : Memory.Heap) (a : Integer) (v : Integer),
-      Map.Sorted.Equivalent h (Map.Sorted.insert a v Memory.Heap.empty)
-      -> Map.Sorted.Equivalent (Map.Sorted.remove a h) Memory.Heap.empty.
+      Map.Avl.Equivalent h (Map.Avl.insert a v Memory.Heap.empty)
+      -> Map.Avl.Equivalent (Map.Avl.remove a h) Memory.Heap.empty.
 Proof.
   intros h a v e.
-  simpl Map.Sorted.Equivalent in |- *.
+  simpl Map.Avl.Equivalent in |- *.
   intro b.
   match (&b == &a) with | | end |- t.
   - let proof q
       := modus aequans
           (Setoid.Decidable.reflection &b &a), &t.
     leibniz &q in |- *.
-    ipso (Map.Sorted.Law.removal.absence &a &h).
+    ipso (Map.Avl.Law.removal.absence &a &h).
   - let proof q
       := modus aequans
           (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-    euclid Map.Sorted.find &b (Map.Sorted.remove &a &h)
-      = Map.Sorted.find &b Memory.Heap.empty
-        per Map.Sorted.Law.removal.independence &b &a &h &q, &e &b,
-            Map.Sorted.Law.insertion.independence &b &a &v Memory.Heap.empty &q.
+    euclid Map.Avl.find &b (Map.Avl.remove &a &h)
+      = Map.Avl.find &b Memory.Heap.empty
+        per Map.Avl.Law.removal.independence &b &a &h &q, &e &b,
+            Map.Avl.Law.insertion.independence &b &a &v Memory.Heap.empty &q.
 Qed.
 
 (* A run changes no location outside those that [c] writes. *)
@@ -745,7 +745,7 @@ Proof.
   }
   lemma at_lookup
     : forall (y : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> &P (Imp.Pointer.Lookup y e) s h
             (Imp.Pointer.Outcome.Normal (Assignment.McCarthy.store s [y := v]%assignment) h).
   {
@@ -755,10 +755,10 @@ Proof.
   lemma at_mutation
     : forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
         (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> &P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
-              (Map.Sorted.insert
+              (Map.Avl.insert
                 (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h)).
   {
     intros e e' s' h' v f x n.
@@ -783,17 +783,17 @@ Proof.
   }
   lemma at_deallocation
     : forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> &P (Imp.Pointer.Deallocation e) s h
             (Imp.Pointer.Outcome.Normal s
-              (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h)).
+              (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h)).
   {
     intros e s' h' v f x n.
     quod idem est.
   }
   lemma at_fault
     : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
-        Imp.Pointer.address c s = Some a -> Map.Sorted.find a h = None
+        Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
         -> &P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n.
@@ -896,14 +896,14 @@ Local Lemma locality
   : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
       Execution c s h o
       -> forall (h1 : Memory.Heap) (h0 : Memory.Heap),
-          Memory.Heap.Disjoint h1 h0 -> Map.Sorted.Equivalent h (Memory.Heap.union h1 h0)
+          Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
           -> Execution c s h1 Imp.Pointer.Outcome.Fault
             \/ match o with
                | Imp.Pointer.Outcome.Normal t k =>
                   forsome (k1 : Memory.Heap),
                     Execution c s h1 (Imp.Pointer.Outcome.Normal t k1)
                     /\ Memory.Heap.Disjoint k1 h0
-                    /\ Map.Sorted.Equivalent k (Memory.Heap.union k1 h0)
+                    /\ Map.Avl.Equivalent k (Memory.Heap.union k1 h0)
                | Imp.Pointer.Outcome.Fault => Falsum
                end.
 Proof.
@@ -911,14 +911,14 @@ Proof.
   let P : Pointer -> Imp.State -> Memory.Heap -> Outcome -> Prop
     := fun (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome) .
         forall (h1 : Memory.Heap) (h0 : Memory.Heap),
-          Memory.Heap.Disjoint h1 h0 -> Map.Sorted.Equivalent h (Memory.Heap.union h1 h0)
+          Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
           -> Execution c s h1 Imp.Pointer.Outcome.Fault
             \/ match o with
                | Imp.Pointer.Outcome.Normal t k =>
                   forsome (k1 : Memory.Heap),
                     Execution c s h1 (Imp.Pointer.Outcome.Normal t k1)
                     /\ Memory.Heap.Disjoint k1 h0
-                    /\ Map.Sorted.Equivalent k (Memory.Heap.union k1 h0)
+                    /\ Map.Avl.Equivalent k (Memory.Heap.union k1 h0)
                | Imp.Pointer.Outcome.Fault => Falsum
                end.
   lemma at_skip
@@ -943,12 +943,12 @@ Proof.
   }
   lemma at_lookup
     : forall (y : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> &P (Imp.Pointer.Lookup y e) s h
             (Imp.Pointer.Outcome.Normal (Assignment.McCarthy.store s [y := v]%assignment) h).
   {
     intros y e s' h' v f h1 h0 d g.
-    match (Map.Sorted.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
+    match (Map.Avl.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
     - ipso ((Imp.Pointer.Execution.fault (Imp.Pointer.Lookup &y &e) &s' &h1
                 (Imp.Arithmetic.evaluate &e &s') (Identity.reflexivity _) &n) \disj _).
     - let proof m := union_presence &h' &h1 &h0 (Imp.Arithmetic.evaluate &e &s') &w &g &n.
@@ -962,14 +962,14 @@ Proof.
   lemma at_mutation
     : forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
         (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> &P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
-              (Map.Sorted.insert
+              (Map.Avl.insert
                 (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h)).
   {
     intros e e' s' h' v f h1 h0 d g.
-    match (Map.Sorted.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
+    match (Map.Avl.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
     - ipso ((Imp.Pointer.Execution.fault (Imp.Pointer.Mutation &e &e') &s' &h1
                 (Imp.Arithmetic.evaluate &e &s') (Identity.reflexivity _) &n) \disj _).
     - let proof parts
@@ -1006,13 +1006,13 @@ Proof.
   }
   lemma at_deallocation
     : forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
-        Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+        Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> &P (Imp.Pointer.Deallocation e) s h
             (Imp.Pointer.Outcome.Normal s
-              (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h)).
+              (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h)).
   {
     intros e s' h' v f h1 h0 d g.
-    match (Map.Sorted.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
+    match (Map.Avl.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
     - ipso ((Imp.Pointer.Execution.fault (Imp.Pointer.Deallocation &e) &s' &h1
                 (Imp.Arithmetic.evaluate &e &s') (Identity.reflexivity _) &n) \disj _).
     - let proof parts := union_removal &h' &h1 &h0 (Imp.Arithmetic.evaluate &e &s') &w &d &g &n.
@@ -1024,7 +1024,7 @@ Proof.
   }
   lemma at_fault
     : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
-        Imp.Pointer.address c s = Some a -> Map.Sorted.find a h = None
+        Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
         -> &P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n h1 h0 d g.
@@ -1156,18 +1156,18 @@ Local Lemma execution_inversion
                   (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h
          | Imp.Pointer.Lookup x e =>
             (forsome (v : Integer),
-              Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+              Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal
                       (Assignment.McCarthy.store s [x := v]%assignment) h)
-            \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+            \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
          | Imp.Pointer.Mutation e e' =>
             (forsome (v : Integer),
-              Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+              Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal s
-                      (Map.Sorted.insert
+                      (Map.Avl.insert
                         (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
-            \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+            \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
          | Imp.Pointer.Allocation x es =>
             forsome (a : Integer),
@@ -1182,10 +1182,10 @@ Local Lemma execution_inversion
                             (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))
          | Imp.Pointer.Deallocation e =>
             (forsome (v : Integer),
-              Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+              Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal s
-                      (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h))
-            \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                      (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h))
+            \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
          | Imp.Pointer.Sequence c1 c2 =>
             (forsome (t : Imp.State), forsome (k : Memory.Heap),
@@ -1210,18 +1210,18 @@ Proof.
                   (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h
         | Imp.Pointer.Lookup x e =>
             (forsome (v : Integer),
-              Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+              Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal
                       (Assignment.McCarthy.store s [x := v]%assignment) h)
-            \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+            \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
         | Imp.Pointer.Mutation e e' =>
             (forsome (v : Integer),
-              Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+              Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal s
-                      (Map.Sorted.insert
+                      (Map.Avl.insert
                         (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
-            \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+            \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
         | Imp.Pointer.Allocation x es =>
             forsome (a : Integer),
@@ -1236,10 +1236,10 @@ Proof.
                             (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))
         | Imp.Pointer.Deallocation e =>
             (forsome (v : Integer),
-              Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+              Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal s
-                      (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h))
-            \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                      (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h))
+            \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
         | Imp.Pointer.Sequence c1 c2 =>
             (forsome (t : Imp.State), forsome (k : Memory.Heap),
@@ -1255,7 +1255,7 @@ Proof.
         end.
   lemma at_fault
     : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
-        Imp.Pointer.address c s = Some a -> Map.Sorted.find a h = None
+        Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
         -> &P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n.
@@ -1284,10 +1284,10 @@ Proof.
         (fun (s : Imp.State) (h : Memory.Heap) . refl _)
         (fun (x : Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . refl _)
         (fun (x : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer)
-            (f : Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v) .
+            (f : Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v) .
           (Exists.introduction v (f \conj (refl _))) \disj _)
         (fun (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
-            (v : Integer) (f : Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v) .
+            (v : Integer) (f : Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v) .
           (Exists.introduction v (f \conj (refl _))) \disj _)
         (fun (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
             (a : Integer)
@@ -1297,7 +1297,7 @@ Proof.
                       (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))) .
           Exists.introduction a (d \conj (refl _)))
         (fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer)
-            (f : Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v) .
+            (f : Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v) .
           (Exists.introduction v (f \conj (refl _))) \disj _)
         &at_fault
         (fun (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
@@ -1338,7 +1338,7 @@ Module Assertion. (* Imp.Pointer.Assertion *)
 (* Imp.Pointer.Assertion.Empty *)
 (* [Assertion] *)
 Definition Empty : Assertion := fun (s : Imp.State) (h : Memory.Heap) .
-  Map.Sorted.Equivalent h Memory.Heap.empty.
+  Map.Avl.Equivalent h Memory.Heap.empty.
 
 (* The heap holds the cells [e], [e + 1], ... and no other, with the values of
  * [es] in order, all read in the state.
@@ -1347,7 +1347,7 @@ Definition Empty : Assertion := fun (s : Imp.State) (h : Memory.Heap) .
 (* [Imp.Arithmetic -> List+ Imp.Arithmetic -> Assertion] *)
 Definition PointsTo : Imp.Arithmetic -> List+ Imp.Arithmetic -> Assertion
   := fun (e : Imp.Arithmetic) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) .
-    Map.Sorted.Equivalent h
+    Map.Avl.Equivalent h
       (Memory.Heap.block (Imp.Arithmetic.evaluate e s)
         (\map (fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' s) es)).
 
@@ -1367,7 +1367,7 @@ Definition Separating : Assertion -> Assertion -> Assertion
     fun (p : Assertion) (q : Assertion) (s : Imp.State) (h : Memory.Heap) .
     forsome (h1 : Memory.Heap), forsome (h2 : Memory.Heap),
       Memory.Heap.Disjoint h1 h2
-      /\ Map.Sorted.Equivalent h (Memory.Heap.union h1 h2)
+      /\ Map.Avl.Equivalent h (Memory.Heap.union h1 h2)
       /\ p s h1
       /\ q s h2.
 
@@ -1405,7 +1405,7 @@ Proof.
   match &k3 with | e k4 end.
   match &k4 with | a b end.
   let proof e'
-    := Map.Sorted.Law.equivalence.transitivity _ _ _
+    := Map.Avl.Law.equivalence.transitivity _ _ _
         &e (Memory.Heap.Law.union.commutativity &h1 &h2 &d).
   exists &h2.
   exists &h1.
@@ -1440,19 +1440,19 @@ Proof.
             ((Memory.Heap.Law.disjointness.symmetry &h1 &h2 &d12) \conj
               (Memory.Heap.Law.disjointness.symmetry &h1 &h3 &d13))).
     let proof e1
-      := Map.Sorted.Law.equivalence.transitivity _ _ _
+      := Map.Avl.Law.equivalence.transitivity _ _ _
           &e
           (Law1.union_congruence &h12 (Memory.Heap.union &h1 &h2) &h3 &h3
-            &e12 (Map.Sorted.Law.equivalence.reflexivity &h3)).
+            &e12 (Map.Avl.Law.equivalence.reflexivity &h3)).
     let proof e2
-      := Map.Sorted.Law.equivalence.transitivity _ _ _
+      := Map.Avl.Law.equivalence.transitivity _ _ _
           &e1 (Memory.Heap.Law.union.associativity &h1 &h2 &h3).
     let proof qr
       : (&q ** &r) &s (Memory.Heap.union &h2 &h3)
       := Exists.introduction &h2
           (Exists.introduction &h3
             (&d23 \conj
-              ((Map.Sorted.Law.equivalence.reflexivity _) \conj (&b \conj &c)))).
+              ((Map.Avl.Law.equivalence.reflexivity _) \conj (&b \conj &c)))).
     exists &h1.
     exists (Memory.Heap.union &h2 &h3).
     ipso (&d1 \conj (&e2 \conj (&a \conj &qr))).
@@ -1478,19 +1478,19 @@ Proof.
       := modus aequans (Law1.disjointness_union &h1 &h2 &h3),
           ((Memory.Heap.Law.disjointness.symmetry &h3 &h1 &d31) \conj &d23).
     let proof e1
-      := Map.Sorted.Law.equivalence.transitivity _ _ _
+      := Map.Avl.Law.equivalence.transitivity _ _ _
           &e
           (Law1.union_congruence &h1 &h1 &h23 (Memory.Heap.union &h2 &h3)
-            (Map.Sorted.Law.equivalence.reflexivity &h1) &e23).
+            (Map.Avl.Law.equivalence.reflexivity &h1) &e23).
     let proof e2
-      := Map.Sorted.Law.equivalence.transitivity _ _ _
-          &e1 (Map.Sorted.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity &h1 &h2 &h3)).
+      := Map.Avl.Law.equivalence.transitivity _ _ _
+          &e1 (Map.Avl.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity &h1 &h2 &h3)).
     let proof pq
       : (&p ** &q) &s (Memory.Heap.union &h1 &h2)
       := Exists.introduction &h1
           (Exists.introduction &h2
             (&d12 \conj
-              ((Map.Sorted.Law.equivalence.reflexivity _) \conj (&a \conj &b)))).
+              ((Map.Avl.Law.equivalence.reflexivity _) \conj (&a \conj &b)))).
     exists (Memory.Heap.union &h1 &h2).
     exists &h3.
     ipso (&d3 \conj (&e2 \conj (&pq \conj &c))).
@@ -1532,7 +1532,7 @@ Module Law2. (* Imp.Pointer.Law *)
 (* Imp.Pointer.Law.points_to_allocation *)
 Local Lemma points_to_allocation
   : forall (h : Memory.Heap) (s : Imp.State) (x : Nat0) (a : Integer) (vs : List+ Integer),
-      Map.Sorted.Equivalent h Memory.Heap.empty
+      Map.Avl.Equivalent h Memory.Heap.empty
       -> (Imp.Arithmetic.Location x |-> (\map Imp.Arithmetic.Number vs))
           (Assignment.McCarthy.store s [x := a]%assignment)
           (Memory.Heap.union h (Memory.Heap.block a vs)).
@@ -1881,7 +1881,7 @@ Proof.
         end.
   lemma at_fault
     : forall (x : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
-        Imp.Pointer.address x s = Some a -> Map.Sorted.find a h = None
+        Imp.Pointer.address x s = Some a -> Map.Avl.find a h = None
         -> &P x s h Imp.Pointer.Outcome.Fault.
   {
     intros x s' h' a f n.
