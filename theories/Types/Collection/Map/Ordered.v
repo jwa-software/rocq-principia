@@ -37,15 +37,13 @@ Local Unset Elimination Schemes.
 
 Module Map. (* Map *)
 
-(* A map whose keys and values are both ordered, kept as the canonical tree of its pairs, so
- * that two maps with the same pairs are the same value. The pairs are ordered by the key
- * first, and no key occurs twice: the keys alone form an ordered tree as well.
+(* A map with ordered keys and values, held so that two maps with the same pairs are equal.
+ * Maps are ordered by their pairs, lexicographically.
  *)
 Module Ordered. (* Map.Ordered *)
 
-(* The canonical tree holds the pairs in increasing order; the proof under [Assert] adds that
- * their keys increase too, which rules out two pairs with one key. A [Bool] check under
- * [Assert] has one proof, so two maps with the same tree are the same value.
+(* A map is the canonical tree of its pairs, with a check that its keys are ordered, so that
+ * no key holds two values.
  *)
 (* Map.Ordered.T *)
 Inductive T
@@ -61,15 +59,10 @@ Arguments introduction {K} {E} {lt} {O} {V} {EV} {ltV} {OV} t p.
 
 Local Open Scope principia_list_scope.
 
-(* The operations on lists of pairs whose keys strictly increase, each in one pass that
- * keeps the keys increasing. Their laws stand in [Law1], since the operations of
- * [Map.Ordered] build their proofs from those laws.
- *)
+(* A map read as its pairs in increasing order of their keys. *)
 Module list. (* Map.Ordered.list *)
 
-(* [l] with the pair [p] put in the place of its key; a pair of [l] with that key is
- * replaced.
- *)
+(* The pairs of [l] with [p] added, in place of the pair with its key if there is one. *)
 (* Map.Ordered.list.insert *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type}, K \Product V -> List (K \Product V) -> List (K \Product V)]
@@ -86,7 +79,7 @@ Fixpoint insert {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered
       end
   end.
 
-(* [l] without the pair whose key is [k], walked no further than the place of [k]. *)
+(* The pairs of [l] without the one whose key is [k]. *)
 (* Map.Ordered.list.remove *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type}, K -> List (K \Product V) -> List (K \Product V)]
@@ -103,8 +96,8 @@ Fixpoint remove {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered
       end
   end.
 
-(* The pairs of both lists in the order of their keys; at a key of both, [f] merges the
- * value in [l] with the value in [m].
+(* The pairs of [l] and of [m]; at a key of both, [f] merges the value in [l] with the value
+ * in [m].
  *)
 (* Map.Ordered.list.merge *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -129,8 +122,8 @@ Fixpoint merge {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered 
         m
   end.
 
-(* The pairs at the keys of both lists, in the order of their keys; [f] merges the value in
- * [l] with the value in [m].
+(* The pairs at the keys of both [l] and [m]; [f] merges the value in [l] with the value in
+ * [m].
  *)
 (* Map.Ordered.list.intersect *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -156,10 +149,8 @@ Fixpoint intersect {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Orde
         m
   end.
 
-(* [r] put on a stack of runs as a carry onto a binary number: a slot holds a run of a
- * power of two pairs or nothing, and two runs of one slot merge into the next, the later
- * value standing at a key of both. Every pair takes part in a logarithmic number of
- * merges, so pushing [n] pairs costs O(n log n).
+(* The run [r] pushed onto the stack of runs [s]: a full slot merges its run with [r], the
+ * value in [r] standing at a key of both, and carries the result to the next slot.
  *)
 (* Map.Ordered.list.push *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -176,9 +167,7 @@ Fixpoint push {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered l
   | Some q :: s'   => None :: push (merge (fun (_ : V) (b : V) . b) q r) s'
   end.
 
-(* The runs of a stack merged into one, a later run standing over an earlier one at a key
- * of both; the head of the stack holds the latest run.
- *)
+(* The runs of [s] merged into one; at a key of two runs, the run nearer the head stands. *)
 (* Map.Ordered.list.flush *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type},
@@ -192,7 +181,7 @@ Fixpoint flush {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered 
   | Some r :: s' => merge (fun (_ : V) (b : V) . b) (flush s') r
   end.
 
-(* The value at [k] in [l], walked no further than the place of [k]. *)
+(* The value of the pair of [l] whose key is [k]. *)
 (* Map.Ordered.list.find *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type}, K -> List (K \Product V) -> Option V]
@@ -211,12 +200,10 @@ Fixpoint find {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered l
 
 End list. (* Map.Ordered.list *)
 
-(* The walks on a tree of pairs, each comparing a key with the first component at every node.
- * Their laws stand in [Law1].
- *)
+(* The tree that holds a map's pairs, ordered by their keys. *)
 Module tree. (* Map.Ordered.tree *)
 
-(* The value at [k], found on the one path the comparison of keys picks. *)
+(* The value of the pair of [t] whose key is [k]. *)
 (* Map.Ordered.tree.find *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type}, K -> Tree.Binary (K \Product V) -> Option V]
@@ -279,6 +266,7 @@ End tree. (* Map.Ordered.tree *)
 
 Module Law1. (* Map.Ordered.Law *)
 
+(* The laws of a map read as its pairs in increasing order of their keys. *)
 Module list. (* Map.Ordered.Law.list *)
 
 Import Map.Ordered.list.
@@ -313,7 +301,7 @@ End order. (* Map.Ordered.Law.list.order *)
 
 Module search. (* Map.Ordered.Law.list.search *)
 
-(* A walk that meets a greater key first stops there. *)
+(* Pairs whose keys are all above [k] have no value at [k]. *)
 (* Map.Ordered.Law.list.search.lower *)
 Theorem lower
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -334,7 +322,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* A walk that finds nothing in the rest stops in the front the same way. *)
+(* Appending pairs that have no value at [k] leaves the value at [k] as it was. *)
 (* Map.Ordered.Law.list.search.prefix *)
 Theorem prefix
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -351,7 +339,7 @@ Proof.
     + ipso &IH.
 Qed.
 
-(* A walk passes a front whose keys are all below [k]. *)
+(* Pairs put in front whose keys are all below [k] leave the value at [k] as it was. *)
 (* Map.Ordered.Law.list.search.suffix *)
 Theorem suffix
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -643,7 +631,7 @@ End removal. (* Map.Ordered.Law.list.removal *)
 
 Module merging. (* Map.Ordered.Law.list.merging *)
 
-(* A key below every key of both lists is below every key of their merge. *)
+(* A key below every key of [l] and of [m] is below every key of their merge. *)
 (* Map.Ordered.Law.list.merging.bound *)
 Theorem bound
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -725,7 +713,7 @@ Proof.
         ipso (&above \conj (&IH2 &sl &sm')).
 Qed.
 
-(* At a key of both lists [f] merges the two values; at a key of one the value stays. *)
+(* At a key of both [l] and [m], [f] merges the two values; at a key of one, its value stays. *)
 (* Map.Ordered.Law.list.merging.retrieval *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -794,7 +782,7 @@ End merging. (* Map.Ordered.Law.list.merging *)
 
 Module intersecting. (* Map.Ordered.Law.list.intersecting *)
 
-(* The keys of an intersection are keys of its first list. *)
+(* A key below every key of [l] is below every key of its intersection with [m]. *)
 (* Map.Ordered.Law.list.intersecting.bound *)
 Theorem bound
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -847,7 +835,7 @@ Proof.
       * ipso (&IH2 &sl).
 Qed.
 
-(* At a key of both lists [f] merges the two values; any other key is missing. *)
+(* At a key of both [l] and [m], [f] merges the two values; any other key is missing. *)
 (* Map.Ordered.Law.list.intersecting.retrieval *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -857,8 +845,8 @@ Theorem retrieval
          = Option.bind (find k l) (fun (a : V) . Option.map (f a) (find k m)).
 Proof.
   intros K E lt O V f k l.
-  (* Below the head of a list of increasing keys, and at it, an intersection with its tail
-   * finds nothing.
+  (* At or below the key of [p], an intersection of pairs whose keys are above it finds
+   * nothing.
    *)
   lemma tail
     : forall (p : &K \Product &V) (n : List (&K \Product &V)) (o : List (&K \Product &V)),
@@ -1112,7 +1100,7 @@ Qed.
 
 End stacking. (* Map.Ordered.Law.list.stacking *)
 
-(* Two lists of increasing keys that find the same value, or none, at every key are one list. *)
+(* Two lists of pairs in increasing order of their keys that agree at every key are equal. *)
 (* Map.Ordered.Law.list.extensionality *)
 Theorem extensionality
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -1130,7 +1118,7 @@ Proof.
     leibniz (Ordered.Law.comparison.reflexivity (\pi_1 &p)) in |- *.
     quod idem est.
   }
-  (* Below the head of a list of increasing keys, and at it, the tail finds nothing. *)
+  (* At or below the key of [p], pairs whose keys are above it find nothing. *)
   lemma tail
     : forall (n : List (&K \Product &V)) (p : &K \Product &V) (k : &K),
         List.All (fun (x : &K \Product &V) . ((\pi_1 p) \less_than (\pi_1 x)) = true) n
@@ -1222,9 +1210,10 @@ Qed.
 
 End list. (* Map.Ordered.Law.list *)
 
+(* The laws of the tree that holds a map's pairs. *)
 Module tree. (* Map.Ordered.Law.tree *)
 
-(* A pair the walk finds is a pair of the tree. *)
+(* When [find] finds [v] at [k], the pair of [k] and [v] is in [t]. *)
 (* Map.Ordered.Law.tree.membership *)
 Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -1251,8 +1240,8 @@ Qed.
 
 Module search. (* Map.Ordered.Law.tree.search *)
 
-(* On a tree whose keys are ordered, the walk down the tree finds what the walk along its
- * list finds.
+(* On a tree ordered by its keys, [find] gives what it gives on the pairs of the tree in
+ * order.
  *)
 (* Map.Ordered.Law.tree.search.conversion *)
 Theorem conversion
@@ -1319,10 +1308,10 @@ End search. (* Map.Ordered.Law.tree.search *)
 
 End tree. (* Map.Ordered.Law.tree *)
 
-(* The proof under [Assert] in a map, read from and built from the keys of its list. *)
+(* The check under [Assert] that the keys of a map are ordered. *)
 Module assertion. (* Map.Ordered.Law.assertion *)
 
-(* The keys of the in-order list of a tree are its keys, in that order. *)
+(* Taking the keys and listing a tree in order can be done in either order. *)
 (* Map.Ordered.Law.assertion.keys *)
 Local Lemma keys
   : forall {K : Type} {V : Type} (t : Tree.Binary (K \Product V)),
@@ -1379,9 +1368,7 @@ End assertion. (* Map.Ordered.Law.assertion *)
 
 End Law1. (* Map.Ordered.Law *)
 
-(* The map of a list of pairs whose keys increase: the canonical tree of the list, with the
- * proofs that the tree is canonical and that its keys increase.
- *)
+(* The map whose pairs are those of [l], given that the keys of [l] increase. *)
 (* Map.Ordered.build *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1414,9 +1401,7 @@ Definition empty
   @Map.Ordered.introduction K E lt O V EV ltV OV
     (Tree.Canonical.introduction Tree.Binary.Leaf I) I.
 
-(* The value at [k], found down one path of the tree, or [None] for a key the map does not
- * hold.
- *)
+(* The value at [k], or [None] when [m] does not hold [k]. *)
 (* Map.Ordered.find *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1431,9 +1416,7 @@ Definition find
       Map.Ordered.tree.find k (Tree.Canonical.convert.into.tree t)
   end.
 
-(* [m] with the pair [p]: the value at the key of [p] becomes the value of [p], in place of
- * the value it had if it had one.
- *)
+(* [m] with the pair [p], which replaces any value at the key of [p]. *)
 (* Map.Ordered.insert *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1467,9 +1450,7 @@ Definition remove
         (Law1.list.removal.order k _ (Law1.assertion.order _ q))
   end.
 
-(* [m] with the pair [p] where its key is absent; a map that holds the key is left as it
- * is, so the value there stands.
- *)
+(* [m] with the pair [p] when [m] does not hold its key, and [m] as it is otherwise. *)
 (* Map.Ordered.extend *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1488,7 +1469,7 @@ Module convert. (* Map.Ordered.convert *)
 
 Module into. (* Map.Ordered.convert.into *)
 
-(* The canonical tree of the pairs inside. *)
+(* The canonical tree of the pairs of [m]. *)
 (* Map.Ordered.convert.into.tree *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1518,10 +1499,7 @@ End into. (* Map.Ordered.convert.into *)
 
 Module from. (* Map.Ordered.convert.from *)
 
-(* The pairs of [l] pushed from the left onto a stack of runs and the runs merged, so that
- * of two pairs with one key the later one stands; the canonical tree is built once, at the
- * end.
- *)
+(* The map of the pairs of [l]; of two pairs with one key, the later one stands. *)
 (* Map.Ordered.convert.from.list *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1657,8 +1635,8 @@ Definition values
       (m : T K V) .
   \map \pi_2 (convert.into.list m).
 
-(* [f] applied to each key and its value in the order of the keys, the accumulator first, as
- * [List.fold.left] takes it.
+(* [f] applied to each key and its value in increasing order of the keys, the accumulator
+ * first.
  *)
 (* Map.Ordered.fold *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -1685,7 +1663,7 @@ Definition size
       (m : T K V) .
   \cardinality (convert.into.tree m).
 
-(* The pair of the least key: the leftmost pair, since a pair is ordered by its key first. *)
+(* The pair of the least key. *)
 (* Map.Ordered.minimum *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1735,7 +1713,7 @@ Definition ceiling
 
 Module test. (* Map.Ordered.test *)
 
-(* Whether [find] finds a value at [k]. *)
+(* Whether [m] holds [k]. *)
 (* Map.Ordered.test.member *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1750,7 +1728,7 @@ Definition member
   | Some _ => true
   end.
 
-(* Whether every pair of [m1] is a pair of [m2], each looked up in [m2] down one path. *)
+(* Whether every pair of [m1] is a pair of [m2]. *)
 (* Map.Ordered.test.included *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1794,7 +1772,7 @@ Definition Included
       (m1 : T K V) (m2 : T K V) .
   forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
-(* The same tree inside, which is the same pairs. *)
+(* Whether [m1] and [m2] hold the same pairs. *)
 (* Map.Ordered.equal_to *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1806,7 +1784,7 @@ Definition equal_to
       (m1 : T K V) (m2 : T K V) .
   (convert.into.tree m1) == (convert.into.tree m2).
 
-(* [m1] comes before [m2] when the list of its pairs comes before that of [m2]
+(* [m1] comes before [m2] when its pairs, in order, come before those of [m2]
  * lexicographically.
  *)
 (* Map.Ordered.LessThan *)
@@ -1833,7 +1811,7 @@ Definition less_than
 
 Module hash. (* Map.Ordered.hash *)
 
-(* A map is read as its tree. *)
+(* A map is hashed as the canonical tree of its pairs. *)
 (* Map.Ordered.hash.absorb *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
@@ -1848,7 +1826,7 @@ Definition absorb
 
 End hash. (* Map.Ordered.hash *)
 
-(* A map walks as the list of its pairs in the order of their keys. *)
+(* A map is iterated as its pairs in increasing order of their keys. *)
 Instance Map_Ordered_iterable
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
@@ -1863,7 +1841,9 @@ Instance Map_Ordered_iterable
 
 Module Law2. (* Map.Ordered.Law *)
 
-(* On a list of increasing keys, the walk finds a value exactly where the list holds the pair. *)
+(* In pairs whose keys increase, [find] finds [v] at [k] exactly when the pair of [k] and [v]
+ * is one of them.
+ *)
 (* Map.Ordered.Law.found *)
 Local Lemma found
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -1928,7 +1908,9 @@ Proof.
         -- ipso (modus aequans &rest, &inside).
 Qed.
 
-(* On a list of increasing keys, a filter keeps the value at [k] exactly where [p] holds. *)
+(* In pairs whose keys increase, a filter by [p] keeps the value at [k] exactly when [p]
+ * holds of [k] and that value.
+ *)
 (* Map.Ordered.Law.filtered *)
 Local Lemma filtered
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -2000,10 +1982,7 @@ Proof.
       * ipso &rest.
 Qed.
 
-(* The laws of the conversions stand in two modules joined below as [conversion]: the
- * first holds what the laws of the operations use, the second the laws of
- * [convert.from.list], which use the laws of [insert].
- *)
+(* The laws of the conversions, joined below with those of [convert.from.list]. *)
 Module conversion1. (* Map.Ordered.Law.conversion *)
 
 (* Map.Ordered.Law.conversion.order *)
@@ -2020,7 +1999,7 @@ Proof.
   ipso (Law1.assertion.order _ &q).
 Qed.
 
-(* The map of a list of increasing keys lists that list. *)
+(* The pairs of the map built from [l] are those of [l], in order. *)
 (* Map.Ordered.Law.conversion.building *)
 Theorem building
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2034,7 +2013,7 @@ Proof.
   ipso (Tree.Canonical.Law.building.flattening &l).
 Qed.
 
-(* The walk down the tree finds what the walk along the list of pairs finds. *)
+(* The value at [k] in [m] is the value at [k] among the pairs of [m]. *)
 (* Map.Ordered.Law.conversion.search *)
 Theorem search
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2059,7 +2038,7 @@ Proof.
   ipso (found &k &v _ (order &m)).
 Qed.
 
-(* Two maps with one list of pairs are one map. *)
+(* Two maps with the same pairs in order are equal. *)
 (* Map.Ordered.Law.conversion.injectivity *)
 Theorem injectivity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2091,7 +2070,7 @@ Qed.
 
 End conversion1. (* Map.Ordered.Law.conversion *)
 
-(* Two maps that find the same value, or none, at every key are one map. *)
+(* Two maps with the same value, or none, at every key are equal. *)
 (* Map.Ordered.Law.extensionality *)
 Theorem extensionality
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2150,7 +2129,7 @@ Qed.
 
 End membership. (* Map.Ordered.Law.membership *)
 
-(* The length of the list of a map is its size. *)
+(* A map has as many pairs as its size. *)
 (* Map.Ordered.Law.counted *)
 Local Lemma counted
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2407,7 +2386,7 @@ End size. (* Map.Ordered.Law.insertion.size *)
 
 Module iteration. (* Map.Ordered.Law.insertion.iteration *)
 
-(* A list with no pair at [k] leaves [find k] as it was. *)
+(* Inserting pairs none of whose keys is [k] leaves the value at [k] as it was. *)
 (* Map.Ordered.Law.insertion.iteration.absence *)
 Theorem absence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2455,8 +2434,8 @@ Proof.
     ipso facto.
 Qed.
 
-(* Of a list sorted strictly by key, the pair at [k] is the last inserted at [k], since no
- * later pair has that key.
+(* Inserting pairs whose keys increase, the pair of [k] and [v] among them, gives [v] at
+ * [k].
  *)
 (* Map.Ordered.Law.insertion.iteration.presence *)
 Theorem presence
@@ -3054,7 +3033,7 @@ Qed.
 
 End restriction. (* Map.Ordered.Law.restriction *)
 
-(* A walk along the values mapped by [f] finds the mapped value. *)
+(* Applying [f] to the values of pairs applies [f] to the value at [k]. *)
 (* Map.Ordered.Law.mapped *)
 Local Lemma mapped
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -3252,7 +3231,7 @@ Qed.
 
 End values. (* Map.Ordered.Law.values *)
 
-(* The walk in the map of a list finds what the walk in the merged stack of its runs finds. *)
+(* The value at [k] in the map of [l] is the one in the merged stack of the pairs of [l]. *)
 (* Map.Ordered.Law.stacked *)
 Local Lemma stacked
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -3624,7 +3603,7 @@ Qed.
 
 End inclusion. (* Map.Ordered.Law.inclusion *)
 
-(* The tree inside holds the pair at [k] exactly where [find] finds its value. *)
+(* The tree of [m] holds the pair of [k] and [v] exactly when [v] is the value at [k]. *)
 (* Map.Ordered.Law.contained *)
 Local Lemma contained
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -3640,9 +3619,7 @@ Proof.
   ipso (Biconditional.Law.transitivity &c &r).
 Qed.
 
-(* Between two pairs of one map, the order of the pairs, closed under equality, is the order
- * of their keys, closed under equality: no key holds two values.
- *)
+(* Two pairs of one map are in order, or equal, exactly when their keys are. *)
 (* Map.Ordered.Law.lexical *)
 Local Lemma lexical
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -3673,7 +3650,7 @@ Proof.
     + ipso (_ \disj (&kj \disj _)).
 Qed.
 
-(* Facts about the walks at a node, whose keys are ordered. *)
+(* Facts about [find] at a node of a tree ordered by its keys. *)
 (* Map.Ordered.Law.node_left *)
 Local Lemma node_left
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -4613,7 +4590,7 @@ End Map. (* Map *)
 
 Existing Instance Map.Ordered.Map_Ordered_iterable.
 
-(* A map is compared as its tree, which is its pairs. *)
+(* Two maps are equal exactly when they hold the same pairs, which [==] decides. *)
 Instance Map_Ordered_comparable
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
@@ -4634,7 +4611,7 @@ Instance Map_Ordered_hash
     ({| Hash.absorb :=
           fun (S : Type) (Code : Type) (H : Hasher S Code) . Map.Ordered.hash.absorb |}).
 
-(* A map is ordered as the list of its pairs, lexicographically. *)
+(* Maps are ordered by their pairs in order, lexicographically. *)
 Instance Map_Ordered_ordered
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
