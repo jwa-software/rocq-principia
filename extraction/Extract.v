@@ -29,13 +29,13 @@ Extraction Language OCaml.
  * fails to compile, the arities differing; for [Bool] it would compile and
  * swap [true] and [false], and for [Result] it would compile wherever the
  * value and the error share a type, both of which [extraction_test.ml] would
- * catch. [Result] takes its value type first and its error type second, as
- * OCaml's [('a, 'e) result] does.
+ * catch. [Result] takes its error type first, so it becomes
+ * [Principia_result.t], OCaml's [('a, 'e) result] with its parameters swapped.
  *)
 Extract Inductive Principia.Types.Base.Bool.Bool       => "bool"   [ "true" "false" ].
 Extract Inductive Principia.Types.Former.Option.Option        => "option" [ "None" "Some" ].
 Extract Inductive Principia.Types.Former.Product.Product      => "( * )"  [ "(,)" ].
-Extract Inductive Principia.Types.Former.Result.Result        => "result" [ "Ok" "Error" ].
+Extract Inductive Principia.Types.Former.Result.Result        => "Principia_result.t" [ "Ok" "Error" ].
 Extract Inductive Principia.Types.Collection.List.List => "list"   [ "[]" "(::)" ].
 
 (* Every module of [Types] and [Coding] that computes, and [Tropical] of
