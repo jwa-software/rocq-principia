@@ -307,20 +307,20 @@ Proof.
   - ipso distinctness.backward.
 Qed.
 
-Module NOT. (* Bit.Law.NOT *)
+Module not. (* Bit.Law.not *)
 
-(* Bit.Law.NOT.involution *)
+(* Bit.Law.not.involution *)
 Theorem involution : forall (b : Bit), \bnot \bnot b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
 Qed.
 
-End NOT. (* Bit.Law.NOT *)
+End not. (* Bit.Law.not *)
 
-Module AND. (* Bit.Law.AND *)
+Module and. (* Bit.Law.and *)
 
-(* Bit.Law.AND.associativity *)
+(* Bit.Law.and.associativity *)
 Theorem associativity
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \band b2) \band b3 = b1 \band (b2 \band b3).
@@ -332,7 +332,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bit.Law.AND.commutativity *)
+(* Bit.Law.and.commutativity *)
 Theorem commutativity
   : forall (b1 : Bit) (b2 : Bit), b1 \band b2 = b2 \band b1.
 Proof.
@@ -342,32 +342,32 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bit.Law.AND.identity *)
+(* Bit.Law.and.identity *)
 Theorem identity
   : forall (b : Bit), (One \band b = b) /\ (b \band One = b).
 Proof.
   intros b.
   divide et impera.
   - quod idem est.
-  - leibniz (AND.commutativity b One) in |- *.
+  - leibniz (and.commutativity b One) in |- *.
     quod idem est.
 Qed.
 
-(* Bit.Law.AND.idempotence *)
+(* Bit.Law.and.idempotence *)
 Theorem idempotence : forall (b : Bit), b \band b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
 Qed.
 
-Module left. (* Bit.Law.AND.left *)
+Module left. (* Bit.Law.and.left *)
 
-Module distributivity. (* Bit.Law.AND.left.distributivity *)
+Module distributivity. (* Bit.Law.and.left.distributivity *)
 
-Module over. (* Bit.Law.AND.left.distributivity.over *)
+Module over. (* Bit.Law.and.left.distributivity.over *)
 
-(* Bit.Law.AND.left.distributivity.over.XOR *)
-Theorem XOR
+(* Bit.Law.and.left.distributivity.over.xor *)
+Theorem xor
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       b1 \band (b2 \bxor b3) = (b1 \band b2) \bxor (b1 \band b3).
 Proof.
@@ -378,20 +378,20 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* Bit.Law.AND.left.distributivity.over *)
+End over. (* Bit.Law.and.left.distributivity.over *)
 
-End distributivity. (* Bit.Law.AND.left.distributivity *)
+End distributivity. (* Bit.Law.and.left.distributivity *)
 
-End left. (* Bit.Law.AND.left *)
+End left. (* Bit.Law.and.left *)
 
-Module right. (* Bit.Law.AND.right *)
+Module right. (* Bit.Law.and.right *)
 
-Module distributivity. (* Bit.Law.AND.right.distributivity *)
+Module distributivity. (* Bit.Law.and.right.distributivity *)
 
-Module over. (* Bit.Law.AND.right.distributivity.over *)
+Module over. (* Bit.Law.and.right.distributivity.over *)
 
-(* Bit.Law.AND.right.distributivity.over.XOR *)
-Theorem XOR
+(* Bit.Law.and.right.distributivity.over.xor *)
+Theorem xor
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b2 \bxor b3) \band b1 = (b2 \band b1) \bxor (b3 \band b1).
 Proof.
@@ -402,37 +402,37 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* Bit.Law.AND.right.distributivity.over *)
+End over. (* Bit.Law.and.right.distributivity.over *)
 
-End distributivity. (* Bit.Law.AND.right.distributivity *)
+End distributivity. (* Bit.Law.and.right.distributivity *)
 
-End right. (* Bit.Law.AND.right *)
+End right. (* Bit.Law.and.right *)
 
-Module distributivity. (* Bit.Law.AND.distributivity *)
+Module distributivity. (* Bit.Law.and.distributivity *)
 
-Module over. (* Bit.Law.AND.distributivity.over *)
+Module over. (* Bit.Law.and.distributivity.over *)
 
-(* Bit.Law.AND.distributivity.over.XOR *)
-Theorem XOR
+(* Bit.Law.and.distributivity.over.xor *)
+Theorem xor
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \band (b2 \bxor b3) = (b1 \band b2) \bxor (b1 \band b3))
     /\ ((b2 \bxor b3) \band b1 = (b2 \band b1) \bxor (b3 \band b1)).
 Proof.
   intros b1 b2 b3.
   divide et impera.
-  - ipso (AND.left.distributivity.over.XOR  b1 b2 b3).
-  - ipso (AND.right.distributivity.over.XOR b1 b2 b3).
+  - ipso (and.left.distributivity.over.xor  b1 b2 b3).
+  - ipso (and.right.distributivity.over.xor b1 b2 b3).
 Qed.
 
-End over. (* Bit.Law.AND.distributivity.over *)
+End over. (* Bit.Law.and.distributivity.over *)
 
-End distributivity. (* Bit.Law.AND.distributivity *)
+End distributivity. (* Bit.Law.and.distributivity *)
 
-End AND. (* Bit.Law.AND *)
+End and. (* Bit.Law.and *)
 
-Module OR. (* Bit.Law.OR *)
+Module or. (* Bit.Law.or *)
 
-(* Bit.Law.OR.associativity *)
+(* Bit.Law.or.associativity *)
 Theorem associativity
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \bor b2) \bor b3 = b1 \bor (b2 \bor b3).
@@ -444,7 +444,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bit.Law.OR.commutativity *)
+(* Bit.Law.or.commutativity *)
 Theorem commutativity
   : forall (b1 : Bit) (b2 : Bit), b1 \bor b2 = b2 \bor b1.
 Proof.
@@ -454,29 +454,29 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bit.Law.OR.identity *)
+(* Bit.Law.or.identity *)
 Theorem identity
   : forall (b : Bit), (Zero \bor b = b) /\ (b \bor Zero = b).
 Proof.
   intros b.
   divide et impera.
   - quod idem est.
-  - leibniz (OR.commutativity b Zero) in |- *.
+  - leibniz (or.commutativity b Zero) in |- *.
     quod idem est.
 Qed.
 
-(* Bit.Law.OR.idempotence *)
+(* Bit.Law.or.idempotence *)
 Theorem idempotence : forall (b : Bit), b \bor b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
 Qed.
 
-End OR. (* Bit.Law.OR *)
+End or. (* Bit.Law.or *)
 
-Module XOR. (* Bit.Law.XOR *)
+Module xor. (* Bit.Law.xor *)
 
-(* Bit.Law.XOR.associativity *)
+(* Bit.Law.xor.associativity *)
 Theorem associativity
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \bxor b2) \bxor b3 = b1 \bxor (b2 \bxor b3).
@@ -488,7 +488,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bit.Law.XOR.commutativity *)
+(* Bit.Law.xor.commutativity *)
 Theorem commutativity
   : forall (b1 : Bit) (b2 : Bit), b1 \bxor b2 = b2 \bxor b1.
 Proof.
@@ -498,38 +498,38 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bit.Law.XOR.identity *)
+(* Bit.Law.xor.identity *)
 Theorem identity
   : forall (b : Bit), (Zero \bxor b = b) /\ (b \bxor Zero = b).
 Proof.
   intros b.
   divide et impera.
   - quod idem est.
-  - leibniz (XOR.commutativity b Zero) in |- *.
+  - leibniz (xor.commutativity b Zero) in |- *.
     quod idem est.
 Qed.
 
-(* Bit.Law.XOR.irreflexivity *)
+(* Bit.Law.xor.irreflexivity *)
 Theorem irreflexivity : forall (b : Bit), b \bxor b = Zero.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
 Qed.
 
-(* Bit.Law.XOR.inverse *)
+(* Bit.Law.xor.inverse *)
 Theorem inverse
   : forall (b : Bit), (b \bxor b = Zero) /\ (b \bxor b = Zero).
 Proof.
   intros b.
-  divide et impera; ipso (XOR.irreflexivity b).
+  divide et impera; ipso (xor.irreflexivity b).
 Qed.
 
-End XOR. (* Bit.Law.XOR *)
+End xor. (* Bit.Law.xor *)
 
-Module NAND. (* Bit.Law.NAND *)
+Module nand. (* Bit.Law.nand *)
 
 (* [bnand] is [band] followed by [bnot]. *)
-(* Bit.Law.NAND.specification *)
+(* Bit.Law.nand.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \bnot (b1 \band b2).
 Proof.
@@ -537,12 +537,12 @@ Proof.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
 Qed.
 
-End NAND. (* Bit.Law.NAND *)
+End nand. (* Bit.Law.nand *)
 
-Module NOR. (* Bit.Law.NOR *)
+Module nor. (* Bit.Law.nor *)
 
 (* [bnor] is [bor] followed by [bnot]. *)
-(* Bit.Law.NOR.specification *)
+(* Bit.Law.nor.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \bnot (b1 \bor b2).
 Proof.
@@ -550,12 +550,12 @@ Proof.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
 Qed.
 
-End NOR. (* Bit.Law.NOR *)
+End nor. (* Bit.Law.nor *)
 
-Module XNOR. (* Bit.Law.XNOR *)
+Module xnor. (* Bit.Law.xnor *)
 
 (* [bxnor] is [bxor] followed by [bnot]. *)
-(* Bit.Law.XNOR.specification *)
+(* Bit.Law.xnor.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \bnot (b1 \bxor b2).
 Proof.
@@ -563,12 +563,12 @@ Proof.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
 Qed.
 
-End XNOR. (* Bit.Law.XNOR *)
+End xnor. (* Bit.Law.xnor *)
 
-Module IMPLIES. (* Bit.Law.IMPLIES *)
+Module implies. (* Bit.Law.implies *)
 
 (* [bimplies] is [bor] with its left side negated. *)
-(* Bit.Law.IMPLIES.specification *)
+(* Bit.Law.implies.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bimplies b2 = \bnot b1 \bor b2.
 Proof.
@@ -576,12 +576,12 @@ Proof.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
 Qed.
 
-End IMPLIES. (* Bit.Law.IMPLIES *)
+End implies. (* Bit.Law.implies *)
 
-Module NIMPLIES. (* Bit.Law.NIMPLIES *)
+Module nimplies. (* Bit.Law.nimplies *)
 
 (* [bnimplies] is [bimplies] followed by [bnot]. *)
-(* Bit.Law.NIMPLIES.specification *)
+(* Bit.Law.nimplies.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \bnot (b1 \bimplies b2).
 Proof.
@@ -589,7 +589,7 @@ Proof.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
 Qed.
 
-End NIMPLIES. (* Bit.Law.NIMPLIES *)
+End nimplies. (* Bit.Law.nimplies *)
 
 Module conversion. (* Bit.Law.conversion *)
 
@@ -1064,45 +1064,45 @@ Bind Scope principia_bit_scope with Bit.
 Instance Bit_and_monoid
   : Monoid (\band) 1%bit :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.AND.associativity |} |}
-   ; Monoid.identity := Bit.Law.AND.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.and.associativity |} |}
+   ; Monoid.identity := Bit.Law.and.identity |}.
 
 Instance Bit_or_monoid
   : Monoid (\bor) 0%bit :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.OR.associativity |} |}
-   ; Monoid.identity := Bit.Law.OR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.or.associativity |} |}
+   ; Monoid.identity := Bit.Law.or.identity |}.
 
 Instance Bit_xor_monoid
   : Monoid (\bxor) 0%bit :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.XOR.associativity |} |}
-   ; Monoid.identity := Bit.Law.XOR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.xor.associativity |} |}
+   ; Monoid.identity := Bit.Law.xor.identity |}.
 
 Instance Bit_and_commutative
   : Commutative (\band) :=
-  {| Commutative.commutativity := Bit.Law.AND.commutativity |}.
+  {| Commutative.commutativity := Bit.Law.and.commutativity |}.
 
 Instance Bit_or_commutative
   : Commutative (\bor) :=
-  {| Commutative.commutativity := Bit.Law.OR.commutativity |}.
+  {| Commutative.commutativity := Bit.Law.or.commutativity |}.
 
 Instance Bit_xor_commutative
   : Commutative (\bxor) :=
-  {| Commutative.commutativity := Bit.Law.XOR.commutativity |}.
+  {| Commutative.commutativity := Bit.Law.xor.commutativity |}.
 
 Instance Bit_and_idempotent
   : Idempotent (\band) :=
-  {| Idempotent.idempotence := Bit.Law.AND.idempotence |}.
+  {| Idempotent.idempotence := Bit.Law.and.idempotence |}.
 
 Instance Bit_or_idempotent
   : Idempotent (\bor) :=
-  {| Idempotent.idempotence := Bit.Law.OR.idempotence |}.
+  {| Idempotent.idempotence := Bit.Law.or.idempotence |}.
 
 Instance Bit_xor_group
   : Group (\bxor) 0%bit (fun (b : Bit) . b) :=
   {| Group.monoid := Bit_xor_monoid
-   ; Group.inverse := Bit.Law.XOR.inverse |}.
+   ; Group.inverse := Bit.Law.xor.inverse |}.
 
 Instance Bit_xor_abelian_group
   : Group.Abelian (\bxor) 0%bit (fun (b : Bit) . b) :=
@@ -1113,4 +1113,4 @@ Instance Bit_ring
   : Ring (\bxor) 0%bit (fun (b : Bit) . b) (\band) 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.AND.distributivity.over.XOR |} |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.and.distributivity.over.xor |} |}.

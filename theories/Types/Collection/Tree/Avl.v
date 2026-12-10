@@ -5458,11 +5458,11 @@ Proof.
     + intros u e.
       match &u with | | l2 a2 r2 h2 end; try? [quod est absurdum].
       simpl in &e.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s1.
+      modus aequans (Bool.Law.and.truth.specification _ _), &e |- s1.
       match &s1 with | el rest1 end.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &rest1 |- s2.
+      modus aequans (Bool.Law.and.truth.specification _ _), &rest1 |- s2.
       match &s2 with | ea rest2 end.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &rest2 |- s3.
+      modus aequans (Bool.Law.and.truth.specification _ _), &rest2 |- s3.
       match &s3 with | er eh end.
       let proof ra
         : (&a == &a2) = true <-> &a = &a2
@@ -5489,16 +5489,16 @@ Proof.
     let proof th := modus aequans &rh, (Identity.reflexivity &h).
     let proof part3 := &IHr \conj &th.
     modus aequans
-      (Bool.Law.AND.truth.specification (equal_to (==) &r &r) (&h == &h)),
+      (Bool.Law.and.truth.specification (equal_to (==) &r &r) (&h == &h)),
       &part3 |- test3.
     let proof part2 := &ta \conj &test3.
     modus aequans
-      (Bool.Law.AND.truth.specification
+      (Bool.Law.and.truth.specification
         (&a == &a) ((equal_to (==) &r &r) \and (&h == &h))),
       &part2 |- test2.
     let proof part1 := &IHl \conj &test2.
     modus aequans
-      (Bool.Law.AND.truth.specification
+      (Bool.Law.and.truth.specification
         (equal_to (==) &l &l)
         ((&a == &a) \and
           ((equal_to (==) &r &r) \and (&h == &h)))),

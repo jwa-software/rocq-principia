@@ -1438,7 +1438,7 @@ Example types_all_delivers_comparable_equality_symmetry
 
 Example types_all_delivers_bool_and_truth_specification
   : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true <-> b1 = true /\ b2 = true
-  := Bool.Law.AND.truth.specification.
+  := Bool.Law.and.truth.specification.
 
 Example types_all_delivers_list_equality_local_reflection
   : forall (A : Type) (tester : A -> A -> Bool) (l : List A),

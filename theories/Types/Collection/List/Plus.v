@@ -708,7 +708,7 @@ Proof.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl in &e.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s.
+      modus aequans (Bool.Law.and.truth.specification _ _), &e |- s.
       match &s with | ea er end.
       let proof ra
         : (&a == &b) = true <-> &a = &b
@@ -729,7 +729,7 @@ Proof.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof parts := &ta \conj &IH.
       modus aequans
-        (Bool.Law.AND.truth.specification
+        (Bool.Law.and.truth.specification
           (&a == &a) (equal_to (==) &x' &x')),
         &parts |- whole.
       ipso &whole.

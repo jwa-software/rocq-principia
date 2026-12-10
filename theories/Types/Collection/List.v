@@ -2037,12 +2037,12 @@ Proof.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
   - intro h.
     ipso &h.
-  - let proof o := Bool.Law.OR.truth.specification (&q &a) (test.any &q &l').
+  - let proof o := Bool.Law.or.truth.specification (&q &a) (test.any &q &l').
     simpl filter in |- *.
     match (&p &a) with | true | false end |- e.
     + simpl test.any in |- *.
       intro h.
-      modus aequans (Bool.Law.OR.truth.specification _ _), &h |- d.
+      modus aequans (Bool.Law.or.truth.specification _ _), &h |- d.
       match &d with | x | y end.
       * ipso (modus aequans &o, (&x \disj _)).
       * ipso (modus aequans &o, (_ \disj (&IH &y))).
@@ -2213,7 +2213,7 @@ Proof.
     + intro t.
       quod idem est.
   - simpl in |- *.
-    let proof c := Bool.Law.AND.truth.specification (&p &a) (test.all &p &l').
+    let proof c := Bool.Law.and.truth.specification (&p &a) (test.all &p &l').
     divide et impera.
     + intro t.
       match (modus aequans &c, &t) with | pa rest end.
@@ -2427,7 +2427,7 @@ Proof.
     + intro f.
       ex &f quodlibet.
   - simpl in |- *.
-    let proof c := Bool.Law.OR.truth.specification (&p &a) (test.any &p &l').
+    let proof c := Bool.Law.or.truth.specification (&p &a) (test.any &p &l').
     divide et impera.
     + intro t.
       match (modus aequans &c, &t) with | pa | rest end.
@@ -5949,7 +5949,7 @@ Proof.
       * ipso &c.
   - simpl test.any in |- *.
     let proof o
-      := Bool.Law.OR.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l).
+      := Bool.Law.or.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l).
     let proof r := Setoid.Decidable.reflection &b &a.
     divide et impera.
     + intro c.
@@ -5999,7 +5999,7 @@ Proof.
     let proof d'
       : (\not (test.any (fun (b : &A) . &a == b) &l') \and test.distinct &l') = true
       := &d.
-    modus aequans (Bool.Law.AND.truth.specification _ _), &d' |- parts.
+    modus aequans (Bool.Law.and.truth.specification _ _), &d' |- parts.
     match &parts with | n dl end.
     match (Bool.Law.dichotomy (&p &a)) with | e | e end.
     + lemma unfolding : filter &p (&a :: &l') = &a :: filter &p &l'.
@@ -6054,13 +6054,13 @@ Proof.
       match &h with | f _ end.
       ex &f quodlibet.
   - let proof o
-      := Bool.Law.OR.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l').
+      := Bool.Law.or.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l').
     let proof r := Setoid.Decidable.reflection &b &a.
     simpl filter in |- *.
     match (&p &a) with | true | false end |- e.
     + simpl test.any in |- *.
       let proof o'
-        := Bool.Law.OR.truth.specification (&b == &a)
+        := Bool.Law.or.truth.specification (&b == &a)
             (test.any (fun (x : &A) . &b == x) (filter &p &l')).
       divide et impera.
       * intro h.

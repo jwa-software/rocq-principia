@@ -2133,8 +2133,8 @@ Proof.
             per &converted &b &m'.
 Qed.
 
-(* Nat0.Fast.Law.conversion.AND *)
-Theorem AND
+(* Nat0.Fast.Law.conversion.and *)
+Theorem and
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m && n) = Nat0.and (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
@@ -2167,8 +2167,8 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.Fast.Law.conversion.OR *)
-Theorem OR
+(* Nat0.Fast.Law.conversion.or *)
+Theorem or
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m || n) = Nat0.or (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
@@ -2201,8 +2201,8 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.Fast.Law.conversion.XOR *)
-Theorem XOR
+(* Nat0.Fast.Law.conversion.xor *)
+Theorem xor
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m ^^ n) = Nat0.xor (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
@@ -2316,9 +2316,9 @@ Qed.
     :: constr:(@Nat0.Fast.Law1.conversion.modulo)
     :: constr:(@Nat0.Fast.Law1.conversion.gcd)
     :: constr:(@Nat0.Fast.Law1.conversion.coprime)
-    :: constr:(@Nat0.Fast.Law1.conversion.AND)
-    :: constr:(@Nat0.Fast.Law1.conversion.OR)
-    :: constr:(@Nat0.Fast.Law1.conversion.XOR)
+    :: constr:(@Nat0.Fast.Law1.conversion.and)
+    :: constr:(@Nat0.Fast.Law1.conversion.or)
+    :: constr:(@Nat0.Fast.Law1.conversion.xor)
     :: constr:(@Nat0.Fast.Law1.conversion.bit)
     :: constr:((@Nat0.Fast.Law1.conversion.appending
                 : forall (bit : Bool) (n : Fast),
@@ -3253,9 +3253,9 @@ Import Law1.
     :: constr:(@Nat0.Fast.Law1.conversion.modulo)
     :: constr:(@Nat0.Fast.Law1.conversion.gcd)
     :: constr:(@Nat0.Fast.Law1.conversion.coprime)
-    :: constr:(@Nat0.Fast.Law1.conversion.AND)
-    :: constr:(@Nat0.Fast.Law1.conversion.OR)
-    :: constr:(@Nat0.Fast.Law1.conversion.XOR)
+    :: constr:(@Nat0.Fast.Law1.conversion.and)
+    :: constr:(@Nat0.Fast.Law1.conversion.or)
+    :: constr:(@Nat0.Fast.Law1.conversion.xor)
     :: constr:(@Nat0.Fast.Law1.conversion.bit)
     :: constr:((@Nat0.Fast.Law1.conversion.appending
                 : forall (bit : Bool) (n : Fast),
@@ -3895,22 +3895,22 @@ End narrowing. (* Nat0.Fast.Law.narrowing *)
 
 Module bitwise. (* Nat0.Fast.Law.bitwise *)
 
-Module AND. (* Nat0.Fast.Law.bitwise.AND *)
+Module and. (* Nat0.Fast.Law.bitwise.and *)
 
-(* Nat0.Fast.Law.bitwise.AND.commutativity *)
+(* Nat0.Fast.Law.bitwise.and.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m && n = n && m.
 Proof.
   intros m n.
   lemma facto : Fast.convert.into.nat0 (m && n) = Fast.convert.into.nat0 (n && m).
   {
-    leibniz (conversion.AND &m &n), (conversion.AND &n &m) in |- *.
-    ipso (Nat0.Law.bitwise.AND.commutativity _ _).
+    leibniz (conversion.and &m &n), (conversion.and &n &m) in |- *.
+    ipso (Nat0.Law.bitwise.and.commutativity _ _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* Nat0.Fast.Law.bitwise.AND.associativity *)
+(* Nat0.Fast.Law.bitwise.and.associativity *)
 Theorem associativity
   : forall (m : Fast) (n : Fast) (o : Fast),
       (m && n) && o = m && (n && o).
@@ -3919,31 +3919,31 @@ Proof.
   lemma facto : Fast.convert.into.nat0 ((m && n) && o) = Fast.convert.into.nat0 (m && (n && o)).
   {
     leibniz
-      (conversion.AND (&m && &n) &o),
-      (conversion.AND &m &n),
-      (conversion.AND &m (&n && &o)),
-      (conversion.AND &n &o)
+      (conversion.and (&m && &n) &o),
+      (conversion.and &m &n),
+      (conversion.and &m (&n && &o)),
+      (conversion.and &n &o)
       in |- *.
-    ipso (Nat0.Law.bitwise.AND.associativity _ _ _).
+    ipso (Nat0.Law.bitwise.and.associativity _ _ _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* Nat0.Fast.Law.bitwise.AND.idempotence *)
+(* Nat0.Fast.Law.bitwise.and.idempotence *)
 Theorem idempotence
   : forall (n : Fast), n && n = n.
 Proof.
   intro n.
   lemma facto : Fast.convert.into.nat0 (n && n) = Fast.convert.into.nat0 n.
   {
-    leibniz (conversion.AND &n &n) in |- *.
-    ipso (Nat0.Law.bitwise.AND.idempotence _).
+    leibniz (conversion.and &n &n) in |- *.
+    ipso (Nat0.Law.bitwise.and.idempotence _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* [Nat0.Law.bitwise.AND.remainder], moved into [Fast]. *)
-(* Nat0.Fast.Law.bitwise.AND.remainder *)
+(* [Nat0.Law.bitwise.and.remainder], moved into [Fast]. *)
+(* Nat0.Fast.Law.bitwise.and.remainder *)
 Theorem remainder
   : forall (k : Nat.Fast) (m : Fast) (n : Fast),
       m + (+ Nat.Fast.Unity) = + (Nat.Fast.power 10%nat_fast k)
@@ -3951,12 +3951,12 @@ Theorem remainder
 Proof.
   intros k m n e.
   mutatis mutandis in &e |- *.
-  ipso (Nat0.Law.bitwise.AND.remainder (Nat.Fast.convert.into.nat &k)
+  ipso (Nat0.Law.bitwise.and.remainder (Nat.Fast.convert.into.nat &k)
           (Fast.convert.into.nat0 &m) (Fast.convert.into.nat0 &n) &e).
 Qed.
 
-(* [Nat0.Law.bitwise.AND.folding], moved into [Fast]. *)
-(* Nat0.Fast.Law.bitwise.AND.folding *)
+(* [Nat0.Law.bitwise.and.folding], moved into [Fast]. *)
+(* Nat0.Fast.Law.bitwise.and.folding *)
 Theorem folding
   : forall (k : Nat.Fast) (d : Nat.Fast) (n : Fast),
       (+ d) + (+ Nat.Fast.Unity) = + (Nat.Fast.power 10%nat_fast k)
@@ -3964,15 +3964,15 @@ Theorem folding
 Proof.
   intros k d n e.
   mutatis mutandis in &e |- *.
-  ipso (Nat0.Law.bitwise.AND.folding (Nat.Fast.convert.into.nat &k) (Nat.Fast.convert.into.nat &d)
+  ipso (Nat0.Law.bitwise.and.folding (Nat.Fast.convert.into.nat &k) (Nat.Fast.convert.into.nat &d)
           (Fast.convert.into.nat0 &n) &e).
 Qed.
 
-End AND. (* Nat0.Fast.Law.bitwise.AND *)
+End and. (* Nat0.Fast.Law.bitwise.and *)
 
-Module OR. (* Nat0.Fast.Law.bitwise.OR *)
+Module or. (* Nat0.Fast.Law.bitwise.or *)
 
-(* Nat0.Fast.Law.bitwise.OR.identity *)
+(* Nat0.Fast.Law.bitwise.or.identity *)
 Theorem identity
   : forall (n : Fast), (0 || n = n) /\ (n || 0 = n).
 Proof.
@@ -3981,20 +3981,20 @@ Proof.
   match n with | | p end; quod idem est.
 Qed.
 
-(* Nat0.Fast.Law.bitwise.OR.commutativity *)
+(* Nat0.Fast.Law.bitwise.or.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m || n = n || m.
 Proof.
   intros m n.
   lemma facto : Fast.convert.into.nat0 (m || n) = Fast.convert.into.nat0 (n || m).
   {
-    leibniz (conversion.OR &m &n), (conversion.OR &n &m) in |- *.
-    ipso (Nat0.Law.bitwise.OR.commutativity _ _).
+    leibniz (conversion.or &m &n), (conversion.or &n &m) in |- *.
+    ipso (Nat0.Law.bitwise.or.commutativity _ _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* Nat0.Fast.Law.bitwise.OR.associativity *)
+(* Nat0.Fast.Law.bitwise.or.associativity *)
 Theorem associativity
   : forall (m : Fast) (n : Fast) (o : Fast),
       (m || n) || o = m || (n || o).
@@ -4003,34 +4003,34 @@ Proof.
   lemma facto : Fast.convert.into.nat0 ((m || n) || o) = Fast.convert.into.nat0 (m || (n || o)).
   {
     leibniz
-      (conversion.OR (&m || &n) &o),
-      (conversion.OR &m &n),
-      (conversion.OR &m (&n || &o)),
-      (conversion.OR &n &o)
+      (conversion.or (&m || &n) &o),
+      (conversion.or &m &n),
+      (conversion.or &m (&n || &o)),
+      (conversion.or &n &o)
       in |- *.
-    ipso (Nat0.Law.bitwise.OR.associativity _ _ _).
+    ipso (Nat0.Law.bitwise.or.associativity _ _ _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* Nat0.Fast.Law.bitwise.OR.idempotence *)
+(* Nat0.Fast.Law.bitwise.or.idempotence *)
 Theorem idempotence
   : forall (n : Fast), n || n = n.
 Proof.
   intro n.
   lemma facto : Fast.convert.into.nat0 (n || n) = Fast.convert.into.nat0 n.
   {
-    leibniz (conversion.OR &n &n) in |- *.
-    ipso (Nat0.Law.bitwise.OR.idempotence _).
+    leibniz (conversion.or &n &n) in |- *.
+    ipso (Nat0.Law.bitwise.or.idempotence _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
-End OR. (* Nat0.Fast.Law.bitwise.OR *)
+End or. (* Nat0.Fast.Law.bitwise.or *)
 
-Module XOR. (* Nat0.Fast.Law.bitwise.XOR *)
+Module xor. (* Nat0.Fast.Law.bitwise.xor *)
 
-(* Nat0.Fast.Law.bitwise.XOR.identity *)
+(* Nat0.Fast.Law.bitwise.xor.identity *)
 Theorem identity
   : forall (n : Fast), (0 ^^ n = n) /\ (n ^^ 0 = n).
 Proof.
@@ -4039,20 +4039,20 @@ Proof.
   match n with | | p end; quod idem est.
 Qed.
 
-(* Nat0.Fast.Law.bitwise.XOR.commutativity *)
+(* Nat0.Fast.Law.bitwise.xor.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m ^^ n = n ^^ m.
 Proof.
   intros m n.
   lemma facto : Fast.convert.into.nat0 (m ^^ n) = Fast.convert.into.nat0 (n ^^ m).
   {
-    leibniz (conversion.XOR &m &n), (conversion.XOR &n &m) in |- *.
-    ipso (Nat0.Law.bitwise.XOR.commutativity _ _).
+    leibniz (conversion.xor &m &n), (conversion.xor &n &m) in |- *.
+    ipso (Nat0.Law.bitwise.xor.commutativity _ _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* Nat0.Fast.Law.bitwise.XOR.associativity *)
+(* Nat0.Fast.Law.bitwise.xor.associativity *)
 Theorem associativity
   : forall (m : Fast) (n : Fast) (o : Fast),
       (m ^^ n) ^^ o = m ^^ (n ^^ o).
@@ -4061,35 +4061,35 @@ Proof.
   lemma facto : Fast.convert.into.nat0 ((m ^^ n) ^^ o) = Fast.convert.into.nat0 (m ^^ (n ^^ o)).
   {
     leibniz
-      (conversion.XOR (&m ^^ &n) &o),
-      (conversion.XOR &m &n),
-      (conversion.XOR &m (&n ^^ &o)),
-      (conversion.XOR &n &o)
+      (conversion.xor (&m ^^ &n) &o),
+      (conversion.xor &m &n),
+      (conversion.xor &m (&n ^^ &o)),
+      (conversion.xor &n &o)
       in |- *.
-    ipso (Nat0.Law.bitwise.XOR.associativity _ _ _).
+    ipso (Nat0.Law.bitwise.xor.associativity _ _ _).
   }
   ipso (conversion.injectivity &facto).
 Qed.
 
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
- * are [n ^^ n = 0], as in [Bool.Law.XOR.inverse].
+ * are [n ^^ n = 0], as in [Bool.Law.xor.inverse].
  *)
-(* Nat0.Fast.Law.bitwise.XOR.inverse *)
+(* Nat0.Fast.Law.bitwise.xor.inverse *)
 Theorem inverse
   : forall (n : Fast), (n ^^ n = 0) /\ (n ^^ n = 0).
 Proof.
   intros n.
   lemma facto : Fast.convert.into.nat0 (n ^^ n) = Fast.convert.into.nat0 0.
   {
-    leibniz (conversion.XOR &n &n) in |- *.
-    match (Nat0.Law.bitwise.XOR.inverse (Fast.convert.into.nat0 &n)) with | zero _ end.
+    leibniz (conversion.xor &n &n) in |- *.
+    match (Nat0.Law.bitwise.xor.inverse (Fast.convert.into.nat0 &n)) with | zero _ end.
     ipso &zero.
   }
   let proof e := conversion.injectivity &facto.
   divide et impera; ipso &e.
 Qed.
 
-End XOR. (* Nat0.Fast.Law.bitwise.XOR *)
+End xor. (* Nat0.Fast.Law.bitwise.xor *)
 
 End bitwise. (* Nat0.Fast.Law.bitwise *)
 
@@ -4535,44 +4535,44 @@ Instance Nat0_Fast_integral_semiring
  *)
 Instance Nat0_Fast_and_semigroup
   : Semi.Group Nat0.Fast.and :=
-  {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.AND.associativity |} |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.and.associativity |} |}.
 
 Instance Nat0_Fast_or_monoid
   : Monoid Nat0.Fast.or Nat0.Fast.Zero :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.OR.associativity |} |}
-   ; Monoid.identity       := Nat0.Fast.Law.bitwise.OR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.or.associativity |} |}
+   ; Monoid.identity       := Nat0.Fast.Law.bitwise.or.identity |}.
 
 Instance Nat0_Fast_xor_monoid
   : Monoid Nat0.Fast.xor Nat0.Fast.Zero :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.XOR.associativity |} |}
-   ; Monoid.identity       := Nat0.Fast.Law.bitwise.XOR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.xor.associativity |} |}
+   ; Monoid.identity       := Nat0.Fast.Law.bitwise.xor.identity |}.
 
 Instance Nat0_Fast_and_commutative
   : Commutative Nat0.Fast.and :=
-  {| Commutative.commutativity := Nat0.Fast.Law.bitwise.AND.commutativity |}.
+  {| Commutative.commutativity := Nat0.Fast.Law.bitwise.and.commutativity |}.
 
 Instance Nat0_Fast_or_commutative
   : Commutative Nat0.Fast.or :=
-  {| Commutative.commutativity := Nat0.Fast.Law.bitwise.OR.commutativity |}.
+  {| Commutative.commutativity := Nat0.Fast.Law.bitwise.or.commutativity |}.
 
 Instance Nat0_Fast_and_idempotent
   : Idempotent Nat0.Fast.and :=
-  {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.AND.idempotence |}.
+  {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.and.idempotence |}.
 
 Instance Nat0_Fast_or_idempotent
   : Idempotent Nat0.Fast.or :=
-  {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.OR.idempotence |}.
+  {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.or.idempotence |}.
 
 Instance Nat0_Fast_xor_commutative
   : Commutative Nat0.Fast.xor :=
-  {| Commutative.commutativity := Nat0.Fast.Law.bitwise.XOR.commutativity |}.
+  {| Commutative.commutativity := Nat0.Fast.Law.bitwise.xor.commutativity |}.
 
 Instance Nat0_Fast_xor_group
   : Group Nat0.Fast.xor Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.monoid  := Nat0_Fast_xor_monoid
-   ; Group.inverse := Nat0.Fast.Law.bitwise.XOR.inverse |}.
+   ; Group.inverse := Nat0.Fast.Law.bitwise.xor.inverse |}.
 
 Instance Nat0_Fast_xor_abelian_group
   : Group.Abelian Nat0.Fast.xor Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=

@@ -555,9 +555,9 @@ Proof.
         \and (&ns \less_than nanoseconds.in'.second))
     with | | end |- tests.
     + intro e.
-      match (modus aequans (Bool.Law.AND.truth.specification _ _), &tests) with | upper tn end.
-      match (modus aequans (Bool.Law.AND.truth.specification _ _), &upper) with | top ts end.
-      match (modus aequans (Bool.Law.AND.truth.specification _ _), &top) with | _ tm end.
+      match (modus aequans (Bool.Law.and.truth.specification _ _), &tests) with | upper tn end.
+      match (modus aequans (Bool.Law.and.truth.specification _ _), &upper) with | top ts end.
+      match (modus aequans (Bool.Law.and.truth.specification _ _), &top) with | _ tm end.
       let proof bm := modus aequans (Ordered.reflection &m minutes.in'.hour), &tm.
       let proof bs := modus aequans (Ordered.reflection &s seconds.in'.minute), &ts.
       let proof bn

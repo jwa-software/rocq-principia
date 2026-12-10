@@ -2069,7 +2069,7 @@ Proof.
         in |- *.
       lemma flip : value &s &a &v &g = value (\bnot \bnot &s)%bit &a &v &g.
       {
-        leibniz (Bit.Law.NOT.involution &s) in |- *.
+        leibniz (Bit.Law.not.involution &s) in |- *.
         quod idem est.
       }
       leibniz &flip in |- *.
@@ -4626,7 +4626,7 @@ Proof.
         \and (&payload \less_than (10 ^ F.width.significand.trailing)%nat_fast))
         = true
       := modus aequans (Assert.Law.specification (Representation.test.bounds.payload &payload)), &a.
-    modus aequans (Bool.Law.AND.truth.specification _ _), &t |- parts.
+    modus aequans (Bool.Law.and.truth.specification _ _), &t |- parts.
     match &parts with | positive small end.
     let proof below
       := modus aequans
@@ -4684,11 +4684,11 @@ Proof.
       }
       let proof t := &n.
       simpl Representation.test.bounds.normal in &t.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &t |- t1.
+      modus aequans (Bool.Law.and.truth.specification _ _), &t |- t1.
       match &t1 with | t2 upper end.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &t2 |- t3.
+      modus aequans (Bool.Law.and.truth.specification _ _), &t2 |- t3.
       match &t3 with | t4 lower end.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &t4 |- t5.
+      modus aequans (Bool.Law.and.truth.specification _ _), &t4 |- t5.
       match &t5 with | wide narrow end.
       leibniz (biasing.minimum &e) in &lower.
       leibniz (biasing.maximum &e) in &upper.
@@ -4842,9 +4842,9 @@ Proof.
         : Representation.test.bounds.subnormal &m &e = true
         := &either.
       simpl Representation.test.bounds.subnormal in &t.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &t |- t1.
+      modus aequans (Bool.Law.and.truth.specification _ _), &t |- t1.
       match &t1 with | t2 same end.
-      modus aequans (Bool.Law.AND.truth.specification _ _), &t2 |- t3.
+      modus aequans (Bool.Law.and.truth.specification _ _), &t2 |- t3.
       match &t3 with | positive small end.
       let proof exponent
         := modus aequans
@@ -8332,7 +8332,7 @@ Proof.
   {
     leibniz (negation.representation (negate &x)), (negation.representation &x) in |- *.
     match (convert.into.representation &x) with | s | s | s p a | s n e a end;
-      leibniz (Bit.Law.NOT.involution &s) in |- *; quod idem est.
+      leibniz (Bit.Law.not.involution &s) in |- *; quod idem est.
   }
   let proof f := congru convert.from.representation, &inner.
   leibniz
@@ -8526,7 +8526,7 @@ Proof.
       exists (\bnot &sx)%bit, (Nat0.Fast.sub.saturating &ay &ax).
       lemma twice : value &sx &ax Nat.Fast.Unity &e = value (\bnot \bnot &sx)%bit &ax Nat.Fast.Unity &e.
       {
-        leibniz (Bit.Law.NOT.involution &sx) in |- *.
+        leibniz (Bit.Law.not.involution &sx) in |- *.
         quod idem est.
       }
       leibniz
@@ -8867,7 +8867,7 @@ Proof.
   simpl add in |- *.
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
-  - leibniz (Bit.Law.AND.commutativity &sx &sy) in |- *.
+  - leibniz (Bit.Law.and.commutativity &sx &sy) in |- *.
     quod idem est.
   - quod idem est.
   - quod idem est.
@@ -9201,7 +9201,7 @@ Proof.
         = convert.from.representation (Representation.Zero (b \bxor a)%bit).
   {
     intros a b.
-    leibniz (Bit.Law.XOR.commutativity &a &b) in |- *.
+    leibniz (Bit.Law.xor.commutativity &a &b) in |- *.
     quod idem est.
   }
   lemma infinities
@@ -9210,7 +9210,7 @@ Proof.
         = convert.from.representation (Representation.Infinity (b \bxor a)%bit).
   {
     intros a b.
-    leibniz (Bit.Law.XOR.commutativity &a &b) in |- *.
+    leibniz (Bit.Law.xor.commutativity &a &b) in |- *.
     quod idem est.
   }
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
@@ -9235,7 +9235,7 @@ Proof.
         = round &m (&sy \bxor &sx)%bit (&my * &mx)%nat0_fast Nat.Fast.Unity (&ey + &ex)%b.
     {
       leibniz
-        (Bit.Law.XOR.commutativity &sx &sy),
+        (Bit.Law.xor.commutativity &sx &sy),
         (Nat0.Fast.Law.multiplication.commutativity &mx &my),
         (Bin.Signed.Law.addition.commutativity &ex &ey)
         in |- *.
@@ -9754,7 +9754,7 @@ Proof.
             (combination.product
               &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k
               &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k),
-            (Bit.Law.XOR.irreflexivity &s),
+            (Bit.Law.xor.irreflexivity &s),
             (multiplication_interchange
               (Nat0.Fast.Positive 10%nat_fast) &u (Nat0.Fast.Positive 10%nat_fast) &u)
             in |- *.
@@ -11597,7 +11597,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.Law.AND.annihilativity (test.zero &x)) with | za zb end.
+  match (Bool.Law.and.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &h, &ni in |- *.
   simpl (\or) in |- *.
@@ -11690,7 +11690,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.Law.AND.annihilativity (test.zero &x)) with | za zb end.
+  match (Bool.Law.and.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &ni, &h in |- *.
   simpl (\or) in |- *.

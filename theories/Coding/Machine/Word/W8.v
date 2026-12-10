@@ -241,8 +241,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.NOT *)
-Theorem NOT
+(* Word.W8.Width.Law.conversion.bytes.not *)
+Theorem not
   : forall (e : Endian) (x : T),
       convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 Proof.
@@ -250,8 +250,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.AND *)
-Theorem AND
+(* Word.W8.Width.Law.conversion.bytes.and *)
+Theorem and
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
@@ -260,8 +260,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.OR *)
-Theorem OR
+(* Word.W8.Width.Law.conversion.bytes.or *)
+Theorem or
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
@@ -270,8 +270,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.XOR *)
-Theorem XOR
+(* Word.W8.Width.Law.conversion.bytes.xor *)
+Theorem xor
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
@@ -288,7 +288,7 @@ Theorem equality
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 Proof.
   intros x y.
-  match (Bool.Law.AND.identity (Byte.equal_to &x &y)) with | _ right end.
+  match (Bool.Law.and.identity (Byte.equal_to &x &y)) with | _ right end.
   ipso &right.
 Qed.
 

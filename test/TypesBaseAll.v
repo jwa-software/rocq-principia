@@ -58,7 +58,7 @@ Example types_base_all_delivers_bool_or_not_truth
   : forall (b1 : Bool) (b2 : Bool),
       (b1 \or b2 = true <-> b1 = true \/ b2 = true) /\ (\not b1 = true <-> b1 = false)
   := fun (b1 : Bool) (b2 : Bool) .
-      (Bool.Law.OR.truth.specification b1 b2) \conj (Bool.Law.NOT.truth.specification b1).
+      (Bool.Law.or.truth.specification b1 b2) \conj (Bool.Law.not.truth.specification b1).
 
 Example types_base_all_delivers_bool_and_or_bounded_lattice
   : Lattice.Bounded Bool.LessThanOrEqualTo (\and) (\or) false true
@@ -83,41 +83,41 @@ Example types_base_all_delivers_bool_lattice_distributivity
 
 Example types_base_all_delivers_bool_and_idempotence
   : forall (b : Bool), b \and b = b
-  := Bool.Law.AND.idempotence.
+  := Bool.Law.and.idempotence.
 
 Example types_base_all_delivers_bool_or_idempotence
   : forall (b : Bool), b \or b = b
-  := Bool.Law.OR.idempotence.
+  := Bool.Law.or.idempotence.
 
 Example types_base_all_delivers_bool_and_annihilation
   : forall (b : Bool), false \and b = false /\ b \and false = false
-  := Bool.Law.AND.annihilativity.
+  := Bool.Law.and.annihilativity.
 
 Example types_base_all_delivers_bool_and_left_distributivity_over_or
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       b1 \and (b2 \or b3) = (b1 \and b2) \or (b1 \and b3)
-  := Bool.Law.AND.left.distributivity.over.OR.
+  := Bool.Law.and.left.distributivity.over.or.
 
 Example types_base_all_delivers_bool_and_right_distributivity_over_or
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b2 \or b3) \and b1 = (b2 \and b1) \or (b3 \and b1)
-  := Bool.Law.AND.right.distributivity.over.OR.
+  := Bool.Law.and.right.distributivity.over.or.
 
 Example types_base_all_delivers_bool_and_distributivity_over_or
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       b1 \and (b2 \or b3) = (b1 \and b2) \or (b1 \and b3)
       /\ (b2 \or b3) \and b1 = (b2 \and b1) \or (b3 \and b1)
-  := Bool.Law.AND.distributivity.over.OR.
+  := Bool.Law.and.distributivity.over.or.
 
 Example types_base_all_delivers_bool_or_conicality
   : forall (b1 : Bool) (b2 : Bool),
       b1 \or b2 = false -> b1 = false /\ b2 = false
-  := Bool.Law.OR.conicality.
+  := Bool.Law.or.conicality.
 
 Example types_base_all_delivers_bool_and_integrality
   : forall (b1 : Bool) (b2 : Bool),
       b1 \and b2 = false -> b1 = false \/ b2 = false
-  := Bool.Law.AND.integrality.
+  := Bool.Law.and.integrality.
 
 Example types_base_all_delivers_comparison
   : Comparison
@@ -138,7 +138,7 @@ Example types_base_all_delivers_kleene3_strong_without_noncontradiction
 Example types_base_all_delivers_kleene3_strong_de_morgan
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (! (v1 && v2))%k3_strong = (! v1 || ! v2)%k3_strong
-  := Kleene3.Strong.Law.NOT.De.Morgan.AND.
+  := Kleene3.Strong.Law.not.De.Morgan.and.
 
 Example types_base_all_delivers_kleene3_convert_from_bool
   : Kleene3.convert.from.bool true = Kleene3.true
@@ -188,15 +188,15 @@ Example types_base_all_delivers_kleene3_lattice_joining_right_identity
 
 Example types_base_all_delivers_kleene3_strong_and_minimum
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3_strong = \min v1 v2
-  := Kleene3.Strong.Law.AND.minimum.
+  := Kleene3.Strong.Law.and.minimum.
 
 Example types_base_all_delivers_kleene3_strong_or_maximum
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 || v2)%k3_strong = \max v1 v2
-  := Kleene3.Strong.Law.OR.maximum.
+  := Kleene3.Strong.Law.or.maximum.
 
 Example types_base_all_delivers_kleene3_strong_kleene_condition
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && ! v1 <= v2 || ! v2)%k3_strong
-  := Kleene3.Strong.Law.NOT.normality.
+  := Kleene3.Strong.Law.not.normality.
 
 Example types_base_all_delivers_kleene3_information_bottom
   : forall (v : Kleene3), (Kleene3.unknown [= v)%k3
@@ -209,7 +209,7 @@ Example types_base_all_delivers_kleene3_information_incomparability
 Example types_base_all_delivers_kleene3_strong_information_monotonicity_and
   : forall (v1 : Kleene3) (v1' : Kleene3) (v2 : Kleene3) (v2' : Kleene3),
       (v1 [= v1')%k3 -> (v2 [= v2')%k3 -> (v1 && v2 [= v1' && v2')%k3_strong
-  := @Kleene3.Strong.Law.information.monotonicity.AND.
+  := @Kleene3.Strong.Law.information.monotonicity.and.
 
 Example types_base_all_delivers_kleene3_strong_information_monotonicity_implication
   : forall (v1 : Kleene3) (v1' : Kleene3) (v2 : Kleene3) (v2' : Kleene3),
@@ -220,34 +220,34 @@ Example types_base_all_delivers_kleene3_strong_information_monotonicity_implicat
 Example types_base_all_delivers_kleene3_strong_and_truth_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 && v2)%k3_strong = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true
-  := Kleene3.Strong.Law.AND.truth.specification.
+  := Kleene3.Strong.Law.and.truth.specification.
 
 Example types_base_all_delivers_kleene3_strong_and_falsity_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 && v2)%k3_strong = Kleene3.false <-> v1 = Kleene3.false \/ v2 = Kleene3.false
-  := Kleene3.Strong.Law.AND.falsity.specification.
+  := Kleene3.Strong.Law.and.falsity.specification.
 
 Example types_base_all_delivers_kleene3_strong_or_truth_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 || v2)%k3_strong = Kleene3.true <-> v1 = Kleene3.true \/ v2 = Kleene3.true
-  := Kleene3.Strong.Law.OR.truth.specification.
+  := Kleene3.Strong.Law.or.truth.specification.
 
 Example types_base_all_delivers_kleene3_strong_or_falsity_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 || v2)%k3_strong = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false
-  := Kleene3.Strong.Law.OR.falsity.specification.
+  := Kleene3.Strong.Law.or.falsity.specification.
 
 Example types_base_all_delivers_kleene3_not_truth_specification
   : forall (v : Kleene3), (! v)%k3 = Kleene3.true <-> v = Kleene3.false
-  := Kleene3.Law.NOT.truth.specification.
+  := Kleene3.Law.not.truth.specification.
 
 Example types_base_all_delivers_kleene3_not_falsity_specification
   : forall (v : Kleene3), (! v)%k3 = Kleene3.false <-> v = Kleene3.true
-  := Kleene3.Law.NOT.falsity.specification.
+  := Kleene3.Law.not.falsity.specification.
 
 Example types_base_all_delivers_kleene3_not_unknown_specification
   : forall (v : Kleene3), (! v)%k3 = Kleene3.unknown <-> v = Kleene3.unknown
-  := Kleene3.Law.NOT.unknown.specification.
+  := Kleene3.Law.not.unknown.specification.
 
 Example types_base_all_delivers_kleene3_conversion_truth_specification
   : forall (b : Bool), Kleene3.convert.from.bool b = Kleene3.true <-> b = true
@@ -299,35 +299,35 @@ Example types_base_all_delivers_kleene3_strong_test_truth_and
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.true (v1 && v2)%k3_strong
       = (Kleene3.test.true v1) \and (Kleene3.test.true v2)
-  := Kleene3.Strong.Law.testing.truth.AND.
+  := Kleene3.Strong.Law.testing.truth.and.
 
 Example types_base_all_delivers_kleene3_strong_test_truth_or
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.true (v1 || v2)%k3_strong
       = (Kleene3.test.true v1) \or (Kleene3.test.true v2)
-  := Kleene3.Strong.Law.testing.truth.OR.
+  := Kleene3.Strong.Law.testing.truth.or.
 
 Example types_base_all_delivers_kleene3_strong_test_falsity_and
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 && v2)%k3_strong
       = (Kleene3.test.not.false v1) \and (Kleene3.test.not.false v2)
-  := Kleene3.Strong.Law.testing.falsity.AND.
+  := Kleene3.Strong.Law.testing.falsity.and.
 
 Example types_base_all_delivers_kleene3_strong_test_falsity_or
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 || v2)%k3_strong
       = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2)
-  := Kleene3.Strong.Law.testing.falsity.OR.
+  := Kleene3.Strong.Law.testing.falsity.or.
 
 Example types_base_all_delivers_kleene3_test_truth_not
   : forall (v : Kleene3),
       Kleene3.test.true (! v)%k3 = \not (Kleene3.test.not.false v)
-  := Kleene3.Law.testing.truth.NOT.
+  := Kleene3.Law.testing.truth.not.
 
 Example types_base_all_delivers_kleene3_test_falsity_not
   : forall (v : Kleene3),
       Kleene3.test.not.false (! v)%k3 = \not (Kleene3.test.true v)
-  := Kleene3.Law.testing.falsity.NOT.
+  := Kleene3.Law.testing.falsity.not.
 
 Example types_base_all_computes_kleene3_convert_into_bool_unknown
   : Kleene3.convert.into.bool Kleene3.unknown = Option.None
@@ -356,58 +356,58 @@ Example types_base_all_computes_kleene3_weak_without_absorption
 Example types_base_all_delivers_kleene3_weak_de_morgan
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (! (v1 && v2))%k3_weak = (! v1 || ! v2)%k3_weak
-  := Kleene3.Weak.Law.NOT.De.Morgan.AND.
+  := Kleene3.Weak.Law.not.De.Morgan.and.
 
 Example types_base_all_delivers_kleene3_weak_kleene_condition
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && ! v1 <= v2 || ! v2)%k3_weak
-  := Kleene3.Weak.Law.NOT.normality.
+  := Kleene3.Weak.Law.not.normality.
 
 Example types_base_all_delivers_kleene3_weak_and_annihilation
   : forall (v : Kleene3),
       (Kleene3.unknown && v)%k3_weak = Kleene3.unknown
     /\ (v && Kleene3.unknown)%k3_weak = Kleene3.unknown
-  := Kleene3.Weak.Law.AND.annihilativity.
+  := Kleene3.Weak.Law.and.annihilativity.
 
 Example types_base_all_delivers_kleene3_weak_or_annihilation
   : forall (v : Kleene3),
       (Kleene3.unknown || v)%k3_weak = Kleene3.unknown
     /\ (v || Kleene3.unknown)%k3_weak = Kleene3.unknown
-  := Kleene3.Weak.Law.OR.annihilativity.
+  := Kleene3.Weak.Law.or.annihilativity.
 
 Example types_base_all_delivers_kleene3_weak_and_unknown_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 && v2)%k3_weak = Kleene3.unknown <-> v1 = Kleene3.unknown \/ v2 = Kleene3.unknown
-  := Kleene3.Weak.Law.AND.unknown.specification.
+  := Kleene3.Weak.Law.and.unknown.specification.
 
 Example types_base_all_delivers_kleene3_weak_or_unknown_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 || v2)%k3_weak = Kleene3.unknown <-> v1 = Kleene3.unknown \/ v2 = Kleene3.unknown
-  := Kleene3.Weak.Law.OR.unknown.specification.
+  := Kleene3.Weak.Law.or.unknown.specification.
 
 Example types_base_all_delivers_kleene3_weak_and_truth_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 && v2)%k3_weak = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true
-  := Kleene3.Weak.Law.AND.truth.specification.
+  := Kleene3.Weak.Law.and.truth.specification.
 
 Example types_base_all_delivers_kleene3_weak_or_falsity_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (v1 || v2)%k3_weak = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false
-  := Kleene3.Weak.Law.OR.falsity.specification.
+  := Kleene3.Weak.Law.or.falsity.specification.
 
 Example types_base_all_delivers_kleene3_weak_information_monotonicity_and
   : forall (v1 : Kleene3) (v1' : Kleene3) (v2 : Kleene3) (v2' : Kleene3),
       (v1 [= v1')%k3 -> (v2 [= v2')%k3 -> (v1 && v2 [= v1' && v2')%k3_weak
-  := @Kleene3.Weak.Law.information.monotonicity.AND.
+  := @Kleene3.Weak.Law.information.monotonicity.and.
 
 Example types_base_all_delivers_kleene3_weak_information_approximation_and
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3
-  := Kleene3.Weak.Law.information.approximation.AND.
+  := Kleene3.Weak.Law.information.approximation.and.
 
 Example types_base_all_delivers_kleene3_weak_information_approximation_or
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (Kleene3.Weak.or v1 v2 [= Kleene3.Strong.or v1 v2)%k3
-  := Kleene3.Weak.Law.information.approximation.OR.
+  := Kleene3.Weak.Law.information.approximation.or.
 
 Example types_base_all_delivers_kleene3_weak_information_approximation_implication
   : forall (v1 : Kleene3) (v2 : Kleene3),

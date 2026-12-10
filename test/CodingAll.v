@@ -6,7 +6,7 @@ From Principia Require Import Coding.All.
 
 Example coding_all_delivers_bit
   : forall (b : Bit), (b \bxor b)%bit = 0%bit
-  := Bit.Law.XOR.irreflexivity.
+  := Bit.Law.xor.irreflexivity.
 
 Example coding_all_delivers_cancellative_from_group
   : forall (x : U8) (y : U8) (z : U8),

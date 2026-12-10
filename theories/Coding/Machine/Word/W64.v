@@ -666,8 +666,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.NOT *)
-Theorem NOT
+(* Word.W64.Width.Law.conversion.bytes.not *)
+Theorem not
   : forall (e : Endian) (x : T),
       convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 Proof.
@@ -676,8 +676,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.AND *)
-Theorem AND
+(* Word.W64.Width.Law.conversion.bytes.and *)
+Theorem and
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
@@ -688,8 +688,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.OR *)
-Theorem OR
+(* Word.W64.Width.Law.conversion.bytes.or *)
+Theorem or
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
@@ -700,8 +700,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.XOR *)
-Theorem XOR
+(* Word.W64.Width.Law.conversion.bytes.xor *)
+Theorem xor
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
@@ -1183,45 +1183,45 @@ Bind Scope principia_w64_scope with Word.W64.
 Instance W64_and_monoid
   : Monoid Word.W64.and (Word.W64.not Word.W64.Zero) :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.AND.associativity |} |}
-   ; Monoid.identity := Word.W64.Law.AND.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.and.associativity |} |}
+   ; Monoid.identity := Word.W64.Law.and.identity |}.
 
 Instance W64_or_monoid
   : Monoid Word.W64.or Word.W64.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.OR.associativity |} |}
-   ; Monoid.identity := Word.W64.Law.OR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.or.associativity |} |}
+   ; Monoid.identity := Word.W64.Law.or.identity |}.
 
 Instance W64_xor_monoid
   : Monoid Word.W64.xor Word.W64.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.XOR.associativity |} |}
-   ; Monoid.identity := Word.W64.Law.XOR.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.xor.associativity |} |}
+   ; Monoid.identity := Word.W64.Law.xor.identity |}.
 
 Instance W64_and_commutative
   : Commutative Word.W64.and :=
-  {| Commutative.commutativity := Word.W64.Law.AND.commutativity |}.
+  {| Commutative.commutativity := Word.W64.Law.and.commutativity |}.
 
 Instance W64_or_commutative
   : Commutative Word.W64.or :=
-  {| Commutative.commutativity := Word.W64.Law.OR.commutativity |}.
+  {| Commutative.commutativity := Word.W64.Law.or.commutativity |}.
 
 Instance W64_xor_commutative
   : Commutative Word.W64.xor :=
-  {| Commutative.commutativity := Word.W64.Law.XOR.commutativity |}.
+  {| Commutative.commutativity := Word.W64.Law.xor.commutativity |}.
 
 Instance W64_and_idempotent
   : Idempotent Word.W64.and :=
-  {| Idempotent.idempotence := Word.W64.Law.AND.idempotence |}.
+  {| Idempotent.idempotence := Word.W64.Law.and.idempotence |}.
 
 Instance W64_or_idempotent
   : Idempotent Word.W64.or :=
-  {| Idempotent.idempotence := Word.W64.Law.OR.idempotence |}.
+  {| Idempotent.idempotence := Word.W64.Law.or.idempotence |}.
 
 Instance W64_xor_group
   : Group Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x) :=
   {| Group.monoid := W64_xor_monoid
-   ; Group.inverse := Word.W64.Law.XOR.inverse |}.
+   ; Group.inverse := Word.W64.Law.xor.inverse |}.
 
 Instance W64_xor_abelian_group
   : Group.Abelian Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x) :=
@@ -1234,4 +1234,4 @@ Instance W64_ring
       Word.W64.and (Word.W64.not Word.W64.Zero) :=
   {| Ring.abelian_group := W64_xor_abelian_group
    ; Ring.monoid := W64_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Word.W64.Law.AND.distributivity.over.XOR |} |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W64.Law.and.distributivity.over.xor |} |}.

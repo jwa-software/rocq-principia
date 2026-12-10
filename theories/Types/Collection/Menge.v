@@ -336,7 +336,7 @@ Proof.
     let proof i := &IH (&ins &s0 &b).
     let proof m := insertion.membership &b &a &s0.
     let proof o
-      := Bool.Law.OR.truth.specification
+      := Bool.Law.or.truth.specification
           (&a == &b)
           (List.test.any (fun (x : &A) . &a == x) &k').
     let proof r := Setoid.Decidable.reflection &a &b.
@@ -565,7 +565,7 @@ Proof.
   let proof respectful
     := fun (x : &A) (y : &A) (r : &R x y) . congru (\not), (membership.respect x y &t r).
   let proof f := filtering.membership (fun (a : &A) . \not (test.member a &t)) &b &s &respectful.
-  let proof n := Bool.Law.NOT.truth.specification (test.member &b &t).
+  let proof n := Bool.Law.not.truth.specification (test.member &b &t).
   divide et impera.
   - intro h.
     modus aequans &f, &h |- both.
@@ -595,7 +595,7 @@ Proof.
     + intro h.
       quod idem est.
   - let proof both
-      := Bool.Law.AND.truth.specification (test.member &x &t)
+      := Bool.Law.and.truth.specification (test.member &x &t)
           (List.test.all (fun (a : &A) . test.member a &t) &l').
     divide et impera.
     + intro h.
@@ -604,7 +604,7 @@ Proof.
       let proof all := modus aequans &IH, &rest.
       intros a c.
       let proof o
-        := Bool.Law.OR.truth.specification (&a == &x) (List.test.any (fun (y : &A) . &a == y) &l').
+        := Bool.Law.or.truth.specification (&a == &x) (List.test.any (fun (y : &A) . &a == y) &l').
       modus aequans &o, &c |- d.
       match &d with | ax | al end.
       * let proof r := modus aequans (Setoid.Decidable.reflection &a &x), &ax.
@@ -615,7 +615,7 @@ Proof.
       lemma mx : test.member &x &t = true.
       {
         let proof o
-          := Bool.Law.OR.truth.specification (&x == &x)
+          := Bool.Law.or.truth.specification (&x == &x)
               (List.test.any (fun (y : &A) . &x == y) &l').
         let proof c := modus aequans &o, ((Setoid.Decidable.Law.equality.reflexivity &x) \disj _).
         ipso (&h &x &c).
@@ -628,7 +628,7 @@ Proof.
         {
           intros a al.
           let proof o
-            := Bool.Law.OR.truth.specification (&a == &x)
+            := Bool.Law.or.truth.specification (&a == &x)
                 (List.test.any (fun (y : &A) . &a == y) &l').
           let proof c := modus aequans &o, (_ \disj &al).
           ipso (&h &a &c).
@@ -732,7 +732,7 @@ Theorem reflection
       equal_to s t = true <-> Equivalent s t.
 Proof.
   intros A R D s t.
-  let proof both := Bool.Law.AND.truth.specification (test.included &s &t) (test.included &t &s).
+  let proof both := Bool.Law.and.truth.specification (test.included &s &t) (test.included &t &s).
   let proof st := inclusion.reflection &s &t.
   let proof ts := inclusion.reflection &t &s.
   divide et impera.
