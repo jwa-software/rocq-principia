@@ -69,7 +69,7 @@ Example coding_machine_all_delivers_byte
   := Byte.Zero.
 
 Example coding_machine_all_delivers_byte_notation
-  : forall (x : Byte) (y : Byte), (x && y)%byte = (y && x)%byte
+  : forall (x : Byte) (y : Byte), (x \and y)%byte = (y \and x)%byte
   := Byte.Law.and.commutativity.
 
 Example coding_machine_all_binds_byte_scope
@@ -77,7 +77,7 @@ Example coding_machine_all_binds_byte_scope
   := Byte.Law.not.involution.
 
 Example coding_machine_all_delivers_byte_and_idempotence
-  : forall (x : Byte), (x && x)%byte = x
+  : forall (x : Byte), (x \and x)%byte = x
   := Byte.Law.and.idempotence.
 
 Example coding_machine_all_delivers_byte_or_idempotence
@@ -92,7 +92,7 @@ Example coding_machine_all_computes_byte_gates
       \conj Identity.reflexivity _ \conj Identity.reflexivity _.
 
 Example coding_machine_all_delivers_word_nand
-  : forall (x : Word.W16) (y : Word.W16), Word.W16.nand x y = (~. (x && y))%w16
+  : forall (x : Word.W16) (y : Word.W16), Word.W16.nand x y = (~. (x \and y))%w16
   := Word.W16.Law.nand.specification.
 
 Example coding_machine_all_delivers_byte_rotation_inverse
@@ -1705,7 +1705,7 @@ Example coding_machine_all_delivers_w16
   := Word.W16.Zero.
 
 Example coding_machine_all_delivers_w16_notation
-  : forall (x : Word.W16) (y : Word.W16), (x && y)%w16 = (y && x)%w16
+  : forall (x : Word.W16) (y : Word.W16), (x \and y)%w16 = (y \and x)%w16
   := Word.W16.Law.and.commutativity.
 
 Example coding_machine_all_binds_w16_scope
@@ -1721,7 +1721,7 @@ Example coding_machine_all_reads_w16_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w16_and
-  : (0x00FF && 0x0F0F)%w16 = 0x000F%w16
+  : (0x00FF \and 0x0F0F)%w16 = 0x000F%w16
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w16_shift_left
@@ -1754,7 +1754,7 @@ Example coding_machine_all_delivers_w16_bytes_injectivity
 
 Example coding_machine_all_delivers_w16_conversion_bytes_and
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
-      Word.W16.convert.into.bytes e (x && y)%w16
+      Word.W16.convert.into.bytes e (x \and y)%w16
       = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
   := Word.W16.Law.conversion.bytes.and.
 
@@ -1774,7 +1774,7 @@ Example coding_machine_all_delivers_w128_xor_inverse
   := Word.W128.Law.xor.inverse.
 
 Example coding_machine_all_delivers_w128_and_idempotence
-  : forall (x : Word.W128), (x && x)%w128 = x
+  : forall (x : Word.W128), (x \and x)%w128 = x
   := Word.W128.Law.and.idempotence.
 
 Example coding_machine_all_delivers_w128_or_idempotence
@@ -2149,7 +2149,7 @@ Example coding_machine_all_reads_w32_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w32_and
-  : (0x0000FFFF && 0x0F0F0F0F)%w32 = 0x00000F0F%w32
+  : (0x0000FFFF \and 0x0F0F0F0F)%w32 = 0x00000F0F%w32
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w32_shift_left

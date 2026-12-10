@@ -1311,7 +1311,7 @@ Example types_number_all_delivers_nat0_fast_subtraction_computes
 
 Example types_number_all_delivers_nat0_fast_bitwise_and_commutativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      (m && n)%nat0_fast = (n && m)%nat0_fast
+      (m \and n)%nat0_fast = (n \and m)%nat0_fast
   := Nat0.Fast.Law.bitwise.and.commutativity.
 
 Example types_number_all_delivers_nat0_fast_conversion_left_shifting
@@ -1321,8 +1321,8 @@ Example types_number_all_delivers_nat0_fast_conversion_left_shifting
   := Nat0.Fast.Law.conversion.left.shifting.
 
 Example types_number_all_delivers_nat0_fast_bitwise_and_computes
-  : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
-    && (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
+  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
+    \and ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
     = (Nat.Fast.Unity :: 0 :: 0 :: 0)%nat_fast
   := Identity.reflexivity _.
 
@@ -1512,7 +1512,7 @@ Example types_number_all_delivers_nat_fast_notation
 
 Example types_number_all_delivers_nat0_fast_notation
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      (m && n)%nat0_fast = (n && m)%nat0_fast
+      (m \and n)%nat0_fast = (n \and m)%nat0_fast
   := Nat0.Fast.Law.bitwise.and.commutativity.
 
 Example types_number_all_delivers_nat0_fast_addition_conicality
@@ -1655,7 +1655,7 @@ Example types_number_all_computes_nat0_halve
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat0_and
-  : (12 && 10)%n0 = 8%n0 /\ (0 && 5)%n0 = 0%n0 /\ (5 && 0)%n0 = 0%n0
+  : (12 \and 10)%n0 = 8%n0 /\ (0 \and 5)%n0 = 0%n0 /\ (5 \and 0)%n0 = 0%n0
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_nat0_or
@@ -1750,7 +1750,7 @@ Example types_number_all_delivers_nat0_appending_induction
 
 Example types_number_all_delivers_nat0_appending_distributivity_over_and
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      Nat0.append.bit (b \and c) (m && n)%n0 = (Nat0.append.bit b m && Nat0.append.bit c n)%n0
+      Nat0.append.bit (b \and c) (m \and n)%n0 = (Nat0.append.bit b m \and Nat0.append.bit c n)%n0
   := Nat0.Law.appending.distributivity.over.and.
 
 Example types_number_all_delivers_nat0_appending_distributivity_over_or
@@ -1764,19 +1764,19 @@ Example types_number_all_delivers_nat0_appending_distributivity_over_xor
   := Nat0.Law.appending.distributivity.over.xor.
 
 Example types_number_all_delivers_nat0_bitwise_and_annihilation
-  : forall (n : Nat0), (0 && n = 0)%n0 /\ (n && 0 = 0)%n0
+  : forall (n : Nat0), (0 \and n = 0)%n0 /\ (n \and 0 = 0)%n0
   := Nat0.Law.bitwise.and.annihilativity.
 
 Example types_number_all_delivers_nat0_bitwise_and_commutativity
-  : forall (m : Nat0) (n : Nat0), (m && n)%n0 = (n && m)%n0
+  : forall (m : Nat0) (n : Nat0), (m \and n)%n0 = (n \and m)%n0
   := Nat0.Law.bitwise.and.commutativity.
 
 Example types_number_all_delivers_nat0_bitwise_and_associativity
-  : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m && n) && o)%n0 = (m && (n && o))%n0
+  : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m \and n) \and o)%n0 = (m \and (n \and o))%n0
   := Nat0.Law.bitwise.and.associativity.
 
 Example types_number_all_delivers_nat0_bitwise_and_idempotence
-  : forall (n : Nat0), (n && n)%n0 = n
+  : forall (n : Nat0), (n \and n)%n0 = n
   := Nat0.Law.bitwise.and.idempotence.
 
 Example types_number_all_delivers_nat0_bitwise_or_identity
@@ -1817,8 +1817,8 @@ Example types_number_all_delivers_nat0_bitwise_xor_inverse
 
 Example types_number_all_delivers_nat0_fast_conversion_and
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (m && n)%nat0_fast
-      = (Nat0.Fast.convert.into.nat0 m && Nat0.Fast.convert.into.nat0 n)%n0
+      Nat0.Fast.convert.into.nat0 (m \and n)%nat0_fast
+      = (Nat0.Fast.convert.into.nat0 m \and Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.Law.conversion.and.
 
 Example types_number_all_delivers_nat0_fast_conversion_or
@@ -2402,20 +2402,20 @@ Example types_number_all_delivers_nat0_fast_remainder_boundedness
 Example types_number_all_delivers_nat0_bitwise_and_remainder
   : forall (k : Nat) (m : Nat0) (n : Nat0),
       (m + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
-      -> (n && m)%n0 = Nat0.modulo n (Nat.power (Nat.Successor Nat.One) k)
+      -> (n \and m)%n0 = Nat0.modulo n (Nat.power (Nat.Successor Nat.One) k)
   := Nat0.Law.bitwise.and.remainder.
 
 Example types_number_all_delivers_nat0_fast_bitwise_and_remainder
   : forall (k : Nat.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
       (m + Nat0.Fast.Positive Nat.Fast.Unity = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
-      -> (n && m = n %. Nat.Fast.power 10%nat_fast k)%nat0_fast
+      -> (n \and m = n %. Nat.Fast.power 10%nat_fast k)%nat0_fast
   := Nat0.Fast.Law.bitwise.and.remainder.
 
 Example types_number_all_delivers_nat0_bitwise_and_folding
   : forall (k : Nat) (d : Nat) (n : Nat0),
       (Nat0.Positive d + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
       -> Nat0.modulo n d
-         = Nat0.modulo ((n && Nat0.Positive d) + Nat0.shift.right n (Nat0.Positive k))%n0 d
+         = Nat0.modulo ((n \and Nat0.Positive d) + Nat0.shift.right n (Nat0.Positive k))%n0 d
   := Nat0.Law.bitwise.and.folding.
 
 Example types_number_all_delivers_nat0_fast_bitwise_and_folding
@@ -2423,5 +2423,5 @@ Example types_number_all_delivers_nat0_fast_bitwise_and_folding
       (Nat0.Fast.Positive d + Nat0.Fast.Positive Nat.Fast.Unity
        = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
       -> (n %. d
-          = ((n && Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %. d)%nat0_fast
+          = ((n \and Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %. d)%nat0_fast
   := Nat0.Fast.Law.bitwise.and.folding.

@@ -2312,7 +2312,7 @@ Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_bitwise_operations
   : forall (m : Nat0.Fast) (n : Nat0.Fast) (o : Nat0.Fast),
-      ((m && n) || o)%nat0_fast = (o || (n && m))%nat0_fast.
+      ((m \and n) || o)%nat0_fast = (o || (n \and m))%nat0_fast.
 Proof.
   intros m n o.
   mutatis mutandis in |- *.
