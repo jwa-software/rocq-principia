@@ -34,7 +34,8 @@ Compute (m == Map.Avl.insert 1 true (Map.Avl.insert 2 false Map.Avl.empty)).
 - **The type.** `Map.Avl K V`, in `theories/Types/Collection/Map/Avl.v`, holds an AVL tree of pairs, each a key and its value, together with the proof that the tree of the keys is valid: no key occurs twice. The keys need an `Ordered` instance; the values need nothing.
 - **The operations.** `Map.Avl.insert k v m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Avl.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Avl.remove`, `Map.Avl.keys`, `Map.Avl.values`, `Map.Avl.map`, `Map.Avl.filter`, `Map.Avl.fold`, etc., stand in the same file.
 - **Lookups by position.** `Map.Avl.floor k m` is the pair whose key is the greatest at or below `k`, and `Map.Avl.ceiling k m` the pair whose key is the least at or above `k`. `Map.Avl.minimum m` and `Map.Avl.maximum m` are the pairs at the two ends. Each answers `None` where no key fits.
-- **Union.** `Map.Avl.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value.
+- **Union and intersection.** `Map.Avl.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value. `Map.Avl.intersection f m1 m2` holds the keys of both maps only, each with the merge by `f` of its two values. The laws of an algebra, associativity, commutativity, idempotence, the empty map as identity of a union and as annihilator of an intersection, hold where `f` has them, stated up to `Map.Avl.Equivalent`.
+- **Submaps.** `Map.Avl.Included m1 m2` states that every pair of `m1` is a pair of `m2`, and `Map.Avl.test.included` decides it. It is a preorder: two submaps of each other are only `Map.Avl.Equivalent`.
 - **Restriction.** `Map.Avl.restrict i m` holds the pairs whose key lies in the `Interval` `i`: with `i` the interval `Interval.introduction (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open +inf)`, it keeps the pairs from the key `2` up. It splits the tree at each finite end of `i`.
 - **Equality.** `m1 == m2` compares the pairs in the order of their keys, not the trees: two maps with the same keys and the same value at each are `==`, whatever order their keys came in, while a key held by one map only, or a different value at one key, makes them differ. It needs a `Comparable` instance of the values, and it decides `Map.Avl.Equivalent m1 m2`, which states `forall k, find k m1 = find k m2`; `Map.Avl.Law.equality.reflection` links the two.
 - **What it does not say.** That two maps with the same pairs are equal by `=`. An AVL tree takes its shape from the order of the insertions, so one mapping can sit in two trees, which are two values: `Map.Avl` is a decidable setoid, `Setoid.Decidable Map.Avl.Equivalent`, and not `Comparable`. A proof cannot put one such map in place of the other where only `Map.Avl.Equivalent` holds.
@@ -90,15 +91,17 @@ With `n` and `m` the numbers of keys of the maps involved:
 | `minimum`, `maximum`, `floor`, `ceiling` | O(log n) | O(log n) |
 | `restrict` | O(log n), by splitting the tree | O(n), a filter of the list |
 | `union f m1 m2` | O(m log (n + m)), each pair of `m2` put into `m1` | O(n + m), one merge of the two lists |
-| `intersection f m1 m2` | none | O(n + m), one merge of the two lists |
+| `intersection f m1 m2` | O(n (log m + log n)), each pair of `m1` looked up in `m2` | O(n + m), one merge of the two lists |
 | `filter` | O(n log n), each pair that fails removed | O(n) |
 | `map`, `keys`, `values`, `fold`, `size` | O(n) | O(n) |
-| `convert.from.list` | O(n log n); of two pairs with one key the later stands | O(n^2), each pair inserted; the later stands |
+| `convert.from.list` | O(n log n); of two pairs with one key the later stands | O(n log n), runs merged as in a merge sort; the later stands |
+| `Included`, `test.included` | O(n log m) | O(n log m) |
 | `m1 == m2` | O(n + m), on the two lists of pairs | O(n), on the two trees |
 | `==` decides | `Map.Avl.Equivalent`: the same value, or none, at every key | `=` |
 | Ordered itself | no | yes, lexicographically on the pairs |
 | Walks its keys | in increasing order | in increasing order |
-| Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys) | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Partial` of `Included`; `Monoid`, `Commutative`, `Idempotent` of `union f`; `Semi.Group`, `Commutative`, `Idempotent`, `Annihilative` of `intersection f` |
+| Laws of `union f`, `intersection f` | up to `Map.Avl.Equivalent` | up to `=`, and as instances |
+| Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Pre` of `Included` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Partial` of `Included`; `Monoid`, `Commutative`, `Idempotent` of `union f`; `Semi.Group`, `Commutative`, `Idempotent`, `Annihilative` of `intersection f` |
 | Used by | `Memory.Heap`, `Graph.Directed`, `Multiset.Sorted`, `Json` | none yet |
 
 ---
