@@ -57,7 +57,7 @@ Module literal. (* Ascii.convert.into.literal *)
  * them out.
  *)
 (* Ascii.convert.into.literal.bytes *)
-(* [Ascii -> List Literal.Byte] *)
+(* [Ascii -> \List[Literal.Byte]] *)
 Definition bytes := fun (c : Ascii) .
   match c with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
@@ -99,8 +99,8 @@ Module literal. (* Ascii.convert.from.literal *)
  *                                        1  0  b5 b4 b3 b2 b1 b0
  *)
 (* Ascii.convert.from.literal.bytes *)
-(* [List Literal.Byte -> Option Ascii] *)
-Definition bytes := fun (l : List Literal.Byte) .
+(* [\List[Literal.Byte] -> Option Ascii] *)
+Definition bytes := fun (l : \List[Literal.Byte]) .
   match l with
   | s :: [] =>
       match Byte.convert.from.literal.byte s with
@@ -729,7 +729,7 @@ Module String. (* Ascii.String *)
 (* A string of [Ascii] characters, the first character first. *)
 (* Ascii.String.T *)
 Inductive T : \Universe :=
-  | introduction : List Ascii -> T.
+  | introduction : \List[Ascii] -> T.
 
 Abbreviation String := T.
 
@@ -748,8 +748,8 @@ Module literal. (* Ascii.String.list.from.literal *)
  *   None      otherwise
  *)
 (* Ascii.String.list.from.literal.bytes *)
-(* [List Literal.Byte -> Option (List Ascii)] *)
-Fixpoint bytes (l : List Literal.Byte) : Option (List Ascii) :=
+(* [\List[Literal.Byte] -> Option (\List[Ascii])] *)
+Fixpoint bytes (l : \List[Literal.Byte]) : Option (\List[Ascii]) :=
   match l with
   | [] => Some []
   | s :: rest =>
@@ -778,7 +778,7 @@ Module convert. (* Ascii.String.convert *)
 Module into. (* Ascii.String.convert.into *)
 
 (* Ascii.String.convert.into.list *)
-(* [String -> List Ascii] *)
+(* [String -> \List[Ascii]] *)
 Definition list := fun (s : String) .
   match s with
   | Ascii.String.introduction l => l
@@ -790,10 +790,10 @@ Module literal. (* Ascii.String.convert.into.literal *)
  * [Ascii.convert.into.literal.bytes].
  *)
 (* Ascii.String.convert.into.literal.bytes *)
-(* [String -> List Literal.Byte] *)
+(* [String -> \List[Literal.Byte]] *)
 Definition bytes := fun (s : String) .
   List.fold.right
-    (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
+    (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
     []
     (convert.into.list s).
 
@@ -804,14 +804,14 @@ End into. (* Ascii.String.convert.into *)
 Module from. (* Ascii.String.convert.from *)
 
 (* Ascii.String.convert.from.list *)
-(* [List Ascii -> String] *)
-Definition list := fun (l : List Ascii) . Ascii.String.introduction l.
+(* [\List[Ascii] -> String] *)
+Definition list := fun (l : \List[Ascii]) . Ascii.String.introduction l.
 
 Module literal. (* Ascii.String.convert.from.literal *)
 
 (* Ascii.String.convert.from.literal.bytes *)
-(* [List Literal.Byte -> Option String] *)
-Definition bytes := fun (l : List Literal.Byte) .
+(* [\List[Literal.Byte] -> Option String] *)
+Definition bytes := fun (l : \List[Literal.Byte]) .
   \map Ascii.String.introduction (list.from.literal.bytes l).
 
 End literal. (* Ascii.String.convert.from.literal *)
@@ -821,7 +821,7 @@ End literal. (* Ascii.String.convert.from.literal *)
 (* [Literal.DEC.Unsigned -> String] *)
 Definition dec := fun (d : Literal.DEC.Unsigned) .
   Ascii.String.introduction
-    ((fix go (d : Literal.DEC.Unsigned) : List Ascii :=
+    ((fix go (d : Literal.DEC.Unsigned) : \List[Ascii] :=
         match d with
         | Literal.DEC.Unsigned.End      => []
         | Literal.DEC.Unsigned.Zero d'  => Ascii.convert.from.byte 0x30%byte :: go d'
@@ -991,10 +991,10 @@ End conversion. (* Ascii.String.conversion *)
 (* A string walks as the list of its characters, the first character first. *)
 Instance Ascii_String_iterable
   : Iterable String Ascii :=
-  {| Iterable.State := List Ascii
+  {| Iterable.State := \List[Ascii]
    ; Iterable.seed := fun (s : String) . convert.into.list s
    ; Iterable.iterator :=
-      {| Iterator.next := fun (l : List Ascii) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.next := fun (l : \List[Ascii]) . List.pop l ; Iterator.wf := List.wf |} |}.
 
 Module Law. (* Ascii.String.Law *)
 
@@ -1006,7 +1006,7 @@ Module list. (* Ascii.String.Law.conversion.list *)
  * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
 (* Ascii.String.Law.conversion.list.retraction *)
-Theorem retraction : \forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
+Theorem retraction : \forall (l : \List[Ascii]), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
   quod idem est.
@@ -1031,7 +1031,7 @@ Module bytes. (* Ascii.String.Law.conversion.literal.bytes *)
  *)
 (* Ascii.String.Law.conversion.literal.bytes.prefix *)
 Lemma prefix
-  : \forall (c : Ascii) (rest : List Literal.Byte),
+  : \forall (c : Ascii) (rest : \List[Literal.Byte]),
       list.from.literal.bytes (Ascii.convert.into.literal.bytes c ++ rest)
       = \map (List.Cons c) (list.from.literal.bytes rest).
 Proof.
@@ -1080,10 +1080,10 @@ Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : \forall (cs : List Ascii),
+    : \forall (cs : \List[Ascii]),
         list.from.literal.bytes
           (List.fold.right
-            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] cs)
         = Some cs.
   {
@@ -1092,11 +1092,11 @@ Proof.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
-            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] (&c :: &cs')
           = Ascii.convert.into.literal.bytes &c
             ++ List.fold.right
-                (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
+                (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
                 [] &cs'.
       {
         quod idem est.
@@ -1105,7 +1105,7 @@ Proof.
         &unfolding,
         (conversion.literal.bytes.prefix &c
           (List.fold.right
-            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] &cs')),
         &IH
         in |- *.

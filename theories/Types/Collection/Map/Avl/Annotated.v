@@ -449,7 +449,7 @@ Theorem accumulation
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero h g m init u hu.
   lemma kept
-    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+    : \forall (l : \List[Product &K &V]) (acc : Map.Avl &K' &A),
         Map.Avl.test.member &u acc = true ->
         Map.Avl.test.member &u
           (List.fold.left
@@ -476,7 +476,7 @@ Proof.
       ipso facto.
   }
   lemma added
-    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+    : \forall (l : \List[Product &K &V]) (acc : Map.Avl &K' &A),
         (\forsome (p : Product &K &V), (p \in l)%list \Conjunction &h (\pi_1 p) = &u) ->
         Map.Avl.test.member &u
           (List.fold.left
@@ -681,7 +681,7 @@ Proof.
       ipso &r.
   }
   lemma general
-    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+    : \forall (l : \List[Product &K &V]) (acc : Map.Avl &K' &A),
         annotation &zero &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
@@ -718,7 +718,7 @@ Qed.
 (* Map.Avl.Annotated.Law.accumulation.ordering *)
 Local Lemma ordering
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} {V : \Universe} (p : Product K V) (l : List (Product K V))
+      {O : Ordered lt} {V : \Universe} (p : Product K V) (l : \List[Product K V])
       (q : Product K V),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
@@ -745,7 +745,7 @@ Qed.
 (* Map.Avl.Annotated.Law.accumulation.absence *)
 Local Lemma absence
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} {V : \Universe} (k : K) (p : Product K V) (l : List (Product K V)),
+      {O : Ordered lt} {V : \Universe} (k : K) (p : Product K V) (l : \List[Product K V]),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
           ((\pi_1 a) \less_than (\pi_1 b)))
@@ -770,7 +770,7 @@ Qed.
 (* Map.Avl.Annotated.Law.accumulation.dropping *)
 Local Lemma dropping
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (f : X -> A) (x : X) (l : List X),
+      (f : X -> A) (x : X) (l : \List[X]),
       f x = zero -> List.summation plus zero f (x :: l)%list = List.summation plus zero f l.
 Proof.
   intros X A plus zero M f x l e.
@@ -793,8 +793,8 @@ Qed.
 Local Lemma merging
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} {V : \Universe} (zeroV : V) {A : \Universe} {plus : A -> A -> A} {zero : A}
-      {M : Monoid plus zero} (f : Product K V -> A) (l1 : List (Product K V))
-      (l2 : List (Product K V)),
+      {M : Monoid plus zero} (f : Product K V -> A) (l1 : \List[Product K V])
+      (l2 : \List[Product K V]),
       (\forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
@@ -1120,7 +1120,7 @@ Qed.
 (* Map.Avl.Annotated.Law.accumulation.pairing *)
 Local Lemma pairing
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
-      (a : K -> V) (L : List K),
+      (a : K -> V) (L : \List[K]),
       List.Sorted (\less_than) L ->
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
@@ -1129,7 +1129,7 @@ Local Lemma pairing
 Proof.
   intros K E lt O V a L.
   lemma all
-    : \forall (x : &K) (l : List &K),
+    : \forall (x : &K) (l : \List[&K]),
         List.All (fun (b : &K) . (x \less_than b) = true) l ->
         List.All
           (fun (q : Product &K &V) . (x \less_than (\pi_1 q)) = true)
@@ -1346,7 +1346,7 @@ Qed.
 Theorem representation
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (m : Map.Avl K A) (L : List K),
+      (m : Map.Avl K A) (L : \List[K]),
       List.Sorted (\less_than) L ->
       (\forall (k : K), Map.Avl.test.member k m = true -> (k \in L)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
@@ -1767,7 +1767,7 @@ Theorem weighting
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero times one S f h g m init.
   lemma general
-    : \forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
+    : \forall (l : \List[Product &K &V]) (acc : Map.Avl &K' &A),
         sum &plus &zero
           (scale &times &f
             (List.fold.left
@@ -1909,7 +1909,7 @@ Proof.
     ipso facto.
   }
   lemma general
-    : \forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
+    : \forall (l : \List[Product &K1 &A]) (acc : Map.Avl &K' &A),
         sum &plus &zero
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K1 &A) .
@@ -1985,7 +1985,7 @@ Theorem convolution
 Proof.
   intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S f h m1 m2.
   lemma general
-    : \forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
+    : \forall (l : \List[Product &K1 &A]) (acc : Map.Avl &K' &A),
         sum &plus &zero
           (scale &times &f
             (List.fold.left
@@ -2070,7 +2070,7 @@ Proof.
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
   lemma pointwise
-    : \forall (L : List &K),
+    : \forall (L : \List[&K]),
         &R (List.summation &plus &zero (fun (k : &K) . annotation &zero k &m1) L)
           (List.summation &plus &zero (fun (k : &K) . annotation &zero k &m2) L).
   {
@@ -2108,7 +2108,7 @@ Theorem bound
 Proof.
   intros K E lt O A plus zero M R m k reflexive bottom step.
   lemma bounded
-    : \forall (L : List &K), (&k \in L)%list ->
+    : \forall (L : \List[&K]), (&k \in L)%list ->
         &R (annotation &zero &k &m)
           (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m) L).
   {
@@ -2602,7 +2602,7 @@ Theorem specification
 Proof.
   intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S h m1 m2 u.
   lemma general
-    : \forall (l : List (Product &K1 &A)) (acc : Map.Avl &K' &A),
+    : \forall (l : \List[Product &K1 &A]) (acc : Map.Avl &K' &A),
         annotation &zero &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K1 &A) .

@@ -81,14 +81,14 @@ Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
 
 (* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Weak.all *)
-(* [List Kleene3 -> Kleene3] *)
-Definition all := fun (l : List Kleene3) .
+(* [\List[Kleene3] -> Kleene3] *)
+Definition all := fun (l : \List[Kleene3]) .
   List.summation and Kleene3.true (fun (v : Kleene3) . v) l.
 
 (* The [or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Weak.any *)
-(* [List Kleene3 -> Kleene3] *)
-Definition any := fun (l : List Kleene3) .
+(* [\List[Kleene3] -> Kleene3] *)
+Definition any := fun (l : \List[Kleene3]) .
   List.summation or Kleene3.false (fun (v : Kleene3) . v) l.
 
 Module Law. (* Kleene3.Weak.Law *)
@@ -617,7 +617,7 @@ Module truth. (* Kleene3.Weak.Law.all.truth *)
 
 (* Kleene3.Weak.Law.all.truth.specification *)
 Theorem specification
-  : \forall (l : List Kleene3),
+  : \forall (l : \List[Kleene3]),
       all l = Kleene3.true \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
@@ -642,7 +642,7 @@ Module unknown. (* Kleene3.Weak.Law.all.unknown *)
 (* An [unknown] decides the [and] of a list, whatever the other values are. *)
 (* Kleene3.Weak.Law.all.unknown.specification *)
 Theorem specification
-  : \forall (l : List Kleene3),
+  : \forall (l : \List[Kleene3]),
       all l = Kleene3.unknown \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
@@ -670,7 +670,7 @@ Module over. (* Kleene3.Weak.Law.all.distributivity.over *)
 
 (* Kleene3.Weak.Law.all.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : List Kleene3) (l2 : List Kleene3), all (l1 ++ l2) = all l1 && all l2.
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = all l1 && all l2.
 Proof.
   intros l1 l2.
   let proof m
@@ -687,7 +687,7 @@ End distributivity. (* Kleene3.Weak.Law.all.distributivity *)
 Module De. (* Kleene3.Weak.Law.all.De *)
 
 (* Kleene3.Weak.Law.all.De.Morgan *)
-Theorem Morgan : \forall (l : List Kleene3), ! (all l) = any (\map Kleene3.not l).
+Theorem Morgan : \forall (l : \List[Kleene3]), ! (all l) = any (\map Kleene3.not l).
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -701,7 +701,7 @@ End De. (* Kleene3.Weak.Law.all.De *)
 
 (* Kleene3.Weak.Law.all.conversion *)
 Theorem conversion
-  : \forall (l : List Bool),
+  : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
       = all (\map Kleene3.convert.from.bool l).
 Proof.
@@ -718,7 +718,7 @@ Module information. (* Kleene3.Weak.Law.all.information *)
 
 (* Kleene3.Weak.Law.all.information.monotonicity *)
 Theorem monotonicity
-  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
+  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
       List.All (fun (x : X) . f x [= g x) l -> all (\map f l) [= all (\map g l).
 Proof.
   intros X f g l.
@@ -740,7 +740,7 @@ Module falsity. (* Kleene3.Weak.Law.any.falsity *)
 
 (* Kleene3.Weak.Law.any.falsity.specification *)
 Theorem specification
-  : \forall (l : List Kleene3),
+  : \forall (l : \List[Kleene3]),
       any l = Kleene3.false \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
@@ -765,7 +765,7 @@ Module unknown. (* Kleene3.Weak.Law.any.unknown *)
 (* An [unknown] decides the [or] of a list, whatever the other values are. *)
 (* Kleene3.Weak.Law.any.unknown.specification *)
 Theorem specification
-  : \forall (l : List Kleene3),
+  : \forall (l : \List[Kleene3]),
       any l = Kleene3.unknown \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
@@ -793,7 +793,7 @@ Module over. (* Kleene3.Weak.Law.any.distributivity.over *)
 
 (* Kleene3.Weak.Law.any.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : List Kleene3) (l2 : List Kleene3), any (l1 ++ l2) = any l1 || any l2.
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), any (l1 ++ l2) = any l1 || any l2.
 Proof.
   intros l1 l2.
   let proof m
@@ -810,7 +810,7 @@ End distributivity. (* Kleene3.Weak.Law.any.distributivity *)
 Module De. (* Kleene3.Weak.Law.any.De *)
 
 (* Kleene3.Weak.Law.any.De.Morgan *)
-Theorem Morgan : \forall (l : List Kleene3), ! (any l) = all (\map Kleene3.not l).
+Theorem Morgan : \forall (l : \List[Kleene3]), ! (any l) = all (\map Kleene3.not l).
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -824,7 +824,7 @@ End De. (* Kleene3.Weak.Law.any.De *)
 
 (* Kleene3.Weak.Law.any.conversion *)
 Theorem conversion
-  : \forall (l : List Bool),
+  : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
       = any (\map Kleene3.convert.from.bool l).
 Proof.
@@ -841,7 +841,7 @@ Module information. (* Kleene3.Weak.Law.any.information *)
 
 (* Kleene3.Weak.Law.any.information.monotonicity *)
 Theorem monotonicity
-  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
+  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
       List.All (fun (x : X) . f x [= g x) l -> any (\map f l) [= any (\map g l).
 Proof.
   intros X f g l.

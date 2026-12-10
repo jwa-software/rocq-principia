@@ -220,7 +220,7 @@ Module into. (* Multiset.Sorted.convert.into *)
 (* Each element as many times as it occurs, the elements in their order. *)
 (* Multiset.Sorted.convert.into.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> List K]
+ *   Ordered lt -> Sorted K -> \List[K]]
  *)
 Definition list
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K) .
@@ -234,11 +234,11 @@ Module from. (* Multiset.Sorted.convert.from *)
 (* Each element of [l] inserted in turn. *)
 (* Multiset.Sorted.convert.from.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> List K -> Sorted K]
+ *   Ordered lt -> \List[K] -> Sorted K]
  *)
 Definition list
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
-      (l : List K) .
+      (l : \List[K]) .
   List.fold.left (fun (x : Sorted K) (a : K) . insert a x) empty l.
 
 End from. (* Multiset.Sorted.convert.from *)
@@ -250,10 +250,10 @@ Instance Multiset_Sorted_iterable
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt}, Iterable (Sorted K) K :=
   fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
-    ({| Iterable.State := List K
+    ({| Iterable.State := \List[K]
       ; Iterable.seed := fun (x : Sorted K) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List K) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[K]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Multiset.Sorted.Law *)
 
@@ -955,7 +955,7 @@ Module from. (* Multiset.Sorted.Law.conversion.from *)
 (* Multiset.Sorted.Law.conversion.from.accumulation *)
 Lemma accumulation
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
-      (u : K) (l : List K) (x : Sorted K),
+      (u : K) (l : \List[K]) (x : Sorted K),
       count u (List.fold.left (fun (y : Sorted K) (a : K) . insert a y) x l)
       = count u x + List.count (fun (b : K) . (b == u)) l.
 Proof.
@@ -990,7 +990,7 @@ Qed.
 (* Multiset.Sorted.Law.conversion.from.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
-      (l : List K) (u : K),
+      (l : \List[K]) (u : K),
       count u (convert.from.list l) = List.count (fun (b : K) . (b == u)) l.
 Proof.
   intros K E lt O l u.

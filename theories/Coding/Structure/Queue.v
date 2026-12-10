@@ -26,7 +26,7 @@ Module Queue. (* Queue *)
  *)
 (* Queue.T *)
 Inductive T (A : \Universe) : \Universe :=
-  | introduction : List A -> List A -> T A.
+  | introduction : \List[A] -> \List[A] -> T A.
 
 Arguments introduction {A} front rear.
 
@@ -38,10 +38,10 @@ Local Open Scope principia_list_scope.
 (* Queue.induction *)
 Definition induction
   : \forall (A : \Universe) (P : Queue A -> \Prop),
-      (\forall (front : List A) (rear : List A), P (Queue.introduction front rear)) ->
+      (\forall (front : \List[A]) (rear : \List[A]), P (Queue.introduction front rear)) ->
       (\forall (q : Queue A), P q)
   := fun (A : \Universe) (P : Queue A -> \Prop)
-      (step : \forall (front : List A) (rear : List A), P (Queue.introduction front rear))
+      (step : \forall (front : \List[A]) (rear : \List[A]), P (Queue.introduction front rear))
       (q : Queue A) .
       match q with
       | Queue.introduction front rear => step front rear
@@ -101,7 +101,7 @@ Module into. (* Queue.convert.into *)
 
 (* The elements in the order [pop] takes them. *)
 (* Queue.convert.into.list *)
-(* [\forall {A : \Universe}, Queue A -> List A] *)
+(* [\forall {A : \Universe}, Queue A -> \List[A]] *)
 Definition list := fun {A : \Universe} (q : Queue A) .
   match q with
   | Queue.introduction front rear => front ++ List.reverse.fast rear
@@ -131,10 +131,10 @@ End test. (* Queue.test *)
 Instance Queue_iterable
   : \forall {A : \Universe}, Iterable (Queue A) A :=
   fun (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (q : Queue A) . convert.into.list q
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 (* [DE] is the double-ended queue, the deque: a front list and a rear list,
  * held reversed, so that both ends are reached at a head.
@@ -143,7 +143,7 @@ Module DE. (* Queue.DE *)
 
 (* Queue.DE.T *)
 Inductive T (A : \Universe) : \Universe :=
-  | introduction : List A -> List A -> T A.
+  | introduction : \List[A] -> \List[A] -> T A.
 
 Arguments introduction {A} front rear.
 
@@ -153,10 +153,10 @@ Abbreviation DE := T.
 (* Queue.DE.induction *)
 Definition induction
   : \forall (A : \Universe) (P : DE A -> \Prop),
-      (\forall (front : List A) (rear : List A), P (DE.introduction front rear)) ->
+      (\forall (front : \List[A]) (rear : \List[A]), P (DE.introduction front rear)) ->
       (\forall (d : DE A), P d)
   := fun (A : \Universe) (P : DE A -> \Prop)
-      (step : \forall (front : List A) (rear : List A), P (DE.introduction front rear))
+      (step : \forall (front : \List[A]) (rear : \List[A]), P (DE.introduction front rear))
       (d : DE A) .
       match d with
       | DE.introduction front rear => step front rear
@@ -260,7 +260,7 @@ Module into. (* Queue.DE.convert.into *)
 
 (* The elements from the front end to the rear end. *)
 (* Queue.DE.convert.into.list *)
-(* [\forall {A : \Universe}, DE A -> List A] *)
+(* [\forall {A : \Universe}, DE A -> \List[A]] *)
 Definition list := fun {A : \Universe} (d : DE A) .
   match d with
   | DE.introduction f r => f ++ List.reverse.fast r
@@ -290,10 +290,10 @@ End test. (* Queue.DE.test *)
 Instance Queue_DE_iterable
   : \forall {A : \Universe}, Iterable (DE A) A :=
   fun (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (d : DE A) . convert.into.list d
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Queue.DE.Law *)
 
@@ -314,7 +314,7 @@ Module rear. (* Queue.DE.Law.balancing.rear *)
 
 (* Queue.DE.Law.balancing.rear.conversion *)
 Lemma conversion
-  : \forall {A : \Universe} (k : Nat0.Fast) (l : List A),
+  : \forall {A : \Universe} (k : Nat0.Fast) (l : \List[A]),
       convert.into.list (DE.introduction (List.reverse.fast (List.drop k l)) (List.take k l))
       = convert.into.list (DE.introduction [] l).
 Proof.
@@ -337,7 +337,7 @@ Module front. (* Queue.DE.Law.balancing.front *)
 
 (* Queue.DE.Law.balancing.front.conversion *)
 Lemma conversion
-  : \forall {A : \Universe} (k : Nat0.Fast) (l : List A),
+  : \forall {A : \Universe} (k : Nat0.Fast) (l : \List[A]),
       convert.into.list (DE.introduction (List.take k l) (List.reverse.fast (List.drop k l)))
       = convert.into.list (DE.introduction l []).
 Proof.

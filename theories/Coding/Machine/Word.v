@@ -104,7 +104,7 @@ Module convert. (* Word.Width.convert *)
 Module into. (* Word.Width.convert.into *)
 
 (* Word.Width.convert.into.bytes *)
-Parameter Inline bytes : Endian -> T -> List Byte.
+Parameter Inline bytes : Endian -> T -> \List[Byte].
 
 Module nat0. (* Word.Width.convert.into.nat0 *)
 
@@ -119,7 +119,7 @@ End into. (* Word.Width.convert.into *)
 Module from. (* Word.Width.convert.from *)
 
 (* Word.Width.convert.from.bytes *)
-Parameter Inline bytes : Endian -> List Byte -> Option T.
+Parameter Inline bytes : Endian -> \List[Byte] -> Option T.
 
 Module nat0. (* Word.Width.convert.from.nat0 *)
 

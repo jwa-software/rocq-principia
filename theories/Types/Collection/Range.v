@@ -227,7 +227,7 @@ Module into. (* Range.convert.into *)
 (* The elements in the order the walk gives them. *)
 (* Range.convert.into.list *)
 (* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
- *    Range step steps -> List A]
+ *    Range step steps -> \List[A]]
  *)
 Definition list :=
   fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
@@ -589,7 +589,7 @@ Theorem reflection
 Proof.
   intros A E step steps x r.
   lemma listed
-    : \forall (l : List &A),
+    : \forall (l : \List[&A]),
         Assert (List.fold.right (fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
         \Biconditional List.Contains &x l.
   {
@@ -705,7 +705,7 @@ Module into. (* Range.Inclusive.convert.into *)
  *)
 (* Range.Inclusive.convert.into.list *)
 (* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
- *    Inclusive step steps -> List A]
+ *    Inclusive step steps -> \List[A]]
  *)
 Definition list :=
   fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
@@ -824,7 +824,7 @@ Theorem reflection
 Proof.
   intros A E step steps x r.
   lemma listed
-    : \forall (l : List &A),
+    : \forall (l : \List[&A]),
         Assert (List.fold.right (fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
         \Biconditional List.Contains &x l.
   {

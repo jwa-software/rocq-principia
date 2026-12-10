@@ -29,8 +29,8 @@ Module Assertion. (* Imp.Pointer.Assertion *)
  * address of the next node, and the address 0 ends the list.
  *)
 (* Imp.Pointer.Assertion.LinkedList *)
-(* [List Integer -> Imp.Arithmetic -> Imp.Pointer.Assertion] *)
-Fixpoint LinkedList (vs : List Integer) (e : Imp.Arithmetic) : Imp.Pointer.Assertion :=
+(* [\List[Integer] -> Imp.Arithmetic -> Imp.Pointer.Assertion] *)
+Fixpoint LinkedList (vs : \List[Integer]) (e : Imp.Arithmetic) : Imp.Pointer.Assertion :=
   match vs with
   | List.Nil        =>
       fun (s : Imp.State) (h : Memory.Heap) .
@@ -52,7 +52,7 @@ Module linkage. (* Imp.Pointer.Assertion.Law.linkage *)
 
 (* Imp.Pointer.Assertion.Law.linkage.termination *)
 Theorem termination
-  : \forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
+  : \forall (vs : \List[Integer]) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
       Imp.Arithmetic.evaluate e s = 0%z
       -> Imp.Pointer.Assertion.LinkedList vs e s h
       -> vs = []%list \Conjunction Imp.Pointer.Assertion.Empty s h.
@@ -68,10 +68,10 @@ Qed.
 
 (* Imp.Pointer.Assertion.Law.linkage.continuation *)
 Theorem continuation
-  : \forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
+  : \forall (vs : \List[Integer]) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
       \neg (Imp.Arithmetic.evaluate e s = 0%z)
       -> Imp.Pointer.Assertion.LinkedList vs e s h
-      -> \forsome (v : Integer), \forsome (vs' : List Integer), \forsome (j : Integer),
+      -> \forsome (v : Integer), \forsome (vs' : \List[Integer]), \forsome (j : Integer),
           vs = (v :: vs')%list
           \Conjunction (e |-> [Imp.Arithmetic.Number v]%list_plus
                         ** (Imp.Arithmetic.Addition e (Imp.Arithmetic.Number 1%z)
@@ -94,7 +94,7 @@ Qed.
 
 (* Imp.Pointer.Assertion.Law.linkage.invariance *)
 Theorem invariance
-  : \forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (t : Imp.State)
+  : \forall (vs : \List[Integer]) (e : Imp.Arithmetic) (s : Imp.State) (t : Imp.State)
       (h : Memory.Heap),
       Imp.Pointer.Assertion.LinkedList vs e s h
       -> Imp.Pointer.Assertion.LinkedList vs
@@ -135,7 +135,7 @@ Qed.
 
 (* Imp.Pointer.Assertion.Law.linkage.congruence *)
 Theorem congruence
-  : \forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+  : \forall (vs : \List[Integer]) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
       (h' : Memory.Heap),
       Map.Avl.Equivalent h h'
       -> Imp.Pointer.Assertion.LinkedList vs e s h
@@ -168,7 +168,7 @@ Qed.
 
 (* Imp.Pointer.Assertion.Law.linkage.transfer *)
 Theorem transfer
-  : \forall (vs : List Integer) (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State)
+  : \forall (vs : \List[Integer]) (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State)
       (t : Imp.State) (h : Memory.Heap),
       Imp.Arithmetic.evaluate e s = Imp.Arithmetic.evaluate e' t
       -> Imp.Pointer.Assertion.LinkedList vs e s h
@@ -252,10 +252,10 @@ Module reversal. (* Imp.Pointer.Separation.reversal *)
  * the list at [j], reversed so far, together give the reverse of [vs].
  *)
 (* Imp.Pointer.Separation.reversal.invariant *)
-(* [Nat0 -> Nat0 -> List Integer -> Imp.State -> Memory.Heap -> \Prop] *)
+(* [Nat0 -> Nat0 -> \List[Integer] -> Imp.State -> Memory.Heap -> \Prop] *)
 Local Definition invariant
-  := fun (i : Nat0) (j : Nat0) (vs : List Integer) (s : Imp.State) (h : Memory.Heap) .
-    \forsome (us : List Integer), \forsome (ws : List Integer),
+  := fun (i : Nat0) (j : Nat0) (vs : \List[Integer]) (s : Imp.State) (h : Memory.Heap) .
+    \forsome (us : \List[Integer]), \forsome (ws : \List[Integer]),
       List.reverse vs = (List.reverse us ++ ws)%list
       \Conjunction (Imp.Pointer.Assertion.LinkedList us (Imp.Arithmetic.Location i)
                     ** Imp.Pointer.Assertion.LinkedList ws (Imp.Arithmetic.Location j)) s h.
@@ -325,7 +325,7 @@ Qed.
  *)
 (* Imp.Pointer.Separation.Law.reversal.entry *)
 Local Lemma entry
-  : \forall (i : Nat0) (j : Nat0) (vs : List Integer),
+  : \forall (i : Nat0) (j : Nat0) (vs : \List[Integer]),
       \neg (i = j)
       -> \forall (s : Imp.State) (h : Memory.Heap),
         Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) s h
@@ -376,7 +376,7 @@ Qed.
 (* When the loop stops, the list at [j] is the reverse of [vs]. *)
 (* Imp.Pointer.Separation.Law.reversal.exit *)
 Local Lemma exit
-  : \forall (i : Nat0) (j : Nat0) (vs : List Integer) (s : Imp.State) (h : Memory.Heap),
+  : \forall (i : Nat0) (j : Nat0) (vs : \List[Integer]) (s : Imp.State) (h : Memory.Heap),
       Imp.Pointer.Separation.reversal.invariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
                     (Imp.Boolean.Negation
@@ -424,14 +424,14 @@ Qed.
 (* While the loop runs, the list at [i] has a first node, at the address [p]. *)
 (* Imp.Pointer.Separation.Law.reversal.opening *)
 Local Lemma opening
-  : \forall (i : Nat0) (j : Nat0) (vs : List Integer) (s : Imp.State) (h : Memory.Heap),
+  : \forall (i : Nat0) (j : Nat0) (vs : \List[Integer]) (s : Imp.State) (h : Memory.Heap),
       Imp.Pointer.Separation.reversal.invariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
                     (Imp.Boolean.Negation
                       (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
                     s
                     = true
-      -> \forsome (a : Integer), \forsome (us : List Integer), \forsome (ws : List Integer),
+      -> \forsome (a : Integer), \forsome (us : \List[Integer]), \forsome (ws : \List[Integer]),
           \forsome (n : Integer), \forsome (p : Integer), \forsome (w : Integer),
           \forsome (f : List.reverse vs = (List.reverse (a :: us) ++ ws)%list),
           \forsome (z : \neg (p = 0%z)),
@@ -513,8 +513,8 @@ Qed.
  *)
 (* Imp.Pointer.Separation.Law.reversal.step *)
 Local Lemma step
-  : \forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer) (a : Integer)
-      (us : List Integer) (ws : List Integer) (n : Integer) (p : Integer) (w : Integer),
+  : \forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : \List[Integer]) (a : Integer)
+      (us : \List[Integer]) (ws : \List[Integer]) (n : Integer) (p : Integer) (w : Integer),
       \neg (i = j) -> \neg (j = k) -> \neg (i = k)
       -> List.reverse vs = (List.reverse (a :: us) ++ ws)%list -> \neg (p = 0%z)
       -> Imp.Pointer.Separation.Derivable
@@ -832,7 +832,7 @@ Proof.
       - let proof facto
           := trans &f,
               (trans
-                (congru (fun (l : List Integer) . (l ++ &ws)%list),
+                (congru (fun (l : \List[Integer]) . (l ++ &ws)%list),
                   (List.Law.appending.specification (List.reverse &us) &a)),
                 (List.Law.concatenation.associativity (List.reverse &us) (&a :: [])%list &ws)).
         ipso facto.
@@ -945,7 +945,7 @@ Qed.
 
 (* Imp.Pointer.Separation.Law.reversal.derivability *)
 Theorem derivability
-  : \forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+  : \forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : \List[Integer]),
       \neg (i = j) -> \neg (j = k) -> \neg (i = k)
       -> Imp.Pointer.Separation.Derivable
           (Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i))
@@ -976,8 +976,8 @@ Proof.
   {
     let proof d
       := Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (a : Integer) .
-          Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (us : List Integer) .
-            Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (ws : List Integer) .
+          Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (us : \List[Integer]) .
+            Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (ws : \List[Integer]) .
               Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (n : Integer) .
                 Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (p : Integer) .
                   Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (w : Integer) .
@@ -1012,7 +1012,7 @@ Qed.
 
 (* Imp.Pointer.Separation.Law.reversal.validity *)
 Theorem validity
-  : \forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+  : \forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : \List[Integer]),
       \neg (i = j) -> \neg (j = k) -> \neg (i = k)
       -> {{ Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) }}
           (Imp.Pointer.reverse i j k)

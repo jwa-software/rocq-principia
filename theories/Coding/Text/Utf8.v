@@ -157,8 +157,8 @@ Local Open Scope principia_list_scope.
  * to four bytes; any other number of bytes gives 0.
  *)
 (* Utf8.decode *)
-(* [List Byte -> U32] *)
-Definition decode := fun (l : List Byte) .
+(* [\List[Byte] -> U32] *)
+Definition decode := fun (l : \List[Byte]) .
   match l with
   | Byte.introduction _ a6 a5 a4 a3 a2 a1 a0 :: [] =>
       U32.introduction
@@ -205,7 +205,7 @@ Definition decode := fun (l : List Byte) .
  * No other rule of UTF-8 is applied, so a surrogate is written all the same.
  *)
 (* Utf8.encode *)
-(* [U32 -> List Byte] *)
+(* [U32 -> \List[Byte]] *)
 Definition encode := fun (u : U32) .
   match u with
   | U32.introduction
@@ -253,7 +253,7 @@ Module convert. (* Utf8.convert *)
 Module into. (* Utf8.convert.into *)
 
 (* Utf8.convert.into.bytes *)
-(* [Utf8 -> List Byte] *)
+(* [Utf8 -> \List[Byte]] *)
 Definition bytes := fun (c : Utf8) .
   match c with
   | Utf8.OneByte x _ => x :: []
@@ -266,7 +266,7 @@ Module literal. (* Utf8.convert.into.literal *)
 
 (* The UTF-8 bytes of [c], which are its own bytes. *)
 (* Utf8.convert.into.literal.bytes *)
-(* [Utf8 -> List Literal.Byte] *)
+(* [Utf8 -> \List[Literal.Byte]] *)
 Definition bytes := fun (c : Utf8) .
   \map Byte.convert.into.literal.byte (convert.into.bytes c).
 
@@ -351,8 +351,8 @@ Module from. (* Utf8.convert.from *)
 
 (* [Some c] when the bytes spell exactly one character [c], [None] otherwise. *)
 (* Utf8.convert.from.bytes *)
-(* [List Byte -> Option Utf8] *)
-Definition bytes := fun (l : List Byte) .
+(* [\List[Byte] -> Option Utf8] *)
+Definition bytes := fun (l : \List[Byte]) .
   match l with
   | x :: [] => Assert.guard (bytes.one x) (Utf8.OneByte x)
   | x :: y :: [] => Assert.guard (bytes.two x y) (Utf8.TwoBytes x y)
@@ -367,8 +367,8 @@ Module literal. (* Utf8.convert.from.literal *)
  * [convert.from.bytes].
  *)
 (* Utf8.convert.from.literal.bytes *)
-(* [List Literal.Byte -> Option Utf8] *)
-Definition bytes := fun (l : List Literal.Byte) .
+(* [\List[Literal.Byte] -> Option Utf8] *)
+Definition bytes := fun (l : \List[Literal.Byte]) .
   convert.from.bytes (\map Byte.convert.from.literal.byte l).
 
 End literal. (* Utf8.convert.from.literal *)
@@ -588,7 +588,7 @@ Qed.
 (* The only bytes that read as a character are its own. *)
 (* Utf8.Law.conversion.bytes.inversion *)
 Theorem inversion
-  : \forall (l : List Byte) (c : Utf8), convert.from.bytes l = Some c -> convert.into.bytes c = l.
+  : \forall (l : \List[Byte]) (c : Utf8), convert.from.bytes l = Some c -> convert.into.bytes c = l.
 Proof.
   intros l c h.
   match &l with | Nil | Cons x l1 end.
@@ -1469,7 +1469,7 @@ Module String. (* Utf8.String *)
 (* A string of [Utf8] characters, the first character first. *)
 (* Utf8.String.T *)
 Inductive T : \Universe :=
-  | introduction : List Utf8 -> T.
+  | introduction : \List[Utf8] -> T.
 
 Abbreviation String := T.
 
@@ -1488,8 +1488,8 @@ Module from. (* Utf8.String.list.from *)
  * No character's bytes begin another's, so the fewest are the only ones.
  *)
 (* Utf8.String.list.from.bytes *)
-(* [List Byte -> Option (List Utf8)] *)
-Fixpoint bytes (l : List Byte) : Option (List Utf8) :=
+(* [\List[Byte] -> Option (\List[Utf8])] *)
+Fixpoint bytes (l : \List[Byte]) : Option (\List[Utf8]) :=
   match l with
   | [] => Some []
   | x :: l1 =>
@@ -1531,8 +1531,8 @@ Module into. (* Utf8.String.list.into *)
  * [None] when one is past U+00FF.
  *)
 (* Utf8.String.list.into.ascii *)
-(* [List Utf8 -> Option (List Ascii)] *)
-Fixpoint ascii (l : List Utf8) : Option (List Ascii) :=
+(* [\List[Utf8] -> Option (\List[Ascii])] *)
+Fixpoint ascii (l : \List[Utf8]) : Option (\List[Ascii]) :=
   match l with
   | [] => Some []
   | c :: rest =>
@@ -1551,7 +1551,7 @@ Module convert. (* Utf8.String.convert *)
 Module into. (* Utf8.String.convert.into *)
 
 (* Utf8.String.convert.into.list *)
-(* [String -> List Utf8] *)
+(* [String -> \List[Utf8]] *)
 Definition list := fun (s : String) .
   match s with
   | Utf8.String.introduction l => l
@@ -1559,15 +1559,15 @@ Definition list := fun (s : String) .
 
 (* The UTF-8 bytes of [s], each character's bytes in turn. *)
 (* Utf8.String.convert.into.bytes *)
-(* [String -> List Byte] *)
+(* [String -> \List[Byte]] *)
 Definition bytes := fun (s : String) .
-  List.fold.right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
+  List.fold.right (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
 
 Module literal. (* Utf8.String.convert.into.literal *)
 
 (* The UTF-8 bytes of [s], which are its own bytes. *)
 (* Utf8.String.convert.into.literal.bytes *)
-(* [String -> List Literal.Byte] *)
+(* [String -> \List[Literal.Byte]] *)
 Definition bytes := fun (s : String) .
   \map Byte.convert.into.literal.byte (convert.into.bytes s).
 
@@ -1590,20 +1590,20 @@ End into. (* Utf8.String.convert.into *)
 Module from. (* Utf8.String.convert.from *)
 
 (* Utf8.String.convert.from.list *)
-(* [List Utf8 -> String] *)
-Definition list := fun (l : List Utf8) . Utf8.String.introduction l.
+(* [\List[Utf8] -> String] *)
+Definition list := fun (l : \List[Utf8]) . Utf8.String.introduction l.
 
 (* Utf8.String.convert.from.bytes *)
-(* [List Byte -> Option String] *)
-Definition bytes := fun (l : List Byte) .
+(* [\List[Byte] -> Option String] *)
+Definition bytes := fun (l : \List[Byte]) .
   \map Utf8.String.introduction (list.from.bytes l).
 
 Module literal. (* Utf8.String.convert.from.literal *)
 
 (* Reads the UTF-8 bytes of a string literal, by [convert.from.bytes]. *)
 (* Utf8.String.convert.from.literal.bytes *)
-(* [List Literal.Byte -> Option String] *)
-Definition bytes := fun (l : List Literal.Byte) .
+(* [\List[Literal.Byte] -> Option String] *)
+Definition bytes := fun (l : \List[Literal.Byte]) .
   convert.from.bytes (\map Byte.convert.from.literal.byte l).
 
 End literal. (* Utf8.String.convert.from.literal *)
@@ -1623,7 +1623,7 @@ End ascii. (* Utf8.String.convert.from.ascii *)
 (* [Literal.DEC.Unsigned -> String] *)
 Definition dec := fun (d : Literal.DEC.Unsigned) .
   Utf8.String.introduction
-    ((fix go (d : Literal.DEC.Unsigned) : List Utf8 :=
+    ((fix go (d : Literal.DEC.Unsigned) : \List[Utf8] :=
         match d with
         | Literal.DEC.Unsigned.End      => []
         | Literal.DEC.Unsigned.Zero d'  => "0"%utf8c :: go d'
@@ -1785,10 +1785,10 @@ End conversion. (* Utf8.String.conversion *)
 (* A string walks as the list of its characters, the first character first. *)
 Instance Utf8_String_iterable
   : Iterable String Utf8 :=
-  {| Iterable.State := List Utf8
+  {| Iterable.State := \List[Utf8]
    ; Iterable.seed := fun (s : String) . convert.into.list s
    ; Iterable.iterator :=
-      {| Iterator.next := fun (l : List Utf8) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.next := fun (l : \List[Utf8]) . List.pop l ; Iterator.wf := List.wf |} |}.
 
 Module Law. (* Utf8.String.Law *)
 
@@ -1800,7 +1800,7 @@ Module list. (* Utf8.String.Law.conversion.list *)
  * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
 (* Utf8.String.Law.conversion.list.retraction *)
-Theorem retraction : \forall (l : List Utf8), convert.into.list (convert.from.list l) = l.
+Theorem retraction : \forall (l : \List[Utf8]), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
   quod idem est.
@@ -1823,7 +1823,7 @@ Module bytes. (* Utf8.String.Law.conversion.bytes *)
  *)
 (* Utf8.String.Law.conversion.bytes.prefix *)
 Lemma prefix
-  : \forall (c : Utf8) (rest : List Byte),
+  : \forall (c : Utf8) (rest : \List[Byte]),
       list.from.bytes (Utf8.convert.into.bytes c ++ rest)
       = \map (List.Cons c) (list.from.bytes rest).
 Proof.
@@ -1931,9 +1931,9 @@ Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : \forall (cs : List Utf8),
+    : \forall (cs : \List[Utf8]),
         list.from.bytes
-          (List.fold.right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] cs)
+          (List.fold.right (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] cs)
         = Some cs.
   {
     intros cs.
@@ -1941,10 +1941,10 @@ Proof.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
-            (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
+            (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
           = Utf8.convert.into.bytes &c
             ++ List.fold.right
-              (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
+              (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
       {
         quod idem est.
       }
@@ -1952,7 +1952,7 @@ Proof.
         &unfolding,
         (conversion.bytes.prefix &c
           (List.fold.right
-            (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
+            (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
         &IH
         in |- *.
       quod idem est.
@@ -2002,7 +2002,7 @@ Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : \forall (cs : List Ascii), list.into.ascii (\map Utf8.convert.from.ascii cs) = Some cs.
+    : \forall (cs : \List[Ascii]), list.into.ascii (\map Utf8.convert.from.ascii cs) = Some cs.
   {
     intros cs.
     simpl (\map _ _), List_functor in |- *.
@@ -2030,7 +2030,7 @@ Proof.
   match &t with | introduction l end.
   match &s with | introduction m end.
   lemma characters
-    : \forall (cs : List Utf8) (bs : List Ascii),
+    : \forall (cs : \List[Utf8]) (bs : \List[Ascii]),
         list.into.ascii cs = Some bs -> \map Utf8.convert.from.ascii bs = cs.
   {
     intros cs.

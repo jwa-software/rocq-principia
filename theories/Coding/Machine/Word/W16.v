@@ -212,7 +212,7 @@ End nat0. (* Word.W16.convert.into.nat0 *)
  * when it is little-endian, the most significant first when it is big.
  *)
 (* Word.W16.convert.into.bytes *)
-(* [Endian -> W16 -> List Byte] *)
+(* [Endian -> W16 -> \List[Byte]] *)
 Definition bytes := fun (e : Endian) (x : W16) .
   match e with
   | Endian.Little => List.Cons (byte.zero x) (List.Cons (byte.one x) List.Nil)
@@ -254,8 +254,8 @@ End nat0. (* Word.W16.convert.from.nat0 *)
  * list of any length but two.
  *)
 (* Word.W16.convert.from.bytes *)
-(* [Endian -> List Byte -> Option W16] *)
-Definition bytes := fun (e : Endian) (l : List Byte) .
+(* [Endian -> \List[Byte] -> Option W16] *)
+Definition bytes := fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little, List.Cons l0 (List.Cons h0 List.Nil) => Some (Word.W16.introduction h0 l0)
   | Endian.Big,    List.Cons h0 (List.Cons l0 List.Nil) => Some (Word.W16.introduction h0 l0)

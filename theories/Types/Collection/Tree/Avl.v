@@ -545,10 +545,10 @@ Fixpoint split {A : \Universe} {K : \Universe} {E : Comparable K} {lt : K -> K -
 Instance Tree_Avl_iterable
   : \forall {A : \Universe}, Iterable (Avl A) A :=
   fun (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (t : Avl A) . Tree.Binary.convert.into.list (convert.into.tree t)
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Tree.Avl.Law *)
 

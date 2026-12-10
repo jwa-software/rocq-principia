@@ -82,9 +82,9 @@ Module convert. (* List.Fixed.Plus.convert *)
 Module into. (* List.Fixed.Plus.convert.into *)
 
 (* List.Fixed.Plus.convert.into.list *)
-(* [\forall {A : \Universe} {k : Nat}, Plus k A -> List A] *)
-Fixpoint list {A : \Universe} {k : Nat} : Plus k A -> List A :=
-  match k return Plus k A -> List A with
+(* [\forall {A : \Universe} {k : Nat}, Plus k A -> \List[A]] *)
+Fixpoint list {A : \Universe} {k : Nat} : Plus k A -> \List[A] :=
+  match k return Plus k A -> \List[A] with
   | Nat.One          =>
       fun (x : Product A Unit) .
         match x with
@@ -103,8 +103,8 @@ Module from. (* List.Fixed.Plus.convert.from *)
 
 (* The length is given, since a list of any other length has no answer. *)
 (* List.Fixed.Plus.convert.from.list *)
-(* [\forall {A : \Universe} (k : Nat), List A -> Option (Plus k A)] *)
-Fixpoint list {A : \Universe} (k : Nat) (l : List A) : Option (Plus k A) :=
+(* [\forall {A : \Universe} (k : Nat), \List[A] -> Option (Plus k A)] *)
+Fixpoint list {A : \Universe} (k : Nat) (l : \List[A]) : Option (Plus k A) :=
   match k return Option (Plus k A) with
   | Nat.One          =>
       match l with
@@ -126,10 +126,10 @@ End convert. (* List.Fixed.Plus.convert *)
 Instance List_Fixed_Plus_iterable
   : \forall {k : Nat} {A : \Universe}, Iterable (Plus k A) A :=
   fun (k : Nat) (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (x : Plus k A) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* List.Fixed.Plus.Law *)
 
@@ -244,11 +244,11 @@ Module convert. (* List.Fixed.convert *)
 Module into. (* List.Fixed.convert.into *)
 
 (* List.Fixed.convert.into.list *)
-(* [\forall {n : Nat0} {A : \Universe}, Fixed n A -> List A] *)
+(* [\forall {n : Nat0} {A : \Universe}, Fixed n A -> \List[A]] *)
 Definition list
-  : \forall {n : Nat0} {A : \Universe}, Fixed n A -> List A
+  : \forall {n : Nat0} {A : \Universe}, Fixed n A -> \List[A]
   := fun {n : Nat0} {A : \Universe} .
-      match n return Fixed n A -> List A with
+      match n return Fixed n A -> \List[A] with
       | Nat0.Zero       => fun (_ : Unit) . []
       | Nat0.Positive k => Plus.convert.into.list (k := k)
       end.
@@ -259,10 +259,10 @@ Module from. (* List.Fixed.convert.from *)
 
 (* The length is given, since a list of any other length has no answer. *)
 (* List.Fixed.convert.from.list *)
-(* [\forall (n : Nat0) {A : \Universe}, List A -> Option (Fixed n A)] *)
+(* [\forall (n : Nat0) {A : \Universe}, \List[A] -> Option (Fixed n A)] *)
 Definition list
-  : \forall (n : Nat0) {A : \Universe}, List A -> Option (Fixed n A)
-  := fun (n : Nat0) {A : \Universe} (l : List A) .
+  : \forall (n : Nat0) {A : \Universe}, \List[A] -> Option (Fixed n A)
+  := fun (n : Nat0) {A : \Universe} (l : \List[A]) .
       match n return Option (Fixed n A) with
       | Nat0.Zero       =>
           match l with
@@ -320,10 +320,10 @@ End test. (* List.Fixed.test *)
 Instance List_Fixed_iterable
   : \forall {n : Nat0} {A : \Universe}, Iterable (Fixed n A) A :=
   fun (n : Nat0) (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (x : Fixed n A) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* List.Fixed.Law *)
 

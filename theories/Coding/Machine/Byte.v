@@ -1405,7 +1405,7 @@ Module mapping. (* Byte.Law.conversion.literal.byte.mapping *)
 (* [conversion.literal.byte.section] for every byte of a list. *)
 (* Byte.Law.conversion.literal.byte.mapping.section *)
 Theorem section
-  : \forall (l : List Byte),
+  : \forall (l : \List[Byte]),
       \map convert.from.literal.byte (\map convert.into.literal.byte l) = l.
 Proof.
   intros l.
