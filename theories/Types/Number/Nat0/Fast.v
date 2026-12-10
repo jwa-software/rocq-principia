@@ -480,8 +480,9 @@ Definition and := fun (m : Fast) (n : Fast) .
       end
   end.
 
-Notation "m && n" := (and m n) (only parsing)
-  : principia_nat0_fast_scope.
+Instance Nat0_Fast_and
+  : And Fast :=
+  {| And.and := and |}.
 
 Module or. (* Nat0.Fast.or *)
 
@@ -2137,26 +2138,26 @@ Qed.
 (* Nat0.Fast.Law.conversion.and *)
 Theorem and
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m && n) = Nat0.and (convert.into.nat0 m) (convert.into.nat0 n).
+      convert.into.nat0 (m \and n) = (convert.into.nat0 m) \and (convert.into.nat0 n).
 Proof.
   lemma right : \forall (b : Bool), (b \and false) = (false \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
   }
-  lemma former : \forall (n : Fast), convert.into.nat0 (0 && n) = Nat0.Zero.
+  lemma former : \forall (n : Fast), convert.into.nat0 (0 \and n) = Nat0.Zero.
   {
     intro n.
     quod idem est.
   }
-  lemma latter : \forall (m : Fast), convert.into.nat0 (m && 0) = Nat0.Zero.
+  lemma latter : \forall (m : Fast), convert.into.nat0 (m \and 0) = Nat0.Zero.
   {
     intro m.
     match &m with | | p end; quod idem est.
   }
   lemma appended
     : \forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b \and c) (m && n) = append.bit b m && append.bit c n.
+        append.bit (b \and c) (m \and n) = append.bit b m \and append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
@@ -3900,10 +3901,10 @@ Module and. (* Nat0.Fast.Law.bitwise.and *)
 
 (* Nat0.Fast.Law.bitwise.and.commutativity *)
 Theorem commutativity
-  : \forall (m : Fast) (n : Fast), m && n = n && m.
+  : \forall (m : Fast) (n : Fast), m \and n = n \and m.
 Proof.
   intros m n.
-  lemma facto : Fast.convert.into.nat0 (m && n) = Fast.convert.into.nat0 (n && m).
+  lemma facto : Fast.convert.into.nat0 (m \and n) = Fast.convert.into.nat0 (n \and m).
   {
     leibniz (conversion.and &m &n), (conversion.and &n &m) in |- *.
     ipso (Nat0.Law.bitwise.and.commutativity _ _).
@@ -3914,15 +3915,15 @@ Qed.
 (* Nat0.Fast.Law.bitwise.and.associativity *)
 Theorem associativity
   : \forall (m : Fast) (n : Fast) (o : Fast),
-      (m && n) && o = m && (n && o).
+      (m \and n) \and o = m \and (n \and o).
 Proof.
   intros m n o.
-  lemma facto : Fast.convert.into.nat0 ((m && n) && o) = Fast.convert.into.nat0 (m && (n && o)).
+  lemma facto : Fast.convert.into.nat0 ((m \and n) \and o) = Fast.convert.into.nat0 (m \and (n \and o)).
   {
     leibniz
-      (conversion.and (&m && &n) &o),
+      (conversion.and (&m \and &n) &o),
       (conversion.and &m &n),
-      (conversion.and &m (&n && &o)),
+      (conversion.and &m (&n \and &o)),
       (conversion.and &n &o)
       in |- *.
     ipso (Nat0.Law.bitwise.and.associativity _ _ _).
@@ -3932,10 +3933,10 @@ Qed.
 
 (* Nat0.Fast.Law.bitwise.and.idempotence *)
 Theorem idempotence
-  : \forall (n : Fast), n && n = n.
+  : \forall (n : Fast), n \and n = n.
 Proof.
   intro n.
-  lemma facto : Fast.convert.into.nat0 (n && n) = Fast.convert.into.nat0 n.
+  lemma facto : Fast.convert.into.nat0 (n \and n) = Fast.convert.into.nat0 n.
   {
     leibniz (conversion.and &n &n) in |- *.
     ipso (Nat0.Law.bitwise.and.idempotence _).
@@ -3948,7 +3949,7 @@ Qed.
 Theorem remainder
   : \forall (k : Nat.Fast) (m : Fast) (n : Fast),
       m + (+ Nat.Fast.Unity) = + (Nat.Fast.power 10%nat_fast k)
-      -> n && m = n %. Nat.Fast.power 10%nat_fast k.
+      -> n \and m = n %. Nat.Fast.power 10%nat_fast k.
 Proof.
   intros k m n e.
   mutatis mutandis in &e |- *.
@@ -3961,7 +3962,7 @@ Qed.
 Theorem folding
   : \forall (k : Nat.Fast) (d : Nat.Fast) (n : Fast),
       (+ d) + (+ Nat.Fast.Unity) = + (Nat.Fast.power 10%nat_fast k)
-      -> n %. d = ((n && (+ d)) + shift.right n (+ k)) %. d.
+      -> n %. d = ((n \and (+ d)) + shift.right n (+ k)) %. d.
 Proof.
   intros k d n e.
   mutatis mutandis in &e |- *.
@@ -4451,6 +4452,7 @@ Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.
 Coercion Nat0.Fast.Positive : Nat.Fast >-> Nat0.Fast.
 Add Printing Coercion Nat0.Fast.Positive.
 
+Existing Instance Nat0.Fast.Nat0_Fast_and.
 Existing Instance Nat0.Fast.Nat0_Fast_comparable.
 Existing Instance Nat0.Fast.Nat0_Fast_hash.
 Existing Instance Nat0.Fast.Nat0_Fast_ordered.
@@ -4530,12 +4532,12 @@ Instance Nat0_Fast_integral_semiring
   {| Semi.Ring.Integral.semi_ring    := Nat0_Fast_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Fast.Law.multiplication.integrality |}.
 
-(* The bitwise operators, as [Bool] declares its own. [&&] is a semigroup and no
+(* The bitwise operators, as [Bool] declares its own. [\and] is a semigroup and no
  * more: [0] annihilates it, and its identity would need every bit set, which
  * no number of this type has. So there is no [Ring] here as [Bool] has.
  *)
 Instance Nat0_Fast_and_semigroup
-  : Semi.Group Nat0.Fast.and :=
+  : Semi.Group (A := Nat0.Fast) (\and) :=
   {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.and.associativity |} |}.
 
 Instance Nat0_Fast_or_monoid
@@ -4551,7 +4553,7 @@ Instance Nat0_Fast_xor_monoid
    ; Monoid.identity       := Nat0.Fast.Law.bitwise.xor.identity |}.
 
 Instance Nat0_Fast_and_commutative
-  : Commutative Nat0.Fast.and :=
+  : Commutative (A := Nat0.Fast) (\and) :=
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.and.commutativity |}.
 
 Instance Nat0_Fast_or_commutative
@@ -4559,7 +4561,7 @@ Instance Nat0_Fast_or_commutative
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.or.commutativity |}.
 
 Instance Nat0_Fast_and_idempotent
-  : Idempotent Nat0.Fast.and :=
+  : Idempotent (A := Nat0.Fast) (\and) :=
   {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.and.idempotence |}.
 
 Instance Nat0_Fast_or_idempotent
