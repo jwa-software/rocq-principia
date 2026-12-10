@@ -14,7 +14,7 @@ From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Collection.Menge.Ordered.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
@@ -74,7 +74,7 @@ Module insert. (* Graph.Directed.insert *)
 Definition vertex
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K)
       (g : Directed K) .
-  Map.Avl.insert v (successors v g) g.
+  Map.Avl.insert (v \product (successors v g)) g.
 
 (* The edge from [u] to [v], both ends inserted as vertices, so that every
  * successor stays a vertex.
@@ -86,7 +86,7 @@ Definition vertex
 Definition edge
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
       (g : Directed K) .
-  Map.Avl.insert u (Menge.Ordered.insert v (successors u (vertex v g))) (vertex v g).
+  Map.Avl.insert (u \product (Menge.Ordered.insert v (successors u (vertex v g)))) (vertex v g).
 
 End insert. (* Graph.Directed.insert *)
 
@@ -114,7 +114,7 @@ Definition edge
       (g : Directed K) .
   match Map.Avl.find u g with
   | None   => g
-  | Some s => Map.Avl.insert u (Menge.Ordered.remove v s) g
+  | Some s => Map.Avl.insert (u \product (Menge.Ordered.remove v s)) g
   end.
 
 End remove. (* Graph.Directed.remove *)
@@ -799,7 +799,7 @@ Local Fixpoint admit {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Or
           | true  =>
               match Map.Avl.test.member y table with
               | true  => admit g c' next table
-              | false => admit g c' (List.Cons q next) (Map.Avl.insert y q table)
+              | false => admit g c' (List.Cons q next) (Map.Avl.insert (y \product q) table)
               end
           end
       end
@@ -850,7 +850,7 @@ Local Definition reached
   | true  =>
       layers g (Nat0.Fast.convert.into.nat0 (count.vertices g))
         (List.Cons (List.Cons u List.Nil) List.Nil)
-        (Map.Avl.insert u (List.Cons u List.Nil) Map.Avl.empty)
+        (Map.Avl.insert (u \product (List.Cons u List.Nil)) Map.Avl.empty)
   end.
 
 (* The number of edges of a walk with the vertices of [p]. *)
@@ -1406,7 +1406,7 @@ Proof.
   intros K E lt O u v x y g.
   lemma here
     : forall (w : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        successors w (Map.Avl.insert w s m) = s.
+        successors w (Map.Avl.insert (w \product s) m) = s.
   {
     intros w s m.
     simpl successors in |- *.
@@ -1415,7 +1415,7 @@ Proof.
   }
   lemma there
     : forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        ~ (w = z) -> successors w (Map.Avl.insert z s m) = successors w m.
+        ~ (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
     simpl successors in |- *.
@@ -1601,7 +1601,7 @@ Proof.
   intros K E lt O u v x y g.
   lemma here
     : forall (w : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        successors w (Map.Avl.insert w s m) = s.
+        successors w (Map.Avl.insert (w \product s) m) = s.
   {
     intros w s m.
     simpl successors in |- *.
@@ -1610,7 +1610,7 @@ Proof.
   }
   lemma there
     : forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        ~ (w = z) -> successors w (Map.Avl.insert z s m) = successors w m.
+        ~ (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
     simpl successors in |- *.
@@ -4025,7 +4025,7 @@ Local Lemma step
         | true  =>
             match Map.Avl.test.member y T with
             | true  => admit g c N T
-            | false => admit g c ((y :: s) :: N)%list (Map.Avl.insert y (y :: s)%list T)
+            | false => admit g c ((y :: s) :: N)%list (Map.Avl.insert (y \product (y :: s)%list) T)
             end
         | false => admit g c N T
         end.
@@ -4040,7 +4040,7 @@ Local Lemma insertion
       {O : Ordered lt} (T : Map.Avl K (List K)) (y : K) (q : List K) (v : K)
       (p : List K),
       Map.Avl.test.member y T = false -> Map.Avl.find v T = Some p ->
-      Map.Avl.find v (Map.Avl.insert y q T) = Some p.
+      Map.Avl.find v (Map.Avl.insert (y \product q) T) = Some p.
 Proof.
   intros K E lt O T y q v p n e.
   match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
@@ -4073,7 +4073,7 @@ Proof.
         -- ipso (&IH &N &T &v &p &e).
         --
           ipso
-          (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert &y (&y :: &s)%list &T) &v &p
+          (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &v &p
             (layering.admitting.insertion &T &y (&y :: &s)%list &v &p &n &e)).
       * ipso (&IH &N &T &v &p &e).
 Qed.
@@ -4130,7 +4130,7 @@ Proof.
           ++ disj &old, _.
           ++ ipso (_ \disj (&shift &new)).
         --
-          match (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert &y (&y :: &s)%list &T) &v &p &e)
+          match (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &v &p &e)
           with | old | new end.
           ++
             match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
@@ -4156,7 +4156,7 @@ Proof.
             {
               match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | f end.
               - lemma both
-                  : Map.Avl.test.member &v (Map.Avl.insert &y (&y :: &s)%list &T) = true.
+                  : Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)%list) &T) = true.
                 {
                   ipso
                     (modus aequans
@@ -4176,12 +4176,12 @@ Qed.
 Local Lemma absence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (T : Map.Avl K (List K)) (y : K) (q : List K) (v : K),
-      Map.Avl.test.member v (Map.Avl.insert y q T) = false ->
+      Map.Avl.test.member v (Map.Avl.insert (y \product q) T) = false ->
       Map.Avl.test.member v T = false.
 Proof.
   intros K E lt O T y q v h.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | f end.
-  - lemma both : Map.Avl.test.member &v (Map.Avl.insert &y &q &T) = true.
+  - lemma both : Map.Avl.test.member &v (Map.Avl.insert (&y \product &q) &T) = true.
     {
       ipso (modus aequans (Map.Avl.Law.insertion.membership &v &y &q &T), (_ \disj &t)).
     }
@@ -4223,7 +4223,7 @@ Proof.
             match &new with | inside rest end.
             ipso (_ \disj ((_ \disj &inside) \conj &rest)).
         --
-          match (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert &y (&y :: &s)%list &T) &q &h)
+          match (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &q &h)
           with | old | new end.
           ++
             match &old with | same | older end.
@@ -4231,7 +4231,7 @@ Proof.
               leibniz &same in |- *.
               let proof found
                 := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
-                    (Map.Avl.insert &y (&y :: &s)%list &T) &y (&y :: &s)%list
+                    (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &y (&y :: &s)%list
                     (Map.Avl.Law.insertion.retrieval &y (&y :: &s)%list &T).
               ipso
                 (_ \disj
@@ -4296,12 +4296,12 @@ Proof.
             leibniz (&yz &same) in |- *.
             ipso
               (layering.admitting.keeping &g &c' ((&z :: &s) :: &N)%list
-                (Map.Avl.insert &z (&z :: &s)%list &T) &z
+                (Map.Avl.insert (&z \product (&z :: &s)%list) &T) &z
                 (modus aequans (Map.Avl.Law.insertion.membership &z &z (&z :: &s)%list &T),
                   ((refl &z) \disj _))).
           ++
             let proof facto
-              := &IH ((&z :: &s) :: &N)%list (Map.Avl.insert &z (&z :: &s)%list &T) &q &y
+              := &IH ((&z :: &s) :: &N)%list (Map.Avl.insert (&z \product (&z :: &s)%list) &T) &q &y
                 &later &hd &cy.
             ipso facto.
       * match &h with | same | later end.
@@ -4333,7 +4333,7 @@ Proof.
         -- ipso (&IH &N &T &q &h).
         --
           ipso
-          (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert &y (&y :: &s)%list &T) &q
+          (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &q
             (_ \disj &h)).
       * ipso (&IH &N &T &q &h).
 Qed.
@@ -4366,20 +4366,20 @@ Proof.
             leibniz &same in &e.
             let proof found
               := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
-                  (Map.Avl.insert &y (&y :: &s)%list &T) &y (&y :: &s)%list
+                  (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &y (&y :: &s)%list
                   (Map.Avl.Law.insertion.retrieval &y (&y :: &s)%list &T).
             leibniz &found in &e.
             let proof pe := Option.Law.some.injectivity &e.
             leibniz <- &pe in |- *.
             ipso
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
-                (Map.Avl.insert &y (&y :: &s)%list &T) (&y :: &s)%list ((refl _) \disj _)).
+                (Map.Avl.insert (&y \product (&y :: &s)%list) &T) (&y :: &s)%list ((refl _) \disj _)).
           ++
             let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
-            lemma n' : Map.Avl.test.member &v (Map.Avl.insert &y (&y :: &s)%list &T) = false.
+            lemma n' : Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)%list) &T) = false.
             {
               match (Bool.Law.dichotomy
-                      (Map.Avl.test.member &v (Map.Avl.insert &y (&y :: &s)%list &T)))
+                      (Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)%list) &T)))
                 with | t' | f' end.
               - modus aequans (Map.Avl.Law.insertion.membership &v &y (&y :: &s)%list &T), &t' |- d.
                 match &d with | same | old end.
@@ -4389,7 +4389,7 @@ Proof.
               - ipso &f'.
             }
             ipso
-              (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert &y (&y :: &s)%list &T) &v &p &e
+              (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &v &p &e
                 &n').
       * ipso (&IH &N &T &v &p &e &n).
 Qed.
@@ -4937,7 +4937,7 @@ Qed.
 Local Lemma beginning
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (p : List K),
-      Map.Avl.find v (Map.Avl.insert u (u :: [])%list Map.Avl.empty) = Some p ->
+      Map.Avl.find v (Map.Avl.insert (u \product (u :: [])%list) Map.Avl.empty) = Some p ->
       v = u /\ p = (u :: [])%list.
 Proof.
   intros K E lt O u v p e.
@@ -4976,7 +4976,7 @@ Proof.
     }
     match (Nat0.Fast.convert.into.nat0 (count.vertices &g)) with | | p end |- ev.
     + ex (layering.bounding.emptiness (vertices &g) &u &start &inu) quodlibet.
-    + lemma s0 : Sound &u &g (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty).
+    + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
         simpl Sound in |- *.
         intros v p0 e.
@@ -4984,7 +4984,7 @@ Proof.
         leibniz &vu, &pu in |- *.
         ipso ((refl _) \conj ((&m \conj (I \conj I)) \conj (refl _))).
       }
-      lemma l0 : Least &u &g (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty).
+      lemma l0 : Least &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
         simpl Least in |- *.
         intros v p0 e r br hr botr n b.
@@ -4998,7 +4998,7 @@ Proof.
       }
       lemma f0
         : Front ((&u :: []) :: [])%list
-            (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty)
+            (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
             (Nat0.Positive Nat.One).
       {
         simpl Front in |- *.
@@ -5014,7 +5014,7 @@ Proof.
         - ex &none quodlibet.
       }
       lemma n0
-        : Near &u &g (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty)
+        : Near &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
             (Nat0.Positive Nat.One).
       {
         simpl Near in |- *.
@@ -5034,7 +5034,7 @@ Proof.
       }
       lemma o0
         : Open &g ((&u :: []) :: [])%list
-            (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty).
+            (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
         simpl Open in |- *.
         intros v p0 y e e' cy.
@@ -5048,7 +5048,7 @@ Proof.
         : forall (q : List &K),
             q \in ((&u :: []) :: [])%list ->
             Bounded
-              (unreached &g (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty))
+              (unreached &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty))
               (Nat0.Positive &p).
       {
         intros q inq.
@@ -5056,18 +5056,18 @@ Proof.
           (arranging.bounding.filtering
             (fun (x : &K) .
               \not (Map.Avl.test.member x
-                  (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty)))
+                  (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)))
             (vertices &g) (Nat0.Positive &p) &start).
       }
       match (layering.loop &u &g &p ((&u :: []) :: [])%list
-              (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty) Nat.One
+              (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty) Nat.One
               &s0 &l0 &f0 &n0 &o0 &fuel0)
         with | s rest end.
       match &rest with | l rest' end.
       match &rest' with | closed keep end.
       lemma inside
         : Map.Avl.test.member &u
-            (Map.Avl.insert &u (&u :: [])%list Map.Avl.empty)
+            (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
           = true.
       {
         ipso

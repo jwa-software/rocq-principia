@@ -8,9 +8,10 @@ From Principia Require Import Language.Memory.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.List.Plus.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
@@ -169,7 +170,7 @@ Inductive T : Pointer -> Imp.State -> Memory.Heap -> Outcome -> Prop :=
           -> T (Imp.Pointer.Mutation e e') s h
               (Imp.Pointer.Outcome.Normal s
                 (Map.Avl.insert
-                  (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
+                  ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))
   | allocation
       : forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
           (a : Integer),
@@ -241,7 +242,7 @@ Definition induction
         -> P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.insert
-                (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))) ->
+                ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))) ->
       (forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
           (a : Integer),
         Memory.Heap.Disjoint h
@@ -306,7 +307,7 @@ Definition induction
             -> P (Imp.Pointer.Mutation e e') s h
                 (Imp.Pointer.Outcome.Normal s
                   (Map.Avl.insert
-                    (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h)))
+                    ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h)))
       (at_allocation
         : forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
             (a : Integer),
@@ -496,9 +497,9 @@ Local Lemma union_insertion
       (w : Integer),
       Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
       -> Map.Avl.find a h1 = Some w
-      -> Memory.Heap.Disjoint (Map.Avl.insert a v h1) h0
+      -> Memory.Heap.Disjoint (Map.Avl.insert (a \product v) h1) h0
         /\ Map.Avl.Equivalent
-            (Map.Avl.insert a v h) (Memory.Heap.union (Map.Avl.insert a v h1) h0).
+            (Map.Avl.insert (a \product v) h) (Memory.Heap.union (Map.Avl.insert (a \product v) h1) h0).
 Proof.
   intros h h1 h0 a v w d e f.
   lemma n : Map.Avl.find &a &h0 = None.
@@ -531,21 +532,21 @@ Proof.
       leibniz &q in |- *.
       let proof l := Map.Avl.Law.insertion.retrieval &a &v &h.
       let proof r
-        := union_presence (Memory.Heap.union (Map.Avl.insert &a &v &h1) &h0)
-            (Map.Avl.insert &a &v &h1) &h0 &a &v
+        := union_presence (Memory.Heap.union (Map.Avl.insert (&a \product &v) &h1) &h0)
+            (Map.Avl.insert (&a \product &v) &h1) &h0 &a &v
             (Map.Avl.Law.equivalence.reflexivity _) (Map.Avl.Law.insertion.retrieval &a &v &h1).
       ipso (trans &l, (symm &r)).
     + let proof q
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      euclid Map.Avl.find &b (Map.Avl.insert &a &v &h)
+      euclid Map.Avl.find &b (Map.Avl.insert (&a \product &v) &h)
         = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
             (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
           per Map.Avl.Law.insertion.independence &b &a &v &h &q, &e &b,
               Memory.Heap.Law.union.retrieval &h1 &h0 &b
-        = Map.Avl.find &b (Memory.Heap.union (Map.Avl.insert &a &v &h1) &h0)
+        = Map.Avl.find &b (Memory.Heap.union (Map.Avl.insert (&a \product &v) &h1) &h0)
           per Map.Avl.Law.insertion.independence &b &a &v &h1 &q,
-              Memory.Heap.Law.union.retrieval (Map.Avl.insert &a &v &h1) &h0 &b.
+              Memory.Heap.Law.union.retrieval (Map.Avl.insert (&a \product &v) &h1) &h0 &b.
 Qed.
 
 (* Freeing a cell of [h1] in [h], equivalent to [union h1 h0], frees it in
@@ -647,7 +648,7 @@ Qed.
 (* Imp.Pointer.Law.points_to_retrieval *)
 Local Lemma points_to_retrieval
   : forall (h : Memory.Heap) (a : Integer) (v : Integer),
-      Map.Avl.Equivalent h (Map.Avl.insert a v Memory.Heap.empty)
+      Map.Avl.Equivalent h (Map.Avl.insert (a \product v) Memory.Heap.empty)
       -> Map.Avl.find a h = Some v.
 Proof.
   intros h a v e.
@@ -660,8 +661,8 @@ Qed.
 (* Imp.Pointer.Law.insertion_overwriting *)
 Local Lemma insertion_overwriting
   : forall (h : Memory.Heap) (m : Memory.Heap) (a : Integer) (v : Integer) (w : Integer),
-      Map.Avl.Equivalent h (Map.Avl.insert a v m)
-      -> Map.Avl.Equivalent (Map.Avl.insert a w h) (Map.Avl.insert a w m).
+      Map.Avl.Equivalent h (Map.Avl.insert (a \product v) m)
+      -> Map.Avl.Equivalent (Map.Avl.insert (a \product w) h) (Map.Avl.insert (a \product w) m).
 Proof.
   intros h m a v w e.
   simpl Map.Avl.Equivalent in |- *.
@@ -676,8 +677,8 @@ Proof.
   - let proof q
       := modus aequans
           (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-    euclid Map.Avl.find &b (Map.Avl.insert &a &w &h)
-      = Map.Avl.find &b (Map.Avl.insert &a &w &m)
+    euclid Map.Avl.find &b (Map.Avl.insert (&a \product &w) &h)
+      = Map.Avl.find &b (Map.Avl.insert (&a \product &w) &m)
         per Map.Avl.Law.insertion.independence &b &a &w &h &q, &e &b,
             Map.Avl.Law.insertion.independence &b &a &v &m &q,
             Map.Avl.Law.insertion.independence &b &a &w &m &q.
@@ -687,7 +688,7 @@ Qed.
 (* Imp.Pointer.Law.removal_emptiness *)
 Local Lemma removal_emptiness
   : forall (h : Memory.Heap) (a : Integer) (v : Integer),
-      Map.Avl.Equivalent h (Map.Avl.insert a v Memory.Heap.empty)
+      Map.Avl.Equivalent h (Map.Avl.insert (a \product v) Memory.Heap.empty)
       -> Map.Avl.Equivalent (Map.Avl.remove a h) Memory.Heap.empty.
 Proof.
   intros h a v e.
@@ -759,7 +760,7 @@ Proof.
         -> &P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.insert
-                (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h)).
+                ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h)).
   {
     intros e e' s' h' v f x n.
     quod idem est.
@@ -966,7 +967,7 @@ Proof.
         -> &P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.insert
-                (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h)).
+                ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h)).
   {
     intros e e' s' h' v f h1 h0 d g.
     match (Map.Avl.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
@@ -1166,7 +1167,7 @@ Local Lemma execution_inversion
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal s
                       (Map.Avl.insert
-                        (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
+                        ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))
             \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
          | Imp.Pointer.Allocation x es =>
@@ -1220,7 +1221,7 @@ Proof.
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               /\ o = Imp.Pointer.Outcome.Normal s
                       (Map.Avl.insert
-                        (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
+                        ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))
             \/ (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                 /\ o = Imp.Pointer.Outcome.Fault)
         | Imp.Pointer.Allocation x es =>

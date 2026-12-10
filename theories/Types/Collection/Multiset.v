@@ -8,7 +8,8 @@ From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
+From Principia Require Import Types.Collection.Map.Avl.Annotated.
 From Principia Require Import Types.Derived.Support.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Product.
@@ -77,7 +78,7 @@ Definition singleton
 Definition insert
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) .
-  Map.Avl.insert a (++ count a x) x.
+  Map.Avl.insert (a \product (++ count a x)) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
 (* Multiset.Sorted.remove *)
@@ -87,7 +88,7 @@ Definition insert
 Definition remove
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) .
-  Map.Avl.insert a (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity)) x.
+  Map.Avl.insert (a \product (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity))) x.
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.Sorted.size *)

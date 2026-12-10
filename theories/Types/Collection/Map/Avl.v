@@ -35,15 +35,12 @@ Local Unset Elimination Schemes.
 
 Module Map. (* Map *)
 
-(* A map from keys to values kept in the order of the keys: an
- * AVL tree of pairs of a key and its value, together with the proof that
- * the tree of its keys passes [Tree.Avl.test.valid], so that no key occurs twice.
+(* A map from keys to values whose pairs sit in an AVL tree in the order of their keys, so no
+ * key occurs twice.
  *)
 Module Avl. (* Map.Avl *)
 
-(* The proof is a [Bool] check under [Assert], whose proofs are all equal,
- * so two maps with the same tree are the same map.
- *)
+(* An AVL tree of pairs whose keys pass [Tree.Avl.test.valid]. *)
 (* Map.Avl.T *)
 Inductive T (K : Type) {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (V : Type)
   : Type :=
@@ -55,16 +52,10 @@ Arguments introduction {K} {E} {lt} {O} {V} t p.
 
 Abbreviation Avl := T.
 
-(* The walks on a tree of pairs, each comparing a key with the first
- * component at every node. Their laws come with them, since the operations
- * of [Map.Avl] build their proofs from those laws.
- *)
+(* The AVL tree that holds a map's pairs. *)
 Module tree. (* Map.Avl.tree *)
 
-(* [insert] walks the path that the comparison picks and puts the pair at
- * the leaf it ends on, rebalancing each node on the way back up. A pair
- * whose key the tree already holds replaces the pair there.
- *)
+(* [t] with the pair of [k] and [v], which replaces any pair at [k]. *)
 (* Map.Avl.tree.insert *)
 (* [forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> V -> Tree.Avl (Product K V) -> Tree.Avl (Product K V)]
@@ -81,10 +72,7 @@ Fixpoint insert {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {
       end
   end.
 
-(* [remove] walks the path that the comparison picks. Where it finds the
- * key, the node goes and its two subtrees are joined; each node on the way
- * back up is rebalanced.
- *)
+(* [t] without the pair at [k]. *)
 (* Map.Avl.tree.remove *)
 (* [forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Tree.Avl (Product K V) -> Tree.Avl (Product K V)]
@@ -101,7 +89,7 @@ Fixpoint remove {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {
       end
   end.
 
-(* The value at the key, found on the one path the comparison picks. *)
+(* The value at [k], if [t] holds one. *)
 (* Map.Avl.tree.find *)
 (* [forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Tree.Avl (Product K V) -> Option V]
@@ -118,10 +106,7 @@ Fixpoint find {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O 
       end
   end.
 
-(* The pairs whose key lies in [i]: the tree is split at each finite end of
- * [i], and the pair at a closed end, cut out by [Tree.Avl.split], is put back
- * by [insert]; an end open at [-inf] or [+inf] keeps every pair or none.
- *)
+(* The pairs of [t] whose key lies in [i]. *)
 (* Map.Avl.tree.restrict *)
 (* [forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Interval K -> Tree.Avl (Product K V) -> Tree.Avl (Product K V)]
@@ -165,10 +150,7 @@ Import Map.Avl.tree.
 
 Module insertion. (* Map.Avl.Law.tree.insertion *)
 
-(* The keys of the tree after [insert] are the keys before with
- * [Tree.Avl.insert] applied. A replaced pair keeps the key it had, which
- * [<=>] finds equal to the new key.
- *)
+(* The keys after [insert] are the keys before with [k] put in by [Tree.Avl.insert]. *)
 (* Map.Avl.Law.tree.insertion.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -223,8 +205,8 @@ Proof.
   ipso facto.
 Qed.
 
-(* On a tree whose keys are ordered, the pairs after [insert] are the new
- * pair and those before whose key differs: no other pair has the key.
+(* When the keys are ordered, the pairs after [insert] are the new pair and those before at
+ * other keys.
  *)
 (* Map.Avl.Law.tree.insertion.membership *)
 Theorem membership
@@ -463,9 +445,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* On a tree whose keys are ordered, the pairs after [remove] are those
- * before whose key differs: no other pair had the key.
- *)
+(* When the keys are ordered, the pairs after [remove] are those before at other keys. *)
 (* Map.Avl.Law.tree.removal.membership *)
 Theorem membership
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -630,9 +610,7 @@ End removal. (* Map.Avl.Law.tree.removal *)
 
 Module search. (* Map.Avl.Law.tree.search *)
 
-(* On a tree whose keys are ordered, [find] answers the membership of the
- * pair: the path the comparison picks is the only place the key can be.
- *)
+(* When the keys are ordered, [find] finds [v] at [k] exactly when the pair is in [t]. *)
 (* Map.Avl.Law.tree.search.specification *)
 Theorem specification
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -780,9 +758,8 @@ End mapping. (* Map.Avl.Law.tree.mapping *)
 
 Module restriction. (* Map.Avl.Law.tree.restriction *)
 
-(* The cut at the inferior end of [restrict], on its own: the pairs of [u]
- * whose key that end admits, in a tree whose keys stay ordered, measured
- * and balanced.
+(* The cut at the inferior end [b] keeps the pairs of [u] whose key [b] admits, and keeps the
+ * keys ordered, measured and balanced.
  *)
 (* Map.Avl.Law.tree.restriction.inferior_cut *)
 Local Lemma inferior_cut
@@ -1086,7 +1063,9 @@ Proof.
       ipso (I \conj (&shape \conj &members)).
 Qed.
 
-(* The cut at the superior end of [restrict], the mirror of [inferior_cut]. *)
+(* The cut at the superior end [b] keeps the pairs of [u] whose key [b] admits, and keeps the
+ * keys ordered, measured and balanced.
+ *)
 (* Map.Avl.Law.tree.restriction.superior_cut *)
 Local Lemma superior_cut
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -1389,7 +1368,7 @@ Proof.
       ipso (&o \conj (&shape \conj &members)).
 Qed.
 
-(* Both cuts keep the keys ordered, measured and balanced. *)
+(* The keys after [restrict] still pass [Tree.Avl.test.valid]. *)
 (* Map.Avl.Law.tree.restriction.validity *)
 Theorem validity
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -1457,9 +1436,7 @@ End tree. (* Map.Avl.Law.tree *)
 End Law1. (* Map.Avl.Law *)
 Import Law1.
 
-(* The map with no key. The check computes to [true] on a leaf, so
- * [Verum]'s proof [I] is its proof.
- *)
+(* The map with no key. *)
 (* Map.Avl.empty *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, Avl K V]
@@ -1468,20 +1445,21 @@ Definition empty
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} .
   @Map.Avl.introduction K E lt O V Tree.Avl.Leaf I.
 
-(* [tree.insert], with the proof from [tree.insertion.validity]. *)
+(* [m] with the pair [p], which replaces any value at its key. *)
 (* Map.Avl.insert *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {V : Type}, K -> V -> Avl K V -> Avl K V]
+ *   Ordered lt -> forall {V : Type}, K \Product V -> Avl K V -> Avl K V]
  *)
 Definition insert
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      (k : K) (v : V) (m : Avl K V) .
+      (p : K \Product V) (m : Avl K V) .
   match m with
-  | Map.Avl.introduction t p =>
-      Map.Avl.introduction (tree.insert k v t) (tree.insertion.validity k v t p)
+  | Map.Avl.introduction t q =>
+      Map.Avl.introduction (tree.insert (\pi_1 p) (\pi_2 p) t)
+        (tree.insertion.validity (\pi_1 p) (\pi_2 p) t q)
   end.
 
-(* [tree.remove], with the proof from [tree.removal.validity]. *)
+(* [m] without the pair at [k]. *)
 (* Map.Avl.remove *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, K -> Avl K V -> Avl K V]
@@ -1498,7 +1476,7 @@ Module convert. (* Map.Avl.convert *)
 
 Module into. (* Map.Avl.convert.into *)
 
-(* The tree inside. *)
+(* The AVL tree that holds the pairs of [m]. *)
 (* Map.Avl.convert.into.avl *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, Avl K V -> Tree.Avl (Product K V)]
@@ -1524,9 +1502,7 @@ End into. (* Map.Avl.convert.into *)
 
 Module from. (* Map.Avl.convert.from *)
 
-(* The pairs of [l] inserted from the left, so that of two pairs with one
- * key the later one stands.
- *)
+(* The map of the pairs of [l]; of two pairs at one key, the later one stands. *)
 (* Map.Avl.convert.from.list *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, List (Product K V) -> Avl K V]
@@ -1535,14 +1511,14 @@ Definition list
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (l : List (Product K V)) .
   List.fold.left
-    (fun (m : Avl K V) (p : Product K V) . insert (\pi_1 p) (\pi_2 p) m)
+    (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
     empty l.
 
 End from. (* Map.Avl.convert.from *)
 
 End convert. (* Map.Avl.convert *)
 
-(* The search of [tree.find] on the tree inside; it needs no proof. *)
+(* The value at [k], if [m] holds one. *)
 (* Map.Avl.find *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, K -> Avl K V -> Option V]
@@ -1553,18 +1529,16 @@ Definition find
                     (m : Avl K V) .
   tree.find k (convert.into.avl m).
 
-(* [m] with [k] mapped to [v] where [k] is absent; a map that holds [k] is left as it is,
- * so the value there stands.
- *)
+(* [m] with the pair [p] where its key is absent; a value already at the key stands. *)
 (* Map.Avl.extend *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
- *   Ordered lt -> forall {V : Type}, K -> V -> Avl K V -> Avl K V]
+ *   Ordered lt -> forall {V : Type}, K \Product V -> Avl K V -> Avl K V]
  *)
 Definition extend
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      (k : K) (v : V) (m : Avl K V) .
-  match find k m with
-  | None   => insert k v m
+      (p : K \Product V) (m : Avl K V) .
+  match find (\pi_1 p) m with
+  | None   => insert p m
   | Some _ => m
   end.
 
@@ -1618,7 +1592,7 @@ Definition ceiling
 
 Module test. (* Map.Avl.test *)
 
-(* Whether [find] finds a value at the key. *)
+(* Whether [m] holds a value at [k]. *)
 (* Map.Avl.test.member *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, K -> Avl K V -> Bool]
@@ -1632,7 +1606,7 @@ Definition member
   | Some _ => true
   end.
 
-(* Whether every pair of [m1] is a pair of [m2], each looked up in [m2] down one path. *)
+(* Whether every pair of [m1] is a pair of [m2]. *)
 (* Map.Avl.test.included *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, Comparable V -> Avl K V -> Avl K V -> Bool]
@@ -1691,9 +1665,7 @@ Definition values
       (m : Avl K V) .
   \map \pi_2 (convert.into.list m).
 
-(* [f] applied to each key and its value in the order of the keys, the
- * accumulator first, as [List.fold.left] takes it.
- *)
+(* [f] applied from [z] to each key and its value, in increasing order of the keys. *)
 (* Map.Avl.fold *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
  *   {B : Type},
@@ -1707,9 +1679,7 @@ Definition fold
     (fun (acc : B) (p : Product K V) . f acc (\pi_1 p) (\pi_2 p))
     z (convert.into.list m).
 
-(* [f] applied to every value, the keys left as they are, with the proof
- * from [tree.mapping.validity].
- *)
+(* [f] applied to every value, the keys left as they are. *)
 (* Map.Avl.map *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
  *   {W : Type},
@@ -1724,9 +1694,7 @@ Definition map
       Map.Avl.introduction (Tree.Avl.map (Product.map.second f) t) (tree.mapping.validity f t p)
   end.
 
-(* The pairs whose key and value pass [p]: [m] with the key of every other
- * pair removed.
- *)
+(* The pairs of [m] whose key and value pass [p]. *)
 (* Map.Avl.filter *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, (K -> V -> Bool) -> Avl K V -> Avl K V]
@@ -1742,8 +1710,8 @@ Definition filter
       end)
     m m.
 
-(* The keys of both maps; at a key of both, [f] merges the value in [m1] with
- * the value in [m2].
+(* The keys of either map; at a key of both, [f] merges the value in [m1] with the value in
+ * [m2].
  *)
 (* Map.Avl.union *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -1755,17 +1723,14 @@ Definition union
       (f : V -> V -> V) (m1 : Avl K V) (m2 : Avl K V) .
   fold
     (fun (acc : Avl K V) (k : K) (v2 : V) .
-      insert k
-        (match find k m1 with
+      insert (k \product (match find k m1 with
          | None    => v2
          | Some v1 => f v1 v2
-         end)
+         end))
         acc)
     m1 m2.
 
-(* The keys held by both maps, at each the merge by [f] of the value in [m1] with the value
- * in [m2]: the pairs of [m1] walked in order, each looked up in [m2].
- *)
+(* The keys of both maps; at each, [f] merges the value in [m1] with the value in [m2]. *)
 (* Map.Avl.intersection *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, (V -> V -> V) -> Avl K V -> Avl K V
@@ -1778,13 +1743,11 @@ Definition intersection
     (fun (acc : Avl K V) (k : K) (v1 : V) .
       match find k m2 with
       | None    => acc
-      | Some v2 => insert k (f v1 v2) acc
+      | Some v2 => insert (k \product (f v1 v2)) acc
       end)
     empty m1.
 
-(* [tree.restrict], with the proof from [tree.restriction.validity]: the
- * pairs whose key lies in [i].
- *)
+(* The pairs of [m] whose key lies in [i]. *)
 (* Map.Avl.restrict *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, Interval K -> Avl K V -> Avl K V]
@@ -1797,10 +1760,7 @@ Definition restrict
       Map.Avl.introduction (tree.restrict i t) (tree.restriction.validity i t p)
   end.
 
-(* Whether two maps hold the same pairs, whatever the shapes of their trees:
- * the lists are in the order of the keys, so two trees of one mapping give
- * one list.
- *)
+(* Whether two maps hold the same pairs. *)
 (* Map.Avl.equal_to *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, Comparable V -> Avl K V -> Avl K V -> Bool]
@@ -1811,9 +1771,7 @@ Definition equal_to
   List.equal_to (Product.equal_to ((==) \product (==)))
     (convert.into.list m1) (convert.into.list m2).
 
-(* The same value, or none, at every key: the maps hold one mapping, whatever
- * the shapes of their trees.
- *)
+(* The same value, or none, at every key: the maps hold the same pairs. *)
 (* Map.Avl.Equivalent *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {V : Type}, Avl K V -> Avl K V -> Prop]
@@ -1834,7 +1792,7 @@ Definition Included
       (m1 : Avl K V) (m2 : Avl K V) .
   forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
-(* A map walks as the list of its pairs in the order of their keys. *)
+(* A map iterates over its pairs in increasing order of their keys. *)
 Instance Map_Avl_iterable
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type},
       Iterable (Avl K V) (Product K V) :=
@@ -1847,7 +1805,7 @@ Instance Map_Avl_iterable
 
 Module Law2. (* Map.Avl.Law *)
 
-(* The keys of every map are ordered, read off its proof. *)
+(* The keys of every map are ordered. *)
 (* Map.Avl.Law.order *)
 Theorem order
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -1875,9 +1833,7 @@ Qed.
 
 Module membership. (* Map.Avl.Law.membership *)
 
-(* [test.member] walks the pairs, and its answer is the search for the key in
- * the tree of the keys.
- *)
+(* [test.member] answers as [Tree.Avl.test.member] does on the keys of [m]. *)
 (* Map.Avl.Law.membership.projection *)
 Theorem projection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} (k : K)
@@ -1927,7 +1883,7 @@ Module insertion. (* Map.Avl.Law.insertion *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      find k (insert k v m) = Some v.
+      find k (insert (k \product v) m) = Some v.
 Proof.
   intros K E V lt O k v m.
   match &m with | introduction t p end.
@@ -1936,8 +1892,8 @@ Proof.
     := order (Map.Avl.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
-    := order (insert &k &v (Map.Avl.introduction &t &p)).
-  simpl find, insert, convert.into.avl in |- *.
+    := order (insert (&k \product &v) (Map.Avl.introduction &t &p)).
+  simpl find, insert, convert.into.avl, Product.first, Product.second in |- *.
   modus aequans
     (tree.insertion.membership &k &v &t (&k \product &v) &o),
     ((Identity.reflexivity _) \disj _) |- ci.
@@ -1950,7 +1906,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (m : Avl K V),
-      ~ (j = k) -> find j (insert k v m) = find j m.
+      ~ (j = k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K E V lt O j k v m ne.
   match &m with | introduction t p end.
@@ -1959,8 +1915,8 @@ Proof.
     := order (Map.Avl.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
-    := order (insert &k &v (Map.Avl.introduction &t &p)).
-  simpl find, insert, convert.into.avl in |- *.
+    := order (insert (&k \product &v) (Map.Avl.introduction &t &p)).
+  simpl find, insert, convert.into.avl, Product.first, Product.second in |- *.
   match (tree.find &j &t) with | | w end |- e.
   - match (tree.find &j (tree.insert &k &v &t)) with | | w end |- e';
       try? [quod idem est].
@@ -1987,7 +1943,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (m : Avl K V),
-      test.member j (insert k v m) = true <-> j = k \/ test.member j m = true.
+      test.member j (insert (k \product v) m) = true <-> j = k \/ test.member j m = true.
 Proof.
   intros K E V lt O j k v m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
@@ -2016,7 +1972,7 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m1 : Avl K V) (m2 : Avl K V),
-      Equivalent m1 m2 -> Equivalent (insert k v m1) (insert k v m2).
+      Equivalent m1 m2 -> Equivalent (insert (k \product v) m1) (insert (k \product v) m2).
 Proof.
   intros K E V lt O k v m1 m2 h.
   simpl Equivalent in &h |- *.
@@ -2032,12 +1988,12 @@ Proof.
     ipso (&h &j).
 Qed.
 
-(* Two insertions at two keys hold one mapping in either order. *)
+(* Insertions at two different keys give the same pairs in either order. *)
 (* Map.Avl.Law.insertion.commutation *)
 Theorem commutation
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (w : V) (m : Avl K V),
-      ~ (j = k) -> Equivalent (insert j v (insert k w m)) (insert k w (insert j v m)).
+      ~ (j = k) -> Equivalent (insert (j \product v) (insert (k \product w) m)) (insert (k \product w) (insert (j \product v) m)).
 Proof.
   intros K E V lt O j k v w m ne.
   simpl Equivalent in |- *.
@@ -2045,21 +2001,21 @@ Proof.
   match (&i == &j) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &i &j), &t.
     leibniz &e in |- *.
-    leibniz (insertion.retrieval &j &v (insert &k &w &m)) in |- *.
-    leibniz (insertion.independence &j &k &w (insert &j &v &m) &ne) in |- *.
+    leibniz (insertion.retrieval &j &v (insert (&k \product &w) &m)) in |- *.
+    leibniz (insertion.independence &j &k &w (insert (&j \product &v) &m) &ne) in |- *.
     leibniz (insertion.retrieval &j &v &m) in |- *.
     quod idem est.
   - let proof nij := modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &t.
     match (&i == &k) with | true | false end |- s.
     + let proof e := modus aequans (Setoid.Decidable.reflection &i &k), &s.
       leibniz &e in &nij |- *.
-      leibniz (insertion.independence &k &j &v (insert &k &w &m) &nij) in |- *.
-      leibniz (insertion.retrieval &k &w &m), (insertion.retrieval &k &w (insert &j &v &m)) in |- *.
+      leibniz (insertion.independence &k &j &v (insert (&k \product &w) &m) &nij) in |- *.
+      leibniz (insertion.retrieval &k &w &m), (insertion.retrieval &k &w (insert (&j \product &v) &m)) in |- *.
       quod idem est.
     + let proof nik := modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &s.
-      leibniz (insertion.independence &i &j &v (insert &k &w &m) &nij) in |- *.
+      leibniz (insertion.independence &i &j &v (insert (&k \product &w) &m) &nij) in |- *.
       leibniz (insertion.independence &i &k &w &m &nik) in |- *.
-      leibniz (insertion.independence &i &k &w (insert &j &v &m) &nik) in |- *.
+      leibniz (insertion.independence &i &k &w (insert (&j \product &v) &m) &nik) in |- *.
       leibniz (insertion.independence &i &j &v &m &nij) in |- *.
       quod idem est.
 Qed.
@@ -2070,13 +2026,13 @@ Module size. (* Map.Avl.Law.insertion.size *)
 Theorem growth
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (insert k v m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
 Proof.
   intros K E V lt O k v m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
   simpl convert.into.avl in &e.
-  simpl size, insert, convert.into.avl in |- *.
+  simpl size, insert, convert.into.avl, Product.first, Product.second in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
@@ -2091,13 +2047,13 @@ Qed.
 Theorem invariance
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> size (insert k v m) = size m.
+      test.member k m = true -> size (insert (k \product v) m) = size m.
 Proof.
   intros K E V lt O k v m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
   simpl convert.into.avl in &e.
-  simpl size, insert, convert.into.avl in |- *.
+  simpl size, insert, convert.into.avl, Product.first, Product.second in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
@@ -2110,12 +2066,10 @@ Qed.
 
 End size. (* Map.Avl.Law.insertion.size *)
 
-(* The pairs of a list inserted from the left, into any map [m0], as
- * [convert.from.list] does into [empty].
- *)
+(* The pairs of a list inserted from the left into a map [m0]. *)
 Module iteration. (* Map.Avl.Law.insertion.iteration *)
 
-(* A list with no pair at [k] leaves [find k] as it was. *)
+(* A list with no pair at [k] leaves the value at [k] as it was. *)
 (* Map.Avl.Law.insertion.iteration.absence *)
 Theorem absence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -2123,7 +2077,7 @@ Theorem absence
       (forall (v : V), ~ ((k \product v) \in l)%list) ->
       find k
         (List.fold.left
-          (fun (m : Avl K V) (p : Product K V) . insert (\pi_1 p) (\pi_2 p) m)
+          (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = find k m0.
 Proof.
@@ -2160,13 +2114,13 @@ Proof.
     }
     let proof facto
       := Identity.transitivity
-          (&IH (insert &j &w m0) &h')
+          (&IH (insert (&j \product &w) m0) &h')
           (insertion.independence &k &j &w m0 &ne).
     ipso facto.
 Qed.
 
-(* Of a list sorted strictly by key, the pair at [k] is the last inserted at
- * [k], since no later pair has that key.
+(* After the pairs of a list in increasing order of their keys, [k] holds the value of its
+ * pair in the list.
  *)
 (* Map.Avl.Law.insertion.iteration.presence *)
 Theorem presence
@@ -2179,7 +2133,7 @@ Theorem presence
       ((k \product v) \in l)%list ->
       find k
         (List.fold.left
-          (fun (m : Avl K V) (p : Product K V) . insert (\pi_1 p) (\pi_2 p) m)
+          (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = Some v.
 Proof.
@@ -2210,10 +2164,10 @@ Proof.
       }
       let proof facto
         := Identity.transitivity
-            (absence &j (insert &j &w m0) &l' &none)
+            (absence &j (insert (&j \product &w) m0) &l' &none)
             (insertion.retrieval &j &w m0).
       ipso facto.
-    + ipso (&IH (insert &j &w m0) &s' &c').
+    + ipso (&IH (insert (&j \product &w) m0) &s' &c').
 Qed.
 
 End iteration. (* Map.Avl.Law.insertion.iteration *)
@@ -2226,26 +2180,26 @@ Module extension. (* Map.Avl.Law.extension *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> find k (extend k v m) = Some v.
+      test.member k m = false -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K E V lt O k v m t.
   simpl test.member in &t.
-  simpl extend in |- *.
+  simpl extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ipso (insertion.retrieval &k &v &m).
   - ex &t quodlibet.
 Qed.
 
-(* A map that holds the key is left as it is. *)
+(* [extend] leaves a map that holds the key as it is. *)
 (* Map.Avl.Law.extension.preservation *)
 Theorem preservation
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> extend k v m = m.
+      test.member k m = true -> extend (k \product v) m = m.
 Proof.
   intros K E V lt O k v m t.
   simpl test.member in &t.
-  simpl extend in |- *.
+  simpl extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ex &t quodlibet.
   - quod idem est.
@@ -2255,10 +2209,10 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (m : Avl K V),
-      ~ (j = k) -> find j (extend k v m) = find j m.
+      ~ (j = k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K E V lt O j k v m jk.
-  simpl extend in |- *.
+  simpl extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ipso (insertion.independence &j &k &v &m &jk).
   - quod idem est.
@@ -2270,12 +2224,12 @@ Module size. (* Map.Avl.Law.extension.size *)
 Theorem growth
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (extend k v m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
 Proof.
   intros K E V lt O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
   simpl test.member in &t.
-  simpl extend in |- *.
+  simpl extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ipso &g.
   - ex &t quodlibet.
@@ -2285,7 +2239,7 @@ Qed.
 Theorem invariance
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> size (extend k v m) = size m.
+      test.member k m = true -> size (extend (k \product v) m) = size m.
 Proof.
   intros K E V lt O k v m t.
   leibniz (preservation &k &v &m &t) in |- *.
@@ -2481,9 +2435,7 @@ Proof.
   ipso (Tree.Binary.Law.conversion.size (Tree.Avl.convert.into.tree &t)).
 Qed.
 
-(* The pairs come in increasing order of their keys, the order of the tree
- * of the keys carried over by [\pi_1].
- *)
+(* The pairs come in increasing order of their keys. *)
 (* Map.Avl.Law.conversion.order *)
 Theorem order
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -2514,9 +2466,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* The search finds a value exactly where the tree holds the pair, since the
- * tree of the keys is ordered, and the tree's pairs are those of its list.
- *)
+(* [m] holds [v] at [k] exactly when the pair is one of [convert.into.list m]. *)
 (* Map.Avl.Law.conversion.retrieval *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -2551,7 +2501,7 @@ Theorem appending
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (l : List (Product K V)) (p : Product K V),
       convert.from.list (List.append l p)
-      = insert (\pi_1 p) (\pi_2 p) (convert.from.list l).
+      = insert ((\pi_1 p) \product (\pi_2 p)) (convert.from.list l).
 Proof.
   intros K E V lt O l p.
   simpl convert.from.list in |- *.
@@ -2559,7 +2509,7 @@ Proof.
     (List.Law.appending.specification &l &p),
     (List.Law.folding.left.composition.over.concatenation
       (fun (m : Avl &K &V) (q : Product &K &V) .
-        insert (\pi_1 q) (\pi_2 q) m)
+        insert ((\pi_1 q) \product (\pi_2 q)) m)
       (empty) &l (&p :: [])%list)
     in |- *.
   quod idem est.
@@ -2624,9 +2574,7 @@ Proof.
   ipso (conversion.size &m).
 Qed.
 
-(* A key is in the list exactly when the map holds a value at it: the pair
- * found by [find] is a member of the tree, and a member's key is found.
- *)
+(* A map holds a key exactly when the key is one of its keys. *)
 (* Map.Avl.Law.keys.membership *)
 Theorem membership
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -2755,10 +2703,6 @@ Proof.
         per Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t).
 Qed.
 
-(* Both sides are carried to the tree, where taking the values after [f]
- * and applying [f] after taking the values are one map, by composition and
- * extensionality.
- *)
 (* Map.Avl.Law.mapping.values *)
 Theorem values
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
@@ -2843,11 +2787,6 @@ End mapping. (* Map.Avl.Law.mapping *)
 
 Module filtering. (* Map.Avl.Law.filtering *)
 
-(* The fold runs over a map [acc] and a list [l] of pairs: a value is found
- * at [k] in the end exactly when it was found in [acc] and every pair of [l]
- * at [k] passes [p]. A pair of the list of [m] is what [find] finds in [m],
- * so the one pair at [k] is the one with the value found.
- *)
 (* Map.Avl.Law.filtering.retrieval *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -3018,7 +2957,7 @@ Qed.
 
 End filtering. (* Map.Avl.Law.filtering *)
 
-(* A map finds no key exactly when its tree holds no pair. *)
+(* A map holds no key exactly when its AVL tree holds no pair. *)
 (* Map.Avl.Law.tree_vacancy *)
 Local Lemma tree_vacancy
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -3371,8 +3310,8 @@ End ceiling. (* Map.Avl.Law.ceiling *)
 
 Module union. (* Map.Avl.Law.union *)
 
-(* The fold inserts at each key of [m2] the value merged from both maps, so
- * the keys of [m2] are found with that value, every other key as in [m1].
+(* At a key of both maps the union holds the merged value; at any other key, the value of
+ * the map that holds one.
  *)
 (* Map.Avl.Law.union.retrieval *)
 Theorem retrieval
@@ -3388,7 +3327,7 @@ Proof.
         -> find i
             (List.fold.left
               (fun (a : Avl &K &V) (p : Product &K &V) .
-                insert (\pi_1 p) (g (\pi_1 p) (\pi_2 p)) a)
+                insert ((\pi_1 p) \product (g (\pi_1 p) (\pi_2 p))) a)
               acc l)
           = find i acc.
   {
@@ -3426,7 +3365,7 @@ Proof.
       }
       let proof facto
         := Identity.transitivity
-            (&IH (insert &j (&g &j &w) acc) &h')
+            (&IH (insert (&j \product (&g &j &w)) acc) &h')
             (insertion.independence &i &j (&g &j &w) acc &ne).
       ipso facto.
   }
@@ -3441,7 +3380,7 @@ Proof.
         -> find i
             (List.fold.left
               (fun (a : Avl &K &V) (p : Product &K &V) .
-                insert (\pi_1 p) (g (\pi_1 p) (\pi_2 p)) a)
+                insert ((\pi_1 p) \product (g (\pi_1 p) (\pi_2 p))) a)
               acc l)
           = Some (g i w).
   {
@@ -3471,10 +3410,10 @@ Proof.
         }
         let proof facto
           := Identity.transitivity
-              (&unvisited &g &j &l' (insert &j (&g &j &u) acc) &none)
+              (&unvisited &g &j &l' (insert (&j \product (&g &j &u)) acc) &none)
               (insertion.retrieval &j (&g &j &u) acc).
         ipso facto.
-      + ipso (&IH (insert &j (&g &j &u) acc) &s' &c').
+      + ipso (&IH (insert (&j \product (&g &j &u)) acc) &s' &c').
   }
   let g : &K -> &V -> &V
     := fun (j : &K) (v2 : &V) .
@@ -3515,9 +3454,7 @@ Proof.
     match (find &k &m1) with | None | Some v1 end; quod idem est.
 Qed.
 
-(* The laws of an algebra hold of a union up to [Equivalent]: one mapping can sit in two
- * trees of two shapes.
- *)
+(* The laws of an algebra hold of a union up to [Equivalent]. *)
 (* Map.Avl.Law.union.associativity *)
 Theorem associativity
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -3610,7 +3547,7 @@ Theorem retrieval
       = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
 Proof.
   intros K E V lt O f k m1 m2.
-  (* A key with no pair in the list walked is left as it was. *)
+  (* A key with no pair in [l] keeps the value it had in [acc]. *)
   lemma unvisited
     : forall (i : &K) (l : List (Product &K &V)) (acc : Avl &K &V),
         (forall (w : &V), ~ ((i \product w) \in l)%list)
@@ -3619,7 +3556,7 @@ Proof.
               (fun (a : Avl &K &V) (p : Product &K &V) .
                 match find (\pi_1 p) &m2 with
                 | None    => a
-                | Some v2 => insert (\pi_1 p) (&f (\pi_2 p) v2) a
+                | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
                 end)
               acc l)
           = find i acc.
@@ -3659,7 +3596,7 @@ Proof.
       + ipso (&IH acc &h').
       + let proof facto
           := Identity.transitivity
-              (&IH (insert &j (&f &w &v2) acc) &h')
+              (&IH (insert (&j \product (&f &w &v2)) acc) &h')
               (insertion.independence &i &j (&f &w &v2) acc &ne).
         ipso facto.
   }
@@ -3675,7 +3612,7 @@ Proof.
               (fun (a : Avl &K &V) (p : Product &K &V) .
                 match find (\pi_1 p) &m2 with
                 | None    => a
-                | Some v2 => insert (\pi_1 p) (&f (\pi_2 p) v2) a
+                | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
                 end)
               acc l)
           = match find i &m2 with
@@ -3712,7 +3649,7 @@ Proof.
         * ipso (&unvisited &j &l' acc &none).
         * let proof facto
             := Identity.transitivity
-                (&unvisited &j &l' (insert &j (&f &u &v2) acc) &none)
+                (&unvisited &j &l' (insert (&j \product (&f &u &v2)) acc) &none)
                 (insertion.retrieval &j (&f &u &v2) acc).
           ipso facto.
       + let proof b
@@ -3730,7 +3667,7 @@ Proof.
           := &IH
               (match find &j &m2 with
                | None    => acc
-               | Some v2 => insert &j (&f &u v2) acc
+               | Some v2 => insert (&j \product (&f &u v2)) acc
                end)
               &s' &c'.
         leibniz &ih in |- *.
@@ -3758,7 +3695,7 @@ Proof.
             (fun (a : Avl &K &V) (p : Product &K &V) .
               match find (\pi_1 p) &m2 with
               | None    => a
-              | Some v2 => insert (\pi_1 p) (&f (\pi_2 p) v2) a
+              | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
               end)
             empty (convert.into.list &m1).
     {
@@ -3881,9 +3818,7 @@ Proof.
   ipso (&h23 &k &v (&h12 &k &v &h)).
 Qed.
 
-(* Two submaps of each other hold one mapping, which [Equivalent] states: their trees may
- * still differ.
- *)
+(* Two maps that are submaps of each other hold the same pairs. *)
 (* Map.Avl.Law.inclusion.antisymmetry *)
 Theorem antisymmetry
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -4041,10 +3976,7 @@ End equivalence. (* Map.Avl.Law.equivalence *)
 
 Module equality. (* Map.Avl.Law.equality *)
 
-(* Two maps of one mapping list the same pairs: each list holds exactly the
- * pairs [find] finds, in increasing order of their keys, and two sorted
- * lists of the same members are equal by [List.Law.sortedness.uniqueness].
- *)
+(* [equal_to] decides whether two maps hold the same pairs. *)
 (* Map.Avl.Law.equality.reflection *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
@@ -4161,9 +4093,7 @@ Instance Map_Avl_Equivalent_equivalence
       ; Equivalence.transitivity :=
           {| Transitive.transitivity := Map.Avl.Law.equivalence.transitivity |} |}).
 
-(* Two maps are equivalent when they hold the same pairs, which [==] decides
- * whatever the shapes of their trees.
- *)
+(* Two maps are equivalent when they hold the same pairs, which [==] decides. *)
 Instance Map_Avl_Equivalent_setoid_decidable
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {D : Comparable V},
@@ -4173,8 +4103,8 @@ Instance Map_Avl_Equivalent_setoid_decidable
     ({| Setoid.Decidable.equal_to := @Map.Avl.equal_to K E lt O V D
       ; Setoid.Decidable.reflection := @Map.Avl.Law.equality.reflection K E V lt O D |}).
 
-(* The submaps form a preorder; two submaps of each other are only [Equivalent], since one
- * mapping can sit in two trees, so the order is not partial.
+(* The submaps form a preorder: two maps that are submaps of each other hold the same pairs,
+ * yet need not be equal.
  *)
 Instance Map_Avl_included_pre_order
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type},

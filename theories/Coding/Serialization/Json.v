@@ -13,7 +13,7 @@ From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Coproduct.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -1562,7 +1562,7 @@ Proof.
   intros name l.
   let ins
     := fun (m : Map.Avl Utf8.String Json) (p : Utf8.String \Product Json) .
-        Map.Avl.insert (\pi_1 p) (\pi_2 p) m.
+        Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) m.
   lemma general
     : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Avl Utf8.String Json),
         Map.Avl.find &name (List.fold.left &ins m0 k)

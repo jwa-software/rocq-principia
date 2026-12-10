@@ -6,8 +6,9 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.List.Plus.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Integer.
 
 (* The memory of a program, where its pointers point. *)
@@ -44,8 +45,8 @@ Definition union := fun (h1 : Heap) (h2 : Heap) .
 (* [Integer -> List+ Integer -> Heap] *)
 Fixpoint block (a : Integer) (vs : List+ Integer) : Heap :=
   match vs with
-  | List.Plus.One v      => Map.Avl.insert a v empty
-  | List.Plus.Cons v vs' => Map.Avl.insert a v (block (a + 1)%z vs')
+  | List.Plus.One v      => Map.Avl.insert (a \product v) empty
+  | List.Plus.Cons v vs' => Map.Avl.insert (a \product v) (block (a + 1)%z vs')
   end.
 
 Module Law. (* Memory.Heap.Law *)

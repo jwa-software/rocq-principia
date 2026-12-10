@@ -32,7 +32,7 @@ Compute Menge.Ordered.test.member 3 s.                       (* true *)
 Compute Menge.Ordered.floor 4 s.                             (* Some 3 *)
 
 Definition m : Map.Avl Nat0 Bool :=
-  Map.Avl.insert 2 false (Map.Avl.insert 1 true Map.Avl.empty).
+  Map.Avl.insert (2 \product false) (Map.Avl.insert (1 \product true) Map.Avl.empty).
 Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)

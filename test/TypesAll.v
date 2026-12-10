@@ -1693,11 +1693,11 @@ Example types_all_delivers_map_avl_setoid_decidable
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_computes_map_avl_equal
-  : ((Map.Avl.insert 2%n0 true (Map.Avl.insert 1%n0 false Map.Avl.empty)) ==
-      (Map.Avl.insert 2%n0 true (Map.Avl.insert 1%n0 false Map.Avl.empty)))
+  : ((Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)) ==
+      (Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)))
     = true
-    /\ ((Map.Avl.insert 2%n0 true (Map.Avl.insert 1%n0 false Map.Avl.empty)) ==
-        (Map.Avl.insert 2%n0 false (Map.Avl.insert 1%n0 false Map.Avl.empty)))
+    /\ ((Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)) ==
+        (Map.Avl.insert (2%n0 \product false) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 

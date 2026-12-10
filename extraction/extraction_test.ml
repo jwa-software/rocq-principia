@@ -231,19 +231,16 @@ let () =
     Map.Avl.insert
       e
       o
-      (nat0 2)
-      false
+      (nat0 2, false)
       (Map.Avl.insert
          e
          o
-         (nat0 3)
-         true
+         (nat0 3, true)
          (Map.Avl.insert
             e
             o
-            (nat0 1)
-            true
-            (Map.Avl.insert e o (nat0 2) true (Map.Avl.empty e o))))
+            (nat0 1, true)
+            (Map.Avl.insert e o (nat0 2, true) (Map.Avl.empty e o))))
   in
   let pairs m =
     Stdlib.List.map

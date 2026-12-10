@@ -29,11 +29,8 @@ Module Map. (* Map *)
 
 Module Avl. (* Map.Avl *)
 
-(* A map whose values are annotations in a semiring. A key the map does not
- * hold is annotated with [zero], so two maps can hold different keys and still
- * agree at every key ([Coincident]). The operations of the semiring are
- * arguments, bound as [plus], [zero], [times] and [one], since [add], [map]
- * and [sum] name operations of this module.
+(* A map whose values are annotations in a semiring; a key the map does not hold is annotated
+ * with [zero]. The semiring's operations are the arguments [plus], [zero], [times] and [one].
  *)
 Module Annotated. (* Map.Avl.Annotated *)
 
@@ -68,11 +65,9 @@ Definition Coincident
 Definition singleton
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type} (k : K)
       (a : A) .
-  Map.Avl.insert k a Map.Avl.empty.
+  Map.Avl.insert (k \product a) Map.Avl.empty.
 
-(* [g] applied to every annotation. A key not held stays not held, so the
- * laws ask that [g zero] be the [zero] of the target.
- *)
+(* [g] applied to every annotation; the laws ask that [g] send [zero] to [zero]. *)
 (* Map.Avl.Annotated.map *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {A : Type} {B : Type}, (A -> B) -> Avl K A -> Avl K B]
@@ -84,9 +79,7 @@ Definition map
 
 Module tree. (* Map.Avl.Annotated.tree *)
 
-(* [g] applied to each pair's key and value, the key kept, so the keys of a
- * tree and the proof of their order carry over unchanged.
- *)
+(* The pair [q] with its value replaced by [g] of its key and value. *)
 (* Map.Avl.Annotated.tree.revalue *)
 (* [forall {K : Type} {V : Type} {W : Type}, (K -> V -> W) -> Product K V -> Product K W] *)
 Definition revalue := fun {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (q : Product K V) .
@@ -162,9 +155,7 @@ End tree. (* Map.Avl.Annotated.Law.tree *)
 End Law1. (* Map.Avl.Annotated.Law *)
 Import Law1.
 
-(* Each annotation multiplied on the left by [f] at its key. The tree is
- * mapped in place: the keys do not change, so neither does the proof.
- *)
+(* Each annotation multiplied on the left by [f] at its key. *)
 (* Map.Avl.Annotated.scale *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> (K -> A) -> Avl K A -> Avl K A]
@@ -189,9 +180,7 @@ Definition sum
       (plus : A -> A -> A) (zero : A) (m : Map.Avl K A) .
   Map.Avl.fold (fun (acc : A) (_ : K) (a : A) . plus acc a) zero m.
 
-(* [h k] receives [g k v] for each pair [k \product v] of [m], added to what [init]
- * and the pairs before already put there.
- *)
+(* [init] with [g k v] added at [h k] for each pair [k \product v] of [m]. *)
 (* Map.Avl.Annotated.accumulate *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
  *   {A : Type}
@@ -206,10 +195,10 @@ Definition accumulate
       (m : Map.Avl K V) (init : Map.Avl K' A) .
   Map.Avl.fold
     (fun (acc : Map.Avl K' A) (k : K) (v : V) .
-      Map.Avl.insert (h k) (plus (annotation zero (h k) acc) (g k v)) acc)
+      Map.Avl.insert ((h k) \product (plus (annotation zero (h k) acc) (g k v))) acc)
     init m.
 
-(* The pointwise sum: [m2] accumulated into [m1], each key at itself. *)
+(* The pointwise sum of [m1] and [m2]. *)
 (* Map.Avl.Annotated.add *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> A -> Avl K A -> Avl K A -> Avl K A]
@@ -263,10 +252,7 @@ Definition convolve
       accumulate plus zero (h k1) (fun (_ : K2) (b : A) . times a b) m2 acc)
     Map.Avl.empty m1.
 
-(* The pairs whose value is not [zero], built again into a map in the order
- * of their keys. Two coinciding maps keep the same pairs, and one sorted
- * list always builds the same tree, so their normal forms are equal.
- *)
+(* The pairs of [m] whose value is not [zero]; two coinciding maps have one normal form. *)
 (* Map.Avl.Annotated.normalize *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {A : Type},
@@ -282,9 +268,7 @@ Definition normalize
 
 Module test. (* Map.Avl.Annotated.test *)
 
-(* Whether two maps coincide, decided on their normal forms by the tests of
- * the keys and of the values.
- *)
+(* Whether two maps coincide, decided on their normal forms. *)
 (* Map.Avl.Annotated.test.coincident *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> forall {A : Type},
@@ -318,7 +302,7 @@ Qed.
 Theorem insertion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K) (m : Map.Avl K A),
-      annotation zero u (Map.Avl.insert k a m)
+      annotation zero u (Map.Avl.insert (k \product a) m)
       = Support.iverson (annotation zero u m) a (k == u).
 Proof.
   intros K E lt O A zero k a u m.
@@ -418,7 +402,7 @@ Theorem insertion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} (j : K) (k : K) (a : A) (m : Map.Avl K A),
       j = k \/ Map.Avl.test.member j m = true ->
-      Map.Avl.test.member j (Map.Avl.insert k a m) = true.
+      Map.Avl.test.member j (Map.Avl.insert (k \product a) m) = true.
 Proof.
   intros K E lt O A j k a m h.
   simpl Map.Avl.test.member in |- *.
@@ -470,9 +454,8 @@ Proof.
         Map.Avl.test.member &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
-              Map.Avl.insert (&h (\pi_1 p))
-                (&plus (annotation &zero (&h (\pi_1 p)) acc0)
-                  (&g (\pi_1 p) (\pi_2 p)))
+              Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                  (&g (\pi_1 p) (\pi_2 p))))
                 acc0)
             acc l)
         = true.
@@ -483,9 +466,8 @@ Proof.
     - intros acc c.
       let proof facto
         := &IH
-            (Map.Avl.insert (&h (\pi_1 &p))
-              (&plus (annotation &zero (&h (\pi_1 &p)) acc)
-                (&g (\pi_1 &p) (\pi_2 &p)))
+            (Map.Avl.insert ((&h (\pi_1 &p)) \product (&plus (annotation &zero (&h (\pi_1 &p)) acc)
+                (&g (\pi_1 &p) (\pi_2 &p))))
               acc)
             (membership.insertion &u (&h (\pi_1 &p))
               (&plus (annotation &zero (&h (\pi_1 &p)) acc)
@@ -499,9 +481,8 @@ Proof.
         Map.Avl.test.member &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
-              Map.Avl.insert (&h (\pi_1 p))
-                (&plus (annotation &zero (&h (\pi_1 p)) acc0)
-                  (&g (\pi_1 p) (\pi_2 p)))
+              Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                  (&g (\pi_1 p) (\pi_2 p))))
                 acc0)
             acc l)
         = true.
@@ -520,9 +501,8 @@ Proof.
       + leibniz &pq in &e.
         let proof facto
           := &kept &l'
-              (Map.Avl.insert (&h (\pi_1 &q))
-                (&plus (annotation &zero (&h (\pi_1 &q)) acc)
-                  (&g (\pi_1 &q) (\pi_2 &q)))
+              (Map.Avl.insert ((&h (\pi_1 &q)) \product (&plus (annotation &zero (&h (\pi_1 &q)) acc)
+                  (&g (\pi_1 &q) (\pi_2 &q))))
                 acc)
               (membership.insertion &u (&h (\pi_1 &q))
                 (&plus (annotation &zero (&h (\pi_1 &q)) acc)
@@ -537,9 +517,8 @@ Proof.
         }
         let proof facto
           := &IH
-              (Map.Avl.insert (&h (\pi_1 &q))
-                (&plus (annotation &zero (&h (\pi_1 &q)) acc)
-                  (&g (\pi_1 &q) (\pi_2 &q)))
+              (Map.Avl.insert ((&h (\pi_1 &q)) \product (&plus (annotation &zero (&h (\pi_1 &q)) acc)
+                  (&g (\pi_1 &q) (\pi_2 &q))))
                 acc)
               &w'.
         ipso facto.
@@ -684,7 +663,7 @@ Proof.
   lemma step
     : forall (acc : Map.Avl &K' &A) (k : &K) (v : &V),
         annotation &zero &u
-          (Map.Avl.insert (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) acc)
+          (Map.Avl.insert ((&h k) \product (&plus (annotation &zero (&h k) acc) (&g k v))) acc)
         = &plus (annotation &zero &u acc)
             (Support.iverson &zero (&g k v) ((&h k) == &u)).
   {
@@ -706,9 +685,8 @@ Proof.
         annotation &zero &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
-              Map.Avl.insert (&h (\pi_1 p))
-                (&plus (annotation &zero (&h (\pi_1 p)) acc0)
-                  (&g (\pi_1 p) (\pi_2 p)))
+              Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                  (&g (\pi_1 p) (\pi_2 p))))
                 acc0)
             acc l)
         = &plus (annotation &zero &u acc)
@@ -727,9 +705,8 @@ Proof.
     - intro acc.
       let proof i
         := &IH
-            (Map.Avl.insert (&h (\pi_1 &p))
-              (&plus (annotation &zero (&h (\pi_1 &p)) acc)
-                (&g (\pi_1 &p) (\pi_2 &p)))
+            (Map.Avl.insert ((&h (\pi_1 &p)) \product (&plus (annotation &zero (&h (\pi_1 &p)) acc)
+                (&g (\pi_1 &p) (\pi_2 &p))))
               acc).
       leibniz (&step acc (\pi_1 &p) (\pi_2 &p)) in &i.
       ipso (Identity.transitivity &i (Associative.associativity _ _ _)).
@@ -810,7 +787,7 @@ Qed.
 
 (* Two lists ordered by their keys, that agree on every key they share and hold
  * [zeroV] at every key only one of them holds, have the same sum under an [f]
- * that sends [zeroV] to [zero]; walked together, key by key.
+ * that sends [zeroV] to [zero].
  *)
 (* Map.Avl.Annotated.Law.accumulation.merging *)
 Local Lemma merging
@@ -1108,7 +1085,7 @@ Proof.
         ipso (&IH2 &z &s1 &s2' &h1' &h2' &h3').
 Qed.
 
-(* A key at a pair of the map's list is annotated with the pair's value. *)
+(* A key is annotated with the value of its pair in [m]. *)
 (* Map.Avl.Annotated.Law.accumulation.retrieval *)
 Local Lemma retrieval
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
@@ -1122,7 +1099,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* A key at no pair of the map's list is annotated [zeroV]. *)
+(* A key with no pair in [m] is annotated [zeroV]. *)
 (* Map.Avl.Annotated.Law.accumulation.vacancy *)
 Local Lemma vacancy
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
@@ -1174,9 +1151,7 @@ Proof.
     ipso ((&all &x &L' &hx) \conj (&IH &sL')).
 Qed.
 
-(* Coinciding maps have one sum over their lists of pairs under an [f] that sends
- * [zeroV] to [zero].
- *)
+(* Coinciding maps have one sum over their pairs under an [f] that sends [zeroV] to [zero]. *)
 (* Map.Avl.Annotated.Law.accumulation.coincidence *)
 Local Lemma coincidence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
@@ -1366,9 +1341,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* The sum over any sorted list of keys that holds every key of [m]: a key
- * that [m] does not hold adds [zero].
- *)
+(* The sum may run over any sorted list of keys that holds every key of [m]. *)
 (* Map.Avl.Annotated.Law.sum.representation *)
 Theorem representation
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -1498,7 +1471,6 @@ Proof.
   ipso facto.
 Qed.
 
-(* The two lists of pairs differ only by pairs that hold [zero]. *)
 (* Map.Avl.Annotated.Law.sum.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -1637,62 +1609,60 @@ Proof.
   ipso facto.
 Qed.
 
-(* One insertion of the kind [accumulate] makes adds [w], weighted by [f u],
- * to the weighted sum.
- *)
+(* Adding [w] at [u] adds [w], weighted by [f u], to the weighted sum. *)
 (* Map.Avl.Annotated.Law.sum.insertion *)
 Theorem insertion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (u : K) (w : A) (acc : Map.Avl K A),
-      sum plus zero (scale times f (Map.Avl.insert u (plus (annotation zero u acc) w) acc))
+      sum plus zero (scale times f (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))
       = plus (sum plus zero (scale times f acc)) (times (f u) w).
 Proof.
   intros K E lt O A plus zero times one S f u w acc.
   let proof sL
-    := Map.Avl.Law.keys.order (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc).
+    := Map.Avl.Law.keys.order (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc).
   lemma inN
     : forall (k : &K),
         Map.Avl.test.member k
-          (scale &times &f (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+          (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
         = true ->
         (k \in Map.Avl.keys
-          (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))%list.
+          (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
     intros k c.
     leibniz
       (membership.scaling &times &f k
-        (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+        (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
       in &c.
     let proof facto
       := modus aequans
           (Map.Avl.Law.keys.membership k
-            (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
+            (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
           &c.
     ipso facto.
   }
   lemma inacc
     : forall (k : &K), Map.Avl.test.member k (scale &times &f &acc) = true ->
         (k \in Map.Avl.keys
-          (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))%list.
+          (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
     intros k c.
     leibniz (membership.scaling &times &f k &acc) in &c.
     let proof facto
       := modus aequans
           (Map.Avl.Law.keys.membership k
-            (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
+            (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
           (membership.insertion k &u (&plus (annotation &zero &u &acc) &w) &acc (_ \disj &c)).
     ipso facto.
   }
   lemma inu
     : (&u \in Map.Avl.keys
-      (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))%list.
+      (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
     let proof facto
       := modus aequans
           (Map.Avl.Law.keys.membership &u
-            (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
+            (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
           (membership.insertion &u &u (&plus (annotation &zero &u &acc) &w) &acc
             ((Identity.reflexivity &u) \disj _)).
     ipso facto.
@@ -1700,16 +1670,16 @@ Proof.
   lemma point
     : forall (k : &K),
         (k \in Map.Avl.keys
-          (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))%list ->
+          (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list ->
         annotation &zero k
-          (scale &times &f (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+          (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
         = &plus (annotation &zero k (scale &times &f &acc))
             (Support.iverson &zero (&times (&f k) &w) (&u == k)).
   {
     intros k _.
     leibniz
       (scaling.specification (plus := &plus) &f k
-        (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
+        (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
       (scaling.specification (plus := &plus) &f k &acc)
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
@@ -1737,48 +1707,48 @@ Proof.
   lemma sel
     : List.summation &plus &zero
         (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (&u == k))
-        (Map.Avl.keys (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+        (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
       = &times (&f &u) &w.
   {
     let proof facto
       := List.Law.summation.selection (plus := &plus) (fun (j : &K) . j) &u
           (fun (k : &K) . (&u == k)) (fun (k : &K) . &times (&f k) &w)
-          (Map.Avl.keys (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+          (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
           &u &ht &sL &inu (Identity.reflexivity &u).
     ipso facto.
   }
   leibniz
     (sum.representation (scale &times &f &acc)
-      (Map.Avl.keys (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+      (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
       &sL &inacc)
     in |- *.
   leibniz <- &sel in |- *.
   let proof facto
     := Identity.transitivity
         (sum.representation
-          (scale &times &f (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
-          (Map.Avl.keys (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+          (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
           &sL &inN)
         (Identity.transitivity
           (List.Law.summation.extensionality &plus &zero
             (fun (k : &K) .
               annotation &zero k
-                (scale &times &f (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))
+                (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)))
             (fun (k : &K) .
               &plus (annotation &zero k (scale &times &f &acc))
                 (Support.iverson &zero (&times (&f k) &w) (&u == k)))
-            (Map.Avl.keys (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
+            (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
             &point)
           (List.Law.summation.additivity
             (fun (k : &K) . annotation &zero k (scale &times &f &acc))
             (fun (k : &K) .
               Support.iverson &zero (&times (&f k) &w) (&u == k))
-            (Map.Avl.keys (Map.Avl.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))).
+            (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)))).
   ipso facto.
 Qed.
 
-(* The weighted sum after [accumulate]: each pair adds its [g k v], weighted
- * by [f] at the key it went to.
+(* After [accumulate], each pair [k \product v] of [m] adds [g k v], weighted by [f (h k)],
+ * to the weighted sum.
  *)
 (* Map.Avl.Annotated.Law.sum.weighting *)
 Theorem weighting
@@ -1802,9 +1772,8 @@ Proof.
           (scale &times &f
             (List.fold.left
               (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
-                Map.Avl.insert (&h (\pi_1 p))
-                  (&plus (annotation &zero (&h (\pi_1 p)) acc0)
-                    (&g (\pi_1 p) (\pi_2 p)))
+                Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                    (&g (\pi_1 p) (\pi_2 p))))
                   acc0)
               acc l))
         = &plus (sum &plus &zero (scale &times &f acc))
@@ -1822,9 +1791,8 @@ Proof.
     - intro acc.
       let proof i
         := &IH
-            (Map.Avl.insert (&h (\pi_1 &p))
-              (&plus (annotation &zero (&h (\pi_1 &p)) acc)
-                (&g (\pi_1 &p) (\pi_2 &p)))
+            (Map.Avl.insert ((&h (\pi_1 &p)) \product (&plus (annotation &zero (&h (\pi_1 &p)) acc)
+                (&g (\pi_1 &p) (\pi_2 &p))))
               acc).
       leibniz
         (sum.insertion (plus := &plus) &f (&h (\pi_1 &p))
@@ -1994,8 +1962,8 @@ Qed.
 
 Module weighting. (* Map.Avl.Annotated.Law.sum.weighting *)
 
-(* The weighted sum after [convolve]: every two pairs add the product of
- * their annotations, weighted by [f] at the key they went to.
+(* After [convolve], a pair of [m1] and a pair of [m2] add the product of their values,
+ * weighted by [f] at [h] of their keys, to the weighted sum.
  *)
 (* Map.Avl.Annotated.Law.sum.weighting.convolution *)
 Theorem convolution
@@ -2325,7 +2293,6 @@ Proof.
   ipso facto.
 Qed.
 
-(* [push.forward] is an [accumulate] that keeps each value as it is. *)
 (* Map.Avl.Annotated.Law.pushing.forward.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2618,10 +2585,6 @@ End pushing. (* Map.Avl.Annotated.Law.pushing *)
 
 Module convolution. (* Map.Avl.Annotated.Law.convolution *)
 
-(* The annotation from [m1] stands on the left of each product, so the
- * specification needs no [Commutative times]; the two sums are swapped
- * instead, which [plus] allows.
- *)
 (* Map.Avl.Annotated.Law.convolution.specification *)
 Theorem specification
   : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
@@ -3063,10 +3026,6 @@ Proof.
     quod idem est.
 Qed.
 
-(* The two maps keep the same pairs, each list sorted strictly by key, so the
- * lists are equal by [List.Law.sortedness.uniqueness], and so are the maps built
- * from them.
- *)
 (* Map.Avl.Annotated.Law.normalization.canonicity *)
 Theorem canonicity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
