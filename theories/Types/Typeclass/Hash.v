@@ -12,9 +12,9 @@ Module Hash. (* Hash *)
  * names no hasher and no code: the reader of the code chooses both.
  *)
 (* Hash.T *)
-Class T (A : Type) : Type :=
+Class T (A : \Universe) : \Universe :=
   { absorb
-    : forall {S : Type} {Code : Type} {H : Hasher S Code}, A -> S -> S }.
+    : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}, A -> S -> S }.
 
 Abbreviation Hash := T.
 
@@ -22,8 +22,8 @@ Abbreviation Hash := T.
  * the initial state, then squeezed.
  *)
 (* Hash.digest *)
-(* [forall {A : Type} (S : Type) {Code : Type}, Hash A -> Hasher S Code -> A -> Code] *)
-Definition digest := fun {A : Type} (S : Type) {Code : Type} {X : Hash A} {H : Hasher S Code} (a : A) .
+(* [\forall {A : \Universe} (S : \Universe) {Code : \Universe}, Hash A -> Hasher S Code -> A -> Code] *)
+Definition digest := fun {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) .
   Hasher.squeeze (absorb a (Hasher.initial (S := S))).
 
 Module Law. (* Hash.Law *)
@@ -33,7 +33,7 @@ Module digest. (* Hash.Law.digest *)
 (* Equal values have equal codes, whatever the hasher. *)
 (* Hash.Law.digest.congruence *)
 Theorem congruence
-  : forall {A : Type} (S : Type) {Code : Type} {X : Hash A} {H : Hasher S Code} (a : A) (b : A),
+  : \forall {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) (b : A),
       a = b -> digest S a = digest S b.
 Proof.
   intros A S Code X H a b e.
@@ -44,7 +44,7 @@ Qed.
 (* Values with different codes are different. *)
 (* Hash.Law.digest.separation *)
 Theorem separation
-  : forall {A : Type} (S : Type) {Code : Type} {X : Hash A} {H : Hasher S Code} (a : A) (b : A),
+  : \forall {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) (b : A),
       \neg (digest S a = digest S b) -> \neg (a = b).
 Proof.
   intros A S Code X H a b n.
@@ -64,4 +64,4 @@ Abbreviation Hash := Hash.T.
 (* A bit is read as itself. *)
 #[export] Instance Bool_hash
   : Hash Bool :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Hasher.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Hasher.absorb |}.

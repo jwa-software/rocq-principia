@@ -26,7 +26,7 @@ Module Imp. (* Imp *)
 
 (* A state gives each location, named by a number, an integer. *)
 (* Imp.State *)
-(* [Type] *)
+(* [\Universe] *)
 Definition State := Nat0 -> Integer.
 
 Module Arithmetic. (* Imp.Arithmetic *)
@@ -35,7 +35,7 @@ Module Arithmetic. (* Imp.Arithmetic *)
  * [Addition (Location 0) (Number 1)].
  *)
 (* Imp.Arithmetic.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Number         : Integer -> T
   | Location       : Nat0 -> T
   | Addition       : T -> T -> T
@@ -45,21 +45,21 @@ Inductive T : Type :=
 (* The eliminator that [match ... per] takes, written out. *)
 (* Imp.Arithmetic.induction *)
 Definition induction
-  : forall (P : T -> Prop),
-      (forall (n : Integer), P (Imp.Arithmetic.Number n)) ->
-      (forall (x : Nat0), P (Imp.Arithmetic.Location x)) ->
-      (forall (a : T), P a -> forall (b : T), P b -> P (Imp.Arithmetic.Addition a b)) ->
-      (forall (a : T), P a -> forall (b : T), P b -> P (Imp.Arithmetic.Subtraction a b)) ->
-      (forall (a : T), P a -> forall (b : T), P b -> P (Imp.Arithmetic.Multiplication a b)) ->
-      (forall (a : T), P a)
-  := fun (P : T -> Prop)
-      (number : forall (n : Integer), P (Imp.Arithmetic.Number n))
-      (location : forall (x : Nat0), P (Imp.Arithmetic.Location x))
-      (addition : forall (a : T), P a -> forall (b : T), P b -> P (Imp.Arithmetic.Addition a b))
+  : \forall (P : T -> \Prop),
+      (\forall (n : Integer), P (Imp.Arithmetic.Number n)) ->
+      (\forall (x : Nat0), P (Imp.Arithmetic.Location x)) ->
+      (\forall (a : T), P a -> \forall (b : T), P b -> P (Imp.Arithmetic.Addition a b)) ->
+      (\forall (a : T), P a -> \forall (b : T), P b -> P (Imp.Arithmetic.Subtraction a b)) ->
+      (\forall (a : T), P a -> \forall (b : T), P b -> P (Imp.Arithmetic.Multiplication a b)) ->
+      (\forall (a : T), P a)
+  := fun (P : T -> \Prop)
+      (number : \forall (n : Integer), P (Imp.Arithmetic.Number n))
+      (location : \forall (x : Nat0), P (Imp.Arithmetic.Location x))
+      (addition : \forall (a : T), P a -> \forall (b : T), P b -> P (Imp.Arithmetic.Addition a b))
       (subtraction
-        : forall (a : T), P a -> forall (b : T), P b -> P (Imp.Arithmetic.Subtraction a b))
+        : \forall (a : T), P a -> \forall (b : T), P b -> P (Imp.Arithmetic.Subtraction a b))
       (multiplication
-        : forall (a : T), P a -> forall (b : T), P b -> P (Imp.Arithmetic.Multiplication a b)) .
+        : \forall (a : T), P a -> \forall (b : T), P b -> P (Imp.Arithmetic.Multiplication a b)) .
       fix go (e : T) : P e :=
         match e with
         | Imp.Arithmetic.Number n           => number n
@@ -91,7 +91,7 @@ Module Boolean. (* Imp.Boolean *)
  * [LessOrEqual (Location 0) (Number 1)].
  *)
 (* Imp.Boolean.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Constant    : Bool -> T
   | Equal       : Arithmetic -> Arithmetic -> T
   | LessOrEqual : Arithmetic -> Arithmetic -> T
@@ -102,23 +102,23 @@ Inductive T : Type :=
 (* The eliminator that [match ... per] takes, written out. *)
 (* Imp.Boolean.induction *)
 Definition induction
-  : forall (P : T -> Prop),
-      (forall (v : Bool), P (Imp.Boolean.Constant v)) ->
-      (forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.Equal a b)) ->
-      (forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.LessOrEqual a b)) ->
-      (forall (e : T), P e -> P (Imp.Boolean.Negation e)) ->
-      (forall (e : T), P e -> forall (f : T), P f -> P (Imp.Boolean.Conjunction e f)) ->
-      (forall (e : T), P e -> forall (f : T), P f -> P (Imp.Boolean.Disjunction e f)) ->
-      (forall (e : T), P e)
-  := fun (P : T -> Prop)
-      (constant : forall (v : Bool), P (Imp.Boolean.Constant v))
-      (equal : forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.Equal a b))
-      (less_or_equal : forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.LessOrEqual a b))
-      (negation : forall (e : T), P e -> P (Imp.Boolean.Negation e))
+  : \forall (P : T -> \Prop),
+      (\forall (v : Bool), P (Imp.Boolean.Constant v)) ->
+      (\forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.Equal a b)) ->
+      (\forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.LessOrEqual a b)) ->
+      (\forall (e : T), P e -> P (Imp.Boolean.Negation e)) ->
+      (\forall (e : T), P e -> \forall (f : T), P f -> P (Imp.Boolean.Conjunction e f)) ->
+      (\forall (e : T), P e -> \forall (f : T), P f -> P (Imp.Boolean.Disjunction e f)) ->
+      (\forall (e : T), P e)
+  := fun (P : T -> \Prop)
+      (constant : \forall (v : Bool), P (Imp.Boolean.Constant v))
+      (equal : \forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.Equal a b))
+      (less_or_equal : \forall (a : Arithmetic) (b : Arithmetic), P (Imp.Boolean.LessOrEqual a b))
+      (negation : \forall (e : T), P e -> P (Imp.Boolean.Negation e))
       (conjunction
-        : forall (e : T), P e -> forall (f : T), P f -> P (Imp.Boolean.Conjunction e f))
+        : \forall (e : T), P e -> \forall (f : T), P f -> P (Imp.Boolean.Conjunction e f))
       (disjunction
-        : forall (e : T), P e -> forall (f : T), P f -> P (Imp.Boolean.Disjunction e f)) .
+        : \forall (e : T), P e -> \forall (f : T), P f -> P (Imp.Boolean.Disjunction e f)) .
       fix go (g : T) : P g :=
         match g with
         | Imp.Boolean.Constant v      => constant v
@@ -153,7 +153,7 @@ Abbreviation Boolean := Boolean.T.
  * with [x] the location [0], is [Assignment 0 (Addition (Location 0) (Number 1))].
  *)
 (* Imp.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Skip        : T
   | Assignment  : Nat0 -> Arithmetic -> T
   | Sequence    : T -> T -> T
@@ -165,21 +165,21 @@ Abbreviation Imp := T.
 (* The eliminator that [match ... per] takes, written out. *)
 (* Imp.induction *)
 Definition induction
-  : forall (P : Imp -> Prop),
+  : \forall (P : Imp -> \Prop),
       P Imp.Skip ->
-      (forall (x : Nat0) (a : Arithmetic), P (Imp.Assignment x a)) ->
-      (forall (c : Imp), P c -> forall (d : Imp), P d -> P (Imp.Sequence c d)) ->
-      (forall (b : Boolean) (c : Imp), P c -> forall (d : Imp), P d ->
+      (\forall (x : Nat0) (a : Arithmetic), P (Imp.Assignment x a)) ->
+      (\forall (c : Imp), P c -> \forall (d : Imp), P d -> P (Imp.Sequence c d)) ->
+      (\forall (b : Boolean) (c : Imp), P c -> \forall (d : Imp), P d ->
         P (Imp.Conditional b c d)) ->
-      (forall (b : Boolean) (c : Imp), P c -> P (Imp.While b c)) ->
-      (forall (c : Imp), P c)
-  := fun (P : Imp -> Prop)
+      (\forall (b : Boolean) (c : Imp), P c -> P (Imp.While b c)) ->
+      (\forall (c : Imp), P c)
+  := fun (P : Imp -> \Prop)
       (skip : P Imp.Skip)
-      (assignment : forall (x : Nat0) (a : Arithmetic), P (Imp.Assignment x a))
-      (sequence : forall (c : Imp), P c -> forall (d : Imp), P d -> P (Imp.Sequence c d))
-      (conditional : forall (b : Boolean) (c : Imp), P c -> forall (d : Imp), P d ->
+      (assignment : \forall (x : Nat0) (a : Arithmetic), P (Imp.Assignment x a))
+      (sequence : \forall (c : Imp), P c -> \forall (d : Imp), P d -> P (Imp.Sequence c d))
+      (conditional : \forall (b : Boolean) (c : Imp), P c -> \forall (d : Imp), P d ->
         P (Imp.Conditional b c d))
-      (while : forall (b : Boolean) (c : Imp), P c -> P (Imp.While b c)) .
+      (while : \forall (b : Boolean) (c : Imp), P c -> P (Imp.While b c)) .
       fix go (e : Imp) : P e :=
         match e with
         | Imp.Skip              => skip
@@ -195,26 +195,26 @@ Definition induction
 Module Execution. (* Imp.Execution *)
 
 (* Imp.Execution.T *)
-Inductive T : Imp -> State -> State -> Prop :=
-  | skip : forall (s : State), T Imp.Skip s s
+Inductive T : Imp -> State -> State -> \Prop :=
+  | skip : \forall (s : State), T Imp.Skip s s
   | assignment
-      : forall (x : Nat0) (a : Arithmetic) (s : State),
+      : \forall (x : Nat0) (a : Arithmetic) (s : State),
           T (Imp.Assignment x a) s
             (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)
   | sequence
-      : forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
+      : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
           T c s t -> T d t u -> T (Imp.Sequence c d) s u
   | consequent
-      : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+      : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
           Imp.Boolean.evaluate b s = true -> T c s t -> T (Imp.Conditional b c d) s t
   | alternative
-      : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+      : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
           Imp.Boolean.evaluate b s = false -> T d s t -> T (Imp.Conditional b c d) s t
   | exit
-      : forall (b : Boolean) (c : Imp) (s : State),
+      : \forall (b : Boolean) (c : Imp) (s : State),
           Imp.Boolean.evaluate b s = false -> T (Imp.While b c) s s
   | iteration
-      : forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
+      : \forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
           Imp.Boolean.evaluate b s = true -> T c s t -> T (Imp.While b c) t u
           -> T (Imp.While b c) s u.
 
@@ -223,37 +223,37 @@ Inductive T : Imp -> State -> State -> Prop :=
  *)
 (* Imp.Execution.induction *)
 Definition induction
-  : forall (P : Imp -> State -> State -> Prop),
-      (forall (s : State), P Imp.Skip s s) ->
-      (forall (x : Nat0) (a : Arithmetic) (s : State),
+  : \forall (P : Imp -> State -> State -> \Prop),
+      (\forall (s : State), P Imp.Skip s s) ->
+      (\forall (x : Nat0) (a : Arithmetic) (s : State),
         P (Imp.Assignment x a) s
           (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)) ->
-      (forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
+      (\forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
         T c s t -> P c s t -> T d t u -> P d t u -> P (Imp.Sequence c d) s u) ->
-      (forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+      (\forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = true -> T c s t -> P c s t -> P (Imp.Conditional b c d) s t) ->
-      (forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+      (\forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = false -> T d s t -> P d s t -> P (Imp.Conditional b c d) s t) ->
-      (forall (b : Boolean) (c : Imp) (s : State),
+      (\forall (b : Boolean) (c : Imp) (s : State),
         Imp.Boolean.evaluate b s = false -> P (Imp.While b c) s s) ->
-      (forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
+      (\forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
         Imp.Boolean.evaluate b s = true -> T c s t -> P c s t
         -> T (Imp.While b c) t u -> P (Imp.While b c) t u -> P (Imp.While b c) s u) ->
-      forall (c : Imp) (s : State) (t : State), T c s t -> P c s t
-  := fun (P : Imp -> State -> State -> Prop)
-      (at_skip : forall (s : State), P Imp.Skip s s)
-      (at_assignment : forall (x : Nat0) (a : Arithmetic) (s : State),
+      \forall (c : Imp) (s : State) (t : State), T c s t -> P c s t
+  := fun (P : Imp -> State -> State -> \Prop)
+      (at_skip : \forall (s : State), P Imp.Skip s s)
+      (at_assignment : \forall (x : Nat0) (a : Arithmetic) (s : State),
         P (Imp.Assignment x a) s
           (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
-      (at_sequence : forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
+      (at_sequence : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
         T c s t -> P c s t -> T d t u -> P d t u -> P (Imp.Sequence c d) s u)
-      (at_then : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+      (at_then : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = true -> T c s t -> P c s t -> P (Imp.Conditional b c d) s t)
-      (at_else : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+      (at_else : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = false -> T d s t -> P d s t -> P (Imp.Conditional b c d) s t)
-      (at_exit : forall (b : Boolean) (c : Imp) (s : State),
+      (at_exit : \forall (b : Boolean) (c : Imp) (s : State),
         Imp.Boolean.evaluate b s = false -> P (Imp.While b c) s s)
-      (at_iteration : forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
+      (at_iteration : \forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
         Imp.Boolean.evaluate b s = true -> T c s t -> P c s t
         -> T (Imp.While b c) t u -> P (Imp.While b c) t u -> P (Imp.While b c) s u) .
       fix go (c : Imp) (s : State) (t : State) (h : T c s t) {struct h} : P c s t :=
@@ -278,26 +278,26 @@ Abbreviation Execution := Execution.T.
 Module Step. (* Imp.Step *)
 
 (* Imp.Step.T *)
-Inductive T : Imp \Product State -> Imp \Product State -> Prop :=
+Inductive T : Imp \Product State -> Imp \Product State -> \Prop :=
   | assignment
-      : forall (x : Nat0) (a : Arithmetic) (s : State),
+      : \forall (x : Nat0) (a : Arithmetic) (s : State),
           T ((Imp.Assignment x a) \product s)
             (Imp.Skip \product
               (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
   | sequence
-      : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
+      : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
           T (c \product s) (c' \product s')
             -> T ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s')
-  | continuation : forall (d : Imp) (s : State), T ((Imp.Sequence Imp.Skip d) \product s)
+  | continuation : \forall (d : Imp) (s : State), T ((Imp.Sequence Imp.Skip d) \product s)
     (d \product s)
   | consequent
-      : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
+      : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
           Imp.Boolean.evaluate b s = true -> T ((Imp.Conditional b c d) \product s) (c \product s)
   | alternative
-      : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
+      : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
           Imp.Boolean.evaluate b s = false -> T ((Imp.Conditional b c d) \product s) (d \product s)
   | unfolding
-      : forall (b : Boolean) (c : Imp) (s : State),
+      : \forall (b : Boolean) (c : Imp) (s : State),
           T ((Imp.While b c) \product s)
             ((Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) \product s).
 
@@ -306,39 +306,39 @@ Inductive T : Imp \Product State -> Imp \Product State -> Prop :=
  *)
 (* Imp.Step.induction *)
 Definition induction
-  : forall (P : Imp \Product State -> Imp \Product State -> Prop),
-      (forall (x : Nat0) (a : Arithmetic) (s : State),
+  : \forall (P : Imp \Product State -> Imp \Product State -> \Prop),
+      (\forall (x : Nat0) (a : Arithmetic) (s : State),
         P ((Imp.Assignment x a) \product s)
           (Imp.Skip \product
             (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))) ->
-      (forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
+      (\forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
         T (c \product s) (c' \product s') -> P (c \product s) (c' \product s')
         -> P ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s')) ->
-      (forall (d : Imp) (s : State), P ((Imp.Sequence Imp.Skip d) \product s) (d \product s)) ->
-      (forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
+      (\forall (d : Imp) (s : State), P ((Imp.Sequence Imp.Skip d) \product s) (d \product s)) ->
+      (\forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
         Imp.Boolean.evaluate b s = true -> P ((Imp.Conditional b c d) \product s) (c \product s)) ->
-      (forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
+      (\forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
         Imp.Boolean.evaluate b s = false
           -> P ((Imp.Conditional b c d) \product s) (d \product s)) ->
-      (forall (b : Boolean) (c : Imp) (s : State),
+      (\forall (b : Boolean) (c : Imp) (s : State),
         P ((Imp.While b c) \product s)
           ((Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) \product s)) ->
-      forall (x : Imp \Product State) (y : Imp \Product State), T x y -> P x y
-  := fun (P : Imp \Product State -> Imp \Product State -> Prop)
-      (at_assignment : forall (x : Nat0) (a : Arithmetic) (s : State),
+      \forall (x : Imp \Product State) (y : Imp \Product State), T x y -> P x y
+  := fun (P : Imp \Product State -> Imp \Product State -> \Prop)
+      (at_assignment : \forall (x : Nat0) (a : Arithmetic) (s : State),
         P ((Imp.Assignment x a) \product s)
           (Imp.Skip \product
             (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)))
-      (at_sequence : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
+      (at_sequence : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
         T (c \product s) (c' \product s') -> P (c \product s) (c' \product s')
         -> P ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s'))
-      (at_continuation : forall (d : Imp) (s : State), P ((Imp.Sequence Imp.Skip d) \product s)
+      (at_continuation : \forall (d : Imp) (s : State), P ((Imp.Sequence Imp.Skip d) \product s)
         (d \product s))
-      (at_then : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
+      (at_then : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
         Imp.Boolean.evaluate b s = true -> P ((Imp.Conditional b c d) \product s) (c \product s))
-      (at_else : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
+      (at_else : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
         Imp.Boolean.evaluate b s = false -> P ((Imp.Conditional b c d) \product s) (d \product s))
-      (at_unfolding : forall (b : Boolean) (c : Imp) (s : State),
+      (at_unfolding : \forall (b : Boolean) (c : Imp) (s : State),
         P ((Imp.While b c) \product s)
           ((Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) \product s)) .
       fix go (x : Imp \Product State) (y : Imp \Product State) (h : T x y) {struct h} : P x y :=
@@ -358,34 +358,34 @@ Abbreviation Step := Step.T.
 
 (* Zero steps or more. *)
 (* Imp.Reduction *)
-(* [Imp \Product State -> Imp \Product State -> Prop] *)
+(* [Imp \Product State -> Imp \Product State -> \Prop] *)
 Definition Reduction := fun (x : Imp \Product State) (y : Imp \Product State) .
   Closure.Reflexive (Closure.Transitive Step) x y.
 
 (* A property of a state. *)
 (* Imp.Assertion *)
-(* [Type] *)
-Definition Assertion := State -> Prop.
+(* [\Universe] *)
+Definition Assertion := State -> \Prop.
 
 Module Law. (* Imp.Law *)
 
 (* What a run of each form of command is made of. *)
 (* Imp.Law.execution_inversion *)
 Local Lemma execution_inversion
-  : forall (c : Imp) (s : State) (u : State),
+  : \forall (c : Imp) (s : State) (u : State),
       Execution c s u
       -> match c with
          | Imp.Skip               => u = s
          | Imp.Assignment x a     =>
             u = Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment
-         | Imp.Sequence c1 c2     => forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
+         | Imp.Sequence c1 c2     => \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
          | Imp.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s u)
             \Disjunction (Imp.Boolean.evaluate b s = false \Conjunction Execution c2 s u)
          | Imp.While b c1         =>
             (Imp.Boolean.evaluate b s = false \Conjunction u = s)
             \Disjunction (Imp.Boolean.evaluate b s = true
-                          \Conjunction forsome (t : State), Execution c1 s t \Conjunction Execution (Imp.While b c1) t u)
+                          \Conjunction \forsome (t : State), Execution c1 s t \Conjunction Execution (Imp.While b c1) t u)
          end.
 Proof.
   intros c s u h.
@@ -396,14 +396,14 @@ Proof.
         | Imp.Skip               => u = s
         | Imp.Assignment x a     =>
             u = Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment
-        | Imp.Sequence c1 c2     => forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
+        | Imp.Sequence c1 c2     => \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
         | Imp.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s u)
             \Disjunction (Imp.Boolean.evaluate b s = false \Conjunction Execution c2 s u)
         | Imp.While b c1         =>
             (Imp.Boolean.evaluate b s = false \Conjunction u = s)
             \Disjunction (Imp.Boolean.evaluate b s = true
-                          \Conjunction forsome (t : State), Execution c1 s t \Conjunction Execution (Imp.While b c1) t u)
+                          \Conjunction \forsome (t : State), Execution c1 s t \Conjunction Execution (Imp.While b c1) t u)
         end)
       (fun (s : State) . refl s)
       (fun (x : Nat0) (a : Arithmetic) (s : State) . refl _)
@@ -430,18 +430,18 @@ Module execution. (* Imp.Law.execution *)
 
 (* Imp.Law.execution.determinism *)
 Theorem determinism
-  : forall (c : Imp) (s : State) (t : State) (u : State),
+  : \forall (c : Imp) (s : State) (t : State) (u : State),
       Execution c s t -> Execution c s u -> t = u.
 Proof.
   intros c s t u h k.
-  lemma at_skip : forall (s : State) (v : State), Execution Imp.Skip s v -> s = v.
+  lemma at_skip : \forall (s : State) (v : State), Execution Imp.Skip s v -> s = v.
   {
     intros s' v k'.
     let proof e := execution_inversion Imp.Skip &s' &v &k'.
     ipso (symm &e).
   }
   lemma at_assignment
-    : forall (x : Nat0) (a : Arithmetic) (s : State) (v : State),
+    : \forall (x : Nat0) (a : Arithmetic) (s : State) (v : State),
         Execution (Imp.Assignment x a) s v
         -> Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment = v.
   {
@@ -450,10 +450,10 @@ Proof.
     ipso (symm &e).
   }
   lemma at_sequence
-    : forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
-        Execution c s t -> (forall (v : State), Execution c s v -> t = v)
-        -> Execution d t u -> (forall (v : State), Execution d t v -> u = v)
-        -> forall (v : State), Execution (Imp.Sequence c d) s v -> u = v.
+    : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
+        Execution c s t -> (\forall (v : State), Execution c s v -> t = v)
+        -> Execution d t u -> (\forall (v : State), Execution d t v -> u = v)
+        -> \forall (v : State), Execution (Imp.Sequence c d) s v -> u = v.
   {
     intros c' d s' t' u' p IHc q IHd v k'.
     let proof i := execution_inversion (Imp.Sequence &c' &d) &s' &v &k'.
@@ -464,10 +464,10 @@ Proof.
     ipso (&IHd &v &j2).
   }
   lemma at_then
-    : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+    : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = true -> Execution c s t
-        -> (forall (v : State), Execution c s v -> t = v)
-        -> forall (v : State), Execution (Imp.Conditional b c d) s v -> t = v.
+        -> (\forall (v : State), Execution c s v -> t = v)
+        -> \forall (v : State), Execution (Imp.Conditional b c d) s v -> t = v.
   {
     intros b c' d s' t' e p IH v k'.
     let proof i := execution_inversion (Imp.Conditional &b &c' &d) &s' &v &k'.
@@ -479,10 +479,10 @@ Proof.
       ex &f quodlibet.
   }
   lemma at_else
-    : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+    : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = false -> Execution d s t
-        -> (forall (v : State), Execution d s v -> t = v)
-        -> forall (v : State), Execution (Imp.Conditional b c d) s v -> t = v.
+        -> (\forall (v : State), Execution d s v -> t = v)
+        -> \forall (v : State), Execution (Imp.Conditional b c d) s v -> t = v.
   {
     intros b c' d s' t' e p IH v k'.
     let proof i := execution_inversion (Imp.Conditional &b &c' &d) &s' &v &k'.
@@ -494,9 +494,9 @@ Proof.
       ipso (&IH &v &g).
   }
   lemma at_exit
-    : forall (b : Boolean) (c : Imp) (s : State),
+    : \forall (b : Boolean) (c : Imp) (s : State),
         Imp.Boolean.evaluate b s = false
-        -> forall (v : State), Execution (Imp.While b c) s v -> s = v.
+        -> \forall (v : State), Execution (Imp.While b c) s v -> s = v.
   {
     intros b c' s' e v k'.
     let proof i := execution_inversion (Imp.While &b &c') &s' &v &k'.
@@ -508,12 +508,12 @@ Proof.
       ex &f quodlibet.
   }
   lemma at_iteration
-    : forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
+    : \forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
         Imp.Boolean.evaluate b s = true -> Execution c s t
-        -> (forall (v : State), Execution c s v -> t = v)
+        -> (\forall (v : State), Execution c s v -> t = v)
         -> Execution (Imp.While b c) t u
-        -> (forall (v : State), Execution (Imp.While b c) t v -> u = v)
-        -> forall (v : State), Execution (Imp.While b c) s v -> u = v.
+        -> (\forall (v : State), Execution (Imp.While b c) t v -> u = v)
+        -> \forall (v : State), Execution (Imp.While b c) s v -> u = v.
   {
     intros b c' s' t' u' e p IHc q IHw v k'.
     let proof i := execution_inversion (Imp.While &b &c') &s' &v &k'.
@@ -531,7 +531,7 @@ Proof.
   let proof facto
     := Execution.induction
       (fun (c' : Imp) (s' : State) (t' : State) .
-        forall (v : State), Execution c' s' v -> t' = v)
+        \forall (v : State), Execution c' s' v -> t' = v)
       &at_skip &at_assignment &at_sequence &at_then &at_else &at_exit &at_iteration
       &c &s &t &h &u &k.
   ipso facto.
@@ -540,13 +540,13 @@ Qed.
 (* A reduction of [c] is one of [c ; d], with [d] waiting after it. *)
 (* Imp.Law.execution.sequence_reduction *)
 Local Lemma sequence_reduction
-  : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
+  : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
       Reduction (c \product s) (c' \product s')
         -> Reduction ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s').
 Proof.
   intros c c' d s s' h.
   lemma lifted
-    : forall (x : Imp \Product State) (y : Imp \Product State),
+    : \forall (x : Imp \Product State) (y : Imp \Product State),
         Step x y
         -> Step
             ((Imp.Sequence (\pi_1 x) &d) \product (\pi_2 x))
@@ -583,17 +583,17 @@ Qed.
 (* A run gives a reduction to [Skip] with the state it stops in. *)
 (* Imp.Law.execution.reduction *)
 Theorem reduction
-  : forall (c : Imp) (s : State) (t : State),
+  : \forall (c : Imp) (s : State) (t : State),
       Execution c s t -> Reduction (c \product s) (Imp.Skip \product t).
 Proof.
   intros c s t h.
-  lemma one : forall (x : Imp \Product State) (y : Imp \Product State), Step x y -> Reduction x y.
+  lemma one : \forall (x : Imp \Product State) (y : Imp \Product State), Step x y -> Reduction x y.
   {
     intros x y k.
     ipso (Closure.Reflexive.Law.inclusion &x &y (Closure.Transitive.Law.inclusion &x &y &k)).
   }
   lemma at_sequence
-    : forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
+    : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
         Execution c s t -> Reduction (c \product s) (Imp.Skip \product t)
         -> Execution d t u -> Reduction (d \product t) (Imp.Skip \product u)
         -> Reduction ((Imp.Sequence c d) \product s) (Imp.Skip \product u).
@@ -607,7 +607,7 @@ Proof.
     ipso facto.
   }
   lemma at_then
-    : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+    : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = true -> Execution c s t
           -> Reduction (c \product s) (Imp.Skip \product t)
         -> Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
@@ -619,7 +619,7 @@ Proof.
     ipso facto.
   }
   lemma at_else
-    : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
+    : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = false -> Execution d s t
           -> Reduction (d \product s) (Imp.Skip \product t)
         -> Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
@@ -631,7 +631,7 @@ Proof.
     ipso facto.
   }
   lemma at_exit
-    : forall (b : Boolean) (c : Imp) (s : State),
+    : \forall (b : Boolean) (c : Imp) (s : State),
         Imp.Boolean.evaluate b s = false
           -> Reduction ((Imp.While b c) \product s) (Imp.Skip \product s).
   {
@@ -644,7 +644,7 @@ Proof.
     ipso facto.
   }
   lemma at_iteration
-    : forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
+    : \forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
         Imp.Boolean.evaluate b s = true -> Execution c s t
           -> Reduction (c \product s) (Imp.Skip \product t)
         -> Execution (Imp.While b c) t u
@@ -683,15 +683,15 @@ Module reduction. (* Imp.Law.reduction *)
 (* A step followed by a run is a run. *)
 (* Imp.Law.reduction.step_execution *)
 Local Lemma step_execution
-  : forall (x : Imp \Product State) (y : Imp \Product State),
+  : \forall (x : Imp \Product State) (y : Imp \Product State),
       Step x y
-      -> forall (t : State),
+      -> \forall (t : State),
           Execution (\pi_1 y) (\pi_2 y) t
           -> Execution (\pi_1 x) (\pi_2 x) t.
 Proof.
   intros x y h.
   lemma at_assignment
-    : forall (x : Nat0) (a : Arithmetic) (s : State) (t : State),
+    : \forall (x : Nat0) (a : Arithmetic) (s : State) (t : State),
         Execution Imp.Skip
           (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) t
         -> Execution (Imp.Assignment x a) s t.
@@ -704,10 +704,10 @@ Proof.
     ipso (Execution.assignment &z &a &s).
   }
   lemma at_sequence
-    : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
+    : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
         Step (c \product s) (c' \product s')
-        -> (forall (t : State), Execution c' s' t -> Execution c s t)
-        -> forall (t : State),
+        -> (\forall (t : State), Execution c' s' t -> Execution c s t)
+        -> \forall (t : State),
             Execution (Imp.Sequence c' d) s' t -> Execution (Imp.Sequence c d) s t.
   {
     intros c c' d s s' k IH t g.
@@ -717,7 +717,7 @@ Proof.
     ipso (Execution.sequence &c &d &s &w &t (&IH &w &j1) &j2).
   }
   lemma at_unfolding
-    : forall (b : Boolean) (c : Imp) (s : State) (t : State),
+    : \forall (b : Boolean) (c : Imp) (s : State) (t : State),
         Execution (Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) s t
         -> Execution (Imp.While b c) s t.
   {
@@ -741,7 +741,7 @@ Proof.
   let proof facto
     := Step.induction
       (fun (x : Imp \Product State) (y : Imp \Product State) .
-        forall (t : State),
+        \forall (t : State),
           Execution (\pi_1 y) (\pi_2 y) t
           -> Execution (\pi_1 x) (\pi_2 x) t)
       &at_assignment &at_sequence
@@ -761,7 +761,7 @@ Qed.
 (* A reduction to [Skip] gives a run that stops in its state. *)
 (* Imp.Law.reduction.execution *)
 Theorem execution
-  : forall (c : Imp) (s : State) (t : State),
+  : \forall (c : Imp) (s : State) (t : State),
       Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
@@ -773,13 +773,13 @@ Proof.
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
         (fun (x : Imp \Product State) (y : Imp \Product State) .
-          forall (t : State),
+          \forall (t : State),
             Execution (\pi_1 y) (\pi_2 y) t
             -> Execution (\pi_1 x) (\pi_2 x) t)
         reduction.step_execution
         (fun (x : Imp \Product State) (y : Imp \Product State) (z : Imp \Product State)
             (k : Step x y) _
-            (IH : forall (t : State),
+            (IH : \forall (t : State),
                     Execution (\pi_1 z) (\pi_2 z) t
                     -> Execution (\pi_1 y) (\pi_2 y) t)
             (t : State) (g : Execution (\pi_1 z) (\pi_2 z) t) .
@@ -801,9 +801,9 @@ Module Hoare. (* Imp.Hoare *)
  * where [q] holds.
  *)
 (* Imp.Hoare.Valid *)
-(* [Assertion -> Imp -> Assertion -> Prop] *)
+(* [Assertion -> Imp -> Assertion -> \Prop] *)
 Definition Valid := fun (p : Assertion) (c : Imp) (q : Assertion) .
-  forall (s : State) (t : State), p s -> Execution c s t -> q t.
+  \forall (s : State) (t : State), p s -> Execution c s t -> q t.
 
 Notation "{{ p }} c {{ q }}" := (Imp.Hoare.Valid p c q)
   (at level 0, p at level 200, c at level 0, q at level 200) : principia_imp_scope.
@@ -816,83 +816,83 @@ Local Open Scope principia_imp_scope.
 Module Derivable. (* Imp.Hoare.Derivable *)
 
 (* Imp.Hoare.Derivable.T *)
-Inductive T : Assertion -> Imp -> Assertion -> Prop :=
-  | skip : forall (p : Assertion), T p Imp.Skip p
+Inductive T : Assertion -> Imp -> Assertion -> \Prop :=
+  | skip : \forall (p : Assertion), T p Imp.Skip p
   | assignment
-      : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+      : \forall (q : Assertion) (x : Nat0) (a : Arithmetic),
           T (fun (s : State) .
               q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
             (Imp.Assignment x a) q
   | composition
-      : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+      : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
           T p c q -> T q d r -> T p (Imp.Sequence c d) r
   | conditional
-      : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+      : \forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
           T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c q
           -> T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false) d q
           -> T p (Imp.Conditional b c d) q
   | iteration
-      : forall (p : Assertion) (b : Boolean) (c : Imp),
+      : \forall (p : Assertion) (b : Boolean) (c : Imp),
           T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
           -> T p (Imp.While b c) (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false)
   | consequence
-      : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
-          (forall (s : State), p' s -> p s) -> T p c q
-          -> (forall (s : State), q s -> q' s) -> T p' c q'.
+      : \forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+          (\forall (s : State), p' s -> p s) -> T p c q
+          -> (\forall (s : State), q s -> q' s) -> T p' c q'.
 
 (* The eliminator that [match ... per] takes, written out. Each triple a rule
  * takes is followed by the hypothesis about it.
  *)
 (* Imp.Hoare.Derivable.induction *)
 Definition induction
-  : forall (P : Assertion -> Imp -> Assertion -> Prop),
-      (forall (p : Assertion), P p Imp.Skip p) ->
-      (forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+  : \forall (P : Assertion -> Imp -> Assertion -> \Prop),
+      (\forall (p : Assertion), P p Imp.Skip p) ->
+      (\forall (q : Assertion) (x : Nat0) (a : Arithmetic),
         P (fun (s : State) .
             q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
           (Imp.Assignment x a) q) ->
-      (forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+      (\forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
         T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Sequence c d) r) ->
-      (forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+      (\forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
         T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c q
         -> P (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c q
         -> T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false) d q
         -> P (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false) d q
         -> P p (Imp.Conditional b c d) q) ->
-      (forall (p : Assertion) (b : Boolean) (c : Imp),
+      (\forall (p : Assertion) (b : Boolean) (c : Imp),
         T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
         -> P (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
         -> P p (Imp.While b c) (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false)) ->
-      (forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
-        (forall (s : State), p' s -> p s) -> T p c q -> P p c q
-        -> (forall (s : State), q s -> q' s) -> P p' c q') ->
-      forall (p : Assertion) (c : Imp) (q : Assertion), T p c q -> P p c q
-  := fun (P : Assertion -> Imp -> Assertion -> Prop)
-      (at_skip : forall (p : Assertion), P p Imp.Skip p)
-      (at_assignment : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+      (\forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+        (\forall (s : State), p' s -> p s) -> T p c q -> P p c q
+        -> (\forall (s : State), q s -> q' s) -> P p' c q') ->
+      \forall (p : Assertion) (c : Imp) (q : Assertion), T p c q -> P p c q
+  := fun (P : Assertion -> Imp -> Assertion -> \Prop)
+      (at_skip : \forall (p : Assertion), P p Imp.Skip p)
+      (at_assignment : \forall (q : Assertion) (x : Nat0) (a : Arithmetic),
         P (fun (s : State) .
             q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
           (Imp.Assignment x a) q)
       (at_composition
-        : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+        : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
             T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Sequence c d) r)
       (at_conditional
-        : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+        : \forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
             T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c q
             -> P (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c q
             -> T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false) d q
             -> P (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false) d q
             -> P p (Imp.Conditional b c d) q)
       (at_iteration
-        : forall (p : Assertion) (b : Boolean) (c : Imp),
+        : \forall (p : Assertion) (b : Boolean) (c : Imp),
             T (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
             -> P (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
             -> P p (Imp.While b c)
                 (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false))
       (at_consequence
-        : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
-            (forall (s : State), p' s -> p s) -> T p c q -> P p c q
-            -> (forall (s : State), q s -> q' s) -> P p' c q') .
+        : \forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+            (\forall (s : State), p' s -> p s) -> T p c q -> P p c q
+            -> (\forall (s : State), q s -> q' s) -> P p' c q') .
       fix go (p : Assertion) (c : Imp) (q : Assertion) (h : T p c q) {struct h} : P p c q :=
         match h in T p' c' q' return P p' c' q' with
         | skip p                    => at_skip p
@@ -922,7 +922,7 @@ Module Precondition. (* Imp.Hoare.Precondition *)
 (* Imp.Hoare.Precondition.Weakest *)
 (* [Imp -> Assertion -> Assertion] *)
 Definition Weakest := fun (c : Imp) (q : Assertion) (s : State) .
-  forall (t : State), Execution c s t -> q t.
+  \forall (t : State), Execution c s t -> q t.
 
 End Precondition. (* Imp.Hoare.Precondition *)
 
@@ -932,7 +932,7 @@ Module Annotated. (* Imp.Hoare.Annotated *)
  * and the conditions to prove are computed.
  *)
 (* Imp.Hoare.Annotated.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Skip        : T
   | Assignment  : Nat0 -> Arithmetic -> T
   | Sequence    : T -> T -> T
@@ -944,25 +944,25 @@ Abbreviation Annotated := T.
 (* The eliminator that [match ... per] takes, written out. *)
 (* Imp.Hoare.Annotated.induction *)
 Definition induction
-  : forall (P : Annotated -> Prop),
+  : \forall (P : Annotated -> \Prop),
       P Imp.Hoare.Annotated.Skip ->
-      (forall (x : Nat0) (a : Arithmetic), P (Imp.Hoare.Annotated.Assignment x a)) ->
-      (forall (c : Annotated), P c -> forall (d : Annotated), P d ->
+      (\forall (x : Nat0) (a : Arithmetic), P (Imp.Hoare.Annotated.Assignment x a)) ->
+      (\forall (c : Annotated), P c -> \forall (d : Annotated), P d ->
         P (Imp.Hoare.Annotated.Sequence c d)) ->
-      (forall (b : Boolean) (c : Annotated), P c -> forall (d : Annotated), P d ->
+      (\forall (b : Boolean) (c : Annotated), P c -> \forall (d : Annotated), P d ->
         P (Imp.Hoare.Annotated.Conditional b c d)) ->
-      (forall (i : Assertion) (b : Boolean) (c : Annotated), P c ->
+      (\forall (i : Assertion) (b : Boolean) (c : Annotated), P c ->
         P (Imp.Hoare.Annotated.While i b c)) ->
-      (forall (c : Annotated), P c)
-  := fun (P : Annotated -> Prop)
+      (\forall (c : Annotated), P c)
+  := fun (P : Annotated -> \Prop)
       (at_skip : P Imp.Hoare.Annotated.Skip)
       (at_assignment
-        : forall (x : Nat0) (a : Arithmetic), P (Imp.Hoare.Annotated.Assignment x a))
-      (at_sequence : forall (c : Annotated), P c -> forall (d : Annotated), P d ->
+        : \forall (x : Nat0) (a : Arithmetic), P (Imp.Hoare.Annotated.Assignment x a))
+      (at_sequence : \forall (c : Annotated), P c -> \forall (d : Annotated), P d ->
         P (Imp.Hoare.Annotated.Sequence c d))
-      (at_conditional : forall (b : Boolean) (c : Annotated), P c -> forall (d : Annotated), P d ->
+      (at_conditional : \forall (b : Boolean) (c : Annotated), P c -> \forall (d : Annotated), P d ->
         P (Imp.Hoare.Annotated.Conditional b c d))
-      (at_while : forall (i : Assertion) (b : Boolean) (c : Annotated), P c ->
+      (at_while : \forall (i : Assertion) (b : Boolean) (c : Annotated), P c ->
         P (Imp.Hoare.Annotated.While i b c)) .
       fix go (e : Annotated) : P e :=
         match e with
@@ -1009,17 +1009,17 @@ Fixpoint Precondition (c : Annotated) (q : Assertion) : Assertion :=
  * follows the loop.
  *)
 (* Imp.Hoare.Annotated.Conditions *)
-(* [Annotated -> Assertion -> Prop] *)
-Fixpoint Conditions (c : Annotated) (q : Assertion) : Prop :=
+(* [Annotated -> Assertion -> \Prop] *)
+Fixpoint Conditions (c : Annotated) (q : Assertion) : \Prop :=
   match c with
-  | Imp.Hoare.Annotated.Skip              => Verum
-  | Imp.Hoare.Annotated.Assignment x a    => Verum
+  | Imp.Hoare.Annotated.Skip              => \Verum
+  | Imp.Hoare.Annotated.Assignment x a    => \Verum
   | Imp.Hoare.Annotated.Sequence c d      => Conditions c (Precondition d q) \Conjunction Conditions d q
   | Imp.Hoare.Annotated.Conditional b c d => Conditions c q \Conjunction Conditions d q
   | Imp.Hoare.Annotated.While i b c       =>
-      (forall (s : State), i s \Conjunction Imp.Boolean.evaluate b s = true -> Precondition c i s)
+      (\forall (s : State), i s \Conjunction Imp.Boolean.evaluate b s = true -> Precondition c i s)
       \Conjunction Conditions c i
-      \Conjunction (forall (s : State), i s \Conjunction Imp.Boolean.evaluate b s = false -> q s)
+      \Conjunction (\forall (s : State), i s \Conjunction Imp.Boolean.evaluate b s = false -> q s)
   end.
 
 Module Law. (* Imp.Hoare.Annotated.Law *)
@@ -1029,7 +1029,7 @@ Module conditions. (* Imp.Hoare.Annotated.Law.conditions *)
 (* When the conditions hold, the rules give the computed precondition. *)
 (* Imp.Hoare.Annotated.Law.conditions.soundness *)
 Theorem soundness
-  : forall (c : Annotated) (q : Assertion),
+  : \forall (c : Annotated) (q : Assertion),
       Conditions c q -> Derivable (Precondition c q) (erase c) q.
 Proof.
   intros c.
@@ -1096,21 +1096,21 @@ Module Law. (* Imp.Hoare.Law *)
 (* Every triple the rules give holds. *)
 (* Imp.Hoare.Law.soundness *)
 Theorem soundness
-  : forall (p : Assertion) (c : Imp) (q : Assertion), Derivable p c q -> {{ p }} c {{ q }}.
+  : \forall (p : Assertion) (c : Imp) (q : Assertion), Derivable p c q -> {{ p }} c {{ q }}.
 Proof.
   intros p c q h.
   (* A loop run from a state where [p] holds stops where [p] holds and the
    * test fails, if its body keeps [p].
    *)
   lemma loop
-    : forall (p : Assertion) (x : Imp) (s : State) (t : State),
+    : \forall (p : Assertion) (x : Imp) (s : State) (t : State),
         Execution x s t
         -> match x with
            | Imp.While b d =>
-              (forall (u : State) (v : State),
+              (\forall (u : State) (v : State),
                 p u \Conjunction Imp.Boolean.evaluate b u = true -> Execution d u v -> p v)
               -> p s -> p t \Conjunction Imp.Boolean.evaluate b t = false
-           | _ => Verum
+           | _ => \Verum
            end.
   {
     intros r x s t k.
@@ -1119,10 +1119,10 @@ Proof.
         (fun (y : Imp) (u : State) (v : State) .
           match y with
           | Imp.While b d =>
-              (forall (u' : State) (v' : State),
+              (\forall (u' : State) (v' : State),
                 &r u' \Conjunction Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
               -> &r u -> &r v \Conjunction Imp.Boolean.evaluate b v = false
-          | _ => Verum
+          | _ => \Verum
           end)
         (fun (u : State) . I)
         (fun (y : Nat0) (a : Arithmetic) (u : State) . I)
@@ -1134,17 +1134,17 @@ Proof.
           g \conj e)
         (fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
             (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
-            (IH : (forall (u' : State) (v' : State),
+            (IH : (\forall (u' : State) (v' : State),
                     &r u' \Conjunction Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
                   -> &r v -> &r w \Conjunction Imp.Boolean.evaluate b w = false)
-            (body : forall (u' : State) (v' : State),
+            (body : \forall (u' : State) (v' : State),
                       &r u' \Conjunction Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
             (g : &r u) .
           IH body (body u v (g \conj e) j))
         &x &s &t &k.
     ipso facto.
   }
-  lemma at_skip : forall (p : Assertion), {{ p }} Imp.Skip {{ p }}.
+  lemma at_skip : \forall (p : Assertion), {{ p }} Imp.Skip {{ p }}.
   {
     intros r s t g k.
     let proof e
@@ -1154,7 +1154,7 @@ Proof.
     ipso &g.
   }
   lemma at_assignment
-    : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+    : \forall (q : Assertion) (x : Nat0) (a : Arithmetic),
         {{ fun (s : State) .
             q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) }}
           (Imp.Assignment x a)
@@ -1168,7 +1168,7 @@ Proof.
     ipso &g.
   }
   lemma at_composition
-    : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+    : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
         Derivable p c q -> {{ p }} c {{ q }} -> Derivable q d r -> {{ q }} d {{ r }}
         -> {{ p }} (Imp.Sequence c d) {{ r }}.
   {
@@ -1179,7 +1179,7 @@ Proof.
     ipso (&IHd &w &t (&IHc &s &w &g &m1) &m2).
   }
   lemma at_conditional
-    : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+    : \forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
         Derivable (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c q
         -> {{ fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true }} c {{ q }}
         -> Derivable (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false) d q
@@ -1195,7 +1195,7 @@ Proof.
       ipso (&IHd &s &t (&g \conj &e) &m).
   }
   lemma at_iteration
-    : forall (p : Assertion) (b : Boolean) (c : Imp),
+    : \forall (p : Assertion) (b : Boolean) (c : Imp),
         Derivable (fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
         -> {{ fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true }} c {{ p }}
         -> {{ p }} (Imp.While b c) {{ fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false }}.
@@ -1204,9 +1204,9 @@ Proof.
     ipso (&loop &p' (Imp.While &b &c') &s &t &j &IH &g).
   }
   lemma at_consequence
-    : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
-        (forall (s : State), p' s -> p s) -> Derivable p c q -> {{ p }} c {{ q }}
-        -> (forall (s : State), q s -> q' s) -> {{ p' }} c {{ q' }}.
+    : \forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+        (\forall (s : State), p' s -> p s) -> Derivable p c q -> {{ p }} c {{ q }}
+        -> (\forall (s : State), q s -> q' s) -> {{ p' }} c {{ q' }}.
   {
     intros p' p'' q' q'' c' f k IH l s t g j.
     ipso (&l &t (&IH &s &t (&f &s &g) &j)).
@@ -1226,8 +1226,8 @@ Module weakest. (* Imp.Hoare.Law.precondition.weakest *)
 (* A precondition makes a triple valid exactly when it implies the weakest one. *)
 (* Imp.Hoare.Law.precondition.weakest.characterization *)
 Theorem characterization
-  : forall (p : Assertion) (c : Imp) (q : Assertion),
-      {{ p }} c {{ q }} \Biconditional (forall (s : State), p s -> Precondition.Weakest c q s).
+  : \forall (p : Assertion) (c : Imp) (q : Assertion),
+      {{ p }} c {{ q }} \Biconditional (\forall (s : State), p s -> Precondition.Weakest c q s).
 Proof.
   intros p c q.
   divide et impera.
@@ -1240,7 +1240,7 @@ Qed.
 (* The rules give every program and postcondition the weakest precondition. *)
 (* Imp.Hoare.Law.precondition.weakest.derivability *)
 Theorem derivability
-  : forall (c : Imp) (q : Assertion), Derivable (Precondition.Weakest c q) c q.
+  : \forall (c : Imp) (q : Assertion), Derivable (Precondition.Weakest c q) c q.
 Proof.
   intros c.
   match &c with
@@ -1332,7 +1332,7 @@ End precondition. (* Imp.Hoare.Law.precondition *)
 (* Every triple that holds is given by the rules. *)
 (* Imp.Hoare.Law.completeness *)
 Theorem completeness
-  : forall (p : Assertion) (c : Imp) (q : Assertion), {{ p }} c {{ q }} -> Derivable p c q.
+  : \forall (p : Assertion) (c : Imp) (q : Assertion), {{ p }} c {{ q }} -> Derivable p c q.
 Proof.
   intros p c q h.
   let proof w := modus aequans (precondition.weakest.characterization &p &c &q), &h.

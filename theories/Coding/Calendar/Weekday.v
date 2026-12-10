@@ -22,7 +22,7 @@ Module Weekday. (* Weekday *)
 
 (* The constructors in the order of the week, [Monday] first. *)
 (* Weekday.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Monday    : T
   | Tuesday   : T
   | Wednesday : T
@@ -173,8 +173,8 @@ Module hash. (* Weekday.hash *)
  * [Nat.Fast.hash.absorb].
  *)
 (* Weekday.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Weekday -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (w : Weekday) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Weekday -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (w : Weekday) (s : S) .
   Nat.Fast.hash.absorb (convert.into.nat.fast w) s.
 
 End hash. (* Weekday.hash *)
@@ -187,7 +187,7 @@ Definition less_than := fun (w1 : Weekday) (w2 : Weekday) .
 
 
 (* Weekday.LessThan *)
-(* [Weekday -> Weekday -> Prop] *)
+(* [Weekday -> Weekday -> \Prop] *)
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
   (convert.into.nat.fast w1 < convert.into.nat.fast w2)%nat_fast.
 
@@ -200,7 +200,7 @@ Module nat. (* Weekday.Law.conversion.nat *)
 Module fast. (* Weekday.Law.conversion.nat.fast *)
 
 (* Weekday.Law.conversion.nat.fast.retraction *)
-Theorem retraction : forall (w : Weekday), convert.from.nat.fast (convert.into.nat.fast w) = Some w.
+Theorem retraction : \forall (w : Weekday), convert.from.nat.fast (convert.into.nat.fast w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -213,7 +213,7 @@ Qed.
  *)
 (* Weekday.Law.conversion.nat.fast.specification *)
 Theorem specification
-  : forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w \Biconditional convert.into.nat.fast w = n.
+  : \forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w \Biconditional convert.into.nat.fast w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -265,7 +265,7 @@ Qed.
 
 (* Weekday.Law.conversion.nat.fast.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat.fast w1 = convert.into.nat.fast w2 -> w1 = w2.
+  : \forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat.fast w1 = convert.into.nat.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru convert.from.nat.fast, &e |- f.
@@ -282,7 +282,7 @@ Module nat0. (* Weekday.Law.conversion.nat0 *)
 Module fast. (* Weekday.Law.conversion.nat0.fast *)
 
 (* Weekday.Law.conversion.nat0.fast.retraction *)
-Theorem retraction : forall (w : Weekday), convert.from.nat0.fast (convert.into.nat0.fast w) = Some w.
+Theorem retraction : \forall (w : Weekday), convert.from.nat0.fast (convert.into.nat0.fast w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -295,7 +295,7 @@ Qed.
  *)
 (* Weekday.Law.conversion.nat0.fast.specification *)
 Theorem specification
-  : forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w \Biconditional convert.into.nat0.fast w = k.
+  : \forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w \Biconditional convert.into.nat0.fast w = k.
 Proof.
   intros k w.
   divide et impera.
@@ -350,7 +350,7 @@ Qed.
 
 (* Weekday.Law.conversion.nat0.fast.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat0.fast w1 = convert.into.nat0.fast w2 -> w1 = w2.
+  : \forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat0.fast w1 = convert.into.nat0.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru convert.from.nat0.fast, &e |- f.
@@ -369,7 +369,7 @@ Module succession. (* Weekday.Law.succession *)
 Module forward. (* Weekday.Law.succession.forward *)
 
 (* Weekday.Law.succession.forward.inverse *)
-Theorem inverse : forall (w : Weekday), prev (next w) = w.
+Theorem inverse : \forall (w : Weekday), prev (next w) = w.
 Proof.
   intro w.
   match &w with
@@ -382,7 +382,7 @@ End forward. (* Weekday.Law.succession.forward *)
 Module backward. (* Weekday.Law.succession.backward *)
 
 (* Weekday.Law.succession.backward.inverse *)
-Theorem inverse : forall (w : Weekday), next (prev w) = w.
+Theorem inverse : \forall (w : Weekday), next (prev w) = w.
 Proof.
   intro w.
   match &w with
@@ -397,7 +397,7 @@ End succession. (* Weekday.Law.succession *)
 Module equality. (* Weekday.Law.equality *)
 
 (* Weekday.Law.equality.reflection *)
-Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), equal_to w1 w2 = true \Biconditional w1 = w2.
+Theorem reflection : \forall (w1 : Weekday) (w2 : Weekday), equal_to w1 w2 = true \Biconditional w1 = w2.
 Proof.
   intros w1 w2.
   simpl equal_to in |- *.
@@ -417,7 +417,7 @@ Module strict. (* Weekday.Law.order.strict *)
 
 (* Weekday.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday},
+  : \forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday},
       LessThan w1 w2 -> LessThan w2 w3 -> LessThan w1 w3.
 Proof.
   intros w1 w2 w3 h1 h2.
@@ -427,7 +427,7 @@ Qed.
 
 
 (* Weekday.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (w : Weekday), \neg (LessThan w w).
+Theorem irreflexivity : \forall (w : Weekday), \neg (LessThan w w).
 Proof.
   intro w.
   simpl LessThan in |- *.
@@ -436,7 +436,7 @@ Qed.
 
 (* Weekday.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (w1 : Weekday) (w2 : Weekday), LessThan w1 w2 \Disjunction w1 = w2 \Disjunction LessThan w2 w1.
+  : \forall (w1 : Weekday) (w2 : Weekday), LessThan w1 w2 \Disjunction w1 = w2 \Disjunction LessThan w2 w1.
 Proof.
   intros w1 w2.
   let proof t
@@ -449,7 +449,7 @@ Proof.
 Qed.
 
 (* Weekday.Law.order.strict.reflection *)
-Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), less_than w1 w2 = true \Biconditional LessThan w1 w2.
+Theorem reflection : \forall (w1 : Weekday) (w2 : Weekday), less_than w1 w2 = true \Biconditional LessThan w1 w2.
 Proof.
   intros w1 w2.
   simpl less_than, LessThan in |- *.
@@ -472,7 +472,7 @@ Instance Weekday_comparable
 
 Instance Weekday_hash
   : Hash Weekday :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Weekday_ordered
   : Ordered LessThan :=

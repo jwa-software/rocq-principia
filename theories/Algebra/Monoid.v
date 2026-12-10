@@ -10,18 +10,18 @@ From Principia Require Import Core.All.
 Module Monoid. (* Monoid *)
 
 (* Monoid.T *)
-Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) (identity : A) : \Prop :=
   { semi_group
     :: Semi.Group op
   ; identity
-    : forall (x : A), op identity x = x \Conjunction op x identity = x }.
+    : \forall (x : A), op identity x = x \Conjunction op x identity = x }.
 
 Abbreviation Monoid := T.
 
 Module Abelian. (* Monoid.Abelian *)
 
 (* Monoid.Abelian.T *)
-Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) (identity : A) : \Prop :=
   { monoid
     :: Monoid op identity
   ; commutativity
@@ -42,8 +42,8 @@ Module uniqueness. (* Monoid.Law.identity.uniqueness *)
 (* [e'] is [op e' e], which is [e]. *)
 (* Monoid.Law.identity.uniqueness.left *)
 Theorem left
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (e' : A),
-      (forall (x : A), op e' x = x) -> e' = e.
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (e' : A),
+      (\forall (x : A), op e' x = x) -> e' = e.
 Proof.
   intros A op e M e' h.
   match (identity &e') with | _ r end.
@@ -53,8 +53,8 @@ Qed.
 
 (* Monoid.Law.identity.uniqueness.right *)
 Theorem right
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (e' : A),
-      (forall (x : A), op x e' = x) -> e' = e.
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (e' : A),
+      (\forall (x : A), op x e' = x) -> e' = e.
 Proof.
   intros A op e M e' h.
   match (identity &e') with | l _ end.
@@ -69,7 +69,7 @@ Module criterion. (* Monoid.Law.identity.criterion *)
 
 (* Monoid.Law.identity.criterion.left *)
 Theorem left
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
       {x : A} {y : A},
       op y x = x -> y = e.
 Proof.
@@ -86,7 +86,7 @@ Qed.
 
 (* Monoid.Law.identity.criterion.right *)
 Theorem right
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
       {x : A} {y : A},
       op x y = x -> y = e.
 Proof.
@@ -103,7 +103,7 @@ Qed.
 
 (* Monoid.Law.identity.criterion.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
       {x : A},
       op x x = x -> x = e.
 Proof.
@@ -120,7 +120,7 @@ Module inverse. (* Monoid.Law.inverse *)
 (* [y] is [op y (op x z)], which is [op (op y x) z], which is [z]. *)
 (* Monoid.Law.inverse.agreement *)
 Theorem agreement
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {x : A} {y : A} {z : A},
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} {x : A} {y : A} {z : A},
       op y x = e -> op x z = e -> y = z.
 Proof.
   intros A op e M x y z l r.
@@ -140,9 +140,9 @@ Module Homomorphism. (* Monoid.Homomorphism *)
  * other.
  *)
 (* Monoid.Homomorphism.T *)
-Class T {A : Type} {B : Type}
+Class T {A : \Universe} {B : \Universe}
         (op : A -> A -> A) (identity : A) (op' : B -> B -> B) (identity' : B) (f : A -> B)
-        : Prop :=
+        : \Prop :=
   { semi_group_homomorphism
     :: Semi.Group.Homomorphism op op' f
   ; unitality
@@ -154,7 +154,7 @@ Module Law. (* Monoid.Homomorphism.Law *)
 
 (* Monoid.Homomorphism.Law.identity *)
 Theorem identity
-  : forall {A : Type} {op : A -> A -> A} {e : A}, Homomorphism op e op e (fun (x : A) . x).
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A}, Homomorphism op e op e (fun (x : A) . x).
 Proof.
   intros A op e.
   ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.identity
@@ -163,7 +163,7 @@ Qed.
 
 (* Monoid.Homomorphism.Law.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe}
       {op : A -> A -> A} {e : A} {op' : B -> B -> B} {e' : B} {op'' : C -> C -> C} {e'' : C}
       {f : A -> B} {g : B -> C},
       Homomorphism op e op' e' f

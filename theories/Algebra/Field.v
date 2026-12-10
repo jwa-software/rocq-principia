@@ -15,16 +15,16 @@ Module Field. (* Field *)
  * law speaks of its value at [zero].
  *)
 (* Field.T *)
-Class T {A : Type}
+Class T {A : \Universe}
         (add : A -> A -> A) (zero : A) (negate : A -> A)
         (mul : A -> A -> A) (one : A) (inverse : A -> A)
-        : Prop :=
+        : \Prop :=
   { ring
     :: Ring add zero negate mul one
   ; commutativity
     :: Commutative mul
   ; inversion
-    : forall (x : A), \neg (x = zero) -> mul x (inverse x) = one
+    : \forall (x : A), \neg (x = zero) -> mul x (inverse x) = one
   ; nontriviality
     : \neg (zero = one) }.
 
@@ -41,10 +41,10 @@ Abbreviation Field := Field.T.
  * field.
  *)
 Instance Field_semifield
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {inverse : A -> A},
       Field add zero negate mul one inverse -> Semi.Field add zero mul one inverse :=
-  fun {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  fun {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
     {mul : A -> A -> A} {one : A} {inverse : A -> A} (F : Field add zero negate mul one inverse) .
     ({| Semi.Field.semi_ring      := Ring_semiring Field.ring
       ; Semi.Field.commutativity := Field.commutativity

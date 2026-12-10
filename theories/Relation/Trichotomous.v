@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Trichotomous. (* Trichotomous *)
 
 (* Trichotomous.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { trichotomy
-    : forall (x : A) (y : A), R x y \Disjunction x = y \Disjunction R y x }.
+    : \forall (x : A) (y : A), R x y \Disjunction x = y \Disjunction R y x }.
 
 Abbreviation Trichotomous := T.
 

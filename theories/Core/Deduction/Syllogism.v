@@ -25,16 +25,16 @@ Module Law. (* Syllogism.Law *)
  *)
 (* Syllogism.Law.Barbara *)
 Theorem Barbara
-  : forall {A : Type} {S : A -> Prop} {M : A -> Prop} {P : A -> Prop},
-      (forall (x : A), M x -> P x) ->
-      (forall (x : A), S x -> M x) ->
-      (forall (x : A), S x -> P x).
+  : \forall {A : \Universe} {S : A -> \Prop} {M : A -> \Prop} {P : A -> \Prop},
+      (\forall (x : A), M x -> P x) ->
+      (\forall (x : A), S x -> M x) ->
+      (\forall (x : A), S x -> P x).
 Proof.
   intros A S M P.
 
-  (* The context gains [mp : forall (x : A), M x -> P x] *)
+  (* The context gains [mp : \forall (x : A), M x -> P x] *)
   intro mp.
-  (* The context gains [sm : forall (x : A), S x -> M x] *)
+  (* The context gains [sm : \forall (x : A), S x -> M x] *)
   intro sm.
 
   intro x.

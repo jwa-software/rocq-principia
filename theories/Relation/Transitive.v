@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Transitive. (* Transitive *)
 
 (* Transitive.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { transitivity
-    : forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z }.
+    : \forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z }.
 
 Abbreviation Transitive := T.
 

@@ -14,8 +14,8 @@ Module WF. (* WF *)
 
 (* [R] is well founded when every point is accessible. *)
 (* WF.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
-  { accessibility : forall (x : A), Accessible R x }.
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
+  { accessibility : \forall (x : A), Accessible R x }.
 
 Abbreviation WF := T.
 
@@ -23,11 +23,11 @@ Abbreviation WF := T.
  * its answers below [x].
  *)
 (* WF.recursion *)
-(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R},
- *    Induction.Step R P -> (forall (x : A), P x)]
+(* [\forall {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe} {W : WF R},
+ *    Induction.Step R P -> (\forall (x : A), P x)]
  *)
 Definition recursion :=
-  fun {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R}
+  fun {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe} {W : WF R}
     (step : Induction.Step R P) (x : A) .
     (Accessible.recursion step x (accessibility x)).
 
@@ -36,20 +36,20 @@ Module induced. (* WF.induced *)
 (* If [f x] is accessible under [R], then [x] is accessible under
  * [Induced R f]. It ends in [Defined] so that it computes.
  *)
-(* [forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B},
+(* [\forall {A : \Universe} {B : \Universe} {R : B -> B -> \Prop} {f : A -> B} {b : B},
  *    (Accessible R b) ->
- *    (forall (x : A), R (f x) b -> Accessible (Induced R f) x)]
+ *    (\forall (x : A), R (f x) b -> Accessible (Induced R f) x)]
  *)
 (* WF.induced.accessibility *)
 Theorem accessibility
-  : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B},
+  : \forall {A : \Universe} {B : \Universe} {R : B -> B -> \Prop} {f : A -> B} {b : B},
       (Accessible R b) ->
-      (forall (x : A), R (f x) b -> Accessible (Induced R f) x).
+      (\forall (x : A), R (f x) b -> Accessible (Induced R f) x).
 Proof.
   intros A B R f b a.
   lemma descent
     : Induction.Step &R
-        (fun (c : &B) . forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
+        (fun (c : &B) . \forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
   {
     intros c recurse x r.
     let proof facto := Accessible.introduction
@@ -64,7 +64,7 @@ Defined.
  *)
 (* WF.induced.preservation *)
 Theorem preservation
-  : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
       WF R -> WF (Induced R f).
 Proof.
   intros A B R f W.
@@ -84,10 +84,10 @@ Module recursion. (* WF.Law.recursion *)
 
 (* WF.Law.recursion.unfolding *)
 Theorem unfolding
-  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R}
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe} {W : WF R}
       {step : Induction.Step R P},
       Induction.Step.Extensional step ->
-      forall (x : A),
+      \forall (x : A),
         recursion step x
       = step x (fun (y : A) (r : R y x) . recursion step y).
 Proof.
@@ -95,7 +95,7 @@ Proof.
   simpl recursion in |- *.
   leibniz (Accessible.Law.recursion.unfolding step x (accessibility x)) in |- *.
   lemma pointwise
-    : forall (y : &A) (r : &R y &x),
+    : \forall (y : &A) (r : &R y &x),
         Accessible.recursion &step y (Accessible.descend (accessibility &x) r)
         = Accessible.recursion &step y (accessibility y).
   {

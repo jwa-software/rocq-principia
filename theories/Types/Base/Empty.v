@@ -13,10 +13,10 @@ Local Unset Elimination Schemes.
 Module Empty. (* Empty *)
 
 (* The type with no element, the unit of [Coproduct]: [Empty] is to types
- * what [Falsum] is to propositions.
+ * what [\Falsum] is to propositions.
  *)
 (* Empty.T *)
-Inductive T : Type := .
+Inductive T : \Universe := .
 
 Abbreviation Empty := T.
 
@@ -24,16 +24,16 @@ Abbreviation Empty := T.
  * constructor the [match] has no branch.
  *)
 (* Empty.induction *)
-(* [forall (P : Empty -> Prop) (e : Empty), P e] *)
+(* [\forall (P : Empty -> \Prop) (e : Empty), P e] *)
 Definition induction
-  : forall (P : Empty -> Prop) (e : Empty), P e
-  := fun (P : Empty -> Prop) (e : Empty) .
+  : \forall (P : Empty -> \Prop) (e : Empty), P e
+  := fun (P : Empty -> \Prop) (e : Empty) .
       match e with | end.
 
-(* From nothing, anything: [Falsum.Law.elimination] for [Type]. *)
+(* From nothing, anything: [Falsum.Law.elimination] for [\Universe]. *)
 (* Empty.elimination *)
-(* [forall (A : Type), Empty -> A] *)
-Definition elimination := fun (A : Type) (e : Empty) .
+(* [\forall (A : \Universe), Empty -> A] *)
+Definition elimination := fun (A : \Universe) (e : Empty) .
   match e return A with | end.
 
 (* There is no element to compare, so no answer is ever given. *)
@@ -45,8 +45,8 @@ Module hash. (* Empty.hash *)
 
 (* There is no element to read. *)
 (* Empty.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Empty -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (e : Empty) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Empty -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Empty) (s : S) .
   elimination S e.
 
 End hash. (* Empty.hash *)
@@ -57,7 +57,7 @@ Module equality. (* Empty.Law.equality *)
 
 (* Empty.Law.equality.reflection *)
 Theorem reflection
-  : forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true \Biconditional e1 = e2.
+  : \forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true \Biconditional e1 = e2.
 Proof.
   quod est absurdum.
 Qed.
@@ -73,7 +73,7 @@ Instance Empty_comparable
 
 Instance Empty_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Empty. (* Empty *)
 

@@ -32,7 +32,7 @@ Module Byte. (* Byte *)
 
 (* Eight bits, the most significant first, as a binary number is written. *)
 (* Byte.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction : Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> T.
 
 Abbreviation Byte := T.
@@ -65,8 +65,8 @@ Module hash. (* Byte.hash *)
  * Every byte gives eight, so those of one byte never begin another's.
  *)
 (* Byte.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Byte -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Byte) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Byte) (s : S) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Bit.hash.absorb x0 (Bit.hash.absorb x1 (Bit.hash.absorb x2 (Bit.hash.absorb x3
@@ -935,7 +935,7 @@ Module Law. (* Byte.Law *)
  *)
 (* Byte.Law.congruence *)
 Lemma congruence
-  : forall {a7 : Bit} {a6 : Bit} {a5 : Bit} {a4 : Bit}
+  : \forall {a7 : Bit} {a6 : Bit} {a5 : Bit} {a4 : Bit}
       {a3 : Bit} {a2 : Bit} {a1 : Bit} {a0 : Bit}
       {b7 : Bit} {b6 : Bit} {b5 : Bit} {b4 : Bit}
       {b3 : Bit} {b2 : Bit} {b1 : Bit} {b0 : Bit},
@@ -953,7 +953,7 @@ Qed.
 Module not. (* Byte.Law.not *)
 
 (* Byte.Law.not.involution *)
-Theorem involution : forall (x : Byte), ~. ~. x = x.
+Theorem involution : \forall (x : Byte), ~. ~. x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -972,7 +972,7 @@ Module and. (* Byte.Law.and *)
 
 (* Byte.Law.and.associativity *)
 Theorem associativity
-  : forall (x : Byte) (y : Byte) (z : Byte),
+  : \forall (x : Byte) (y : Byte) (z : Byte),
       (x && y) && z = x && (y && z).
 Proof.
   intros x y z.
@@ -994,7 +994,7 @@ Qed.
 
 (* Byte.Law.and.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte), x && y = y && x.
+  : \forall (x : Byte) (y : Byte), x && y = y && x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1014,7 +1014,7 @@ Qed.
 
 (* Byte.Law.and.identity *)
 Theorem identity
-  : forall (x : Byte), (~. Zero && x = x) \Conjunction (x && ~. Zero = x).
+  : \forall (x : Byte), (~. Zero && x = x) \Conjunction (x && ~. Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -1026,7 +1026,7 @@ Proof.
 Qed.
 
 (* Byte.Law.and.idempotence *)
-Theorem idempotence : forall (x : Byte), x && x = x.
+Theorem idempotence : \forall (x : Byte), x && x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1051,7 +1051,7 @@ Module over. (* Byte.Law.and.left.distributivity.over *)
 
 (* Byte.Law.and.left.distributivity.over.xor *)
 Theorem xor
-  : forall (x : Byte) (y : Byte) (z : Byte),
+  : \forall (x : Byte) (y : Byte) (z : Byte),
       x && (y ^^ z) = (x && y) ^^ (x && z).
 Proof.
   intros x y z.
@@ -1085,7 +1085,7 @@ Module over. (* Byte.Law.and.right.distributivity.over *)
 
 (* Byte.Law.and.right.distributivity.over.xor *)
 Theorem xor
-  : forall (x : Byte) (y : Byte) (z : Byte),
+  : \forall (x : Byte) (y : Byte) (z : Byte),
       (y ^^ z) && x = (y && x) ^^ (z && x).
 Proof.
   intros x y z.
@@ -1117,7 +1117,7 @@ Module over. (* Byte.Law.and.distributivity.over *)
 
 (* Byte.Law.and.distributivity.over.xor *)
 Theorem xor
-  : forall (x : Byte) (y : Byte) (z : Byte),
+  : \forall (x : Byte) (y : Byte) (z : Byte),
       (x && (y ^^ z) = (x && y) ^^ (x && z))
     \Conjunction ((y ^^ z) && x = (y && x) ^^ (z && x)).
 Proof.
@@ -1137,7 +1137,7 @@ Module or. (* Byte.Law.or *)
 
 (* Byte.Law.or.associativity *)
 Theorem associativity
-  : forall (x : Byte) (y : Byte) (z : Byte),
+  : \forall (x : Byte) (y : Byte) (z : Byte),
       (x || y) || z = x || (y || z).
 Proof.
   intros x y z.
@@ -1159,7 +1159,7 @@ Qed.
 
 (* Byte.Law.or.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte), x || y = y || x.
+  : \forall (x : Byte) (y : Byte), x || y = y || x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1179,7 +1179,7 @@ Qed.
 
 (* Byte.Law.or.identity *)
 Theorem identity
-  : forall (x : Byte), (Zero || x = x) \Conjunction (x || Zero = x).
+  : \forall (x : Byte), (Zero || x = x) \Conjunction (x || Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -1191,7 +1191,7 @@ Proof.
 Qed.
 
 (* Byte.Law.or.idempotence *)
-Theorem idempotence : forall (x : Byte), x || x = x.
+Theorem idempotence : \forall (x : Byte), x || x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1214,7 +1214,7 @@ Module xor. (* Byte.Law.xor *)
 
 (* Byte.Law.xor.associativity *)
 Theorem associativity
-  : forall (x : Byte) (y : Byte) (z : Byte),
+  : \forall (x : Byte) (y : Byte) (z : Byte),
       (x ^^ y) ^^ z = x ^^ (y ^^ z).
 Proof.
   intros x y z.
@@ -1236,7 +1236,7 @@ Qed.
 
 (* Byte.Law.xor.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte), x ^^ y = y ^^ x.
+  : \forall (x : Byte) (y : Byte), x ^^ y = y ^^ x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1256,7 +1256,7 @@ Qed.
 
 (* Byte.Law.xor.identity *)
 Theorem identity
-  : forall (x : Byte), (Zero ^^ x = x) \Conjunction (x ^^ Zero = x).
+  : \forall (x : Byte), (Zero ^^ x = x) \Conjunction (x ^^ Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -1268,7 +1268,7 @@ Proof.
 Qed.
 
 (* Byte.Law.xor.irreflexivity *)
-Theorem irreflexivity : forall (x : Byte), x ^^ x = Zero.
+Theorem irreflexivity : \forall (x : Byte), x ^^ x = Zero.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1284,7 +1284,7 @@ Qed.
 
 (* Byte.Law.xor.inverse *)
 Theorem inverse
-  : forall (x : Byte), (x ^^ x = Zero) \Conjunction (x ^^ x = Zero).
+  : \forall (x : Byte), (x ^^ x = Zero) \Conjunction (x ^^ x = Zero).
 Proof.
   intros x.
   divide et impera; ipso (xor.irreflexivity &x).
@@ -1295,7 +1295,7 @@ End xor. (* Byte.Law.xor *)
 Module nand. (* Byte.Law.nand *)
 
 (* Byte.Law.nand.specification *)
-Theorem specification : forall (x : Byte) (y : Byte), nand x y = ~. (x && y).
+Theorem specification : \forall (x : Byte) (y : Byte), nand x y = ~. (x && y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nand &x &y)).
@@ -1306,7 +1306,7 @@ End nand. (* Byte.Law.nand *)
 Module nor. (* Byte.Law.nor *)
 
 (* Byte.Law.nor.specification *)
-Theorem specification : forall (x : Byte) (y : Byte), nor x y = ~. (x || y).
+Theorem specification : \forall (x : Byte) (y : Byte), nor x y = ~. (x || y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nor &x &y)).
@@ -1317,7 +1317,7 @@ End nor. (* Byte.Law.nor *)
 Module xnor. (* Byte.Law.xnor *)
 
 (* Byte.Law.xnor.specification *)
-Theorem specification : forall (x : Byte) (y : Byte), xnor x y = ~. (x ^^ y).
+Theorem specification : \forall (x : Byte) (y : Byte), xnor x y = ~. (x ^^ y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (xnor &x &y)).
@@ -1328,7 +1328,7 @@ End xnor. (* Byte.Law.xnor *)
 Module implies. (* Byte.Law.implies *)
 
 (* Byte.Law.implies.specification *)
-Theorem specification : forall (x : Byte) (y : Byte), implies x y = ~. x || y.
+Theorem specification : \forall (x : Byte) (y : Byte), implies x y = ~. x || y.
 Proof.
   intros x y.
   ipso (Identity.reflexivity (implies &x &y)).
@@ -1339,7 +1339,7 @@ End implies. (* Byte.Law.implies *)
 Module nimplies. (* Byte.Law.nimplies *)
 
 (* Byte.Law.nimplies.specification *)
-Theorem specification : forall (x : Byte) (y : Byte), nimplies x y = x && ~. y.
+Theorem specification : \forall (x : Byte) (y : Byte), nimplies x y = x && ~. y.
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nimplies &x &y)).
@@ -1359,7 +1359,7 @@ Module byte. (* Byte.Law.conversion.literal.byte *)
  *)
 (* Byte.Law.conversion.literal.byte.section *)
 Theorem section
-  : forall (x : Byte), convert.from.literal.byte (convert.into.literal.byte x) = x.
+  : \forall (x : Byte), convert.from.literal.byte (convert.into.literal.byte x) = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1376,7 +1376,7 @@ Qed.
 
 (* Byte.Law.conversion.literal.byte.retraction *)
 Theorem retraction
-  : forall (s : Literal.Byte), convert.into.literal.byte (convert.from.literal.byte s) = s.
+  : \forall (s : Literal.Byte), convert.into.literal.byte (convert.from.literal.byte s) = s.
 Proof.
   intros s.
   match &s with
@@ -1405,7 +1405,7 @@ Module mapping. (* Byte.Law.conversion.literal.byte.mapping *)
 (* [conversion.literal.byte.section] for every byte of a list. *)
 (* Byte.Law.conversion.literal.byte.mapping.section *)
 Theorem section
-  : forall (l : List Byte),
+  : \forall (l : List Byte),
       \map convert.from.literal.byte (\map convert.into.literal.byte l) = l.
 Proof.
   intros l.
@@ -1429,7 +1429,7 @@ Module fast. (* Byte.Law.conversion.nat0.fast *)
 
 (* Byte.Law.conversion.nat0.fast.boundedness *)
 Theorem boundedness
-  : forall (x : Byte), (convert.into.nat0.fast x < modulus)%nat0_fast.
+  : \forall (x : Byte), (convert.into.nat0.fast x < modulus)%nat0_fast.
 Proof.
   intro x.
   let proof strict := Ordered.reflection (convert.into.nat0.fast &x) modulus.
@@ -1446,7 +1446,7 @@ Qed.
 
 (* Byte.Law.conversion.nat0.fast.section *)
 Theorem section
-  : forall (x : Byte), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : Byte), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   intro x.
   match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1457,7 +1457,7 @@ Qed.
 
 (* Byte.Law.conversion.nat0.fast.appending *)
 Theorem appending
-  : forall (n : Nat0.Fast) (x : Byte),
+  : \forall (n : Nat0.Fast) (x : Byte),
       append.nat0.fast n x = (n * modulus + convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros n x.
@@ -1472,7 +1472,7 @@ Qed.
 (* A number is its lowest byte written after the rest of it. *)
 (* Byte.Law.conversion.nat0.fast.split_recomposition *)
 Local Lemma split_recomposition
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       (append.nat0.fast (\pi_2 (split.nat0.fast n)) (\pi_1 (split.nat0.fast n))) = n.
 Proof.
   intro n.
@@ -1493,7 +1493,7 @@ Qed.
  *)
 (* Byte.Law.conversion.nat0.fast.split_division *)
 Local Lemma split_division
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       ((n /. modulus) = \pi_2 (split.nat0.fast n))%nat0_fast
       \Conjunction ((n %. modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
 Proof.
@@ -1522,7 +1522,7 @@ Qed.
 
 (* Byte.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   intro n.
@@ -1532,7 +1532,7 @@ Qed.
 
 (* Byte.Law.conversion.nat0.fast.splitting *)
 Theorem splitting
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       split.nat0.fast n = ((convert.from.nat0.fast n) \product (n /. modulus)%nat0_fast).
 Proof.
   intro n.
@@ -1549,7 +1549,7 @@ Module inversion. (* Byte.Law.conversion.nat0.fast.splitting.inversion *)
 
 (* Byte.Law.conversion.nat0.fast.splitting.inversion.appending *)
 Theorem appending
-  : forall (n : Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x \product n).
+  : \forall (n : Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x \product n).
 Proof.
   intros n x.
   match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1568,7 +1568,7 @@ End splitting. (* Byte.Law.conversion.nat0.fast.splitting *)
  *)
 (* Byte.Law.conversion.nat0.fast.bit_appending *)
 Local Lemma bit_appending
-  : forall (b : Bit) (n : Nat0.Fast),
+  : \forall (b : Bit) (n : Nat0.Fast),
       Nat0.Fast.append.bit (Bit.convert.into.bool b) n
       = (10 * n + Bit.convert.into.nat0.fast b)%nat0_fast.
 Proof.
@@ -1580,12 +1580,12 @@ Module boundedness. (* Byte.Law.conversion.nat0.fast.boundedness *)
 
 (* Byte.Law.conversion.nat0.fast.boundedness.propagation *)
 Theorem propagation
-  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+  : \forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
       (m < k -> append.nat0.fast m x < k * modulus)%nat0_fast.
 Proof.
   intros m k x h.
   lemma step
-    : forall (g : Nat0.Fast) (n : Nat0.Fast) (b : Bit),
+    : \forall (g : Nat0.Fast) (n : Nat0.Fast) (b : Bit),
         (g < n -> Nat0.Fast.append.bit (Bit.convert.into.bool b) g < 10 * n)%nat0_fast.
   {
     intros g n b e.
@@ -1612,7 +1612,7 @@ Module lower. (* Byte.Law.conversion.nat0.fast.boundedness.lower *)
  *)
 (* Byte.Law.conversion.nat0.fast.boundedness.lower.propagation *)
 Theorem propagation
-  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+  : \forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
       (k <= m -> k * modulus <= append.nat0.fast m x)%nat0_fast.
 Proof.
   intros m k x h.
@@ -1643,7 +1643,7 @@ Module highest. (* Byte.Law.conversion.nat0.fast.highest *)
  *)
 (* Byte.Law.conversion.nat0.fast.highest.clear *)
 Theorem clear
-  : forall (x : Byte),
+  : \forall (x : Byte),
       bit.highest x = Bit.Zero -> (convert.into.nat0.fast x < 10000000)%nat0_fast.
 Proof.
   intros x h.
@@ -1664,7 +1664,7 @@ Qed.
 (* A byte whose highest bit is set is 128 or more. *)
 (* Byte.Law.conversion.nat0.fast.highest.set *)
 Theorem set
-  : forall (x : Byte),
+  : \forall (x : Byte),
       bit.highest x = Bit.One -> (10000000 <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
@@ -1691,7 +1691,7 @@ End highest. (* Byte.Law.conversion.nat0.fast.highest *)
 (* A bit written before the highest bit of a byte adds 128 when it is set. *)
 (* Byte.Law.conversion.nat0.fast.prepending *)
 Theorem prepending
-  : forall (c : Bit) (x : Byte),
+  : \forall (c : Bit) (x : Byte),
       (convert.into.nat0.fast (prepend.bit c x)
         = convert.into.nat0.fast (prepend.bit Bit.Zero x)
           + Bit.convert.into.nat0.fast c * 10000000)%nat0_fast.
@@ -1708,7 +1708,7 @@ Qed.
  *)
 (* Byte.Law.conversion.nat0.fast.appending_decomposition *)
 Local Lemma appending_decomposition
-  : forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
+  : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
       v = (c * p + t)%nat0_fast ->
       append.nat0.fast v x = (c * (p * modulus) + append.nat0.fast t x)%nat0_fast.
 Proof.
@@ -1733,7 +1733,7 @@ Module appending. (* Byte.Law.conversion.nat0.fast.appending *)
 
 (* Byte.Law.conversion.nat0.fast.appending.injectivity *)
 Theorem injectivity
-  : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
+  : \forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
       append.nat0.fast a y = append.nat0.fast b z -> a = b \Conjunction y = z.
 Proof.
   intros a b y z e.
@@ -1752,7 +1752,7 @@ Qed.
  *)
 (* Byte.Law.conversion.nat0.fast.appending.reduction *)
 Theorem reduction
-  : forall (r : Nat0.Fast) (k : Nat.Fast) (x : Byte),
+  : \forall (r : Nat0.Fast) (k : Nat.Fast) (x : Byte),
       (append.nat0.fast (r %. k) x
         = append.nat0.fast r x %. (k * modulus)%nat_fast)%nat0_fast.
 Proof.
@@ -1793,7 +1793,7 @@ Qed.
  *)
 (* Byte.Law.conversion.nat0.fast.appending.doubling *)
 Theorem doubling
-  : forall (n : Nat0.Fast) (x : Byte) (c : Bit),
+  : \forall (n : Nat0.Fast) (x : Byte) (c : Bit),
       Nat0.Fast.append.bit (Bit.convert.into.bool c) (append.nat0.fast n x)
       = append.nat0.fast
           (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n) (append.bit c x).
@@ -1811,7 +1811,7 @@ Qed.
  *)
 (* Byte.Law.conversion.nat0.fast.appending.halving *)
 Theorem halving
-  : forall (n : Nat0.Fast) (x : Byte),
+  : \forall (n : Nat0.Fast) (x : Byte),
       Nat0.Fast.halve (append.nat0.fast n x)
       = append.nat0.fast
           (Nat0.Fast.halve n) (prepend.bit (bit.lowest (convert.from.nat0.fast n)) x).
@@ -1833,7 +1833,7 @@ Qed.
  *)
 (* Byte.Law.conversion.nat0.fast.appending.additivity *)
 Theorem additivity
-  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
+  : \forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
       (append.nat0.fast (n + c) x = append.nat0.fast n x + c * modulus)%nat0_fast.
 Proof.
   intros n c x.
@@ -1862,7 +1862,7 @@ Module additivity. (* Byte.Law.conversion.nat0.fast.appending.additivity *)
  *)
 (* Byte.Law.conversion.nat0.fast.appending.additivity.propagation *)
 Theorem propagation
-  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
+  : \forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
       t = (n + c)%nat0_fast ->
       (append.nat0.fast t x = append.nat0.fast n x + c * modulus)%nat0_fast.
 Proof.
@@ -1879,7 +1879,7 @@ Module reduction. (* Byte.Law.conversion.nat0.fast.reduction *)
 
 (* Byte.Law.conversion.nat0.fast.reduction.propagation *)
 Theorem propagation
-  : forall (n : Nat0.Fast) (k : Nat.Fast),
+  : \forall (n : Nat0.Fast) (k : Nat.Fast),
       (append.nat0.fast ((\pi_2 (split.nat0.fast n)) %. k) (\pi_1 (split.nat0.fast n))
         = n %. (k * modulus)%nat_fast)%nat0_fast.
 Proof.
@@ -1902,7 +1902,7 @@ Module doubling. (* Byte.Law.conversion.nat0.fast.doubling *)
  *)
 (* Byte.Law.conversion.nat0.fast.doubling.propagation *)
 Theorem propagation
-  : forall (n : Nat0.Fast) (x : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
+  : \forall (n : Nat0.Fast) (x : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
       t = (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n %. k)%nat0_fast ->
       append.nat0.fast t (append.bit c x)
       = (Nat0.Fast.append.bit (Bit.convert.into.bool c) (append.nat0.fast n x)
@@ -1925,7 +1925,7 @@ Module halving. (* Byte.Law.conversion.nat0.fast.halving *)
  *)
 (* Byte.Law.conversion.nat0.fast.halving.propagation *)
 Theorem propagation
-  : forall (n : Nat0.Fast) (y : Byte) (x : Byte) (t : Nat0.Fast),
+  : \forall (n : Nat0.Fast) (y : Byte) (x : Byte) (t : Nat0.Fast),
       t = Nat0.Fast.halve (append.nat0.fast n y) ->
       append.nat0.fast t (prepend.bit (bit.lowest y) x)
       = Nat0.Fast.halve (append.nat0.fast (append.nat0.fast n y) x).
@@ -1953,7 +1953,7 @@ Module equality. (* Byte.Law.equality *)
 
 (* Byte.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : Byte) (y : Byte), equal_to x y = true \Biconditional x = y.
+  : \forall (x : Byte) (y : Byte), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   divide et impera.
@@ -2014,7 +2014,7 @@ Instance Byte_comparable
 
 Instance Byte_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Byte. (* Byte *)
 

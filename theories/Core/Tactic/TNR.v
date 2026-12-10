@@ -21,7 +21,7 @@ From Ltac2 Require Constr Control List Message Std.
  *
  * [\neg \neg A |- A] in general is classical: [\neg \neg A] says only that [A] cannot
  * fail, and gives no proof of [A] to return. [tnr] removes two negations only
- * when a third remains beneath them, [\neg A] being a function into [Falsum]
+ * when a third remains beneath them, [\neg A] being a function into [\Falsum]
  * that [\neg \neg \neg A] suffices to build. On any other shape it is a type error.
  *
  * Shaped like [dni]: a term when bare, a tactic with [|- <p>].

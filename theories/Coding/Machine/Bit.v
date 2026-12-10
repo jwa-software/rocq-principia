@@ -34,7 +34,7 @@ Module Bit. (* Bit *)
  * branch, so a branch on a bit goes through [convert.into.bool].
  *)
 (* Bit.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Zero : T
   | One  : T.
 
@@ -270,8 +270,8 @@ Module hash. (* Bit.hash *)
 
 (* [b] read into a hasher as one bit: [Zero] as [false], [One] as [true]. *)
 (* Bit.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Bit -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (b : Bit) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Bit -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Bit) (s : S) .
   match b with
   | Zero => Hasher.absorb false s
   | One  => Hasher.absorb true s
@@ -310,7 +310,7 @@ Qed.
 Module not. (* Bit.Law.not *)
 
 (* Bit.Law.not.involution *)
-Theorem involution : forall (b : Bit), \bnot \bnot b = b.
+Theorem involution : \forall (b : Bit), \bnot \bnot b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -322,7 +322,7 @@ Module and. (* Bit.Law.and *)
 
 (* Bit.Law.and.associativity *)
 Theorem associativity
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
+  : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \band b2) \band b3 = b1 \band (b2 \band b3).
 Proof.
   intros b1 b2 b3.
@@ -334,7 +334,7 @@ Qed.
 
 (* Bit.Law.and.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bit) (b2 : Bit), b1 \band b2 = b2 \band b1.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \band b2 = b2 \band b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -344,7 +344,7 @@ Qed.
 
 (* Bit.Law.and.identity *)
 Theorem identity
-  : forall (b : Bit), (One \band b = b) \Conjunction (b \band One = b).
+  : \forall (b : Bit), (One \band b = b) \Conjunction (b \band One = b).
 Proof.
   intros b.
   divide et impera.
@@ -354,7 +354,7 @@ Proof.
 Qed.
 
 (* Bit.Law.and.idempotence *)
-Theorem idempotence : forall (b : Bit), b \band b = b.
+Theorem idempotence : \forall (b : Bit), b \band b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -368,7 +368,7 @@ Module over. (* Bit.Law.and.left.distributivity.over *)
 
 (* Bit.Law.and.left.distributivity.over.xor *)
 Theorem xor
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
+  : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       b1 \band (b2 \bxor b3) = (b1 \band b2) \bxor (b1 \band b3).
 Proof.
   intros b1 b2 b3.
@@ -392,7 +392,7 @@ Module over. (* Bit.Law.and.right.distributivity.over *)
 
 (* Bit.Law.and.right.distributivity.over.xor *)
 Theorem xor
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
+  : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b2 \bxor b3) \band b1 = (b2 \band b1) \bxor (b3 \band b1).
 Proof.
   intros b1 b2 b3.
@@ -414,7 +414,7 @@ Module over. (* Bit.Law.and.distributivity.over *)
 
 (* Bit.Law.and.distributivity.over.xor *)
 Theorem xor
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
+  : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \band (b2 \bxor b3) = (b1 \band b2) \bxor (b1 \band b3))
     \Conjunction ((b2 \bxor b3) \band b1 = (b2 \band b1) \bxor (b3 \band b1)).
 Proof.
@@ -434,7 +434,7 @@ Module or. (* Bit.Law.or *)
 
 (* Bit.Law.or.associativity *)
 Theorem associativity
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
+  : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \bor b2) \bor b3 = b1 \bor (b2 \bor b3).
 Proof.
   intros b1 b2 b3.
@@ -446,7 +446,7 @@ Qed.
 
 (* Bit.Law.or.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bit) (b2 : Bit), b1 \bor b2 = b2 \bor b1.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bor b2 = b2 \bor b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -456,7 +456,7 @@ Qed.
 
 (* Bit.Law.or.identity *)
 Theorem identity
-  : forall (b : Bit), (Zero \bor b = b) \Conjunction (b \bor Zero = b).
+  : \forall (b : Bit), (Zero \bor b = b) \Conjunction (b \bor Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -466,7 +466,7 @@ Proof.
 Qed.
 
 (* Bit.Law.or.idempotence *)
-Theorem idempotence : forall (b : Bit), b \bor b = b.
+Theorem idempotence : \forall (b : Bit), b \bor b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -478,7 +478,7 @@ Module xor. (* Bit.Law.xor *)
 
 (* Bit.Law.xor.associativity *)
 Theorem associativity
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
+  : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \bxor b2) \bxor b3 = b1 \bxor (b2 \bxor b3).
 Proof.
   intros b1 b2 b3.
@@ -490,7 +490,7 @@ Qed.
 
 (* Bit.Law.xor.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bit) (b2 : Bit), b1 \bxor b2 = b2 \bxor b1.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bxor b2 = b2 \bxor b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -500,7 +500,7 @@ Qed.
 
 (* Bit.Law.xor.identity *)
 Theorem identity
-  : forall (b : Bit), (Zero \bxor b = b) \Conjunction (b \bxor Zero = b).
+  : \forall (b : Bit), (Zero \bxor b = b) \Conjunction (b \bxor Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -510,7 +510,7 @@ Proof.
 Qed.
 
 (* Bit.Law.xor.irreflexivity *)
-Theorem irreflexivity : forall (b : Bit), b \bxor b = Zero.
+Theorem irreflexivity : \forall (b : Bit), b \bxor b = Zero.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -518,7 +518,7 @@ Qed.
 
 (* Bit.Law.xor.inverse *)
 Theorem inverse
-  : forall (b : Bit), (b \bxor b = Zero) \Conjunction (b \bxor b = Zero).
+  : \forall (b : Bit), (b \bxor b = Zero) \Conjunction (b \bxor b = Zero).
 Proof.
   intros b.
   divide et impera; ipso (xor.irreflexivity b).
@@ -531,7 +531,7 @@ Module nand. (* Bit.Law.nand *)
 (* [bnand] is [band] followed by [bnot]. *)
 (* Bit.Law.nand.specification *)
 Theorem specification
-  : forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \bnot (b1 \band b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \bnot (b1 \band b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -544,7 +544,7 @@ Module nor. (* Bit.Law.nor *)
 (* [bnor] is [bor] followed by [bnot]. *)
 (* Bit.Law.nor.specification *)
 Theorem specification
-  : forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \bnot (b1 \bor b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \bnot (b1 \bor b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -557,7 +557,7 @@ Module xnor. (* Bit.Law.xnor *)
 (* [bxnor] is [bxor] followed by [bnot]. *)
 (* Bit.Law.xnor.specification *)
 Theorem specification
-  : forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \bnot (b1 \bxor b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \bnot (b1 \bxor b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -570,7 +570,7 @@ Module implies. (* Bit.Law.implies *)
 (* [bimplies] is [bor] with its left side negated. *)
 (* Bit.Law.implies.specification *)
 Theorem specification
-  : forall (b1 : Bit) (b2 : Bit), b1 \bimplies b2 = \bnot b1 \bor b2.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bimplies b2 = \bnot b1 \bor b2.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -583,7 +583,7 @@ Module nimplies. (* Bit.Law.nimplies *)
 (* [bnimplies] is [bimplies] followed by [bnot]. *)
 (* Bit.Law.nimplies.specification *)
 Theorem specification
-  : forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \bnot (b1 \bimplies b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \bnot (b1 \bimplies b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -595,7 +595,7 @@ Module conversion. (* Bit.Law.conversion *)
 
 (* Bit.Law.conversion.retraction *)
 Theorem retraction
-  : forall (b : Bool), convert.into.bool (convert.from.bool b) = b.
+  : \forall (b : Bool), convert.into.bool (convert.from.bool b) = b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -603,7 +603,7 @@ Qed.
 
 (* Bit.Law.conversion.section *)
 Theorem section
-  : forall (b : Bit), convert.from.bool (convert.into.bool b) = b.
+  : \forall (b : Bit), convert.from.bool (convert.into.bool b) = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -618,7 +618,7 @@ Module binary. (* Bit.Law.conversion.binary *)
 
 (* Bit.Law.conversion.binary.injectivity *)
 Theorem injectivity
-  : forall {a : Bit} {b : Bit}, convert.into.nat0.fast a = convert.into.nat0.fast b -> a = b.
+  : \forall {a : Bit} {b : Bit}, convert.into.nat0.fast a = convert.into.nat0.fast b -> a = b.
 Proof.
   intros a b e.
   match &a with | Zero | One end;
@@ -632,7 +632,7 @@ Qed.
 
 (* Bit.Law.conversion.binary.carry *)
 Theorem carry
-  : forall (carry : Bit) (a : Bit) (b : Bit),
+  : \forall (carry : Bit) (a : Bit) (b : Bit),
       (convert.into.nat0.fast carry + convert.into.nat0.fast a + convert.into.nat0.fast b
         = 10 * convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
           + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
@@ -654,7 +654,7 @@ Module carry. (* Bit.Law.conversion.binary.carry *)
  *)
 (* Bit.Law.conversion.binary.carry.propagation *)
 Theorem propagation
-  : forall (carry : Bit) (a : Bit) (b : Bit)
+  : \forall (carry : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
       (convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b)) + x + y
@@ -668,7 +668,7 @@ Proof.
     quod idem est.
   }
   lemma arithmetic
-    : forall (c : Nat0) (p : Nat0) (q : Nat0) (c' : Nat0) (r : Nat0)
+    : \forall (c : Nat0) (p : Nat0) (q : Nat0) (c' : Nat0) (r : Nat0)
         (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
         (c + p + q = 2 * c' + r)%n0 ->
         (c' + x + y = m * o + s)%n0 ->
@@ -703,7 +703,7 @@ Qed.
  *)
 (* Bit.Law.conversion.binary.carry.conservation *)
 Theorem conservation
-  : forall (carry : Bit) (a : Bit) (b : Bit),
+  : \forall (carry : Bit) (a : Bit) (b : Bit),
       band (bnot (bxor a b)) (bxor (\pi_2 (add.with'.carry carry a b)) a) = Zero ->
       (convert.into.nat0.fast a + convert.into.nat0.fast b
         = convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
@@ -729,7 +729,7 @@ End carry. (* Bit.Law.conversion.binary.carry *)
 
 (* Bit.Law.conversion.binary.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (a : Bit) (b : Bit),
+  : \forall (borrow : Bit) (a : Bit) (b : Bit),
       (convert.into.nat0.fast a + 10 * convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b))
         = convert.into.nat0.fast b + convert.into.nat0.fast borrow
           + convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b)))%nat0_fast.
@@ -751,7 +751,7 @@ Module borrow. (* Bit.Law.conversion.binary.borrow *)
  *)
 (* Bit.Law.conversion.binary.borrow.propagation *)
 Theorem propagation
-  : forall (borrow : Bit) (a : Bit) (b : Bit)
+  : \forall (borrow : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
       (x + m * o
@@ -766,7 +766,7 @@ Proof.
     quod idem est.
   }
   lemma arithmetic
-    : forall (p : Nat0) (q : Nat0) (w : Nat0) (v : Nat0) (r : Nat0)
+    : \forall (p : Nat0) (q : Nat0) (w : Nat0) (v : Nat0) (r : Nat0)
         (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
         (p + 2 * v = q + w + r)%n0 ->
         (x + m * o = y + v + s)%n0 ->
@@ -803,7 +803,7 @@ Qed.
 End borrow. (* Bit.Law.conversion.binary.borrow *)
 
 (* Bit.Law.conversion.binary.boundedness *)
-Theorem boundedness : forall (b : Bit), (convert.into.nat0.fast b < 10)%nat0_fast.
+Theorem boundedness : \forall (b : Bit), (convert.into.nat0.fast b < 10)%nat0_fast.
 Proof.
   intros b.
   simpl Nat0.Fast.LessThan in |- *.
@@ -821,7 +821,7 @@ Module boundedness. (* Bit.Law.conversion.binary.boundedness *)
  *)
 (* Bit.Law.conversion.binary.boundedness.propagation *)
 Theorem propagation
-  : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
+  : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (h < m -> 10 * h + convert.into.nat0.fast b < 10 * m)%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
@@ -829,7 +829,7 @@ Proof.
     quod idem est.
   }
   lemma arithmetic
-    : forall (g : Nat0) (n : Nat0) (c : Bit),
+    : \forall (g : Nat0) (n : Nat0) (c : Bit),
         (g < n -> 2 * g + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c) < 2 * n)%n0.
   {
     intros g n c f.
@@ -868,7 +868,7 @@ Module lower. (* Bit.Law.conversion.binary.boundedness.lower *)
 (* A bit appended below a number at least [m] gives one at least [10 * m]. *)
 (* Bit.Law.conversion.binary.boundedness.lower.propagation *)
 Theorem propagation
-  : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
+  : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (m <= h -> 10 * m <= 10 * h + convert.into.nat0.fast b)%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
@@ -913,7 +913,7 @@ End boundedness. (* Bit.Law.conversion.binary.boundedness *)
 (* [Nat0.Fast.halve] drops the bit appended last. *)
 (* Bit.Law.conversion.binary.halving *)
 Theorem halving
-  : forall (h : Nat0.Fast) (b : Bit),
+  : \forall (h : Nat0.Fast) (b : Bit),
       Nat0.Fast.halve (10 * h + convert.into.nat0.fast b)%nat0_fast = h.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
@@ -951,7 +951,7 @@ Module halving. (* Bit.Law.conversion.binary.halving *)
 
 (* Bit.Law.conversion.binary.halving.injectivity *)
 Theorem injectivity
-  : forall {h : Nat0.Fast} {k : Nat0.Fast} {a : Bit} {b : Bit},
+  : \forall {h : Nat0.Fast} {k : Nat0.Fast} {a : Bit} {b : Bit},
       (10 * h + convert.into.nat0.fast a = 10 * k + convert.into.nat0.fast b)%nat0_fast ->
       h = k \Conjunction a = b.
 Proof.
@@ -980,7 +980,7 @@ Module appending. (* Bit.Law.conversion.binary.appending *)
  *)
 (* Bit.Law.conversion.binary.appending.propagation *)
 Theorem propagation
-  : forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (a : Bit),
+  : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (a : Bit),
       v = (c * p + t)%nat0_fast ->
       (10 * v + convert.into.nat0.fast a = c * (10 * p) + (10 * t + convert.into.nat0.fast a))%nat0_fast.
 Proof.
@@ -1010,7 +1010,7 @@ Module equality. (* Bit.Law.equality *)
 
 (* Bit.Law.equality.reflection *)
 Theorem reflection
-  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true \Biconditional b1 = b2.
+  : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1023,7 +1023,7 @@ Qed.
 (* Two bits [equal_to] finds different are a bit and its [bnot]. *)
 (* Bit.Law.equality.refutation *)
 Theorem refutation
-  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \bnot b1.
+  : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \bnot b1.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1044,7 +1044,7 @@ Instance Bit_comparable
 
 Instance Bit_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Bit. (* Bit *)
 

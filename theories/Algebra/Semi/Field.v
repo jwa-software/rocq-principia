@@ -17,15 +17,15 @@ Module Field. (* Semi.Field *)
  * is the instance's to choose, and no law speaks of it.
  *)
 (* Semi.Field.T *)
-Class T {A : Type}
+Class T {A : \Universe}
         (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A) (inverse : A -> A)
-        : Prop :=
+        : \Prop :=
   { semi_ring
     :: Semi.Ring add zero mul one
   ; commutativity
     :: Commutative mul
   ; inversion
-    : forall (x : A), \neg (x = zero) -> mul x (inverse x) = one
+    : \forall (x : A), \neg (x = zero) -> mul x (inverse x) = one
   ; nontriviality
     : \neg (zero = one) }.
 
@@ -38,7 +38,7 @@ Module inversion. (* Semi.Field.Law.inversion *)
 (* The inverse is also an inverse from the left. *)
 (* Semi.Field.Law.inversion.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {F : Field add zero mul one inverse} (x : A),
       \neg (x = zero) -> mul (inverse x) x = one.
 Proof.
@@ -55,10 +55,10 @@ End inversion. (* Semi.Field.Law.inversion *)
  *)
 (* Semi.Field.Law.integrality *)
 Theorem integrality
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {F : Field add zero mul one inverse},
-      (forall (x : A), x = zero \Disjunction \neg (x = zero))
-      -> forall (x : A) (y : A), mul x y = zero -> x = zero \Disjunction y = zero.
+      (\forall (x : A), x = zero \Disjunction \neg (x = zero))
+      -> \forall (x : A) (y : A), mul x y = zero -> x = zero \Disjunction y = zero.
 Proof.
   intros A add zero mul one inverse F decision x y h.
   match (&decision &x) with | z | n end.

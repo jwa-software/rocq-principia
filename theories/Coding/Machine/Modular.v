@@ -20,7 +20,7 @@ From Principia Require Import Types.Typeclass.Ordered.
 Module Type Width. (* Modular.Width *)
 
 (* Modular.Width.T *)
-Parameter Inline T : Type.
+Parameter Inline T : \Universe.
 (* Modular.Width.Zero *)
 Parameter Inline Zero : T.
 (* Modular.Width.One *)
@@ -64,27 +64,27 @@ Parameter one
   : convert.into.nat0.fast One = 1%nat0_fast.
 (* Modular.Width.Law.conversion.boundedness *)
 Parameter boundedness
-  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 (* Modular.Width.Law.conversion.injectivity *)
 Parameter injectivity
-  : forall {x : T} {y : T}, convert.into.nat0.fast x = convert.into.nat0.fast y -> x = y.
+  : \forall {x : T} {y : T}, convert.into.nat0.fast x = convert.into.nat0.fast y -> x = y.
 (* Modular.Width.Law.conversion.addition *)
 Parameter addition
-  : forall (x : T) (y : T),
+  : \forall (x : T) (y : T),
       (convert.into.nat0.fast (add x y)
         = (convert.into.nat0.fast x + convert.into.nat0.fast y) %. modulus)%nat0_fast.
 (* Modular.Width.Law.conversion.subtraction *)
 Parameter subtraction
-  : forall (x : T) (y : T),
+  : \forall (x : T) (y : T),
       ((convert.into.nat0.fast (sub x y) + convert.into.nat0.fast y) %. modulus
         = convert.into.nat0.fast x)%nat0_fast.
 (* Modular.Width.Law.conversion.negation *)
 Parameter negation
-  : forall (x : T),
+  : \forall (x : T),
       ((convert.into.nat0.fast (negate x) + convert.into.nat0.fast x) %. modulus = 0)%nat0_fast.
 (* Modular.Width.Law.conversion.multiplication *)
 Parameter multiplication
-  : forall (x : T) (y : T),
+  : \forall (x : T) (y : T),
       (convert.into.nat0.fast (mul x y)
         = (convert.into.nat0.fast x * convert.into.nat0.fast y) %. modulus)%nat0_fast.
 
@@ -101,7 +101,7 @@ Module remainder. (* Modular.Law.remainder *)
 (* A number below [d] is its own remainder by [d]. *)
 (* Modular.Law.remainder.identity *)
 Theorem identity
-  : forall (n : Nat0.Fast) (d : Nat.Fast),
+  : \forall (n : Nat0.Fast) (d : Nat.Fast),
       (n < Nat0.Fast.Positive d)%nat0_fast -> (n %. d)%nat0_fast = n.
 Proof.
   intros n d h.
@@ -114,7 +114,7 @@ End remainder. (* Modular.Law.remainder *)
 Module divisor. (* Modular.Law.divisor *)
 
 (* Modular.Law.divisor.positivity *)
-Theorem positivity : forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast.
+Theorem positivity : \forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
   simpl Nat0.Fast.LessThan in |- *.
@@ -131,7 +131,7 @@ Module sum. (* Modular.Law.sum *)
  *)
 (* Modular.Law.sum.wrapping *)
 Theorem wrapping
-  : forall (s : Nat0.Fast) (d : Nat.Fast),
+  : \forall (s : Nat0.Fast) (d : Nat.Fast),
       (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
       s
       = (Bit.convert.into.nat0.fast
@@ -145,7 +145,7 @@ Theorem wrapping
 Proof.
   intros s d h.
   lemma unary
-    : forall (n : Nat0) (k : Nat),
+    : \forall (n : Nat0) (k : Nat),
         (n < Nat0.Positive k + Nat0.Positive k)%n0 ->
         \neg (n < Nat0.Positive k)%n0 ->
         (n = Nat0.Positive k + (n %. k))%n0.
@@ -215,7 +215,7 @@ Module difference. (* Modular.Law.difference *)
  *)
 (* Modular.Law.difference.wrapping *)
 Theorem wrapping
-  : forall (x : Nat0.Fast) (t : Nat0.Fast) (d : Nat.Fast),
+  : \forall (x : Nat0.Fast) (t : Nat0.Fast) (d : Nat.Fast),
       (x < Nat0.Fast.Positive d)%nat0_fast ->
       (t <= Nat0.Fast.Positive d)%nat0_fast ->
       (x
@@ -230,7 +230,7 @@ Theorem wrapping
 Proof.
   intros x t d small bound.
   lemma reach
-    : forall (a : Nat0) (b : Nat0) (k : Nat),
+    : \forall (a : Nat0) (b : Nat0) (k : Nat),
         (b <= Nat0.Positive k)%n0 -> (b <= a + Nat0.Positive k)%n0.
   {
     intros a b k le.
@@ -239,7 +239,7 @@ Proof.
         (Nat0.Law.addition.right.order.extensivity &a (Nat0.Positive &k))).
   }
   lemma lent
-    : forall (a : Nat0) (b : Nat0) (k : Nat),
+    : \forall (a : Nat0) (b : Nat0) (k : Nat),
         (b <= Nat0.Positive k)%n0 ->
         (a < b)%n0 ->
         (a + Nat0.Positive k
@@ -265,7 +265,7 @@ Proof.
     ipso &split.
   }
   lemma kept
-    : forall (a : Nat0) (b : Nat0) (k : Nat),
+    : \forall (a : Nat0) (b : Nat0) (k : Nat),
         (a < Nat0.Positive k)%n0 ->
         (b <= Nat0.Positive k)%n0 ->
         \neg (a < b)%n0 ->
@@ -367,13 +367,13 @@ Module predecessor. (* Modular.Law.predecessor *)
 (* One below a positive number is below it, and one more gives it back. *)
 (* Modular.Law.predecessor.specification *)
 Theorem specification
-  : forall (d : Nat.Fast),
+  : \forall (d : Nat.Fast),
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
       \Conjunction Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
   lemma unary
-    : forall (k : Nat),
+    : \forall (k : Nat),
         (Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One) < Nat0.Positive k
         \Conjunction Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
                       + Nat0.Positive Nat.One
@@ -433,7 +433,7 @@ Module addition. (* Modular.Law.arithmetic.addition *)
 
 (* Modular.Law.arithmetic.addition.associativity *)
 Theorem associativity
-  : forall (x : W.T) (y : W.T) (z : W.T), (x + y) + z = x + (y + z).
+  : \forall (x : W.T) (y : W.T) (z : W.T), (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
   lemma facto : W.convert.into.nat0.fast ((&x + &y) + &z) = W.convert.into.nat0.fast (&x + (&y + &z)).
@@ -460,7 +460,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.addition.commutativity *)
-Theorem commutativity : forall (x : W.T) (y : W.T), x + y = y + x.
+Theorem commutativity : \forall (x : W.T) (y : W.T), x + y = y + x.
 Proof.
   intros x y.
   lemma facto : W.convert.into.nat0.fast (&x + &y) = W.convert.into.nat0.fast (&y + &x).
@@ -476,7 +476,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.addition.identity *)
-Theorem identity : forall (x : W.T), (W.Zero + x = x) \Conjunction (x + W.Zero = x).
+Theorem identity : \forall (x : W.T), (W.Zero + x = x) \Conjunction (x + W.Zero = x).
 Proof.
   intros x.
   lemma left : W.Zero + &x = &x.
@@ -501,7 +501,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.addition.inverse *)
-Theorem inverse : forall (x : W.T), (- x + x = W.Zero) \Conjunction (x + - x = W.Zero).
+Theorem inverse : \forall (x : W.T), (- x + x = W.Zero) \Conjunction (x + - x = W.Zero).
 Proof.
   intros x.
   lemma left : - &x + &x = W.Zero.
@@ -529,7 +529,7 @@ Module inversion. (* Modular.Law.arithmetic.addition.inversion *)
  * modulo [W.modulus], as the other laws are.
  *)
 (* Modular.Law.arithmetic.addition.inversion.subtraction *)
-Theorem subtraction : forall (x : W.T) (y : W.T), (x - y) + y = x.
+Theorem subtraction : \forall (x : W.T) (y : W.T), (x - y) + y = x.
 Proof.
   intros x y.
   lemma facto : W.convert.into.nat0.fast ((&x - &y) + &y) = W.convert.into.nat0.fast &x.
@@ -548,7 +548,7 @@ Module subtraction. (* Modular.Law.arithmetic.subtraction *)
 
 (* Adding [- y] to both sides of [addition.inversion.subtraction]. *)
 (* Modular.Law.arithmetic.subtraction.specification *)
-Theorem specification : forall (x : W.T) (y : W.T), x - y = x + (- y).
+Theorem specification : \forall (x : W.T) (y : W.T), x - y = x + (- y).
 Proof.
   intros x y.
   let proof shifted
@@ -563,7 +563,7 @@ Qed.
 Module inversion. (* Modular.Law.arithmetic.subtraction.inversion *)
 
 (* Modular.Law.arithmetic.subtraction.inversion.addition *)
-Theorem addition : forall (x : W.T) (y : W.T), (x + y) - y = x.
+Theorem addition : \forall (x : W.T) (y : W.T), (x + y) - y = x.
 Proof.
   intros x y.
   match (addition.inverse &y) with | _ r end.
@@ -582,7 +582,7 @@ End inversion. (* Modular.Law.arithmetic.subtraction.inversion *)
 Module right. (* Modular.Law.arithmetic.subtraction.right *)
 
 (* Modular.Law.arithmetic.subtraction.right.identity *)
-Theorem identity : forall (x : W.T), x - W.Zero = x.
+Theorem identity : \forall (x : W.T), x - W.Zero = x.
 Proof.
   intros x.
   match (addition.identity (&x - W.Zero)) with | _ i end.
@@ -598,7 +598,7 @@ Module multiplication. (* Modular.Law.arithmetic.multiplication *)
 
 (* Modular.Law.arithmetic.multiplication.associativity *)
 Theorem associativity
-  : forall (x : W.T) (y : W.T) (z : W.T), (x * y) * z = x * (y * z).
+  : \forall (x : W.T) (y : W.T) (z : W.T), (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
   lemma facto : W.convert.into.nat0.fast ((&x * &y) * &z) = W.convert.into.nat0.fast (&x * (&y * &z)).
@@ -625,7 +625,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.multiplication.commutativity *)
-Theorem commutativity : forall (x : W.T) (y : W.T), x * y = y * x.
+Theorem commutativity : \forall (x : W.T) (y : W.T), x * y = y * x.
 Proof.
   intros x y.
   lemma facto : W.convert.into.nat0.fast (&x * &y) = W.convert.into.nat0.fast (&y * &x).
@@ -641,7 +641,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.multiplication.identity *)
-Theorem identity : forall (x : W.T), (W.One * x = x) \Conjunction (x * W.One = x).
+Theorem identity : \forall (x : W.T), (W.One * x = x) \Conjunction (x * W.One = x).
 Proof.
   intros x.
   lemma left : W.One * &x = &x.
@@ -666,7 +666,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.multiplication.annihilativity *)
-Theorem annihilativity : forall (x : W.T), (W.Zero * x = W.Zero) \Conjunction (x * W.Zero = W.Zero).
+Theorem annihilativity : \forall (x : W.T), (W.Zero * x = W.Zero) \Conjunction (x * W.Zero = W.Zero).
 Proof.
   intros x.
   lemma right : &x * W.Zero = W.Zero.
@@ -700,7 +700,7 @@ Module over. (* Modular.Law.arithmetic.multiplication.left.distributivity.over *
 
 (* Modular.Law.arithmetic.multiplication.left.distributivity.over.addition *)
 Theorem addition
-  : forall (x : W.T) (y : W.T) (z : W.T), x * (y + z) = (x * y) + (x * z).
+  : \forall (x : W.T) (y : W.T) (z : W.T), x * (y + z) = (x * y) + (x * z).
 Proof.
   intros x y z.
   lemma facto : W.convert.into.nat0.fast (&x * (&y + &z)) = W.convert.into.nat0.fast ((&x * &y) + (&x * &z)).
@@ -737,7 +737,7 @@ End distributivity. (* Modular.Law.arithmetic.multiplication.left.distributivity
  * the inverse of [x * y].
  *)
 (* Modular.Law.arithmetic.multiplication.left.negation *)
-Theorem negation : forall (x : W.T) (y : W.T), (- x) * y = - (x * y).
+Theorem negation : \forall (x : W.T) (y : W.T), (- x) * y = - (x * y).
 Proof.
   intros x y.
   lemma sum : (- &x) * &y + &x * &y = W.Zero.
@@ -771,7 +771,7 @@ Module over. (* Modular.Law.arithmetic.multiplication.right.distributivity.over 
 
 (* Modular.Law.arithmetic.multiplication.right.distributivity.over.addition *)
 Theorem addition
-  : forall (x : W.T) (y : W.T) (z : W.T), (y + z) * x = (y * x) + (z * x).
+  : \forall (x : W.T) (y : W.T) (z : W.T), (y + z) * x = (y * x) + (z * x).
 Proof.
   intros x y z.
   leibniz
@@ -787,7 +787,7 @@ End over. (* Modular.Law.arithmetic.multiplication.right.distributivity.over *)
 End distributivity. (* Modular.Law.arithmetic.multiplication.right.distributivity *)
 
 (* Modular.Law.arithmetic.multiplication.right.negation *)
-Theorem negation : forall (x : W.T) (y : W.T), x * (- y) = - (x * y).
+Theorem negation : \forall (x : W.T) (y : W.T), x * (- y) = - (x * y).
 Proof.
   intros x y.
   leibniz
@@ -806,7 +806,7 @@ Module over. (* Modular.Law.arithmetic.multiplication.distributivity.over *)
 
 (* Modular.Law.arithmetic.multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (x : W.T) (y : W.T) (z : W.T),
+  : \forall (x : W.T) (y : W.T) (z : W.T),
       (x * (y + z) = (x * y) + (x * z)) \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.

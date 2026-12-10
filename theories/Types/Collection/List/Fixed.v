@@ -47,13 +47,13 @@ Module Plus. (* List.Fixed.Plus *)
 (* A list of exactly [k] elements of [A], [k] a [Nat] and so at least one:
  * [k] nested [Product]s of [A] ending in [Unit], the values a heterogeneous
  * list of [k] places of type [A] has. It is computed from [k] itself rather
- * than from a [List Type], which would put [A] a universe below [List]'s own
+ * than from a [List \Universe], which would put [A] a universe below [List]'s own
  * operations and leave no room for the instances of [Fixed]. The name is
  * that of [List.Plus]: one element or more.
  *)
 (* List.Fixed.Plus.T *)
-(* [Nat -> Type -> Type] *)
-Fixpoint T (k : Nat) (A : Type) : Type :=
+(* [Nat -> \Universe -> \Universe] *)
+Fixpoint T (k : Nat) (A : \Universe) : \Universe :=
   match k with
   | Nat.One          => Product A Unit
   | Nat.Successor k' => Product A (T k' A)
@@ -62,8 +62,8 @@ Fixpoint T (k : Nat) (A : Type) : Type :=
 Abbreviation Plus := T.
 
 (* List.Fixed.Plus.map *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> forall {k : Nat}, Plus k A -> Plus k B] *)
-Fixpoint map {A : Type} {B : Type} (f : A -> B) {k : Nat} : Plus k A -> Plus k B :=
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> \forall {k : Nat}, Plus k A -> Plus k B] *)
+Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) {k : Nat} : Plus k A -> Plus k B :=
   match k return Plus k A -> Plus k B with
   | Nat.One          =>
       fun (x : Product A Unit) .
@@ -82,8 +82,8 @@ Module convert. (* List.Fixed.Plus.convert *)
 Module into. (* List.Fixed.Plus.convert.into *)
 
 (* List.Fixed.Plus.convert.into.list *)
-(* [forall {A : Type} {k : Nat}, Plus k A -> List A] *)
-Fixpoint list {A : Type} {k : Nat} : Plus k A -> List A :=
+(* [\forall {A : \Universe} {k : Nat}, Plus k A -> List A] *)
+Fixpoint list {A : \Universe} {k : Nat} : Plus k A -> List A :=
   match k return Plus k A -> List A with
   | Nat.One          =>
       fun (x : Product A Unit) .
@@ -103,8 +103,8 @@ Module from. (* List.Fixed.Plus.convert.from *)
 
 (* The length is given, since a list of any other length has no answer. *)
 (* List.Fixed.Plus.convert.from.list *)
-(* [forall {A : Type} (k : Nat), List A -> Option (Plus k A)] *)
-Fixpoint list {A : Type} (k : Nat) (l : List A) : Option (Plus k A) :=
+(* [\forall {A : \Universe} (k : Nat), List A -> Option (Plus k A)] *)
+Fixpoint list {A : \Universe} (k : Nat) (l : List A) : Option (Plus k A) :=
   match k return Option (Plus k A) with
   | Nat.One          =>
       match l with
@@ -124,8 +124,8 @@ End convert. (* List.Fixed.Plus.convert *)
 
 (* A list of a fixed length walks as the list it converts into. *)
 Instance List_Fixed_Plus_iterable
-  : forall {k : Nat} {A : Type}, Iterable (Plus k A) A :=
-  fun (k : Nat) (A : Type) .
+  : \forall {k : Nat} {A : \Universe}, Iterable (Plus k A) A :=
+  fun (k : Nat) (A : \Universe) .
     ({| Iterable.State := List A
       ; Iterable.seed := fun (x : Plus k A) . convert.into.list x
       ; Iterable.iterator :=
@@ -139,7 +139,7 @@ Module list. (* List.Fixed.Plus.Law.conversion.list *)
 
 (* List.Fixed.Plus.Law.conversion.list.retraction *)
 Theorem retraction
-  : forall {A : Type} {k : Nat} (x : Plus k A), convert.from.list k (convert.into.list x) = Some x.
+  : \forall {A : \Universe} {k : Nat} (x : Plus k A), convert.from.list k (convert.into.list x) = Some x.
 Proof.
   intros A k.
   match k with | | k' by IH end per Nat.induction.
@@ -160,7 +160,7 @@ Qed.
 
 (* List.Fixed.Plus.Law.conversion.list.length *)
 Theorem length
-  : forall {A : Type} {k : Nat} (x : Plus k A),
+  : \forall {A : \Universe} {k : Nat} (x : Plus k A),
       \cardinality (convert.into.list x) = Nat.Fast.convert.from.nat k.
 Proof.
   intros A k.
@@ -178,7 +178,7 @@ Qed.
 
 (* List.Fixed.Plus.Law.conversion.list.naturality *)
 Theorem naturality
-  : forall {A : Type} {B : Type} (f : A -> B) {k : Nat} (x : Plus k A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) {k : Nat} (x : Plus k A),
       convert.into.list (map f x) = \map f (convert.into.list x).
 Proof.
   intros A B f k.
@@ -201,7 +201,7 @@ Module iteration. (* List.Fixed.Plus.Law.iteration *)
 
 (* List.Fixed.Plus.Law.iteration.specification *)
 Theorem specification
-  : forall {k : Nat} {A : Type} (x : Plus k A),
+  : \forall {k : Nat} {A : \Universe} (x : Plus k A),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros k A x.
@@ -220,8 +220,8 @@ Abbreviation Plus := Plus.T.
  * [Plus].
  *)
 (* List.Fixed.T *)
-(* [Nat0 -> Type -> Type] *)
-Definition T := fun (n : Nat0) (A : Type) .
+(* [Nat0 -> \Universe -> \Universe] *)
+Definition T := fun (n : Nat0) (A : \Universe) .
   match n with
   | Nat0.Zero       => Unit
   | Nat0.Positive k => Plus k A
@@ -230,10 +230,10 @@ Definition T := fun (n : Nat0) (A : Type) .
 Abbreviation Fixed := T.
 
 (* List.Fixed.map *)
-(* [forall {n : Nat0} {A : Type} {B : Type}, (A -> B) -> Fixed n A -> Fixed n B] *)
+(* [\forall {n : Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> Fixed n A -> Fixed n B] *)
 Definition map
-  : forall {n : Nat0} {A : Type} {B : Type}, (A -> B) -> Fixed n A -> Fixed n B
-  := fun {n : Nat0} {A : Type} {B : Type} (f : A -> B) .
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> Fixed n A -> Fixed n B
+  := fun {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) .
       match n return Fixed n A -> Fixed n B with
       | Nat0.Zero       => fun (x : Unit) . x
       | Nat0.Positive k => Plus.map f (k := k)
@@ -244,10 +244,10 @@ Module convert. (* List.Fixed.convert *)
 Module into. (* List.Fixed.convert.into *)
 
 (* List.Fixed.convert.into.list *)
-(* [forall {n : Nat0} {A : Type}, Fixed n A -> List A] *)
+(* [\forall {n : Nat0} {A : \Universe}, Fixed n A -> List A] *)
 Definition list
-  : forall {n : Nat0} {A : Type}, Fixed n A -> List A
-  := fun {n : Nat0} {A : Type} .
+  : \forall {n : Nat0} {A : \Universe}, Fixed n A -> List A
+  := fun {n : Nat0} {A : \Universe} .
       match n return Fixed n A -> List A with
       | Nat0.Zero       => fun (_ : Unit) . []
       | Nat0.Positive k => Plus.convert.into.list (k := k)
@@ -259,10 +259,10 @@ Module from. (* List.Fixed.convert.from *)
 
 (* The length is given, since a list of any other length has no answer. *)
 (* List.Fixed.convert.from.list *)
-(* [forall (n : Nat0) {A : Type}, List A -> Option (Fixed n A)] *)
+(* [\forall (n : Nat0) {A : \Universe}, List A -> Option (Fixed n A)] *)
 Definition list
-  : forall (n : Nat0) {A : Type}, List A -> Option (Fixed n A)
-  := fun (n : Nat0) {A : Type} (l : List A) .
+  : \forall (n : Nat0) {A : \Universe}, List A -> Option (Fixed n A)
+  := fun (n : Nat0) {A : \Universe} (l : List A) .
       match n return Option (Fixed n A) with
       | Nat0.Zero       =>
           match l with
@@ -277,13 +277,13 @@ End from. (* List.Fixed.convert.from *)
 End convert. (* List.Fixed.convert *)
 
 (* List.Fixed.get *)
-(* [forall {n : Nat0} {A : Type}, Fixed n A -> Nat0.Fast -> Option A] *)
-Definition get := fun {n : Nat0} {A : Type} (x : Fixed n A) (i : Nat0.Fast) .
+(* [\forall {n : Nat0} {A : \Universe}, Fixed n A -> Nat0.Fast -> Option A] *)
+Definition get := fun {n : Nat0} {A : \Universe} (x : Fixed n A) (i : Nat0.Fast) .
   List.nth (convert.into.list x) i.
 
 (* List.Fixed.equal_to *)
-(* [forall {n : Nat0} {A : Type}, (A -> A -> Bool) -> Fixed n A -> Fixed n A -> Bool] *)
-Definition equal_to := fun {n : Nat0} {A : Type} (tester : A -> A -> Bool) (x : Fixed n A)
+(* [\forall {n : Nat0} {A : \Universe}, (A -> A -> Bool) -> Fixed n A -> Fixed n A -> Bool] *)
+Definition equal_to := fun {n : Nat0} {A : \Universe} (tester : A -> A -> Bool) (x : Fixed n A)
                         (y : Fixed n A) .
   List.equal_to tester (convert.into.list x) (convert.into.list y).
 
@@ -291,10 +291,10 @@ Module hash. (* List.Fixed.hash *)
 
 (* [x] read into a hasher as the list of its elements. *)
 (* List.Fixed.hash.absorb *)
-(* [forall {n : Nat0} {A : Type} {S : Type} {Code : Type},
+(* [\forall {n : Nat0} {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> Fixed n A -> S -> S]
  *)
-Definition absorb := fun {n : Nat0} {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+Definition absorb := fun {n : Nat0} {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) (x : Fixed n A) (s : S) .
   List.hash.absorb absorber (convert.into.list x) s.
 
@@ -302,24 +302,24 @@ End hash. (* List.Fixed.hash *)
 
 (* [a] is an element of [x], read on the list of its elements. *)
 (* List.Fixed.Contains *)
-(* [forall {n : Nat0} {A : Type}, A -> Fixed n A -> Prop] *)
-Definition Contains := fun {n : Nat0} {A : Type} (a : A) (x : Fixed n A) .
+(* [\forall {n : Nat0} {A : \Universe}, A -> Fixed n A -> \Prop] *)
+Definition Contains := fun {n : Nat0} {A : \Universe} (a : A) (x : Fixed n A) .
   List.Contains a (convert.into.list x).
 
 Module test. (* List.Fixed.test *)
 
 (* Whether [a] is an element of [x], read on the list of its elements. *)
 (* List.Fixed.test.member *)
-(* [forall {n : Nat0} {A : Type} {C : Comparable A}, A -> Fixed n A -> Bool] *)
-Definition member := fun {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A) .
+(* [\forall {n : Nat0} {A : \Universe} {C : Comparable A}, A -> Fixed n A -> Bool] *)
+Definition member := fun {n : Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : Fixed n A) .
   List.test.member a (convert.into.list x).
 
 End test. (* List.Fixed.test *)
 
 (* A list of a fixed length walks as the list it converts into. *)
 Instance List_Fixed_iterable
-  : forall {n : Nat0} {A : Type}, Iterable (Fixed n A) A :=
-  fun (n : Nat0) (A : Type) .
+  : \forall {n : Nat0} {A : \Universe}, Iterable (Fixed n A) A :=
+  fun (n : Nat0) (A : \Universe) .
     ({| Iterable.State := List A
       ; Iterable.seed := fun (x : Fixed n A) . convert.into.list x
       ; Iterable.iterator :=
@@ -333,7 +333,7 @@ Module list. (* List.Fixed.Law.conversion.list *)
 
 (* List.Fixed.Law.conversion.list.retraction *)
 Theorem retraction
-  : forall {n : Nat0} {A : Type} (x : Fixed n A),
+  : \forall {n : Nat0} {A : \Universe} (x : Fixed n A),
       convert.from.list n (convert.into.list x) = Some x.
 Proof.
   intros n A x.
@@ -350,7 +350,7 @@ Qed.
 
 (* List.Fixed.Law.conversion.list.length *)
 Theorem length
-  : forall {n : Nat0} {A : Type} (x : Fixed n A),
+  : \forall {n : Nat0} {A : \Universe} (x : Fixed n A),
       \cardinality (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
 Proof.
   intros n A x.
@@ -361,7 +361,7 @@ Qed.
 
 (* List.Fixed.Law.conversion.list.injectivity *)
 Theorem injectivity
-  : forall {n : Nat0} {A : Type} (x : Fixed n A) (y : Fixed n A),
+  : \forall {n : Nat0} {A : \Universe} (x : Fixed n A) (y : Fixed n A),
       convert.into.list x = convert.into.list y -> x = y.
 Proof.
   intros n A x y e.
@@ -374,7 +374,7 @@ Qed.
 
 (* List.Fixed.Law.conversion.list.naturality *)
 Theorem naturality
-  : forall {n : Nat0} {A : Type} {B : Type} (f : A -> B) (x : Fixed n A),
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : Fixed n A),
       convert.into.list (map f x) = \map f (convert.into.list x).
 Proof.
   intros n A B f x.
@@ -391,7 +391,7 @@ Module membership. (* List.Fixed.Law.membership *)
 
 (* List.Fixed.Law.membership.reflection *)
 Theorem reflection
-  : forall {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A),
+  : \forall {n : Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : Fixed n A),
       Assert (test.member a x) \Biconditional Contains a x.
 Proof.
   intros n A C a x.
@@ -408,7 +408,7 @@ Module mapping. (* List.Fixed.Law.mapping *)
 
 (* List.Fixed.Law.mapping.identity *)
 Theorem identity
-  : forall {n : Nat0} {A : Type} (x : Fixed n A), map (fun (a : A) . a) x = x.
+  : \forall {n : Nat0} {A : \Universe} (x : Fixed n A), map (fun (a : A) . a) x = x.
 Proof.
   intros n A x.
   let proof h := conversion.list.naturality (fun (a : A) . a) &x.
@@ -418,7 +418,7 @@ Qed.
 
 (* List.Fixed.Law.mapping.composition *)
 Theorem composition
-  : forall {n : Nat0} {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C)
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
       (x : Fixed n A),
       map g (map f x) = map (fun (a : A) . g (f a)) x.
 Proof.
@@ -436,7 +436,7 @@ Module equality. (* List.Fixed.Law.equality *)
 
 (* List.Fixed.Law.equality.reflection *)
 Theorem reflection
-  : forall {n : Nat0} {A : Type} {C : Comparable A} (x : Fixed n A) (y : Fixed n A),
+  : \forall {n : Nat0} {A : \Universe} {C : Comparable A} (x : Fixed n A) (y : Fixed n A),
       equal_to (==) x y = true \Biconditional x = y.
 Proof.
   intros n A C x y.
@@ -456,7 +456,7 @@ Module iteration. (* List.Fixed.Law.iteration *)
 
 (* List.Fixed.Law.iteration.specification *)
 Theorem specification
-  : forall {n : Nat0} {A : Type} (x : Fixed n A),
+  : \forall {n : Nat0} {A : \Universe} (x : Fixed n A),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros n A x.
@@ -469,15 +469,15 @@ End Law. (* List.Fixed.Law *)
 
 (* A list of a fixed length tells its values apart when its elements do. *)
 Instance List_Fixed_comparable
-  : forall {n : Nat0} {A : Type} {C : Comparable A}, Comparable (Fixed n A) :=
-  fun (n : Nat0) (A : Type) (C : Comparable A) .
+  : \forall {n : Nat0} {A : \Universe} {C : Comparable A}, Comparable (Fixed n A) :=
+  fun (n : Nat0) (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := List.Fixed.Law.equality.reflection |}).
 
 Instance List_Fixed_hash
-  : forall {n : Nat0} {A : Type} {X : Hash A}, Hash (Fixed n A) :=
-  fun (n : Nat0) (A : Type) (X : Hash A) .
-    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  : \forall {n : Nat0} {A : \Universe} {X : Hash A}, Hash (Fixed n A) :=
+  fun (n : Nat0) (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Fixed. (* List.Fixed *)
 
@@ -494,19 +494,19 @@ Existing Instance List.Fixed.List_Fixed_iterable.
 Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 
 Instance List_Fixed_functor
-  : forall {n : Nat0}, Functor (List.Fixed n) :=
+  : \forall {n : Nat0}, Functor (List.Fixed n) :=
   fun (n : Nat0) .
-    ({| Functor.map         := fun (A : Type) (B : Type) . @List.Fixed.map n A B
+    ({| Functor.map         := fun (A : \Universe) (B : \Universe) . @List.Fixed.map n A B
       ; Functor.identity    := @List.Fixed.Law.mapping.identity n
       ; Functor.composition := @List.Fixed.Law.mapping.composition n |}).
 
 (* The count is the length the type fixes, in binary. *)
 Instance List_Fixed_sized
-  : forall {n : Nat0} {A : Type}, Sized (List.Fixed n A) :=
-  fun (n : Nat0) (A : Type) .
+  : \forall {n : Nat0} {A : \Universe}, Sized (List.Fixed n A) :=
+  fun (n : Nat0) (A : \Universe) .
     ({| Sized.cardinality := fun (_ : List.Fixed n A) . Nat0.Fast.convert.from.nat0 n |}).
 
 Instance List_Fixed_container
-  : forall {n : Nat0} {A : Type}, Container (List.Fixed n A) A :=
-  fun (n : Nat0) (A : Type) .
+  : \forall {n : Nat0} {A : \Universe}, Container (List.Fixed n A) A :=
+  fun (n : Nat0) (A : \Universe) .
     ({| Container.Contains := @List.Fixed.Contains n A |}).

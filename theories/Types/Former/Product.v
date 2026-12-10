@@ -22,7 +22,7 @@ Module Product. (* Product *)
  * the type of each component is fixed for the whole product.
  *)
 (* Product.T *)
-Inductive T (A : Type) (B : Type) : Type :=
+Inductive T (A : \Universe) (B : \Universe) : \Universe :=
   | introduction : A -> B -> T A B.
 
 Arguments Product.introduction {A} {B} a b.
@@ -37,42 +37,42 @@ Notation "a \product b" := (Product.introduction a b).
 (* The eliminator that [match ... per] takes, written out. *)
 (* Product.induction *)
 Definition induction
-  : forall (A : Type) (B : Type) (P : Product A B -> Prop),
-    (forall (a : A) (b : B), P (a \product b)) ->
-    (forall (p : Product A B), P p)
-  := fun (A : Type) (B : Type) (P : Product A B -> Prop)
-      (step : forall (a : A) (b : B),
+  : \forall (A : \Universe) (B : \Universe) (P : Product A B -> \Prop),
+    (\forall (a : A) (b : B), P (a \product b)) ->
+    (\forall (p : Product A B), P p)
+  := fun (A : \Universe) (B : \Universe) (P : Product A B -> \Prop)
+      (step : \forall (a : A) (b : B),
       P (a \product b)) (p : Product A B) .
       match p with
       | (a \product b) => step a b
       end.
 
 (* Product.first *)
-(* [forall {A : Type} {B : Type}, Product A B -> A] *)
-Definition first := fun {A : Type} {B : Type} (p : Product A B) .
+(* [\forall {A : \Universe} {B : \Universe}, Product A B -> A] *)
+Definition first := fun {A : \Universe} {B : \Universe} (p : Product A B) .
   match p return A with
   | (a \product _) => a
   end.
 
 (* Product.second *)
-(* [forall {A : Type} {B : Type}, Product A B -> B] *)
-Definition second := fun {A : Type} {B : Type} (p : Product A B) .
+(* [\forall {A : \Universe} {B : \Universe}, Product A B -> B] *)
+Definition second := fun {A : \Universe} {B : \Universe} (p : Product A B) .
   match p return B with
   | (_ \product b) => b
   end.
 
 (* Product.swap *)
-(* [forall {A : Type} {B : Type}, Product A B -> Product B A] *)
-Definition swap := fun {A : Type} {B : Type} (p : Product A B) .
+(* [\forall {A : \Universe} {B : \Universe}, Product A B -> Product B A] *)
+Definition swap := fun {A : \Universe} {B : \Universe} (p : Product A B) .
   match p return Product B A with
   | (a \product b) => (b \product a)
   end.
 
 (* Product.map *)
-(* [forall {A : Type} {B : Type} {C : Type} {D : Type},
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe},
  *    (A -> C) -> (B -> D) -> Product A B -> Product C D]
  *)
-Definition map := fun {A : Type} {B : Type} {C : Type} {D : Type}
+Definition map := fun {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
                     (f : A -> C) (g : B -> D)
                     (p : Product A B) .
   match p return Product C D with
@@ -82,20 +82,20 @@ Definition map := fun {A : Type} {B : Type} {C : Type} {D : Type}
 Module map. (* Product.map *)
 
 (* Product.map.first *)
-(* [forall {A : Type} {B : Type} {C : Type},
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
  *    (A -> C) -> Product A B -> Product C B]
  *)
-Definition first := fun {A : Type} {B : Type} {C : Type}
+Definition first := fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : A -> C) (p : Product A B) .
   match p return Product C B with
   | (a \product b) => ((f a) \product b)
   end.
 
 (* Product.map.second *)
-(* [forall {A : Type} {B : Type} {C : Type},
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
  *    (B -> C) -> Product A B -> Product A C]
  *)
-Definition second := fun {A : Type} {B : Type} {C : Type}
+Definition second := fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : B -> C) (p : Product A B) .
   match p return Product A C with
   | (a \product b) => (a \product (f b))
@@ -104,24 +104,24 @@ Definition second := fun {A : Type} {B : Type} {C : Type}
 End map. (* Product.map *)
 
 (* Product.curry *)
-(* [forall {A : Type} {B : Type} {C : Type}, (Product A B -> C) -> A -> B -> C] *)
-Definition curry := fun {A : Type} {B : Type} {C : Type}
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (Product A B -> C) -> A -> B -> C] *)
+Definition curry := fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : Product A B -> C) (a : A) (b : B) .
   f (a \product b).
 
 (* Product.uncurry *)
-(* [forall {A : Type} {B : Type} {C : Type}, (A -> B -> C) -> Product A B -> C] *)
-Definition uncurry := fun {A : Type} {B : Type} {C : Type}
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> B -> C) -> Product A B -> C] *)
+Definition uncurry := fun {A : \Universe} {B : \Universe} {C : \Universe}
                         (f : A -> B -> C) (p : Product A B) .
   match p return C with
   | (a \product b) => f a b
   end.
 
 (* Product.direct *)
-(* [forall {A : Type} {B : Type},
+(* [\forall {A : \Universe} {B : \Universe},
  *    (A -> A -> A) -> (B -> B -> B) -> Product A B -> Product A B -> Product A B]
  *)
-Definition direct := fun {A : Type} {B : Type}
+Definition direct := fun {A : \Universe} {B : \Universe}
                       (f1 : A -> A -> A) (f2 : B -> B -> B)
                       (p1 : Product A B) (p2 : Product A B) .
   match p1, p2 return Product A B with
@@ -132,10 +132,10 @@ Definition direct := fun {A : Type} {B : Type}
  * components and the second for the second.
  *)
 (* Product.equal_to *)
-(* [forall {A : Type} {B : Type},
+(* [\forall {A : \Universe} {B : \Universe},
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
-Definition equal_to := fun {A : Type} {B : Type}
+Definition equal_to := fun {A : \Universe} {B : \Universe}
                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
                     (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) \and second tester (second p) (second q)).
@@ -146,10 +146,10 @@ Module hash. (* Product.hash *)
  * the second.
  *)
 (* Product.hash.absorb *)
-(* [forall {A : Type} {B : Type} {S : Type} {Code : Type},
+(* [\forall {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Product (A -> S -> S) (B -> S -> S) -> Product A B -> S -> S]
  *)
-Definition absorb := fun {A : Type} {B : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+Definition absorb := fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : Product (A -> S -> S) (B -> S -> S))
                     (p : Product A B) (s : S) .
   second absorber (second p) (first absorber (first p) s).
@@ -160,14 +160,14 @@ End hash. (* Product.hash *)
  * theirs only when the first are equal.
  *)
 (* Product.less_than *)
-(* [forall {A : Type} {B : Type} {EA : Comparable A} {ltA : A -> A -> Prop},
+(* [\forall {A : \Universe} {B : \Universe} {EA : Comparable A} {ltA : A -> A -> \Prop},
  *    Ordered ltA ->
- *    forall {EB : Comparable B} {ltB : B -> B -> Prop},
+ *    \forall {EB : Comparable B} {ltB : B -> B -> \Prop},
  *    Ordered ltB -> Product A B -> Product A B -> Bool]
  *)
-Definition less_than := fun {A : Type} {B : Type}
-                        {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
-                        {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
+Definition less_than := fun {A : \Universe} {B : \Universe}
+                        {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
+                        {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
                         (p : Product A B) (q : Product A B) .
   match p, q return Bool with
   | (a1 \product b1), (a2 \product b2) =>
@@ -185,11 +185,11 @@ Definition less_than := fun {A : Type} {B : Type}
  * its second is below.
  *)
 (* Product.LessThan *)
-(* [forall {A : Type} {B : Type},
- *    (A -> A -> Prop) -> (B -> B -> Prop) -> Product A B -> Product A B -> Prop]
+(* [\forall {A : \Universe} {B : \Universe},
+ *    (A -> A -> \Prop) -> (B -> B -> \Prop) -> Product A B -> Product A B -> \Prop]
  *)
-Definition LessThan := fun {A : Type} {B : Type}
-                      (ltA : A -> A -> Prop) (ltB : B -> B -> Prop)
+Definition LessThan := fun {A : \Universe} {B : \Universe}
+                      (ltA : A -> A -> \Prop) (ltB : B -> B -> \Prop)
                       (p : Product A B) (q : Product A B) .
   ltA (first p) (first q) \Disjunction (first p = first q \Conjunction ltB (second p) (second q)).
 
@@ -199,7 +199,7 @@ Module introduction. (* Product.introduction *)
 
 (* Product.Law.introduction.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {B : Type} {a1 : A} {b1 : B} {a2 : A} {b2 : B},
+  : \forall {A : \Universe} {B : \Universe} {a1 : A} {b1 : B} {a2 : A} {b2 : B},
       ((a1 \product b1) = (a2 \product b2)) -> (a1 = a2) \Conjunction (b1 = b2).
 Proof.
   intros A B a1 b1 a2 b2 e.
@@ -210,7 +210,7 @@ Qed.
 
 (* Product.Law.introduction.surjectivity *)
 Theorem surjectivity
-  : forall {A : Type} {B : Type} (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B),
       p = ((first p) \product (second p)).
 Proof.
   intros A B p.
@@ -224,7 +224,7 @@ Module swapping. (* Product.Law.swapping *)
 
 (* Product.Law.swapping.involution *)
 Theorem involution
-  : forall {A : Type} {B : Type} (p : Product A B), swap (swap p) = p.
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B), swap (swap p) = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -239,7 +239,7 @@ Module first. (* Product.Law.mapping.first *)
 
 (* Product.Law.mapping.first.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B), map.first (fun (a : A) . a) p = p.
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.first (fun (a : A) . a) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -248,7 +248,7 @@ Qed.
 
 (* Product.Law.mapping.first.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : C -> D) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C) (g : C -> D) (p : Product A B),
       map.first g (map.first f p) = map.first (fun (a : A) . g (f a)) p.
 Proof.
   intros A B C D f g p.
@@ -262,7 +262,7 @@ Module second. (* Product.Law.mapping.second *)
 
 (* Product.Law.mapping.second.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B), map.second (fun (b : B) . b) p = p.
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.second (fun (b : B) . b) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -271,7 +271,7 @@ Qed.
 
 (* Product.Law.mapping.second.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : B -> C) (g : C -> D) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : B -> C) (g : C -> D) (p : Product A B),
       map.second g (map.second f p) = map.second (fun (b : B) . g (f b)) p.
 Proof.
   intros A B C D f g p.
@@ -283,7 +283,7 @@ End second. (* Product.Law.mapping.second *)
 
 (* Product.Law.mapping.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : B -> D) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C) (g : B -> D) (p : Product A B),
       map.first f (map.second g p) = map.second g (map.first f p).
 Proof.
   intros A B C D f g p.
@@ -293,7 +293,7 @@ Qed.
 
 (* Product.Law.mapping.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B),
       map (fun (a : A) . a) (fun (b : B) . b) p = p.
 Proof.
   intros A B p.
@@ -303,7 +303,7 @@ Qed.
 
 (* Product.Law.mapping.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe} {F : \Universe}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
       map g1 g2 (map f1 f2 p) = map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) p.
 Proof.
@@ -314,7 +314,7 @@ Qed.
 
 (* Product.Law.mapping.decomposition *)
 Theorem decomposition
-  : forall {A : Type} {B : Type} {C : Type} {D : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
       (f : A -> C) (g : B -> D) (p : Product A B),
       map f g p = map.first f (map.second g p).
 Proof.
@@ -331,7 +331,7 @@ Module inversion. (* Product.Law.currying.inversion *)
 
 (* Product.Law.currying.inversion.uncurrying *)
 Theorem uncurrying
-  : forall {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (a : A) (b : B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (a : A) (b : B),
       curry (uncurry f) a b = f a b.
 Proof.
   intros A B C f a b.
@@ -348,7 +348,7 @@ Module inversion. (* Product.Law.uncurrying.inversion *)
 
 (* Product.Law.uncurrying.inversion.currying *)
 Theorem currying
-  : forall {A : Type} {B : Type} {C : Type} (f : Product A B -> C) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : Product A B -> C) (p : Product A B),
       uncurry (curry f) p = f p.
 Proof.
   intros A B C f p.
@@ -364,11 +364,11 @@ Module direct. (* Product.direct *)
 
 (* Product.Law.direct.associativity *)
 Theorem associativity
-  : forall {A : Type} {B : Type}
+  : \forall {A : \Universe} {B : \Universe}
       {f1 : A -> A -> A} {f2 : B -> B -> B},
       Semi.Group f1 ->
       Semi.Group f2 ->
-      forall (p1 : Product A B) (p2 : Product A B) (p3 : Product A B),
+      \forall (p1 : Product A B) (p2 : Product A B) (p3 : Product A B),
         direct f1 f2 (direct f1 f2 p1 p2) p3
       = direct f1 f2 p1 (direct f1 f2 p2 p3).
 Proof.
@@ -386,11 +386,11 @@ Module left. (* Product.Law.direct.left *)
 
 (* Product.Law.direct.left.identity *)
 Lemma identity
-  : forall {A : Type} {B : Type}
+  : \forall {A : \Universe} {B : \Universe}
       {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
       Monoid f1 eA ->
       Monoid f2 eB ->
-      forall (p : Product A B),
+      \forall (p : Product A B),
         direct f1 f2 (eA \product eB) p = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
@@ -409,11 +409,11 @@ Module right. (* Product.Law.direct.right *)
 
 (* Product.Law.direct.right.identity *)
 Lemma identity
-  : forall {A : Type} {B : Type}
+  : \forall {A : \Universe} {B : \Universe}
       {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
       Monoid f1 eA ->
       Monoid f2 eB ->
-      forall (p : Product A B),
+      \forall (p : Product A B),
       direct f1 f2 p (eA \product eB) = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
@@ -430,11 +430,11 @@ End right. (* Product.Law.direct.right *)
 
 (* Product.Law.direct.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type}
+  : \forall {A : \Universe} {B : \Universe}
       {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
       Monoid f1 eA ->
       Monoid f2 eB ->
-      forall (p : Product A B),
+      \forall (p : Product A B),
         (direct f1 f2 (eA \product eB) p = p)
       \Conjunction (direct f1 f2 p (eA \product eB) = p).
 Proof.
@@ -446,10 +446,10 @@ Qed.
 
 (* Product.Law.direct.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {B : Type} {f1 : A -> A -> A} {f2 : B -> B -> B},
+  : \forall {A : \Universe} {B : \Universe} {f1 : A -> A -> A} {f2 : B -> B -> B},
       Commutative f1 ->
       Commutative f2 ->
-      forall (p1 : Product A B) (p2 : Product A B),
+      \forall (p1 : Product A B) (p2 : Product A B),
         direct f1 f2 p1 p2 = direct f1 f2 p2 p1.
 Proof.
   intros A B f1 f2 CA CB p1 p2.
@@ -470,11 +470,11 @@ Module local. (* Product.Law.equality.local *)
 (* Each tester has to decide equality only for the component of [p]. *)
 (* Product.Law.equality.local.reflection *)
 Theorem reflection
-  : forall {A : Type} {B : Type}
+  : \forall {A : \Universe} {B : \Universe}
       (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
-      (forall (a : A), first tester (first p) a = true \Biconditional first p = a) ->
-      (forall (b : B), second tester (second p) b = true \Biconditional second p = b) ->
-      forall (q : Product A B), equal_to tester p q = true \Biconditional p = q.
+      (\forall (a : A), first tester (first p) a = true \Biconditional first p = a) ->
+      (\forall (b : B), second tester (second p) b = true \Biconditional second p = b) ->
+      \forall (q : Product A B), equal_to tester p q = true \Biconditional p = q.
 Proof.
   intros A B tester p.
   match &tester with | first_tester second_tester end.
@@ -510,7 +510,7 @@ End local. (* Product.Law.equality.local *)
 
 (* Product.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
+  : \forall {A : \Universe} {B : \Universe} {CA : Comparable A} {CB : Comparable B}
       (p : Product A B) (q : Product A B),
       equal_to ((==) \product (==)) p q = true \Biconditional p = q.
 Proof.
@@ -530,9 +530,9 @@ Module strict. (* Product.Law.order.strict *)
 
 (* Product.Law.order.strict.reflection *)
 Theorem reflection
-  : forall {A : Type} {B : Type}
-      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
+  : \forall {A : \Universe} {B : \Universe}
+      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
       (p : Product A B) (q : Product A B),
       less_than p q = true \Biconditional LessThan ltA ltB p q.
 Proof.
@@ -581,9 +581,9 @@ Qed.
 
 (* Product.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
-  : forall {A : Type} {B : Type}
-      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
+  : \forall {A : \Universe} {B : \Universe}
+      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
       (p : Product A B),
       \neg (LessThan ltA ltB p p).
 Proof.
@@ -597,9 +597,9 @@ Qed.
 
 (* Product.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {B : Type}
-      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
+  : \forall {A : \Universe} {B : \Universe}
+      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
       (p : Product A B) (q : Product A B) (r : Product A B),
       LessThan ltA ltB p q -> LessThan ltA ltB q r -> LessThan ltA ltB p r.
 Proof.
@@ -625,9 +625,9 @@ Qed.
 
 (* Product.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall {A : Type} {B : Type}
-      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
+  : \forall {A : \Universe} {B : \Universe}
+      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
       (p : Product A B) (q : Product A B),
       LessThan ltA ltB p q \Disjunction p = q \Disjunction LessThan ltA ltB q p.
 Proof.
@@ -657,9 +657,9 @@ Qed.
 (* Two pairs whose first components differ are ordered by those alone. *)
 (* Product.Law.order.strict.precedence *)
 Theorem precedence
-  : forall {A : Type} {B : Type}
-      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
+  : \forall {A : \Universe} {B : \Universe}
+      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
       (p : Product A B) (q : Product A B),
       ((first p) \less_than (first q)) = true -> less_than p q = true.
 Proof.
@@ -680,27 +680,27 @@ End Law. (* Product.Law *)
 
 (* A product tells its values apart when both components do. *)
 Instance Product_comparable
-  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
+  : \forall {A : \Universe} {B : \Universe} {CA : Comparable A} {CB : Comparable B},
       Comparable (Product A B) :=
-  fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
+  fun (A : \Universe) (B : \Universe) (CA : Comparable A) (CB : Comparable B) .
     ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
       ; Setoid.Decidable.reflection := Product.Law.equality.reflection |}).
 
 Instance Product_hash
-  : forall {A : Type} {B : Type} {XA : Hash A} {XB : Hash B}, Hash (Product A B) :=
-  fun (A : Type) (B : Type) (XA : Hash A) (XB : Hash B) .
-    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) .
+  : \forall {A : \Universe} {B : \Universe} {XA : Hash A} {XB : Hash B}, Hash (Product A B) :=
+  fun (A : \Universe) (B : \Universe) (XA : Hash A) (XB : Hash B) .
+    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
           hash.absorb (Hash.absorb \product Hash.absorb) |}).
 
 (* A product is ordered lexicographically when both components are ordered. *)
 Instance Product_ordered
-  : forall {A : Type} {B : Type}
-      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB},
+  : \forall {A : \Universe} {B : \Universe}
+      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB},
       Ordered (LessThan ltA ltB) :=
-  fun (A : Type) (B : Type)
-    (EA : Comparable A) (ltA : A -> A -> Prop) (OA : Ordered ltA)
-    (EB : Comparable B) (ltB : B -> B -> Prop) (OB : Ordered ltB) .
+  fun (A : \Universe) (B : \Universe)
+    (EA : Comparable A) (ltA : A -> A -> \Prop) (OA : Ordered ltA)
+    (EB : Comparable B) (ltB : B -> B -> \Prop) (OB : Ordered ltB) .
     ({| Ordered.less_than     := less_than
       ; Ordered.reflection    := Product.Law.order.strict.reflection
       ; Ordered.irreflexivity := Product.Law.order.strict.irreflexivity
@@ -735,39 +735,39 @@ Instance Product_bifunctor
    ; Bifunctor.composition := @Product.Law.mapping.composition |}.
 
 Instance Product_semigroup
-  : forall (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B),
+  : \forall (A : \Universe) (opA : A -> A -> A)
+      (B : \Universe) (opB : B -> B -> B),
       Semi.Group opA ->
       Semi.Group opB ->
       Semi.Group (Product.direct opA opB) :=
-  fun (A : Type) (opA : A -> A -> A)
-    (B : Type) (opB : B -> B -> B)
+  fun (A : \Universe) (opA : A -> A -> A)
+    (B : \Universe) (opB : B -> B -> B)
     (SA : Semi.Group opA)
     (SB : Semi.Group opB) .
     ({| Semi.Group.associativity :=
         {| Associative.associativity := Product.Law.direct.associativity SA SB |} |}).
 
 Instance Product_monoid
-  : forall (A : Type) (opA : A -> A -> A) (eA : A)
-      (B : Type) (opB : B -> B -> B) (eB : B),
+  : \forall (A : \Universe) (opA : A -> A -> A) (eA : A)
+      (B : \Universe) (opB : B -> B -> B) (eB : B),
       Monoid opA eA ->
       Monoid opB eB ->
       Monoid (Product.direct opA opB) (eA \product eB) :=
-  fun (A : Type) (opA : A -> A -> A) (eA : A)
-    (B : Type) (opB : B -> B -> B) (eB : B)
+  fun (A : \Universe) (opA : A -> A -> A) (eA : A)
+    (B : \Universe) (opB : B -> B -> B) (eB : B)
     (MA : Monoid opA eA)
     (MB : Monoid opB eB) .
     ({| Monoid.semi_group := Product_semigroup A opA B opB _ _
       ; Monoid.identity  := Product.Law.direct.identity MA MB |}).
 
 Instance Product_commutative
-  : forall (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B),
+  : \forall (A : \Universe) (opA : A -> A -> A)
+      (B : \Universe) (opB : B -> B -> B),
       Commutative opA ->
       Commutative opB ->
       Commutative (Product.direct opA opB) :=
-  fun (A : Type) (opA : A -> A -> A)
-    (B : Type) (opB : B -> B -> B)
+  fun (A : \Universe) (opA : A -> A -> A)
+    (B : \Universe) (opB : B -> B -> B)
     (CA : Commutative opA)
     (CB : Commutative opB) .
     ({| Commutative.commutativity :=

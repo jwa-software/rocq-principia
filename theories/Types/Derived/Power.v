@@ -28,8 +28,8 @@ Module Power. (* Power *)
  * is needed.
  *)
 (* Power.nat *)
-(* [forall {A : Type}, (A -> A -> A) -> Nat -> A -> A] *)
-Fixpoint nat {A : Type} (op : A -> A -> A) (k : Nat) (x : A) : A :=
+(* [\forall {A : \Universe}, (A -> A -> A) -> Nat -> A -> A] *)
+Fixpoint nat {A : \Universe} (op : A -> A -> A) (k : Nat) (x : A) : A :=
   match k with
   | Nat.One          => x
   | Nat.Successor k' => op x (nat op k' x)
@@ -37,8 +37,8 @@ Fixpoint nat {A : Type} (op : A -> A -> A) (k : Nat) (x : A) : A :=
 
 (* [op y y], a function so that [y] is computed once. *)
 (* Power.square *)
-(* [forall {A : Type}, (A -> A -> A) -> A -> A] *)
-Definition square := fun {A : Type} (op : A -> A -> A) (y : A) . op y y.
+(* [\forall {A : \Universe}, (A -> A -> A) -> A -> A] *)
+Definition square := fun {A : \Universe} (op : A -> A -> A) (y : A) . op y y.
 
 Module nat. (* Power.nat *)
 
@@ -46,8 +46,8 @@ Module nat. (* Power.nat *)
  * [k] has bits.
  *)
 (* Power.nat.fast *)
-(* [forall {A : Type}, (A -> A -> A) -> Nat.Fast -> A -> A] *)
-Fixpoint fast {A : Type} (op : A -> A -> A) (k : Nat.Fast) (x : A) : A :=
+(* [\forall {A : \Universe}, (A -> A -> A) -> Nat.Fast -> A -> A] *)
+Fixpoint fast {A : \Universe} (op : A -> A -> A) (k : Nat.Fast) (x : A) : A :=
   match k with
   | Nat.Fast.Unity   => x
   | (k' :: 0)%nat_fast => square op (fast op k' x)
@@ -60,8 +60,8 @@ End nat. (* Power.nat *)
  * [0], so a monoid is needed.
  *)
 (* Power.nat0 *)
-(* [forall {A : Type}, (A -> A -> A) -> A -> Nat0 -> A -> A] *)
-Definition nat0 := fun {A : Type} (op : A -> A -> A) (e : A) (k : Nat0) (x : A) .
+(* [\forall {A : \Universe}, (A -> A -> A) -> A -> Nat0 -> A -> A] *)
+Definition nat0 := fun {A : \Universe} (op : A -> A -> A) (e : A) (k : Nat0) (x : A) .
   match k with
   | Nat0.Zero       => e
   | Nat0.Positive p => nat op p x
@@ -71,8 +71,8 @@ Module nat0. (* Power.nat0 *)
 
 (* As [nat0], with the count in binary. *)
 (* Power.nat0.fast *)
-(* [forall {A : Type}, (A -> A -> A) -> A -> Nat0.Fast -> A -> A] *)
-Definition fast := fun {A : Type} (op : A -> A -> A) (e : A) (k : Nat0.Fast) (x : A) .
+(* [\forall {A : \Universe}, (A -> A -> A) -> A -> Nat0.Fast -> A -> A] *)
+Definition fast := fun {A : \Universe} (op : A -> A -> A) (e : A) (k : Nat0.Fast) (x : A) .
   match k with
   | Nat0.Fast.Zero       => e
   | Nat0.Fast.Positive p => nat.fast op p x
@@ -86,7 +86,7 @@ Module nat. (* Power.Law.nat *)
 
 (* Power.Law.nat.identity *)
 Theorem identity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (k : Nat),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (k : Nat),
       nat op k e = e.
 Proof.
   intros A op e M k.
@@ -102,7 +102,7 @@ Module exponent. (* Power.Law.nat.exponent *)
 
 (* Power.Law.nat.exponent.addition *)
 Theorem addition
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
+  : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
       op (nat op a x) (nat op b x) = nat op (a + b)%n x.
 Proof.
   intros A op Sg x a b.
@@ -115,7 +115,7 @@ Qed.
 
 (* Power.Law.nat.exponent.multiplication *)
 Theorem multiplication
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
+  : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
       nat op b (nat op a x) = nat op (a * b)%n x.
 Proof.
   intros A op Sg x a b.
@@ -132,7 +132,7 @@ End exponent. (* Power.Law.nat.exponent *)
 
 (* Power.Law.nat.distributivity *)
 Theorem distributivity
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} {C : Commutative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (a : Nat),
       nat op a (op x y) = op (nat op a x) (nat op a y).
 Proof.
@@ -146,7 +146,7 @@ Qed.
 
 (* Power.Law.nat.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {I : Idempotent op} (x : A) (a : Nat),
+  : \forall {A : \Universe} {op : A -> A -> A} {I : Idempotent op} (x : A) (a : Nat),
       nat op a x = x.
 Proof.
   intros A op I x a.
@@ -159,7 +159,7 @@ Qed.
 
 (* Power.Law.nat.replication *)
 Theorem replication
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat),
       nat op a x = List.fold.right op e (List.replicate.nat a x).
 Proof.
   intros A op e M x a.
@@ -174,7 +174,7 @@ Qed.
 
 (* Power.Law.nat.specialization *)
 Theorem specialization
-  : forall (m : Nat) (k : Nat), nat Nat.mul k m = Nat.power m k.
+  : \forall (m : Nat) (k : Nat), nat Nat.mul k m = Nat.power m k.
 Proof.
   intros m k.
   match k with | | k' by IH end per Nat.induction.
@@ -191,7 +191,7 @@ Module fast. (* Power.Law.nat.fast *)
  *)
 (* Power.Law.nat.fast.conversion *)
 Theorem conversion
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (k : Nat.Fast),
+  : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (k : Nat.Fast),
       nat.fast op k x = nat op (Nat.Fast.convert.into.nat k) x.
 Proof.
   intros A op Sg x k.
@@ -214,7 +214,7 @@ Qed.
  *)
 (* Power.Law.nat.fast.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {I : Idempotent op} (x : A) (k : Nat.Fast),
+  : \forall {A : \Universe} {op : A -> A -> A} {I : Idempotent op} (x : A) (k : Nat.Fast),
       nat.fast op k x = x.
 Proof.
   intros A op I x k.
@@ -233,7 +233,7 @@ Qed.
 
 (* Power.Law.nat.fast.specialization *)
 Theorem specialization
-  : forall (m : Nat.Fast) (k : Nat.Fast), nat.fast Nat.Fast.mul k m = Nat.Fast.power m k.
+  : \forall (m : Nat.Fast) (k : Nat.Fast), nat.fast Nat.Fast.mul k m = Nat.Fast.power m k.
 Proof.
   intros m k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
@@ -254,7 +254,7 @@ Module nat0. (* Power.Law.nat0 *)
 
 (* Power.Law.nat0.identity *)
 Theorem identity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (k : Nat0),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (k : Nat0),
       nat0 op e k e = e.
 Proof.
   intros A op e M k.
@@ -267,7 +267,7 @@ Module exponent. (* Power.Law.nat0.exponent *)
 
 (* Power.Law.nat0.exponent.addition *)
 Theorem addition
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
       op (nat0 op e a x) (nat0 op e b x) = nat0 op e (a + b)%n0 x.
 Proof.
@@ -284,7 +284,7 @@ Qed.
 
 (* Power.Law.nat0.exponent.multiplication *)
 Theorem multiplication
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
       nat0 op e b (nat0 op e a x) = nat0 op e (a * b)%n0 x.
 Proof.
@@ -300,7 +300,7 @@ End exponent. (* Power.Law.nat0.exponent *)
 
 (* Power.Law.nat0.distributivity *)
 Theorem distributivity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Commutative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Commutative op}
       (x : A) (y : A) (a : Nat0),
       nat0 op e a (op x y) = op (nat0 op e a x) (nat0 op e a y).
 Proof.
@@ -313,7 +313,7 @@ Qed.
 
 (* Power.Law.nat0.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
       \neg (a = Nat0.Zero) -> nat0 op e a x = x.
 Proof.
   intros A op e I x a h.
@@ -330,7 +330,7 @@ Qed.
  *)
 (* Power.Law.nat0.support *)
 Theorem support
-  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
       nat0 op e a x = nat0 op e (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x.
 Proof.
   intros A op e I x a.
@@ -344,7 +344,7 @@ Qed.
  *)
 (* Power.Law.nat0.replication *)
 Theorem replication
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0),
       nat0 op e a x
       = List.fold.right op e (List.replicate (Nat0.Fast.convert.from.nat0 a) x).
 Proof.
@@ -368,7 +368,7 @@ Qed.
 
 (* Power.Law.nat0.specialization *)
 Theorem specialization
-  : forall (m : Nat0) (k : Nat0),
+  : \forall (m : Nat0) (k : Nat0),
       nat0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k.
 Proof.
   intros m k.
@@ -388,7 +388,7 @@ Module fast. (* Power.Law.nat0.fast *)
 
 (* Power.Law.nat0.fast.conversion *)
 Theorem conversion
-  : forall {A : Type} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A) (k : Nat0.Fast),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A) (k : Nat0.Fast),
       nat0.fast op e k x = nat0 op e (Nat0.Fast.convert.into.nat0 k) x.
 Proof.
   intros A op e Sg x k.
@@ -399,7 +399,7 @@ Qed.
 
 (* Power.Law.nat0.fast.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
       \neg (a = Nat0.Fast.Zero) -> nat0.fast op e a x = x.
 Proof.
   intros A op e I x a h.
@@ -414,7 +414,7 @@ Qed.
  *)
 (* Power.Law.nat0.fast.support *)
 Theorem support
-  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
       nat0.fast op e a x = nat0.fast op e (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x.
 Proof.
   intros A op e I x a.
@@ -425,7 +425,7 @@ Qed.
 
 (* Power.Law.nat0.fast.specialization *)
 Theorem specialization
-  : forall (m : Nat0.Fast) (k : Nat0.Fast),
+  : \forall (m : Nat0.Fast) (k : Nat0.Fast),
       nat0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k.
 Proof.
   intros m k.

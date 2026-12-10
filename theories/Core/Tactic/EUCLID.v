@@ -88,7 +88,7 @@ Module EUCLID. (* EUCLID *)
  * off the step's reason, [->], [<->], or a relation given as it is.
  *)
 (* EUCLID.Relation *)
-Inductive Relation (A : Type) : Type :=
+Inductive Relation (A : \Universe) : \Universe :=
   | Equal         : Relation A
   | Less          : Relation A
   | LessEqual     : Relation A
@@ -96,7 +96,7 @@ Inductive Relation (A : Type) : Type :=
   | GreaterEqual  : Relation A
   | Conditional   : Relation A
   | Biconditional : Relation A
-  | Related       : forall (_ : forall (_ : A) (_ : A), Prop), Relation A.
+  | Related       : \forall (_ : \forall (_ : A) (_ : A), \Prop), Relation A.
 
 Arguments Equal {A}.
 Arguments Less {A}.
@@ -109,18 +109,18 @@ Arguments Related {A} _.
 
 (* One reason of a step, as it was written. *)
 (* EUCLID.Reason *)
-Inductive Reason : Type :=
-  | proof      : forall {P : Prop} (_ : P), Reason
+Inductive Reason : \Universe :=
+  | proof      : \forall {P : \Prop} (_ : P), Reason
   | definition : Reason.
 
 (* What follows a [per]: the reasons of the step it closes, then the steps
  * after it, each with its relation and its formula.
  *)
 (* EUCLID.Tail *)
-Inductive Tail (A : Type) : Type :=
-  | last : forall (_ : Reason), Tail A
-  | more : forall (_ : Reason) (_ : Tail A), Tail A
-  | step : forall (_ : Reason) (_ : Relation A) (_ : A) (_ : Tail A), Tail A.
+Inductive Tail (A : \Universe) : \Universe :=
+  | last : \forall (_ : Reason), Tail A
+  | more : \forall (_ : Reason) (_ : Tail A), Tail A
+  | step : \forall (_ : Reason) (_ : Relation A) (_ : A) (_ : Tail A), Tail A.
 
 Arguments last {A} _.
 Arguments more {A} _ _.
@@ -130,8 +130,8 @@ Arguments step {A} _ _ _ _.
  * first step, and the rest. Every formula has the one type [A].
  *)
 (* EUCLID.Chain *)
-Inductive Chain : Type :=
-  | start : forall {A : Type} (_ : A) (_ : Relation A) (_ : A) (_ : Tail A), Chain.
+Inductive Chain : \Universe :=
+  | start : \forall {A : \Universe} (_ : A) (_ : Relation A) (_ : A) (_ : Tail A), Chain.
 
 End EUCLID. (* EUCLID *)
 
@@ -190,7 +190,7 @@ Notation "x <-> y 'per' t" := (EUCLID.start x EUCLID.Biconditional y t)
   (only parsing).
 
 (* The law that joins two steps of one relation,
- * [forall {A : Type} {R : A -> A -> Prop} {T : Transitive R} (x : A) (y : A)
+ * [\forall {A : \Universe} {R : A -> A -> \Prop} {T : Transitive R} (x : A) (y : A)
  * (z : A), R x y -> R y z -> R x z], set by the file that states the class;
  * until then no two such steps join.
  *)
@@ -486,7 +486,7 @@ Ltac2 relation_of (l : link) : constr :=
   | Strict s _ => s
   | Weak _ r _ => r
   | Named r _ => r
-  | Implied _ => constr:(fun (a : Prop) (b : Prop) . forall (_ : a), b)
+  | Implied _ => constr:(fun (a : \Prop) (b : \Prop) . \forall (_ : a), b)
   | Equated _ => constr:(@Biconditional)
   end.
 
@@ -525,7 +525,7 @@ Ltac2 closure_base (ty : constr) (r : constr) : constr option :=
   let closure := (the_orders ()).(closure) in
   Control.once_plus
     (fun () =>
-      let s := open_constr:(_ : forall (_ : $ty) (_ : $ty), Prop) in
+      let s := open_constr:(_ : \forall (_ : $ty) (_ : $ty), \Prop) in
       Std.unify r open_constr:($closure $ty $s);
       Some s)
     (fun _ => None).
@@ -755,7 +755,7 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
     Local.refuse [at_step index; says "the step turns the chain around; > and >= stand ";
                   says "together, and with no other relation but ="] in
   let propositions (index : int) (symbol : string) :=
-    if Constr.equal ty constr:(Prop)
+    if Constr.equal ty constr:(\Prop)
     then ()
     else
       Local.refuse [at_step index; says symbol; says " stands between propositions, and the ";
@@ -832,7 +832,7 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
             | Conditional =>
                 upward (fun () =>
                   propositions index "->";
-                  Implied (proved_step index constr:(forall (_ : $current), $next) reasons))
+                  Implied (proved_step index constr:(\forall (_ : $current), $next) reasons))
             | Biconditional =>
                 upward (fun () =>
                   propositions index "<->";
@@ -861,10 +861,10 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
       (constr:($s $low $high), p, weaker)
   | Some (Weak _ r p) => (constr:($r $low $high), p, None)
   | Some (Named r p) => (constr:($r $first $final), p, None)
-  | Some (Implied p) => (constr:(forall (_ : $first), $final), p, None)
+  | Some (Implied p) => (constr:(\forall (_ : $first), $final), p, None)
   | Some (Equated p) =>
       (constr:(@Biconditional $first $final), p,
-        Some (constr:(forall (_ : $first), $final),
+        Some (constr:(\forall (_ : $first), $final),
               constr:(@Biconditional.Law.forward.elimination $first $final $p)))
   end.
 

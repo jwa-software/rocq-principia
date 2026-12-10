@@ -11,7 +11,7 @@ Module Magma. (* Magma *)
  * operation is a magma.
  *)
 (* Magma.T *)
-Class T {A : Type} (op : A -> A -> A) : Prop := introduction {}.
+Class T {A : \Universe} (op : A -> A -> A) : \Prop := introduction {}.
 
 Abbreviation Magma := T.
 
@@ -23,5 +23,5 @@ Abbreviation Magma := Magma.T.
  * [Semi.Group] finds it and need not give the field by hand.
  *)
 #[global] Instance Operation_magma
-  : forall {A : Type} (op : A -> A -> A), Magma op :=
-  fun (A : Type) (op : A -> A -> A) . @Magma.introduction A op.
+  : \forall {A : \Universe} (op : A -> A -> A), Magma op :=
+  fun (A : \Universe) (op : A -> A -> A) . @Magma.introduction A op.

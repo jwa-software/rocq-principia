@@ -17,8 +17,8 @@ Module Bruijn. (* Binding.De.Bruijn *)
 
 (* [a] at [0], and the value of [s] at [n] moved to [n + 1]. *)
 (* Binding.De.Bruijn.extend *)
-(* [forall {A : Type}, A -> (Nat0 -> A) -> Nat0 -> A] *)
-Definition extend := fun {A : Type} (a : A) (s : Nat0 -> A) (n : Nat0) .
+(* [\forall {A : \Universe}, A -> (Nat0 -> A) -> Nat0 -> A] *)
+Definition extend := fun {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0) .
   match n with
   | Nat0.Zero                     => a
   | Nat0.Positive Nat.One           => s Nat0.Zero

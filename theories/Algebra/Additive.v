@@ -8,11 +8,11 @@ Module Additive. (* Additive *)
 
 (* [f] carries sums and the zero of one side to those of the other. *)
 (* Additive.T *)
-Class T {A : Type} {B : Type}
+Class T {A : \Universe} {B : \Universe}
         (add : A -> A -> A) (zero : A) (add' : B -> B -> B) (zero' : B) (f : A -> B)
-        : Prop :=
+        : \Prop :=
   { additivity
-    : (forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) \Conjunction f zero = zero' }.
+    : (\forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) \Conjunction f zero = zero' }.
 
 Abbreviation Additive := T.
 
@@ -20,7 +20,7 @@ Module Law. (* Additive.Law *)
 
 (* Additive.Law.identity *)
 Theorem identity
-  : forall {A : Type} {add : A -> A -> A} {zero : A},
+  : \forall {A : \Universe} {add : A -> A -> A} {zero : A},
       Additive add zero add zero (fun (x : A) . x).
 Proof.
   intros A add zero.
@@ -31,7 +31,7 @@ Qed.
 
 (* Additive.Law.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe}
       {add : A -> A -> A} {zero : A} {add' : B -> B -> B} {zero' : B}
       {add'' : C -> C -> C} {zero'' : C} {f : A -> B} {g : B -> C},
       Additive add zero add' zero' f
@@ -44,7 +44,7 @@ Proof.
   match &fa with | fs fz end.
   match &ga with | gs gz end.
   lemma sum
-    : forall (x : &A) (y : &A), &g (&f (&add x y)) = &add'' (&g (&f x)) (&g (&f y)).
+    : \forall (x : &A) (y : &A), &g (&f (&add x y)) = &add'' (&g (&f x)) (&g (&f y)).
   {
     intros x y.
     leibniz (&fs &x &y), (&gs (&f &x) (&f &y)) in |- *.

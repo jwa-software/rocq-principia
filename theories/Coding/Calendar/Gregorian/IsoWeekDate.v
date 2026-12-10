@@ -89,9 +89,9 @@ End test. (* IsoWeekDate.test *)
  * proof that the year has that week.
  *)
 (* IsoWeekDate.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction
-    : forall (y : Year) (w : Week) (d : Weekday), Assert (test.valid y w) -> T.
+    : \forall (y : Year) (w : Week) (d : Weekday), Assert (test.valid y w) -> T.
 
 Abbreviation IsoWeekDate := T.
 
@@ -123,7 +123,7 @@ Module Law1. (* IsoWeekDate.Law *)
  *)
 (* IsoWeekDate.Law.extensionality *)
 Theorem extensionality
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
+  : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       year x1 = year x2 -> week x1 = week x2 -> weekday x1 = weekday x2 -> x1 = x2.
 Proof.
   intros x1 x2.
@@ -144,7 +144,7 @@ Module january. (* IsoWeekDate.Law.january *)
 
 (* IsoWeekDate.Law.january.decomposition *)
 Theorem decomposition
-  : forall (y : Year), Date.day.number (year's.january.fourth y) = Date.days.before.year y + 3.
+  : \forall (y : Year), Date.day.number (year's.january.fourth y) = Date.days.before.year y + 3.
 Proof.
   intro y.
   lemma facto
@@ -167,7 +167,7 @@ Qed.
 (* January 4 of the next year is a year's length later. *)
 (* IsoWeekDate.Law.january.succession *)
 Theorem succession
-  : forall (y : Year),
+  : \forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) = Date.day.number (year's.january.fourth y) + Date.days.in'.year y.
 Proof.
   intro y.
@@ -190,7 +190,7 @@ Qed.
  *)
 (* IsoWeekDate.Law.january.weekday *)
 Theorem weekday
-  : forall (y : Year),
+  : \forall (y : Year),
       Date.day.number (year's.january.fourth y) %. Weekday.days.in'.week
       = Weekday.convert.into.nat0.fast
           (Weekday.next (Weekday.next (Weekday.next
@@ -230,7 +230,7 @@ Module start. (* IsoWeekDate.Law.start *)
  *)
 (* IsoWeekDate.Law.start.decomposition *)
 Theorem decomposition
-  : forall (y : Year),
+  : \forall (y : Year),
       year's.start y
       = (Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week) * Weekday.days.in'.week.
 Proof.
@@ -255,7 +255,7 @@ Proof.
 Qed.
 
 (* IsoWeekDate.Law.start.weekday *)
-Theorem weekday : forall (y : Year), Date.weekday.of'.day.number (year's.start y) = Weekday.Monday.
+Theorem weekday : \forall (y : Year), Date.weekday.of'.day.number (year's.start y) = Weekday.Monday.
 Proof.
   intro y.
   leibniz (start.decomposition &y) in |- *.
@@ -280,14 +280,14 @@ Qed.
 (* January 4 lies in the week that week 1 starts. *)
 (* IsoWeekDate.Law.start.boundedness *)
 Theorem boundedness
-  : forall (y : Year),
+  : \forall (y : Year),
       year's.start y <= Date.day.number (year's.january.fourth y)
       \Conjunction Date.day.number (year's.january.fourth y) < year's.start y + Weekday.days.in'.week.
 Proof.
   intro y.
   leibniz (start.decomposition &y) in |- *.
   lemma recombined
-    : forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
+    : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
   {
     intros m d.
     mutatis mutandis in |- *.
@@ -296,7 +296,7 @@ Proof.
     ipso &facto.
   }
   lemma bound
-    : forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
+    : \forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
   {
     intros m d.
     mutatis mutandis in |- *.
@@ -324,7 +324,7 @@ Module year. (* IsoWeekDate.Law.year *)
 (* A fact of the length of a week that the proofs below share. *)
 (* IsoWeekDate.Law.year.week_comparison_less *)
 Local Lemma week_comparison_less
-  : forall (s : Nat0.Fast),
+  : \forall (s : Nat0.Fast),
       (s <=> Weekday.days.in'.week) = Comparison.Less -> s < Weekday.days.in'.week.
 Proof.
   intros s c.
@@ -340,7 +340,7 @@ Module length. (* IsoWeekDate.Law.year.length *)
  *)
 (* IsoWeekDate.Law.year.length.quotient *)
 Lemma quotient
-  : forall (y : Year) (w : Nat0.Fast) (s : Nat0.Fast) {r : Nat0.Fast} {l : Nat.Fast},
+  : \forall (y : Year) (w : Nat0.Fast) (s : Nat0.Fast) {r : Nat0.Fast} {l : Nat.Fast},
       Date.day.number (year's.january.fourth y) %. Weekday.days.in'.week = r
       -> Date.days.in'.year y = l
       -> w * Weekday.days.in'.week + s = r + l
@@ -388,7 +388,7 @@ Qed.
  *)
 (* IsoWeekDate.Law.year.length.count *)
 Lemma count
-  : forall (y : Year) (w : Nat0.Fast),
+  : \forall (y : Year) (w : Nat0.Fast),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
       = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + w
       -> weeks.in'.year y = w.
@@ -429,7 +429,7 @@ Qed.
  *)
 (* IsoWeekDate.Law.year.length.tabulation *)
 Lemma tabulation
-  : forall (y : Year),
+  : \forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
       = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 52
       \Disjunction Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
@@ -478,7 +478,7 @@ Proof.
 Qed.
 
 (* IsoWeekDate.Law.year.length.dichotomy *)
-Theorem dichotomy : forall (y : Year), weeks.in'.year y = 52 \Disjunction weeks.in'.year y = 53.
+Theorem dichotomy : \forall (y : Year), weeks.in'.year y = 52 \Disjunction weeks.in'.year y = 53.
 Proof.
   intro y.
   match (year.length.tabulation &y) with | short | long end.
@@ -492,7 +492,7 @@ Qed.
  *)
 (* IsoWeekDate.Law.year.length.specification *)
 Theorem specification
-  : forall (y : Year),
+  : \forall (y : Year),
       weeks.in'.year y = 53
       \Biconditional (Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Thursday
           \Disjunction (Date.test.leap y = true
@@ -701,7 +701,7 @@ Qed.
 (* The whole weeks before January 4 grow by the weeks of the year. *)
 (* IsoWeekDate.Law.year.length.carry *)
 Theorem carry
-  : forall (y : Year),
+  : \forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
       = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + weeks.in'.year y.
 Proof.
@@ -720,7 +720,7 @@ End length. (* IsoWeekDate.Law.year.length *)
  *)
 (* IsoWeekDate.Law.year.succession *)
 Theorem succession
-  : forall (y : Year),
+  : \forall (y : Year),
       year's.start (y + 1)%nat_fast = year's.start y + weeks.in'.year y * Weekday.days.in'.week.
 Proof.
   intro y.
@@ -739,7 +739,7 @@ End year. (* IsoWeekDate.Law.year *)
 (* A fact of the length of a week that the proofs below share. *)
 (* IsoWeekDate.Law.week_multiplication_succession *)
 Local Lemma week_multiplication_succession
-  : forall (m : Nat0.Fast),
+  : \forall (m : Nat0.Fast),
       (m + 1) * Weekday.days.in'.week = m * Weekday.days.in'.week + Weekday.days.in'.week.
 Proof.
   intro m.
@@ -758,7 +758,7 @@ Module week. (* IsoWeekDate.Law.week *)
  *)
 (* IsoWeekDate.Law.week.boundedness *)
 Theorem boundedness
-  : forall (k : Nat0.Fast),
+  : \forall (k : Nat0.Fast),
       let y :=
         Date.year
           (Date.convert.from.days (k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
@@ -869,7 +869,7 @@ Qed.
  *)
 (* IsoWeekDate.Law.week.location *)
 Theorem location
-  : forall (y : Year) (k : Nat0.Fast),
+  : \forall (y : Year) (k : Nat0.Fast),
       Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week <= k
       -> k < Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
       -> Date.days.before.year y <= k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
@@ -1021,7 +1021,7 @@ Qed.
  *)
 (* IsoWeekDate.Law.week.validity *)
 Theorem validity
-  : forall (k : Nat0.Fast),
+  : \forall (k : Nat0.Fast),
       let y :=
         Date.year
           (Date.convert.from.days (k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
@@ -1122,8 +1122,8 @@ Module hash. (* IsoWeekDate.hash *)
 
 (* [x] read into a hasher as the date it stands for, by [Date.hash.absorb]. *)
 (* IsoWeekDate.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> IsoWeekDate -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : IsoWeekDate) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> IsoWeekDate -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : IsoWeekDate) (s : S) .
   Date.hash.absorb (convert.into.date x) s.
 
 End hash. (* IsoWeekDate.hash *)
@@ -1136,7 +1136,7 @@ Definition less_than := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
 
 
 (* IsoWeekDate.LessThan *)
-(* [IsoWeekDate -> IsoWeekDate -> Prop] *)
+(* [IsoWeekDate -> IsoWeekDate -> \Prop] *)
 Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   (convert.into.date x1 < convert.into.date x2)%date.
 
@@ -1150,7 +1150,7 @@ Module date. (* IsoWeekDate.Law.conversion.date *)
  * weeks of the day number, and the weekday its remainder by 7.
  *)
 (* IsoWeekDate.Law.conversion.date.retraction *)
-Theorem retraction : forall (d : Date), convert.into.date (convert.from.date d) = d.
+Theorem retraction : \forall (d : Date), convert.into.date (convert.from.date d) = d.
 Proof.
   intro d.
   lemma facto
@@ -1223,7 +1223,7 @@ Qed.
  * [x], and every part of [x] comes back.
  *)
 (* IsoWeekDate.Law.conversion.date.section *)
-Theorem section : forall (x : IsoWeekDate), convert.from.date (convert.into.date x) = x.
+Theorem section : \forall (x : IsoWeekDate), convert.from.date (convert.into.date x) = x.
 Proof.
   intro x.
   match &x with | introduction y w d p end.
@@ -1279,7 +1279,7 @@ Proof.
     quod idem est.
   }
   lemma unique
-    : forall (q : Nat0.Fast) (v : Nat.Fast) (r : Nat0.Fast),
+    : \forall (q : Nat0.Fast) (v : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive v)%nat0_fast
         -> ((((q * v) + r) /. v = q)%nat0_fast) \Conjunction ((((q * v) + r) %. v = r)%nat0_fast).
   {
@@ -1416,7 +1416,7 @@ Qed.
 
 (* IsoWeekDate.Law.conversion.date.injectivity *)
 Theorem injectivity
-  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate}, convert.into.date x1 = convert.into.date x2 -> x1 = x2.
+  : \forall {x1 : IsoWeekDate} {x2 : IsoWeekDate}, convert.into.date x1 = convert.into.date x2 -> x1 = x2.
 Proof.
   intros x1 x2 e.
   congru convert.from.date, &e |- f.
@@ -1434,7 +1434,7 @@ Module agreement. (* IsoWeekDate.Law.weekday.agreement *)
 
 (* [convert.from.date] takes the date's weekday as it is. *)
 (* IsoWeekDate.Law.weekday.agreement.forward *)
-Theorem forward : forall (d : Date), weekday (convert.from.date d) = Date.weekday d.
+Theorem forward : \forall (d : Date), weekday (convert.from.date d) = Date.weekday d.
 Proof.
   intro d.
   quod idem est.
@@ -1444,7 +1444,7 @@ Qed.
  * [convert.into.date x] read back.
  *)
 (* IsoWeekDate.Law.weekday.agreement.backward *)
-Theorem backward : forall (x : IsoWeekDate), Date.weekday (convert.into.date x) = weekday x.
+Theorem backward : \forall (x : IsoWeekDate), Date.weekday (convert.into.date x) = weekday x.
 Proof.
   intro x.
   ipso (congru weekday, (conversion.date.section &x)).
@@ -1457,7 +1457,7 @@ End weekday. (* IsoWeekDate.Law.weekday *)
 Module equality. (* IsoWeekDate.Law.equality *)
 
 (* IsoWeekDate.Law.equality.reflection *)
-Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), equal_to x1 x2 = true \Biconditional x1 = x2.
+Theorem reflection : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
   simpl equal_to in |- *.
@@ -1477,7 +1477,7 @@ Module strict. (* IsoWeekDate.Law.order.strict *)
 
 (* IsoWeekDate.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate},
+  : \forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate},
       LessThan x1 x2 -> LessThan x2 x3 -> LessThan x1 x3.
 Proof.
   intros x1 x2 x3 h1 h2.
@@ -1487,7 +1487,7 @@ Qed.
 
 
 (* IsoWeekDate.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : IsoWeekDate), \neg (LessThan x x).
+Theorem irreflexivity : \forall (x : IsoWeekDate), \neg (LessThan x x).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -1496,7 +1496,7 @@ Qed.
 
 (* IsoWeekDate.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
+  : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
 Proof.
   intros x1 x2.
   let proof t := Date.Law.order.strict.trichotomy (convert.into.date &x1) (convert.into.date &x2).
@@ -1508,7 +1508,7 @@ Proof.
 Qed.
 
 (* IsoWeekDate.Law.order.strict.reflection *)
-Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), less_than x1 x2 = true \Biconditional LessThan x1 x2.
+Theorem reflection : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), less_than x1 x2 = true \Biconditional LessThan x1 x2.
 Proof.
   intros x1 x2.
   simpl less_than, LessThan in |- *.
@@ -1534,7 +1534,7 @@ Instance IsoWeekDate_comparable
 
 Instance IsoWeekDate_hash
   : Hash IsoWeekDate :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance IsoWeekDate_ordered
   : Ordered LessThan :=

@@ -34,7 +34,7 @@ From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
  *)
 
 (* Each conversion [into : A -> B] with its injectivity law
- * [forall {x : A} {y : A}, into x = into y -> x = y]. The file proving them
+ * [\forall {x : A} {y : A}, into x = into y -> x = y]. The file proving them
  * adds them with [#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known],
  * so that they hold wherever that file is loaded.
  *)

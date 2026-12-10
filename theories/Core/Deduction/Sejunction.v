@@ -16,12 +16,12 @@ Local Unset Elimination Schemes.
 Module Sejunction. (* Sejunction *)
 
 (* Sejunction is exclusive disjunction: one side holds and the other does
- * not. [Theorem t : Verum \Sejunction Verum.] is accepted and [Proof.] opens, but no
- * step reaches [Qed.]: either ctor demands [\neg Verum], and no term has that
+ * not. [Theorem t : \Verum \Sejunction \Verum.] is accepted and [Proof.] opens, but no
+ * step reaches [Qed.]: either ctor demands [\neg \Verum], and no term has that
  * type. Being writable does not make a statement provable.
  *)
 (* Sejunction.T *)
-Inductive T (A : Prop) (B : Prop) : Prop :=
+Inductive T (A : \Prop) (B : \Prop) : \Prop :=
   | introduction_left  : A -> \neg B -> T A B
   | introduction_right : \neg A -> B -> T A B.
 
@@ -58,7 +58,7 @@ Module Law. (* Sejunction.Law *)
 
 (* Sejunction.Law.commutativity *)
 Theorem commutativity
-  : forall {A : Prop} {B : Prop}, A \Sejunction B -> B \Sejunction A.
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> B \Sejunction A.
 Proof.
   intros A B.
   intro h.
@@ -81,7 +81,7 @@ Module into. (* Sejunction.Law.decomposition.into *)
  *)
 (* Sejunction.Law.decomposition.into.abjunction *)
 Theorem abjunction
-  : forall (A : Prop) (B : Prop), A \Sejunction B \Biconditional (A \Abjunction B) \Disjunction (B \Abjunction A).
+  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Abjunction B) \Disjunction (B \Abjunction A).
 Proof.
   intros A B.
   divide et impera.
@@ -106,7 +106,7 @@ End decomposition. (* Sejunction.Law.decomposition *)
  *)
 (* Sejunction.Law.specification *)
 Theorem specification
-  : forall (A : Prop) (B : Prop), A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction \neg (A \Conjunction B).
+  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction \neg (A \Conjunction B).
 Proof.
   intros A B.
   divide et impera.
@@ -138,7 +138,7 @@ Qed.
 
 (* Sejunction.Law.congruence *)
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
+  : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
       (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Sejunction B1 \Biconditional A2 \Sejunction B2).
 Proof.
   intros A1 A2 B1 B2.
@@ -174,7 +174,7 @@ Module to. (* Sejunction.Law.weakening.to *)
 (* A sejunction is a disjunction that has forgotten which side fails. *)
 (* Sejunction.Law.weakening.to.disjunction *)
 Theorem disjunction
-  : forall {A : Prop} {B : Prop}, A \Sejunction B -> A \Disjunction B.
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> A \Disjunction B.
 Proof.
   intros A B.
   intro h.
@@ -196,7 +196,7 @@ Module exclusion. (* Sejunction.Law.exclusion *)
 
 (* Sejunction.Law.exclusion.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop}, A \Sejunction B -> \neg (A \Conjunction B).
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> \neg (A \Conjunction B).
 Proof.
   intros A B.
   intro h.
@@ -210,7 +210,7 @@ Qed.
 
 (* Sejunction.Law.exclusion.biconditional *)
 Theorem biconditional
-  : forall {A : Prop} {B : Prop}, A \Sejunction B -> \neg (A \Biconditional B).
+  : \forall {A : \Prop} {B : \Prop}, A \Sejunction B -> \neg (A \Biconditional B).
 Proof.
   intros A B.
   intro h.
@@ -254,7 +254,7 @@ Module exclusion. (* Biconditional.Law.exclusion *)
 
 (* Biconditional.Law.exclusion.sejunction *)
 Theorem sejunction
-  : forall {A : Prop} {B : Prop}, (A \Biconditional B) -> \neg (A \Sejunction B).
+  : \forall {A : \Prop} {B : \Prop}, (A \Biconditional B) -> \neg (A \Sejunction B).
 Proof.
   intros A B.
   intro e.

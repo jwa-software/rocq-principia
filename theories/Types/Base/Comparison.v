@@ -16,7 +16,7 @@ Module Comparison. (* Comparison *)
  * read as "the first argument is ... the second".
  *)
 (* Comparison.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Less : T
   | Equal : T
   | Greater : T.
@@ -24,16 +24,16 @@ Inductive T : Type :=
 Abbreviation Comparison := T.
 
 (* Comparison.induction *)
-(* [forall (P : Comparison -> Prop),
- *    P Less -> P Equal -> P Greater -> forall (c : Comparison), P c]
+(* [\forall (P : Comparison -> \Prop),
+ *    P Less -> P Equal -> P Greater -> \forall (c : Comparison), P c]
  *)
 Definition induction
-  : forall (P : Comparison -> Prop),
+  : \forall (P : Comparison -> \Prop),
       P Less ->
       P Equal ->
       P Greater ->
-      forall (c : Comparison), P c
-  := fun (P : Comparison -> Prop)
+      \forall (c : Comparison), P c
+  := fun (P : Comparison -> \Prop)
       (less : P Less)
       (equal : P Equal)
       (greater : P Greater)
@@ -69,8 +69,8 @@ Module hash. (* Comparison.hash *)
  * [Greater] as 10.
  *)
 (* Comparison.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Comparison -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (c : Comparison) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Comparison -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (c : Comparison) (s : S) .
   match c with
   | Less    => Hasher.absorb false (Hasher.absorb false s)
   | Equal   => Hasher.absorb true (Hasher.absorb false s)
@@ -85,7 +85,7 @@ Module transposition. (* Comparison.Law.transposition *)
 
 (* Comparison.Law.transposition.involution *)
 Theorem involution
-  : forall (c : Comparison), transpose (transpose c) = c.
+  : \forall (c : Comparison), transpose (transpose c) = c.
 Proof.
   intros c.
   match c with | | | end; quod idem est.
@@ -97,7 +97,7 @@ Module equality. (* Comparison.Law.equality *)
 
 (* Comparison.Law.equality.reflection *)
 Theorem reflection
-  : forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true \Biconditional c1 = c2.
+  : \forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true \Biconditional c1 = c2.
 Proof.
   intros c1 c2.
   match &c1 with | | | end; match &c2 with | | | end; simpl in |- *.
@@ -123,7 +123,7 @@ Instance Comparison_comparable
 
 Instance Comparison_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Comparison. (* Comparison *)
 

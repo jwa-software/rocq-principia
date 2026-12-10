@@ -22,7 +22,7 @@ Module Month. (* Month *)
 
 (* The constructors in the order of the year. *)
 (* Month.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | January   : T
   | February  : T
   | March     : T
@@ -208,8 +208,8 @@ Module hash. (* Month.hash *)
  * [Nat.Fast.hash.absorb].
  *)
 (* Month.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Month -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (m : Month) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Month -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
   Nat.Fast.hash.absorb (convert.into.nat.fast m) s.
 
 End hash. (* Month.hash *)
@@ -222,7 +222,7 @@ Definition less_than := fun (m1 : Month) (m2 : Month) .
 
 
 (* Month.LessThan *)
-(* [Month -> Month -> Prop] *)
+(* [Month -> Month -> \Prop] *)
 Definition LessThan := fun (m1 : Month) (m2 : Month) .
   (convert.into.nat.fast m1 < convert.into.nat.fast m2)%nat_fast.
 
@@ -235,7 +235,7 @@ Module nat. (* Month.Law.conversion.nat *)
 Module fast. (* Month.Law.conversion.nat.fast *)
 
 (* Month.Law.conversion.nat.fast.retraction *)
-Theorem retraction : forall (m : Month), convert.from.nat.fast (convert.into.nat.fast m) = Some m.
+Theorem retraction : \forall (m : Month), convert.from.nat.fast (convert.into.nat.fast m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -249,7 +249,7 @@ Qed.
  *)
 (* Month.Law.conversion.nat.fast.specification *)
 Theorem specification
-  : forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
+  : \forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -336,7 +336,7 @@ Qed.
 
 (* Month.Law.conversion.nat.fast.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month}, convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
+  : \forall {m1 : Month} {m2 : Month}, convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru convert.from.nat.fast, &e |- f.
@@ -353,7 +353,7 @@ Module nat0. (* Month.Law.conversion.nat0 *)
 Module fast. (* Month.Law.conversion.nat0.fast *)
 
 (* Month.Law.conversion.nat0.fast.retraction *)
-Theorem retraction : forall (m : Month), convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
+Theorem retraction : \forall (m : Month), convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -367,7 +367,7 @@ Qed.
  *)
 (* Month.Law.conversion.nat0.fast.specification *)
 Theorem specification
-  : forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
+  : \forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
 Proof.
   intros k m.
   divide et impera.
@@ -457,7 +457,7 @@ Qed.
 
 (* Month.Law.conversion.nat0.fast.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month}, convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
+  : \forall {m1 : Month} {m2 : Month}, convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru convert.from.nat0.fast, &e |- f.
@@ -476,7 +476,7 @@ Module succession. (* Month.Law.succession *)
 Module forward. (* Month.Law.succession.forward *)
 
 (* Month.Law.succession.forward.inverse *)
-Theorem inverse : forall (m : Month), prev (next m) = m.
+Theorem inverse : \forall (m : Month), prev (next m) = m.
 Proof.
   intro m.
   match &m with
@@ -490,7 +490,7 @@ End forward. (* Month.Law.succession.forward *)
 Module backward. (* Month.Law.succession.backward *)
 
 (* Month.Law.succession.backward.inverse *)
-Theorem inverse : forall (m : Month), next (prev m) = m.
+Theorem inverse : \forall (m : Month), next (prev m) = m.
 Proof.
   intro m.
   match &m with
@@ -506,7 +506,7 @@ End succession. (* Month.Law.succession *)
 Module equality. (* Month.Law.equality *)
 
 (* Month.Law.equality.reflection *)
-Theorem reflection : forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true \Biconditional m1 = m2.
+Theorem reflection : \forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true \Biconditional m1 = m2.
 Proof.
   intros m1 m2.
   simpl equal_to in |- *.
@@ -526,7 +526,7 @@ Module strict. (* Month.Law.order.strict *)
 
 (* Month.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {m1 : Month} {m2 : Month} {m3 : Month},
+  : \forall {m1 : Month} {m2 : Month} {m3 : Month},
       LessThan m1 m2 -> LessThan m2 m3 -> LessThan m1 m3.
 Proof.
   intros m1 m2 m3 h1 h2.
@@ -536,7 +536,7 @@ Qed.
 
 
 (* Month.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (m : Month), \neg (LessThan m m).
+Theorem irreflexivity : \forall (m : Month), \neg (LessThan m m).
 Proof.
   intro m.
   simpl LessThan in |- *.
@@ -545,7 +545,7 @@ Qed.
 
 (* Month.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (m1 : Month) (m2 : Month), LessThan m1 m2 \Disjunction m1 = m2 \Disjunction LessThan m2 m1.
+  : \forall (m1 : Month) (m2 : Month), LessThan m1 m2 \Disjunction m1 = m2 \Disjunction LessThan m2 m1.
 Proof.
   intros m1 m2.
   let proof t
@@ -558,7 +558,7 @@ Proof.
 Qed.
 
 (* Month.Law.order.strict.reflection *)
-Theorem reflection : forall (m1 : Month) (m2 : Month), less_than m1 m2 = true \Biconditional LessThan m1 m2.
+Theorem reflection : \forall (m1 : Month) (m2 : Month), less_than m1 m2 = true \Biconditional LessThan m1 m2.
 Proof.
   intros m1 m2.
   simpl less_than, LessThan in |- *.
@@ -581,7 +581,7 @@ Instance Month_comparable
 
 Instance Month_hash
   : Hash Month :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Month_ordered
   : Ordered LessThan :=

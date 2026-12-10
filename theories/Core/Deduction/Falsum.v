@@ -13,9 +13,13 @@ Local Unset Elimination Schemes.
  * [not found in table: core.False.type] without it.
  *)
 
-Inductive Falsum : Prop := .
+Inductive Falsum : \Prop := .
 
 Register Falsum as core.False.type.
+
+(* [Falsum] spelled as a word. *)
+Notation "\Falsum" := Falsum (only parsing)
+  : principia_type_scope.
 
 Module Falsum. (* Falsum *)
 
@@ -23,19 +27,19 @@ Module Falsum. (* Falsum *)
  * [match] has no branch, and that is the whole proof.
  *)
 (* Falsum.induction *)
-(* [forall (P : Falsum -> Prop) (f : Falsum), P f] *)
+(* [\forall (P : \Falsum -> \Prop) (f : \Falsum), P f] *)
 Definition induction
-  : forall (P : Falsum -> Prop) (f : Falsum), P f
-  := fun (P : Falsum -> Prop) (f : Falsum) .
+  : \forall (P : \Falsum -> \Prop) (f : \Falsum), P f
+  := fun (P : \Falsum -> \Prop) (f : \Falsum) .
       match f with end.
 
 Module Law. (* Falsum.Law *)
 
-(* Ex falso: a proof of [Falsum] proves anything, since there is no case to
+(* Ex falso: a proof of [\Falsum] proves anything, since there is no case to
  * handle.
  *)
 (* Falsum.Law.elimination *)
-Theorem elimination : forall (A : Prop), Falsum -> A.
+Theorem elimination : \forall (A : \Prop), \Falsum -> A.
 Proof.
   quod est absurdum.
 Qed.

@@ -11,9 +11,9 @@ Module Iterable. (* Iterable *)
  * state of an iterator, which then yields its elements.
  *)
 (* Iterable.T *)
-Class T (C : Type) (A : Type) : Type :=
+Class T (C : \Universe) (A : \Universe) : \Universe :=
   { State
-    : Type
+    : \Universe
   ; seed
     : C -> State
   ; iterator

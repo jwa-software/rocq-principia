@@ -16,7 +16,7 @@ Module Endian. (* Endian *)
  * least significant byte first, [Big] the most significant.
  *)
 (* Endian.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Little : T
   | Big : T.
 
@@ -35,8 +35,8 @@ Module hash. (* Endian.hash *)
 
 (* [e] read into a hasher as one bit: [Little] as [false], [Big] as [true]. *)
 (* Endian.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Endian -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (e : Endian) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Endian -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Endian) (s : S) .
   match e with
   | Little => Hasher.absorb false s
   | Big    => Hasher.absorb true s
@@ -50,7 +50,7 @@ Module equality. (* Endian.Law.equality *)
 
 (* Endian.Law.equality.reflection *)
 Theorem reflection
-  : forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true \Biconditional e1 = e2.
+  : \forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true \Biconditional e1 = e2.
 Proof.
   intros e1 e2.
   match &e1 with | | end; match &e2 with | | end; simpl in |- *.
@@ -71,7 +71,7 @@ Instance Endian_comparable
 
 Instance Endian_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Endian. (* Endian *)
 

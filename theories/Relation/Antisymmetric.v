@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Antisymmetric. (* Antisymmetric *)
 
 (* Antisymmetric.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { antisymmetry
-    : forall (x : A) (y : A), R x y -> R y x -> x = y }.
+    : \forall (x : A) (y : A), R x y -> R y x -> x = y }.
 
 Abbreviation Antisymmetric := T.
 

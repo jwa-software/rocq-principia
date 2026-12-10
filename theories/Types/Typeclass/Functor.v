@@ -7,15 +7,15 @@ From Principia Require Import Core.All.
 Module Functor. (* Functor *)
 
 (* Functor.T *)
-Class T (F : Type -> Type) : Type :=
+Class T (F : \Universe -> \Universe) : \Universe :=
   { map
-    : forall {A : Type} {B : Type},
+    : \forall {A : \Universe} {B : \Universe},
       (A -> B) -> F A -> F B
   ; identity
-    : forall (A : Type) (x : F A),
+    : \forall (A : \Universe) (x : F A),
       map (fun (a : A) . a) x = x
   ; composition
-    : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
+    : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C) (x : F A),
       map g (map f x) = map (fun (a : A) . g (f a)) x }.
 
 Abbreviation Functor := T.

@@ -34,7 +34,7 @@ Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
  *   dne in |- *                   the goal A becomes \neg \neg A
  *   dne in <hypotheses> |- *      both
  *
- * On the goal it is proof by contradiction: assume [\neg A] and reach [Falsum].
+ * On the goal it is proof by contradiction: assume [\neg A] and reach [\Falsum].
  *)
 Ltac2 dne_in_hypothesis (h : ident) :=
   let p := Control.hyp h in

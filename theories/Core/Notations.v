@@ -546,6 +546,11 @@ Reserved Notation "x <-> y 'per' t"
   [..] is what lets one [forsome] carry several of them. *)
 Reserved Notation "'forsome' x .. y , p"
   (at level 10, x binder, y binder, p at level 200).
+(* [forall] and [forsome] spelled as words. *)
+Reserved Notation "\forall x .. y , p"
+  (at level 10, x binder, y binder, p at level 200).
+Reserved Notation "\forsome x .. y , p"
+  (at level 10, x binder, y binder, p at level 200).
 
 (* The lambda as it is written on paper, [fun x . body], beside the
  * kernel's [fun x => body], which keeps working. It is declared here and
@@ -556,3 +561,11 @@ Reserved Notation "'forsome' x .. y , p"
  *)
 Notation "'fun' x .. y '.' body" := (fun x => .. (fun y => body) ..)
   (at level 10, x binder, y binder, body at level 200).
+
+(* [forall], [Type] and [Prop] spelled as words; a goal still shows the kernel's forms. *)
+Notation "\forall x .. y , p" := (forall x, .. (forall y, p) ..) (only parsing)
+  : principia_type_scope.
+Notation "\Universe" := Type (only parsing)
+  : principia_type_scope.
+Notation "\Prop" := Prop (only parsing)
+  : principia_type_scope.

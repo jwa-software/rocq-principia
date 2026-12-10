@@ -7,9 +7,9 @@ From Principia Require Import Core.All.
 Module Reflexive. (* Reflexive *)
 
 (* Reflexive.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { reflexivity
-    : forall (x : A), R x x }.
+    : \forall (x : A), R x x }.
 
 Abbreviation Reflexive := T.
 

@@ -12,9 +12,9 @@ Module Accessible. (* Accessible *)
 
 (* [x] is accessible when every [y] with [R y x] is accessible. *)
 (* Accessible.T *)
-Inductive T {A : Type} (R : A -> A -> Prop) (x : A) : Prop :=
+Inductive T {A : \Universe} (R : A -> A -> \Prop) (x : A) : \Prop :=
   | introduction
-    : (forall (y : A), R y x -> T R y) -> T R x.
+    : (\forall (y : A), R y x -> T R y) -> T R x.
 
 Arguments Accessible.introduction {A} {R} {x} descend.
 
@@ -22,11 +22,11 @@ Abbreviation Accessible := T.
 
 (* If [x] is accessible and [R y x], then [y] is accessible. *)
 (* Accessible.descend *)
-(* [forall {A : Type} {R : A -> A -> Prop} {x : A} {y : A},
+(* [\forall {A : \Universe} {R : A -> A -> \Prop} {x : A} {y : A},
  *    Accessible R x -> R y x -> Accessible R y]
  *)
 Definition descend :=
-  fun {A : Type} {R : A -> A -> Prop} {x : A} {y : A}
+  fun {A : \Universe} {R : A -> A -> \Prop} {x : A} {y : A}
     (a : Accessible R x) (r : R y x) .
     match a with
     | Accessible.introduction step => step y r
@@ -34,11 +34,11 @@ Definition descend :=
 
 (* The function that [step] defines on the accessible points. *)
 (* Accessible.recursion *)
-(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type},
- * Induction.Step R P -> (forall (x : A), Accessible R x -> P x)]
+(* [\forall {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe},
+ * Induction.Step R P -> (\forall (x : A), Accessible R x -> P x)]
  *)
 Fixpoint recursion
-  {A : Type} {R : A -> A -> Prop} {P : A -> Type}
+  {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe}
   (step : Induction.Step R P)
   (x : A)
   (a : Accessible R x)
@@ -53,7 +53,7 @@ Module recursion. (* Accessible.Law.recursion *)
 (* [recursion] unfolds by one [step]. *)
 (* Accessible.Law.recursion.unfolding *)
 Theorem unfolding
-  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type}
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe}
       (step : Induction.Step R P)
       (x : A)
       (a : Accessible R x),
@@ -70,14 +70,14 @@ Qed.
  *)
 (* Accessible.Law.recursion.independence *)
 Theorem independence
-  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {step : Induction.Step R P},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe} {step : Induction.Step R P},
       Induction.Step.Extensional step ->
-      forall (x : A) (a : Accessible R x) (b : Accessible R x),
+      \forall (x : A) (a : Accessible R x) (b : Accessible R x),
       recursion step x a = recursion step x b.
 Proof.
   intros A R _P step extensional x a b.
   let P := fun (x : A) .
-            forall (a : Accessible R x) (b : Accessible R x),
+            \forall (a : Accessible R x) (b : Accessible R x),
               recursion step x a = recursion step x b.
   let proof recursor := recursion (R := R) (P := P).
 
@@ -100,7 +100,7 @@ Proof.
     let proof H := extensional x.
     let proof H' := H f g.
 
-    lemma pointwise : forall (y : A) (r : R y x), f y r = g y r.
+    lemma pointwise : \forall (y : A) (r : R y x), f y r = g y r.
     {
       intros y r.
       simpl &f, &g in |- *.

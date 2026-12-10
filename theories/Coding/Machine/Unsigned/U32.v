@@ -102,14 +102,14 @@ Module conversion. (* U32.Width.Law.conversion *)
 
 (* U32.Width.Law.conversion.boundedness *)
 Theorem boundedness
-  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.boundedness.
 Qed.
 
 (* U32.Width.Law.conversion.reduction *)
 Theorem reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.reduction.
@@ -117,7 +117,7 @@ Qed.
 
 (* U32.Width.Law.conversion.section *)
 Theorem section
-  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.section.
 Qed.
@@ -126,7 +126,7 @@ Module shifting. (* U32.Width.Law.conversion.shifting *)
 
 (* U32.Width.Law.conversion.shifting.left *)
 Theorem left
-  : forall (x : Bits) (k : Nat0.Fast),
+  : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
         = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
 Proof.
@@ -135,7 +135,7 @@ Qed.
 
 (* U32.Width.Law.conversion.shifting.right *)
 Theorem right
-  : forall (x : Bits) (k : Nat0.Fast),
+  : \forall (x : Bits) (k : Nat0.Fast),
       convert.into.nat0.fast (shift.right x k)
       = Nat0.Fast.shift.right (convert.into.nat0.fast x) k.
 Proof.
@@ -190,8 +190,8 @@ Module hash. (* U32.hash *)
 
 (* [x] read into a hasher as the bits of its word, by [Word.W32.hash.absorb]. *)
 (* U32.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> U32 -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : U32) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> U32 -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : U32) (s : S) .
   match x with
   | introduction w => Word.W32.hash.absorb w s
   end.
@@ -205,7 +205,7 @@ Instance U32_comparable
 
 Instance U32_hash
   : Hash U32 :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance U32_ordered
   : Ordered (<) :=

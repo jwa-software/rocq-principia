@@ -19,20 +19,20 @@ Module Ordered. (* Ordered *)
  * [less_than].
  *)
 (* Ordered.T *)
-Class T {A : Type} {E : Comparable A} (lt : A -> A -> Prop) : Type :=
+Class T {A : \Universe} {E : Comparable A} (lt : A -> A -> \Prop) : \Universe :=
   { less_than
     : A -> A -> Bool
   ; reflection
-    : forall (m : A) (n : A),
+    : \forall (m : A) (n : A),
       less_than m n = true \Biconditional lt m n
   ; irreflexivity
-    : forall (n : A),
+    : \forall (n : A),
       \neg (lt n n)
   ; transitivity
-    : forall (l : A) (m : A) (n : A),
+    : \forall (l : A) (m : A) (n : A),
       lt l m -> lt m n -> lt l n
   ; trichotomy
-    : forall (m : A) (n : A),
+    : \forall (m : A) (n : A),
       lt m n \Disjunction m = n \Disjunction lt n m }.
 
 Arguments less_than : simpl never.
@@ -43,11 +43,11 @@ Abbreviation Ordered := T.
  * decides between the other two.
  *)
 (* Ordered.compare *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *   Ordered lt -> A -> A -> Comparison]
  *)
 Definition compare
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
   match (m == n) with
   | true  => Comparison.Equal
   | false =>
@@ -58,36 +58,36 @@ Definition compare
   end.
 
 (* Ordered.less_than_or_equal_to *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> Bool] *)
 Definition less_than_or_equal_to
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
   \not (Ordered.less_than n m).
 
 (* Ordered.greater_than *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> Bool] *)
 Definition greater_than
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
   Ordered.less_than n m.
 
 (* Ordered.greater_than_or_equal_to *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> Bool] *)
 Definition greater_than_or_equal_to
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
   less_than_or_equal_to n m.
 
 (* Ordered.min *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> A] *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> A] *)
 Definition min
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
   match Ordered.less_than n m with
   | true  => n
   | false => m
   end.
 
 (* Ordered.max *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> A] *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> A] *)
 Definition max
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
   match Ordered.less_than m n with
   | true  => n
   | false => m
@@ -99,9 +99,9 @@ Module comparison. (* Ordered.Law.comparison *)
 
 (* Ordered.Law.comparison.specification *)
 Theorem specification
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     (compare m n = Comparison.Less \Biconditional lt m n) \Conjunction (compare m n = Comparison.Equal \Biconditional m = n).
@@ -142,9 +142,9 @@ Qed.
 
 (* Ordered.Law.comparison.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (n : A),
     compare n n = Comparison.Equal.
@@ -157,9 +157,9 @@ Qed.
 (* [compare n m] is [compare m n] read from the other side. *)
 (* Ordered.Law.comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     compare m n = Comparison.transpose (compare n m).
@@ -200,9 +200,9 @@ Module strict. (* Ordered.Law.comparison.strict *)
 
 (* Ordered.Law.comparison.strict.specification *)
 Theorem specification
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     compare m n = Comparison.Less \Biconditional lt m n.
@@ -214,9 +214,9 @@ Qed.
 
 (* Ordered.Law.comparison.strict.transitivity *)
 Theorem transitivity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (m : A) (n : A),
     compare l m = Comparison.Less -> compare m n = Comparison.Less -> compare l n = Comparison.Less.
@@ -232,9 +232,9 @@ Module transposition. (* Ordered.Law.comparison.strict.transposition *)
 (* [Comparison.Greater] is [Comparison.Less] read from the other side. *)
 (* Ordered.Law.comparison.strict.transposition.specification *)
 Theorem specification
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     compare m n = Comparison.Greater \Biconditional lt n m.
@@ -263,9 +263,9 @@ Module equality. (* Ordered.Law.comparison.equality *)
 
 (* Ordered.Law.comparison.equality.specification *)
 Theorem specification
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     compare m n = Comparison.Equal \Biconditional m = n.
@@ -282,17 +282,17 @@ End equality. (* Ordered.Law.comparison.equality *)
  *)
 (* Ordered.Law.comparison.embedding *)
 Theorem embedding
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> Prop}
+      {ltA : A -> A -> \Prop}
       {OA : Ordered ltA}
-      {B : Type}
+      {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> Prop}
+      {ltB : B -> B -> \Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
-    forall (m : A) (n : A), compare m n = compare (f m) (f n).
+    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
+    \forall (m : A) (n : A), compare m n = compare (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.
   match (compare &m &n) with | Less | Equal | Greater end |- c.
@@ -314,9 +314,9 @@ Module strict. (* Ordered.Law.order.strict *)
 
 (* Ordered.Law.order.strict.refutation *)
 Theorem refutation
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     Ordered.less_than m n = false \Biconditional Closure.Reflexive lt n m.
@@ -345,9 +345,9 @@ Qed.
 (* [m] is less than [n] exactly when [n] is not less than or equal to [m]. *)
 (* Ordered.Law.order.strict.complement *)
 Theorem complement
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     Ordered.less_than m n = \not (less_than_or_equal_to n m).
@@ -359,9 +359,9 @@ Qed.
 
 (* Ordered.Law.order.strict.transposition *)
 Theorem transposition
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     greater_than m n = Ordered.less_than n m.
@@ -376,17 +376,17 @@ Qed.
  *)
 (* Ordered.Law.order.strict.embedding *)
 Theorem embedding
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> Prop}
+      {ltA : A -> A -> \Prop}
       {OA : Ordered ltA}
-      {B : Type}
+      {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> Prop}
+      {ltB : B -> B -> \Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
-    forall (m : A) (n : A), Ordered.less_than m n = Ordered.less_than (f m) (f n).
+    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
+    \forall (m : A) (n : A), Ordered.less_than m n = Ordered.less_than (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.
   match (Ordered.less_than &m &n) with | true | false end |- c.
@@ -402,9 +402,9 @@ Qed.
 
 (* Ordered.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (m : A) (n : A),
     Ordered.less_than l m = true -> Ordered.less_than m n = true -> Ordered.less_than l n = true.
@@ -417,9 +417,9 @@ Qed.
 
 (* Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (n : A),
     Ordered.less_than n n = false.
@@ -432,9 +432,9 @@ End strict. (* Ordered.Law.order.strict *)
 
 (* Ordered.Law.order.reflection *)
 Theorem reflection
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     less_than_or_equal_to m n = true \Biconditional Closure.Reflexive lt m n.
@@ -457,9 +457,9 @@ Qed.
 
 (* Ordered.Law.order.refutation *)
 Theorem refutation
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     less_than_or_equal_to m n = false \Biconditional lt n m.
@@ -482,9 +482,9 @@ Qed.
 
 (* Ordered.Law.order.transposition *)
 Theorem transposition
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     greater_than_or_equal_to m n = less_than_or_equal_to n m.
@@ -496,9 +496,9 @@ Qed.
 
 (* Ordered.Law.order.transitivity *)
 Theorem transitivity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (m : A) (n : A),
     less_than_or_equal_to l m = true -> less_than_or_equal_to m n = true
@@ -523,9 +523,9 @@ Qed.
 
 (* Ordered.Law.order.totality *)
 Theorem totality
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     less_than_or_equal_to m n = true \Disjunction less_than_or_equal_to n m = true.
@@ -560,9 +560,9 @@ Import Law1.
 Section Strict.
 
 Context
-  {A : Type}
+  {A : \Universe}
   {E : Comparable A}
-  {lt : A -> A -> Prop}
+  {lt : A -> A -> \Prop}
   {O : Ordered lt}.
 
 #[export] Instance Ordered_strict_partial_order
@@ -586,9 +586,9 @@ Module minimum. (* Ordered.Law.minimum *)
 
 (* Ordered.Law.minimum.specification *)
 Theorem specification
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     min m n = m \Biconditional Closure.Reflexive lt m n.
@@ -617,9 +617,9 @@ Module left. (* Ordered.Law.minimum.left *)
 
 (* Ordered.Law.minimum.left.projection *)
 Lemma projection
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (r : A),
     Closure.Reflexive lt (min l r) l.
@@ -638,9 +638,9 @@ Module right. (* Ordered.Law.minimum.right *)
 
 (* Ordered.Law.minimum.right.projection *)
 Lemma projection
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (r : A),
     Closure.Reflexive lt (min l r) r.
@@ -657,9 +657,9 @@ End right. (* Ordered.Law.minimum.right *)
 
 (* Ordered.Law.minimum.universality *)
 Theorem universality
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (k : A) (m : A) (n : A),
     Closure.Reflexive lt k m -> Closure.Reflexive lt k n -> Closure.Reflexive lt k (min m n).
@@ -671,9 +671,9 @@ Qed.
 
 (* Ordered.Law.minimum.commutativity *)
 Theorem commutativity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     min m n = min n m.
@@ -691,9 +691,9 @@ Qed.
 
 (* Ordered.Law.minimum.associativity *)
 Theorem associativity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (m : A) (n : A),
     min (min l m) n = min l (min m n).
@@ -744,9 +744,9 @@ Qed.
 
 (* Ordered.Law.minimum.idempotence *)
 Theorem idempotence
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (n : A),
     min n n = n.
@@ -759,17 +759,17 @@ Qed.
 (* An order embedding [f] carries [min] over. *)
 (* Ordered.Law.minimum.embedding *)
 Theorem embedding
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> Prop}
+      {ltA : A -> A -> \Prop}
       {OA : Ordered ltA}
-      {B : Type}
+      {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> Prop}
+      {ltB : B -> B -> \Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
-    forall (m : A) (n : A), f (min m n) = min (f m) (f n).
+    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
+    \forall (m : A) (n : A), f (min m n) = min (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.
   simpl min in |- *.
@@ -783,9 +783,9 @@ Module maximum. (* Ordered.Law.maximum *)
 
 (* Ordered.Law.maximum.specification *)
 Theorem specification
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     max m n = m \Biconditional Closure.Reflexive lt n m.
@@ -814,9 +814,9 @@ Module right. (* Ordered.Law.maximum.right *)
 
 (* Ordered.Law.maximum.right.injection *)
 Lemma injection
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (r : A),
     Closure.Reflexive lt r (max l r).
@@ -833,9 +833,9 @@ End right. (* Ordered.Law.maximum.right *)
 
 (* Ordered.Law.maximum.universality *)
 Theorem universality
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (k : A)
       (m : A) (n : A),
@@ -850,9 +850,9 @@ Module left. (* Ordered.Law.maximum.left *)
 
 (* Ordered.Law.maximum.left.injection *)
 Lemma injection
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (r : A),
     Closure.Reflexive lt l (max l r).
@@ -870,9 +870,9 @@ Module distributivity. (* Ordered.Law.maximum.left.distributivity *)
 (* By the two cases [b <= c] and [c <= b], where [max b c] is below [c] or below [b]. *)
 (* Ordered.Law.maximum.left.distributivity.minimum *)
 Local Lemma minimum
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (a : A) (b : A) (c : A),
     min a (max b c) = max (min a b) (min a c).
@@ -936,9 +936,9 @@ End left. (* Ordered.Law.maximum.left *)
 
 (* Ordered.Law.maximum.commutativity *)
 Theorem commutativity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (m : A) (n : A),
     max m n = max n m.
@@ -956,9 +956,9 @@ Qed.
 
 (* Ordered.Law.maximum.associativity *)
 Theorem associativity
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (l : A) (m : A) (n : A),
     max (max l m) n = max l (max m n).
@@ -1010,9 +1010,9 @@ Qed.
 
 (* Ordered.Law.maximum.idempotence *)
 Theorem idempotence
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> Prop}
+      {lt : A -> A -> \Prop}
       {O : Ordered lt}
       (n : A),
     max n n = n.
@@ -1025,17 +1025,17 @@ Qed.
 (* An order embedding [f] carries [max] over. *)
 (* Ordered.Law.maximum.embedding *)
 Theorem embedding
-  : forall {A : Type}
+  : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> Prop}
+      {ltA : A -> A -> \Prop}
       {OA : Ordered ltA}
-      {B : Type}
+      {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> Prop}
+      {ltB : B -> B -> \Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
-    forall (m : A) (n : A), f (max m n) = max (f m) (f n).
+    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
+    \forall (m : A) (n : A), f (max m n) = max (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.
   simpl max in |- *.
@@ -1098,9 +1098,9 @@ Notation "\min x .. y z" := (Ordered.min x .. (Ordered.min y z) ..)
 Section Orders.
 
 Context
-  {A : Type}
+  {A : \Universe}
   {E : Comparable A}
-  {lt : A -> A -> Prop}
+  {lt : A -> A -> \Prop}
   {O : Ordered lt}.
 
 (* [min] and [max] of every ordered type. *)

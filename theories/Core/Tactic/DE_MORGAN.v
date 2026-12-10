@@ -15,14 +15,14 @@ From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Import Notations.
 From Ltac2 Require Constr Control List Message Std String.
 
-(* De Morgan, unfolding a negated disjunction or a negated [forsome].
+(* De Morgan, unfolding a negated disjunction or a negated [\forsome].
  *
  *   de morgan <H>    \neg (A \Disjunction B) |- \neg A \Conjunction \neg B
- *                    \neg (forsome x, P x) |- forall x, \neg P x
+ *                    \neg (\forsome x, P x) |- \forall x, \neg P x
  *
- * Only these two unfold. [\neg (A \Conjunction B)] and [\neg (forall x, P x)] are refused
+ * Only these two unfold. [\neg (A \Conjunction B)] and [\neg (\forall x, P x)] are refused
  * with an error saying why: [\neg A \Disjunction \neg B] would have to name which of [A] and
- * [B] fails, and [forsome x, \neg P x] which [x] fails, and neither premise
+ * [B] fails, and [\forsome x, \neg P x] which [x] fails, and neither premise
  * says, so those directions are not constructive. Any other shape is
  * refused as well.
  *
@@ -37,8 +37,8 @@ From Ltac2 Require Constr Control List Message Std String.
  * <hypotheses> is a comma-separated list of names, one or more. These change
  * the targets themselves and add nothing. On the goal the same two shapes
  * are rewritten, each an equivalence, so a provable goal stays provable.
- * [\neg (A \Conjunction B)] and [\neg (forall x, P x)] are refused there too: [\neg A \Disjunction \neg B]
- * and [forsome x, \neg P x] would prove them, but may not be provable where the
+ * [\neg (A \Conjunction B)] and [\neg (\forall x, P x)] are refused there too: [\neg A \Disjunction \neg B]
+ * and [\forsome x, \neg P x] would prove them, but may not be provable where the
  * original is, as [\neg (A \Conjunction \neg A)] shows.
  *
  * [Ltac2.Notations] is imported for [lazy_match!] inside this file; an
@@ -47,7 +47,7 @@ From Ltac2 Require Constr Control List Message Std String.
  *)
 
 (* Every form reads the shape first, so that a refusal carries its reason
- * instead of a unification error. An implication is a [forall] too, so
+ * instead of a unification error. An implication is a [\forall] too, so
  * [\neg (A -> B)] is caught first and gets the general message.
  *)
 Ltac2 de_morgan_refuse (t : constr) :=
@@ -58,7 +58,7 @@ Ltac2 de_morgan_refuse (t : constr) :=
   | \neg (?_a -> ?_b) =>
       Local.refuse [Message.of_string "de morgan: expects a hypothesis of the shape";
                     Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
-  | \neg (forall _, _) =>
+  | \neg (\forall _, _) =>
       Local.refuse [Message.of_string "de morgan: ~ (forall x, P x) does not split constructively,";
                     Message.of_string " since it does not say which x fails"]
   | _ =>
@@ -66,7 +66,7 @@ Ltac2 de_morgan_refuse (t : constr) :=
                     Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
   end.
 
-(* [forall x, \neg P x] for the predicate <p> over <a>. A <p> written as a
+(* [\forall x, \neg P x] for the predicate <p> over <a>. A <p> written as a
  * [fun] has its body put under the binder, as [exists] does in [EXISTS.v],
  * so the statement carries no beta-redex.
  *)
@@ -75,7 +75,7 @@ Ltac2 universal_negation (a : constr) (p : constr) : constr :=
   | Constr.Unsafe.Lambda b body =>
       Constr.Unsafe.make
         (Constr.Unsafe.Prod b (Constr.Unsafe.make (Constr.Unsafe.App constr:(Negation) [| body |])))
-  | _ => constr:(forall (x : $a), \neg $p x)
+  | _ => constr:(\forall (x : $a), \neg $p x)
   end.
 
 (* The unfolded proof of what <h> proves. The law is cast to the statement
@@ -129,7 +129,7 @@ Ltac2 de_morgan_in_goal () :=
   | [ |- \neg (?_a -> ?_b) ] =>
       Local.refuse [Message.of_string "de morgan: expects a goal of the shape";
                     Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
-  | [ |- \neg (forall _, _) ] =>
+  | [ |- \neg (\forall _, _) ] =>
       Local.refuse [Message.of_string "de morgan: a goal ~ (forall x, P x) is left alone,";
                     Message.of_string " since forsome x, ~ P x may not be provable where it is"]
   | [ |- _ ] =>

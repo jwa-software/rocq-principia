@@ -8,9 +8,9 @@ From Principia Require Import Core.All.
 Module Commutative. (* Commutative *)
 
 (* Commutative.T *)
-Class T {A : Type} (op : A -> A -> A) : Prop :=
+Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   { commutativity
-    : forall (x : A) (y : A), op x y = op y x }.
+    : \forall (x : A) (y : A), op x y = op y x }.
 
 Abbreviation Commutative := T.
 
@@ -23,7 +23,7 @@ Module left. (* Commutative.Law.left *)
 
 (* Commutative.Law.left.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (z : A),
       op x (op y z) = op y (op x z).
 Proof.
@@ -40,7 +40,7 @@ Module right. (* Commutative.Law.right *)
 
 (* Commutative.Law.right.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (z : A),
       op (op x y) z = op (op x z) y.
 Proof.
@@ -56,7 +56,7 @@ End right. (* Commutative.Law.right *)
 (* Four operands in two pairs trade their inner members: the medial law. *)
 (* Commutative.Law.interchange *)
 Theorem interchange
-  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op (op w y) (op x z).
 Proof.

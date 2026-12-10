@@ -20,7 +20,7 @@ Module Interval. (* Interval *)
  * the order: the type fixes the order that membership reads.
  *)
 (* Interval.T *)
-Inductive T (A : Type) {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} : Type :=
+Inductive T (A : \Universe) {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} : \Universe :=
   | introduction : Interval.Endpoint A -> Interval.Endpoint A -> T A.
 
 Arguments introduction {A} {E} {lt} {O} inferior superior.
@@ -30,15 +30,15 @@ Abbreviation Interval := T.
 (* The eliminator that [match ... per] takes, written out. *)
 (* Interval.induction *)
 Definition induction
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
-      (P : Interval A -> Prop),
-      (forall (inferior : Interval.Endpoint A) (superior : Interval.Endpoint A),
+  : \forall (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt)
+      (P : Interval A -> \Prop),
+      (\forall (inferior : Interval.Endpoint A) (superior : Interval.Endpoint A),
         P (Interval.introduction inferior superior)) ->
-      forall (i : Interval A), P i
-  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
-      (P : Interval A -> Prop)
+      \forall (i : Interval A), P i
+  := fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt)
+      (P : Interval A -> \Prop)
       (step :
-        forall (inferior : Interval.Endpoint A) (superior : Interval.Endpoint A),
+        \forall (inferior : Interval.Endpoint A) (superior : Interval.Endpoint A),
         P (Interval.introduction inferior superior))
       (i : Interval A) .
       match i with
@@ -46,32 +46,32 @@ Definition induction
       end.
 
 (* Interval.inferior *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> Interval A -> Interval.Endpoint A]
  *)
 Definition inferior
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (i : Interval A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (i : Interval A) .
   match i with
   | Interval.introduction b _ => b
   end.
 
 (* Interval.superior *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> Interval A -> Interval.Endpoint A]
  *)
 Definition superior
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (i : Interval A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (i : Interval A) .
   match i with
   | Interval.introduction _ b => b
   end.
 
 (* The point at which the inferior end of [i] lies, [-inf] or [+inf] included. *)
 (* Interval.start *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> Interval A -> Extended A]
  *)
 Definition start
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (i : Interval A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (i : Interval A) .
   match inferior i with
   | Interval.Endpoint.Closed a => Finite a
   | Interval.Endpoint.Open   e => e
@@ -79,11 +79,11 @@ Definition start
 
 (* The point at which the superior end of [i] lies, [-inf] or [+inf] included. *)
 (* Interval.finish *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> Interval A -> Extended A]
  *)
 Definition finish
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (i : Interval A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (i : Interval A) .
   match superior i with
   | Interval.Endpoint.Closed c => Finite c
   | Interval.Endpoint.Open   e => e
@@ -91,18 +91,18 @@ Definition finish
 
 (* Both ends of [i] lie at values of [A], at neither [-inf] nor [+inf]. *)
 (* Interval.Bounded *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> Interval A -> Prop] *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> Interval A -> \Prop] *)
 Definition Bounded
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (i : Interval A) .
-  forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (i : Interval A) .
+  \forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
 (* Interval.Contains *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *    Ordered lt -> A -> Interval A -> Prop]
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> A -> Interval A -> \Prop]
  *)
 Definition Contains
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (x : A) (i : Interval A) .
   Interval.Endpoint.Inferior lt (inferior i) x
   \Conjunction Interval.Endpoint.Superior lt (superior i) x.
@@ -111,11 +111,11 @@ Module test. (* Interval.test *)
 
 (* Whether [x] lies in [i]. *)
 (* Interval.test.member *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> A -> Interval A -> Bool]
  *)
 Definition member
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (x : A) (i : Interval A) .
   Interval.Endpoint.test.inferior (inferior i) x
   \and Interval.Endpoint.test.superior (superior i) x.
@@ -128,7 +128,7 @@ Module membership. (* Interval.Law.membership *)
 
 (* Interval.Law.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (x : A) (i : Interval A),
       Assert (test.member x i) \Biconditional Contains x i.
 Proof.
@@ -156,7 +156,7 @@ End Interval. (* Interval *)
 Abbreviation Interval := Interval.T.
 
 Instance Interval_container
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
       Container (Interval A) A :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
     ({| Container.Contains := @Interval.Contains A E lt O |}).

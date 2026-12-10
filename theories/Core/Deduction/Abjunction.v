@@ -16,7 +16,7 @@ Module Abjunction. (* Abjunction *)
  * one case in which [A -> B] fails.
  *)
 (* Abjunction.T *)
-Inductive T (A : Prop) (B : Prop) : Prop :=
+Inductive T (A : \Prop) (B : \Prop) : \Prop :=
   | introduction : A -> \neg B -> T A B.
 
 Arguments Abjunction.introduction {A} {B} a nb.
@@ -43,7 +43,7 @@ Module exclusion. (* Abjunction.Law.exclusion *)
  *)
 (* Abjunction.Law.exclusion.conditional *)
 Theorem conditional
-  : forall {A : Prop} {B : Prop}, A \Abjunction B -> \neg (A -> B).
+  : \forall {A : \Prop} {B : \Prop}, A \Abjunction B -> \neg (A -> B).
 Proof.
   intros A B.
   intro h.
@@ -61,7 +61,7 @@ Module negation. (* Abjunction.Law.negation *)
 
 (* Abjunction.Law.negation.specification *)
 Theorem specification
-  : forall (A : Prop) (B : Prop), \neg (A \Abjunction B) \Biconditional (A -> \neg \neg B).
+  : \forall (A : \Prop) (B : \Prop), \neg (A \Abjunction B) \Biconditional (A -> \neg \neg B).
 Proof.
   intros A B.
   divide et impera.
@@ -81,7 +81,7 @@ End negation. (* Abjunction.Law.negation *)
 
 (* Abjunction.Law.congruence *)
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
+  : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
       (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Abjunction B1 \Biconditional A2 \Abjunction B2).
 Proof.
   intros A1 A2 B1 B2.
@@ -132,7 +132,7 @@ Module exclusion. (* Conditional.Law.exclusion *)
 
 (* Conditional.Law.exclusion.abjunction *)
 Theorem abjunction
-  : forall {A : Prop} {B : Prop}, (A -> B) -> \neg (A \Abjunction B).
+  : \forall {A : \Prop} {B : \Prop}, (A -> B) -> \neg (A \Abjunction B).
 Proof.
   intros A B.
   intro ab.

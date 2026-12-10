@@ -41,7 +41,7 @@ Module Json. (* Json *)
  * members in order and may repeat a name.
  *)
 (* Json.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Null    : T
   | Boolean : Bool -> T
   | Number  : Bin.Signed -> Bin.Signed -> T
@@ -59,24 +59,24 @@ Local Open Scope principia_list_scope.
  *)
 (* Json.induction *)
 Definition induction
-  : forall (P : Json -> Prop),
+  : \forall (P : Json -> \Prop),
       P Json.Null ->
-      (forall (b : Bool), P (Json.Boolean b)) ->
-      (forall (significand : Bin.Signed) (exponent : Bin.Signed),
+      (\forall (b : Bool), P (Json.Boolean b)) ->
+      (\forall (significand : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number significand exponent)) ->
-      (forall (s : Utf8.String), P (Json.String s)) ->
-      (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
-      (forall (l : List (Utf8.String \Product Json)),
+      (\forall (s : Utf8.String), P (Json.String s)) ->
+      (\forall (l : List Json), List.All P l -> P (Json.Array l)) ->
+      (\forall (l : List (Utf8.String \Product Json)),
         List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
         -> P (Json.Object l)) ->
-      (forall (j : Json), P j)
-  := fun (P : Json -> Prop) (null : P Json.Null)
-      (boolean : forall (b : Bool), P (Json.Boolean b))
-      (number : forall (significand : Bin.Signed) (exponent : Bin.Signed),
+      (\forall (j : Json), P j)
+  := fun (P : Json -> \Prop) (null : P Json.Null)
+      (boolean : \forall (b : Bool), P (Json.Boolean b))
+      (number : \forall (significand : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number significand exponent))
-      (string : forall (s : Utf8.String), P (Json.String s))
-      (array : forall (l : List Json), List.All P l -> P (Json.Array l))
-      (object : forall (l : List (Utf8.String \Product Json)),
+      (string : \forall (s : Utf8.String), P (Json.String s))
+      (array : \forall (l : List Json), List.All P l -> P (Json.Array l))
+      (object : \forall (l : List (Utf8.String \Product Json)),
         List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
         -> P (Json.Object l)) .
       fix go (j : Json) : P j :=
@@ -236,26 +236,26 @@ Definition member := fun (name : Utf8.String) (j : Json) .
 Module Selector. (* Json.Selector *)
 
 (* Json.Selector.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Name  : Utf8.String -> T
   | Index : Nat0.Fast -> T.
 
 Abbreviation Selector := T.
 
 (* Json.Selector.induction *)
-(* [forall (P : Selector -> Prop),
- *   (forall (name : Utf8.String), P (Name name)) ->
- *   (forall (index : Nat0.Fast), P (Index index)) ->
- *   forall (s : Selector), P s]
+(* [\forall (P : Selector -> \Prop),
+ *   (\forall (name : Utf8.String), P (Name name)) ->
+ *   (\forall (index : Nat0.Fast), P (Index index)) ->
+ *   \forall (s : Selector), P s]
  *)
 Definition induction
-  : forall (P : Selector -> Prop),
-      (forall (name : Utf8.String), P (Selector.Name name)) ->
-      (forall (index : Nat0.Fast), P (Selector.Index index)) ->
-      forall (s : Selector), P s
-  := fun (P : Selector -> Prop)
-      (by_name : forall (name : Utf8.String), P (Selector.Name name))
-      (by_index : forall (index : Nat0.Fast), P (Selector.Index index))
+  : \forall (P : Selector -> \Prop),
+      (\forall (name : Utf8.String), P (Selector.Name name)) ->
+      (\forall (index : Nat0.Fast), P (Selector.Index index)) ->
+      \forall (s : Selector), P s
+  := fun (P : Selector -> \Prop)
+      (by_name : \forall (name : Utf8.String), P (Selector.Name name))
+      (by_index : \forall (index : Nat0.Fast), P (Selector.Index index))
       (s : Selector) .
       match s with
       | Selector.Name name   => by_name name
@@ -323,8 +323,8 @@ Module hash. (* Json.hash *)
  * values, an object as a list of pairs of a name and a value.
  *)
 (* Json.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Json -> S -> S] *)
-Fixpoint absorb {S : Type} {Code : Type} {H : Hasher S Code} (j : Json) (s : S) : S :=
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Json -> S -> S] *)
+Fixpoint absorb {S : \Universe} {Code : \Universe} {H : Hasher S Code} (j : Json) (s : S) : S :=
   match j with
   | Json.Null =>
       Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s))
@@ -519,7 +519,7 @@ Module Error. (* Json.Error *)
  * its value. [OutOfFuel] is a reader that stops before it is done.
  *)
 (* Json.Error.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | UnexpectedEnd       : T
   | UnexpectedCharacter : T
   | InvalidEscape       : T
@@ -531,12 +531,12 @@ Inductive T : Type :=
 Abbreviation Error := T.
 
 (* Json.Error.induction *)
-(* [forall (P : Error -> Prop),
+(* [\forall (P : Error -> \Prop),
  *    P UnexpectedEnd -> P UnexpectedCharacter -> P InvalidEscape -> P LoneSurrogate ->
- *    P ControlCharacter -> P TrailingInput -> P OutOfFuel -> forall (e : Error), P e]
+ *    P ControlCharacter -> P TrailingInput -> P OutOfFuel -> \forall (e : Error), P e]
  *)
 Definition induction
-  : forall (P : Error -> Prop),
+  : \forall (P : Error -> \Prop),
       P UnexpectedEnd ->
       P UnexpectedCharacter ->
       P InvalidEscape ->
@@ -544,8 +544,8 @@ Definition induction
       P ControlCharacter ->
       P TrailingInput ->
       P OutOfFuel ->
-      forall (e : Error), P e
-  := fun (P : Error -> Prop)
+      \forall (e : Error), P e
+  := fun (P : Error -> \Prop)
       (unexpected_end : P UnexpectedEnd)
       (unexpected_character : P UnexpectedCharacter)
       (invalid_escape : P InvalidEscape)
@@ -921,9 +921,9 @@ Definition primitive := fun (l : List Utf8) .
 Module Readers. (* Json.read.Readers *)
 
 (* Json.read.Readers.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction
-    : forall (value : List Utf8 -> Result (Json \Product List Utf8) (Error \Product List Utf8))
+    : \forall (value : List Utf8 -> Result (Json \Product List Utf8) (Error \Product List Utf8))
         (elements : List Utf8 -> Result (List Json \Product List Utf8) (Error \Product List Utf8))
         (members
           : List Utf8 -> Result (List (Utf8.String \Product Json) \Product List Utf8)
@@ -1136,13 +1136,13 @@ Local Abbreviation Key := (Coproduct (List Utf8) (Coproduct (List Utf8) (List Ut
 
 (* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
 (* Json.Suffix *)
-(* [forall {A : Type},
- *    List Utf8 -> Result (A \Product List Utf8) (Error \Product List Utf8) -> Prop]
+(* [\forall {A : \Universe},
+ *    List Utf8 -> Result (A \Product List Utf8) (Error \Product List Utf8) -> \Prop]
  *)
-Definition Suffix := fun {A : Type} (l : List Utf8)
+Definition Suffix := fun {A : \Universe} (l : List Utf8)
     (q : Result (A \Product List Utf8) (Error \Product List Utf8)) .
-  forall (v : A) (r : List Utf8),
-    q = Result.Ok (v \product r) -> forsome (p : List Utf8), l = p ++ r.
+  \forall (v : A) (r : List Utf8),
+    q = Result.Ok (v \product r) -> \forsome (p : List Utf8), l = p ++ r.
 
 (* Json.measure *)
 (* [Key -> Nat0] *)
@@ -1159,9 +1159,9 @@ Definition measure := fun (k : Key) .
 
 (* The answer of each reader with the evidence about what follows it. *)
 (* Json.Answer *)
-(* [Key -> Type] *)
+(* [Key -> \Universe] *)
 Definition Answer := fun (k : Key) .
-  match k return Type with
+  match k return \Universe with
   | l \coproduct _ =>
       Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
   | _ \coproduct (l \coproduct _) =>
@@ -1179,7 +1179,7 @@ Module refusal. (* Json.Law.refusal *)
 (* A refusal that is one for want of fuel has [OutOfFuel] as its reason. *)
 (* Json.Law.refusal.reason *)
 Lemma reason
-  : forall {A : Type} {B : Type} {a : Error} {x : B} {r : B},
+  : \forall {A : \Universe} {B : \Universe} {a : Error} {x : B} {r : B},
       @Result.Error A (Error \Product B) (a \product x)
       = Result.Error (Error.OutOfFuel \product r) ->
       a = Error.OutOfFuel.
@@ -1197,7 +1197,7 @@ Module null. (* Json.Law.classification.null *)
 
 (* Json.Law.classification.null.specification *)
 Theorem specification
-  : forall (j : Json), test.null j = true \Biconditional j = Json.Null.
+  : \forall (j : Json), test.null j = true \Biconditional j = Json.Null.
 Proof.
   intro j.
   divide et impera.
@@ -1220,7 +1220,7 @@ Module boolean. (* Json.Law.classification.boolean *)
 
 (* Json.Law.classification.boolean.specification *)
 Theorem specification
-  : forall (j : Json), test.boolean j = true \Biconditional forsome (b : Bool), j = Json.Boolean b.
+  : \forall (j : Json), test.boolean j = true \Biconditional \forsome (b : Bool), j = Json.Boolean b.
 Proof.
   intro j.
   divide et impera.
@@ -1245,9 +1245,9 @@ Module number. (* Json.Law.classification.number *)
 
 (* Json.Law.classification.number.specification *)
 Theorem specification
-  : forall (j : Json),
+  : \forall (j : Json),
       test.number j = true
-      \Biconditional forsome (significand : Bin.Signed) (exponent : Bin.Signed),
+      \Biconditional \forsome (significand : Bin.Signed) (exponent : Bin.Signed),
             j = Json.Number significand exponent.
 Proof.
   intro j.
@@ -1274,7 +1274,7 @@ Module string. (* Json.Law.classification.string *)
 
 (* Json.Law.classification.string.specification *)
 Theorem specification
-  : forall (j : Json), test.string j = true \Biconditional forsome (s : Utf8.String), j = Json.String s.
+  : \forall (j : Json), test.string j = true \Biconditional \forsome (s : Utf8.String), j = Json.String s.
 Proof.
   intro j.
   divide et impera.
@@ -1299,7 +1299,7 @@ Module array. (* Json.Law.classification.array *)
 
 (* Json.Law.classification.array.specification *)
 Theorem specification
-  : forall (j : Json), test.array j = true \Biconditional forsome (l : List Json), j = Json.Array l.
+  : \forall (j : Json), test.array j = true \Biconditional \forsome (l : List Json), j = Json.Array l.
 Proof.
   intro j.
   divide et impera.
@@ -1324,8 +1324,8 @@ Module object. (* Json.Law.classification.object *)
 
 (* Json.Law.classification.object.specification *)
 Theorem specification
-  : forall (j : Json),
-      test.object j = true \Biconditional forsome (l : List (Utf8.String \Product Json)), j = Json.Object l.
+  : \forall (j : Json),
+      test.object j = true \Biconditional \forsome (l : List (Utf8.String \Product Json)), j = Json.Object l.
 Proof.
   intro j.
   divide et impera.
@@ -1352,7 +1352,7 @@ Module boolean. (* Json.Law.boolean *)
 
 (* Json.Law.boolean.injectivity *)
 Theorem injectivity
-  : forall {b1 : Bool} {b2 : Bool}, Json.Boolean b1 = Json.Boolean b2 -> b1 = b2.
+  : \forall {b1 : Bool} {b2 : Bool}, Json.Boolean b1 = Json.Boolean b2 -> b1 = b2.
 Proof.
   intros b1 b2 e.
   congru boolean, e |- e'.
@@ -1362,7 +1362,7 @@ Qed.
 
 (* Json.Law.boolean.specification *)
 Theorem specification
-  : forall (j : Json) (b : Bool), boolean j = Some b \Biconditional j = Json.Boolean b.
+  : \forall (j : Json) (b : Bool), boolean j = Some b \Biconditional j = Json.Boolean b.
 Proof.
   intros j b.
   divide et impera.
@@ -1387,7 +1387,7 @@ Module number. (* Json.Law.number *)
 
 (* Json.Law.number.injectivity *)
 Theorem injectivity
-  : forall {significand1 : Bin.Signed} {exponent1 : Bin.Signed}
+  : \forall {significand1 : Bin.Signed} {exponent1 : Bin.Signed}
       {significand2 : Bin.Signed} {exponent2 : Bin.Signed},
       Json.Number significand1 exponent1 = Json.Number significand2 exponent2
       -> significand1 = significand2 \Conjunction exponent1 = exponent2.
@@ -1400,7 +1400,7 @@ Qed.
 
 (* Json.Law.number.specification *)
 Theorem specification
-  : forall (j : Json) (significand : Bin.Signed) (exponent : Bin.Signed),
+  : \forall (j : Json) (significand : Bin.Signed) (exponent : Bin.Signed),
       number j = Some (significand \product exponent) \Biconditional j = Json.Number significand exponent.
 Proof.
   intros j significand exponent.
@@ -1429,7 +1429,7 @@ Module string. (* Json.Law.string *)
 
 (* Json.Law.string.injectivity *)
 Theorem injectivity
-  : forall {s1 : Utf8.String} {s2 : Utf8.String}, Json.String s1 = Json.String s2 -> s1 = s2.
+  : \forall {s1 : Utf8.String} {s2 : Utf8.String}, Json.String s1 = Json.String s2 -> s1 = s2.
 Proof.
   intros s1 s2 e.
   congru string, e |- e'.
@@ -1439,7 +1439,7 @@ Qed.
 
 (* Json.Law.string.specification *)
 Theorem specification
-  : forall (j : Json) (s : Utf8.String), string j = Some s \Biconditional j = Json.String s.
+  : \forall (j : Json) (s : Utf8.String), string j = Some s \Biconditional j = Json.String s.
 Proof.
   intros j s.
   divide et impera.
@@ -1464,7 +1464,7 @@ Module array. (* Json.Law.array *)
 
 (* Json.Law.array.injectivity *)
 Theorem injectivity
-  : forall {l1 : List Json} {l2 : List Json}, Json.Array l1 = Json.Array l2 -> l1 = l2.
+  : \forall {l1 : List Json} {l2 : List Json}, Json.Array l1 = Json.Array l2 -> l1 = l2.
 Proof.
   intros l1 l2 e.
   congru array, e |- e'.
@@ -1474,7 +1474,7 @@ Qed.
 
 (* Json.Law.array.specification *)
 Theorem specification
-  : forall (j : Json) (l : List Json), array j = Some l \Biconditional j = Json.Array l.
+  : \forall (j : Json) (l : List Json), array j = Some l \Biconditional j = Json.Array l.
 Proof.
   intros j l.
   divide et impera.
@@ -1499,7 +1499,7 @@ Module object. (* Json.Law.object *)
 
 (* Json.Law.object.injectivity *)
 Theorem injectivity
-  : forall {l1 : List (Utf8.String \Product Json)} {l2 : List (Utf8.String \Product Json)},
+  : \forall {l1 : List (Utf8.String \Product Json)} {l2 : List (Utf8.String \Product Json)},
       Json.Object l1 = Json.Object l2 -> l1 = l2.
 Proof.
   intros l1 l2 e.
@@ -1510,7 +1510,7 @@ Qed.
 
 (* Json.Law.object.specification *)
 Theorem specification
-  : forall (j : Json) (l : List (Utf8.String \Product Json)),
+  : \forall (j : Json) (l : List (Utf8.String \Product Json)),
       object j = Some l \Biconditional j = Json.Object l.
 Proof.
   intros j l.
@@ -1536,7 +1536,7 @@ Module member. (* Json.Law.member *)
 
 (* Json.Law.member.absence *)
 Theorem absence
-  : forall (name : Utf8.String) (j : Json), test.object j = false -> member name j = None.
+  : \forall (name : Utf8.String) (j : Json), test.object j = false -> member name j = None.
 Proof.
   intros name j e.
   match &j with | | b | significand exponent | s | l | l end.
@@ -1555,7 +1555,7 @@ Qed.
  *)
 (* Json.Law.member.projection *)
 Theorem projection
-  : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
+  : \forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
       member name (Json.Object l)
       = Map.Avl.find name (Map.Avl.convert.from.list l).
 Proof.
@@ -1564,7 +1564,7 @@ Proof.
     := fun (m : Map.Avl Utf8.String Json) (p : Utf8.String \Product Json) .
         Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) m.
   lemma general
-    : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Avl Utf8.String Json),
+    : \forall (k : List (Utf8.String \Product Json)) (m0 : Map.Avl Utf8.String Json),
         Map.Avl.find &name (List.fold.left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
@@ -1632,7 +1632,7 @@ Qed.
 
 (* Json.Law.member.retrieval *)
 Theorem retrieval
-  : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)) (v : Json),
+  : \forall (name : Utf8.String) (l : List (Utf8.String \Product Json)) (v : Json),
       member name (Json.Object (List.append l (name \product v))) = Some v.
 Proof.
   intros name l v.
@@ -1642,7 +1642,7 @@ Qed.
 
 (* Json.Law.member.independence *)
 Theorem independence
-  : forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
+  : \forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
       (p : Utf8.String \Product Json),
       \neg (name = \pi_1 p) ->
       member name (Json.Object (List.append l p)) = member name (Json.Object l).
@@ -1657,7 +1657,7 @@ End member. (* Json.Law.member *)
 Module selection. (* Json.Law.selection *)
 
 (* Json.Law.selection.identity *)
-Theorem identity : forall (j : Json), select [] j = Some j.
+Theorem identity : \forall (j : Json), select [] j = Some j.
 Proof.
   intro j.
   quod idem est.
@@ -1672,7 +1672,7 @@ Module over. (* Json.Law.selection.composition.over *)
  *)
 (* Json.Law.selection.composition.over.concatenation *)
 Theorem concatenation
-  : forall (p : Path) (q : Path) (j : Json),
+  : \forall (p : Path) (q : Path) (j : Json),
       select (p ++ q) j
       = match select p j with
         | Some k => select q k
@@ -1697,7 +1697,7 @@ End composition. (* Json.Law.selection.composition *)
 
 (* Json.Law.selection.name *)
 Theorem name
-  : forall (n : Utf8.String) (j : Json), select (Selector.Name n :: []) j = member n j.
+  : \forall (n : Utf8.String) (j : Json), select (Selector.Name n :: []) j = member n j.
 Proof.
   intros n j.
   simpl select, child in |- *.
@@ -1708,7 +1708,7 @@ Qed.
 
 (* Json.Law.selection.index *)
 Theorem index
-  : forall (i : Nat0.Fast) (l : List Json),
+  : \forall (i : Nat0.Fast) (l : List Json),
       select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
 Proof.
   intros i l.
@@ -1724,7 +1724,7 @@ Module equality. (* Json.Law.equality *)
 
 (* Json.Law.equality.reflection *)
 Theorem reflection
-  : forall (j : Json) (k : Json), equal_to j k = true \Biconditional j = k.
+  : \forall (j : Json) (k : Json), equal_to j k = true \Biconditional j = k.
 Proof.
   intro j.
   match &j with
@@ -1827,14 +1827,14 @@ Proof.
     + lemma members
         : List.All
             (fun (p : Utf8.String \Product Json) .
-              forall (q : Utf8.String \Product Json),
+              \forall (q : Utf8.String \Product Json),
                 Product.equal_to ((==) \product equal_to) p q = true \Biconditional p = q)
             &l.
       {
         ipso
           (List.Law.quantification.all.monotonicity
             (fun (p : Utf8.String \Product Json)
-              (h : forall (k : Json),
+              (h : \forall (k : Json),
                       equal_to (\pi_2 p) k = true \Biconditional \pi_2 p = k) .
               Product.Law.equality.local.reflection ((==) \product equal_to) p
                 (fun (n : Utf8.String) .
@@ -1858,7 +1858,7 @@ Module fuel. (* Json.Law.fuel *)
 
 (* Json.Law.fuel.unfolding *)
 Theorem unfolding
-  : forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
+  : \forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
       fuel f (c :: l) = (++ (++ (fuel f l)))%nat_fast.
 Proof.
   intros f c l.
@@ -1867,7 +1867,7 @@ Qed.
 
 (* Json.Law.fuel.successor *)
 Theorem successor
-  : forall (f : Nat.Fast) (l : List Utf8),
+  : \forall (f : Nat.Fast) (l : List Utf8),
       fuel (++ f)%nat_fast l = (++ (fuel f l))%nat_fast.
 Proof.
   intros f l.
@@ -1879,7 +1879,7 @@ Qed.
 
 (* Json.Law.fuel.concatenation *)
 Theorem concatenation
-  : forall (f : Nat.Fast) (p : List Utf8) (r : List Utf8),
+  : \forall (f : Nat.Fast) (p : List Utf8) (r : List Utf8),
       fuel f (p ++ r) = fuel (fuel f p) r.
 Proof.
   intros f p r.
@@ -1898,11 +1898,11 @@ Qed.
 (* One more unit of fuel is one more [read.step]. *)
 (* Json.Law.fuel.succession *)
 Theorem succession
-  : forall (f : Nat.Fast),
+  : \forall (f : Nat.Fast),
       read.iterate (++ f)%nat_fast read.exhausted = read.step (read.iterate f read.exhausted).
 Proof.
   lemma commutation
-    : forall (b : Nat.Fast) (R : read.Readers),
+    : \forall (b : Nat.Fast) (R : read.Readers),
         read.iterate b (read.step R) = read.step (read.iterate b R).
   {
     intro b.
@@ -1929,7 +1929,7 @@ Proof.
       ipso facto.
   }
   lemma general
-    : forall (f : Nat.Fast) (R : read.Readers),
+    : \forall (f : Nat.Fast) (R : read.Readers),
         read.iterate (++ f)%nat_fast R = read.step (read.iterate f R).
   {
     intro f.
@@ -1959,8 +1959,8 @@ Qed.
 (* Whatever the fuel, the readers that [read.iterate] gives are one [read.step]. *)
 (* Json.Law.fuel.decomposition *)
 Theorem decomposition
-  : forall (g : Nat.Fast) (R : read.Readers),
-      forsome (R' : read.Readers), read.iterate g R = read.step R'.
+  : \forall (g : Nat.Fast) (R : read.Readers),
+      \forsome (R' : read.Readers), read.iterate g R = read.step R'.
 Proof.
   intro g.
   match &g with | | g' by IH | g' by IH end per Nat.Fast.induction.
@@ -1977,7 +1977,7 @@ Qed.
 End fuel. (* Json.Law.fuel *)
 
 (* A reader that does not refuse hands back a suffix of what it was given,
- * [forsome (p : List Utf8), l = p ++ r]; the laws named [consumption] say
+ * [\forsome (p : List Utf8), l = p ++ r]; the laws named [consumption] say
  * so for each reader.
  *)
 Module reading. (* Json.Law.reading *)
@@ -1986,7 +1986,7 @@ Module whitespace. (* Json.Law.reading.whitespace *)
 
 (* Json.Law.reading.whitespace.consumption *)
 Theorem consumption
-  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ List.drop.while test.whitespace l.
+  : \forall (l : List Utf8), \forsome (p : List Utf8), l = p ++ List.drop.while test.whitespace l.
 Proof.
   intro l.
   ipso (List.Law.dropping.while.suffix test.whitespace l).
@@ -1998,8 +1998,8 @@ Module literal. (* Json.Law.reading.literal *)
 
 (* Json.Law.reading.literal.consumption *)
 Theorem consumption
-  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
-      read.literal w l = Result.Ok r -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
+      read.literal w l = Result.Ok r -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intro w.
   match &w with | | x w' by IH end per List.induction.
@@ -2023,7 +2023,7 @@ Qed.
 
 (* Json.Law.reading.literal.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
+  : \forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
       \neg (read.literal w l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intro w.
@@ -2047,7 +2047,7 @@ Module digits. (* Json.Law.reading.digits *)
  *)
 (* Json.Law.reading.digits.inversion *)
 Theorem inversion
-  : forall (d : Literal.DEC.Unsigned) (l : List Utf8),
+  : \forall (d : Literal.DEC.Unsigned) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.digits (Utf8.String.convert.into.list (Utf8.String.convert.from.dec d) ++ l) = (d \product l).
 Proof.
@@ -2072,7 +2072,7 @@ Qed.
 
 (* Json.Law.reading.digits.consumption *)
 Theorem consumption
-  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ \pi_2 (read.digits l).
+  : \forall (l : List Utf8), \forsome (p : List Utf8), l = p ++ \pi_2 (read.digits l).
 Proof.
   intro l.
   match &l with | | c l' by IH end per List.induction.
@@ -2098,14 +2098,14 @@ Module nonempty. (* Json.Law.reading.digits.nonempty *)
 
 (* Json.Law.reading.digits.nonempty.consumption *)
 Lemma consumption
-  : forall {A : Type} {B : Type} (F : Literal.DEC.Unsigned -> A)
+  : \forall {A : \Universe} {B : \Universe} (F : Literal.DEC.Unsigned -> A)
       (z : Result (A \Product List Utf8) B) (m : List Utf8) (y : A) (r : List Utf8),
-      (forall (q : A \Product List Utf8), \neg (z = Result.Ok q)) ->
+      (\forall (q : A \Product List Utf8), \neg (z = Result.Ok q)) ->
       match read.digits m with
       | Literal.DEC.Unsigned.End \product _ => z
       | x \product l'' => Result.Ok ((F x) \product l'')
       end = Result.Ok (y \product r) ->
-      forsome (p : List Utf8), m = p ++ r.
+      \forsome (p : List Utf8), m = p ++ r.
 Proof.
   intros A B F z m y r nz e.
   let proof d := reading.digits.consumption &m.
@@ -2150,7 +2150,7 @@ Qed.
  *)
 (* Json.Law.reading.digits.nonempty.refusal *)
 Lemma refusal
-  : forall {A : Type} (m : List Utf8) (q : A \Product List Utf8),
+  : \forall {A : \Universe} (m : List Utf8) (q : A \Product List Utf8),
       \neg (match m with
          | []      => Result.Error (Error.UnexpectedEnd \product [])
          | d :: l' => Result.Error (Error.UnexpectedCharacter \product (d :: l'))
@@ -2167,7 +2167,7 @@ Qed.
  *)
 (* Json.Law.reading.digits.nonempty.inexhaustibility *)
 Lemma inexhaustibility
-  : forall {A : Type} (F : Literal.DEC.Unsigned -> A) (m : List Utf8) (r : List Utf8),
+  : \forall {A : \Universe} (F : Literal.DEC.Unsigned -> A) (m : List Utf8) (r : List Utf8),
       \neg (match read.digits m with
          | Literal.DEC.Unsigned.End \product _ =>
             match m with
@@ -2196,7 +2196,7 @@ Module integer. (* Json.Law.reading.integer *)
  *)
 (* Json.Law.reading.integer.inversion *)
 Theorem inversion
-  : forall (p : Nat.Fast) (l : List Utf8),
+  : \forall (p : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.integer (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ l)
       = Result.Ok ((Nat.Fast.convert.into.dec p) \product l).
@@ -2222,8 +2222,8 @@ Qed.
 
 (* Json.Law.reading.integer.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
-      read.integer l = Result.Ok (i \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
+      read.integer l = Result.Ok (i \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l i r e.
   match &l with | | c l' end.
@@ -2274,7 +2274,7 @@ Qed.
 
 (* Json.Law.reading.integer.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.integer l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
@@ -2304,8 +2304,8 @@ Module fraction. (* Json.Law.reading.fraction *)
 
 (* Json.Law.reading.fraction.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (f : Option Literal.DEC.Unsigned) (r : List Utf8),
-      read.fraction l = Result.Ok (f \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (f : Option Literal.DEC.Unsigned) (r : List Utf8),
+      read.fraction l = Result.Ok (f \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l f r e.
   match &l with | | c l' end.
@@ -2334,7 +2334,7 @@ Qed.
 
 (* Json.Law.reading.fraction.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.fraction l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
@@ -2367,7 +2367,7 @@ Module exponent. (* Json.Law.reading.exponent *)
 (* An exponent [e] and the digits of a [Nat.Fast] is read as that [Nat.Fast]. *)
 (* Json.Law.reading.exponent.positive *)
 Lemma positive
-  : forall (q : Nat.Fast) (l : List Utf8),
+  : \forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.exponent
         (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec q))%utf8 ++ l)
@@ -2412,7 +2412,7 @@ Qed.
 (* An exponent [e-] and the digits of a [Nat.Fast] is read as its negation. *)
 (* Json.Law.reading.exponent.negative *)
 Lemma negative
-  : forall (q : Nat.Fast) (l : List Utf8),
+  : \forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.exponent
         (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec q)))%utf8 ++ l)
@@ -2455,8 +2455,8 @@ Qed.
 
 (* Json.Law.reading.exponent.consumption *)
 Lemma consumption
-  : forall (l : List Utf8) (x : Bin.Signed) (r : List Utf8),
-      read.exponent l = Result.Ok (x \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (x : Bin.Signed) (r : List Utf8),
+      read.exponent l = Result.Ok (x \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l x r e.
   match &l with | | c l' end.
@@ -2513,7 +2513,7 @@ Qed.
 
 (* Json.Law.reading.exponent.inexhaustibility *)
 Lemma inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.exponent l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
@@ -2538,7 +2538,7 @@ Module number. (* Json.Law.reading.number *)
 
 (* Json.Law.reading.number.unsigned *)
 Lemma unsigned
-  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
+  : \forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End \product r) ->
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
@@ -2563,7 +2563,7 @@ Qed.
 (* A text that opens with a digit is read with no sign. *)
 (* Json.Law.reading.number.positivity *)
 Lemma positivity
-  : forall (p : Nat.Fast) (r : List Utf8),
+  : \forall (p : Nat.Fast) (r : List Utf8),
       read.number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
       = \map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
           (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
@@ -2577,7 +2577,7 @@ Qed.
 (* A [0] is read as the magnitude 0. *)
 (* Json.Law.reading.number.zero *)
 Lemma zero
-  : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
+  : \forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
       read.number.unsigned (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((0%nat0_fast \product x) \product l).
@@ -2596,7 +2596,7 @@ Module significand. (* Json.Law.reading.number.significand *)
 (* A [-] and the digits of a [Nat.Fast] is read as its negation. *)
 (* Json.Law.reading.number.significand.negative *)
 Lemma negative
-  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
+  : \forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End \product r) ->
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
@@ -2620,7 +2620,7 @@ Qed.
 (* The digits of a [Nat.Fast] are read as that [Nat.Fast]. *)
 (* Json.Law.reading.number.significand.positive *)
 Lemma positive
-  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
+  : \forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End \product r) ->
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
@@ -2636,7 +2636,7 @@ Qed.
 (* A [0] is read as the significand 0. *)
 (* Json.Law.reading.number.significand.zero *)
 Lemma zero
-  : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
+  : \forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
       read.number (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((Bin.Signed.Zero \product x) \product l).
@@ -2660,7 +2660,7 @@ End significand. (* Json.Law.reading.number.significand *)
  *)
 (* Json.Law.reading.number.composition *)
 Lemma composition
-  : forall (s : Utf8.String) (t : Utf8.String) (l : List Utf8),
+  : \forall (s : Utf8.String) (t : Utf8.String) (l : List Utf8),
       Utf8.String.convert.into.list (s ++ t)%utf8 ++ l = Utf8.String.convert.into.list s ++ (Utf8.String.convert.into.list t ++ l).
 Proof.
   intros s t l.
@@ -2669,7 +2669,7 @@ Qed.
 
 (* Json.Law.reading.number.inversion *)
 Theorem inversion
-  : forall (m : Bin.Signed) (x : Bin.Signed) (l : List Utf8),
+  : \forall (m : Bin.Signed) (x : Bin.Signed) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.fraction l = Result.Ok (None \product l) ->
       read.exponent l = Result.Ok (Bin.Signed.Zero \product l) ->
@@ -2826,8 +2826,8 @@ Module unsigned. (* Json.Law.reading.number.unsigned *)
 
 (* Json.Law.reading.number.unsigned.consumption *)
 Lemma consumption
-  : forall (l : List Utf8) (n : Nat0.Fast \Product Bin.Signed) (r : List Utf8),
-      read.number.unsigned l = Result.Ok (n \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (n : Nat0.Fast \Product Bin.Signed) (r : List Utf8),
+      read.number.unsigned l = Result.Ok (n \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l n r e.
   simpl read.number.unsigned in &e.
@@ -2859,7 +2859,7 @@ Qed.
 
 (* Json.Law.reading.number.unsigned.inexhaustibility *)
 Lemma inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.number.unsigned l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
@@ -2885,8 +2885,8 @@ End unsigned. (* Json.Law.reading.number.unsigned *)
 
 (* Json.Law.reading.number.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (n : Bin.Signed \Product Bin.Signed) (r : List Utf8),
-      read.number l = Result.Ok (n \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (n : Bin.Signed \Product Bin.Signed) (r : List Utf8),
+      read.number l = Result.Ok (n \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l n r e.
   simpl read.number in &e.
@@ -2920,7 +2920,7 @@ Qed.
 
 (* Json.Law.reading.number.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.number l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
@@ -2954,7 +2954,7 @@ Module character. (* Json.Law.reading.character *)
  *)
 (* Json.Law.reading.character.inversion *)
 Theorem inversion
-  : forall (c : Utf8) (l : List Utf8),
+  : \forall (c : Utf8) (l : List Utf8),
       read.characters (Utf8.String.convert.into.list (escape c) ++ l)
       = \map (Product.map.first (fun (s : List Utf8) . c :: s)) (read.characters l).
 Proof.
@@ -2978,7 +2978,7 @@ Module characters. (* Json.Law.reading.characters *)
  *)
 (* Json.Law.reading.characters.inversion *)
 Theorem inversion
-  : forall (cs : List Utf8) (l : List Utf8),
+  : \forall (cs : List Utf8) (l : List Utf8),
       read.characters
         (Utf8.String.convert.into.list
           (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
@@ -3028,13 +3028,13 @@ Module consumption. (* Json.Law.reading.characters.consumption *)
 
 (* Json.Law.reading.characters.consumption.prepending *)
 Lemma prepending
-  : forall (c : Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8),
-      (forall (cs' : List Utf8) (r' : List Utf8),
+  : \forall (c : Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8),
+      (\forall (cs' : List Utf8) (r' : List Utf8),
         read.characters m = Result.Ok (cs' \product r') ->
-        forsome (p : List Utf8), m = p ++ r') ->
+        \forsome (p : List Utf8), m = p ++ r') ->
       \map (Product.map.first (fun (s : List Utf8) . c :: s)) (read.characters m)
       = Result.Ok (cs \product r) ->
-      forsome (p : List Utf8), m = p ++ r.
+      \forsome (p : List Utf8), m = p ++ r.
 Proof.
   intros c m cs r h e.
   match (read.characters &m) with | q | f end |- E.
@@ -3048,17 +3048,17 @@ Qed.
 
 (* Json.Law.reading.characters.consumption.decoding *)
 Lemma decoding
-  : forall (o : Option Utf8) (w : Error \Product List Utf8) (m : List Utf8) (cs : List Utf8)
+  : \forall (o : Option Utf8) (w : Error \Product List Utf8) (m : List Utf8) (cs : List Utf8)
       (r : List Utf8),
-      (forall (cs' : List Utf8) (r' : List Utf8),
+      (\forall (cs' : List Utf8) (r' : List Utf8),
         read.characters m = Result.Ok (cs' \product r') ->
-        forsome (p : List Utf8), m = p ++ r') ->
+        \forsome (p : List Utf8), m = p ++ r') ->
       match o with
       | None   => Result.Error w
       | Some c =>
           \map (Product.map.first (fun (s : List Utf8) . c :: s)) (read.characters m)
       end = Result.Ok (cs \product r) ->
-      forsome (p : List Utf8), m = p ++ r.
+      \forsome (p : List Utf8), m = p ++ r.
 Proof.
   intros o w m cs r h e.
   match &o with | | c end.
@@ -3071,14 +3071,14 @@ Qed.
  *)
 (* Json.Law.reading.characters.consumption.step *)
 Lemma step
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        forall (cs : List Utf8) (r : List Utf8),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        \forall (cs : List Utf8) (r : List Utf8),
           read.characters s = Result.Ok (cs \product r) ->
-          forsome (p : List Utf8), s = p ++ r) ->
-      forall (cs : List Utf8) (r : List Utf8),
+          \forsome (p : List Utf8), s = p ++ r) ->
+      \forall (cs : List Utf8) (r : List Utf8),
         read.characters (c0 :: l0) = Result.Ok (cs \product r) ->
-        forsome (p : List Utf8), c0 :: l0 = p ++ r.
+        \forsome (p : List Utf8), c0 :: l0 = p ++ r.
 Proof.
   intros c0 l0 IH cs r e.
   simpl in &e.
@@ -3194,13 +3194,13 @@ End consumption. (* Json.Law.reading.characters.consumption *)
  *)
 (* Json.Law.reading.characters.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8),
-      read.characters l = Result.Ok (cs \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (cs : List Utf8) (r : List Utf8),
+      read.characters l = Result.Ok (cs \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   lemma all
-    : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-        forall (cs : List Utf8) (r : List Utf8),
-          read.characters s = Result.Ok (cs \product r) -> forsome (p : List Utf8), s = p ++ r.
+    : \forall (l : List Utf8) (s : List Utf8), (\forsome (q : List Utf8), l = q ++ s) ->
+        \forall (cs : List Utf8) (r : List Utf8),
+          read.characters s = Result.Ok (cs \product r) -> \forsome (p : List Utf8), s = p ++ r.
   {
     intro l.
     match &l with | | c0 l0 by IH end per List.induction.
@@ -3229,8 +3229,8 @@ Module inexhaustibility. (* Json.Law.reading.characters.inexhaustibility *)
 
 (* Json.Law.reading.characters.inexhaustibility.prepending *)
 Lemma prepending
-  : forall (c : Utf8) (m : List Utf8) (r : List Utf8),
-      (forall (r' : List Utf8),
+  : \forall (c : Utf8) (m : List Utf8) (r : List Utf8),
+      (\forall (r' : List Utf8),
         \neg (read.characters m = Result.Error (Error.OutOfFuel \product r'))) ->
       \neg (\map (Product.map.first (fun (s : List Utf8) . c :: s)) (read.characters m)
         = Result.Error (Error.OutOfFuel \product r)).
@@ -3244,8 +3244,8 @@ Qed.
 
 (* Json.Law.reading.characters.inexhaustibility.decoding *)
 Lemma decoding
-  : forall (o : Option Utf8) (x : List Utf8) (m : List Utf8) (r : List Utf8),
-      (forall (r' : List Utf8),
+  : \forall (o : Option Utf8) (x : List Utf8) (m : List Utf8) (r : List Utf8),
+      (\forall (r' : List Utf8),
         \neg (read.characters m = Result.Error (Error.OutOfFuel \product r'))) ->
       \neg (match o with
          | None   => Result.Error (Error.LoneSurrogate \product x)
@@ -3264,11 +3264,11 @@ Qed.
  *)
 (* Json.Law.reading.characters.inexhaustibility.step *)
 Lemma step
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        forall (r : List Utf8),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        \forall (r : List Utf8),
           \neg (read.characters s = Result.Error (Error.OutOfFuel \product r))) ->
-      forall (r : List Utf8),
+      \forall (r : List Utf8),
         \neg (read.characters (c0 :: l0) = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH r e.
@@ -3350,12 +3350,12 @@ End inexhaustibility. (* Json.Law.reading.characters.inexhaustibility *)
 
 (* Json.Law.reading.characters.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.characters l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   lemma all
-    : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-        forall (r : List Utf8),
+    : \forall (l : List Utf8) (s : List Utf8), (\forsome (q : List Utf8), l = q ++ s) ->
+        \forall (r : List Utf8),
           \neg (read.characters s = Result.Error (Error.OutOfFuel \product r)).
   {
     intro l.
@@ -3388,7 +3388,7 @@ Module string. (* Json.Law.reading.string *)
 (* [read.string] reads back a string as [quote] writes it. *)
 (* Json.Law.reading.string.inversion *)
 Theorem inversion
-  : forall (s : Utf8.String) (l : List Utf8),
+  : \forall (s : Utf8.String) (l : List Utf8),
       read.string (Utf8.String.convert.into.list (quote s) ++ l) = Result.Ok (s \product l).
 Proof.
   intros s l.
@@ -3420,8 +3420,8 @@ Qed.
 
 (* Json.Law.reading.string.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (s : Utf8.String) (r : List Utf8),
-      read.string l = Result.Ok (s \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (s : Utf8.String) (r : List Utf8),
+      read.string l = Result.Ok (s \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l s r e.
   match &l with | | c l' end.
@@ -3443,7 +3443,7 @@ Qed.
 
 (* Json.Law.reading.string.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.string l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
@@ -3465,8 +3465,8 @@ Module primitive. (* Json.Law.reading.primitive *)
 
 (* Json.Law.reading.primitive.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (v : Json) (r : List Utf8),
-      read.primitive l = Result.Ok (v \product r) -> forsome (p : List Utf8), l = p ++ r.
+  : \forall (l : List Utf8) (v : Json) (r : List Utf8),
+      read.primitive l = Result.Ok (v \product r) -> \forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l v r e.
   match &l with | | c l' end.
@@ -3514,7 +3514,7 @@ Proof.
               | Result.Ok ((m \product x) \product r') =>
                   Result.Ok ((Json.Number m x) \product r')
               end = Result.Ok (&v \product &r) ->
-              forsome (p : List Utf8), &c :: &l' = p ++ &r.
+              \forsome (p : List Utf8), &c :: &l' = p ++ &r.
             {
               intro en.
               match (read.number (&c :: &l')) with | q | f end |- En.
@@ -3537,7 +3537,7 @@ Qed.
 
 (* Json.Law.reading.primitive.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (l : List Utf8) (r : List Utf8),
+  : \forall (l : List Utf8) (r : List Utf8),
       \neg (read.primitive l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
@@ -3604,7 +3604,7 @@ Module elements. (* Json.Law.reading.elements *)
 
 (* Json.Law.reading.elements.unfolding *)
 Lemma unfolding
-  : forall (n : Nat.Fast) (l : List Utf8),
+  : \forall (n : Nat.Fast) (l : List Utf8),
       read.elements (++ n)%nat_fast l
       = match read.value n l with
         | Result.Error e           => Result.Error e
@@ -3636,10 +3636,10 @@ Qed.
  *)
 (* Json.Law.reading.elements.inversion *)
 Lemma inversion
-  : forall (vs : List Json),
+  : \forall (vs : List Json),
       List.All
         (fun (a : Json) .
-          forall (f : Nat.Fast) (l : List Utf8),
+          \forall (f : Nat.Fast) (l : List Utf8),
             read.digits l = (Literal.DEC.Unsigned.End \product l) ->
             read.fraction l = Result.Ok (None \product l) ->
             read.exponent l = Result.Ok (Bin.Signed.Zero \product l) ->
@@ -3647,15 +3647,15 @@ Lemma inversion
               (Utf8.String.convert.into.list (generator.utf8.string a) ++ l)
             = Result.Ok (a \product l))
         vs ->
-      forall (a : Json),
-        (forall (f : Nat.Fast) (l : List Utf8),
+      \forall (a : Json),
+        (\forall (f : Nat.Fast) (l : List Utf8),
           read.digits l = (Literal.DEC.Unsigned.End \product l) ->
           read.fraction l = Result.Ok (None \product l) ->
           read.exponent l = Result.Ok (Bin.Signed.Zero \product l) ->
           read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string a) ++ l))
             (Utf8.String.convert.into.list (generator.utf8.string a) ++ l)
           = Result.Ok (a \product l)) ->
-        forall (f : Nat.Fast) (l : List Utf8) (X : List Utf8),
+        \forall (f : Nat.Fast) (l : List Utf8) (X : List Utf8),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Array (a :: vs))) ++ l
           = Utf8.OneByte 0x5b%byte I :: X ->
           read.elements (++ (fuel f X))%nat_fast X
@@ -3725,7 +3725,7 @@ Module members. (* Json.Law.reading.members *)
 
 (* Json.Law.reading.members.unfolding *)
 Lemma unfolding
-  : forall (n : Nat.Fast) (l : List Utf8),
+  : \forall (n : Nat.Fast) (l : List Utf8),
       read.members (++ n)%nat_fast l
       = match read.string (List.drop.while test.whitespace l) with
         | Result.Error e           => Result.Error e
@@ -3774,7 +3774,7 @@ Qed.
  *)
 (* Json.Law.reading.members.step *)
 Lemma step
-  : forall (n : Utf8.String) (w : Json) (N : Nat.Fast) (R : List Utf8),
+  : \forall (n : Utf8.String) (w : Json) (N : Nat.Fast) (R : List Utf8),
       read.value N (Utf8.String.convert.into.list (generator.utf8.string w) ++ R) = Result.Ok (w \product R) ->
       read.members (++ N)%nat_fast
         (Utf8.String.convert.into.list (quote n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string w) ++ R))
@@ -3819,10 +3819,10 @@ Qed.
  *)
 (* Json.Law.reading.members.inversion *)
 Lemma inversion
-  : forall (ms : List (Utf8.String \Product Json)),
+  : \forall (ms : List (Utf8.String \Product Json)),
       List.All
         (fun (p : Utf8.String \Product Json) .
-          forall (f : Nat.Fast) (l : List Utf8),
+          \forall (f : Nat.Fast) (l : List Utf8),
             read.digits l = (Literal.DEC.Unsigned.End \product l) ->
             read.fraction l = Result.Ok (None \product l) ->
             read.exponent l = Result.Ok (Bin.Signed.Zero \product l) ->
@@ -3831,15 +3831,15 @@ Lemma inversion
               (Utf8.String.convert.into.list (generator.utf8.string (\pi_2 p)) ++ l)
             = Result.Ok ((\pi_2 p) \product l))
         ms ->
-      forall (n : Utf8.String) (w : Json),
-        (forall (f : Nat.Fast) (l : List Utf8),
+      \forall (n : Utf8.String) (w : Json),
+        (\forall (f : Nat.Fast) (l : List Utf8),
           read.digits l = (Literal.DEC.Unsigned.End \product l) ->
           read.fraction l = Result.Ok (None \product l) ->
           read.exponent l = Result.Ok (Bin.Signed.Zero \product l) ->
           read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string w) ++ l))
             (Utf8.String.convert.into.list (generator.utf8.string w) ++ l)
           = Result.Ok (w \product l)) ->
-        forall (f : Nat.Fast) (l : List Utf8) (X : List Utf8),
+        \forall (f : Nat.Fast) (l : List Utf8) (X : List Utf8),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Object ((n \product w) :: ms))) ++ l
           = Utf8.OneByte 0x7b%byte I :: X ->
           read.members (++ (fuel f X))%nat_fast X
@@ -3989,7 +3989,7 @@ Module value. (* Json.Law.reading.value *)
 
 (* Json.Law.reading.value.unfolding *)
 Lemma unfolding
-  : forall (n : Nat.Fast) (l : List Utf8),
+  : \forall (n : Nat.Fast) (l : List Utf8),
       read.value (++ n)%nat_fast l
       = match List.drop.while test.whitespace l with
         | []     => Result.Error (Error.UnexpectedEnd \product [])
@@ -4032,27 +4032,27 @@ Qed.
 (* The three readers of a fuel at once, as each calls the others. *)
 (* Json.Law.reading.value.consumption *)
 Theorem consumption
-  : forall (f : Nat.Fast),
-      (forall (l : List Utf8) (v : Json) (r : List Utf8),
+  : \forall (f : Nat.Fast),
+      (\forall (l : List Utf8) (v : Json) (r : List Utf8),
         read.value f l = Result.Ok (v \product r) ->
-        forsome (p : List Utf8), l = p ++ r)
-      \Conjunction (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+        \forsome (p : List Utf8), l = p ++ r)
+      \Conjunction (\forall (l : List Utf8) (vs : List Json) (r : List Utf8),
                       read.elements f l = Result.Ok (vs \product r) ->
-                      forsome (p : List Utf8), l = p ++ r)
-      \Conjunction (forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
+                      \forsome (p : List Utf8), l = p ++ r)
+      \Conjunction (\forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
                       read.members f l = Result.Ok (ms \product r) ->
-                      forsome (p : List Utf8), l = p ++ r).
+                      \forsome (p : List Utf8), l = p ++ r).
 Proof.
   lemma base
-    : (forall (l : List Utf8) (v : Json) (r : List Utf8),
+    : (\forall (l : List Utf8) (v : Json) (r : List Utf8),
         read.Readers.value read.exhausted l = Result.Ok (v \product r) ->
-        forsome (p : List Utf8), l = p ++ r)
-      \Conjunction (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+        \forsome (p : List Utf8), l = p ++ r)
+      \Conjunction (\forall (l : List Utf8) (vs : List Json) (r : List Utf8),
                       read.Readers.elements read.exhausted l = Result.Ok (vs \product r) ->
-                      forsome (p : List Utf8), l = p ++ r)
-      \Conjunction (forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
+                      \forsome (p : List Utf8), l = p ++ r)
+      \Conjunction (\forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
                       read.Readers.members read.exhausted l = Result.Ok (ms \product r) ->
-                      forsome (p : List Utf8), l = p ++ r).
+                      \forsome (p : List Utf8), l = p ++ r).
   {
     divide et impera.
     + intros l v r e.
@@ -4066,25 +4066,25 @@ Proof.
         ex &e quodlibet.
   }
   lemma step
-    : forall (R : read.Readers),
-        ((forall (l : List Utf8) (v : Json) (r : List Utf8),
+    : \forall (R : read.Readers),
+        ((\forall (l : List Utf8) (v : Json) (r : List Utf8),
           read.Readers.value R l = Result.Ok (v \product r) ->
-          forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+          \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (vs : List Json) (r : List Utf8),
                         read.Readers.elements R l = Result.Ok (vs \product r) ->
-                        forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
+                        \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
                         read.Readers.members R l = Result.Ok (ms \product r) ->
-                        forsome (p : List Utf8), l = p ++ r)) ->
-        (forall (l : List Utf8) (v : Json) (r : List Utf8),
+                        \forsome (p : List Utf8), l = p ++ r)) ->
+        (\forall (l : List Utf8) (v : Json) (r : List Utf8),
           read.Readers.value (read.step R) l = Result.Ok (v \product r) ->
-          forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+          \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (vs : List Json) (r : List Utf8),
                         read.Readers.elements (read.step R) l = Result.Ok (vs \product r) ->
-                        forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
+                        \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
                         read.Readers.members (read.step R) l = Result.Ok (ms \product r) ->
-                        forsome (p : List Utf8), l = p ++ r).
+                        \forsome (p : List Utf8), l = p ++ r).
   {
     intros R IH.
     match &IH with | IV IEM end.
@@ -4096,7 +4096,7 @@ Proof.
       match (List.drop.while test.whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
       * let proof w1
-          : forsome (q : List Utf8), &c :: &r0 = q ++ &r0
+          : \forsome (q : List Utf8), &c :: &r0 = q ++ &r0
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         match (Utf8.test.code.unit &c 0x5b%byte) with | | end.
         --
@@ -4167,7 +4167,7 @@ Proof.
           match (List.drop.while test.whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
           let proof w1
-            : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
+            : \forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
           match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
           --
@@ -4204,7 +4204,7 @@ Proof.
           match (List.drop.while test.whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
           let proof w1
-            : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
+            : \forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
           let proof a1
             := List.Law.concatenation.suffix.transitivity &l &r0 &r1 &a0
@@ -4219,7 +4219,7 @@ Proof.
               match (List.drop.while test.whitespace &r2) with | | d r3 end.
               { ex &e quodlibet. }
               let proof w3
-                : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
+                : \forsome (q : List Utf8), &d :: &r3 = q ++ &r3
                 := Exists.introduction (&d :: []) (Identity.reflexivity _).
               let proof a3
                 := List.Law.concatenation.suffix.transitivity &l &r2 &r3 &a2
@@ -4249,25 +4249,25 @@ Proof.
         ex &e quodlibet.
   }
   lemma iteration
-    : forall (g : Nat.Fast) (R : read.Readers),
-        ((forall (l : List Utf8) (v : Json) (r : List Utf8),
+    : \forall (g : Nat.Fast) (R : read.Readers),
+        ((\forall (l : List Utf8) (v : Json) (r : List Utf8),
           read.Readers.value R l = Result.Ok (v \product r) ->
-          forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+          \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (vs : List Json) (r : List Utf8),
                         read.Readers.elements R l = Result.Ok (vs \product r) ->
-                        forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
+                        \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
                         read.Readers.members R l = Result.Ok (ms \product r) ->
-                        forsome (p : List Utf8), l = p ++ r)) ->
-        (forall (l : List Utf8) (v : Json) (r : List Utf8),
+                        \forsome (p : List Utf8), l = p ++ r)) ->
+        (\forall (l : List Utf8) (v : Json) (r : List Utf8),
           read.Readers.value (read.iterate g R) l = Result.Ok (v \product r) ->
-          forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+          \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (vs : List Json) (r : List Utf8),
                         read.Readers.elements (read.iterate g R) l = Result.Ok (vs \product r) ->
-                        forsome (p : List Utf8), l = p ++ r)
-        \Conjunction (forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
+                        \forsome (p : List Utf8), l = p ++ r)
+        \Conjunction (\forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
                         read.Readers.members (read.iterate g R) l = Result.Ok (ms \product r) ->
-                        forsome (p : List Utf8), l = p ++ r).
+                        \forsome (p : List Utf8), l = p ++ r).
   {
     intro g.
     match &g with | | g' by IH | g' by IH end per Nat.Fast.induction.
@@ -4289,7 +4289,7 @@ Module opening. (* Json.Law.reading.value.opening *)
  *)
 (* Json.Law.reading.value.opening.array *)
 Lemma array
-  : forall (v : Json) (Y : List Utf8) (n : Nat.Fast),
+  : \forall (v : Json) (Y : List Utf8) (n : Nat.Fast),
       read.value (++ n)%nat_fast
         (Utf8.OneByte 0x5b%byte I :: (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y))
       = \map (Product.map.first Json.Array)
@@ -4354,7 +4354,7 @@ Qed.
 
 (* Json.Law.reading.value.opening.object *)
 Lemma object
-  : forall (n : Nat.Fast) (X : List Utf8),
+  : \forall (n : Nat.Fast) (X : List Utf8),
       read.value (++ n)%nat_fast (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
       = \map (Product.map.first Json.Object) (read.members n (""""%utf8c :: X)).
 Proof.
@@ -4368,7 +4368,7 @@ End opening. (* Json.Law.reading.value.opening *)
 (* A number is read by [read.number], whatever its first character. *)
 (* Json.Law.reading.value.number *)
 Lemma number
-  : forall (m : Bin.Signed) (x : Bin.Signed) (f : Nat.Fast) (l : List Utf8),
+  : \forall (m : Bin.Signed) (x : Bin.Signed) (f : Nat.Fast) (l : List Utf8),
       read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l))
         (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l)
       = match read.number (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l) with
@@ -4434,7 +4434,7 @@ Qed.
  *)
 (* Json.Law.reading.value.inversion *)
 Theorem inversion
-  : forall (v : Json) (f : Nat.Fast) (l : List Utf8),
+  : \forall (v : Json) (f : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.fraction l = Result.Ok (None \product l) ->
       read.exponent l = Result.Ok (Bin.Signed.Zero \product l) ->
@@ -4506,7 +4506,7 @@ Proof.
         leibniz <- &ec in &H0 |- *.
         leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte I) &X) in |- *.
         let proof eA
-          : forsome (Y : List Utf8), &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ Y
+          : \forsome (Y : List Utf8), &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ Y
           := Exists.introduction _ (trans (symm &eX), (List.Law.concatenation.associativity _ _ _)).
         match &eA with | introduction Y eY end.
         leibniz &eY in |- *.
@@ -4559,17 +4559,17 @@ Module invariance. (* Json.Law.reading.value.invariance *)
 
 (* Json.Law.reading.value.invariance.value *)
 Lemma value
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat.Fast) (g : Nat.Fast),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
-        \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+        \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                         read.elements (++ (fuel f s))%nat_fast s
                         = read.elements (++ (fuel g s))%nat_fast s)
-        \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+        \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                         read.members (++ (fuel f s))%nat_fast s
                         = read.members (++ (fuel g s))%nat_fast s)) ->
-      forall (f : Nat.Fast) (g : Nat.Fast),
+      \forall (f : Nat.Fast) (g : Nat.Fast),
         read.value (fuel f (c0 :: l0)) (c0 :: l0)
         = read.value (fuel g (c0 :: l0)) (c0 :: l0).
 Proof.
@@ -4594,17 +4594,17 @@ Qed.
 
 (* Json.Law.reading.value.invariance.elements *)
 Lemma elements
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat.Fast) (g : Nat.Fast),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
-        \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+        \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                         read.elements (++ (fuel f s))%nat_fast s
                         = read.elements (++ (fuel g s))%nat_fast s)
-        \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+        \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                         read.members (++ (fuel f s))%nat_fast s
                         = read.members (++ (fuel g s))%nat_fast s)) ->
-      forall (f : Nat.Fast) (g : Nat.Fast),
+      \forall (f : Nat.Fast) (g : Nat.Fast),
         read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
         = read.elements (++ (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
@@ -4639,17 +4639,17 @@ Qed.
 
 (* Json.Law.reading.value.invariance.members *)
 Lemma members
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat.Fast) (g : Nat.Fast),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
-        \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+        \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                         read.elements (++ (fuel f s))%nat_fast s
                         = read.elements (++ (fuel g s))%nat_fast s)
-        \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+        \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                         read.members (++ (fuel f s))%nat_fast s
                         = read.members (++ (fuel g s))%nat_fast s)) ->
-      forall (f : Nat.Fast) (g : Nat.Fast),
+      \forall (f : Nat.Fast) (g : Nat.Fast),
         read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
         = read.members (++ (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
@@ -4740,13 +4740,13 @@ End invariance. (* Json.Law.reading.value.invariance *)
 
 (* Json.Law.reading.value.invariance *)
 Lemma invariance
-  : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-      (forall (f : Nat.Fast) (g : Nat.Fast),
+  : \forall (l : List Utf8) (s : List Utf8), (\forsome (q : List Utf8), l = q ++ s) ->
+      (\forall (f : Nat.Fast) (g : Nat.Fast),
         read.value (fuel f s) s = read.value (fuel g s) s)
-      \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+      \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                       read.elements (++ (fuel f s))%nat_fast s
                       = read.elements (++ (fuel g s))%nat_fast s)
-      \Conjunction (forall (f : Nat.Fast) (g : Nat.Fast),
+      \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
                       read.members (++ (fuel f s))%nat_fast s
                       = read.members (++ (fuel g s))%nat_fast s).
 Proof.
@@ -4804,7 +4804,7 @@ Qed.
  *)
 (* Json.Law.reading.value.sufficiency *)
 Theorem sufficiency
-  : forall (f : Nat.Fast) (l : List Utf8),
+  : \forall (f : Nat.Fast) (l : List Utf8),
       read.value (fuel f l) l = read.value (fuel 1%nat_fast l) l.
 Proof.
   intros f l.
@@ -4820,18 +4820,18 @@ Module inexhaustibility. (* Json.Law.reading.value.inexhaustibility *)
 
 (* Json.Law.reading.value.inexhaustibility.value *)
 Lemma value
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat.Fast) (r : List Utf8),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (f : Nat.Fast) (r : List Utf8),
           \neg (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel \product r)))
-        \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+        \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                         \neg (read.elements (++ (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))
-        \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+        \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                         \neg (read.members (++ (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))) ->
-      forall (f : Nat.Fast) (r : List Utf8),
+      \forall (f : Nat.Fast) (r : List Utf8),
         \neg (read.value (fuel f (c0 :: l0)) (c0 :: l0)
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
@@ -4878,18 +4878,18 @@ Qed.
 
 (* Json.Law.reading.value.inexhaustibility.elements *)
 Lemma elements
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat.Fast) (r : List Utf8),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (f : Nat.Fast) (r : List Utf8),
           \neg (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel \product r)))
-        \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+        \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                         \neg (read.elements (++ (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))
-        \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+        \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                         \neg (read.members (++ (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))) ->
-      forall (f : Nat.Fast) (r : List Utf8),
+      \forall (f : Nat.Fast) (r : List Utf8),
         \neg (read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
@@ -4930,18 +4930,18 @@ Qed.
 
 (* Json.Law.reading.value.inexhaustibility.members *)
 Lemma members
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat.Fast) (r : List Utf8),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (f : Nat.Fast) (r : List Utf8),
           \neg (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel \product r)))
-        \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+        \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                         \neg (read.elements (++ (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))
-        \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+        \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                         \neg (read.members (++ (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))) ->
-      forall (f : Nat.Fast) (r : List Utf8),
+      \forall (f : Nat.Fast) (r : List Utf8),
         \neg (read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
@@ -5039,14 +5039,14 @@ End inexhaustibility. (* Json.Law.reading.value.inexhaustibility *)
 
 (* Json.Law.reading.value.inexhaustibility *)
 Lemma inexhaustibility
-  : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-      (forall (f : Nat.Fast) (r : List Utf8),
+  : \forall (l : List Utf8) (s : List Utf8), (\forsome (q : List Utf8), l = q ++ s) ->
+      (\forall (f : Nat.Fast) (r : List Utf8),
         \neg (read.value (fuel f s) s
           = Result.Error (Error.OutOfFuel \product r)))
-      \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+      \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                       \neg (read.elements (++ (fuel f s))%nat_fast s
                         = Result.Error (Error.OutOfFuel \product r)))
-      \Conjunction (forall (f : Nat.Fast) (r : List Utf8),
+      \Conjunction (\forall (f : Nat.Fast) (r : List Utf8),
                       \neg (read.members (++ (fuel f s))%nat_fast s
                         = Result.Error (Error.OutOfFuel \product r))).
 Proof.
@@ -5099,7 +5099,7 @@ Module suffix. (* Json.Law.suffix *)
 
 (* Json.Law.suffix.refusal *)
 Lemma refusal
-  : forall {A : Type} (l : List Utf8) (w : Error \Product List Utf8),
+  : \forall {A : \Universe} (l : List Utf8) (w : Error \Product List Utf8),
       @Suffix A l (Result.Error w).
 Proof.
   intros A l w.
@@ -5109,8 +5109,8 @@ Qed.
 
 (* Json.Law.suffix.acceptance *)
 Lemma acceptance
-  : forall {A : Type} (l : List Utf8) (v : A) (r : List Utf8),
-      (forsome (p : List Utf8), l = p ++ r) -> Suffix l (Result.Ok (v \product r)).
+  : \forall {A : \Universe} (l : List Utf8) (v : A) (r : List Utf8),
+      (\forsome (p : List Utf8), l = p ++ r) -> Suffix l (Result.Ok (v \product r)).
 Proof.
   intros A l v r h.
   simpl Suffix in |- *.
@@ -5122,9 +5122,9 @@ Qed.
 
 (* Json.Law.suffix.widening *)
 Lemma widening
-  : forall {A : Type} (l : List Utf8) (m : List Utf8)
+  : \forall {A : \Universe} (l : List Utf8) (m : List Utf8)
       (q : Result (A \Product List Utf8) (Error \Product List Utf8)),
-      (forsome (p : List Utf8), l = p ++ m) -> Suffix m q -> Suffix l q.
+      (\forsome (p : List Utf8), l = p ++ m) -> Suffix m q -> Suffix l q.
 Proof.
   intros A l m q h s.
   simpl Suffix in &s |- *.
@@ -5134,9 +5134,9 @@ Qed.
 
 (* Json.Law.suffix.mapping *)
 Lemma mapping
-  : forall {A : Type} {B : Type} (f : A -> B) (l : List Utf8) (m : List Utf8)
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : List Utf8) (m : List Utf8)
       (q : Result (A \Product List Utf8) (Error \Product List Utf8)),
-      (forsome (p : List Utf8), l = p ++ m) -> Suffix m q ->
+      (\forsome (p : List Utf8), l = p ++ m) -> Suffix m q ->
       Suffix l (\map (Product.map.first f) q).
 Proof.
   intros A B f l m q h s.
@@ -5161,8 +5161,8 @@ Module value. (* Json.Law.measure.value *)
 
 (* Json.Law.measure.value.elements *)
 Lemma elements
-  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
-      (forsome (p : List Utf8), l = p ++ c :: r) ->
+  : \forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (\forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure (_ \coproduct (r \coproduct _)) (l \coproduct _).
 Proof.
   intros l c r h.
@@ -5173,8 +5173,8 @@ Qed.
 
 (* Json.Law.measure.value.members *)
 Lemma members
-  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
-      (forsome (p : List Utf8), l = p ++ c :: r) ->
+  : \forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (\forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure (_ \coproduct (_ \coproduct r)) (l \coproduct _).
 Proof.
   intros l c r h.
@@ -5195,7 +5195,7 @@ Module elements. (* Json.Law.measure.elements *)
 
 (* Json.Law.measure.elements.value *)
 Lemma value
-  : forall (l : List Utf8),
+  : \forall (l : List Utf8),
       Induced (<)%n0 measure (l \coproduct _) (_ \coproduct (l \coproduct _)).
 Proof.
   intros l.
@@ -5208,8 +5208,8 @@ Qed.
 
 (* Json.Law.measure.elements.elements *)
 Lemma elements
-  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
-      (forsome (p : List Utf8), l = p ++ c :: r) ->
+  : \forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (\forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure
         (_ \coproduct (r \coproduct _)) (_ \coproduct (l \coproduct _)).
 Proof.
@@ -5243,8 +5243,8 @@ Module members. (* Json.Law.measure.members *)
 
 (* Json.Law.measure.members.value *)
 Lemma value
-  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
-      (forsome (p : List Utf8), l = p ++ c :: r) ->
+  : \forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (\forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure (r \coproduct _) (_ \coproduct (_ \coproduct l)).
 Proof.
   intros l c r h.
@@ -5261,8 +5261,8 @@ Qed.
 
 (* Json.Law.measure.members.members *)
 Lemma members
-  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
-      (forsome (p : List Utf8), l = p ++ c :: r) ->
+  : \forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (\forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure
         (_ \coproduct (_ \coproduct r)) (_ \coproduct (_ \coproduct l)).
 Proof.
@@ -5291,38 +5291,38 @@ Module descend. (* Json.descend *)
 Module step. (* Json.descend.step *)
 
 (* Json.descend.step.value *)
-(* [forall (l : List Utf8),
- *    (forall (y : Key), Induced (<)%n0 measure y (l \coproduct _) -> Answer y) ->
+(* [\forall (l : List Utf8),
+ *    (\forall (y : Key), Induced (<)%n0 measure y (l \coproduct _) -> Answer y) ->
  *    Answer (l \coproduct _)]
  *)
 Definition value := fun (l : List Utf8)
-    (recurse : forall (y : Key), Induced (<)%n0 measure y (l \coproduct _) -> Answer y) .
+    (recurse : \forall (y : Key), Induced (<)%n0 measure y (l \coproduct _) -> Answer y) .
   match List.drop.while test.whitespace l as m
     return
-      (forsome (p : List Utf8), l = p ++ m) ->
+      (\forsome (p : List Utf8), l = p ++ m) ->
       Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
   with
   | [] =>
-      fun (_ : forsome (p : List Utf8), l = p ++ []) .
+      fun (_ : \forsome (p : List Utf8), l = p ++ []) .
         Sigma.introduction (Result.Error (Error.UnexpectedEnd \product []))
           (suffix.refusal l _)
   | c :: r =>
-      fun (w : forsome (p : List Utf8), l = p ++ c :: r) .
+      fun (w : \forsome (p : List Utf8), l = p ++ c :: r) .
         let below := List.Law.concatenation.suffix.transitivity l (c :: r) r w
                       (Exists.introduction (c :: []) (Identity.reflexivity _)) in
         match Utf8.test.code.unit c 0x5b%byte with
         | true =>
             match List.drop.while test.whitespace r as m
               return
-                (forsome (p : List Utf8), r = p ++ m) ->
+                (\forsome (p : List Utf8), r = p ++ m) ->
                 Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
             with
             | [] =>
-                fun (_ : forsome (p : List Utf8), r = p ++ []) .
+                fun (_ : \forsome (p : List Utf8), r = p ++ []) .
                   Sigma.introduction (Result.Error (Error.UnexpectedEnd \product []))
                     (suffix.refusal l _)
             | d :: r' =>
-                fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
+                fun (w' : \forsome (p : List Utf8), r = p ++ d :: r') .
                   match Utf8.test.code.unit d 0x5d%byte with
                   | true =>
                       Sigma.introduction (Result.Ok (Json.Array [] \product r'))
@@ -5344,15 +5344,15 @@ Definition value := fun (l : List Utf8)
             | true =>
                 match List.drop.while test.whitespace r as m
                   return
-                    (forsome (p : List Utf8), r = p ++ m) ->
+                    (\forsome (p : List Utf8), r = p ++ m) ->
                     Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
                 with
                 | [] =>
-                    fun (_ : forsome (p : List Utf8), r = p ++ []) .
+                    fun (_ : \forsome (p : List Utf8), r = p ++ []) .
                       Sigma.introduction (Result.Error (Error.UnexpectedEnd \product []))
                         (suffix.refusal l _)
                 | d :: r' =>
-                    fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
+                    fun (w' : \forsome (p : List Utf8), r = p ++ d :: r') .
                       match Utf8.test.code.unit d 0x7d%byte with
                       | true =>
                           Sigma.introduction (Result.Ok (Json.Object [] \product r'))
@@ -5378,14 +5378,14 @@ Definition value := fun (l : List Utf8)
   end (reading.whitespace.consumption l).
 
 (* Json.descend.step.elements *)
-(* [forall (l : List Utf8),
- *    (forall (y : Key),
+(* [\forall (l : List Utf8),
+ *    (\forall (y : Key),
  *      Induced (<)%n0 measure y (_ \coproduct (l \coproduct _)) -> Answer y) ->
  *    Answer (_ \coproduct (l \coproduct _))]
  *)
 Definition elements := fun (l : List Utf8)
     (recurse
-      : forall (y : Key),
+      : \forall (y : Key),
           Induced (<)%n0 measure y (_ \coproduct (l \coproduct _)) -> Answer y) .
   let s := recurse (l \coproduct _) (measure.elements.value l) in
   match Sigma.witness s as q
@@ -5400,15 +5400,15 @@ Definition elements := fun (l : List Utf8)
         let hr := h v r (Identity.reflexivity _) in
         match List.drop.while test.whitespace r as m
           return
-            (forsome (p : List Utf8), r = p ++ m) ->
+            (\forsome (p : List Utf8), r = p ++ m) ->
             Sigma (Result (List Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
         with
         | [] =>
-            fun (_ : forsome (p : List Utf8), r = p ++ []) .
+            fun (_ : \forsome (p : List Utf8), r = p ++ []) .
               Sigma.introduction (Result.Error (Error.UnexpectedEnd \product []))
                 (suffix.refusal l _)
         | c :: r' =>
-            fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
+            fun (w : \forsome (p : List Utf8), r = p ++ c :: r') .
               let hc := List.Law.concatenation.suffix.transitivity l r (c :: r') hr w in
               let below := List.Law.concatenation.suffix.transitivity l (c :: r') r' hc
                             (Exists.introduction (c :: []) (Identity.reflexivity _)) in
@@ -5436,14 +5436,14 @@ Definition elements := fun (l : List Utf8)
   end (Sigma.evidence s).
 
 (* Json.descend.step.members *)
-(* [forall (l : List Utf8),
- *    (forall (y : Key),
+(* [\forall (l : List Utf8),
+ *    (\forall (y : Key),
  *      Induced (<)%n0 measure y (_ \coproduct (_ \coproduct l)) -> Answer y) ->
  *    Answer (_ \coproduct (_ \coproduct l))]
  *)
 Definition members := fun (l : List Utf8)
     (recurse
-      : forall (y : Key),
+      : \forall (y : Key),
           Induced (<)%n0 measure y (_ \coproduct (_ \coproduct l)) -> Answer y) .
   match read.string (List.drop.while test.whitespace l) as q
     return
@@ -5461,18 +5461,18 @@ Definition members := fun (l : List Utf8)
                     (reading.whitespace.consumption l) (h n r (Identity.reflexivity _)) in
         match List.drop.while test.whitespace r as m
           return
-            (forsome (p : List Utf8), r = p ++ m) ->
+            (\forsome (p : List Utf8), r = p ++ m) ->
             Sigma
               (Result (List (Utf8.String \Product Json) \Product List Utf8)
                 (Error \Product List Utf8))
               (Suffix l)
         with
         | [] =>
-            fun (_ : forsome (p : List Utf8), r = p ++ []) .
+            fun (_ : \forsome (p : List Utf8), r = p ++ []) .
               Sigma.introduction (Result.Error (Error.UnexpectedEnd \product []))
                 (suffix.refusal l _)
         | c :: r' =>
-            fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
+            fun (w : \forsome (p : List Utf8), r = p ++ c :: r') .
               let hc := List.Law.concatenation.suffix.transitivity l r (c :: r') hr w in
               match Utf8.test.code.unit c 0x3a%byte with
               | false =>
@@ -5500,19 +5500,19 @@ Definition members := fun (l : List Utf8)
                                     (h' v r'' (Identity.reflexivity _)) in
                         match List.drop.while test.whitespace r'' as m
                           return
-                            (forsome (p : List Utf8), r'' = p ++ m) ->
+                            (\forsome (p : List Utf8), r'' = p ++ m) ->
                             Sigma
                               (Result (List (Utf8.String \Product Json) \Product List Utf8)
                                 (Error \Product List Utf8))
                               (Suffix l)
                         with
                         | [] =>
-                            fun (_ : forsome (p : List Utf8), r'' = p ++ []) .
+                            fun (_ : \forsome (p : List Utf8), r'' = p ++ []) .
                               Sigma.introduction
                                 (Result.Error (Error.UnexpectedEnd \product []))
                                 (suffix.refusal l _)
                         | d :: r''' =>
-                            fun (w' : forsome (p : List Utf8), r'' = p ++ d :: r''') .
+                            fun (w' : \forsome (p : List Utf8), r'' = p ++ d :: r''') .
                               let hd := List.Law.concatenation.suffix.transitivity l r'' (d :: r''')
                                           hv w' in
                               let rest := List.Law.concatenation.suffix.transitivity l (d :: r''')
@@ -5557,21 +5557,21 @@ End step. (* Json.descend.step *)
 (* Json.descend.step *)
 (* [Induction.Step (Induced (<)%n0 measure) Answer] *)
 Definition step := fun (k : Key)
-    (recurse : forall (y : Key), Induced (<)%n0 measure y k -> Answer y) .
+    (recurse : \forall (y : Key), Induced (<)%n0 measure y k -> Answer y) .
   match k as k0
-    return (forall (y : Key), Induced (<)%n0 measure y k0 -> Answer y) -> Answer k0
+    return (\forall (y : Key), Induced (<)%n0 measure y k0 -> Answer y) -> Answer k0
   with
   | l \coproduct _ =>
-      fun (recurse' : forall (y : Key), Induced (<)%n0 measure y (l \coproduct _) -> Answer y) .
+      fun (recurse' : \forall (y : Key), Induced (<)%n0 measure y (l \coproduct _) -> Answer y) .
         descend.step.value l recurse'
   | _ \coproduct (l \coproduct _) =>
       fun (recurse'
-        : forall (y : Key),
+        : \forall (y : Key),
             Induced (<)%n0 measure y (_ \coproduct (l \coproduct _)) -> Answer y) .
         descend.step.elements l recurse'
   | _ \coproduct (_ \coproduct l) =>
       fun (recurse'
-        : forall (y : Key),
+        : \forall (y : Key),
             Induced (<)%n0 measure y (_ \coproduct (_ \coproduct l)) -> Answer y) .
         descend.step.members l recurse'
   end recurse.
@@ -5675,20 +5675,20 @@ Module agreement. (* Json.Law.descent.agreement *)
 
 (* Json.Law.descent.agreement.value *)
 Lemma value
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
           Sigma.witness (Accessible.recursion descend.step (s \coproduct _) a)
           = read.value (fuel f s) s)
-        \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
+        \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
                         = read.elements (++ (fuel f s))%nat_fast s)
-        \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
+        \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
                         = read.members (++ (fuel f s))%nat_fast s)) ->
-      forall (a : Accessible (Induced (<)%n0 measure) ((c0 :: l0) \coproduct _)) (f : Nat.Fast),
+      \forall (a : Accessible (Induced (<)%n0 measure) ((c0 :: l0) \coproduct _)) (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step ((c0 :: l0) \coproduct _) a)
         = read.value (fuel f (c0 :: l0)) (c0 :: l0).
 Proof.
@@ -5755,20 +5755,20 @@ Qed.
 
 (* Json.Law.descent.agreement.elements *)
 Lemma elements
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
           Sigma.witness (Accessible.recursion descend.step (s \coproduct _) a)
           = read.value (fuel f s) s)
-        \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
+        \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
                         = read.elements (++ (fuel f s))%nat_fast s)
-        \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
+        \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
                         = read.members (++ (fuel f s))%nat_fast s)) ->
-      forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct ((c0 :: l0) \coproduct _)))
+      \forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct ((c0 :: l0) \coproduct _)))
         (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step (_ \coproduct ((c0 :: l0) \coproduct _)) a)
         = read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0).
@@ -5843,20 +5843,20 @@ Qed.
 
 (* Json.Law.descent.agreement.members *)
 Lemma members
-  : forall (c0 : Utf8) (l0 : List Utf8),
-      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
+  : \forall (c0 : Utf8) (l0 : List Utf8),
+      (\forall (s : List Utf8), (\forsome (q : List Utf8), l0 = q ++ s) ->
+        (\forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
           Sigma.witness (Accessible.recursion descend.step (s \coproduct _) a)
           = read.value (fuel f s) s)
-        \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
+        \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
                         = read.elements (++ (fuel f s))%nat_fast s)
-        \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
+        \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
                         = read.members (++ (fuel f s))%nat_fast s)) ->
-      forall
+      \forall
         (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct (c0 :: l0))))
         (f : Nat.Fast),
         Sigma.witness
@@ -6004,15 +6004,15 @@ End agreement. (* Json.Law.descent.agreement *)
 
 (* Json.Law.descent.agreement *)
 Lemma agreement
-  : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-      (forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
+  : \forall (l : List Utf8) (s : List Utf8), (\forsome (q : List Utf8), l = q ++ s) ->
+      (\forall (a : Accessible (Induced (<)%n0 measure) (s \coproduct _)) (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step (s \coproduct _) a)
         = read.value (fuel f s) s)
-      \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
+      \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                       (f : Nat.Fast),
                       Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
                       = read.elements (++ (fuel f s))%nat_fast s)
-      \Conjunction (forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
+      \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                       (f : Nat.Fast),
                       Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
                       = read.members (++ (fuel f s))%nat_fast s).
@@ -6082,7 +6082,7 @@ Module string. (* Json.Law.conversion.utf8.string *)
 Module fast. (* Json.Law.conversion.utf8.string.fast *)
 
 (* Json.Law.conversion.utf8.string.fast.section *)
-Theorem section : forall (v : Json), convert.from.utf8.string.fast (convert.into.utf8.string v) = Result.Ok v.
+Theorem section : \forall (v : Json), convert.from.utf8.string.fast (convert.into.utf8.string v) = Result.Ok v.
 Proof.
   intro v.
   lemma unfolded
@@ -6123,7 +6123,7 @@ Qed.
  *)
 (* Json.Law.conversion.utf8.string.fast.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (s : Utf8.String) (n : Nat0.Fast),
+  : \forall (s : Utf8.String) (n : Nat0.Fast),
       \neg (convert.from.utf8.string.fast s = Result.Error (Error.OutOfFuel \product n)).
 Proof.
   intros s n e.
@@ -6174,7 +6174,7 @@ End fast. (* Json.Law.conversion.utf8.string.fast *)
 
 (* The descent and the fuel read every text alike. *)
 (* Json.Law.conversion.utf8.string.agreement *)
-Theorem agreement : forall (s : Utf8.String), convert.from.utf8.string s = convert.from.utf8.string.fast s.
+Theorem agreement : \forall (s : Utf8.String), convert.from.utf8.string s = convert.from.utf8.string.fast s.
 Proof.
   intro s.
   match
@@ -6201,7 +6201,7 @@ Proof.
 Qed.
 
 (* Json.Law.conversion.utf8.string.section *)
-Theorem section : forall (v : Json), convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v.
+Theorem section : \forall (v : Json), convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v.
 Proof.
   intro v.
   ipso
@@ -6212,7 +6212,7 @@ Qed.
 (* The descent runs on no fuel, so no text is refused for want of it. *)
 (* Json.Law.conversion.utf8.string.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (s : Utf8.String) (n : Nat0.Fast),
+  : \forall (s : Utf8.String) (n : Nat0.Fast),
       \neg (convert.from.utf8.string s = Result.Error (Error.OutOfFuel \product n)).
 Proof.
   intros s n e.
@@ -6238,7 +6238,7 @@ Instance Json_comparable
 
 Instance Json_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Json. (* Json *)
 

@@ -18,7 +18,7 @@ Module Memory. (* Memory *)
 Module Heap. (* Memory.Heap *)
 
 (* Memory.Heap.T *)
-(* [Type] *)
+(* [\Universe] *)
 Definition T := Map.Avl Integer Integer.
 
 Abbreviation Heap := T.
@@ -30,9 +30,9 @@ Definition empty : Heap := Map.Avl.empty.
 
 (* No address is a cell of both heaps. *)
 (* Memory.Heap.Disjoint *)
-(* [Heap -> Heap -> Prop] *)
+(* [Heap -> Heap -> \Prop] *)
 Definition Disjoint := fun (h1 : Heap) (h2 : Heap) .
-  forall (a : Integer), Map.Avl.find a h1 = None \Disjunction Map.Avl.find a h2 = None.
+  \forall (a : Integer), Map.Avl.find a h1 = None \Disjunction Map.Avl.find a h2 = None.
 
 (* The cells of both heaps; an address of both keeps its value in [h1]. *)
 (* Memory.Heap.union *)
@@ -55,7 +55,7 @@ Module disjointness. (* Memory.Heap.Law.disjointness *)
 
 (* Memory.Heap.Law.disjointness.symmetry *)
 Theorem symmetry
-  : forall (h1 : Heap) (h2 : Heap), Disjoint h1 h2 -> Disjoint h2 h1.
+  : \forall (h1 : Heap) (h2 : Heap), Disjoint h1 h2 -> Disjoint h2 h1.
 Proof.
   intros h1 h2 d.
   simpl Disjoint in &d |- *.
@@ -70,7 +70,7 @@ Module union. (* Memory.Heap.Law.union *)
 (* The value at [a] in [union h1 h2] is the one in [h1], else the one in [h2]. *)
 (* Memory.Heap.Law.union.retrieval *)
 Theorem retrieval
-  : forall (h1 : Heap) (h2 : Heap) (a : Integer),
+  : \forall (h1 : Heap) (h2 : Heap) (a : Integer),
       Map.Avl.find a (union h1 h2)
       = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
           (Map.Avl.find a h1) (Map.Avl.find a h2).
@@ -84,7 +84,7 @@ Qed.
  *)
 (* Memory.Heap.Law.union.commutativity *)
 Theorem commutativity
-  : forall (h1 : Heap) (h2 : Heap),
+  : \forall (h1 : Heap) (h2 : Heap),
       Disjoint h1 h2 -> Map.Avl.Equivalent (union h1 h2) (union h2 h1).
 Proof.
   intros h1 h2 d.
@@ -100,7 +100,7 @@ Qed.
 
 (* Memory.Heap.Law.union.associativity *)
 Theorem associativity
-  : forall (h1 : Heap) (h2 : Heap) (h3 : Heap),
+  : \forall (h1 : Heap) (h2 : Heap) (h3 : Heap),
       Map.Avl.Equivalent (union (union h1 h2) h3) (union h1 (union h2 h3)).
 Proof.
   intros h1 h2 h3.
@@ -132,7 +132,7 @@ Module left. (* Memory.Heap.Law.union.left *)
 (* A heap with no cell adds nothing to a union. *)
 (* Memory.Heap.Law.union.left.identity *)
 Theorem identity
-  : forall (h : Heap) (k : Heap),
+  : \forall (h : Heap) (k : Heap),
       Map.Avl.Equivalent h empty -> Map.Avl.Equivalent (union h k) k.
 Proof.
   intros h k e.

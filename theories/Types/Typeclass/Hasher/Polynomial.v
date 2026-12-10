@@ -35,7 +35,7 @@ Module reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
 (* Hasher.Polynomial.Ring.Law.reduction.specification *)
 Parameter specification
-  : forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
 
 End reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
@@ -53,7 +53,7 @@ Module Model (R : Ring). (* Hasher.Polynomial.Model *)
  * modulo [modulus].
  *)
 (* Hasher.Polynomial.Model.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction : Nat0.Fast -> T.
 
 (* Hasher.Polynomial.Model.radix *)
@@ -107,7 +107,7 @@ Module absorbing. (* Hasher.Polynomial.Model.Law.absorbing *)
 (* Reading a bit is one step of Horner's rule. *)
 (* Hasher.Polynomial.Model.Law.absorbing.specification *)
 Theorem specification
-  : forall (b : Bool) (h : Nat0.Fast),
+  : \forall (b : Bool) (h : Nat0.Fast),
       hasher.absorb b (introduction h) = introduction ((h * radix + digit b) %. modulus)%nat0_fast.
 Proof.
   intros b h.
@@ -122,7 +122,7 @@ Module squeezing. (* Hasher.Polynomial.Model.Law.squeezing *)
 (* Every code is below [modulus]. *)
 (* Hasher.Polynomial.Model.Law.squeezing.boundedness *)
 Theorem boundedness
-  : forall (p : T), (hasher.squeeze p < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (p : T), (hasher.squeeze p < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   intros p.
   match p with | h end.
@@ -174,7 +174,7 @@ Module reduction. (* Hasher.Polynomial.Power.Law.reduction *)
 
 (* Hasher.Polynomial.Power.Law.reduction.specification *)
 Theorem specification
-  : forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
 Proof.
   intros n.
   ipso (Nat0.Fast.Law.bitwise.and.remainder 1000000%nat_fast mersenne &n (Identity.reflexivity _)).
@@ -219,7 +219,7 @@ Module reduction. (* Hasher.Polynomial.Prime.Law.reduction *)
 
 (* Hasher.Polynomial.Prime.Law.reduction.specification *)
 Theorem specification
-  : forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
 Proof.
   intros n.
   let proof f := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).

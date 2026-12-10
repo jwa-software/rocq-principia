@@ -11,8 +11,8 @@ Module Container. (* Container *)
  * operation, and so belongs to the class of that operation.
  *)
 (* Container.T *)
-Class T (C : Type) (A : Type) : Type :=
-  { Contains : A -> C -> Prop }.
+Class T (C : \Universe) (A : \Universe) : \Universe :=
+  { Contains : A -> C -> \Prop }.
 
 Abbreviation Container := T.
 

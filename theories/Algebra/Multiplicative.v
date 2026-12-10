@@ -8,11 +8,11 @@ Module Multiplicative. (* Multiplicative *)
 
 (* [f] carries products and the one of one side to those of the other. *)
 (* Multiplicative.T *)
-Class T {A : Type} {B : Type}
+Class T {A : \Universe} {B : \Universe}
         (mul : A -> A -> A) (one : A) (mul' : B -> B -> B) (one' : B) (f : A -> B)
-        : Prop :=
+        : \Prop :=
   { multiplicativity
-    : (forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) \Conjunction f one = one' }.
+    : (\forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) \Conjunction f one = one' }.
 
 Abbreviation Multiplicative := T.
 
@@ -20,7 +20,7 @@ Module Law. (* Multiplicative.Law *)
 
 (* Multiplicative.Law.identity *)
 Theorem identity
-  : forall {A : Type} {mul : A -> A -> A} {one : A},
+  : \forall {A : \Universe} {mul : A -> A -> A} {one : A},
       Multiplicative mul one mul one (fun (x : A) . x).
 Proof.
   intros A mul one.
@@ -31,7 +31,7 @@ Qed.
 
 (* Multiplicative.Law.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe}
       {mul : A -> A -> A} {one : A} {mul' : B -> B -> B} {one' : B}
       {mul'' : C -> C -> C} {one'' : C} {f : A -> B} {g : B -> C},
       Multiplicative mul one mul' one' f
@@ -44,7 +44,7 @@ Proof.
   match &fm with | fp fo end.
   match &gm with | gp go end.
   lemma product
-    : forall (x : &A) (y : &A), &g (&f (&mul x y)) = &mul'' (&g (&f x)) (&g (&f y)).
+    : \forall (x : &A) (y : &A), &g (&f (&mul x y)) = &mul'' (&g (&f x)) (&g (&f y)).
   {
     intros x y.
     leibniz (&fp &x &y), (&gp (&f &x) (&f &y)) in |- *.

@@ -22,8 +22,8 @@ Module Menge. (* Menge *)
 
 (* A set of elements, no two of them related by the equivalence that [==] decides. *)
 (* Menge.T *)
-Inductive T (A : Type) {R : A -> A -> Prop} {D : Setoid.Decidable R} : Type :=
-  | introduction : forall (l : List A), Assert (List.test.distinct l) -> T A.
+Inductive T (A : \Universe) {R : A -> A -> \Prop} {D : Setoid.Decidable R} : \Universe :=
+  | introduction : \forall (l : List A), Assert (List.test.distinct l) -> T A.
 
 Arguments introduction {A} {R} {D} l p.
 
@@ -35,8 +35,8 @@ Local Open Scope principia_list_scope.
 
 (* The set with no element. *)
 (* Menge.empty *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A] *)
-Definition empty := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} .
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Menge A] *)
+Definition empty := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} .
   @Menge.introduction A R D [] I.
 
 (* The empty set. *)
@@ -45,9 +45,9 @@ Notation "{}" := Menge.empty
 
 (* [s] with [a] added; a set that holds an element related to [a] is left as it is. *)
 (* Menge.insert *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
 Definition insert
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
   match s with
   | Menge.introduction l p =>
       Menge.introduction (List.distinct.insert a l)
@@ -59,11 +59,11 @@ Definition insert
 
 (* The elements of [s] that pass [p]. *)
 (* Menge.filter *)
-(* [forall {A : Type} {R : A -> A -> Prop},
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    Setoid.Decidable R -> (A -> Bool) -> Menge A -> Menge A]
  *)
 Definition filter
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (s : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (s : T A) .
   match s with
   | Menge.introduction l q =>
       Menge.introduction (List.filter p l)
@@ -75,9 +75,9 @@ Definition filter
 
 (* [s] without the elements related to [a]. *)
 (* Menge.remove *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
 Definition remove
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
   filter (fun (b : A) . a =/= b) s.
 
 Module convert. (* Menge.convert *)
@@ -86,9 +86,9 @@ Module into. (* Menge.convert.into *)
 
 (* The elements of [s], as a list. *)
 (* Menge.convert.into.list *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> List A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Menge A -> List A] *)
 Definition list
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) .
   match s with
   | Menge.introduction l _ => l
   end.
@@ -99,9 +99,9 @@ Module from. (* Menge.convert.from *)
 
 (* The set of the elements of [l], which may hold related elements. *)
 (* Menge.convert.from.list *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> List A -> Menge A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> List A -> Menge A] *)
 Definition list
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : List A) .
   List.fold.left (fun (s : T A) (a : A) . insert a s) empty l.
 
 End from. (* Menge.convert.from *)
@@ -117,18 +117,18 @@ Notation "{ x , .. , y }" :=
 
 (* The number of elements. *)
 (* Menge.size *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> Nat0.Fast] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Menge A -> Nat0.Fast] *)
 Definition size
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) .
   \cardinality (convert.into.list s).
 
 (* [f] folded over the elements of [s] from [z], the accumulator first. *)
 (* Menge.fold *)
-(* [forall {A : Type} {R : A -> A -> Prop},
- *    Setoid.Decidable R -> forall {B : Type}, (B -> A -> B) -> B -> Menge A -> B]
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> \forall {B : \Universe}, (B -> A -> B) -> B -> Menge A -> B]
  *)
 Definition fold
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} {B : Type}
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} {B : \Universe}
       (f : B -> A -> B) (z : B) (s : T A) .
   List.fold.left f z (convert.into.list s).
 
@@ -136,36 +136,36 @@ Module test. (* Menge.test *)
 
 (* Whether [s] holds an element related to [a]. *)
 (* Menge.test.member *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Bool] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Menge A -> Bool] *)
 Definition member
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
   List.test.any (fun (b : A) . a == b) (convert.into.list s).
 
 (* Whether every element of [s] is in [t]. *)
 (* Menge.test.included *)
-(* [forall {A : Type} {R : A -> A -> Prop},
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    Setoid.Decidable R -> Menge A -> Menge A -> Bool]
  *)
 Definition included
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   List.test.all (fun (a : A) . test.member a t) (convert.into.list s).
 
 End test. (* Menge.test *)
 
 (* [s] holds an element related to [a], which [test.member] decides. *)
 (* Menge.Contains *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Prop] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Menge A -> \Prop] *)
 Definition Contains
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
   test.member a s = true.
 
 (* The elements of [s] or of [t]. *)
 (* Menge.union *)
-(* [forall {A : Type} {R : A -> A -> Prop},
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
  *)
 Definition union
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   fold (fun (u : T A) (a : A) . insert a u) s t.
 
 Notation "s ++ t" := (Menge.union s t)
@@ -178,11 +178,11 @@ Notation "s \union t" := (Menge.union s t)
 
 (* The elements of [s] that are in [t]. *)
 (* Menge.intersection *)
-(* [forall {A : Type} {R : A -> A -> Prop},
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
  *)
 Definition intersection
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   filter (fun (a : A) . test.member a t) s.
 
 Notation "s ** t" := (Menge.intersection s t)
@@ -196,11 +196,11 @@ Notation "s \intersection t" := (Menge.intersection s t)
 
 (* The elements of [s] that are not in [t]. *)
 (* Menge.difference *)
-(* [forall {A : Type} {R : A -> A -> Prop},
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
  *)
 Definition difference :=
-  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   filter (fun (a : A) . \not (test.member a t)) s.
 
 Notation "s -- t" := (Menge.difference s t)
@@ -214,35 +214,35 @@ Notation "s \difference t" := (Menge.difference s t)
 
 (* Every element of [s] is in [t]. *)
 (* Menge.Included *)
-(* [forall {A : Type} {R : A -> A -> Prop},
- *    Setoid.Decidable R -> Menge A -> Menge A -> Prop]
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
  *)
 Definition Included
-  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
-  forall (a : A), test.member a s = true -> test.member a t = true.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  \forall (a : A), test.member a s = true -> test.member a t = true.
 
 (* [s] and [t] hold the same elements. *)
 (* Menge.Equivalent *)
-(* [forall {A : Type} {R : A -> A -> Prop},
- *    Setoid.Decidable R -> Menge A -> Menge A -> Prop]
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
  *)
 Definition Equivalent :=
-  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
-  forall (a : A), test.member a s = test.member a t.
+  fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  \forall (a : A), test.member a s = test.member a t.
 
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.equal_to *)
-(* [forall {A : Type} {R : A -> A -> Prop},
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    Setoid.Decidable R -> Menge A -> Menge A -> Bool]
  *)
 Definition equal_to :=
-  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   test.included s t \and test.included t s.
 
 (* Walking a set visits each of its elements once. *)
 Instance Menge_iterable
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Iterable.State := List A
       ; Iterable.seed := fun (s : T A) . convert.into.list s
       ; Iterable.iterator :=
@@ -252,7 +252,7 @@ Module Law. (* Menge.Law *)
 
 (* Menge.Law.emptiness *)
 Theorem emptiness
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A),
       test.member a empty = false.
 Proof.
   intros A R D a.
@@ -263,7 +263,7 @@ Module membership. (* Menge.Law.membership *)
 
 (* Menge.Law.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (s : T A),
       test.member a s = true \Biconditional Contains a s.
 Proof.
   intros A R D a s.
@@ -277,7 +277,7 @@ Qed.
 (* Related values are in the same sets. *)
 (* Menge.Law.membership.respect *)
 Theorem respect
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
       R a b -> test.member a s = test.member b s.
 Proof.
   intros A R D a b s r.
@@ -290,7 +290,7 @@ Module insertion. (* Menge.Law.insertion *)
 
 (* Menge.Law.insertion.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
       test.member b (insert a s) = true \Biconditional R b a \Disjunction test.member b s = true.
 Proof.
   intros A R D a b s.
@@ -305,7 +305,7 @@ Module iteration. (* Menge.Law.insertion.iteration *)
  *)
 (* Menge.Law.insertion.iteration.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s0 : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (s0 : T A)
       (k : List A),
       test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
       \Biconditional test.member a s0 = true \Disjunction List.test.any (fun (x : A) . a == x) k = true.
@@ -371,9 +371,9 @@ Module filtering. (* Menge.Law.filtering *)
 (* Filtering by a test that gives related values the same answer keeps what passes it. *)
 (* Menge.Law.filtering.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
       (s : T A),
-      (forall (x : A) (y : A), R x y -> p x = p y) ->
+      (\forall (x : A) (y : A), R x y -> p x = p y) ->
       test.member b (filter p s) = true \Biconditional test.member b s = true \Conjunction p b = true.
 Proof.
   intros A R D p b s respectful.
@@ -387,11 +387,11 @@ Module removal. (* Menge.Law.removal *)
 
 (* Menge.Law.removal.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
       test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction \neg (R b a).
 Proof.
   intros A R D a b s.
-  lemma respectful : forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
+  lemma respectful : \forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
   {
     intros x y r.
     simpl (_ =/= _) in |- *.
@@ -432,7 +432,7 @@ Module union. (* Menge.Law.union *)
 
 (* Menge.Law.union.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
       test.member b (union s t) = true \Biconditional test.member b s = true \Disjunction test.member b t = true.
 Proof.
   intros A R D b s t.
@@ -441,7 +441,7 @@ Qed.
 
 (* Menge.Law.union.supremum *)
 Theorem supremum
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
@@ -469,7 +469,7 @@ Module intersection. (* Menge.Law.intersection *)
 
 (* Menge.Law.intersection.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
       test.member b (intersection s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = true.
 Proof.
   intros A R D b s t.
@@ -480,7 +480,7 @@ Qed.
 
 (* Menge.Law.intersection.infimum *)
 Theorem infimum
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
@@ -512,7 +512,7 @@ Module over. (* Menge.Law.intersection.left.distributivity.over *)
 (* Each side holds an element exactly when [s] holds it and [t] or [u] does. *)
 (* Menge.Law.intersection.left.distributivity.over.union *)
 Local Lemma union
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
       \Conjunction Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
@@ -558,7 +558,7 @@ Module difference. (* Menge.Law.difference *)
 
 (* Menge.Law.difference.membership *)
 Theorem membership
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
       test.member b (difference s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = false.
 Proof.
   intros A R D b s t.
@@ -583,9 +583,9 @@ Module inclusion. (* Menge.Law.inclusion *)
 (* Every element of [l] is in [t] exactly when every value related to one of them is. *)
 (* Menge.Law.inclusion.listing *)
 Local Lemma listing
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : List A) (t : T A),
       List.test.all (fun (a : A) . test.member a t) l = true
-      \Biconditional (forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
+      \Biconditional (\forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
 Proof.
   intros A R D l t.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
@@ -623,7 +623,7 @@ Proof.
       lemma rest : List.test.all (fun (a : &A) . test.member a &t) &l' = true.
       {
         lemma below
-          : forall (a : &A),
+          : \forall (a : &A),
               List.test.any (fun (y : &A) . a == y) &l' = true -> test.member a &t = true.
         {
           intros a al.
@@ -640,7 +640,7 @@ Qed.
 
 (* Menge.Law.inclusion.reflection *)
 Theorem reflection
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
       test.included s t = true \Biconditional Included s t.
 Proof.
   intros A R D s t.
@@ -652,7 +652,7 @@ Qed.
 
 (* Menge.Law.inclusion.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A),
       Included s s.
 Proof.
   intros A R D s.
@@ -662,7 +662,7 @@ Qed.
 
 (* Menge.Law.inclusion.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Included s t -> Included t u -> Included s u.
 Proof.
@@ -674,7 +674,7 @@ Qed.
 
 (* Menge.Law.inclusion.bottom *)
 Theorem bottom
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A),
       Included empty s.
 Proof.
   intros A R D s.
@@ -690,7 +690,7 @@ Module equivalence. (* Menge.Law.equivalence *)
 
 (* Menge.Law.equivalence.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A),
       Equivalent s s.
 Proof.
   intros A R D s.
@@ -701,7 +701,7 @@ Qed.
 
 (* Menge.Law.equivalence.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
       Equivalent s t -> Equivalent t s.
 Proof.
   intros A R D s t e.
@@ -712,7 +712,7 @@ Qed.
 
 (* Menge.Law.equivalence.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Equivalent s t -> Equivalent t u -> Equivalent s u.
 Proof.
@@ -728,7 +728,7 @@ Module equality. (* Menge.Law.equality *)
 
 (* Menge.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
       equal_to s t = true \Biconditional Equivalent s t.
 Proof.
   intros A R D s t.
@@ -769,7 +769,7 @@ Module iteration. (* Menge.Law.iteration *)
 
 (* Menge.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A),
       List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
 Proof.
   intros A R D s.
@@ -789,9 +789,9 @@ Export (notations) Menge.
 Existing Instance Menge.Menge_iterable.
 
 Instance Menge_Equivalent_equivalence
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Equivalence (@Menge.Equivalent A R D) :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Menge.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
@@ -801,29 +801,29 @@ Instance Menge_Equivalent_equivalence
 
 (* Two sets are equivalent when they hold the same elements, which [==] decides. *)
 Instance Menge_Equivalent_setoid_decidable
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Setoid.Decidable (@Menge.Equivalent A R D) :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Setoid.Decidable.equal_to := @Menge.equal_to A R D
       ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).
 
 Instance Menge_container
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Container (Menge A) A :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Container (Menge A) A :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Container.Contains := @Menge.Contains A R D |}).
 
 Instance Menge_sized
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Sized (Menge A) :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Sized (Menge A) :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Sized.cardinality := @Menge.size A R D |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
 #[export] Instance Menge_intersection_union_lattice
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice (@Menge.Included A R D) (@Menge.intersection A R D) (@Menge.union A R D) :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Law.inclusion.reflexivity |}
@@ -834,18 +834,18 @@ Instance Menge_sized
 
 (* The empty set is included in every set. *)
 #[export] Instance Menge_intersection_union_bounded_below_lattice
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice.Bounded.Below (@Menge.Included A R D) (@Menge.intersection A R D)
         (@Menge.union A R D) Menge.empty :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Law.inclusion.bottom |}).
 
 #[export] Instance Menge_intersection_union_distributive_lattice
-  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice.Distributive (@Menge.Included A R D) (@Menge.intersection A R D)
         (@Menge.union A R D) :=
-  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Lattice.Distributive.lattice := Menge_intersection_union_lattice
       ; Lattice.Distributive.distributivity :=
           Menge.Law.intersection.left.distributivity.over.union |}).

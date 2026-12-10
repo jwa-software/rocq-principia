@@ -226,7 +226,7 @@ Module bytes. (* Word.W8.Width.Law.conversion.bytes *)
 
 (* Word.W8.Width.Law.conversion.bytes.section *)
 Theorem section
-  : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
+  : \forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 Proof.
   intros e x.
   quod idem est.
@@ -234,7 +234,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.bytes.zero *)
 Theorem zero
-  : forall (e : Endian) (x : T),
+  : \forall (e : Endian) (x : T),
       convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
 Proof.
   intros e x.
@@ -243,7 +243,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.bytes.not *)
 Theorem not
-  : forall (e : Endian) (x : T),
+  : \forall (e : Endian) (x : T),
       convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 Proof.
   intros e x.
@@ -252,7 +252,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.bytes.and *)
 Theorem and
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
@@ -262,7 +262,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.bytes.or *)
 Theorem or
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
@@ -272,7 +272,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.bytes.xor *)
 Theorem xor
-  : forall (e : Endian) (x : T) (y : T),
+  : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
@@ -282,7 +282,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.bytes.equality *)
 Theorem equality
-  : forall (x : T) (y : T),
+  : \forall (x : T) (y : T),
       equal_to x y
       = List.equal_to Byte.equal_to
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
@@ -300,7 +300,7 @@ Module fast. (* Word.W8.Width.Law.conversion.nat0.fast *)
 
 (* Word.W8.Width.Law.conversion.nat0.fast.boundedness *)
 Theorem boundedness
-  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   intro x.
   ipso (Byte.Law.conversion.nat0.fast.boundedness &x).
@@ -308,7 +308,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   intro n.
@@ -317,7 +317,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.nat0.fast.section *)
 Theorem section
-  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   intro x.
   ipso (Byte.Law.conversion.nat0.fast.section &x).
@@ -331,17 +331,17 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
-  : forall (x : T),
+  : \forall (x : T),
       (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
 Proof.
   intro x.
   lemma twice
-    : forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+    : \forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
   {
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
+  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
   {
     intro n.
     mutatis mutandis in |- *.
@@ -370,7 +370,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.nat0.fast.halving *)
 Theorem halving
-  : forall (x : T),
+  : \forall (x : T),
       convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
 Proof.
   intro x.
@@ -381,7 +381,7 @@ Module highest. (* Word.W8.Width.Law.conversion.nat0.fast.highest *)
 
 (* Word.W8.Width.Law.conversion.nat0.fast.highest.clear *)
 Theorem clear
-  : forall (x : T),
+  : \forall (x : T),
       bit.highest x = Bit.Zero ->
       (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
 Proof.
@@ -391,7 +391,7 @@ Qed.
 
 (* Word.W8.Width.Law.conversion.nat0.fast.highest.set *)
 Theorem set
-  : forall (x : T),
+  : \forall (x : T),
       bit.highest x = Bit.One ->
       (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
@@ -405,7 +405,7 @@ Module halving. (* Word.W8.Width.Law.conversion.nat0.fast.halving *)
 
 (* Word.W8.Width.Law.conversion.nat0.fast.halving.signed *)
 Theorem signed
-  : forall (x : T),
+  : \forall (x : T),
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           + Bit.convert.into.nat0.fast (bit.highest x)
@@ -431,7 +431,7 @@ Module left. (* Word.W8.Width.Law.rotation.left *)
 Module once. (* Word.W8.Width.Law.rotation.left.once *)
 
 (* Word.W8.Width.Law.rotation.left.once.inverse *)
-Theorem inverse : forall (x : W8), rotate.right.once (rotate.left.once x) = x.
+Theorem inverse : \forall (x : W8), rotate.right.once (rotate.left.once x) = x.
 Proof.
   intros x.
   match &x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
@@ -447,7 +447,7 @@ Module right. (* Word.W8.Width.Law.rotation.right *)
 Module once. (* Word.W8.Width.Law.rotation.right.once *)
 
 (* Word.W8.Width.Law.rotation.right.once.inverse *)
-Theorem inverse : forall (x : W8), rotate.left.once (rotate.right.once x) = x.
+Theorem inverse : \forall (x : W8), rotate.left.once (rotate.right.once x) = x.
 Proof.
   intros x.
   match &x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.

@@ -106,9 +106,9 @@ End test. (* Time.test *)
  * day has, so no other value can be built.
  *)
 (* Time.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction
-    : forall (n : Nat0.Fast), Assert (test.valid n) -> T.
+    : \forall (n : Nat0.Fast), Assert (test.valid n) -> T.
 
 Abbreviation Time := T.
 
@@ -194,8 +194,8 @@ Module hash. (* Time.hash *)
  * [Nat0.Fast.hash.absorb].
  *)
 (* Time.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Time -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Time) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Time -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Time) (s : S) .
   Nat0.Fast.hash.absorb (convert.into.nanoseconds x) s.
 
 End hash. (* Time.hash *)
@@ -209,7 +209,7 @@ Definition less_than := fun (x1 : Time) (x2 : Time) .
 
 (* [x1] comes before [x2] in the day. *)
 (* Time.LessThan *)
-(* [Time -> Time -> Prop] *)
+(* [Time -> Time -> \Prop] *)
 Definition LessThan := fun (x1 : Time) (x2 : Time) .
   convert.into.nanoseconds x1 < convert.into.nanoseconds x2.
 
@@ -217,7 +217,7 @@ Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : principia_time_scope.
 
 (* Time.LessThanOrEqualTo *)
-(* [Time -> Time -> Prop] *)
+(* [Time -> Time -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x1 <= x2" := (LessThanOrEqualTo x1 x2) (only parsing)
@@ -235,7 +235,7 @@ Module Law. (* Time.Law *)
  *)
 (* Time.Law.extensionality *)
 Theorem extensionality
-  : forall (x1 : Time) (x2 : Time),
+  : \forall (x1 : Time) (x2 : Time),
       convert.into.nanoseconds x1 = convert.into.nanoseconds x2 -> x1 = x2.
 Proof.
   intros x1 x2.
@@ -256,7 +256,7 @@ Qed.
 
 (* Time.Law.division_reconstruction *)
 Local Lemma division_reconstruction
-  : forall (n : Nat0.Fast) (d : Nat.Fast), ((n /. d) * d) + (n %. d) = n.
+  : \forall (n : Nat0.Fast) (d : Nat.Fast), ((n /. d) * d) + (n %. d) = n.
 Proof.
   intros n d.
   mutatis mutandis in |- *.
@@ -265,7 +265,7 @@ Qed.
 
 (* Time.Law.division_remainder_boundedness *)
 Local Lemma division_remainder_boundedness
-  : forall (n : Nat0.Fast) (d : Nat.Fast), n %. d < d.
+  : \forall (n : Nat0.Fast) (d : Nat.Fast), n %. d < d.
 Proof.
   intros n d.
   mutatis mutandis in |- *.
@@ -274,7 +274,7 @@ Qed.
 
 (* Time.Law.division_uniqueness *)
 Local Lemma division_uniqueness
-  : forall (n : Nat0.Fast) (d : Nat.Fast) (q : Nat0.Fast) (r : Nat0.Fast),
+  : \forall (n : Nat0.Fast) (d : Nat.Fast) (q : Nat0.Fast) (r : Nat0.Fast),
       (q * d) + r = n -> r < d -> (n /. d = q) \Conjunction (n %. d = r).
 Proof.
   intros n d q r e h.
@@ -289,7 +289,7 @@ Qed.
 
 (* Time.Law.division_nesting *)
 Local Lemma division_nesting
-  : forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+  : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       (n %. (d * k)%nat_fast) %. d = n %. d.
 Proof.
   intros n d k.
@@ -302,7 +302,7 @@ Qed.
  *)
 (* Time.Law.division_quotient_boundedness *)
 Local Lemma division_quotient_boundedness
-  : forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+  : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       n < (d * k)%nat_fast -> n /. d < k.
 Proof.
   intros n d k h.
@@ -330,7 +330,7 @@ Qed.
  *)
 (* Time.Law.division_position *)
 Local Lemma division_position
-  : forall (q : Nat0.Fast) (r : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+  : \forall (q : Nat0.Fast) (r : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       q < k -> r < d -> (q * d) + r < (d * k)%nat_fast.
 Proof.
   intros q r d k hq hr.
@@ -348,7 +348,7 @@ Module nanoseconds. (* Time.Law.conversion.nanoseconds *)
 
 (* Time.Law.conversion.nanoseconds.boundedness *)
 Theorem boundedness
-  : forall (x : Time), convert.into.nanoseconds x < nanoseconds.in'.day.
+  : \forall (x : Time), convert.into.nanoseconds x < nanoseconds.in'.day.
 Proof.
   intro x.
   match &x with | introduction n a end.
@@ -361,7 +361,7 @@ Qed.
 
 (* Time.Law.conversion.nanoseconds.retraction *)
 Theorem retraction
-  : forall (x : Time), convert.from.nanoseconds (convert.into.nanoseconds x) = Some x.
+  : \forall (x : Time), convert.from.nanoseconds (convert.into.nanoseconds x) = Some x.
 Proof.
   intro x.
   match &x with | introduction n a end.
@@ -371,7 +371,7 @@ Qed.
 
 (* Time.Law.conversion.nanoseconds.specification *)
 Theorem specification
-  : forall (n : Nat0.Fast) (x : Time),
+  : \forall (n : Nat0.Fast) (x : Time),
       convert.from.nanoseconds n = Some x \Biconditional convert.into.nanoseconds x = n.
 Proof.
   intros n x.
@@ -388,7 +388,7 @@ Qed.
 
 (* Time.Law.conversion.nanoseconds.decomposition *)
 Theorem decomposition
-  : forall (x : Time),
+  : \forall (x : Time),
       convert.into.nanoseconds x
       = (hour x * nanoseconds.in'.hour) + (minute x * nanoseconds.in'.minute)
         + (second x * nanoseconds.in'.second) + nanosecond x.
@@ -453,7 +453,7 @@ End conversion. (* Time.Law.conversion *)
 Module hour. (* Time.Law.hour *)
 
 (* Time.Law.hour.boundedness *)
-Theorem boundedness : forall (x : Time), hour x < hours.in'.day.
+Theorem boundedness : \forall (x : Time), hour x < hours.in'.day.
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
@@ -467,7 +467,7 @@ End hour. (* Time.Law.hour *)
 Module minute. (* Time.Law.minute *)
 
 (* Time.Law.minute.boundedness *)
-Theorem boundedness : forall (x : Time), minute x < minutes.in'.hour.
+Theorem boundedness : \forall (x : Time), minute x < minutes.in'.hour.
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
@@ -482,7 +482,7 @@ End minute. (* Time.Law.minute *)
 Module second. (* Time.Law.second *)
 
 (* Time.Law.second.boundedness *)
-Theorem boundedness : forall (x : Time), second x < seconds.in'.minute.
+Theorem boundedness : \forall (x : Time), second x < seconds.in'.minute.
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
@@ -497,7 +497,7 @@ End second. (* Time.Law.second *)
 Module nanosecond. (* Time.Law.nanosecond *)
 
 (* Time.Law.nanosecond.boundedness *)
-Theorem boundedness : forall (x : Time), nanosecond x < nanoseconds.in'.second.
+Theorem boundedness : \forall (x : Time), nanosecond x < nanoseconds.in'.second.
 Proof.
   intro x.
   ipso (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.second).
@@ -509,7 +509,7 @@ Module making. (* Time.Law.making *)
 
 (* Time.Law.making.retraction *)
 Theorem retraction
-  : forall (x : Time), make (hour x) (minute x) (second x) (nanosecond x) = Some x.
+  : \forall (x : Time), make (hour x) (minute x) (second x) (nanosecond x) = Some x.
 Proof.
   intro x.
   lemma tests
@@ -539,7 +539,7 @@ Qed.
 
 (* Time.Law.making.specification *)
 Theorem specification
-  : forall (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) (x : Time),
+  : \forall (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) (x : Time),
       make h m s ns = Some x
       \Biconditional hour x = h \Conjunction minute x = m \Conjunction second x = s \Conjunction nanosecond x = ns.
 Proof.
@@ -619,7 +619,7 @@ End making. (* Time.Law.making *)
 Module equality. (* Time.Law.equality *)
 
 (* Time.Law.equality.reflection *)
-Theorem reflection : forall (x1 : Time) (x2 : Time), equal_to x1 x2 = true \Biconditional x1 = x2.
+Theorem reflection : \forall (x1 : Time) (x2 : Time), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
   simpl equal_to in |- *.
@@ -639,7 +639,7 @@ Module strict. (* Time.Law.order.strict *)
 
 (* Time.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {x1 : Time} {x2 : Time} {x3 : Time},
+  : \forall {x1 : Time} {x2 : Time} {x3 : Time},
       (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time.
 Proof.
   intros x1 x2 x3 h1 h2.
@@ -649,7 +649,7 @@ Qed.
 
 
 (* Time.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Time), \neg (LessThan x x).
+Theorem irreflexivity : \forall (x : Time), \neg (LessThan x x).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -658,7 +658,7 @@ Qed.
 
 (* Time.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x1 : Time) (x2 : Time), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
+  : \forall (x1 : Time) (x2 : Time), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
 Proof.
   intros x1 x2.
   let proof t := Nat0.Fast.Law.order.strict.trichotomy (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
@@ -670,7 +670,7 @@ Proof.
 Qed.
 
 (* Time.Law.order.strict.reflection *)
-Theorem reflection : forall (x1 : Time) (x2 : Time), less_than x1 x2 = true \Biconditional LessThan x1 x2.
+Theorem reflection : \forall (x1 : Time) (x2 : Time), less_than x1 x2 = true \Biconditional LessThan x1 x2.
 Proof.
   intros x1 x2.
   simpl less_than, LessThan in |- *.
@@ -693,7 +693,7 @@ Instance Time_comparable
 
 Instance Time_hash
   : Hash Time :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Time_ordered
   : Ordered LessThan :=
@@ -709,7 +709,7 @@ Instance Time_ordered
 Module Unix. (* Time.Unix *)
 
 (* Time.Unix.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | introduction
     : Bin.Signed -> T.
 
@@ -759,8 +759,8 @@ Module hash. (* Time.Unix.hash *)
  * [Bin.Signed.hash.absorb].
  *)
 (* Time.Unix.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Unix -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (u : Unix) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unix -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unix) (s : S) .
   Bin.Signed.hash.absorb (convert.into.nanoseconds u) s.
 
 End hash. (* Time.Unix.hash *)
@@ -773,7 +773,7 @@ Definition less_than := fun (u1 : Unix) (u2 : Unix) .
 
 (* [u1] comes before [u2]. *)
 (* Time.Unix.LessThan *)
-(* [Unix -> Unix -> Prop] *)
+(* [Unix -> Unix -> \Prop] *)
 Definition LessThan := fun (u1 : Unix) (u2 : Unix) .
   (convert.into.nanoseconds u1 < convert.into.nanoseconds u2)%b.
 
@@ -781,7 +781,7 @@ Notation "u1 < u2" := (LessThan u1 u2) (only parsing)
   : principia_unix_scope.
 
 (* Time.Unix.LessThanOrEqualTo *)
-(* [Unix -> Unix -> Prop] *)
+(* [Unix -> Unix -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "u1 <= u2" := (LessThanOrEqualTo u1 u2) (only parsing)
@@ -796,7 +796,7 @@ Module Law1. (* Time.Unix.Law *)
 
 (* Time.Unix.Law.floored_reconstruction *)
 Local Lemma floored_reconstruction
-  : forall (n : Bin.Signed) (d : Nat.Fast),
+  : \forall (n : Bin.Signed) (d : Nat.Fast),
       ((Bin.Signed.divide.floored n d * d) + Bin.Signed.modulo.floored n d)%b = n.
 Proof.
   intros n d.
@@ -806,7 +806,7 @@ Qed.
 
 (* Time.Unix.Law.floored_remainder_boundedness *)
 Local Lemma floored_remainder_boundedness
-  : forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
+  : \forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
 Proof.
   intros n d.
   mutatis mutandis in |- *.
@@ -815,7 +815,7 @@ Qed.
 
 (* Time.Unix.Law.floored_uniqueness *)
 Local Lemma floored_uniqueness
-  : forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
+  : \forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
       ((q * d) + r)%b = n -> r < d
       -> Bin.Signed.divide.floored n d = q \Conjunction Bin.Signed.modulo.floored n d = r.
 Proof.
@@ -834,7 +834,7 @@ Qed.
  *)
 (* Time.Unix.Law.validity *)
 Theorem validity
-  : forall (n : Bin.Signed),
+  : \forall (n : Bin.Signed),
       Assert (test.valid (Bin.Signed.modulo.floored n nanoseconds.in'.day)).
 Proof.
   intro n.
@@ -862,7 +862,7 @@ Module Law2. (* Time.Unix.Law *)
 
 (* Time.Unix.Law.extensionality *)
 Theorem extensionality
-  : forall (u1 : Unix) (u2 : Unix),
+  : \forall (u1 : Unix) (u2 : Unix),
       convert.into.nanoseconds u1 = convert.into.nanoseconds u2 -> u1 = u2.
 Proof.
   intros u1 u2.
@@ -876,7 +876,7 @@ Qed.
 Module making. (* Time.Unix.Law.making *)
 
 (* Time.Unix.Law.making.retraction *)
-Theorem retraction : forall (u : Unix), make (day u) (time u) = u.
+Theorem retraction : \forall (u : Unix), make (day u) (time u) = u.
 Proof.
   intro u.
   match &u with | introduction n end.
@@ -885,7 +885,7 @@ Qed.
 
 (* Time.Unix.Law.making.specification *)
 Theorem specification
-  : forall (d : Bin.Signed) (t : Time) (u : Unix),
+  : \forall (d : Bin.Signed) (t : Time) (u : Unix),
       make d t = u \Biconditional day u = d \Conjunction time u = t.
 Proof.
   intros d t u.
@@ -912,7 +912,7 @@ End making. (* Time.Unix.Law.making *)
 Module equality. (* Time.Unix.Law.equality *)
 
 (* Time.Unix.Law.equality.reflection *)
-Theorem reflection : forall (u1 : Unix) (u2 : Unix), equal_to u1 u2 = true \Biconditional u1 = u2.
+Theorem reflection : \forall (u1 : Unix) (u2 : Unix), equal_to u1 u2 = true \Biconditional u1 = u2.
 Proof.
   intros u1 u2.
   simpl equal_to in |- *.
@@ -932,7 +932,7 @@ Module strict. (* Time.Unix.Law.order.strict *)
 
 (* Time.Unix.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {u1 : Unix} {u2 : Unix} {u3 : Unix},
+  : \forall {u1 : Unix} {u2 : Unix} {u3 : Unix},
       (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
 Proof.
   intros u1 u2 u3 h1 h2.
@@ -942,7 +942,7 @@ Qed.
 
 
 (* Time.Unix.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (u : Unix), \neg (LessThan u u).
+Theorem irreflexivity : \forall (u : Unix), \neg (LessThan u u).
 Proof.
   intro u.
   simpl LessThan in |- *.
@@ -951,7 +951,7 @@ Qed.
 
 (* Time.Unix.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (u1 : Unix) (u2 : Unix), LessThan u1 u2 \Disjunction u1 = u2 \Disjunction LessThan u2 u1.
+  : \forall (u1 : Unix) (u2 : Unix), LessThan u1 u2 \Disjunction u1 = u2 \Disjunction LessThan u2 u1.
 Proof.
   intros u1 u2.
   let proof t := Bin.Signed.Law.order.strict.trichotomy (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
@@ -963,7 +963,7 @@ Proof.
 Qed.
 
 (* Time.Unix.Law.order.strict.reflection *)
-Theorem reflection : forall (u1 : Unix) (u2 : Unix), less_than u1 u2 = true \Biconditional LessThan u1 u2.
+Theorem reflection : \forall (u1 : Unix) (u2 : Unix), less_than u1 u2 = true \Biconditional LessThan u1 u2.
 Proof.
   intros u1 u2.
   simpl less_than, LessThan in |- *.
@@ -989,7 +989,7 @@ Instance Time_Unix_comparable
 
 Instance Time_Unix_hash
   : Hash Unix :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Time_Unix_ordered
   : Ordered LessThan :=

@@ -28,8 +28,8 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
  * A law of reflection is a biconditional with a test on its left side and
  * the statement that the test decides on its right side:
  *
- *   forall ..., f x1 ... xn = true \Biconditional P x1 ... xn
- *   forall ..., Assert (f x1 ... xn) \Biconditional P x1 ... xn
+ *   \forall ..., f x1 ... xn = true \Biconditional P x1 ... xn
+ *   \forall ..., Assert (f x1 ... xn) \Biconditional P x1 ... xn
  *
  * The goal is [P a1 ... an] or [\neg P a1 ... an], and the test [f a1 ... an]
  * is computed. [P a1 ... an] is closed where the test holds, and
@@ -40,7 +40,7 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
  * In general the left side is an equation or another proposition. An
  * equation holds where its sides compute to the same term and fails where
  * they compute to two different constructors; another proposition holds
- * where it computes to [Verum] and fails where it computes to [Falsum].
+ * where it computes to [\Verum] and fails where it computes to [\Falsum].
  *
  * Without <law>, exactly one registered law must fit: its right side has
  * the head of the goal, or of the statement under [\neg], and becomes that
@@ -197,9 +197,9 @@ Ltac2 weak_head (t : constr) : constr :=
 Ltac2 computed (left : constr) : verdict * constr :=
   let proposition () :=
     let v := weak_head left in
-    if Constr.equal v constr:(Verum)
+    if Constr.equal v constr:(\Verum)
     then (Holds, v)
-    else if Constr.equal v constr:(Falsum) then (Fails, v) else (Neither, v) in
+    else if Constr.equal v constr:(\Falsum) then (Fails, v) else (Neither, v) in
   match Constr.Unsafe.kind left with
   | Constr.Unsafe.App f args =>
       if Constr.equal f constr:(@Identity)

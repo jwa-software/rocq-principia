@@ -11,10 +11,10 @@ From Principia Require Import Core.Deduction.Falsum.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-(* Negation: a proof of [A] leads to [Falsum]. *)
+(* Negation: a proof of [A] leads to [\Falsum]. *)
 (* Negation *)
-(* [Prop -> Prop] *)
-Definition Negation := fun (A : Prop) . A -> Falsum.
+(* [\Prop -> \Prop] *)
+Definition Negation := fun (A : \Prop) . A -> \Falsum.
 
 Notation "~ A" := (Negation A)
   : principia_type_scope.
@@ -38,7 +38,7 @@ Module Morgan. (* Negation.Law.De.Morgan *)
  *)
 (* Negation.Law.De.Morgan.disjunction *)
 Theorem disjunction
-  : forall (A : Prop) (B : Prop), \neg (A \Disjunction B) \Biconditional \neg A \Conjunction \neg B.
+  : \forall (A : \Prop) (B : \Prop), \neg (A \Disjunction B) \Biconditional \neg A \Conjunction \neg B.
 Proof.
   intros A B.
   simpl (\neg _) in |- *.
@@ -63,7 +63,7 @@ Qed.
  *)
 (* Negation.Law.De.Morgan.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop}, \neg A \Disjunction \neg B -> \neg (A \Conjunction B).
+  : \forall {A : \Prop} {B : \Prop}, \neg A \Disjunction \neg B -> \neg (A \Conjunction B).
 Proof.
   intros A B.
   simpl (\neg _) in |- *.
@@ -75,12 +75,12 @@ Proof.
   - ipso (not_b b).
 Qed.
 
-(* De Morgan for [forsome], the disjunction over every [x]: no [x] satisfies
+(* De Morgan for [\forsome], the disjunction over every [x]: no [x] satisfies
  * [P] exactly when each [x] fails it, in both directions.
  *)
 (* Negation.Law.De.Morgan.existential *)
 Theorem existential
-  : forall (A : Type) (P : A -> Prop), \neg (forsome (x : A), P x) \Biconditional forall (x : A), \neg P x.
+  : \forall (A : \Universe) (P : A -> \Prop), \neg (\forsome (x : A), P x) \Biconditional \forall (x : A), \neg P x.
 Proof.
   intros A P.
   simpl (\neg _) in |- *.
@@ -108,16 +108,16 @@ Module left. (* Negation.Law.elimination.left *)
 
 (* Negation.Law.elimination.left.disjunction *)
 Theorem disjunction
-  : forall {A : Prop} {B : Prop}, A \Disjunction B -> \neg A -> B.
+  : \forall {A : \Prop} {B : \Prop}, A \Disjunction B -> \neg A -> B.
 Proof.
   intro A.
   intro B.
   intro h.
 
-  (* [|- (A -> Falsum) -> B] *)
+  (* [|- (A -> \Falsum) -> B] *)
   simpl (\neg _) in |- *.
 
-  (* The context gains [not_a : A -> Falsum]: [|- B] *)
+  (* The context gains [not_a : A -> \Falsum]: [|- B] *)
   intro not_a.
 
   match h with | a | b end.
@@ -132,13 +132,13 @@ Module right. (* Negation.Law.elimination.right *)
 
 (* Negation.Law.elimination.right.disjunction *)
 Theorem disjunction
-  : forall {A : Prop} {B : Prop}, A \Disjunction B -> \neg B -> A.
+  : \forall {A : \Prop} {B : \Prop}, A \Disjunction B -> \neg B -> A.
 Proof.
   intro A.
   intro B.
   intro h.
 
-  (* [|- (B -> Falsum) -> A] *)
+  (* [|- (B -> \Falsum) -> A] *)
   simpl (\neg _) in |- *.
 
   intro not_b.
@@ -159,12 +159,12 @@ Module left. (* Negation.Law.exclusion.left *)
 
 (* Negation.Law.exclusion.left.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop}, \neg (A \Conjunction B) -> A -> \neg B.
+  : \forall {A : \Prop} {B : \Prop}, \neg (A \Conjunction B) -> A -> \neg B.
 Proof.
   intro A.
   intro B.
 
-  (* [|- (A \Conjunction B -> Falsum) -> A -> B -> Falsum] *)
+  (* [|- (A \Conjunction B -> \Falsum) -> A -> B -> \Falsum] *)
   simpl (\neg _) in |- *.
 
   intro h.
@@ -180,12 +180,12 @@ Module right. (* Negation.Law.exclusion.right *)
 
 (* Negation.Law.exclusion.right.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop}, \neg (A \Conjunction B) -> B -> \neg A.
+  : \forall {A : \Prop} {B : \Prop}, \neg (A \Conjunction B) -> B -> \neg A.
 Proof.
   intro A.
   intro B.
 
-  (* [|- (A \Conjunction B -> Falsum) -> B -> A -> Falsum] *)
+  (* [|- (A \Conjunction B -> \Falsum) -> B -> A -> \Falsum] *)
   simpl (\neg _) in |- *.
 
   intro h.
@@ -202,7 +202,7 @@ End exclusion. (* Negation.Law.exclusion *)
 Module double. (* Negation.Law.double *)
 
 (* Negation.Law.double.introduction *)
-Theorem introduction : forall {A : Prop}, A -> \neg \neg A.
+Theorem introduction : \forall {A : \Prop}, A -> \neg \neg A.
 Proof.
   intro A.
   intro a.
@@ -216,17 +216,17 @@ End double. (* Negation.Law.double *)
 Module triple. (* Negation.Law.triple *)
 
 (* Negation.Law.triple.reduction *)
-Theorem reduction : forall {A : Prop}, \neg \neg \neg A -> \neg A.
+Theorem reduction : \forall {A : \Prop}, \neg \neg \neg A -> \neg A.
 Proof.
   intro A.
   simpl (\neg _) in |- *.
   intro not_not_not_a.
   intro a.
-  (* not_a                            : A -> Falsum          (= \neg A)
+  (* not_a                            : A -> \Falsum          (= \neg A)
    * a                                : A
-   * not_a a                          : Falsum               (body)
-   * fun (not_a : \neg A) . not_a a   : (A -> Falsum) -> Falsum
-   *                                  = \neg (A -> Falsum)
+   * not_a a                          : \Falsum               (body)
+   * fun (not_a : \neg A) . not_a a   : (A -> \Falsum) -> \Falsum
+   *                                  = \neg (A -> \Falsum)
    *                                  = \neg (\neg A)
    *                                  = \neg \neg A
    *
@@ -243,23 +243,23 @@ End triple. (* Negation.Law.triple *)
 
 (* Negation.Law.contraposition *)
 Theorem contraposition
-  : forall {A : Prop} {B : Prop}, (A -> B) -> \neg B -> \neg A.
+  : \forall {A : \Prop} {B : \Prop}, (A -> B) -> \neg B -> \neg A.
 Proof.
   intros A B.
 
-  (* [|- (A -> B) -> (B -> Falsum) -> (A -> Falsum)] *)
+  (* [|- (A -> B) -> (B -> \Falsum) -> (A -> \Falsum)] *)
   simpl (\neg _) in |- *.
 
-  (* The context gains [ab : A -> B]: [|- (B -> Falsum) -> A -> Falsum] *)
+  (* The context gains [ab : A -> B]: [|- (B -> \Falsum) -> A -> \Falsum] *)
   intro ab.
-  (* The context gains [not_b : B -> Falsum]: [|- A -> Falsum] *)
+  (* The context gains [not_b : B -> \Falsum]: [|- A -> \Falsum] *)
   intro not_b.
-  (* The context gains [a : A]: [|- Falsum] *)
+  (* The context gains [a : A]: [|- \Falsum] *)
   intro a.
 
   (* The context gains [b : B] *)
   let proof b := ab a.
-  (* The context gains [facto : Falsum] *)
+  (* The context gains [facto : \Falsum] *)
   let proof facto := not_b b.
 
   ipso facto.
@@ -267,7 +267,7 @@ Qed.
 
 (* Negation.Law.congruence *)
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop}, (A1 \Biconditional A2) -> (\neg A1 \Biconditional \neg A2).
+  : \forall {A1 : \Prop} {A2 : \Prop}, (A1 \Biconditional A2) -> (\neg A1 \Biconditional \neg A2).
 Proof.
   intros A1 A2.
   intro ea.
@@ -277,13 +277,13 @@ Proof.
    *)
   match ea with | a12 a21 end.
 
-  (* [|- (A1 -> Falsum) \Biconditional (A2 -> Falsum)] *)
+  (* [|- (A1 -> \Falsum) \Biconditional (A2 -> \Falsum)] *)
   simpl (\neg _) in |- *.
 
   (* [Biconditional] has one ctor with two fields,
    * so the goal splits into two goals:
-   * [|- (A1 -> Falsum) -> (A2 -> Falsum)]
-   * [|- (A2 -> Falsum) -> (A1 -> Falsum)].
+   * [|- (A1 -> \Falsum) -> (A2 -> \Falsum)]
+   * [|- (A2 -> \Falsum) -> (A1 -> \Falsum)].
    *)
   divide et impera.
 
@@ -292,7 +292,7 @@ Proof.
 
     (* The context gains [a1 : A1] *)
     let proof a1 := a21 a2.
-    (* The context gains [facto : Falsum] *)
+    (* The context gains [facto : \Falsum] *)
     let proof facto := not_a1 a1.
 
     ipso facto.
@@ -302,7 +302,7 @@ Proof.
 
     (* The context gains [a2 : A2] *)
     let proof a2 := a12 a1.
-    (* The context gains [facto : Falsum] *)
+    (* The context gains [facto : \Falsum] *)
     let proof facto := not_a2 a2.
 
     ipso facto.

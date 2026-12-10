@@ -13,7 +13,7 @@ Module Setoid. (* Setoid *)
 
 (* A setoid is a type together with an equivalence [R] on it. *)
 (* Setoid.T *)
-(* [forall {A : Type}, (A -> A -> Prop) -> Prop] *)
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> \Prop] *)
 Abbreviation T R := (Equivalence R).
 
 Module Decidable. (* Setoid.Decidable *)
@@ -22,13 +22,13 @@ Module Decidable. (* Setoid.Decidable *)
  * that [R] relates.
  *)
 (* Setoid.Decidable.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Type :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Universe :=
   { setoid
     :: Setoid.T R
   ; equal_to
     : A -> A -> Bool
   ; reflection
-    : forall (a : A) (b : A),
+    : \forall (a : A) (b : A),
       equal_to a b = true \Biconditional R a b }.
 
 Arguments equal_to : simpl never.
@@ -37,9 +37,9 @@ Abbreviation Decidable := T.
 
 (* [true] when [equal_to] finds the values apart. *)
 (* Setoid.Decidable.not_equal_to *)
-(* [forall {A : Type} {R : A -> A -> Prop}, Decidable R -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Decidable R -> A -> A -> Bool] *)
 Definition not_equal_to
-  := fun {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A) .
   \not (equal_to a b).
 
 Module Law. (* Setoid.Decidable.Law *)
@@ -48,7 +48,7 @@ Module equality. (* Setoid.Decidable.Law.equality *)
 
 (* Setoid.Decidable.Law.equality.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A),
       Setoid.Decidable.equal_to a a = true.
 Proof.
   intros A R S a.
@@ -57,7 +57,7 @@ Qed.
 
 (* Setoid.Decidable.Law.equality.refutation *)
 Theorem refutation
-  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A),
       Setoid.Decidable.equal_to a b = false \Biconditional \neg (R a b).
 Proof.
   intros A R S a b.
@@ -79,7 +79,7 @@ Qed.
 
 (* Setoid.Decidable.Law.equality.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A),
       Setoid.Decidable.equal_to a b = Setoid.Decidable.equal_to b a.
 Proof.
   intros A R S a b.
@@ -99,7 +99,7 @@ Qed.
 
 (* Setoid.Decidable.Law.equality.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A) (c : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A) (c : A),
       Setoid.Decidable.equal_to a b = true ->
       Setoid.Decidable.equal_to b c = true ->
       Setoid.Decidable.equal_to a c = true.
@@ -114,7 +114,7 @@ Qed.
 (* A value related to [b] is told apart from the same values as [b]. *)
 (* Setoid.Decidable.Law.equality.respect *)
 Theorem respect
-  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (b : A) (c : A) (a : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (b : A) (c : A) (a : A),
       R b c -> Setoid.Decidable.equal_to b a = Setoid.Decidable.equal_to c a.
 Proof.
   intros A R S b c a r.
@@ -142,7 +142,7 @@ Module inequality. (* Setoid.Decidable.Law.inequality *)
 (* [not_equal_to] answers [true] exactly on values that [R] does not relate. *)
 (* Setoid.Decidable.Law.inequality.reflection *)
 Theorem reflection
-  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A),
       not_equal_to a b = true \Biconditional \neg (R a b).
 Proof.
   intros A R S a b.

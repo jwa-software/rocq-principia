@@ -21,7 +21,7 @@ Module Interval. (* Interval *)
 Module Endpoint. (* Interval.Endpoint *)
 
 (* Interval.Endpoint.T *)
-Inductive T (A : Type) : Type :=
+Inductive T (A : \Universe) : \Universe :=
   | Closed : A -> T A
   | Open   : Extended A -> T A.
 
@@ -32,18 +32,18 @@ Abbreviation Endpoint := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Interval.Endpoint.induction *)
-(* [forall (A : Type) (P : Endpoint A -> Prop),
- *    (forall (a : A), P (Closed a)) -> (forall (e : Extended A), P (Open e)) ->
- *    forall (b : Endpoint A), P b]
+(* [\forall (A : \Universe) (P : Endpoint A -> \Prop),
+ *    (\forall (a : A), P (Closed a)) -> (\forall (e : Extended A), P (Open e)) ->
+ *    \forall (b : Endpoint A), P b]
  *)
 Definition induction
-  : forall (A : Type) (P : Endpoint A -> Prop),
-      (forall (a : A), P (Endpoint.Closed a)) ->
-      (forall (e : Extended A), P (Endpoint.Open e)) ->
-      forall (b : Endpoint A), P b
-  := fun (A : Type) (P : Endpoint A -> Prop)
-      (closed : forall (a : A), P (Endpoint.Closed a))
-      (open : forall (e : Extended A), P (Endpoint.Open e))
+  : \forall (A : \Universe) (P : Endpoint A -> \Prop),
+      (\forall (a : A), P (Endpoint.Closed a)) ->
+      (\forall (e : Extended A), P (Endpoint.Open e)) ->
+      \forall (b : Endpoint A), P b
+  := fun (A : \Universe) (P : Endpoint A -> \Prop)
+      (closed : \forall (a : A), P (Endpoint.Closed a))
+      (open : \forall (e : Extended A), P (Endpoint.Open e))
       (b : Endpoint A) .
       match b with
       | Endpoint.Closed a => closed a
@@ -54,8 +54,8 @@ Definition induction
  * and [Finite x] is above [e] for [Open e].
  *)
 (* Interval.Endpoint.Inferior *)
-(* [forall {A : Type}, (A -> A -> Prop) -> Endpoint A -> A -> Prop] *)
-Definition Inferior := fun {A : Type} (lt : A -> A -> Prop) (b : Endpoint A) (x : A) .
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
+Definition Inferior := fun {A : \Universe} (lt : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed a => \neg (lt x a)
   | Endpoint.Open   e => Extended.LessThan lt e (Finite x)
@@ -65,8 +65,8 @@ Definition Inferior := fun {A : Type} (lt : A -> A -> Prop) (b : Endpoint A) (x 
  * and [Finite x] is below [e] for [Open e].
  *)
 (* Interval.Endpoint.Superior *)
-(* [forall {A : Type}, (A -> A -> Prop) -> Endpoint A -> A -> Prop] *)
-Definition Superior := fun {A : Type} (lt : A -> A -> Prop) (b : Endpoint A) (x : A) .
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
+Definition Superior := fun {A : \Universe} (lt : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed c => \neg (lt c x)
   | Endpoint.Open   e => Extended.LessThan lt (Finite x) e
@@ -76,11 +76,11 @@ Module test. (* Interval.Endpoint.test *)
 
 (* Whether the inferior end [b] admits [x]. *)
 (* Interval.Endpoint.test.inferior *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> Endpoint A -> A -> Bool]
  *)
 Definition inferior
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed a => (a \less_than_or_equal_to x)
@@ -89,11 +89,11 @@ Definition inferior
 
 (* Whether the superior end [b] admits [x]. *)
 (* Interval.Endpoint.test.superior *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
  *    Ordered lt -> Endpoint A -> A -> Bool]
  *)
 Definition superior
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed c => (x \less_than_or_equal_to c)
@@ -108,7 +108,7 @@ Module inferiority. (* Interval.Endpoint.Law.inferiority *)
 
 (* Interval.Endpoint.Law.inferiority.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (b : Endpoint A) (x : A),
       Assert (test.inferior b x) \Biconditional Inferior lt b x.
 Proof.
@@ -141,7 +141,7 @@ Module closed. (* Interval.Endpoint.Law.inferiority.closed *)
 
 (* Interval.Endpoint.Law.inferiority.closed.specification *)
 Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A) (x : A),
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A) (x : A),
       Inferior lt (Endpoint.Closed a) x \Biconditional Closure.Reflexive lt a x.
 Proof.
   intros A E lt O a x.
@@ -168,7 +168,7 @@ Module open. (* Interval.Endpoint.Law.inferiority.open *)
 
 (* Interval.Endpoint.Law.inferiority.open.specification *)
 Theorem specification
-  : forall {A : Type} (lt : A -> A -> Prop) (a : A) (x : A),
+  : \forall {A : \Universe} (lt : A -> A -> \Prop) (a : A) (x : A),
       Inferior lt (Endpoint.Open (Finite a)) x \Biconditional lt a x.
 Proof.
   intros A lt a x.
@@ -182,7 +182,7 @@ Module negative. (* Interval.Endpoint.Law.inferiority.negative *)
 
 (* Interval.Endpoint.Law.inferiority.negative.universality *)
 Theorem universality
-  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
       Inferior lt (Endpoint.Open -inf) x.
 Proof.
   intros A lt x.
@@ -196,7 +196,7 @@ Module positive. (* Interval.Endpoint.Law.inferiority.positive *)
 
 (* Interval.Endpoint.Law.inferiority.positive.exclusion *)
 Theorem exclusion
-  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
       \neg Inferior lt (Endpoint.Open +inf) x.
 Proof.
   intros A lt x.
@@ -213,7 +213,7 @@ Module superiority. (* Interval.Endpoint.Law.superiority *)
 
 (* Interval.Endpoint.Law.superiority.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (b : Endpoint A) (x : A),
       Assert (test.superior b x) \Biconditional Superior lt b x.
 Proof.
@@ -237,7 +237,7 @@ Module closed. (* Interval.Endpoint.Law.superiority.closed *)
 
 (* Interval.Endpoint.Law.superiority.closed.specification *)
 Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (c : A) (x : A),
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (c : A) (x : A),
       Superior lt (Endpoint.Closed c) x \Biconditional Closure.Reflexive lt x c.
 Proof.
   intros A E lt O c x.
@@ -256,7 +256,7 @@ Module open. (* Interval.Endpoint.Law.superiority.open *)
 
 (* Interval.Endpoint.Law.superiority.open.specification *)
 Theorem specification
-  : forall {A : Type} (lt : A -> A -> Prop) (c : A) (x : A),
+  : \forall {A : \Universe} (lt : A -> A -> \Prop) (c : A) (x : A),
       Superior lt (Endpoint.Open (Finite c)) x \Biconditional lt x c.
 Proof.
   intros A lt c x.
@@ -270,7 +270,7 @@ Module positive. (* Interval.Endpoint.Law.superiority.positive *)
 
 (* Interval.Endpoint.Law.superiority.positive.universality *)
 Theorem universality
-  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
       Superior lt (Endpoint.Open +inf) x.
 Proof.
   intros A lt x.
@@ -284,7 +284,7 @@ Module negative. (* Interval.Endpoint.Law.superiority.negative *)
 
 (* Interval.Endpoint.Law.superiority.negative.exclusion *)
 Theorem exclusion
-  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
       \neg Superior lt (Endpoint.Open -inf) x.
 Proof.
   intros A lt x.

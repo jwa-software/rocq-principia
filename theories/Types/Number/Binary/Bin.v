@@ -44,7 +44,7 @@ Module Signed. (* Bin.Signed *)
  * is structural.
  *)
 (* Bin.Signed.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | Negative : Nat.Fast -> T
   | Zero     : T
   | Positive : Nat.Fast -> T.
@@ -56,15 +56,15 @@ Abbreviation Signed := T.
  *)
 (* Bin.Signed.induction *)
 Definition induction
-  : forall (P : Signed -> Prop),
-      (forall (p : Nat.Fast), P (Negative p)) ->
+  : \forall (P : Signed -> \Prop),
+      (\forall (p : Nat.Fast), P (Negative p)) ->
       P Zero ->
-      (forall (p : Nat.Fast), P (Positive p)) ->
-      (forall (x : Signed), P x)
-  := fun (P : Signed -> Prop)
-      (negative : forall (p : Nat.Fast), P (Negative p))
+      (\forall (p : Nat.Fast), P (Positive p)) ->
+      (\forall (x : Signed), P x)
+  := fun (P : Signed -> \Prop)
+      (negative : \forall (p : Nat.Fast), P (Negative p))
       (zero : P Zero)
-      (positive : forall (p : Nat.Fast), P (Positive p))
+      (positive : \forall (p : Nat.Fast), P (Positive p))
       (x : Signed) .
       match x with
       | Negative p => negative p
@@ -367,15 +367,15 @@ End modulo. (* Bin.Signed.modulo *)
 (* The witness is a [Nat.Fast], so it is never zero and [<] is strict.
  *)
 (* Bin.Signed.LessThan *)
-(* [Signed -> Signed -> Prop] *)
+(* [Signed -> Signed -> \Prop] *)
 Definition LessThan := fun (x : Signed) (y : Signed) .
-  forsome (k : Nat.Fast), x + (+ k) = y.
+  \forsome (k : Nat.Fast), x + (+ k) = y.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_bin_signed_scope.
 
 (* Bin.Signed.LessThanOrEqualTo *)
-(* [Signed -> Signed -> Prop] *)
+(* [Signed -> Signed -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -424,8 +424,8 @@ Module hash. (* Bin.Signed.hash *)
  * the sign, then the magnitude by [Nat.Fast.hash.absorb].
  *)
 (* Bin.Signed.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Signed) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Signed) (s : S) .
   match x with
   | - p => Nat.Fast.hash.absorb p (Hasher.absorb true (Hasher.absorb true s))
   | 0   => Hasher.absorb false s
@@ -472,7 +472,7 @@ Module conversion. (* Bin.Signed.Law.conversion *)
 
 (* Bin.Signed.Law.conversion.injectivity *)
 Theorem injectivity
-  : forall {x : Signed} {y : Signed},
+  : \forall {x : Signed} {y : Signed},
       convert.into.integer x = convert.into.integer y -> x = y.
 Proof.
   intros x y e.
@@ -513,7 +513,7 @@ Module comparison. (* Bin.Signed.Law.conversion.comparison *)
 
 (* Bin.Signed.Law.conversion.comparison.equality *)
 Theorem equality
-  : forall (x : Signed) (y : Signed),
+  : \forall (x : Signed) (y : Signed),
       equal_to x y = ((convert.into.integer x) == (convert.into.integer y)).
 Proof.
   intros x y.
@@ -535,7 +535,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.comparison.strict *)
 Theorem strict
-  : forall (x : Signed) (y : Signed),
+  : \forall (x : Signed) (y : Signed),
       less_than x y = ((convert.into.integer x) \less_than (convert.into.integer y)).
 Proof.
   intros x y.
@@ -564,7 +564,7 @@ End comparison. (* Bin.Signed.Law.conversion.comparison *)
  *)
 (* Bin.Signed.Law.conversion.difference *)
 Theorem difference
-  : forall (p : Nat.Fast) (q : Nat.Fast),
+  : \forall (p : Nat.Fast) (q : Nat.Fast),
       convert.into.integer (sub.nat.fast p q)
     = Integer.sub.nat (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q).
 Proof.
@@ -623,7 +623,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.negation *)
 Theorem negation
-  : forall (x : Signed),
+  : \forall (x : Signed),
       convert.into.integer (negate x) = Integer.negate (convert.into.integer x).
 Proof.
   intro x.
@@ -635,7 +635,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.embedding *)
 Theorem embedding
-  : forall (n : Nat0.Fast),
+  : \forall (n : Nat0.Fast),
       convert.into.integer (convert.from.nat0.fast n)
       = Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 n).
 Proof.
@@ -648,7 +648,7 @@ Module difference. (* Bin.Signed.Law.conversion.difference *)
 (* [difference] with the zero cases added. *)
 (* Bin.Signed.Law.conversion.difference.extension *)
 Theorem extension
-  : forall (a : Nat0.Fast) (b : Nat0.Fast),
+  : \forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.into.integer (sub.nat0.fast a b)
     = Integer.sub.nat0
         (Nat0.Fast.convert.into.nat0 a) (Nat0.Fast.convert.into.nat0 b).
@@ -667,7 +667,7 @@ End difference. (* Bin.Signed.Law.conversion.difference *)
 
 (* Bin.Signed.Law.conversion.addition *)
 Theorem addition
-  : forall (x : Signed) (y : Signed),
+  : \forall (x : Signed) (y : Signed),
       convert.into.integer (x + y) = Integer.add (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
@@ -705,7 +705,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.subtraction *)
 Theorem subtraction
-  : forall (x : Signed) (y : Signed),
+  : \forall (x : Signed) (y : Signed),
       convert.into.integer (x - y) = Integer.sub (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
@@ -716,7 +716,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.order *)
 Theorem order
-  : forall (x : Signed) (y : Signed),
+  : \forall (x : Signed) (y : Signed),
       LessThan x y \Biconditional Integer.LessThan (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
@@ -750,7 +750,7 @@ Module reflexive. (* Bin.Signed.Law.conversion.reflexive *)
 
 (* Bin.Signed.Law.conversion.reflexive.order *)
 Theorem order
-  : forall (x : Signed) (y : Signed),
+  : \forall (x : Signed) (y : Signed),
       LessThanOrEqualTo x y
       \Biconditional Integer.LessThanOrEqualTo (convert.into.integer x) (convert.into.integer y).
 Proof.
@@ -773,7 +773,7 @@ End reflexive. (* Bin.Signed.Law.conversion.reflexive *)
 
 (* Bin.Signed.Law.conversion.multiplication *)
 Theorem multiplication
-  : forall (x : Signed) (y : Signed),
+  : \forall (x : Signed) (y : Signed),
       convert.into.integer (x * y) = Integer.mul (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
@@ -804,7 +804,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.division *)
 Theorem division
-  : forall (x : Signed) (d : Nat.Fast),
+  : \forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (x /. d) = (convert.into.integer x /. Nat.Fast.convert.into.nat d)%z.
 Proof.
   intros x d.
@@ -836,7 +836,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.modulo *)
 Theorem modulo
-  : forall (x : Signed) (d : Nat.Fast),
+  : \forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (x %. d) = (convert.into.integer x %. Nat.Fast.convert.into.nat d)%z.
 Proof.
   intros x d.
@@ -868,7 +868,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.ramp *)
 Theorem ramp
-  : forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
+  : \forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
   intros x.
   match &x with | Negative p | Zero | Positive p end; quod idem est.
@@ -876,7 +876,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.magnitude *)
 Theorem magnitude
-  : forall (x : Signed), Nat0.Fast.convert.into.nat0 (abs x) = Integer.abs (convert.into.integer x).
+  : \forall (x : Signed), Nat0.Fast.convert.into.nat0 (abs x) = Integer.abs (convert.into.integer x).
 Proof.
   intros x.
   match &x with | Negative p | Zero | Positive p end; quod idem est.
@@ -887,7 +887,7 @@ Qed.
  *)
 (* Bin.Signed.Law.conversion.floored_dividend *)
 Local Lemma floored_dividend
-  : forall (x : Signed) (d : Nat.Fast),
+  : \forall (x : Signed) (d : Nat.Fast),
       Nat0.Fast.convert.into.nat0
         (Signed.ramp x
           + (Signed.ramp (negate x)
@@ -927,7 +927,7 @@ Module division. (* Bin.Signed.Law.conversion.division *)
 
 (* Bin.Signed.Law.conversion.division.floored *)
 Theorem floored
-  : forall (x : Signed) (d : Nat.Fast),
+  : \forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (divide.floored x d)
       = Integer.divide.floored (convert.into.integer x) (Nat.Fast.convert.into.nat d).
 Proof.
@@ -960,7 +960,7 @@ Module modulo. (* Bin.Signed.Law.conversion.modulo *)
 
 (* Bin.Signed.Law.conversion.modulo.floored *)
 Theorem floored
-  : forall (x : Signed) (d : Nat.Fast),
+  : \forall (x : Signed) (d : Nat.Fast),
       Nat0.Fast.convert.into.nat0 (modulo.floored x d)
       = Integer.modulo.floored (convert.into.integer x) (Nat.Fast.convert.into.nat d).
 Proof.
@@ -1018,14 +1018,14 @@ Module nat0. (* Bin.Signed.Law.narrowing.nat0 *)
 Module fast. (* Bin.Signed.Law.narrowing.nat0.fast *)
 
 (* Bin.Signed.Law.narrowing.nat0.fast.retraction *)
-Theorem retraction : forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
+Theorem retraction : \forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; quod idem est.
 Qed.
 
 (* Bin.Signed.Law.narrowing.nat0.fast.specification *)
-Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n \Biconditional x = convert.from.nat0.fast n.
+Theorem specification : \forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n \Biconditional x = convert.from.nat0.fast n.
 Proof.
   intros x n.
   divide et impera.
@@ -1053,7 +1053,7 @@ Module addition. (* Bin.Signed.Law.addition *)
 
 (* Bin.Signed.Law.addition.associativity *)
 Theorem associativity
-  : forall (x : Signed) (y : Signed) (z : Signed),
+  : \forall (x : Signed) (y : Signed) (z : Signed),
       (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
@@ -1063,7 +1063,7 @@ Qed.
 
 (* Bin.Signed.Law.addition.commutativity *)
 Theorem commutativity
-  : forall (x : Signed) (y : Signed), x + y = y + x.
+  : \forall (x : Signed) (y : Signed), x + y = y + x.
 Proof.
   intros x y.
   mutatis mutandis in |- *.
@@ -1072,7 +1072,7 @@ Qed.
 
 (* Bin.Signed.Law.addition.identity *)
 Theorem identity
-  : forall (x : Signed), (0 + x = x) \Conjunction (x + 0 = x).
+  : \forall (x : Signed), (0 + x = x) \Conjunction (x + 0 = x).
 Proof.
   intro x.
   divide et impera.
@@ -1084,7 +1084,7 @@ Qed.
 
 (* Bin.Signed.Law.addition.inverse *)
 Theorem inverse
-  : forall (x : Signed), (negate x + x = 0) \Conjunction (x + negate x = 0).
+  : \forall (x : Signed), (negate x + x = 0) \Conjunction (x + negate x = 0).
 Proof.
   intro x.
   divide et impera.
@@ -1102,7 +1102,7 @@ Module strict. (* Bin.Signed.Law.order.strict *)
 
 (* Bin.Signed.Law.order.strict.transitivity *)
 Theorem transitivity
-  : forall {x : Signed} {y : Signed} {z : Signed},
+  : \forall {x : Signed} {y : Signed} {z : Signed},
       x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
@@ -1111,7 +1111,7 @@ Proof.
 Qed.
 
 (* Bin.Signed.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Signed), \neg (x < x).
+Theorem irreflexivity : \forall (x : Signed), \neg (x < x).
 Proof.
   intro x.
   mutatis mutandis in |- *.
@@ -1120,7 +1120,7 @@ Qed.
 
 (* Bin.Signed.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x : Signed) (y : Signed), (x < y) \Disjunction (x = y) \Disjunction (y < x).
+  : \forall (x : Signed) (y : Signed), (x < y) \Disjunction (x = y) \Disjunction (y < x).
 Proof.
   intros x y.
   let proof t
@@ -1134,7 +1134,7 @@ Qed.
 
 (* Bin.Signed.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (x : Signed) (y : Signed), less_than x y = true \Biconditional x < y.
+  : \forall (x : Signed) (y : Signed), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.strict &x &y) in |- *.
@@ -1154,7 +1154,7 @@ Module multiplication. (* Bin.Signed.Law.multiplication *)
 
 (* Bin.Signed.Law.multiplication.commutativity *)
 Theorem commutativity
-  : forall (x : Signed) (y : Signed), x * y = y * x.
+  : \forall (x : Signed) (y : Signed), x * y = y * x.
 Proof.
   intros x y.
   mutatis mutandis in |- *.
@@ -1163,7 +1163,7 @@ Qed.
 
 (* Bin.Signed.Law.multiplication.associativity *)
 Theorem associativity
-  : forall (x : Signed) (y : Signed) (z : Signed),
+  : \forall (x : Signed) (y : Signed) (z : Signed),
       (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
@@ -1173,7 +1173,7 @@ Qed.
 
 (* Bin.Signed.Law.multiplication.identity *)
 Theorem identity
-  : forall (x : Signed), ((+ Nat.Fast.Unity) * x = x) \Conjunction (x * (+ Nat.Fast.Unity) = x).
+  : \forall (x : Signed), ((+ Nat.Fast.Unity) * x = x) \Conjunction (x * (+ Nat.Fast.Unity) = x).
 Proof.
   intro x.
   divide et impera.
@@ -1189,7 +1189,7 @@ Module over. (* Bin.Signed.Law.multiplication.distributivity.over *)
 
 (* Bin.Signed.Law.multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (x : Signed) (y : Signed) (z : Signed),
+  : \forall (x : Signed) (y : Signed) (z : Signed),
       (x * (y + z) = (x * y) + (x * z)) \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
@@ -1210,7 +1210,7 @@ Module equality. (* Bin.Signed.Law.equality *)
 
 (* Bin.Signed.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : Signed) (y : Signed), equal_to x y = true \Biconditional x = y.
+  : \forall (x : Signed) (y : Signed), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.
@@ -1283,7 +1283,7 @@ Instance Bin_Signed_comparable
 
 Instance Bin_Signed_hash
   : Hash Bin.Signed :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
 
 Instance Bin_Signed_ordered
   : Ordered (<)%b :=

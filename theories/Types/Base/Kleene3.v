@@ -19,7 +19,7 @@ Module Kleene3. (* Kleene3 *)
 
 (* The constructors in the truth order, from the greatest to the least. *)
 (* Kleene3.T *)
-Inductive T : Type :=
+Inductive T : \Universe :=
   | true    : T
   | unknown : T
   | false   : T.
@@ -118,8 +118,8 @@ Module hash. (* Kleene3.hash *)
  * [false] as 10.
  *)
 (* Kleene3.hash.absorb *)
-(* [forall {S : Type} {Code : Type}, Hasher S Code -> Kleene3 -> S -> S] *)
-Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (v : Kleene3) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Kleene3 -> S -> S] *)
+Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (v : Kleene3) (s : S) .
   match v with
   | true    => Hasher.absorb Bool.false (Hasher.absorb Bool.false s)
   | unknown => Hasher.absorb Bool.true (Hasher.absorb Bool.false s)
@@ -142,21 +142,21 @@ Definition less_than := fun (v1 : Kleene3) (v2 : Kleene3) .
 
 (* The strict truth order, [false < unknown < true]. *)
 (* Kleene3.TruthLessThan *)
-(* [Kleene3 -> Kleene3 -> Prop] *)
+(* [Kleene3 -> Kleene3 -> \Prop] *)
 Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
-  | true    => Falsum
+  | true    => \Falsum
   | unknown =>
       match v2 with
-      | true    => Verum
-      | unknown => Falsum
-      | false   => Falsum
+      | true    => \Verum
+      | unknown => \Falsum
+      | false   => \Falsum
       end
   | false   =>
       match v2 with
-      | true    => Verum
-      | unknown => Verum
-      | false   => Falsum
+      | true    => \Verum
+      | unknown => \Verum
+      | false   => \Falsum
       end
   end.
 
@@ -165,7 +165,7 @@ Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
 
 (* The truth order, [false <= unknown <= true]. *)
 (* Kleene3.TruthLessThanOrEqualTo *)
-(* [Kleene3 -> Kleene3 -> Prop] *)
+(* [Kleene3 -> Kleene3 -> \Prop] *)
 Definition TruthLessThanOrEqualTo := Closure.Reflexive TruthLessThan.
 
 Notation "v1 <= v2" := (TruthLessThanOrEqualTo v1 v2) (only parsing)
@@ -185,7 +185,7 @@ Notation "'(<=)'" := TruthLessThanOrEqualTo (only parsing)
  * are not comparable, so the order is not total.
  *)
 (* Kleene3.InformationLessThanOrEqualTo *)
-(* [Kleene3 -> Kleene3 -> Prop] *)
+(* [Kleene3 -> Kleene3 -> \Prop] *)
 Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \Disjunction v1 = v2.
 
@@ -197,7 +197,7 @@ Module Law. (* Kleene3.Law *)
 Module not. (* Kleene3.Law.not *)
 
 (* Kleene3.Law.not.involution *)
-Theorem involution : forall (v : Kleene3), ! ! v = v.
+Theorem involution : \forall (v : Kleene3), ! ! v = v.
 Proof.
   intros v.
   match v with | true | unknown | false end; quod idem est.
@@ -206,7 +206,7 @@ Qed.
 Module truth. (* Kleene3.Law.not.truth *)
 
 (* Kleene3.Law.not.truth.specification *)
-Theorem specification : forall (v : Kleene3), ! v = true \Biconditional v = false.
+Theorem specification : \forall (v : Kleene3), ! v = true \Biconditional v = false.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -218,7 +218,7 @@ End truth. (* Kleene3.Law.not.truth *)
 Module falsity. (* Kleene3.Law.not.falsity *)
 
 (* Kleene3.Law.not.falsity.specification *)
-Theorem specification : forall (v : Kleene3), ! v = false \Biconditional v = true.
+Theorem specification : \forall (v : Kleene3), ! v = false \Biconditional v = true.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -230,7 +230,7 @@ End falsity. (* Kleene3.Law.not.falsity *)
 Module unknown. (* Kleene3.Law.not.unknown *)
 
 (* Kleene3.Law.not.unknown.specification *)
-Theorem specification : forall (v : Kleene3), ! v = unknown \Biconditional v = unknown.
+Theorem specification : \forall (v : Kleene3), ! v = unknown \Biconditional v = unknown.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -244,7 +244,7 @@ End not. (* Kleene3.Law.not *)
 Module conversion. (* Kleene3.Law.conversion *)
 
 (* Kleene3.Law.conversion.injectivity *)
-Theorem injectivity : forall {b1 : Bool} {b2 : Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
+Theorem injectivity : \forall {b1 : Bool} {b2 : Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
 Proof.
   intros b1 b2 falso.
   match b1 with | true | false end; match b2 with | true | false end;
@@ -252,7 +252,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.conversion.exclusion *)
-Theorem exclusion : forall (b : Bool), \neg (convert.from.bool b = unknown).
+Theorem exclusion : \forall (b : Bool), \neg (convert.from.bool b = unknown).
 Proof.
   intros b.
   simpl (\neg _) in |- *.
@@ -261,7 +261,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.conversion.not *)
-Theorem not : forall (b : Bool), convert.from.bool (\not b) = ! convert.from.bool b.
+Theorem not : \forall (b : Bool), convert.from.bool (\not b) = ! convert.from.bool b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -270,7 +270,7 @@ Qed.
 Module truth. (* Kleene3.Law.conversion.truth *)
 
 (* Kleene3.Law.conversion.truth.specification *)
-Theorem specification : forall (b : Bool), convert.from.bool b = true \Biconditional b = Bool.true.
+Theorem specification : \forall (b : Bool), convert.from.bool b = true \Biconditional b = Bool.true.
 Proof.
   intros b.
   match b with | true | false end;
@@ -285,7 +285,7 @@ End truth. (* Kleene3.Law.conversion.truth *)
 Module falsity. (* Kleene3.Law.conversion.falsity *)
 
 (* Kleene3.Law.conversion.falsity.specification *)
-Theorem specification : forall (b : Bool), convert.from.bool b = false \Biconditional b = Bool.false.
+Theorem specification : \forall (b : Bool), convert.from.bool b = false \Biconditional b = Bool.false.
 Proof.
   intros b.
   match b with | true | false end;
@@ -298,7 +298,7 @@ Qed.
 End falsity. (* Kleene3.Law.conversion.falsity *)
 
 (* Kleene3.Law.conversion.retraction *)
-Theorem retraction : forall (b : Bool), convert.into.bool (convert.from.bool b) = Some b.
+Theorem retraction : \forall (b : Bool), convert.into.bool (convert.from.bool b) = Some b.
 Proof.
   intros b.
   match &b with | true | false end; quod idem est.
@@ -309,7 +309,7 @@ Qed.
  *)
 (* Kleene3.Law.conversion.inversion *)
 Theorem inversion
-  : forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b \Biconditional v = convert.from.bool b.
+  : \forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b \Biconditional v = convert.from.bool b.
 Proof.
   intros v b.
   divide et impera.
@@ -330,7 +330,7 @@ Qed.
 Module unknown. (* Kleene3.Law.conversion.unknown *)
 
 (* Kleene3.Law.conversion.unknown.specification *)
-Theorem specification : forall (v : Kleene3), convert.into.bool v = None \Biconditional v = unknown.
+Theorem specification : \forall (v : Kleene3), convert.into.bool v = None \Biconditional v = unknown.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -346,7 +346,7 @@ Module testing. (* Kleene3.Law.testing *)
 Module truth. (* Kleene3.Law.testing.truth *)
 
 (* Kleene3.Law.testing.truth.specification *)
-Theorem specification : forall (v : Kleene3), test.true v = Bool.true \Biconditional v = true.
+Theorem specification : \forall (v : Kleene3), test.true v = Bool.true \Biconditional v = true.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -354,14 +354,14 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.truth.conversion *)
-Theorem conversion : forall (b : Bool), test.true (convert.from.bool b) = b.
+Theorem conversion : \forall (b : Bool), test.true (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | true | false end; quod idem est.
 Qed.
 
 (* Kleene3.Law.testing.truth.not *)
-Theorem not : forall (v : Kleene3), test.true (! v) = \not (test.not.false v).
+Theorem not : \forall (v : Kleene3), test.true (! v) = \not (test.not.false v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -372,7 +372,7 @@ End truth. (* Kleene3.Law.testing.truth *)
 Module falsity. (* Kleene3.Law.testing.falsity *)
 
 (* Kleene3.Law.testing.falsity.specification *)
-Theorem specification : forall (v : Kleene3), test.not.false v = Bool.false \Biconditional v = false.
+Theorem specification : \forall (v : Kleene3), test.not.false v = Bool.false \Biconditional v = false.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -380,14 +380,14 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.falsity.conversion *)
-Theorem conversion : forall (b : Bool), test.not.false (convert.from.bool b) = b.
+Theorem conversion : \forall (b : Bool), test.not.false (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | true | false end; quod idem est.
 Qed.
 
 (* Kleene3.Law.testing.falsity.not *)
-Theorem not : forall (v : Kleene3), test.not.false (! v) = \not (test.true v).
+Theorem not : \forall (v : Kleene3), test.not.false (! v) = \not (test.true v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -396,7 +396,7 @@ Qed.
 End falsity. (* Kleene3.Law.testing.falsity *)
 
 (* Kleene3.Law.testing.weakening *)
-Theorem weakening : forall (v : Kleene3), test.true v = Bool.true -> test.not.false v = Bool.true.
+Theorem weakening : \forall (v : Kleene3), test.true v = Bool.true -> test.not.false v = Bool.true.
 Proof.
   intros v falso.
   match v with | true | unknown | false end; try [ex falso quodlibet | quod idem est].
@@ -404,7 +404,7 @@ Qed.
 
 (* Kleene3.Law.testing.absorption *)
 Theorem absorption
-  : forall (v : Kleene3), (test.not.false v) \and (test.true v) = test.true v.
+  : \forall (v : Kleene3), (test.not.false v) \and (test.true v) = test.true v.
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -418,7 +418,7 @@ Module strict. (* Kleene3.Law.truth.strict *)
 
 (* Kleene3.Law.truth.strict.transitivity *)
 Theorem transitivity
-  : forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 < v2 -> v2 < v3 -> v1 < v3.
+  : \forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 < v2 -> v2 < v3 -> v1 < v3.
 Proof.
   intros v1 v2 v3 h1 h2.
   match &v2 with | true | unknown | false end.
@@ -435,7 +435,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.truth.strict.irreflexivity *)
-Theorem irreflexivity : forall (v : Kleene3), \neg (v < v).
+Theorem irreflexivity : \forall (v : Kleene3), \neg (v < v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod est absurdum.
@@ -443,7 +443,7 @@ Qed.
 
 (* Kleene3.Law.truth.strict.trichotomy *)
 Theorem trichotomy
-  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 < v2) \Disjunction (v1 = v2) \Disjunction (v2 < v1).
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 < v2) \Disjunction (v1 = v2) \Disjunction (v2 < v1).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -461,7 +461,7 @@ Qed.
 
 (* Kleene3.Law.truth.strict.reflection *)
 Theorem reflection
-  : forall (v1 : Kleene3) (v2 : Kleene3), less_than v1 v2 = Bool.true \Biconditional v1 < v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), less_than v1 v2 = Bool.true \Biconditional v1 < v2.
 Proof.
   intros v1 v2.
   divide et impera; intro h.
@@ -481,7 +481,7 @@ Qed.
 End strict. (* Kleene3.Law.truth.strict *)
 
 (* Kleene3.Law.truth.bottom *)
-Theorem bottom : forall (v : Kleene3), false <= v.
+Theorem bottom : \forall (v : Kleene3), false <= v.
 Proof.
   intros v.
   simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
@@ -490,7 +490,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.truth.top *)
-Theorem top : forall (v : Kleene3), v <= true.
+Theorem top : \forall (v : Kleene3), v <= true.
 Proof.
   intros v.
   simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
@@ -504,7 +504,7 @@ Module equality. (* Kleene3.Law.equality *)
 
 (* Kleene3.Law.equality.reflection *)
 Theorem reflection
-  : forall (v1 : Kleene3) (v2 : Kleene3), equal_to v1 v2 = Bool.true \Biconditional v1 = v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), equal_to v1 v2 = Bool.true \Biconditional v1 = v2.
 Proof.
   intros v1 v2.
   divide et impera; intro h.
@@ -521,7 +521,7 @@ End equality. (* Kleene3.Law.equality *)
 Module information. (* Kleene3.Law.information *)
 
 (* Kleene3.Law.information.reflexivity *)
-Theorem reflexivity : forall (v : Kleene3), v [= v.
+Theorem reflexivity : \forall (v : Kleene3), v [= v.
 Proof.
   intros v.
   simpl (_ [= _) in |- *.
@@ -529,7 +529,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.information.antisymmetry *)
-Theorem antisymmetry : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> v2 [= v1 -> v1 = v2.
+Theorem antisymmetry : \forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> v2 [= v1 -> v1 = v2.
 Proof.
   intros v1 v2 h1 h2.
   simpl (_ [= _) in &h1, &h2.
@@ -543,7 +543,7 @@ Qed.
 
 (* Kleene3.Law.information.transitivity *)
 Theorem transitivity
-  : forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 [= v2 -> v2 [= v3 -> v1 [= v3.
+  : \forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 [= v2 -> v2 [= v3 -> v1 [= v3.
 Proof.
   intros v1 v2 v3 h1 h2.
   simpl (_ [= _) in &h1, &h2 |- *.
@@ -554,7 +554,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.information.bottom *)
-Theorem bottom : forall (v : Kleene3), unknown [= v.
+Theorem bottom : \forall (v : Kleene3), unknown [= v.
 Proof.
   intros v.
   simpl (_ [= _) in |- *.
@@ -571,7 +571,7 @@ Qed.
 Module monotonicity. (* Kleene3.Law.information.monotonicity *)
 
 (* Kleene3.Law.information.monotonicity.not *)
-Theorem not : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
+Theorem not : \forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
 Proof.
   intros v1 v2 h.
   simpl (_ [= _) in &h |- *.
@@ -596,7 +596,7 @@ Instance Kleene3_comparable
 
 Instance Kleene3_hash
   : Hash Kleene3 :=
-  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Kleene3_ordered
   : Ordered (<) :=

@@ -10,7 +10,7 @@ From Principia Require Import Relation.Transitive.
 Module Equivalence. (* Equivalence *)
 
 (* Equivalence.T *)
-Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { reflexivity  :: Reflexive  R
   ; symmetry     :: Symmetric  R
   ; transitivity :: Transitive R }.
@@ -39,8 +39,8 @@ Instance Biconditional_equivalence
       {| Transitive.transitivity := @Biconditional.Law.transitivity |} |}.
 
 Instance Identity_equivalence
-  : forall (A : Type), Equivalence (@Identity A) :=
-  fun (A : Type) .
+  : \forall (A : \Universe), Equivalence (@Identity A) :=
+  fun (A : \Universe) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := @Identity.reflexivity A |}
       ; Equivalence.symmetry :=
