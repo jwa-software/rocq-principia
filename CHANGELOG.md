@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.32.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.33.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.33.0 -- 2026-12-10
+
+- feat(Types)!: add Map and Map.Ordered beside Map.Avl, the map renamed from Map.Sorted (#322)
 
 ## 0.32.0 -- 2026-12-10
 
