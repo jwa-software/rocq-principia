@@ -9,10 +9,10 @@ From Principia Require Import Types.Former.All.
 
 Example types_former_all_delivers_types
   : forall (A : Type) (B : Type),
-      Option A -> Product A B -> Coproduct A B -> Result A B -> Sigma A (fun (_ : A) . B)
+      Option A -> Product A B -> Coproduct A B -> Result B A -> Sigma A (fun (_ : A) . B)
       -> Verum
   := fun (A : Type) (B : Type) (_ : Option A) (_ : Product A B) (_ : Coproduct A B)
-      (_ : Result A B) (_ : Sigma A (fun (_ : A) . B)) . I.
+      (_ : Result B A) (_ : Sigma A (fun (_ : A) . B)) . I.
 
 Example types_former_all_delivers_assert
   : Assert true
