@@ -266,13 +266,6 @@ Delimit Scope principia_imp_pointer_scope with imp_pointer.
   that boolean row what [~] is to this one, below all of it. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).
-(* [->] between two propositions, spelled by the name of its connective and by
- * its start.
- *)
-Reserved Notation "x \Conditional y"
-  (at level 99, right associativity, y at level 200).
-Reserved Notation "x \cond y"
-  (at level 99, right associativity, y at level 200).
 Reserved Notation "x = y"
   (at level 70, no associativity).
 Reserved Notation "x < y"
@@ -516,7 +509,7 @@ Reserved Notation "'_' \disj b"
   (at level 85, right associativity).
 Reserved Notation "a \abj b"
   (at level 90, no associativity).
-(* The introduction of [<->] in the same way, between its two directions. *)
+(* The introduction of [\Biconditional] in the same way, between its two directions. *)
 Reserved Notation "f \iff g"
   (at level 95, no associativity).
 
