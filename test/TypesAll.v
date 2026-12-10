@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Types.All.
+From Principia Require Import Types.Typeclass.And.
 
 Example types_all_delivers_some
   : forall (A : Type) (B : Type) (f : A -> B) (a : A),

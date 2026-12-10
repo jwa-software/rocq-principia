@@ -16,6 +16,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -518,7 +519,7 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
-    (\bnot ((bit.sign x) \bxor (bit.sign y))) \band
+    (\bnot ((bit.sign x) \bxor (bit.sign y))) \and
       ((bit.sign (\pi_2 (add.with'.carry 0 x y))) \bxor (bit.sign x)) in
   (flag \product \pi_2 (add.with'.carry 0 x y)).
 
@@ -570,7 +571,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
-    ((bit.sign x) \bxor (bit.sign y)) \band
+    ((bit.sign x) \bxor (bit.sign y)) \and
       ((bit.sign (\pi_2 (sub.with'.borrow 0 x y))) \bxor (bit.sign x)) in
   (flag \product \pi_2 (sub.with'.borrow 0 x y)).
 
@@ -1532,7 +1533,7 @@ Proof.
     quod idem est.
   }
   lemma flag
-    : (\bnot ((bit.sign &x) \bxor (bit.sign &y))) \band
+    : (\bnot ((bit.sign &x) \bxor (bit.sign &y))) \and
         ((bit.sign (&x + &y)%signed) \bxor (bit.sign &x))
       = 0%bit.
   {
@@ -2584,7 +2585,7 @@ Module addition. (* Signed.Model.Law.flag.addition *)
 Theorem specification
   : \forall (x : T) (y : T),
       (\pi_1 (add.with'.overflow x y))
-      = (\bnot ((bit.sign x) \bxor (bit.sign y))) \band
+      = (\bnot ((bit.sign x) \bxor (bit.sign y))) \and
           ((bit.sign (add x y)) \bxor (bit.sign x)).
 Proof.
   intros x y.
@@ -2601,7 +2602,7 @@ Module subtraction. (* Signed.Model.Law.flag.subtraction *)
 Theorem specification
   : \forall (x : T) (y : T),
       (\pi_1 (sub.with'.overflow x y))
-      = ((bit.sign x) \bxor (bit.sign y)) \band ((bit.sign (sub x y)) \bxor (bit.sign x)).
+      = ((bit.sign x) \bxor (bit.sign y)) \and ((bit.sign (sub x y)) \bxor (bit.sign x)).
 Proof.
   intros x y.
   match &x with | introduction a end.

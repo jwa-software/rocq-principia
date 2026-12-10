@@ -12,6 +12,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Base.Kleene3.Logic.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -39,8 +40,9 @@ Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
   | Kleene3.false   => Kleene3.false
   end.
 
-Notation "v1 && v2" := (and v1 v2) (only parsing)
-  : principia_kleene3_strong_scope.
+Instance Kleene3_and
+  : And Kleene3 :=
+  {| And.and := and |}.
 
 (* Kleene3.Strong.or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
@@ -104,7 +106,7 @@ Module Morgan. (* Kleene3.Strong.Law.not.De.Morgan *)
 
 (* Kleene3.Strong.Law.not.De.Morgan.and *)
 Theorem and
-  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 && v2) = ! v1 || ! v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 \and v2) = ! v1 || ! v2.
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end;
@@ -114,7 +116,7 @@ Qed.
 
 (* Kleene3.Strong.Law.not.De.Morgan.or *)
 Theorem or
-  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 && ! v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 \and ! v2.
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end;
@@ -126,12 +128,12 @@ End Morgan. (* Kleene3.Strong.Law.not.De.Morgan *)
 
 End De. (* Kleene3.Strong.Law.not.De *)
 
-(* [v1 && ! v1] can only be either [false] or [unknown], and [v2 || ! v2]
+(* [v1 \and ! v1] can only be either [false] or [unknown], and [v2 || ! v2]
  * can only be either [true] or [unknown]; therefore the first is never
  * above the second in the truth order.
  *)
 (* Kleene3.Strong.Law.not.normality *)
-Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! v2.
+Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and ! v1 <= v2 || ! v2.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -148,7 +150,7 @@ Module and. (* Kleene3.Strong.Law.and *)
 (* Kleene3.Strong.Law.and.associativity *)
 Theorem associativity
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v1 && v2) && v3 = v1 && (v2 && v3).
+      (v1 \and v2) \and v3 = v1 \and (v2 \and v3).
 Proof.
   intros v1 v2 v3.
   match v1 with | true | unknown | false end;
@@ -158,7 +160,7 @@ Qed.
 
 (* Kleene3.Strong.Law.and.commutativity *)
 Theorem commutativity
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = v2 && v1.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and v2 = v2 \and v1.
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end;
@@ -168,7 +170,7 @@ Qed.
 
 (* Kleene3.Strong.Law.and.identity *)
 Theorem identity
-  : \forall (v : Kleene3), (Kleene3.true && v = v) \Conjunction (v && Kleene3.true = v).
+  : \forall (v : Kleene3), (Kleene3.true \and v = v) \Conjunction (v \and Kleene3.true = v).
 Proof.
   intros v.
   divide et impera.
@@ -178,7 +180,7 @@ Proof.
 Qed.
 
 (* Kleene3.Strong.Law.and.idempotence *)
-Theorem idempotence : \forall (v : Kleene3), v && v = v.
+Theorem idempotence : \forall (v : Kleene3), v \and v = v.
 Proof.
   intros v.
   match v with | true | unknown | false end; quod idem est.
@@ -186,7 +188,7 @@ Qed.
 
 (* Kleene3.Strong.Law.and.absorption *)
 Theorem absorption
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and (v1 || v2) = v1.
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end;
@@ -203,7 +205,7 @@ Module over. (* Kleene3.Strong.Law.and.left.distributivity.over *)
 (* Kleene3.Strong.Law.and.left.distributivity.over.or *)
 Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      v1 && (v2 || v3) = (v1 && v2) || (v1 && v3).
+      v1 \and (v2 || v3) = (v1 \and v2) || (v1 \and v3).
 Proof.
   intros v1 v2 v3.
   match v1 with | true | unknown | false end;
@@ -226,7 +228,7 @@ Module over. (* Kleene3.Strong.Law.and.right.distributivity.over *)
 (* Kleene3.Strong.Law.and.right.distributivity.over.or *)
 Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v2 || v3) && v1 = (v2 && v1) || (v3 && v1).
+      (v2 || v3) \and v1 = (v2 \and v1) || (v3 \and v1).
 Proof.
   intros v1 v2 v3.
   match v1 with | true | unknown | false end;
@@ -247,8 +249,8 @@ Module over. (* Kleene3.Strong.Law.and.distributivity.over *)
 (* Kleene3.Strong.Law.and.distributivity.over.or *)
 Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v1 && (v2 || v3) = (v1 && v2) || (v1 && v3))
-    \Conjunction ((v2 || v3) && v1 = (v2 && v1) || (v3 && v1)).
+      (v1 \and (v2 || v3) = (v1 \and v2) || (v1 \and v3))
+    \Conjunction ((v2 || v3) \and v1 = (v2 \and v1) || (v3 \and v1)).
 Proof.
   intros v1 v2 v3.
   divide et impera.
@@ -262,7 +264,7 @@ End distributivity. (* Kleene3.Strong.Law.and.distributivity *)
 
 (* Kleene3.Strong.Law.and.minimum *)
 Theorem minimum
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = \min v1 v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and v2 = \min v1 v2.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -272,24 +274,24 @@ Qed.
 
 Module truth. (* Kleene3.Strong.Law.and.truth *)
 
-(* [true && v2] and [false && v2] reduce by themselves, so only [unknown]
+(* [true \and v2] and [false \and v2] reduce by themselves, so only [unknown]
  * is split on [v2].
  *)
 (* Kleene3.Strong.Law.and.truth.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 && v2 = Kleene3.true \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
+      v1 \and v2 = Kleene3.true \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end.
-  - simpl in |- *.
+  - simpl (_ \and _) in |- *.
     divide et impera.
     + intro e.
       ipso ((refl Kleene3.true) \conj &e).
     + intro h.
       match &h : Conjunction with | introduction _ e end.
       ipso &e.
-  - match v2 with | true | unknown | false end; simpl in |- *; divide et impera.
+  - match v2 with | true | unknown | false end; simpl (_ \and _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
       match h : Conjunction with | introduction e _ end.
@@ -302,7 +304,7 @@ Proof.
     + intro h.
       match h : Conjunction with | introduction e _ end.
       ex e quodlibet.
-  - simpl in |- *.
+  - simpl (_ \and _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -317,11 +319,11 @@ Module falsity. (* Kleene3.Strong.Law.and.falsity *)
 (* Kleene3.Strong.Law.and.falsity.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 && v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Disjunction v2 = Kleene3.false.
+      v1 \and v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Disjunction v2 = Kleene3.false.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end.
-  - simpl in |- *.
+  - simpl (_ \and _) in |- *.
     divide et impera.
     + intro e.
       disj _, &e.
@@ -329,7 +331,7 @@ Proof.
       match &h : Disjunction with | introduction_left e | introduction_right e end.
       * ex &e quodlibet.
       * ipso &e.
-  - match &v2 with | true | unknown | false end; simpl in |- *; divide et impera.
+  - match &v2 with | true | unknown | false end; simpl (_ \and _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
       match &h : Disjunction with | introduction_left e | introduction_right e end;
@@ -342,7 +344,7 @@ Proof.
       ipso (_ \disj (refl Kleene3.false)).
     + intro h.
       quod idem est.
-  - simpl in |- *.
+  - simpl (_ \and _) in |- *.
     divide et impera.
     + intro e.
       ipso ((refl Kleene3.false) \disj _).
@@ -397,7 +399,7 @@ Qed.
 
 (* Kleene3.Strong.Law.or.absorption *)
 Theorem absorption
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 || (v1 && v2) = v1.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 || (v1 \and v2) = v1.
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end;
@@ -414,7 +416,7 @@ Module over. (* Kleene3.Strong.Law.or.left.distributivity.over *)
 (* Kleene3.Strong.Law.or.left.distributivity.over.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      v1 || (v2 && v3) = (v1 || v2) && (v1 || v3).
+      v1 || (v2 \and v3) = (v1 || v2) \and (v1 || v3).
 Proof.
   intros v1 v2 v3.
   match v1 with | true | unknown | false end;
@@ -437,7 +439,7 @@ Module over. (* Kleene3.Strong.Law.or.right.distributivity.over *)
 (* Kleene3.Strong.Law.or.right.distributivity.over.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v2 && v3) || v1 = (v2 || v1) && (v3 || v1).
+      (v2 \and v3) || v1 = (v2 || v1) \and (v3 || v1).
 Proof.
   intros v1 v2 v3.
   match v1 with | true | unknown | false end;
@@ -458,8 +460,8 @@ Module over. (* Kleene3.Strong.Law.or.distributivity.over *)
 (* Kleene3.Strong.Law.or.distributivity.over.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v1 || (v2 && v3) = (v1 || v2) && (v1 || v3))
-    \Conjunction ((v2 && v3) || v1 = (v2 || v1) && (v3 || v1)).
+      (v1 || (v2 \and v3) = (v1 || v2) \and (v1 || v3))
+    \Conjunction ((v2 \and v3) || v1 = (v2 || v1) \and (v3 || v1)).
 Proof.
   intros v1 v2 v3.
   divide et impera.
@@ -565,10 +567,10 @@ End falsity. (* Kleene3.Strong.Law.or.falsity *)
 
 End or. (* Kleene3.Strong.Law.or *)
 
-(* Each of [&&] and [||] absorbs the other. *)
+(* Each of [\and] and [||] absorbs the other. *)
 (* Kleene3.Strong.Law.absorptivity *)
 Theorem absorptivity
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1 \Conjunction v1 || (v1 && v2) = v1.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and (v1 || v2) = v1 \Conjunction v1 || (v1 \and v2) = v1.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -597,7 +599,7 @@ Module conversion. (* Kleene3.Strong.Law.conversion *)
 Theorem and
   : \forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (b1 \and b2)
-      = Kleene3.convert.from.bool b1 && Kleene3.convert.from.bool b2.
+      = Kleene3.convert.from.bool b1 \and Kleene3.convert.from.bool b2.
 Proof.
   intros b1 b2.
   match b1 with | true | false end; match b2 with | true | false end; quod idem est.
@@ -633,7 +635,7 @@ Module truth. (* Kleene3.Strong.Law.testing.truth *)
 (* Kleene3.Strong.Law.testing.truth.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.true (v1 && v2) = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
+      Kleene3.test.true (v1 \and v2) = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -659,7 +661,7 @@ Module falsity. (* Kleene3.Strong.Law.testing.falsity *)
 (* Kleene3.Strong.Law.testing.falsity.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.not.false (v1 && v2)
+      Kleene3.test.not.false (v1 \and v2)
       = (Kleene3.test.not.false v1) \and (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
@@ -691,33 +693,33 @@ Module monotonicity. (* Kleene3.Strong.Law.information.monotonicity *)
 (* Kleene3.Strong.Law.information.monotonicity.and *)
 Theorem and
   : \forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
-      v1 [= v1' -> v2 [= v2' -> v1 && v2 [= v1' && v2'.
+      v1 [= v1' -> v2 [= v2' -> v1 \and v2 [= v1' \and v2'.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl (_ [= _) in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
     match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz &a1, &a2 in |- *.
-    simpl in |- *.
+    simpl (_ \and _) in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a1, &e2 in |- *.
     match &v2' with | true | unknown | false end.
-    + simpl in |- *.
+    + simpl (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl in |- *.
+    + simpl (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + match &v1' with | true | unknown | false end; simpl in |- *;
+    + match &v1' with | true | unknown | false end; simpl (_ \and _) in |- *;
         ipso (_ \disj (refl Kleene3.false)).
   - leibniz &e1, &a2 in |- *.
     match &v1' with | true | unknown | false end.
-    + simpl in |- *.
+    + simpl (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl in |- *.
+    + simpl (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl in |- *.
+    + simpl (_ \and _) in |- *.
       ipso (_ \disj (refl Kleene3.false)).
   - leibniz &e1, &e2 in |- *.
-    ipso (_ \disj (refl (&v1' && &v2'))).
+    ipso (_ \disj (refl (&v1' \and &v2'))).
 Qed.
 
 (* Kleene3.Strong.Law.information.monotonicity.or *)
@@ -828,7 +830,7 @@ Module over. (* Kleene3.Strong.Law.all.distributivity.over *)
 
 (* Kleene3.Strong.Law.all.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = all l1 && all l2.
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = all l1 \and all l2.
 Proof.
   intros l1 l2.
   let proof m
@@ -1023,10 +1025,12 @@ End Strong. (* Kleene3.Strong *)
 
 End Kleene3. (* Kleene3 *)
 
+Existing Instance Kleene3.Strong.Kleene3_and.
+
 Export (notations) Kleene3.Strong.
 
 Instance Kleene3_strong_and_monoid
-  : Monoid Kleene3.Strong.and Kleene3.true :=
+  : Monoid (\and) Kleene3.true :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.and.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.and.identity |}.
@@ -1038,7 +1042,7 @@ Instance Kleene3_strong_or_monoid
    ; Monoid.identity       := Kleene3.Strong.Law.or.identity |}.
 
 Instance Kleene3_strong_and_commutative
-  : Commutative Kleene3.Strong.and :=
+  : Commutative (A := Kleene3) (\and) :=
   {| Commutative.commutativity := Kleene3.Strong.Law.and.commutativity |}.
 
 Instance Kleene3_strong_or_commutative
@@ -1046,7 +1050,7 @@ Instance Kleene3_strong_or_commutative
   {| Commutative.commutativity := Kleene3.Strong.Law.or.commutativity |}.
 
 Instance Kleene3_strong_and_idempotent
-  : Idempotent Kleene3.Strong.and :=
+  : Idempotent (A := Kleene3) (\and) :=
   {| Idempotent.idempotence := Kleene3.Strong.Law.and.idempotence |}.
 
 Instance Kleene3_strong_or_idempotent
@@ -1054,5 +1058,5 @@ Instance Kleene3_strong_or_idempotent
   {| Idempotent.idempotence := Kleene3.Strong.Law.or.idempotence |}.
 
 Instance Kleene3_strong_and_or_absorptive
-  : Absorptive Kleene3.Strong.and Kleene3.Strong.or :=
+  : Absorptive (\and) Kleene3.Strong.or :=
   {| Absorptive.absorptivity := Kleene3.Strong.Law.absorptivity |}.

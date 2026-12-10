@@ -25,6 +25,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -1763,7 +1764,7 @@ Proof.
         : (&exponent == &exponent') = true \Biconditional &exponent = &exponent'
         := Setoid.Decidable.reflection &exponent &exponent'.
       match (&significand == &significand') with | | end.
-      * simpl in |- *.
+      * simpl (_ \and _) in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
         --
@@ -1775,7 +1776,7 @@ Proof.
           intro e.
           match (number.injectivity &e) with | _ ee end.
           ipso (modus aequans &rx, &ee).
-      * simpl in |- *.
+      * simpl (_ \and _) in |- *.
         divide et impera.
         --
           quod est absurdum.

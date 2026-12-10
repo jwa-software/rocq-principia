@@ -19,6 +19,8 @@ Module Sized. (* Sized *)
 Class T (C : \Universe) : \Universe :=
   { cardinality : C -> Nat0.Fast }.
 
+#[global] Hint Mode T ! : typeclass_instances.
+
 Abbreviation Sized := T.
 
 Module test. (* Sized.test *)

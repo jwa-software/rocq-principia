@@ -8,6 +8,7 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Bifunctor.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
@@ -487,7 +488,7 @@ Proof.
   let proof ra := &ha &a2.
   let proof rb := &hb &b2.
   match (first_tester &a1 &a2) with | | end.
-  - simpl in |- *.
+  - simpl (_ \and _) in |- *.
     let proof ea := modus aequans &ra, (Identity.reflexivity true).
     divide et impera.
     + intro e.
@@ -497,7 +498,7 @@ Proof.
     + intro e.
       match (introduction.injectivity &e) with | _ eb end.
       ipso (modus aequans &rb, &eb).
-  - simpl in |- *.
+  - simpl (_ \and _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro e.

@@ -6,6 +6,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
@@ -166,7 +167,7 @@ Definition mersenne := 111111111111111111111111111111111111111111111111111111111
  *)
 (* Hasher.Polynomial.Power.reduce *)
 (* [Nat0.Fast -> Nat0.Fast] *)
-Definition reduce := fun (n : Nat0.Fast) . (n && mersenne)%nat0_fast.
+Definition reduce := fun (n : Nat0.Fast) . (n \and mersenne)%nat0_fast.
 
 Module Law. (* Hasher.Polynomial.Power.Law *)
 
@@ -211,7 +212,7 @@ Definition modulus := 1111111111111111111111111111111111111111111111111111111111
 (* Hasher.Polynomial.Prime.reduce *)
 (* [Nat0.Fast -> Nat0.Fast] *)
 Definition reduce := fun (n : Nat0.Fast) .
-  (((n && Nat0.Fast.Positive modulus) + Nat0.Fast.shift.right n 111101%nat0_fast) %. modulus)%nat0_fast.
+  (((n \and Nat0.Fast.Positive modulus) + Nat0.Fast.shift.right n 111101%nat0_fast) %. modulus)%nat0_fast.
 
 Module Law. (* Hasher.Polynomial.Prime.Law *)
 

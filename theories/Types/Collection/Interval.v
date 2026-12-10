@@ -8,6 +8,7 @@ From Principia Require Import Types.Base.Comparison.
 From Principia Require Export Types.Collection.Interval.Endpoint.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Extended.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Ordered.

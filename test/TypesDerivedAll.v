@@ -6,6 +6,7 @@
  * so anything it fails to re-export is a build failure here.
  *)
 From Principia Require Import Types.Derived.All.
+From Principia Require Import Types.Typeclass.And.
 
 Example types_derived_all_computes_power_nat0
   : Power.nat0 Nat0.add 0%n0 3%n0 2%n0 = 6%n0

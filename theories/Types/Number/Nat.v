@@ -1510,7 +1510,7 @@ Instance Nat_mul_commutative
   {| Commutative.commutativity := Nat.Law.multiplication.commutativity |}.
 
 Instance Nat_min_semigroup
-  : Semi.Group (\min) :=
+  : Semi.Group (A := Nat) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat_max_monoid
@@ -1520,9 +1520,9 @@ Instance Nat_max_monoid
    ; Monoid.identity := Nat.Law.maximum.identity |}.
 
 Instance Nat_min_commutative
-  : Commutative (\min) :=
+  : Commutative (A := Nat) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat_max_commutative
-  : Commutative (\max) :=
+  : Commutative (A := Nat) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.

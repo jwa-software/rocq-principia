@@ -9,6 +9,7 @@ From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.And.
 
 (* Classical logic: one axiom, excluded middle, and what follows from it. *)
 Module Classical. (* Classical *)

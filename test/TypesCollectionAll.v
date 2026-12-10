@@ -13,6 +13,7 @@ From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.All.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.

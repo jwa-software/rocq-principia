@@ -1855,7 +1855,7 @@ Definition absorb
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {XK : Hash K} {XV : Hash V} (m : T K V) .
-  Hash.absorb (convert.into.tree m).
+  Hash.absorb (H := H) (convert.into.tree m).
 
 End hash. (* Map.Ordered.hash *)
 
@@ -2858,7 +2858,7 @@ Proof.
   {
     intro k.
     leibniz (retrieval &f &k empty &m) in |- *.
-    leibniz (Law2.emptiness &k) in |- *.
+    leibniz (Law2.emptiness (V := &V) &k) in |- *.
     ipso (Option.Law.adjoining.left.identity &f _).
   }
   ipso (Law2.extensionality _ _ &same).
@@ -2880,7 +2880,7 @@ Proof.
   {
     intro k.
     leibniz (retrieval &f &k &m empty) in |- *.
-    leibniz (Law2.emptiness &k) in |- *.
+    leibniz (Law2.emptiness (V := &V) &k) in |- *.
     ipso (Option.Law.adjoining.right.identity &f _).
   }
   ipso (Law2.extensionality _ _ &same).
@@ -3344,7 +3344,7 @@ Proof.
         = Menge.Ordered.test.member a Menge.Ordered.empty.
   {
     intro a.
-    leibniz (membership &a empty) in |- *.
+    leibniz (membership &a (empty (V := &V))) in |- *.
     leibniz (Menge.Ordered.Law.emptiness &a) in |- *.
     quod idem est.
   }

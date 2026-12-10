@@ -1165,8 +1165,8 @@ Local Lemma coincidence
 Proof.
   intros K E lt O V zeroV A plus zero M f m1 m2 z e.
   simpl Coincident in &e.
-  let proof value := accumulation.retrieval &zeroV.
-  let proof vacancy := accumulation.vacancy &zeroV.
+  let proof value := accumulation.retrieval (K := &K) &zeroV.
+  let proof vacancy := accumulation.vacancy (K := &K) &zeroV.
   lemma h1
     : \forall (k : &K) (a : &V) (b : &V),
         ((k \product a) \in Map.Avl.convert.into.list &m1)%list ->
@@ -1430,7 +1430,7 @@ Qed.
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {A : \Universe}
       (plus : A -> A -> A) (zero : A),
-      sum plus zero Map.Avl.empty = zero.
+      sum plus zero (Map.Avl.empty (K := K)) = zero.
 Proof.
   intros K E lt O A plus zero.
   quod idem est.

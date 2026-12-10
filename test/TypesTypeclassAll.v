@@ -314,3 +314,10 @@ Example types_typeclass_all_delivers_hasher_polynomial_mersenne_squeeze_boundedn
       (Hasher.Polynomial.Mersenne.hasher.squeeze p
        < Nat0.Fast.Positive Hasher.Polynomial.Mersenne.modulus)%nat0_fast
   := Hasher.Polynomial.Mersenne.Law.squeezing.boundedness.
+
+Example types_typeclass_all_delivers_and
+  : true \and false = false
+  := Identity.reflexivity _.
+
+Fail Definition types_typeclass_all_refuses_and_of_unknown_type
+  := fun x y . x \and y.

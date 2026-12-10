@@ -22,6 +22,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
@@ -1309,7 +1310,7 @@ Qed.
 
 (* Graph.Directed.Law.emptiness.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}, Valid empty.
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}, Valid (empty (K := K)).
 Proof.
   intros K E lt O u v h.
   simpl Edge in &h.

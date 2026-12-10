@@ -14,6 +14,8 @@ Module Container. (* Container *)
 Class T (C : \Universe) (A : \Universe) : \Universe :=
   { Contains : A -> C -> \Prop }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Container := T.
 
 End Container. (* Container *)

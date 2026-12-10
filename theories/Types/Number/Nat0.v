@@ -25,6 +25,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -1792,8 +1793,9 @@ End and. (* Nat0.and *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
 
-Notation "m && n" := (and m n) (only parsing)
-  : principia_nat0_scope.
+Instance Nat0_and
+  : And Nat0 :=
+  {| And.and := and |}.
 
 Module or. (* Nat0.or *)
 
@@ -1896,8 +1898,8 @@ Proof.
       in &g.
     ipso &g.
   }
-  let proof strict := Ordered.Law.comparison.strict.specification.
-  let proof greater := Ordered.Law.comparison.strict.transposition.specification.
+  let proof strict := Ordered.Law.comparison.strict.specification (A := Nat0).
+  let proof greater := Ordered.Law.comparison.strict.transposition.specification (A := Nat0).
   match (&a <=> &b) with | Less | Equal | Greater end |- k.
   - let proof l := modus aequans (&strict &a &b), &k.
     ipso (modus aequans (&strict (&a * (+ &c)) (&b * (+ &c))), (&scaled &a &b &l)).
@@ -1973,7 +1975,7 @@ Theorem addition
 Proof.
   intros k m n.
   let proof spec
-    := Ordered.Law.minimum.specification.
+    := Ordered.Law.minimum.specification (A := Nat0).
   let proof totality
     := Closure.Reflexive.Law.totality m n.
   match &totality with | h | h end.
@@ -5935,7 +5937,7 @@ Qed.
 End bit. (* Nat0.Law.bit *)
 
 (* What [false] does on each side of the three operations of [Bool]: it
- * absorbs under [&&], where no bit is kept, and is neutral under [||] and
+ * absorbs under [\and], where no bit is kept, and is neutral under [||] and
  * [^^], where every bit is.
  *)
 (* Nat0.Law.bitwise_and_left *)
@@ -6257,7 +6259,7 @@ End combination. (* Nat0.Law.appending.distributivity.over.combination *)
 (* Nat0.Law.appending.distributivity.over.and *)
 Theorem and
   : \forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      append.bit (b \and c) (m && n) = append.bit b m && append.bit c n.
+      append.bit (b \and c) (m \and n) = append.bit b m \and append.bit c n.
 Proof.
   let proof facto
     := appending.distributivity.over.combination.bitwise (\and) false bitwise_and_left.
@@ -6489,7 +6491,7 @@ Module and. (* Nat0.Law.bitwise.and *)
 
 (* Nat0.Law.bitwise.and.annihilativity *)
 Theorem annihilativity
-  : \forall (n : Nat0), (0 && n = 0) \Conjunction (n && 0 = 0).
+  : \forall (n : Nat0), (0 \and n = 0) \Conjunction (n \and 0 = 0).
 Proof.
   intro n.
   let proof facto
@@ -6500,7 +6502,7 @@ Qed.
 
 (* Nat0.Law.bitwise.and.commutativity *)
 Theorem commutativity
-  : \forall (m : Nat0) (n : Nat0), m && n = n && m.
+  : \forall (m : Nat0) (n : Nat0), m \and n = n \and m.
 Proof.
   let proof facto
     := bitwise_commutativity (\and) false bitwise_and_left bitwise_and_right
@@ -6511,7 +6513,7 @@ Qed.
 (* Nat0.Law.bitwise.and.associativity *)
 Theorem associativity
   : \forall (m : Nat0) (n : Nat0) (o : Nat0),
-      (m && n) && o = m && (n && o).
+      (m \and n) \and o = m \and (n \and o).
 Proof.
   let proof facto
     := bitwise_associativity (\and) false bitwise_and_left bitwise_and_right
@@ -6521,7 +6523,7 @@ Qed.
 
 (* Nat0.Law.bitwise.and.idempotence *)
 Theorem idempotence
-  : \forall (n : Nat0), n && n = n.
+  : \forall (n : Nat0), n \and n = n.
 Proof.
   let proof facto
     := bitwise_idempotence (\and) false bitwise_and_left Bool.Law.and.idempotence.
@@ -6658,7 +6660,7 @@ Qed.
 (* Nat0.Law.bitwise.and.remainder.step *)
 Local Lemma step
   : \forall (b : Bool) (h : Nat0) (m : Nat0) (d : Nat),
-      h && m = h %. d -> append.bit b h && append.bit true m = append.bit b h %. (two * d)%n.
+      h \and m = h %. d -> append.bit b h \and append.bit true m = append.bit b h %. (two * d)%n.
 Proof.
   intros b h m d e.
   leibniz <- (appending.distributivity.over.and &b true &h &m),
@@ -6671,7 +6673,7 @@ Qed.
  *)
 (* Nat0.Law.bitwise.and.remainder.characterization *)
 Local Lemma characterization
-  : \forall (k : Nat) (n : Nat0), n && mersenne k = n %. (two ^ k)%n.
+  : \forall (k : Nat) (n : Nat0), n \and mersenne k = n %. (two ^ k)%n.
 Proof.
   intros k.
   match k with | | k' by IH end per Nat.induction.
@@ -6682,7 +6684,7 @@ Proof.
     lemma two : (two ^ Nat.One)%n = (two * Nat.One)%n.
     { quod idem est. }
     leibniz &one, &two in |- *.
-    lemma base : halve &n && 0 = halve &n %. Nat.One.
+    lemma base : halve &n \and 0 = halve &n %. Nat.One.
     {
       leibniz (unity (halve &n)) in |- *.
       match (and.annihilativity (halve &n)) with | _ z end.
@@ -6703,13 +6705,13 @@ End remainder. (* Nat0.Law.bitwise.and.remainder *)
 
 (* A number one below [2^k] has the [k] lowest bits set, so [n] with only
  * those bits kept is its remainder modulo [2^k]: a remainder by a power of
- * two may be computed by [&&], which walks the bits once, in place of a
+ * two may be computed by [\and], which walks the bits once, in place of a
  * division.
  *)
 (* Nat0.Law.bitwise.and.remainder *)
 Theorem remainder
   : \forall (k : Nat) (m : Nat0) (n : Nat0),
-      m + (+ Nat.One) = + (two ^ k)%n -> n && m = n %. (two ^ k)%n.
+      m + (+ Nat.One) = + (two ^ k)%n -> n \and m = n %. (two ^ k)%n.
 Proof.
   intros k m n e.
   leibniz <- (remainder.succession &k) in &e.
@@ -6727,7 +6729,7 @@ Qed.
 Theorem folding
   : \forall (k : Nat) (d : Nat) (n : Nat0),
       (+ d) + (+ Nat.One) = + (two ^ k)%n
-      -> n %. d = ((n && (+ d)) + shift.right n (+ k)) %. d.
+      -> n %. d = ((n \and (+ d)) + shift.right n (+ k)) %. d.
 Proof.
   intros k d n e.
   leibniz (remainder &k (+ &d) &n &e) in |- *.
@@ -6913,6 +6915,7 @@ Bind Scope principia_nat0_scope with Nat0.
 Coercion Nat0.Positive : Nat >-> Nat0.
 Add Printing Coercion Nat0.Positive.
 
+Existing Instance Nat0.Nat0_and.
 Existing Instance Nat0.Nat0_comparable.
 Existing Instance Nat0.Nat0_hash.
 Existing Instance Nat0.Nat0_ordered.
@@ -6955,7 +6958,7 @@ Instance Nat0_mul_commutative
   |}.
 
 Instance Nat0_min_semigroup
-  : Semi.Group (\min) :=
+  : Semi.Group (A := Nat0) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_max_monoid
@@ -6965,15 +6968,15 @@ Instance Nat0_max_monoid
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
 Instance Nat0_min_commutative
-  : Commutative (\min) :=
+  : Commutative (A := Nat0) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat0_max_commutative
-  : Commutative (\max) :=
+  : Commutative (A := Nat0) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 Instance Nat0_min_idempotent
-  : Idempotent (\min) :=
+  : Idempotent (A := Nat0) (\min) :=
   {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
 Instance Nat0_semiring
@@ -7019,3 +7022,16 @@ Instance Nat0_divides_partial_order
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero :=
   {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
   ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.
+
+Instance Nat0_and_semigroup
+  : Semi.Group (A := Nat0) (\and) :=
+  {| Semi.Group.associativity :=
+      {| Associative.associativity := Nat0.Law.bitwise.and.associativity |} |}.
+
+Instance Nat0_and_commutative
+  : Commutative (A := Nat0) (\and) :=
+  {| Commutative.commutativity := Nat0.Law.bitwise.and.commutativity |}.
+
+Instance Nat0_and_idempotent
+  : Idempotent (A := Nat0) (\and) :=
+  {| Idempotent.idempotence := Nat0.Law.bitwise.and.idempotence |}.

@@ -23,6 +23,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
@@ -7228,7 +7229,7 @@ Proof.
       let proof first := &head &b.
       let proof others := &IH &rest &m'.
       match (tester &a &b) with | | end.
-      * simpl in |- *.
+      * simpl (_ \and _) in |- *.
         let proof ab := modus aequans &first, (Identity.reflexivity true).
         divide et impera.
         --
@@ -7240,7 +7241,7 @@ Proof.
           intro e.
           match (cons.injectivity &e) with | _ lm end.
           ipso (modus aequans &others, &lm).
-      * simpl in |- *.
+      * simpl (_ \and _) in |- *.
         divide et impera.
         --
           quod est absurdum.

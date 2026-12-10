@@ -6,6 +6,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Hasher.Polynomial.
 
@@ -58,7 +59,7 @@ Definition absorb := fun (b : Bool) (p : T) .
       match Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast with
       | true  =>
           introduction
-            (R.reduce (h * radix + (Nat0.Fast.append.bit b buffer && 11111111))%nat0_fast)
+            (R.reduce (h * radix + (Nat0.Fast.append.bit b buffer \and 11111111))%nat0_fast)
             1%nat0_fast
       | false => introduction h (Nat0.Fast.append.bit b buffer)
       end
@@ -92,7 +93,7 @@ Theorem completion
 Proof.
   intros b h buffer e.
   let proof octet
-    : (Nat0.Fast.append.bit b buffer && 11111111
+    : (Nat0.Fast.append.bit b buffer \and 11111111
        = Nat0.Fast.append.bit b buffer %. 100000000%nat_fast)%nat0_fast
     := Nat0.Fast.Law.bitwise.and.remainder 1000%nat_fast 11111111%nat0_fast
          (Nat0.Fast.append.bit b buffer) (Identity.reflexivity _).

@@ -16,6 +16,8 @@ Class T (A : \Universe) : \Universe :=
   { absorb
     : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}, A -> S -> S }.
 
+#[global] Hint Mode T ! : typeclass_instances.
+
 Abbreviation Hash := T.
 
 (* The code the hasher of state [S] gives [a]: the bits of [a] read from

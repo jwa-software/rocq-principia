@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Coding.Machine.All.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -11,7 +12,7 @@ Example coding_machine_all_delivers_bit
   := 1.
 
 Example coding_machine_all_delivers_bit_notation
-  : forall (b1 : Bit) (b2 : Bit), (b1 \band b2)%bit = (b2 \band b1)%bit
+  : forall (b1 : Bit) (b2 : Bit), (b1 \and b2)%bit = (b2 \and b1)%bit
   := Bit.Law.and.commutativity.
 
 Example coding_machine_all_binds_bit_scope
@@ -19,7 +20,7 @@ Example coding_machine_all_binds_bit_scope
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_bit_and_idempotence
-  : forall (b : Bit), (b \band b)%bit = b
+  : forall (b : Bit), (b \and b)%bit = b
   := Bit.Law.and.idempotence.
 
 Example coding_machine_all_delivers_bit_or_idempotence
@@ -27,7 +28,7 @@ Example coding_machine_all_delivers_bit_or_idempotence
   := Bit.Law.or.idempotence.
 
 Example coding_machine_all_delivers_bit_words
-  : (\bnot 1 \bor 0 \band 1)%bit = 0%bit
+  : (\bnot 1 \bor 0 \and 1)%bit = 0%bit
     /\ (1 \bnand 1)%bit = 0%bit /\ (0 \bnor 0)%bit = 1%bit /\ (1 \bxnor 0)%bit = 0%bit
     /\ (1 \bimplies 0)%bit = 0%bit /\ (1 \bnimplies 0)%bit = 1%bit
     /\ (0 \bimplies 1 \bimplies 0)%bit = 1%bit
@@ -37,7 +38,7 @@ Example coding_machine_all_delivers_bit_words
 
 Fail Example coding_machine_all_refuses_bit_words_on_bools
   : Bit
-  := true \band false.
+  := true \and false.
 
 Example coding_machine_all_delivers_bit_not_by_itself
   : (\bnot) = Bit.bnot /\ (fun (f : Bit -> Bit) . f 1%bit) (\bnot) = 0%bit
@@ -68,7 +69,7 @@ Example coding_machine_all_delivers_byte
   := Byte.Zero.
 
 Example coding_machine_all_delivers_byte_notation
-  : forall (x : Byte) (y : Byte), (x && y)%byte = (y && x)%byte
+  : forall (x : Byte) (y : Byte), (x \and y)%byte = (y \and x)%byte
   := Byte.Law.and.commutativity.
 
 Example coding_machine_all_binds_byte_scope
@@ -76,7 +77,7 @@ Example coding_machine_all_binds_byte_scope
   := Byte.Law.not.involution.
 
 Example coding_machine_all_delivers_byte_and_idempotence
-  : forall (x : Byte), (x && x)%byte = x
+  : forall (x : Byte), (x \and x)%byte = x
   := Byte.Law.and.idempotence.
 
 Example coding_machine_all_delivers_byte_or_idempotence
@@ -91,7 +92,7 @@ Example coding_machine_all_computes_byte_gates
       \conj Identity.reflexivity _ \conj Identity.reflexivity _.
 
 Example coding_machine_all_delivers_word_nand
-  : forall (x : Word.W16) (y : Word.W16), Word.W16.nand x y = (~. (x && y))%w16
+  : forall (x : Word.W16) (y : Word.W16), Word.W16.nand x y = (~. (x \and y))%w16
   := Word.W16.Law.nand.specification.
 
 Example coding_machine_all_delivers_byte_rotation_inverse
@@ -1704,7 +1705,7 @@ Example coding_machine_all_delivers_w16
   := Word.W16.Zero.
 
 Example coding_machine_all_delivers_w16_notation
-  : forall (x : Word.W16) (y : Word.W16), (x && y)%w16 = (y && x)%w16
+  : forall (x : Word.W16) (y : Word.W16), (x \and y)%w16 = (y \and x)%w16
   := Word.W16.Law.and.commutativity.
 
 Example coding_machine_all_binds_w16_scope
@@ -1720,7 +1721,7 @@ Example coding_machine_all_reads_w16_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w16_and
-  : (0x00FF && 0x0F0F)%w16 = 0x000F%w16
+  : (0x00FF \and 0x0F0F)%w16 = 0x000F%w16
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w16_shift_left
@@ -1753,7 +1754,7 @@ Example coding_machine_all_delivers_w16_bytes_injectivity
 
 Example coding_machine_all_delivers_w16_conversion_bytes_and
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
-      Word.W16.convert.into.bytes e (x && y)%w16
+      Word.W16.convert.into.bytes e (x \and y)%w16
       = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
   := Word.W16.Law.conversion.bytes.and.
 
@@ -1773,7 +1774,7 @@ Example coding_machine_all_delivers_w128_xor_inverse
   := Word.W128.Law.xor.inverse.
 
 Example coding_machine_all_delivers_w128_and_idempotence
-  : forall (x : Word.W128), (x && x)%w128 = x
+  : forall (x : Word.W128), (x \and x)%w128 = x
   := Word.W128.Law.and.idempotence.
 
 Example coding_machine_all_delivers_w128_or_idempotence
@@ -2148,7 +2149,7 @@ Example coding_machine_all_reads_w32_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w32_and
-  : (0x0000FFFF && 0x0F0F0F0F)%w32 = 0x00000F0F%w32
+  : (0x0000FFFF \and 0x0F0F0F0F)%w32 = 0x00000F0F%w32
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w32_shift_left
@@ -3538,3 +3539,16 @@ Example coding_machine_all_delivers_f64_comparison_numeric_infinity_negative
       -> x = F64.infinity.negative
         \/ F64.numeric.compare F64.infinity.negative x = Some Comparison.Less
   := F64.Law.comparison.numeric.infinity.negative.
+
+Example coding_machine_all_computes_byte_and
+  : (0xF0 \and 0x3C)%byte = 0x30%byte
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w64_and
+  : (0x00000000FFFFFFFF \and 0x0F0F0F0F0F0F0F0F)%w64 = 0x000000000F0F0F0F%w64
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w128_and
+  : (0x0000000000000000FFFFFFFFFFFFFFFF \and 0x0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F)%w128
+    = 0x00000000000000000F0F0F0F0F0F0F0F%w128
+  := Identity.reflexivity _.

@@ -6,6 +6,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Typeclass.And.
 
 (* The bridge from a computed answer to a statement. [Assert true] is
  * [\Verum] and [Assert false] is [\Falsum] by reduction, so case analysis on

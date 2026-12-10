@@ -7,6 +7,7 @@ From Principia Require Import Algebra.Semi.Field.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 
 (* Whether a value of a semiring differs from [zero], and the two values that
