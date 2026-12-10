@@ -4,6 +4,10 @@
 
 (* The countdown iterator below proves its own [wf], which no collection needs. *)
 From Principia Require Import Algebra.Absorptive.
+From Principia Require Import Algebra.Annihilative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
@@ -4989,3 +4993,163 @@ Example types_collection_all_delivers_graph_directed_equivalence_reflection
   : forall (g1 : Graph.Directed Nat0) (g2 : Graph.Directed Nat0),
       Graph.Directed.test.equivalent g1 g2 = true <-> Graph.Directed.Equivalent g1 g2
   := Graph.Directed.Law.equivalence.reflection.
+
+(* Map.Ordered: each guard computes one side and compares it with a literal. *)
+
+Example types_collection_all_delivers_map_ordered
+  : Map.Ordered Nat0 Nat0
+  := Map.Ordered.empty.
+
+(* The keys come in any order and a second value at a key replaces the first. *)
+Example types_collection_all_computes_map_ordered_convert_into_list
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.insert (2%n0 \product 20%n0)
+        (Map.Ordered.insert (3%n0 \product 30%n0)
+          (Map.Ordered.insert (1%n0 \product 10%n0)
+            (Map.Ordered.insert (2%n0 \product 99%n0) Map.Ordered.empty))))
+    = ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_ordered_find
+  : Map.Ordered.find 2%n0
+      (Map.Ordered.convert.from.list
+        ((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+    = Some 20%n0
+    /\ Map.Ordered.find 4%n0
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* Of two pairs with one key the later stands. *)
+Example types_collection_all_computes_map_ordered_convert_from_list
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.convert.from.list
+        ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
+    = ((1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_ordered_remove
+  : Map.Ordered.keys
+      (Map.Ordered.remove 2%n0
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
+    = (1%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_ordered_union_intersection
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.union Nat0.add
+        (Map.Ordered.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+        (Map.Ordered.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list))
+    = ((1%n0 \product 1%n0) :: (2%n0 \product 7%n0) :: (3%n0 \product 3%n0) :: [])%list
+    /\ Map.Ordered.convert.into.list
+        (Map.Ordered.intersection Nat0.add
+          (Map.Ordered.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+          (Map.Ordered.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list))
+        = ((2%n0 \product 7%n0) :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_ordered_floor_ceiling
+  : Map.Ordered.floor 4%n0
+      (Map.Ordered.convert.from.list
+        ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+    = Some (3%n0 \product 30%n0)
+    /\ Map.Ordered.ceiling 4%n0
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+        = Some (5%n0 \product 50%n0)
+    /\ Map.Ordered.floor 0%n0
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+        = None
+    /\ Map.Ordered.minimum
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        = Some (1%n0 \product 10%n0)
+    /\ Map.Ordered.maximum
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        = Some (5%n0 \product 50%n0)
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_ordered_map_filter_size
+  : Map.Ordered.values
+      (Map.Ordered.map Nat0.increment
+        (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+    = (11%n0 :: 21%n0 :: [])%list
+    /\ Map.Ordered.keys
+        (Map.Ordered.filter (fun (k : Nat0) (v : Nat0) . (k \less_than 2%n0))
+          (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+        = (1%n0 :: [])%list
+    /\ \cardinality
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 30%n0) :: [])%list)
+        = 2%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* [==] is [=]: one mapping gives one tree, whatever order its keys came in. *)
+Example types_collection_all_computes_map_ordered_equality_and_order
+  : (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+      == Map.Ordered.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+    = true
+    /\ (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: [])%list
+        \less_than Map.Ordered.convert.from.list ((1%n0 \product 20%n0) :: [])%list)
+        = true
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_ordered_comparable
+  : Comparable (Map.Ordered Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_setoid_decidable
+  : Setoid.Decidable (@Identity (Map.Ordered Nat0 Nat0))
+  := _.
+
+Example types_collection_all_delivers_map_ordered_hash
+  : Hash (Map.Ordered Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_sized
+  : Sized (Map.Ordered Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_container
+  : Container (Map.Ordered Nat0 Nat0) Nat0
+  := _.
+
+Example types_collection_all_delivers_map_ordered_iterable
+  : Iterable (Map.Ordered Nat0 Nat0) (Nat0 \Product Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_included_partial_order
+  : Order.Partial (@Map.Ordered.Included Nat0 _ _ _ Nat0 _ _ _)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_ordered
+  : Ordered (@Map.Ordered.LessThan Nat0 _ _ _ Nat0 _ _ _)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_algebra
+  : Monoid.Abelian (@Map.Ordered.union Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
+    /\ Semi.Group (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
+    /\ Commutative (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
+    /\ Annihilative (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
+  := _ \conj _ \conj _ \conj _.
+
+Example types_collection_all_delivers_map_ordered_extensionality
+  : forall (m1 : Map.Ordered Nat0 Nat0) (m2 : Map.Ordered Nat0 Nat0),
+      (forall (k : Nat0), Map.Ordered.find k m1 = Map.Ordered.find k m2) -> m1 = m2
+  := Map.Ordered.Law.extensionality.
+
+Example types_collection_all_delivers_map_ordered_union_retrieval
+  : forall (k : Nat0) (m1 : Map.Ordered Nat0 Nat0) (m2 : Map.Ordered Nat0 Nat0),
+      Map.Ordered.find k (Map.Ordered.union Nat0.add m1 m2)
+      = Option.adjoin Nat0.add (Map.Ordered.find k m1) (Map.Ordered.find k m2)
+  := Map.Ordered.Law.union.retrieval Nat0.add.
+
+(* A map whose values have no order is no [Map.Ordered]. *)
+Fail Example types_collection_all_refuses_map_ordered_function_values
+  : Map.Ordered Nat0 (Nat0 -> Nat0)
+  := Map.Ordered.empty.
