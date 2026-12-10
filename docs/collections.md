@@ -31,11 +31,11 @@ Compute Menge.Ordered.convert.into.list (s ++ { 5, 4 }).     (* 1 :: 2 :: 3 :: 4
 Compute Menge.Ordered.test.member 3 s.                       (* true *)
 Compute Menge.Ordered.floor 4 s.                             (* Some 3 *)
 
-Definition m : Map.Sorted Nat0 Bool :=
-  Map.Sorted.insert 2 false (Map.Sorted.insert 1 true Map.Sorted.empty).
-Compute Map.Sorted.find 2 m.                                 (* Some false *)
-Compute Map.Sorted.find 4 m.                                 (* None *)
-Compute Map.Sorted.floor 4 m.                                (* Some (2 \product false) *)
+Definition m : Map.Avl Nat0 Bool :=
+  Map.Avl.insert 2 false (Map.Avl.insert 1 true Map.Avl.empty).
+Compute Map.Avl.find 2 m.                                 (* Some false *)
+Compute Map.Avl.find 4 m.                                 (* None *)
+Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
 
 Definition b := Multiset.Sorted.convert.from.list (1 :: 2 :: 1 :: []).
 Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, two *)
@@ -98,7 +98,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 - **The operations.** `Tree.Avl.insert` and `Tree.Avl.remove` rebalance by rotations on the way back up, and `Tree.Avl.test.member` follows one path. Each operation keeps each rule.
 - **Lookups by position.** `Tree.Avl.minimum` and `Tree.Avl.maximum` answer the first and the last element. `Tree.Avl.floor key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
 - **Joining and splitting.** `Tree.Avl.link l a r` builds one tree from the elements of `l`, then `a`, then the elements of `r`, whatever the heights of `l` and `r`: it walks down one side of the higher tree only. `Tree.Avl.split key k t` answers three parts: the elements whose key is below `k`, the element whose key is `k` if there is one, and the elements whose key is above `k`. It walks down the one path that comparing with `k` picks and joins the pieces with `link`.
-- **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Tree.Canonical` and `Map.Sorted` carry the proof with the tree.
+- **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Tree.Canonical` and `Map.Avl` carry the proof with the tree.
 
 ---
 
@@ -143,31 +143,18 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 ---
 
-## Map.Sorted
+## Maps
 
 - **The problem.** A table gives a value for a key: the age of a person, the successors of a vertex. A list of pairs can hold a key twice and is searched from its head.
-- **The type.** `Map.Sorted K V` holds an AVL tree of pairs, each a key and its value, together with the proof that the tree of the keys is valid: no key occurs twice.
-- **The operations.** `Map.Sorted.insert k v m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Sorted.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Sorted.remove`, `Map.Sorted.keys`, `Map.Sorted.map`, `Map.Sorted.filter`, etc., stand in the same file.
-- **Lookups by position.** `Map.Sorted.floor k m` is the pair whose key is the greatest at or below `k`, and `Map.Sorted.ceiling k m` the pair whose key is the least at or above `k`. `Map.Sorted.minimum m` and `Map.Sorted.maximum m` are the pairs at the two ends. Each answers `None` where no key fits.
-- **Union.** `Map.Sorted.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value.
-- **Restriction.** `Map.Sorted.restrict i m` holds the pairs whose key lies in the `Interval` `i`: with `i` the interval `Interval.introduction (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open +inf)`, it keeps the pairs from the key `2` up. It splits the tree at each finite end of `i`.
-- **What it does not say.** That two maps with the same pairs are equal, for the reason that holds of sets. `Map.Sorted.Equivalent m1 m2` states `forall k, find k m1 = find k m2`.
-
----
-
-## Map.Sorted.Annotated
-
-- **The problem.** A map whose values are numbers is often read as a function on every key: how many times a word occurs, with zero for a word that never does. The map holds only the keys that matter, and the reading has to say what the others are.
-- **The reading.** `Map.Sorted.Annotated` adds no type. It reads a `Map.Sorted K A` whose values lie in a semiring: the value at a key is its annotation, and a key the map does not hold is annotated with `zero`. `Map.Sorted.Annotated.annotation zero k m` reads one key.
-- **The operations.** `Map.Sorted.Annotated.add` adds two maps key by key, and `Map.Sorted.Annotated.sum` adds the annotations of one. The operations of the semiring are arguments, written `plus`, `zero`, `times` and `one`.
-- **What it does not say.** That two maps that read the same are equal: one may hold a key at `zero` that the other leaves out. `Map.Sorted.Annotated.Coincident` states that they read the same, and `Map.Sorted.Annotated.normalize` drops the keys at `zero`.
+- **The maps.** `Map.Avl K V` holds the pairs in an AVL tree, with no key twice, and `Map.Avl.Annotated` reads a map whose values lie in a semiring as a function on every key.
+- **Where they are explained.** [Maps](types/collection/map.md) describes each map, what its operations cost and what its `==` means, and sets them side by side in one table.
 
 ---
 
 ## Multiset.Sorted
 
 - **The problem.** A set forgets how often an element occurs, and a list remembers an order nobody asked for. Counting needs the first without the second.
-- **The type.** A multiset holds each element some number of times. `Multiset.Sorted K` is a `Map.Sorted K Nat0.Fast` read as annotated: the value at an element is its count.
+- **The type.** A multiset holds each element some number of times. `Multiset.Sorted K` is a `Map.Avl K Nat0.Fast` read as annotated: the value at an element is its count.
 - **The operations.** `Multiset.Sorted.count a x` is how many times `a` occurs, `0` for an element the multiset does not hold. `Multiset.Sorted.insert` adds one occurrence and `Multiset.Sorted.remove` takes one away. Every operation is stated by what it does to the counts.
 - **What it does not say.** That its join is its union. `Multiset.Sorted.union` adds the counts, and `Multiset.Sorted.supremum` takes the greater one: see [Lattice](lattice.md).
 
@@ -176,7 +163,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 ## Graph.Directed
 
 - **The problem.** Things that depend on each other, tasks, modules, places joined by roads, are vertices with edges between them, and the questions asked are about paths: what is reached from here, in which order to go, how far it is.
-- **The type.** `Graph.Directed K` holds a `Map.Sorted` from each vertex to the `Menge.Ordered` of its successors. An edge from `u` to `v` is not one from `v` to `u`.
+- **The type.** `Graph.Directed K` holds a `Map.Avl` from each vertex to the `Menge.Ordered` of its successors. An edge from `u` to `v` is not one from `v` to `u`.
 - **The operations.** `Graph.Directed.insert.vertex` and `Graph.Directed.insert.edge` build a graph, and `Graph.Directed.convert.from.list` builds one from a list of edges. `Graph.Directed.Reachable u v g` states that `v` is reached from `u`. `Graph.Directed.sort.topological g` orders the vertices so that every edge goes forward, and answers `None` where there is a cycle. `Graph.Directed.path.shortest u v g` answers the vertices of a shortest path. `Graph.Directed.distances`, `Graph.Directed.path.longest`, etc., stand in the same file.
 - **What it does not say.** That two graphs with the same vertices and edges are equal, for the reason that holds of maps: `Graph.Directed.Equivalent` states it. Nor anything of weights on the edges.
 

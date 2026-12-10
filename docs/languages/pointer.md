@@ -29,7 +29,7 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 
 ## The heap
 
-`Memory.Heap` is `Map.Sorted Integer Integer`: finitely many cells, each an address that holds an integer.
+`Memory.Heap` is `Map.Avl Integer Integer`: finitely many cells, each an address that holds an integer.
 
 | Name | What it is |
 |:---|:---|
@@ -39,12 +39,12 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 | `Memory.Heap.union h1 h2` | The cells of both heaps. |
 
 - **A heap is finite**, as a computer's memory is. A finite heap always has a free address, so an allocation always finds one.
-- **Two heaps with the same cells can be two values**, since the tree inside a `Map.Sorted` can have more than one shape. The assertions compare heaps by `Map.Sorted.Equivalent`, the same value at every address, never by `=`.
+- **Two heaps with the same cells can be two values**, since the tree inside a `Map.Avl` can have more than one shape. The assertions compare heaps by `Map.Avl.Equivalent`, the same value at every address, never by `=`.
 
 ```
 From Principia Require Import Language.All.
 
-Compute Map.Sorted.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus).
+Compute Map.Avl.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus).
 (* Some 8 *)
 ```
 
@@ -144,7 +144,7 @@ Example fault
 Example cell
   : (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
       (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z [7%z]%list_plus)
-  := Map.Sorted.Law.equivalence.reflexivity _.
+  := Map.Avl.Law.equivalence.reflexivity _.
 ```
 
 ## Separation logic
@@ -246,4 +246,4 @@ The loop keeps two lists apart: the list at `i`, not yet reversed, and the list 
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*
