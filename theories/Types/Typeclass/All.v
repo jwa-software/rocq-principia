@@ -29,6 +29,7 @@ From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
 From Principia Require Export Types.Number.Nat0.Fast.
 
+From Principia Require Export Types.Typeclass.And.
 From Principia Require Export Types.Typeclass.Bifunctor.
 From Principia Require Export Types.Typeclass.Comparable.
 From Principia Require Export Types.Typeclass.Container.

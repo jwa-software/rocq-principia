@@ -12,6 +12,7 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
+From Principia Require Import Types.Typeclass.And.
 
 Local Unset Elimination Schemes.
 
@@ -33,7 +34,7 @@ Definition not := fun (b : Bool) .
   | false => true
   end.
 
-(* (\and) *)
+(* Bool.and *)
 (* [Bool -> Bool -> Bool] *)
 Definition and := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -41,7 +42,11 @@ Definition and := fun (b1 : Bool) (b2 : Bool) .
   | false => false
   end.
 
-(* (\or) *)
+Instance Bool_and
+  : And Bool :=
+  {| And.and := and |}.
+
+(* Bool.or *)
 (* [Bool -> Bool -> Bool] *)
 Definition or := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -49,7 +54,7 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
   | false => b2
   end.
 
-(* (\xor) *)
+(* Bool.xor *)
 (* [Bool -> Bool -> Bool] *)
 Definition xor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -58,7 +63,7 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] unless both are [true]. *)
-(* (\nand) *)
+(* Bool.nand *)
 (* [Bool -> Bool -> Bool] *)
 Definition nand := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -67,7 +72,7 @@ Definition nand := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] when both are [false]. *)
-(* (\nor) *)
+(* Bool.nor *)
 (* [Bool -> Bool -> Bool] *)
 Definition nor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -76,7 +81,7 @@ Definition nor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] when the two are the same. *)
-(* (\xnor) *)
+(* Bool.xnor *)
 (* [Bool -> Bool -> Bool] *)
 Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -85,7 +90,7 @@ Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [false] only when [b1] is [true] and [b2] is [false]. *)
-(* (\implies) *)
+(* Bool.implies *)
 (* [Bool -> Bool -> Bool] *)
 Definition implies := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -94,7 +99,7 @@ Definition implies := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] only when [b1] is [true] and [b2] is [false]. *)
-(* (\nimplies) *)
+(* Bool.nimplies *)
 (* [Bool -> Bool -> Bool] *)
 Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -104,20 +109,18 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
 
 (* The operations written as words, in the global scope; [Bool] has no symbols.
  * Each takes only [Bool]s and binds as the symbol of the same operation does
- * on the other types: [\not] as [!], [\and] and [\nand] as [&&], [\xor] and
- * [\xnor] as [^^], [\or] and [\nor] as [||]; [\nimplies] and [\implies] stand
- * below [\or], as [-/>] and [->] stand below [\/]. Outside this file the
- * operations are written only so.
+ * on the other types: [\not] as [!], [\nand] as [&&], [\xor] and [\xnor] as
+ * [^^], [\or] and [\nor] as [||]; [\nimplies] and [\implies] stand below
+ * [\or], as [-/>] and [->] stand below [\/]. Outside this file the
+ * operations are written only so; [\and] is the class [And]'s.
  *)
 
-(* An operation by itself, as a function: [(\not)] is [not], [(\and)] is
- * [and]. Each is declared before its own form, so that [and a b] prints as
- * [a \and b] and a lone [and] as [(\and)]; declared after, [( \not] would be
+(* An operation by itself, as a function: [(\not)] is [not], [(\or)] is
+ * [or]. Each is declared before its own form, so that [or a b] prints as
+ * [a \or b] and a lone [or] as [(\or)]; declared after, [( \not] would be
  * read as the start of [\not b].
  *)
 Notation "( \not )" := not
-  : principia_type_scope.
-Notation "( \and )" := and
   : principia_type_scope.
 Notation "( \or )" := or
   : principia_type_scope.
@@ -135,8 +138,6 @@ Notation "( \nimplies )" := nimplies
   : principia_type_scope.
 
 Notation "\not b" := (not b)
-  : principia_type_scope.
-Notation "b1 \and b2" := (and b1 b2)
   : principia_type_scope.
 Notation "b1 \or b2" := (or b1 b2)
   : principia_type_scope.
@@ -350,7 +351,7 @@ Theorem specification
   : \forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true \Biconditional b1 = true \Conjunction b2 = true.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl in |- *.
+  match &b1 with | | end; match &b2 with | | end; simpl (_ \and _) in |- *.
   - divide et impera.
     + intro e.
       ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
@@ -766,6 +767,8 @@ Abbreviation Bool  := Bool.T.
 Abbreviation true  := Bool.true.
 Abbreviation false := Bool.false.
 
+Existing Instance Bool.Bool_and.
+
 Export (notations) Bool.
 
 Instance Bool_and_monoid
@@ -787,7 +790,7 @@ Instance Bool_xor_monoid
    ; Monoid.identity       := Bool.Law.xor.identity |}.
 
 Instance Bool_and_commutative
-  : Commutative (\and) :=
+  : Commutative (A := Bool) (\and) :=
   {| Commutative.commutativity := Bool.Law.and.commutativity |}.
 
 Instance Bool_or_commutative
@@ -799,7 +802,7 @@ Instance Bool_xor_commutative
   {| Commutative.commutativity := Bool.Law.xor.commutativity |}.
 
 Instance Bool_and_idempotent
-  : Idempotent (\and) :=
+  : Idempotent (A := Bool) (\and) :=
   {| Idempotent.idempotence := Bool.Law.and.idempotence |}.
 
 Instance Bool_or_idempotent
