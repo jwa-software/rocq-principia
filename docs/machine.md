@@ -40,8 +40,8 @@ Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
 ## Bits, bytes and words
 
 - **A bit is a datum, not a truth value.** `Bit` and `Bool` are two types, crossed by `Bit.convert.from.bool` and `Bit.convert.into.bool`.
-- **A bit is written with words**, as `Bool` is: `\bnot`, `\band`, `\bor`, `\bxor`, `\bnand`, `\bnor`, `\bxnor`, `\bimplies` and `\bnimplies` stand for `Bit.bnot`, `Bit.band` and the rest, in every file, and `(\band)` is `Bit.band` by itself, as `(\bnot)` is `Bit.bnot`. The `b` keeps them apart from the words of `Bool`. Their laws are under the gate names, `Bit.Law.AND.commutativity`.
-- **Bytes and words are written with symbols**, in their own scopes: `~.` for `not`, and `&&`, `||` and `^^` for `and`, `or` and `xor`, as for a collection of bits; `~.` keeps its dot, since `~` is the negation of propositions. They group as in C. `nand`, `nor`, `xnor`, `implies` and `nimplies` are functions, `Byte.nand` and `Word.W16.nand`, with no symbol. The laws are under the gate names, `Byte.Law.AND.commutativity`, `Word.W16.Law.NAND.specification`.
+- **A bit is written with words**, as `Bool` is: `\bnot`, `\band`, `\bor`, `\bxor`, `\bnand`, `\bnor`, `\bxnor`, `\bimplies` and `\bnimplies` stand for `Bit.bnot`, `Bit.band` and the rest, in every file, and `(\band)` is `Bit.band` by itself, as `(\bnot)` is `Bit.bnot`. The `b` keeps them apart from the words of `Bool`. Their laws are under the gate names, `Bit.Law.and.commutativity`.
+- **Bytes and words are written with symbols**, in their own scopes: `~.` for `not`, and `&&`, `||` and `^^` for `and`, `or` and `xor`, as for a collection of bits; `~.` keeps its dot, since `~` is the negation of propositions. They group as in C. `nand`, `nor`, `xnor`, `implies` and `nimplies` are functions, `Byte.nand` and `Word.W16.nand`, with no symbol. The laws are under the gate names, `Byte.Law.and.commutativity`, `Word.W16.Law.nand.specification`.
 - **A word is its bytes, the most significant first**: `0x1234%w16` is `Word.W16.introduction 0x12 0x34`. A decimal literal is refused, since a word is bits and not a number. `Word.W8` is the word of one byte: its values are those of `Byte`.
 - **A shift moves the bits and fills with zeros**: `Word.W16.shift.left` and `Word.W16.shift.right`. `Word.W16.shift.right.signed` fills with copies of the highest bit, which `Word.W16.bit.highest` gives.
 - **A word can be read as a number.** `Word.W16.convert.into.nat0.fast` reads the bits in base two and `Word.W16.convert.from.nat0.fast` writes the lowest bits of a number. The laws under `Word.W16.conversion.nat0.fast` state the shifts against that number.
@@ -80,4 +80,4 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*
