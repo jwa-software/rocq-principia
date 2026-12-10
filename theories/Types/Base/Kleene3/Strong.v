@@ -12,6 +12,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Base.Kleene3.Logic.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 

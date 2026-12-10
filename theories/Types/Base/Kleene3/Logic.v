@@ -6,6 +6,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
 
 Module Kleene3. (* Kleene3 *)

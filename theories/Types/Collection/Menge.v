@@ -10,6 +10,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
