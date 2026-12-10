@@ -7,6 +7,7 @@ From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Symmetric.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Typeclass.Container.
@@ -93,6 +94,15 @@ Definition list
   | Menge.introduction l _ => l
   end.
 
+(* [true] for the set of the one value of [Unit], [false] for the empty set. *)
+(* Menge.convert.into.bool *)
+(* [Menge Unit -> Bool] *)
+Definition bool := fun (s : T Unit) .
+  match s with
+  | Menge.introduction List.Nil _        => false
+  | Menge.introduction (List.Cons _ _) _ => true
+  end.
+
 End into. (* Menge.convert.into *)
 
 Module from. (* Menge.convert.from *)
@@ -103,6 +113,15 @@ Module from. (* Menge.convert.from *)
 Definition list
   := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) .
   List.fold.left (fun (s : T A) (a : A) . insert a s) empty l.
+
+(* The set of the one value of [Unit] for [true], the empty set for [false]. *)
+(* Menge.convert.from.bool *)
+(* [Bool -> Menge Unit] *)
+Definition bool := fun (b : Bool) .
+  match b return T Unit with
+  | true  => insert Unit.introduction empty
+  | false => empty
+  end.
 
 End from. (* Menge.convert.from *)
 
@@ -777,6 +796,106 @@ Proof.
 Qed.
 
 End iteration. (* Menge.Law.iteration *)
+
+Module conversion. (* Menge.Law.conversion *)
+
+Module bool. (* Menge.Law.conversion.bool *)
+
+(* A set of [Unit] is the empty set or the set of its one value. *)
+(* Menge.Law.conversion.bool.exhaustion *)
+Local Lemma exhaustion
+  : \forall (s : T Unit), s = empty \Disjunction s = convert.from.bool true.
+Proof.
+  intro s.
+  lemma same
+    : \forall (l : \List[Unit]) (p : Assert (List.test.distinct l))
+        (q : Assert (List.test.distinct l)),
+        Menge.introduction l p = Menge.introduction l q.
+  {
+    intros l p q.
+    leibniz (Assert.Law.uniqueness _ &p &q) in |- *.
+    quod idem est.
+  }
+  match &s : Menge with | introduction l p end.
+  match &l : List with | Nil | Cons u l' end.
+  - ipso ((same _ &p _) \disj _).
+  - match &u : Unit with | introduction end.
+    match &l' : List with | Nil | Cons u' l'' end.
+    + ipso (_ \disj (same _ &p _)).
+    + simpl in &p.
+      ex &p quodlibet.
+Qed.
+
+(* Menge.Law.conversion.bool.retraction *)
+Theorem retraction : \forall (b : Bool), convert.into.bool (convert.from.bool b) = b.
+Proof.
+  intro b.
+  match &b with | true | false end; quod idem est.
+Qed.
+
+(* Menge.Law.conversion.bool.section *)
+Theorem section : \forall (s : T Unit), convert.from.bool (convert.into.bool s) = s.
+Proof.
+  intro s.
+  match (exhaustion &s) with | e | e end; leibniz &e in |- *; quod idem est.
+Qed.
+
+(* Menge.Law.conversion.bool.emptiness *)
+Theorem emptiness : convert.into.bool (empty : T Unit) = false.
+Proof.
+  quod idem est.
+Qed.
+
+(* Menge.Law.conversion.bool.union *)
+Theorem union
+  : \forall (s : T Unit) (t : T Unit),
+      convert.into.bool (Menge.union s t) = (convert.into.bool s) \or (convert.into.bool t).
+Proof.
+  intros s t.
+  match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
+    leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+Qed.
+
+(* Menge.Law.conversion.bool.intersection *)
+Theorem intersection
+  : \forall (s : T Unit) (t : T Unit),
+      convert.into.bool (Menge.intersection s t) = (convert.into.bool s) \and (convert.into.bool t).
+Proof.
+  intros s t.
+  match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
+    leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+Qed.
+
+(* Menge.Law.conversion.bool.difference *)
+Theorem difference
+  : \forall (s : T Unit) (t : T Unit),
+      convert.into.bool (Menge.difference s t)
+        = (convert.into.bool s) \nimplies (convert.into.bool t).
+Proof.
+  intros s t.
+  match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
+    leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+Qed.
+
+(* Menge.Law.conversion.bool.inclusion *)
+Theorem inclusion
+  : \forall (s : T Unit) (t : T Unit),
+      Included s t \Biconditional ((convert.into.bool s) \implies (convert.into.bool t)) = true.
+Proof.
+  intros s t.
+  lemma computation
+    : test.included &s &t = (convert.into.bool &s) \implies (convert.into.bool &t).
+  {
+    match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
+      leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+  }
+  leibniz <- &computation in |- *.
+  ipso (Biconditional.Law.symmetry (Menge.Law.inclusion.reflection &s &t)).
+Qed.
+
+End bool. (* Menge.Law.conversion.bool *)
+
+End conversion. (* Menge.Law.conversion *)
 
 End Law. (* Menge.Law *)
 

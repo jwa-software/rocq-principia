@@ -11,6 +11,7 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
+From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.All.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
@@ -2231,6 +2232,26 @@ Example types_collection_all_delivers_menge_lattice_order
 Example types_collection_all_delivers_menge_iteration_specification
   : forall (s : Menge Nat0), List.convert.from.iterator (Iterable.seed s) = Menge.convert.into.list s
   := Menge.Law.iteration.specification.
+
+Example types_collection_all_computes_menge_convert_bool
+  : Menge.convert.into.bool { Unit.introduction }%menge = true
+    /\ Menge.convert.into.bool (Menge.empty : Menge Unit) = false
+    /\ Menge.convert.into.list (Menge.convert.from.bool true) = (Unit.introduction :: [])%list
+    /\ Menge.convert.into.list (Menge.convert.from.bool false) = []%list
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _.
+
+Example types_collection_all_delivers_menge_conversion_bool
+  : (forall (b : Bool), Menge.convert.into.bool (Menge.convert.from.bool b) = b)
+    /\ (forall (s : Menge Unit), Menge.convert.from.bool (Menge.convert.into.bool s) = s)
+    /\ (forall (s : Menge Unit) (t : Menge Unit),
+          Menge.convert.into.bool (Menge.union s t)
+          = (Menge.convert.into.bool s) \or (Menge.convert.into.bool t))
+    /\ (forall (s : Menge Unit) (t : Menge Unit),
+          Menge.Included s t
+          <-> ((Menge.convert.into.bool s) \implies (Menge.convert.into.bool t)) = true)
+  := Menge.Law.conversion.bool.retraction \conj Menge.Law.conversion.bool.section
+       \conj Menge.Law.conversion.bool.union \conj Menge.Law.conversion.bool.inclusion.
 
 Example types_collection_all_computes_menge_ordered_lookups
   : Menge.Ordered.minimum
