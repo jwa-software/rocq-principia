@@ -54,6 +54,9 @@ Arguments introduction {K} {E} {lt} {O} {V} t p.
 
 Abbreviation Avl := T.
 
+(* A goal shows [Map.Avl K V], which it would otherwise print as [Map.Avl.T K V]. *)
+Notation "'Map.Avl' K V" := (T K V) (only printing, at level 10, K at level 9, V at level 9).
+
 (* The AVL tree that holds a map's pairs. *)
 Module tree. (* Map.Avl.tree *)
 
