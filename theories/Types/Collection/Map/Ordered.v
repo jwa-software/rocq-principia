@@ -58,6 +58,9 @@ Inductive T
 
 Arguments introduction {K} {E} {lt} {O} {V} {EV} {ltV} {OV} t p.
 
+(* A goal shows [Map.Ordered K V], which it would otherwise print as [Map.Ordered.T K V]. *)
+Notation "'Map.Ordered' K V" := (T K V) (only printing, at level 10, K at level 9, V at level 9).
+
 Local Open Scope principia_list_scope.
 
 (* A map read as its pairs in increasing order of their keys. *)

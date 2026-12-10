@@ -37,6 +37,9 @@ Inductive T (A : \Universe) {E : Comparable A} {lt : A -> A -> \Prop} {O : Order
 
 Arguments introduction {A} {E} {lt} {O} t.
 
+(* A goal shows [Menge.Ordered A], which it would otherwise print as [Menge.Ordered.T A]. *)
+Notation "'Menge.Ordered' A" := (T A) (only printing, at level 10, A at level 9).
+
 Bind Scope principia_menge_ordered_scope with Menge.Ordered.T.
 
 Local Open Scope principia_nat0_fast_scope.
