@@ -5,10 +5,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Result
 
-`Result A E` is the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none. It stands in `theories/Types/Former/Result.v`, and `From Principia Require Import Types.All` brings it.
+`Result E A` is the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none. It stands in `theories/Types/Former/Result.v`, and `From Principia Require Import Types.All` brings it.
 
 - **The problem.** An [Option](option.md) says that there is no value, and not why. A reader that refuses a text has to say where it stopped and for what reason, so that the caller can report it or decide what to do.
-- **The type.** `Ok a` holds the value `a`, and `Error e` holds the error `e`. Both are written bare, without `Result.` in front. The type of the value comes first, as in OCaml's `('a, 'e) result`, so that the type extracts to OCaml's own.
+- **The type.** `Ok a` holds the value `a`, and `Error e` holds the error `e`. Both are written bare, without `Result.` in front. The type of the error comes first, so that `Result E` takes the type of the value as `Option` does and is a `Functor` and a `Monad`; it extracts to OCaml's own `result`, whose parameters come the other way round.
 - **A type of its own.** `Coproduct E A` holds the same values, but `Ok` and `Error` say which side is the answer, and `\map` acts on the value alone.
 - **What it does not say.** More than one error. A chain of `\bind` stops at its first error and reports that one only.
 
@@ -19,8 +19,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 ```
 From Principia Require Import Types.All.
 
-Definition good : Result Bool Nat0 := Ok true.
-Definition bad : Result Bool Nat0 := Error 3%n0.
+Definition good : Result Nat0 Bool := Ok true.
+Definition bad : Result Nat0 Bool := Error 3%n0.
 
 Compute \map (\not) good.                            (* Ok false *)
 Compute \map (\not) bad.                             (* Error 3%n0 *)
@@ -60,4 +60,4 @@ The laws of each operation stand in `theories/Types/Former/Result.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*
