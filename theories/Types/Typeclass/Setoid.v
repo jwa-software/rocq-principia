@@ -33,6 +33,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Universe :=
 
 Arguments equal_to : simpl never.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Decidable := T.
 
 (* [true] when [equal_to] finds the values apart. *)

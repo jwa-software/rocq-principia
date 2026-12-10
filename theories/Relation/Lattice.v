@@ -23,6 +23,8 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; supremum
     : \forall (a : A) (b : A) (c : A), le (join a b) c \Biconditional (le a c \Conjunction le b c) }.
 
+#[global] Hint Mode T ! - - - : typeclass_instances.
+
 Abbreviation Lattice := T.
 
 (* The order [le] of the lattice found for [A]. *)

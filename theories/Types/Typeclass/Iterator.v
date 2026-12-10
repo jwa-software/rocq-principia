@@ -23,6 +23,8 @@ Class T (S : \Universe) (A : \Universe) : \Universe :=
   ; wf
     : WF (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s')) }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Iterator := T.
 
 Module fold. (* Iterator.fold *)
@@ -109,7 +111,7 @@ Theorem unfolding
       end.
 Proof.
   intros S A I P base combine s.
-  lemma extensional : Induction.Step.Extensional (fold.step &base &combine).
+  lemma extensional : Induction.Step.Extensional (fold.step (S := &S) &base &combine).
   {
     simpl Induction.Step.Extensional in |- *.
     intros x f g h.

@@ -37,6 +37,8 @@ Class T {A : \Universe} {E : Comparable A} (lt : A -> A -> \Prop) : \Universe :=
 
 Arguments less_than : simpl never.
 
+#[global] Hint Mode T ! - - : typeclass_instances.
+
 Abbreviation Ordered := T.
 
 (* [Comparison.Equal] where [Comparable] finds the values equal; otherwise [less_than]
@@ -1105,27 +1107,27 @@ Context
 
 (* [min] and [max] of every ordered type. *)
 #[export] Instance Ordered_min_idempotent
-  : Idempotent Ordered.min :=
+  : Idempotent (A := A) Ordered.min :=
   {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
 #[export] Instance Ordered_max_idempotent
-  : Idempotent Ordered.max :=
+  : Idempotent (A := A) Ordered.max :=
   {| Idempotent.idempotence := Ordered.Law.maximum.idempotence |}.
 
 #[export] Instance Ordered_min_semigroup
-  : Semi.Group Ordered.min :=
+  : Semi.Group (A := A) Ordered.min :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export] Instance Ordered_max_semigroup
-  : Semi.Group Ordered.max :=
+  : Semi.Group (A := A) Ordered.max :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}.
 
 #[export] Instance Ordered_min_commutative
-  : Commutative Ordered.min :=
+  : Commutative (A := A) Ordered.min :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 #[export] Instance Ordered_max_commutative
-  : Commutative Ordered.max :=
+  : Commutative (A := A) Ordered.max :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 (* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound;
