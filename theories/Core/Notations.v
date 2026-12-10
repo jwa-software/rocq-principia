@@ -331,8 +331,8 @@ Reserved Notation "x ^ y"
   (at level 30, right associativity).
 Reserved Notation "! b"
   (at level 35, right associativity).
-(* The operations of [Bool] written as words, each at the level of its
- * symbol: [\not] as [!], [\and] and [\nand] as [&&], [\xor] and [\xnor] as
+(* The words of the operations of [Bool] and of the class [And], each at the
+ * level of its symbol: [\not] as [!], [\and] and [\nand] as [&&], [\xor] and [\xnor] as
  * [^^], [\or] and [\nor] as [||].
  *)
 Reserved Notation "\not b"
@@ -360,8 +360,6 @@ Reserved Notation "x \implies y"
 (* The operations of [Bit], each at the level of the word of [Bool]. *)
 Reserved Notation "\bnot b"
   (at level 35, right associativity).
-Reserved Notation "x \band y"
-  (at level 40, left associativity).
 Reserved Notation "x \bnand y"
   (at level 40, left associativity).
 Reserved Notation "x \bxor y"

@@ -18,6 +18,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Number.Rational.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -3799,7 +3800,7 @@ Definition add := fun (m : Rounding) (x : T) (y : T) .
   | Representation.Infinity _, _ => x
   | _, Representation.Infinity _ => y
   | Representation.Zero sx, Representation.Zero sy =>
-      convert.from.representation (Representation.Zero (sx \band sy)%bit)
+      convert.from.representation (Representation.Zero (sx \and sy)%bit)
   | Representation.Zero _, Representation.Finite sy my ey _ => round m sy my Nat.Fast.Unity ey
   | Representation.Finite sx mx ex _, Representation.Zero _ => round m sx mx Nat.Fast.Unity ex
   | Representation.Finite sx mx ex _, Representation.Finite sy my ey _ =>

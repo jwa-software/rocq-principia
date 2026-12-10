@@ -20,6 +20,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -96,8 +97,8 @@ Definition and := fun (x : Byte) (y : Byte) .
       match y with
       | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
           Byte.introduction
-            (x7 \band y7) (x6 \band y6) (x5 \band y5) (x4 \band y4)
-            (x3 \band y3) (x2 \band y2) (x1 \band y1) (x0 \band y0)
+            (x7 \and y7) (x6 \and y6) (x5 \and y5) (x4 \and y4)
+            (x3 \and y3) (x2 \and y2) (x1 \and y1) (x0 \and y0)
       end
   end.
 
