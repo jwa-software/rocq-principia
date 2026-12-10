@@ -15,7 +15,8 @@ From Principia Require Export Types.Collection.List.
 From Principia Require Export Types.Collection.List.Fixed.
 From Principia Require Export Types.Collection.List.Heterogeneous.
 From Principia Require Export Types.Collection.List.Plus.
-From Principia Require Export Types.Collection.Map.
+From Principia Require Export Types.Collection.Map.Avl.
+From Principia Require Export Types.Collection.Map.Avl.Annotated.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Former.Result.

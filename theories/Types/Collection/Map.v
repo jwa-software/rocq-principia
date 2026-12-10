@@ -2,5 +2,2310 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From Principia Require Export Types.Collection.Map.Avl.
-From Principia Require Export Types.Collection.Map.Avl.Annotated.
+From Principia Require Import Algebra.Associative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Equivalence.
+From Principia Require Import Relation.Order.
+From Principia Require Import Relation.Reflexive.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Relation.Transitive.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Setoid.
+From Principia Require Import Types.Typeclass.Sized.
+
+Local Unset Elimination Schemes.
+
+Module Map. (* Map *)
+
+(* Two pairs are related when their keys are, whatever their values. *)
+(* Map.keyed *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type},
+ *    Setoid.Decidable (fun p q . R (\pi_1 p) (\pi_1 q))]
+ *)
+Definition keyed
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} .
+  ({| Setoid.Decidable.setoid :=
+        {| Equivalence.reflexivity :=
+             {| Reflexive.reflexivity :=
+                  fun (p : K \Product V) . @Reflexive.reflexivity K R _ (\pi_1 p) |}
+         ; Equivalence.symmetry :=
+             {| Symmetric.symmetry :=
+                  fun (p : K \Product V) (q : K \Product V) (h : R (\pi_1 p) (\pi_1 q)) .
+                    @Symmetric.symmetry K R _ (\pi_1 p) (\pi_1 q) h |}
+         ; Equivalence.transitivity :=
+             {| Transitive.transitivity :=
+                  fun (p : K \Product V) (q : K \Product V) (s : K \Product V)
+                    (h1 : R (\pi_1 p) (\pi_1 q)) (h2 : R (\pi_1 q) (\pi_1 s)) .
+                    @Transitive.transitivity K R _ (\pi_1 p) (\pi_1 q) (\pi_1 s) h1 h2 |} |}
+    ; Setoid.Decidable.equal_to :=
+        fun (p : K \Product V) (q : K \Product V) . (\pi_1 p) == (\pi_1 q)
+    ; Setoid.Decidable.reflection :=
+        fun (p : K \Product V) (q : K \Product V) .
+          Setoid.Decidable.reflection (\pi_1 p) (\pi_1 q) |}
+   : Setoid.Decidable (fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q))).
+
+(* A map with keys in no order, no two of them related by the equivalence that [==] decides.
+ * The values need no class.
+ *)
+(* Map.T *)
+Inductive T (K : Type) {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type) : Type :=
+  | introduction
+      : forall (l : List (K \Product V)),
+          Assert (@List.test.distinct _ _ (@keyed K R D V) l) -> T K V.
+
+Arguments introduction {K} {R} {D} {V} l p.
+
+Abbreviation Map := T.
+
+Local Open Scope principia_list_scope.
+
+(* A map read as its pairs, no two with related keys. *)
+Module list. (* Map.list *)
+
+(* The value of the first pair whose key is related to [k]. *)
+(* Map.list.find *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K -> List (K \Product V) -> Option V]
+ *)
+Fixpoint find {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+  (k : K) (l : List (K \Product V)) : Option V :=
+  match l with
+  | []      => None
+  | q :: l' =>
+      match (k == (\pi_1 q)) with
+      | true  => Some (\pi_2 q)
+      | false => find k l'
+      end
+  end.
+
+(* [l] without the pairs whose key is related to [k]. *)
+(* Map.list.remove *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K -> List (K \Product V) -> List (K \Product V)]
+ *)
+Definition remove
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (l : List (K \Product V)) .
+  List.filter (fun (q : K \Product V) . k =/= (\pi_1 q)) l.
+
+End list. (* Map.list *)
+
+Module Law1. (* Map.Law *)
+
+Module list. (* Map.Law.list *)
+
+Import Map.list.
+
+(* An element of a list that passes [p] makes the list pass [test.any p]. *)
+(* Map.Law.list.anywhere *)
+Local Lemma anywhere
+  : forall {A : Type} (p : A -> Bool) (a : A) (l : List A),
+      a \in l -> p a = true -> List.test.any p l = true.
+Proof.
+  intros A p a l.
+  match &l with | | x l' by IH end per List.induction.
+  - intro c.
+    ex &c quodlibet.
+  - intros c t.
+    simpl in &c |- *.
+    let proof o := Bool.Law.OR.truth.specification (&p &x) (List.test.any &p &l').
+    match &c with | ax | inside end.
+    + leibniz &ax in &t.
+      ipso (modus aequans &o, (&t \disj _)).
+    + ipso (modus aequans &o, (_ \disj (&IH &inside &t))).
+Qed.
+
+Module search. (* Map.Law.list.search *)
+
+(* Keys related to each other find the same value. *)
+(* Map.Law.list.search.respect *)
+Theorem respect
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (l : List (K \Product V)),
+      R j k -> find j l = find k l.
+Proof.
+  intros K R D V j k l jk.
+  match &l with | | q l' by IH end per List.induction.
+  - quod idem est.
+  - simpl in |- *.
+    leibniz (Setoid.Decidable.Law.equality.respect &j &k (\pi_1 &q) &jk) in |- *.
+    match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
+    ipso &IH.
+Qed.
+
+(* A value found at [k] is the value of a pair whose key is related to [k]. *)
+(* Map.Law.list.search.provenance *)
+Theorem provenance
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (l : List (K \Product V)),
+      find k l = Some v -> forsome (k' : K), R k k' /\ ((k' \product v) \in l).
+Proof.
+  intros K R D V k v l.
+  match &l with | | q l' by IH end per List.induction.
+  - intro h.
+    ex &h quodlibet.
+  - simpl in |- *.
+    match (&k == (\pi_1 &q)) with | | end |- c.
+    + intro h.
+      let proof qv := Option.Law.some.injectivity &h.
+      modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
+      exists (\pi_1 &q).
+      lemma here : ((\pi_1 &q) \product &v) = &q.
+      {
+        leibniz <- &qv in |- *.
+        match &q with | introduction a x end.
+        quod idem est.
+      }
+      leibniz &here in |- *.
+      ipso (&kq \conj ((Identity.reflexivity _) \disj _)).
+    + intro h.
+      match (&IH &h) with | introduction k' parts end.
+      match &parts with | r c' end.
+      exists &k'.
+      ipso (&r \conj (_ \disj &c')).
+Qed.
+
+(* When no two keys are related, the key of a pair finds the value of that pair. *)
+(* Map.Law.list.search.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (q : K \Product V) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true
+      -> (q \in l) -> find (\pi_1 q) l = Some (\pi_2 q).
+Proof.
+  intros K R D V q l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros d c.
+    ex &c quodlibet.
+  - intros d c.
+    simpl in &d.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    match &parts with | n d' end.
+    simpl in &c |- *.
+    match &c with | qx | inside end.
+    + leibniz &qx in |- *.
+      leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &x)) in |- *.
+      quod idem est.
+    + match ((\pi_1 &q) == (\pi_1 &x)) with | | end |- e.
+      * leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &q) (\pi_1 &x)) in &e.
+        let proof a
+          : List.test.any
+              (fun (y : &K \Product &V) .
+                @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &x y)
+              &l'
+            = true
+          := anywhere (fun (y : &K \Product &V) . (\pi_1 &x) == (\pi_1 y)) &q &l' &inside &e.
+        leibniz &a in &n.
+        ex &n quodlibet.
+      * ipso (&IH &d' &inside).
+Qed.
+
+End search. (* Map.Law.list.search *)
+
+Module removal. (* Map.Law.list.removal *)
+
+(* Map.Law.list.removal.negation *)
+Local Lemma negation
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (a : K) (b : K),
+      (a =/= b) = \not (a == b).
+Proof.
+  intros K R D a b.
+  quod idem est.
+Qed.
+
+(* Map.Law.list.removal.absence *)
+Theorem absence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (l : List (K \Product V)),
+      find k (remove k l) = None.
+Proof.
+  intros K R D V k l.
+  simpl remove in |- *.
+  match &l with | | q l' by IH end per List.induction.
+  - quod idem est.
+  - simpl in |- *.
+    leibniz (negation &k (\pi_1 &q)) in |- *.
+    match (&k == (\pi_1 &q)) with | | end |- c.
+    + simpl in |- *.
+      ipso &IH.
+    + simpl in |- *.
+      leibniz &c in |- *.
+      ipso &IH.
+Qed.
+
+(* Map.Law.list.removal.independence *)
+Theorem independence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (l : List (K \Product V)),
+      ~ (R j k) -> find j (remove k l) = find j l.
+Proof.
+  intros K R D V j k l jk.
+  simpl remove in |- *.
+  match &l with | | q l' by IH end per List.induction.
+  - quod idem est.
+  - simpl in |- *.
+    leibniz (negation &k (\pi_1 &q)) in |- *.
+    match (&k == (\pi_1 &q)) with | | end |- c.
+    + modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
+      simpl in |- *.
+      match (&j == (\pi_1 &q)) with | | end |- d.
+      * modus aequans (Setoid.Decidable.reflection &j (\pi_1 &q)), &d |- jq.
+        let proof qk := @Symmetric.symmetry &K &R _ &k (\pi_1 &q) &kq.
+        ex (&jk (@Transitive.transitivity &K &R _ &j (\pi_1 &q) &k &jq &qk)) quodlibet.
+      * ipso &IH.
+    + simpl in |- *.
+      match (&j == (\pi_1 &q)) with | | end; try? [quod idem est].
+      ipso &IH.
+Qed.
+
+(* Removing the pairs whose key is related to [k] keeps no two keys related. *)
+(* Map.Law.list.removal.distinctness *)
+Theorem distinctness
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true
+      -> @List.test.distinct _ _ (@keyed K R D V) (remove k l) = true.
+Proof.
+  intros K R D V k l d.
+  ipso (@List.Law.distinct.filtering.distinctness _ _ (@keyed &K &R &D &V) _ &l &d).
+Qed.
+
+(* Putting [p] before the pairs without its key keeps no two keys related. *)
+(* Map.Law.list.removal.insertion *)
+Theorem insertion
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (p : K \Product V) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true
+      -> @List.test.distinct _ _ (@keyed K R D V) (p :: remove (\pi_1 p) l) = true.
+Proof.
+  intros K R D V p l d.
+  lemma none
+    : List.test.any
+        (fun (x : &K \Product &V) . @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &p x)
+        (remove (\pi_1 &p) &l)
+      = false.
+  {
+    match (List.test.any
+             (fun (x : &K \Product &V) . @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &p x)
+             (remove (\pi_1 &p) &l)) with | | end |- a.
+    - lemma respects
+        : forall (x : &K \Product &V) (y : &K \Product &V),
+            &R (\pi_1 x) (\pi_1 y)
+            -> ((\pi_1 &p) =/= (\pi_1 x)) = ((\pi_1 &p) =/= (\pi_1 y)).
+      {
+        intros x y r.
+        simpl Setoid.Decidable.not_equal_to in |- *.
+        leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 x)) in |- *.
+        leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 y)) in |- *.
+        leibniz (Setoid.Decidable.Law.equality.respect (\pi_1 x) (\pi_1 y) (\pi_1 &p) &r) in |- *.
+        quod idem est.
+      }
+      let proof m
+        := @List.Law.distinct.filtering.membership _ _ (@keyed &K &R &D &V)
+            (fun (q : &K \Product &V) . (\pi_1 &p) =/= (\pi_1 q)) &p &l &respects.
+      match (modus aequans &m, &a) with | _ t end.
+      simpl Setoid.Decidable.not_equal_to in &t.
+      leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &p)) in &t.
+      ex &t quodlibet.
+    - quod idem est.
+  }
+  simpl in |- *.
+  leibniz &none in |- *.
+  ipso (distinctness (\pi_1 &p) &l &d).
+Qed.
+
+End removal. (* Map.Law.list.removal *)
+
+Module mapping. (* Map.Law.list.mapping *)
+
+(* Map.Law.list.mapping.any *)
+Local Lemma any
+  : forall {A : Type} {B : Type} (p : B -> Bool) (g : A -> B) (l : List A),
+      List.test.any p (\map g l) = List.test.any (fun (x : A) . p (g x)) l.
+Proof.
+  intros A B p g l.
+  match &l with | | a l' by IH end per List.induction.
+  - quod idem est.
+  - ipso (congru (fun (b : Bool) . (&p (&g &a)) \or b), &IH).
+Qed.
+
+(* A new value for each pair, its key kept, keeps no two keys related. *)
+(* Map.Law.list.mapping.distinctness *)
+Theorem distinctness
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (g : K \Product V -> W) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true
+      -> @List.test.distinct _ _ (@keyed K R D W)
+          (\map (fun (x : K \Product V) . ((\pi_1 x) \product (g x))) l)
+         = true.
+Proof.
+  intros K R D V W g l.
+  match &l with | | a l' by IH end per List.induction.
+  - intro d.
+    quod idem est.
+  - intro d.
+    simpl in &d.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    match &parts with | n d' end.
+    let proof e
+      := any
+          (fun (y : &K \Product &W) .
+            @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &W)
+              ((\pi_1 &a) \product (&g &a)) y)
+          (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x)))
+          &l'.
+    lemma n'
+      : \not
+          (List.test.any
+            (fun (y : &K \Product &W) .
+              @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &W)
+                ((\pi_1 &a) \product (&g &a)) y)
+            (\map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l'))
+        = true.
+    {
+      leibniz &e in |- *.
+      ipso &n.
+    }
+    ipso (modus aequans (Bool.Law.AND.truth.specification _ _), (&n' \conj (&IH &d'))).
+Qed.
+
+End mapping. (* Map.Law.list.mapping *)
+
+End list. (* Map.Law.list *)
+
+End Law1. (* Map.Law *)
+
+(* The map with no pair. *)
+(* Map.empty *)
+(* [forall {K : Type} {R : K -> K -> Prop}, Setoid.Decidable R -> forall {V : Type}, Map K V] *)
+Definition empty
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} .
+  @Map.introduction K R D V [] I.
+
+(* The value at the key of [m] related to [k], or [None] for a key the map does not hold. *)
+(* Map.find *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Option V]
+ *)
+Definition find
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V) .
+  match m with
+  | Map.introduction l _ => Map.list.find k l
+  end.
+
+(* [m] with the pair [p] in place of any pair whose key is related to that of [p]. *)
+(* Map.insert *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K \Product V -> Map K V -> Map K V]
+ *)
+Definition insert
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (p : K \Product V) (m : T K V) .
+  match m with
+  | Map.introduction l d =>
+      Map.introduction (p :: Map.list.remove (\pi_1 p) l)
+        (Biconditional.Law.backward.elimination
+          (Assert.Law.specification _)
+          (Law1.list.removal.insertion p l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
+  end.
+
+(* [m] without the pair at a key related to [k]. *)
+(* Map.remove *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Map K V]
+ *)
+Definition remove
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V) .
+  match m with
+  | Map.introduction l d =>
+      Map.introduction (Map.list.remove k l)
+        (Biconditional.Law.backward.elimination
+          (Assert.Law.specification _)
+          (Law1.list.removal.distinctness k l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
+  end.
+
+(* [m] with the pair [p] when [m] holds no key related to that of [p], else [m] as it is. *)
+(* Map.extend *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K \Product V -> Map K V -> Map K V]
+ *)
+Definition extend
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (p : K \Product V) (m : T K V) .
+  match find (\pi_1 p) m with
+  | None   => insert p m
+  | Some _ => m
+  end.
+
+Module convert. (* Map.convert *)
+
+Module into. (* Map.convert.into *)
+
+(* The pairs of [m]. *)
+(* Map.convert.into.list *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Map K V -> List (K \Product V)]
+ *)
+Definition list
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  match m with
+  | Map.introduction l _ => l
+  end.
+
+End into. (* Map.convert.into *)
+
+Module from. (* Map.convert.from *)
+
+(* The map of the pairs of [l]; of two pairs with related keys, the later one stands. *)
+(* Map.convert.from.list *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, List (K \Product V) -> Map K V]
+ *)
+Definition list
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (l : List (K \Product V)) .
+  List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) empty l.
+
+End from. (* Map.convert.from *)
+
+End convert. (* Map.convert *)
+
+(* The pairs whose key and value pass [p]. *)
+(* Map.filter *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, (K -> V -> Bool) -> Map K V -> Map K V]
+ *)
+Definition filter
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (p : K -> V -> Bool) (m : T K V) .
+  match m with
+  | Map.introduction l d =>
+      Map.introduction (List.filter (fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) l)
+        (Biconditional.Law.backward.elimination
+          (Assert.Law.specification _)
+          (@List.Law.distinct.filtering.distinctness _ _ (@keyed K R D V) _ l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
+  end.
+
+(* [f] applied to every value, the keys left as they are. *)
+(* Map.map *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type} {W : Type}, (V -> W) -> Map K V -> Map K W]
+ *)
+Definition map
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (m : T K V) .
+  match m with
+  | Map.introduction l d =>
+      Map.introduction (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
+        (Biconditional.Law.backward.elimination
+          (Assert.Law.specification _)
+          (Law1.list.mapping.distinctness (fun (x : K \Product V) . f (\pi_2 x)) l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
+  end.
+
+(* The keys of either map; at a key of both, [f] merges the value in [m1] with the value in
+ * [m2], and a key of one map keeps its value.
+ *)
+(* Map.union *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, (V -> V -> V) -> Map K V -> Map K V -> Map K V]
+ *)
+Definition union
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (m1 : T K V) (m2 : T K V) .
+  List.fold.left
+    (fun (acc : T K V) (q : K \Product V) .
+      insert
+        ((\pi_1 q)
+          \product (match find (\pi_1 q) m1 with
+                    | None    => \pi_2 q
+                    | Some v1 => f v1 (\pi_2 q)
+                    end))
+        acc)
+    m1 (convert.into.list m2).
+
+(* The keys held by both maps, at each the merge by [f] of the value in [m1] with the value
+ * in [m2].
+ *)
+(* Map.intersection *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, (V -> V -> V) -> Map K V -> Map K V -> Map K V]
+ *)
+Definition intersection
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (m1 : T K V) (m2 : T K V) .
+  List.fold.left
+    (fun (acc : T K V) (q : K \Product V) .
+      insert
+        ((\pi_1 q)
+          \product (match find (\pi_1 q) m2 with
+                    | None    => \pi_2 q
+                    | Some v2 => f (\pi_2 q) v2
+                    end))
+        acc)
+    empty
+    (List.filter
+      (fun (q : K \Product V) .
+        match find (\pi_1 q) m2 with
+        | None   => false
+        | Some _ => true
+        end)
+      (convert.into.list m1)).
+
+(* The keys of [m]. *)
+(* Map.keys *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Map K V -> List K]
+ *)
+Definition keys
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  \map \pi_1 (convert.into.list m).
+
+(* The values of [m], in the same order as [keys m]. *)
+(* Map.values *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Map K V -> List V]
+ *)
+Definition values
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  \map \pi_2 (convert.into.list m).
+
+(* [f] applied to the accumulator and each key with its value. *)
+(* Map.fold *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type} {B : Type}, (B -> K -> V -> B) -> B -> Map K V -> B]
+ *)
+Definition fold
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {B : Type}
+      (f : B -> K -> V -> B) (z : B) (m : T K V) .
+  List.fold.left
+    (fun (acc : B) (p : K \Product V) . f acc (\pi_1 p) (\pi_2 p))
+    z (convert.into.list m).
+
+(* The number of keys. *)
+(* Map.size *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Nat0.Fast]
+ *)
+Definition size
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  \cardinality (convert.into.list m).
+
+Module test. (* Map.test *)
+
+(* Whether [m] holds a key related to [k]. *)
+(* Map.test.member *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Bool]
+ *)
+Definition member
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V) .
+  match find k m with
+  | None   => false
+  | Some _ => true
+  end.
+
+(* Whether [m1] is a submap of [m2], its values compared by [==]. *)
+(* Map.test.included *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Comparable V -> Map K V -> Map K V -> Bool]
+ *)
+Definition included
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      {DV : Comparable V} (m1 : T K V) (m2 : T K V) .
+  List.test.all
+    (fun (p : K \Product V) .
+      match find (\pi_1 p) m2 with
+      | None   => false
+      | Some w => (\pi_2 p) == w
+      end)
+    (convert.into.list m1).
+
+End test. (* Map.test *)
+
+(* [k] is related to a key of [m], which [test.member] decides. *)
+(* Map.Contains *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, K -> Map K V -> Prop]
+ *)
+Definition Contains
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V) .
+  test.member k m = true.
+
+(* [m1] is a submap of [m2] when every value at a key in [m1] is the value there in [m2]. *)
+(* Map.Included *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Map K V -> Prop]
+ *)
+Definition Included
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (m1 : T K V) (m2 : T K V) .
+  forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
+
+(* Two maps are equivalent when they have the same value, or none, at every key. *)
+(* Map.Equivalent *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Map K V -> Prop]
+ *)
+Definition Equivalent
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (m1 : T K V) (m2 : T K V) .
+  forall (k : K), find k m1 = find k m2.
+
+(* Whether two maps are equivalent: each a submap of the other. *)
+(* Map.equal_to *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Comparable V -> Map K V -> Map K V -> Bool]
+ *)
+Definition equal_to
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      {DV : Comparable V} (m1 : T K V) (m2 : T K V) .
+  (test.included m1 m2) \and (test.included m2 m1).
+
+(* A map walks through its pairs. *)
+Instance Map_iterable
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+      Iterable (T K V) (K \Product V) :=
+  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+    ({| Iterable.State := List (K \Product V)
+      ; Iterable.seed := fun (m : T K V) . convert.into.list m
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List (K \Product V)) . List.pop l
+           ; Iterator.wf := List.wf |} |}).
+
+Module Law2. (* Map.Law *)
+
+(* When [k] finds nothing, removing [k] leaves the pairs as they are. *)
+(* Map.Law.untouched *)
+Local Lemma untouched
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (l : List (K \Product V)),
+      Map.list.find k l = None -> Map.list.remove k l = l.
+Proof.
+  intros K R D V k l.
+  simpl Map.list.remove in |- *.
+  match &l with | | q l' by IH end per List.induction.
+  - intro h.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
+    match (&k == (\pi_1 &q)) with | | end |- c.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      simpl in |- *.
+      ipso (congru (List.Cons &q), (&IH &h)).
+Qed.
+
+(* When no two keys are related, removing a key that finds a value drops one pair. *)
+(* Map.Law.dropped *)
+Local Lemma dropped
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (w : V) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true
+      -> Map.list.find k l = Some w
+      -> (++ (List.length (Map.list.remove k l)))%nat0_fast = List.length l.
+Proof.
+  intros K R D V k w l.
+  match &l with | | q l' by IH end per List.induction.
+  - intros d h.
+    ex &h quodlibet.
+  - intro d.
+    simpl in &d.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    match &parts with | n d' end.
+    simpl in |- *.
+    match (&k == (\pi_1 &q)) with | | end |- c.
+    + intro h.
+      modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
+      lemma none : Map.list.find &k &l' = None.
+      {
+        match (Map.list.find &k &l') with | | u end |- f.
+        - quod idem est.
+        - match (Law1.list.search.provenance &k &u &l' &f) with | introduction k' parts' end.
+          match &parts' with | r inside end.
+          let proof qk' := @Transitive.transitivity &K &R _ (\pi_1 &q) &k &k'
+            (@Symmetric.symmetry &K &R _ &k (\pi_1 &q) &kq) &r.
+          let proof e : ((\pi_1 &q) == &k') = true
+            := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &k'), &qk'.
+          let proof a
+            : List.test.any
+                (fun (y : &K \Product &V) .
+                  @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &q y)
+                &l'
+              = true
+            := Law1.list.anywhere (fun (y : &K \Product &V) . (\pi_1 &q) == (\pi_1 y))
+                (&k' \product &u) &l' &inside &e.
+          leibniz &a in &n.
+          ex &n quodlibet.
+      }
+      lemma kept : Map.list.remove &k (&q :: &l') = &l'.
+      {
+        simpl Map.list.remove in |- *.
+        simpl in |- *.
+        leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
+        leibniz &c in |- *.
+        simpl in |- *.
+        ipso (untouched &k &l' &none).
+      }
+      leibniz &kept in |- *.
+      quod idem est.
+    + intro h.
+      lemma kept : Map.list.remove &k (&q :: &l') = &q :: Map.list.remove &k &l'.
+      {
+        simpl Map.list.remove in |- *.
+        simpl in |- *.
+        leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
+        leibniz &c in |- *.
+        quod idem est.
+      }
+      leibniz &kept in |- *.
+      simpl in |- *.
+      leibniz (&IH &d' &h) in |- *.
+      quod idem est.
+Qed.
+
+Module conversion1. (* Map.Law.conversion *)
+
+(* Map.Law.conversion.distinctness *)
+Theorem distinctness
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+      @List.test.distinct _ _ (@keyed K R D V) (convert.into.list m) = true.
+Proof.
+  intros K R D V m.
+  match &m with | introduction l d end.
+  ipso (Biconditional.Law.forward.elimination (Assert.Law.specification _) &d).
+Qed.
+
+(* Map.Law.conversion.search *)
+Theorem search
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V),
+      find k m = Map.list.find k (convert.into.list m).
+Proof.
+  intros K R D V k m.
+  match &m with | introduction l d end.
+  quod idem est.
+Qed.
+
+(* The value at [k] is [v] exactly when [m] pairs [v] with a key related to [k]. *)
+(* Map.Law.conversion.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      find k m = Some v
+      <-> (forsome (k' : K), R k k' /\ ((k' \product v) \in convert.into.list m)).
+Proof.
+  intros K R D V k v m.
+  leibniz (search &k &m) in |- *.
+  divide et impera.
+  - intro h.
+    ipso (Law1.list.search.provenance &k &v _ &h).
+  - intro w.
+    match &w with | introduction k' parts end.
+    match &parts with | r c end.
+    let proof f
+      : Map.list.find &k' (convert.into.list &m) = Some &v
+      := Law1.list.search.membership (&k' \product &v) _ (distinctness &m) &c.
+    ipso (trans (Law1.list.search.respect &k &k' (convert.into.list &m) &r), &f).
+Qed.
+
+(* Map.Law.conversion.size *)
+Theorem size
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+      \cardinality (convert.into.list m) = Map.size m.
+Proof.
+  intros K R D V m.
+  quod idem est.
+Qed.
+
+End conversion1. (* Map.Law.conversion *)
+
+Module search. (* Map.Law.search *)
+
+(* Related keys find the same value. *)
+(* Map.Law.search.respect *)
+Theorem respect
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (m : T K V),
+      R j k -> find j m = find k m.
+Proof.
+  intros K R D V j k m r.
+  leibniz (conversion1.search &j &m), (conversion1.search &k &m) in |- *.
+  ipso (Law1.list.search.respect &j &k _ &r).
+Qed.
+
+End search. (* Map.Law.search *)
+
+(* Map.Law.emptiness *)
+Theorem emptiness
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type) (k : K),
+      find k (@empty K R D V) = None.
+Proof.
+  intros K R D V k.
+  quod idem est.
+Qed.
+
+Module membership. (* Map.Law.membership *)
+
+(* Map.Law.membership.specification *)
+Theorem specification
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V),
+      test.member k m = true <-> (forsome (v : V), find k m = Some v).
+Proof.
+  intros K R D V k m.
+  simpl test.member in |- *.
+  match (find &k &m) with | | w end.
+  - divide et impera.
+    + quod est absurdum.
+    + intro x.
+      match &x with | introduction w e end.
+      ex &e quodlibet.
+  - divide et impera.
+    + intro e.
+      exists &w.
+      quod idem est.
+    + intro x.
+      quod idem est.
+Qed.
+
+(* Map.Law.membership.respect *)
+Theorem respect
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (m : T K V),
+      R j k -> test.member j m = test.member k m.
+Proof.
+  intros K R D V j k m r.
+  simpl test.member in |- *.
+  leibniz (search.respect &j &k &m &r) in |- *.
+  quod idem est.
+Qed.
+
+End membership. (* Map.Law.membership *)
+
+Module insertion. (* Map.Law.insertion *)
+
+(* Map.Law.insertion.conversion *)
+Theorem conversion
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (p : K \Product V) (m : T K V),
+      convert.into.list (insert p m) = p :: Map.list.remove (\pi_1 p) (convert.into.list m).
+Proof.
+  intros K R D V p m.
+  match &m with | introduction l d end.
+  quod idem est.
+Qed.
+
+(* Map.Law.insertion.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      find k (insert (k \product v) m) = Some v.
+Proof.
+  intros K R D V k v m.
+  leibniz (conversion1.search &k (insert (&k \product &v) &m)) in |- *.
+  leibniz (conversion (&k \product &v) &m) in |- *.
+  simpl in |- *.
+  leibniz (Setoid.Decidable.Law.equality.reflexivity &k) in |- *.
+  quod idem est.
+Qed.
+
+(* Map.Law.insertion.independence *)
+Theorem independence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (v : V) (m : T K V),
+      ~ (R j k) -> find j (insert (k \product v) m) = find j m.
+Proof.
+  intros K R D V j k v m jk.
+  leibniz (conversion1.search &j (insert (&k \product &v) &m)) in |- *.
+  leibniz (conversion1.search &j &m) in |- *.
+  leibniz (conversion (&k \product &v) &m) in |- *.
+  let proof c := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &jk.
+  simpl in |- *.
+  leibniz &c in |- *.
+  ipso (Law1.list.removal.independence &j &k _ &jk).
+Qed.
+
+(* Map.Law.insertion.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (v : V) (m : T K V),
+      test.member j (insert (k \product v) m) = true <-> R j k \/ test.member j m = true.
+Proof.
+  intros K R D V j k v m.
+  match (&j == &k) with | | end |- c.
+  - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
+    leibniz (Law2.membership.respect &j &k (insert (&k \product &v) &m) &jk) in |- *.
+    simpl test.member in |- *.
+    leibniz (retrieval &k &v &m) in |- *.
+    divide et impera.
+    + intro t.
+      disj &jk, _.
+    + intro d.
+      quod idem est.
+  - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
+    simpl test.member in |- *.
+    leibniz (independence &j &k &v &m &jk) in |- *.
+    divide et impera.
+    + intro t.
+      disj _, &t.
+    + intro d.
+      match &d with | e | t end.
+      * ex (&jk &e) quodlibet.
+      * ipso &t.
+Qed.
+
+(* Inserting at two unrelated keys in either order gives equivalent maps. *)
+(* Map.Law.insertion.commutation *)
+Theorem commutation
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (v : V) (w : V) (m : T K V),
+      ~ (R j k)
+      -> Equivalent
+          (insert (j \product v) (insert (k \product w) m))
+          (insert (k \product w) (insert (j \product v) m)).
+Proof.
+  intros K R D V j k v w m jk.
+  simpl Equivalent in |- *.
+  intro i.
+  match (&i == &j) with | | end |- c.
+  - modus aequans (Setoid.Decidable.reflection &i &j), &c |- ij.
+    lemma ik : ~ (&R &i &k).
+    {
+      intro r.
+      ex (&jk (@Transitive.transitivity &K &R _ &j &i &k
+                (@Symmetric.symmetry &K &R _ &i &j &ij) &r)) quodlibet.
+    }
+    leibniz (search.respect &i &j (insert (&j \product &v) (insert (&k \product &w) &m)) &ij)
+      in |- *.
+    leibniz (retrieval &j &v (insert (&k \product &w) &m)) in |- *.
+    leibniz (independence &i &k &w (insert (&j \product &v) &m) &ik) in |- *.
+    leibniz (search.respect &i &j (insert (&j \product &v) &m) &ij) in |- *.
+    ipso (symm (retrieval &j &v &m)).
+  - modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &c |- ij.
+    leibniz (independence &i &j &v (insert (&k \product &w) &m) &ij) in |- *.
+    match (&i == &k) with | | end |- d.
+    + modus aequans (Setoid.Decidable.reflection &i &k), &d |- ik.
+      leibniz (search.respect &i &k (insert (&k \product &w) &m) &ik) in |- *.
+      leibniz (retrieval &k &w &m) in |- *.
+      leibniz (search.respect &i &k (insert (&k \product &w) (insert (&j \product &v) &m)) &ik)
+        in |- *.
+      ipso (symm (retrieval &k &w (insert (&j \product &v) &m))).
+    + modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &d |- ik.
+      leibniz (independence &i &k &w &m &ik) in |- *.
+      leibniz (independence &i &k &w (insert (&j \product &v) &m) &ik) in |- *.
+      ipso (symm (independence &i &j &v &m &ij)).
+Qed.
+
+Module size. (* Map.Law.insertion.size *)
+
+(* Map.Law.insertion.size.growth *)
+Theorem growth
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
+Proof.
+  intros K R D V k v m t.
+  simpl test.member in &t.
+  leibniz (conversion1.search &k &m) in &t.
+  leibniz <- (conversion1.size (insert (&k \product &v) &m)), <- (conversion1.size &m) in |- *.
+  leibniz (conversion (&k \product &v) &m) in |- *.
+  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - let proof u := untouched &k (convert.into.list &m) &f.
+    ipso (congru (fun (l : List (&K \Product &V)) . \cardinality ((&k \product &v) :: l)), &u).
+  - ex &t quodlibet.
+Qed.
+
+(* Map.Law.insertion.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = true -> size (insert (k \product v) m) = size m.
+Proof.
+  intros K R D V k v m t.
+  simpl test.member in &t.
+  leibniz (conversion1.search &k &m) in &t.
+  leibniz <- (conversion1.size (insert (&k \product &v) &m)), <- (conversion1.size &m) in |- *.
+  leibniz (conversion (&k \product &v) &m) in |- *.
+  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - ex &t quodlibet.
+  - ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
+Qed.
+
+End size. (* Map.Law.insertion.size *)
+
+Module iteration. (* Map.Law.insertion.iteration *)
+
+(* Inserting pairs whose keys are not related to [k] leaves the value at [k] as it was. *)
+(* Map.Law.insertion.iteration.absence *)
+Theorem absence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m0 : T K V) (l : List (K \Product V)),
+      (forall (k' : K) (v : V), ((k' \product v) \in l)%list -> ~ (R k k')) ->
+      find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
+      = find k m0.
+Proof.
+  intros K R D V k m0 l.
+  extro &m0.
+  match &l with | | q l' by IH end per List.induction.
+  - intros m0 h.
+    quod idem est.
+  - intros m0 h.
+    match &q with | introduction j w end.
+    lemma ne : ~ (&R &k &j).
+    {
+      ipso (&h &j &w ((Identity.reflexivity _) \disj _)).
+    }
+    lemma h'
+      : forall (k' : &K) (v : &V), ((k' \product v) \in &l')%list -> ~ (&R &k k').
+    {
+      intros k' v c.
+      ipso (&h k' v (_ \disj &c)).
+    }
+    let proof facto
+      := Identity.transitivity
+          (&IH (insert (&j \product &w) m0) &h')
+          (independence &k &j &w m0 &ne).
+    ipso facto.
+Qed.
+
+(* Inserting pairs, no two with related keys, puts at [k] the value of the pair whose key is
+ * related to [k].
+ *)
+(* Map.Law.insertion.iteration.presence *)
+Theorem presence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (k' : K) (v : V) (m0 : T K V) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true ->
+      ((k' \product v) \in l)%list ->
+      R k k' ->
+      find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
+      = Some v.
+Proof.
+  intros K R D V k k' v m0 l.
+  extro &m0.
+  match &l with | | q l' by IH end per List.induction.
+  - intros m0 d c.
+    ex &c quodlibet.
+  - intros m0 d c r.
+    simpl in &d.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &d |- parts.
+    match &parts with | n d' end.
+    simpl in &c.
+    match &c with | e | c' end.
+    + leibniz <- &e in &n |- *.
+      lemma none
+        : forall (k'' : &K) (u : &V), ((k'' \product u) \in &l')%list -> ~ (&R &k k'').
+      {
+        intros k'' u cu rk.
+        let proof kk := @Transitive.transitivity &K &R _ &k' &k &k''
+          (@Symmetric.symmetry &K &R _ &k &k' &r) &rk.
+        let proof e' : (&k' == &k'') = true
+          := modus aequans (Setoid.Decidable.reflection &k' &k''), &kk.
+        let proof a
+          : List.test.any
+              (fun (y : &K \Product &V) .
+                @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) (&k' \product &v) y)
+              &l'
+            = true
+          := Law1.list.anywhere (fun (y : &K \Product &V) . &k' == (\pi_1 y))
+              (&k'' \product u) &l' &cu &e'.
+        leibniz &a in &n.
+        ex &n quodlibet.
+      }
+      let proof facto
+        := Identity.transitivity
+            (absence &k (insert (&k' \product &v) m0) &l' &none)
+            (Identity.transitivity
+              (search.respect &k &k' (insert (&k' \product &v) m0) &r)
+              (retrieval &k' &v m0)).
+      ipso facto.
+    + ipso (&IH (insert &q m0) &d' &c' &r).
+Qed.
+
+End iteration. (* Map.Law.insertion.iteration *)
+
+End insertion. (* Map.Law.insertion *)
+
+(* Map.Law.extended *)
+Local Lemma extended
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      extend (k \product v) m
+      = match find k m with
+        | None   => insert (k \product v) m
+        | Some _ => m
+        end.
+Proof.
+  intros K R D V k v m.
+  quod idem est.
+Qed.
+
+Module extension. (* Map.Law.extension *)
+
+(* Map.Law.extension.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = false -> find k (extend (k \product v) m) = Some v.
+Proof.
+  intros K R D V k v m t.
+  simpl test.member in &t.
+  leibniz (extended &k &v &m) in |- *.
+  match (find &k &m) with | | w end.
+  - ipso (insertion.retrieval &k &v &m).
+  - ex &t quodlibet.
+Qed.
+
+(* Map.Law.extension.preservation *)
+Theorem preservation
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = true -> extend (k \product v) m = m.
+Proof.
+  intros K R D V k v m t.
+  simpl test.member in &t.
+  leibniz (extended &k &v &m) in |- *.
+  match (find &k &m) with | | w end.
+  - ex &t quodlibet.
+  - quod idem est.
+Qed.
+
+(* Map.Law.extension.independence *)
+Theorem independence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (v : V) (m : T K V),
+      ~ (R j k) -> find j (extend (k \product v) m) = find j m.
+Proof.
+  intros K R D V j k v m jk.
+  leibniz (extended &k &v &m) in |- *.
+  match (find &k &m) with | | w end.
+  - ipso (insertion.independence &j &k &v &m &jk).
+  - quod idem est.
+Qed.
+
+Module size. (* Map.Law.extension.size *)
+
+(* Map.Law.extension.size.growth *)
+Theorem growth
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
+Proof.
+  intros K R D V k v m t.
+  let proof g := insertion.size.growth &k &v &m &t.
+  leibniz (extended &k &v &m) in |- *.
+  simpl test.member in &t.
+  match (find &k &m) with | | w end.
+  - ipso &g.
+  - ex &t quodlibet.
+Qed.
+
+(* Map.Law.extension.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = true -> size (extend (k \product v) m) = size m.
+Proof.
+  intros K R D V k v m t.
+  leibniz (preservation &k &v &m &t) in |- *.
+  quod idem est.
+Qed.
+
+End size. (* Map.Law.extension.size *)
+
+End extension. (* Map.Law.extension *)
+
+Module removal. (* Map.Law.removal *)
+
+(* Map.Law.removal.conversion *)
+Theorem conversion
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V),
+      convert.into.list (remove k m) = Map.list.remove k (convert.into.list m).
+Proof.
+  intros K R D V k m.
+  match &m with | introduction l d end.
+  quod idem est.
+Qed.
+
+(* Map.Law.removal.absence *)
+Theorem absence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V),
+      find k (remove k m) = None.
+Proof.
+  intros K R D V k m.
+  leibniz (conversion1.search &k (remove &k &m)) in |- *.
+  leibniz (conversion &k &m) in |- *.
+  ipso (Law1.list.removal.absence &k _).
+Qed.
+
+(* Map.Law.removal.independence *)
+Theorem independence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (m : T K V),
+      ~ (R j k) -> find j (remove k m) = find j m.
+Proof.
+  intros K R D V j k m jk.
+  leibniz (conversion1.search &j (remove &k &m)) in |- *.
+  leibniz (conversion1.search &j &m) in |- *.
+  leibniz (conversion &k &m) in |- *.
+  ipso (Law1.list.removal.independence &j &k _ &jk).
+Qed.
+
+(* Map.Law.removal.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (j : K) (k : K) (m : T K V),
+      test.member j (remove k m) = true <-> test.member j m = true /\ ~ (R j k).
+Proof.
+  intros K R D V j k m.
+  match (&j == &k) with | | end |- c.
+  - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
+    simpl test.member in |- *.
+    leibniz (search.respect &j &k (remove &k &m) &jk) in |- *.
+    leibniz (absence &k &m) in |- *.
+    divide et impera.
+    + quod est absurdum.
+    + intro h.
+      match &h with | _ n end.
+      ex (&n &jk) quodlibet.
+  - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
+    simpl test.member in |- *.
+    leibniz (independence &j &k &m &jk) in |- *.
+    divide et impera.
+    + intro t.
+      ipso (&t \conj &jk).
+    + intro h.
+      match &h with | t _ end.
+      ipso &t.
+Qed.
+
+Module size. (* Map.Law.removal.size *)
+
+(* Map.Law.removal.size.shrinkage *)
+Theorem shrinkage
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V),
+      test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
+Proof.
+  intros K R D V k m t.
+  simpl test.member in &t.
+  leibniz (conversion1.search &k &m) in &t.
+  leibniz <- (conversion1.size (remove &k &m)), <- (conversion1.size &m) in |- *.
+  leibniz (conversion &k &m) in |- *.
+  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - ex &t quodlibet.
+  - ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
+Qed.
+
+(* Map.Law.removal.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V),
+      test.member k m = false -> size (remove k m) = size m.
+Proof.
+  intros K R D V k m t.
+  simpl test.member in &t.
+  leibniz (conversion1.search &k &m) in &t.
+  leibniz <- (conversion1.size (remove &k &m)), <- (conversion1.size &m) in |- *.
+  leibniz (conversion &k &m) in |- *.
+  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - leibniz (untouched &k (convert.into.list &m) &f) in |- *.
+    quod idem est.
+  - ex &t quodlibet.
+Qed.
+
+End size. (* Map.Law.removal.size *)
+
+End removal. (* Map.Law.removal *)
+
+(* When [k] finds nothing, no pair has a key related to [k]. *)
+(* Map.Law.unrelated *)
+Local Lemma unrelated
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true
+      -> Map.list.find k l = None
+      -> forall (q : K \Product V), (q \in l)%list -> ~ (R k (\pi_1 q)).
+Proof.
+  intros K R D V k l d n q c r.
+  let proof f := Law1.list.search.membership &q &l &d &c.
+  leibniz <- (Law1.list.search.respect &k (\pi_1 &q) &l &r) in &f.
+  leibniz &n in &f.
+  ex &f quodlibet.
+Qed.
+
+(* Inserting each pair with a new value is inserting the new pairs. *)
+(* Map.Law.fused *)
+Local Lemma fused
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (g : K \Product V -> V) (m0 : T K V) (l : List (K \Product V)),
+      List.fold.left
+        (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l
+      = List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0
+          (\map (fun (x : K \Product V) . ((\pi_1 x) \product (g x))) l).
+Proof.
+  intros K R D V g m0 l.
+  extro &m0.
+  match &l with | | q l' by IH end per List.induction.
+  - intro m0.
+    quod idem est.
+  - intro m0.
+    ipso (&IH (insert ((\pi_1 &q) \product (&g &q)) m0)).
+Qed.
+
+(* Inserting pairs at keys not related to [k], each with a new value, leaves the value at [k]. *)
+(* Map.Law.untraversed *)
+Local Lemma untraversed
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (g : K \Product V -> V) (k : K) (m0 : T K V) (l : List (K \Product V)),
+      (forall (q : K \Product V), (q \in l)%list -> ~ (R k (\pi_1 q)))
+      -> find k
+          (List.fold.left
+            (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l)
+         = find k m0.
+Proof.
+  intros K R D V g k m0 l h.
+  lemma none
+    : forall (k' : &K) (v : &V),
+        ((k' \product v) \in \map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l)%list
+        -> ~ (&R &k k').
+  {
+    intros k' v c.
+    modus aequans (List.Law.mapping.membership.specification _ _ _), &c |- w.
+    match &w with | introduction x parts end.
+    match &parts with | inside e end.
+    let proof e' : &k' = \pi_1 &x := congru \pi_1, &e.
+    leibniz &e' in |- *.
+    ipso (&h &x &inside).
+  }
+  let proof facto
+    := Identity.transitivity
+        (congru (find &k), (fused &g &m0 &l))
+        (insertion.iteration.absence &k &m0 _ &none).
+  ipso facto.
+Qed.
+
+(* Inserting pairs with new values puts at [k] the new value of the pair at a key related to
+ * [k], when no two keys are related.
+ *)
+(* Map.Law.traversed *)
+Local Lemma traversed
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (g : K \Product V -> V) (k : K) (k' : K) (w : V) (m0 : T K V) (l : List (K \Product V)),
+      @List.test.distinct _ _ (@keyed K R D V) l = true
+      -> ((k' \product w) \in l)%list
+      -> R k k'
+      -> find k
+          (List.fold.left
+            (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l)
+         = Some (g (k' \product w)).
+Proof.
+  intros K R D V g k k' w m0 l d c r.
+  let proof c'
+    : ((&k' \product (&g (&k' \product &w)))
+        \in \map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l)%list
+    := List.Law.mapping.preservation.membership
+        (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) (&k' \product &w) &l &c.
+  let proof facto
+    := Identity.transitivity
+        (congru (find &k), (fused &g &m0 &l))
+        (insertion.iteration.presence &k &k' (&g (&k' \product &w)) &m0 _
+          (Law1.list.mapping.distinctness &g &l &d) &c' &r).
+  ipso facto.
+Qed.
+
+Module union. (* Map.Law.union *)
+
+(* Map.Law.union.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
+      find k (union f m1 m2) = Option.adjoin f (find k m1) (find k m2).
+Proof.
+  intros K R D V f k m1 m2.
+  leibniz (conversion1.search &k &m2) in |- *.
+  match (Map.list.find &k (convert.into.list &m2)) with | | w end |- found.
+  - let proof facto
+      : find &k (union &f &m1 &m2) = find &k &m1
+      := untraversed
+          (fun (x : &K \Product &V) .
+            match find (\pi_1 x) &m1 with
+            | None    => \pi_2 x
+            | Some v1 => &f v1 (\pi_2 x)
+            end)
+          &k &m1 (convert.into.list &m2)
+          (unrelated &k _ (conversion1.distinctness &m2) &found).
+    leibniz &facto in |- *.
+    match (find &k &m1) with | | a end; quod idem est.
+  - match (Law1.list.search.provenance &k &w _ &found) with | introduction k' parts end.
+    match &parts with | r c end.
+    let proof facto
+      : find &k (union &f &m1 &m2)
+        = Some (match find &k' &m1 with
+                | None    => &w
+                | Some v1 => &f v1 &w
+                end)
+      := traversed
+          (fun (x : &K \Product &V) .
+            match find (\pi_1 x) &m1 with
+            | None    => \pi_2 x
+            | Some v1 => &f v1 (\pi_2 x)
+            end)
+          &k &k' &w &m1 (convert.into.list &m2) (conversion1.distinctness &m2) &c &r.
+    leibniz &facto in |- *.
+    leibniz (search.respect &k &k' &m1 &r) in |- *.
+    match (find &k' &m1) with | | a end; quod idem est.
+Qed.
+
+(* Map.Law.union.associativity *)
+Theorem associativity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) {S : Semi.Group f} (m1 : T K V) (m2 : T K V) (m3 : T K V),
+      Equivalent (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
+Proof.
+  intros K R D V f S m1 m2 m3.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m1 (union &f &m2 &m3)) in |- *.
+  leibniz (retrieval &f &k &m2 &m3) in |- *.
+  ipso (Option.Law.adjoining.associativity _ _ _).
+Qed.
+
+(* Map.Law.union.commutativity *)
+Theorem commutativity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) {C : Commutative f} (m1 : T K V) (m2 : T K V),
+      Equivalent (union f m1 m2) (union f m2 m1).
+Proof.
+  intros K R D V f C m1 m2.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m2 &m1) in |- *.
+  ipso (Option.Law.adjoining.commutativity _ _).
+Qed.
+
+(* Map.Law.union.idempotence *)
+Theorem idempotence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) {I : Idempotent f} (m : T K V),
+      Equivalent (union f m m) m.
+Proof.
+  intros K R D V f I m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m &m) in |- *.
+  ipso (Option.Law.adjoining.idempotence _).
+Qed.
+
+Module left. (* Map.Law.union.left *)
+
+(* Map.Law.union.left.identity *)
+Theorem identity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (m : T K V),
+      Equivalent (union f empty m) m.
+Proof.
+  intros K R D V f m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k empty &m) in |- *.
+  leibniz (emptiness &V &k) in |- *.
+  ipso (Option.Law.adjoining.left.identity &f _).
+Qed.
+
+End left. (* Map.Law.union.left *)
+
+Module right. (* Map.Law.union.right *)
+
+(* Map.Law.union.right.identity *)
+Theorem identity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (m : T K V),
+      Equivalent (union f m empty) m.
+Proof.
+  intros K R D V f m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m empty) in |- *.
+  leibniz (emptiness &V &k) in |- *.
+  ipso (Option.Law.adjoining.right.identity &f _).
+Qed.
+
+End right. (* Map.Law.union.right *)
+
+End union. (* Map.Law.union *)
+
+Module intersection. (* Map.Law.intersection *)
+
+(* Map.Law.intersection.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
+      find k (intersection f m1 m2)
+      = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
+Proof.
+  intros K R D V f k m1 m2.
+  leibniz (conversion1.search &k &m1) in |- *.
+  match (Map.list.find &k (convert.into.list &m1)) with | | a end |- found.
+  - lemma h
+      : forall (q : &K \Product &V),
+          (q
+            \in List.filter
+                  (fun (x : &K \Product &V) .
+                    match find (\pi_1 x) &m2 with
+                    | None   => false
+                    | Some _ => true
+                    end)
+                  (convert.into.list &m1))%list
+          -> ~ (&R &k (\pi_1 q)).
+    {
+      intros q c.
+      modus aequans (List.Law.filtering.specification _ _ _), &c |- parts.
+      match &parts with | inside _ end.
+      ipso (unrelated &k _ (conversion1.distinctness &m1) &found q &inside).
+    }
+    let proof facto
+      : find &k (intersection &f &m1 &m2) = find &k empty
+      := untraversed
+          (fun (x : &K \Product &V) .
+            match find (\pi_1 x) &m2 with
+            | None    => \pi_2 x
+            | Some v2 => &f (\pi_2 x) v2
+            end)
+          &k empty _ &h.
+    ipso (trans &facto, (emptiness &V &k)).
+  - match (Law1.list.search.provenance &k &a _ &found) with | introduction k' parts end.
+    match &parts with | r c end.
+    leibniz (search.respect &k &k' &m2 &r) in |- *.
+    match (find &k' &m2) with | | b end |- e.
+    + lemma h
+        : forall (q : &K \Product &V),
+            (q
+              \in List.filter
+                    (fun (x : &K \Product &V) .
+                      match find (\pi_1 x) &m2 with
+                      | None   => false
+                      | Some _ => true
+                      end)
+                    (convert.into.list &m1))%list
+            -> ~ (&R &k (\pi_1 q)).
+      {
+        intros q cq rq.
+        modus aequans (List.Law.filtering.specification _ _ _), &cq |- parts'.
+        match &parts' with | _ t end.
+        let proof s := Identity.transitivity
+          (symm (search.respect &k (\pi_1 q) &m2 &rq))
+          (search.respect &k &k' &m2 &r).
+        leibniz &s, &e in &t.
+        ex &t quodlibet.
+      }
+      let proof facto
+        : find &k (intersection &f &m1 &m2) = find &k empty
+        := untraversed
+            (fun (x : &K \Product &V) .
+              match find (\pi_1 x) &m2 with
+              | None    => \pi_2 x
+              | Some v2 => &f (\pi_2 x) v2
+              end)
+            &k empty _ &h.
+      ipso (trans &facto, (emptiness &V &k)).
+    + lemma t
+        : (fun (x : &K \Product &V) .
+            match find (\pi_1 x) &m2 with
+            | None   => false
+            | Some _ => true
+            end)
+            (&k' \product &a)
+          = true.
+      {
+        simpl in |- *.
+        leibniz &e in |- *.
+        quod idem est.
+      }
+      let proof c'
+        := modus aequans
+            (List.Law.filtering.specification _ (&k' \product &a) (convert.into.list &m1)),
+            (&c \conj &t).
+      let proof d
+        := @List.Law.distinct.filtering.distinctness _ _ (@keyed &K &R &D &V)
+            (fun (x : &K \Product &V) .
+              match find (\pi_1 x) &m2 with
+              | None   => false
+              | Some _ => true
+              end)
+            (convert.into.list &m1) (conversion1.distinctness &m1).
+      let proof facto
+        : find &k (intersection &f &m1 &m2)
+          = Some (match find &k' &m2 with
+                  | None    => &a
+                  | Some v2 => &f &a v2
+                  end)
+        := traversed
+            (fun (x : &K \Product &V) .
+              match find (\pi_1 x) &m2 with
+              | None    => \pi_2 x
+              | Some v2 => &f (\pi_2 x) v2
+              end)
+            &k &k' &a empty _ &d &c' &r.
+      leibniz &facto in |- *.
+      leibniz &e in |- *.
+      quod idem est.
+Qed.
+
+(* Map.Law.intersection.associativity *)
+Theorem associativity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) {S : Semi.Group f} (m1 : T K V) (m2 : T K V) (m3 : T K V),
+      Equivalent (intersection f (intersection f m1 m2) m3)
+        (intersection f m1 (intersection f m2 m3)).
+Proof.
+  intros K R D V f S m1 m2 m3.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k (intersection &f &m1 &m2) &m3) in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m1 (intersection &f &m2 &m3)) in |- *.
+  leibniz (retrieval &f &k &m2 &m3) in |- *.
+  match (find &k &m1) with | | a end; try? [quod idem est].
+  match (find &k &m2) with | | b end; try? [quod idem est].
+  match (find &k &m3) with | | c end; try? [quod idem est].
+  simpl in |- *.
+  leibniz (Associative.associativity &a &b &c) in |- *.
+  quod idem est.
+Qed.
+
+(* Map.Law.intersection.commutativity *)
+Theorem commutativity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) {C : Commutative f} (m1 : T K V) (m2 : T K V),
+      Equivalent (intersection f m1 m2) (intersection f m2 m1).
+Proof.
+  intros K R D V f C m1 m2.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m2 &m1) in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
+  simpl in |- *.
+  leibniz (Commutative.commutativity &a &b) in |- *.
+  quod idem est.
+Qed.
+
+(* Map.Law.intersection.idempotence *)
+Theorem idempotence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) {I : Idempotent f} (m : T K V),
+      Equivalent (intersection f m m) m.
+Proof.
+  intros K R D V f I m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m &m) in |- *.
+  match (find &k &m) with | | a end; try? [quod idem est].
+  simpl in |- *.
+  leibniz (Idempotent.idempotence &a) in |- *.
+  quod idem est.
+Qed.
+
+(* The intersection with the empty map, on either side, is empty. *)
+(* Map.Law.intersection.annihilativity *)
+Theorem annihilativity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (m : T K V),
+      Equivalent (intersection f empty m) empty /\ Equivalent (intersection f m empty) empty.
+Proof.
+  intros K R D V f m.
+  lemma left : Equivalent (intersection &f empty &m) empty.
+  {
+    simpl Equivalent in |- *.
+    intro k.
+    leibniz (retrieval &f &k empty &m) in |- *.
+    leibniz (emptiness &V &k) in |- *.
+    quod idem est.
+  }
+  lemma right : Equivalent (intersection &f &m empty) empty.
+  {
+    simpl Equivalent in |- *.
+    intro k.
+    leibniz (retrieval &f &k &m empty) in |- *.
+    leibniz (emptiness &V &k) in |- *.
+    match (find &k &m) with | | a end; quod idem est.
+  }
+  ipso (&left \conj &right).
+Qed.
+
+End intersection. (* Map.Law.intersection *)
+
+Module filtering. (* Map.Law.filtering *)
+
+(* Map.Law.filtering.conversion *)
+Theorem conversion
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (p : K -> V -> Bool) (m : T K V),
+      convert.into.list (filter p m)
+      = List.filter (fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (convert.into.list m).
+Proof.
+  intros K R D V p m.
+  match &m with | introduction l d end.
+  quod idem est.
+Qed.
+
+(* [filter p m] has [v] at [k] exactly when [m] does and [p k v] holds, for a [p] that gives
+ * related keys one answer.
+ *)
+(* Map.Law.filtering.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (p : K -> V -> Bool) (k : K) (v : V) (m : T K V),
+      (forall (k1 : K) (k2 : K) (w : V), R k1 k2 -> p k1 w = p k2 w)
+      -> (find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true).
+Proof.
+  intros K R D V p k v m h.
+  divide et impera.
+  - intro e.
+    modus aequans (conversion1.retrieval &k &v (filter &p &m)), &e |- w.
+    match &w with | introduction k' parts end.
+    match &parts with | r c end.
+    leibniz (conversion &p &m) in &c.
+    modus aequans (List.Law.filtering.specification _ _ _), &c |- parts'.
+    match &parts' with | c' t end.
+    let proof t' : &p &k' &v = true := &t.
+    leibniz <- (&h &k &k' &v &r) in &t'.
+    let proof f
+      : find &k &m = Some &v
+      := Identity.transitivity (conversion1.search &k &m)
+          (Identity.transitivity (Law1.list.search.respect &k &k' _ &r)
+            (Law1.list.search.membership (&k' \product &v) _ (conversion1.distinctness &m) &c')).
+    ipso (&f \conj &t').
+  - intro e.
+    match &e with | f t end.
+    modus aequans (conversion1.retrieval &k &v &m), &f |- w.
+    match &w with | introduction k' parts end.
+    match &parts with | r c end.
+    leibniz (&h &k &k' &v &r) in &t.
+    let proof c'
+      := modus aequans
+          (List.Law.filtering.specification
+            (fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) (&k' \product &v)
+            (convert.into.list &m)),
+          (&c \conj &t).
+    leibniz <- (conversion &p &m) in &c'.
+    let proof facto
+      := Identity.transitivity (conversion1.search &k (filter &p &m))
+          (Identity.transitivity (Law1.list.search.respect &k &k' _ &r)
+            (Law1.list.search.membership (&k' \product &v) _
+              (conversion1.distinctness (filter &p &m)) &c')).
+    ipso facto.
+Qed.
+
+End filtering. (* Map.Law.filtering *)
+
+(* Map.Law.mapped *)
+Local Lemma mapped
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (k : K) (l : List (K \Product V)),
+      Map.list.find k (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
+      = \map f (Map.list.find k l).
+Proof.
+  intros K R D V W f k l.
+  match &l with | | q l' by IH end per List.induction.
+  - quod idem est.
+  - simpl in |- *.
+    match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
+    ipso &IH.
+Qed.
+
+Module mapping. (* Map.Law.mapping *)
+
+(* Map.Law.mapping.conversion *)
+Theorem conversion
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (m : T K V),
+      convert.into.list (map f m)
+      = \map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) (convert.into.list m).
+Proof.
+  intros K R D V W f m.
+  match &m with | introduction l d end.
+  quod idem est.
+Qed.
+
+(* Map.Law.mapping.search *)
+Theorem search
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (k : K) (m : T K V),
+      find k (map f m) = \map f (find k m).
+Proof.
+  intros K R D V W f k m.
+  leibniz (conversion1.search &k (map &f &m)) in |- *.
+  leibniz (conversion1.search &k &m) in |- *.
+  leibniz (conversion &f &m) in |- *.
+  ipso (mapped &f &k _).
+Qed.
+
+(* Map.Law.mapping.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (k : K) (m : T K V),
+      test.member k (map f m) = test.member k m.
+Proof.
+  intros K R D V W f k m.
+  simpl test.member in |- *.
+  leibniz (search &f &k &m) in |- *.
+  match (find &k &m) with | | v end; quod idem est.
+Qed.
+
+(* Map.Law.mapping.keys *)
+Theorem keys
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (m : T K V),
+      keys (map f m) = keys m.
+Proof.
+  intros K R D V W f m.
+  simpl keys in |- *.
+  leibniz (conversion &f &m) in |- *.
+  ipso (List.Law.mapping.composition
+          (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_1 _).
+Qed.
+
+(* Map.Law.mapping.values *)
+Theorem values
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (m : T K V),
+      values (map f m) = \map f (values m).
+Proof.
+  intros K R D V W f m.
+  simpl values in |- *.
+  leibniz (conversion &f &m) in |- *.
+  let proof l := List.Law.mapping.composition
+    (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2 (convert.into.list &m).
+  let proof r := List.Law.mapping.composition \pi_2 &f (convert.into.list &m).
+  ipso (trans &l, (symm &r)).
+Qed.
+
+(* Map.Law.mapping.size *)
+Theorem size
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
+      (f : V -> W) (m : T K V),
+      size (map f m) = size m.
+Proof.
+  intros K R D V W f m.
+  leibniz <- (conversion1.size (map &f &m)), <- (conversion1.size &m) in |- *.
+  leibniz (conversion &f &m) in |- *.
+  ipso (List.Law.mapping.preservation.length
+          (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) (convert.into.list &m)).
+Qed.
+
+End mapping. (* Map.Law.mapping *)
+
+Module keys. (* Map.Law.keys *)
+
+(* A map holds [k] exactly when [k] is related to one of its keys. *)
+(* Map.Law.keys.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (k : K) (m : T K V),
+      test.member k m = true <-> (forsome (k' : K), R k k' /\ (k' \in keys m)%list).
+Proof.
+  intros K R D V k m.
+  let proof s := membership.specification &k &m.
+  divide et impera.
+  - intro t.
+    modus aequans &s, &t |- w.
+    match &w with | introduction v f end.
+    modus aequans (conversion1.retrieval &k &v &m), &f |- x.
+    match &x with | introduction k' parts end.
+    match &parts with | r c end.
+    exists &k'.
+    ipso (&r \conj (List.Law.mapping.preservation.membership \pi_1 (&k' \product &v) _ &c)).
+  - intro x.
+    match &x with | introduction k' parts end.
+    match &parts with | r c end.
+    modus aequans
+      (List.Law.mapping.membership.specification \pi_1 &k' (convert.into.list &m)), &c |- y.
+    match &y with | introduction q parts' end.
+    match &parts' with | inside e end.
+    let proof f := Law1.list.search.membership &q _ (conversion1.distinctness &m) &inside.
+    leibniz <- &e in &f.
+    lemma w : forsome (v : &V), find &k &m = Some v.
+    {
+      exists (\pi_2 &q).
+      ipso (Identity.transitivity (conversion1.search &k &m)
+              (Identity.transitivity (Law1.list.search.respect &k &k' _ &r) &f)).
+    }
+    ipso (modus aequans &s, &w).
+Qed.
+
+(* Map.Law.keys.length *)
+Theorem length
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+      \cardinality (keys m) = size m.
+Proof.
+  intros K R D V m.
+  ipso (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)).
+Qed.
+
+End keys. (* Map.Law.keys *)
+
+Module values. (* Map.Law.values *)
+
+(* Map.Law.values.length *)
+Theorem length
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+      \cardinality (values m) = size m.
+Proof.
+  intros K R D V m.
+  ipso (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)).
+Qed.
+
+End values. (* Map.Law.values *)
+
+Module conversion2. (* Map.Law.conversion *)
+
+Module list. (* Map.Law.conversion.list *)
+
+(* Map.Law.conversion.list.emptiness *)
+Theorem emptiness
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type),
+      @convert.from.list K R D V []%list = empty.
+Proof.
+  intros K R D V.
+  quod idem est.
+Qed.
+
+(* Map.Law.conversion.list.appending *)
+Theorem appending
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (l : List (K \Product V)) (p : K \Product V),
+      convert.from.list (List.append l p) = insert p (convert.from.list l).
+Proof.
+  intros K R D V l p.
+  simpl convert.from.list in |- *.
+  leibniz
+    (List.Law.appending.specification &l &p),
+    (List.Law.folding.left.composition.over.concatenation
+      (fun (m : T &K &V) (q : &K \Product &V) . insert q m)
+      (empty) &l (&p :: [])%list)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* Map.Law.conversion.list.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (l : List (K \Product V)) (k : K) (v : V),
+      find k (convert.from.list (List.append l (k \product v))) = Some v.
+Proof.
+  intros K R D V l k v.
+  leibniz (appending &l (&k \product &v)) in |- *.
+  ipso (insertion.retrieval &k &v (convert.from.list &l)).
+Qed.
+
+(* Map.Law.conversion.list.independence *)
+Theorem independence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (l : List (K \Product V)) (p : K \Product V) (j : K),
+      ~ (R j (\pi_1 p)) ->
+      find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+Proof.
+  intros K R D V l p j ne.
+  leibniz (appending &l &p) in |- *.
+  match &p with | introduction k v end.
+  ipso (insertion.independence &j &k &v (convert.from.list &l) &ne).
+Qed.
+
+End list. (* Map.Law.conversion.list *)
+
+End conversion2. (* Map.Law.conversion *)
+
+Module conversion := conversion1 <+ conversion2. (* Map.Law.conversion *)
+
+Module equivalence. (* Map.Law.equivalence *)
+
+(* Map.Law.equivalence.reflexivity *)
+Theorem reflexivity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+      Equivalent m m.
+Proof.
+  intros K R D V m.
+  simpl Equivalent in |- *.
+  intro k.
+  quod idem est.
+Qed.
+
+(* Map.Law.equivalence.symmetry *)
+Theorem symmetry
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (m1 : T K V) (m2 : T K V),
+      Equivalent m1 m2 -> Equivalent m2 m1.
+Proof.
+  intros K R D V m1 m2 h.
+  simpl Equivalent in &h |- *.
+  intro k.
+  ipso (symm (&h &k)).
+Qed.
+
+(* Map.Law.equivalence.transitivity *)
+Theorem transitivity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (m1 : T K V) (m2 : T K V) (m3 : T K V),
+      Equivalent m1 m2 -> Equivalent m2 m3 -> Equivalent m1 m3.
+Proof.
+  intros K R D V m1 m2 m3 h12 h23.
+  simpl Equivalent in &h12, &h23 |- *.
+  intro k.
+  ipso (trans (&h12 &k), (&h23 &k)).
+Qed.
+
+End equivalence. (* Map.Law.equivalence *)
+
+Module inclusion. (* Map.Law.inclusion *)
+
+(* Map.Law.inclusion.reflexivity *)
+Theorem reflexivity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+      Included m m.
+Proof.
+  intros K R D V m.
+  simpl Included in |- *.
+  intros k v h.
+  ipso &h.
+Qed.
+
+(* Map.Law.inclusion.transitivity *)
+Theorem transitivity
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (m1 : T K V) (m2 : T K V) (m3 : T K V),
+      Included m1 m2 -> Included m2 m3 -> Included m1 m3.
+Proof.
+  intros K R D V m1 m2 m3 h12 h23.
+  simpl Included in &h12, &h23 |- *.
+  intros k v h.
+  ipso (&h23 &k &v (&h12 &k &v &h)).
+Qed.
+
+(* Map.Law.inclusion.antisymmetry *)
+Theorem antisymmetry
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (m1 : T K V) (m2 : T K V),
+      Included m1 m2 -> Included m2 m1 -> Equivalent m1 m2.
+Proof.
+  intros K R D V m1 m2 h12 h21.
+  simpl Included in &h12, &h21.
+  simpl Equivalent in |- *.
+  intro k.
+  match (find &k &m1) with | | v end |- f1.
+  - match (find &k &m2) with | | w end |- f2.
+    + quod idem est.
+    + let proof g := &h21 &k &w &f2.
+      leibniz &f1 in &g.
+      ex &g quodlibet.
+  - ipso (symm (&h12 &k &v &f1)).
+Qed.
+
+(* Map.Law.inclusion.reflection *)
+Theorem reflection
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      {DV : Comparable V} (m1 : T K V) (m2 : T K V),
+      test.included m1 m2 = true <-> Included m1 m2.
+Proof.
+  intros K R D V DV m1 m2.
+  simpl test.included, Included in |- *.
+  lemma passes
+    : forall (p : &K \Product &V),
+        (match find (\pi_1 p) &m2 with
+         | None   => false
+         | Some w => (\pi_2 p) == w
+         end) = true
+        <-> find (\pi_1 p) &m2 = Some (\pi_2 p).
+  {
+    intro p.
+    match (find (\pi_1 &p) &m2) with | | w end.
+    - divide et impera.
+      + quod est absurdum.
+      + intro h.
+        ex &h quodlibet.
+    - divide et impera.
+      + intro h.
+        modus aequans (Comparable.Law.equality.reflection _ _), &h |- e.
+        leibniz &e in |- *.
+        quod idem est.
+      + intro h.
+        let proof e := Option.Law.some.injectivity &h.
+        leibniz &e in |- *.
+        ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (\pi_2 &p))).
+  }
+  let proof all
+    := List.Law.quantification.all.reflection
+        (fun (p : &K \Product &V) .
+          match find (\pi_1 p) &m2 with
+          | None   => false
+          | Some w => (\pi_2 p) == w
+          end)
+        (convert.into.list &m1).
+  divide et impera.
+  - intros t k v f.
+    modus aequans &all, &t |- a.
+    modus aequans (conversion1.retrieval &k &v &m1), &f |- x.
+    match &x with | introduction k' parts end.
+    match &parts with | r c end.
+    let proof passed := List.Law.quantification.all.forward.specification &a _ &c.
+    let proof g : find &k' &m2 = Some &v
+      := modus aequans (&passes (&k' \product &v)), &passed.
+    ipso (trans (search.respect &k &k' &m2 &r), &g).
+  - intro h.
+    lemma each
+      : forall (p : &K \Product &V),
+          (p \in convert.into.list &m1)
+          -> (match find (\pi_1 p) &m2 with
+              | None   => false
+              | Some w => (\pi_2 p) == w
+              end) = true.
+    {
+      intros p c.
+      let proof f
+        : find (\pi_1 p) &m1 = Some (\pi_2 p)
+        := Identity.transitivity (conversion1.search (\pi_1 p) &m1)
+            (Law1.list.search.membership p _ (conversion1.distinctness &m1) &c).
+      ipso (modus aequans (&passes p), (&h (\pi_1 p) (\pi_2 p) &f)).
+    }
+    ipso (modus aequans &all, (List.Law.quantification.all.backward.specification &each)).
+Qed.
+
+End inclusion. (* Map.Law.inclusion *)
+
+Module equality. (* Map.Law.equality *)
+
+(* Map.Law.equality.reflection *)
+Theorem reflection
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      {DV : Comparable V} (m1 : T K V) (m2 : T K V),
+      equal_to m1 m2 = true <-> Equivalent m1 m2.
+Proof.
+  intros K R D V DV m1 m2.
+  simpl equal_to in |- *.
+  let proof a := Bool.Law.AND.truth.specification (test.included &m1 &m2) (test.included &m2 &m1).
+  let proof i12 := inclusion.reflection &m1 &m2.
+  let proof i21 := inclusion.reflection &m2 &m1.
+  divide et impera.
+  - intro t.
+    modus aequans &a, &t |- parts.
+    match &parts with | t12 t21 end.
+    ipso (inclusion.antisymmetry &m1 &m2 (modus aequans &i12, &t12) (modus aequans &i21, &t21)).
+  - intro h.
+    simpl Equivalent in &h.
+    lemma s12 : Included &m1 &m2.
+    {
+      simpl Included in |- *.
+      intros k v f.
+      leibniz <- (&h k) in |- *.
+      ipso &f.
+    }
+    lemma s21 : Included &m2 &m1.
+    {
+      simpl Included in |- *.
+      intros k v f.
+      leibniz (&h k) in |- *.
+      ipso &f.
+    }
+    ipso (modus aequans &a, ((modus aequans &i12, &s12) \conj (modus aequans &i21, &s21))).
+Qed.
+
+End equality. (* Map.Law.equality *)
+
+Module iteration. (* Map.Law.iteration *)
+
+(* Map.Law.iteration.specification *)
+Theorem specification
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
+      List.convert.from.iterator (Iterable.seed m) = convert.into.list m.
+Proof.
+  intros K R D V m.
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &m)).
+Qed.
+
+End iteration. (* Map.Law.iteration *)
+
+End Law2. (* Map.Law *)
+
+Module Law := Law1 <+ Law2. (* Map.Law *)
+
+End Map. (* Map *)
+
+Abbreviation Map := Map.T.
+
+Existing Instance Map.Map_iterable.
+
+Instance Map_sized
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+      Sized (Map K V) :=
+  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+    ({| Sized.cardinality := @Map.size K R D V |}).
+
+(* A map contains its keys. *)
+Instance Map_container
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+      Container (Map K V) K :=
+  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+    ({| Container.Contains := @Map.Contains K R D V |}).
+
+Instance Map_Equivalent_equivalence
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+      Equivalence (@Map.Equivalent K R D V) :=
+  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+    ({| Equivalence.reflexivity :=
+          {| Reflexive.reflexivity := Map.Law.equivalence.reflexivity |}
+      ; Equivalence.symmetry :=
+          {| Symmetric.symmetry := Map.Law.equivalence.symmetry |}
+      ; Equivalence.transitivity :=
+          {| Transitive.transitivity := Map.Law.equivalence.transitivity |} |}).
+
+(* [==] decides whether two maps are equivalent. *)
+Instance Map_Equivalent_setoid_decidable
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      {DV : Comparable V},
+      Setoid.Decidable (@Map.Equivalent K R D V) :=
+  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
+    (DV : Comparable V) .
+    ({| Setoid.Decidable.equal_to := @Map.equal_to K R D V DV
+      ; Setoid.Decidable.reflection := @Map.Law.equality.reflection K R D V DV |}).
+
+(* The submaps form a preorder: two maps that are submaps of each other are equivalent, yet
+ * need not be equal.
+ *)
+Instance Map_included_pre_order
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type},
+      Order.Pre (@Map.Included K R D V) :=
+  fun (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type) .
+    ({| Order.Pre.reflexivity :=
+          {| Reflexive.reflexivity := Map.Law.inclusion.reflexivity |}
+      ; Order.Pre.transitivity :=
+          {| Transitive.transitivity := Map.Law.inclusion.transitivity |} |}).

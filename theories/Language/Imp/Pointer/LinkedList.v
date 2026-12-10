@@ -9,7 +9,7 @@ From Principia Require Import Language.Memory.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.List.Plus.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat0.

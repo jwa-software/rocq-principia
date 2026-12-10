@@ -19,11 +19,35 @@ From Principia Require Import Coding.All.
 Local Open Scope principia_nat0_scope.
 
 Definition m : Map.Avl Nat0 Bool :=
-  Map.Avl.insert 2 false (Map.Avl.insert 1 true Map.Avl.empty).
+  Map.Avl.insert (2 \product false) (Map.Avl.insert (1 \product true) Map.Avl.empty).
 Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
-Compute (m == Map.Avl.insert 1 true (Map.Avl.insert 2 false Map.Avl.empty)).
+Compute (m == Map.Avl.insert (1 \product true) (Map.Avl.insert (2 \product false) Map.Avl.empty)).
+                                                          (* true *)
+```
+
+---
+
+## Map
+
+- **The problem.** `Map.Avl` and `Map.Ordered` need keys that can be put in order. Some keys can only be told equal or not: sets, or values read up to an equivalence, such as words compared without regard to case.
+- **The type.** `Map K V`, in `theories/Types/Collection/Map.v`, holds a list of pairs together with the proof that no two of its keys are related. The keys need a `Setoid.Decidable R` instance: an equivalence `R` that `==` decides. The values need nothing.
+- **Related keys.** `Map.find k m` answers the value at the key of `m` related to `k`, so two related keys find the same value (`Map.Law.search.respect`). `Map.insert p m` puts `p` at the front of the list and removes the pair at a key related to that of `p`, its key with it. `Map.extend p m` puts `p` in only where no related key is held.
+- **The operations.** `Map.remove`, `Map.keys`, `Map.values`, `Map.map`, `Map.filter`, `Map.fold`, `Map.union f` and `Map.intersection f` stand in the same file, with the meaning they have in `Map.Avl`. A test given to `Map.filter` must give related keys one answer for `Map.Law.filtering.retrieval` to hold. There is no `floor`, `minimum` or `restrict`, since the keys have no order.
+- **Equality.** `m1 == m2` tests that each map is a submap of the other. It needs a `Comparable` instance of the values, and it decides `Map.Equivalent m1 m2`, which states `forall k, find k m1 = find k m2`.
+- **What it does not say.** That two maps with the same pairs are equal by `=`: the list keeps the order of the insertions, so one mapping can sit in two lists. Like `Map.Avl`, `Map` is a `Setoid.Decidable Map.Equivalent` and not `Comparable`, and the laws of `union f` and `intersection f` hold up to `Map.Equivalent`. And it is not fast: every lookup walks the list.
+
+```
+From Principia Require Import Coding.All.
+
+Local Open Scope principia_nat0_scope.
+
+Definition u : Map Nat0 Nat0 :=
+  Map.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
+Compute Map.find 3 u.                                     (* Some 33 *)
+Compute Map.convert.into.list u.                          (* (3 \product 33) :: (1 \product 10) :: [] *)
+Compute (u == Map.insert (1 \product 10) (Map.insert (3 \product 33) Map.empty)).
                                                           (* true *)
 ```
 
@@ -32,7 +56,7 @@ Compute (m == Map.Avl.insert 1 true (Map.Avl.insert 2 false Map.Avl.empty)).
 ## Map.Avl
 
 - **The type.** `Map.Avl K V`, in `theories/Types/Collection/Map/Avl.v`, holds an AVL tree of pairs, each a key and its value, together with the proof that the tree of the keys is valid: no key occurs twice. The keys need an `Ordered` instance; the values need nothing.
-- **The operations.** `Map.Avl.insert k v m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Avl.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Avl.remove`, `Map.Avl.keys`, `Map.Avl.values`, `Map.Avl.map`, `Map.Avl.filter`, `Map.Avl.fold`, etc., stand in the same file.
+- **The operations.** `Map.Avl.insert (k \product v) m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Avl.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Avl.remove`, `Map.Avl.keys`, `Map.Avl.values`, `Map.Avl.map`, `Map.Avl.filter`, `Map.Avl.fold`, etc., stand in the same file.
 - **Lookups by position.** `Map.Avl.floor k m` is the pair whose key is the greatest at or below `k`, and `Map.Avl.ceiling k m` the pair whose key is the least at or above `k`. `Map.Avl.minimum m` and `Map.Avl.maximum m` are the pairs at the two ends. Each answers `None` where no key fits.
 - **Union and intersection.** `Map.Avl.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value. `Map.Avl.intersection f m1 m2` holds the keys of both maps only, each with the merge by `f` of its two values. The laws of an algebra, associativity, commutativity, idempotence, the empty map as identity of a union and as annihilator of an intersection, hold where `f` has them, stated up to `Map.Avl.Equivalent`.
 - **Submaps.** `Map.Avl.Included m1 m2` states that every pair of `m1` is a pair of `m2`, and `Map.Avl.test.included` decides it. It is a preorder: two submaps of each other are only `Map.Avl.Equivalent`.
@@ -80,30 +104,30 @@ Compute (o == Map.Ordered.insert (1 \product 10) (Map.Ordered.insert (3 \product
 
 With `n` and `m` the numbers of keys of the maps involved:
 
-| | `Map.Avl K V` | `Map.Ordered K V` |
-|:---|:---|:---|
-| Keys need | `Ordered` | `Ordered` |
-| Values need | nothing; `Comparable` for `==` | `Ordered` |
-| Inside | an AVL tree of pairs | the canonical tree of the pairs |
-| One mapping, one value | no: the shape follows the order of the insertions | yes: the shape follows the number of pairs |
-| `find` | O(log n) | O(log n) |
-| `insert`, `remove` | O(log n) | O(n), the tree built again |
-| `extend`: `insert` where the key is absent, nothing where present | O(log n) | O(log n) where present, O(n) where absent |
-| `minimum`, `maximum`, `floor`, `ceiling` | O(log n) | O(log n) |
-| `restrict` | O(log n), by splitting the tree | O(n), a filter of the list |
-| `union f m1 m2` | O(m log (n + m)), each pair of `m2` put into `m1` | O(n + m), one merge of the two lists |
-| `intersection f m1 m2` | O(n (log m + log n)), each pair of `m1` looked up in `m2` | O(n + m), one merge of the two lists |
-| `filter` | O(n log n), each pair that fails removed | O(n) |
-| `map`, `keys`, `values`, `fold`, `size` | O(n) | O(n) |
-| `convert.from.list` | O(n log n); of two pairs with one key the later stands | O(n log n), runs merged as in a merge sort; the later stands |
-| `Included`, `test.included` | O(n log m) | O(n log m) |
-| `m1 == m2` | O(n + m), on the two lists of pairs | O(n), on the two trees |
-| `==` decides | `Map.Avl.Equivalent`: the same value, or none, at every key | `=` |
-| Ordered itself | no | yes, lexicographically on the pairs |
-| Walks its keys | in increasing order | in increasing order |
-| Laws of `union f`, `intersection f` | up to `Map.Avl.Equivalent` | up to `=`, and as instances |
-| Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Pre` of `Included` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Partial` of `Included`; `Monoid`, `Commutative`, `Idempotent` of `union f`; `Semi.Group`, `Commutative`, `Idempotent`, `Annihilative` of `intersection f` |
-| Used by | `Memory.Heap`, `Graph.Directed`, `Multiset.Sorted`, `Json` | none yet |
+| | `Map K V` | `Map.Avl K V` | `Map.Ordered K V` |
+|:---|:---|:---|:---|
+| Keys need | `Setoid.Decidable R` | `Ordered` | `Ordered` |
+| Values need | nothing; `Comparable` for `==` | nothing; `Comparable` for `==` | `Ordered` |
+| Inside | a list of pairs | an AVL tree of pairs | the canonical tree of the pairs |
+| One mapping, one value | no: the list follows the order of the insertions | no: the shape follows the order of the insertions | yes: the shape follows the number of pairs |
+| `find` | O(n) | O(log n) | O(log n) |
+| `insert`, `remove` | O(n) | O(log n) | O(n), the tree built again |
+| `extend`: `insert` where the key is absent, nothing where present | O(n) | O(log n) | O(log n) where present, O(n) where absent |
+| `minimum`, `maximum`, `floor`, `ceiling` | none: the keys have no order | O(log n) | O(log n) |
+| `restrict` | none | O(log n), by splitting the tree | O(n), a filter of the list |
+| `union f m1 m2` | O(m (n + m)), each pair of `m2` put into `m1` | O(m log (n + m)), each pair of `m2` put into `m1` | O(n + m), one merge of the two lists |
+| `intersection f m1 m2` | O(n (n + m)), each pair of `m1` looked up in `m2` | O(n (log m + log n)), each pair of `m1` looked up in `m2` | O(n + m), one merge of the two lists |
+| `filter` | O(n) | O(n log n), each pair that fails removed | O(n) |
+| `map`, `keys`, `values`, `fold`, `size` | O(n) | O(n) | O(n) |
+| `convert.from.list` | O(n^2); of two pairs with related keys the later stands | O(n log n); of two pairs with one key the later stands | O(n log n), runs merged as in a merge sort; the later stands |
+| `Included`, `test.included` | O(n m) | O(n log m) | O(n log m) |
+| `m1 == m2` | O(n m), a submap each way | O(n + m), on the two lists of pairs | O(n), on the two trees |
+| `==` decides | `Map.Equivalent`: the same value, or none, at every key | `Map.Avl.Equivalent`: the same value, or none, at every key | `=` |
+| Ordered itself | no | no | yes, lexicographically on the pairs |
+| Walks its keys | in the order of its list, the latest insertion first | in increasing order | in increasing order |
+| Laws of `union f`, `intersection f` | up to `Map.Equivalent` | up to `Map.Avl.Equivalent` | up to `=`, and as instances |
+| Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Pre` of `Included` | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Pre` of `Included` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Partial` of `Included`; `Monoid`, `Commutative`, `Idempotent` of `union f`; `Semi.Group`, `Commutative`, `Idempotent`, `Annihilative` of `intersection f` |
+| Used by | none yet | `Memory.Heap`, `Graph.Directed`, `Multiset.Sorted`, `Json` | none yet |
 
 ---
 

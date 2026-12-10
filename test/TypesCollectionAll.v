@@ -2746,9 +2746,9 @@ Example types_collection_all_delivers_map_avl
 
 Example types_collection_all_computes_map_avl_convert_into_list
   : Map.Avl.convert.into.list
-      (Map.Avl.insert 2%n0 false
-        (Map.Avl.insert 3%n0 true
-          (Map.Avl.insert 1%n0 true (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = ((1%n0 \product true)
         :: (2%n0 \product false)
         :: (3%n0 \product true)
@@ -2757,15 +2757,15 @@ Example types_collection_all_computes_map_avl_convert_into_list
 
 Example types_collection_all_computes_map_avl_find
   : Map.Avl.find 2%n0
-      (Map.Avl.insert 2%n0 false
-        (Map.Avl.insert 3%n0 true
-          (Map.Avl.insert 1%n0 true (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = Some false
     /\ Map.Avl.find 4%n0
-        (Map.Avl.insert 2%n0 false
-          (Map.Avl.insert 3%n0 true
-            (Map.Avl.insert 1%n0 true
-              (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -2786,26 +2786,26 @@ Example types_collection_all_computes_product_compare
 
 Example types_collection_all_computes_map_avl_find_list_key
   : Map.Avl.find (1%n0 :: 2%n0 :: [])%list
-      (Map.Avl.insert (1%n0 :: 2%n0 :: [])%list true
-        (Map.Avl.insert (1%n0 :: [])%list false
+      (Map.Avl.insert ((1%n0 :: 2%n0 :: [])%list \product true)
+        (Map.Avl.insert ((1%n0 :: [])%list \product false)
           Map.Avl.empty))
     = Some true
     /\ Map.Avl.find (2%n0 :: [])%list
-        (Map.Avl.insert (1%n0 :: 2%n0 :: [])%list true
-          (Map.Avl.insert (1%n0 :: [])%list false
+        (Map.Avl.insert ((1%n0 :: 2%n0 :: [])%list \product true)
+          (Map.Avl.insert ((1%n0 :: [])%list \product false)
             Map.Avl.empty))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_avl_find_product_key
   : Map.Avl.find (1%n0 \product 2%n0)
-      (Map.Avl.insert (1%n0 \product 2%n0) true
-        (Map.Avl.insert (2%n0 \product 1%n0) false
+      (Map.Avl.insert ((1%n0 \product 2%n0) \product true)
+        (Map.Avl.insert ((2%n0 \product 1%n0) \product false)
           Map.Avl.empty))
     = Some true
     /\ Map.Avl.find (1%n0 \product 1%n0)
-        (Map.Avl.insert (1%n0 \product 2%n0) true
-          (Map.Avl.insert (2%n0 \product 1%n0) false
+        (Map.Avl.insert ((1%n0 \product 2%n0) \product true)
+          (Map.Avl.insert ((2%n0 \product 1%n0) \product false)
             Map.Avl.empty))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -2814,16 +2814,16 @@ Example types_collection_all_computes_map_avl_find_product_key
  * two orders, and the last two differ in a value and in a key.
  *)
 Example types_collection_all_computes_map_avl_equality
-  : ((Map.Avl.insert 4%n0 40%n0 (Map.Avl.insert 3%n0 30%n0
-        (Map.Avl.insert 2%n0 20%n0 (Map.Avl.insert 1%n0 10%n0 (Map.Avl.empty)))))
-      == (Map.Avl.insert 3%n0 30%n0 (Map.Avl.insert 4%n0 40%n0
-        (Map.Avl.insert 2%n0 20%n0 (Map.Avl.insert 1%n0 10%n0 (Map.Avl.empty))))))
+  : ((Map.Avl.insert (4%n0 \product 40%n0) (Map.Avl.insert (3%n0 \product 30%n0)
+        (Map.Avl.insert (2%n0 \product 20%n0) (Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty)))))
+      == (Map.Avl.insert (3%n0 \product 30%n0) (Map.Avl.insert (4%n0 \product 40%n0)
+        (Map.Avl.insert (2%n0 \product 20%n0) (Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))))))
     = true
-    /\ ((Map.Avl.insert 1%n0 10%n0 (Map.Avl.empty))
-        == (Map.Avl.insert 1%n0 20%n0 (Map.Avl.empty)))
+    /\ ((Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))
+        == (Map.Avl.insert (1%n0 \product 20%n0) (Map.Avl.empty)))
         = false
-    /\ ((Map.Avl.insert 1%n0 10%n0 (Map.Avl.empty))
-        == (Map.Avl.insert 2%n0 20%n0 (Map.Avl.insert 1%n0 10%n0 (Map.Avl.empty))))
+    /\ ((Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))
+        == (Map.Avl.insert (2%n0 \product 20%n0) (Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -2844,13 +2844,13 @@ Example types_collection_all_delivers_map_avl_insertion_commutation
   : forall (j : Nat0) (k : Nat0) (v : Bool) (w : Bool) (m : Map.Avl Nat0 Bool),
       ~ (j = k) ->
       Map.Avl.Equivalent
-        (Map.Avl.insert j v (Map.Avl.insert k w m)) (Map.Avl.insert k w (Map.Avl.insert j v m))
+        (Map.Avl.insert (j \product v) (Map.Avl.insert (k \product w) m)) (Map.Avl.insert (k \product w) (Map.Avl.insert (j \product v) m))
   := Map.Avl.Law.insertion.commutation.
 
 Example types_collection_all_delivers_map_avl_insertion_congruence
   : forall (k : Nat0) (v : Bool) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
       Map.Avl.Equivalent m1 m2 ->
-      Map.Avl.Equivalent (Map.Avl.insert k v m1) (Map.Avl.insert k v m2)
+      Map.Avl.Equivalent (Map.Avl.insert (k \product v) m1) (Map.Avl.insert (k \product v) m2)
   := Map.Avl.Law.insertion.congruence.
 
 Example types_collection_all_delivers_map_avl_removal_congruence
@@ -2874,37 +2874,37 @@ Example types_collection_all_delivers_map_avl_filtering_congruence
 
 Example types_collection_all_computes_map_avl_test_member
   : Map.Avl.test.member 3%n0
-      (Map.Avl.insert 2%n0 false
-        (Map.Avl.insert 3%n0 true
-          (Map.Avl.insert 1%n0 true (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = true
     /\ Map.Avl.test.member 4%n0
-        (Map.Avl.insert 2%n0 false
-          (Map.Avl.insert 3%n0 true
-            (Map.Avl.insert 1%n0 true
-              (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_avl_size
   : Map.Avl.size
-      (Map.Avl.insert 2%n0 false
-        (Map.Avl.insert 3%n0 true
-          (Map.Avl.insert 1%n0 true (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_remove
   : Map.Avl.convert.into.list
       (Map.Avl.remove 2%n0
-        (Map.Avl.insert 3%n0 true
-          (Map.Avl.insert 1%n0 true (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = ((1%n0 \product true) :: (3%n0 \product true) :: [])%list
     /\ Map.Avl.find 2%n0
         (Map.Avl.remove 2%n0
-          (Map.Avl.insert 3%n0 true
-            (Map.Avl.insert 1%n0 true
-              (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -3005,26 +3005,26 @@ Example types_collection_all_delivers_map_avl_membership_specification
 Example types_collection_all_delivers_map_avl_insertion_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
-      Map.Avl.find k (Map.Avl.insert k v m) = Some v
+      Map.Avl.find k (Map.Avl.insert (k \product v) m) = Some v
   := @Map.Avl.Law.insertion.retrieval.
 
 Example types_collection_all_delivers_map_avl_insertion_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (j : K) (k : K) (v : V) (m : Map.Avl K V),
-      ~ (j = k) -> Map.Avl.find j (Map.Avl.insert k v m) = Map.Avl.find j m
+      ~ (j = k) -> Map.Avl.find j (Map.Avl.insert (k \product v) m) = Map.Avl.find j m
   := @Map.Avl.Law.insertion.independence.
 
 Example types_collection_all_delivers_map_avl_insertion_size_growth
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
       Map.Avl.test.member k m = false ->
-      Map.Avl.size (Map.Avl.insert k v m) = (++ (Map.Avl.size m))%nat0_fast
+      Map.Avl.size (Map.Avl.insert (k \product v) m) = (++ (Map.Avl.size m))%nat0_fast
   := @Map.Avl.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_map_avl_insertion_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true -> Map.Avl.size (Map.Avl.insert k v m) = Map.Avl.size m
+      Map.Avl.test.member k m = true -> Map.Avl.size (Map.Avl.insert (k \product v) m) = Map.Avl.size m
   := @Map.Avl.Law.insertion.size.invariance.
 
 Example types_collection_all_delivers_map_avl_removal_absence
@@ -3072,7 +3072,7 @@ Example types_collection_all_delivers_map_avl_conversion_list_appending
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (l : List (Product K V)) (p : Product K V),
       Map.Avl.convert.from.list (List.append l p)
-      = Map.Avl.insert (\pi_1 p) (\pi_2 p) (Map.Avl.convert.from.list l)
+      = Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) (Map.Avl.convert.from.list l)
   := @Map.Avl.Law.conversion.list.appending.
 
 Example types_collection_all_delivers_map_avl_conversion_list_retrieval
@@ -3092,22 +3092,22 @@ Example types_collection_all_delivers_map_avl_conversion_list_independence
 
 Example types_collection_all_computes_map_avl_keys_values_fold
   : Map.Avl.keys
-      (Map.Avl.insert 2%n0 false
-        (Map.Avl.insert 3%n0 true
-          (Map.Avl.insert 1%n0 true (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     /\ Map.Avl.values
-        (Map.Avl.insert 2%n0 false
-          (Map.Avl.insert 3%n0 true
-            (Map.Avl.insert 1%n0 true
-              (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = (true :: false :: true :: [])%list
     /\ Map.Avl.fold
         (fun (acc : Nat0) (k : Nat0) (v : Bool) . (acc + k)%n0) 0%n0
-        (Map.Avl.insert 2%n0 false
-          (Map.Avl.insert 3%n0 true
-            (Map.Avl.insert 1%n0 true
-              (Map.Avl.insert 2%n0 true (Map.Avl.empty)))))
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = 6%n0
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
@@ -3136,17 +3136,17 @@ Example types_collection_all_delivers_map_avl_values_length
 Example types_collection_all_computes_map_avl_map
   : Map.Avl.find 2%n0
       (Map.Avl.map (\not)
-        (Map.Avl.insert 2%n0 false
-          (Map.Avl.insert 3%n0 true
-            (Map.Avl.insert 1%n0 true
-              (Map.Avl.insert 2%n0 true (Map.Avl.empty))))))
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty))))))
     = Some true
     /\ Map.Avl.values
         (Map.Avl.map (\not)
-          (Map.Avl.insert 2%n0 false
-            (Map.Avl.insert 3%n0 true
-              (Map.Avl.insert 1%n0 true
-                (Map.Avl.insert 2%n0 true (Map.Avl.empty))))))
+          (Map.Avl.insert (2%n0 \product false)
+            (Map.Avl.insert (3%n0 \product true)
+              (Map.Avl.insert (1%n0 \product true)
+                (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty))))))
         = (false :: true :: false :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -3171,7 +3171,7 @@ Example types_collection_all_delivers_map_avl_container
 Example types_collection_all_computes_map_avl_iterable
   : List.convert.from.iterator
       (Iterable.seed
-        (Map.Avl.insert 2%n0 false (Map.Avl.insert 1%n0 true (Map.Avl.empty))))
+        (Map.Avl.insert (2%n0 \product false) (Map.Avl.insert (1%n0 \product true) (Map.Avl.empty))))
     = ((1%n0 \product true) :: (2%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
@@ -3181,8 +3181,8 @@ Example types_collection_all_delivers_map_avl_iteration_specification
   := @Map.Avl.Law.iteration.specification.
 
 Example types_collection_all_delivers_map_avl_membership_notation
-  : 2%n0 \in Map.Avl.insert 2%n0 0%n0
-      (Map.Avl.insert 1%n0 5%n0 (Map.Avl.empty))
+  : 2%n0 \in Map.Avl.insert (2%n0 \product 0%n0)
+      (Map.Avl.insert (1%n0 \product 5%n0) (Map.Avl.empty))
   := Identity.reflexivity true.
 
 Example types_collection_all_delivers_tree_avl_mapping_composition
@@ -3986,7 +3986,7 @@ Example types_collection_all_delivers_map_avl_insertion_iteration_absence
       Map.Avl.find k
         (List.fold.left
           (fun (m : Map.Avl Nat0 Bool) (p : Product Nat0 Bool) .
-            Map.Avl.insert (\pi_1 p) (\pi_2 p) m)
+            Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = Map.Avl.find k m0
   := Map.Avl.Law.insertion.iteration.absence.
@@ -4002,7 +4002,7 @@ Example types_collection_all_delivers_map_avl_insertion_iteration_presence
       Map.Avl.find k
         (List.fold.left
           (fun (m : Map.Avl Nat0 Bool) (p : Product Nat0 Bool) .
-            Map.Avl.insert (\pi_1 p) (\pi_2 p) m)
+            Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = Some v
   := Map.Avl.Law.insertion.iteration.presence.
@@ -5179,24 +5179,24 @@ Example types_collection_all_computes_map_ordered_convert_from_list_runs
 Example types_collection_all_computes_map_avl_intersection_inclusion
   : Map.Avl.convert.into.list
       (Map.Avl.intersection Nat0.add
-        (Map.Avl.insert 2%n0 2%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
-        (Map.Avl.insert 3%n0 3%n0 (Map.Avl.insert 2%n0 5%n0 Map.Avl.empty)))
+        (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
+        (Map.Avl.insert (3%n0 \product 3%n0) (Map.Avl.insert (2%n0 \product 5%n0) Map.Avl.empty)))
     = ((2%n0 \product 7%n0) :: [])%list
     /\ Map.Avl.test.included
-        (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty)
-        (Map.Avl.insert 2%n0 2%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+        (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty)
+        (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
         = true
     /\ Map.Avl.test.included
-        (Map.Avl.insert 1%n0 9%n0 Map.Avl.empty)
-        (Map.Avl.insert 2%n0 2%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+        (Map.Avl.insert (1%n0 \product 9%n0) Map.Avl.empty)
+        (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 (* [extend] adds a pair where its key is absent and leaves the value where it is present. *)
 Example types_collection_all_computes_map_extend
-  : Map.Avl.find 1%n0 (Map.Avl.extend 1%n0 9%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+  : Map.Avl.find 1%n0 (Map.Avl.extend (1%n0 \product 9%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
     = Some 1%n0
-    /\ Map.Avl.find 2%n0 (Map.Avl.extend 2%n0 9%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+    /\ Map.Avl.find 2%n0 (Map.Avl.extend (2%n0 \product 9%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
         = Some 9%n0
     /\ Map.Ordered.convert.into.list
         (Map.Ordered.extend (1%n0 \product 9%n0)
@@ -5215,3 +5215,139 @@ Example types_collection_all_delivers_map_avl_union_associativity
         (Map.Avl.union Nat0.add (Map.Avl.union Nat0.add m1 m2) m3)
         (Map.Avl.union Nat0.add m1 (Map.Avl.union Nat0.add m2 m3))
   := Map.Avl.Law.union.associativity Nat0.add.
+
+(* Map: each guard computes one side and compares it with a literal. *)
+
+Example types_collection_all_delivers_map
+  : Map Nat0 Nat0
+  := Map.empty.
+
+(* A second value at a key replaces the first; the newest pair stands at the front. *)
+Example types_collection_all_computes_map_insert_find
+  : Map.convert.into.list
+      (Map.insert (2%n0 \product 20%n0)
+        (Map.insert (3%n0 \product 30%n0)
+          (Map.insert (2%n0 \product 99%n0) Map.empty)))
+    = ((2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+    /\ Map.find 3%n0
+        (Map.insert (2%n0 \product 20%n0) (Map.insert (3%n0 \product 30%n0) Map.empty))
+        = Some 30%n0
+    /\ Map.find 4%n0
+        (Map.insert (2%n0 \product 20%n0) (Map.insert (3%n0 \product 30%n0) Map.empty))
+        = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* Of two pairs with one key the later stands. *)
+Example types_collection_all_computes_map_convert_from_list
+  : Map.find 2%n0
+      (Map.convert.from.list
+        ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
+    = Some 7%n0
+    /\ Map.size
+        (Map.convert.from.list
+          ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
+        = 2%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_remove_extend
+  : Map.keys
+      (Map.remove 2%n0
+        (Map.convert.from.list
+          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
+    = (3%n0 :: 1%n0 :: [])%list
+    /\ Map.find 1%n0 (Map.extend (1%n0 \product 9%n0) (Map.insert (1%n0 \product 1%n0) Map.empty))
+        = Some 1%n0
+    /\ Map.find 2%n0 (Map.extend (2%n0 \product 9%n0) (Map.insert (1%n0 \product 1%n0) Map.empty))
+        = Some 9%n0
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_union_intersection
+  : (Map.union Nat0.add
+      (Map.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+      (Map.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list)
+     == Map.convert.from.list
+          ((3%n0 \product 3%n0) :: (2%n0 \product 7%n0) :: (1%n0 \product 1%n0) :: [])%list)
+    = true
+    /\ (Map.intersection Nat0.add
+        (Map.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+        (Map.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list)
+       == Map.convert.from.list ((2%n0 \product 7%n0) :: [])%list)
+        = true
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_map_filter
+  : Map.values
+      (Map.map Nat0.increment
+        (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+    = (21%n0 :: 11%n0 :: [])%list
+    /\ Map.keys
+        (Map.filter (fun (k : Nat0) (v : Nat0) . (k \less_than 2%n0))
+          (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+        = (1%n0 :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* [==] compares the mapping, not the order of the list: one more key or one other value is
+ * a different mapping.
+ *)
+Example types_collection_all_computes_map_equality
+  : (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+      == Map.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+    = true
+    /\ (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+        == Map.convert.from.list
+            ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list)
+        = false
+    /\ (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+        == Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 21%n0) :: [])%list)
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_setoid_decidable
+  : Setoid.Decidable (@Map.Equivalent Nat0 _ _ Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_sized
+  : Sized (Map Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_container
+  : Container (Map Nat0 Nat0) Nat0
+  := _.
+
+Example types_collection_all_delivers_map_iterable
+  : Iterable (Map Nat0 Nat0) (Nat0 \Product Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_included_pre_order
+  : Order.Pre (@Map.Included Nat0 _ _ Nat0)
+  := _.
+
+(* One mapping can sit in two lists, so [==] decides [Equivalent] and not [=]. *)
+Fail Example types_collection_all_refuses_map_comparable
+  : Comparable (Map Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_insertion_membership
+  : forall (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
+      (j : K) (k : K) (v : V) (m : Map K V),
+      Map.test.member j (Map.insert (k \product v) m) = true
+      <-> R j k \/ Map.test.member j m = true
+  := @Map.Law.insertion.membership.
+
+Example types_collection_all_delivers_map_filtering_retrieval
+  : forall (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
+      (p : K -> V -> Bool) (k : K) (v : V) (m : Map K V),
+      (forall (k1 : K) (k2 : K) (w : V), R k1 k2 -> p k1 w = p k2 w)
+      -> (Map.find k (Map.filter p m) = Some v <-> Map.find k m = Some v /\ p k v = true)
+  := @Map.Law.filtering.retrieval.
+
+Example types_collection_all_delivers_map_union_retrieval
+  : forall (k : Nat0) (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
+      Map.find k (Map.union Nat0.add m1 m2)
+      = Option.adjoin Nat0.add (Map.find k m1) (Map.find k m2)
+  := Map.Law.union.retrieval Nat0.add.
+
+Example types_collection_all_delivers_map_intersection_commutativity
+  : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
+      Map.Equivalent (Map.intersection Nat0.add m1 m2) (Map.intersection Nat0.add m2 m1)
+  := Map.Law.intersection.commutativity Nat0.add.
