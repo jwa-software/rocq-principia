@@ -21,6 +21,8 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (C : \Universe) (m : F A) (f : A -> F B) (g : B -> F C),
       bind (bind m f) g = bind m (fun (a : A) . bind (f a) g) }.
 
+#[global] Hint Mode T ! : typeclass_instances.
+
 Abbreviation Monad := T.
 
 End Monad. (* Monad *)

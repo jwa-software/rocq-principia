@@ -18,6 +18,8 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C) (x : F A),
       map g (map f x) = map (fun (a : A) . g (f a)) x }.
 
+#[global] Hint Mode T ! : typeclass_instances.
+
 Abbreviation Functor := T.
 
 End Functor. (* Functor *)
