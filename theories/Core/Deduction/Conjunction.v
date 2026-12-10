@@ -86,7 +86,7 @@ Proof.
     ipso (f a b).
 Qed.
 
-(* The universal property of [/\] as a product: a proof of [B \Conjunction C] from [A]
+(* The universal property of [\Conjunction] as a product: a proof of [B \Conjunction C] from [A]
  * is a pair of proofs from [A], one of [B] and one of [C].
  *)
 (* Conjunction.Law.universality *)

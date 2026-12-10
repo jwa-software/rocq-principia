@@ -242,7 +242,7 @@ Abbreviation Sejunction := Sejunction.T.
 Export (notations) Sejunction.
 
 (* The same incompatibility read from the biconditional's side belongs to
- * [Biconditional], but it can be stated only here, where [_\/_] is known. A
+ * [Biconditional], but it can be stated only here, where [\Sejunction] is known. A
  * second module of that name carries it, and a file that imports this one
  * reads [Biconditional.Law.exclusion.sejunction].
  *)

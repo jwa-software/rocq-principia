@@ -43,7 +43,7 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
  * where it computes to [Verum] and fails where it computes to [Falsum].
  *
  * Without <law>, exactly one registered law must fit: its right side has
- * the head of the goal, or of the statement under [~], and becomes that
+ * the head of the goal, or of the statement under [\neg], and becomes that
  * statement for some values of its binders. <law> is a law by name, a law
  * put to arguments in parentheses, or a name of the context; a law that
  * takes a proof before its statement is written with that proof. The right
@@ -92,7 +92,7 @@ Ltac2 sides (t : constr) : (constr * constr) option :=
   | _ => None
   end.
 
-(* The statement under [~] when <t> is a negation as written. *)
+(* The statement under [\neg] when <t> is a negation as written. *)
 Ltac2 negated (t : constr) : constr option :=
   match Constr.Unsafe.kind t with
   | Constr.Unsafe.App f args =>
@@ -282,7 +282,7 @@ Ltac2 closing (instance : constr) : message :=
     (Message.concat (Message.of_constr (head instance)) (says "` closes the goal")).
 
 (* <candidates> gives the laws that reflect a statement; <none> is the
- * refusal when neither the goal nor the statement under its [~] has one.
+ * refusal when neither the goal nor the statement under its [\neg] has one.
  * With <verbose>, the law that closes the goal is printed; the line is
  * worded before the goal is closed and printed after.
  *)

@@ -120,7 +120,7 @@ Abbreviation Abjunction := Abjunction.T.
 Export (notations) Abjunction.
 
 (* The same incompatibility read from the conditional's side belongs to
- * [Conditional], but it can be stated only here, where [-/>] is known. A
+ * [Conditional], but it can be stated only here, where [\Abjunction] is known. A
  * second module of that name carries it, and a file that imports this one
  * reads [Conditional.Law.exclusion.abjunction].
  *)
