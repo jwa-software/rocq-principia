@@ -126,7 +126,7 @@ End remove. (* Graph.Directed.remove *)
  *)
 Definition vertices
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
-  Map.Avl.keys g.
+  Map.Avl.keys.list g.
 
 (* The edges as pairs, those from a smaller vertex first, and from one vertex in
  * the order of their ends.
@@ -490,7 +490,7 @@ Proof.
     match (Bool.Law.dichotomy (Map.Avl.test.member &x &g)) with | t | f end.
     - let proof inside
         : &x \in vertices &g
-        := modus aequans (Map.Avl.Law.keys.membership &x &g), &t.
+        := modus aequans (Map.Avl.Law.keys.list.membership &x &g), &t.
       lemma px : \not (Menge.Ordered.test.member &x &s) = true.
       {
         leibniz &e in |- *.
@@ -1714,7 +1714,7 @@ Theorem membership
       test.member v g = true <-> v \in vertices g.
 Proof.
   intros K E lt O v g.
-  ipso (Map.Avl.Law.keys.membership &v &g).
+  ipso (Map.Avl.Law.keys.list.membership &v &g).
 Qed.
 
 End vertices. (* Graph.Directed.Law.vertices *)
@@ -1780,7 +1780,7 @@ Theorem specification
 Proof.
   intros K E lt O g.
   simpl count.vertices, vertices in |- *.
-  ipso (symm (Map.Avl.Law.keys.length &g)).
+  ipso (symm (Map.Avl.Law.keys.list.length &g)).
 Qed.
 
 (* Graph.Directed.Law.counting.vertices.emptiness *)
@@ -2134,7 +2134,8 @@ Proof.
       ipso
         (List.Law.sortedness.uniqueness (\less_than)
           Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
-          (vertices &g1) (vertices &g2) (Map.Avl.Law.keys.order &g1) (Map.Avl.Law.keys.order &g2)
+          (vertices &g1) (vertices &g2)
+          (Map.Avl.Law.keys.list.order &g1) (Map.Avl.Law.keys.list.order &g2)
           &members).
     }
     lemma each

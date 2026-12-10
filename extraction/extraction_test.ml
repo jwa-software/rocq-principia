@@ -255,18 +255,18 @@ let () =
   let n = Map.Avl.remove e o (nat0 2) m in
   check "Map.Avl.remove" (pairs n = [ 1, true; 3, true ]);
   check "Map.Avl.size" (int_of_bin0 (Map.Avl.size e o n) = 2);
-  check "Map.Avl.keys" (ints (Map.Avl.keys e o m) = [ 1; 2; 3 ]);
+  check "Map.Avl.keys.list" (ints (Map.Avl.Coq_keys.list e o m) = [ 1; 2; 3 ]);
   check "Map.Avl.values" (Map.Avl.values e o m = [ true; false; true ]);
   check
     "Map.Avl.fold"
     (int_of_nat0 (Map.Avl.fold e o (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
   let negated = Map.Avl.map e o not m in
   check "Map.Avl.map" (Map.Avl.find e o (nat0 2) negated = Some true);
-  check "Map.Avl.map, the keys" (ints (Map.Avl.keys e o negated) = [ 1; 2; 3 ]);
+  check "Map.Avl.map, the keys" (ints (Map.Avl.Coq_keys.list e o negated) = [ 1; 2; 3 ]);
   check "Map.Avl.map, the values" (Map.Avl.values e o negated = [ false; true; false ]);
   check "Map.Avl.map, the size" (int_of_bin0 (Map.Avl.size e o negated) = 3);
   let kept = Map.Avl.filter e o (fun _ b -> b) negated in
-  check "Map.Avl.filter" (ints (Map.Avl.keys e o kept) = [ 2 ]);
+  check "Map.Avl.filter" (ints (Map.Avl.Coq_keys.list e o kept) = [ 2 ]);
   let counts =
     Map.Avl.Coq_convert.Coq_from.list
       e

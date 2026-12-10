@@ -15,6 +15,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.Interval.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Menge.Ordered.
 From Principia Require Import Types.Collection.Tree.
 From Principia Require Import Types.Collection.Tree.Bst.
 From Principia Require Import Types.Collection.Tree.Canonical.
@@ -1611,17 +1612,33 @@ Definition map
         (Law1.list.mapping.order f _ (Law1.assertion.order _ q))
   end.
 
-(* The keys in increasing order. *)
-(* Map.Ordered.keys *)
+Module keys. (* Map.Ordered.keys *)
+
+(* The keys in increasing order, as a list. *)
+(* Map.Ordered.keys.list *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
  *    Ordered ltV -> Map.Ordered K V -> List K]
  *)
-Definition keys
+Definition list
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m : T K V) .
   \map \pi_1 (convert.into.list m).
+
+(* The keys of [m], as a set. *)
+(* Map.Ordered.keys.menge *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+ *    Ordered ltV -> Map.Ordered K V -> Menge.Ordered K]
+ *)
+Definition menge
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (m : T K V) .
+  Menge.Ordered.convert.from.list (list m).
+
+End keys. (* Map.Ordered.keys *)
 
 (* The values in the order of their keys. *)
 (* Map.Ordered.values *)
@@ -2722,6 +2739,38 @@ Proof.
   ipso (Law1.list.merging.retrieval &f &k _ _).
 Qed.
 
+(* Map.Ordered.Law.union.membership *)
+Theorem membership
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
+      test.member k (union f m1 m2) = true <-> test.member k m1 = true \/ test.member k m2 = true.
+Proof.
+  intros K E lt O V EV ltV OV f k m1 m2.
+  simpl test.member in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  - divide et impera.
+    + quod est absurdum.
+    + intro d.
+      match &d with | e | e end; ex &e quodlibet.
+  - divide et impera.
+    + intro t.
+      disj _, &t.
+    + intro d.
+      quod idem est.
+  - divide et impera.
+    + intro t.
+      disj &t, _.
+    + intro d.
+      quod idem est.
+  - divide et impera.
+    + intro t.
+      disj &t, _.
+    + intro d.
+      quod idem est.
+Qed.
+
 (* Map.Ordered.Law.union.associativity *)
 Theorem associativity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
@@ -2854,6 +2903,40 @@ Proof.
   leibniz (Law2.conversion1.search &k &m2) in |- *.
   leibniz (conversion &f &m1 &m2) in |- *.
   ipso (Law1.list.intersecting.retrieval &f &k _ _ (Law2.conversion1.order &m1)).
+Qed.
+
+(* Map.Ordered.Law.intersection.membership *)
+Theorem membership
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
+      test.member k (intersection f m1 m2) = true
+      <-> test.member k m1 = true /\ test.member k m2 = true.
+Proof.
+  intros K E lt O V EV ltV OV f k m1 m2.
+  simpl test.member in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  - divide et impera.
+    + quod est absurdum.
+    + intro c.
+      match &c with | e _ end.
+      ex &e quodlibet.
+  - divide et impera.
+    + quod est absurdum.
+    + intro c.
+      match &c with | e _ end.
+      ex &e quodlibet.
+  - divide et impera.
+    + quod est absurdum.
+    + intro c.
+      match &c with | _ e end.
+      ex &e quodlibet.
+  - divide et impera.
+    + intro t.
+      ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
+    + intro c.
+      quod idem est.
 Qed.
 
 (* Map.Ordered.Law.intersection.associativity *)
@@ -3100,10 +3183,10 @@ Theorem keys
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       {W : Type} {EW : Comparable W} {ltW : W -> W -> Prop} {OW : Ordered ltW}
       (f : V -> W) (m : T K V),
-      keys (map f m) = keys m.
+      keys.list (map f m) = keys.list m.
 Proof.
   intros K E lt O V EV ltV OV W EW ltW OW f m.
-  simpl keys in |- *.
+  simpl keys.list in |- *.
   leibniz (conversion &f &m) in |- *.
   ipso (List.Law.mapping.composition
           (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_1 _).
@@ -3149,24 +3232,26 @@ End mapping. (* Map.Ordered.Law.mapping *)
 
 Module keys. (* Map.Ordered.Law.keys *)
 
-(* Map.Ordered.Law.keys.order *)
+Module list. (* Map.Ordered.Law.keys.list *)
+
+(* Map.Ordered.Law.keys.list.order *)
 Theorem order
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m : T K V),
-      List.Sorted (\less_than) (keys m).
+      List.Sorted (\less_than) (keys.list m).
 Proof.
   intros K E lt O V EV ltV OV m.
   ipso (modus aequans (List.Law.sortedness.mapping (\less_than) \pi_1 (convert.into.list &m)),
           (Law2.conversion1.order &m)).
 Qed.
 
-(* Map.Ordered.Law.keys.membership *)
+(* Map.Ordered.Law.keys.list.membership *)
 Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      test.member k m = true <-> (k \in keys m).
+      test.member k m = true <-> (k \in keys.list m).
 Proof.
   intros K E lt O V EV ltV OV k m.
   let proof s := List.Law.mapping.membership.specification \pi_1 &k (convert.into.list &m).
@@ -3197,12 +3282,12 @@ Proof.
     ipso (modus aequans (membership.specification &k &m), &some).
 Qed.
 
-(* Map.Ordered.Law.keys.length *)
+(* Map.Ordered.Law.keys.list.length *)
 Theorem length
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m : T K V),
-      \cardinality (keys m) = size m.
+      \cardinality (keys.list m) = size m.
 Proof.
   intros K E lt O V EV ltV OV m.
   let proof n := List.Law.mapping.preservation.length \pi_1 (convert.into.list &m).
@@ -3210,6 +3295,100 @@ Proof.
     (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
   ipso (trans &n, &r).
 Qed.
+
+End list. (* Map.Ordered.Law.keys.list *)
+
+Module menge. (* Map.Ordered.Law.keys.menge *)
+
+(* Map.Ordered.Law.keys.menge.membership *)
+Theorem membership
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (m : T K V),
+      Menge.Ordered.test.member k (keys.menge m) = test.member k m.
+Proof.
+  intros K E lt O V EV ltV OV k m.
+  ipso (Bool.Law.truth.extensionality _ _
+          (Biconditional.Law.transitivity
+            (Menge.Ordered.Law.conversion.list.membership &k (keys.list &m))
+            (Biconditional.Law.symmetry (keys.list.membership &k &m)))).
+Qed.
+
+(* The empty map has no keys. *)
+(* Map.Ordered.Law.keys.menge.emptiness *)
+Theorem emptiness
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (V : Type) {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+      keys.menge (@empty K E lt O V EV ltV OV) = Menge.Ordered.empty.
+Proof.
+  intros K E lt O V EV ltV OV.
+  lemma h
+    : forall (a : &K),
+        Menge.Ordered.test.member a (keys.menge (@empty &K &E &lt &O &V &EV &ltV &OV))
+        = Menge.Ordered.test.member a Menge.Ordered.empty.
+  {
+    intro a.
+    leibniz (membership &a empty) in |- *.
+    leibniz (Menge.Ordered.Law.emptiness &a) in |- *.
+    quod idem est.
+  }
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+Qed.
+
+(* The keys of a union are the keys of either map, whatever [f] merges. *)
+(* Map.Ordered.Law.keys.menge.union *)
+Theorem union
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
+      keys.menge (union f m1 m2)
+      = Menge.Ordered.union (keys.menge m1) (keys.menge m2).
+Proof.
+  intros K E lt O V EV ltV OV f m1 m2.
+  lemma h
+    : forall (a : &K),
+        Menge.Ordered.test.member a (keys.menge (Map.Ordered.union &f &m1 &m2))
+        = Menge.Ordered.test.member a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)).
+  {
+    intro a.
+    leibniz (membership &a (Map.Ordered.union &f &m1 &m2)) in |- *.
+    let proof r := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
+    leibniz (membership &a &m1), (membership &a &m2) in &r.
+    ipso (Bool.Law.truth.extensionality _ _
+            (Biconditional.Law.transitivity
+              (Law2.union.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+  }
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+Qed.
+
+(* The keys of an intersection are the keys of both maps. *)
+(* Map.Ordered.Law.keys.menge.intersection *)
+Theorem intersection
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
+      keys.menge (intersection f m1 m2)
+      = Menge.Ordered.intersection (keys.menge m1) (keys.menge m2).
+Proof.
+  intros K E lt O V EV ltV OV f m1 m2.
+  lemma h
+    : forall (a : &K),
+        Menge.Ordered.test.member a (keys.menge (Map.Ordered.intersection &f &m1 &m2))
+        = Menge.Ordered.test.member a
+            (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)).
+  {
+    intro a.
+    leibniz (membership &a (Map.Ordered.intersection &f &m1 &m2)) in |- *.
+    let proof r := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
+    leibniz (membership &a &m1), (membership &a &m2) in &r.
+    ipso (Bool.Law.truth.extensionality _ _
+            (Biconditional.Law.transitivity
+              (Law2.intersection.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+  }
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+Qed.
+
+End menge. (* Map.Ordered.Law.keys.menge *)
 
 End keys. (* Map.Ordered.Law.keys *)
 
@@ -4748,3 +4927,31 @@ Instance Map_Ordered_intersection_annihilative
     (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
     (f : V -> V -> V) .
     ({| Annihilative.annihilativity := Map.Ordered.Law.intersection.annihilativity f |}).
+
+(* [keys.menge] carries a union of maps, by any [f], to the union of their keys. *)
+Instance Map_Ordered_keys_menge_union_monoid_homomorphism
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      {f : V -> V -> V},
+      Monoid.Homomorphism (@Map.Ordered.union K E lt O V EV ltV OV f) Map.Ordered.empty
+        (@Menge.Ordered.union K E lt O) Menge.Ordered.empty Map.Ordered.keys.menge :=
+  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
+    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+    (f : V -> V -> V) .
+    ({| Monoid.Homomorphism.semi_group_homomorphism :=
+          {| Semi.Group.Homomorphism.preservation := Map.Ordered.Law.keys.menge.union f |}
+      ; Monoid.Homomorphism.unitality := Map.Ordered.Law.keys.menge.emptiness V |}).
+
+(* [keys.menge] carries an intersection of maps, by any [f], to the intersection of their
+ * keys.
+ *)
+Instance Map_Ordered_keys_menge_intersection_semi_group_homomorphism
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      {f : V -> V -> V},
+      Semi.Group.Homomorphism (@Map.Ordered.intersection K E lt O V EV ltV OV f)
+        (@Menge.Ordered.intersection K E lt O) Map.Ordered.keys.menge :=
+  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
+    (V : Type) (EV : Comparable V) (ltV : V -> V -> Prop) (OV : Ordered ltV)
+    (f : V -> V -> V) .
+    ({| Semi.Group.Homomorphism.preservation := Map.Ordered.Law.keys.menge.intersection f |}).

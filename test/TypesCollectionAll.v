@@ -3091,7 +3091,7 @@ Example types_collection_all_delivers_map_avl_conversion_list_independence
   := @Map.Avl.Law.conversion.list.independence.
 
 Example types_collection_all_computes_map_avl_keys_values_fold
-  : Map.Avl.keys
+  : Map.Avl.keys.list
       (Map.Avl.insert (2%n0 \product false)
         (Map.Avl.insert (3%n0 \product true)
           (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
@@ -3114,19 +3114,19 @@ Example types_collection_all_computes_map_avl_keys_values_fold
 Example types_collection_all_delivers_map_avl_keys_order
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (m : Map.Avl K V),
-      List.Sorted (\less_than) (Map.Avl.keys m)
-  := @Map.Avl.Law.keys.order.
+      List.Sorted (\less_than) (Map.Avl.keys.list m)
+  := @Map.Avl.Law.keys.list.order.
 
 Example types_collection_all_delivers_map_avl_keys_length
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V),
-      List.length (Map.Avl.keys m) = Map.Avl.size m
-  := @Map.Avl.Law.keys.length.
+      List.length (Map.Avl.keys.list m) = Map.Avl.size m
+  := @Map.Avl.Law.keys.list.length.
 
 Example types_collection_all_delivers_map_avl_keys_membership
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (k : K) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true <-> k \in Map.Avl.keys m
-  := @Map.Avl.Law.keys.membership.
+      Map.Avl.test.member k m = true <-> k \in Map.Avl.keys.list m
+  := @Map.Avl.Law.keys.list.membership.
 
 Example types_collection_all_delivers_map_avl_values_length
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V),
@@ -3595,7 +3595,7 @@ Example types_collection_all_delivers_map_avl_mapping_search
 Example types_collection_all_delivers_map_avl_mapping_keys
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (W : Type)
       (f : V -> W) (m : Map.Avl K V),
-      Map.Avl.keys (Map.Avl.map f m) = Map.Avl.keys m
+      Map.Avl.keys.list (Map.Avl.map f m) = Map.Avl.keys.list m
   := @Map.Avl.Law.mapping.keys.
 
 Example types_collection_all_delivers_map_avl_mapping_values
@@ -5030,7 +5030,7 @@ Example types_collection_all_computes_map_ordered_convert_from_list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_ordered_remove
-  : Map.Ordered.keys
+  : Map.Ordered.keys.list
       (Map.Ordered.remove 2%n0
         (Map.Ordered.convert.from.list
           ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
@@ -5079,7 +5079,7 @@ Example types_collection_all_computes_map_ordered_map_filter_size
       (Map.Ordered.map Nat0.increment
         (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
     = (11%n0 :: 21%n0 :: [])%list
-    /\ Map.Ordered.keys
+    /\ Map.Ordered.keys.list
         (Map.Ordered.filter (fun (k : Nat0) (v : Nat0) . (k \less_than 2%n0))
           (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
         = (1%n0 :: [])%list
@@ -5250,7 +5250,7 @@ Example types_collection_all_computes_map_convert_from_list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_remove_extend
-  : Map.keys
+  : Map.keys.list
       (Map.remove 2%n0
         (Map.convert.from.list
           ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
@@ -5280,7 +5280,7 @@ Example types_collection_all_computes_map_map_filter
       (Map.map Nat0.increment
         (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
     = (21%n0 :: 11%n0 :: [])%list
-    /\ Map.keys
+    /\ Map.keys.list
         (Map.filter (fun (k : Nat0) (v : Nat0) . (k \less_than 2%n0))
           (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
         = (1%n0 :: [])%list
@@ -5351,3 +5351,35 @@ Example types_collection_all_delivers_map_intersection_commutativity
   : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
       Map.Equivalent (Map.intersection Nat0.add m1 m2) (Map.intersection Nat0.add m2 m1)
   := Map.Law.intersection.commutativity Nat0.add.
+
+(* [keys.menge] is the keys of a map as a set. *)
+Example types_collection_all_computes_map_keys_menge
+  : Menge.Ordered.convert.into.list
+      (Map.Ordered.keys.menge
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (1%n0 \product 10%n0) :: [])%list))
+    = (1%n0 :: 3%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list
+        (Map.Avl.keys.menge
+          (Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)))
+        = (1%n0 :: 2%n0 :: [])%list
+    /\ (Map.keys.menge
+          (Map.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        == ({ 1%n0, 2%n0 }%menge : Menge Nat0))
+        = true
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_keys_menge_homomorphism
+  : Monoid.Homomorphism (@Map.Ordered.union Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
+      Menge.Ordered.union Menge.Ordered.empty Map.Ordered.keys.menge
+    /\ Monoid.Homomorphism (@Map.Avl.union Nat0 _ _ _ Nat0 Nat0.add) Map.Avl.empty
+        Menge.Ordered.union Menge.Ordered.empty Map.Avl.keys.menge
+    /\ Semi.Group.Homomorphism (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
+        Menge.Ordered.intersection Map.Ordered.keys.menge
+  := _ \conj _ \conj _.
+
+Example types_collection_all_delivers_map_keys_menge_union
+  : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
+      Menge.Equivalent (Map.keys.menge (Map.union Nat0.add m1 m2))
+        (Menge.union (Map.keys.menge m1) (Map.keys.menge m2))
+  := Map.Law.keys.menge.union Nat0.add.

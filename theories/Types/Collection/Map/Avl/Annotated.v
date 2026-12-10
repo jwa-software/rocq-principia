@@ -1296,11 +1296,11 @@ Local Lemma left_inclusion
       {O : Ordered lt} {A : Type} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
       Map.Avl.test.member k m1 = true ->
-      (k \in Map.Avl.keys (add plus zero m1 m2))%list.
+      (k \in Map.Avl.keys.list (add plus zero m1 m2))%list.
 Proof.
   intros K E lt O A plus zero m1 m2 k c.
   let proof facto
-    := modus aequans (Map.Avl.Law.keys.membership &k (add &plus &zero &m1 &m2)),
+    := modus aequans (Map.Avl.Law.keys.list.membership &k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 &k (&c \disj _)).
   ipso facto.
 Qed.
@@ -1312,11 +1312,11 @@ Local Lemma right_inclusion
       {O : Ordered lt} {A : Type} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
       Map.Avl.test.member k m2 = true ->
-      (k \in Map.Avl.keys (add plus zero m1 m2))%list.
+      (k \in Map.Avl.keys.list (add plus zero m1 m2))%list.
 Proof.
   intros K E lt O A plus zero m1 m2 k c.
   let proof facto
-    := modus aequans (Map.Avl.Law.keys.membership &k (add &plus &zero &m1 &m2)),
+    := modus aequans (Map.Avl.Law.keys.list.membership &k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 &k (_ \disj &c)).
   ipso facto.
 Qed.
@@ -1494,20 +1494,20 @@ Theorem additivity
       sum plus zero (add plus zero m1 m2) = plus (sum plus zero m1) (sum plus zero m2).
 Proof.
   intros K E lt O A plus zero M m1 m2.
-  let proof sL := Map.Avl.Law.keys.order (add &plus &zero &m1 &m2).
+  let proof sL := Map.Avl.Law.keys.list.order (add &plus &zero &m1 &m2).
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
   lemma in3
     : forall (k : &K), Map.Avl.test.member k (add &plus &zero &m1 &m2) = true ->
-        (k \in Map.Avl.keys (add &plus &zero &m1 &m2))%list.
+        (k \in Map.Avl.keys.list (add &plus &zero &m1 &m2))%list.
   {
     intros k c.
     let proof facto
-      := modus aequans (Map.Avl.Law.keys.membership k (add &plus &zero &m1 &m2)), &c.
+      := modus aequans (Map.Avl.Law.keys.list.membership k (add &plus &zero &m1 &m2)), &c.
     ipso facto.
   }
   lemma pointwise
-    : forall (k : &K), (k \in Map.Avl.keys (add &plus &zero &m1 &m2))%list ->
+    : forall (k : &K), (k \in Map.Avl.keys.list (add &plus &zero &m1 &m2))%list ->
         annotation &zero k (add &plus &zero &m1 &m2)
         = &plus (annotation &zero k &m1) (annotation &zero k &m2).
   {
@@ -1515,20 +1515,20 @@ Proof.
     ipso (addition.specification &m1 &m2 k).
   }
   leibniz
-    (sum.representation &m1 (Map.Avl.keys (add &plus &zero &m1 &m2)) &sL &in1),
-    (sum.representation &m2 (Map.Avl.keys (add &plus &zero &m1 &m2)) &sL &in2)
+    (sum.representation &m1 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in1),
+    (sum.representation &m2 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in2)
     in |- *.
   let proof facto
     := Identity.transitivity
-        (sum.representation (add &plus &zero &m1 &m2) (Map.Avl.keys (add &plus &zero &m1 &m2))
+        (sum.representation (add &plus &zero &m1 &m2) (Map.Avl.keys.list (add &plus &zero &m1 &m2))
           &sL &in3)
         (Identity.transitivity
           (List.Law.summation.extensionality &plus &zero
             (fun (k : &K) . annotation &zero k (add &plus &zero &m1 &m2))
             (fun (k : &K) . &plus (annotation &zero k &m1) (annotation &zero k &m2))
-            (Map.Avl.keys (add &plus &zero &m1 &m2)) &pointwise)
+            (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &pointwise)
           (List.Law.summation.additivity (fun (k : &K) . annotation &zero k &m1)
-            (fun (k : &K) . annotation &zero k &m2) (Map.Avl.keys (add &plus &zero &m1 &m2)))).
+            (fun (k : &K) . annotation &zero k &m2) (Map.Avl.keys.list (add &plus &zero &m1 &m2)))).
   ipso facto.
 Qed.
 
@@ -1620,13 +1620,13 @@ Theorem insertion
 Proof.
   intros K E lt O A plus zero times one S f u w acc.
   let proof sL
-    := Map.Avl.Law.keys.order (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc).
+    := Map.Avl.Law.keys.list.order (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc).
   lemma inN
     : forall (k : &K),
         Map.Avl.test.member k
           (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
         = true ->
-        (k \in Map.Avl.keys
+        (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
     intros k c.
@@ -1636,32 +1636,32 @@ Proof.
       in &c.
     let proof facto
       := modus aequans
-          (Map.Avl.Law.keys.membership k
+          (Map.Avl.Law.keys.list.membership k
             (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
           &c.
     ipso facto.
   }
   lemma inacc
     : forall (k : &K), Map.Avl.test.member k (scale &times &f &acc) = true ->
-        (k \in Map.Avl.keys
+        (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
     intros k c.
     leibniz (membership.scaling &times &f k &acc) in &c.
     let proof facto
       := modus aequans
-          (Map.Avl.Law.keys.membership k
+          (Map.Avl.Law.keys.list.membership k
             (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
           (membership.insertion k &u (&plus (annotation &zero &u &acc) &w) &acc (_ \disj &c)).
     ipso facto.
   }
   lemma inu
-    : (&u \in Map.Avl.keys
+    : (&u \in Map.Avl.keys.list
       (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
     let proof facto
       := modus aequans
-          (Map.Avl.Law.keys.membership &u
+          (Map.Avl.Law.keys.list.membership &u
             (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
           (membership.insertion &u &u (&plus (annotation &zero &u &acc) &w) &acc
             ((Identity.reflexivity &u) \disj _)).
@@ -1669,7 +1669,7 @@ Proof.
   }
   lemma point
     : forall (k : &K),
-        (k \in Map.Avl.keys
+        (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list ->
         annotation &zero k
           (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
@@ -1707,19 +1707,19 @@ Proof.
   lemma sel
     : List.summation &plus &zero
         (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (&u == k))
-        (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+        (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
       = &times (&f &u) &w.
   {
     let proof facto
       := List.Law.summation.selection (plus := &plus) (fun (j : &K) . j) &u
           (fun (k : &K) . (&u == k)) (fun (k : &K) . &times (&f k) &w)
-          (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
           &u &ht &sL &inu (Identity.reflexivity &u).
     ipso facto.
   }
   leibniz
     (sum.representation (scale &times &f &acc)
-      (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+      (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
       &sL &inacc)
     in |- *.
   leibniz <- &sel in |- *.
@@ -1727,7 +1727,7 @@ Proof.
     := Identity.transitivity
         (sum.representation
           (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
-          (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
           &sL &inN)
         (Identity.transitivity
           (List.Law.summation.extensionality &plus &zero
@@ -1737,13 +1737,13 @@ Proof.
             (fun (k : &K) .
               &plus (annotation &zero k (scale &times &f &acc))
                 (Support.iverson &zero (&times (&f k) &w) (&u == k)))
-            (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+            (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
             &point)
           (List.Law.summation.additivity
             (fun (k : &K) . annotation &zero k (scale &times &f &acc))
             (fun (k : &K) .
               Support.iverson &zero (&times (&f k) &w) (&u == k))
-            (Map.Avl.keys (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)))).
+            (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)))).
   ipso facto.
 Qed.
 
@@ -2066,7 +2066,7 @@ Theorem monotonicity
       R (sum plus zero m1) (sum plus zero m2).
 Proof.
   intros K E lt O A plus zero M R m1 m2 base step h.
-  let proof sL := Map.Avl.Law.keys.order (add &plus &zero &m1 &m2).
+  let proof sL := Map.Avl.Law.keys.list.order (add &plus &zero &m1 &m2).
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
   lemma pointwise
@@ -2087,10 +2087,10 @@ Proof.
       ipso facto.
   }
   leibniz
-    (sum.representation &m1 (Map.Avl.keys (add &plus &zero &m1 &m2)) &sL &in1),
-    (sum.representation &m2 (Map.Avl.keys (add &plus &zero &m1 &m2)) &sL &in2)
+    (sum.representation &m1 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in1),
+    (sum.representation &m2 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in2)
     in |- *.
-  ipso (&pointwise (Map.Avl.keys (add &plus &zero &m1 &m2))).
+  ipso (&pointwise (Map.Avl.keys.list (add &plus &zero &m1 &m2))).
 Qed.
 
 (* Under a reflexive relation that [plus] keeps and that puts [zero] below
@@ -2137,14 +2137,14 @@ Proof.
   }
   lemma listed
     : forall (j : &K), Map.Avl.test.member j &m = true ->
-        (j \in Map.Avl.keys &m)%list.
+        (j \in Map.Avl.keys.list &m)%list.
   {
     intros j c.
-    ipso (modus aequans (Map.Avl.Law.keys.membership j &m), &c).
+    ipso (modus aequans (Map.Avl.Law.keys.list.membership j &m), &c).
   }
-  leibniz (sum.representation &m (Map.Avl.keys &m) (Map.Avl.Law.keys.order &m) &listed) in |- *.
+  leibniz (sum.representation &m (Map.Avl.keys.list &m) (Map.Avl.Law.keys.list.order &m) &listed) in |- *.
   match (Bool.Law.dichotomy (Map.Avl.test.member &k &m)) with | present | absent end.
-  - ipso (&bounded (Map.Avl.keys &m) (&listed &k &present)).
+  - ipso (&bounded (Map.Avl.keys.list &m) (&listed &k &present)).
   - lemma vanishing : annotation &zero &k &m = &zero.
     {
       simpl Map.Avl.test.member in &absent.
@@ -2154,7 +2154,7 @@ Proof.
     leibniz &vanishing in |- *.
     let proof facto := &bottom
       (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m)
-        (Map.Avl.keys &m)).
+        (Map.Avl.keys.list &m)).
     ipso facto.
 Qed.
 

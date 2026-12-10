@@ -15,6 +15,7 @@ From Principia Require Import Relation.Transitive.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Menge.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -572,14 +573,27 @@ Definition intersection
         end)
       (convert.into.list m1)).
 
-(* The keys of [m]. *)
-(* Map.keys *)
+Module keys. (* Map.keys *)
+
+(* The keys of [m], as a list. *)
+(* Map.keys.list *)
 (* [forall {K : Type} {R : K -> K -> Prop},
  *    Setoid.Decidable R -> forall {V : Type}, Map K V -> List K]
  *)
-Definition keys
+Definition list
   := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
   \map \pi_1 (convert.into.list m).
+
+(* The keys of [m], as a set. *)
+(* Map.keys.menge *)
+(* [forall {K : Type} {R : K -> K -> Prop},
+ *    Setoid.Decidable R -> forall {V : Type}, Map K V -> Menge K]
+ *)
+Definition menge
+  := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V) .
+  Menge.convert.from.list (list m).
+
+End keys. (* Map.keys *)
 
 (* The values of [m], in the same order as [keys m]. *)
 (* Map.values *)
@@ -1483,6 +1497,37 @@ Proof.
     match (find &k' &m1) with | | a end; quod idem est.
 Qed.
 
+(* Map.Law.union.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
+      test.member k (union f m1 m2) = true <-> test.member k m1 = true \/ test.member k m2 = true.
+Proof.
+  intros K R D V f k m1 m2.
+  simpl test.member in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  - divide et impera.
+    + quod est absurdum.
+    + intro d.
+      match &d with | e | e end; ex &e quodlibet.
+  - divide et impera.
+    + intro t.
+      disj _, &t.
+    + intro d.
+      quod idem est.
+  - divide et impera.
+    + intro t.
+      disj &t, _.
+    + intro d.
+      quod idem est.
+  - divide et impera.
+    + intro t.
+      disj &t, _.
+    + intro d.
+      quod idem est.
+Qed.
+
 (* Map.Law.union.associativity *)
 Theorem associativity
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
@@ -1678,6 +1723,39 @@ Proof.
             &k &k' &a empty _ &d &c' &r.
       leibniz &facto in |- *.
       leibniz &e in |- *.
+      quod idem est.
+Qed.
+
+(* Map.Law.intersection.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
+      test.member k (intersection f m1 m2) = true
+      <-> test.member k m1 = true /\ test.member k m2 = true.
+Proof.
+  intros K R D V f k m1 m2.
+  simpl test.member in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  - divide et impera.
+    + quod est absurdum.
+    + intro c.
+      match &c with | e _ end.
+      ex &e quodlibet.
+  - divide et impera.
+    + quod est absurdum.
+    + intro c.
+      match &c with | e _ end.
+      ex &e quodlibet.
+  - divide et impera.
+    + quod est absurdum.
+    + intro c.
+      match &c with | _ e end.
+      ex &e quodlibet.
+  - divide et impera.
+    + intro t.
+      ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
+    + intro c.
       quod idem est.
 Qed.
 
@@ -1887,10 +1965,10 @@ Qed.
 Theorem keys
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} {W : Type}
       (f : V -> W) (m : T K V),
-      keys (map f m) = keys m.
+      keys.list (map f m) = keys.list m.
 Proof.
   intros K R D V W f m.
-  simpl keys in |- *.
+  simpl keys.list in |- *.
   leibniz (conversion &f &m) in |- *.
   ipso (List.Law.mapping.composition
           (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_1 _).
@@ -1928,12 +2006,14 @@ End mapping. (* Map.Law.mapping *)
 
 Module keys. (* Map.Law.keys *)
 
+Module list. (* Map.Law.keys.list *)
+
 (* A map holds [k] exactly when [k] is related to one of its keys. *)
-(* Map.Law.keys.membership *)
+(* Map.Law.keys.list.membership *)
 Theorem membership
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (k : K) (m : T K V),
-      test.member k m = true <-> (forsome (k' : K), R k k' /\ (k' \in keys m)%list).
+      test.member k m = true <-> (forsome (k' : K), R k k' /\ (k' \in keys.list m)%list).
 Proof.
   intros K R D V k m.
   let proof s := membership.specification &k &m.
@@ -1964,14 +2044,111 @@ Proof.
     ipso (modus aequans &s, &w).
 Qed.
 
-(* Map.Law.keys.length *)
+(* Map.Law.keys.list.length *)
 Theorem length
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (m : T K V),
-      \cardinality (keys m) = size m.
+      \cardinality (keys.list m) = size m.
 Proof.
   intros K R D V m.
   ipso (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)).
 Qed.
+
+End list. (* Map.Law.keys.list *)
+
+Module menge. (* Map.Law.keys.menge *)
+
+(* Map.Law.keys.menge.membership *)
+Theorem membership
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} (k : K) (m : T K V),
+      Menge.test.member k (keys.menge m) = test.member k m.
+Proof.
+  intros K R D V k m.
+  let proof i := Menge.Law.insertion.iteration.membership &k Menge.empty (keys.list &m).
+  let proof s := keys.list.membership &k &m.
+  let proof a := List.Law.quantification.any.reflection (fun (x : &K) . &k == x) (keys.list &m).
+  let proof b
+    := List.Law.quantification.any.specification (fun (x : &K) . (&k == x) = true) (keys.list &m).
+  lemma x : Menge.test.member &k (keys.menge &m) = true <-> test.member &k &m = true.
+  {
+    divide et impera.
+    - intro t.
+      match (modus aequans &i, &t) with | e | y end.
+      + leibniz (Menge.Law.emptiness &k) in &e.
+        ex &e quodlibet.
+      + match (modus aequans &b, (modus aequans &a, &y)) with | introduction k' parts end.
+        match &parts with | c r end.
+        lemma w : forsome (z : &K), &R &k z /\ (z \in keys.list &m).
+        {
+          exists &k'.
+          ipso ((modus aequans (Setoid.Decidable.reflection &k &k'), &r) \conj &c).
+        }
+        ipso (modus aequans &s, &w).
+    - intro t.
+      match (modus aequans &s, &t) with | introduction k' parts end.
+      match &parts with | r c end.
+      lemma w : forsome (z : &K), (z \in keys.list &m) /\ (&k == z) = true.
+      {
+        exists &k'.
+        ipso (&c \conj (modus aequans (Setoid.Decidable.reflection &k &k'), &r)).
+      }
+      ipso (modus aequans &i, (_ \disj (modus aequans &a, (modus aequans &b, &w)))).
+  }
+  ipso (Bool.Law.truth.extensionality _ _ &x).
+Qed.
+
+(* The empty map has no keys. *)
+(* Map.Law.keys.menge.emptiness *)
+Theorem emptiness
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} (V : Type),
+      Menge.Equivalent (keys.menge (@empty K R D V)) Menge.empty.
+Proof.
+  intros K R D V.
+  simpl Menge.Equivalent in |- *.
+  intro a.
+  leibniz (membership &a (@empty &K &R &D &V)) in |- *.
+  leibniz (Menge.Law.emptiness &a) in |- *.
+  quod idem est.
+Qed.
+
+(* The keys of a union are the keys of either map, whatever [f] merges. *)
+(* Map.Law.keys.menge.union *)
+Theorem union
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
+      Menge.Equivalent (keys.menge (union f m1 m2))
+        (Menge.union (keys.menge m1) (keys.menge m2)).
+Proof.
+  intros K R D V f m1 m2.
+  simpl Menge.Equivalent in |- *.
+  intro a.
+  leibniz (membership &a (Map.union &f &m1 &m2)) in |- *.
+  let proof r := Menge.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
+  leibniz (membership &a &m1), (membership &a &m2) in &r.
+  ipso (Bool.Law.truth.extensionality _ _
+          (Biconditional.Law.transitivity
+            (Law2.union.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+Qed.
+
+(* The keys of an intersection are the keys of both maps. *)
+(* Map.Law.keys.menge.intersection *)
+Theorem intersection
+  : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
+      (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
+      Menge.Equivalent (keys.menge (intersection f m1 m2))
+        (Menge.intersection (keys.menge m1) (keys.menge m2)).
+Proof.
+  intros K R D V f m1 m2.
+  simpl Menge.Equivalent in |- *.
+  intro a.
+  leibniz (membership &a (Map.intersection &f &m1 &m2)) in |- *.
+  let proof r := Menge.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
+  leibniz (membership &a &m1), (membership &a &m2) in &r.
+  ipso (Bool.Law.truth.extensionality _ _
+          (Biconditional.Law.transitivity
+            (Law2.intersection.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+Qed.
+
+End menge. (* Map.Law.keys.menge *)
 
 End keys. (* Map.Law.keys *)
 
