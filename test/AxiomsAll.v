@@ -7,6 +7,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.And.
 From principia_test Require Import Refusal.
 
 Example axioms_all_delivers_excluded_middle

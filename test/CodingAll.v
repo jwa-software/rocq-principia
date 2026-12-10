@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Coding.All.
+From Principia Require Import Types.Typeclass.And.
 
 Example coding_all_delivers_bit
   : forall (b : Bit), (b \bxor b)%bit = 0%bit
@@ -15,7 +16,7 @@ Example coding_all_delivers_cancellative_from_group
   := Cancellative.cancellativity.
 
 Example coding_all_delivers_bit_and_idempotent
-  : forall (b : Bit), b \band b = b
+  : forall (b : Bit), b \and b = b
   := Idempotent.idempotence.
 
 Example coding_all_delivers_bit_or_idempotent

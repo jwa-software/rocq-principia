@@ -9,6 +9,7 @@
  *)
 From Principia Require Import Core.Tactic.All.
 From Principia Require Import Types.Number.All.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 

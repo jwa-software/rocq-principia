@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Coding.Machine.All.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -11,7 +12,7 @@ Example coding_machine_all_delivers_bit
   := 1.
 
 Example coding_machine_all_delivers_bit_notation
-  : forall (b1 : Bit) (b2 : Bit), (b1 \band b2)%bit = (b2 \band b1)%bit
+  : forall (b1 : Bit) (b2 : Bit), (b1 \and b2)%bit = (b2 \and b1)%bit
   := Bit.Law.and.commutativity.
 
 Example coding_machine_all_binds_bit_scope
@@ -19,7 +20,7 @@ Example coding_machine_all_binds_bit_scope
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_bit_and_idempotence
-  : forall (b : Bit), (b \band b)%bit = b
+  : forall (b : Bit), (b \and b)%bit = b
   := Bit.Law.and.idempotence.
 
 Example coding_machine_all_delivers_bit_or_idempotence
@@ -27,7 +28,7 @@ Example coding_machine_all_delivers_bit_or_idempotence
   := Bit.Law.or.idempotence.
 
 Example coding_machine_all_delivers_bit_words
-  : (\bnot 1 \bor 0 \band 1)%bit = 0%bit
+  : (\bnot 1 \bor 0 \and 1)%bit = 0%bit
     /\ (1 \bnand 1)%bit = 0%bit /\ (0 \bnor 0)%bit = 1%bit /\ (1 \bxnor 0)%bit = 0%bit
     /\ (1 \bimplies 0)%bit = 0%bit /\ (1 \bnimplies 0)%bit = 1%bit
     /\ (0 \bimplies 1 \bimplies 0)%bit = 1%bit
@@ -37,7 +38,7 @@ Example coding_machine_all_delivers_bit_words
 
 Fail Example coding_machine_all_refuses_bit_words_on_bools
   : Bit
-  := true \band false.
+  := true \and false.
 
 Example coding_machine_all_delivers_bit_not_by_itself
   : (\bnot) = Bit.bnot /\ (fun (f : Bit -> Bit) . f 1%bit) (\bnot) = 0%bit
