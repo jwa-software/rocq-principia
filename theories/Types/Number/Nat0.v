@@ -1898,8 +1898,8 @@ Proof.
       in &g.
     ipso &g.
   }
-  let proof strict := Ordered.Law.comparison.strict.specification.
-  let proof greater := Ordered.Law.comparison.strict.transposition.specification.
+  let proof strict := Ordered.Law.comparison.strict.specification (A := Nat0).
+  let proof greater := Ordered.Law.comparison.strict.transposition.specification (A := Nat0).
   match (&a <=> &b) with | Less | Equal | Greater end |- k.
   - let proof l := modus aequans (&strict &a &b), &k.
     ipso (modus aequans (&strict (&a * (+ &c)) (&b * (+ &c))), (&scaled &a &b &l)).
@@ -1975,7 +1975,7 @@ Theorem addition
 Proof.
   intros k m n.
   let proof spec
-    := Ordered.Law.minimum.specification.
+    := Ordered.Law.minimum.specification (A := Nat0).
   let proof totality
     := Closure.Reflexive.Law.totality m n.
   match &totality with | h | h end.
@@ -6958,7 +6958,7 @@ Instance Nat0_mul_commutative
   |}.
 
 Instance Nat0_min_semigroup
-  : Semi.Group (\min) :=
+  : Semi.Group (A := Nat0) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_max_monoid
@@ -6968,15 +6968,15 @@ Instance Nat0_max_monoid
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
 Instance Nat0_min_commutative
-  : Commutative (\min) :=
+  : Commutative (A := Nat0) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat0_max_commutative
-  : Commutative (\max) :=
+  : Commutative (A := Nat0) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 Instance Nat0_min_idempotent
-  : Idempotent (\min) :=
+  : Idempotent (A := Nat0) (\min) :=
   {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
 Instance Nat0_semiring

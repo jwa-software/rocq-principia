@@ -4495,7 +4495,7 @@ Instance Nat0_Fast_mul_commutative
   |}.
 
 Instance Nat0_Fast_min_semigroup
-  : Semi.Group (\min) :=
+  : Semi.Group (A := Nat0.Fast) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_Fast_max_monoid
@@ -4505,11 +4505,11 @@ Instance Nat0_Fast_max_monoid
    ; Monoid.identity := Nat0.Fast.Law.maximum.identity |}.
 
 Instance Nat0_Fast_min_commutative
-  : Commutative (\min) :=
+  : Commutative (A := Nat0.Fast) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat0_Fast_max_commutative
-  : Commutative (\max) :=
+  : Commutative (A := Nat0.Fast) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 Instance Nat0_Fast_semiring

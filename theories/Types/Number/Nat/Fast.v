@@ -2191,7 +2191,7 @@ Instance Nat_Fast_mul_commutative
   {| Commutative.commutativity := Nat.Fast.Law.multiplication.commutativity |}.
 
 Instance Nat_Fast_min_semigroup
-  : Semi.Group (\min) :=
+  : Semi.Group (A := Nat.Fast) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat_Fast_max_monoid
@@ -2201,9 +2201,9 @@ Instance Nat_Fast_max_monoid
    ; Monoid.identity := Nat.Fast.Law.maximum.identity |}.
 
 Instance Nat_Fast_min_commutative
-  : Commutative (\min) :=
+  : Commutative (A := Nat.Fast) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat_Fast_max_commutative
-  : Commutative (\max) :=
+  : Commutative (A := Nat.Fast) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.

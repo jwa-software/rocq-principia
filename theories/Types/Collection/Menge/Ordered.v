@@ -386,7 +386,7 @@ Module hash. (* Menge.Ordered.hash *)
 Definition absorb
   := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (s : T A) .
-  Hash.absorb (convert.into.tree s).
+  Hash.absorb (H := H) (convert.into.tree s).
 
 End hash. (* Menge.Ordered.hash *)
 

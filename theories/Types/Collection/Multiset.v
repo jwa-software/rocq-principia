@@ -888,7 +888,7 @@ Module size. (* Multiset.Sorted.Law.size *)
 (* Multiset.Sorted.Law.size.emptiness *)
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt}, size empty = Nat0.Fast.Zero.
+      {O : Ordered lt}, size (empty (K := K)) = Nat0.Fast.Zero.
 Proof.
   intros K E lt O.
   ipso (Map.Avl.Annotated.Law.sum.emptiness Nat0.Fast.add Nat0.Fast.Zero).

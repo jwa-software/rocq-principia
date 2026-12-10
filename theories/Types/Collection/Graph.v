@@ -1310,7 +1310,7 @@ Qed.
 
 (* Graph.Directed.Law.emptiness.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}, Valid empty.
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}, Valid (empty (K := K)).
 Proof.
   intros K E lt O u v h.
   simpl Edge in &h.

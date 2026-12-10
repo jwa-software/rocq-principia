@@ -193,7 +193,7 @@ Module hash. (* Tree.Canonical.hash *)
 Definition absorb
   := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (t : Canonical A) .
-  Hash.absorb (convert.into.tree t).
+  Hash.absorb (H := H) (convert.into.tree t).
 
 End hash. (* Tree.Canonical.hash *)
 

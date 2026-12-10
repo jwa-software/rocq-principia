@@ -2452,8 +2452,8 @@ Theorem translation
       ((z + x) <=> (z + y)) = (x <=> y).
 Proof.
   intros z x y.
-  let proof strict := Ordered.Law.comparison.strict.specification.
-  let proof greater := Ordered.Law.comparison.strict.transposition.specification.
+  let proof strict := Ordered.Law.comparison.strict.specification (A := Integer).
+  let proof greater := Ordered.Law.comparison.strict.transposition.specification (A := Integer).
   match (&x <=> &y) with | Less | Equal | Greater end |- c.
   - let proof l := modus aequans (&strict &x &y), &c.
     let proof shifted := addition.order.strict.monotonicity &z &x &y &l.
@@ -2485,8 +2485,8 @@ Theorem negation
   : \forall (x : Integer) (y : Integer), ((negate x) <=> (negate y)) = (y <=> x).
 Proof.
   intros x y.
-  let proof strict := Ordered.Law.comparison.strict.specification.
-  let proof greater := Ordered.Law.comparison.strict.transposition.specification.
+  let proof strict := Ordered.Law.comparison.strict.specification (A := Integer).
+  let proof greater := Ordered.Law.comparison.strict.transposition.specification (A := Integer).
   match (&y <=> &x) with | Less | Equal | Greater end |- c.
   - let proof l := modus aequans (&strict &y &x), &c.
     let proof n := modus aequans (order.negation.strict.reversal &y &x), &l.
