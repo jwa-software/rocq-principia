@@ -68,7 +68,7 @@ Declare Scope principia_assignment_scope.
 Delimit Scope principia_assignment_scope with assignment.
 
 (* The [Kleene3] negation and orders, delimited but not opened, under the
- * symbols [!], [&&] and [||]: a [Kleene3] is a truth value too, with one more
+ * symbols [!] and [||] and the word [\and]: a [Kleene3] is a truth value too, with one more
  * value between. [Bool] itself is written with words, [\not], [\and], [\or].
  *)
 Declare Scope principia_kleene3_scope.
@@ -262,7 +262,7 @@ Delimit Scope principia_imp_pointer_scope with imp_pointer.
 
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
-  between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to
+  between [/\] and [\/] as [^^] sits between [\and] and [||], and [!] is to
   that boolean row what [~] is to this one, below all of it. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).

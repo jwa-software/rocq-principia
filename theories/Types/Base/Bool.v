@@ -109,7 +109,7 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
 
 (* The operations written as words, in the global scope; [Bool] has no symbols.
  * Each takes only [Bool]s and binds as the symbol of the same operation does
- * on the other types: [\not] as [!], [\nand] as [&&], [\xor] and [\xnor] as
+ * on the other types: [\not] as [!], [\nand] as [\and], [\xor] and [\xnor] as
  * [^^], [\or] and [\nor] as [||]; [\nimplies] and [\implies] stand below
  * [\or], as [-/>] and [->] stand below [\/]. Outside this file the
  * operations are written only so; [\and] is the class [And]'s.
@@ -321,7 +321,7 @@ Proof.
   - match b with | | end; quod idem est.
 Qed.
 
-(* The one value that is not [false] is its own inverse under [&&]. *)
+(* The one value that is not [false] is its own inverse under [\and]. *)
 (* Bool.Law.and.inversion *)
 Theorem inversion
   : \forall (b : Bool), \neg (b = false) -> b \and b = true.
