@@ -1553,6 +1553,21 @@ Definition find
                     (m : Avl K V) .
   tree.find k (convert.into.avl m).
 
+(* [m] with [k] mapped to [v] where [k] is absent; a map that holds [k] is left as it is,
+ * so the value there stands.
+ *)
+(* Map.Avl.extend *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {V : Type}, K -> V -> Avl K V -> Avl K V]
+ *)
+Definition extend
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (k : K) (v : V) (m : Avl K V) .
+  match find k m with
+  | None   => insert k v m
+  | Some _ => m
+  end.
+
 (* The pair with the smallest key; [None] on the empty map. *)
 (* Map.Avl.minimum *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -2204,6 +2219,82 @@ Qed.
 End iteration. (* Map.Avl.Law.insertion.iteration *)
 
 End insertion. (* Map.Avl.Law.insertion *)
+
+Module extension. (* Map.Avl.Law.extension *)
+
+(* Map.Avl.Law.extension.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
+      test.member k m = false -> find k (extend k v m) = Some v.
+Proof.
+  intros K E V lt O k v m t.
+  simpl test.member in &t.
+  simpl extend in |- *.
+  match (find &k &m) with | | w end.
+  - ipso (insertion.retrieval &k &v &m).
+  - ex &t quodlibet.
+Qed.
+
+(* A map that holds the key is left as it is. *)
+(* Map.Avl.Law.extension.preservation *)
+Theorem preservation
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
+      test.member k m = true -> extend k v m = m.
+Proof.
+  intros K E V lt O k v m t.
+  simpl test.member in &t.
+  simpl extend in |- *.
+  match (find &k &m) with | | w end.
+  - ex &t quodlibet.
+  - quod idem est.
+Qed.
+
+(* Map.Avl.Law.extension.independence *)
+Theorem independence
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (j : K) (k : K) (v : V) (m : Avl K V),
+      ~ (j = k) -> find j (extend k v m) = find j m.
+Proof.
+  intros K E V lt O j k v m jk.
+  simpl extend in |- *.
+  match (find &k &m) with | | w end.
+  - ipso (insertion.independence &j &k &v &m &jk).
+  - quod idem est.
+Qed.
+
+Module size. (* Map.Avl.Law.extension.size *)
+
+(* Map.Avl.Law.extension.size.growth *)
+Theorem growth
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
+      test.member k m = false -> size (extend k v m) = (++ (size m))%nat0_fast.
+Proof.
+  intros K E V lt O k v m t.
+  let proof g := insertion.size.growth &k &v &m &t.
+  simpl test.member in &t.
+  simpl extend in |- *.
+  match (find &k &m) with | | w end.
+  - ipso &g.
+  - ex &t quodlibet.
+Qed.
+
+(* Map.Avl.Law.extension.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
+      test.member k m = true -> size (extend k v m) = size m.
+Proof.
+  intros K E V lt O k v m t.
+  leibniz (preservation &k &v &m &t) in |- *.
+  quod idem est.
+Qed.
+
+End size. (* Map.Avl.Law.extension.size *)
+
+End extension. (* Map.Avl.Law.extension *)
 
 Module removal. (* Map.Avl.Law.removal *)
 

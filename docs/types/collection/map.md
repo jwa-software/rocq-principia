@@ -10,7 +10,7 @@ A map gives a value for a key: the age of a person, the successors of a vertex, 
 Back to [Collections](../../collections.md).
 
 - **The problem.** A list of pairs is the first table that comes to mind, and it fails twice: it can hold a key twice, so that "the value at `k`" has no single answer, and it is searched from its head, one pair at a time.
-- **What a map promises.** No key occurs twice, so `find k m` answers `Some` of the one value at `k`, or `None`. A pair put in at a key the map already holds replaces the pair there.
+- **What a map promises.** No key occurs twice, so `find k m` answers `Some` of the one value at `k`, or `None`. A pair put in by `insert` at a key the map already holds replaces the pair there; `extend` puts a pair in only where its key is absent and leaves a value that is there.
 - **What a map costs.** Each map below stores its pairs in a structure of its own, and the structure decides what is fast and what `==` means. The table at the end of this page sets them side by side.
 
 ```
@@ -88,6 +88,7 @@ With `n` and `m` the numbers of keys of the maps involved:
 | One mapping, one value | no: the shape follows the order of the insertions | yes: the shape follows the number of pairs |
 | `find` | O(log n) | O(log n) |
 | `insert`, `remove` | O(log n) | O(n), the tree built again |
+| `extend`: `insert` where the key is absent, nothing where present | O(log n) | O(log n) where present, O(n) where absent |
 | `minimum`, `maximum`, `floor`, `ceiling` | O(log n) | O(log n) |
 | `restrict` | O(log n), by splitting the tree | O(n), a filter of the list |
 | `union f m1 m2` | O(m log (n + m)), each pair of `m2` put into `m1` | O(n + m), one merge of the two lists |

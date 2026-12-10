@@ -1467,6 +1467,23 @@ Definition remove
         (Law1.list.removal.order k _ (Law1.assertion.order _ q))
   end.
 
+(* [m] with the pair [p] where its key is absent; a map that holds the key is left as it
+ * is, so the value there stands.
+ *)
+(* Map.Ordered.extend *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *    Ordered lt -> forall {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop},
+ *    Ordered ltV -> K \Product V -> Map.Ordered K V -> Map.Ordered K V]
+ *)
+Definition extend
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (p : K \Product V) (m : T K V) .
+  match find (\pi_1 p) m with
+  | None   => insert p m
+  | Some _ => m
+  end.
+
 Module convert. (* Map.Ordered.convert *)
 
 Module into. (* Map.Ordered.convert.into *)
@@ -2489,6 +2506,102 @@ Qed.
 End iteration. (* Map.Ordered.Law.insertion.iteration *)
 
 End insertion. (* Map.Ordered.Law.insertion *)
+
+Module extension. (* Map.Ordered.Law.extension *)
+
+(* Map.Ordered.Law.extension.extended *)
+Local Lemma extended
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m : T K V),
+      extend (k \product v) m
+      = match find k m with
+        | None   => insert (k \product v) m
+        | Some _ => m
+        end.
+Proof.
+  intros K E lt O V EV ltV OV k v m.
+  quod idem est.
+Qed.
+
+(* Map.Ordered.Law.extension.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = false -> find k (extend (k \product v) m) = Some v.
+Proof.
+  intros K E lt O V EV ltV OV k v m t.
+  simpl test.member in &t.
+  leibniz (extended &k &v &m) in |- *.
+  match (find &k &m) with | | w end.
+  - ipso (insertion.retrieval &k &v &m).
+  - ex &t quodlibet.
+Qed.
+
+(* A map that holds the key is left as it is. *)
+(* Map.Ordered.Law.extension.preservation *)
+Theorem preservation
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = true -> extend (k \product v) m = m.
+Proof.
+  intros K E lt O V EV ltV OV k v m t.
+  simpl test.member in &t.
+  leibniz (extended &k &v &m) in |- *.
+  match (find &k &m) with | | w end.
+  - ex &t quodlibet.
+  - quod idem est.
+Qed.
+
+(* Map.Ordered.Law.extension.independence *)
+Theorem independence
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (j : K) (k : K) (v : V) (m : T K V),
+      ~ (j = k) -> find j (extend (k \product v) m) = find j m.
+Proof.
+  intros K E lt O V EV ltV OV j k v m jk.
+  leibniz (extended &k &v &m) in |- *.
+  match (find &k &m) with | | w end.
+  - ipso (insertion.independence &j &k &v &m &jk).
+  - quod idem est.
+Qed.
+
+Module size. (* Map.Ordered.Law.extension.size *)
+
+(* Map.Ordered.Law.extension.size.growth *)
+Theorem growth
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
+Proof.
+  intros K E lt O V EV ltV OV k v m t.
+  let proof g := insertion.size.growth &k &v &m &t.
+  simpl test.member in &t.
+  leibniz (extended &k &v &m) in |- *.
+  match (find &k &m) with | | w end.
+  - ipso &g.
+  - ex &t quodlibet.
+Qed.
+
+(* Map.Ordered.Law.extension.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = true -> size (extend (k \product v) m) = size m.
+Proof.
+  intros K E lt O V EV ltV OV k v m t.
+  leibniz (preservation &k &v &m &t) in |- *.
+  quod idem est.
+Qed.
+
+End size. (* Map.Ordered.Law.extension.size *)
+
+End extension. (* Map.Ordered.Law.extension *)
 
 Module removal. (* Map.Ordered.Law.removal *)
 

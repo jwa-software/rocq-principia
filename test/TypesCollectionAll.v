@@ -5192,6 +5192,19 @@ Example types_collection_all_computes_map_avl_intersection_inclusion
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
+(* [extend] adds a pair where its key is absent and leaves the value where it is present. *)
+Example types_collection_all_computes_map_extend
+  : Map.Avl.find 1%n0 (Map.Avl.extend 1%n0 9%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+    = Some 1%n0
+    /\ Map.Avl.find 2%n0 (Map.Avl.extend 2%n0 9%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+        = Some 9%n0
+    /\ Map.Ordered.convert.into.list
+        (Map.Ordered.extend (1%n0 \product 9%n0)
+          (Map.Ordered.extend (2%n0 \product 2%n0)
+            (Map.Ordered.insert (1%n0 \product 1%n0) Map.Ordered.empty)))
+        = ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
 Example types_collection_all_delivers_map_avl_included_pre_order
   : Order.Pre (@Map.Avl.Included Nat0 _ _ _ Nat0)
   := _.
