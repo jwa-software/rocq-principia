@@ -230,7 +230,7 @@ Module en. (* Ascii.case.en *)
 (* [Ascii -> Ascii] *)
 Definition upper := fun (c : Ascii) .
   match test.en.lower c with
-  | true  => convert.from.byte (Byte.and (convert.into.byte c) 0xdf%byte)
+  | true  => convert.from.byte ((convert.into.byte c) \and 0xdf%byte)
   | false => c
   end.
 

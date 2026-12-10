@@ -14,6 +14,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
 
 Module Word. (* Word *)
@@ -254,7 +255,7 @@ Qed.
 Theorem and
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\and) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   quod idem est.

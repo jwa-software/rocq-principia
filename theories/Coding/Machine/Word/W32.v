@@ -23,6 +23,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -114,11 +115,12 @@ Notation "~. x" := (not x) (only parsing)
 (* [W32 -> W32 -> W32] *)
 Definition and := fun (x : W32) (y : W32) .
   Word.W32.introduction
-    (Byte.and (byte.three x) (byte.three y)) (Byte.and (byte.two x) (byte.two y))
-    (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
+    ((byte.three x) \and (byte.three y)) ((byte.two x) \and (byte.two y))
+    ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
-Notation "x && y" := (and x y) (only parsing)
-  : principia_w32_scope.
+Instance W32_and
+  : And W32 :=
+  {| And.and := and |}.
 
 (* Word.W32.or *)
 (* [W32 -> W32 -> W32] *)
@@ -569,7 +571,7 @@ Qed.
 Theorem and
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\and) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x3 x2 x1 x0 end.
@@ -960,6 +962,7 @@ Abbreviation W32 := W32.T.
 
 End Word. (* Word *)
 
+Existing Instance Word.W32.W32_and.
 Existing Instance Word.W32.W32_comparable.
 Existing Instance Word.W32.W32_hash.
 
@@ -975,7 +978,7 @@ Number Notation Word.W32 Word.W32.convert.from.numeral Word.W32.convert.into.num
 Bind Scope principia_w32_scope with Word.W32.
 
 Instance W32_and_monoid
-  : Monoid Word.W32.and (Word.W32.not Word.W32.Zero) :=
+  : Monoid (\and) (Word.W32.not Word.W32.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.and.associativity |} |}
    ; Monoid.identity := Word.W32.Law.and.identity |}.
@@ -993,7 +996,7 @@ Instance W32_xor_monoid
    ; Monoid.identity := Word.W32.Law.xor.identity |}.
 
 Instance W32_and_commutative
-  : Commutative Word.W32.and :=
+  : Commutative (A := Word.W32) (\and) :=
   {| Commutative.commutativity := Word.W32.Law.and.commutativity |}.
 
 Instance W32_or_commutative
@@ -1005,7 +1008,7 @@ Instance W32_xor_commutative
   {| Commutative.commutativity := Word.W32.Law.xor.commutativity |}.
 
 Instance W32_and_idempotent
-  : Idempotent Word.W32.and :=
+  : Idempotent (A := Word.W32) (\and) :=
   {| Idempotent.idempotence := Word.W32.Law.and.idempotence |}.
 
 Instance W32_or_idempotent
@@ -1025,7 +1028,7 @@ Instance W32_xor_abelian_group
 Instance W32_ring
   : Ring
       Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x)
-      Word.W32.and (Word.W32.not Word.W32.Zero) :=
+      (\and) (Word.W32.not Word.W32.Zero) :=
   {| Ring.abelian_group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W32.Law.and.distributivity.over.xor |} |}.

@@ -14,6 +14,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -171,7 +172,7 @@ Parameter not
 Parameter and
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\and) (convert.into.bytes e x) (convert.into.bytes e y).
 
 (* Word.Width.Law.conversion.bytes.or *)
 Parameter or
@@ -572,7 +573,7 @@ Qed.
 Theorem and
   : \forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x && y)
-      = List.zip.with' Byte.and (W.convert.into.bytes e x) (W.convert.into.bytes e y).
+      = List.zip.with' (\and) (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
   ipso (W.Law.conversion.bytes.and &e &x &y).
@@ -1199,7 +1200,7 @@ Proof.
       (W.Law.conversion.bytes.and Endian.Big &x (W.and &y &z)),
       (W.Law.conversion.bytes.and Endian.Big &y &z)
       in |- *.
-    ipso (List.Law.zipping.with'.associativity Byte.and Byte.Law.and.associativity _ _ _).
+    ipso (List.Law.zipping.with'.associativity (\and) Byte.Law.and.associativity _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -1216,7 +1217,7 @@ Proof.
       (W.Law.conversion.bytes.and Endian.Big &x &y),
       (W.Law.conversion.bytes.and Endian.Big &y &x)
       in |- *.
-    ipso (List.Law.zipping.with'.commutativity Byte.and Byte.Law.and.commutativity _ _).
+    ipso (List.Law.zipping.with'.commutativity (\and) Byte.Law.and.commutativity _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -1226,13 +1227,13 @@ Theorem identity
   : \forall (x : W.T), (~. W.Zero && x = x) \Conjunction (x && ~. W.Zero = x).
 Proof.
   intros x.
-  lemma on_left : \forall (a : Byte), Byte.and (Byte.not Byte.Zero) a = a.
+  lemma on_left : \forall (a : Byte), (Byte.not Byte.Zero) \and a = a.
   {
     intros a.
     match (Byte.Law.and.identity &a) with | l r end.
     ipso &l.
   }
-  lemma on_right : \forall (a : Byte), Byte.and a (Byte.not Byte.Zero) = a.
+  lemma on_right : \forall (a : Byte), a \and (Byte.not Byte.Zero) = a.
   {
     intros a.
     match (Byte.Law.and.identity &a) with | l r end.
@@ -1250,7 +1251,7 @@ Proof.
           (fun (b : Byte) . Byte.Zero) Byte.not (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.Law.zipping.with'.left.identity Byte.and (fun (b : Byte) . Byte.not Byte.Zero) &on_left
+        (List.Law.zipping.with'.left.identity (\and) (fun (b : Byte) . Byte.not Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1265,7 +1266,7 @@ Proof.
           (fun (b : Byte) . Byte.Zero) Byte.not (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.Law.zipping.with'.right.identity Byte.and (fun (b : Byte) . Byte.not Byte.Zero) &on_right
+        (List.Law.zipping.with'.right.identity (\and) (fun (b : Byte) . Byte.not Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1280,7 +1281,7 @@ Proof.
   {
     leibniz
       (W.Law.conversion.bytes.and Endian.Big &x &x),
-      (List.Law.zipping.with'.diagonal Byte.and (fun (b : Byte) . b)
+      (List.Law.zipping.with'.diagonal (\and) (fun (b : Byte) . b)
         Byte.Law.and.idempotence (W.convert.into.bytes Endian.Big &x))
       in |- *.
     ipso (List.Law.mapping.identity (W.convert.into.bytes Endian.Big &x)).
@@ -1312,7 +1313,7 @@ Proof.
       (W.Law.conversion.bytes.and Endian.Big &x &z)
       in |- *.
     ipso
-      (List.Law.zipping.with'.left.distributivity Byte.and Byte.xor
+      (List.Law.zipping.with'.left.distributivity (\and) Byte.xor
         Byte.Law.and.left.distributivity.over.xor _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1348,7 +1349,7 @@ Proof.
       (W.Law.conversion.bytes.and Endian.Big &z &x)
       in |- *.
     ipso
-      (List.Law.zipping.with'.right.distributivity Byte.and Byte.xor
+      (List.Law.zipping.with'.right.distributivity (\and) Byte.xor
         Byte.Law.and.right.distributivity.over.xor _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).

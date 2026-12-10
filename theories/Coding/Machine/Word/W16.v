@@ -23,6 +23,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -98,10 +99,11 @@ Notation "~. x" := (not x) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
+    ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
-Notation "x && y" := (and x y) (only parsing)
-  : principia_w16_scope.
+Instance W16_and
+  : And W16 :=
+  {| And.and := and |}.
 
 (* Word.W16.or *)
 (* [W16 -> W16 -> W16] *)
@@ -505,7 +507,7 @@ Qed.
 Theorem and
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\and) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x1 x0 end.
@@ -850,6 +852,7 @@ Abbreviation W16 := W16.T.
 
 End Word. (* Word *)
 
+Existing Instance Word.W16.W16_and.
 Existing Instance Word.W16.W16_comparable.
 Existing Instance Word.W16.W16_hash.
 
@@ -865,7 +868,7 @@ Number Notation Word.W16 Word.W16.convert.from.numeral Word.W16.convert.into.num
 Bind Scope principia_w16_scope with Word.W16.
 
 Instance W16_and_monoid
-  : Monoid Word.W16.and (Word.W16.not Word.W16.Zero) :=
+  : Monoid (\and) (Word.W16.not Word.W16.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.and.associativity |} |}
    ; Monoid.identity := Word.W16.Law.and.identity |}.
@@ -883,7 +886,7 @@ Instance W16_xor_monoid
    ; Monoid.identity := Word.W16.Law.xor.identity |}.
 
 Instance W16_and_commutative
-  : Commutative Word.W16.and :=
+  : Commutative (A := Word.W16) (\and) :=
   {| Commutative.commutativity := Word.W16.Law.and.commutativity |}.
 
 Instance W16_or_commutative
@@ -895,7 +898,7 @@ Instance W16_xor_commutative
   {| Commutative.commutativity := Word.W16.Law.xor.commutativity |}.
 
 Instance W16_and_idempotent
-  : Idempotent Word.W16.and :=
+  : Idempotent (A := Word.W16) (\and) :=
   {| Idempotent.idempotence := Word.W16.Law.and.idempotence |}.
 
 Instance W16_or_idempotent
@@ -915,7 +918,7 @@ Instance W16_xor_abelian_group
 Instance W16_ring
   : Ring
       Word.W16.xor Word.W16.Zero (fun (x : Word.W16) . x)
-      Word.W16.and (Word.W16.not Word.W16.Zero) :=
+      (\and) (Word.W16.not Word.W16.Zero) :=
   {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W16.Law.and.distributivity.over.xor |} |}.

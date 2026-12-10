@@ -23,6 +23,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -148,13 +149,14 @@ Notation "~. x" := (not x) (only parsing)
 (* [W64 -> W64 -> W64] *)
 Definition and := fun (x : W64) (y : W64) .
   Word.W64.introduction
-    (Byte.and (byte.seven x) (byte.seven y)) (Byte.and (byte.six x) (byte.six y))
-    (Byte.and (byte.five x) (byte.five y)) (Byte.and (byte.four x) (byte.four y))
-    (Byte.and (byte.three x) (byte.three y)) (Byte.and (byte.two x) (byte.two y))
-    (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
+    ((byte.seven x) \and (byte.seven y)) ((byte.six x) \and (byte.six y))
+    ((byte.five x) \and (byte.five y)) ((byte.four x) \and (byte.four y))
+    ((byte.three x) \and (byte.three y)) ((byte.two x) \and (byte.two y))
+    ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
-Notation "x && y" := (and x y) (only parsing)
-  : principia_w64_scope.
+Instance W64_and
+  : And W64 :=
+  {| And.and := and |}.
 
 (* Word.W64.or *)
 (* [W64 -> W64 -> W64] *)
@@ -680,7 +682,7 @@ Qed.
 Theorem and
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\and) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1166,6 +1168,7 @@ Abbreviation W64 := W64.T.
 
 End Word. (* Word *)
 
+Existing Instance Word.W64.W64_and.
 Existing Instance Word.W64.W64_comparable.
 Existing Instance Word.W64.W64_hash.
 
@@ -1181,7 +1184,7 @@ Number Notation Word.W64 Word.W64.convert.from.numeral Word.W64.convert.into.num
 Bind Scope principia_w64_scope with Word.W64.
 
 Instance W64_and_monoid
-  : Monoid Word.W64.and (Word.W64.not Word.W64.Zero) :=
+  : Monoid (\and) (Word.W64.not Word.W64.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.and.associativity |} |}
    ; Monoid.identity := Word.W64.Law.and.identity |}.
@@ -1199,7 +1202,7 @@ Instance W64_xor_monoid
    ; Monoid.identity := Word.W64.Law.xor.identity |}.
 
 Instance W64_and_commutative
-  : Commutative Word.W64.and :=
+  : Commutative (A := Word.W64) (\and) :=
   {| Commutative.commutativity := Word.W64.Law.and.commutativity |}.
 
 Instance W64_or_commutative
@@ -1211,7 +1214,7 @@ Instance W64_xor_commutative
   {| Commutative.commutativity := Word.W64.Law.xor.commutativity |}.
 
 Instance W64_and_idempotent
-  : Idempotent Word.W64.and :=
+  : Idempotent (A := Word.W64) (\and) :=
   {| Idempotent.idempotence := Word.W64.Law.and.idempotence |}.
 
 Instance W64_or_idempotent
@@ -1231,7 +1234,7 @@ Instance W64_xor_abelian_group
 Instance W64_ring
   : Ring
       Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x)
-      Word.W64.and (Word.W64.not Word.W64.Zero) :=
+      (\and) (Word.W64.not Word.W64.Zero) :=
   {| Ring.abelian_group := W64_xor_abelian_group
    ; Ring.monoid := W64_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W64.Law.and.distributivity.over.xor |} |}.
