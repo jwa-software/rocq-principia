@@ -17,7 +17,7 @@ Module excluded. (* Classical.excluded *)
 
 (* Every proposition holds or fails. *)
 (* Classical.excluded.middle *)
-Axiom middle : forall (P : Prop), P \/ ~ P.
+Axiom middle : forall (P : Prop), P \Disjunction \neg P.
 
 End excluded. (* Classical.excluded *)
 
@@ -28,7 +28,7 @@ Module negation. (* Classical.Law.negation *)
 Module double. (* Classical.Law.negation.double *)
 
 (* Classical.Law.negation.double.elimination *)
-Theorem elimination : forall {A : Prop}, ~ ~ A -> A.
+Theorem elimination : forall {A : Prop}, \neg \neg A -> A.
 Proof.
   intros A h.
   match (excluded.middle &A) with | a | n end.
@@ -60,13 +60,13 @@ Module Morgan. (* Classical.Law.De.Morgan *)
 
 (* The half of De Morgan for a conjunction that needs the axiom. *)
 (* Classical.Law.De.Morgan.conjunction *)
-Theorem conjunction : forall {A : Prop} {B : Prop}, ~ (A /\ B) -> ~ A \/ ~ B.
+Theorem conjunction : forall {A : Prop} {B : Prop}, \neg (A \Conjunction B) -> \neg A \Disjunction \neg B.
 Proof.
   intros A B h.
   match (excluded.middle &A) with | a | na end.
-  - lemma nb : ~ &B.
+  - lemma nb : \neg &B.
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro b.
       ipso (&h (&a \conj &b)).
     }
@@ -77,15 +77,15 @@ Qed.
 (* De Morgan for [forall]: if not every [x] satisfies [P], some [x] fails it. *)
 (* Classical.Law.De.Morgan.universal *)
 Theorem universal
-  : forall (A : Type) (P : A -> Prop), ~ (forall (x : A), P x) -> forsome (x : A), ~ P x.
+  : forall (A : Type) (P : A -> Prop), \neg (forall (x : A), P x) -> forsome (x : A), \neg P x.
 Proof.
   intros A P h.
-  match (excluded.middle (forsome (x : &A), ~ &P x)) with | e | n end.
+  match (excluded.middle (forsome (x : &A), \neg &P x)) with | e | n end.
   - ipso &e.
   - lemma all : forall (x : &A), &P x.
     {
       intro x.
-      ipso (negation.double.elimination (fun (np : ~ &P &x) . &n (Exists.introduction &x np))).
+      ipso (negation.double.elimination (fun (np : \neg &P &x) . &n (Exists.introduction &x np))).
     }
     ex (&h &all) quodlibet.
 Qed.
@@ -97,7 +97,7 @@ End De. (* Classical.Law.De *)
 Module contraposition. (* Classical.Law.contraposition *)
 
 (* Classical.Law.contraposition.converse *)
-Theorem converse : forall {A : Prop} {B : Prop}, (~ B -> ~ A) -> A -> B.
+Theorem converse : forall {A : Prop} {B : Prop}, (\neg B -> \neg A) -> A -> B.
 Proof.
   intros A B h a.
   match (excluded.middle &B) with | b | nb end.
@@ -110,7 +110,7 @@ End contraposition. (* Classical.Law.contraposition *)
 Module conditional. (* Classical.Law.conditional *)
 
 (* Classical.Law.conditional.disjunction *)
-Theorem disjunction : forall {A : Prop} {B : Prop}, (A -> B) <-> ~ A \/ B.
+Theorem disjunction : forall {A : Prop} {B : Prop}, (A -> B) \Biconditional \neg A \Disjunction B.
 Proof.
   intros A B.
   divide et impera.
@@ -197,18 +197,18 @@ Theorem divisibility : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm.
 Proof.
   lemma least
     : forall (P : Nat0 -> Prop) (n : Nat0),
-        P n -> forsome (g : Nat0), P g /\ (forall (h : Nat0), P h -> ~ Nat0.LessThan h g).
+        P n -> forsome (g : Nat0), P g \Conjunction (forall (h : Nat0), P h -> \neg Nat0.LessThan h g).
   {
     intros P n pn.
     match
       (excluded.middle
-        (forsome (g : Nat0), &P g /\ (forall (h : Nat0), &P h -> ~ Nat0.LessThan h g)))
+        (forsome (g : Nat0), &P g \Conjunction (forall (h : Nat0), &P h -> \neg Nat0.LessThan h g)))
     with | found | none end.
     - ipso &found.
-    - lemma descent : Induction.Step Nat0.LessThan (fun (k : Nat0) . ~ &P k).
+    - lemma descent : Induction.Step Nat0.LessThan (fun (k : Nat0) . \neg &P k).
       {
         intros k below.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro pk.
         ipso
           (&none
@@ -218,15 +218,15 @@ Proof.
       }
       ex (Accessible.recursion &descent &n (Nat0.order.strict.wellfoundedness &n) &pn) quodlibet.
   }
-  lemma positivity : forall (p : Nat), ~ (Nat0.Positive p = Nat0.Zero).
+  lemma positivity : forall (p : Nat), \neg (Nat0.Positive p = Nat0.Zero).
   {
     quod est absurdum.
   }
   lemma nonzero
-    : forall (d : Nat0) (p : Nat), Nat0.Divides d (Nat0.Positive p) -> ~ (d = Nat0.Zero).
+    : forall (d : Nat0) (p : Nat), Nat0.Divides d (Nat0.Positive p) -> \neg (d = Nat0.Zero).
   {
     intros d p h.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro z.
     leibniz &z in &h.
     simpl Nat0.Divides in &h.
@@ -240,7 +240,7 @@ Proof.
     intro S.
     simpl Lattice.Infimum in |- *.
     simpl Lattice.Below in |- *.
-    match (excluded.middle (forsome (a : Nat0), &S a /\ ~ (a = Nat0.Zero)))
+    match (excluded.middle (forsome (a : Nat0), &S a \Conjunction \neg (a = Nat0.Zero)))
     with | some | none end.
     - match &some with | a0 h0 end.
       match &h0 with | member0 positive0 end.
@@ -251,9 +251,9 @@ Proof.
       match
         (&least
           (fun (g : Nat0) .
-            ~ (g = Nat0.Zero)
-            /\ (forall (c : Nat0),
-                  (forall (a : Nat0), &S a -> Nat0.Divides c a) -> Nat0.Divides c g))
+            \neg (g = Nat0.Zero)
+            \Conjunction (forall (c : Nat0),
+                            (forall (a : Nat0), &S a -> Nat0.Divides c a) -> Nat0.Divides c g))
           &a0 (&positive0 \conj &lower0))
       with | g hg end.
       match &hg with | pg minimal end.
@@ -311,13 +311,13 @@ Proof.
     simpl Lattice.Below in |- *.
     match
       (excluded.middle
-        (forsome (u : Nat0), (forall (a : Nat0), &S a -> Nat0.Divides a u) /\ ~ (u = Nat0.Zero)))
+        (forsome (u : Nat0), (forall (a : Nat0), &S a -> Nat0.Divides a u) \Conjunction \neg (u = Nat0.Zero)))
     with | some | none end.
     - match &some with | u0 h0 end.
       match &h0 with | upper0 positive0 end.
       match
         (&least
-          (fun (g : Nat0) . ~ (g = Nat0.Zero) /\ (forall (a : Nat0), &S a -> Nat0.Divides a g))
+          (fun (g : Nat0) . \neg (g = Nat0.Zero) \Conjunction (forall (a : Nat0), &S a -> Nat0.Divides a g))
           &u0 (&positive0 \conj &upper0))
       with | g hg end.
       match &hg with | pg minimal end.

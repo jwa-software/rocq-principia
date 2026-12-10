@@ -9,7 +9,7 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Std.
 
-(* modus tollens <H1>, <H2>              A -> B, ~ B |- ~ A
+(* modus tollens <H1>, <H2>              A -> B, \neg B |- \neg A
  * modus tollendo tollens <H1>, <H2>     the same rule, by its longer name
  *
  * Bare, it is a term: [ipso (modus tollens hab, hnb)], or one nested in
@@ -17,7 +17,7 @@ From Ltac2 Require Control Std.
  * order written, the connective first and the term second.
  *
  * A second premise that is an equation beneath any number of negations is
- * also taken flipped, [~ (b = a)] for [~ (a = b)], once the reading as
+ * also taken flipped, [\neg (b = a)] for [\neg (a = b)], once the reading as
  * written has failed; when both fail, the error is the first one.
  *
  * Nothing anywhere may be named [modus], [tollens] or [tollendo]. The whole

@@ -129,7 +129,7 @@ Fixpoint mirror {A : Type} (t : Binary A) : Binary A :=
 Fixpoint Contains {A : Type} (a : A) (t : Binary A) : Prop :=
   match t with
   | Leaf       => Falsum
-  | Node l b r => Contains a l \/ a = b \/ Contains a r
+  | Node l b r => Contains a l \Disjunction a = b \Disjunction Contains a r
   end.
 
 (* [All P] holds when every element satisfies [P], [Any P] when some
@@ -142,7 +142,7 @@ Fixpoint Contains {A : Type} (a : A) (t : Binary A) : Prop :=
 Fixpoint All {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
   match t with
   | Leaf       => Verum
-  | Node l a r => All P l /\ P a /\ All P r
+  | Node l a r => All P l \Conjunction P a \Conjunction All P r
   end.
 
 (* Tree.Binary.Any *)
@@ -150,7 +150,7 @@ Fixpoint All {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
 Fixpoint Any {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
   match t with
   | Leaf       => Falsum
-  | Node l a r => Any P l \/ P a \/ Any P r
+  | Node l a r => Any P l \Disjunction P a \Disjunction Any P r
   end.
 
 (* The test that every element passes [p], answered as a [Bool]. *)
@@ -401,7 +401,7 @@ Qed.
 (* Tree.Binary.Law.mirroring.preservation.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (t : Binary A),
-      Contains a (mirror t) <-> Contains a t.
+      Contains a (mirror t) \Biconditional Contains a t.
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -501,7 +501,7 @@ Qed.
 (* Tree.Binary.Law.conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (t : Binary A),
-      Contains a t <-> List.Contains a (convert.into.list t).
+      Contains a t \Biconditional List.Contains a (convert.into.list t).
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -510,12 +510,12 @@ Proof.
   - simpl in |- *.
     let proof split
       : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
-        <-> List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r)
+        \Biconditional List.Contains &a (convert.into.list &l) \Disjunction &a = &b \Disjunction List.Contains &a (convert.into.list &r)
       := List.Law.membership.distributivity.over.concatenation &a (convert.into.list &l) (&b :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r).
+        : List.Contains &a (convert.into.list &l) \Disjunction &a = &b \Disjunction List.Contains &a (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -541,7 +541,7 @@ Qed.
 (* Tree.Binary.Law.conversion.all *)
 Theorem all
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      All P t <-> List.All P (convert.into.list t).
+      All P t \Biconditional List.All P (convert.into.list t).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -550,7 +550,7 @@ Proof.
   - simpl in |- *.
     let proof split
       : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        <-> List.All &P (convert.into.list &l) /\ &P &a /\ List.All &P (convert.into.list &r)
+        \Biconditional List.All &P (convert.into.list &l) \Conjunction &P &a \Conjunction List.All &P (convert.into.list &r)
       := List.Law.quantification.all.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
@@ -572,7 +572,7 @@ Qed.
 (* Tree.Binary.Law.conversion.any *)
 Theorem any
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      Any P t <-> List.Any P (convert.into.list t).
+      Any P t \Biconditional List.Any P (convert.into.list t).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -581,13 +581,13 @@ Proof.
   - simpl in |- *.
     let proof split
       : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        <-> List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r)
+        \Biconditional List.Any &P (convert.into.list &l) \Disjunction &P &a \Disjunction List.Any &P (convert.into.list &r)
       := List.Law.quantification.any.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r).
+        : List.Any &P (convert.into.list &l) \Disjunction &P &a \Disjunction List.Any &P (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -623,7 +623,7 @@ Module all. (* Tree.Binary.Law.quantification.all *)
 (* Tree.Binary.Law.quantification.all.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      All P t <-> (forall (a : A), Contains a t -> P a).
+      All P t \Biconditional (forall (a : A), Contains a t -> P a).
 Proof.
   intros A P t.
   let proof listed := conversion.all &P &t.
@@ -663,7 +663,7 @@ Qed.
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
   : forall {A : Type} (p : A -> Bool) (t : Binary A),
-      Assert (all p t) <-> All (fun (a : A) . Assert (p a)) t.
+      Assert (all p t) \Biconditional All (fun (a : A) . Assert (p a)) t.
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -699,7 +699,7 @@ Module any. (* Tree.Binary.Law.quantification.any *)
 (* Tree.Binary.Law.quantification.any.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
-      Any P t <-> (forsome (a : A), Contains a t /\ P a).
+      Any P t \Biconditional (forsome (a : A), Contains a t \Conjunction P a).
 Proof.
   intros A P t.
   let proof listed := conversion.any &P &t.
@@ -717,7 +717,7 @@ Proof.
     match &h with | a both end.
     match &both with | m pa end.
     modus aequans (conversion.membership &a &t), &m |- m'.
-    lemma found : forsome (b : &A), List.Contains b (convert.into.list &t) /\ &P b.
+    lemma found : forsome (b : &A), List.Contains b (convert.into.list &t) \Conjunction &P b.
     {
       exists &a.
       conj &m', &pa.
@@ -735,10 +735,10 @@ Module membership. (* Tree.Binary.Law.membership *)
 (* Tree.Binary.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (t : Binary A),
-      Assert (test.member a t) <-> Contains a t.
+      Assert (test.member a t) \Biconditional Contains a t.
 Proof.
   intros A C a t.
-  lemma head : forall (b : &A), Assert (&a == b) <-> &a = b.
+  lemma head : forall (b : &A), Assert (&a == b) \Biconditional &a = b.
   {
     intro b.
     let proof facto
@@ -767,7 +767,7 @@ Module equality. (* Tree.Binary.Law.equality *)
 (* Tree.Binary.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (t : Binary A) (u : Binary A),
-      equal_to (==) t u = true <-> t = u.
+      equal_to (==) t u = true \Biconditional t = u.
 Proof.
   intros A C t u.
   divide et impera.
@@ -784,7 +784,7 @@ Proof.
       modus aequans (Bool.Law.and.truth.specification _ _), &rest |- s2.
       match &s2 with | ea er end.
       let proof ra
-        : (&a == &a2) = true <-> &a = &a2
+        : (&a == &a2) = true \Biconditional &a = &a2
         := Setoid.Decidable.reflection &a &a2.
       leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
       quod idem est.
@@ -794,7 +794,7 @@ Proof.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
       try? [quod idem est].
     let proof ra
-      : (&a == &a) = true <-> &a = &a
+      : (&a == &a) = true \Biconditional &a = &a
       := Setoid.Decidable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof right_part := &ta \conj &IHr.

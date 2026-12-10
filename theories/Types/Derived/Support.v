@@ -59,7 +59,7 @@ Module testing. (* Support.Law.testing *)
 (* Support.Law.testing.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
-      test zero x = true <-> ~ (x = zero).
+      test zero x = true \Biconditional \neg (x = zero).
 Proof.
   intros A C zero x.
   simpl test in |- *.
@@ -83,7 +83,7 @@ Qed.
 (* Support.Law.testing.refutation *)
 Theorem refutation
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
-      test zero x = false <-> x = zero.
+      test zero x = false \Biconditional x = zero.
 Proof.
   intros A C zero x.
   simpl test in |- *.
@@ -104,7 +104,7 @@ Qed.
 (* Every value is [zero] or is not, as [test] answers. *)
 (* Support.Law.testing.decision *)
 Theorem decision
-  : forall {A : Type} {C : Comparable A} (zero : A) (x : A), x = zero \/ ~ (x = zero).
+  : forall {A : Type} {C : Comparable A} (zero : A) (x : A), x = zero \Disjunction \neg (x = zero).
 Proof.
   intros A C zero x.
   match (test &zero &x) with | | end |- t.
@@ -112,7 +112,7 @@ Proof.
   - ipso ((modus aequans (refutation &zero &x), &t) \disj _).
 Qed.
 
-(* Without [~ (one = zero)], [test zero one] is [false] where [true] is due.
+(* Without [\neg (one = zero)], [test zero one] is [false] where [true] is due.
  * The sum keeps a value in the support by [conicality], the product by
  * [integrality].
  *)
@@ -121,7 +121,7 @@ Theorem homomorphism
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {N : Semi.Ring.Conical add zero mul one} {D : Semi.Ring.Integral add zero mul one}
       {C : Comparable A},
-      ~ (one = zero)
+      \neg (one = zero)
       -> Semi.Ring.Homomorphism add zero mul one (\or) false (\and) true (test zero).
 Proof.
   intros A add zero mul one N D C h.
@@ -130,7 +130,7 @@ Proof.
     divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
-      * lemma n : ~ (&add &x &y = &zero).
+      * lemma n : \neg (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
@@ -138,7 +138,7 @@ Proof.
           ex (&nx &hx) quodlibet.
         }
         ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
-      * lemma n : ~ (&add &x &y = &zero).
+      * lemma n : \neg (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
@@ -146,7 +146,7 @@ Proof.
           ex (&nx &hx) quodlibet.
         }
         ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
-      * lemma n : ~ (&add &x &y = &zero).
+      * lemma n : \neg (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | _ hy end.
@@ -168,7 +168,7 @@ Proof.
     divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
-      * lemma n : ~ (&mul &x &y = &zero).
+      * lemma n : \neg (&mul &x &y = &zero).
         {
           intro e.
           let proof nx := modus aequans (testing.reflection &zero &x), &cx.
@@ -214,7 +214,7 @@ Theorem specification
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
-      indicator zero one x = zero <-> x = zero.
+      indicator zero one x = zero \Biconditional x = zero.
 Proof.
   intros A add zero mul one S C x.
   simpl indicator in |- *.
@@ -239,7 +239,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* No [~ (one = zero)] is needed: when [one] is [zero], every indicator is
+(* No [\neg (one = zero)] is needed: when [one] is [zero], every indicator is
  * [zero].
  *)
 (* Support.Law.indicator.idempotence *)
@@ -248,7 +248,7 @@ Theorem idempotence
       {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
       indicator zero one (indicator zero one x) = indicator zero one x
-      /\ mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
+      \Conjunction mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
 Proof.
   intros A add zero mul one S C x.
   match (test &zero &x) with | | end |- c.
@@ -289,7 +289,7 @@ Theorem complementarity
       {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
       add (indicator zero one x) (complement.indicator zero one x) = one
-      /\ mul (indicator zero one x) (complement.indicator zero one x) = zero.
+      \Conjunction mul (indicator zero one x) (complement.indicator zero one x) = zero.
 Proof.
   intros A add zero mul one S C x.
   simpl indicator, complement.indicator in |- *.

@@ -27,7 +27,7 @@ Module equality. (* Comparable.Law.equality *)
 (* Comparable.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (b : A),
-      (a == b) = true <-> a = b.
+      (a == b) = true \Biconditional a = b.
 Proof.
   intros A C a b.
   ipso (Setoid.Decidable.reflection &a &b).

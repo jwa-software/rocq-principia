@@ -15,7 +15,7 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :
   { monoid
     :: Monoid op identity
   ; inverse
-    : forall (x : A), op (inverse x) x = identity /\ op x (inverse x) = identity }.
+    : forall (x : A), op (inverse x) x = identity \Conjunction op x (inverse x) = identity }.
 
 Abbreviation Group := T.
 
@@ -129,7 +129,7 @@ End uniqueness. (* Group.Law.inversion.uniqueness *)
 Theorem symmetry
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
-      op x y = e <-> op y x = e.
+      op x y = e \Biconditional op y x = e.
 Proof.
   intros A op e inv G x y.
   divide et impera.
@@ -181,7 +181,7 @@ Qed.
 Theorem triviality
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A),
-      inv x = e <-> x = e.
+      inv x = e \Biconditional x = e.
 Proof.
   intros A op e inv G x.
   divide et impera.
@@ -225,7 +225,7 @@ End inversion. (* Group.Law.inversion *)
 Theorem cancellativity
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A) (z : A),
-      (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z).
+      (op x y = op x z -> y = z) \Conjunction (op x y = op z y -> x = z).
 Proof.
   intros A op e inv G x y z.
   divide et impera.
@@ -247,7 +247,7 @@ Module solution. (* Group.Law.solution *)
 Theorem left
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (a : A) (x : A) (b : A),
-      op a x = b <-> x = op (inv a) b.
+      op a x = b \Biconditional x = op (inv a) b.
 Proof.
   intros A op e inv G a x b.
   divide et impera.
@@ -263,7 +263,7 @@ Qed.
 Theorem right
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (a : A) (x : A) (b : A),
-      op x a = b <-> x = op b (inv a).
+      op x a = b \Biconditional x = op b (inv a).
 Proof.
   intros A op e inv G a x b.
   divide et impera.

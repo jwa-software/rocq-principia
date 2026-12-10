@@ -187,7 +187,7 @@ Notation "'(<=)'" := TruthLessThanOrEqualTo (only parsing)
 (* Kleene3.InformationLessThanOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
-  v1 = unknown \/ v1 = v2.
+  v1 = unknown \Disjunction v1 = v2.
 
 Notation "v1 [= v2" := (InformationLessThanOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_scope.
@@ -206,7 +206,7 @@ Qed.
 Module truth. (* Kleene3.Law.not.truth *)
 
 (* Kleene3.Law.not.truth.specification *)
-Theorem specification : forall (v : Kleene3), ! v = true <-> v = false.
+Theorem specification : forall (v : Kleene3), ! v = true \Biconditional v = false.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -218,7 +218,7 @@ End truth. (* Kleene3.Law.not.truth *)
 Module falsity. (* Kleene3.Law.not.falsity *)
 
 (* Kleene3.Law.not.falsity.specification *)
-Theorem specification : forall (v : Kleene3), ! v = false <-> v = true.
+Theorem specification : forall (v : Kleene3), ! v = false \Biconditional v = true.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -230,7 +230,7 @@ End falsity. (* Kleene3.Law.not.falsity *)
 Module unknown. (* Kleene3.Law.not.unknown *)
 
 (* Kleene3.Law.not.unknown.specification *)
-Theorem specification : forall (v : Kleene3), ! v = unknown <-> v = unknown.
+Theorem specification : forall (v : Kleene3), ! v = unknown \Biconditional v = unknown.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -252,10 +252,10 @@ Proof.
 Qed.
 
 (* Kleene3.Law.conversion.exclusion *)
-Theorem exclusion : forall (b : Bool), ~ (convert.from.bool b = unknown).
+Theorem exclusion : forall (b : Bool), \neg (convert.from.bool b = unknown).
 Proof.
   intros b.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   match b with | true | false end; ex &e quodlibet.
 Qed.
@@ -270,7 +270,7 @@ Qed.
 Module truth. (* Kleene3.Law.conversion.truth *)
 
 (* Kleene3.Law.conversion.truth.specification *)
-Theorem specification : forall (b : Bool), convert.from.bool b = true <-> b = Bool.true.
+Theorem specification : forall (b : Bool), convert.from.bool b = true \Biconditional b = Bool.true.
 Proof.
   intros b.
   match b with | true | false end;
@@ -285,7 +285,7 @@ End truth. (* Kleene3.Law.conversion.truth *)
 Module falsity. (* Kleene3.Law.conversion.falsity *)
 
 (* Kleene3.Law.conversion.falsity.specification *)
-Theorem specification : forall (b : Bool), convert.from.bool b = false <-> b = Bool.false.
+Theorem specification : forall (b : Bool), convert.from.bool b = false \Biconditional b = Bool.false.
 Proof.
   intros b.
   match b with | true | false end;
@@ -309,7 +309,7 @@ Qed.
  *)
 (* Kleene3.Law.conversion.inversion *)
 Theorem inversion
-  : forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b <-> v = convert.from.bool b.
+  : forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b \Biconditional v = convert.from.bool b.
 Proof.
   intros v b.
   divide et impera.
@@ -330,7 +330,7 @@ Qed.
 Module unknown. (* Kleene3.Law.conversion.unknown *)
 
 (* Kleene3.Law.conversion.unknown.specification *)
-Theorem specification : forall (v : Kleene3), convert.into.bool v = None <-> v = unknown.
+Theorem specification : forall (v : Kleene3), convert.into.bool v = None \Biconditional v = unknown.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -346,7 +346,7 @@ Module testing. (* Kleene3.Law.testing *)
 Module truth. (* Kleene3.Law.testing.truth *)
 
 (* Kleene3.Law.testing.truth.specification *)
-Theorem specification : forall (v : Kleene3), test.true v = Bool.true <-> v = true.
+Theorem specification : forall (v : Kleene3), test.true v = Bool.true \Biconditional v = true.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -372,7 +372,7 @@ End truth. (* Kleene3.Law.testing.truth *)
 Module falsity. (* Kleene3.Law.testing.falsity *)
 
 (* Kleene3.Law.testing.falsity.specification *)
-Theorem specification : forall (v : Kleene3), test.not.false v = Bool.false <-> v = false.
+Theorem specification : forall (v : Kleene3), test.not.false v = Bool.false \Biconditional v = false.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl in |- *;
@@ -435,7 +435,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.truth.strict.irreflexivity *)
-Theorem irreflexivity : forall (v : Kleene3), ~ (v < v).
+Theorem irreflexivity : forall (v : Kleene3), \neg (v < v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod est absurdum.
@@ -443,7 +443,7 @@ Qed.
 
 (* Kleene3.Law.truth.strict.trichotomy *)
 Theorem trichotomy
-  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 < v2) \/ (v1 = v2) \/ (v2 < v1).
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 < v2) \Disjunction (v1 = v2) \Disjunction (v2 < v1).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -461,7 +461,7 @@ Qed.
 
 (* Kleene3.Law.truth.strict.reflection *)
 Theorem reflection
-  : forall (v1 : Kleene3) (v2 : Kleene3), less_than v1 v2 = Bool.true <-> v1 < v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), less_than v1 v2 = Bool.true \Biconditional v1 < v2.
 Proof.
   intros v1 v2.
   divide et impera; intro h.
@@ -504,7 +504,7 @@ Module equality. (* Kleene3.Law.equality *)
 
 (* Kleene3.Law.equality.reflection *)
 Theorem reflection
-  : forall (v1 : Kleene3) (v2 : Kleene3), equal_to v1 v2 = Bool.true <-> v1 = v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), equal_to v1 v2 = Bool.true \Biconditional v1 = v2.
 Proof.
   intros v1 v2.
   divide et impera; intro h.
@@ -562,9 +562,9 @@ Proof.
 Qed.
 
 (* Kleene3.Law.information.incomparability *)
-Theorem incomparability : ~ (true [= false) /\ ~ (false [= true).
+Theorem incomparability : \neg (true [= false) \Conjunction \neg (false [= true).
 Proof.
-  divide et impera; simpl (~ _) in |- *; intro h; simpl (_ [= _) in &h;
+  divide et impera; simpl (\neg _) in |- *; intro h; simpl (_ [= _) in &h;
     match &h : Disjunction with | introduction_left e | introduction_right e end; ex &e quodlibet.
 Qed.
 

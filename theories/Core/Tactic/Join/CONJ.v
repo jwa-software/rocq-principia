@@ -10,7 +10,7 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control.
 
-(* conj <a>, <b>     <a> : A, <b> : B    closes |- A /\ B
+(* conj <a>, <b>     <a> : A, <b> : B    closes |- A \Conjunction B
  * conj? <a>, <b>    as [conj], and the goal is left as it was when it is not
  *                   closed
  *

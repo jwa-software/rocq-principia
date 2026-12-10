@@ -1155,7 +1155,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.order *)
 Theorem order
   : forall (m : Fast) (n : Fast),
-      LessThan m n <-> Nat0.LessThan (convert.into.nat0 m) (convert.into.nat0 n).
+      LessThan m n \Biconditional Nat0.LessThan (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
   intros m n.
   divide et impera.
@@ -1190,7 +1190,7 @@ Module reflexive. (* Nat0.Fast.Law.conversion.reflexive *)
 Theorem order
   : forall (m : Fast) (n : Fast),
       LessThanOrEqualTo m n
-      <-> Nat0.LessThanOrEqualTo (convert.into.nat0 m) (convert.into.nat0 n).
+      \Biconditional Nat0.LessThanOrEqualTo (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
   intros m n.
   simpl LessThanOrEqualTo, Nat0.LessThanOrEqualTo in |- *.
@@ -1236,7 +1236,7 @@ Proof.
     lemma witness
       : ((convert.into.nat0 (+ &p') * two) + Nat0.Zero
           = convert.into.nat0 (+ (&p' :: 0)%nat_fast))%n0
-        /\ (Nat0.Zero < two)%n0.
+        \Conjunction (Nat0.Zero < two)%n0.
     {
       divide et impera.
       -
@@ -1259,7 +1259,7 @@ Proof.
     lemma witness
       : ((convert.into.nat0 (+ &p') * two) + Nat.One
           = convert.into.nat0 (+ (&p' :: 1)%nat_fast))%n0
-        /\ (Nat.One < two)%n0.
+        \Conjunction (Nat.One < two)%n0.
     {
       divide et impera.
       -
@@ -1455,11 +1455,11 @@ Lemma step
   : forall (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) (n : Fast),
       ((convert.into.nat0 (\pi_1 x) * Nat.Fast.convert.into.nat d) + convert.into.nat0 (\pi_2 x)
         = convert.into.nat0 n)%n0
-      /\ (convert.into.nat0 (\pi_2 x) < Nat.Fast.convert.into.nat d)%n0 ->
+      \Conjunction (convert.into.nat0 (\pi_2 x) < Nat.Fast.convert.into.nat d)%n0 ->
       ((convert.into.nat0 (\pi_1 (div.step bit x d)) * Nat.Fast.convert.into.nat d)
         + convert.into.nat0 (\pi_2 (div.step bit x d))
         = convert.into.nat0 (append.bit bit n))%n0
-      /\ (convert.into.nat0 (\pi_2 (div.step bit x d)) < Nat.Fast.convert.into.nat d)%n0.
+      \Conjunction (convert.into.nat0 (\pi_2 (div.step bit x d)) < Nat.Fast.convert.into.nat d)%n0.
 Proof.
   intros bit x d n h.
   match x with | q r end.
@@ -1628,13 +1628,13 @@ Lemma specification
       ((convert.into.nat0 (n /. d)%nat0_fast * Nat.Fast.convert.into.nat d)
         + convert.into.nat0 (n %. d)%nat0_fast
         = convert.into.nat0 n)%n0
-      /\ (convert.into.nat0 (n %. d)%nat0_fast < Nat.Fast.convert.into.nat d)%n0.
+      \Conjunction (convert.into.nat0 (n %. d)%nat0_fast < Nat.Fast.convert.into.nat d)%n0.
 Proof.
   intros n d.
   lemma base
     : ((convert.into.nat0 (\pi_1 (Zero \product Zero)) * Nat.Fast.convert.into.nat &d) + convert.into.nat0 (\pi_2 (Zero \product Zero))
         = convert.into.nat0 Zero)%n0
-      /\ (convert.into.nat0 (\pi_2 (Zero \product Zero)) < Nat.Fast.convert.into.nat &d)%n0.
+      \Conjunction (convert.into.nat0 (\pi_2 (Zero \product Zero)) < Nat.Fast.convert.into.nat &d)%n0.
   {
     simpl in |- *.
     divide et impera; try? [quod idem est].
@@ -1720,7 +1720,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.divisibility *)
 Theorem divisibility
   : forall (d : Fast) (n : Fast),
-      Divides d n <-> Nat0.Divides (convert.into.nat0 d) (convert.into.nat0 n).
+      Divides d n \Biconditional Nat0.Divides (convert.into.nat0 d) (convert.into.nat0 n).
 Proof.
   intros d n.
   divide et impera.
@@ -2365,9 +2365,9 @@ Proof.
     : forall (a : Nat0) (b : Nat0),
         (convert.into.nat0 &n < a * a)%n0 ->
         (false = true
-          <-> forsome (d : Nat0),
-                (a <= d)%n0 /\ (d < b)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-                /\ Nat0.Divides d (convert.into.nat0 &n)).
+          \Biconditional forsome (d : Nat0),
+                (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+                \Conjunction Nat0.Divides d (convert.into.nat0 &n)).
   {
     intros a b h.
     divide et impera.
@@ -2389,15 +2389,15 @@ Proof.
   lemma guard
     : forall (q : Nat.Fast) (y : Bool),
         ((convert.into.nat0 &n < convert.into.nat0 (+ q) * convert.into.nat0 (+ q))%n0
-          /\ (match less_than &n ((+ q) * (+ q)) with
-              | true  => false
-              | false => y
-              end) = false)
-        \/ ((convert.into.nat0 (+ q) * convert.into.nat0 (+ q) <= convert.into.nat0 &n)%n0
-              /\ (match less_than &n ((+ q) * (+ q)) with
-                  | true  => false
-                  | false => y
-                  end) = y).
+          \Conjunction (match less_than &n ((+ q) * (+ q)) with
+                        | true  => false
+                        | false => y
+                        end) = false)
+        \Disjunction ((convert.into.nat0 (+ q) * convert.into.nat0 (+ q) <= convert.into.nat0 &n)%n0
+                        \Conjunction (match less_than &n ((+ q) * (+ q)) with
+                                      | true  => false
+                                      | false => y
+                                      end) = y).
   {
     intros q y.
     match (less_than &n ((+ &q) * (+ &q))) with | true | false end |- c;
@@ -2412,11 +2412,11 @@ Proof.
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
         (b <= c)%n0 ->
         (forsome (d : Nat0),
-          (a <= d)%n0 /\ (d < b)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-          /\ Nat0.Divides d (convert.into.nat0 &n)) ->
+          (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+          \Conjunction Nat0.Divides d (convert.into.nat0 &n)) ->
         forsome (d : Nat0),
-          (a <= d)%n0 /\ (d < c)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-          /\ Nat0.Divides d (convert.into.nat0 &n).
+          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+          \Conjunction Nat0.Divides d (convert.into.nat0 &n).
   {
     intros a b c bc r.
     match &r with | d hd end.
@@ -2431,11 +2431,11 @@ Proof.
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
         (a <= b)%n0 ->
         (forsome (d : Nat0),
-          (b <= d)%n0 /\ (d < c)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-          /\ Nat0.Divides d (convert.into.nat0 &n)) ->
+          (b <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+          \Conjunction Nat0.Divides d (convert.into.nat0 &n)) ->
         forsome (d : Nat0),
-          (a <= d)%n0 /\ (d < c)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-          /\ Nat0.Divides d (convert.into.nat0 &n).
+          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+          \Conjunction Nat0.Divides d (convert.into.nat0 &n).
   {
     intros a b c ab r.
     match &r with | d hd end.
@@ -2446,14 +2446,14 @@ Proof.
   lemma splitting
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
         (forsome (d : Nat0),
-          (a <= d)%n0 /\ (d < c)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-          /\ Nat0.Divides d (convert.into.nat0 &n)) ->
+          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+          \Conjunction Nat0.Divides d (convert.into.nat0 &n)) ->
         (forsome (d : Nat0),
-          (a <= d)%n0 /\ (d < b)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-          /\ Nat0.Divides d (convert.into.nat0 &n))
-        \/ (forsome (d : Nat0),
-              (b <= d)%n0 /\ (d < c)%n0 /\ (d * d <= convert.into.nat0 &n)%n0
-              /\ Nat0.Divides d (convert.into.nat0 &n)).
+          (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+          \Conjunction Nat0.Divides d (convert.into.nat0 &n))
+        \Disjunction (forsome (d : Nat0),
+                        (b <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d * d <= convert.into.nat0 &n)%n0
+                        \Conjunction Nat0.Divides d (convert.into.nat0 &n)).
   {
     intros a b c r.
     match &r with | d hd end.
@@ -2510,11 +2510,11 @@ Proof.
   lemma single
     : forall (q : Nat.Fast),
         trial &n (+ q) Nat.Fast.Unity = true
-        <-> forsome (d : Nat0),
+        \Biconditional forsome (d : Nat0),
               (convert.into.nat0 (+ q) <= d)%n0
-              /\ (d < convert.into.nat0 (+ q) + convert.into.nat0 (+ Nat.Fast.Unity))%n0
-              /\ (d * d <= convert.into.nat0 &n)%n0
-              /\ Nat0.Divides d (convert.into.nat0 &n).
+              \Conjunction (d < convert.into.nat0 (+ q) + convert.into.nat0 (+ Nat.Fast.Unity))%n0
+              \Conjunction (d * d <= convert.into.nat0 &n)%n0
+              \Conjunction Nat0.Divides d (convert.into.nat0 &n).
   {
     intro q.
     lemma unfolding
@@ -2586,11 +2586,11 @@ Proof.
   lemma specification
     : forall (w : Nat.Fast) (q : Nat.Fast),
         trial &n (+ q) w = true
-        <-> forsome (d : Nat0),
+        \Biconditional forsome (d : Nat0),
               (convert.into.nat0 (+ q) <= d)%n0
-              /\ (d < convert.into.nat0 (+ q) + convert.into.nat0 (+ w))%n0
-              /\ (d * d <= convert.into.nat0 &n)%n0
-              /\ Nat0.Divides d (convert.into.nat0 &n).
+              \Conjunction (d < convert.into.nat0 (+ q) + convert.into.nat0 (+ w))%n0
+              \Conjunction (d * d <= convert.into.nat0 &n)%n0
+              \Conjunction Nat0.Divides d (convert.into.nat0 &n).
   {
     intro w.
     match &w with | | w' by IH | w' by IH end per Nat.Fast.induction.
@@ -2926,7 +2926,7 @@ Module primality. (* Nat0.Fast.Law.conversion.primality *)
  *)
 (* Nat0.Fast.Law.conversion.primality.reflection *)
 Theorem reflection
-  : forall (n : Nat0), test.prime (convert.from.nat0 n) = true <-> Nat0.Prime n.
+  : forall (n : Nat0), test.prime (convert.from.nat0 n) = true \Biconditional Nat0.Prime n.
 Proof.
   intros n.
   lemma agreement : test.prime (convert.from.nat0 &n) = Nat0.test.prime &n.
@@ -2978,7 +2978,7 @@ Qed.
 
 (* Nat0.Fast.Law.addition.identity *)
 Theorem identity
-  : forall (n : Fast), (0 + n = n) /\ (n + 0 = n).
+  : forall (n : Fast), (0 + n = n) \Conjunction (n + 0 = n).
 Proof.
   intro n.
   divide et impera; try? [quod idem est].
@@ -2988,7 +2988,7 @@ Qed.
 (* Nat0.Fast.Law.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Fast) (n : Fast) (k : Fast),
-    (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
+    (m + n = m + k -> n = k) \Conjunction (m + n = k + n -> m = k).
 Proof.
   intros m n k.
   let proof c := Nat0.Law.addition.cancellativity
@@ -3009,7 +3009,7 @@ Qed.
 
 (* Nat0.Fast.Law.addition.conicality *)
 Theorem conicality
-  : forall (m : Fast) (n : Fast), m + n = 0 -> m = 0 /\ n = 0.
+  : forall (m : Fast) (n : Fast), m + n = 0 -> m = 0 \Conjunction n = 0.
 Proof.
   intros m n e.
   match m with | | p end; match n with | | q end; simpl in e; try? [quod est absurdum].
@@ -3055,7 +3055,7 @@ Qed.
 
 (* Nat0.Fast.Law.multiplication.identity *)
 Theorem identity
-  : forall (n : Fast), ((+ Nat.Fast.Unity) * n = n) /\ (n * (+ Nat.Fast.Unity) = n).
+  : forall (n : Fast), ((+ Nat.Fast.Unity) * n = n) \Conjunction (n * (+ Nat.Fast.Unity) = n).
 Proof.
   intro n.
   divide et impera.
@@ -3072,7 +3072,7 @@ Qed.
 
 (* Nat0.Fast.Law.multiplication.annihilativity *)
 Theorem annihilativity
-  : forall (n : Fast), (0 * n = 0) /\ (n * 0 = 0).
+  : forall (n : Fast), (0 * n = 0) \Conjunction (n * 0 = 0).
 Proof.
   intro n.
   divide et impera; try? [quod idem est].
@@ -3081,7 +3081,7 @@ Qed.
 
 (* Nat0.Fast.Law.multiplication.integrality *)
 Theorem integrality
-  : forall (m : Fast) (n : Fast), m * n = 0 -> m = 0 \/ n = 0.
+  : forall (m : Fast) (n : Fast), m * n = 0 -> m = 0 \Disjunction n = 0.
 Proof.
   intros m n e.
   match m with | | p end.
@@ -3099,7 +3099,7 @@ Module over. (* Nat0.Fast.Law.multiplication.distributivity.over *)
 (* Nat0.Fast.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Fast) (y : Fast) (z : Fast),
-      (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
+      (x * (y + z) = (x * y) + (x * z)) \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
   let proof d := Nat0.Law.multiplication.distributivity.over.addition
@@ -3170,10 +3170,10 @@ Proof.
 Qed.
 
 (* Nat0.Fast.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Fast), ~ (n < n).
+Theorem irreflexivity : forall (n : Fast), \neg (n < n).
 Proof.
   intro n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   let proof falso
     := Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &n)
@@ -3183,7 +3183,7 @@ Qed.
 
 (* Nat0.Fast.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (m : Fast) (n : Fast), (m < n) \/ (m = n) \/ (n < m).
+  : forall (m : Fast) (n : Fast), (m < n) \Disjunction (m = n) \Disjunction (n < m).
 Proof.
   intros m n.
   let proof t := Nat0.Law.order.strict.trichotomy (convert.into.nat0 &m) (convert.into.nat0 &n).
@@ -3196,7 +3196,7 @@ Qed.
 
 (* Nat0.Fast.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (m : Fast) (n : Fast), less_than m n = true <-> m < n.
+  : forall (m : Fast) (n : Fast), less_than m n = true \Biconditional m < n.
 Proof.
   intros m n.
   leibniz (conversion.comparison.strict &m &n) in |- *.
@@ -3216,7 +3216,7 @@ Module equality. (* Nat0.Fast.Law.equality *)
 
 (* Nat0.Fast.Law.equality.reflection *)
 Theorem reflection
-  : forall (m : Fast) (n : Fast), equal_to m n = true <-> m = n.
+  : forall (m : Fast) (n : Fast), equal_to m n = true \Biconditional m = n.
 Proof.
   intros m n.
   leibniz (conversion.comparison.equality &m &n) in |- *.
@@ -3364,7 +3364,7 @@ Lemma step
       -> rho <= q + q
       -> b <= (+ 11%nat_fast)
       -> root.square.step (q \product rho) b = (q' \product rho')
-      -> q' * q' + rho' = (+ 100%nat_fast) * n + b /\ rho' <= q' + q'.
+      -> q' * q' + rho' = (+ 100%nat_fast) * n + b \Conjunction rho' <= q' + q'.
 Proof.
   intros q rho n b q' rho' hn hr hb e.
   lemma multiplication_interchange
@@ -3565,15 +3565,15 @@ Module fast. (* Nat0.Fast.Law.radication.square.nat.fast *)
 (* Nat0.Fast.Law.radication.square.nat.fast.specification *)
 Theorem specification
   : forall (n : Nat.Fast) (q : Fast) (rho : Fast),
-      root.square.nat.fast n = (q \product rho) -> q * q + rho = (+ n) /\ rho <= q + q.
+      root.square.nat.fast n = (q \product rho) -> q * q + rho = (+ n) \Conjunction rho <= q + q.
 Proof.
   lemma lift
     : forall (c : Nat.Fast) (b : Fast) (q : Fast) (rho : Fast),
         (forall (q0 : Fast) (rho0 : Fast),
-          root.square.nat.fast c = (q0 \product rho0) -> q0 * q0 + rho0 = (+ c) /\ rho0 <= q0 + q0)
+          root.square.nat.fast c = (q0 \product rho0) -> q0 * q0 + rho0 = (+ c) \Conjunction rho0 <= q0 + q0)
         -> b <= (+ 11%nat_fast)
         -> root.square.step (root.square.nat.fast c) b = (q \product rho)
-        -> q * q + rho = (+ 100%nat_fast) * (+ c) + b /\ rho <= q + q.
+        -> q * q + rho = (+ 100%nat_fast) * (+ c) + b \Conjunction rho <= q + q.
   {
     intros c b q rho spec hb e.
     match (root.square.nat.fast &c) with | q0 rho0 end |- r.
@@ -3583,13 +3583,13 @@ Proof.
   lemma triple
     : forall (c : Nat.Fast),
         (forall (q : Fast) (rho : Fast),
-          root.square.nat.fast c = (q \product rho) -> q * q + rho = (+ c) /\ rho <= q + q)
-        /\ (forall (q : Fast) (rho : Fast),
-              root.square.nat.fast (c :: 0)%nat_fast = (q \product rho)
-              -> q * q + rho = (+ (c :: 0)%nat_fast) /\ rho <= q + q)
-        /\ (forall (q : Fast) (rho : Fast),
-              root.square.nat.fast (c :: 1)%nat_fast = (q \product rho)
-              -> q * q + rho = (+ (c :: 1)%nat_fast) /\ rho <= q + q).
+          root.square.nat.fast c = (q \product rho) -> q * q + rho = (+ c) \Conjunction rho <= q + q)
+        \Conjunction (forall (q : Fast) (rho : Fast),
+                        root.square.nat.fast (c :: 0)%nat_fast = (q \product rho)
+                        -> q * q + rho = (+ (c :: 0)%nat_fast) \Conjunction rho <= q + q)
+        \Conjunction (forall (q : Fast) (rho : Fast),
+                        root.square.nat.fast (c :: 1)%nat_fast = (q \product rho)
+                        -> q * q + rho = (+ (c :: 1)%nat_fast) \Conjunction rho <= q + q).
   {
     intro c.
     match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
@@ -3693,7 +3693,7 @@ End nat. (* Nat0.Fast.Law.radication.square.nat *)
 (* Nat0.Fast.Law.radication.square.characterization *)
 Theorem characterization
   : forall (n : Fast) (q : Fast) (rho : Fast) (u : Fast),
-      root.square n = (q \product rho) -> (u * u <= n <-> u <= q).
+      root.square n = (q \product rho) -> (u * u <= n \Biconditional u <= q).
 Proof.
   intros n q rho u e.
   lemma addition_order_monotonicity
@@ -3730,13 +3730,13 @@ Proof.
       := Nat0.Law.addition.right.order.extensivity (convert.into.nat0 &x) (convert.into.nat0 &y).
     ipso facto.
   }
-  lemma order_strict_irreflexivity : forall (x : Fast), ~ (x < x).
+  lemma order_strict_irreflexivity : forall (x : Fast), \neg (x < x).
   {
     intro x.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &x)).
   }
-  lemma specified : &q * &q + &rho = &n /\ &rho <= &q + &q.
+  lemma specified : &q * &q + &rho = &n \Conjunction &rho <= &q + &q.
   {
     match &n with | | p end.
     - let proof e
@@ -3830,7 +3830,7 @@ Module maximum. (* Nat0.Fast.Law.maximum *)
 
 (* Nat0.Fast.Law.maximum.identity *)
 Theorem identity
-  : forall (n : Fast), (\max 0 n = n) /\ (\max n 0 = n).
+  : forall (n : Fast), (\max 0 n = n) \Conjunction (\max n 0 = n).
 Proof.
   intro n.
   simpl (\max) in |- *.
@@ -3855,7 +3855,7 @@ Qed.
 
 (* Nat0.Fast.Law.narrowing.nat.fast.specification *)
 Theorem specification
-  : forall (n : Fast) (p : Nat.Fast), convert.into.nat.fast n = Some p <-> n = + p.
+  : forall (n : Fast) (p : Nat.Fast), convert.into.nat.fast n = Some p \Biconditional n = + p.
 Proof.
   intros n p.
   divide et impera.
@@ -3874,7 +3874,7 @@ Qed.
 
 (* Nat0.Fast.Law.narrowing.nat.fast.failure *)
 Theorem failure
-  : forall (n : Fast), convert.into.nat.fast n = None <-> n = 0.
+  : forall (n : Fast), convert.into.nat.fast n = None \Biconditional n = 0.
 Proof.
   intro n.
   divide et impera.
@@ -3974,7 +3974,7 @@ Module or. (* Nat0.Fast.Law.bitwise.or *)
 
 (* Nat0.Fast.Law.bitwise.or.identity *)
 Theorem identity
-  : forall (n : Fast), (0 || n = n) /\ (n || 0 = n).
+  : forall (n : Fast), (0 || n = n) \Conjunction (n || 0 = n).
 Proof.
   intro n.
   divide et impera; try? [quod idem est].
@@ -4032,7 +4032,7 @@ Module xor. (* Nat0.Fast.Law.bitwise.xor *)
 
 (* Nat0.Fast.Law.bitwise.xor.identity *)
 Theorem identity
-  : forall (n : Fast), (0 ^^ n = n) /\ (n ^^ 0 = n).
+  : forall (n : Fast), (0 ^^ n = n) \Conjunction (n ^^ 0 = n).
 Proof.
   intro n.
   divide et impera; try? [quod idem est].
@@ -4076,7 +4076,7 @@ Qed.
  *)
 (* Nat0.Fast.Law.bitwise.xor.inverse *)
 Theorem inverse
-  : forall (n : Fast), (n ^^ n = 0) /\ (n ^^ n = 0).
+  : forall (n : Fast), (n ^^ n = 0) \Conjunction (n ^^ n = 0).
 Proof.
   intros n.
   lemma facto : Fast.convert.into.nat0 (n ^^ n) = Fast.convert.into.nat0 0.

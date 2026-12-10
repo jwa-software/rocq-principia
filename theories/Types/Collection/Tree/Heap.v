@@ -121,7 +121,7 @@ Definition Contains := fun {A : Type} (a : A) (h : Heap A) .
 Fixpoint All {A : Type} (P : A -> Prop) (h : Heap A) : Prop :=
   match h with
   | Leaf         => Verum
-  | Node l a r _ => All P l /\ P a /\ All P r
+  | Node l a r _ => All P l \Conjunction P a \Conjunction All P r
   end.
 
 (* The leftist property: each stored rank is one above the right subtree's,
@@ -132,7 +132,7 @@ Fixpoint All {A : Type} (P : A -> Prop) (h : Heap A) : Prop :=
 Fixpoint Ranked {A : Type} (h : Heap A) : Prop :=
   match h with
   | Leaf         => Verum
-  | Node l _ r k => k = (++ rank r) /\ rank r <= rank l /\ Ranked l /\ Ranked r
+  | Node l _ r k => k = (++ rank r) \Conjunction rank r <= rank l \Conjunction Ranked l \Conjunction Ranked r
   end.
 
 Module test. (* Tree.Heap.test *)
@@ -209,7 +209,7 @@ Module membership. (* Tree.Heap.Law.membership *)
 (* Tree.Heap.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (h : Heap A),
-      Assert (test.member a h) <-> Contains a h.
+      Assert (test.member a h) \Biconditional Contains a h.
 Proof.
   intros A C a h.
   simpl test.member, Contains in |- *.
@@ -328,9 +328,9 @@ Fixpoint Ordered {A : Type} (le : A -> A -> Bool) (h : Heap A) : Prop :=
   | Leaf         => Verum
   | Node l a r _ =>
       All (fun (b : A) . le a b = true) l
-      /\ All (fun (b : A) . le a b = true) r
-      /\ Ordered le l
-      /\ Ordered le r
+      \Conjunction All (fun (b : A) . le a b = true) r
+      \Conjunction Ordered le l
+      \Conjunction Ordered le r
   end.
 
 (* [merge] walks down the right paths of both heaps and takes, at each step,
@@ -397,7 +397,7 @@ Module top. (* Tree.Heap.Min.Law.top *)
 (* Tree.Heap.Min.Law.top.minimality *)
 Theorem minimality
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       forall (h : Heap A) (m : A),
         Ordered le h -> top h = Some m -> All (fun (b : A) . le m b = true) h.
 Proof.
@@ -512,7 +512,7 @@ Qed.
 (* Tree.Heap.Min.Law.merging.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (h1 : Heap A) (h2 : Heap A),
         Ordered le h1 -> Ordered le h2 -> Ordered le (merge le h1 h2).
@@ -672,7 +672,7 @@ Module preservation. (* Tree.Heap.Min.Law.pushing.preservation *)
 (* Tree.Heap.Min.Law.pushing.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (a : A) (h : Heap A), Ordered le h -> Ordered le (push le a h).
 Proof.
@@ -726,7 +726,7 @@ Module preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 (* Tree.Heap.Min.Law.popping.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (h : Heap A) (a : A) (h' : Heap A),
         Ordered le h -> pop le h = Some (a \product h') -> Ordered le h'.
@@ -868,7 +868,7 @@ Module top. (* Tree.Heap.Max.Law.top *)
 (* Tree.Heap.Max.Law.top.maximality *)
 Theorem maximality
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       forall (h : Heap A) (m : A),
         Ordered le h -> top h = Some m -> All (fun (b : A) . le b m = true) h.
 Proof.
@@ -956,7 +956,7 @@ Qed.
 (* Tree.Heap.Max.Law.merging.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (h1 : Heap A) (h2 : Heap A),
         Ordered le h1 -> Ordered le h2 -> Ordered le (merge le h1 h2).
@@ -1003,7 +1003,7 @@ Module preservation. (* Tree.Heap.Max.Law.pushing.preservation *)
 (* Tree.Heap.Max.Law.pushing.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (a : A) (h : Heap A), Ordered le h -> Ordered le (push le a h).
 Proof.
@@ -1047,7 +1047,7 @@ Module preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 (* Tree.Heap.Max.Law.popping.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (h : Heap A) (a : A) (h' : Heap A),
         Ordered le h -> pop le h = Some (a \product h') -> Ordered le h'.

@@ -9,8 +9,8 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Std.
 
-(* modus tollendo ponens <H1>, <H2>    A \/ B, ~ A |- B
- *                                     A \/ B, ~ B |- A
+(* modus tollendo ponens <H1>, <H2>    A \Disjunction B, \neg A |- B
+ *                                     A \Disjunction B, \neg B |- A
  *
  * Bare, it is a term: [ipso (modus tollendo ponens h, na)], or one nested
  * in another. Only [... |- <p>] is a tactic. The premises are taken in the
@@ -18,7 +18,7 @@ From Ltac2 Require Control Std.
  * of the disjunction is read.
  *
  * A second premise that is an equation beneath any number of negations is
- * also taken flipped, [~ (b = a)] for [~ (a = b)], once every reading as
+ * also taken flipped, [\neg (b = a)] for [\neg (a = b)], once every reading as
  * written has failed.
  *
  * Nothing anywhere may be named [modus], [tollendo] or [ponens]. In the

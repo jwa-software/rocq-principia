@@ -395,7 +395,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (j : K) (k : K) (v : V) (l : List (K \Product V)),
-      ~ (j = k) -> find j (insert (k \product v) l) = find j l.
+      \neg (j = k) -> find j (insert (k \product v) l) = find j l.
 Proof.
   intros K E lt O V j k v l jk.
   match &l with | | q l' by IH end per List.induction.
@@ -437,7 +437,7 @@ Qed.
 Theorem inclusion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (p : K \Product V) (x : K \Product V) (l : List (K \Product V)),
-      x \in insert p l -> x = p \/ x \in l.
+      x \in insert p l -> x = p \Disjunction x \in l.
 Proof.
   intros K E lt O V p x l.
   match &l with | | q l' by IH end per List.induction.
@@ -544,7 +544,7 @@ Theorem independence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (j : K) (k : K) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
-      -> ~ (j = k) -> find j (remove k l) = find j l.
+      -> \neg (j = k) -> find j (remove k l) = find j l.
 Proof.
   intros K E lt O V j k l.
   match &l with | | q l' by IH end per List.induction.
@@ -852,7 +852,7 @@ Proof.
   lemma tail
     : forall (p : &K \Product &V) (n : List (&K \Product &V)) (o : List (&K \Product &V)),
         List.All (fun (x : &K \Product &V) . ((\pi_1 p) \less_than (\pi_1 x)) = true) n
-        -> (&k <=> (\pi_1 p)) = Comparison.Less \/ (&k <=> (\pi_1 p)) = Comparison.Equal
+        -> (&k <=> (\pi_1 p)) = Comparison.Less \Disjunction (&k <=> (\pi_1 p)) = Comparison.Equal
         -> find &k (intersect &f n o) = None.
   {
     intros p n o a d.
@@ -915,7 +915,7 @@ Proof.
         lemma ahead
           : lt &k (\pi_1 &p)
             -> find &k (intersect &f (&p :: &l') &m') = None
-               /\ (&k <=> (\pi_1 &p)) = Comparison.Less.
+               \Conjunction (&k <=> (\pi_1 &p)) = Comparison.Less.
         {
           intro kp.
           modus aequans (Ordered.reflection &k (\pi_1 &p)), &kp |- kp'.
@@ -1123,7 +1123,7 @@ Proof.
   lemma tail
     : forall (n : List (&K \Product &V)) (p : &K \Product &V) (k : &K),
         List.All (fun (x : &K \Product &V) . ((\pi_1 p) \less_than (\pi_1 x)) = true) n
-        -> (k <=> (\pi_1 p)) = Comparison.Less \/ (k <=> (\pi_1 p)) = Comparison.Equal
+        -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
         -> find k n = None.
   {
     intros n p k a d.
@@ -1879,7 +1879,7 @@ Local Lemma found
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (k : K) (v : V) (l : List (K \Product V)),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) l
-      -> (Map.Ordered.list.find k l = Some v <-> (k \product v) \in l).
+      -> (Map.Ordered.list.find k l = Some v \Biconditional (k \product v) \in l).
 Proof.
   intros K E lt O V k v l.
   match &l with | | q l' by IH end per List.induction.
@@ -1960,7 +1960,7 @@ Proof.
     let proof rest := &IH &sl.
     (* A filter of the tail finds nothing at or below the key of [q]. *)
     lemma below
-      : (&k <=> (\pi_1 &q)) = Comparison.Less \/ (&k <=> (\pi_1 &q)) = Comparison.Equal
+      : (&k <=> (\pi_1 &q)) = Comparison.Less \Disjunction (&k <=> (\pi_1 &q)) = Comparison.Equal
         -> Map.Ordered.list.find &k
              (List.filter (fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) &l')
            = None.
@@ -2061,7 +2061,7 @@ Theorem retrieval
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
-      find k m = Some v <-> ((k \product v) \in convert.into.list m).
+      find k m = Some v \Biconditional ((k \product v) \in convert.into.list m).
 Proof.
   intros K E lt O V EV ltV OV k v m.
   leibniz (search &k &m) in |- *.
@@ -2139,7 +2139,7 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      test.member k m = true <-> (forsome (v : V), find k m = Some v).
+      test.member k m = true \Biconditional (forsome (v : V), find k m = Some v).
 Proof.
   intros K E lt O V EV ltV OV k m.
   simpl test.member in |- *.
@@ -2295,7 +2295,7 @@ Theorem independence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (j = k) -> find j (insert (k \product v) m) = find j m.
+      \neg (j = k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k v m jk.
   leibniz (Law2.conversion1.search &j (insert (&k \product &v) &m)) in |- *.
@@ -2309,7 +2309,7 @@ Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (m : T K V),
-      test.member j (insert (k \product v) m) = true <-> j = k \/ test.member j m = true.
+      test.member j (insert (k \product v) m) = true \Biconditional j = k \Disjunction test.member j m = true.
 Proof.
   intros K E lt O V EV ltV OV j k v m.
   simpl test.member in |- *.
@@ -2339,12 +2339,12 @@ Theorem commutation
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (w : V) (m : T K V),
-      ~ (j = k)
+      \neg (j = k)
       -> insert (j \product v) (insert (k \product w) m)
          = insert (k \product w) (insert (j \product v) m).
 Proof.
   intros K E lt O V EV ltV OV j k v w m jk.
-  lemma kj : ~ (&k = &j).
+  lemma kj : \neg (&k = &j).
   {
     intro e.
     ipso (&jk (symm &e)).
@@ -2422,7 +2422,7 @@ Theorem absence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (m0 : T K V) (l : List (K \Product V)),
-      (forall (v : V), ~ ((k \product v) \in l)%list) ->
+      (forall (v : V), \neg ((k \product v) \in l)%list) ->
       find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
       = find k m0.
 Proof.
@@ -2433,9 +2433,9 @@ Proof.
     quod idem est.
   - intros m0 h.
     match &q with | introduction j w end.
-    lemma ne : ~ (&k = &j).
+    lemma ne : \neg (&k = &j).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2445,10 +2445,10 @@ Proof.
       }
       ex (&h &w &c) quodlibet.
     }
-    lemma h' : forall (v : &V), ~ ((&k \product v) \in &l')%list.
+    lemma h' : forall (v : &V), \neg ((&k \product v) \in &l')%list.
     {
       intro v.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2493,10 +2493,10 @@ Proof.
       let proof vw := congru \pi_2, &e.
       simpl in &kj, &vw.
       leibniz &kj, &vw in |- *.
-      lemma none : forall (u : &V), ~ ((&j \product u) \in &l')%list.
+      lemma none : forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro cu.
         let proof b
           : (&j \less_than &j) = true
@@ -2569,7 +2569,7 @@ Theorem independence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (j = k) -> find j (extend (k \product v) m) = find j m.
+      \neg (j = k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k v m jk.
   leibniz (extended &k &v &m) in |- *.
@@ -2644,7 +2644,7 @@ Theorem independence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (j : K) (k : K) (m : T K V),
-      ~ (j = k) -> find j (remove k m) = find j m.
+      \neg (j = k) -> find j (remove k m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k m jk.
   leibniz (Law2.conversion1.search &j (remove &k &m)) in |- *.
@@ -2658,7 +2658,7 @@ Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true <-> test.member j m = true /\ ~ (j = k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (j = k).
 Proof.
   intros K E lt O V EV ltV OV j k m.
   simpl test.member in |- *.
@@ -2757,7 +2757,7 @@ Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      test.member k (union f m1 m2) = true <-> test.member k m1 = true \/ test.member k m2 = true.
+      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K E lt O V EV ltV OV f k m1 m2.
   simpl test.member in |- *.
@@ -2924,7 +2924,7 @@ Theorem membership
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       test.member k (intersection f m1 m2) = true
-      <-> test.member k m1 = true /\ test.member k m2 = true.
+      \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
 Proof.
   intros K E lt O V EV ltV OV f k m1 m2.
   simpl test.member in |- *.
@@ -3028,7 +3028,7 @@ Theorem annihilativity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (f : V -> V -> V) (m : T K V),
-      intersection f empty m = empty /\ intersection f m empty = empty.
+      intersection f empty m = empty \Conjunction intersection f m empty = empty.
 Proof.
   intros K E lt O V EV ltV OV f m.
   lemma left : forall (k : &K), find k (intersection &f empty &m) = find k empty.
@@ -3068,7 +3068,7 @@ Theorem retrieval
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (p : K -> V -> Bool) (k : K) (v : V) (m : T K V),
-      find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true.
+      find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true.
 Proof.
   intros K E lt O V EV ltV OV p k v m.
   leibniz (Law2.conversion1.search &k (filter &p &m)) in |- *.
@@ -3112,7 +3112,7 @@ Theorem retrieval
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (i : Interval K) (k : K) (v : V) (m : T K V),
-      find k (restrict i m) = Some v <-> find k m = Some v /\ Interval.Contains k i.
+      find k (restrict i m) = Some v \Biconditional find k m = Some v \Conjunction Interval.Contains k i.
 Proof.
   intros K E lt O V EV ltV OV i k v m.
   let proof r := filtering.retrieval (fun (j : &K) (_ : &V) . Interval.test.member j &i) &k &v &m.
@@ -3264,7 +3264,7 @@ Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      test.member k m = true <-> (k \in keys.list m).
+      test.member k m = true \Biconditional (k \in keys.list m).
 Proof.
   intros K E lt O V EV ltV OV k m.
   let proof s := List.Law.mapping.membership.specification \pi_1 &k (convert.into.list &m).
@@ -3273,7 +3273,7 @@ Proof.
     modus aequans (membership.specification &k &m), &t |- w.
     match &w with | introduction v f end.
     let proof c := modus aequans (Law2.conversion1.retrieval &k &v &m), &f.
-    lemma pair : forsome (a : &K \Product &V), (a \in convert.into.list &m) /\ &k = \pi_1 a.
+    lemma pair : forsome (a : &K \Product &V), (a \in convert.into.list &m) \Conjunction &k = \pi_1 a.
     {
       exists (&k \product &v).
       ipso (&c \conj (Identity.reflexivity _)).
@@ -3572,7 +3572,7 @@ Theorem independence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (l : List (K \Product V)) (p : K \Product V) (j : K),
-      ~ (j = \pi_1 p) -> find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+      \neg (j = \pi_1 p) -> find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
   intros K E lt O V EV ltV OV l p j n.
   leibniz (appending &l &p) in |- *.
@@ -3593,7 +3593,7 @@ Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      equal_to m1 m2 = true <-> m1 = m2.
+      equal_to m1 m2 = true \Biconditional m1 = m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   lemma forward : equal_to &m1 &m2 = true -> &m1 = &m2.
@@ -3625,7 +3625,7 @@ Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      less_than m1 m2 = true <-> LessThan m1 m2.
+      less_than m1 m2 = true \Biconditional LessThan m1 m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   ipso (List.Law.order.strict.reflection (convert.into.list &m1) (convert.into.list &m2)).
@@ -3639,7 +3639,7 @@ Theorem irreflexivity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m : T K V),
-      ~ (LessThan m m).
+      \neg (LessThan m m).
 Proof.
   intros K E lt O V EV ltV OV m.
   ipso (List.Law.order.strict.irreflexivity (convert.into.list &m)).
@@ -3661,7 +3661,7 @@ Theorem trichotomy
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      LessThan m1 m2 \/ m1 = m2 \/ LessThan m2 m1.
+      LessThan m1 m2 \Disjunction m1 = m2 \Disjunction LessThan m2 m1.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   let proof cases
@@ -3733,7 +3733,7 @@ Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m1 : T K V) (m2 : T K V),
-      test.included m1 m2 = true <-> Included m1 m2.
+      test.included m1 m2 = true \Biconditional Included m1 m2.
 Proof.
   intros K E lt O V EV ltV OV m1 m2.
   simpl test.included, Included in |- *.
@@ -3744,7 +3744,7 @@ Proof.
          | None   => false
          | Some w => (\pi_2 p) == w
          end) = true
-        <-> find (\pi_1 p) &m2 = Some (\pi_2 p).
+        \Biconditional find (\pi_1 p) &m2 = Some (\pi_2 p).
   {
     intro p.
     match (find (\pi_1 &p) &m2) with | | w end.
@@ -3802,7 +3802,7 @@ Local Lemma contained
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       Tree.Binary.Contains (k \product v) (Tree.Canonical.convert.into.tree (convert.into.tree m))
-      <-> find k m = Some v.
+      \Biconditional find k m = Some v.
 Proof.
   intros K E lt O V EV ltV OV k v m.
   let proof c := Tree.Binary.Law.conversion.membership (&k \product &v)
@@ -3819,7 +3819,7 @@ Local Lemma lexical
       (k : K) (v : V) (j : K) (w : V) (m : T K V),
       find k m = Some v -> find j m = Some w
       -> (Closure.Reflexive (Product.LessThan lt ltV) (k \product v) (j \product w)
-          <-> Closure.Reflexive lt k j).
+          \Biconditional Closure.Reflexive lt k j).
 Proof.
   intros K E lt O V EV ltV OV k v j w m fk fj.
   simpl Closure.Reflexive in |- *.
@@ -3950,7 +3950,7 @@ Local Lemma floor_absence
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
       -> (Map.Ordered.tree.floor k t = None
-          <-> (forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt k j)).
+          \Biconditional (forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt k j)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4025,10 +4025,10 @@ Local Lemma floor_specification
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
       -> forall (k' : K) (v : V),
           (Map.Ordered.tree.floor k t = Some (k' \product v)
-           <-> Map.Ordered.tree.find k' t = Some v
-               /\ Closure.Reflexive lt k' k
-               /\ (forall (j : K),
-                     lt k' j -> Closure.Reflexive lt j k -> Map.Ordered.tree.find j t = None)).
+           \Biconditional Map.Ordered.tree.find k' t = Some v
+               \Conjunction Closure.Reflexive lt k' k
+               \Conjunction (forall (j : K),
+                               lt k' j -> Closure.Reflexive lt j k -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4236,7 +4236,7 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      floor k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt k j).
+      floor k m = None \Biconditional (forall (j : K) (w : V), find j m = Some w -> lt k j).
 Proof.
   intros K E lt O V EV ltV OV k m.
   match &m with | introduction t q end.
@@ -4251,9 +4251,9 @@ Theorem specification
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (k' : K) (v : V) (m : T K V),
       floor k m = Some (k' \product v)
-      <-> find k' m = Some v
-          /\ Closure.Reflexive lt k' k
-          /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
+      \Biconditional find k' m = Some v
+          \Conjunction Closure.Reflexive lt k' k
+          \Conjunction (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
 Proof.
   intros K E lt O V EV ltV OV k k' v m.
   match &m with | introduction t q end.
@@ -4287,7 +4287,7 @@ Local Lemma ceiling_absence
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
       -> (Map.Ordered.tree.ceiling k t = None
-          <-> (forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt j k)).
+          \Biconditional (forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> lt j k)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4362,10 +4362,10 @@ Local Lemma ceiling_specification
       Tree.Bst.Ordered lt (Tree.Binary.map \pi_1 t)
       -> forall (k' : K) (v : V),
           (Map.Ordered.tree.ceiling k t = Some (k' \product v)
-           <-> Map.Ordered.tree.find k' t = Some v
-               /\ Closure.Reflexive lt k k'
-               /\ (forall (j : K),
-                     lt j k' -> Closure.Reflexive lt k j -> Map.Ordered.tree.find j t = None)).
+           \Biconditional Map.Ordered.tree.find k' t = Some v
+               \Conjunction Closure.Reflexive lt k k'
+               \Conjunction (forall (j : K),
+                               lt j k' -> Closure.Reflexive lt k j -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E lt O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4573,7 +4573,7 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      ceiling k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt j k).
+      ceiling k m = None \Biconditional (forall (j : K) (w : V), find j m = Some w -> lt j k).
 Proof.
   intros K E lt O V EV ltV OV k m.
   match &m with | introduction t q end.
@@ -4588,9 +4588,9 @@ Theorem specification
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (k' : K) (v : V) (m : T K V),
       ceiling k m = Some (k' \product v)
-      <-> find k' m = Some v
-          /\ Closure.Reflexive lt k k'
-          /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
+      \Biconditional find k' m = Some v
+          \Conjunction Closure.Reflexive lt k k'
+          \Conjunction (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
 Proof.
   intros K E lt O V EV ltV OV k k' v m.
   match &m with | introduction t q end.
@@ -4608,7 +4608,7 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m : T K V),
-      minimum m = None <-> (forall (k : K), find k m = None).
+      minimum m = None \Biconditional (forall (k : K), find k m = None).
 Proof.
   intros K E lt O V EV ltV OV m.
   let proof b := Tree.Bst.Law.minimum.absence.specification
@@ -4622,7 +4622,7 @@ Proof.
   - intro h.
     lemma empty
       : forall (a : &K \Product &V),
-          ~ Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -4641,8 +4641,8 @@ Theorem specification
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       minimum m = Some (k \product v)
-      <-> find k m = Some v
-          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
+      \Biconditional find k m = Some v
+          \Conjunction (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
 Proof.
   intros K E lt O V EV ltV OV k v m.
   let proof b := Tree.Bst.Law.minimum.specification (&k \product &v)
@@ -4686,7 +4686,7 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (m : T K V),
-      maximum m = None <-> (forall (k : K), find k m = None).
+      maximum m = None \Biconditional (forall (k : K), find k m = None).
 Proof.
   intros K E lt O V EV ltV OV m.
   let proof b := Tree.Bst.Law.maximum.absence.specification
@@ -4700,7 +4700,7 @@ Proof.
   - intro h.
     lemma empty
       : forall (a : &K \Product &V),
-          ~ Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -4719,8 +4719,8 @@ Theorem specification
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
       maximum m = Some (k \product v)
-      <-> find k m = Some v
-          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
+      \Biconditional find k m = Some v
+          \Conjunction (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
 Proof.
   intros K E lt O V EV ltV OV k v m.
   let proof b := Tree.Bst.Law.maximum.specification (&k \product &v)

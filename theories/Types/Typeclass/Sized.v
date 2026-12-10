@@ -48,7 +48,7 @@ Module emptiness. (* Sized.Law.emptiness *)
 (* Sized.Law.emptiness.reflection *)
 Theorem reflection
   : forall {C : Type} {S : Sized C} (x : C),
-      Assert (test.empty x) <-> cardinality x = Nat0.Fast.Zero.
+      Assert (test.empty x) \Biconditional cardinality x = Nat0.Fast.Zero.
 Proof.
   intros C S x.
   simpl test.empty in |- *.
@@ -72,7 +72,7 @@ Module inhabitation. (* Sized.Law.inhabitation *)
 (* Sized.Law.inhabitation.reflection *)
 Theorem reflection
   : forall {C : Type} {S : Sized C} (x : C),
-      Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Fast.Zero).
+      Assert (test.not.empty x) \Biconditional \neg (cardinality x = Nat0.Fast.Zero).
 Proof.
   intros C S x.
   simpl test.not.empty in |- *.

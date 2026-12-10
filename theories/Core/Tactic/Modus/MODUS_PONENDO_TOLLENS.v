@@ -10,13 +10,13 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Std.
 
-(* modus ponendo tollens <H1>, <H2>    ~ (A /\ B), A |- ~ B
- *                                     ~ (A /\ B), B |- ~ A
+(* modus ponendo tollens <H1>, <H2>    \neg (A \Conjunction B), A |- \neg B
+ *                                     \neg (A \Conjunction B), B |- \neg A
  *
  * Bare, it is a term: [ipso (modus ponendo tollens h, a)], or one nested in
  * another. Only [... |- <p>] is a tactic. The premises are taken in the
  * order written, the connective first and the term second; either side of
- * the conjunction is read, and a sejunction [A _\/_ B] is taken as well as
+ * the conjunction is read, and a sejunction [A \Sejunction B] is taken as well as
  * a negated conjunction.
  *
  * A second premise that is an equation beneath any number of negations is

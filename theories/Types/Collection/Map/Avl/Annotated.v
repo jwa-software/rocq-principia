@@ -339,7 +339,7 @@ Proof.
   let proof s := Map.Avl.Law.conversion.order &m.
   lemma ht
     : forall (p : Product &K &A),
-        ((\pi_1 p) == &u) = true <-> \pi_1 p = &u.
+        ((\pi_1 p) == &u) = true \Biconditional \pi_1 p = &u.
   {
     intro p.
     ipso (Setoid.Decidable.reflection (\pi_1 p) &u).
@@ -401,7 +401,7 @@ Module membership. (* Map.Avl.Annotated.Law.membership *)
 Theorem insertion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} (j : K) (k : K) (a : A) (m : Map.Avl K A),
-      j = k \/ Map.Avl.test.member j m = true ->
+      j = k \Disjunction Map.Avl.test.member j m = true ->
       Map.Avl.test.member j (Map.Avl.insert (k \product a) m) = true.
 Proof.
   intros K E lt O A j k a m h.
@@ -443,8 +443,8 @@ Theorem accumulation
       (m : Map.Avl K V) (init : Map.Avl K' A)
       (u : K'),
       Map.Avl.test.member u init = true
-      \/ (forsome (p : Product K V),
-            (p \in Map.Avl.convert.into.list m)%list /\ h (\pi_1 p) = u) ->
+      \Disjunction (forsome (p : Product K V),
+                      (p \in Map.Avl.convert.into.list m)%list \Conjunction h (\pi_1 p) = u) ->
       Map.Avl.test.member u (accumulate plus zero h g m init) = true.
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero h g m init u hu.
@@ -477,7 +477,7 @@ Proof.
   }
   lemma added
     : forall (l : List (Product &K &V)) (acc : Map.Avl &K' &A),
-        (forsome (p : Product &K &V), (p \in l)%list /\ &h (\pi_1 p) = &u) ->
+        (forsome (p : Product &K &V), (p \in l)%list \Conjunction &h (\pi_1 p) = &u) ->
         Map.Avl.test.member &u
           (List.fold.left
             (fun (acc0 : Map.Avl &K' &A) (p : Product &K &V) .
@@ -510,7 +510,7 @@ Proof.
                 acc ((Identity.symmetry &e) \disj _)).
         ipso facto.
       + lemma w'
-          : forsome (p0 : Product &K &V), (p0 \in &l')%list /\ &h (\pi_1 p0) = &u.
+          : forsome (p0 : Product &K &V), (p0 \in &l')%list \Conjunction &h (\pi_1 p0) = &u.
         {
           exists &p.
           conj &pl, &e.
@@ -533,7 +533,7 @@ Theorem addition
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} (plus : A -> A -> A) (zero : A) (m1 : Map.Avl K A)
       (m2 : Map.Avl K A) (k : K),
-      Map.Avl.test.member k m1 = true \/ Map.Avl.test.member k m2 = true ->
+      Map.Avl.test.member k m1 = true \Disjunction Map.Avl.test.member k m2 = true ->
       Map.Avl.test.member k (add plus zero m1 m2) = true.
 Proof.
   intros K E lt O A plus zero m1 m2 k h.
@@ -548,7 +548,7 @@ Proof.
     lemma w
       : forsome (p : Product &K &A),
           (p \in Map.Avl.convert.into.list &m2)%list
-          /\ (fun (j : &K) . j) (\pi_1 p) = &k.
+          \Conjunction (fun (j : &K) . j) (\pi_1 p) = &k.
     {
       exists (&k \product &v).
       ipso (&cp \conj (Identity.reflexivity &k)).
@@ -602,7 +602,7 @@ Theorem extensionality
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (g : K -> A) (m : Map.Avl K A),
-      (forall (k : K), f k = g k \/ annotation zero k m = zero) ->
+      (forall (k : K), f k = g k \Disjunction annotation zero k m = zero) ->
       Coincident zero (scale times f m) (scale times g m).
 Proof.
   intros K E lt O A plus zero times one S f g m h.
@@ -751,10 +751,10 @@ Local Lemma absence
           ((\pi_1 a) \less_than (\pi_1 b)))
         (p :: l)%list ->
       lt k (\pi_1 p) ->
-      forall (w : V), ~ ((k \product w) \in (p :: l)%list)%list.
+      forall (w : V), \neg ((k \product w) \in (p :: l)%list)%list.
 Proof.
   intros K E lt O V k p l s below w.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro c.
   match &c with | same | later end.
   - leibniz <- &same in &below.
@@ -809,10 +809,10 @@ Local Lemma merging
         ((k \product v2) \in l2)%list -> v1 = v2) ->
       (forall (k : K) (v : V),
         ((k \product v) \in l1)%list ->
-        (forall (w : V), ~ ((k \product w) \in l2)%list) -> v = zeroV) ->
+        (forall (w : V), \neg ((k \product w) \in l2)%list) -> v = zeroV) ->
       (forall (k : K) (v : V),
         ((k \product v) \in l2)%list ->
-        (forall (w : V), ~ ((k \product w) \in l1)%list) -> v = zeroV) ->
+        (forall (w : V), \neg ((k \product w) \in l1)%list) -> v = zeroV) ->
       List.summation plus zero f l1 = List.summation plus zero f l2.
 Proof.
   intros K E lt O V zeroV A plus zero M f l1.
@@ -825,7 +825,7 @@ Proof.
       match &p2 with | introduction k2 v2 end.
       lemma none
         : forall (w : &V),
-            ~ ((&k2 \product w) \in @List.Nil (Product &K &V))%list.
+            \neg ((&k2 \product w) \in @List.Nil (Product &K &V))%list.
       {
         quod est absurdum.
       }
@@ -843,7 +843,7 @@ Proof.
       lemma h2'
         : forall (k : &K) (v : &V),
             ((k \product v) \in @List.Nil (Product &K &V))%list ->
-            (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
+            (forall (w : &V), \neg ((k \product w) \in &l2')%list) ->
             v = &zeroV.
       {
         quod est absurdum.
@@ -852,7 +852,7 @@ Proof.
         : forall (k : &K) (v : &V),
             ((k \product v) \in &l2')%list ->
             (forall (w : &V),
-              ~ ((k \product w) \in @List.Nil (Product &K &V))%list) ->
+              \neg ((k \product w) \in @List.Nil (Product &K &V))%list) ->
             v = &zeroV.
       {
         intros k v cb n.
@@ -865,7 +865,7 @@ Proof.
     + intros z s1 s2 h1 h2 h3.
       lemma none
         : forall (w : &V),
-            ~ ((&k1 \product w) \in @List.Nil (Product &K &V))%list.
+            \neg ((&k1 \product w) \in @List.Nil (Product &K &V))%list.
       {
         quod est absurdum.
       }
@@ -884,7 +884,7 @@ Proof.
         : forall (k : &K) (v : &V),
             ((k \product v) \in &l1')%list ->
             (forall (w : &V),
-              ~ ((k \product w) \in @List.Nil (Product &K &V))%list) ->
+              \neg ((k \product w) \in @List.Nil (Product &K &V))%list) ->
             v = &zeroV.
       {
         intros k v ca n.
@@ -893,7 +893,7 @@ Proof.
       lemma h3'
         : forall (k : &K) (v : &V),
             ((k \product v) \in @List.Nil (Product &K &V))%list ->
-            (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
+            (forall (w : &V), \neg ((k \product w) \in &l1')%list) ->
             v = &zeroV.
       {
         quod est absurdum.
@@ -925,7 +925,7 @@ Proof.
           : forall (k : &K) (v : &V),
               ((k \product v) \in &l1')%list ->
               (forall (w : &V),
-                ~ ((k \product w)
+                \neg ((k \product w)
                   \in ((&k2 \product &v2) :: &l2')%list)%list) ->
               v = &zeroV.
         {
@@ -935,16 +935,16 @@ Proof.
         lemma h3'
           : forall (k : &K) (v : &V),
               ((k \product v) \in ((&k2 \product &v2) :: &l2')%list)%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
+              (forall (w : &V), \neg ((k \product w) \in &l1')%list) ->
               v = &zeroV.
         {
           intros k v cb n.
           lemma n'
             : forall (w : &V),
-                ~ ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
+                \neg ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ca.
             match &ca with | same | later end.
             - match (Product.Law.introduction.injectivity &same) with | kk _ end.
@@ -985,16 +985,16 @@ Proof.
         lemma h2'
           : forall (k : &K) (v : &V),
               ((k \product v) \in &l1')%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
+              (forall (w : &V), \neg ((k \product w) \in &l2')%list) ->
               v = &zeroV.
         {
           intros k v ca n.
           lemma n'
             : forall (w : &V),
-                ~ ((k \product w) \in ((&k1 \product &v1) :: &l2')%list)%list.
+                \neg ((k \product w) \in ((&k1 \product &v1) :: &l2')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro cb.
             match &cb with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
@@ -1010,16 +1010,16 @@ Proof.
         lemma h3'
           : forall (k : &K) (v : &V),
               ((k \product v) \in &l2')%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
+              (forall (w : &V), \neg ((k \product w) \in &l1')%list) ->
               v = &zeroV.
         {
           intros k v cb n.
           lemma n'
             : forall (w : &V),
-                ~ ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
+                \neg ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ca.
             match &ca with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
@@ -1052,16 +1052,16 @@ Proof.
         lemma h2'
           : forall (k : &K) (v : &V),
               ((k \product v) \in ((&k1 \product &v1) :: &l1')%list)%list ->
-              (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
+              (forall (w : &V), \neg ((k \product w) \in &l2')%list) ->
               v = &zeroV.
         {
           intros k v ca n.
           lemma n'
             : forall (w : &V),
-                ~ ((k \product w) \in ((&k2 \product &v2) :: &l2')%list)%list.
+                \neg ((k \product w) \in ((&k2 \product &v2) :: &l2')%list)%list.
           {
             intro w.
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro cb.
             match &cb with | same | later end.
             - match (Product.Law.introduction.injectivity &same) with | kk _ end.
@@ -1075,7 +1075,7 @@ Proof.
           : forall (k : &K) (v : &V),
               ((k \product v) \in &l2')%list ->
               (forall (w : &V),
-                ~ ((k \product w)
+                \neg ((k \product w)
                   \in ((&k1 \product &v1) :: &l1')%list)%list) ->
               v = &zeroV.
         {
@@ -1105,7 +1105,7 @@ Local Lemma vacancy
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} {V : Type} (zeroV : V) (m : Map.Avl K V) (k : K),
       (forall (w : V),
-        ~ ((k \product w) \in Map.Avl.convert.into.list m)%list) ->
+        \neg ((k \product w) \in Map.Avl.convert.into.list m)%list) ->
       annotation zeroV k m = zeroV.
 Proof.
   intros K E lt O V zeroV m k n.
@@ -1180,7 +1180,7 @@ Proof.
     : forall (k : &K) (v : &V),
         ((k \product v) \in Map.Avl.convert.into.list &m1)%list ->
         (forall (w : &V),
-          ~ ((k \product w) \in Map.Avl.convert.into.list &m2)%list) ->
+          \neg ((k \product w) \in Map.Avl.convert.into.list &m2)%list) ->
         v = &zeroV.
   {
     intros k v ca n.
@@ -1191,7 +1191,7 @@ Proof.
     : forall (k : &K) (v : &V),
         ((k \product v) \in Map.Avl.convert.into.list &m2)%list ->
         (forall (w : &V),
-          ~ ((k \product w) \in Map.Avl.convert.into.list &m1)%list) ->
+          \neg ((k \product w) \in Map.Avl.convert.into.list &m1)%list) ->
         v = &zeroV.
   {
     intros k v cb n.
@@ -1384,7 +1384,7 @@ Proof.
     : forall (k : &K) (a : &A),
         ((k \product a) \in Map.Avl.convert.into.list &m)%list ->
         (forall (w : &A),
-          ~ ((k \product w)
+          \neg ((k \product w)
             \in \map (fun (j : &K) . (j \product (annotation &zero j &m)))
               &L)%list) ->
         a = &zero.
@@ -1406,7 +1406,7 @@ Proof.
         ((k \product b)
           \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         (forall (w : &A),
-          ~ ((k \product w) \in Map.Avl.convert.into.list &m)%list) ->
+          \neg ((k \product w) \in Map.Avl.convert.into.list &m)%list) ->
         b = &zero.
   {
     intros k b cb n.
@@ -1694,7 +1694,7 @@ Proof.
       | _ r end.
       ipso &r.
   }
-  lemma ht : forall (k : &K), (&u == k) = true <-> k = &u.
+  lemma ht : forall (k : &K), (&u == k) = true \Biconditional k = &u.
   {
     intro k.
     let proof r := Setoid.Decidable.reflection &u k.
@@ -2358,7 +2358,7 @@ Theorem extensionality
       {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h1 : K -> K') (h2 : K -> K') (m : Map.Avl K A),
-      (forall (k : K), h1 k = h2 k \/ annotation zero k m = zero) ->
+      (forall (k : K), h1 k = h2 k \Disjunction annotation zero k m = zero) ->
       Coincident zero (push.forward plus zero h1 m) (push.forward plus zero h2 m).
 Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S h1 h2 m h.
@@ -2368,7 +2368,7 @@ Proof.
     : forall (k : &K),
         Support.iverson &zero &one ((&h1 k) == &u)
         = Support.iverson &zero &one ((&h2 k) == &u)
-        \/ annotation &zero k &m = &zero.
+        \Disjunction annotation &zero k &m = &zero.
   {
     intro k.
     match (&h k) with | e | z end.
@@ -2455,7 +2455,7 @@ Theorem inversion
       {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K -> K') (g : K' -> K) (m : Map.Avl K A)
       (u : K'),
-      (forall (k : K), g (h k) = k \/ annotation zero k m = zero) ->
+      (forall (k : K), g (h k) = k \Disjunction annotation zero k m = zero) ->
       annotation zero u (push.forward plus zero h m)
       = Support.iverson zero (annotation zero (g u) m) ((h (g u)) == u).
 Proof.
@@ -2466,7 +2466,7 @@ Proof.
         = Support.iverson &zero
             (Support.iverson &zero &one ((&h (&g &u)) == &u))
             (k == (&g &u))
-        \/ annotation &zero k &m = &zero.
+        \Disjunction annotation &zero k &m = &zero.
   {
     intro k.
     match (&inverse &k) with | e | z end.
@@ -2882,7 +2882,7 @@ Theorem membership
       ((k \product v)
         \in List.filter (fun (p : Product K A) . Support.test zero (\pi_2 p))
           (Map.Avl.convert.into.list m))%list
-      <-> annotation zero k m = v /\ Support.test zero v = true.
+      \Biconditional annotation zero k m = v \Conjunction Support.test zero v = true.
 Proof.
   intros K E lt O A D zero m k v.
   let proof f
@@ -2917,9 +2917,9 @@ Proof.
       leibniz &z in &g.
       lemma both
         : ((&k \product &v) \in Map.Avl.convert.into.list &m)%list
-          /\ (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
-              (&k \product &v)
-              = true.
+          \Conjunction (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
+                        (&k \product &v)
+                        = true.
       {
         let proof facto
           := (modus aequans (Map.Avl.Law.conversion.retrieval &k &v &m), &g) \conj &t.
@@ -2966,12 +2966,12 @@ Proof.
   intros K E lt O A D zero m k t.
   lemma none
     : forall (v : &A),
-        ~ ((&k \product v)
+        \neg ((&k \product v)
           \in List.filter (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
             (Map.Avl.convert.into.list &m))%list.
   {
     intro v.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro c.
     match (modus aequans (normalization.membership &zero &m &k v), &c) with | a tv end.
     leibniz &a, &tv in &t.
@@ -3039,7 +3039,7 @@ Proof.
     : forall (p : Product &K &A),
         (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Avl.convert.into.list &m1))%list
-        <-> (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
+        \Biconditional (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
               (Map.Avl.convert.into.list &m2))%list.
   {
     intro p.
@@ -3142,7 +3142,7 @@ Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      test.coincident zero m1 m2 = true <-> Coincident zero m1 m2.
+      test.coincident zero m1 m2 = true \Biconditional Coincident zero m1 m2.
 Proof.
   intros K E lt O A D zero m1 m2.
   simpl test.coincident in |- *.

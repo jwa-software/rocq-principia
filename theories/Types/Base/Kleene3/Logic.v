@@ -64,7 +64,7 @@ Parameter associativity
 Parameter commutativity : forall (v1 : Kleene3) (v2 : Kleene3), and v1 v2 = and v2 v1.
 (* Kleene3.Logic.Law.and.identity *)
 Parameter identity
-  : forall (v : Kleene3), (and Kleene3.true v = v) /\ (and v Kleene3.true = v).
+  : forall (v : Kleene3), (and Kleene3.true v = v) \Conjunction (and v Kleene3.true = v).
 (* Kleene3.Logic.Law.and.idempotence *)
 Parameter idempotence : forall (v : Kleene3), and v v = v.
 
@@ -110,7 +110,7 @@ Module over. (* Kleene3.Logic.Law.and.distributivity.over *)
 Parameter or
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (and v1 (or v2 v3) = or (and v1 v2) (and v1 v3))
-    /\ (and (or v2 v3) v1 = or (and v2 v1) (and v3 v1)).
+    \Conjunction (and (or v2 v3) v1 = or (and v2 v1) (and v3 v1)).
 
 End over. (* Kleene3.Logic.Law.and.distributivity.over *)
 
@@ -121,7 +121,7 @@ Module truth. (* Kleene3.Logic.Law.and.truth *)
 (* Kleene3.Logic.Law.and.truth.specification *)
 Parameter specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      and v1 v2 = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true.
+      and v1 v2 = Kleene3.true \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
 
 End truth. (* Kleene3.Logic.Law.and.truth *)
 
@@ -136,7 +136,7 @@ Parameter associativity
 Parameter commutativity : forall (v1 : Kleene3) (v2 : Kleene3), or v1 v2 = or v2 v1.
 (* Kleene3.Logic.Law.or.identity *)
 Parameter identity
-  : forall (v : Kleene3), (or Kleene3.false v = v) /\ (or v Kleene3.false = v).
+  : forall (v : Kleene3), (or Kleene3.false v = v) \Conjunction (or v Kleene3.false = v).
 (* Kleene3.Logic.Law.or.idempotence *)
 Parameter idempotence : forall (v : Kleene3), or v v = v.
 
@@ -182,7 +182,7 @@ Module over. (* Kleene3.Logic.Law.or.distributivity.over *)
 Parameter and
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (or v1 (and v2 v3) = and (or v1 v2) (or v1 v3))
-    /\ (or (and v2 v3) v1 = and (or v2 v1) (or v3 v1)).
+    \Conjunction (or (and v2 v3) v1 = and (or v2 v1) (or v3 v1)).
 
 End over. (* Kleene3.Logic.Law.or.distributivity.over *)
 
@@ -193,7 +193,7 @@ Module falsity. (* Kleene3.Logic.Law.or.falsity *)
 (* Kleene3.Logic.Law.or.falsity.specification *)
 Parameter specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      or v1 v2 = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false.
+      or v1 v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Conjunction v2 = Kleene3.false.
 
 End falsity. (* Kleene3.Logic.Law.or.falsity *)
 
@@ -278,7 +278,7 @@ Module truth. (* Kleene3.Logic.Law.all.truth *)
 (* Kleene3.Logic.Law.all.truth.specification *)
 Parameter specification
   : forall (l : List Kleene3),
-      all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l.
+      all l = Kleene3.true \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.true) l.
 
 End truth. (* Kleene3.Logic.Law.all.truth *)
 
@@ -326,7 +326,7 @@ Module falsity. (* Kleene3.Logic.Law.any.falsity *)
 (* Kleene3.Logic.Law.any.falsity.specification *)
 Parameter specification
   : forall (l : List Kleene3),
-      any l = Kleene3.false <-> List.All (fun (v : Kleene3) . v = Kleene3.false) l.
+      any l = Kleene3.false \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.false) l.
 
 End falsity. (* Kleene3.Logic.Law.any.falsity *)
 

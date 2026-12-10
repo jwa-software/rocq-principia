@@ -286,13 +286,13 @@ Module Law. (* Bit.Law *)
 Module distinctness. (* Bit.Law.distinctness *)
 
 (* Bit.Law.distinctness.forward *)
-Theorem forward : ~ (Zero = One).
+Theorem forward : \neg (Zero = One).
 Proof.
   quod est absurdum.
 Qed.
 
 (* Bit.Law.distinctness.backward *)
-Theorem backward : ~ (One = Zero).
+Theorem backward : \neg (One = Zero).
 Proof.
   quod est absurdum.
 Qed.
@@ -300,7 +300,7 @@ Qed.
 End distinctness. (* Bit.Law.distinctness *)
 
 (* Bit.Law.distinctness *)
-Theorem distinctness : ~ (Zero = One) /\ ~ (One = Zero).
+Theorem distinctness : \neg (Zero = One) \Conjunction \neg (One = Zero).
 Proof.
   divide et impera.
   - ipso distinctness.forward.
@@ -344,7 +344,7 @@ Qed.
 
 (* Bit.Law.and.identity *)
 Theorem identity
-  : forall (b : Bit), (One \band b = b) /\ (b \band One = b).
+  : forall (b : Bit), (One \band b = b) \Conjunction (b \band One = b).
 Proof.
   intros b.
   divide et impera.
@@ -416,7 +416,7 @@ Module over. (* Bit.Law.and.distributivity.over *)
 Theorem xor
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 \band (b2 \bxor b3) = (b1 \band b2) \bxor (b1 \band b3))
-    /\ ((b2 \bxor b3) \band b1 = (b2 \band b1) \bxor (b3 \band b1)).
+    \Conjunction ((b2 \bxor b3) \band b1 = (b2 \band b1) \bxor (b3 \band b1)).
 Proof.
   intros b1 b2 b3.
   divide et impera.
@@ -456,7 +456,7 @@ Qed.
 
 (* Bit.Law.or.identity *)
 Theorem identity
-  : forall (b : Bit), (Zero \bor b = b) /\ (b \bor Zero = b).
+  : forall (b : Bit), (Zero \bor b = b) \Conjunction (b \bor Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -500,7 +500,7 @@ Qed.
 
 (* Bit.Law.xor.identity *)
 Theorem identity
-  : forall (b : Bit), (Zero \bxor b = b) /\ (b \bxor Zero = b).
+  : forall (b : Bit), (Zero \bxor b = b) \Conjunction (b \bxor Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -518,7 +518,7 @@ Qed.
 
 (* Bit.Law.xor.inverse *)
 Theorem inverse
-  : forall (b : Bit), (b \bxor b = Zero) /\ (b \bxor b = Zero).
+  : forall (b : Bit), (b \bxor b = Zero) \Conjunction (b \bxor b = Zero).
 Proof.
   intros b.
   divide et impera; ipso (xor.irreflexivity b).
@@ -929,7 +929,7 @@ Proof.
     : (Nat0.Fast.convert.into.nat0 &h * 2 + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
         = 2 * Nat0.Fast.convert.into.nat0 &h
           + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
-      /\ Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b) < 2)%n0.
+      \Conjunction Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b) < 2)%n0.
   {
     divide et impera.
     - leibniz (Nat0.Law.multiplication.commutativity (Nat0.Fast.convert.into.nat0 &h) 2%n0) in |- *.
@@ -953,7 +953,7 @@ Module halving. (* Bit.Law.conversion.binary.halving *)
 Theorem injectivity
   : forall {h : Nat0.Fast} {k : Nat0.Fast} {a : Bit} {b : Bit},
       (10 * h + convert.into.nat0.fast a = 10 * k + convert.into.nat0.fast b)%nat0_fast ->
-      h = k /\ a = b.
+      h = k \Conjunction a = b.
 Proof.
   intros h k a b e.
   lemma same : &h = &k.
@@ -1010,7 +1010,7 @@ Module equality. (* Bit.Law.equality *)
 
 (* Bit.Law.equality.reflection *)
 Theorem reflection
-  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1023,7 +1023,7 @@ Qed.
 (* Two bits [equal_to] finds different are a bit and its [bnot]. *)
 (* Bit.Law.equality.refutation *)
 Theorem refutation
-  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false <-> b2 = \bnot b1.
+  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \bnot b1.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.

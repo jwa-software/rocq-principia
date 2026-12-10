@@ -314,7 +314,7 @@ Qed.
 (* Power.Law.nat0.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
-      ~ (a = Nat0.Zero) -> nat0 op e a x = x.
+      \neg (a = Nat0.Zero) -> nat0 op e a x = x.
 Proof.
   intros A op e I x a h.
   match a with | | p end.
@@ -400,7 +400,7 @@ Qed.
 (* Power.Law.nat0.fast.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
-      ~ (a = Nat0.Fast.Zero) -> nat0.fast op e a x = x.
+      \neg (a = Nat0.Fast.Zero) -> nat0.fast op e a x = x.
 Proof.
   intros A op e I x a h.
   match a with | | p end.

@@ -109,12 +109,12 @@ Qed.
 (* Assignment.McCarthy.Law.preservation *)
 Theorem preservation
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V) (j : K),
-      ~ (j = k) -> select (store f [k := v]) j = select f j.
+      \neg (j = k) -> select (store f [k := v]) j = select f j.
 Proof.
   intros K V C f k v j h.
   simpl select, store, key, value in |- *.
   let proof r
-    : (&j == &k) = true <-> &j = &k
+    : (&j == &k) = true \Biconditional &j = &k
     := Setoid.Decidable.reflection &j &k.
   match (&j == &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
@@ -138,17 +138,17 @@ Qed.
 Theorem commutativity
   : forall {K : Type} {V : Type} {C : Comparable K}
       (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
-      ~ (k1 = k2) ->
+      \neg (k1 = k2) ->
       select (store (store f [k1 := v1]) [k2 := v2]) j
       = select (store (store f [k2 := v2]) [k1 := v1]) j.
 Proof.
   intros K V C f k1 v1 k2 v2 j h.
   simpl select, store, key, value in |- *.
   let proof r1
-    : (&j == &k1) = true <-> &j = &k1
+    : (&j == &k1) = true \Biconditional &j = &k1
     := Setoid.Decidable.reflection &j &k1.
   let proof r2
-    : (&j == &k2) = true <-> &j = &k2
+    : (&j == &k2) = true \Biconditional &j = &k2
     := Setoid.Decidable.reflection &j &k2.
   match (&j == &k1) with | | end;
     match (&j == &k2) with | | end.
@@ -170,7 +170,7 @@ Proof.
   intros K V C f k j.
   simpl select, store, key, value in |- *.
   let proof r
-    : (&j == &k) = true <-> &j = &k
+    : (&j == &k) = true \Biconditional &j = &k
     := Setoid.Decidable.reflection &j &k.
   match (&j == &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
@@ -191,7 +191,7 @@ Module equality. (* Assignment.Law.equality *)
 Theorem reflection
   : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
       (a : Assignment K V) (b : Assignment K V),
-      equal_to a b = true <-> a = b.
+      equal_to a b = true \Biconditional a = b.
 Proof.
   intros K V CK CV a b.
   divide et impera.

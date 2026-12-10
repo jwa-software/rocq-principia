@@ -161,7 +161,7 @@ Module Law. (* Result.Law *)
 
 (* Result.Law.distinctness *)
 Theorem distinctness
-  : forall {A : Type} {E : Type} (a : A) (e : E), ~ (Ok a = Error e).
+  : forall {A : Type} {E : Type} (a : A) (e : E), \neg (Ok a = Error e).
 Proof.
   quod est absurdum.
 Qed.
@@ -308,7 +308,7 @@ Module ok. (* Result.Law.classification.ok *)
 (* Result.Law.classification.ok.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
-      test.ok r = true <-> forsome (a : A), r = Ok a.
+      test.ok r = true \Biconditional forsome (a : A), r = Ok a.
 Proof.
   intros A E r.
   divide et impera.
@@ -330,7 +330,7 @@ Module error. (* Result.Law.classification.error *)
 (* Result.Law.classification.error.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
-      test.error r = true <-> forsome (e : E), r = Error e.
+      test.error r = true \Biconditional forsome (e : E), r = Error e.
 Proof.
   intros A E r.
   divide et impera.
@@ -364,7 +364,7 @@ Qed.
 (* Result.Law.conversion.option.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E) (a : A),
-      convert.into.option r = Some a <-> r = Ok a.
+      convert.into.option r = Some a \Biconditional r = Ok a.
 Proof.
   intros A E r a.
   divide et impera.
@@ -389,12 +389,12 @@ Module equality. (* Result.Law.equality *)
 Theorem reflection
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E}
       (r1 : Result A E) (r2 : Result A E),
-      equal_to ((==) \product (==)) r1 r2 = true <-> r1 = r2.
+      equal_to ((==) \product (==)) r1 r2 = true \Biconditional r1 = r2.
 Proof.
   intros A E CA CE r1 r2.
   match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
   - let proof h
-      : (&a1 == &a2) = true <-> &a1 = &a2
+      : (&a1 == &a2) = true \Biconditional &a1 = &a2
       := Setoid.Decidable.reflection &a1 &a2.
     divide et impera.
     + intro t.
@@ -405,7 +405,7 @@ Proof.
   - divide et impera; intro t; ex &t quodlibet.
   - divide et impera; intro t; ex &t quodlibet.
   - let proof h
-      : (&e1 == &e2) = true <-> &e1 = &e2
+      : (&e1 == &e2) = true \Biconditional &e1 = &e2
       := Setoid.Decidable.reflection &e1 &e2.
     divide et impera.
     + intro t.

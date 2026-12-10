@@ -57,7 +57,7 @@ Module equality. (* Empty.Law.equality *)
 
 (* Empty.Law.equality.reflection *)
 Theorem reflection
-  : forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true <-> e1 = e2.
+  : forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true \Biconditional e1 = e2.
 Proof.
   quod est absurdum.
 Qed.

@@ -188,7 +188,7 @@ Qed.
 Lemma independence
   : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (j : Nat0.Fast)
       (b : A),
-      ~ (i = j) ->
+      \neg (i = j) ->
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) j
       = List.nth (List.Fixed.Plus.convert.into.list x) j.
 Proof.
@@ -220,7 +220,7 @@ Proof.
     + quod idem est.
     + simpl in |- *.
       lemma d
-        : ~ (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
+        : \neg (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
             = Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
       {
         intro e.
@@ -253,7 +253,7 @@ Qed.
 (* Array.Law.setting.independence *)
 Theorem independence
   : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
-      ~ (i = j) -> get (set x i b) j = get x j.
+      \neg (i = j) -> get (set x i b) j = get x j.
 Proof.
   intros n A x i j b ne.
   match &n with | | k end.

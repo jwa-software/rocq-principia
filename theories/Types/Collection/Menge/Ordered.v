@@ -429,10 +429,10 @@ Qed.
 Local Lemma membership_extensionality
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : T A) (t : T A),
-      (forall (a : A), test.member a s = true <-> test.member a t = true) -> s = t.
+      (forall (a : A), test.member a s = true \Biconditional test.member a t = true) -> s = t.
 Proof.
   intros A E lt O s t same.
-  lemma listed : forall (a : &A), a \in convert.into.list &s <-> a \in convert.into.list &t.
+  lemma listed : forall (a : &A), a \in convert.into.list &s \Biconditional a \in convert.into.list &t.
   {
     intro a.
     let proof ms := Tree.Canonical.Law.membership.specification &a (convert.into.tree &s).
@@ -466,7 +466,7 @@ Module membership. (* Menge.Ordered.Law.membership *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (s : T A),
-      test.member a s = true <-> Contains a s.
+      test.member a s = true \Biconditional Contains a s.
 Proof.
   intros A E lt O a s.
   simpl Contains in |- *.
@@ -484,7 +484,7 @@ Theorem extensionality
       (forall (a : A), test.member a s = test.member a t) -> s = t.
 Proof.
   intros A E lt O s t h.
-  lemma same : forall (a : &A), test.member a &s = true <-> test.member a &t = true.
+  lemma same : forall (a : &A), test.member a &s = true \Biconditional test.member a &t = true.
   {
     intro a.
     leibniz (&h &a) in |- *.
@@ -523,7 +523,7 @@ Qed.
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (s : T A),
-      test.member a s = true <-> a \in convert.into.list s.
+      test.member a s = true \Biconditional a \in convert.into.list s.
 Proof.
   intros A E lt O a s.
   ipso (Tree.Canonical.Law.membership.specification &a (convert.into.tree &s)).
@@ -553,7 +553,7 @@ Qed.
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (l : List A),
-      test.member a (convert.from.list l) = true <-> a \in l.
+      test.member a (convert.from.list l) = true \Biconditional a \in l.
 Proof.
   intros A E lt O a l.
   let proof listed
@@ -575,7 +575,7 @@ Theorem retraction
       List.Sorted (\less_than) l -> convert.into.list (convert.from.list l) = l.
 Proof.
   intros A E lt O l s.
-  lemma same : forall (a : &A), a \in convert.into.list (convert.from.list &l) <-> a \in &l.
+  lemma same : forall (a : &A), a \in convert.into.list (convert.from.list &l) \Biconditional a \in &l.
   {
     intro a.
     ipso
@@ -616,7 +616,7 @@ Proof.
   lemma same
     : forall (b : &A),
         test.member b (convert.from.list (List.append &l &a)) = true
-        <-> test.member b (insert &a (convert.from.list &l)) = true.
+        \Biconditional test.member b (insert &a (convert.from.list &l)) = true.
   {
     intro b.
     let proof left := conversion.list.membership &b (List.append &l &a).
@@ -631,7 +631,7 @@ Proof.
     - intro h.
       modus aequans &left, &h |- h1.
       modus aequans &appended, &h1 |- d.
-      lemma d' : &b = &a \/ &b \in convert.into.list (convert.from.list &l).
+      lemma d' : &b = &a \Disjunction &b \in convert.into.list (convert.from.list &l).
       {
         match &d with | ba | bl end.
         - disj &ba, _.
@@ -660,7 +660,7 @@ Module insertion. (* Menge.Ordered.Law.insertion *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (b : A) (s : T A),
-      test.member b (insert a s) = true <-> b = a \/ test.member b s = true.
+      test.member b (insert a s) = true \Biconditional b = a \Disjunction test.member b s = true.
 Proof.
   intros A E lt O a b s.
   let proof listed
@@ -695,7 +695,7 @@ Proof.
   lemma same
     : forall (c : &A),
         test.member c (insert &a (insert &b &s)) = true
-        <-> test.member c (insert &b (insert &a &s)) = true.
+        \Biconditional test.member c (insert &b (insert &a &s)) = true.
   {
     intro c.
     let proof l1 := insertion.membership &a &c (insert &b &s).
@@ -733,7 +733,7 @@ Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (s0 : T A) (k : List A),
       test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
-      <-> test.member a s0 = true \/ a \in k.
+      \Biconditional test.member a s0 = true \Disjunction a \in k.
 Proof.
   intros A E lt O a s0 k.
   let ins := fun (u : T &A) (b : &A) . insert b u.
@@ -789,9 +789,9 @@ Theorem growth
       test.member a s = false -> size (insert a s) = ++ (size s).
 Proof.
   intros A E lt O a s f.
-  lemma absent : ~ (&a \in convert.into.list &s).
+  lemma absent : \neg (&a \in convert.into.list &s).
   {
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -831,7 +831,7 @@ Module removal. (* Menge.Ordered.Law.removal *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (b : A) (s : T A),
-      test.member b (remove a s) = true <-> test.member b s = true /\ ~ (b = a).
+      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction \neg (b = a).
 Proof.
   intros A E lt O a b s.
   let proof listed
@@ -881,9 +881,9 @@ Theorem invariance
       test.member a s = false -> size (remove a s) = size s.
 Proof.
   intros A E lt O a s f.
-  lemma absent : ~ (&a \in convert.into.list &s).
+  lemma absent : \neg (&a \in convert.into.list &s).
   {
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -907,7 +907,7 @@ Module absence. (* Menge.Ordered.Law.minimum.absence *)
 (* Menge.Ordered.Law.minimum.absence.specification *)
 Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A),
-      minimum s = None <-> (forall (a : A), test.member a s = false).
+      minimum s = None \Biconditional (forall (a : A), test.member a s = false).
 Proof.
   intros A E lt O s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -929,10 +929,10 @@ Proof.
   - intro none.
     lemma empty
       : forall (a : &A),
-          ~ Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
+          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -950,8 +950,8 @@ Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (s : T A),
       minimum s = Some a
-      <-> test.member a s = true
-          /\ (forall (b : A), test.member b s = true -> Closure.Reflexive lt a b).
+      \Biconditional test.member a s = true
+          \Conjunction (forall (b : A), test.member b s = true -> Closure.Reflexive lt a b).
 Proof.
   intros A E lt O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -996,7 +996,7 @@ Module absence. (* Menge.Ordered.Law.maximum.absence *)
 (* Menge.Ordered.Law.maximum.absence.specification *)
 Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A),
-      maximum s = None <-> (forall (a : A), test.member a s = false).
+      maximum s = None \Biconditional (forall (a : A), test.member a s = false).
 Proof.
   intros A E lt O s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1018,10 +1018,10 @@ Proof.
   - intro none.
     lemma empty
       : forall (a : &A),
-          ~ Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
+          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -1039,8 +1039,8 @@ Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (s : T A),
       maximum s = Some a
-      <-> test.member a s = true
-          /\ (forall (b : A), test.member b s = true -> Closure.Reflexive lt b a).
+      \Biconditional test.member a s = true
+          \Conjunction (forall (b : A), test.member b s = true -> Closure.Reflexive lt b a).
 Proof.
   intros A E lt O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1086,7 +1086,7 @@ Module absence. (* Menge.Ordered.Law.floor.absence *)
 Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (s : T A),
-      floor a s = None <-> (forall (b : A), test.member b s = true -> lt a b).
+      floor a s = None \Biconditional (forall (b : A), test.member b s = true -> lt a b).
 Proof.
   intros A E lt O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1118,9 +1118,9 @@ Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (b : A) (s : T A),
       floor a s = Some b
-      <-> test.member b s = true
-          /\ Closure.Reflexive lt b a
-          /\ (forall (c : A), lt b c -> Closure.Reflexive lt c a -> test.member c s = false).
+      \Biconditional test.member b s = true
+          \Conjunction Closure.Reflexive lt b a
+          \Conjunction (forall (c : A), lt b c -> Closure.Reflexive lt c a -> test.member c s = false).
 Proof.
   intros A E lt O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1150,10 +1150,10 @@ Proof.
     lemma between
       : forall (c : &A),
           Tree.Binary.Contains c (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> &lt &b c -> ~ Closure.Reflexive &lt c &a.
+          -> &lt &b c -> \neg Closure.Reflexive &lt c &a.
     {
       intros c cc g.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1174,7 +1174,7 @@ Module absence. (* Menge.Ordered.Law.ceiling.absence *)
 Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (s : T A),
-      ceiling a s = None <-> (forall (b : A), test.member b s = true -> lt b a).
+      ceiling a s = None \Biconditional (forall (b : A), test.member b s = true -> lt b a).
 Proof.
   intros A E lt O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1206,9 +1206,9 @@ Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (b : A) (s : T A),
       ceiling a s = Some b
-      <-> test.member b s = true
-          /\ Closure.Reflexive lt a b
-          /\ (forall (c : A), lt c b -> Closure.Reflexive lt a c -> test.member c s = false).
+      \Biconditional test.member b s = true
+          \Conjunction Closure.Reflexive lt a b
+          \Conjunction (forall (c : A), lt c b -> Closure.Reflexive lt a c -> test.member c s = false).
 Proof.
   intros A E lt O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1238,10 +1238,10 @@ Proof.
     lemma between
       : forall (c : &A),
           Tree.Binary.Contains c (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> &lt c &b -> ~ Closure.Reflexive &lt &a c.
+          -> &lt c &b -> \neg Closure.Reflexive &lt &a c.
     {
       intros c cc g.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1260,7 +1260,7 @@ Module filtering. (* Menge.Ordered.Law.filtering *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (p : A -> Bool) (b : A) (s : T A),
-      test.member b (filter p s) = true <-> test.member b s = true /\ p b = true.
+      test.member b (filter p s) = true \Biconditional test.member b s = true \Conjunction p b = true.
 Proof.
   intros A E lt O p b s.
   let proof listed
@@ -1322,7 +1322,7 @@ Module union. (* Menge.Ordered.Law.union *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (b : A) (s : T A) (t : T A),
-      test.member b (union s t) = true <-> test.member b s = true \/ test.member b t = true.
+      test.member b (union s t) = true \Biconditional test.member b s = true \Disjunction test.member b t = true.
 Proof.
   intros A E lt O b s t.
   let proof listed
@@ -1352,7 +1352,7 @@ Qed.
 Theorem supremum
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : T A) (t : T A) (u : T A),
-      Included (union s t) u <-> (Included s u /\ Included t u).
+      Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
   intros A E lt O s t u.
   simpl Included in |- *.
@@ -1416,7 +1416,7 @@ Module intersection. (* Menge.Ordered.Law.intersection *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (b : A) (s : T A) (t : T A),
-      test.member b (intersection s t) = true <-> test.member b s = true /\ test.member b t = true.
+      test.member b (intersection s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = true.
 Proof.
   intros A E lt O b s t.
   let proof listed
@@ -1447,7 +1447,7 @@ Qed.
 Theorem infimum
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : T A) (t : T A) (u : T A),
-      Included u (intersection s t) <-> (Included u s /\ Included u t).
+      Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
   intros A E lt O s t u.
   simpl Included in |- *.
@@ -1484,7 +1484,7 @@ Proof.
   lemma same
     : forall (a : &A),
         test.member a (intersection &s (union &t &u)) = true
-        <-> test.member a (union (intersection &s &t) (intersection &s &u)) = true.
+        \Biconditional test.member a (union (intersection &s &t) (intersection &s &u)) = true.
   {
     intro a.
     divide et impera.
@@ -1570,7 +1570,7 @@ Module difference. (* Menge.Ordered.Law.difference *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (b : A) (s : T A) (t : T A),
-      test.member b (difference s t) = true <-> test.member b s = true /\ test.member b t = false.
+      test.member b (difference s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = false.
 Proof.
   intros A E lt O b s t.
   let proof listed
@@ -1598,9 +1598,9 @@ Proof.
     ipso ((modus aequans &ms, &bs) \conj &absent).
   - intro h.
     match &h with | bs bt end.
-    lemma n : ~ (&b \in convert.into.list &t).
+    lemma n : \neg (&b \in convert.into.list &t).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro inside.
       let proof found := modus aequans &mt, &inside.
       leibniz &bt in &found.
@@ -1618,14 +1618,14 @@ Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : T A) (t : T A),
       test.included s t = true
-      <-> (forall (x : A), test.member x s = true -> test.member x t = true).
+      \Biconditional (forall (x : A), test.member x s = true -> test.member x t = true).
 Proof.
   intros A E lt O s t.
   let all := fun (b : Bool) (a : &A) . b \and (test.member a &t).
   lemma general
     : forall (k : List &A) (b0 : Bool),
         List.fold.left &all b0 k = true
-        <-> b0 = true /\ (forall (x : &A), x \in k -> test.member x &t = true).
+        \Biconditional b0 = true \Conjunction (forall (x : &A), x \in k -> test.member x &t = true).
   {
     intro k.
     match &k with | Nil | Cons a (k' by IH) end per List.induction.
@@ -1726,7 +1726,7 @@ Theorem antisymmetry
 Proof.
   intros A E lt O s t st ts.
   simpl Included in &st, &ts.
-  lemma same : forall (a : &A), test.member a &s = true <-> test.member a &t = true.
+  lemma same : forall (a : &A), test.member a &s = true \Biconditional test.member a &t = true.
   {
     intro a.
     ipso ((&st &a) \iff (&ts &a)).
@@ -1754,7 +1754,7 @@ Module equality. (* Menge.Ordered.Law.equality *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : T A) (t : T A),
-      equal_to s t = true <-> s = t.
+      equal_to s t = true \Biconditional s = t.
 Proof.
   intros A E lt O s t.
   lemma forward : equal_to &s &t = true -> &s = &t.
@@ -1785,7 +1785,7 @@ Module strict. (* Menge.Ordered.Law.order.strict *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : T A) (t : T A),
-      less_than s t = true <-> LessThan s t.
+      less_than s t = true \Biconditional LessThan s t.
 Proof.
   intros A E lt O s t.
   ipso (List.Law.order.strict.reflection (convert.into.list &s) (convert.into.list &t)).
@@ -1797,7 +1797,7 @@ Qed.
 (* Menge.Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A),
-      ~ (LessThan s s).
+      \neg (LessThan s s).
 Proof.
   intros A E lt O s.
   ipso (List.Law.order.strict.irreflexivity (convert.into.list &s)).
@@ -1817,7 +1817,7 @@ Qed.
 Theorem trichotomy
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : T A) (t : T A),
-      LessThan s t \/ s = t \/ LessThan t s.
+      LessThan s t \Disjunction s = t \Disjunction LessThan t s.
 Proof.
   intros A E lt O s t.
   let proof cases := List.Law.order.strict.trichotomy (convert.into.list &s) (convert.into.list &t).

@@ -12,7 +12,7 @@ Class T {A : Type} {B : Type}
         (add : A -> A -> A) (zero : A) (add' : B -> B -> B) (zero' : B) (f : A -> B)
         : Prop :=
   { additivity
-    : (forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) /\ f zero = zero' }.
+    : (forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) \Conjunction f zero = zero' }.
 
 Abbreviation Additive := T.
 

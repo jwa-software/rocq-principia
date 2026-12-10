@@ -177,7 +177,7 @@ Fixpoint reverse {A : Type} (x : Plus A) : Plus A :=
 Fixpoint Contains {A : Type} (a : A) (x : Plus A) : Prop :=
   match x with
   | One  b    => a = b
-  | Cons b x' => a = b \/ Contains a x'
+  | Cons b x' => a = b \Disjunction Contains a x'
   end.
 
 (* As for [List], the laws below read membership through [Container]. *)
@@ -333,7 +333,7 @@ Module over. (* List.Plus.Law.membership.distributivity.over *)
 (* List.Plus.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (a : A) (x : Plus A) (y : Plus A),
-      a \in (x ++ y) <-> a \in x \/ a \in y.
+      a \in (x ++ y) \Biconditional a \in x \Disjunction a \in y.
 Proof.
   intros A a x y.
   match x with | b | b x' by IH end per Plus.induction.
@@ -369,10 +369,10 @@ End distributivity. (* List.Plus.Law.membership.distributivity *)
 (* List.Plus.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (x : Plus A),
-      Assert (test.member a x) <-> a \in x.
+      Assert (test.member a x) \Biconditional a \in x.
 Proof.
   intros A C a x.
-  lemma head : forall (b : &A), Assert (&a == b) <-> &a = b.
+  lemma head : forall (b : &A), Assert (&a == b) \Biconditional &a = b.
   {
     intro b.
     let proof facto
@@ -496,7 +496,7 @@ Module maximum. (* List.Plus.Law.maximum *)
 (* List.Plus.Law.maximum.bound *)
 Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       forall (x : Plus A) (a : A),
@@ -544,7 +544,7 @@ Module minimum. (* List.Plus.Law.minimum *)
 (* List.Plus.Law.minimum.bound *)
 Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       forall (x : Plus A) (a : A),
@@ -629,7 +629,7 @@ Qed.
 (* List.Plus.Law.conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (x : Plus A),
-      a \in x <-> List.Contains a (convert.into.list x).
+      a \in x \Biconditional List.Contains a (convert.into.list x).
 Proof.
   intros A a x.
   match x with | b | b x' by IH end per Plus.induction.
@@ -691,7 +691,7 @@ Module equality. (* List.Plus.Law.equality *)
 (* List.Plus.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (x : Plus A) (y : Plus A),
-      equal_to (==) x y = true <-> x = y.
+      equal_to (==) x y = true \Biconditional x = y.
 Proof.
   intros A C x y.
   divide et impera.
@@ -701,7 +701,7 @@ Proof.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl in &e.
       let proof ra
-        : (&a == &b) = true <-> &a = &b
+        : (&a == &b) = true \Biconditional &a = &b
         := Setoid.Decidable.reflection &a &b.
       leibniz (modus aequans &ra, &e) in |- *.
       quod idem est.
@@ -711,7 +711,7 @@ Proof.
       modus aequans (Bool.Law.and.truth.specification _ _), &e |- s.
       match &s with | ea er end.
       let proof ra
-        : (&a == &b) = true <-> &a = &b
+        : (&a == &b) = true \Biconditional &a = &b
         := Setoid.Decidable.reflection &a &b.
       leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
       quod idem est.
@@ -720,11 +720,11 @@ Proof.
     rm &e.
     match &x with | One a | Cons a (x' by IH) end per Plus.induction.
     + let proof ra
-        : (&a == &a) = true <-> &a = &a
+        : (&a == &a) = true \Biconditional &a = &a
         := Setoid.Decidable.reflection &a &a.
       ipso (modus aequans &ra, (Identity.reflexivity &a)).
     + let proof ra
-        : (&a == &a) = true <-> &a = &a
+        : (&a == &a) = true \Biconditional &a = &a
         := Setoid.Decidable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof parts := &ta \conj &IH.

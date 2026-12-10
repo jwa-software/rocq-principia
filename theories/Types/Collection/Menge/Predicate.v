@@ -35,14 +35,14 @@ Definition Included := fun {A : Type} (s : Predicate A) (t : Predicate A) .
 (* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
 Definition union
   : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \/ Contains a t.
+  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \Disjunction Contains a t.
 
 (* The elements in both [s] and [t]. *)
 (* Menge.Predicate.intersection *)
 (* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
 Definition intersection
   : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s /\ Contains a t.
+  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \Conjunction Contains a t.
 
 Module Law. (* Menge.Predicate.Law *)
 
@@ -51,17 +51,17 @@ Module union. (* Menge.Predicate.Law.union *)
 (* Menge.Predicate.Law.union.membership *)
 Theorem membership
   : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Contains b (union s t) <-> Contains b s \/ Contains b t.
+      Contains b (union s t) \Biconditional Contains b s \Disjunction Contains b t.
 Proof.
   intros A b s t.
   simpl union in |- *.
-  ipso (Biconditional.Law.reflexivity (Contains &b &s \/ Contains &b &t)).
+  ipso (Biconditional.Law.reflexivity (Contains &b &s \Disjunction Contains &b &t)).
 Qed.
 
 (* Menge.Predicate.Law.union.supremum *)
 Theorem supremum
   : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
-      Included (union s t) u <-> (Included s u /\ Included t u).
+      Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
   intros A s t u.
   simpl Included in |- *.
@@ -88,17 +88,17 @@ Module intersection. (* Menge.Predicate.Law.intersection *)
 (* Menge.Predicate.Law.intersection.membership *)
 Theorem membership
   : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Contains b (intersection s t) <-> Contains b s /\ Contains b t.
+      Contains b (intersection s t) \Biconditional Contains b s \Conjunction Contains b t.
 Proof.
   intros A b s t.
   simpl intersection in |- *.
-  ipso (Biconditional.Law.reflexivity (Contains &b &s /\ Contains &b &t)).
+  ipso (Biconditional.Law.reflexivity (Contains &b &s \Conjunction Contains &b &t)).
 Qed.
 
 (* Menge.Predicate.Law.intersection.infimum *)
 Theorem infimum
   : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
-      Included u (intersection s t) <-> (Included u s /\ Included u t).
+      Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
   intros A s t u.
   simpl Included in |- *.
@@ -196,16 +196,16 @@ Instance Menge_Predicate_container
       ; Lattice.Complete.supremum :=
           fun (S : Menge.Predicate A -> Prop) .
             Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Supremum S m)
-              (fun (a : A) . forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
+              (fun (a : A) . forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s)
               (fun (c : Menge.Predicate A) .
                   (fun (h : forall (a : A),
-                          (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
+                          (forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s)
                           -> Menge.Predicate.Contains a c)
                       (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a s) .
                     h a (Exists.introduction s (e \conj m))) \iff
                   (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
                       (a : A)
-                      (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s) .
+                      (m : forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s) .
                     match m with
                     | Exists.introduction s (Conjunction.introduction e n) => h s e a n
                     end)) |}).

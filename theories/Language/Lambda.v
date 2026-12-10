@@ -855,7 +855,7 @@ Module step. (* Lambda.Law.step *)
 
 (* No step starts at an index. *)
 (* Lambda.Law.step.from_index *)
-Local Lemma from_index : forall (n : Nat0) (u : Lambda), ~ Step (Lambda.Index n) u.
+Local Lemma from_index : forall (n : Nat0) (u : Lambda), \neg Step (Lambda.Index n) u.
 Proof.
   intros n u h.
   let proof facto
@@ -880,9 +880,9 @@ Qed.
 Local Lemma from_application
   : forall (f : Lambda) (u : Lambda) (v : Lambda),
       Step (Lambda.Application f u) v
-      -> (forsome (b : Lambda), f = Lambda.Abstraction b /\ v = instantiate u b)
-        \/ (forsome (f' : Lambda), Step f f' /\ v = Lambda.Application f' u)
-        \/ (forsome (u' : Lambda), Step u u' /\ v = Lambda.Application f u').
+      -> (forsome (b : Lambda), f = Lambda.Abstraction b \Conjunction v = instantiate u b)
+        \Disjunction (forsome (f' : Lambda), Step f f' \Conjunction v = Lambda.Application f' u)
+        \Disjunction (forsome (u' : Lambda), Step u u' \Conjunction v = Lambda.Application f u').
 Proof.
   intros f u v h.
   let proof facto
@@ -890,9 +890,9 @@ Proof.
       (fun (x : Lambda) (y : Lambda) .
         match x with
         | Lambda.Application g a =>
-            (forsome (b : Lambda), g = Lambda.Abstraction b /\ y = instantiate a b)
-            \/ (forsome (g' : Lambda), Step g g' /\ y = Lambda.Application g' a)
-            \/ (forsome (a' : Lambda), Step a a' /\ y = Lambda.Application g a')
+            (forsome (b : Lambda), g = Lambda.Abstraction b \Conjunction y = instantiate a b)
+            \Disjunction (forsome (g' : Lambda), Step g g' \Conjunction y = Lambda.Application g' a)
+            \Disjunction (forsome (a' : Lambda), Step a a' \Conjunction y = Lambda.Application g a')
         | _ => Verum
         end)
       (fun (b : Lambda) (a : Lambda) .
@@ -911,14 +911,14 @@ Qed.
 Local Lemma from_abstraction
   : forall (b : Lambda) (v : Lambda),
       Step (Lambda.Abstraction b) v
-      -> forsome (b' : Lambda), Step b b' /\ v = Lambda.Abstraction b'.
+      -> forsome (b' : Lambda), Step b b' \Conjunction v = Lambda.Abstraction b'.
 Proof.
   intros b v h.
   let proof facto
     := Step.induction
       (fun (x : Lambda) (y : Lambda) .
         match x with
-        | Lambda.Abstraction c => forsome (c' : Lambda), Step c c' /\ y = Lambda.Abstraction c'
+        | Lambda.Abstraction c => forsome (c' : Lambda), Step c c' \Conjunction y = Lambda.Abstraction c'
         | _                    => Verum
         end)
       (fun (c : Lambda) (a : Lambda) . I)
@@ -1366,7 +1366,7 @@ Qed.
 (* Lambda.Law.parallel.diamond *)
 Theorem diamond
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Parallel t u -> Parallel t v -> forsome (w : Lambda), Parallel u w /\ Parallel v w.
+      Parallel t u -> Parallel t v -> forsome (w : Lambda), Parallel u w \Conjunction Parallel v w.
 Proof.
   intros t u v h k.
   exists (develop &t).
@@ -1485,7 +1485,7 @@ Qed.
 (* Lambda.Law.reduction.confluence *)
 Theorem confluence
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Reduction t u -> Reduction t v -> forsome (w : Lambda), Reduction u w /\ Reduction v w.
+      Reduction t u -> Reduction t v -> forsome (w : Lambda), Reduction u w \Conjunction Reduction v w.
 Proof.
   intros t u v h k.
   (* A reduction and a parallel step from one term join, the parallel step
@@ -1494,7 +1494,7 @@ Proof.
   lemma strip
     : forall (x : Lambda) (z : Lambda), Reduction x z
         -> forall (y : Lambda), Parallel x y
-        -> forsome (w : Lambda), Reduction y w /\ Parallel z w.
+        -> forsome (w : Lambda), Reduction y w \Conjunction Parallel z w.
   {
     intros x z r.
     simpl Reduction, Closure.Reflexive in &r.
@@ -1508,7 +1508,7 @@ Proof.
     - lemma base
         : forall (a : Lambda) (c : Lambda), Step a c
             -> forall (y : Lambda), Parallel a y
-            -> forsome (w : Lambda), Reduction y w /\ Parallel c w.
+            -> forsome (w : Lambda), Reduction y w \Conjunction Parallel c w.
       {
         intros a c s y p.
         let proof d := parallel.diamond &a &y &c &p (parallel.inclusion &a &c &s).
@@ -1523,9 +1523,9 @@ Proof.
         : forall (a : Lambda) (b : Lambda) (c : Lambda),
             Step a b -> Closure.Transitive Step b c
             -> (forall (y : Lambda), Parallel b y
-                  -> forsome (w : Lambda), Reduction y w /\ Parallel c w)
+                  -> forsome (w : Lambda), Reduction y w \Conjunction Parallel c w)
             -> forall (y : Lambda), Parallel a y
-            -> forsome (w : Lambda), Reduction y w /\ Parallel c w.
+            -> forsome (w : Lambda), Reduction y w \Conjunction Parallel c w.
       {
         intros a b c s rest IH y p.
         let proof d := parallel.diamond &a &y &b &p (parallel.inclusion &a &b &s).
@@ -1543,7 +1543,7 @@ Proof.
         := Closure.Transitive.induction Lambda Step
           (fun (a : Lambda) (c : Lambda) .
             forall (y : Lambda), Parallel a y
-              -> forsome (w : Lambda), Reduction y w /\ Parallel c w)
+              -> forsome (w : Lambda), Reduction y w \Conjunction Parallel c w)
           &base &more &x &z &chain.
       ipso facto.
   }
@@ -1557,7 +1557,7 @@ Proof.
   - lemma base
       : forall (a : Lambda) (c : Lambda), Step a c
           -> forall (y : Lambda), Reduction a y
-          -> forsome (w : Lambda), Reduction c w /\ Reduction y w.
+          -> forsome (w : Lambda), Reduction c w \Conjunction Reduction y w.
     {
       intros a c s y r.
       let proof d := &strip &a &y &r &c (parallel.inclusion &a &c &s).
@@ -1572,9 +1572,9 @@ Proof.
       : forall (a : Lambda) (b : Lambda) (c : Lambda),
           Step a b -> Closure.Transitive Step b c
           -> (forall (y : Lambda), Reduction b y
-                -> forsome (w : Lambda), Reduction c w /\ Reduction y w)
+                -> forsome (w : Lambda), Reduction c w \Conjunction Reduction y w)
           -> forall (y : Lambda), Reduction a y
-          -> forsome (w : Lambda), Reduction c w /\ Reduction y w.
+          -> forsome (w : Lambda), Reduction c w \Conjunction Reduction y w.
     {
       intros a b c s rest IH y r.
       let proof d := &strip &a &y &r &b (parallel.inclusion &a &b &s).
@@ -1592,7 +1592,7 @@ Proof.
       := Closure.Transitive.induction Lambda Step
         (fun (a : Lambda) (c : Lambda) .
           forall (y : Lambda), Reduction a y
-            -> forsome (w : Lambda), Reduction c w /\ Reduction y w)
+            -> forsome (w : Lambda), Reduction c w \Conjunction Reduction y w)
         &base &more &t &u &chain &v &k.
     ipso facto.
 Qed.
@@ -1728,7 +1728,7 @@ Module arrow. (* Lambda.Simple.Law.arrow *)
 Module left. (* Lambda.Simple.Law.arrow.left *)
 
 (* Lambda.Simple.Law.arrow.left.acyclicity *)
-Theorem acyclicity : forall (a : Simple) (b : Simple), ~ (Lambda.Simple.Arrow a b = a).
+Theorem acyclicity : forall (a : Simple) (b : Simple), \neg (Lambda.Simple.Arrow a b = a).
 Proof.
   intros a.
   match &a with | Base n | Arrow (a1 by IH1) (a2 by IH2) end per Lambda.Simple.induction.
@@ -1766,8 +1766,8 @@ Qed.
 Local Lemma normalization_neutrality
   : forall (a : Simple),
       (forall (t : Lambda), Reducible a t -> Normalizing.Strong t)
-      /\ (forall (t : Lambda),
-            Neutral t -> (forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t).
+      \Conjunction (forall (t : Lambda),
+                      Neutral t -> (forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t).
 Proof.
   intros a.
   match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
@@ -1973,7 +1973,7 @@ Qed.
 Local Lemma application_inversion
   : forall (c : Context) (f : Lambda) (u : Lambda) (b : Simple),
       Typing c (Lambda.Application f u) b
-      -> forsome (a : Simple), Typing c f (Lambda.Simple.Arrow a b) /\ Typing c u a.
+      -> forsome (a : Simple), Typing c f (Lambda.Simple.Arrow a b) \Conjunction Typing c u a.
 Proof.
   intros c f u b h.
   let proof facto
@@ -1981,7 +1981,7 @@ Proof.
       (fun (c' : Context) (x : Lambda) (d : Simple) .
         match x with
         | Lambda.Application g v =>
-            forsome (a : Simple), Typing c' g (Lambda.Simple.Arrow a d) /\ Typing c' v a
+            forsome (a : Simple), Typing c' g (Lambda.Simple.Arrow a d) \Conjunction Typing c' v a
         | _ => Verum
         end)
       (fun (c' : Context) (m : Nat0) (d : Simple) _ . I)
@@ -2364,14 +2364,14 @@ End preservation. (* Lambda.Simple.Law.typing.preservation *)
 Theorem progress
   : forall (t : Lambda) (a : Simple),
       Typing (fun (n : Nat0) . None) t a
-      -> (forsome (b : Lambda), t = Lambda.Abstraction b) \/ (forsome (u : Lambda), Step t u).
+      -> (forsome (b : Lambda), t = Lambda.Abstraction b) \Disjunction (forsome (u : Lambda), Step t u).
 Proof.
   intros t a h.
   lemma at_index
     : forall (c : Context) (n : Nat0) (a : Simple), c n = Some a
         -> (forall (m : Nat0), c m = None)
         -> (forsome (b : Lambda), Lambda.Index n = Lambda.Abstraction b)
-          \/ (forsome (u : Lambda), Step (Lambda.Index n) u).
+          \Disjunction (forsome (u : Lambda), Step (Lambda.Index n) u).
   {
     intros c n a' e k.
     leibniz (&k &n) in &e.
@@ -2382,14 +2382,14 @@ Proof.
         Typing c f (Lambda.Simple.Arrow a b)
         -> ((forall (m : Nat0), c m = None)
             -> (forsome (g : Lambda), f = Lambda.Abstraction g)
-              \/ (forsome (f' : Lambda), Step f f'))
+              \Disjunction (forsome (f' : Lambda), Step f f'))
         -> Typing c u a
         -> ((forall (m : Nat0), c m = None)
             -> (forsome (g : Lambda), u = Lambda.Abstraction g)
-              \/ (forsome (u' : Lambda), Step u u'))
+              \Disjunction (forsome (u' : Lambda), Step u u'))
         -> (forall (m : Nat0), c m = None)
         -> (forsome (g : Lambda), Lambda.Application f u = Lambda.Abstraction g)
-          \/ (forsome (v : Lambda), Step (Lambda.Application f u) v).
+          \Disjunction (forsome (v : Lambda), Step (Lambda.Application f u) v).
   {
     intros c f u a' b p IHf o IHu k.
     match (&IHf &k) with | l | r end.
@@ -2405,10 +2405,10 @@ Proof.
         Typing (Binding.De.Bruijn.extend (Some a) c) t b
         -> ((forall (m : Nat0), Binding.De.Bruijn.extend (Some a) c m = None)
             -> (forsome (g : Lambda), t = Lambda.Abstraction g)
-              \/ (forsome (t' : Lambda), Step t t'))
+              \Disjunction (forsome (t' : Lambda), Step t t'))
         -> (forall (m : Nat0), c m = None)
         -> (forsome (g : Lambda), Lambda.Abstraction t = Lambda.Abstraction g)
-          \/ (forsome (v : Lambda), Step (Lambda.Abstraction t) v).
+          \Disjunction (forsome (v : Lambda), Step (Lambda.Abstraction t) v).
   {
     intros c t' a' b p IHt k.
     ipso ((Exists.introduction &t' (refl (Lambda.Abstraction &t'))) \disj _).
@@ -2417,7 +2417,7 @@ Proof.
     := Typing.induction
       (fun (c : Context) (x : Lambda) (d : Simple) .
         (forall (m : Nat0), c m = None)
-        -> (forsome (g : Lambda), x = Lambda.Abstraction g) \/ (forsome (y : Lambda), Step x y))
+        -> (forsome (g : Lambda), x = Lambda.Abstraction g) \Disjunction (forsome (y : Lambda), Step x y))
       &at_index &at_application &at_abstraction
       (fun (n : Nat0) . None) &t &a &h (fun (n : Nat0) . refl _).
   ipso facto.
@@ -2433,7 +2433,7 @@ Module application. (* Lambda.Simple.Law.typing.self.application *)
 (* Lambda.Simple.Law.typing.self.application.untypability *)
 Theorem untypability
   : forall (c : Context) (a : Simple),
-      ~ Typing c
+      \neg Typing c
           (Lambda.Abstraction
             (Lambda.Application (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero)))
           a.

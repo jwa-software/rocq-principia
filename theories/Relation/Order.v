@@ -56,10 +56,10 @@ Module Law. (* Order.Partial.Strict.Law *)
 (* Order.Partial.Strict.Law.asymmetry *)
 Theorem asymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : Strict R} (x : A) (y : A),
-      R x y -> ~ R y x.
+      R x y -> \neg R y x.
 Proof.
   intros A R S x y forward.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro backward.
   ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
     quodlibet.

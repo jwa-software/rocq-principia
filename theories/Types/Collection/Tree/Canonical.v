@@ -201,13 +201,13 @@ Module Law. (* Tree.Canonical.Law *)
 (* Tree.Canonical.Law.halving_partition *)
 Local Lemma halving_partition
   : forall (n : Nat0.Fast),
-      ~ (n = 0) -> ++ (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) + Nat0.Fast.halve n) = n.
+      \neg (n = 0) -> ++ (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) + Nat0.Fast.halve n) = n.
 Proof.
   intros n h.
   mutatis mutandis in &h |- *.
   lemma facto
     : forall (m : Nat0),
-        ~ (m = 0%n0) -> (++ (Nat0.halve (Nat0.sub.saturating m 1) + Nat0.halve m) = m)%n0.
+        \neg (m = 0%n0) -> (++ (Nat0.halve (Nat0.sub.saturating m 1) + Nat0.halve m) = m)%n0.
   {
     intros m z.
     match &m : Nat0 with | Zero | Positive q end.
@@ -228,11 +228,11 @@ Qed.
 (* Tree.Canonical.Law.summand_bounds *)
 Local Lemma summand_bounds
   : forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (f : Nat0.Fast) (l : Nat0.Fast),
-      ++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f /\ j <= f /\ k <= l.
+      ++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l.
 Proof.
   lemma facto
     : forall (k : Nat0) (j : Nat0) (n : Nat0) (f : Nat0) (l : Nat0),
-        (++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f /\ j <= f /\ k <= l)%n0.
+        (++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
   {
     intros k j n f l e hf hl.
     let proof below := Nat0.Law.incrementation.order.extensivity (&k + &j)%n0.
@@ -296,10 +296,10 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_absence *)
-Local Lemma increment_absence : forall (n : Nat0.Fast), ~ (++ n = 0).
+Local Lemma increment_absence : forall (n : Nat0.Fast), \neg (++ n = 0).
 Proof.
   intro n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   mutatis mutandis in &e.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
@@ -308,10 +308,10 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_bottom *)
-Local Lemma increment_bottom : forall (n : Nat0.Fast), ~ (++ n <= 0).
+Local Lemma increment_bottom : forall (n : Nat0.Fast), \neg (++ n <= 0).
 Proof.
   intro n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   mutatis mutandis in &h.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
@@ -378,11 +378,11 @@ Qed.
 (* Tree.Canonical.Law.power_doubling *)
 Local Lemma power_doubling
   : forall (n : Nat0.Fast) (x : Nat0.Fast) (h : Nat0.Fast),
-      ~ (n = 0) -> x + x <= n -> (h = 0 \/ 2%nat0_fast_decimal ^ h <= x + x) -> 2%nat0_fast_decimal ^ (++ h) <= n + n.
+      \neg (n = 0) -> x + x <= n -> (h = 0 \Disjunction 2%nat0_fast_decimal ^ h <= x + x) -> 2%nat0_fast_decimal ^ (++ h) <= n + n.
 Proof.
   lemma facto
     : forall (n : Nat0) (h : Nat0),
-        ~ (n = 0%n0) -> (h = 0 \/ 2 ^ h <= n)%n0 -> (2 ^ (++ h) <= n + n)%n0.
+        \neg (n = 0%n0) -> (h = 0 \Disjunction 2 ^ h <= n)%n0 -> (2 ^ (++ h) <= n + n)%n0.
   {
     intros n h z c.
     lemma one : (1 <= n)%n0.
@@ -414,10 +414,10 @@ Qed.
 
 (* Tree.Canonical.Law.power_bound *)
 Local Lemma power_bound
-  : forall (n : Nat0.Fast) (h : Nat0.Fast), (h = 0 \/ 2%nat0_fast_decimal ^ h <= n + n) -> 2%nat0_fast_decimal ^ h <= 2%nat0_fast_decimal * n + 1.
+  : forall (n : Nat0.Fast) (h : Nat0.Fast), (h = 0 \Disjunction 2%nat0_fast_decimal ^ h <= n + n) -> 2%nat0_fast_decimal ^ h <= 2%nat0_fast_decimal * n + 1.
 Proof.
   lemma facto
-    : forall (n : Nat0) (h : Nat0), (h = 0 \/ 2 ^ h <= n + n -> 2 ^ h <= 2 * n + 1)%n0.
+    : forall (n : Nat0) (h : Nat0), (h = 0 \Disjunction 2 ^ h <= n + n -> 2 ^ h <= 2 * n + 1)%n0.
   {
     intros n h c.
     let proof d : (2 * n = n + n)%n0 := Nat0.Law.multiplication.left.doubling &n.
@@ -440,7 +440,7 @@ Qed.
 (* Tree.Canonical.Law.maximum_selection *)
 Local Lemma maximum_selection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A) (b : A),
-      \max a b = a \/ \max a b = b.
+      \max a b = a \Disjunction \max a b = b.
 Proof.
   intros A E lt O a b.
   match (Ordered.trichotomy &a &b) with | ab | rest end.
@@ -459,14 +459,14 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.zero_dichotomy *)
-Local Lemma zero_dichotomy : forall (n : Nat0.Fast), n = 0 \/ ~ (n = 0).
+Local Lemma zero_dichotomy : forall (n : Nat0.Fast), n = 0 \Disjunction \neg (n = 0).
 Proof.
   intro n.
   match &n : Nat0.Fast with | Zero | Positive p end.
   - disj (refl Nat0.Fast.Zero), _.
-  - lemma facto : ~ (Nat0.Fast.Positive &p = 0).
+  - lemma facto : \neg (Nat0.Fast.Positive &p = 0).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro e.
       ex &e quodlibet.
     }
@@ -479,7 +479,7 @@ Module filling. (* Tree.Canonical.Law.filling *)
 (* Tree.Canonical.Law.filling.unfolding *)
 Local Lemma unfolding
   : forall {A : Type} (b : A) (fuel : List A) (n : Nat0.Fast) (l : List A),
-      ~ (n = 0) ->
+      \neg (n = 0) ->
         fill (b :: fuel) n l
         = match fill fuel (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l with
           | left \product rest =>
@@ -503,7 +503,7 @@ Theorem specification
   : forall {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A),
       n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.convert.into.list (\pi_1 (fill fuel n l)) ++ \pi_2 (fill fuel n l) = l
-        /\ \cardinality (\pi_1 (fill fuel n l)) = n.
+        \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
   match &fuel with | | b (fuel' by IH) end per List.induction.
@@ -562,7 +562,7 @@ Local Lemma height
   : forall {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A),
       n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.height (\pi_1 (fill fuel n l)) = 0
-        \/ 2%nat0_fast_decimal ^ Tree.Binary.height (\pi_1 (fill fuel n l)) <= n + n.
+        \Disjunction 2%nat0_fast_decimal ^ Tree.Binary.height (\pi_1 (fill fuel n l)) <= n + n.
 Proof.
   intros A fuel.
   match &fuel with | | b (fuel' by IH) end per List.induction.
@@ -749,7 +749,7 @@ Module membership. (* Tree.Canonical.Law.membership *)
 Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (t : Canonical A),
-      test.member a t = true <-> (a \in convert.into.list t)%list.
+      test.member a t = true \Biconditional (a \in convert.into.list t)%list.
 Proof.
   intros A E lt O a t.
   match &t : Canonical with | introduction u p end.
@@ -766,7 +766,7 @@ Qed.
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (a : A) (t : Canonical A),
-      test.member a t = true <-> Contains a t.
+      test.member a t = true \Biconditional Contains a t.
 Proof.
   intros A E lt O a t.
   match &t : Canonical with | introduction u p end.
@@ -788,7 +788,7 @@ Module equality. (* Tree.Canonical.Law.equality *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s : Canonical A) (t : Canonical A),
-      equal_to s t = true <-> s = t.
+      equal_to s t = true \Biconditional s = t.
 Proof.
   intros A E lt O s t.
   lemma forward : equal_to &s &t = true -> &s = &t.

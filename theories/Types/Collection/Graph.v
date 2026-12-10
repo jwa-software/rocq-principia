@@ -1068,7 +1068,7 @@ Definition Reachable
  *)
 Definition Acyclic
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
-  forall (v : K), ~ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
+  forall (v : K), \neg Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
 
 (* [l] holds every vertex of [g] once, each before its successors. *)
 (* Graph.Directed.Topological *)
@@ -1078,11 +1078,11 @@ Definition Acyclic
 Definition Topological
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (l : List K)
       (g : Directed K) .
-  (forall (v : K), v \in l <-> Contains v g)
-  /\ (forall (l1 : List K) (v : K) (l2 : List K),
-        l = (l1 ++ v :: l2)%list ->
-        ~ (v \in l2)
-        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
+  (forall (v : K), v \in l \Biconditional Contains v g)
+  \Conjunction (forall (l1 : List K) (v : K) (l2 : List K),
+                  l = (l1 ++ v :: l2)%list ->
+                  \neg (v \in l2)
+                  \Conjunction (forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)).
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
 (* Graph.Directed.Walk *)
@@ -1096,11 +1096,11 @@ Fixpoint Walk {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered l
   | List.Nil       => Verum
   | List.Cons x l' =>
       Contains x g
-      /\ (match l' with
-          | List.Nil      => Verum
-          | List.Cons y _ => Edge x y g
-          end)
-      /\ Walk l' g
+      \Conjunction (match l' with
+                    | List.Nil      => Verum
+                    | List.Cons y _ => Edge x y g
+                    end)
+      \Conjunction Walk l' g
   end.
 
 (* [r], read backward, is a walk of [g]. *)
@@ -1115,11 +1115,11 @@ Local Fixpoint Back {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ord
   | List.Nil       => Verum
   | List.Cons v r' =>
       Contains v g
-      /\ (match r' with
-          | List.Nil      => Verum
-          | List.Cons w _ => Edge w v g
-          end)
-      /\ Back r' g
+      \Conjunction (match r' with
+                    | List.Nil      => Verum
+                    | List.Cons w _ => Edge w v g
+                    end)
+      \Conjunction Back r' g
   end.
 
 (* The last element of [r]. *)
@@ -1145,7 +1145,7 @@ Local Definition Sound
       (g : Directed K)
       (T : Map.Avl K (List K)) .
   forall (v : K) (p : List K),
-    Map.Avl.find v T = Some p -> List.head p = Some v /\ Back p g /\ bottom p = Some u.
+    Map.Avl.find v T = Some p -> List.head p = Some v \Conjunction Back p g \Conjunction bottom p = Some u.
 
 (* No walk from [u] to a key of [T] is shorter than the entry of the key. *)
 (* Graph.Directed.Least *)
@@ -1174,7 +1174,7 @@ Local Definition Front
       (T : Map.Avl K (List K)) (k : Nat0) .
   forall (q : List K),
     q \in F ->
-    (forsome (v : K), List.head q = Some v /\ Map.Avl.find v T = Some q) /\ Bounded q k.
+    (forsome (v : K), List.head q = Some v \Conjunction Map.Avl.find v T = Some q) \Conjunction Bounded q k.
 
 (* Every vertex with a walk to it from [u] of at most [k] vertices is a key of
  * [T].
@@ -1204,7 +1204,7 @@ Local Definition Open
   forall (v : K) (p : List K) (y : K),
     Map.Avl.find v T = Some p -> Edge v y g -> Contains y g ->
     Map.Avl.test.member y T = true
-    \/ forsome (q : List K), q \in F /\ List.head q = Some v.
+    \Disjunction forsome (q : List K), q \in F \Conjunction List.head q = Some v.
 
 (* A vertex that a key of [T] has an edge to is a key too. *)
 (* Graph.Directed.Closed *)
@@ -1248,7 +1248,7 @@ Definition Equivalent
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g1 : Directed K)
       (g2 : Directed K) .
   (forall (v : K), test.member v g1 = test.member v g2)
-  /\ (forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2).
+  \Conjunction (forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2).
 
 Module Law2. (* Graph.Directed.Law *)
 
@@ -1258,7 +1258,7 @@ Module membership. (* Graph.Directed.Law.membership *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K)
       (g : Directed K),
-      Assert (test.member v g) <-> Contains v g.
+      Assert (test.member v g) \Biconditional Contains v g.
 Proof.
   intros K E lt O v g.
   simpl Contains in |- *.
@@ -1273,7 +1273,7 @@ Module adjacency. (* Graph.Directed.Law.adjacency *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
       (g : Directed K),
-      Assert (test.edge u v g) <-> Edge u v g.
+      Assert (test.edge u v g) \Biconditional Edge u v g.
 Proof.
   intros K E lt O u v g.
   simpl Edge in |- *.
@@ -1327,7 +1327,7 @@ Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (v : K) (x : K) (g : Directed K),
-      test.member x (insert.vertex v g) = true <-> x = v \/ test.member x g = true.
+      test.member x (insert.vertex v g) = true \Biconditional x = v \Disjunction test.member x g = true.
 Proof.
   intros K E lt O v x g.
   simpl test.member, insert.vertex in |- *.
@@ -1385,7 +1385,7 @@ Module edge. (* Graph.Directed.Law.insertion.edge *)
 Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (x : K) (g : Directed K),
-      test.member x (insert.edge u v g) = true <-> x = u \/ x = v \/ test.member x g = true.
+      test.member x (insert.edge u v g) = true \Biconditional x = u \Disjunction x = v \Disjunction test.member x g = true.
 Proof.
   intros K E lt O u v x g.
   simpl test.member, insert.edge in |- *.
@@ -1401,7 +1401,7 @@ Qed.
 Theorem adjacency
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
-      test.edge x y (insert.edge u v g) = true <-> (x = u /\ y = v) \/ test.edge x y g = true.
+      test.edge x y (insert.edge u v g) = true \Biconditional (x = u \Conjunction y = v) \Disjunction test.edge x y g = true.
 Proof.
   intros K E lt O u v x y g.
   lemma here
@@ -1415,7 +1415,7 @@ Proof.
   }
   lemma there
     : forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        ~ (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
+        \neg (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
     simpl successors in |- *.
@@ -1493,7 +1493,7 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (v : K) (x : K) (g : Directed K),
-      test.member x (remove.vertex v g) = true <-> test.member x g = true /\ ~ (x = v).
+      test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction \neg (x = v).
 Proof.
   intros K E lt O v x g.
   simpl test.member, remove.vertex in |- *.
@@ -1507,7 +1507,7 @@ Theorem adjacency
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (remove.vertex v g) = true
-      <-> test.edge x y g = true /\ ~ (x = v) /\ ~ (y = v).
+      \Biconditional test.edge x y g = true \Conjunction \neg (x = v) \Conjunction \neg (y = v).
 Proof.
   intros K E lt O v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
@@ -1596,7 +1596,7 @@ Qed.
 Theorem adjacency
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
-      test.edge x y (remove.edge u v g) = true <-> test.edge x y g = true /\ ~ (x = u /\ y = v).
+      test.edge x y (remove.edge u v g) = true \Biconditional test.edge x y g = true \Conjunction \neg (x = u \Conjunction y = v).
 Proof.
   intros K E lt O u v x y g.
   lemma here
@@ -1610,7 +1610,7 @@ Proof.
   }
   lemma there
     : forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        ~ (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
+        \neg (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
     simpl successors in |- *.
@@ -1623,7 +1623,7 @@ Proof.
     + intro h.
       divide et impera.
       * ipso &h.
-      * simpl (~ _) in |- *.
+      * simpl (\neg _) in |- *.
         intro both.
         match &both with | xu _ end.
         leibniz &xu in &h.
@@ -1654,15 +1654,15 @@ Proof.
         divide et impera.
         -- ipso &found.
         --
-          simpl (~ _) in |- *.
+          simpl (\neg _) in |- *.
           intro both.
           match &both with | _ ye end.
           ex (&yv &ye) quodlibet.
       * intro h.
         match &h with | found other end.
-        lemma yv : ~ (&y = &v).
+        lemma yv : \neg (&y = &v).
         {
-          simpl (~ _) in |- *.
+          simpl (\neg _) in |- *.
           intro ye.
           ex (&other ((refl &u) \conj &ye)) quodlibet.
         }
@@ -1674,7 +1674,7 @@ Proof.
         divide et impera.
         -- ipso &h.
         --
-          simpl (~ _) in |- *.
+          simpl (\neg _) in |- *.
           intro both.
           match &both with | xu _ end.
           ex (&different &xu) quodlibet.
@@ -1711,7 +1711,7 @@ Module vertices. (* Graph.Directed.Law.vertices *)
 Theorem membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (v : K) (g : Directed K),
-      test.member v g = true <-> v \in vertices g.
+      test.member v g = true \Biconditional v \in vertices g.
 Proof.
   intros K E lt O v g.
   ipso (Map.Avl.Law.keys.list.membership &v &g).
@@ -1725,7 +1725,7 @@ Module edges. (* Graph.Directed.Law.edges *)
 Theorem adjacency
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (g : Directed K),
-      test.edge u v g = true <-> (u \product v) \in edges g.
+      test.edge u v g = true \Biconditional (u \product v) \in edges g.
 Proof.
   intros K E lt O u v g.
   simpl edges in |- *.
@@ -1787,11 +1787,11 @@ Qed.
 Theorem emptiness
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K),
-      count.vertices g = Nat0.Fast.Zero <-> forall (v : K), test.member v g = false.
+      count.vertices g = Nat0.Fast.Zero \Biconditional forall (v : K), test.member v g = false.
 Proof.
   intros K E lt O g.
   leibniz (counting.vertices.specification &g) in |- *.
-  lemma listed : forall (v : &K), test.member v &g = true <-> v \in vertices &g.
+  lemma listed : forall (v : &K), test.member v &g = true \Biconditional v \in vertices &g.
   {
     intro v.
     ipso (vertices.membership &v &g).
@@ -1807,10 +1807,10 @@ Proof.
       quod idem est.
   - divide et impera.
     + intro h.
-      lemma positive : forall (n : Nat0.Fast), ~ (Nat0.Fast.increment n = Nat0.Fast.Zero).
+      lemma positive : forall (n : Nat0.Fast), \neg (Nat0.Fast.increment n = Nat0.Fast.Zero).
       {
         intro n.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro e.
         match &n with | | p end; ex &e quodlibet.
       }
@@ -1839,7 +1839,7 @@ Theorem adjacency
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (l : List (Product K K)) (x : K) (y : K),
       test.edge x y (convert.from.list l) = true
-      <-> (x \product y) \in l.
+      \Biconditional (x \product y) \in l.
 Proof.
   intros K E lt O l x y.
   lemma folded
@@ -1850,7 +1850,7 @@ Proof.
               insert.edge (\pi_1 p) (\pi_2 p) g)
             g0 l')
         = true
-        <-> (&x \product &y) \in l' \/ test.edge &x &y g0 = true.
+        \Biconditional (&x \product &y) \in l' \Disjunction test.edge &x &y g0 = true.
   {
     intro l'.
     simpl (_ \in _), List.List_container in |- *.
@@ -1993,13 +1993,13 @@ Qed.
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g1 : Directed K) (g2 : Directed K),
-      test.equivalent g1 g2 = true <-> Equivalent g1 g2.
+      test.equivalent g1 g2 = true \Biconditional Equivalent g1 g2.
 Proof.
   intros K E lt O g1 g2.
   lemma folded
     : forall (p : &K -> Bool) (l : List &K) (a : Bool),
         List.fold.left (fun (b : Bool) (u : &K) . (b \and p u)) a l = true
-        <-> a = true /\ (forall (u : &K), u \in l -> p u = true).
+        \Biconditional a = true \Conjunction (forall (u : &K), u \in l -> p u = true).
   {
     intros p l.
     match &l with | | w l' by IH end per List.induction.
@@ -2123,7 +2123,7 @@ Proof.
     lemma listed : vertices &g1 = vertices &g2.
     {
       lemma members
-        : forall (a : &K), a \in vertices &g1 <-> a \in vertices &g2.
+        : forall (a : &K), a \in vertices &g1 \Biconditional a \in vertices &g2.
       {
         intro a.
         let proof m1 := vertices.membership &a &g1.
@@ -2413,15 +2413,15 @@ Local Lemma completeness
       (forall (w : K) (y : K),
         Menge.Ordered.test.member w (\pi_2 p) = true -> Edge w y g ->
         Menge.Ordered.test.member y (\pi_2 p) = true
-        \/ y \in \pi_1 p) ->
+        \Disjunction y \in \pi_1 p) ->
       (forall (v : K),
         Menge.Ordered.test.member v (\pi_2 p) = true ->
         Menge.Ordered.test.member v (search g p) = true)
-      /\ (forall (v : K),
-            v \in \pi_1 p -> Menge.Ordered.test.member v (search g p) = true)
-      /\ (forall (w : K) (y : K),
-            Menge.Ordered.test.member w (search g p) = true -> Edge w y g ->
-            Menge.Ordered.test.member y (search g p) = true).
+      \Conjunction (forall (v : K),
+                      v \in \pi_1 p -> Menge.Ordered.test.member v (search g p) = true)
+      \Conjunction (forall (w : K) (y : K),
+                      Menge.Ordered.test.member w (search g p) = true -> Edge w y g ->
+                      Menge.Ordered.test.member y (search g p) = true).
 Proof.
   intros K E lt O g p.
   lemma step
@@ -2431,29 +2431,29 @@ Proof.
           (forall (w : &K) (y : &K),
             Menge.Ordered.test.member w (\pi_2 q') = true -> Edge w y &g ->
             Menge.Ordered.test.member y (\pi_2 q') = true
-            \/ y \in \pi_1 q') ->
+            \Disjunction y \in \pi_1 q') ->
           (forall (v : &K),
             Menge.Ordered.test.member v (\pi_2 q') = true ->
             Menge.Ordered.test.member v (search &g q') = true)
-          /\ (forall (v : &K),
-                v \in \pi_1 q'
-                -> Menge.Ordered.test.member v (search &g q') = true)
-          /\ (forall (w : &K) (y : &K),
-                Menge.Ordered.test.member w (search &g q') = true -> Edge w y &g ->
-                Menge.Ordered.test.member y (search &g q') = true)) ->
+          \Conjunction (forall (v : &K),
+                          v \in \pi_1 q'
+                          -> Menge.Ordered.test.member v (search &g q') = true)
+          \Conjunction (forall (w : &K) (y : &K),
+                          Menge.Ordered.test.member w (search &g q') = true -> Edge w y &g ->
+                          Menge.Ordered.test.member y (search &g q') = true)) ->
         (forall (w : &K) (y : &K),
           Menge.Ordered.test.member w (\pi_2 q) = true -> Edge w y &g ->
           Menge.Ordered.test.member y (\pi_2 q) = true
-          \/ y \in \pi_1 q) ->
+          \Disjunction y \in \pi_1 q) ->
         (forall (v : &K),
           Menge.Ordered.test.member v (\pi_2 q) = true ->
           Menge.Ordered.test.member v (search &g q) = true)
-        /\ (forall (v : &K),
-              v \in \pi_1 q
-              -> Menge.Ordered.test.member v (search &g q) = true)
-        /\ (forall (w : &K) (y : &K),
-              Menge.Ordered.test.member w (search &g q) = true -> Edge w y &g ->
-              Menge.Ordered.test.member y (search &g q) = true).
+        \Conjunction (forall (v : &K),
+                        v \in \pi_1 q
+                        -> Menge.Ordered.test.member v (search &g q) = true)
+        \Conjunction (forall (w : &K) (y : &K),
+                        Menge.Ordered.test.member w (search &g q) = true -> Edge w y &g ->
+                        Menge.Ordered.test.member y (search &g q) = true).
   {
     intros q IH closed.
     match &q with | introduction todo s end.
@@ -2474,7 +2474,7 @@ Proof.
         lemma closed'
           : forall (w : &K) (y : &K),
               Menge.Ordered.test.member w &s = true -> Edge w y &g ->
-              Menge.Ordered.test.member y &s = true \/ y \in &rest.
+              Menge.Ordered.test.member y &s = true \Disjunction y \in &rest.
         {
           intros w y z f.
           let proof d := &closed &w &y &z &f.
@@ -2504,7 +2504,7 @@ Proof.
       + leibniz (searching.visiting &g &x &rest &s &n) in |- *.
         lemma inserted
           : forall (w : &K), Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true
-              <-> w = &x \/ Menge.Ordered.test.member w &s = true.
+              \Biconditional w = &x \Disjunction Menge.Ordered.test.member w &s = true.
         {
           intro w.
           ipso (Menge.Ordered.Law.insertion.membership &x &w &s).
@@ -2512,8 +2512,8 @@ Proof.
         lemma joined
           : forall (w : &K),
               w \in List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest
-              <-> w \in Menge.Ordered.convert.into.list (successors &x &g)
-                  \/ w \in &rest.
+              \Biconditional w \in Menge.Ordered.convert.into.list (successors &x &g)
+                  \Disjunction w \in &rest.
         {
           intro w.
           ipso
@@ -2524,7 +2524,7 @@ Proof.
           : forall (w : &K) (y : &K),
               Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true -> Edge w y &g ->
               Menge.Ordered.test.member y (Menge.Ordered.insert &x &s) = true
-              \/ y \in List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest.
+              \Disjunction y \in List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest.
         {
           intros w y z f.
           modus aequans (&inserted &w), &z |- d.
@@ -2564,16 +2564,16 @@ Proof.
         (forall (w : &K) (y : &K),
           Menge.Ordered.test.member w (\pi_2 q) = true -> Edge w y &g ->
           Menge.Ordered.test.member y (\pi_2 q) = true
-          \/ y \in \pi_1 q) ->
+          \Disjunction y \in \pi_1 q) ->
         (forall (v : &K),
           Menge.Ordered.test.member v (\pi_2 q) = true ->
           Menge.Ordered.test.member v (search &g q) = true)
-        /\ (forall (v : &K),
-              v \in \pi_1 q
-              -> Menge.Ordered.test.member v (search &g q) = true)
-        /\ (forall (w : &K) (y : &K),
-              Menge.Ordered.test.member w (search &g q) = true -> Edge w y &g ->
-              Menge.Ordered.test.member y (search &g q) = true))
+        \Conjunction (forall (v : &K),
+                        v \in \pi_1 q
+                        -> Menge.Ordered.test.member v (search &g q) = true)
+        \Conjunction (forall (w : &K) (y : &K),
+                        Menge.Ordered.test.member w (search &g q) = true -> Edge w y &g ->
+                        Menge.Ordered.test.member y (search &g q) = true))
       (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       &step &p).
 Qed.
@@ -2586,7 +2586,7 @@ Module reachability. (* Graph.Directed.Law.reachability *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (g : Directed K),
-      Assert (test.reachable u v g) <-> Reachable u v g.
+      Assert (test.reachable u v g) \Biconditional Reachable u v g.
 Proof.
   intros K E lt O u v g.
   lemma nothing
@@ -2625,7 +2625,7 @@ Proof.
       : forall (w : &K) (y : &K),
           Menge.Ordered.test.member w {} = true -> Edge w y &g ->
           Menge.Ordered.test.member y {} = true
-          \/ y \in (List.Cons &u List.Nil).
+          \Disjunction y \in (List.Cons &u List.Nil).
     {
       intros w y z f.
       ex (&nothing &w &z) quodlibet.
@@ -2696,7 +2696,7 @@ Local Lemma absence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (v : K)
       (l : List K),
-      entered g v l = false -> forall (u : K), u \in l -> ~ Edge u v g.
+      entered g v l = false -> forall (u : K), u \in l -> \neg Edge u v g.
 Proof.
   intros K E lt O g v l.
   match &l with | | x l' by IH end per List.induction.
@@ -2707,7 +2707,7 @@ Proof.
     + intros e u c.
       match &c with | same | later end.
       * leibniz &same in |- *.
-        simpl (~ _), Edge, test.edge in |- *.
+        simpl (\neg _), Edge, test.edge in |- *.
         intro f.
         leibniz &m in &f.
         ex &f quodlibet.
@@ -2719,7 +2719,7 @@ Local Lemma presence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (v : K)
       (l : List K),
-      entered g v l = true -> forsome (u : K), u \in l /\ Edge u v g.
+      entered g v l = true -> forsome (u : K), u \in l \Conjunction Edge u v g.
 Proof.
   intros K E lt O g v l.
   match &l with | | x l' by IH end per List.induction.
@@ -2749,7 +2749,7 @@ Local Lemma selection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (l : List K)
       (c : List K) (s : K),
-      source g l c = Some s -> s \in c /\ entered g s l = false.
+      source g l c = Some s -> s \in c \Conjunction entered g s l = false.
 Proof.
   intros K E lt O g l c s.
   match &c with | | v c' by IH end per List.induction.
@@ -2794,7 +2794,7 @@ Qed.
 Local Lemma exclusion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (s : K) (l : List K) (v : K),
-      v \in others s l <-> v \in l /\ ~ (v = s).
+      v \in others s l \Biconditional v \in l \Conjunction \neg (v = s).
 Proof.
   intros K E lt O s l v.
   simpl others in |- *.
@@ -2941,7 +2941,7 @@ Qed.
 (* Graph.Directed.Law.arranging.finishing.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} (l : List K) (order : List K),
-      finish l = Some order -> l = List.Nil /\ order = List.Nil.
+      finish l = Some order -> l = List.Nil \Conjunction order = List.Nil.
 Proof.
   intros K l order e.
   match &l with | | x l' end.
@@ -3013,11 +3013,11 @@ End stepping. (* Graph.Directed.Law.arranging.stepping *)
 (* Graph.Directed.Law.arranging.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K),
-      (forall (v : K), v \in @List.Nil K <-> v \in @List.Nil K)
-      /\ (forall (l1 : List K) (v : K) (l2 : List K),
-            @List.Nil K = (l1 ++ v :: l2)%list ->
-            ~ (v \in l2)
-            /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
+      (forall (v : K), v \in @List.Nil K \Biconditional v \in @List.Nil K)
+      \Conjunction (forall (l1 : List K) (v : K) (l2 : List K),
+                      @List.Nil K = (l1 ++ v :: l2)%list ->
+                      \neg (v \in l2)
+                      \Conjunction (forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)).
 Proof.
   intros K E lt O g.
   divide et impera.
@@ -3040,8 +3040,8 @@ Local Lemma covering
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (s : K) (rest : List K) (l : List K),
       s \in l ->
-      (forall (v : K), v \in rest <-> v \in others s l) ->
-      forall (v : K), v \in (s :: rest)%list <-> v \in l.
+      (forall (v : K), v \in rest \Biconditional v \in others s l) ->
+      forall (v : K), v \in (s :: rest)%list \Biconditional v \in l.
 Proof.
   intros K E lt O s rest l inside covered v.
   divide et impera.
@@ -3067,17 +3067,17 @@ Qed.
 Local Lemma ordering
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (s : K) (rest : List K) (l : List K),
-      (forall (u : K), u \in l -> ~ Edge u s g) ->
-      (forall (v : K), v \in rest <-> v \in others s l) ->
-      (forall (v : K), v \in (s :: rest)%list <-> v \in l) ->
+      (forall (u : K), u \in l -> \neg Edge u s g) ->
+      (forall (v : K), v \in rest \Biconditional v \in others s l) ->
+      (forall (v : K), v \in (s :: rest)%list \Biconditional v \in l) ->
       (forall (l1 : List K) (v : K) (l2 : List K),
         rest = (l1 ++ v :: l2)%list ->
-        ~ (v \in l2)
-        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)) ->
+        \neg (v \in l2)
+        \Conjunction (forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)) ->
       forall (l1 : List K) (v : K) (l2 : List K),
         (s :: rest)%list = (l1 ++ v :: l2)%list ->
-        ~ (v \in l2)
-        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g).
+        \neg (v \in l2)
+        \Conjunction (forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g).
 Proof.
   intros K E lt O g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
@@ -3087,7 +3087,7 @@ Proof.
     leibniz <- &sv in |- *.
     leibniz <- &rl in |- *.
     divide et impera.
-    + simpl (~ _) in |- *.
+    + simpl (\neg _) in |- *.
       intro c.
       modus aequans (&covered &s), &c |- o.
       match (modus aequans (arranging.exclusion &s &l &s), &o) with | _ other end.
@@ -3110,16 +3110,16 @@ Local Lemma placing
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (l : List K) (s : K) (rest : List K),
       source g l l = Some s ->
-      (forall (v : K), v \in rest <-> v \in others s l) ->
+      (forall (v : K), v \in rest \Biconditional v \in others s l) ->
       (forall (l1 : List K) (v : K) (l2 : List K),
         rest = (l1 ++ v :: l2)%list ->
-        ~ (v \in l2)
-        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)) ->
-      (forall (v : K), v \in (s :: rest)%list <-> v \in l)
-      /\ (forall (l1 : List K) (v : K) (l2 : List K),
-            (s :: rest)%list = (l1 ++ v :: l2)%list ->
-            ~ (v \in l2)
-            /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
+        \neg (v \in l2)
+        \Conjunction (forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)) ->
+      (forall (v : K), v \in (s :: rest)%list \Biconditional v \in l)
+      \Conjunction (forall (l1 : List K) (v : K) (l2 : List K),
+                      (s :: rest)%list = (l1 ++ v :: l2)%list ->
+                      \neg (v \in l2)
+                      \Conjunction (forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)).
 Proof.
   intros K E lt O g l s rest choice covered ordered.
   match (arranging.selection &g &l &l &s &choice) with | inside free end.
@@ -3139,11 +3139,11 @@ Local Lemma soundness
       {O : Ordered lt} (g : Directed K) (fuel : Nat0) (l : List K)
       (order : List K),
       arrange g fuel l = Some order ->
-      (forall (v : K), v \in order <-> v \in l)
-      /\ (forall (l1 : List K) (v : K) (l2 : List K),
-            order = (l1 ++ v :: l2)%list ->
-            ~ (v \in l2)
-            /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
+      (forall (v : K), v \in order \Biconditional v \in l)
+      \Conjunction (forall (l1 : List K) (v : K) (l2 : List K),
+                      order = (l1 ++ v :: l2)%list ->
+                      \neg (v \in l2)
+                      \Conjunction (forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)).
 Proof.
   intros K E lt O g fuel.
   match &fuel with | | p end.
@@ -3185,7 +3185,7 @@ Proof.
             lemma covered
               : forall (v : &K),
                   v \in @List.Nil &K
-                  <-> v \in others &s (&x :: &l')%list.
+                  \Biconditional v \in others &s (&x :: &l')%list.
             {
               intro v.
               leibniz &none in |- *.
@@ -3227,7 +3227,7 @@ Local Lemma cycle
       (forsome (w : K), w \in l) ->
       (forall (m : K), m \in l ->
         forsome (u : K),
-          u \in l /\ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
+          u \in l \Conjunction Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
       forsome (v : K), Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
 Proof.
   intros K E lt O g l.
@@ -3246,7 +3246,7 @@ Proof.
         : forall (m : &K), m \in &l' ->
             forsome (p : &K),
               p \in &l'
-              /\ Closure.Transitive (fun (a : &K) (b : &K) . Edge a b &g) p m.
+              \Conjunction Closure.Transitive (fun (a : &K) (b : &K) . Edge a b &g) p m.
       {
         intros m c.
         match (&all m (_ \disj &c)) with | introduction p hp end.
@@ -3277,7 +3277,7 @@ Proof.
     : forall (m : &K), m \in (&x :: &l)%list ->
         forsome (u : &K),
           u \in (&x :: &l)%list
-          /\ Closure.Transitive (fun (p : &K) (q : &K) . Edge p q &g) u m.
+          \Conjunction Closure.Transitive (fun (p : &K) (q : &K) . Edge p q &g) u m.
   {
     intros m c.
     match (arranging.entering.presence &g m (&x :: &l)%list (&none m &c))
@@ -3438,7 +3438,7 @@ Proof.
   }
   simpl Acyclic in |- *.
   intro v.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro t.
   lemma vertex : Contains &v &g.
   {
@@ -3463,7 +3463,7 @@ Proof.
     ipso (&regroup &q &v &r &v &l2).
   }
   match (&ordered &q &v (&r ++ &v :: &l2)%list &whole) with | once _ end.
-  simpl (~ _) in &once.
+  simpl (\neg _) in &once.
   ipso
     (&once
       (modus aequans (List.Law.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
@@ -3501,12 +3501,12 @@ Qed.
 Theorem failure
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K),
-      sort.topological g = None <-> ~ Acyclic g.
+      sort.topological g = None \Biconditional \neg Acyclic g.
 Proof.
   intros K E lt O g.
   divide et impera.
   - intro e.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro a.
     lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
     {
@@ -3532,7 +3532,7 @@ Module acyclicity. (* Graph.Directed.Law.acyclicity *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K),
-      Assert (test.acyclic g) <-> Acyclic g.
+      Assert (test.acyclic g) \Biconditional Acyclic g.
 Proof.
   intros K E lt O g.
   simpl test.acyclic, Option.test.some in |- *.
@@ -3593,11 +3593,11 @@ Local Lemma extension
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (r : List K) (x : K),
       Back (r ++ x :: [])%list g
-      <-> Back r g /\ Contains x g
-          /\ (match bottom r with
-              | None   => Verum
-              | Some w => Edge x w g
-              end).
+      \Biconditional Back r g \Conjunction Contains x g
+          \Conjunction (match bottom r with
+                        | None   => Verum
+                        | Some w => Edge x w g
+                        end).
 Proof.
   intros K E lt O g r x.
   match &r with | | v r' by IH end per List.induction.
@@ -3640,7 +3640,7 @@ Qed.
 Local Lemma reversal
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (l : List K),
-      Walk l g <-> Back (List.reverse l) g.
+      Walk l g \Biconditional Back (List.reverse l) g.
 Proof.
   intros K E lt O g l.
   match &l with | | x l' by IH end per List.induction.
@@ -3717,8 +3717,8 @@ Local Lemma forward
       (p : List K)
       (u : K) (v : K),
       Back p g -> List.head p = Some v -> bottom p = Some u ->
-      Walk (List.reverse p) g /\ List.head (List.reverse p) = Some u
-      /\ List.last (List.reverse p) = Some v.
+      Walk (List.reverse p) g \Conjunction List.head (List.reverse p) = Some u
+      \Conjunction List.last (List.reverse p) = Some v.
 Proof.
   intros K E lt O g p u v b hp bp.
   divide et impera.
@@ -3744,8 +3744,8 @@ Local Lemma backward
       (l : List K)
       (u : K) (v : K),
       Walk l g -> List.head l = Some u -> List.last l = Some v ->
-      Back (List.reverse l) g /\ List.head (List.reverse l) = Some v
-      /\ bottom (List.reverse l) = Some u.
+      Back (List.reverse l) g \Conjunction List.head (List.reverse l) = Some v
+      \Conjunction bottom (List.reverse l) = Some u.
 Proof.
   intros K E lt O g l u v w hl ll.
   divide et impera.
@@ -3801,7 +3801,7 @@ Qed.
 (* Graph.Directed.Law.layering.bounding.exchange *)
 Local Lemma exchange
   : forall {K : Type} (r : List K) (n : Nat0) (k : Nat0) (q : List K) (x : K),
-      Bounded r n -> ~ Bounded r k -> Bounded q k -> Bounded (x :: q)%list n.
+      Bounded r n -> \neg Bounded r k -> Bounded q k -> Bounded (x :: q)%list n.
 Proof.
   intros K r.
   match &r with | | y r' by IH end per List.induction.
@@ -3996,7 +3996,7 @@ End bounding. (* Graph.Directed.Law.layering.bounding *)
 Local Lemma membership
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} (k : K)
       (m : Map.Avl K V),
-      Map.Avl.test.member k m = true <-> forsome (v : V), Map.Avl.find k m = Some v.
+      Map.Avl.test.member k m = true \Biconditional forsome (v : V), Map.Avl.find k m = Some v.
 Proof.
   intros K E lt O V k m.
   simpl Map.Avl.test.member in |- *.
@@ -4101,8 +4101,8 @@ Local Lemma origin
       (T : Map.Avl K (List K)) (v : K) (p : List K),
       Map.Avl.find v (\pi_2 (admit g c N T)) = Some p ->
       Map.Avl.find v T = Some p
-      \/ (p \in c /\ List.head p = Some v /\ Contains v g
-          /\ Map.Avl.test.member v T = false).
+      \Disjunction (p \in c \Conjunction List.head p = Some v \Conjunction Contains v g
+                    \Conjunction Map.Avl.test.member v T = false).
 Proof.
   intros K E lt O g c.
   match &c with | | q c' by IH end per List.induction.
@@ -4110,10 +4110,10 @@ Proof.
     disj &e, _.
   - intros N T v p e.
     lemma shift
-      : (&p \in &c' /\ List.head &p = Some &v /\ Contains &v &g
-          /\ Map.Avl.test.member &v &T = false) ->
-        &p \in (&q :: &c')%list /\ List.head &p = Some &v /\ Contains &v &g
-        /\ Map.Avl.test.member &v &T = false.
+      : (&p \in &c' \Conjunction List.head &p = Some &v \Conjunction Contains &v &g
+          \Conjunction Map.Avl.test.member &v &T = false) ->
+        &p \in (&q :: &c')%list \Conjunction List.head &p = Some &v \Conjunction Contains &v &g
+        \Conjunction Map.Avl.test.member &v &T = false.
     {
       intro h.
       match &h with | inside rest end.
@@ -4198,11 +4198,11 @@ Local Lemma frontier
       (T : Map.Avl K (List K)) (q : List K),
       q \in \pi_1 (admit g c N T) ->
       q \in N
-      \/ (q \in c
-          /\ forsome (v : K),
-                List.head q = Some v /\ Contains v g
-                /\ Map.Avl.find v (\pi_2 (admit g c N T)) = Some q
-                /\ Map.Avl.test.member v T = false).
+      \Disjunction (q \in c
+                    \Conjunction forsome (v : K),
+                                    List.head q = Some v \Conjunction Contains v g
+                                    \Conjunction Map.Avl.find v (\pi_2 (admit g c N T)) = Some q
+                                    \Conjunction Map.Avl.test.member v T = false).
 Proof.
   intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
@@ -4404,8 +4404,8 @@ Local Lemma candidacy
       p \in candidates g F ->
       forsome (q : List K),
         q \in F
-        /\ forsome (y : K),
-            p = (y :: q)%list /\ forsome (x : K), List.head q = Some x /\ Edge x y g.
+        \Conjunction forsome (y : K),
+                      p = (y :: q)%list \Conjunction forsome (x : K), List.head q = Some x \Conjunction Edge x y g.
 Proof.
   intros K E lt O g F p h.
   simpl candidates in &h.
@@ -4488,8 +4488,8 @@ Local Lemma novelty
       Map.Avl.find v (\pi_2 (admit g (candidates g F) List.Nil T)) = Some p ->
       Map.Avl.test.member v T = false ->
       forsome (q : List K),
-        q \in F /\ p = (v :: q)%list
-        /\ forsome (x : K), List.head q = Some x /\ Edge x v g.
+        q \in F \Conjunction p = (v :: q)%list
+        \Conjunction forsome (x : K), List.head q = Some x \Conjunction Edge x v g.
 Proof.
   intros K E lt O g F T v p e n.
   match (layering.admitting.origin &g (candidates &g &F) List.Nil &T &v &p &e) with | old | new end.
@@ -4579,9 +4579,9 @@ Proof.
     match &h' with | pe _ end.
     leibniz &pe in |- *.
     match (&f &q &inq) with | _ bq end.
-    lemma missing : ~ Bounded &r (Nat0.Positive &j).
+    lemma missing : \neg Bounded &r (Nat0.Positive &j).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro b.
       let proof mem := &near &r &v &br &hr &botr &b.
       leibniz &nv in &mem.
@@ -4802,11 +4802,11 @@ Local Lemma loop
       Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Open g F T ->
       (forall (q : List K), q \in F -> Bounded (unreached g T) (Nat0.Positive p)) ->
-      Sound u g (layers g (Nat0.Positive p) F T) /\ Least u g (layers g (Nat0.Positive p) F T)
-      /\ Closed g (layers g (Nat0.Positive p) F T)
-      /\ (forall (v : K),
-            Map.Avl.test.member v T = true ->
-            Map.Avl.test.member v (layers g (Nat0.Positive p) F T) = true).
+      Sound u g (layers g (Nat0.Positive p) F T) \Conjunction Least u g (layers g (Nat0.Positive p) F T)
+      \Conjunction Closed g (layers g (Nat0.Positive p) F T)
+      \Conjunction (forall (v : K),
+                      Map.Avl.test.member v T = true ->
+                      Map.Avl.test.member v (layers g (Nat0.Positive p) F T) = true).
 Proof.
   intros K E lt O u g p.
   match &p with | | p' by IH end per Nat.induction.
@@ -4939,7 +4939,7 @@ Local Lemma beginning
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (p : List K),
       Map.Avl.find v (Map.Avl.insert (u \product (u :: [])%list) Map.Avl.empty) = Some p ->
-      v = u /\ p = (u :: [])%list.
+      v = u \Conjunction p = (u :: [])%list.
 Proof.
   intros K E lt O u v p e.
   match (Bool.Law.dichotomy (&v == &u)) with | t | f end.
@@ -4960,8 +4960,8 @@ Qed.
 Local Lemma result
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (g : Directed K),
-      Sound u g (reached u g) /\ Least u g (reached u g) /\ Closed g (reached u g)
-      /\ (Contains u g -> Map.Avl.test.member u (reached u g) = true).
+      Sound u g (reached u g) \Conjunction Least u g (reached u g) \Conjunction Closed g (reached u g)
+      \Conjunction (Contains u g -> Map.Avl.test.member u (reached u g) = true).
 Proof.
   intros K E lt O u g.
   simpl reached in |- *.
@@ -5144,8 +5144,8 @@ Theorem soundness
       {O : Ordered lt} (u : K) (v : K) (g : Directed K) (d : Nat0.Fast),
       Map.Avl.find v (distances u g) = Some d ->
       forsome (l : List K),
-        Walk l g /\ List.head l = Some u /\ List.last l = Some v
-        /\ \cardinality l = (++ d)%nat0_fast.
+        Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v
+        \Conjunction \cardinality l = (++ d)%nat0_fast.
 Proof.
   intros K E lt O u v g d e.
   simpl distances in &e.
@@ -5230,7 +5230,7 @@ Theorem failure
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       Map.Avl.find v (distances u g) = None
-      <-> ~ (forsome (l : List K), Walk l g /\ List.head l = Some u /\ List.last l = Some v).
+      \Biconditional \neg (forsome (l : List K), Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v).
 Proof.
   intros K E lt O u v g.
   simpl distances in |- *.
@@ -5241,7 +5241,7 @@ Proof.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - divide et impera.
     + intro e.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro h.
       match &h with | introduction l h' end.
       match &h' with | w rest'' end.
@@ -5334,12 +5334,12 @@ Local Lemma feeding
       (v : K)
       (done : List (List K)) (best : List K),
       (feeder g v done best = best
-        \/ (feeder g v done best \in done
-            /\ forsome (x : K), List.head (feeder g v done best) = Some x /\ Edge x v g))
-      /\ (forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded best n)
-      /\ (forall (q : List K) (x : K),
-            q \in done -> List.head q = Some x -> Edge x v g ->
-            forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded q n).
+        \Disjunction (feeder g v done best \in done
+                      \Conjunction forsome (x : K), List.head (feeder g v done best) = Some x \Conjunction Edge x v g))
+      \Conjunction (forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded best n)
+      \Conjunction (forall (q : List K) (x : K),
+                      q \in done -> List.head q = Some x -> Edge x v g ->
+                      forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded q n).
 Proof.
   intros K E lt O g v done.
   match &done with | | q0 done' by IH end per List.induction.
@@ -5457,11 +5457,11 @@ Qed.
 (* Graph.Directed.Law.lengthening.tallness *)
 Local Lemma tallness
   : forall {K : Type} (done : List (List K)) (best : List K),
-      (tallest done best = best \/ tallest done best \in done)
-      /\ (forall (n : Nat0), Bounded (tallest done best) n -> Bounded best n)
-      /\ (forall (q : List K),
-            q \in done ->
-            forall (n : Nat0), Bounded (tallest done best) n -> Bounded q n).
+      (tallest done best = best \Disjunction tallest done best \in done)
+      \Conjunction (forall (n : Nat0), Bounded (tallest done best) n -> Bounded best n)
+      \Conjunction (forall (q : List K),
+                      q \in done ->
+                      forall (n : Nat0), Bounded (tallest done best) n -> Bounded q n).
 Proof.
   intros K done.
   match &done with | | q0 done' by IH end per List.induction.
@@ -5553,19 +5553,19 @@ Local Lemma chaining
       Topological order g -> order = (P ++ rest)%list ->
       (forall (q : List K), q \in D -> Back q g) ->
       (forall (x : K), x \in P ->
-        forsome (q : List K), q \in D /\ List.head q = Some x) ->
+        forsome (q : List K), q \in D \Conjunction List.head q = Some x) ->
       (forall (q : List K),
         q \in D ->
         forall (r : List K),
           Back r g -> List.head r = List.head q -> forall (n : Nat0), Bounded q n -> Bounded r n) ->
       (forall (q : List K), q \in chain g rest D -> Back q g)
-      /\ (forall (x : K), x \in order ->
-            forsome (q : List K), q \in chain g rest D /\ List.head q = Some x)
-      /\ (forall (q : List K),
-            q \in chain g rest D ->
-            forall (r : List K),
-              Back r g -> List.head r = List.head q ->
-              forall (n : Nat0), Bounded q n -> Bounded r n).
+      \Conjunction (forall (x : K), x \in order ->
+                      forsome (q : List K), q \in chain g rest D \Conjunction List.head q = Some x)
+      \Conjunction (forall (q : List K),
+                      q \in chain g rest D ->
+                      forall (r : List K),
+                        Back r g -> List.head r = List.head q ->
+                        forall (n : Nat0), Bounded q n -> Bounded r n).
 Proof.
   intros K E lt O g order rest.
   match &rest with | | v rest' by IH end per List.induction.
@@ -5617,7 +5617,7 @@ Proof.
           x \in (&P ++ &v :: [])%list ->
           forsome (q : List &K),
             q \in ((&v :: feeder &g &v &D List.Nil) :: &D)%list
-            /\ List.head q = Some x.
+            \Conjunction List.head q = Some x.
     {
       intros x inx.
       modus aequans
@@ -5699,7 +5699,7 @@ Theorem soundness
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (g : Directed K) (l : List K),
       path.shortest u v g = Some l ->
-      Walk l g /\ List.head l = Some u /\ List.last l = Some v.
+      Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v.
 Proof.
   intros K E lt O u v g l e.
   simpl path.shortest in &e.
@@ -5751,10 +5751,10 @@ Theorem failure
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       path.shortest u v g = None
-      <-> ~ (forsome (l : List K), Walk l g /\ List.head l = Some u /\ List.last l = Some v).
+      \Biconditional \neg (forsome (l : List K), Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v).
 Proof.
   intros K E lt O u v g.
-  lemma same : path.shortest &u &v &g = None <-> Map.Avl.find &v (distances &u &g) = None.
+  lemma same : path.shortest &u &v &g = None \Biconditional Map.Avl.find &v (distances &u &g) = None.
   {
     simpl path.shortest, distances in |- *.
     leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.
@@ -5788,13 +5788,13 @@ Local Lemma start
       (order : List K),
       Topological order g ->
       (forall (q : List K), q \in chain g order List.Nil -> Back q g)
-      /\ (forall (x : K), x \in order ->
-            forsome (q : List K), q \in chain g order List.Nil /\ List.head q = Some x)
-      /\ (forall (q : List K),
-            q \in chain g order List.Nil ->
-            forall (r : List K),
-              Back r g -> List.head r = List.head q ->
-              forall (n : Nat0), Bounded q n -> Bounded r n).
+      \Conjunction (forall (x : K), x \in order ->
+                      forsome (q : List K), q \in chain g order List.Nil \Conjunction List.head q = Some x)
+      \Conjunction (forall (q : List K),
+                      q \in chain g order List.Nil ->
+                      forall (r : List K),
+                        Back r g -> List.head r = List.head q ->
+                        forall (n : Nat0), Bounded q n -> Bounded r n).
 Proof.
   intros K E lt O g order t.
   lemma backs : forall (q : List &K), q \in @List.Nil (List &K) -> Back q &g.
@@ -5804,7 +5804,7 @@ Proof.
   lemma entries
     : forall (x : &K),
         x \in @List.Nil &K ->
-        forsome (q : List &K), q \in @List.Nil (List &K) /\ List.head q = Some x.
+        forsome (q : List &K), q \in @List.Nil (List &K) \Conjunction List.head q = Some x.
   {
     quod est absurdum.
   }
@@ -5944,10 +5944,10 @@ Qed.
 Theorem failure
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K),
-      path.longest g = None <-> ~ Acyclic g.
+      path.longest g = None \Biconditional \neg Acyclic g.
 Proof.
   intros K E lt O g.
-  lemma same : path.longest &g = None <-> sort.topological &g = None.
+  lemma same : path.longest &g = None \Biconditional sort.topological &g = None.
   {
     simpl path.longest in |- *.
     match (sort.topological &g) with | | order end.

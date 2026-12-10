@@ -59,7 +59,7 @@ Module equality. (* Unit.Law.equality *)
 
 (* Unit.Law.equality.reflection *)
 Theorem reflection
-  : forall (u1 : Unit) (u2 : Unit), equal_to u1 u2 = true <-> u1 = u2.
+  : forall (u1 : Unit) (u2 : Unit), equal_to u1 u2 = true \Biconditional u1 = u2.
 Proof.
   intros u1 u2.
   match &u1 with | end; match &u2 with | end; simpl equal_to in |- *.

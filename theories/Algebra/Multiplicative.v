@@ -12,7 +12,7 @@ Class T {A : Type} {B : Type}
         (mul : A -> A -> A) (one : A) (mul' : B -> B -> B) (one' : B) (f : A -> B)
         : Prop :=
   { multiplicativity
-    : (forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) /\ f one = one' }.
+    : (forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) \Conjunction f one = one' }.
 
 Abbreviation Multiplicative := T.
 

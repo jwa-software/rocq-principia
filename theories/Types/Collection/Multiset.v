@@ -159,7 +159,7 @@ Definition Included
 Definition Contains
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (a : K)
       (x : Sorted K) .
-  ~ (count a x = Nat0.Fast.Zero).
+  \neg (count a x = Nat0.Fast.Zero).
 
 Module test. (* Multiset.Sorted.test *)
 
@@ -491,7 +491,7 @@ Qed.
 Theorem infimum
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
-      Included z (intersection x y) <-> (Included z x /\ Included z y).
+      Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
 Proof.
   intros K E lt O x y z.
   simpl Included in |- *.
@@ -565,7 +565,7 @@ Qed.
 Theorem characterization
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
-      Included (supremum x y) z <-> (Included x z /\ Included y z).
+      Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
 Proof.
   intros K E lt O x y z.
   simpl Included in |- *.
@@ -602,7 +602,7 @@ Local Lemma intersection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
       Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
-      /\ Included (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
+      \Conjunction Included (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
 Proof.
   intros K E lt O x y z.
   simpl Included in |- *.
@@ -698,12 +698,12 @@ Module inclusion. (* Multiset.Sorted.Law.inclusion *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K),
-      test.included x y = true <-> (forall (a : K), count a x <= count a y).
+      test.included x y = true \Biconditional (forall (a : K), count a x <= count a y).
 Proof.
   intros K E lt O x y.
   let proof r
     : test.included &x &y = true
-      <-> Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty
+      \Biconditional Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty
     := Map.Avl.Annotated.Law.coincidence.reflection Nat0.Fast.Zero (difference &x &y) empty.
   divide et impera.
   - intros i a.
@@ -777,7 +777,7 @@ Module membership. (* Multiset.Sorted.Law.membership *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (a : K)
       (x : Sorted K),
-      test.member a x = true <-> ~ (count a x = Nat0.Fast.Zero).
+      test.member a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
   intros K E lt O a x.
   ipso (Support.Law.testing.reflection Nat0.Fast.Zero (count &a &x)).
@@ -787,7 +787,7 @@ Qed.
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (a : K)
       (x : Sorted K),
-      Assert (test.member a x) <-> Contains a x.
+      Assert (test.member a x) \Biconditional Contains a x.
 Proof.
   intros K E lt O a x.
   ipso

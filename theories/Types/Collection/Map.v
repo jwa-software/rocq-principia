@@ -154,7 +154,7 @@ Qed.
 Theorem provenance
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (k : K) (v : V) (l : List (K \Product V)),
-      find k l = Some v -> forsome (k' : K), R k k' /\ ((k' \product v) \in l).
+      find k l = Some v -> forsome (k' : K), R k k' \Conjunction ((k' \product v) \in l).
 Proof.
   intros K R D V k v l.
   match &l with | | q l' by IH end per List.induction.
@@ -253,7 +253,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (j : K) (k : K) (l : List (K \Product V)),
-      ~ (R j k) -> find j (remove k l) = find j l.
+      \neg (R j k) -> find j (remove k l) = find j l.
 Proof.
   intros K R D V j k l jk.
   simpl remove in |- *.
@@ -843,7 +843,7 @@ Theorem retrieval
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (k : K) (v : V) (m : T K V),
       find k m = Some v
-      <-> (forsome (k' : K), R k k' /\ ((k' \product v) \in convert.into.list m)).
+      \Biconditional (forsome (k' : K), R k k' \Conjunction ((k' \product v) \in convert.into.list m)).
 Proof.
   intros K R D V k v m.
   leibniz (search &k &m) in |- *.
@@ -901,7 +901,7 @@ Module membership. (* Map.Law.membership *)
 Theorem specification
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (k : K) (m : T K V),
-      test.member k m = true <-> (forsome (v : V), find k m = Some v).
+      test.member k m = true \Biconditional (forsome (v : V), find k m = Some v).
 Proof.
   intros K R D V k m.
   simpl test.member in |- *.
@@ -964,7 +964,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (R j k) -> find j (insert (k \product v) m) = find j m.
+      \neg (R j k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K R D V j k v m jk.
   leibniz (conversion1.search &j (insert (&k \product &v) &m)) in |- *.
@@ -980,7 +980,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (j : K) (k : K) (v : V) (m : T K V),
-      test.member j (insert (k \product v) m) = true <-> R j k \/ test.member j m = true.
+      test.member j (insert (k \product v) m) = true \Biconditional R j k \Disjunction test.member j m = true.
 Proof.
   intros K R D V j k v m.
   match (&j == &k) with | | end |- c.
@@ -1010,7 +1010,7 @@ Qed.
 Theorem commutation
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (j : K) (k : K) (v : V) (w : V) (m : T K V),
-      ~ (R j k)
+      \neg (R j k)
       -> Equivalent
           (insert (j \product v) (insert (k \product w) m))
           (insert (k \product w) (insert (j \product v) m)).
@@ -1020,7 +1020,7 @@ Proof.
   intro i.
   match (&i == &j) with | | end |- c.
   - modus aequans (Setoid.Decidable.reflection &i &j), &c |- ij.
-    lemma ik : ~ (&R &i &k).
+    lemma ik : \neg (&R &i &k).
     {
       intro r.
       ex (&jk (@Transitive.transitivity &K &R _ &j &i &k
@@ -1091,7 +1091,7 @@ Module iteration. (* Map.Law.insertion.iteration *)
 Theorem absence
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (k : K) (m0 : T K V) (l : List (K \Product V)),
-      (forall (k' : K) (v : V), ((k' \product v) \in l)%list -> ~ (R k k')) ->
+      (forall (k' : K) (v : V), ((k' \product v) \in l)%list -> \neg (R k k')) ->
       find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
       = find k m0.
 Proof.
@@ -1102,12 +1102,12 @@ Proof.
     quod idem est.
   - intros m0 h.
     match &q with | introduction j w end.
-    lemma ne : ~ (&R &k &j).
+    lemma ne : \neg (&R &k &j).
     {
       ipso (&h &j &w ((Identity.reflexivity _) \disj _)).
     }
     lemma h'
-      : forall (k' : &K) (v : &V), ((k' \product v) \in &l')%list -> ~ (&R &k k').
+      : forall (k' : &K) (v : &V), ((k' \product v) \in &l')%list -> \neg (&R &k k').
     {
       intros k' v c.
       ipso (&h k' v (_ \disj &c)).
@@ -1145,7 +1145,7 @@ Proof.
     match &c with | e | c' end.
     + leibniz <- &e in &n |- *.
       lemma none
-        : forall (k'' : &K) (u : &V), ((k'' \product u) \in &l')%list -> ~ (&R &k k'').
+        : forall (k'' : &K) (u : &V), ((k'' \product u) \in &l')%list -> \neg (&R &k k'').
       {
         intros k'' u cu rk.
         let proof kk := @Transitive.transitivity &K &R _ &k' &k &k''
@@ -1225,7 +1225,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (j : K) (k : K) (v : V) (m : T K V),
-      ~ (R j k) -> find j (extend (k \product v) m) = find j m.
+      \neg (R j k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K R D V j k v m jk.
   leibniz (extended &k &v &m) in |- *.
@@ -1295,7 +1295,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (j : K) (k : K) (m : T K V),
-      ~ (R j k) -> find j (remove k m) = find j m.
+      \neg (R j k) -> find j (remove k m) = find j m.
 Proof.
   intros K R D V j k m jk.
   leibniz (conversion1.search &j (remove &k &m)) in |- *.
@@ -1308,7 +1308,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true <-> test.member j m = true /\ ~ (R j k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (R j k).
 Proof.
   intros K R D V j k m.
   match (&j == &k) with | | end |- c.
@@ -1378,7 +1378,7 @@ Local Lemma unrelated
       (k : K) (l : List (K \Product V)),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = None
-      -> forall (q : K \Product V), (q \in l)%list -> ~ (R k (\pi_1 q)).
+      -> forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)).
 Proof.
   intros K R D V k l d n q c r.
   let proof f := Law1.list.search.membership &q &l &d &c.
@@ -1411,7 +1411,7 @@ Qed.
 Local Lemma untraversed
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (g : K \Product V -> V) (k : K) (m0 : T K V) (l : List (K \Product V)),
-      (forall (q : K \Product V), (q \in l)%list -> ~ (R k (\pi_1 q)))
+      (forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)))
       -> find k
           (List.fold.left
             (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l)
@@ -1421,7 +1421,7 @@ Proof.
   lemma none
     : forall (k' : &K) (v : &V),
         ((k' \product v) \in \map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l)%list
-        -> ~ (&R &k k').
+        -> \neg (&R &k k').
   {
     intros k' v c.
     modus aequans (List.Law.mapping.membership.specification _ _ _), &c |- w.
@@ -1514,7 +1514,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      test.member k (union f m1 m2) = true <-> test.member k m1 = true \/ test.member k m2 = true.
+      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K R D V f k m1 m2.
   simpl test.member in |- *.
@@ -1644,7 +1644,7 @@ Proof.
                     | Some _ => true
                     end)
                   (convert.into.list &m1))%list
-          -> ~ (&R &k (\pi_1 q)).
+          -> \neg (&R &k (\pi_1 q)).
     {
       intros q c.
       modus aequans (List.Law.filtering.specification _ _ _), &c |- parts.
@@ -1675,7 +1675,7 @@ Proof.
                       | Some _ => true
                       end)
                     (convert.into.list &m1))%list
-            -> ~ (&R &k (\pi_1 q)).
+            -> \neg (&R &k (\pi_1 q)).
       {
         intros q cq rq.
         modus aequans (List.Law.filtering.specification _ _ _), &cq |- parts'.
@@ -1744,7 +1744,7 @@ Theorem membership
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       test.member k (intersection f m1 m2) = true
-      <-> test.member k m1 = true /\ test.member k m2 = true.
+      \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
 Proof.
   intros K R D V f k m1 m2.
   simpl test.member in |- *.
@@ -1832,7 +1832,7 @@ Qed.
 Theorem annihilativity
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (f : V -> V -> V) (m : T K V),
-      Equivalent (intersection f empty m) empty /\ Equivalent (intersection f m empty) empty.
+      Equivalent (intersection f empty m) empty \Conjunction Equivalent (intersection f m empty) empty.
 Proof.
   intros K R D V f m.
   lemma left : Equivalent (intersection &f empty &m) empty.
@@ -1878,7 +1878,7 @@ Theorem retrieval
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (p : K -> V -> Bool) (k : K) (v : V) (m : T K V),
       (forall (k1 : K) (k2 : K) (w : V), R k1 k2 -> p k1 w = p k2 w)
-      -> (find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true).
+      -> (find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true).
 Proof.
   intros K R D V p k v m h.
   divide et impera.
@@ -2026,7 +2026,7 @@ Module list. (* Map.Law.keys.list *)
 Theorem membership
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (k : K) (m : T K V),
-      test.member k m = true <-> (forsome (k' : K), R k k' /\ (k' \in keys.list m)%list).
+      test.member k m = true \Biconditional (forsome (k' : K), R k k' \Conjunction (k' \in keys.list m)%list).
 Proof.
   intros K R D V k m.
   let proof s := membership.specification &k &m.
@@ -2081,7 +2081,7 @@ Proof.
   let proof a := List.Law.quantification.any.reflection (fun (x : &K) . &k == x) (keys.list &m).
   let proof b
     := List.Law.quantification.any.specification (fun (x : &K) . (&k == x) = true) (keys.list &m).
-  lemma x : Menge.test.member &k (keys.menge &m) = true <-> test.member &k &m = true.
+  lemma x : Menge.test.member &k (keys.menge &m) = true \Biconditional test.member &k &m = true.
   {
     divide et impera.
     - intro t.
@@ -2090,7 +2090,7 @@ Proof.
         ex &e quodlibet.
       + match (modus aequans &b, (modus aequans &a, &y)) with | introduction k' parts end.
         match &parts with | c r end.
-        lemma w : forsome (z : &K), &R &k z /\ (z \in keys.list &m).
+        lemma w : forsome (z : &K), &R &k z \Conjunction (z \in keys.list &m).
         {
           exists &k'.
           ipso ((modus aequans (Setoid.Decidable.reflection &k &k'), &r) \conj &c).
@@ -2099,7 +2099,7 @@ Proof.
     - intro t.
       match (modus aequans &s, &t) with | introduction k' parts end.
       match &parts with | r c end.
-      lemma w : forsome (z : &K), (z \in keys.list &m) /\ (&k == z) = true.
+      lemma w : forsome (z : &K), (z \in keys.list &m) \Conjunction (&k == z) = true.
       {
         exists &k'.
         ipso (&c \conj (modus aequans (Setoid.Decidable.reflection &k &k'), &r)).
@@ -2223,7 +2223,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       (l : List (K \Product V)) (p : K \Product V) (j : K),
-      ~ (R j (\pi_1 p)) ->
+      \neg (R j (\pi_1 p)) ->
       find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
   intros K R D V l p j ne.
@@ -2325,7 +2325,7 @@ Qed.
 Theorem reflection
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V),
-      test.included m1 m2 = true <-> Included m1 m2.
+      test.included m1 m2 = true \Biconditional Included m1 m2.
 Proof.
   intros K R D V DV m1 m2.
   simpl test.included, Included in |- *.
@@ -2335,7 +2335,7 @@ Proof.
          | None   => false
          | Some w => (\pi_2 p) == w
          end) = true
-        <-> find (\pi_1 p) &m2 = Some (\pi_2 p).
+        \Biconditional find (\pi_1 p) &m2 = Some (\pi_2 p).
   {
     intro p.
     match (find (\pi_1 &p) &m2) with | | w end.
@@ -2398,7 +2398,7 @@ Module equality. (* Map.Law.equality *)
 Theorem reflection
   : forall {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V),
-      equal_to m1 m2 = true <-> Equivalent m1 m2.
+      equal_to m1 m2 = true \Biconditional Equivalent m1 m2.
 Proof.
   intros K R D V DV m1 m2.
   simpl equal_to in |- *.

@@ -42,7 +42,7 @@ Module Law. (* Assert.Law *)
 (* Assert.Law.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Assert (b1 \and b2) <-> Assert b1 /\ Assert b2.
+      Assert (b1 \and b2) \Biconditional Assert b1 \Conjunction Assert b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
@@ -62,7 +62,7 @@ Qed.
 (* Assert.Law.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Assert (b1 \or b2) <-> Assert b1 \/ Assert b2.
+      Assert (b1 \or b2) \Biconditional Assert b1 \Disjunction Assert b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
@@ -79,7 +79,7 @@ Qed.
 (* Assert.Law.sejunction *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool),
-      Assert (b1 \xor b2) <-> Assert b1 _\/_ Assert b2.
+      Assert (b1 \xor b2) \Biconditional Assert b1 \Sejunction Assert b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
@@ -95,10 +95,10 @@ Qed.
 
 (* Assert.Law.negation *)
 Theorem negation
-  : forall (b : Bool), Assert (\not b) <-> ~ Assert b.
+  : forall (b : Bool), Assert (\not b) \Biconditional \neg Assert b.
 Proof.
   intros b.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   match b with | | end; simpl in |- *; divide et impera; intro h.
   - ex h quodlibet.
   - ipso (modus ponens h, I).
@@ -108,7 +108,7 @@ Proof.
 Qed.
 
 (* Assert.Law.specification *)
-Theorem specification : forall (b : Bool), Assert b <-> b = true.
+Theorem specification : forall (b : Bool), Assert b \Biconditional b = true.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; divide et impera; intro h.

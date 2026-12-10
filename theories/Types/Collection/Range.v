@@ -251,7 +251,7 @@ Definition Contains :=
     (x : A) (r : Range step steps) .
     forsome (j : Nat0.Fast),
       (j * Nat0.Fast.Positive (stride r) < steps (inferior r) (superior r))%nat0_fast
-      /\ x = advance step (j * Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
+      \Conjunction x = advance step (j * Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
 
 Module test. (* Range.test *)
 
@@ -291,9 +291,9 @@ Module iterator. (* Range.Law.conversion.iterator *)
 Theorem membership
   : forall {A : Type} (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
       List.Contains x (List.convert.from.iterator (I := iterator step) ((c \product k) \product d))
-      <-> forsome (j : Nat0.Fast),
+      \Biconditional forsome (j : Nat0.Fast),
             (j * Nat0.Fast.Positive d < k)%nat0_fast
-            /\ x = advance step (j * Nat0.Fast.Positive d)%nat0_fast c.
+            \Conjunction x = advance step (j * Nat0.Fast.Positive d)%nat0_fast c.
 Proof.
   intros A step x bound.
   lemma composition
@@ -340,10 +340,10 @@ Proof.
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)).
     ipso facto.
   }
-  lemma nothing : forall (a : Nat0), ~ (a < 0)%n0.
+  lemma nothing : forall (a : Nat0), \neg (a < 0)%n0.
   {
     intro a.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro h.
     simpl Nat0.LessThan in &h.
     match &h with | t e end.
@@ -417,7 +417,7 @@ Proof.
   lemma shift
     : forall (a : Nat0.Fast) (p : Nat.Fast) (d : Nat.Fast),
         (a + Nat0.Fast.Positive d < Nat0.Fast.Positive p)%nat0_fast
-        <-> (a < Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast.
+        \Biconditional (a < Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast.
   {
     intros a p d.
     divide et impera.
@@ -478,9 +478,9 @@ Proof.
           forall (c : &A) (d : Nat.Fast),
             List.Contains &x
               (List.convert.from.iterator (I := iterator &step) ((c \product k) \product d))
-            <-> forsome (j : Nat0.Fast),
+            \Biconditional forsome (j : Nat0.Fast),
                   (j * Nat0.Fast.Positive d < k)%nat0_fast
-                  /\ &x = advance &step (j * Nat0.Fast.Positive d)%nat0_fast c).
+                  \Conjunction &x = advance &step (j * Nat0.Fast.Positive d)%nat0_fast c).
   {
     intros k recurse c d.
     match &k with | | p end.
@@ -536,8 +536,8 @@ Proof.
                 (j * Nat0.Fast.Positive d
                   < Nat0.Fast.sub.saturating
                       (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast
-                /\ x = advance step (j * Nat0.Fast.Positive d)%nat0_fast
-                        (advance step (Nat0.Fast.Positive d) c).
+                \Conjunction x = advance step (j * Nat0.Fast.Positive d)%nat0_fast
+                                  (advance step (Nat0.Fast.Positive d) c).
           {
             exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
             leibniz <- (&predecessor &q) in &below, &e.
@@ -567,7 +567,7 @@ Module list. (* Range.Law.conversion.list *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       (x : A) (r : Range step steps),
-      List.Contains x (convert.into.list r) <-> Contains x r.
+      List.Contains x (convert.into.list r) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
@@ -585,13 +585,13 @@ Module membership. (* Range.Law.membership *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       (x : A) (r : Range step steps),
-      Assert (test.member x r) <-> Contains x r.
+      Assert (test.member x r) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
         Assert (List.fold.right (fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
-        <-> List.Contains &x l.
+        \Biconditional List.Contains &x l.
   {
     intro l.
     match &l with | | y l' by IH end per List.induction.
@@ -600,7 +600,7 @@ Proof.
       + quod est absurdum.
       + intro h.
         ex &h quodlibet.
-    - lemma head : Assert (&x == &y) <-> &x = &y.
+    - lemma head : Assert (&x == &y) \Biconditional &x = &y.
       {
         let proof facto
           := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
@@ -729,7 +729,7 @@ Definition Contains :=
     (x : A) (r : Inclusive step steps) .
     forsome (j : Nat0.Fast),
       (j * Nat0.Fast.Positive (stride r) <= steps (inferior r) (superior r))%nat0_fast
-      /\ x = Range.advance step (j * Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
+      \Conjunction x = Range.advance step (j * Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
 
 Module test. (* Range.Inclusive.test *)
 
@@ -769,7 +769,7 @@ Module list. (* Range.Inclusive.Law.conversion.list *)
 Theorem membership
   : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      List.Contains x (convert.into.list r) <-> Contains x r.
+      List.Contains x (convert.into.list r) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
@@ -777,7 +777,7 @@ Proof.
   lemma discrete
     : forall (j : Nat0.Fast),
         (j * Nat0.Fast.Positive &d < &steps &a &b + 1)%nat0_fast
-        <-> (j * Nat0.Fast.Positive &d <= &steps &a &b)%nat0_fast.
+        \Biconditional (j * Nat0.Fast.Positive &d <= &steps &a &b)%nat0_fast.
   {
     intro j.
     divide et impera.
@@ -802,7 +802,7 @@ Proof.
     lemma witness
       : forsome (i : Nat0.Fast),
           (i * Nat0.Fast.Positive d < steps a b + 1)%nat0_fast
-          /\ x = Range.advance step (i * Nat0.Fast.Positive d)%nat0_fast a.
+          \Conjunction x = Range.advance step (i * Nat0.Fast.Positive d)%nat0_fast a.
     {
       exists &j.
       ipso ((modus aequans (&discrete &j), &below) \conj &e).
@@ -820,13 +820,13 @@ Module membership. (* Range.Inclusive.Law.membership *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      Assert (test.member x r) <-> Contains x r.
+      Assert (test.member x r) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
         Assert (List.fold.right (fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
-        <-> List.Contains &x l.
+        \Biconditional List.Contains &x l.
   {
     intro l.
     match &l with | | y l' by IH end per List.induction.
@@ -835,7 +835,7 @@ Proof.
       + quod est absurdum.
       + intro h.
         ex &h quodlibet.
-    - lemma head : Assert (&x == &y) <-> &x = &y.
+    - lemma head : Assert (&x == &y) \Biconditional &x = &y.
       {
         let proof facto
           := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).

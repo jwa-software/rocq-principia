@@ -225,33 +225,33 @@ Definition Holds := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O :
       Interval.finish i = Interval.start j
   | Allen.overlaps      =>
       ((Interval.start i) <=> (Interval.start j)) = Comparison.Less
-      /\ ((Interval.start j) <=> (Interval.finish i)) = Comparison.Less
-      /\ ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
+      \Conjunction ((Interval.start j) <=> (Interval.finish i)) = Comparison.Less
+      \Conjunction ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
   | Allen.starts        =>
       Interval.start i = Interval.start j
-      /\ ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
+      \Conjunction ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
   | Allen.during        =>
       ((Interval.start j) <=> (Interval.start i)) = Comparison.Less
-      /\ ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
+      \Conjunction ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
   | Allen.finishes      =>
       ((Interval.start j) <=> (Interval.start i)) = Comparison.Less
-      /\ Interval.finish i = Interval.finish j
+      \Conjunction Interval.finish i = Interval.finish j
   | Allen.equals        =>
       Interval.start i = Interval.start j
-      /\ Interval.finish i = Interval.finish j
+      \Conjunction Interval.finish i = Interval.finish j
   | Allen.finished_by   =>
       ((Interval.start i) <=> (Interval.start j)) = Comparison.Less
-      /\ Interval.finish i = Interval.finish j
+      \Conjunction Interval.finish i = Interval.finish j
   | Allen.contains      =>
       ((Interval.start i) <=> (Interval.start j)) = Comparison.Less
-      /\ ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
+      \Conjunction ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
   | Allen.started_by    =>
       Interval.start i = Interval.start j
-      /\ ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
+      \Conjunction ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
   | Allen.overlapped_by =>
       ((Interval.start j) <=> (Interval.start i)) = Comparison.Less
-      /\ ((Interval.start i) <=> (Interval.finish j)) = Comparison.Less
-      /\ ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
+      \Conjunction ((Interval.start i) <=> (Interval.finish j)) = Comparison.Less
+      \Conjunction ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
   | Allen.met_by        =>
       Interval.finish j = Interval.start i
   | Allen.after         =>
@@ -279,7 +279,7 @@ Qed.
 Module equality. (* Interval.Allen.Law.equality *)
 
 (* Interval.Allen.Law.equality.reflection *)
-Theorem reflection : forall (r : Allen) (s : Allen), equal_to r s = true <-> r = s.
+Theorem reflection : forall (r : Allen) (s : Allen), equal_to r s = true \Biconditional r = s.
 Proof.
   intros r s.
   match &r with
@@ -303,7 +303,7 @@ Module order. (* Interval.Allen.Law.order *)
 Module strict. (* Interval.Allen.Law.order.strict *)
 
 (* Interval.Allen.Law.order.strict.reflection *)
-Theorem reflection : forall (r : Allen) (s : Allen), less_than r s = true <-> LessThan r s.
+Theorem reflection : forall (r : Allen) (s : Allen), less_than r s = true \Biconditional LessThan r s.
 Proof.
   intros r s.
   simpl less_than, LessThan in |- *.
@@ -311,7 +311,7 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (r : Allen), ~ (LessThan r r).
+Theorem irreflexivity : forall (r : Allen), \neg (LessThan r r).
 Proof.
   intros r.
   simpl LessThan in |- *.
@@ -329,7 +329,7 @@ Qed.
 
 (* Interval.Allen.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (r : Allen) (s : Allen), LessThan r s \/ r = s \/ LessThan s r.
+  : forall (r : Allen) (s : Allen), LessThan r s \Disjunction r = s \Disjunction LessThan s r.
 Proof.
   intros r s.
   simpl LessThan in |- *.
@@ -989,7 +989,7 @@ Module relation. (* Interval.Allen.Law.relation *)
 Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (r : Allen) (i : Interval A) (j : Interval A),
-        Proper i -> Proper j -> (Holds r i j <-> relate i j = r).
+        Proper i -> Proper j -> (Holds r i j \Biconditional relate i j = r).
 Proof.
   intros A E lt O r i j pi pj.
   simpl Proper in &pi, &pj.
@@ -1295,7 +1295,7 @@ Proof.
   - intros n h.
     let proof h'
       : &n = 0%n0
-        \/ List.Contains &n (\map (fun (m : Nat0) . (++ m)%n0) (composition.ranks &l'))
+        \Disjunction List.Contains &n (\map (fun (m : Nat0) . (++ m)%n0) (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
     + ipso (&e \disj _).
@@ -1506,7 +1506,7 @@ Qed.
 (* Interval.Allen.Law.composition.any_specification *)
 Local Lemma any_specification
   : forall {B : Type} (p : B -> Bool) (l : List B),
-      composition.any p l = true -> forsome (x : B), List.Contains x l /\ p x = true.
+      composition.any p l = true -> forsome (x : B), List.Contains x l \Conjunction p x = true.
 Proof.
   intros B p l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
@@ -1528,8 +1528,8 @@ Local Lemma spans_inversion
   : forall (l : List Nat0) (i : Interval Nat0),
       List.Contains i (composition.spans l)
       -> forsome (m : Nat0) (n : Nat0),
-          List.Contains m l /\ List.Contains n l /\ (m <=> n) = Comparison.Less
-          /\ i = composition.span m n.
+          List.Contains m l \Conjunction List.Contains n l \Conjunction (m <=> n) = Comparison.Less
+          \Conjunction i = composition.span m n.
 Proof.
   intros l i h.
   simpl composition.spans in &h.
@@ -1628,7 +1628,7 @@ Local Lemma realization
       -> forall (r : Allen) (s : Allen) (t : Allen),
           t \in compose r s
           -> forsome (i : Interval A) (j : Interval A) (k : Interval A),
-              P i /\ P j /\ P k /\ relate i j = r /\ relate j k = s /\ relate i k = t.
+              P i \Conjunction P j \Conjunction P k \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E lt O f P e p r s t h.
   simpl (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in &h.
@@ -1792,8 +1792,8 @@ Theorem completeness
         -> forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> forsome (i : Interval A) (j : Interval A) (k : Interval A),
-                Proper i /\ Proper j /\ Proper k
-                /\ relate i j = r /\ relate j k = s /\ relate i k = t.
+                Proper i \Conjunction Proper j \Conjunction Proper k
+                \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E lt O q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
   let f := composition.position &q0 &q1 &q2 &q3 &q4 &q5.
@@ -1812,9 +1812,9 @@ Theorem bounded
         -> forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> forsome (i : Interval A) (j : Interval A) (k : Interval A),
-                (Proper i /\ Interval.Bounded i) /\ (Proper j /\ Interval.Bounded j)
-                /\ (Proper k /\ Interval.Bounded k)
-                /\ relate i j = r /\ relate j k = s /\ relate i k = t.
+                (Proper i \Conjunction Interval.Bounded i) \Conjunction (Proper j \Conjunction Interval.Bounded j)
+                \Conjunction (Proper k \Conjunction Interval.Bounded k)
+                \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E lt O a0 a1 a2 a3 a4 a5 l01 l12 l23 l34 l45.
   let f := composition.position (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3)
@@ -1844,7 +1844,7 @@ Proof.
         List.Contains m composition.places -> List.Contains n composition.places
         -> (m <=> n) = Comparison.Less
         -> Proper (composition.lift &f m n)
-          /\ Interval.Bounded (composition.lift &f m n).
+          \Conjunction Interval.Bounded (composition.lift &f m n).
   {
     intros m n hm hn c.
     match (finite &m &hm) with | x ex end.
@@ -1855,7 +1855,7 @@ Proof.
   }
   let proof facto
     := realization &f
-      (fun (i : Interval &A) . Proper i /\ Interval.Bounded i) &e &boundedness.
+      (fun (i : Interval &A) . Proper i \Conjunction Interval.Bounded i) &e &boundedness.
   ipso facto.
 Qed.
 
@@ -1870,8 +1870,8 @@ Theorem unbounded
         -> forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> forsome (i : Interval A) (j : Interval A) (k : Interval A),
-                Proper i /\ Proper j /\ Proper k
-                /\ relate i j = r /\ relate j k = s /\ relate i k = t.
+                Proper i \Conjunction Proper j \Conjunction Proper k
+                \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E lt O a0 a1 a2 a3 l01 l12 l23.
   let proof facto

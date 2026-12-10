@@ -17,7 +17,7 @@ Module Abjunction. (* Abjunction *)
  *)
 (* Abjunction.T *)
 Inductive T (A : Prop) (B : Prop) : Prop :=
-  | introduction : A -> ~ B -> T A B.
+  | introduction : A -> \neg B -> T A B.
 
 Arguments Abjunction.introduction {A} {B} a nb.
 
@@ -30,7 +30,7 @@ Notation "A -/> B" := (Abjunction A B)
 Notation "A \Abjunction B" := (Abjunction A B) (only parsing)
   : principia_type_scope.
 
-(* [a \abj nb] : [A -/> B], from [a : A] and [nb : ~ B]. *)
+(* [a \abj nb] : [A \Abjunction B], from [a : A] and [nb : \neg B]. *)
 Notation "a \abj nb" := (Abjunction.introduction a nb)
   : principia_type_scope.
 
@@ -43,12 +43,12 @@ Module exclusion. (* Abjunction.Law.exclusion *)
  *)
 (* Abjunction.Law.exclusion.conditional *)
 Theorem conditional
-  : forall {A : Prop} {B : Prop}, A -/> B -> ~ (A -> B).
+  : forall {A : Prop} {B : Prop}, A \Abjunction B -> \neg (A -> B).
 Proof.
   intros A B.
   intro h.
   match h with | a nb end.
-  simpl (~ _) in nb |- *.
+  simpl (\neg _) in nb |- *.
   intro ab.
   let proof b := ab a.
   let proof facto := nb b.
@@ -61,16 +61,16 @@ Module negation. (* Abjunction.Law.negation *)
 
 (* Abjunction.Law.negation.specification *)
 Theorem specification
-  : forall (A : Prop) (B : Prop), ~ (A -/> B) <-> (A -> ~ ~ B).
+  : forall (A : Prop) (B : Prop), \neg (A \Abjunction B) \Biconditional (A -> \neg \neg B).
 Proof.
   intros A B.
   divide et impera.
   - intro h.
-    simpl (~ _) in h |- *.
+    simpl (\neg _) in h |- *.
     intro a.
     intro nb.
     ipso (h (a \abj nb)).
-  - simpl (~ _) in |- *.
+  - simpl (\neg _) in |- *.
     intro f.
     intro h.
     match h with | a nb end.
@@ -82,7 +82,7 @@ End negation. (* Abjunction.Law.negation *)
 (* Abjunction.Law.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
-      (A1 <-> A2) -> (B1 <-> B2) -> (A1 -/> B1 <-> A2 -/> B2).
+      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Abjunction B1 \Biconditional A2 \Abjunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro ea.
@@ -93,7 +93,7 @@ Proof.
   - match h with | a1 nb1 end.
     divide et impera.
     + ipso (a12 a1).
-    + simpl (~ _) in nb1 |- *.
+    + simpl (\neg _) in nb1 |- *.
       intro b2.
       let proof b1 := b21 b2.
       let proof facto := nb1 b1.
@@ -101,7 +101,7 @@ Proof.
   - match h with | a2 nb2 end.
     divide et impera.
     + ipso (a21 a2).
-    + simpl (~ _) in nb2 |- *.
+    + simpl (\neg _) in nb2 |- *.
       intro b1.
       let proof b2 := b12 b1.
       let proof facto := nb2 b2.
@@ -132,14 +132,14 @@ Module exclusion. (* Conditional.Law.exclusion *)
 
 (* Conditional.Law.exclusion.abjunction *)
 Theorem abjunction
-  : forall {A : Prop} {B : Prop}, (A -> B) -> ~ (A -/> B).
+  : forall {A : Prop} {B : Prop}, (A -> B) -> \neg (A \Abjunction B).
 Proof.
   intros A B.
   intro ab.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   match h with | a nb end.
-  simpl (~ _) in nb.
+  simpl (\neg _) in nb.
   let proof b := ab a.
   let proof facto := nb b.
   ipso facto.

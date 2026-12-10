@@ -147,7 +147,7 @@ Proof.
   lemma unary
     : forall (n : Nat0) (k : Nat),
         (n < Nat0.Positive k + Nat0.Positive k)%n0 ->
-        ~ (n < Nat0.Positive k)%n0 ->
+        \neg (n < Nat0.Positive k)%n0 ->
         (n = Nat0.Positive k + (n %. k))%n0.
   {
     intros n k below above.
@@ -176,7 +176,7 @@ Proof.
     ipso &split.
   }
   lemma wrapped
-    : ~ (s < Nat0.Fast.Positive d)%nat0_fast -> (s = Nat0.Fast.Positive d + s %. d)%nat0_fast.
+    : \neg (s < Nat0.Fast.Positive d)%nat0_fast -> (s = Nat0.Fast.Positive d + s %. d)%nat0_fast.
   {
     intro above.
     mutatis mutandis in &h, &above |- *.
@@ -188,17 +188,17 @@ Proof.
   - let proof less := modus aequans &strict, (refl Comparison.Less).
     leibniz (remainder.identity &s &d &less) in |- *.
     quod idem est.
-  - lemma above : ~ (s < Nat0.Fast.Positive d)%nat0_fast.
+  - lemma above : \neg (s < Nat0.Fast.Positive d)%nat0_fast.
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
     }
     ipso (&wrapped &above).
-  - lemma above : ~ (s < Nat0.Fast.Positive d)%nat0_fast.
+  - lemma above : \neg (s < Nat0.Fast.Positive d)%nat0_fast.
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -268,7 +268,7 @@ Proof.
     : forall (a : Nat0) (b : Nat0) (k : Nat),
         (a < Nat0.Positive k)%n0 ->
         (b <= Nat0.Positive k)%n0 ->
-        ~ (a < b)%n0 ->
+        \neg (a < b)%n0 ->
         (a = b + (Nat0.sub.saturating (a + Nat0.Positive k) b %. k))%n0.
   {
     intros a b k low le above.
@@ -310,7 +310,7 @@ Proof.
     ipso &near.
   }
   lemma returned
-    : ~ (x < t)%nat0_fast ->
+    : \neg (x < t)%nat0_fast ->
       (x + Bit.convert.into.nat0.fast 0%bit * Nat0.Fast.Positive d
         = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
   {
@@ -342,17 +342,17 @@ Proof.
       ipso (&lent _ _ _ &bound &less).
     }
     ipso facto.
-  - lemma above : ~ (x < t)%nat0_fast.
+  - lemma above : \neg (x < t)%nat0_fast.
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
     }
     ipso (&returned &above).
-  - lemma above : ~ (x < t)%nat0_fast.
+  - lemma above : \neg (x < t)%nat0_fast.
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -369,15 +369,15 @@ Module predecessor. (* Modular.Law.predecessor *)
 Theorem specification
   : forall (d : Nat.Fast),
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
-      /\ Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast.
+      \Conjunction Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
   lemma unary
     : forall (k : Nat),
         (Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One) < Nat0.Positive k
-        /\ Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
-            + Nat0.Positive Nat.One
-            = Nat0.Positive k)%n0.
+        \Conjunction Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
+                      + Nat0.Positive Nat.One
+                      = Nat0.Positive k)%n0.
   {
     intro k.
     let proof least
@@ -476,7 +476,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.addition.identity *)
-Theorem identity : forall (x : W.T), (W.Zero + x = x) /\ (x + W.Zero = x).
+Theorem identity : forall (x : W.T), (W.Zero + x = x) \Conjunction (x + W.Zero = x).
 Proof.
   intros x.
   lemma left : W.Zero + &x = &x.
@@ -501,7 +501,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.addition.inverse *)
-Theorem inverse : forall (x : W.T), (- x + x = W.Zero) /\ (x + - x = W.Zero).
+Theorem inverse : forall (x : W.T), (- x + x = W.Zero) \Conjunction (x + - x = W.Zero).
 Proof.
   intros x.
   lemma left : - &x + &x = W.Zero.
@@ -641,7 +641,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.multiplication.identity *)
-Theorem identity : forall (x : W.T), (W.One * x = x) /\ (x * W.One = x).
+Theorem identity : forall (x : W.T), (W.One * x = x) \Conjunction (x * W.One = x).
 Proof.
   intros x.
   lemma left : W.One * &x = &x.
@@ -666,7 +666,7 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.multiplication.annihilativity *)
-Theorem annihilativity : forall (x : W.T), (W.Zero * x = W.Zero) /\ (x * W.Zero = W.Zero).
+Theorem annihilativity : forall (x : W.T), (W.Zero * x = W.Zero) \Conjunction (x * W.Zero = W.Zero).
 Proof.
   intros x.
   lemma right : &x * W.Zero = W.Zero.
@@ -807,7 +807,7 @@ Module over. (* Modular.Law.arithmetic.multiplication.distributivity.over *)
 (* Modular.Law.arithmetic.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T),
-      (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
+      (x * (y + z) = (x * y) + (x * z)) \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
   divide et impera.

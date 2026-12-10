@@ -626,7 +626,7 @@ Module membership. (* Queue.DE.Law.membership *)
 (* Queue.DE.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (d : DE A),
-      Assert (test.member a d) <-> Contains a d.
+      Assert (test.member a d) \Biconditional Contains a d.
 Proof.
   intros A C a d.
   simpl test.member, Contains in |- *.
@@ -824,7 +824,7 @@ Module membership. (* Queue.Law.membership *)
 (* Queue.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (q : Queue A),
-      Assert (test.member a q) <-> Contains a q.
+      Assert (test.member a q) \Biconditional Contains a q.
 Proof.
   intros A C a q.
   simpl test.member, Contains in |- *.

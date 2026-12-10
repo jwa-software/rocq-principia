@@ -26,7 +26,7 @@ Notation "A /\ B" := (Conjunction A B)
 Notation "A \Conjunction B" := (Conjunction A B) (only parsing)
   : principia_type_scope.
 
-(* [a \conj b] : [A /\ B], from [a : A] and [b : B]. *)
+(* [a \conj b] : [A \Conjunction B], from [a : A] and [b : B]. *)
 Notation "a \conj b" := (Conjunction.introduction a b)
   : principia_type_scope.
 
@@ -34,7 +34,7 @@ Module Law. (* Conjunction.Law *)
 
 (* Conjunction.Law.commutativity *)
 Theorem commutativity
-  : forall {A : Prop} {B : Prop}, A /\ B -> B /\ A.
+  : forall {A : Prop} {B : Prop}, A \Conjunction B -> B \Conjunction A.
 Proof.
   intros A B.
   intro h.
@@ -49,7 +49,7 @@ Qed.
 
 (* Conjunction.Law.associativity *)
 Theorem associativity
-  : forall (A : Prop) (B : Prop) (C : Prop), (A /\ B) /\ C <-> A /\ (B /\ C).
+  : forall (A : Prop) (B : Prop) (C : Prop), (A \Conjunction B) \Conjunction C \Biconditional A \Conjunction (B \Conjunction C).
 Proof.
   intros A B C.
   divide et impera.
@@ -72,7 +72,7 @@ Qed.
  *)
 (* Conjunction.Law.currying *)
 Theorem currying
-  : forall (A : Prop) (B : Prop) (C : Prop), (A /\ B -> C) <-> (A -> B -> C).
+  : forall (A : Prop) (B : Prop) (C : Prop), (A \Conjunction B -> C) \Biconditional (A -> B -> C).
 Proof.
   intros A B C.
   divide et impera.
@@ -86,13 +86,13 @@ Proof.
     ipso (f a b).
 Qed.
 
-(* The universal property of [/\] as a product: a proof of [B /\ C] from [A]
+(* The universal property of [/\] as a product: a proof of [B \Conjunction C] from [A]
  * is a pair of proofs from [A], one of [B] and one of [C].
  *)
 (* Conjunction.Law.universality *)
 Theorem universality
   : forall (A : Prop) (B : Prop) (C : Prop),
-      (A -> B /\ C) <-> (A -> B) /\ (A -> C).
+      (A -> B \Conjunction C) \Biconditional (A -> B) \Conjunction (A -> C).
 Proof.
   intros A B C.
   divide et impera.
@@ -109,24 +109,24 @@ Qed.
 (* Conjunction.Law.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
-      (A1 <-> A2) -> (B1 <-> B2) -> (A1 /\ B1 <-> A2 /\ B2).
+      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Conjunction B1 \Biconditional A2 \Conjunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intros a b.
   match a with | a12 a21 end.
   match b with | b12 b21 end.
   (* [Biconditional] has one ctor with two fields, so the goal splits into two
-   * goals: [|- A1 /\ B1 -> A2 /\ B2] and [|- A2 /\ B2 -> A1 /\ B1].
+   * goals: [|- A1 \Conjunction B1 -> A2 \Conjunction B2] and [|- A2 \Conjunction B2 -> A1 \Conjunction B1].
    *)
   divide et impera.
-  - (* [h : A1 /\ B1]: [|- A2 /\ B2] *)
+  - (* [h : A1 \Conjunction B1]: [|- A2 \Conjunction B2] *)
     intro h.
     match h with | a1 b1 end.
     (* The goal splits into [|- A2] and [|- B2]. *)
     divide et impera.
     + ipso (a12 a1).
     + ipso (b12 b1).
-  - (* [h : A2 /\ B2]: [|- A1 /\ B1] *)
+  - (* [h : A2 \Conjunction B2]: [|- A1 \Conjunction B1] *)
     intro h.
     match h with | a2 b2 end.
     (* The goal splits into [|- A1] and [|- B1]. *)

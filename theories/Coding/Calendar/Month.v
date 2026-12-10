@@ -249,7 +249,7 @@ Qed.
  *)
 (* Month.Law.conversion.nat.fast.specification *)
 Theorem specification
-  : forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m <-> convert.into.nat.fast m = n.
+  : forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -367,7 +367,7 @@ Qed.
  *)
 (* Month.Law.conversion.nat0.fast.specification *)
 Theorem specification
-  : forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m <-> convert.into.nat0.fast m = k.
+  : forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
 Proof.
   intros k m.
   divide et impera.
@@ -506,7 +506,7 @@ End succession. (* Month.Law.succession *)
 Module equality. (* Month.Law.equality *)
 
 (* Month.Law.equality.reflection *)
-Theorem reflection : forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true <-> m1 = m2.
+Theorem reflection : forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true \Biconditional m1 = m2.
 Proof.
   intros m1 m2.
   simpl equal_to in |- *.
@@ -536,7 +536,7 @@ Qed.
 
 
 (* Month.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (m : Month), ~ (LessThan m m).
+Theorem irreflexivity : forall (m : Month), \neg (LessThan m m).
 Proof.
   intro m.
   simpl LessThan in |- *.
@@ -545,7 +545,7 @@ Qed.
 
 (* Month.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (m1 : Month) (m2 : Month), LessThan m1 m2 \/ m1 = m2 \/ LessThan m2 m1.
+  : forall (m1 : Month) (m2 : Month), LessThan m1 m2 \Disjunction m1 = m2 \Disjunction LessThan m2 m1.
 Proof.
   intros m1 m2.
   let proof t
@@ -558,7 +558,7 @@ Proof.
 Qed.
 
 (* Month.Law.order.strict.reflection *)
-Theorem reflection : forall (m1 : Month) (m2 : Month), less_than m1 m2 = true <-> LessThan m1 m2.
+Theorem reflection : forall (m1 : Month) (m2 : Month), less_than m1 m2 = true \Biconditional LessThan m1 m2.
 Proof.
   intros m1 m2.
   simpl less_than, LessThan in |- *.

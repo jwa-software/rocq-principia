@@ -213,7 +213,7 @@ Qed.
  *)
 (* Weekday.Law.conversion.nat.fast.specification *)
 Theorem specification
-  : forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w <-> convert.into.nat.fast w = n.
+  : forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w \Biconditional convert.into.nat.fast w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -295,7 +295,7 @@ Qed.
  *)
 (* Weekday.Law.conversion.nat0.fast.specification *)
 Theorem specification
-  : forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w <-> convert.into.nat0.fast w = k.
+  : forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w \Biconditional convert.into.nat0.fast w = k.
 Proof.
   intros k w.
   divide et impera.
@@ -397,7 +397,7 @@ End succession. (* Weekday.Law.succession *)
 Module equality. (* Weekday.Law.equality *)
 
 (* Weekday.Law.equality.reflection *)
-Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), equal_to w1 w2 = true <-> w1 = w2.
+Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), equal_to w1 w2 = true \Biconditional w1 = w2.
 Proof.
   intros w1 w2.
   simpl equal_to in |- *.
@@ -427,7 +427,7 @@ Qed.
 
 
 (* Weekday.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (w : Weekday), ~ (LessThan w w).
+Theorem irreflexivity : forall (w : Weekday), \neg (LessThan w w).
 Proof.
   intro w.
   simpl LessThan in |- *.
@@ -436,7 +436,7 @@ Qed.
 
 (* Weekday.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (w1 : Weekday) (w2 : Weekday), LessThan w1 w2 \/ w1 = w2 \/ LessThan w2 w1.
+  : forall (w1 : Weekday) (w2 : Weekday), LessThan w1 w2 \Disjunction w1 = w2 \Disjunction LessThan w2 w1.
 Proof.
   intros w1 w2.
   let proof t
@@ -449,7 +449,7 @@ Proof.
 Qed.
 
 (* Weekday.Law.order.strict.reflection *)
-Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), less_than w1 w2 = true <-> LessThan w1 w2.
+Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), less_than w1 w2 = true \Biconditional LessThan w1 w2.
 Proof.
   intros w1 w2.
   simpl less_than, LessThan in |- *.

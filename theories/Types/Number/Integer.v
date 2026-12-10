@@ -480,7 +480,7 @@ End positive. (* Integer.Law.magnitude.positive *)
 (* Integer.Law.magnitude.injectivity *)
 Theorem injectivity
   : forall (p : Nat) (q : Nat),
-      (- p = - q -> p = q) /\ (+ p = + q -> p = q).
+      (- p = - q -> p = q) \Conjunction (+ p = + q -> p = q).
 Proof.
   intros p q.
   divide et impera.
@@ -703,7 +703,7 @@ Module negative. (* Integer.Law.difference.nat.negative *)
 
 (* Integer.Law.difference.nat.negative.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) (k : Nat), sub.nat p q = - k <-> (p + k)%n = q.
+  : forall (p : Nat) (q : Nat) (k : Nat), sub.nat p q = - k \Biconditional (p + k)%n = q.
 Proof.
   intros p q k.
   divide et impera.
@@ -727,7 +727,7 @@ Module zero. (* Integer.Law.difference.nat.zero *)
 
 (* Integer.Law.difference.nat.zero.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat), sub.nat p q = 0 <-> p = q.
+  : forall (p : Nat) (q : Nat), sub.nat p q = 0 \Biconditional p = q.
 Proof.
   intros p q.
   divide et impera.
@@ -748,7 +748,7 @@ Module positive. (* Integer.Law.difference.nat.positive *)
 
 (* Integer.Law.difference.nat.positive.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) (k : Nat), sub.nat p q = + k <-> (q + k)%n = p.
+  : forall (p : Nat) (q : Nat) (k : Nat), sub.nat p q = + k \Biconditional (q + k)%n = p.
 Proof.
   intros p q k.
   divide et impera.
@@ -1227,7 +1227,7 @@ Qed.
 
 (* Integer.Law.addition.identity *)
 Theorem identity
-  : forall (n : Integer), (0 + n = n) /\ (n + 0 = n).
+  : forall (n : Integer), (0 + n = n) \Conjunction (n + 0 = n).
 Proof.
   intros n.
   divide et impera.
@@ -1237,7 +1237,7 @@ Qed.
 
 (* Integer.Law.addition.inverse *)
 Theorem inverse
-  : forall (n : Integer), (negate n + n = 0) /\ (n + negate n = 0).
+  : forall (n : Integer), (negate n + n = 0) \Conjunction (n + negate n = 0).
 Proof.
   intros n.
   divide et impera.
@@ -1248,7 +1248,7 @@ Qed.
 (* Integer.Law.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Integer) (n : Integer) (k : Integer),
-    (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
+    (m + n = m + k -> n = k) \Conjunction (m + n = k + n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -1435,10 +1435,10 @@ Module order. (* Integer.Law.order *)
 Module strict. (* Integer.Law.order.strict *)
 
 (* Integer.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Integer), ~ (n < n).
+Theorem irreflexivity : forall (n : Integer), \neg (n < n).
 Proof.
   intros n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   simpl ( _ < _ ) in h.
   match h with | k e end.
@@ -1469,7 +1469,7 @@ Qed.
 
 (* Integer.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (m : Integer) (n : Integer), less_than m n = true <-> m < n.
+  : forall (m : Integer) (n : Integer), less_than m n = true \Biconditional m < n.
 Proof.
   intros m n.
   simpl ( _ < _ ) in |- *.
@@ -1546,7 +1546,7 @@ Qed.
 
 (* Integer.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (m : Integer) (n : Integer), (m < n) \/ (m = n) \/ (n < m).
+  : forall (m : Integer) (n : Integer), (m < n) \Disjunction (m = n) \Disjunction (n < m).
 Proof.
   intros m n.
   lemma below : forall (x : Integer) (y : Integer), less_than x y = true -> x < y.
@@ -1616,7 +1616,7 @@ Module strict. (* Integer.Law.order.negation.strict *)
  * [negate y < negate x].
  *)
 (* Integer.Law.order.negation.strict.reversal *)
-Theorem reversal : forall (x : Integer) (y : Integer), x < y <-> negate y < negate x.
+Theorem reversal : forall (x : Integer) (y : Integer), x < y \Biconditional negate y < negate x.
 Proof.
   intros x y.
   lemma forward : forall (a : Integer) (b : Integer), a < b -> negate b < negate a.
@@ -1690,7 +1690,7 @@ Qed.
 End right. (* Integer.Law.order.subtraction.right *)
 
 (* Integer.Law.order.subtraction.positivity *)
-Theorem positivity : forall (x : Integer) (y : Integer), x < y <-> 0 < y - x.
+Theorem positivity : forall (x : Integer) (y : Integer), x < y \Biconditional 0 < y - x.
 Proof.
   intros x y.
   leibniz (subtraction.specification &y &x) in |- *.
@@ -1712,7 +1712,7 @@ Proof.
 Qed.
 
 (* Integer.Law.order.subtraction.nonnegativity *)
-Theorem nonnegativity : forall (x : Integer) (y : Integer), x <= y <-> 0 <= y - x.
+Theorem nonnegativity : forall (x : Integer) (y : Integer), x <= y \Biconditional 0 <= y - x.
 Proof.
   intros x y.
   divide et impera.
@@ -1751,7 +1751,7 @@ Qed.
  * [x + 1 = y], the successor gives [(x + 1) + j = y].
  *)
 (* Integer.Law.order.incrementation.specification *)
-Theorem specification : forall (x : Integer) (y : Integer), x < y <-> x + (+ Nat.One) <= y.
+Theorem specification : forall (x : Integer) (y : Integer), x < y \Biconditional x + (+ Nat.One) <= y.
 Proof.
   intros x y.
   divide et impera.
@@ -1780,10 +1780,10 @@ Proof.
 Qed.
 
 (* Integer.Law.order.incrementation.adjacency *)
-Theorem adjacency : forall (x : Integer) (y : Integer), ~ (x < y /\ y < x + (+ Nat.One)).
+Theorem adjacency : forall (x : Integer) (y : Integer), \neg (x < y \Conjunction y < x + (+ Nat.One)).
 Proof.
   intros x y.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   match &h with | above below end.
   match (modus aequans (order.incrementation.specification &x &y), &above) with | e | later end.
@@ -1814,7 +1814,7 @@ End decrementation. (* Integer.Law.order.decrementation *)
 
 (* [x < y + 1] is [x + 1 <= y + 1], and [1] cancels from both sides. *)
 (* Integer.Law.order.discreteness *)
-Theorem discreteness : forall (x : Integer) (y : Integer), x < y + (+ Nat.One) <-> x <= y.
+Theorem discreteness : forall (x : Integer) (y : Integer), x < y + (+ Nat.One) \Biconditional x <= y.
 Proof.
   intros x y.
   divide et impera.
@@ -1842,7 +1842,7 @@ Module embedding. (* Integer.Law.order.embedding *)
 (* Integer.Law.order.embedding.preservation *)
 Theorem preservation
   : forall (m : Nat0) (n : Nat0),
-      Nat0.LessThan m n <-> LessThan (convert.from.nat0 m) (convert.from.nat0 n).
+      Nat0.LessThan m n \Biconditional LessThan (convert.from.nat0 m) (convert.from.nat0 n).
 Proof.
   intros m n.
   lemma additivity
@@ -1886,7 +1886,7 @@ Module equality. (* Integer.Law.equality *)
 
 (* Integer.Law.equality.reflection *)
 Theorem reflection
-  : forall (m : Integer) (n : Integer), equal_to m n = true <-> m = n.
+  : forall (m : Integer) (n : Integer), equal_to m n = true \Biconditional m = n.
 Proof.
   intros m n.
   match &m with | Negative m' | Zero | Positive m' end;
@@ -2245,7 +2245,7 @@ End right. (* Integer.Law.multiplication.right *)
 
 (* Integer.Law.multiplication.identity *)
 Theorem identity
-  : forall (n : Integer), ((+ Nat.One) * n = n) /\ (n * (+ Nat.One) = n).
+  : forall (n : Integer), ((+ Nat.One) * n = n) \Conjunction (n * (+ Nat.One) = n).
 Proof.
   intros n.
   divide et impera.
@@ -2255,7 +2255,7 @@ Qed.
 
 (* Integer.Law.multiplication.annihilativity *)
 Theorem annihilativity
-  : forall (n : Integer), (0 * n = 0) /\ (n * 0 = 0).
+  : forall (n : Integer), (0 * n = 0) \Conjunction (n * 0 = 0).
 Proof.
   intro n.
   divide et impera.
@@ -2271,7 +2271,7 @@ Module over. (* Integer.Law.multiplication.distributivity.over *)
 Theorem addition
   : forall (x : Integer) (y : Integer) (z : Integer),
       (x * (y + z) = (x * y) + (x * z))
-    /\ ((y + z) * x = (y * x) + (z * x)).
+    \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -2302,7 +2302,7 @@ Qed.
 (* Integer.Law.multiplication.cancellation *)
 Theorem cancellation
   : forall (k : Integer) (m : Integer) (n : Integer),
-      ~ (k = 0) -> k * m = k * n -> m = n.
+      \neg (k = 0) -> k * m = k * n -> m = n.
 Proof.
   intros k m n nonzero e.
   match k with | p | | p end.
@@ -2320,7 +2320,7 @@ Proof.
     + match (Nat.Law.multiplication.cancellativity p a b) with | cancel _ end.
       leibniz (cancel (magnitude.negative.injectivity e)) in |- *.
       quod idem est.
-  - simpl (~ _) in nonzero.
+  - simpl (\neg _) in nonzero.
     modus ponens nonzero, (refl 0) |- f.
     ex f quodlibet.
   - match m with | a | | a end; match n with | b | | b end; simpl in e.
@@ -2513,7 +2513,7 @@ Theorem addition
       z + (\min) x y = \min (z + x) (z + y).
 Proof.
   intros z x y.
-  lemma shift : forall (a : Integer) (b : Integer), a < b <-> &z + a < &z + b.
+  lemma shift : forall (a : Integer) (b : Integer), a < b \Biconditional &z + a < &z + b.
   {
     intros a b.
     divide et impera.
@@ -2560,7 +2560,7 @@ Module distributivity. (* Integer.Law.minimum.distributivity *)
 Theorem addition
   : forall (z : Integer) (x : Integer) (y : Integer),
       z + (\min) x y = \min (z + x) (z + y)
-      /\ \min x y + z = \min (x + z) (y + z).
+      \Conjunction \min x y + z = \min (x + z) (y + z).
 Proof.
   intros z x y.
   divide et impera.
@@ -2608,7 +2608,7 @@ Theorem addition
       z + (\max) x y = \max (z + x) (z + y).
 Proof.
   intros z x y.
-  lemma shift : forall (a : Integer) (b : Integer), a < b <-> &z + a < &z + b.
+  lemma shift : forall (a : Integer) (b : Integer), a < b \Biconditional &z + a < &z + b.
   {
     intros a b.
     divide et impera.
@@ -2944,7 +2944,7 @@ Qed.
 Theorem uniqueness
   : forall (x : Integer) (d : Nat) (q : Integer) (r : Nat0),
       (q * (+ d)) + convert.from.nat0 r = x -> (r < Nat0.Positive d)%n0
-      -> divide.floored x d = q /\ modulo.floored x d = r.
+      -> divide.floored x d = q \Conjunction modulo.floored x d = r.
 Proof.
   intros x d q r e b.
   let proof e0 := dividend.reconstruction &x &d.
@@ -3045,7 +3045,7 @@ End multiplication. (* Integer.Law.divisibility.multiplication *)
 
 (* Integer.Law.divisibility.magnitude *)
 Theorem magnitude
-  : forall (d : Integer) (n : Integer), Divides d n <-> Nat0.Divides (abs d) (abs n).
+  : forall (d : Integer) (n : Integer), Divides d n \Biconditional Nat0.Divides (abs d) (abs n).
 Proof.
   intros d n.
   divide et impera.
@@ -3090,7 +3090,7 @@ Qed.
 
 (* Integer.Law.divisibility.reflection *)
 Theorem reflection
-  : forall (d : Integer) (n : Integer), divides d n = true <-> Divides d n.
+  : forall (d : Integer) (n : Integer), divides d n = true \Biconditional Divides d n.
 Proof.
   intros d n.
   simpl divides in |- *.
@@ -3108,7 +3108,7 @@ End divisibility. (* Integer.Law.divisibility *)
 Module parity. (* Integer.Law.parity *)
 
 (* Integer.Law.parity.totality *)
-Theorem totality : forall (n : Integer), Even n \/ Odd n.
+Theorem totality : forall (n : Integer), Even n \Disjunction Odd n.
 Proof.
   intros n.
   match n with | p | | p end.
@@ -3243,7 +3243,7 @@ Qed.
 End addition. (* Integer.Law.parity.even.addition *)
 
 (* Integer.Law.parity.even.magnitude *)
-Theorem magnitude : forall (n : Integer), Even n <-> Nat0.Even (abs n).
+Theorem magnitude : forall (n : Integer), Even n \Biconditional Nat0.Even (abs n).
 Proof.
   intros n.
   simpl Even, Nat0.Even in |- *.
@@ -3251,7 +3251,7 @@ Proof.
 Qed.
 
 (* Integer.Law.parity.even.reflection *)
-Theorem reflection : forall (n : Integer), test.even n = true <-> Even n.
+Theorem reflection : forall (n : Integer), test.even n = true \Biconditional Even n.
 Proof.
   intros n.
   simpl test.even in |- *.
@@ -3267,10 +3267,10 @@ Qed.
 End even. (* Integer.Law.parity.even *)
 
 (* Integer.Law.parity.exclusion *)
-Theorem exclusion : forall (n : Integer), ~ (Even n /\ Odd n).
+Theorem exclusion : forall (n : Integer), \neg (Even n \Conjunction Odd n).
 Proof.
   intros n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   match h with | he ho end.
   simpl Even, Divides in he.
@@ -3357,7 +3357,7 @@ End addition. (* Integer.Law.parity.odd.addition *)
  * decides it.
  *)
 (* Integer.Law.parity.odd.magnitude *)
-Theorem magnitude : forall (n : Integer), Odd n <-> Nat0.Odd (abs n).
+Theorem magnitude : forall (n : Integer), Odd n \Biconditional Nat0.Odd (abs n).
 Proof.
   intros n.
   divide et impera.
@@ -3374,7 +3374,7 @@ Proof.
 Qed.
 
 (* Integer.Law.parity.odd.reflection *)
-Theorem reflection : forall (n : Integer), test.odd n = true <-> Odd n.
+Theorem reflection : forall (n : Integer), test.odd n = true \Biconditional Odd n.
 Proof.
   intros n.
   simpl test.odd in |- *.
@@ -3395,7 +3395,7 @@ Module coprimality. (* Integer.Law.coprimality *)
 
 (* Integer.Law.coprimality.reflection *)
 Theorem reflection
-  : forall (a : Integer) (b : Integer), coprime a b = true <-> Coprime a b.
+  : forall (a : Integer) (b : Integer), coprime a b = true \Biconditional Coprime a b.
 Proof.
   intros a b.
   simpl coprime, Coprime in |- *.
@@ -3424,7 +3424,7 @@ Qed.
 (* Integer.Law.narrowing.nat0.specification *)
 Theorem specification
   : forall (x : Integer) (n : Nat0),
-      convert.into.nat0 x = Some n <-> x = convert.from.nat0 n.
+      convert.into.nat0 x = Some n \Biconditional x = convert.from.nat0 n.
 Proof.
   intros x n.
   divide et impera.
@@ -3446,7 +3446,7 @@ Qed.
 
 (* Integer.Law.narrowing.nat0.failure *)
 Theorem failure
-  : forall (x : Integer), convert.into.nat0 x = None <-> x < 0.
+  : forall (x : Integer), convert.into.nat0 x = None \Biconditional x < 0.
 Proof.
   intro x.
   divide et impera.
@@ -3484,7 +3484,7 @@ Qed.
 
 (* Integer.Law.narrowing.nat.specification *)
 Theorem specification
-  : forall (x : Integer) (p : Nat), convert.into.nat x = Some p <-> x = + p.
+  : forall (x : Integer) (p : Nat), convert.into.nat x = Some p \Biconditional x = + p.
 Proof.
   intros x p.
   divide et impera.
@@ -3503,7 +3503,7 @@ Qed.
 
 (* Integer.Law.narrowing.nat.failure *)
 Theorem failure
-  : forall (x : Integer), convert.into.nat x = None <-> x <= 0.
+  : forall (x : Integer), convert.into.nat x = None \Biconditional x <= 0.
 Proof.
   intro x.
   divide et impera.

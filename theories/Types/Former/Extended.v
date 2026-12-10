@@ -171,7 +171,7 @@ Module equality. (* Extended.Law.equality *)
 (* Extended.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (p : Extended A) (q : Extended A),
-      equal_to (==) p q = true <-> p = q.
+      equal_to (==) p q = true \Biconditional p = q.
 Proof.
   intros A C p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
@@ -179,7 +179,7 @@ Proof.
     simpl in |- *;
     try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex &e quodlibet].
   let proof r
-    : (&a == &b) = true <-> &a = &b
+    : (&a == &b) = true \Biconditional &a = &b
     := Setoid.Decidable.reflection &a &b.
   divide et impera.
   - intro e.
@@ -199,7 +199,7 @@ Module strict. (* Extended.Law.order.strict *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (p : Extended A) (q : Extended A),
-      less_than p q = true <-> LessThan lt p q.
+      less_than p q = true \Biconditional LessThan lt p q.
 Proof.
   intros A E lt O p q.
   divide et impera.
@@ -221,7 +221,7 @@ Qed.
 Theorem irreflexivity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (p : Extended A),
-      ~ (LessThan lt p p).
+      \neg (LessThan lt p p).
 Proof.
   intros A E lt O p h.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
@@ -249,7 +249,7 @@ Qed.
 Theorem trichotomy
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (p : Extended A) (q : Extended A),
-      LessThan lt p q \/ p = q \/ LessThan lt q p.
+      LessThan lt p q \Disjunction p = q \Disjunction LessThan lt q p.
 Proof.
   intros A E lt O p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end.
@@ -281,7 +281,7 @@ End strict. (* Extended.Law.order.strict *)
 (* Extended.Law.order.embedding *)
 Theorem embedding
   : forall {A : Type} (lt : A -> A -> Prop) (a : A) (b : A),
-      LessThan lt (Finite a) (Finite b) <-> lt a b.
+      LessThan lt (Finite a) (Finite b) \Biconditional lt a b.
 Proof.
   intros A lt a b.
   simpl LessThan in |- *.
@@ -400,7 +400,7 @@ End right. (* Extended.Law.minimum.right *)
 Theorem annihilativity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      (\min) -inf e = -inf /\ (\min) e -inf = -inf.
+      (\min) -inf e = -inf \Conjunction (\min) e -inf = -inf.
 Proof.
   intros A E lt O e.
   divide et impera.
@@ -465,7 +465,7 @@ End right. (* Extended.Law.maximum.right *)
 Theorem annihilativity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      (\max) +inf e = +inf /\ (\max) e +inf = +inf.
+      (\max) +inf e = +inf \Conjunction (\max) e +inf = +inf.
 Proof.
   intros A E lt O e.
   divide et impera.

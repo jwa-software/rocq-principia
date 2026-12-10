@@ -740,7 +740,7 @@ Proof.
     : (Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)) * modulus
         + convert.into.nat0.fast &x
         = convert.into.nat0.fast (sub &x &y) + convert.into.nat0.fast &y
-      /\ convert.into.nat0.fast &x < modulus)%nat0_fast.
+      \Conjunction convert.into.nat0.fast &x < modulus)%nat0_fast.
   {
     divide et impera.
     - leibniz
@@ -1095,7 +1095,7 @@ Include Modular.Law.arithmetic Residue.
 Module equality. (* Unsigned.Model.Law.equality *)
 
 (* Unsigned.Model.Law.equality.reflection *)
-Theorem reflection : forall (x : T) (y : T), equal_to x y = true <-> x = y.
+Theorem reflection : forall (x : T) (y : T), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.
@@ -1116,7 +1116,7 @@ Module strict. (* Unsigned.Model.Law.order.strict *)
 (* Unsigned.Model.Law.order.strict.specification *)
 Theorem specification
   : forall (x : T) (y : T),
-      LessThan x y <-> Nat0.Fast.LessThan (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+      LessThan x y \Biconditional Nat0.Fast.LessThan (convert.into.nat0.fast x) (convert.into.nat0.fast y).
 Proof.
   intros x y.
   divide et impera.
@@ -1138,17 +1138,17 @@ Proof.
 Qed.
 
 (* Unsigned.Model.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : T), ~ (x < x).
+Theorem irreflexivity : forall (x : T), \neg (x < x).
 Proof.
   intro x.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   let proof g := modus aequans (order.strict.specification &x &x), &h.
   ex (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nat0.fast &x) &g) quodlibet.
 Qed.
 
 (* Unsigned.Model.Law.order.strict.trichotomy *)
-Theorem trichotomy : forall (x : T) (y : T), (x < y) \/ (x = y) \/ (y < x).
+Theorem trichotomy : forall (x : T) (y : T), (x < y) \Disjunction (x = y) \Disjunction (y < x).
 Proof.
   intros x y.
   let proof t
@@ -1162,7 +1162,7 @@ Proof.
 Qed.
 
 (* Unsigned.Model.Law.order.strict.reflection *)
-Theorem reflection : forall (x : T) (y : T), less_than x y = true <-> x < y.
+Theorem reflection : forall (x : T) (y : T), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.strict &x &y) in |- *.
@@ -1177,7 +1177,7 @@ Qed.
 End strict. (* Unsigned.Model.Law.order.strict *)
 
 (* Unsigned.Model.Law.order.specification *)
-Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
+Theorem specification : forall (x : T) (y : T), x <= y \Biconditional x = y \Disjunction x < y.
 Proof.
   intros x y.
   divide et impera.
@@ -1329,9 +1329,9 @@ Theorem range
   : forall (x : T), (convert.into.nat0.fast x <= convert.into.nat0.fast Max)%nat0_fast.
 Proof.
   intro x.
-  lemma above : ~ (convert.into.nat0.fast Max < convert.into.nat0.fast x)%nat0_fast.
+  lemma above : \neg (convert.into.nat0.fast Max < convert.into.nat0.fast x)%nat0_fast.
   {
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro g.
     let proof spec := maximum.specification.
     let proof bound := conversion.boundedness &x.
@@ -1392,7 +1392,7 @@ Module addition. (* Unsigned.Model.Law.overflow.addition *)
 Theorem specification
   : forall (x : T) (y : T),
       (\pi_1 (add.with'.carry 0 x y)) = 0%bit
-      <-> (convert.into.nat0.fast x + convert.into.nat0.fast y
+      \Biconditional (convert.into.nat0.fast x + convert.into.nat0.fast y
           < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   intros x y.
@@ -1487,7 +1487,7 @@ Module subtraction. (* Unsigned.Model.Law.overflow.subtraction *)
 (* Unsigned.Model.Law.overflow.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
-      (\pi_1 (sub.with'.borrow 0 x y)) = 0%bit <-> y <= x.
+      (\pi_1 (sub.with'.borrow 0 x y)) = 0%bit \Biconditional y <= x.
 Proof.
   intros x y.
   let proof s := flag.subtraction.specification &x &y.
@@ -1572,7 +1572,7 @@ Module multiplication. (* Unsigned.Model.Law.overflow.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       (\pi_1 (mul.with'.overflow x y)) = 0%bit
-      <-> (convert.into.nat0.fast x * convert.into.nat0.fast y
+      \Biconditional (convert.into.nat0.fast x * convert.into.nat0.fast y
           < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   intros x y.
@@ -1668,7 +1668,7 @@ Module incrementation. (* Unsigned.Model.Law.incrementation *)
 (* Unsigned.Model.Law.incrementation.exactness *)
 Theorem exactness
   : forall (x : T),
-      ~ (x = Max) -> (convert.into.nat0.fast (x + One) = convert.into.nat0.fast x + 1)%nat0_fast.
+      \neg (x = Max) -> (convert.into.nat0.fast (x + One) = convert.into.nat0.fast x + 1)%nat0_fast.
 Proof.
   intros x h.
   match (bound.range &x) with | same | smaller end.
@@ -1697,7 +1697,7 @@ Proof.
 Qed.
 
 (* Unsigned.Model.Law.incrementation.extensivity *)
-Theorem extensivity : forall (x : T), ~ (x = Max) -> x < x + One.
+Theorem extensivity : forall (x : T), \neg (x = Max) -> x < x + One.
 Proof.
   intros x h.
   lemma g : (convert.into.nat0.fast x < convert.into.nat0.fast x + 1)%nat0_fast.
@@ -1717,9 +1717,9 @@ Theorem specification
 Proof.
   intros x y h.
   let proof g := modus aequans (order.strict.specification &x &y), &h.
-  lemma below : ~ (x = Max).
+  lemma below : \neg (x = Max).
   {
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro e.
     leibniz &e in &g.
     let proof r := Closure.Reflexive.Law.right.absorption &g (bound.range &y).
@@ -1747,7 +1747,7 @@ Qed.
 (* Unsigned.Model.Law.incrementation.sufficiency *)
 Theorem sufficiency
   : forall (x : T) (y : T),
-      ~ (x = Max) -> x + One <= y -> x < y.
+      \neg (x = Max) -> x + One <= y -> x < y.
 Proof.
   intros x y h k.
   let proof first := incrementation.extensivity &x &h.
@@ -1771,7 +1771,7 @@ Module decrementation. (* Unsigned.Model.Law.decrementation *)
 (* Unsigned.Model.Law.decrementation.exactness *)
 Theorem exactness
   : forall (x : T),
-      ~ (x = Zero)
+      \neg (x = Zero)
       -> (convert.into.nat0.fast (x - One) + 1 = convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
@@ -1803,7 +1803,7 @@ Proof.
 Qed.
 
 (* Unsigned.Model.Law.decrementation.extensivity *)
-Theorem extensivity : forall (x : T), ~ (x = Zero) -> x - One < x.
+Theorem extensivity : forall (x : T), \neg (x = Zero) -> x - One < x.
 Proof.
   intros x h.
   lemma g

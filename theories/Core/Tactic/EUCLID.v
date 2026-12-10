@@ -36,7 +36,7 @@ Local Unset Elimination Schemes.
  *                    step's reason proves, which has to be a strict order
  *                    by an instance, and its reflexive closure
  *   >  >=            the same two, the chain going down
- *   ->  <->          between propositions
+ *   ->  \Biconditional          between propositions
  *   a relation that declares its steps where it is defined, as the order of
  *   a lattice does for [ [= ] and [ [[ ]
  *
@@ -44,7 +44,7 @@ Local Unset Elimination Schemes.
  * states [=] when every step does; over an order, the strict order when one
  * step does, and the order with equality otherwise; over propositions,
  * [<->] when every step does, and [->] otherwise. A chain that states
- * [a < c] also closes the goal [a <= c], and one that states [a <-> c] the
+ * [a < c] also closes the goal [a <= c], and one that states [a \Biconditional c] the
  * goal [a -> c].
  *
  * <reasons> of a step with [=] is one reason, or several separated by commas
@@ -473,7 +473,7 @@ Ltac2 equal_step
 (* What is known of two formulas [x] and [y], [x] the lower in an order: an
  * equation; a proof of [S x y] for a strict order [S]; a proof of [R x y]
  * where [R] is the reflexive closure of [S]; a proof of [R x y] for a
- * relation [R] a step named; a proof of [x -> y]; or a proof of [x <-> y].
+ * relation [R] a step named; a proof of [x -> y]; or a proof of [x \Biconditional y].
  *)
 Ltac2 Type link :=
   [ Same (constr) | Strict (constr, constr) | Weak (constr, constr, constr)

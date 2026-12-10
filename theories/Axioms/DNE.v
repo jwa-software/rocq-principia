@@ -13,7 +13,7 @@ From Ltac2 Require Constr Control List Message Std.
 
 (* Double negation elimination, which holds only classically.
  *
- *   dne <H>    ~ ~ A |- A
+ *   dne <H>    \neg \neg A |- A
  *
  * Shaped like [dni]: a term when bare, a tactic with [|- <p>].
  * Nothing anywhere may be named [dne].
@@ -30,23 +30,23 @@ Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
 
 (* In place, adding nothing:
  *
- *   dne in <hypotheses>           each ~ ~ A becomes A
- *   dne in |- *                   the goal A becomes ~ ~ A
+ *   dne in <hypotheses>           each \neg \neg A becomes A
+ *   dne in |- *                   the goal A becomes \neg \neg A
  *   dne in <hypotheses> |- *      both
  *
- * On the goal it is proof by contradiction: assume [~ A] and reach [Falsum].
+ * On the goal it is proof by contradiction: assume [\neg A] and reach [Falsum].
  *)
 Ltac2 dne_in_hypothesis (h : ident) :=
   let p := Control.hyp h in
   lazy_match! Constr.type p with
-  | ~ ~ _ => Auxiliary.replace_hypothesis h constr:(Classical.Law.negation.double.elimination $p)
+  | \neg \neg _ => Auxiliary.replace_hypothesis h constr:(Classical.Law.negation.double.elimination $p)
   | _ => Local.refuse [Message.of_string "dne: expects ~ ~ A"]
   end.
 
 Ltac2 dne_in_goal () :=
   lazy_match! goal with
   | [ |- ?a ] =>
-      Control.refine (fun () => open_constr:(Classical.Law.negation.double.elimination (_ : ~ ~ $a)))
+      Control.refine (fun () => open_constr:(Classical.Law.negation.double.elimination (_ : \neg \neg $a)))
   end.
 
 Ltac2 Notation "dne" "in" hypotheses(list1(context_name, ",")) :=

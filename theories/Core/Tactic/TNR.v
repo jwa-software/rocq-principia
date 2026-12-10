@@ -17,12 +17,12 @@ From Ltac2 Require Constr Control List Message Std.
 
 (* Triple negation reduction.
  *
- *   tnr <H>    ~ ~ ~ A |- ~ A
+ *   tnr <H>    \neg \neg \neg A |- \neg A
  *
- * [~ ~ A |- A] in general is classical: [~ ~ A] says only that [A] cannot
+ * [\neg \neg A |- A] in general is classical: [\neg \neg A] says only that [A] cannot
  * fail, and gives no proof of [A] to return. [tnr] removes two negations only
- * when a third remains beneath them, [~ A] being a function into [Falsum]
- * that [~ ~ ~ A] suffices to build. On any other shape it is a type error.
+ * when a third remains beneath them, [\neg A] being a function into [Falsum]
+ * that [\neg \neg \neg A] suffices to build. On any other shape it is a type error.
  *
  * Shaped like [dni]: a term when bare, a tactic with [|- <p>].
  * Nothing anywhere may be named [tnr].
@@ -38,8 +38,8 @@ Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
 
 (* In place, adding nothing:
  *
- *   tnr in <hypotheses>           each ~ ~ ~ A becomes ~ A
- *   tnr in |- *                   the goal ~ A becomes ~ ~ ~ A
+ *   tnr in <hypotheses>           each \neg \neg \neg A becomes \neg A
+ *   tnr in |- *                   the goal \neg A becomes \neg \neg \neg A
  *   tnr in <hypotheses> |- *      both
  *
  * The two are equivalent, so on the goal nothing is lost. The shape is read
@@ -48,7 +48,7 @@ Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
 Ltac2 tnr_in_hypothesis (h : ident) :=
   let p := Control.hyp h in
   lazy_match! Constr.type p with
-  | ~ ~ ~ _ => Auxiliary.replace_hypothesis h constr:(Negation.Law.triple.reduction $p)
+  | \neg \neg \neg _ => Auxiliary.replace_hypothesis h constr:(Negation.Law.triple.reduction $p)
   | _ =>
       Local.refuse [Message.of_string "tnr: expects ~ ~ ~ A,";
                     Message.of_string " since ~ ~ A |- A in general is not constructive"]
@@ -56,8 +56,8 @@ Ltac2 tnr_in_hypothesis (h : ident) :=
 
 Ltac2 tnr_in_goal () :=
   lazy_match! goal with
-  | [ |- ~ ?a ] =>
-      Control.refine (fun () => open_constr:(Negation.Law.triple.reduction (_ : ~ ~ ~ $a)))
+  | [ |- \neg ?a ] =>
+      Control.refine (fun () => open_constr:(Negation.Law.triple.reduction (_ : \neg \neg \neg $a)))
   | [ |- _ ] => Local.refuse [Message.of_string "tnr: expects a goal of the shape ~ A"]
   end.
 

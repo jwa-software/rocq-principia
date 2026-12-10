@@ -535,23 +535,23 @@ Qed.
 Module identity. (* Nat.Law.addition.identity *)
 
 (* Nat.Law.addition.identity.absence *)
-Theorem absence : forall (k : Nat) (n : Nat), ~ (k + n = n).
+Theorem absence : forall (k : Nat) (n : Nat), \neg (k + n = n).
 Proof.
   intros k n.
   match &n with | One | Successor (n' by IH) end per Nat.induction.
   -
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k 1) in e.
     ex e quodlibet.
   -
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k (S n')) in e.
     simpl in e.
     let proof e' := successor.injectivity e.
     leibniz (addition.commutativity n' k) in e'.
-    simpl (~ _) in IH.
+    simpl (\neg _) in IH.
     ipso (modus ponens IH, e').
 Qed.
 
@@ -651,7 +651,7 @@ Qed.
 (* Nat.Law.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Nat) (n : Nat) (k : Nat),
-    (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
+    (m + n = m + k -> n = k) \Conjunction (m + n = k + n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -693,9 +693,9 @@ Module order. (* Nat.Law.order *)
 Module strict. (* Nat.Law.order.strict *)
 
 (* Nat.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Nat), ~ (n < n).
+Theorem irreflexivity : forall (n : Nat), \neg (n < n).
 Proof.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
 
   intros n h.
   simpl ( _ < _ ) in h.
@@ -704,7 +704,7 @@ Proof.
   leibniz (addition.commutativity n k) in e.
 
   let proof i := addition.identity.absence k n.
-  simpl (~ _) in i.
+  simpl (\neg _) in i.
 
   modus ponens i, e |- falso.
 
@@ -741,7 +741,7 @@ Qed.
  *)
 (* Nat.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (m : Nat) (n : Nat), (m < n) \/ (m = n) \/ (n < m).
+  : forall (m : Nat) (n : Nat), (m < n) \Disjunction (m = n) \Disjunction (n < m).
 Proof.
   intro m.
   match m with | One | Successor (m' by IH) end per Nat.induction;
@@ -787,7 +787,7 @@ Qed.
 
 (* Nat.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (m : Nat) (n : Nat), less_than m n = true <-> m < n.
+  : forall (m : Nat) (n : Nat), less_than m n = true \Biconditional m < n.
 Proof.
   intro m.
   match &m with | One | Successor (m' by IH) end per Nat.induction;
@@ -821,7 +821,7 @@ End strict. (* Nat.Law.order.strict *)
 
 (* Nat.Law.order.discreteness *)
 Theorem discreteness
-  : forall (m : Nat) (n : Nat), m < S n <-> m <= n.
+  : forall (m : Nat) (n : Nat), m < S n \Biconditional m <= n.
 Proof.
   intros m n.
   divide et impera.
@@ -972,7 +972,7 @@ Proof.
       := multiplication.left.order.monotonicity m n k &lt.
     let proof i
       := order.strict.irreflexivity (m * k).
-    simpl (~ _) in i.
+    simpl (\neg _) in i.
     leibniz e in lt'.
     modus ponens i, lt' |- falso.
     ex falso quodlibet.
@@ -981,7 +981,7 @@ Proof.
     + let proof gt' := multiplication.left.order.monotonicity m k n &gt.
       leibniz e in gt'.
       let proof i := order.strict.irreflexivity (m * k).
-      simpl (~ _) in i.
+      simpl (\neg _) in i.
       modus ponens i, gt' |- falso.
       ex falso quodlibet.
 Qed.
@@ -1059,7 +1059,7 @@ Qed.
 
 (* Nat.Law.multiplication.identity *)
 Theorem identity
-  : forall (n : Nat), (1 * n = n) /\ (n * 1 = n).
+  : forall (n : Nat), (1 * n = n) \Conjunction (n * 1 = n).
 Proof.
   intro n.
   divide et impera.
@@ -1071,7 +1071,7 @@ Module identity. (* Nat.Law.multiplication.identity *)
 
 (* Nat.Law.multiplication.identity.factorization *)
 Theorem factorization
-  : forall {k : Nat} {j : Nat}, k * j = 1 -> k = 1 /\ j = 1.
+  : forall {k : Nat} {j : Nat}, k * j = 1 -> k = 1 \Conjunction j = 1.
 Proof.
   intros k j e.
   match k with | One | Successor k' end; simpl in e.
@@ -1108,7 +1108,7 @@ End distributivity. (* Nat.Law.multiplication.distributivity *)
 Theorem cancellativity
   : forall (m : Nat) (n : Nat) (k : Nat),
       (m * n = m * k -> n = k)
-    /\ (m * n = k * n -> m = k).
+    \Conjunction (m * n = k * n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -1156,7 +1156,7 @@ Module equality. (* Nat.Law.equality *)
 
 (* Nat.Law.equality.reflection *)
 Theorem reflection
-  : forall (m : Nat) (n : Nat), equal_to m n = true <-> m = n.
+  : forall (m : Nat) (n : Nat), equal_to m n = true \Biconditional m = n.
 Proof.
   intro m.
   match &m with | One | Successor (m' by IH) end per Nat.induction;
@@ -1174,14 +1174,14 @@ Qed.
 
 (* Nat.Law.equality.decidability *)
 Theorem decidability
-  : forall (m : Nat) (n : Nat), m = n \/ ~ (m = n).
+  : forall (m : Nat) (n : Nat), m = n \Disjunction \neg (m = n).
 Proof.
   intros m n.
   match (equal_to &m &n) with | true | false end |- e.
   - ipso ((modus aequans (equality.reflection &m &n), &e) \disj _).
-  - lemma facto : ~ (&m = &n).
+  - lemma facto : \neg (&m = &n).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro h.
       let proof b := modus aequans (equality.reflection &m &n), &h.
       leibniz &e in &b.
@@ -1305,7 +1305,7 @@ End backward. (* Nat.Law.subtraction.backward *)
 
 (* Nat.Law.subtraction.specification *)
 Theorem specification
-  : forall (m : Nat) (n : Nat) (k : Nat), sub m n = Some k <-> n + k = m.
+  : forall (m : Nat) (n : Nat) (k : Nat), sub m n = Some k \Biconditional n + k = m.
 Proof.
   intros m n k.
   divide et impera.
@@ -1385,7 +1385,7 @@ Module maximum. (* Nat.Law.maximum *)
 
 (* Nat.Law.maximum.identity *)
 Theorem identity
-  : forall (n : Nat), (\max 1 n = n) /\ (\max n 1 = n).
+  : forall (n : Nat), (\max 1 n = n) \Conjunction (\max n 1 = n).
 Proof.
   intros n.
   match &n with | One | Successor n' end; divide et impera; quod idem est.

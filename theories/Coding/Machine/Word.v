@@ -1223,7 +1223,7 @@ Qed.
 
 (* Word.Model.Law.and.identity *)
 Theorem identity
-  : forall (x : W.T), (~. W.Zero && x = x) /\ (x && ~. W.Zero = x).
+  : forall (x : W.T), (~. W.Zero && x = x) \Conjunction (x && ~. W.Zero = x).
 Proof.
   intros x.
   lemma on_left : forall (a : Byte), Byte.and (Byte.not Byte.Zero) a = a.
@@ -1368,7 +1368,7 @@ Module over. (* Word.Model.Law.and.distributivity.over *)
 Theorem xor
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x && (y ^^ z) = (x && y) ^^ (x && z))
-    /\ ((y ^^ z) && x = (y && x) ^^ (z && x)).
+    \Conjunction ((y ^^ z) && x = (y && x) ^^ (z && x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1424,7 +1424,7 @@ Qed.
 
 (* Word.Model.Law.or.identity *)
 Theorem identity
-  : forall (x : W.T), (W.Zero || x = x) /\ (x || W.Zero = x).
+  : forall (x : W.T), (W.Zero || x = x) \Conjunction (x || W.Zero = x).
 Proof.
   intros x.
   lemma on_left : forall (a : Byte), Byte.or Byte.Zero a = a.
@@ -1527,7 +1527,7 @@ Qed.
 
 (* Word.Model.Law.xor.identity *)
 Theorem identity
-  : forall (x : W.T), (W.Zero ^^ x = x) /\ (x ^^ W.Zero = x).
+  : forall (x : W.T), (W.Zero ^^ x = x) \Conjunction (x ^^ W.Zero = x).
 Proof.
   intros x.
   lemma on_left : forall (a : Byte), Byte.xor Byte.Zero a = a.
@@ -1589,7 +1589,7 @@ Qed.
 
 (* Word.Model.Law.xor.inverse *)
 Theorem inverse
-  : forall (x : W.T), (x ^^ x = W.Zero) /\ (x ^^ x = W.Zero).
+  : forall (x : W.T), (x ^^ x = W.Zero) \Conjunction (x ^^ x = W.Zero).
 Proof.
   intros x.
   divide et impera; ipso (xor.irreflexivity &x).
@@ -1601,7 +1601,7 @@ Module equality. (* Word.Model.Law.equality *)
 
 (* Word.Model.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : W.T) (y : W.T), W.equal_to x y = true <-> x = y.
+  : forall (x : W.T) (y : W.T), W.equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   leibniz (W.Law.conversion.bytes.equality &x &y) in |- *.
@@ -1610,7 +1610,7 @@ Proof.
     let proof bytes
       : List.equal_to Byte.equal_to
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &y) = true
-        <-> W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &y
+        \Biconditional W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &y
       := List.Law.equality.reflection
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &y).
     ipso (conversion.bytes.injectivity Endian.Big _ _ (modus aequans &bytes, &e)).
@@ -1619,7 +1619,7 @@ Proof.
     let proof bytes
       : List.equal_to Byte.equal_to
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &x) = true
-        <-> W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &x
+        \Biconditional W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &x
       := List.Law.equality.reflection
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &x).
     ipso (modus aequans &bytes, (Identity.reflexivity (W.convert.into.bytes Endian.Big &x))).

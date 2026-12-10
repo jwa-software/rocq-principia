@@ -191,7 +191,7 @@ Definition less_than := fun {A : Type} {B : Type}
 Definition LessThan := fun {A : Type} {B : Type}
                       (ltA : A -> A -> Prop) (ltB : B -> B -> Prop)
                       (p : Product A B) (q : Product A B) .
-  ltA (first p) (first q) \/ (first p = first q /\ ltB (second p) (second q)).
+  ltA (first p) (first q) \Disjunction (first p = first q \Conjunction ltB (second p) (second q)).
 
 Module Law. (* Product.Law *)
 
@@ -200,7 +200,7 @@ Module introduction. (* Product.introduction *)
 (* Product.Law.introduction.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {a1 : A} {b1 : B} {a2 : A} {b2 : B},
-      ((a1 \product b1) = (a2 \product b2)) -> (a1 = a2) /\ (b1 = b2).
+      ((a1 \product b1) = (a2 \product b2)) -> (a1 = a2) \Conjunction (b1 = b2).
 Proof.
   intros A B a1 b1 a2 b2 e.
   congru first,  e |- a. simpl in a.
@@ -436,7 +436,7 @@ Theorem identity
       Monoid f2 eB ->
       forall (p : Product A B),
         (direct f1 f2 (eA \product eB) p = p)
-      /\ (direct f1 f2 p (eA \product eB) = p).
+      \Conjunction (direct f1 f2 p (eA \product eB) = p).
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   divide et impera.
@@ -472,9 +472,9 @@ Module local. (* Product.Law.equality.local *)
 Theorem reflection
   : forall {A : Type} {B : Type}
       (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
-      (forall (a : A), first tester (first p) a = true <-> first p = a) ->
-      (forall (b : B), second tester (second p) b = true <-> second p = b) ->
-      forall (q : Product A B), equal_to tester p q = true <-> p = q.
+      (forall (a : A), first tester (first p) a = true \Biconditional first p = a) ->
+      (forall (b : B), second tester (second p) b = true \Biconditional second p = b) ->
+      forall (q : Product A B), equal_to tester p q = true \Biconditional p = q.
 Proof.
   intros A B tester p.
   match &tester with | first_tester second_tester end.
@@ -512,7 +512,7 @@ End local. (* Product.Law.equality.local *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (p : Product A B) (q : Product A B),
-      equal_to ((==) \product (==)) p q = true <-> p = q.
+      equal_to ((==) \product (==)) p q = true \Biconditional p = q.
 Proof.
   intros A B CA CB p q.
   ipso
@@ -534,7 +534,7 @@ Theorem reflection
       {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
       {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
       (p : Product A B) (q : Product A B),
-      less_than p q = true <-> LessThan ltA ltB p q.
+      less_than p q = true \Biconditional LessThan ltA ltB p q.
 Proof.
   intros A B EA ltA OA EB ltB OB p q.
   match &p : Product with | introduction a1 b1 end.
@@ -585,7 +585,7 @@ Theorem irreflexivity
       {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
       {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
       (p : Product A B),
-      ~ (LessThan ltA ltB p p).
+      \neg (LessThan ltA ltB p p).
 Proof.
   intros A B EA ltA OA EB ltB OB p h.
   simpl LessThan in &h.
@@ -629,7 +629,7 @@ Theorem trichotomy
       {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
       {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB}
       (p : Product A B) (q : Product A B),
-      LessThan ltA ltB p q \/ p = q \/ LessThan ltA ltB q p.
+      LessThan ltA ltB p q \Disjunction p = q \Disjunction LessThan ltA ltB q p.
 Proof.
   intros A B EA ltA OA EB ltB OB p q.
   match &p : Product with | introduction a1 b1 end.

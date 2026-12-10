@@ -74,7 +74,7 @@ Module Law. (* Tropical.Semi.Ring.Law *)
 (* The zero of the sum, [Infinity], is not the one of the product. *)
 (* Tropical.Semi.Ring.Law.nontriviality *)
 Theorem nontriviality
-  : forall {A : Type} (zero : A), ~ (Infinity = Finite zero).
+  : forall {A : Type} (zero : A), \neg (Infinity = Finite zero).
 Proof.
   intros A zero e.
   ex &e quodlibet.
@@ -119,7 +119,7 @@ Qed.
 (* Tropical.Semi.Ring.Law.addition.identity *)
 Theorem identity
   : forall {A : Type} {min : A -> A -> A} (x : Ring A),
-      add min Infinity x = x /\ add min x Infinity = x.
+      add min Infinity x = x \Conjunction add min x Infinity = x.
 Proof.
   intros A min x.
   match &x with | a | end; simpl in |- *; divide et impera; quod idem est.
@@ -143,7 +143,7 @@ Qed.
 (* Tropical.Semi.Ring.Law.addition.conicality *)
 Theorem conicality
   : forall {A : Type} {min : A -> A -> A} (x : Ring A) (y : Ring A),
-      add min x y = Infinity -> x = Infinity /\ y = Infinity.
+      add min x y = Infinity -> x = Infinity \Conjunction y = Infinity.
 Proof.
   intros A min x y e.
   match &x with | a | end; match &y with | b | end; simpl in &e.
@@ -194,7 +194,7 @@ Qed.
 (* Tropical.Semi.Ring.Law.multiplication.identity *)
 Theorem identity
   : forall {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (x : Ring A),
-      mul plus (Finite zero) x = x /\ mul plus x (Finite zero) = x.
+      mul plus (Finite zero) x = x \Conjunction mul plus x (Finite zero) = x.
 Proof.
   intros A plus zero M x.
   match &x with | a | end; simpl in |- *.
@@ -207,7 +207,7 @@ Qed.
 (* Tropical.Semi.Ring.Law.multiplication.annihilativity *)
 Theorem annihilativity
   : forall {A : Type} {plus : A -> A -> A} (x : Ring A),
-      mul plus Infinity x = Infinity /\ mul plus x Infinity = Infinity.
+      mul plus Infinity x = Infinity \Conjunction mul plus x Infinity = Infinity.
 Proof.
   intros A plus x.
   match &x with | a | end; simpl in |- *; divide et impera; quod idem est.
@@ -219,7 +219,7 @@ Qed.
 (* Tropical.Semi.Ring.Law.multiplication.integrality *)
 Theorem integrality
   : forall {A : Type} {plus : A -> A -> A} (x : Ring A) (y : Ring A),
-      mul plus x y = Infinity -> x = Infinity \/ y = Infinity.
+      mul plus x y = Infinity -> x = Infinity \Disjunction y = Infinity.
 Proof.
   intros A plus x y e.
   match &x with | a | end; match &y with | b | end; simpl in &e.
@@ -234,7 +234,7 @@ Qed.
 Theorem inversion
   : forall {A : Type} {plus : A -> A -> A} {zero : A} {negate : A -> A}
       {G : Group plus zero negate} (x : Ring A),
-      ~ (x = Infinity) -> mul plus x (inverse negate x) = Finite zero.
+      \neg (x = Infinity) -> mul plus x (inverse negate x) = Finite zero.
 Proof.
   intros A plus zero negate G x n.
   match &x with | a | end; simpl in |- *.
@@ -256,7 +256,7 @@ Theorem addition
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {D : Distributive plus min}
       (x : Ring A) (y : Ring A) (z : Ring A),
       mul plus x (add min y z) = add min (mul plus x y) (mul plus x z)
-      /\ mul plus (add min y z) x = add min (mul plus y x) (mul plus z x).
+      \Conjunction mul plus (add min y z) x = add min (mul plus y x) (mul plus z x).
 Proof.
   intros A min plus D x y z.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;

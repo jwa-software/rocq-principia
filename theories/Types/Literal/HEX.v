@@ -166,7 +166,7 @@ Module equality. (* Literal.HEX.Unsigned.Law.equality *)
 
 (* Literal.HEX.Unsigned.Law.equality.reflection *)
 Theorem reflection
-  : forall (d1 : Unsigned) (d2 : Unsigned), equal_to d1 d2 = true <-> d1 = d2.
+  : forall (d1 : Unsigned) (d2 : Unsigned), equal_to d1 d2 = true \Biconditional d1 = d2.
 Proof.
   intros d1 d2.
   divide et impera.
@@ -650,7 +650,7 @@ Module equality. (* Literal.HEX.Signed.Law.equality *)
 
 (* Literal.HEX.Signed.Law.equality.reflection *)
 Theorem reflection
-  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
+  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true \Biconditional s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -733,7 +733,7 @@ Module equality. (* Literal.HEX.Fractional.Law.equality *)
 
 (* Literal.HEX.Fractional.Law.equality.reflection *)
 Theorem reflection
-  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
+  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true \Biconditional f1 = f2.
 Proof.
   intros f1 f2.
   divide et impera.

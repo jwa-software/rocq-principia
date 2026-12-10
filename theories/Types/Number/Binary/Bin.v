@@ -717,7 +717,7 @@ Qed.
 (* Bin.Signed.Law.conversion.order *)
 Theorem order
   : forall (x : Signed) (y : Signed),
-      LessThan x y <-> Integer.LessThan (convert.into.integer x) (convert.into.integer y).
+      LessThan x y \Biconditional Integer.LessThan (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
   divide et impera.
@@ -752,7 +752,7 @@ Module reflexive. (* Bin.Signed.Law.conversion.reflexive *)
 Theorem order
   : forall (x : Signed) (y : Signed),
       LessThanOrEqualTo x y
-      <-> Integer.LessThanOrEqualTo (convert.into.integer x) (convert.into.integer y).
+      \Biconditional Integer.LessThanOrEqualTo (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
   simpl LessThanOrEqualTo, Integer.LessThanOrEqualTo in |- *.
@@ -1025,7 +1025,7 @@ Proof.
 Qed.
 
 (* Bin.Signed.Law.narrowing.nat0.fast.specification *)
-Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n <-> x = convert.from.nat0.fast n.
+Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n \Biconditional x = convert.from.nat0.fast n.
 Proof.
   intros x n.
   divide et impera.
@@ -1072,7 +1072,7 @@ Qed.
 
 (* Bin.Signed.Law.addition.identity *)
 Theorem identity
-  : forall (x : Signed), (0 + x = x) /\ (x + 0 = x).
+  : forall (x : Signed), (0 + x = x) \Conjunction (x + 0 = x).
 Proof.
   intro x.
   divide et impera.
@@ -1084,7 +1084,7 @@ Qed.
 
 (* Bin.Signed.Law.addition.inverse *)
 Theorem inverse
-  : forall (x : Signed), (negate x + x = 0) /\ (x + negate x = 0).
+  : forall (x : Signed), (negate x + x = 0) \Conjunction (x + negate x = 0).
 Proof.
   intro x.
   divide et impera.
@@ -1111,7 +1111,7 @@ Proof.
 Qed.
 
 (* Bin.Signed.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Signed), ~ (x < x).
+Theorem irreflexivity : forall (x : Signed), \neg (x < x).
 Proof.
   intro x.
   mutatis mutandis in |- *.
@@ -1120,7 +1120,7 @@ Qed.
 
 (* Bin.Signed.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x : Signed) (y : Signed), (x < y) \/ (x = y) \/ (y < x).
+  : forall (x : Signed) (y : Signed), (x < y) \Disjunction (x = y) \Disjunction (y < x).
 Proof.
   intros x y.
   let proof t
@@ -1134,7 +1134,7 @@ Qed.
 
 (* Bin.Signed.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (x : Signed) (y : Signed), less_than x y = true <-> x < y.
+  : forall (x : Signed) (y : Signed), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.strict &x &y) in |- *.
@@ -1173,7 +1173,7 @@ Qed.
 
 (* Bin.Signed.Law.multiplication.identity *)
 Theorem identity
-  : forall (x : Signed), ((+ Nat.Fast.Unity) * x = x) /\ (x * (+ Nat.Fast.Unity) = x).
+  : forall (x : Signed), ((+ Nat.Fast.Unity) * x = x) \Conjunction (x * (+ Nat.Fast.Unity) = x).
 Proof.
   intro x.
   divide et impera.
@@ -1190,7 +1190,7 @@ Module over. (* Bin.Signed.Law.multiplication.distributivity.over *)
 (* Bin.Signed.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed) (z : Signed),
-      (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
+      (x * (y + z) = (x * y) + (x * z)) \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1210,7 +1210,7 @@ Module equality. (* Bin.Signed.Law.equality *)
 
 (* Bin.Signed.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : Signed) (y : Signed), equal_to x y = true <-> x = y.
+  : forall (x : Signed) (y : Signed), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.

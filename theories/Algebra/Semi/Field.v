@@ -25,9 +25,9 @@ Class T {A : Type}
   ; commutativity
     :: Commutative mul
   ; inversion
-    : forall (x : A), ~ (x = zero) -> mul x (inverse x) = one
+    : forall (x : A), \neg (x = zero) -> mul x (inverse x) = one
   ; nontriviality
-    : ~ (zero = one) }.
+    : \neg (zero = one) }.
 
 Abbreviation Field := T.
 
@@ -40,7 +40,7 @@ Module inversion. (* Semi.Field.Law.inversion *)
 Theorem symmetry
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {F : Field add zero mul one inverse} (x : A),
-      ~ (x = zero) -> mul (inverse x) x = one.
+      \neg (x = zero) -> mul (inverse x) x = one.
 Proof.
   intros A add zero mul one inverse F x n.
   leibniz (Commutative.commutativity (op := &mul) (&inverse &x) &x) in |- *.
@@ -57,8 +57,8 @@ End inversion. (* Semi.Field.Law.inversion *)
 Theorem integrality
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {F : Field add zero mul one inverse},
-      (forall (x : A), x = zero \/ ~ (x = zero))
-      -> forall (x : A) (y : A), mul x y = zero -> x = zero \/ y = zero.
+      (forall (x : A), x = zero \Disjunction \neg (x = zero))
+      -> forall (x : A) (y : A), mul x y = zero -> x = zero \Disjunction y = zero.
 Proof.
   intros A add zero mul one inverse F decision x y h.
   match (&decision &x) with | z | n end.

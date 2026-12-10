@@ -282,7 +282,7 @@ Qed.
 Theorem boundedness
   : forall (y : Year),
       year's.start y <= Date.day.number (year's.january.fourth y)
-      /\ Date.day.number (year's.january.fourth y) < year's.start y + Weekday.days.in'.week.
+      \Conjunction Date.day.number (year's.january.fourth y) < year's.start y + Weekday.days.in'.week.
 Proof.
   intro y.
   leibniz (start.decomposition &y) in |- *.
@@ -432,8 +432,8 @@ Lemma tabulation
   : forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
       = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 52
-      \/ Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
-          = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 53.
+      \Disjunction Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
+                    = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 53.
 Proof.
   intro y.
   let proof weekday := january.weekday &y.
@@ -478,7 +478,7 @@ Proof.
 Qed.
 
 (* IsoWeekDate.Law.year.length.dichotomy *)
-Theorem dichotomy : forall (y : Year), weeks.in'.year y = 52 \/ weeks.in'.year y = 53.
+Theorem dichotomy : forall (y : Year), weeks.in'.year y = 52 \Disjunction weeks.in'.year y = 53.
 Proof.
   intro y.
   match (year.length.tabulation &y) with | short | long end.
@@ -494,14 +494,14 @@ Qed.
 Theorem specification
   : forall (y : Year),
       weeks.in'.year y = 53
-      <-> (Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Thursday
-          \/ (Date.test.leap y = true
-              /\ Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Wednesday)).
+      \Biconditional (Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Thursday
+          \Disjunction (Date.test.leap y = true
+                        \Conjunction Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Wednesday)).
 Proof.
   intro y.
-  lemma distinct : ~ ((52 : Nat0.Fast) = 53).
+  lemma distinct : \neg ((52 : Nat0.Fast) = 53).
   {
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro e.
     let proof f := Option.Law.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e).
     ex &f quodlibet.
@@ -510,9 +510,9 @@ Proof.
   extro &weekday.
   match (Date.Law.year.length.dichotomy &y) with | common | leap end.
   -
-    lemma ordinary : ~ (Date.test.leap y = true).
+    lemma ordinary : \neg (Date.test.leap y = true).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro l.
       let proof f := modus aequans (Date.Law.year.length.specification &y), &l.
       leibniz &common in &f.
@@ -763,7 +763,7 @@ Theorem boundedness
         Date.year
           (Date.convert.from.days (k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
       Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week <= k
-      /\ k < Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week.
+      \Conjunction k < Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week.
 Proof.
   intros k y.
   lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3.
@@ -873,8 +873,8 @@ Theorem location
       Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week <= k
       -> k < Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
       -> Date.days.before.year y <= k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
-        /\ k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
-            < Date.days.before.year (y + 1)%nat_fast.
+        \Conjunction k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
+                      < Date.days.before.year (y + 1)%nat_fast.
 Proof.
   intros y k lower upper.
   lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3.
@@ -1281,7 +1281,7 @@ Proof.
   lemma unique
     : forall (q : Nat0.Fast) (v : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive v)%nat0_fast
-        -> ((((q * v) + r) /. v = q)%nat0_fast) /\ ((((q * v) + r) %. v = r)%nat0_fast).
+        -> ((((q * v) + r) /. v = q)%nat0_fast) \Conjunction ((((q * v) + r) %. v = r)%nat0_fast).
   {
     intros q v r h.
     mutatis mutandis in &h.
@@ -1457,7 +1457,7 @@ End weekday. (* IsoWeekDate.Law.weekday *)
 Module equality. (* IsoWeekDate.Law.equality *)
 
 (* IsoWeekDate.Law.equality.reflection *)
-Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), equal_to x1 x2 = true <-> x1 = x2.
+Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
   simpl equal_to in |- *.
@@ -1487,7 +1487,7 @@ Qed.
 
 
 (* IsoWeekDate.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : IsoWeekDate), ~ (LessThan x x).
+Theorem irreflexivity : forall (x : IsoWeekDate), \neg (LessThan x x).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -1496,7 +1496,7 @@ Qed.
 
 (* IsoWeekDate.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), LessThan x1 x2 \/ x1 = x2 \/ LessThan x2 x1.
+  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
 Proof.
   intros x1 x2.
   let proof t := Date.Law.order.strict.trichotomy (convert.into.date &x1) (convert.into.date &x2).
@@ -1508,7 +1508,7 @@ Proof.
 Qed.
 
 (* IsoWeekDate.Law.order.strict.reflection *)
-Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), less_than x1 x2 = true <-> LessThan x1 x2.
+Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), less_than x1 x2 = true \Biconditional LessThan x1 x2.
 Proof.
   intros x1 x2.
   simpl less_than, LessThan in |- *.

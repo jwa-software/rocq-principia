@@ -97,7 +97,7 @@ Module equality. (* Comparison.Law.equality *)
 
 (* Comparison.Law.equality.reflection *)
 Theorem reflection
-  : forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true <-> c1 = c2.
+  : forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true \Biconditional c1 = c2.
 Proof.
   intros c1 c2.
   match &c1 with | | | end; match &c2 with | | | end; simpl in |- *.

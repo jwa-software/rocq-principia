@@ -216,8 +216,8 @@ Theorem membership
       (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert k v t))
-          <-> p = (k \product v)
-              \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k))).
+          \Biconditional p = (k \product v)
+              \Disjunction (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction \neg (\pi_1 p = k))).
 Proof.
   intros K V E lt O k v t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -266,7 +266,7 @@ Proof.
         --
           match &y' with | eb | cr end.
           ++
-            lemma ne : ~ (\pi_1 &p = &k).
+            lemma ne : \neg (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -276,7 +276,7 @@ Proof.
             }
             ipso (_ \disj ((_ \disj (&eb \disj _)) \conj &ne)).
           ++
-            lemma ne : ~ (\pi_1 &p = &k).
+            lemma ne : \neg (\pi_1 &p = &k).
             {
               intro e.
               let proof ka
@@ -305,7 +305,7 @@ Proof.
       * intro x.
         match &x with | cl | x' end.
         --
-          lemma ne : ~ (\pi_1 &p = &k).
+          lemma ne : \neg (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
@@ -319,7 +319,7 @@ Proof.
           match &x' with | e | cr end.
           ++ disj &e, _.
           ++
-            lemma ne : ~ (\pi_1 &p = &k).
+            lemma ne : \neg (\pi_1 &p = &k).
             {
               intro e.
               let proof ka
@@ -352,7 +352,7 @@ Proof.
         modus aequans &bm, &x |- y.
         match &y with | cl | y' end.
         --
-          lemma ne : ~ (\pi_1 &p = &k).
+          lemma ne : \neg (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
@@ -365,7 +365,7 @@ Proof.
         --
           match &y' with | eb | ci end.
           ++
-            lemma ne : ~ (\pi_1 &p = &k).
+            lemma ne : \neg (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -454,7 +454,7 @@ Theorem membership
       (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (remove k t))
-          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k)).
+          \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction \neg (\pi_1 p = k)).
 Proof.
   intros K V E lt O k t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -494,7 +494,7 @@ Proof.
         --
           match &y' with | eb | cr end.
           ++
-            lemma ne : ~ (\pi_1 &p = &k).
+            lemma ne : \neg (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -504,7 +504,7 @@ Proof.
             }
             ipso ((_ \disj (&eb \disj _)) \conj &ne).
           ++
-            lemma ne : ~ (\pi_1 &p = &k).
+            lemma ne : \neg (\pi_1 &p = &k).
             {
               intro e.
               let proof ka
@@ -529,7 +529,7 @@ Proof.
         modus aequans &jm, &x |- y.
         match &y with | cl | cr end.
         --
-          lemma ne : ~ (\pi_1 &p = &k).
+          lemma ne : \neg (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
@@ -540,7 +540,7 @@ Proof.
           }
           ipso ((&cl \disj _) \conj &ne).
         --
-          lemma ne : ~ (\pi_1 &p = &k).
+          lemma ne : \neg (\pi_1 &p = &k).
           {
             intro e.
             let proof ka
@@ -570,7 +570,7 @@ Proof.
         modus aequans &bm, &x |- y.
         match &y with | cl | y' end.
         --
-          lemma ne : ~ (\pi_1 &p = &k).
+          lemma ne : \neg (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
@@ -583,7 +583,7 @@ Proof.
         --
           match &y' with | eb | ci end.
           ++
-            lemma ne : ~ (\pi_1 &p = &k).
+            lemma ne : \neg (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -619,7 +619,7 @@ Theorem specification
       (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (find k t = Some v
-          <-> Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t)).
+          \Biconditional Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t)).
 Proof.
   intros K V E lt O k v t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -781,14 +781,14 @@ Local Lemma inferior_cut
             | Interval.Endpoint.Open +inf       => Tree.Avl.Leaf
             end ->
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 w)
-        /\ (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-            -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-            -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
-              /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
-        /\ (forall (p : Product K V),
-              Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
-              <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
-                  /\ Interval.Endpoint.Inferior lt b (\pi_1 p)).
+        \Conjunction (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
+                        \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
+        \Conjunction (forall (p : Product K V),
+                        Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
+                        \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
+                            \Conjunction Interval.Endpoint.Inferior lt b (\pi_1 p)).
 Proof.
   intros K V E lt O b u w o e.
   leibniz &e in |- *.
@@ -817,7 +817,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
         -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
         -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s2)
-          /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s2).
+          \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s2).
     {
       intros mu bu.
       let proof sm'
@@ -837,9 +837,9 @@ Proof.
       lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s2)
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Inferior &lt (Interval.Endpoint.Closed &a)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Inferior &lt (Interval.Endpoint.Closed &a)
+                              (\pi_1 p).
       {
         intro p.
         let proof closed
@@ -883,7 +883,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (insert &kq &vq &s2))
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert &kq &vq &s2)).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert &kq &vq &s2)).
       {
         intros mu bu.
         match (&shape &mu &bu) with | m2 b2 end.
@@ -899,9 +899,9 @@ Proof.
       lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert &kq &vq &s2))
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Inferior &lt (Interval.Endpoint.Closed &a)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Inferior &lt (Interval.Endpoint.Closed &a)
+                              (\pi_1 p).
       {
         intro p.
         let proof closed
@@ -939,9 +939,9 @@ Proof.
             let proof facto := Biconditional.Law.backward.elimination &im ((symm &qp) \disj _).
             ipso facto.
           + let proof ms := modus aequans (&sa &p), (&mu \conj &g).
-            lemma ne : ~ (\pi_1 &p = &kq).
+            lemma ne : \neg (\pi_1 &p = &kq).
             {
-              simpl (~ _) in |- *.
+              simpl (\neg _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
               ex (Ordered.irreflexivity &a &g) quodlibet.
@@ -955,9 +955,9 @@ Proof.
       + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Inferior lt (Interval.Endpoint.Open -inf)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Inferior lt (Interval.Endpoint.Open -inf)
+                              (\pi_1 p).
       {
         intro p.
         divide et impera.
@@ -973,7 +973,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u).
       {
         intros mu bu.
         conj &mu, &bu.
@@ -1001,7 +1001,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s2)
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s2).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s2).
       {
         intros mu bu.
         let proof sm'
@@ -1019,9 +1019,9 @@ Proof.
       lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s2)
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Inferior &lt (Interval.Endpoint.Open (Finite &a))
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Inferior &lt (Interval.Endpoint.Open (Finite &a))
+                              (\pi_1 p).
       {
         intro p.
         let proof open
@@ -1040,9 +1040,9 @@ Proof.
     + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Inferior lt (Interval.Endpoint.Open +inf)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Inferior lt (Interval.Endpoint.Open +inf)
+                              (\pi_1 p).
       {
         intro p.
         divide et impera.
@@ -1057,7 +1057,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V)))
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
       {
         intros mu bu.
         conj I, I.
@@ -1086,14 +1086,14 @@ Local Lemma superior_cut
             | Interval.Endpoint.Open +inf       => u
             end ->
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 w)
-        /\ (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-            -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-            -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
-              /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
-        /\ (forall (p : Product K V),
-              Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
-              <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
-                  /\ Interval.Endpoint.Superior lt b (\pi_1 p)).
+        \Conjunction (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
+                        \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
+        \Conjunction (forall (p : Product K V),
+                        Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
+                        \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
+                            \Conjunction Interval.Endpoint.Superior lt b (\pi_1 p)).
 Proof.
   intros K V E lt O b u w o e.
   leibniz &e in |- *.
@@ -1122,7 +1122,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
         -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
         -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s1)
-          /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s1).
+          \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s1).
     {
       intros mu bu.
       let proof sm'
@@ -1142,9 +1142,9 @@ Proof.
       lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s1)
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Superior &lt (Interval.Endpoint.Closed &c)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Superior &lt (Interval.Endpoint.Closed &c)
+                              (\pi_1 p).
       {
         intro p.
         let proof closed
@@ -1188,7 +1188,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (insert &kq &vq &s1))
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert &kq &vq &s1)).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert &kq &vq &s1)).
       {
         intros mu bu.
         match (&shape &mu &bu) with | m1 b1 end.
@@ -1204,9 +1204,9 @@ Proof.
       lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert &kq &vq &s1))
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Superior &lt (Interval.Endpoint.Closed &c)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Superior &lt (Interval.Endpoint.Closed &c)
+                              (\pi_1 p).
       {
         intro p.
         let proof closed
@@ -1244,9 +1244,9 @@ Proof.
             let proof facto := Biconditional.Law.backward.elimination &im ((symm &qp) \disj _).
             ipso facto.
           + let proof ms := modus aequans (&sb &p), (&mu \conj &g).
-            lemma ne : ~ (\pi_1 &p = &kq).
+            lemma ne : \neg (\pi_1 &p = &kq).
             {
-              simpl (~ _) in |- *.
+              simpl (\neg _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
               ex (Ordered.irreflexivity &c &g) quodlibet.
@@ -1260,9 +1260,9 @@ Proof.
     + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Superior lt (Interval.Endpoint.Open -inf)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Superior lt (Interval.Endpoint.Open -inf)
+                              (\pi_1 p).
       {
         intro p.
         divide et impera.
@@ -1277,7 +1277,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V)))
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
       {
         intros mu bu.
         conj I, I.
@@ -1305,7 +1305,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s1)
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s1).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s1).
       {
         intros mu bu.
         let proof sm'
@@ -1323,9 +1323,9 @@ Proof.
       lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s1)
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Superior &lt (Interval.Endpoint.Open (Finite &c))
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Superior &lt (Interval.Endpoint.Open (Finite &c))
+                              (\pi_1 p).
       {
         intro p.
         let proof open
@@ -1344,9 +1344,9 @@ Proof.
       + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-            <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                /\ Interval.Endpoint.Superior lt (Interval.Endpoint.Open +inf)
-                    (\pi_1 p).
+            \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
+                \Conjunction Interval.Endpoint.Superior lt (Interval.Endpoint.Open +inf)
+                              (\pi_1 p).
       {
         intro p.
         divide et impera.
@@ -1362,7 +1362,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
-            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u).
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u).
       {
         intros mu bu.
         conj &mu, &bu.
@@ -1404,8 +1404,8 @@ Theorem membership
       (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (restrict i t))
-          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
-              /\ Interval.Contains (\pi_1 p) i).
+          \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
+              \Conjunction Interval.Contains (\pi_1 p) i).
 Proof.
   intros K V E lt O i t p o.
   let proof lower := inferior_cut (Interval.inferior &i) &t _ &o (Identity.reflexivity _).
@@ -1886,7 +1886,7 @@ Qed.
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} (k : K)
       (m : Avl K V),
-      test.member k m = true <-> (forsome (v : V), find k m = Some v).
+      test.member k m = true \Biconditional (forsome (v : V), find k m = Some v).
 Proof.
   intros K E lt O V k m.
   simpl test.member in |- *.
@@ -1935,7 +1935,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (m : Avl K V),
-      ~ (j = k) -> find j (insert (k \product v) m) = find j m.
+      \neg (j = k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K E V lt O j k v m ne.
   match &m with | introduction t p end.
@@ -1972,7 +1972,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (m : Avl K V),
-      test.member j (insert (k \product v) m) = true <-> j = k \/ test.member j m = true.
+      test.member j (insert (k \product v) m) = true \Biconditional j = k \Disjunction test.member j m = true.
 Proof.
   intros K E V lt O j k v m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
@@ -2022,7 +2022,7 @@ Qed.
 Theorem commutation
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (w : V) (m : Avl K V),
-      ~ (j = k) -> Equivalent (insert (j \product v) (insert (k \product w) m)) (insert (k \product w) (insert (j \product v) m)).
+      \neg (j = k) -> Equivalent (insert (j \product v) (insert (k \product w) m)) (insert (k \product w) (insert (j \product v) m)).
 Proof.
   intros K E V lt O j k v w m ne.
   simpl Equivalent in |- *.
@@ -2103,7 +2103,7 @@ Module iteration. (* Map.Avl.Law.insertion.iteration *)
 Theorem absence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (m0 : Avl K V) (l : List (Product K V)),
-      (forall (v : V), ~ ((k \product v) \in l)%list) ->
+      (forall (v : V), \neg ((k \product v) \in l)%list) ->
       find k
         (List.fold.left
           (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
@@ -2117,9 +2117,9 @@ Proof.
     quod idem est.
   - intros m0 h.
     match &q with | introduction j w end.
-    lemma ne : ~ (&k = &j).
+    lemma ne : \neg (&k = &j).
     {
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2129,10 +2129,10 @@ Proof.
       }
       ex (&h &w &c) quodlibet.
     }
-    lemma h' : forall (v : &V), ~ ((&k \product v) \in &l')%list.
+    lemma h' : forall (v : &V), \neg ((&k \product v) \in &l')%list.
     {
       intro v.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2180,10 +2180,10 @@ Proof.
       let proof vw := congru \pi_2, &e.
       simpl in &kj, &vw.
       leibniz &kj, &vw in |- *.
-      lemma none : forall (u : &V), ~ ((&j \product u) \in &l')%list.
+      lemma none : forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro cu.
         let proof b
           : (&j \less_than &j) = true
@@ -2238,7 +2238,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (v : V) (m : Avl K V),
-      ~ (j = k) -> find j (extend (k \product v) m) = find j m.
+      \neg (j = k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K E V lt O j k v m jk.
   simpl extend, Product.first in |- *.
@@ -2308,7 +2308,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (m : Avl K V),
-      ~ (j = k) -> find j (remove k m) = find j m.
+      \neg (j = k) -> find j (remove k m) = find j m.
 Proof.
   intros K E V lt O j k m ne.
   match &m with | introduction t p end.
@@ -2342,7 +2342,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (j : K) (k : K) (m : Avl K V),
-      test.member j (remove k m) = true <-> test.member j m = true /\ ~ (j = k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (j = k).
 Proof.
   intros K E V lt O j k m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
@@ -2500,7 +2500,7 @@ Qed.
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      find k m = Some v <-> ((k \product v) \in convert.into.list m)%list.
+      find k m = Some v \Biconditional ((k \product v) \in convert.into.list m)%list.
 Proof.
   intros K E V lt O k v m.
   let proof o
@@ -2559,7 +2559,7 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (l : List (Product K V)) (p : Product K V) (j : K),
-      ~ (j = \pi_1 p) ->
+      \neg (j = \pi_1 p) ->
       find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
   intros K E V lt O l p j ne.
@@ -2610,7 +2610,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (m : Avl K V),
-      test.member k m = true <-> (k \in keys.list m)%list.
+      test.member k m = true \Biconditional (k \in keys.list m)%list.
 Proof.
   intros K E V lt O k m.
   let proof o
@@ -2824,7 +2824,7 @@ Module filtering. (* Map.Avl.Law.filtering *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (p : K -> V -> Bool) (k : K) (v : V) (m : Avl K V),
-      find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true.
+      find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true.
 Proof.
   intros K E V lt O p k v m.
   lemma general
@@ -2838,9 +2838,9 @@ Proof.
               end)
             acc l)
           = Some &v
-        <-> find &k acc = Some &v
-            /\ (forall (w : &V),
-                  ((&k \product w) \in l)%list -> &p &k w = true).
+        \Biconditional find &k acc = Some &v
+            \Conjunction (forall (w : &V),
+                            ((&k \product w) \in l)%list -> &p &k w = true).
   {
     intro l.
     match &l with | | q l' by IH end per List.induction.
@@ -2868,7 +2868,7 @@ Proof.
           lemma every
             : forall (w : &V),
                 ((&k \product w) = (&j \product &u)
-                  \/ ((&k \product w) \in &l')%list)
+                  \Disjunction ((&k \product w) \in &l')%list)
                 -> &p &k w = true.
           {
             intros w d.
@@ -2918,7 +2918,7 @@ Proof.
             lemma every
               : forall (w : &V),
                   ((&k \product w) = (&j \product &u)
-                    \/ ((&k \product w) \in &l')%list)
+                    \Disjunction ((&k \product w) \in &l')%list)
                   -> &p &k w = true.
             {
               intros w e.
@@ -2996,8 +2996,8 @@ Local Lemma tree_vacancy
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (m : Avl K V),
       (forall (b : Product K V),
-          ~ Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl m)))
-      <-> (forall (k : K), find k m = None).
+          \neg Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl m)))
+      \Biconditional (forall (k : K), find k m = None).
 Proof.
   intros K E V lt O m.
   let proof o := Law2.order &m.
@@ -3009,7 +3009,7 @@ Proof.
     let proof c := modus aequans (&search &k &v), &found.
     ex (&empty (&k \product &v) &c) quodlibet.
   - intros none b.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro c.
     match &b with | introduction j w end.
     let proof found
@@ -3027,7 +3027,7 @@ Module absence. (* Map.Avl.Law.minimum.absence *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (m : Avl K V),
-      minimum m = None <-> (forall (k : K), find k m = None).
+      minimum m = None \Biconditional (forall (k : K), find k m = None).
 Proof.
   intros K E V lt O m.
   let proof lookup := Tree.Avl.Law.minimum.absence.specification (convert.into.avl &m).
@@ -3047,8 +3047,8 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
       minimum m = Some (k \product v)
-      <-> find k m = Some v
-          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
+      \Biconditional find k m = Some v
+          \Conjunction (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
 Proof.
   intros K E V lt O k v m.
   let proof o := Law2.order &m.
@@ -3096,7 +3096,7 @@ Module absence. (* Map.Avl.Law.maximum.absence *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (m : Avl K V),
-      maximum m = None <-> (forall (k : K), find k m = None).
+      maximum m = None \Biconditional (forall (k : K), find k m = None).
 Proof.
   intros K E V lt O m.
   let proof lookup := Tree.Avl.Law.maximum.absence.specification (convert.into.avl &m).
@@ -3116,8 +3116,8 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
       maximum m = Some (k \product v)
-      <-> find k m = Some v
-          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
+      \Biconditional find k m = Some v
+          \Conjunction (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
 Proof.
   intros K E V lt O k v m.
   let proof o := Law2.order &m.
@@ -3165,7 +3165,7 @@ Module absence. (* Map.Avl.Law.floor.absence *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (m : Avl K V),
-      floor k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt k j).
+      floor k m = None \Biconditional (forall (j : K) (w : V), find j m = Some w -> lt k j).
 Proof.
   intros K E V lt O k m.
   let proof o := Law2.order &m.
@@ -3199,9 +3199,9 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (k' : K) (v : V) (m : Avl K V),
       floor k m = Some (k' \product v)
-      <-> find k' m = Some v
-          /\ Closure.Reflexive lt k' k
-          /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
+      \Biconditional find k' m = Some v
+          \Conjunction Closure.Reflexive lt k' k
+          \Conjunction (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
 Proof.
   intros K E V lt O k k' v m.
   let proof o := Law2.order &m.
@@ -3232,11 +3232,11 @@ Proof.
     lemma between
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> &lt &k' (\pi_1 b) -> ~ Closure.Reflexive &lt (\pi_1 b) &k.
+          -> &lt &k' (\pi_1 b) -> \neg Closure.Reflexive &lt (\pi_1 b) &k.
     {
       intros b cb g.
       match &b with | introduction j w end.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3257,7 +3257,7 @@ Module absence. (* Map.Avl.Law.ceiling.absence *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (m : Avl K V),
-      ceiling k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt j k).
+      ceiling k m = None \Biconditional (forall (j : K) (w : V), find j m = Some w -> lt j k).
 Proof.
   intros K E V lt O k m.
   let proof o := Law2.order &m.
@@ -3291,9 +3291,9 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (k : K) (k' : K) (v : V) (m : Avl K V),
       ceiling k m = Some (k' \product v)
-      <-> find k' m = Some v
-          /\ Closure.Reflexive lt k k'
-          /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
+      \Biconditional find k' m = Some v
+          \Conjunction Closure.Reflexive lt k k'
+          \Conjunction (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
 Proof.
   intros K E V lt O k k' v m.
   let proof o := Law2.order &m.
@@ -3324,11 +3324,11 @@ Proof.
     lemma between
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> &lt (\pi_1 b) &k' -> ~ Closure.Reflexive &lt &k (\pi_1 b).
+          -> &lt (\pi_1 b) &k' -> \neg Closure.Reflexive &lt &k (\pi_1 b).
     {
       intros b cb g.
       match &b with | introduction j w end.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3356,7 +3356,7 @@ Proof.
   intros K E V lt O f k m1 m2.
   lemma unvisited
     : forall (g : &K -> &V -> &V) (i : &K) (l : List (Product &K &V)) (acc : Avl &K &V),
-        (forall (w : &V), ~ ((i \product w) \in l)%list)
+        (forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
               (fun (a : Avl &K &V) (p : Product &K &V) .
@@ -3370,9 +3370,9 @@ Proof.
       quod idem est.
     - intros acc h.
       match &q with | introduction j w end.
-      lemma ne : ~ (&i = &j).
+      lemma ne : \neg (&i = &j).
       {
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro e.
         lemma c
           : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
@@ -3383,10 +3383,10 @@ Proof.
         }
         ex (&h &w &c) quodlibet.
       }
-      lemma h' : forall (u : &V), ~ ((&i \product u) \in &l')%list.
+      lemma h' : forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro c.
         lemma c'
           : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
@@ -3430,10 +3430,10 @@ Proof.
         let proof wu := congru \pi_2, &e.
         simpl in &ij, &wu.
         leibniz &ij, &wu in |- *.
-        lemma none : forall (z : &V), ~ ((&j \product z) \in &l')%list.
+        lemma none : forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          simpl (~ _) in |- *.
+          simpl (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \less_than &j) = true
@@ -3456,10 +3456,10 @@ Proof.
         end.
   match (find &k &m2) with | None | Some w end |- found.
   - lemma h
-      : forall (w : &V), ~ ((&k \product w) \in convert.into.list &m2)%list.
+      : forall (w : &V), \neg ((&k \product w) \in convert.into.list &m2)%list.
     {
       intro w.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m2), &c |- e.
       leibniz &found in &e.
@@ -3492,7 +3492,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      test.member k (union f m1 m2) = true <-> test.member k m1 = true \/ test.member k m2 = true.
+      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K E V lt O f k m1 m2.
   simpl test.member in |- *.
@@ -3614,7 +3614,7 @@ Proof.
   (* A key with no pair in [l] keeps the value it had in [acc]. *)
   lemma unvisited
     : forall (i : &K) (l : List (Product &K &V)) (acc : Avl &K &V),
-        (forall (w : &V), ~ ((i \product w) \in l)%list)
+        (forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
               (fun (a : Avl &K &V) (p : Product &K &V) .
@@ -3631,9 +3631,9 @@ Proof.
       quod idem est.
     - intros acc h.
       match &q with | introduction j w end.
-      lemma ne : ~ (&i = &j).
+      lemma ne : \neg (&i = &j).
       {
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro e.
         lemma c : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
@@ -3643,10 +3643,10 @@ Proof.
         }
         ex (&h &w &c) quodlibet.
       }
-      lemma h' : forall (u : &V), ~ ((&i \product u) \in &l')%list.
+      lemma h' : forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        simpl (~ _) in |- *.
+        simpl (\neg _) in |- *.
         intro c.
         lemma c' : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
@@ -3697,10 +3697,10 @@ Proof.
         let proof wu := congru \pi_2, &e.
         simpl in &ij, &wu.
         leibniz &ij, &wu in |- *.
-        lemma none : forall (z : &V), ~ ((&j \product z) \in &l')%list.
+        lemma none : forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          simpl (~ _) in |- *.
+          simpl (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \less_than &j) = true
@@ -3720,7 +3720,7 @@ Proof.
           : (&j \less_than &i) = true
           := List.Law.quantification.all.forward.specification &below (&i \product &w) &c'.
         let proof ji := modus aequans (Ordered.reflection &j &i), &b.
-        lemma ne : ~ (&i = &j).
+        lemma ne : \neg (&i = &j).
         {
           intro e.
           leibniz &e in &ji.
@@ -3742,10 +3742,10 @@ Proof.
           -- quod idem est.
   }
   match (find &k &m1) with | None | Some v1 end |- found.
-  - lemma h : forall (w : &V), ~ ((&k \product w) \in convert.into.list &m1)%list.
+  - lemma h : forall (w : &V), \neg ((&k \product w) \in convert.into.list &m1)%list.
     {
       intro w.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m1), &c |- e.
       leibniz &found in &e.
@@ -3776,7 +3776,7 @@ Theorem membership
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
       test.member k (intersection f m1 m2) = true
-      <-> test.member k m1 = true /\ test.member k m2 = true.
+      \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
 Proof.
   intros K E V lt O f k m1 m2.
   simpl test.member in |- *.
@@ -3865,7 +3865,7 @@ Qed.
 Theorem annihilativity
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (f : V -> V -> V) (m : Avl K V),
-      Equivalent (intersection f empty m) empty /\ Equivalent (intersection f m empty) empty.
+      Equivalent (intersection f empty m) empty \Conjunction Equivalent (intersection f m empty) empty.
 Proof.
   intros K E V lt O f m.
   lemma left : Equivalent (intersection &f empty &m) empty.
@@ -4033,7 +4033,7 @@ Qed.
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
-      test.included m1 m2 = true <-> Included m1 m2.
+      test.included m1 m2 = true \Biconditional Included m1 m2.
 Proof.
   intros K E V lt O D m1 m2.
   simpl test.included, Included in |- *.
@@ -4044,7 +4044,7 @@ Proof.
          | None   => false
          | Some w => (\pi_2 p) == w
          end) = true
-        <-> find (\pi_1 p) &m2 = Some (\pi_2 p).
+        \Biconditional find (\pi_1 p) &m2 = Some (\pi_2 p).
   {
     intro p.
     match (find (\pi_1 &p) &m2) with | | w end.
@@ -4101,7 +4101,7 @@ Module restriction. (* Map.Avl.Law.restriction *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (i : Interval K) (k : K) (v : V) (m : Avl K V),
-      find k (restrict i m) = Some v <-> find k m = Some v /\ Interval.Contains k i.
+      find k (restrict i m) = Some v \Biconditional find k m = Some v \Conjunction Interval.Contains k i.
 Proof.
   intros K E V lt O i k v m.
   match &m with | introduction t p end.
@@ -4172,12 +4172,12 @@ Module equality. (* Map.Avl.Law.equality *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
-      equal_to m1 m2 = true <-> Equivalent m1 m2.
+      equal_to m1 m2 = true \Biconditional Equivalent m1 m2.
 Proof.
   intros K E V lt O D m1 m2.
   simpl equal_to in |- *.
   let proof r := List.Law.equality.reflection (convert.into.list &m1) (convert.into.list &m2).
-  lemma lists : convert.into.list &m1 = convert.into.list &m2 <-> Equivalent &m1 &m2.
+  lemma lists : convert.into.list &m1 = convert.into.list &m2 \Biconditional Equivalent &m1 &m2.
   {
     simpl Equivalent in |- *.
     divide et impera.
@@ -4196,7 +4196,7 @@ Proof.
       lemma same
         : forall (p : Product &K &V),
             (p \in convert.into.list &m1)%list
-            <-> (p \in convert.into.list &m2)%list.
+            \Biconditional (p \in convert.into.list &m2)%list.
       {
         intro p.
         match &p with | introduction k v end.

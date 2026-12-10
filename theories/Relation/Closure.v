@@ -17,7 +17,7 @@ Module Reflexive. (* Closure.Reflexive *)
 (* [forall {A : Type}, (A -> A -> Prop) -> A -> A -> Prop] *)
 Definition T :=
   fun {A : Type} (R : A -> A -> Prop) (x : A) (y : A) .
-    (x = y \/ R x y).
+    (x = y \Disjunction R x y).
 
 (* Inside [Module Closure] the name [Reflexive] is the closure; no law here
  * asks for the class of reflexive relations.
@@ -120,7 +120,7 @@ Qed.
 (* Closure.Reflexive.Law.totality *)
 Theorem totality
   : forall {A : Type} {R : A -> A -> Prop} {Tc : Trichotomous R} (m : A) (n : A),
-      Reflexive R m n \/ Reflexive R n m.
+      Reflexive R m n \Disjunction Reflexive R n m.
 Proof.
   intros A R Tc m n.
   simpl T in |- *.
@@ -138,7 +138,7 @@ Qed.
 (* Closure.Reflexive.Law.negation *)
 Theorem negation
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} (m : A) (n : A),
-      ~ R m n <-> Reflexive R n m.
+      \neg R m n \Biconditional Reflexive R n m.
 Proof.
   intros A R S m n.
   simpl T in |- *.
@@ -150,7 +150,7 @@ Proof.
       * ipso ((Identity.symmetry &e) \disj _).
       * disj _, &above.
   - intro h.
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro below.
     match &h with | e | above end.
     + leibniz &e in &below.

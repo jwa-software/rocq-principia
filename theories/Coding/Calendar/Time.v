@@ -275,7 +275,7 @@ Qed.
 (* Time.Law.division_uniqueness *)
 Local Lemma division_uniqueness
   : forall (n : Nat0.Fast) (d : Nat.Fast) (q : Nat0.Fast) (r : Nat0.Fast),
-      (q * d) + r = n -> r < d -> (n /. d = q) /\ (n %. d = r).
+      (q * d) + r = n -> r < d -> (n /. d = q) \Conjunction (n %. d = r).
 Proof.
   intros n d q r e h.
   mutatis mutandis in &e, &h.
@@ -372,7 +372,7 @@ Qed.
 (* Time.Law.conversion.nanoseconds.specification *)
 Theorem specification
   : forall (n : Nat0.Fast) (x : Time),
-      convert.from.nanoseconds n = Some x <-> convert.into.nanoseconds x = n.
+      convert.from.nanoseconds n = Some x \Biconditional convert.into.nanoseconds x = n.
 Proof.
   intros n x.
   divide et impera.
@@ -541,7 +541,7 @@ Qed.
 Theorem specification
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) (x : Time),
       make h m s ns = Some x
-      <-> hour x = h /\ minute x = m /\ second x = s /\ nanosecond x = ns.
+      \Biconditional hour x = h \Conjunction minute x = m \Conjunction second x = s \Conjunction nanosecond x = ns.
 Proof.
   intros h m s ns x.
   divide et impera.
@@ -619,7 +619,7 @@ End making. (* Time.Law.making *)
 Module equality. (* Time.Law.equality *)
 
 (* Time.Law.equality.reflection *)
-Theorem reflection : forall (x1 : Time) (x2 : Time), equal_to x1 x2 = true <-> x1 = x2.
+Theorem reflection : forall (x1 : Time) (x2 : Time), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
   simpl equal_to in |- *.
@@ -649,7 +649,7 @@ Qed.
 
 
 (* Time.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Time), ~ (LessThan x x).
+Theorem irreflexivity : forall (x : Time), \neg (LessThan x x).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -658,7 +658,7 @@ Qed.
 
 (* Time.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x1 : Time) (x2 : Time), LessThan x1 x2 \/ x1 = x2 \/ LessThan x2 x1.
+  : forall (x1 : Time) (x2 : Time), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
 Proof.
   intros x1 x2.
   let proof t := Nat0.Fast.Law.order.strict.trichotomy (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
@@ -670,7 +670,7 @@ Proof.
 Qed.
 
 (* Time.Law.order.strict.reflection *)
-Theorem reflection : forall (x1 : Time) (x2 : Time), less_than x1 x2 = true <-> LessThan x1 x2.
+Theorem reflection : forall (x1 : Time) (x2 : Time), less_than x1 x2 = true \Biconditional LessThan x1 x2.
 Proof.
   intros x1 x2.
   simpl less_than, LessThan in |- *.
@@ -817,7 +817,7 @@ Qed.
 Local Lemma floored_uniqueness
   : forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
       ((q * d) + r)%b = n -> r < d
-      -> Bin.Signed.divide.floored n d = q /\ Bin.Signed.modulo.floored n d = r.
+      -> Bin.Signed.divide.floored n d = q \Conjunction Bin.Signed.modulo.floored n d = r.
 Proof.
   intros n d q r e h.
   mutatis mutandis in &e, &h.
@@ -886,7 +886,7 @@ Qed.
 (* Time.Unix.Law.making.specification *)
 Theorem specification
   : forall (d : Bin.Signed) (t : Time) (u : Unix),
-      make d t = u <-> day u = d /\ time u = t.
+      make d t = u \Biconditional day u = d \Conjunction time u = t.
 Proof.
   intros d t u.
   divide et impera.
@@ -912,7 +912,7 @@ End making. (* Time.Unix.Law.making *)
 Module equality. (* Time.Unix.Law.equality *)
 
 (* Time.Unix.Law.equality.reflection *)
-Theorem reflection : forall (u1 : Unix) (u2 : Unix), equal_to u1 u2 = true <-> u1 = u2.
+Theorem reflection : forall (u1 : Unix) (u2 : Unix), equal_to u1 u2 = true \Biconditional u1 = u2.
 Proof.
   intros u1 u2.
   simpl equal_to in |- *.
@@ -942,7 +942,7 @@ Qed.
 
 
 (* Time.Unix.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (u : Unix), ~ (LessThan u u).
+Theorem irreflexivity : forall (u : Unix), \neg (LessThan u u).
 Proof.
   intro u.
   simpl LessThan in |- *.
@@ -951,7 +951,7 @@ Qed.
 
 (* Time.Unix.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (u1 : Unix) (u2 : Unix), LessThan u1 u2 \/ u1 = u2 \/ LessThan u2 u1.
+  : forall (u1 : Unix) (u2 : Unix), LessThan u1 u2 \Disjunction u1 = u2 \Disjunction LessThan u2 u1.
 Proof.
   intros u1 u2.
   let proof t := Bin.Signed.Law.order.strict.trichotomy (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
@@ -963,7 +963,7 @@ Proof.
 Qed.
 
 (* Time.Unix.Law.order.strict.reflection *)
-Theorem reflection : forall (u1 : Unix) (u2 : Unix), less_than u1 u2 = true <-> LessThan u1 u2.
+Theorem reflection : forall (u1 : Unix) (u2 : Unix), less_than u1 u2 = true \Biconditional LessThan u1 u2.
 Proof.
   intros u1 u2.
   simpl less_than, LessThan in |- *.

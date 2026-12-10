@@ -329,8 +329,10 @@ Reserved Notation "x \Biconditional y"
   (at level 95, no associativity).
 Reserved Notation "~ x"
   (at level 75, right associativity).
-(* [~] spelled by the name of its connective, as the junctions are. *)
+(* [~] spelled by the name of its connective, as the junctions are, and by its start. *)
 Reserved Notation "\Negation x"
+  (at level 75, right associativity).
+Reserved Notation "\neg x"
   (at level 75, right associativity).
 Reserved Notation "x ^ y"
   (at level 30, right associativity).
@@ -498,7 +500,7 @@ Reserved Notation "'congru' F , H"
 
 (* The introduction of each junction written between its two proofs, at the
  * level of the junction's symbol, so that a proof groups as its type does:
- * [a \conj b \conj c] proves [A /\ B /\ C]. The meanings belong beside each
+ * [a \conj b \conj c] proves [A \Conjunction B \Conjunction C]. The meanings belong beside each
  * connective in [Core.Deduction], and the tactics [conj], [disj], [sej] and
  * [abj] to [Core.Tactic.Join]. [_] marks the side of a disjunction that comes
  * from the expected type.

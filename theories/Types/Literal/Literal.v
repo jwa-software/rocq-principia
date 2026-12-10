@@ -64,7 +64,7 @@ Module equality. (* Literal.Unsigned.Law.equality *)
 
 (* Literal.Unsigned.Law.equality.reflection *)
 Theorem reflection
-  : forall (u1 : Unsigned) (u2 : Unsigned), equal_to u1 u2 = true <-> u1 = u2.
+  : forall (u1 : Unsigned) (u2 : Unsigned), equal_to u1 u2 = true \Biconditional u1 = u2.
 Proof.
   intros u1 u2.
   divide et impera.
@@ -144,7 +144,7 @@ Module equality. (* Literal.Signed.Law.equality *)
 
 (* Literal.Signed.Law.equality.reflection *)
 Theorem reflection
-  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
+  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true \Biconditional s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -222,7 +222,7 @@ Module equality. (* Literal.Fractional.Law.equality *)
 
 (* Literal.Fractional.Law.equality.reflection *)
 Theorem reflection
-  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
+  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true \Biconditional f1 = f2.
 Proof.
   intros f1 f2.
   divide et impera.
@@ -1212,7 +1212,7 @@ Module equality. (* Literal.Byte.Law.equality *)
 
 (* Literal.Byte.Law.equality.reflection *)
 Theorem reflection
-  : forall (b1 : Byte) (b2 : Byte), equal_to b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Byte) (b2 : Byte), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
   divide et impera.

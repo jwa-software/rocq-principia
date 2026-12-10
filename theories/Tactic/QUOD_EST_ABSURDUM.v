@@ -25,7 +25,7 @@ From Ltac2 Require Constr Control List Message.
  * of the goal are moved into the context one at a time, as [intro] moves
  * them, and the items are tried again after each, the premises last; when
  * none closes it then either, the premises are taken back out. An item is
- * tried as it stands, never put to an argument: of [n : ~ A] and [a : A]
+ * tried as it stands, never put to an argument: of [n : \neg A] and [a : A]
  * neither is impossible, and their application is named first,
  * [let proof falso := n a].
  *

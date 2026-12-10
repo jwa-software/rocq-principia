@@ -24,16 +24,16 @@ Class T {A : Type} {E : Comparable A} (lt : A -> A -> Prop) : Type :=
     : A -> A -> Bool
   ; reflection
     : forall (m : A) (n : A),
-      less_than m n = true <-> lt m n
+      less_than m n = true \Biconditional lt m n
   ; irreflexivity
     : forall (n : A),
-      ~ (lt n n)
+      \neg (lt n n)
   ; transitivity
     : forall (l : A) (m : A) (n : A),
       lt l m -> lt m n -> lt l n
   ; trichotomy
     : forall (m : A) (n : A),
-      lt m n \/ m = n \/ lt n m }.
+      lt m n \Disjunction m = n \Disjunction lt n m }.
 
 Arguments less_than : simpl never.
 
@@ -104,7 +104,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    (compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n).
+    (compare m n = Comparison.Less \Biconditional lt m n) \Conjunction (compare m n = Comparison.Equal \Biconditional m = n).
 Proof.
   intros A E lt O m n.
   simpl compare in |- *.
@@ -205,7 +205,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    compare m n = Comparison.Less <-> lt m n.
+    compare m n = Comparison.Less \Biconditional lt m n.
 Proof.
   intros A E lt O m n.
   match (comparison.specification &m &n) with | s _ end.
@@ -237,7 +237,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    compare m n = Comparison.Greater <-> lt n m.
+    compare m n = Comparison.Greater \Biconditional lt n m.
 Proof.
   intros A E lt O m n.
   leibniz (comparison.antisymmetry m n) in |- *.
@@ -268,7 +268,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    compare m n = Comparison.Equal <-> m = n.
+    compare m n = Comparison.Equal \Biconditional m = n.
 Proof.
   intros A E lt O m n.
   match (comparison.specification &m &n) with | _ s end.
@@ -291,7 +291,7 @@ Theorem embedding
       {ltB : B -> B -> Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
     forall (m : A) (n : A), compare m n = compare (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.
@@ -319,7 +319,7 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    Ordered.less_than m n = false <-> Closure.Reflexive lt n m.
+    Ordered.less_than m n = false \Biconditional Closure.Reflexive lt n m.
 Proof.
   intros A E lt O m n.
   simpl Closure.Reflexive in |- *.
@@ -385,7 +385,7 @@ Theorem embedding
       {ltB : B -> B -> Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
     forall (m : A) (n : A), Ordered.less_than m n = Ordered.less_than (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.
@@ -437,7 +437,7 @@ Theorem reflection
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    less_than_or_equal_to m n = true <-> Closure.Reflexive lt m n.
+    less_than_or_equal_to m n = true \Biconditional Closure.Reflexive lt m n.
 Proof.
   intros A E lt O m n.
   simpl less_than_or_equal_to in |- *.
@@ -462,7 +462,7 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    less_than_or_equal_to m n = false <-> lt n m.
+    less_than_or_equal_to m n = false \Biconditional lt n m.
 Proof.
   intros A E lt O m n.
   simpl less_than_or_equal_to in |- *.
@@ -528,7 +528,7 @@ Theorem totality
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    less_than_or_equal_to m n = true \/ less_than_or_equal_to n m = true.
+    less_than_or_equal_to m n = true \Disjunction less_than_or_equal_to n m = true.
 Proof.
   intros A E lt O m n.
   match (Ordered.trichotomy &m &n) with | below | rest end.
@@ -591,7 +591,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    min m n = m <-> Closure.Reflexive lt m n.
+    min m n = m \Biconditional Closure.Reflexive lt m n.
 Proof.
   intros A E lt O m n.
   simpl min in |- *.
@@ -768,7 +768,7 @@ Theorem embedding
       {ltB : B -> B -> Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
     forall (m : A) (n : A), f (min m n) = min (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.
@@ -788,7 +788,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    max m n = m <-> Closure.Reflexive lt n m.
+    max m n = m \Biconditional Closure.Reflexive lt n m.
 Proof.
   intros A E lt O m n.
   simpl max in |- *.
@@ -1034,7 +1034,7 @@ Theorem embedding
       {ltB : B -> B -> Prop}
       {OB : Ordered ltB}
       (f : A -> B),
-    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    (forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
     forall (m : A) (n : A), f (max m n) = max (f m) (f n).
 Proof.
   intros A EA ltA OA B EB ltB OB f h m n.

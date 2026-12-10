@@ -332,7 +332,7 @@ End conversion. (* Ascii.conversion *)
 Module equality. (* Ascii.Law.equality *)
 
 (* Ascii.Law.equality.reflection *)
-Theorem reflection : forall (x : Ascii) (y : Ascii), equal_to x y = true <-> x = y.
+Theorem reflection : forall (x : Ascii) (y : Ascii), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   simpl equal_to in |- *.
@@ -361,7 +361,7 @@ Qed.
 
 
 (* Ascii.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Ascii), ~ (x < x).
+Theorem irreflexivity : forall (x : Ascii), \neg (x < x).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -369,7 +369,7 @@ Proof.
 Qed.
 
 (* Ascii.Law.order.strict.trichotomy *)
-Theorem trichotomy : forall (x : Ascii) (y : Ascii), x < y \/ x = y \/ y < x.
+Theorem trichotomy : forall (x : Ascii) (y : Ascii), x < y \Disjunction x = y \Disjunction y < x.
 Proof.
   intros x y.
   let proof t := U8.Law.order.strict.trichotomy (convert.into.u8 &x) (convert.into.u8 &y).
@@ -381,7 +381,7 @@ Proof.
 Qed.
 
 (* Ascii.Law.order.strict.reflection *)
-Theorem reflection : forall (x : Ascii) (y : Ascii), less_than x y = true <-> x < y.
+Theorem reflection : forall (x : Ascii) (y : Ascii), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   simpl less_than, LessThan in |- *.
@@ -426,7 +426,7 @@ Module range. (* Ascii.Law.classification.range *)
 Lemma specification
   : forall (low : Ascii) (high : Ascii) (c : Ascii),
       (low \less_than_or_equal_to c) \and (c \less_than_or_equal_to high) = true
-      <-> low <= c /\ c <= high.
+      \Biconditional low <= c \Conjunction c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
@@ -458,7 +458,7 @@ Module digit. (* Ascii.Law.classification.digit *)
 (* Ascii.Law.classification.digit.specification *)
 Theorem specification
   : forall (c : Ascii),
-      test.digit c = true <-> convert.from.byte 0x30%byte <= c /\ c <= convert.from.byte 0x39%byte.
+      test.digit c = true \Biconditional convert.from.byte 0x30%byte <= c \Conjunction c <= convert.from.byte 0x39%byte.
 Proof.
   intros c.
   simpl test.digit in |- *.
@@ -472,7 +472,7 @@ Module upper. (* Ascii.Law.classification.upper *)
 (* Ascii.Law.classification.upper.specification *)
 Theorem specification
   : forall (c : Ascii),
-      test.en.upper c = true <-> convert.from.byte 0x41%byte <= c /\ c <= convert.from.byte 0x5a%byte.
+      test.en.upper c = true \Biconditional convert.from.byte 0x41%byte <= c \Conjunction c <= convert.from.byte 0x5a%byte.
 Proof.
   intros c.
   simpl test.en.upper in |- *.
@@ -486,7 +486,7 @@ Module lower. (* Ascii.Law.classification.lower *)
 (* Ascii.Law.classification.lower.specification *)
 Theorem specification
   : forall (c : Ascii),
-      test.en.lower c = true <-> convert.from.byte 0x61%byte <= c /\ c <= convert.from.byte 0x7a%byte.
+      test.en.lower c = true \Biconditional convert.from.byte 0x61%byte <= c \Conjunction c <= convert.from.byte 0x7a%byte.
 Proof.
   intros c.
   simpl test.en.lower in |- *.
@@ -499,7 +499,7 @@ Module letter. (* Ascii.Law.classification.letter *)
 
 (* Ascii.Law.classification.letter.specification *)
 Theorem specification
-  : forall (c : Ascii), test.en.letter c = true <-> test.en.upper c = true \/ test.en.lower c = true.
+  : forall (c : Ascii), test.en.letter c = true \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
 Proof.
   intros c.
   simpl test.en.letter in |- *.
@@ -527,7 +527,7 @@ Module whitespace. (* Ascii.Law.classification.whitespace *)
 Theorem specification
   : forall (c : Ascii),
       test.whitespace c = true
-      <-> c = convert.from.byte 0x20%byte \/ (convert.from.byte 0x09%byte <= c /\ c <= convert.from.byte 0x0d%byte).
+      \Biconditional c = convert.from.byte 0x20%byte \Disjunction (convert.from.byte 0x09%byte <= c \Conjunction c <= convert.from.byte 0x0d%byte).
 Proof.
   intros c.
   let proof r
@@ -1164,7 +1164,7 @@ End conversion. (* Ascii.String.conversion *)
 Module membership. (* Ascii.String.membership *)
 
 (* Ascii.String.Law.membership.reflection *)
-Theorem reflection : forall (c : Ascii) (s : String), Assert (test.member c s) <-> Contains c s.
+Theorem reflection : forall (c : Ascii) (s : String), Assert (test.member c s) \Biconditional Contains c s.
 Proof.
   intros c s.
   simpl test.member, Contains in |- *.
@@ -1193,7 +1193,7 @@ Qed.
 
 (* Ascii.String.Law.concatenation.identity *)
 Theorem identity
-  : forall (s : String), ((empty ++ s = s) /\ (s ++ empty = s))%a.
+  : forall (s : String), ((empty ++ s = s) \Conjunction (s ++ empty = s))%a.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1322,7 +1322,7 @@ Module indexing. (* Ascii.String.indexing *)
 (* Ascii.String.Law.indexing.specification *)
 Theorem specification
   : forall (s : String) (i : Nat0.Fast),
-      (forsome (c : Ascii), get s i = Some c) <-> (i < length s)%nat0_fast.
+      (forsome (c : Ascii), get s i = Some c) \Biconditional (i < length s)%nat0_fast.
 Proof.
   intros s i.
   match &s with | introduction l end.
@@ -1398,7 +1398,7 @@ End substring. (* Ascii.String.substring *)
 Module equality. (* Ascii.String.Law.equality *)
 
 (* Ascii.String.Law.equality.reflection *)
-Theorem reflection : forall (s : String) (t : String), equal_to s t = true <-> s = t.
+Theorem reflection : forall (s : String) (t : String), equal_to s t = true \Biconditional s = t.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -1431,7 +1431,7 @@ Qed.
 
 
 (* Ascii.String.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (s : String), ~ (LessThan s s).
+Theorem irreflexivity : forall (s : String), \neg (LessThan s s).
 Proof.
   intro s.
   simpl LessThan in |- *.
@@ -1439,7 +1439,7 @@ Proof.
 Qed.
 
 (* Ascii.String.Law.order.strict.trichotomy *)
-Theorem trichotomy : forall (s : String) (t : String), LessThan s t \/ s = t \/ LessThan t s.
+Theorem trichotomy : forall (s : String) (t : String), LessThan s t \Disjunction s = t \Disjunction LessThan t s.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -1455,7 +1455,7 @@ Proof.
 Qed.
 
 (* Ascii.String.Law.order.strict.reflection *)
-Theorem reflection : forall (s : String) (t : String), less_than s t = true <-> LessThan s t.
+Theorem reflection : forall (s : String) (t : String), less_than s t = true \Biconditional LessThan s t.
 Proof.
   intros s t.
   simpl less_than, LessThan in |- *.

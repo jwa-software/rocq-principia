@@ -50,7 +50,7 @@ Module equality. (* Endian.Law.equality *)
 
 (* Endian.Law.equality.reflection *)
 Theorem reflection
-  : forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true <-> e1 = e2.
+  : forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true \Biconditional e1 = e2.
 Proof.
   intros e1 e2.
   match &e1 with | | end; match &e2 with | | end; simpl in |- *.

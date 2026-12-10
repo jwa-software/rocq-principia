@@ -392,7 +392,7 @@ Module membership. (* List.Fixed.Law.membership *)
 (* List.Fixed.Law.membership.reflection *)
 Theorem reflection
   : forall {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A),
-      Assert (test.member a x) <-> Contains a x.
+      Assert (test.member a x) \Biconditional Contains a x.
 Proof.
   intros n A C a x.
   simpl test.member, Contains in |- *.
@@ -437,7 +437,7 @@ Module equality. (* List.Fixed.Law.equality *)
 (* List.Fixed.Law.equality.reflection *)
 Theorem reflection
   : forall {n : Nat0} {A : Type} {C : Comparable A} (x : Fixed n A) (y : Fixed n A),
-      equal_to (==) x y = true <-> x = y.
+      equal_to (==) x y = true \Biconditional x = y.
 Proof.
   intros n A C x y.
   simpl equal_to in |- *.

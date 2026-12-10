@@ -19,9 +19,9 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
   { pre_order
     :: Order.Pre le
   ; infimum
-    : forall (a : A) (b : A) (c : A), le c (meet a b) <-> (le c a /\ le c b)
+    : forall (a : A) (b : A) (c : A), le c (meet a b) \Biconditional (le c a \Conjunction le c b)
   ; supremum
-    : forall (a : A) (b : A) (c : A), le (join a b) c <-> (le a c /\ le b c) }.
+    : forall (a : A) (b : A) (c : A), le (join a b) c \Biconditional (le a c \Conjunction le b c) }.
 
 Abbreviation Lattice := T.
 
@@ -48,7 +48,7 @@ Local Open Scope principia_lattice_scope.
 Definition StrictlyBelow :=
   fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
-    a [= b /\ ~ (b [= a).
+    a [= b \Conjunction \neg (b [= a).
 
 Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
   : principia_lattice_scope.
@@ -75,7 +75,7 @@ Notation "r [[ b 'per' t" := (EUCLID.step r (EUCLID.Related StrictlyBelow) b t)
 Definition Equivalent :=
   fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
-    a [= b /\ b [= a.
+    a [= b \Conjunction b [= a.
 
 (* [m] is a greatest lower bound of the set [S]: a value is below [m] exactly when it is
  * below every member of [S].
@@ -87,7 +87,7 @@ Definition Equivalent :=
 Definition Infimum :=
   fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (S : A -> Prop) (m : A) .
-    forall (c : A), c [= m <-> (forall (a : A), S a -> c [= a).
+    forall (c : A), c [= m \Biconditional (forall (a : A), S a -> c [= a).
 
 (* [m] is a least upper bound of the set [S]: [m] is below a value exactly when every
  * member of [S] is.
@@ -99,7 +99,7 @@ Definition Infimum :=
 Definition Supremum :=
   fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (S : A -> Prop) (m : A) .
-    forall (c : A), m [= c <-> (forall (a : A), S a -> a [= c).
+    forall (c : A), m [= c \Biconditional (forall (a : A), S a -> a [= c).
 
 (* [f] keeps the order. *)
 (* Lattice.Monotone *)
@@ -194,7 +194,7 @@ Proof.
   match &k with | bc _ end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - simpl (~ _) in |- *.
+  - simpl (\neg _) in |- *.
     intro ca.
     ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
 Qed.
@@ -215,7 +215,7 @@ Proof.
   match &k with | bc ncb end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - simpl (~ _) in |- *.
+  - simpl (\neg _) in |- *.
     intro ca.
     ex (&ncb (Transitive.transitivity &c &a &b &ca &ab)) quodlibet.
 Qed.
@@ -238,7 +238,7 @@ Proof.
   match &h with | ab nba end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - simpl (~ _) in |- *.
+  - simpl (\neg _) in |- *.
     intro ca.
     ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
 Qed.
@@ -838,7 +838,7 @@ Module Tarski. (* Lattice.Complete.Law.Knaster.Tarski *)
 Theorem minimum
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {C : Complete le meet join} (f : A -> A),
-      Monotone f -> forsome (x : A), Fixed f x /\ (forall (y : A), Fixed f y -> x [= y).
+      Monotone f -> forsome (x : A), Fixed f x \Conjunction (forall (y : A), Fixed f y -> x [= y).
 Proof.
   intros A le meet join C f monotone.
   match (Lattice.Complete.infimum (fun (a : &A) . &f a [= a)) with | m h end.
@@ -879,7 +879,7 @@ Qed.
 Theorem maximum
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {C : Complete le meet join} (f : A -> A),
-      Monotone f -> forsome (x : A), Fixed f x /\ (forall (y : A), Fixed f y -> y [= x).
+      Monotone f -> forsome (x : A), Fixed f x \Conjunction (forall (y : A), Fixed f y -> y [= x).
 Proof.
   intros A le meet join C f monotone.
   lemma dual

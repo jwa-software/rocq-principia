@@ -9,8 +9,8 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Std.
 
-(* modus aequans <H1>, <H2>    A <-> B, A |- B
- *                             A <-> B, B |- A
+(* modus aequans <H1>, <H2>    A \Biconditional B, A |- B
+ *                             A \Biconditional B, B |- A
  *
  * A fifth modus in the pattern of the four of traditional logic. Bare, it
  * is a term: [ipso (modus aequans e, a)], [let proof h := modus aequans e,

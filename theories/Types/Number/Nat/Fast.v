@@ -1103,7 +1103,7 @@ Lemma cancellation
       | Difference.Equal     => Nat.Successor m = Nat.Successor n
       | Difference.Greater p => (Nat.Successor n + convert.into.nat p)%n = Nat.Successor m
       end
-      <->
+      \Biconditional
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
@@ -1521,7 +1521,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.order *)
 Theorem order
-  : forall (a : Fast) (b : Fast), LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b).
+  : forall (a : Fast) (b : Fast), LessThan a b \Biconditional Nat.LessThan (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   divide et impera.
@@ -1561,7 +1561,7 @@ Module reflexive. (* Nat.Fast.Law.conversion.reflexive *)
 (* Nat.Fast.Law.conversion.reflexive.order *)
 Theorem order
   : forall (a : Fast) (b : Fast),
-      LessThanOrEqualTo a b <-> Nat.LessThanOrEqualTo (convert.into.nat a) (convert.into.nat b).
+      LessThanOrEqualTo a b \Biconditional Nat.LessThanOrEqualTo (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   simpl LessThanOrEqualTo, Nat.LessThanOrEqualTo in |- *.
@@ -1660,7 +1660,7 @@ Qed.
 (* Nat.Fast.Law.addition.cancellativity *)
 Theorem cancellativity
   : forall (a : Fast) (b : Fast) (c : Fast),
-    (a + b = a + c -> b = c) /\ (a + b = c + b -> a = c).
+    (a + b = a + c -> b = c) \Conjunction (a + b = c + b -> a = c).
 Proof.
   intros a b c.
   let proof n := Nat.Law.addition.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1714,7 +1714,7 @@ Qed.
 
 (* Nat.Fast.Law.multiplication.identity *)
 Theorem identity
-  : forall (b : Fast), (Unity * b = b) /\ (b * Unity = b).
+  : forall (b : Fast), (Unity * b = b) \Conjunction (b * Unity = b).
 Proof.
   intro b.
   divide et impera; try? [quod idem est].
@@ -1729,7 +1729,7 @@ Qed.
 (* Nat.Fast.Law.multiplication.cancellativity *)
 Theorem cancellativity
   : forall (a : Fast) (b : Fast) (c : Fast),
-      (a * b = a * c -> b = c) /\ (a * b = c * b -> a = c).
+      (a * b = a * c -> b = c) \Conjunction (a * b = c * b -> a = c).
 Proof.
   intros a b c.
   let proof n := Nat.Law.multiplication.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1765,7 +1765,7 @@ Proof.
 Qed.
 
 (* Nat.Fast.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (b : Fast), ~ (b < b).
+Theorem irreflexivity : forall (b : Fast), \neg (b < b).
 Proof.
   intro b.
   mutatis mutandis in |- *.
@@ -1774,7 +1774,7 @@ Qed.
 
 (* Nat.Fast.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (a : Fast) (b : Fast), (a < b) \/ (a = b) \/ (b < a).
+  : forall (a : Fast) (b : Fast), (a < b) \Disjunction (a = b) \Disjunction (b < a).
 Proof.
   intros a b.
   let proof t := Nat.Law.order.strict.trichotomy (convert.into.nat &a) (convert.into.nat &b).
@@ -1787,7 +1787,7 @@ Qed.
 
 (* Nat.Fast.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (a : Fast) (b : Fast), less_than a b = true <-> a < b.
+  : forall (a : Fast) (b : Fast), less_than a b = true \Biconditional a < b.
 Proof.
   intros a b.
   leibniz (conversion.comparison.strict &a &b) in |- *.
@@ -1807,7 +1807,7 @@ Module equality. (* Nat.Fast.Law.equality *)
 
 (* Nat.Fast.Law.equality.reflection *)
 Theorem reflection
-  : forall (a : Fast) (b : Fast), equal_to a b = true <-> a = b.
+  : forall (a : Fast) (b : Fast), equal_to a b = true \Biconditional a = b.
 Proof.
   intros a b.
   leibniz (conversion.comparison.equality &a &b) in |- *.
@@ -1826,7 +1826,7 @@ Module length. (* Nat.Fast.Law.length *)
 (* [b] has [length b] bits: [2^(length b - 1) <= b < 2^(length b)]. *)
 (* Nat.Fast.Law.length.boundedness *)
 Theorem boundedness
-  : forall (b : Fast), b < (Unity :: 0) ^ length b /\ (Unity :: 0) ^ length b <= (b :: 0).
+  : forall (b : Fast), b < (Unity :: 0) ^ length b \Conjunction (Unity :: 0) ^ length b <= (b :: 0).
 Proof.
   intro b.
   lemma doubling : forall (l : Fast), (Unity :: 0) ^ (++ l) = ((Unity :: 0) ^ l) :: 0.
@@ -2087,7 +2087,7 @@ Module maximum. (* Nat.Fast.Law.maximum *)
 
 (* Nat.Fast.Law.maximum.identity *)
 Theorem identity
-  : forall (b : Fast), (\max Unity b = b) /\ (\max b Unity = b).
+  : forall (b : Fast), (\max Unity b = b) \Conjunction (\max b Unity = b).
 Proof.
   intro b.
   divide et impera.

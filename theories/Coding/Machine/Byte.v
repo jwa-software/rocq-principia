@@ -1014,7 +1014,7 @@ Qed.
 
 (* Byte.Law.and.identity *)
 Theorem identity
-  : forall (x : Byte), (~. Zero && x = x) /\ (x && ~. Zero = x).
+  : forall (x : Byte), (~. Zero && x = x) \Conjunction (x && ~. Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -1119,7 +1119,7 @@ Module over. (* Byte.Law.and.distributivity.over *)
 Theorem xor
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x && (y ^^ z) = (x && y) ^^ (x && z))
-    /\ ((y ^^ z) && x = (y && x) ^^ (z && x)).
+    \Conjunction ((y ^^ z) && x = (y && x) ^^ (z && x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1179,7 +1179,7 @@ Qed.
 
 (* Byte.Law.or.identity *)
 Theorem identity
-  : forall (x : Byte), (Zero || x = x) /\ (x || Zero = x).
+  : forall (x : Byte), (Zero || x = x) \Conjunction (x || Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -1256,7 +1256,7 @@ Qed.
 
 (* Byte.Law.xor.identity *)
 Theorem identity
-  : forall (x : Byte), (Zero ^^ x = x) /\ (x ^^ Zero = x).
+  : forall (x : Byte), (Zero ^^ x = x) \Conjunction (x ^^ Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -1284,7 +1284,7 @@ Qed.
 
 (* Byte.Law.xor.inverse *)
 Theorem inverse
-  : forall (x : Byte), (x ^^ x = Zero) /\ (x ^^ x = Zero).
+  : forall (x : Byte), (x ^^ x = Zero) \Conjunction (x ^^ x = Zero).
 Proof.
   intros x.
   divide et impera; ipso (xor.irreflexivity &x).
@@ -1495,13 +1495,13 @@ Qed.
 Local Lemma split_division
   : forall (n : Nat0.Fast),
       ((n /. modulus) = \pi_2 (split.nat0.fast n))%nat0_fast
-      /\ ((n %. modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
+      \Conjunction ((n %. modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
 Proof.
   intro n.
   lemma witness
     : ((\pi_2 (split.nat0.fast &n)) * modulus
         + convert.into.nat0.fast (convert.from.nat0.fast &n) = &n
-      /\ convert.into.nat0.fast (convert.from.nat0.fast &n) < modulus)%nat0_fast.
+      \Conjunction convert.into.nat0.fast (convert.from.nat0.fast &n) < modulus)%nat0_fast.
   {
     divide et impera.
     - leibniz
@@ -1669,9 +1669,9 @@ Theorem set
 Proof.
   intros x h.
   let proof strict := Ordered.reflection (convert.into.nat0.fast &x) 10000000%nat0_fast.
-  lemma above : ~ (convert.into.nat0.fast &x < 10000000)%nat0_fast.
+  lemma above : \neg (convert.into.nat0.fast &x < 10000000)%nat0_fast.
   {
-    simpl (~ _) in |- *.
+    simpl (\neg _) in |- *.
     intro l.
     let proof e := modus aequans &strict, &l.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1734,7 +1734,7 @@ Module appending. (* Byte.Law.conversion.nat0.fast.appending *)
 (* Byte.Law.conversion.nat0.fast.appending.injectivity *)
 Theorem injectivity
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
-      append.nat0.fast a y = append.nat0.fast b z -> a = b /\ y = z.
+      append.nat0.fast a y = append.nat0.fast b z -> a = b \Conjunction y = z.
 Proof.
   intros a b y z e.
   congru split.nat0.fast, &e |- s.
@@ -1773,8 +1773,8 @@ Proof.
   lemma witness
     : ((&r /. &k) * Nat0.Fast.Positive (&k * modulus)%nat_fast
         + append.nat0.fast (&r %. &k) &x = append.nat0.fast &r &x
-      /\ append.nat0.fast (&r %. &k) &x
-          < Nat0.Fast.Positive (&k * modulus)%nat_fast)%nat0_fast.
+      \Conjunction append.nat0.fast (&r %. &k) &x
+                    < Nat0.Fast.Positive (&k * modulus)%nat_fast)%nat0_fast.
   {
     divide et impera.
     - ipso &spread.
@@ -1953,7 +1953,7 @@ Module equality. (* Byte.Law.equality *)
 
 (* Byte.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : Byte) (y : Byte), equal_to x y = true <-> x = y.
+  : forall (x : Byte) (y : Byte), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   divide et impera.

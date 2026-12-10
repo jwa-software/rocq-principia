@@ -63,12 +63,12 @@ End unwrap. (* Option.unwrap *)
  * eliminating [Falsum].
  *)
 (* Option.unwrap *)
-(* [forall {A : Type} (o : Option A), ~ (o = None) -> A] *)
+(* [forall {A : Type} (o : Option A), \neg (o = None) -> A] *)
 Definition unwrap := fun {A : Type} (o : Option A) .
-  match o as p return ~ (p = None) -> A with
-  | None   => fun (h : ~ (None = None)) .
+  match o as p return \neg (p = None) -> A with
+  | None   => fun (h : \neg (None = None)) .
                 match h (refl None) return A with end
-  | Some a => fun (_ : ~ (Some a = None)) . a
+  | Some a => fun (_ : \neg (Some a = None)) . a
   end.
 
 Module test. (* Option.test *)
@@ -230,7 +230,7 @@ End or. (* Option.Law.unwrapping.or *)
 
 (* Option.Law.unwrapping.retraction *)
 Theorem retraction
-  : forall {A : Type} (a : A) (h : ~ (Some a = None)), unwrap (Some a) h = a.
+  : forall {A : Type} (a : A) (h : \neg (Some a = None)), unwrap (Some a) h = a.
 Proof.
   intros A a h.
   quod idem est.
@@ -238,7 +238,7 @@ Qed.
 
 (* Option.Law.unwrapping.restoration *)
 Theorem restoration
-  : forall {A : Type} (o : Option A) (h : ~ (o = None)), Some (unwrap o h) = o.
+  : forall {A : Type} (o : Option A) (h : \neg (o = None)), Some (unwrap o h) = o.
 Proof.
   intros A o h.
   match o with | None | Some a end.
@@ -246,10 +246,10 @@ Proof.
   - quod idem est.
 Qed.
 
-(* The value does not depend on which proof of [~ (o = None)] is given. *)
+(* The value does not depend on which proof of [\neg (o = None)] is given. *)
 (* Option.Law.unwrapping.irrelevance *)
 Theorem irrelevance
-  : forall {A : Type} (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)),
+  : forall {A : Type} (o : Option A) (h1 : \neg (o = None)) (h2 : \neg (o = None)),
       unwrap o h1 = unwrap o h2.
 Proof.
   intros A o h1 h2.
@@ -266,7 +266,7 @@ Module some. (* Option.Law.classification.some *)
 
 (* Option.Law.classification.some.specification *)
 Theorem specification
-  : forall {A : Type} (o : Option A), test.some o = true <-> forsome (a : A), o = Some a.
+  : forall {A : Type} (o : Option A), test.some o = true \Biconditional forsome (a : A), o = Some a.
 Proof.
   intros A o.
   divide et impera.
@@ -287,7 +287,7 @@ Module none. (* Option.Law.classification.none *)
 
 (* Option.Law.classification.none.specification *)
 Theorem specification
-  : forall {A : Type} (o : Option A), test.none o = true <-> o = None.
+  : forall {A : Type} (o : Option A), test.none o = true \Biconditional o = None.
 Proof.
   intros A o.
   divide et impera.
@@ -309,7 +309,7 @@ Module equality. (* Option.Law.equality *)
 (* Option.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (o1 : Option A) (o2 : Option A),
-      equal_to (==) o1 o2 = true <-> o1 = o2.
+      equal_to (==) o1 o2 = true \Biconditional o1 = o2.
 Proof.
   intros A C o1 o2.
   match &o1 with | | a end; match &o2 with | | b end; simpl in |- *.
@@ -317,7 +317,7 @@ Proof.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
   - let proof r
-      : (&a == &b) = true <-> &a = &b
+      : (&a == &b) = true \Biconditional &a = &b
       := Setoid.Decidable.reflection &a &b.
     divide et impera.
     + intro e.

@@ -261,7 +261,7 @@ Module order. (* Nat0.Law.positive.order *)
 (* Nat0.Law.positive.order.embedding *)
 Lemma embedding
   : forall (m : Nat) (n : Nat),
-      LessThan (+ m) (+ n) <-> Nat.LessThan m n.
+      LessThan (+ m) (+ n) \Biconditional Nat.LessThan m n.
 Proof.
   intros m n.
   divide et impera.
@@ -408,7 +408,7 @@ Proof.
         (Nat.Law.addition.commutativity n' k') in e.
       let proof h
         := Nat.Law.addition.identity.absence k' n'.
-      simpl (~ _) in h.
+      simpl (\neg _) in h.
       modus ponens h, e |- falso.
       ex falso quodlibet.
     + simpl in |- *.
@@ -419,7 +419,7 @@ Proof.
         (Nat.Law.addition.commutativity n' m') in e.
       let proof h
         := Nat.Law.addition.identity.absence m' n'.
-      simpl (~ _) in h.
+      simpl (\neg _) in h.
       modus ponens h, e |- falso.
       ex falso quodlibet.
     + simpl in |- *.
@@ -471,10 +471,10 @@ Module identity. (* Nat0.Law.addition.right.identity *)
 
 (* Nat0.Law.addition.right.identity.absence *)
 Lemma absence
-  : forall (m : Nat0) (n : Nat), ~ (m + (+ n) = 0).
+  : forall (m : Nat0) (n : Nat), \neg (m + (+ n) = 0).
 Proof.
   intros m n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   match m with | | m' end.
   - simpl in |- *.
     quod est absurdum.
@@ -525,7 +525,7 @@ End right. (* Nat0.Law.addition.right *)
 
 (* Nat0.Law.addition.identity *)
 Theorem identity
-  : forall (n : Nat0), (0 + n = n) /\ (n + 0 = n).
+  : forall (n : Nat0), (0 + n = n) \Conjunction (n + 0 = n).
 Proof.
   intro n.
   divide et impera.
@@ -536,7 +536,7 @@ Qed.
 (* Nat0.Law.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Nat0) (n : Nat0) (k : Nat0),
-    (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
+    (m + n = m + k -> n = k) \Conjunction (m + n = k + n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -558,7 +558,7 @@ Qed.
 
 (* Nat0.Law.addition.conicality *)
 Theorem conicality
-  : forall (m : Nat0) (n : Nat0), m + n = 0 -> m = 0 /\ n = 0.
+  : forall (m : Nat0) (n : Nat0), m + n = 0 -> m = 0 \Conjunction n = 0.
 Proof.
   intros m n e.
   match m with | | m' end; match n with | | n' end; simpl in e; try? [quod est absurdum].
@@ -699,7 +699,7 @@ Qed.
 
 (* Nat0.Law.multiplication.annihilativity *)
 Theorem annihilativity
-  : forall (n : Nat0), (0 * n = 0) /\ (n * 0 = 0).
+  : forall (n : Nat0), (0 * n = 0) \Conjunction (n * 0 = 0).
 Proof.
   intros n.
   divide et impera; try? [quod idem est].
@@ -709,7 +709,7 @@ Qed.
 
 (* Nat0.Law.multiplication.integrality *)
 Theorem integrality
-  : forall (m : Nat0) (n : Nat0), m * n = 0 -> m = 0 \/ n = 0.
+  : forall (m : Nat0) (n : Nat0), m * n = 0 -> m = 0 \Disjunction n = 0.
 Proof.
   intros m n e.
   match m with | | m' end.
@@ -964,7 +964,7 @@ End right. (* Nat0.Law.multiplication.right *)
 
 (* Nat0.Law.multiplication.identity *)
 Theorem identity
-  : forall (n : Nat0), ((+ Nat.One) * n = n) /\ (n * (+ Nat.One) = n).
+  : forall (n : Nat0), ((+ Nat.One) * n = n) \Conjunction (n * (+ Nat.One) = n).
 Proof.
   intros n.
   divide et impera.
@@ -979,7 +979,7 @@ Module over. (* Nat0.Law.multiplication.distributivity.over *)
 (* Nat0.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Nat0) (y : Nat0) (z : Nat0),
-      (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
+      (x * (y + z) = (x * y) + (x * z)) \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1049,10 +1049,10 @@ Module order. (* Nat0.Law.order *)
 Module strict. (* Nat0.Law.order.strict *)
 
 (* Nat0.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Nat0), ~ (n < n).
+Theorem irreflexivity : forall (n : Nat0), \neg (n < n).
 Proof.
   intros n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   simpl ( _ < _ ) in h.
   match h with | k e end.
@@ -1063,7 +1063,7 @@ Proof.
     (Nat.Law.addition.commutativity n' k) in e.
   let proof i
     := Nat.Law.addition.identity.absence k n'.
-  simpl (~ _) in i.
+  simpl (\neg _) in i.
   modus ponens i, e |- falso.
   ex falso quodlibet.
 Qed.
@@ -1085,10 +1085,10 @@ Proof.
 Qed.
 
 (* Nat0.Law.order.strict.distinction *)
-Theorem distinction : forall {m : Nat0} {n : Nat0}, m < n -> ~ (m = n).
+Theorem distinction : forall {m : Nat0} {n : Nat0}, m < n -> \neg (m = n).
 Proof.
   intros m n s.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   leibniz &e in &s.
   ex (order.strict.irreflexivity &n &s) quodlibet.
@@ -1097,7 +1097,7 @@ Qed.
 
 (* Nat0.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (m : Nat0) (n : Nat0), (m < n) \/ (m = n) \/ (n < m).
+  : forall (m : Nat0) (n : Nat0), (m < n) \Disjunction (m = n) \Disjunction (n < m).
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end.
@@ -1128,7 +1128,7 @@ Qed.
 
 (* Nat0.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (m : Nat0) (n : Nat0), less_than m n = true <-> m < n.
+  : forall (m : Nat0) (n : Nat0), less_than m n = true \Biconditional m < n.
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
@@ -1164,7 +1164,7 @@ End strict. (* Nat0.Law.order.strict *)
 (* Nat0.Law.order.discreteness *)
 Theorem discreteness
   : forall (m : Nat0) (n : Nat0),
-      m < n + (+ Nat.One) <-> m <= n.
+      m < n + (+ Nat.One) \Biconditional m <= n.
 Proof.
   intros m n.
   divide et impera.
@@ -1336,7 +1336,7 @@ Module equality. (* Nat0.Law.equality *)
 
 (* Nat0.Law.equality.reflection *)
 Theorem reflection
-  : forall (m : Nat0) (n : Nat0), equal_to m n = true <-> m = n.
+  : forall (m : Nat0) (n : Nat0), equal_to m n = true \Biconditional m = n.
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
@@ -1666,7 +1666,7 @@ Definition coprime := fun (a : Nat0) (b : Nat0) . ((gcd a b) == (+ Nat.One)).
 (* Nat0.Prime *)
 (* [Nat0 -> Prop] *)
 Definition Prime := fun (p : Nat0) .
-  (+ Nat.One) < p /\ forall (d : Nat0), Divides d p -> d = + Nat.One \/ d = p.
+  (+ Nat.One) < p \Conjunction forall (d : Nat0), Divides d p -> d = + Nat.One \Disjunction d = p.
 
 (* Trial division: whether one of the divisors [2] to [d + 1] divides [n]. *)
 (* Nat0.trial *)
@@ -1681,7 +1681,7 @@ Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
 (* Nat0.Composite *)
 (* [Nat0 -> Prop] *)
 Definition Composite := fun (n : Nat0) .
-  forsome (d : Nat0), (+ Nat.One) < d /\ d < n /\ Divides d n.
+  forsome (d : Nat0), (+ Nat.One) < d \Conjunction d < n \Conjunction Divides d n.
 
 Module test. (* Nat0.test *)
 
@@ -1942,7 +1942,7 @@ End right. (* Nat0.Law.maximum.right *)
 
 (* Nat0.Law.maximum.identity *)
 Theorem identity
-  : forall (n : Nat0), (\max 0 n = n) /\ (\max n 0 = n).
+  : forall (n : Nat0), (\max 0 n = n) \Conjunction (\max n 0 = n).
 Proof.
   intros n.
   divide et impera.
@@ -2057,7 +2057,7 @@ Module distributivity. (* Nat0.Law.minimum.distributivity *)
 Theorem addition
   : forall (k : Nat0) (m : Nat0) (n : Nat0),
       k + (\min) m n = \min (k + m) (k + n)
-      /\ \min m n + k = \min (m + k) (n + k).
+      \Conjunction \min m n + k = \min (m + k) (n + k).
 Proof.
   intros k m n.
   divide et impera.
@@ -2069,7 +2069,7 @@ End distributivity. (* Nat0.Law.minimum.distributivity *)
 
 (* Nat0.Law.minimum.annihilativity *)
 Theorem annihilativity
-  : forall (n : Nat0), (\min 0 n = 0) /\ (\min n 0 = 0).
+  : forall (n : Nat0), (\min 0 n = 0) \Conjunction (\min n 0 = 0).
 Proof.
   intros n.
   divide et impera.
@@ -2219,7 +2219,7 @@ Module zero. (* Nat0.Law.subtraction.saturating.zero *)
 
 (* Nat0.Law.subtraction.saturating.zero.specification *)
 Theorem specification
-  : forall (m : Nat0) (n : Nat0), sub.saturating m n = 0 <-> m <= n.
+  : forall (m : Nat0) (n : Nat0), sub.saturating m n = 0 \Biconditional m <= n.
 Proof.
   intros m n.
   divide et impera.
@@ -2255,11 +2255,11 @@ Proof.
   match &order with | e | lt end.
   - leibniz e in h.
     let proof i := order.strict.irreflexivity m.
-    simpl (~ _) in i.
+    simpl (\neg _) in i.
     modus ponens i, h |- falso.
     ex falso quodlibet.
   - let proof a := Order.Partial.Strict.Law.asymmetry m n h.
-    simpl (~ _) in a.
+    simpl (\neg _) in a.
     modus ponens a, &lt |- falso.
     ex falso quodlibet.
 Qed.
@@ -2287,7 +2287,7 @@ End inversion. (* Nat0.Law.subtraction.inversion *)
 (* Nat0.Law.subtraction.specification *)
 Theorem specification
   : forall (m : Nat0) (n : Nat0) (k : Nat0),
-      sub m n = Some k <-> n + k = m.
+      sub m n = Some k \Biconditional n + k = m.
 Proof.
   intros m n k.
   divide et impera.
@@ -2319,7 +2319,7 @@ Module nat. (* Nat0.Law.division.nat *)
 Lemma specification
   : forall (p : Nat) (d : Nat),
       ((((+ p) /. d) * (+ d)) + ((+ p) %. d) = + p)
-      /\ ((+ p) %. d) < + d.
+      \Conjunction ((+ p) %. d) < + d.
 Proof.
   intros p d.
   simpl divide, modulo, div in |- *.
@@ -2430,10 +2430,10 @@ Module quotient. (* Nat0.Law.division.nat.quotient *)
 
 (* Nat0.Law.division.nat.quotient.positivity *)
 Theorem positivity
-  : forall (d : Nat) (g : Nat), Divides (+ g) (+ d) -> ~ ((+ d) /. g = 0).
+  : forall (d : Nat) (g : Nat), Divides (+ g) (+ d) -> \neg ((+ d) /. g = 0).
 Proof.
   intros d g h.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   let proof reconstruction := division.nat.dividend.reconstruction d g.
   leibniz e in reconstruction.
@@ -2453,7 +2453,7 @@ Proof.
       leibniz hk in bound.
       let proof irreflexivity
         := order.strict.irreflexivity (+ d).
-      simpl (~ _) in irreflexivity.
+      simpl (\neg _) in irreflexivity.
       modus ponens irreflexivity, bound |- falso.
       ex falso quodlibet.
     +
@@ -2479,7 +2479,7 @@ Proof.
         leibniz &equal in bound.
         let proof irreflexivity
           := order.strict.irreflexivity (+ d).
-        simpl (~ _) in irreflexivity.
+        simpl (\neg _) in irreflexivity.
         modus ponens irreflexivity, bound |- falso.
         ex falso quodlibet.
       *
@@ -2487,7 +2487,7 @@ Proof.
           := order.strict.transitivity bound less.
         let proof irreflexivity
           := order.strict.irreflexivity (+ d).
-        simpl (~ _) in irreflexivity.
+        simpl (\neg _) in irreflexivity.
         modus ponens irreflexivity, circular |- falso.
         ex falso quodlibet.
 Qed.
@@ -2542,7 +2542,7 @@ Module strict. (* Nat0.Law.division.quotient.strict *)
 (* A divisor above one takes the quotient strictly below a positive dividend. *)
 (* Nat0.Law.division.quotient.strict.boundedness *)
 Theorem boundedness
-  : forall (p : Nat) (d : Nat), ~ (d = Nat.One) -> ((+ p) /. d) < + p.
+  : forall (p : Nat) (d : Nat), \neg (d = Nat.One) -> ((+ p) /. d) < + p.
 Proof.
   intros p d h.
   lemma beyond : (1 < &d)%n.
@@ -2611,7 +2611,7 @@ End remainder. (* Nat0.Law.division.remainder *)
 Theorem specification
   : forall (n : Nat0) (d : Nat),
       (((n /. d) * (+ d)) + (n %. d) = n)
-      /\ (n %. d) < + d.
+      \Conjunction (n %. d) < + d.
 Proof.
   intros n d.
   divide et impera.
@@ -2622,7 +2622,7 @@ Qed.
 (* Nat0.Law.division.uniqueness *)
 Theorem uniqueness
   : forall (n : Nat0) (d : Nat) (m : Nat0) (r : Nat0),
-      ((m * (+ d)) + r = n /\ r < (+ d)) -> ((n /. d) = m) /\ ((n %. d) = r).
+      ((m * (+ d)) + r = n \Conjunction r < (+ d)) -> ((n /. d) = m) \Conjunction ((n %. d) = r).
 Proof.
   intros n d m r h.
   match h with | e b end.
@@ -2718,7 +2718,7 @@ Proof.
 
   lemma witness
   : (((n /. d) * (+ (k * d)%n)) + ((+ k) * (n %. d)) = (+ k) * n)
-  /\ ((+ k) * (n %. d)) < (+ (k * d)%n).
+  \Conjunction ((+ k) * (n %. d)) < (+ (k * d)%n).
   {
     divide et impera.
     -
@@ -2771,7 +2771,7 @@ Proof.
   match h with | k hk end.
 
   lemma witness
-  : ((k * (+ d)) + 0 = n) /\ 0 < (+ d).
+  : ((k * (+ d)) + 0 = n) \Conjunction 0 < (+ d).
   {
     divide et impera.
     - leibniz (addition.right.identity (k * (+ d))) in |- *.
@@ -2850,7 +2850,7 @@ Qed.
 (* [m * d] fits in [n] exactly when [m] is at most the quotient [n /. d]. *)
 (* Nat0.Law.division.characterization *)
 Theorem characterization
-  : forall (m : Nat0) (n : Nat0) (d : Nat), m * (+ d) <= n <-> m <= n /. d.
+  : forall (m : Nat0) (n : Nat0) (d : Nat), m * (+ d) <= n \Biconditional m <= n /. d.
 Proof.
   intros m n d.
   match (division.specification &n &d) with | e below end.
@@ -2948,7 +2948,7 @@ Module succession. (* Nat0.Law.division.succession *)
 Theorem interior
   : forall (n : Nat0) (d : Nat),
       (n %. d) + (+ Nat.One) < + d
-      -> ((n + (+ Nat.One)) /. d = n /. d) /\ ((n + (+ Nat.One)) %. d = (n %. d) + (+ Nat.One)).
+      -> ((n + (+ Nat.One)) /. d = n /. d) \Conjunction ((n + (+ Nat.One)) %. d = (n %. d) + (+ Nat.One)).
 Proof.
   intros n d h.
   match (division.specification &n &d) with | e _ end.
@@ -2969,7 +2969,7 @@ Qed.
 Theorem carry
   : forall (n : Nat0) (d : Nat),
       (n %. d) + (+ Nat.One) = + d
-      -> ((n + (+ Nat.One)) /. d = (n /. d) + (+ Nat.One)) /\ ((n + (+ Nat.One)) %. d = 0).
+      -> ((n + (+ Nat.One)) /. d = (n /. d) + (+ Nat.One)) \Conjunction ((n + (+ Nat.One)) %. d = 0).
 Proof.
   intros n d h.
   match (division.specification &n &d) with | e _ end.
@@ -3016,8 +3016,8 @@ Definition exact :=
   fun (d : Nat) (g : Nat) (h : Divides (+ g) (+ d)) .
     match (+ d) /. g as q
     with (* the Zero branch is never reachable *)
-    | 0    => fun (n : ~ (0 = 0)) . match n (refl 0) return Nat with end
-    | + q' => fun (_ : ~ ((+ q') = 0)) . q'
+    | 0    => fun (n : \neg (0 = 0)) . match n (refl 0) return Nat with end
+    | + q' => fun (_ : \neg ((+ q') = 0)) . q'
     end (division.nat.quotient.positivity d g h).
 
 End nat. (* Nat0.divide.nat *)
@@ -3091,7 +3091,7 @@ Proof.
 
   lemma witness
   : (((n /. d) * (+ (k * d)%n)) + ((+ k) * (n %. d)) = (+ k) * n)
-  /\ ((+ k) * (n %. d)) < (+ (k * d)%n).
+  \Conjunction ((+ k) * (n %. d)) < (+ (k * d)%n).
   {
     divide et impera.
     - lemma facto
@@ -3134,7 +3134,7 @@ Qed.
 Theorem identity : forall (n : Nat0) (d : Nat), n < + d -> n %. d = n.
 Proof.
   intros n d h.
-  lemma witness : (0 * (+ &d)) + &n = &n /\ &n < + &d.
+  lemma witness : (0 * (+ &d)) + &n = &n \Conjunction &n < + &d.
   {
     divide et impera; try? [quod idem est].
     ipso &h.
@@ -3154,7 +3154,7 @@ Proof.
   intros a b d.
   lemma witness
     : ((&a /. &d + (&a %. &d + &b) /. &d) * (+ &d)) + (&a %. &d + &b) %. &d = &a + &b
-      /\ (&a %. &d + &b) %. &d < + &d.
+      \Conjunction (&a %. &d + &b) %. &d < + &d.
   {
     divide et impera.
     - euclid ((&a /. &d + (&a %. &d + &b) /. &d) * (+ &d)) + (&a %. &d + &b) %. &d
@@ -3218,7 +3218,7 @@ Proof.
   intros a b d.
   lemma witness
     : ((&a /. &d * &b + (&a %. &d * &b) /. &d) * (+ &d)) + (&a %. &d * &b) %. &d = &a * &b
-      /\ (&a %. &d * &b) %. &d < + &d.
+      \Conjunction (&a %. &d * &b) %. &d < + &d.
   {
     divide et impera.
     - euclid ((&a /. &d * &b + (&a %. &d * &b) /. &d) * (+ &d)) + (&a %. &d * &b) %. &d
@@ -3567,7 +3567,7 @@ End multiplication. (* Nat0.Law.divisibility.multiplication *)
 
 (* Nat0.Law.divisibility.remainder *)
 Theorem remainder
-  : forall (n : Nat0) (d : Nat), Divides (+ d) n <-> n %. d = 0.
+  : forall (n : Nat0) (d : Nat), Divides (+ d) n \Biconditional n %. d = 0.
 Proof.
   intros n d.
   divide et impera.
@@ -3592,7 +3592,7 @@ Qed.
 
 (* Nat0.Law.divisibility.reflection *)
 Theorem reflection
-  : forall (d : Nat0) (n : Nat0), divides d n = true <-> Divides d n.
+  : forall (d : Nat0) (n : Nat0), divides d n = true \Biconditional Divides d n.
 Proof.
   intros d n.
   match d with | | p end; simpl divides in |- *.
@@ -3789,13 +3789,13 @@ Qed.
 (* Nat0.Law.gcd.divisibility *)
 Theorem divisibility
   : forall (b : Nat0) (a : Nat0),
-      Divides (gcd a b) a /\ Divides (gcd a b) b.
+      Divides (gcd a b) a \Conjunction Divides (gcd a b) b.
 Proof.
   intros b.
   lemma descent
   : Induction.Step
       (<)
-      (fun (c : Nat0) . forall (a : Nat0), Divides (gcd a c) a /\ Divides (gcd a c) c).
+      (fun (c : Nat0) . forall (a : Nat0), Divides (gcd a c) a \Conjunction Divides (gcd a c) c).
   {
     intros c recurse a.
     match &c with | | q end.
@@ -3969,7 +3969,7 @@ Qed.
 (* Nat0.Law.gcd.infimum *)
 Local Lemma infimum
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
-      Divides c (gcd a b) <-> (Divides c a /\ Divides c b).
+      Divides c (gcd a b) \Biconditional (Divides c a \Conjunction Divides c b).
 Proof.
   intros a b c.
   divide et impera.
@@ -4141,7 +4141,7 @@ End right. (* Nat0.Law.gcd.nat.right *)
 (* Nat0.Law.gcd.nat.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (q : Nat),
-      Divides (+ (gcd.nat a q)) a /\ Divides (+ (gcd.nat a q)) (+ q).
+      Divides (+ (gcd.nat a q)) a \Conjunction Divides (+ (gcd.nat a q)) (+ q).
 Proof.
   intros a q.
   divide et impera.
@@ -4492,7 +4492,7 @@ Qed.
 (* Nat0.Law.lcm.supremum *)
 Local Lemma supremum
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
-      Divides (lcm a b) c <-> (Divides a c /\ Divides b c).
+      Divides (lcm a b) c \Biconditional (Divides a c \Conjunction Divides b c).
 Proof.
   intros a b c.
   divide et impera.
@@ -4574,7 +4574,7 @@ Module coprimality. (* Nat0.Law.coprimality *)
 
 (* Nat0.Law.coprimality.reflection *)
 Theorem reflection
-  : forall (a : Nat0) (b : Nat0), coprime a b = true <-> Coprime a b.
+  : forall (a : Nat0) (b : Nat0), coprime a b = true \Biconditional Coprime a b.
 Proof.
   intros a b.
   simpl coprime, Coprime in |- *.
@@ -4590,7 +4590,7 @@ Module trial. (* Nat0.Law.trial *)
 Theorem specification
   : forall (n : Nat0) (d : Nat),
       trial n d = true
-      <-> forsome (e : Nat), (e <= d)%n /\ Divides (+ (Nat.Successor e)) n.
+      \Biconditional forsome (e : Nat), (e <= d)%n \Conjunction Divides (+ (Nat.Successor e)) n.
 Proof.
   intros n d.
   match d with | | d' by IH end per Nat.induction.
@@ -4659,7 +4659,7 @@ End trial. (* Nat0.Law.trial *)
 Module compositeness. (* Nat0.Law.compositeness *)
 
 (* Nat0.Law.compositeness.reflection *)
-Theorem reflection : forall (n : Nat0), test.composite n = true <-> Composite n.
+Theorem reflection : forall (n : Nat0), test.composite n = true \Biconditional Composite n.
 Proof.
   intros n.
   match n with | | p end.
@@ -4775,7 +4775,7 @@ Module divisor. (* Nat0.Law.compositeness.divisor *)
 (* Nat0.Law.compositeness.divisor.boundedness *)
 Theorem boundedness
   : forall (n : Nat0),
-      Composite n -> forsome (d : Nat0), (+ Nat.One) < d /\ d * d <= n /\ Divides d n.
+      Composite n -> forsome (d : Nat0), (+ Nat.One) < d \Conjunction d * d <= n \Conjunction Divides d n.
 Proof.
   intros n h.
   match &h with | d rest end.
@@ -4839,7 +4839,7 @@ End compositeness. (* Nat0.Law.compositeness *)
 Module primality. (* Nat0.Law.primality *)
 
 (* Nat0.Law.primality.reflection *)
-Theorem reflection : forall (n : Nat0), test.prime n = true <-> Prime n.
+Theorem reflection : forall (n : Nat0), test.prime n = true \Biconditional Prime n.
 Proof.
   intros n.
   match n with | | p end.
@@ -4972,7 +4972,7 @@ Qed.
 
 (* Nat0.Law.primality.coprimality *)
 Theorem coprimality
-  : forall (p : Nat0) (n : Nat0), Prime p -> ~ (Divides p n) -> Coprime p n.
+  : forall (p : Nat0) (n : Nat0), Prime p -> \neg (Divides p n) -> Coprime p n.
 Proof.
   intros p n h free.
   simpl Prime in h.
@@ -4987,7 +4987,7 @@ Qed.
 
 (* Nat0.Law.primality.dichotomy *)
 Theorem dichotomy
-  : forall (n : Nat0), (+ Nat.One) < n -> Prime n \/ Composite n.
+  : forall (n : Nat0), (+ Nat.One) < n -> Prime n \Disjunction Composite n.
 Proof.
   intros n above.
   match n with | | p end.
@@ -5025,7 +5025,7 @@ End primality. (* Nat0.Law.primality *)
 Module parity. (* Nat0.Law.parity *)
 
 (* Nat0.Law.parity.totality *)
-Theorem totality : forall (n : Nat0), Even n \/ Odd n.
+Theorem totality : forall (n : Nat0), Even n \Disjunction Odd n.
 Proof.
   intros n.
   match n with | | p end.
@@ -5098,7 +5098,7 @@ Qed.
 End addition. (* Nat0.Law.parity.even.addition *)
 
 (* Nat0.Law.parity.even.reflection *)
-Theorem reflection : forall (n : Nat0), test.even n = true <-> Even n.
+Theorem reflection : forall (n : Nat0), test.even n = true \Biconditional Even n.
 Proof.
   intros n.
   simpl test.even, Even in |- *.
@@ -5150,7 +5150,7 @@ Qed.
 End addition. (* Nat0.Law.parity.odd.addition *)
 
 (* Nat0.Law.parity.odd.reflection *)
-Theorem reflection : forall (n : Nat0), test.odd n = true <-> Odd n.
+Theorem reflection : forall (n : Nat0), test.odd n = true \Biconditional Odd n.
 Proof.
   intros n.
   simpl test.odd in |- *.
@@ -5174,7 +5174,7 @@ Proof.
     match h with | k hk end.
     lemma witness
     : ((k * (+ two)) + (+ Nat.One) = n)
-      /\ (+ Nat.One) < (+ two).
+      \Conjunction (+ Nat.One) < (+ two).
     {
       divide et impera.
       - leibniz (multiplication.commutativity k (+ two)) in |- *.
@@ -5196,10 +5196,10 @@ Qed.
 End odd. (* Nat0.Law.parity.odd *)
 
 (* Nat0.Law.parity.exclusion *)
-Theorem exclusion : forall (n : Nat0), ~ (Even n /\ Odd n).
+Theorem exclusion : forall (n : Nat0), \neg (Even n \Conjunction Odd n).
 Proof.
   intros n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro h.
   match h with | he ho end.
   simpl Even in he.
@@ -5581,7 +5581,7 @@ Qed.
 
 (* Nat0.Law.narrowing.nat.specification *)
 Theorem specification
-  : forall (n : Nat0) (p : Nat), convert.into.nat n = Some p <-> n = + p.
+  : forall (n : Nat0) (p : Nat), convert.into.nat n = Some p \Biconditional n = + p.
 Proof.
   intros n p.
   divide et impera.
@@ -5598,7 +5598,7 @@ Qed.
 
 (* Nat0.Law.narrowing.nat.failure *)
 Theorem failure
-  : forall (n : Nat0), convert.into.nat n = None <-> n = 0.
+  : forall (n : Nat0), convert.into.nat n = None \Biconditional n = 0.
 Proof.
   intro n.
   divide et impera.
@@ -5633,7 +5633,7 @@ End successor. (* Nat0.Law.successor *)
 Local Lemma appending_division
   : forall (bit : Bool) (n : Nat0),
       (append.bit bit n /. two = n)
-      /\ (append.bit bit n %. two = match bit with | true => + Nat.One | false => 0 end).
+      \Conjunction (append.bit bit n %. two = match bit with | true => + Nat.One | false => 0 end).
 Proof.
   intros bit n.
   let proof twice := multiplication.right.doubling &n.
@@ -6186,7 +6186,7 @@ Qed.
 (* Only [false] appended to [0] gives [0]. *)
 (* Nat0.Law.appending.fuel.zero *)
 Lemma zero
-  : forall (bit : Bool) (m : Nat0), append.bit bit m = 0 -> bit = false /\ m = 0.
+  : forall (bit : Bool) (m : Nat0), append.bit bit m = 0 -> bit = false \Conjunction m = 0.
 Proof.
   intros bit m e.
   match &bit with | true | false end.
@@ -6489,7 +6489,7 @@ Module and. (* Nat0.Law.bitwise.and *)
 
 (* Nat0.Law.bitwise.and.annihilativity *)
 Theorem annihilativity
-  : forall (n : Nat0), (0 && n = 0) /\ (n && 0 = 0).
+  : forall (n : Nat0), (0 && n = 0) \Conjunction (n && 0 = 0).
 Proof.
   intro n.
   let proof facto
@@ -6773,7 +6773,7 @@ Module or. (* Nat0.Law.bitwise.or *)
 
 (* Nat0.Law.bitwise.or.identity *)
 Theorem identity
-  : forall (n : Nat0), (0 || n = n) /\ (n || 0 = n).
+  : forall (n : Nat0), (0 || n = n) \Conjunction (n || 0 = n).
 Proof.
   intro n.
   let proof facto
@@ -6817,7 +6817,7 @@ Module xor. (* Nat0.Law.bitwise.xor *)
 
 (* Nat0.Law.bitwise.xor.identity *)
 Theorem identity
-  : forall (n : Nat0), (0 ^^ n = n) /\ (n ^^ 0 = n).
+  : forall (n : Nat0), (0 ^^ n = n) \Conjunction (n ^^ 0 = n).
 Proof.
   intro n.
   let proof facto
@@ -6861,7 +6861,7 @@ Qed.
  *)
 (* Nat0.Law.bitwise.xor.inverse *)
 Theorem inverse
-  : forall (n : Nat0), (n ^^ n = 0) /\ (n ^^ n = 0).
+  : forall (n : Nat0), (n ^^ n = 0) \Conjunction (n ^^ n = 0).
 Proof.
   intros n.
   divide et impera; ipso (xor.irreflexivity &n).

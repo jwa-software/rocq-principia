@@ -29,7 +29,7 @@ Class T {A : Type} (R : A -> A -> Prop) : Type :=
     : A -> A -> Bool
   ; reflection
     : forall (a : A) (b : A),
-      equal_to a b = true <-> R a b }.
+      equal_to a b = true \Biconditional R a b }.
 
 Arguments equal_to : simpl never.
 
@@ -58,7 +58,7 @@ Qed.
 (* Setoid.Decidable.Law.equality.refutation *)
 Theorem refutation
   : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
-      Setoid.Decidable.equal_to a b = false <-> ~ (R a b).
+      Setoid.Decidable.equal_to a b = false \Biconditional \neg (R a b).
 Proof.
   intros A R S a b.
   let proof r := Setoid.Decidable.reflection &a &b.
@@ -69,7 +69,7 @@ Proof.
       ex (&n (modus aequans &r, (Identity.reflexivity true))) quodlibet.
   - divide et impera.
     + intro e.
-      simpl (~ _) in |- *.
+      simpl (\neg _) in |- *.
       intro h.
       let proof t := modus aequans &r, &h.
       ex &t quodlibet.
@@ -143,7 +143,7 @@ Module inequality. (* Setoid.Decidable.Law.inequality *)
 (* Setoid.Decidable.Law.inequality.reflection *)
 Theorem reflection
   : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
-      not_equal_to a b = true <-> ~ (R a b).
+      not_equal_to a b = true \Biconditional \neg (R a b).
 Proof.
   intros A R S a b.
   simpl not_equal_to in |- *.

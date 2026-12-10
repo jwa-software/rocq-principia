@@ -32,7 +32,7 @@ Definition empty : Heap := Map.Avl.empty.
 (* Memory.Heap.Disjoint *)
 (* [Heap -> Heap -> Prop] *)
 Definition Disjoint := fun (h1 : Heap) (h2 : Heap) .
-  forall (a : Integer), Map.Avl.find a h1 = None \/ Map.Avl.find a h2 = None.
+  forall (a : Integer), Map.Avl.find a h1 = None \Disjunction Map.Avl.find a h2 = None.
 
 (* The cells of both heaps; an address of both keeps its value in [h1]. *)
 (* Memory.Heap.union *)

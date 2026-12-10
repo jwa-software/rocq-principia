@@ -24,9 +24,9 @@ Class T {A : Type}
   ; commutativity
     :: Commutative mul
   ; inversion
-    : forall (x : A), ~ (x = zero) -> mul x (inverse x) = one
+    : forall (x : A), \neg (x = zero) -> mul x (inverse x) = one
   ; nontriviality
-    : ~ (zero = one) }.
+    : \neg (zero = one) }.
 
 Abbreviation Field := T.
 

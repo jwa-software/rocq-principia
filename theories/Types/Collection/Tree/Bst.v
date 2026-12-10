@@ -40,9 +40,9 @@ Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : Tree.Binary A) : Prop :=
   | Tree.Binary.Leaf       => Verum
   | Tree.Binary.Node l a r =>
       Tree.Binary.All (fun (b : A) . lt b a) l
-      /\ Tree.Binary.All (fun (b : A) . lt a b) r
-      /\ Ordered lt l
-      /\ Ordered lt r
+      \Conjunction Tree.Binary.All (fun (b : A) . lt a b) r
+      \Conjunction Ordered lt l
+      \Conjunction Ordered lt r
   end.
 
 Module test. (* Tree.Bst.test *)
@@ -243,10 +243,10 @@ Module order. (* Tree.Bst.Law.order *)
 (* Tree.Bst.Law.order.reflection *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
-      (t : Tree.Binary A), Assert (test.ordered t) <-> Ordered lt t.
+      (t : Tree.Binary A), Assert (test.ordered t) \Biconditional Ordered lt t.
 Proof.
   intros A E lt O t.
-  lemma equal : forall (x : &A) (y : &A), Assert (x \less_than y) <-> &lt x y.
+  lemma equal : forall (x : &A) (y : &A), Assert (x \less_than y) \Biconditional &lt x y.
   {
     intros x y.
     ipso (Biconditional.Law.transitivity (Assert.Law.specification _) (Ordered.reflection &x &y)).
@@ -346,7 +346,7 @@ Qed.
 Theorem characterization
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (t : Tree.Binary A),
-        Ordered lt t <-> List.Sorted (\less_than) (Tree.Binary.convert.into.list t).
+        Ordered lt t \Biconditional List.Sorted (\less_than) (Tree.Binary.convert.into.list t).
 Proof.
   intros A E lt O t.
   lemma backward
@@ -388,7 +388,7 @@ Module search. (* Tree.Bst.Law.search *)
 Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Tree.Binary A),
-        Ordered lt t -> (test.member a t = true <-> Tree.Binary.Contains a t).
+        Ordered lt t -> (test.member a t = true \Biconditional Tree.Binary.Contains a t).
 Proof.
   intros A E lt O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -474,7 +474,7 @@ Module insertion. (* Tree.Bst.Law.insertion *)
 Theorem all
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (P : A -> Prop) (a : A) (t : Tree.Binary A),
-        Tree.Binary.All P (insert a t) <-> P a /\ Tree.Binary.All P t.
+        Tree.Binary.All P (insert a t) \Biconditional P a \Conjunction Tree.Binary.All P t.
 Proof.
   intros A E lt O P a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -540,7 +540,7 @@ Qed.
 Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (a : A) (b : A) (t : Tree.Binary A),
-        Tree.Binary.Contains b (insert a t) <-> b = a \/ Tree.Binary.Contains b t.
+        Tree.Binary.Contains b (insert a t) \Biconditional b = a \Disjunction Tree.Binary.Contains b t.
 Proof.
   intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
@@ -639,7 +639,7 @@ Proof.
       simpl in |- *.
       let proof spec
         : Tree.Binary.All (fun (x : &A) . &lt x &b) (insert &a &l)
-          <-> &lt &a &b /\ Tree.Binary.All (fun (x : &A) . &lt x &b) &l
+          \Biconditional &lt &a &b \Conjunction Tree.Binary.All (fun (x : &A) . &lt x &b) &l
         := insertion.all (fun (x : &A) . &lt x &b) &a &l.
       modus aequans &spec, (&ab \conj &below) |- inserted.
       modus ponens &IHl, &lower |- kept.
@@ -652,7 +652,7 @@ Proof.
       simpl in |- *.
       let proof spec
         : Tree.Binary.All (fun (x : &A) . &lt &b x) (insert &a &r)
-          <-> &lt &b &a /\ Tree.Binary.All (fun (x : &A) . &lt &b x) &r
+          \Biconditional &lt &b &a \Conjunction Tree.Binary.All (fun (x : &A) . &lt &b x) &r
         := insertion.all (fun (x : &A) . &lt &b x) &a &r.
       modus aequans &spec, (&ba \conj &above) |- inserted.
       modus ponens &IHr, &upper |- kept.
@@ -669,7 +669,7 @@ Module absence. (* Tree.Bst.Law.popping.minimum.absence *)
 
 (* Tree.Bst.Law.popping.minimum.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : Tree.Binary A), pop.minimum t = None <-> t = Tree.Binary.Leaf.
+  : forall {A : Type} (t : Tree.Binary A), pop.minimum t = None \Biconditional t = Tree.Binary.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -695,7 +695,7 @@ End absence. (* Tree.Bst.Law.popping.minimum.absence *)
 Theorem membership
   : forall {A : Type} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
       pop.minimum t = Some (m \product rest) ->
-      forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest.
+      forall (b : A), Tree.Binary.Contains b t \Biconditional b = m \Disjunction Tree.Binary.Contains b rest.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -837,7 +837,7 @@ Proof.
       }
       let proof after
         : Tree.Binary.All (fun (b : &A) . &lt b &a) &l'
-          <-> (forall (x : &A), Tree.Binary.Contains x &l' -> &lt x &a)
+          \Biconditional (forall (x : &A), Tree.Binary.Contains x &l' -> &lt x &a)
         := Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &lt b &a) &l'.
       modus aequans &after, &every |- smaller.
       ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
@@ -852,7 +852,7 @@ Module joining. (* Tree.Bst.Law.joining *)
 (* Tree.Bst.Law.joining.membership *)
 Theorem membership
   : forall {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
-      Tree.Binary.Contains b (join l r) <-> Tree.Binary.Contains b l \/ Tree.Binary.Contains b r.
+      Tree.Binary.Contains b (join l r) \Biconditional Tree.Binary.Contains b l \Disjunction Tree.Binary.Contains b r.
 Proof.
   intros A l r b.
   simpl join in |- *.
@@ -933,7 +933,7 @@ Theorem membership
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (a : A) (b : A) (t : Tree.Binary A),
         Ordered lt t ->
-        (Tree.Binary.Contains b (remove a t) <-> Tree.Binary.Contains b t /\ ~ (b = a)).
+        (Tree.Binary.Contains b (remove a t) \Biconditional Tree.Binary.Contains b t \Conjunction \neg (b = a)).
 Proof.
   intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
@@ -972,9 +972,9 @@ Proof.
         --
           match &h' with | e | m end.
           ++
-            lemma differs : ~ (&b = &a).
+            lemma differs : \neg (&b = &a).
             {
-              simpl (~ _) in |- *.
+              simpl (\neg _) in |- *.
               intro ba.
               leibniz <- &ba in &ac.
               leibniz &e in &ac.
@@ -982,9 +982,9 @@ Proof.
             }
             ipso ((_ \disj (&e \disj _)) \conj &differs).
           ++
-            lemma differs : ~ (&b = &a).
+            lemma differs : \neg (&b = &a).
             {
-              simpl (~ _) in |- *.
+              simpl (\neg _) in |- *.
               intro ba.
               let proof cb
                 : &lt &c &b
@@ -1008,9 +1008,9 @@ Proof.
         modus aequans &joined, &h |- either.
         match &either with | m | m end.
         --
-          lemma differs : ~ (&b = &a).
+          lemma differs : \neg (&b = &a).
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ba.
             let proof bc
               : &lt &b &c
@@ -1021,9 +1021,9 @@ Proof.
           }
           ipso ((&m \disj _) \conj &differs).
         --
-          lemma differs : ~ (&b = &a).
+          lemma differs : \neg (&b = &a).
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ba.
             let proof cb
               : &lt &c &b
@@ -1051,9 +1051,9 @@ Proof.
       * intro h.
         match &h with | m | h' end.
         --
-          lemma differs : ~ (&b = &a).
+          lemma differs : \neg (&b = &a).
           {
-            simpl (~ _) in |- *.
+            simpl (\neg _) in |- *.
             intro ba.
             let proof bc
               : &lt &b &c
@@ -1065,9 +1065,9 @@ Proof.
         --
           match &h' with | e | m end.
           ++
-            lemma differs : ~ (&b = &a).
+            lemma differs : \neg (&b = &a).
             {
-              simpl (~ _) in |- *.
+              simpl (\neg _) in |- *.
               intro ba.
               leibniz <- &ba in &ca.
               leibniz &e in &ca.
@@ -1122,7 +1122,7 @@ Proof.
       }
       let proof after
         : Tree.Binary.All (fun (x : &A) . &lt x &c) (remove &a &l)
-          <-> (forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &lt x &c)
+          \Biconditional (forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &lt x &c)
         := Tree.Binary.Law.quantification.all.specification
           (fun (x : &A) . &lt x &c) (remove &a &l).
       modus aequans &after, &every |- smaller.
@@ -1147,7 +1147,7 @@ Proof.
       }
       let proof after
         : Tree.Binary.All (fun (x : &A) . &lt &c x) (remove &a &r)
-          <-> (forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &lt &c x)
+          \Biconditional (forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &lt &c x)
         := Tree.Binary.Law.quantification.all.specification
           (fun (x : &A) . &lt &c x) (remove &a &r).
       modus aequans &after, &every |- larger.
@@ -1162,9 +1162,9 @@ Local Lemma order_decomposition
   : forall {A : Type} {lt : A -> A -> Prop} (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
       Ordered lt (Tree.Binary.Node l b r)
       -> (forall (c : A), Tree.Binary.Contains c l -> lt c b)
-        /\ (forall (c : A), Tree.Binary.Contains c r -> lt b c)
-        /\ Ordered lt l
-        /\ Ordered lt r.
+        \Conjunction (forall (c : A), Tree.Binary.Contains c r -> lt b c)
+        \Conjunction Ordered lt l
+        \Conjunction Ordered lt r.
 Proof.
   intros A lt l b r o.
   simpl in &o.
@@ -1180,10 +1180,10 @@ Qed.
 (* Tree.Bst.Law.closure_exclusion *)
 Local Lemma closure_exclusion
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt},
-      forall (x : A) (y : A), lt x y -> ~ Closure.Reflexive lt y x.
+      forall (x : A) (y : A), lt x y -> \neg Closure.Reflexive lt y x.
 Proof.
   intros A E lt O x y g.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   simpl Closure.Reflexive in |- *.
   intro d.
   match &d with | e | g' end.
@@ -1196,7 +1196,7 @@ Qed.
 (* Tree.Bst.Law.closure_complement *)
 Local Lemma closure_complement
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt},
-      forall (x : A) (y : A), ~ Closure.Reflexive lt y x -> lt x y.
+      forall (x : A) (y : A), \neg Closure.Reflexive lt y x -> lt x y.
 Proof.
   intros A E lt O x y n.
   match (Ordered.trichotomy &x &y) with | g | d end.
@@ -1218,7 +1218,7 @@ Module absence. (* Tree.Bst.Law.minimum.absence *)
 (* Tree.Bst.Law.minimum.absence.specification *)
 Theorem specification
   : forall {A : Type} (t : Tree.Binary A),
-      minimum t = None <-> (forall (a : A), ~ Tree.Binary.Contains a t).
+      minimum t = None \Biconditional (forall (a : A), \neg Tree.Binary.Contains a t).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r end.
@@ -1242,8 +1242,8 @@ Theorem specification
       (a : A) (t : Tree.Binary A),
         Ordered lt t
         -> (minimum t = Some a
-            <-> Tree.Binary.Contains a t
-                /\ (forall (b : A), Tree.Binary.Contains b t -> Closure.Reflexive lt a b)).
+            \Biconditional Tree.Binary.Contains a t
+                \Conjunction (forall (b : A), Tree.Binary.Contains b t -> Closure.Reflexive lt a b)).
 Proof.
   intros A E lt O a t.
   extro &a.
@@ -1348,7 +1348,7 @@ Module absence. (* Tree.Bst.Law.maximum.absence *)
 (* Tree.Bst.Law.maximum.absence.specification *)
 Theorem specification
   : forall {A : Type} (t : Tree.Binary A),
-      maximum t = None <-> (forall (a : A), ~ Tree.Binary.Contains a t).
+      maximum t = None \Biconditional (forall (a : A), \neg Tree.Binary.Contains a t).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r end.
@@ -1372,8 +1372,8 @@ Theorem specification
       (a : A) (t : Tree.Binary A),
         Ordered lt t
         -> (maximum t = Some a
-            <-> Tree.Binary.Contains a t
-                /\ (forall (b : A), Tree.Binary.Contains b t -> Closure.Reflexive lt b a)).
+            \Biconditional Tree.Binary.Contains a t
+                \Conjunction (forall (b : A), Tree.Binary.Contains b t -> Closure.Reflexive lt b a)).
 Proof.
   intros A E lt O a t.
   extro &a.
@@ -1479,7 +1479,7 @@ Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (k : A) (t : Tree.Binary A),
         Ordered lt t
-        -> (floor k t = None <-> (forall (a : A), Tree.Binary.Contains a t -> lt k a)).
+        -> (floor k t = None \Biconditional (forall (a : A), Tree.Binary.Contains a t -> lt k a)).
 Proof.
   intros A E lt O k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
@@ -1541,10 +1541,10 @@ Theorem specification
       (k : A) (a : A) (t : Tree.Binary A),
         Ordered lt t
         -> (floor k t = Some a
-            <-> Tree.Binary.Contains a t
-                /\ Closure.Reflexive lt a k
-                /\ (forall (b : A),
-                      Tree.Binary.Contains b t -> lt a b -> ~ Closure.Reflexive lt b k)).
+            \Biconditional Tree.Binary.Contains a t
+                \Conjunction Closure.Reflexive lt a k
+                \Conjunction (forall (b : A),
+                                Tree.Binary.Contains b t -> lt a b -> \neg Closure.Reflexive lt b k)).
 Proof.
   intros A E lt O k a t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
@@ -1569,7 +1569,7 @@ Proof.
         lemma beyond
           : forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-              -> &lt &a b -> ~ Closure.Reflexive &lt b &k.
+              -> &lt &a b -> \neg Closure.Reflexive &lt b &k.
         {
           intros b m g.
           simpl in &m.
@@ -1589,7 +1589,7 @@ Proof.
         --
           lemma inside
             : forall (b : &A),
-                Tree.Binary.Contains b &l -> &lt &a b -> ~ Closure.Reflexive &lt b &k.
+                Tree.Binary.Contains b &l -> &lt &a b -> \neg Closure.Reflexive &lt b &k.
           {
             intros b mb g.
             ipso (&between &b (&mb \disj _) &g).
@@ -1617,7 +1617,7 @@ Proof.
         lemma beyond
           : forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-              -> &lt &x b -> ~ Closure.Reflexive &lt b &k.
+              -> &lt &x b -> \neg Closure.Reflexive &lt b &k.
         {
           intros b m g.
           leibniz <- &kx in &g.
@@ -1649,7 +1649,7 @@ Proof.
           lemma beyond
             : forall (b : &A),
                 Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-                -> &lt &x b -> ~ Closure.Reflexive &lt b &k.
+                -> &lt &x b -> \neg Closure.Reflexive &lt b &k.
           {
             intros b m g.
             simpl in &m.
@@ -1670,7 +1670,7 @@ Proof.
           lemma beyond
             : forall (b : &A),
                 Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-                -> &lt &a b -> ~ Closure.Reflexive &lt b &k.
+                -> &lt &a b -> \neg Closure.Reflexive &lt b &k.
           {
             intros b m g.
             simpl in &m.
@@ -1709,7 +1709,7 @@ Proof.
           ++
             lemma inside
               : forall (b : &A),
-                  Tree.Binary.Contains b &r -> &lt &a b -> ~ Closure.Reflexive &lt b &k.
+                  Tree.Binary.Contains b &r -> &lt &a b -> \neg Closure.Reflexive &lt b &k.
             {
               intros b mb g.
               ipso (&between &b (_ \disj (_ \disj &mb)) &g).
@@ -1730,7 +1730,7 @@ Theorem specification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (k : A) (t : Tree.Binary A),
         Ordered lt t
-        -> (ceiling k t = None <-> (forall (a : A), Tree.Binary.Contains a t -> lt a k)).
+        -> (ceiling k t = None \Biconditional (forall (a : A), Tree.Binary.Contains a t -> lt a k)).
 Proof.
   intros A E lt O k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
@@ -1792,10 +1792,10 @@ Theorem specification
       (k : A) (a : A) (t : Tree.Binary A),
         Ordered lt t
         -> (ceiling k t = Some a
-            <-> Tree.Binary.Contains a t
-                /\ Closure.Reflexive lt k a
-                /\ (forall (b : A),
-                      Tree.Binary.Contains b t -> lt b a -> ~ Closure.Reflexive lt k b)).
+            \Biconditional Tree.Binary.Contains a t
+                \Conjunction Closure.Reflexive lt k a
+                \Conjunction (forall (b : A),
+                                Tree.Binary.Contains b t -> lt b a -> \neg Closure.Reflexive lt k b)).
 Proof.
   intros A E lt O k a t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
@@ -1822,7 +1822,7 @@ Proof.
           lemma beyond
             : forall (b : &A),
                 Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-                -> &lt b &x -> ~ Closure.Reflexive &lt &k b.
+                -> &lt b &x -> \neg Closure.Reflexive &lt &k b.
           {
             intros b m g.
             simpl in &m.
@@ -1843,7 +1843,7 @@ Proof.
           lemma beyond
             : forall (b : &A),
                 Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-                -> &lt b &a -> ~ Closure.Reflexive &lt &k b.
+                -> &lt b &a -> \neg Closure.Reflexive &lt &k b.
           {
             intros b m g.
             simpl in &m.
@@ -1866,7 +1866,7 @@ Proof.
         --
           lemma inside
             : forall (b : &A),
-                Tree.Binary.Contains b &l -> &lt b &a -> ~ Closure.Reflexive &lt &k b.
+                Tree.Binary.Contains b &l -> &lt b &a -> \neg Closure.Reflexive &lt &k b.
           {
             intros b mb g.
             ipso (&between &b (&mb \disj _) &g).
@@ -1903,7 +1903,7 @@ Proof.
         lemma beyond
           : forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-              -> &lt b &x -> ~ Closure.Reflexive &lt &k b.
+              -> &lt b &x -> \neg Closure.Reflexive &lt &k b.
         {
           intros b m g.
           leibniz <- &kx in &g.
@@ -1933,7 +1933,7 @@ Proof.
         lemma beyond
           : forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
-              -> &lt b &a -> ~ Closure.Reflexive &lt &k b.
+              -> &lt b &a -> \neg Closure.Reflexive &lt &k b.
         {
           intros b m g.
           simpl in &m.
@@ -1961,7 +1961,7 @@ Proof.
           ++
             lemma inside
               : forall (b : &A),
-                  Tree.Binary.Contains b &r -> &lt b &a -> ~ Closure.Reflexive &lt &k b.
+                  Tree.Binary.Contains b &r -> &lt b &a -> \neg Closure.Reflexive &lt &k b.
             {
               intros b mb g.
               ipso (&between &b (_ \disj (_ \disj &mb)) &g).

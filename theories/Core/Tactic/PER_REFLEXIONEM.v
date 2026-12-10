@@ -28,12 +28,12 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
  * A law of reflection is a biconditional with a test on its left side and
  * the statement that the test decides on its right side:
  *
- *   forall ..., f x1 ... xn = true <-> P x1 ... xn
- *   forall ..., Assert (f x1 ... xn) <-> P x1 ... xn
+ *   forall ..., f x1 ... xn = true \Biconditional P x1 ... xn
+ *   forall ..., Assert (f x1 ... xn) \Biconditional P x1 ... xn
  *
- * The goal is [P a1 ... an] or [~ P a1 ... an], and the test [f a1 ... an]
+ * The goal is [P a1 ... an] or [\neg P a1 ... an], and the test [f a1 ... an]
  * is computed. [P a1 ... an] is closed where the test holds, and
- * [~ P a1 ... an] where it fails. Refused: a statement whose test fails, a
+ * [\neg P a1 ... an] where it fails. Refused: a statement whose test fails, a
  * negation whose test holds, and a test that computes to neither, as a test
  * on a variable does.
  *

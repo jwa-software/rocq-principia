@@ -9,7 +9,7 @@ Module Annihilative. (* Annihilative *)
 (* Annihilative.T *)
 Class T {A : Type} (op : A -> A -> A) (zero : A) : Prop :=
   { annihilativity
-    : forall (x : A), op zero x = zero /\ op x zero = zero }.
+    : forall (x : A), op zero x = zero \Conjunction op x zero = zero }.
 
 Abbreviation Annihilative := T.
 

@@ -14,7 +14,7 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
   { semi_group
     :: Semi.Group op
   ; identity
-    : forall (x : A), op identity x = x /\ op x identity = x }.
+    : forall (x : A), op identity x = x \Conjunction op x identity = x }.
 
 Abbreviation Monoid := T.
 

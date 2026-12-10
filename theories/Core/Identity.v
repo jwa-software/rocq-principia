@@ -120,14 +120,14 @@ Defined.
 Module Hedberg. (* Identity.Hedberg *)
 
 (* [forall {A : Type},
- *    (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
+ *    (forall (x : A) (y : A), x = y \Disjunction \neg (x = y)) ->
  *    forall (x : A) (y : A), x = y -> x = y]
  *)
 (* Identity.Hedberg.decided *)
 Local Definition decided
   :=
   fun {A : Type}
-    (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+    (decide : forall (x : A) (y : A), x = y \Disjunction \neg (x = y))
     (x : A) (y : A) (e : x = y) .
     match decide x y with
     | l \disj _ => l
@@ -182,7 +182,7 @@ Module Hedberg. (* Identity.Law.Hedberg *)
 (* Identity.Law.Hedberg.constancy *)
 Local Theorem constancy
   : forall {A : Type}
-      (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+      (decide : forall (x : A) (y : A), x = y \Disjunction \neg (x = y))
       (x : A) (y : A) (p : x = y) (q : x = y),
       Hedberg.decided decide x y p = Hedberg.decided decide x y q.
 Proof.
@@ -190,7 +190,7 @@ Proof.
   simpl Hedberg.decided in |- *.
   match (decide x y) with | r | n end.
   - quod idem est.
-  - simpl (~ _) in n.
+  - simpl (\neg _) in n.
     let proof falso := n p.
     ex falso quodlibet.
 Qed.
@@ -198,7 +198,7 @@ Qed.
 (* Identity.Law.Hedberg.retraction *)
 Local Theorem retraction
   : forall {A : Type}
-      (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+      (decide : forall (x : A) (y : A), x = y \Disjunction \neg (x = y))
       (x : A) (y : A) (e : x = y),
       transitivity
         (symmetry (Hedberg.decided decide x x (reflexivity x)))
@@ -213,7 +213,7 @@ Qed.
 (* Identity.Law.Hedberg.uniqueness *)
 Theorem uniqueness
   : forall {A : Type},
-      (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
+      (forall (x : A) (y : A), x = y \Disjunction \neg (x = y)) ->
       forall (x : A) (y : A) (p : x = y) (q : x = y), p = q.
 Proof.
   intros A decide x y p q.

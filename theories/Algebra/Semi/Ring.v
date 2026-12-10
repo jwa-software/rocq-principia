@@ -99,7 +99,7 @@ Class T {A : Type}
     :: Ring add zero mul one
   ; conicality
     : forall (x : A) (y : A),
-      add x y = zero -> x = zero /\ y = zero }.
+      add x y = zero -> x = zero \Conjunction y = zero }.
 
 Abbreviation Conical := T.
 
@@ -119,7 +119,7 @@ Class T {A : Type}
     :: Ring add zero mul one
   ; integrality
     : forall (x : A) (y : A),
-      mul x y = zero -> x = zero \/ y = zero }.
+      mul x y = zero -> x = zero \Disjunction y = zero }.
 
 Abbreviation Integral := T.
 

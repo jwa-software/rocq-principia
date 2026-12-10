@@ -144,7 +144,7 @@ Module Law. (* Coproduct.Law *)
 (* Coproduct.Law.distinctness *)
 Theorem distinctness
   : forall {A : Type} {B : Type} (a : A) (b : B),
-      ~ ((a \coproduct _) = (_ \coproduct b)).
+      \neg ((a \coproduct _) = (_ \coproduct b)).
 Proof.
   quod est absurdum.
 Qed.
@@ -312,12 +312,12 @@ Module equality. (* Coproduct.Law.equality *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (c1 : Coproduct A B) (c2 : Coproduct A B),
-      equal_to ((==) \product (==)) c1 c2 = true <-> c1 = c2.
+      equal_to ((==) \product (==)) c1 c2 = true \Biconditional c1 = c2.
 Proof.
   intros A B CA CB c1 c2.
   match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl in |- *.
   - let proof r
-      : (&a1 == &a2) = true <-> &a1 = &a2
+      : (&a1 == &a2) = true \Biconditional &a1 = &a2
       := Setoid.Decidable.reflection &a1 &a2.
     divide et impera.
     + intro e.
@@ -328,7 +328,7 @@ Proof.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
   - let proof r
-      : (&b1 == &b2) = true <-> &b1 = &b2
+      : (&b1 == &b2) = true \Biconditional &b1 = &b2
       := Setoid.Decidable.reflection &b1 &b2.
     divide et impera.
     + intro e.

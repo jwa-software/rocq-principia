@@ -168,7 +168,7 @@ Qed.
 
 (* Kleene3.Strong.Law.and.identity *)
 Theorem identity
-  : forall (v : Kleene3), (Kleene3.true && v = v) /\ (v && Kleene3.true = v).
+  : forall (v : Kleene3), (Kleene3.true && v = v) \Conjunction (v && Kleene3.true = v).
 Proof.
   intros v.
   divide et impera.
@@ -248,7 +248,7 @@ Module over. (* Kleene3.Strong.Law.and.distributivity.over *)
 Theorem or
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 && (v2 || v3) = (v1 && v2) || (v1 && v3))
-    /\ ((v2 || v3) && v1 = (v2 && v1) || (v3 && v1)).
+    \Conjunction ((v2 || v3) && v1 = (v2 && v1) || (v3 && v1)).
 Proof.
   intros v1 v2 v3.
   divide et impera.
@@ -278,7 +278,7 @@ Module truth. (* Kleene3.Strong.Law.and.truth *)
 (* Kleene3.Strong.Law.and.truth.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 && v2 = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true.
+      v1 && v2 = Kleene3.true \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end.
@@ -317,7 +317,7 @@ Module falsity. (* Kleene3.Strong.Law.and.falsity *)
 (* Kleene3.Strong.Law.and.falsity.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 && v2 = Kleene3.false <-> v1 = Kleene3.false \/ v2 = Kleene3.false.
+      v1 && v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Disjunction v2 = Kleene3.false.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end.
@@ -379,7 +379,7 @@ Qed.
 
 (* Kleene3.Strong.Law.or.identity *)
 Theorem identity
-  : forall (v : Kleene3), (Kleene3.false || v = v) /\ (v || Kleene3.false = v).
+  : forall (v : Kleene3), (Kleene3.false || v = v) \Conjunction (v || Kleene3.false = v).
 Proof.
   intros v.
   divide et impera.
@@ -459,7 +459,7 @@ Module over. (* Kleene3.Strong.Law.or.distributivity.over *)
 Theorem and
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 || (v2 && v3) = (v1 || v2) && (v1 || v3))
-    /\ ((v2 && v3) || v1 = (v2 || v1) && (v3 || v1)).
+    \Conjunction ((v2 && v3) || v1 = (v2 || v1) && (v3 || v1)).
 Proof.
   intros v1 v2 v3.
   divide et impera.
@@ -489,7 +489,7 @@ Module truth. (* Kleene3.Strong.Law.or.truth *)
 (* Kleene3.Strong.Law.or.truth.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 || v2 = Kleene3.true <-> v1 = Kleene3.true \/ v2 = Kleene3.true.
+      v1 || v2 = Kleene3.true \Biconditional v1 = Kleene3.true \Disjunction v2 = Kleene3.true.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end.
@@ -529,7 +529,7 @@ Module falsity. (* Kleene3.Strong.Law.or.falsity *)
 (* Kleene3.Strong.Law.or.falsity.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 || v2 = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false.
+      v1 || v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Conjunction v2 = Kleene3.false.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end.
@@ -568,7 +568,7 @@ End or. (* Kleene3.Strong.Law.or *)
 (* Each of [&&] and [||] absorbs the other. *)
 (* Kleene3.Strong.Law.absorptivity *)
 Theorem absorptivity
-  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1 /\ v1 || (v1 && v2) = v1.
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1 \Conjunction v1 || (v1 && v2) = v1.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -774,7 +774,7 @@ Module truth. (* Kleene3.Strong.Law.all.truth *)
 (* Kleene3.Strong.Law.all.truth.specification *)
 Theorem specification
   : forall (l : List Kleene3),
-      all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l.
+      all l = Kleene3.true \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -799,7 +799,7 @@ Module falsity. (* Kleene3.Strong.Law.all.falsity *)
 (* Kleene3.Strong.Law.all.falsity.specification *)
 Theorem specification
   : forall (l : List Kleene3),
-      all l = Kleene3.false <-> List.Any (fun (v : Kleene3) . v = Kleene3.false) l.
+      all l = Kleene3.false \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -900,7 +900,7 @@ Module truth. (* Kleene3.Strong.Law.any.truth *)
 (* Kleene3.Strong.Law.any.truth.specification *)
 Theorem specification
   : forall (l : List Kleene3),
-      any l = Kleene3.true <-> List.Any (fun (v : Kleene3) . v = Kleene3.true) l.
+      any l = Kleene3.true \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -928,7 +928,7 @@ Module falsity. (* Kleene3.Strong.Law.any.falsity *)
 (* Kleene3.Strong.Law.any.falsity.specification *)
 Theorem specification
   : forall (l : List Kleene3),
-      any l = Kleene3.false <-> List.All (fun (v : Kleene3) . v = Kleene3.false) l.
+      any l = Kleene3.false \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.

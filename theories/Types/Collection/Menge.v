@@ -264,7 +264,7 @@ Module membership. (* Menge.Law.membership *)
 (* Menge.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A),
-      test.member a s = true <-> Contains a s.
+      test.member a s = true \Biconditional Contains a s.
 Proof.
   intros A R D a s.
   simpl Contains in |- *.
@@ -291,7 +291,7 @@ Module insertion. (* Menge.Law.insertion *)
 (* Menge.Law.insertion.membership *)
 Theorem membership
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
-      test.member b (insert a s) = true <-> R b a \/ test.member b s = true.
+      test.member b (insert a s) = true \Biconditional R b a \Disjunction test.member b s = true.
 Proof.
   intros A R D a b s.
   match &s : T with | introduction l p end.
@@ -308,7 +308,7 @@ Theorem membership
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s0 : T A)
       (k : List A),
       test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
-      <-> test.member a s0 = true \/ List.test.any (fun (x : A) . a == x) k = true.
+      \Biconditional test.member a s0 = true \Disjunction List.test.any (fun (x : A) . a == x) k = true.
 Proof.
   intros A R D a s0 k.
   let ins := fun (u : T &A) (b : &A) . insert b u.
@@ -374,7 +374,7 @@ Theorem membership
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
       (s : T A),
       (forall (x : A) (y : A), R x y -> p x = p y) ->
-      test.member b (filter p s) = true <-> test.member b s = true /\ p b = true.
+      test.member b (filter p s) = true \Biconditional test.member b s = true \Conjunction p b = true.
 Proof.
   intros A R D p b s respectful.
   match &s : T with | introduction l q end.
@@ -388,7 +388,7 @@ Module removal. (* Menge.Law.removal *)
 (* Menge.Law.removal.membership *)
 Theorem membership
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
-      test.member b (remove a s) = true <-> test.member b s = true /\ ~ (R b a).
+      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction \neg (R b a).
 Proof.
   intros A R D a b s.
   lemma respectful : forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
@@ -408,7 +408,7 @@ Proof.
     modus aequans &f, &h |- both.
     match &both with | c nab end.
     let proof nr := modus aequans &n, &nab.
-    lemma nba : ~ (&R &b &a).
+    lemma nba : \neg (&R &b &a).
     {
       intro rba.
       let proof falso := &nr (Symmetric.symmetry &b &a &rba).
@@ -417,7 +417,7 @@ Proof.
     ipso (&c \conj &nba).
   - intro h.
     match &h with | c nba end.
-    lemma nab : ~ (&R &a &b).
+    lemma nab : \neg (&R &a &b).
     {
       intro rab.
       let proof falso := &nba (Symmetric.symmetry &a &b &rab).
@@ -433,7 +433,7 @@ Module union. (* Menge.Law.union *)
 (* Menge.Law.union.membership *)
 Theorem membership
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
-      test.member b (union s t) = true <-> test.member b s = true \/ test.member b t = true.
+      test.member b (union s t) = true \Biconditional test.member b s = true \Disjunction test.member b t = true.
 Proof.
   intros A R D b s t.
   ipso (insertion.iteration.membership &b &s (convert.into.list &t)).
@@ -443,7 +443,7 @@ Qed.
 Theorem supremum
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Included (union s t) u <-> (Included s u /\ Included t u).
+      Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
   intros A R D s t u.
   simpl Included in |- *.
@@ -470,7 +470,7 @@ Module intersection. (* Menge.Law.intersection *)
 (* Menge.Law.intersection.membership *)
 Theorem membership
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
-      test.member b (intersection s t) = true <-> test.member b s = true /\ test.member b t = true.
+      test.member b (intersection s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = true.
 Proof.
   intros A R D b s t.
   let proof respectful
@@ -482,7 +482,7 @@ Qed.
 Theorem infimum
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Included u (intersection s t) <-> (Included u s /\ Included u t).
+      Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
   intros A R D s t u.
   simpl Included in |- *.
@@ -515,7 +515,7 @@ Local Lemma union
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
-      /\ Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
+      \Conjunction Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
 Proof.
   intros A R D s t u.
   simpl Included in |- *.
@@ -559,7 +559,7 @@ Module difference. (* Menge.Law.difference *)
 (* Menge.Law.difference.membership *)
 Theorem membership
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
-      test.member b (difference s t) = true <-> test.member b s = true /\ test.member b t = false.
+      test.member b (difference s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = false.
 Proof.
   intros A R D b s t.
   let proof respectful
@@ -585,7 +585,7 @@ Module inclusion. (* Menge.Law.inclusion *)
 Local Lemma listing
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) (t : T A),
       List.test.all (fun (a : A) . test.member a t) l = true
-      <-> (forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
+      \Biconditional (forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
 Proof.
   intros A R D l t.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
@@ -641,7 +641,7 @@ Qed.
 (* Menge.Law.inclusion.reflection *)
 Theorem reflection
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
-      test.included s t = true <-> Included s t.
+      test.included s t = true \Biconditional Included s t.
 Proof.
   intros A R D s t.
   ipso (inclusion.listing (convert.into.list &s) &t).
@@ -729,7 +729,7 @@ Module equality. (* Menge.Law.equality *)
 (* Menge.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
-      equal_to s t = true <-> Equivalent s t.
+      equal_to s t = true \Biconditional Equivalent s t.
 Proof.
   intros A R D s t.
   let proof both := Bool.Law.and.truth.specification (test.included &s &t) (test.included &t &s).

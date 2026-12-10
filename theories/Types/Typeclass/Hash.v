@@ -45,10 +45,10 @@ Qed.
 (* Hash.Law.digest.separation *)
 Theorem separation
   : forall {A : Type} (S : Type) {Code : Type} {X : Hash A} {H : Hasher S Code} (a : A) (b : A),
-      ~ (digest S a = digest S b) -> ~ (a = b).
+      \neg (digest S a = digest S b) -> \neg (a = b).
 Proof.
   intros A S Code X H a b n.
-  simpl (~ _) in |- *.
+  simpl (\neg _) in |- *.
   intro e.
   ex (&n (congruence &S &a &b &e)) quodlibet.
 Qed.

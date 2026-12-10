@@ -94,7 +94,7 @@ Definition finish
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> Interval A -> Prop] *)
 Definition Bounded
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (i : Interval A) .
-  forsome (x : A) (y : A), start i = Finite x /\ finish i = Finite y.
+  forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
 (* Interval.Contains *)
@@ -105,7 +105,7 @@ Definition Contains
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (x : A) (i : Interval A) .
   Interval.Endpoint.Inferior lt (inferior i) x
-  /\ Interval.Endpoint.Superior lt (superior i) x.
+  \Conjunction Interval.Endpoint.Superior lt (superior i) x.
 
 Module test. (* Interval.test *)
 
@@ -130,7 +130,7 @@ Module membership. (* Interval.Law.membership *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (x : A) (i : Interval A),
-      Assert (test.member x i) <-> Contains x i.
+      Assert (test.member x i) \Biconditional Contains x i.
 Proof.
   intros A E lt O x i.
   simpl test.member, Contains in |- *.

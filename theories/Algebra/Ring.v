@@ -34,7 +34,7 @@ Module Law. (* Ring.Law *)
 Theorem annihilativity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
-      mul zero x = zero /\ mul x zero = zero.
+      mul zero x = zero \Conjunction mul x zero = zero.
 Proof.
   intros A add zero negate mul one R x.
   match (Monoid.identity (op := &add) &zero) with | z _ end.
@@ -126,7 +126,7 @@ Theorem difference
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one}
       (x : A) (y : A) (z : A),
       mul x (add y (negate z)) = add (mul x y) (negate (mul x z))
-      /\ mul (add y (negate z)) x = add (mul y x) (negate (mul z x)).
+      \Conjunction mul (add y (negate z)) x = add (mul y x) (negate (mul z x)).
 Proof.
   intros A add zero negate mul one R x y z.
   match (Distributive.distributivity &x &y (&negate &z)) with | l r end.

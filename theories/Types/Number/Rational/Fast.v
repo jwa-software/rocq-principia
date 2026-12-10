@@ -850,7 +850,7 @@ End comparison. (* Rational.Fast.Law.conversion.comparison *)
 (* Rational.Fast.Law.conversion.order *)
 Theorem order
   : forall (x : Fast) (y : Fast),
-      LessThan x y <-> Rational.LessThan (convert.into.rational x) (convert.into.rational y).
+      LessThan x y \Biconditional Rational.LessThan (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
   simpl LessThan, Rational.LessThan in |- *.
@@ -873,7 +873,7 @@ Module reflexive. (* Rational.Fast.Law.conversion.reflexive *)
 Theorem order
   : forall (x : Fast) (y : Fast),
       LessThanOrEqualTo x y
-      <-> Rational.LessThanOrEqualTo (convert.into.rational x) (convert.into.rational y).
+      \Biconditional Rational.LessThanOrEqualTo (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
   simpl LessThanOrEqualTo, Rational.LessThanOrEqualTo in |- *.
@@ -901,7 +901,7 @@ Module reciprocal. (* Rational.Fast.Law.reciprocal *)
  *)
 (* Rational.Fast.Law.reciprocal.inversion *)
 Theorem inversion
-  : forall (x : Fast), ~ (x = Zero) -> (x * reciprocal x)%q_fast = One.
+  : forall (x : Fast), \neg (x = Zero) -> (x * reciprocal x)%q_fast = One.
 Proof.
   intros x n.
   let proof c := conversion.inverse x.
@@ -925,7 +925,7 @@ Qed.
 End reciprocal. (* Rational.Fast.Law.reciprocal *)
 
 (* Rational.Fast.Law.nontriviality *)
-Theorem nontriviality : ~ (Zero = One).
+Theorem nontriviality : \neg (Zero = One).
 Proof.
   intros e.
   congru convert.into.rational, e |- f.
@@ -987,7 +987,7 @@ Qed.
 
 (* Rational.Fast.Law.addition.identity *)
 Theorem identity
-  : forall (x : Fast), (Zero + x = x) /\ (x + Zero = x).
+  : forall (x : Fast), (Zero + x = x) \Conjunction (x + Zero = x).
 Proof.
   intro x.
   divide et impera.
@@ -999,7 +999,7 @@ Qed.
 
 (* Rational.Fast.Law.addition.inverse *)
 Theorem inverse
-  : forall (x : Fast), ((- x) + x = Zero) /\ (x + (- x) = Zero).
+  : forall (x : Fast), ((- x) + x = Zero) \Conjunction (x + (- x) = Zero).
 Proof.
   intro x.
   divide et impera.
@@ -1033,7 +1033,7 @@ Qed.
 
 (* Rational.Fast.Law.multiplication.identity *)
 Theorem identity
-  : forall (x : Fast), (One * x = x) /\ (x * One = x).
+  : forall (x : Fast), (One * x = x) \Conjunction (x * One = x).
 Proof.
   intro x.
   divide et impera.
@@ -1050,7 +1050,7 @@ Module over. (* Rational.Fast.Law.multiplication.distributivity.over *)
 (* Rational.Fast.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Fast) (y : Fast) (z : Fast),
-      (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
+      (x * (y + z) = (x * y) + (x * z)) \Conjunction ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1080,7 +1080,7 @@ Proof.
 Qed.
 
 (* Rational.Fast.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Fast), ~ (x < x).
+Theorem irreflexivity : forall (x : Fast), \neg (x < x).
 Proof.
   intro x.
   mutatis mutandis in |- *.
@@ -1089,7 +1089,7 @@ Qed.
 
 (* Rational.Fast.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (x : Fast) (y : Fast), (x < y) \/ (x = y) \/ (y < x).
+  : forall (x : Fast) (y : Fast), (x < y) \Disjunction (x = y) \Disjunction (y < x).
 Proof.
   intros x y.
   let proof t
@@ -1103,7 +1103,7 @@ Qed.
 
 (* Rational.Fast.Law.order.strict.reflection *)
 Theorem reflection
-  : forall (x : Fast) (y : Fast), less_than x y = true <-> x < y.
+  : forall (x : Fast) (y : Fast), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.strict &x &y) in |- *.
@@ -1123,7 +1123,7 @@ Module equality. (* Rational.Fast.Law.equality *)
 
 (* Rational.Fast.Law.equality.reflection *)
 Theorem reflection
-  : forall (x : Fast) (y : Fast), equal_to x y = true <-> x = y.
+  : forall (x : Fast) (y : Fast), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.

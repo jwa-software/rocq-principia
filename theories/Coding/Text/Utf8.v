@@ -894,7 +894,7 @@ Qed.
  * is closed at once: the code read back, or no byte written.
  *)
 (* Utf8.Law.conversion.u32.decoding *)
-Theorem decoding : forall (u : U32), ~ (encode u = []) -> decode (encode u) = u.
+Theorem decoding : forall (u : U32), \neg (encode u = []) -> decode (encode u) = u.
 Proof.
   intros u n.
   lemma all
@@ -984,7 +984,7 @@ Proof.
   intros u c h.
   simpl convert.from.u32 in &h.
   let proof b := conversion.bytes.inversion (encode &u) &c &h.
-  lemma n : ~ (encode &u = []).
+  lemma n : \neg (encode &u = []).
   {
     intro e.
     leibniz &e in &h.
@@ -1011,7 +1011,7 @@ End conversion. (* Utf8.conversion *)
 Module equality. (* Utf8.Law.equality *)
 
 (* Utf8.Law.equality.reflection *)
-Theorem reflection : forall (x : Utf8) (y : Utf8), equal_to x y = true <-> x = y.
+Theorem reflection : forall (x : Utf8) (y : Utf8), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
   simpl equal_to in |- *.
@@ -1040,7 +1040,7 @@ Qed.
 
 
 (* Utf8.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : Utf8), ~ (x < x).
+Theorem irreflexivity : forall (x : Utf8), \neg (x < x).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -1048,7 +1048,7 @@ Proof.
 Qed.
 
 (* Utf8.Law.order.strict.trichotomy *)
-Theorem trichotomy : forall (x : Utf8) (y : Utf8), x < y \/ x = y \/ y < x.
+Theorem trichotomy : forall (x : Utf8) (y : Utf8), x < y \Disjunction x = y \Disjunction y < x.
 Proof.
   intros x y.
   let proof t := U32.Law.order.strict.trichotomy (convert.into.u32 &x) (convert.into.u32 &y).
@@ -1060,7 +1060,7 @@ Proof.
 Qed.
 
 (* Utf8.Law.order.strict.reflection *)
-Theorem reflection : forall (x : Utf8) (y : Utf8), less_than x y = true <-> x < y.
+Theorem reflection : forall (x : Utf8) (y : Utf8), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
   simpl less_than, LessThan in |- *.
@@ -1105,7 +1105,7 @@ Module range. (* Utf8.Law.classification.range *)
 Lemma specification
   : forall (low : Utf8) (high : Utf8) (c : Utf8),
       (low \less_than_or_equal_to c) \and (c \less_than_or_equal_to high) = true
-      <-> low <= c /\ c <= high.
+      \Biconditional low <= c \Conjunction c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
@@ -1137,7 +1137,7 @@ Module digit. (* Utf8.Law.classification.digit *)
 (* Utf8.Law.classification.digit.specification *)
 Theorem specification
   : forall (c : Utf8),
-      test.digit c = true <-> Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I.
+      test.digit c = true \Biconditional Utf8.OneByte 0x30%byte I <= c \Conjunction c <= Utf8.OneByte 0x39%byte I.
 Proof.
   intros c.
   simpl test.digit in |- *.
@@ -1153,7 +1153,7 @@ Module upper. (* Utf8.Law.classification.upper *)
 (* Utf8.Law.classification.upper.specification *)
 Theorem specification
   : forall (c : Utf8),
-      test.en.upper c = true <-> Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I.
+      test.en.upper c = true \Biconditional Utf8.OneByte 0x41%byte I <= c \Conjunction c <= Utf8.OneByte 0x5a%byte I.
 Proof.
   intros c.
   simpl test.en.upper in |- *.
@@ -1169,7 +1169,7 @@ Module lower. (* Utf8.Law.classification.lower *)
 (* Utf8.Law.classification.lower.specification *)
 Theorem specification
   : forall (c : Utf8),
-      test.en.lower c = true <-> Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I.
+      test.en.lower c = true \Biconditional Utf8.OneByte 0x61%byte I <= c \Conjunction c <= Utf8.OneByte 0x7a%byte I.
 Proof.
   intros c.
   simpl test.en.lower in |- *.
@@ -1184,7 +1184,7 @@ Module letter. (* Utf8.Law.classification.letter *)
 
 (* Utf8.Law.classification.letter.specification *)
 Theorem specification
-  : forall (c : Utf8), test.en.letter c = true <-> test.en.upper c = true \/ test.en.lower c = true.
+  : forall (c : Utf8), test.en.letter c = true \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
 Proof.
   intros c.
   simpl test.en.letter in |- *.
@@ -1212,8 +1212,8 @@ Module whitespace. (* Utf8.Law.classification.whitespace *)
 Theorem specification
   : forall (c : Utf8),
       test.whitespace c = true
-      <-> c = Utf8.OneByte 0x20%byte I
-        \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I).
+      \Biconditional c = Utf8.OneByte 0x20%byte I
+        \Disjunction (Utf8.OneByte 0x09%byte I <= c \Conjunction c <= Utf8.OneByte 0x0d%byte I).
 Proof.
   intros c.
   let proof r
@@ -2132,7 +2132,7 @@ End conversion. (* Utf8.String.conversion *)
 Module membership. (* Utf8.String.membership *)
 
 (* Utf8.String.Law.membership.reflection *)
-Theorem reflection : forall (c : Utf8) (s : String), Assert (test.member c s) <-> Contains c s.
+Theorem reflection : forall (c : Utf8) (s : String), Assert (test.member c s) \Biconditional Contains c s.
 Proof.
   intros c s.
   simpl test.member, Contains in |- *.
@@ -2161,7 +2161,7 @@ Qed.
 
 (* Utf8.String.Law.concatenation.identity *)
 Theorem identity
-  : forall (s : String), ((empty ++ s = s) /\ (s ++ empty = s))%utf8.
+  : forall (s : String), ((empty ++ s = s) \Conjunction (s ++ empty = s))%utf8.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -2290,7 +2290,7 @@ Module indexing. (* Utf8.String.indexing *)
 (* Utf8.String.Law.indexing.specification *)
 Theorem specification
   : forall (s : String) (i : Nat0.Fast),
-      (forsome (c : Utf8), get s i = Some c) <-> (i < length s)%nat0_fast.
+      (forsome (c : Utf8), get s i = Some c) \Biconditional (i < length s)%nat0_fast.
 Proof.
   intros s i.
   match &s with | introduction l end.
@@ -2366,7 +2366,7 @@ End substring. (* Utf8.String.substring *)
 Module equality. (* Utf8.String.Law.equality *)
 
 (* Utf8.String.Law.equality.reflection *)
-Theorem reflection : forall (s : String) (t : String), equal_to s t = true <-> s = t.
+Theorem reflection : forall (s : String) (t : String), equal_to s t = true \Biconditional s = t.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -2399,7 +2399,7 @@ Qed.
 
 
 (* Utf8.String.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (s : String), ~ (LessThan s s).
+Theorem irreflexivity : forall (s : String), \neg (LessThan s s).
 Proof.
   intro s.
   simpl LessThan in |- *.
@@ -2407,7 +2407,7 @@ Proof.
 Qed.
 
 (* Utf8.String.Law.order.strict.trichotomy *)
-Theorem trichotomy : forall (s : String) (t : String), LessThan s t \/ s = t \/ LessThan t s.
+Theorem trichotomy : forall (s : String) (t : String), LessThan s t \Disjunction s = t \Disjunction LessThan t s.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -2423,7 +2423,7 @@ Proof.
 Qed.
 
 (* Utf8.String.Law.order.strict.reflection *)
-Theorem reflection : forall (s : String) (t : String), less_than s t = true <-> LessThan s t.
+Theorem reflection : forall (s : String) (t : String), less_than s t = true \Biconditional LessThan s t.
 Proof.
   intros s t.
   simpl less_than, LessThan in |- *.

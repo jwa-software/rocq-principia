@@ -41,7 +41,7 @@ From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
 Ltac2 mutable conversions : unit -> (constr * constr) list := fun () => [].
 
 (* The laws, added the same way: equations [into (f x) = g (into x)] and
- * biconditionals [R x y <-> R' (into x) (into y)]. A law stated in another
+ * biconditionals [R x y \Biconditional R' (into x) (into y)]. A law stated in another
  * shape may be added cast to the statement the tactic is to read.
  *)
 Ltac2 mutable laws : unit -> constr list := fun () => [].
