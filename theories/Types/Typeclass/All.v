@@ -38,13 +38,18 @@ From Principia Require Export Types.Typeclass.Hash.
 From Principia Require Export Types.Typeclass.Hasher.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.Octet.
+From Principia Require Export Types.Typeclass.Implies.
 From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Monad.
+From Principia Require Export Types.Typeclass.Nand.
+From Principia Require Export Types.Typeclass.Nimplies.
+From Principia Require Export Types.Typeclass.Nor.
 From Principia Require Export Types.Typeclass.Not.
 From Principia Require Export Types.Typeclass.Or.
 From Principia Require Export Types.Typeclass.Ordered.
 From Principia Require Export Types.Typeclass.Setoid.
 From Principia Require Export Types.Typeclass.Sized.
+From Principia Require Export Types.Typeclass.Xnor.
 From Principia Require Export Types.Typeclass.Xor.
 

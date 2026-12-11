@@ -326,24 +326,13 @@ Reserved Notation "x \or y"
   (at level 50, left associativity).
 Reserved Notation "x \nor y"
   (at level 50, left associativity).
-(* The two implications of [Bool] stand below [\or] and above [=], as [-/>] and
+(* The two implications stand below [\or] and above [=], as [-/>] and
  * [->] stand below [\/] for propositions: [a \and b \implies c = true] is
  * [((a \and b) \implies c) = true].
  *)
 Reserved Notation "x \nimplies y"
   (at level 56, no associativity).
 Reserved Notation "x \implies y"
-  (at level 58, right associativity).
-(* The operations of [Bit], each at the level of the word of [Bool]. *)
-Reserved Notation "x \bnand y"
-  (at level 40, left associativity).
-Reserved Notation "x \bxnor y"
-  (at level 45, left associativity).
-Reserved Notation "x \bnor y"
-  (at level 50, left associativity).
-Reserved Notation "x \bnimplies y"
-  (at level 56, no associativity).
-Reserved Notation "x \bimplies y"
   (at level 58, right associativity).
 Reserved Notation "x * y"
   (at level 40, left associativity).

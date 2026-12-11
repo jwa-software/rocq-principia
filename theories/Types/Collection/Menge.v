@@ -12,8 +12,10 @@ From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Nimplies.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Setoid.

@@ -13,8 +13,13 @@ From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
@@ -86,6 +91,10 @@ Definition nand := fun (b1 : Bool) (b2 : Bool) .
   | false => true
   end.
 
+Instance Bool_nand
+  : Nand Bool :=
+  {| Nand.nand := nand |}.
+
 (* [true] when both are [false]. *)
 (* Bool.nor *)
 (* [Bool -> Bool -> Bool] *)
@@ -94,6 +103,10 @@ Definition nor := fun (b1 : Bool) (b2 : Bool) .
   | true  => false
   | false => not b2
   end.
+
+Instance Bool_nor
+  : Nor Bool :=
+  {| Nor.nor := nor |}.
 
 (* [true] when the two are the same. *)
 (* Bool.xnor *)
@@ -104,6 +117,10 @@ Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   | false => not b2
   end.
 
+Instance Bool_xnor
+  : Xnor Bool :=
+  {| Xnor.xnor := xnor |}.
+
 (* [false] only when [b1] is [true] and [b2] is [false]. *)
 (* Bool.implies *)
 (* [Bool -> Bool -> Bool] *)
@@ -112,6 +129,10 @@ Definition implies := fun (b1 : Bool) (b2 : Bool) .
   | true  => b2
   | false => true
   end.
+
+Instance Bool_implies
+  : Implies Bool :=
+  {| Implies.implies := implies |}.
 
 (* [true] only when [b1] is [true] and [b2] is [false]. *)
 (* Bool.nimplies *)
@@ -122,35 +143,9 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
   | false => false
   end.
 
-(* The other gates, written as words in the global scope, each taking only [Bool]s and binding
- * as the word of its gate does ([\nand] as [\and], [\xnor] as [\xor], [\nor] as [\or]);
- * [\nimplies] and [\implies] stand below [\or], as [-/>] and [->] stand below [\/].
- *)
-
-(* An operation by itself, as a function: [(\nand)] is [nand]. Each is declared before its own
- * form, so that [nand a b] prints as [a \nand b] and a lone [nand] as [(\nand)].
- *)
-Notation "( \nand )" := nand
-  : principia_type_scope.
-Notation "( \nor )" := nor
-  : principia_type_scope.
-Notation "( \xnor )" := xnor
-  : principia_type_scope.
-Notation "( \implies )" := implies
-  : principia_type_scope.
-Notation "( \nimplies )" := nimplies
-  : principia_type_scope.
-
-Notation "b1 \nand b2" := (nand b1 b2)
-  : principia_type_scope.
-Notation "b1 \nor b2" := (nor b1 b2)
-  : principia_type_scope.
-Notation "b1 \xnor b2" := (xnor b1 b2)
-  : principia_type_scope.
-Notation "b1 \implies b2" := (implies b1 b2)
-  : principia_type_scope.
-Notation "b1 \nimplies b2" := (nimplies b1 b2)
-  : principia_type_scope.
+Instance Bool_nimplies
+  : Nimplies Bool :=
+  {| Nimplies.nimplies := nimplies |}.
 
 (* Bool.equal_to *)
 (* [Bool -> Bool -> Bool] *)
@@ -769,6 +764,11 @@ Existing Instance Bool.Bool_and.
 Existing Instance Bool.Bool_not.
 Existing Instance Bool.Bool_or.
 Existing Instance Bool.Bool_xor.
+Existing Instance Bool.Bool_implies.
+Existing Instance Bool.Bool_nand.
+Existing Instance Bool.Bool_nimplies.
+Existing Instance Bool.Bool_nor.
+Existing Instance Bool.Bool_xnor.
 
 Export (notations) Bool.
 
