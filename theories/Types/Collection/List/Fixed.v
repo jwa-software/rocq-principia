@@ -115,7 +115,7 @@ Fixpoint list {A : \Universe} (k : Nat) (l : \List[A]) : Option (Plus k A) :=
   | Nat.Successor k' =>
       match l with
       | []      => None
-      | a :: l' => \map (Product.introduction a) (list k' l')
+      | a :: l' => (Product.introduction a) \map (list k' l')
       end
   end.
 
@@ -180,7 +180,7 @@ Qed.
 (* List.Fixed.Plus.Law.conversion.list.naturality *)
 Theorem naturality
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) {k : Nat} (x : Plus k A),
-      convert.into.list (map f x) = \map f (convert.into.list x).
+      convert.into.list (map f x) = f \map (convert.into.list x).
 Proof.
   intros A B f k.
   match k with | | k' by IH end per Nat.induction.
@@ -376,7 +376,7 @@ Qed.
 (* List.Fixed.Law.conversion.list.naturality *)
 Theorem naturality
   : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : Fixed n A),
-      convert.into.list (map f x) = \map f (convert.into.list x).
+      convert.into.list (map f x) = f \map (convert.into.list x).
 Proof.
   intros n A B f x.
   match &n with | | k end; try? [quod idem est].

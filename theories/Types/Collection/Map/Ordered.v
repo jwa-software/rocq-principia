@@ -958,7 +958,7 @@ Theorem order
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
       -> List.Sorted
           (fun (a : K \Product W) (b : K \Product W) . (\pi_1 a) \precedes (\pi_1 b))
-          (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l).
+          ((fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l).
 Proof.
   intros K E R O V W f l s.
   ipso (modus aequans (List.Law.sortedness.mapping
@@ -1624,8 +1624,8 @@ Definition map
   match m with
   | Map.Ordered.introduction t q =>
       build
-        (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x))))
-          (Tree.Canonical.convert.into.list t))
+        ((fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x))))
+          \map (Tree.Canonical.convert.into.list t))
         (Law1.list.mapping.order f _ (Law1.assertion.order _ q))
   end.
 
@@ -1641,7 +1641,7 @@ Definition list
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  \map \pi_1 (convert.into.list m).
+  \pi_1 \map (convert.into.list m).
 
 (* The keys of [m], as a set. *)
 (* Map.Ordered.keys.menge *)
@@ -1667,7 +1667,7 @@ Definition values
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  \map \pi_2 (convert.into.list m).
+  \pi_2 \map (convert.into.list m).
 
 (* [f] applied to each key and its value in increasing order of the keys, the accumulator
  * first.
@@ -3140,8 +3140,8 @@ End restriction. (* Map.Ordered.Law.restriction *)
 Local Lemma mapped
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (f : V -> W) (k : K) (l : \List[K \Product V]),
-      Map.Ordered.list.find k (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
-      = \map f (Map.Ordered.list.find k l).
+      Map.Ordered.list.find k ((fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
+      = f \map (Map.Ordered.list.find k l).
 Proof.
   intros K E R O V W f k l.
   match &l with | | q l' by IH end per List.induction.
@@ -3160,7 +3160,7 @@ Theorem conversion
       {W : \Universe} {EW : Comparable W} {RW : W -> W -> \Prop} {OW : Ordered RW}
       (f : V -> W) (m : T K V),
       convert.into.list (map f m)
-      = \map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) (convert.into.list m).
+      = (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map (convert.into.list m).
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   match &m with | introduction t q end.
@@ -3173,7 +3173,7 @@ Theorem search
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {W : \Universe} {EW : Comparable W} {RW : W -> W -> \Prop} {OW : Ordered RW}
       (f : V -> W) (k : K) (m : T K V),
-      find k (map f m) = \map f (find k m).
+      find k (map f m) = f \map (find k m).
 Proof.
   intros K E R O V EV RV OV W EW RW OW f k m.
   leibniz (Law2.conversion1.search &k (map &f &m)) in |- *.
@@ -3217,7 +3217,7 @@ Theorem values
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {W : \Universe} {EW : Comparable W} {RW : W -> W -> \Prop} {OW : Ordered RW}
       (f : V -> W) (m : T K V),
-      values (map f m) = \map f (values m).
+      values (map f m) = f \map (values m).
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   unfold values in |- *.

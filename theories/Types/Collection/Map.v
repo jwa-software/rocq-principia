@@ -341,7 +341,7 @@ Module mapping. (* Map.Law.list.mapping *)
 (* Map.Law.list.mapping.any *)
 Local Lemma any
   : \forall {A : \Universe} {B : \Universe} (p : B -> Bool) (g : A -> B) (l : \List[A]),
-      List.test.any p (\map g l) = List.test.any (fun (x : A) . p (g x)) l.
+      List.test.any p (g \map l) = List.test.any (fun (x : A) . p (g x)) l.
 Proof.
   intros A B p g l.
   match &l with | | a l' by IH end per List.induction.
@@ -356,7 +356,7 @@ Theorem distinctness
       (g : K \Product V -> W) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> @List.test.distinct _ _ (@keyed K R D W)
-          (\map (fun (x : K \Product V) . ((\pi_1 x) \product (g x))) l)
+          ((fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l)
          = true.
 Proof.
   intros K R D V W g l.
@@ -380,7 +380,7 @@ Proof.
             (fun (y : &K \Product &W) .
               @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &W)
                 ((\pi_1 &a) \product (&g &a)) y)
-            (\map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l'))
+            ((fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) \map &l'))
         = true.
     {
       leibniz &e in |- *.
@@ -534,7 +534,7 @@ Definition map
       (f : V -> W) (m : T K V) .
   match m with
   | Map.introduction l d =>
-      Map.introduction (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
+      Map.introduction ((fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
         (Biconditional.Law.backward.elimination
           (Assert.Law.specification _)
           (Law1.list.mapping.distinctness (fun (x : K \Product V) . f (\pi_2 x)) l
@@ -599,7 +599,7 @@ Module keys. (* Map.keys *)
  *)
 Definition list
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
-  \map \pi_1 (convert.into.list m).
+  \pi_1 \map (convert.into.list m).
 
 (* The keys of [m], as a set. *)
 (* Map.keys.menge *)
@@ -619,7 +619,7 @@ End keys. (* Map.keys *)
  *)
 Definition values
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
-  \map \pi_2 (convert.into.list m).
+  \pi_2 \map (convert.into.list m).
 
 (* [f] applied to the accumulator and each key with its value. *)
 (* Map.fold *)
@@ -1401,7 +1401,7 @@ Local Lemma fused
       List.fold.left
         (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l
       = List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0
-          (\map (fun (x : K \Product V) . ((\pi_1 x) \product (g x))) l).
+          ((fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l).
 Proof.
   intros K R D V g m0 l.
   extro &m0.
@@ -1426,7 +1426,7 @@ Proof.
   intros K R D V g k m0 l h.
   lemma none
     : \forall (k' : &K) (v : &V),
-        ((k' \product v) \in \map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l)%list
+        ((k' \product v) \in (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) \map &l)%list
         -> \neg (&R &k k').
   {
     intros k' v c.
@@ -1464,7 +1464,7 @@ Proof.
   intros K R D V g k k' w m0 l d c r.
   let proof c'
     : ((&k' \product (&g (&k' \product &w)))
-        \in \map (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &l)%list
+        \in (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) \map &l)%list
     := List.Law.mapping.preservation.membership
         (fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) (&k' \product &w) &l &c.
   let proof facto
@@ -1934,8 +1934,8 @@ End filtering. (* Map.Law.filtering *)
 Local Lemma mapped
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (k : K) (l : \List[K \Product V]),
-      Map.list.find k (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
-      = \map f (Map.list.find k l).
+      Map.list.find k ((fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
+      = f \map (Map.list.find k l).
 Proof.
   intros K R D V W f k l.
   match &l with | | q l' by IH end per List.induction.
@@ -1952,7 +1952,7 @@ Theorem conversion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V),
       convert.into.list (map f m)
-      = \map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) (convert.into.list m).
+      = (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map (convert.into.list m).
 Proof.
   intros K R D V W f m.
   match &m with | introduction l d end.
@@ -1963,7 +1963,7 @@ Qed.
 Theorem search
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (k : K) (m : T K V),
-      find k (map f m) = \map f (find k m).
+      find k (map f m) = f \map (find k m).
 Proof.
   intros K R D V W f k m.
   leibniz (conversion1.search &k (map &f &m)) in |- *.
@@ -2001,7 +2001,7 @@ Qed.
 Theorem values
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V),
-      values (map f m) = \map f (values m).
+      values (map f m) = f \map (values m).
 Proof.
   intros K R D V W f m.
   unfold values in |- *.

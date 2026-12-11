@@ -755,13 +755,13 @@ Fixpoint bytes (l : \List[Literal.Byte]) : Option (\List[Ascii]) :=
   | [] => Some []
   | s :: rest =>
       match Ascii.convert.from.literal.bytes (s :: []) with
-      | Some c => \map (List.Cons c) (bytes rest)
+      | Some c => (List.Cons c) \map (bytes rest)
       | None =>
           match rest with
           | [] => None
           | s2 :: rest' =>
               match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
-              | Some c => \map (List.Cons c) (bytes rest')
+              | Some c => (List.Cons c) \map (bytes rest')
               | None => None
               end
           end
@@ -813,7 +813,7 @@ Module literal. (* Ascii.String.convert.from.literal *)
 (* Ascii.String.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option String] *)
 Definition bytes := fun (l : \List[Literal.Byte]) .
-  \map Ascii.String.introduction (list.from.literal.bytes l).
+  Ascii.String.introduction \map (list.from.literal.bytes l).
 
 End literal. (* Ascii.String.convert.from.literal *)
 
@@ -879,13 +879,13 @@ Module en. (* Ascii.String.case.en *)
 (* Ascii.String.case.en.upper *)
 (* [String -> String] *)
 Definition upper := fun (s : String) .
-  Ascii.String.introduction (\map Ascii.case.en.upper (convert.into.list s)).
+  Ascii.String.introduction (Ascii.case.en.upper \map (convert.into.list s)).
 
 (* Every character of [s] by [Ascii.case.en.lower]. *)
 (* Ascii.String.case.en.lower *)
 (* [String -> String] *)
 Definition lower := fun (s : String) .
-  Ascii.String.introduction (\map Ascii.case.en.lower (convert.into.list s)).
+  Ascii.String.introduction (Ascii.case.en.lower \map (convert.into.list s)).
 
 End en. (* Ascii.String.case.en *)
 
@@ -1034,7 +1034,7 @@ Module bytes. (* Ascii.String.Law.conversion.literal.bytes *)
 Lemma prefix
   : \forall (c : Ascii) (rest : \List[Literal.Byte]),
       list.from.literal.bytes (Ascii.convert.into.literal.bytes c ++ rest)
-      = \map (List.Cons c) (list.from.literal.bytes rest).
+      = (List.Cons c) \map (list.from.literal.bytes rest).
 Proof.
   intros c rest.
   match &c with | introduction b end.

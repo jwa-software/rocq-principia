@@ -5119,7 +5119,7 @@ Module popping. (* Tree.Avl.Law.mapping.commutation.popping *)
 (* Tree.Avl.Law.mapping.commutation.popping.minimum *)
 Theorem minimum
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
-      pop.minimum (map f t) = \map (Product.map f (map f)) (pop.minimum t).
+      pop.minimum (map f t) = (Product.map f (map f)) \map (pop.minimum t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -5314,7 +5314,7 @@ Module conversion. (* Tree.Avl.Law.mapping.commutation.conversion *)
 (* Tree.Avl.Law.mapping.commutation.conversion.tree *)
 Theorem tree
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
-      convert.into.tree (map f t) = \map f (convert.into.tree t).
+      convert.into.tree (map f t) = f \map (convert.into.tree t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;

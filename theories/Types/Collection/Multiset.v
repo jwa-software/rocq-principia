@@ -227,8 +227,8 @@ Module into. (* Multiset.Sorted.convert.into *)
  *)
 Definition list
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
-  \bind (Map.Avl.convert.into.list x)
-    (fun (p : Product K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)).
+  (Map.Avl.convert.into.list x)
+    \bind (fun (p : Product K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)).
 
 End into. (* Multiset.Sorted.convert.into *)
 
@@ -1031,19 +1031,19 @@ Proof.
   match &ps with | | q ps' by IH end per List.induction.
   - quod idem est.
   - let proof b
-      : \bind (&q :: &ps')
-          (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))
+      : (&q :: &ps')
+          \bind (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))
         = List.replicate (\pi_2 &q) (\pi_1 &q)
-          ++ (\bind &ps'
-              (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)))
+          ++ (&ps'
+              \bind (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)))
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
         (fun (b : &K) . (b == &u))
         (List.replicate (\pi_2 &q) (\pi_1 &q))
-        (\bind &ps'
-          (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))))
+        (&ps'
+          \bind (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
     let proof r

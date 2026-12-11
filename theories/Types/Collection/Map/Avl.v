@@ -1674,7 +1674,7 @@ Module keys. (* Map.Avl.keys *)
 Definition list
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
-  \map \pi_1 (convert.into.list m).
+  \pi_1 \map (convert.into.list m).
 
 (* The keys of [m], as a set. *)
 (* Map.Avl.keys.menge *)
@@ -1696,7 +1696,7 @@ End keys. (* Map.Avl.keys *)
 Definition values
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
-  \map \pi_2 (convert.into.list m).
+  \pi_2 \map (convert.into.list m).
 
 (* [f] applied from [z] to each key and its value, in increasing order of the keys. *)
 (* Map.Avl.fold *)
@@ -2486,8 +2486,8 @@ Proof.
   unfold Tree.Avl.Ordered in &o.
   leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t) in &o.
   let proof s
-    := Tree.Bst.Law.order.sortedness (\map \pi_1 (Tree.Avl.convert.into.tree &t)) &o.
-  unfold (\map _ _), Tree_Binary_functor in &s.
+    := Tree.Bst.Law.order.sortedness (\pi_1 \map (Tree.Avl.convert.into.tree &t)) &o.
+  unfold (_ \map _), Tree_Binary_functor in &s.
   leibniz (Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t)) in &s.
   unfold convert.into.list, convert.into.avl in |- *.
   let proof facto
@@ -2605,7 +2605,7 @@ Theorem length
       \cardinality (keys.list m) = size m.
 Proof.
   intros K E R O V m.
-  unfold keys.list, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
+  unfold keys.list, (_ \map _), List_functor, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2670,7 +2670,7 @@ Theorem length
       \cardinality (values m) = size m.
 Proof.
   intros K E R O V m.
-  unfold values, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
+  unfold values, (_ \map _), List_functor, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2684,7 +2684,7 @@ Theorem search
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
       (f : V -> W) (k : K) (m : Avl K V),
-      find k (map f m) = \map f (find k m).
+      find k (map f m) = f \map (find k m).
 Proof.
   intros K E R O V W f k m.
   match &m with | introduction t p end.
@@ -2723,10 +2723,10 @@ Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.
   unfold keys.list, map, convert.into.list, convert.into.avl in |- *.
-  euclid \map \pi_1 (Tree.Binary.convert.into.list
+  euclid \pi_1 \map (Tree.Binary.convert.into.list
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
-    = Tree.Binary.convert.into.list (\map \pi_1
-          (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
+    = Tree.Binary.convert.into.list (\pi_1
+          \map (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
         per Tree.Binary.Law.conversion.mapping
               \pi_1 (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))
     = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree
@@ -2736,9 +2736,9 @@ Proof.
     = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (Tree.Avl.map \pi_1 &t))
         per tree.mapping.projection &f &t
     = Tree.Binary.convert.into.list
-          (\map \pi_1 (Tree.Avl.convert.into.tree &t))
+          (\pi_1 \map (Tree.Avl.convert.into.tree &t))
         per Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t
-    = \map \pi_1 (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
+    = \pi_1 \map (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
         per Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t).
 Qed.
 
@@ -2747,7 +2747,7 @@ Theorem values
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
       (f : V -> W) (m : Avl K V),
-      values (map f m) = \map f (values m).
+      values (map f m) = f \map (values m).
 Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.
@@ -2783,7 +2783,7 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
       (f : V -> W) (m : Avl K V),
-      convert.into.list (map f m) = \map (Product.map.second f) (convert.into.list m).
+      convert.into.list (map f m) = (Product.map.second f) \map (convert.into.list m).
 Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.

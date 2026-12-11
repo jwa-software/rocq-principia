@@ -1042,7 +1042,7 @@ End comparison. (* Nat0.Fast.Law.conversion.comparison *)
 (* Nat0.Fast.Law.conversion.subtraction *)
 Theorem subtraction
   : \forall (m : Fast) (n : Fast),
-      \map convert.into.nat0 (m \sub n)
+      convert.into.nat0 \map (m \sub n)
       = ((convert.into.nat0 m) \sub (convert.into.nat0 n)).
 Proof.
   intros m n.
@@ -1202,7 +1202,7 @@ End decrementation. (* Nat0.Fast.Law.conversion.decrementation *)
 
 (* Nat0.Fast.Law.conversion.decrementation *)
 Theorem decrementation
-  : \forall (n : Fast), \map convert.into.nat0 (\decrement n) = \decrement (convert.into.nat0 n).
+  : \forall (n : Fast), convert.into.nat0 \map (\decrement n) = \decrement (convert.into.nat0 n).
 Proof.
   intro n.
   match &n with | | b end.

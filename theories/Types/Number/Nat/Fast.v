@@ -1473,7 +1473,7 @@ End comparison. (* Nat.Fast.Law.conversion.comparison *)
 (* Nat.Fast.Law.conversion.subtraction *)
 Theorem subtraction
   : \forall (a : Fast) (b : Fast),
-      \map convert.into.nat (a \sub b) = ((convert.into.nat a) \sub (convert.into.nat b)).
+      convert.into.nat \map (a \sub b) = ((convert.into.nat a) \sub (convert.into.nat b)).
 Proof.
   intros a b.
   unfold (_ \sub _) at 1 in |- *.
@@ -1553,7 +1553,7 @@ End decrementation. (* Nat.Fast.Law.conversion.decrementation *)
 
 (* Nat.Fast.Law.conversion.decrementation *)
 Theorem decrementation
-  : \forall (b : Fast), \map convert.into.nat (\decrement b) = \decrement (convert.into.nat b).
+  : \forall (b : Fast), convert.into.nat \map (\decrement b) = \decrement (convert.into.nat b).
 Proof.
   intro b.
   ipso (conversion.subtraction b Unity).

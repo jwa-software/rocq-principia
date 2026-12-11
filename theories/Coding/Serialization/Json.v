@@ -760,16 +760,15 @@ End number. (* Json.read.number *)
  *)
 Definition number := fun (l : \List[Utf8]) .
   let unsigned :=
-    \map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast)) (read.number.unsigned l) in
+    (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast)) \map (read.number.unsigned l) in
   match l with
   | []      => unsigned
   | c :: l' =>
       match Utf8.test.code.unit c 0x2d%byte with
       | true  =>
-          \map
-            (Product.map.first
+          (Product.map.first
               (Product.map.first (fun (n : Nat0.Fast) . \negate (Bin.Signed.convert.from.nat0.fast n))))
-            (read.number.unsigned l')
+            \map (read.number.unsigned l')
       | false => unsigned
       end
   end.
@@ -786,7 +785,7 @@ Definition number := fun (l : \List[Utf8]) .
 Fixpoint characters (l : \List[Utf8])
   : Result (Error \Product \List[Utf8]) (\List[Utf8] \Product \List[Utf8]) :=
   let prepend := fun (c : Utf8) (l' : \List[Utf8]) .
-    \map (Product.map.first (fun (s : \List[Utf8]) . c :: s)) (characters l') in
+    (Product.map.first (fun (s : \List[Utf8]) . c :: s)) \map (characters l') in
   let unit := fun (u : Nat0.Fast) (l' : \List[Utf8]) .
     match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
     | Some c => prepend c l'
@@ -873,7 +872,7 @@ Definition string := fun (l : \List[Utf8]) .
   | []      => Result.Error (Error.UnexpectedEnd \product [])
   | c :: l' =>
       match Utf8.test.code.unit c 0x22%byte with
-      | true  => \map (Product.map.first Utf8.String.convert.from.list) (read.characters l')
+      | true  => (Product.map.first Utf8.String.convert.from.list) \map (read.characters l')
       | false => Result.Error (Error.UnexpectedCharacter \product (c :: l'))
       end
   end.
@@ -889,22 +888,22 @@ Definition primitive := fun (l : \List[Utf8]) .
   | []     => Result.Error (Error.UnexpectedEnd \product [])
   | c :: _ =>
       match Utf8.test.code.unit c 0x22%byte with
-      | true  => \map (Product.map.first Json.String) (read.string l)
+      | true  => (Product.map.first Json.String) \map (read.string l)
       | false =>
           match Utf8.test.code.unit c 0x6e%byte with
           | true  =>
-              \map (fun (r : \List[Utf8]) . (Json.Null \product r))
-                (read.literal (Utf8.String.convert.into.list "null"%utf8) l)
+              (fun (r : \List[Utf8]) . (Json.Null \product r))
+                \map (read.literal (Utf8.String.convert.into.list "null"%utf8) l)
           | false =>
               match Utf8.test.code.unit c 0x74%byte with
               | true  =>
-                  \map (fun (r : \List[Utf8]) . ((Json.Boolean true) \product r))
-                    (read.literal (Utf8.String.convert.into.list "true"%utf8) l)
+                  (fun (r : \List[Utf8]) . ((Json.Boolean true) \product r))
+                    \map (read.literal (Utf8.String.convert.into.list "true"%utf8) l)
               | false =>
                   match Utf8.test.code.unit c 0x66%byte with
                   | true  =>
-                      \map (fun (r : \List[Utf8]) . ((Json.Boolean false) \product r))
-                        (read.literal (Utf8.String.convert.into.list "false"%utf8) l)
+                      (fun (r : \List[Utf8]) . ((Json.Boolean false) \product r))
+                        \map (read.literal (Utf8.String.convert.into.list "false"%utf8) l)
                   | false =>
                       match Utf8.convert.into.dec c, Utf8.test.code.unit c 0x2d%byte with
                       | None, false => Result.Error (Error.UnexpectedCharacter \product l)
@@ -1002,7 +1001,7 @@ Definition step := fun (R : Readers) .
                   match Utf8.test.code.unit d 0x5d%byte with
                   | true  => Result.Ok (Json.Array [] \product r')
                   | false =>
-                      \map (Product.map.first Json.Array) (read.Readers.elements R r)
+                      (Product.map.first Json.Array) \map (read.Readers.elements R r)
                   end
               end
           | false =>
@@ -1014,8 +1013,8 @@ Definition step := fun (R : Readers) .
                       match Utf8.test.code.unit d 0x7d%byte with
                       | true  => Result.Ok (Json.Object [] \product r')
                       | false =>
-                          \map (Product.map.first Json.Object)
-                            (read.Readers.members R r)
+                          (Product.map.first Json.Object)
+                            \map (read.Readers.members R r)
                       end
                   end
               | false => read.primitive l'
@@ -1031,8 +1030,8 @@ Definition step := fun (R : Readers) .
           | c :: r' =>
               match Utf8.test.code.unit c 0x2c%byte with
               | true  =>
-                  \map (Product.map.first (fun (vs : \List[Json]) . v :: vs))
-                    (read.Readers.elements R r')
+                  (Product.map.first (fun (vs : \List[Json]) . v :: vs))
+                    \map (read.Readers.elements R r')
               | false =>
                   match Utf8.test.code.unit c 0x5d%byte with
                   | true  => Result.Ok ((v :: []) \product r')
@@ -1059,11 +1058,10 @@ Definition step := fun (R : Readers) .
                       | d :: r''' =>
                           match Utf8.test.code.unit d 0x2c%byte with
                           | true  =>
-                              \map
-                                (Product.map.first
+                              (Product.map.first
                                   (fun (ms : \List[Utf8.String \Product Json]) .
                                     (n \product v) :: ms))
-                                (read.Readers.members R r''')
+                                \map (read.Readers.members R r''')
                           | false =>
                               match Utf8.test.code.unit d 0x7d%byte with
                               | true  => Result.Ok (((n \product v) :: []) \product r''')
@@ -2572,8 +2570,8 @@ Qed.
 Lemma positivity
   : \forall (p : Nat.Fast) (r : \List[Utf8]),
       read.number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = \map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
-          (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
+      = (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
+          \map (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
 Proof.
   intros p r.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
@@ -2613,10 +2611,9 @@ Proof.
   intros p r x l hd hf he.
   lemma signed
     : read.number (Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 ++ &r)
-      = \map
-          (Product.map.first
+      = (Product.map.first
             (Product.map.first (fun (n : Nat0.Fast) . \negate (Bin.Signed.convert.from.nat0.fast n))))
-          (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &r)).
+          \map (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &r)).
   {
     quod idem est.
   }
@@ -2651,8 +2648,8 @@ Proof.
   intros r x l hf he.
   lemma signed
     : read.number (Utf8.String.convert.into.list "0"%utf8 ++ &r)
-      = \map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
-          (read.number.unsigned (Utf8.String.convert.into.list "0"%utf8 ++ &r)).
+      = (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
+          \map (read.number.unsigned (Utf8.String.convert.into.list "0"%utf8 ++ &r)).
   {
     quod idem est.
   }
@@ -2963,7 +2960,7 @@ Module character. (* Json.Law.reading.character *)
 Theorem inversion
   : \forall (c : Utf8) (l : \List[Utf8]),
       read.characters (Utf8.String.convert.into.list (escape c) ++ l)
-      = \map (Product.map.first (fun (s : \List[Utf8]) . c :: s)) (read.characters l).
+      = (Product.map.first (fun (s : \List[Utf8]) . c :: s)) \map (read.characters l).
 Proof.
   intros c l.
   match &c with | x p | x y p | x y z p | x y z w p end; try? [quod idem est].
@@ -3039,7 +3036,7 @@ Lemma prepending
       (\forall (cs' : \List[Utf8]) (r' : \List[Utf8]),
         read.characters m = Result.Ok (cs' \product r') ->
         \forsome (p : \List[Utf8]), m = p ++ r') ->
-      \map (Product.map.first (fun (s : \List[Utf8]) . c :: s)) (read.characters m)
+      (Product.map.first (fun (s : \List[Utf8]) . c :: s)) \map (read.characters m)
       = Result.Ok (cs \product r) ->
       \forsome (p : \List[Utf8]), m = p ++ r.
 Proof.
@@ -3063,7 +3060,7 @@ Lemma decoding
       match o with
       | None   => Result.Error w
       | Some c =>
-          \map (Product.map.first (fun (s : \List[Utf8]) . c :: s)) (read.characters m)
+          (Product.map.first (fun (s : \List[Utf8]) . c :: s)) \map (read.characters m)
       end = Result.Ok (cs \product r) ->
       \forsome (p : \List[Utf8]), m = p ++ r.
 Proof.
@@ -3239,7 +3236,7 @@ Lemma prepending
   : \forall (c : Utf8) (m : \List[Utf8]) (r : \List[Utf8]),
       (\forall (r' : \List[Utf8]),
         \neg (read.characters m = Result.Error (Error.OutOfFuel \product r'))) ->
-      \neg (\map (Product.map.first (fun (s : \List[Utf8]) . c :: s)) (read.characters m)
+      \neg ((Product.map.first (fun (s : \List[Utf8]) . c :: s)) \map (read.characters m)
         = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c m r h e.
@@ -3257,7 +3254,7 @@ Lemma decoding
       \neg (match o with
          | None   => Result.Error (Error.LoneSurrogate \product x)
          | Some c =>
-            \map (Product.map.first (fun (s : \List[Utf8]) . c :: s)) (read.characters m)
+            (Product.map.first (fun (s : \List[Utf8]) . c :: s)) \map (read.characters m)
          end = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros o x m r h e.
@@ -3402,8 +3399,8 @@ Proof.
   match &s with | cs end.
   lemma unfolded
     : read.string (Utf8.String.convert.into.list (quote (Utf8.String.introduction &cs)) ++ &l)
-      = \map (Product.map.first Utf8.String.convert.from.list)
-          (read.characters
+      = (Product.map.first Utf8.String.convert.from.list)
+          \map (read.characters
             ((Utf8.String.convert.into.list
                 (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                   Utf8.String.empty &cs)
@@ -3621,8 +3618,8 @@ Lemma unfolding
             | c :: r' =>
                 match Utf8.test.code.unit c 0x2c%byte with
                 | true  =>
-                    \map (Product.map.first (fun (vs : \List[Json]) . v :: vs))
-                      (read.elements n r')
+                    (Product.map.first (fun (vs : \List[Json]) . v :: vs))
+                      \map (read.elements n r')
                 | false =>
                     match Utf8.test.code.unit c 0x5d%byte with
                     | true  => Result.Ok ((v :: []) \product r')
@@ -3751,11 +3748,10 @@ Lemma unfolding
                         | d :: r''' =>
                             match Utf8.test.code.unit d 0x2c%byte with
                             | true  =>
-                                \map
-                                  (Product.map.first
+                                (Product.map.first
                                     (fun (ms : \List[Utf8.String \Product Json]) .
                                       (s \product v) :: ms))
-                                  (read.members n r''')
+                                  \map (read.members n r''')
                             | false =>
                                 match Utf8.test.code.unit d 0x7d%byte with
                                 | true  => Result.Ok (((s \product v) :: []) \product r''')
@@ -3790,10 +3786,9 @@ Lemma step
         | d :: r''' =>
             match Utf8.test.code.unit d 0x2c%byte with
             | true  =>
-                \map
-                  (Product.map.first
+                (Product.map.first
                     (fun (ms : \List[Utf8.String \Product Json]) . (n \product w) :: ms))
-                  (read.members N r''')
+                  \map (read.members N r''')
             | false =>
                 match Utf8.test.code.unit d 0x7d%byte with
                 | true  => Result.Ok (((n \product w) :: []) \product r''')
@@ -4009,7 +4004,7 @@ Lemma unfolding
                     match Utf8.test.code.unit d 0x5d%byte with
                     | true  => Result.Ok (Json.Array [] \product r')
                     | false =>
-                        \map (Product.map.first Json.Array) (read.elements n r)
+                        (Product.map.first Json.Array) \map (read.elements n r)
                     end
                 end
             | false =>
@@ -4021,8 +4016,8 @@ Lemma unfolding
                         match Utf8.test.code.unit d 0x7d%byte with
                         | true  => Result.Ok (Json.Object [] \product r')
                         | false =>
-                            \map (Product.map.first Json.Object)
-                              (read.members n r)
+                            (Product.map.first Json.Object)
+                              \map (read.members n r)
                         end
                     end
                 | false => read.primitive (List.drop.while test.whitespace l)
@@ -4299,8 +4294,8 @@ Lemma array
   : \forall (v : Json) (Y : \List[Utf8]) (n : Nat.Fast),
       read.value (\increment n)
         (Utf8.OneByte 0x5b%byte I :: (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y))
-      = \map (Product.map.first Json.Array)
-          (read.elements n (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y)).
+      = (Product.map.first Json.Array)
+          \map (read.elements n (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y)).
 Proof.
   intros v Y n.
   leibniz
@@ -4363,7 +4358,7 @@ Qed.
 Lemma object
   : \forall (n : Nat.Fast) (X : \List[Utf8]),
       read.value (\increment n) (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
-      = \map (Product.map.first Json.Object) (read.members n (""""%utf8c :: X)).
+      = (Product.map.first Json.Object) \map (read.members n (""""%utf8c :: X)).
 Proof.
   intros n X.
   leibniz (reading.value.unfolding &n (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: &X)) in |- *.
@@ -4479,8 +4474,8 @@ Proof.
       : read.value
           (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)) ++ &l))
           (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)) ++ &l)
-        = \map (Product.map.first Json.String)
-            (read.string (Utf8.String.convert.into.list (quote &s) ++ &l)).
+        = (Product.map.first Json.String)
+            \map (read.string (Utf8.String.convert.into.list (quote &s) ++ &l)).
     {
       match
         (fuel.decomposition
@@ -5144,7 +5139,7 @@ Lemma mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : \List[Utf8]) (m : \List[Utf8])
       (q : Result (Error \Product \List[Utf8]) (A \Product \List[Utf8])),
       (\forsome (p : \List[Utf8]), l = p ++ m) -> Suffix m q ->
-      Suffix l (\map (Product.map.first f) q).
+      Suffix l ((Product.map.first f) \map q).
 Proof.
   intros A B f l m q h s.
   unfold Suffix in &s |- *.
@@ -5341,7 +5336,7 @@ Definition value := fun (l : \List[Utf8])
                       let s := recurse (_ \coproduct (r \coproduct _))
                                 (measure.value.elements l c r w) in
                       Sigma.introduction
-                        (\map (Product.map.first Json.Array) (Sigma.witness s))
+                        ((Product.map.first Json.Array) \map (Sigma.witness s))
                         (suffix.mapping Json.Array l r (Sigma.witness s) below
                           (Sigma.evidence s))
                   end
@@ -5371,7 +5366,7 @@ Definition value := fun (l : \List[Utf8])
                           let s := recurse (_ \coproduct (_ \coproduct r))
                                     (measure.value.members l c r w) in
                           Sigma.introduction
-                            (\map (Product.map.first Json.Object) (Sigma.witness s))
+                            ((Product.map.first Json.Object) \map (Sigma.witness s))
                             (suffix.mapping Json.Object l r (Sigma.witness s) below
                               (Sigma.evidence s))
                       end
@@ -5424,8 +5419,8 @@ Definition elements := fun (l : \List[Utf8])
                   let s' := recurse (_ \coproduct (r' \coproduct _))
                               (measure.elements.elements l c r' hc) in
                   Sigma.introduction
-                    (\map (Product.map.first (fun (vs : \List[Json]) . v :: vs))
-                      (Sigma.witness s'))
+                    ((Product.map.first (fun (vs : \List[Json]) . v :: vs))
+                      \map (Sigma.witness s'))
                     (suffix.mapping (fun (vs : \List[Json]) . v :: vs) l r' (Sigma.witness s')
                       below (Sigma.evidence s'))
               | false =>
@@ -5531,11 +5526,10 @@ Definition members := fun (l : \List[Utf8])
                                   let s' := recurse (_ \coproduct (_ \coproduct r'''))
                                               (measure.members.members l d r''' hd) in
                                   Sigma.introduction
-                                    (\map
-                                      (Product.map.first
+                                    ((Product.map.first
                                         (fun (ms : \List[Utf8.String \Product Json]) .
                                           (n \product v) :: ms))
-                                      (Sigma.witness s'))
+                                      \map (Sigma.witness s'))
                                     (suffix.mapping
                                       (fun (ms : \List[Utf8.String \Product Json]) .
                                         (n \product v) :: ms)

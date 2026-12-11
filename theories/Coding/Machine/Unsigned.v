@@ -877,7 +877,7 @@ Qed.
 Theorem division
   : \forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> \map convert.into.nat0.fast (x \div y) = Some ((x : Nat0.Fast) \div d).
+      -> convert.into.nat0.fast \map (x \div y) = Some ((x : Nat0.Fast) \div d).
 Proof.
   intros x y d e.
   lemma below : (((x : Nat0.Fast) \div &d) < modulus)%nat0_fast.
@@ -892,11 +892,11 @@ Proof.
     - ipso (Nat0.Law.order.strict.transitivity &smaller &bound).
   }
   lemma facto
-    : \map convert.into.nat0.fast (divide &x &y) = Some ((x : Nat0.Fast) \div &d).
+    : convert.into.nat0.fast \map (divide &x &y) = Some ((x : Nat0.Fast) \div &d).
   {
     unfold divide in |- *.
     leibniz &e in |- *.
-    unfold (\map _ _), Option_functor, Option.map in |- *.
+    unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz
       (conversion.reduction ((x : Nat0.Fast) \div &d)),
       (Modular.Law.remainder.identity ((x : Nat0.Fast) \div &d) modulus &below)
@@ -910,7 +910,7 @@ Qed.
 Theorem modulo
   : \forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> \map convert.into.nat0.fast (x \modulo y) = Some ((x : Nat0.Fast) \modulo d).
+      -> convert.into.nat0.fast \map (x \modulo y) = Some ((x : Nat0.Fast) \modulo d).
 Proof.
   intros x y d e.
   lemma below : (((x : Nat0.Fast) \modulo &d) < modulus)%nat0_fast.
@@ -924,11 +924,11 @@ Proof.
     ipso (Nat0.Law.order.strict.transitivity &smaller &bound).
   }
   lemma facto
-    : \map convert.into.nat0.fast (modulo &x &y) = Some ((x : Nat0.Fast) \modulo &d).
+    : convert.into.nat0.fast \map (modulo &x &y) = Some ((x : Nat0.Fast) \modulo &d).
   {
     unfold modulo in |- *.
     leibniz &e in |- *.
-    unfold (\map _ _), Option_functor, Option.map in |- *.
+    unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz
       (conversion.reduction ((x : Nat0.Fast) \modulo &d)),
       (Modular.Law.remainder.identity ((x : Nat0.Fast) \modulo &d) modulus &below)
@@ -1929,11 +1929,11 @@ Proof.
     ex &eq quodlibet.
   - let proof dq := conversion.division &x &y &d &e.
     leibniz &eq in &dq.
-    unfold (\map _ _), Option_functor, Option.map in &dq.
+    unfold (_ \map _), Option_functor, Option.map in &dq.
     let proof quotient := Option.Law.some.injectivity &dq.
     let proof dr := conversion.modulo &x &y &d &e.
     leibniz &er in &dr.
-    unfold (\map _ _), Option_functor, Option.map in &dr.
+    unfold (_ \map _), Option_functor, Option.map in &dr.
     let proof remainder := Option.Law.some.injectivity &dr.
     lemma absorbed
       : \forall (a : Nat0.Fast) (b : Nat0.Fast) (m : Nat.Fast),

@@ -265,12 +265,12 @@ Parameter section
 (* Word.Width.Law.conversion.bytes.zero *)
 Parameter zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.not *)
 Parameter not
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = \map (\not) (convert.into.bytes e x).
+      convert.into.bytes e (not x) = (\not) \map (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.and *)
 Parameter and
@@ -637,7 +637,7 @@ Qed.
 Theorem zero
   : \forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
-      = \map (fun (b : Byte) . Byte.Zero) (W.convert.into.bytes e x).
+      = (fun (b : Byte) . Byte.Zero) \map (W.convert.into.bytes e x).
 Proof.
   intros e x.
   ipso (W.Law.conversion.bytes.zero &e &x).
@@ -646,7 +646,7 @@ Qed.
 (* Word.Model.Law.conversion.bytes.not *)
 Theorem not
   : \forall (e : Endian) (x : W.T),
-      W.convert.into.bytes e (\not x) = \map (\not) (W.convert.into.bytes e x).
+      W.convert.into.bytes e (\not x) = (\not) \map (W.convert.into.bytes e x).
 Proof.
   intros e x.
   leibniz (W.Law.not.specification &x) in |- *.

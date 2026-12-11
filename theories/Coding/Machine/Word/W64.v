@@ -833,7 +833,7 @@ Qed.
 (* Word.W64.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -843,7 +843,7 @@ Qed.
 (* Word.W64.Width.Law.conversion.bytes.not *)
 Theorem not
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = \map (\not) (convert.into.bytes e x).
+      convert.into.bytes e (not x) = (\not) \map (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.

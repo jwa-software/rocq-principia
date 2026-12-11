@@ -800,18 +800,18 @@ Qed.
 (* Rational.Fast.Law.conversion.inverse *)
 Theorem inverse
   : \forall (x : Fast),
-      \map convert.into.rational (inverse x) = Rational.inverse (convert.into.rational x).
+      convert.into.rational \map (inverse x) = Rational.inverse (convert.into.rational x).
 Proof.
   intro x.
   unfold Rational.inverse in |- *.
   leibniz <- (conversion.numerator &x), <- (conversion.denominator &x) in |- *.
   unfold inverse in |- *.
   match (Fast.numerator &x) with | p | | p end; unfold Bin.Signed.convert.into.integer in |- *.
-  - unfold (\map _ _), Option_functor, Option.map in |- *.
+  - unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz (conversion.making (Bin.Signed.Negative (Fast.denominator &x)) &p) in |- *.
     quod idem est.
   - quod idem est.
-  - unfold (\map _ _), Option_functor, Option.map in |- *.
+  - unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz (conversion.making (Bin.Signed.Positive (Fast.denominator &x)) &p) in |- *.
     quod idem est.
 Qed.
@@ -947,12 +947,12 @@ Proof.
     leibniz &m, conversion.one in |- *.
     unfold reciprocal in |- *.
     match (inverse x) with | | y end |- e.
-    - unfold (\map _ _), Option_functor, Option.map in c.
+    - unfold (_ \map _), Option_functor, Option.map in c.
       symm in c.
       modus aequans (Rational.Law.inverse.definedness (convert.into.rational x)), c |- z.
       leibniz <- conversion.zero in z.
       ex (n (conversion.injectivity z)) quodlibet.
-    - unfold (\map _ _), Option_functor, Option.map in c.
+    - unfold (_ \map _), Option_functor, Option.map in c.
       symm in c.
       ipso (Rational.Law.inverse.specification (convert.into.rational x) (convert.into.rational y) c).
   }

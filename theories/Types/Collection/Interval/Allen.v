@@ -793,7 +793,7 @@ Local Fixpoint rank {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O 
 Local Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[Nat0] :=
   match l with
   | []      => 0%n0 :: []
-  | _ :: l' => 0%n0 :: (\map (fun (n : Nat0) . (\increment n)) (ranks l'))
+  | _ :: l' => 0%n0 :: ((fun (n : Nat0) . (\increment n)) \map (ranks l'))
   end.
 
 (* The six ends of three intervals. *)
@@ -827,9 +827,9 @@ Local Definition ranking := fun {A : \Universe} {E : Comparable A} {R : A -> A -
 (* Interval.Allen.composition.spans *)
 (* [\List[Nat0] -> \List[Interval Nat0]] *)
 Local Definition spans := fun (l : \List[Nat0]) .
-  \bind l
-    (fun (m : Nat0) .
-      \map (composition.span m) (List.filter (fun (n : Nat0) . (m \precedes n)) l)).
+  l
+    \bind (fun (m : Nat0) .
+      (composition.span m) \map (List.filter (fun (n : Nat0) . (m \precedes n)) l)).
 
 (* Whether [p] holds at every element of [l]. *)
 (* Interval.Allen.composition.every *)
@@ -1295,7 +1295,7 @@ Proof.
   - intros n h.
     let proof h'
       : &n = 0%n0
-        \Disjunction List.Contains &n (\map (fun (m : Nat0) . (\increment m)) (composition.ranks &l'))
+        \Disjunction List.Contains &n ((fun (m : Nat0) . (\increment m)) \map (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
     + ipso (&e \disj _).
@@ -1386,11 +1386,11 @@ Proof.
     := List.Law.filtering.backward.specification (&hn \conj &below).
   let proof g
     : List.Contains (composition.span &m &n)
-        (\map (composition.span &m) (List.filter (fun (k : Nat0) . (&m \precedes k)) &l))
+        ((composition.span &m) \map (List.filter (fun (k : Nat0) . (&m \precedes k)) &l))
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
   let proof s
     := List.Law.binding.membership &l
-      (fun (q : Nat0) . \map (composition.span q) (List.filter (fun (k : Nat0) . (q \precedes k)) &l))
+      (fun (q : Nat0) . (composition.span q) \map (List.filter (fun (k : Nat0) . (q \precedes k)) &l))
       (composition.span &m &n).
   unfold composition.spans in |- *.
   ipso (modus aequans &s, (Exists.introduction &m (&hm \conj &g))).
@@ -1536,7 +1536,7 @@ Proof.
   let proof s
     := List.Law.binding.membership &l
       (fun (q : Nat0) .
-        \map (composition.span q) (List.filter (fun (k : Nat0) . (q \precedes k)) &l))
+        (composition.span q) \map (List.filter (fun (k : Nat0) . (q \precedes k)) &l))
       &i.
   modus aequans &s, &h |- w.
   match &w with | m  d end.
