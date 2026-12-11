@@ -3,11 +3,9 @@
  *)
 
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.Reflexive.
-From Principia Require Import Relation.Symmetric.
 From Principia Require Import Relation.Transitive.
 From Principia Require Import Relation.WF.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
@@ -15,6 +13,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.Map.Avl.
+From Principia Require Import Types.Collection.Map.Ordered.
 From Principia Require Import Types.Collection.Menge.Ordered.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
@@ -45,7 +44,7 @@ Module Directed. (* Graph.Directed *)
 (* Graph.Directed.T *)
 (* [\forall (K : \Universe) {E : Comparable K} {lt : K -> K -> \Prop}, Ordered lt -> \Universe] *)
 Definition T := fun (K : \Universe) {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} .
-  Map.Avl K (Menge.Ordered K).
+  Map.Ordered K (Menge.Ordered K).
 
 Abbreviation Directed := T.
 
@@ -55,7 +54,7 @@ Abbreviation Directed := T.
  *   Ordered lt -> Directed K]
  *)
 Definition empty := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} .
-  @Map.Avl.empty K E lt O (Menge.Ordered K).
+  @Map.Ordered.empty K E lt O (Menge.Ordered K) _ _ _.
 
 (* The successors of [u], the ends of the edges from it; the empty set where
  * [u] is not a vertex.
@@ -67,7 +66,7 @@ Definition empty := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop
 Definition successors
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K)
       (g : Directed K) .
-  Option.unwrap.or {}%menge_ordered (Map.Avl.find u g).
+  Option.unwrap.or {}%menge_ordered (Map.Ordered.find u g).
 
 Module insert. (* Graph.Directed.insert *)
 
@@ -79,7 +78,7 @@ Module insert. (* Graph.Directed.insert *)
 Definition vertex
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
       (g : Directed K) .
-  Map.Avl.insert (v \product (successors v g)) g.
+  Map.Ordered.insert (v \product (successors v g)) g.
 
 (* The edge from [u] to [v], both ends inserted as vertices, so that every
  * successor stays a vertex.
@@ -91,7 +90,7 @@ Definition vertex
 Definition edge
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
       (g : Directed K) .
-  Map.Avl.insert (u \product (Menge.Ordered.insert v (successors u (vertex v g)))) (vertex v g).
+  Map.Ordered.insert (u \product (Menge.Ordered.insert v (successors u (vertex v g)))) (vertex v g).
 
 End insert. (* Graph.Directed.insert *)
 
@@ -105,7 +104,7 @@ Module remove. (* Graph.Directed.remove *)
 Definition vertex
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
       (g : Directed K) .
-  Map.Avl.map (Menge.Ordered.remove v) (Map.Avl.remove v g).
+  Map.Ordered.map (Menge.Ordered.remove v) (Map.Ordered.remove v g).
 
 (* The edge from [u] to [v]; both stay vertices, and a [u] that is no vertex
  * is not made one.
@@ -117,9 +116,9 @@ Definition vertex
 Definition edge
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
       (g : Directed K) .
-  match Map.Avl.find u g with
+  match Map.Ordered.find u g with
   | None   => g
-  | Some s => Map.Avl.insert (u \product (Menge.Ordered.remove v s)) g
+  | Some s => Map.Ordered.insert (u \product (Menge.Ordered.remove v s)) g
   end.
 
 End remove. (* Graph.Directed.remove *)
@@ -131,7 +130,7 @@ End remove. (* Graph.Directed.remove *)
  *)
 Definition vertices
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
-  Map.Avl.keys.list g.
+  Map.Ordered.keys.list g.
 
 (* The edges as pairs, those from a smaller vertex first, and from one vertex in
  * the order of their ends.
@@ -492,10 +491,10 @@ Proof.
       (Nat0.Fast.Law.conversion.addition
         (\cardinality (Menge.Ordered.convert.into.list (successors &x &g))) (\cardinality &rest))
       in |- *.
-    match (Bool.Law.dichotomy (Map.Avl.test.member &x &g)) with | t | f end.
+    match (Bool.Law.dichotomy (Map.Ordered.test.member &x &g)) with | t | f end.
     - let proof inside
         : &x \in vertices &g
-        := modus aequans (Map.Avl.Law.keys.list.membership &x &g), &t.
+        := modus aequans (Map.Ordered.Law.keys.list.membership &x &g), &t.
       lemma px : \not (Menge.Ordered.test.member &x &s) = true.
       {
         leibniz &e in |- *.
@@ -538,9 +537,9 @@ Proof.
       ipso (&strict _ _ _ _ _ &fewer &small).
     - lemma none : successors &x &g = {}%menge_ordered.
       {
-        simpl Map.Avl.test.member in &f.
+        simpl Map.Ordered.test.member in &f.
         simpl successors in |- *.
-        match (Map.Avl.find &x &g) with | | z end.
+        match (Map.Ordered.find &x &g) with | | z end.
         - quod idem est.
         - ex &f quodlibet.
       }
@@ -799,7 +798,7 @@ Local Fixpoint admit {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {
       match q with
       | List.Nil      => admit g c' next table
       | List.Cons y _ =>
-          match Map.Avl.test.member y g with
+          match Map.Ordered.test.member y g with
           | false => admit g c' next table
           | true  =>
               match Map.Avl.test.member y table with
@@ -850,7 +849,7 @@ Local Definition layers
 Local Definition reached
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (u : K) (g : Directed K) .
-  match Map.Avl.test.member u g with
+  match Map.Ordered.test.member u g with
   | false => Map.Avl.empty
   | true  =>
       layers g (Nat0.Fast.convert.into.nat0 (count.vertices g))
@@ -989,7 +988,7 @@ Module test. (* Graph.Directed.test *)
 Definition member
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
       (g : Directed K) .
-  Map.Avl.test.member v g.
+  Map.Ordered.test.member v g.
 
 (* Whether [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.test.edge *)
@@ -1000,20 +999,6 @@ Definition edge
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
       (g : Directed K) .
   Menge.Ordered.test.member v (successors u g).
-
-(* Whether two graphs have the same vertices and the same edges. *)
-(* Graph.Directed.test.equivalent *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Directed K -> Bool]
- *)
-Definition equivalent
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g1 : Directed K)
-      (g2 : Directed K) .
-  (List.equal_to (==) (vertices g1) (vertices g2)
-  \and List.fold.left
-      (fun (b : Bool) (u : K) .
-        b \and ((successors u g1) == (successors u g2)))
-      true (vertices g1)).
 
 (* Whether [v] is reached from [u], found by a depth-first search. *)
 (* Graph.Directed.test.reachable *)
@@ -1244,16 +1229,17 @@ Definition Valid
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
   \forall (u : K) (v : K), Edge u v g -> Contains v g.
 
-(* The same vertices and the same edges, whatever the shapes of the trees. *)
-(* Graph.Directed.Equivalent *)
+(* The order of graphs as the maps they are: by their pairs of a vertex and its successors,
+ * lexicographically.
+ *)
+(* Graph.Directed.LessThan *)
 (* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
  *   Ordered lt -> Directed K -> Directed K -> \Prop]
  *)
-Definition Equivalent
+Definition LessThan
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g1 : Directed K)
       (g2 : Directed K) .
-  (\forall (v : K), test.member v g1 = test.member v g2)
-  \Conjunction (\forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2).
+  Map.Ordered.LessThan g1 g2.
 
 Module Law2. (* Graph.Directed.Law *)
 
@@ -1295,8 +1281,8 @@ Theorem membership
       test.member v empty = false.
 Proof.
   intros K E lt O v.
-  simpl test.member, Map.Avl.test.member, empty in |- *.
-  leibniz (Map.Avl.Law.emptiness (Menge.Ordered &K) &v) in |- *.
+  simpl test.member, Map.Ordered.test.member, empty in |- *.
+  leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &v) in |- *.
   quod idem est.
 Qed.
 
@@ -1307,7 +1293,7 @@ Theorem adjacency
 Proof.
   intros K E lt O u v.
   simpl test.edge, successors, empty in |- *.
-  leibniz (Map.Avl.Law.emptiness (Menge.Ordered &K) &u) in |- *.
+  leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &u) in |- *.
   simpl Option.unwrap.or in |- *.
   ipso (Menge.Ordered.Law.emptiness &v).
 Qed.
@@ -1336,7 +1322,7 @@ Theorem membership
 Proof.
   intros K E lt O v x g.
   simpl test.member, insert.vertex in |- *.
-  ipso (Map.Avl.Law.insertion.membership &x &v (successors &v &g) &g).
+  ipso (Map.Ordered.Law.insertion.membership &x &v (successors &v &g) &g).
 Qed.
 
 (* The successors of every vertex stay as they are. *)
@@ -1353,15 +1339,15 @@ Proof.
     leibniz &same in |- *.
     simpl successors in |- *.
     leibniz
-      (Map.Avl.Law.insertion.retrieval &v
-        (Option.unwrap.or {}%menge_ordered (Map.Avl.find &v &g)) &g)
+      (Map.Ordered.Law.insertion.retrieval &v
+        (Option.unwrap.or {}%menge_ordered (Map.Ordered.find &v &g)) &g)
       in |- *.
     quod idem est.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     simpl successors in |- *.
     leibniz
-      (Map.Avl.Law.insertion.independence &x &v
-        (Option.unwrap.or {}%menge_ordered (Map.Avl.find &v &g)) &g &different)
+      (Map.Ordered.Law.insertion.independence &x &v
+        (Option.unwrap.or {}%menge_ordered (Map.Ordered.find &v &g)) &g &different)
       in |- *.
     quod idem est.
 Qed.
@@ -1396,7 +1382,7 @@ Proof.
   simpl test.member, insert.edge in |- *.
   ipso
     (Biconditional.Law.transitivity
-      (Map.Avl.Law.insertion.membership &x &u
+      (Map.Ordered.Law.insertion.membership &x &u
         (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g))) (insert.vertex &v &g))
       (Disjunction.Law.congruence (Biconditional.Law.reflexivity (&x = &u))
         (insertion.vertex.membership &v &x &g))).
@@ -1411,20 +1397,20 @@ Proof.
   intros K E lt O u v x y g.
   lemma here
     : \forall (w : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        successors w (Map.Avl.insert (w \product s) m) = s.
+        successors w (Map.Ordered.insert (w \product s) m) = s.
   {
     intros w s m.
     simpl successors in |- *.
-    leibniz (Map.Avl.Law.insertion.retrieval &w &s &m) in |- *.
+    leibniz (Map.Ordered.Law.insertion.retrieval &w &s &m) in |- *.
     quod idem est.
   }
   lemma there
     : \forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        \neg (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
+        \neg (w = z) -> successors w (Map.Ordered.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
     simpl successors in |- *.
-    leibniz (Map.Avl.Law.insertion.independence &w &z &s &m &d) in |- *.
+    leibniz (Map.Ordered.Law.insertion.independence &w &z &s &m &d) in |- *.
     quod idem est.
   }
   let proof kept := insertion.vertex.adjacency &v &x &y &g.
@@ -1502,9 +1488,9 @@ Theorem membership
 Proof.
   intros K E lt O v x g.
   simpl test.member, remove.vertex in |- *.
-  leibniz (Map.Avl.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Avl.remove &v &g))
+  leibniz (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &g))
     in |- *.
-  ipso (Map.Avl.Law.removal.membership &x &v &g).
+  ipso (Map.Ordered.Law.removal.membership &x &v &g).
 Qed.
 
 (* Graph.Directed.Law.removal.vertex.adjacency *)
@@ -1516,11 +1502,11 @@ Theorem adjacency
 Proof.
   intros K E lt O v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
-  leibniz (Map.Avl.Law.mapping.search (Menge.Ordered.remove &v) &x (Map.Avl.remove &v &g)) in |- *.
+  leibniz (Map.Ordered.Law.mapping.search (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &g)) in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
-    leibniz (Map.Avl.Law.removal.absence &v &g) in |- *.
+    leibniz (Map.Ordered.Law.removal.absence &v &g) in |- *.
     simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
     leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
     divide et impera.
@@ -1530,8 +1516,8 @@ Proof.
       match &rest with | xv _ end.
       ex (&xv (refl &v)) quodlibet.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
-    leibniz (Map.Avl.Law.removal.independence &x &v &g &different) in |- *.
-    match (Map.Avl.find &x &g) with | | s end.
+    leibniz (Map.Ordered.Law.removal.independence &x &v &g &different) in |- *.
+    match (Map.Ordered.find &x &g) with | | s end.
     + simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
       leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
       divide et impera.
@@ -1582,17 +1568,17 @@ Theorem membership
 Proof.
   intros K E lt O u v x g.
   simpl test.member, remove.edge in |- *.
-  match (Map.Avl.find &u &g) with | | s end |- f.
+  match (Map.Ordered.find &u &g) with | | s end |- f.
   - quod idem est.
   - match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
     + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
-      simpl Map.Avl.test.member in |- *.
-      leibniz (Map.Avl.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &g), &f in |- *.
+      simpl Map.Ordered.test.member in |- *.
+      leibniz (Map.Ordered.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &g), &f in |- *.
       quod idem est.
     + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
-      simpl Map.Avl.test.member in |- *.
-      leibniz (Map.Avl.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &g &different)
+      simpl Map.Ordered.test.member in |- *.
+      leibniz (Map.Ordered.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &g &different)
         in |- *.
       quod idem est.
 Qed.
@@ -1606,24 +1592,24 @@ Proof.
   intros K E lt O u v x y g.
   lemma here
     : \forall (w : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        successors w (Map.Avl.insert (w \product s) m) = s.
+        successors w (Map.Ordered.insert (w \product s) m) = s.
   {
     intros w s m.
     simpl successors in |- *.
-    leibniz (Map.Avl.Law.insertion.retrieval &w &s &m) in |- *.
+    leibniz (Map.Ordered.Law.insertion.retrieval &w &s &m) in |- *.
     quod idem est.
   }
   lemma there
     : \forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Directed &K),
-        \neg (w = z) -> successors w (Map.Avl.insert (z \product s) m) = successors w m.
+        \neg (w = z) -> successors w (Map.Ordered.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
     simpl successors in |- *.
-    leibniz (Map.Avl.Law.insertion.independence &w &z &s &m &d) in |- *.
+    leibniz (Map.Ordered.Law.insertion.independence &w &z &s &m &d) in |- *.
     quod idem est.
   }
   simpl test.edge, remove.edge in |- *.
-  match (Map.Avl.find &u &g) with | | s end |- f.
+  match (Map.Ordered.find &u &g) with | | s end |- f.
   - divide et impera.
     + intro h.
       divide et impera.
@@ -1719,7 +1705,7 @@ Theorem membership
       test.member v g = true \Biconditional v \in vertices g.
 Proof.
   intros K E lt O v g.
-  ipso (Map.Avl.Law.keys.list.membership &v &g).
+  ipso (Map.Ordered.Law.keys.list.membership &v &g).
 Qed.
 
 End vertices. (* Graph.Directed.Law.vertices *)
@@ -1743,9 +1729,9 @@ Proof.
   - intro h.
     lemma vertex : test.member &u &g = true.
     {
-      simpl test.member, Map.Avl.test.member in |- *.
+      simpl test.member, Map.Ordered.test.member in |- *.
       simpl test.edge, successors in &h.
-      match (Map.Avl.find &u &g) with | | s end.
+      match (Map.Ordered.find &u &g) with | | s end.
       - simpl Option.unwrap.or in &h.
         leibniz (Menge.Ordered.Law.emptiness &v) in &h.
         ex &h quodlibet.
@@ -1785,7 +1771,7 @@ Theorem specification
 Proof.
   intros K E lt O g.
   simpl count.vertices, vertices in |- *.
-  ipso (symm (Map.Avl.Law.keys.list.length &g)).
+  ipso (symm (Map.Ordered.Law.keys.list.length &g)).
 Qed.
 
 (* Graph.Directed.Law.counting.vertices.emptiness *)
@@ -1944,225 +1930,36 @@ End list. (* Graph.Directed.Law.conversion.list *)
 
 End conversion. (* Graph.Directed.Law.conversion *)
 
-Module equivalence. (* Graph.Directed.Law.equivalence *)
-
-(* Graph.Directed.Law.equivalence.reflexivity *)
-Theorem reflexivity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
-      (g : Directed K), Equivalent g g.
-Proof.
-  intros K E lt O g.
-  simpl Equivalent in |- *.
-  divide et impera.
-  - intro v.
-    quod idem est.
-  - intros u v.
-    quod idem est.
-Qed.
-
-(* Graph.Directed.Law.equivalence.symmetry *)
-Theorem symmetry
+(* Two graphs with the same vertices and the same edges are the same graph. *)
+(* Graph.Directed.Law.extensionality *)
+Theorem extensionality
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (g1 : Directed K) (g2 : Directed K),
-      Equivalent g1 g2 -> Equivalent g2 g1.
+      (\forall (v : K), test.member v g1 = test.member v g2)
+      -> (\forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2)
+      -> g1 = g2.
 Proof.
-  intros K E lt O g1 g2 h.
-  simpl Equivalent in &h |- *.
-  match &h with | m e end.
-  divide et impera.
-  - intro v.
-    ipso (symm (&m &v)).
-  - intros u v.
-    ipso (symm (&e &u &v)).
-Qed.
-
-(* Graph.Directed.Law.equivalence.transitivity *)
-Theorem transitivity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
-      (g1 : Directed K) (g2 : Directed K) (g3 : Directed K),
-      Equivalent g1 g2 -> Equivalent g2 g3 -> Equivalent g1 g3.
-Proof.
-  intros K E lt O g1 g2 g3 h12 h23.
-  simpl Equivalent in &h12, &h23 |- *.
-  match &h12 with | m12 e12 end.
-  match &h23 with | m23 e23 end.
-  divide et impera.
-  - intro v.
-    ipso (trans (&m12 &v), (&m23 &v)).
-  - intros u v.
-    ipso (trans (&e12 &u &v), (&e23 &u &v)).
-Qed.
-
-(* Two graphs of the same vertices list them alike, the lists being sorted. *)
-(* Graph.Directed.Law.equivalence.reflection *)
-Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g1 : Directed K) (g2 : Directed K),
-      test.equivalent g1 g2 = true \Biconditional Equivalent g1 g2.
-Proof.
-  intros K E lt O g1 g2.
-  lemma folded
-    : \forall (p : &K -> Bool) (l : \List[&K]) (a : Bool),
-        List.fold.left (fun (b : Bool) (u : &K) . (b \and p u)) a l = true
-        \Biconditional a = true \Conjunction (\forall (u : &K), u \in l -> p u = true).
+  intros K E lt O g1 g2 m e.
+  lemma facto : \forall (u : &K), Map.Ordered.find u &g1 = Map.Ordered.find u &g2.
   {
-    intros p l.
-    match &l with | | w l' by IH end per List.induction.
-    - intro a.
-      simpl List.fold.left in |- *.
-      divide et impera.
-      + intro h.
-        divide et impera.
-        * ipso &h.
-        * quod est absurdum.
-      + intro h.
-        match &h with | ha _ end.
-        ipso &ha.
-    - intro a.
-      simpl List.fold.left in |- *.
-      let proof step := &IH (&a \and &p &w).
-      let proof split := Bool.Law.and.truth.specification &a (&p &w).
-      divide et impera.
-      + intro h.
-        modus aequans &step, &h |- d.
-        match &d with | aw rest end.
-        modus aequans &split, &aw |- e.
-        match &e with | ha pw end.
-        divide et impera.
-        * ipso &ha.
-        * intros u c.
-          simpl (_ \in _), List.List_container, List.Contains in &c.
-          match &c with | uw | c' end.
-          --
-            leibniz &uw in |- *.
-            ipso &pw.
-          -- ipso (&rest &u &c').
-      + intro h.
-        match &h with | ha all end.
-        lemma inw : &w \in (&w :: &l')%list.
-        {
-          simpl (_ \in _), List.List_container, List.Contains in |- *.
-          ipso ((refl &w) \disj _).
-        }
-        lemma rest : \forall (u : &K), u \in &l' -> &p u = true.
-        {
-          intros u c.
-          lemma inl : &u \in (&w :: &l')%list.
-          {
-            simpl (_ \in _), List.List_container, List.Contains in |- *.
-            simpl (_ \in _), List.List_container in &c.
-            disj _, &c.
-          }
-          ipso (&all &u &inl).
-        }
-        ipso
-          (modus aequans &step,
-            ((modus aequans &split, (&ha \conj (&all &w &inw))) \conj &rest)).
+    intro u.
+    let proof same
+      := Menge.Ordered.Law.membership.extensionality
+          (successors &u &g1)
+          (successors &u &g2)
+          (&e &u).
+    let proof member := &m &u.
+    simpl successors in &same.
+    simpl test.member, Map.Ordered.test.member in &member.
+    match (Map.Ordered.find &u &g1) with | | s1 end;
+      match (Map.Ordered.find &u &g2) with | | s2 end.
+    - quod idem est.
+    - ex &member quodlibet.
+    - ex &member quodlibet.
+    - ipso (congru Some, &same).
   }
-  simpl test.equivalent in |- *.
-  let proof both
-    := Bool.Law.and.truth.specification
-        (List.equal_to (==) (vertices &g1) (vertices &g2))
-        (List.fold.left
-          (fun (b : Bool) (u : &K) .
-            (b \and ((successors u &g1) == (successors u &g2))))
-          true (vertices &g1)).
-  let proof lists := List.Law.equality.reflection (vertices &g1) (vertices &g2).
-  let proof all
-    := &folded (fun (u : &K) . (successors u &g1) == (successors u &g2))
-        (vertices &g1) true.
-  divide et impera.
-  - intro h.
-    modus aequans &both, &h |- parts.
-    match &parts with | l12 f end.
-    let proof same := modus aequans &lists, &l12.
-    modus aequans &all, &f |- fparts.
-    match &fparts with | _ each end.
-    simpl Equivalent in |- *.
-    divide et impera.
-    + intro v.
-      let proof m1 := vertices.membership &v &g1.
-      let proof m2 := vertices.membership &v &g2.
-      leibniz &same in &m1.
-      ipso
-        (Bool.Law.truth.extensionality _ _
-          (Biconditional.Law.transitivity &m1 (Biconditional.Law.symmetry &m2))).
-    + intros u v.
-      match (Bool.Law.dichotomy (test.member &u &g1)) with | t | n end.
-      * let proof inside := modus aequans (vertices.membership &u &g1), &t.
-        let proof eqv := &each &u &inside.
-        let proof ms
-          := modus aequans
-              (Comparable.Law.equality.reflection (successors &u &g1) (successors &u &g2)), &eqv.
-        simpl test.edge in |- *.
-        ipso (congru (Menge.Ordered.test.member &v), &ms).
-      * lemma n2 : test.member &u &g2 = false.
-        {
-          let proof m1 := vertices.membership &u &g1.
-          let proof m2 := vertices.membership &u &g2.
-          leibniz &same in &m1.
-          match (Bool.Law.dichotomy (test.member &u &g2)) with | t2 | f2 end.
-          - let proof c := modus aequans &m2, &t2.
-            let proof back := modus aequans &m1, &c.
-            leibniz &n in &back.
-            ex &back quodlibet.
-          - ipso &f2.
-        }
-        lemma none
-          : \forall (g : Directed &K),
-              test.member &u g = false -> successors &u g = {}%menge_ordered.
-        {
-          intros g z.
-          simpl test.member, Map.Avl.test.member in &z.
-          simpl successors in |- *.
-          match (Map.Avl.find &u &g) with | | s end.
-          - quod idem est.
-          - ex &z quodlibet.
-        }
-        simpl test.edge in |- *.
-        leibniz (&none &g1 &n), (&none &g2 &n2) in |- *.
-        quod idem est.
-  - intro h.
-    simpl Equivalent in &h.
-    match &h with | m e end.
-    lemma listed : vertices &g1 = vertices &g2.
-    {
-      lemma members
-        : \forall (a : &K), a \in vertices &g1 \Biconditional a \in vertices &g2.
-      {
-        intro a.
-        let proof m1 := vertices.membership &a &g1.
-        let proof m2 := vertices.membership &a &g2.
-        leibniz (&m &a) in &m1.
-        ipso (Biconditional.Law.transitivity (Biconditional.Law.symmetry &m1) &m2).
-      }
-      ipso
-        (List.Law.sortedness.uniqueness (\less_than)
-          Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
-          (vertices &g1) (vertices &g2)
-          (Map.Avl.Law.keys.list.order &g1) (Map.Avl.Law.keys.list.order &g2)
-          &members).
-    }
-    lemma each
-      : \forall (u : &K),
-          u \in vertices &g1
-          -> ((successors u &g1) == (successors u &g2)) = true.
-    {
-      intros u c.
-      let proof same
-        := Menge.Ordered.Law.membership.extensionality
-            (successors &u &g1)
-            (successors &u &g2)
-            (&e &u).
-      ipso (modus aequans (Comparable.Law.equality.reflection _ _), &same).
-    }
-    ipso
-      (modus aequans &both,
-        ((modus aequans &lists, &listed) \conj
-          (modus aequans &all, ((refl true) \conj &each)))).
+  ipso (Map.Ordered.Law.extensionality &g1 &g2 facto).
 Qed.
-
-End equivalence. (* Graph.Directed.Law.equivalence *)
 
 Module searching. (* Graph.Directed.Law.searching *)
 
@@ -2685,9 +2482,9 @@ Local Lemma origin
       Edge u v g -> Contains u g.
 Proof.
   intros K E lt O u v g h.
-  simpl Contains, test.member, Map.Avl.test.member in |- *.
+  simpl Contains, test.member, Map.Ordered.test.member in |- *.
   simpl Edge, test.edge, successors in &h.
-  match (Map.Avl.find &u &g) with | | s end.
+  match (Map.Ordered.find &u &g) with | | s end.
   - simpl Option.unwrap.or in &h.
     leibniz (Menge.Ordered.Law.emptiness &v) in &h.
     ex &h quodlibet.
@@ -4027,7 +3824,7 @@ Local Lemma step
       {O : Ordered lt} (g : Directed K) (y : K) (s : \List[K])
       (c : \List[\List[K]]) (N : \List[\List[K]]) (T : Map.Avl K (\List[K])),
       admit g ((y :: s) :: c)%list N T
-      = match Map.Avl.test.member y g with
+      = match Map.Ordered.test.member y g with
         | true  =>
             match Map.Avl.test.member y T with
             | true  => admit g c N T
@@ -4074,7 +3871,7 @@ Proof.
     match &q with | | y s end.
     + ipso (&IH &N &T &v &p &e).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in |- *.
-      match (Map.Avl.test.member &y &g) with | | end |- m.
+      match (Map.Ordered.test.member &y &g) with | | end |- m.
       * match (Map.Avl.test.member &y &T) with | | end |- n.
         -- ipso (&IH &N &T &v &p &e).
         --
@@ -4129,7 +3926,7 @@ Proof.
       * disj &old, _.
       * ipso (_ \disj (&shift &new)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &e.
-      match (Map.Avl.test.member &y &g) with | | end |- m.
+      match (Map.Ordered.test.member &y &g) with | | end |- m.
       * match (Map.Avl.test.member &y &T) with | | end |- n.
         --
           match (&IH &N &T &v &p &e) with | old | new end.
@@ -4220,7 +4017,7 @@ Proof.
       * match &new with | inside rest end.
         ipso (_ \disj ((_ \disj &inside) \conj &rest)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &h |- *.
-      match (Map.Avl.test.member &y &g) with | | end |- m.
+      match (Map.Ordered.test.member &y &g) with | | end |- m.
       * match (Map.Avl.test.member &y &T) with | | end |- n.
         --
           match (&IH &N &T &q &h) with | old | new end.
@@ -4288,7 +4085,7 @@ Proof.
         leibniz &same in &hd.
         ipso (symm (Option.Law.some.injectivity &hd)).
       }
-      match (Map.Avl.test.member &z &g) with | | end |- m.
+      match (Map.Ordered.test.member &z &g) with | | end |- m.
       * match (Map.Avl.test.member &z &T) with | | end |- n.
         --
           match &h with | same | later end.
@@ -4334,7 +4131,7 @@ Proof.
     match &q0 with | | y s end.
     + ipso (&IH &N &T &q &h).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in |- *.
-      match (Map.Avl.test.member &y &g) with | | end |- m.
+      match (Map.Ordered.test.member &y &g) with | | end |- m.
       * match (Map.Avl.test.member &y &T) with | | end |- n.
         -- ipso (&IH &N &T &q &h).
         --
@@ -4362,7 +4159,7 @@ Proof.
     match &q0 with | | y s end.
     + ipso (&IH &N &T &v &p &e &n).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &e |- *.
-      match (Map.Avl.test.member &y &g) with | | end |- m.
+      match (Map.Ordered.test.member &y &g) with | | end |- m.
       * match (Map.Avl.test.member &y &T) with | | end |- ny.
         -- ipso (&IH &N &T &v &p &e &n).
         --
@@ -4970,7 +4767,7 @@ Local Lemma result
 Proof.
   intros K E lt O u g.
   simpl reached in |- *.
-  match (Map.Avl.test.member &u &g) with | | end |- m.
+  match (Map.Ordered.test.member &u &g) with | | end |- m.
   - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
     {
       leibniz (counting.vertices.specification &g) in |- *.
@@ -5990,9 +5787,6 @@ Import Law2.
   fun () => constr:(@Graph.Directed.Law2.adjacency.reflection) :: known ().
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.Law2.equivalence.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Graph.Directed.Law2.reachability.reflection) :: known ().
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -6022,13 +5816,15 @@ Instance Graph_Directed_container
   fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
     ({| Container.Contains := @Graph.Directed.Contains K E lt O |}).
 
-Instance Graph_Directed_Equivalent_equivalence
+(* Two graphs are equal when they have the same vertices and the same edges. *)
+Instance Graph_Directed_comparable
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt},
-      Equivalence (@Graph.Directed.Equivalent K E lt O) :=
-  fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} .
-    ({| Equivalence.reflexivity :=
-          {| Reflexive.reflexivity := Graph.Directed.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
-          {| Symmetric.symmetry := Graph.Directed.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
-          {| Transitive.transitivity := Graph.Directed.Law.equivalence.transitivity |} |}).
+      Comparable (Graph.Directed K) :=
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
+    @Map_Ordered_comparable K E lt O (Menge.Ordered K) _ _ _.
+
+Instance Graph_Directed_ordered
+  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt},
+      Ordered (@Graph.Directed.LessThan K E lt O) :=
+  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
+    @Map_Ordered_ordered K E lt O (Menge.Ordered K) _ _ _.
