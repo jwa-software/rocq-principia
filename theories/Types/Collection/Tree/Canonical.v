@@ -17,6 +17,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -202,13 +203,13 @@ Module Law. (* Tree.Canonical.Law *)
 (* Tree.Canonical.Law.halving_partition *)
 Local Lemma halving_partition
   : \forall (n : Nat0.Fast),
-      \neg (n = 0) -> (++ (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) + Nat0.Fast.halve n)) = n.
+      \neg (n = 0) -> (\increment (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) + Nat0.Fast.halve n)) = n.
 Proof.
   intros n h.
   mutatis mutandis in &h |- *.
   lemma facto
     : \forall (m : Nat0),
-        \neg (m = 0%n0) -> ((++ (Nat0.halve (Nat0.sub.saturating m 1) + Nat0.halve m)) = m)%n0.
+        \neg (m = 0%n0) -> ((\increment (Nat0.halve (Nat0.sub.saturating m 1) + Nat0.halve m)) = m)%n0.
   {
     intros m z.
     match &m : Nat0 with | Zero | Positive q end.
@@ -229,11 +230,11 @@ Qed.
 (* Tree.Canonical.Law.summand_bounds *)
 Local Lemma summand_bounds
   : \forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (f : Nat0.Fast) (l : Nat0.Fast),
-      (++ (k + j)) = n -> n <= (++ f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l.
+      (\increment (k + j)) = n -> n <= (\increment f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l.
 Proof.
   lemma facto
     : \forall (k : Nat0) (j : Nat0) (n : Nat0) (f : Nat0) (l : Nat0),
-        ((++ (k + j)) = n -> n <= (++ f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
+        ((\increment (k + j)) = n -> n <= (\increment f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
   {
     intros k j n f l e hf hl.
     let proof below := Nat0.Law.incrementation.order.extensivity (&k + &j)%n0.
@@ -270,18 +271,18 @@ Qed.
 (* Tree.Canonical.Law.remainder_bound *)
 Local Lemma remainder_bound
   : \forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (l : Nat0.Fast) (r : Nat0.Fast),
-      (++ (k + j)) = n -> n <= l -> l = k + r -> (++ j) <= r.
+      (\increment (k + j)) = n -> n <= l -> l = k + r -> (\increment j) <= r.
 Proof.
   lemma facto
     : \forall (k : Nat0) (j : Nat0) (n : Nat0) (l : Nat0) (r : Nat0),
-        ((++ (k + j)) = n -> n <= l -> l = k + r -> (++ j) <= r)%n0.
+        ((\increment (k + j)) = n -> n <= l -> l = k + r -> (\increment j) <= r)%n0.
   {
     intros k j n l r e hl d.
     leibniz <- &e, &d in &hl.
     leibniz (Nat0.Law.incrementation.specification (&k + &j)%n0),
             (Nat0.Law.addition.left.commutativity 1%n0 &k &j),
             <- (Nat0.Law.incrementation.specification &j) in &hl.
-    ipso (Nat0.Law.addition.order.cancellation &k (++ &j)%n0 &r &hl).
+    ipso (Nat0.Law.addition.order.cancellation &k (\increment &j)%n0 &r &hl).
   }
   intros k j n l r e hl d.
   mutatis mutandis in &e, &hl, &d |- *.
@@ -297,7 +298,7 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_absence *)
-Local Lemma increment_absence : \forall (n : Nat0.Fast), \neg ((++ n) = 0).
+Local Lemma increment_absence : \forall (n : Nat0.Fast), \neg ((\increment n) = 0).
 Proof.
   intro n.
   simpl (\neg _) in |- *.
@@ -309,7 +310,7 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_bottom *)
-Local Lemma increment_bottom : \forall (n : Nat0.Fast), \neg ((++ n) <= 0).
+Local Lemma increment_bottom : \forall (n : Nat0.Fast), \neg ((\increment n) <= 0).
 Proof.
   intro n.
   simpl (\neg _) in |- *.
@@ -321,7 +322,7 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_cancellation *)
-Local Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), (++ m) <= (++ n) -> m <= n.
+Local Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) <= (\increment n) -> m <= n.
 Proof.
   intros m n h.
   mutatis mutandis in &h |- *.
@@ -379,11 +380,11 @@ Qed.
 (* Tree.Canonical.Law.power_doubling *)
 Local Lemma power_doubling
   : \forall (n : Nat0.Fast) (x : Nat0.Fast) (h : Nat0.Fast),
-      \neg (n = 0) -> x + x <= n -> (h = 0 \Disjunction 2%nat0_fast_decimal ^ h <= x + x) -> 2%nat0_fast_decimal ^ (++ h) <= n + n.
+      \neg (n = 0) -> x + x <= n -> (h = 0 \Disjunction 2%nat0_fast_decimal ^ h <= x + x) -> 2%nat0_fast_decimal ^ (\increment h) <= n + n.
 Proof.
   lemma facto
     : \forall (n : Nat0) (h : Nat0),
-        \neg (n = 0%n0) -> (h = 0 \Disjunction 2 ^ h <= n)%n0 -> (2 ^ (++ h) <= n + n)%n0.
+        \neg (n = 0%n0) -> (h = 0 \Disjunction 2 ^ h <= n)%n0 -> (2 ^ (\increment h) <= n + n)%n0.
   {
     intros n h z c.
     lemma one : (1 <= n)%n0.
@@ -395,7 +396,7 @@ Proof.
     match &c with | e | b end.
     - leibniz &e in |- *.
       ipso (Nat0.Law.addition.order.accumulation _ _ _ _ &one &one).
-    - lemma twice : (2 ^ (++ h) = 2 ^ h + 2 ^ h)%n0.
+    - lemma twice : (2 ^ (\increment h) = 2 ^ h + 2 ^ h)%n0.
       {
         leibniz (Nat0.Law.incrementation.specification &h),
                 (Nat0.Law.exponentiation.addition.homomorphism 2%n0 1%n0 &h) in |- *.

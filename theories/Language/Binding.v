@@ -5,6 +5,7 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Increment.
 
 Module Binding. (* Binding *)
 
@@ -31,7 +32,7 @@ Definition extend := fun {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0) .
 (* Binding.De.Bruijn.lift *)
 (* [(Nat0 -> Nat0) -> Nat0 -> Nat0] *)
 Definition lift := fun (r : Nat0 -> Nat0) .
-  extend Nat0.Zero (fun (n : Nat0) . Nat0.increment (r n)).
+  extend Nat0.Zero (fun (n : Nat0) . \increment (r n)).
 
 End Bruijn. (* Binding.De.Bruijn *)
 

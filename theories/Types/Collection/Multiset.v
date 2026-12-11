@@ -19,6 +19,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -78,7 +79,7 @@ Definition singleton
 Definition insert
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) .
-  Map.Avl.insert (a \product (++ count a x)) x.
+  Map.Avl.insert (a \product (\increment count a x)) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
 (* Multiset.Sorted.remove *)
@@ -321,8 +322,8 @@ Proof.
   intros K E lt O a x u.
   let proof e
     : count &u (insert &a &x)
-      = Support.iverson (count &u &x) (++ count &a &x) (&a == &u)
-    := Map.Avl.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
+      = Support.iverson (count &u &x) (\increment count &a &x) (&a == &u)
+    := Map.Avl.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (\increment count &a &x) &u &x.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
   - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
@@ -908,7 +909,7 @@ Qed.
 Theorem insertion
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (a : K) (x : Sorted K),
-      size (insert a x) = (++ size x).
+      size (insert a x) = (\increment size x).
 Proof.
   intros K E lt O a x.
   (* [insert a x] and the union with [singleton a] differ as maps but

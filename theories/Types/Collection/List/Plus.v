@@ -30,6 +30,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -125,7 +126,7 @@ Fixpoint last {A : \Universe} (x : Plus A) : A :=
 Fixpoint length {A : \Universe} (x : Plus A) : Nat.Fast :=
   match x with
   | One  _    => Nat.Fast.Unity
-  | Cons _ x' => Nat.Fast.increment (length x')
+  | Cons _ x' => \increment (length x')
   end.
 
 Module convert. (* List.Plus.convert *)

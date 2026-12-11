@@ -10,6 +10,7 @@ From Principia Require Import Relation.Induction.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Increment.
 
 Local Unset Elimination Schemes.
 
@@ -94,7 +95,7 @@ Fixpoint rename (r : Nat0 -> Nat0) (t : Lambda) : Lambda :=
 (* [(Nat0 -> Lambda) -> Nat0 -> Lambda] *)
 Definition lift := fun (s : Nat0 -> Lambda) .
   Binding.De.Bruijn.extend
-    (Lambda.Index Nat0.Zero) (fun (n : Nat0) . rename Nat0.increment (s n)).
+    (Lambda.Index Nat0.Zero) (fun (n : Nat0) . rename (\increment) (s n)).
 
 (* Every free variable [n] replaced by [s n] at once; under a binder [s] is
  * lifted.
@@ -279,7 +280,7 @@ Module Law. (* Lambda.Law *)
 (* Lambda.Law.extension_increment *)
 Local Lemma extension_increment
   : \forall {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0),
-      Binding.De.Bruijn.extend a s (Nat0.increment n) = s n.
+      Binding.De.Bruijn.extend a s (\increment n) = s n.
 Proof.
   intros A a s n.
   match &n with | | p end; quod idem est.
@@ -289,22 +290,22 @@ Qed.
 (* Lambda.Law.renaming_lift_increment *)
 Local Lemma renaming_lift_increment
   : \forall (r : Nat0 -> Nat0) (n : Nat0),
-      Binding.De.Bruijn.lift r (Nat0.increment n) = Nat0.increment (r n).
+      Binding.De.Bruijn.lift r (\increment n) = (\increment (r n)).
 Proof.
   intros r n.
-  ipso (extension_increment Nat0.Zero (fun (j : Nat0) . Nat0.increment (&r j)) &n).
+  ipso (extension_increment Nat0.Zero (fun (j : Nat0) . \increment (&r j)) &n).
 Qed.
 
 (* [lift] at an index one more than [n]. *)
 (* Lambda.Law.lift_increment *)
 Local Lemma lift_increment
   : \forall (s : Nat0 -> Lambda) (n : Nat0),
-      lift s (Nat0.increment n) = rename Nat0.increment (s n).
+      lift s (\increment n) = rename (\increment) (s n).
 Proof.
   intros s n.
   let proof facto
     := extension_increment
-      (Lambda.Index Nat0.Zero) (fun (j : Nat0) . rename Nat0.increment (&s j)) &n.
+      (Lambda.Index Nat0.Zero) (fun (j : Nat0) . rename (\increment) (&s j)) &n.
   ipso facto.
 Qed.
 
@@ -312,7 +313,7 @@ Qed.
 (* Lambda.Law.index_cases *)
 Local Lemma index_cases
   : \forall (P : Nat0 -> \Prop),
-      P Nat0.Zero -> (\forall (m : Nat0), P (Nat0.increment m)) -> \forall (n : Nat0), P n.
+      P Nat0.Zero -> (\forall (m : Nat0), P (\increment m)) -> \forall (n : Nat0), P n.
 Proof.
   intros P zero step n.
   match &n with | | p end.
@@ -347,8 +348,8 @@ Proof.
       match &n with | | p end.
       - quod idem est.
       - match &p with | | q end.
-        + ipso (congru Nat0.increment, (&e Nat0.Zero)).
-        + ipso (congru Nat0.increment, (&e (Nat0.Positive &q))).
+        + ipso (congru (\increment), (&e Nat0.Zero)).
+        + ipso (congru (\increment), (&e (Nat0.Positive &q))).
     }
     let proof facto
       := congru Lambda.Abstraction,
@@ -445,32 +446,32 @@ Proof.
     - intros r s z e.
       lemma moved
         : \forall (k : Nat0),
-            Nat0.increment (&r k) = Binding.De.Bruijn.lift &r (Nat0.increment k).
+            \increment (&r k) = Binding.De.Bruijn.lift &r (\increment k).
       {
         intros k.
         ipso (renaming_lift_increment &r &k).
       }
       lemma step
         : \forall (m : Nat0),
-            lift &z (Nat0.increment m)
-            = rename (Binding.De.Bruijn.lift &r) (lift &s (Nat0.increment m)).
+            lift &z (\increment m)
+            = rename (Binding.De.Bruijn.lift &r) (lift &s (\increment m)).
       {
         intros m.
-        euclid lift &z (Nat0.increment &m)
-          = rename Nat0.increment (&z &m)
+        euclid lift &z (\increment &m)
+          = rename (\increment) (&z &m)
               per lift_increment &z &m
-          = rename Nat0.increment (rename &r (&s &m))
+          = rename (\increment) (rename &r (&s &m))
               per &e &m
-          = rename (fun (j : Nat0) . Nat0.increment (&r j)) (&s &m)
-              per renaming.composition Nat0.increment &r (&s &m)
-          = rename (fun (j : Nat0) . Binding.De.Bruijn.lift &r (Nat0.increment j)) (&s &m)
+          = rename (fun (j : Nat0) . \increment (&r j)) (&s &m)
+              per renaming.composition (\increment) &r (&s &m)
+          = rename (fun (j : Nat0) . Binding.De.Bruijn.lift &r (\increment j)) (&s &m)
               per renaming.extensionality
-                    (fun (j : Nat0) . Nat0.increment (&r j))
-                    (fun (j : Nat0) . Binding.De.Bruijn.lift &r (Nat0.increment j))
+                    (fun (j : Nat0) . \increment (&r j))
+                    (fun (j : Nat0) . Binding.De.Bruijn.lift &r (\increment j))
                     &moved (&s &m)
-          = rename (Binding.De.Bruijn.lift &r) (rename Nat0.increment (&s &m))
-              per renaming.composition (Binding.De.Bruijn.lift &r) Nat0.increment (&s &m)
-          = rename (Binding.De.Bruijn.lift &r) (lift &s (Nat0.increment &m))
+          = rename (Binding.De.Bruijn.lift &r) (rename (\increment) (&s &m))
+              per renaming.composition (Binding.De.Bruijn.lift &r) (\increment) (&s &m)
+          = rename (Binding.De.Bruijn.lift &r) (lift &s (\increment &m))
               per lift_increment &s &m.
       }
       lemma lifted
@@ -515,8 +516,8 @@ Proof.
       match &n with | | p end.
       - quod idem est.
       - match &p with | | q end.
-        + ipso (congru (rename Nat0.increment), (&e Nat0.Zero)).
-        + ipso (congru (rename Nat0.increment), (&e (Nat0.Positive &q))).
+        + ipso (congru (rename (\increment)), (&e Nat0.Zero)).
+        + ipso (congru (rename (\increment)), (&e (Nat0.Positive &q))).
     }
     ipso (congru Lambda.Abstraction, (&IHb (lift &s) (lift &s') &lifted)).
 Qed.
@@ -568,17 +569,17 @@ Proof.
     - intros s r z e.
       lemma step
         : \forall (m : Nat0),
-            lift &z (Nat0.increment m) = lift &s (Binding.De.Bruijn.lift &r (Nat0.increment m)).
+            lift &z (\increment m) = lift &s (Binding.De.Bruijn.lift &r (\increment m)).
       {
         intros m.
-        euclid lift &z (Nat0.increment &m)
-          = rename Nat0.increment (&z &m)
+        euclid lift &z (\increment &m)
+          = rename (\increment) (&z &m)
               per lift_increment &z &m
-          = rename Nat0.increment (&s (&r &m))
+          = rename (\increment) (&s (&r &m))
               per &e &m
-          = lift &s (Nat0.increment (&r &m))
+          = lift &s (\increment (&r &m))
               per lift_increment &s (&r &m)
-          = lift &s (Binding.De.Bruijn.lift &r (Nat0.increment &m))
+          = lift &s (Binding.De.Bruijn.lift &r (\increment &m))
               per renaming_lift_increment &r &m.
       }
       lemma lifted
@@ -618,31 +619,31 @@ Proof.
       quod idem est.
     - intros s s' z e.
       lemma moved
-        : \forall (k : Nat0), rename Nat0.increment (&s k) = lift &s (Nat0.increment k).
+        : \forall (k : Nat0), rename (\increment) (&s k) = lift &s (\increment k).
       {
         intros k.
         ipso (lift_increment &s &k).
       }
       lemma step
         : \forall (m : Nat0),
-            lift &z (Nat0.increment m) = substitute (lift &s) (lift &s' (Nat0.increment m)).
+            lift &z (\increment m) = substitute (lift &s) (lift &s' (\increment m)).
       {
         intros m.
-        euclid lift &z (Nat0.increment &m)
-          = rename Nat0.increment (&z &m)
+        euclid lift &z (\increment &m)
+          = rename (\increment) (&z &m)
               per lift_increment &z &m
-          = rename Nat0.increment (substitute &s (&s' &m))
+          = rename (\increment) (substitute &s (&s' &m))
               per &e &m
-          = substitute (fun (j : Nat0) . rename Nat0.increment (&s j)) (&s' &m)
-              per renaming.composition.substitution Nat0.increment &s (&s' &m)
-          = substitute (fun (j : Nat0) . lift &s (Nat0.increment j)) (&s' &m)
+          = substitute (fun (j : Nat0) . rename (\increment) (&s j)) (&s' &m)
+              per renaming.composition.substitution (\increment) &s (&s' &m)
+          = substitute (fun (j : Nat0) . lift &s (\increment j)) (&s' &m)
               per substitution.extensionality
-                    (fun (j : Nat0) . rename Nat0.increment (&s j))
-                    (fun (j : Nat0) . lift &s (Nat0.increment j))
+                    (fun (j : Nat0) . rename (\increment) (&s j))
+                    (fun (j : Nat0) . lift &s (\increment j))
                     &moved (&s' &m)
-          = substitute (lift &s) (rename Nat0.increment (&s' &m))
-              per substitution.composition.renaming (lift &s) Nat0.increment (&s' &m)
-          = substitute (lift &s) (lift &s' (Nat0.increment &m))
+          = substitute (lift &s) (rename (\increment) (&s' &m))
+              per substitution.composition.renaming (lift &s) (\increment) (&s' &m)
+          = substitute (lift &s) (lift &s' (\increment &m))
               per lift_increment &s' &m.
       }
       lemma lifted
@@ -671,18 +672,18 @@ Proof.
   intros r u b.
   lemma step
     : \forall (m : Nat0),
-        rename &r (Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment m))
+        rename &r (Binding.De.Bruijn.extend &u Lambda.Index (\increment m))
         = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index
-            (Binding.De.Bruijn.lift &r (Nat0.increment m)).
+            (Binding.De.Bruijn.lift &r (\increment m)).
   {
     intros m.
-    euclid rename &r (Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment &m))
+    euclid rename &r (Binding.De.Bruijn.extend &u Lambda.Index (\increment &m))
       = rename &r (Lambda.Index &m)
           per extension_increment &u Lambda.Index &m
-      = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index (Nat0.increment (&r &m))
+      = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index (\increment (&r &m))
           per extension_increment (rename &r &u) Lambda.Index (&r &m)
       = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index
-          (Binding.De.Bruijn.lift &r (Nat0.increment &m))
+          (Binding.De.Bruijn.lift &r (\increment &m))
           per renaming_lift_increment &r &m.
   }
   lemma pointwise
@@ -724,39 +725,39 @@ Proof.
   lemma back
     : \forall (k : Nat0),
         Lambda.Index k
-        = Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (Nat0.increment k).
+        = Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (\increment k).
   {
     intros k.
     ipso (extension_increment (substitute &s &u) Lambda.Index &k).
   }
   lemma step
     : \forall (m : Nat0),
-        substitute &s (Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment m))
+        substitute &s (Binding.De.Bruijn.extend &u Lambda.Index (\increment m))
         = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-            (lift &s (Nat0.increment m)).
+            (lift &s (\increment m)).
   {
     intros m.
-    euclid substitute &s (Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment &m))
+    euclid substitute &s (Binding.De.Bruijn.extend &u Lambda.Index (\increment &m))
       = substitute &s (Lambda.Index &m)
           per extension_increment &u Lambda.Index &m
       = substitute Lambda.Index (&s &m)
           per substitution.identity (&s &m)
       = substitute
           (fun (k : Nat0) .
-            Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (Nat0.increment k))
+            Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (\increment k))
           (&s &m)
           per substitution.extensionality
                 Lambda.Index
                 (fun (k : Nat0) .
-                  Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (Nat0.increment k))
+                  Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (\increment k))
                 &back (&s &m)
       = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-          (rename Nat0.increment (&s &m))
+          (rename (\increment) (&s &m))
           per substitution.composition.renaming
                 (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-                Nat0.increment (&s &m)
+                (\increment) (&s &m)
       = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-          (lift &s (Nat0.increment &m))
+          (lift &s (\increment &m))
           per lift_increment &s &m.
   }
   lemma pointwise
@@ -800,33 +801,33 @@ Proof.
   intros s u t.
   lemma back
     : \forall (k : Nat0),
-        Lambda.Index k = Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment k).
+        Lambda.Index k = Binding.De.Bruijn.extend &u Lambda.Index (\increment k).
   {
     intros k.
     ipso (extension_increment &u Lambda.Index &k).
   }
   lemma step
     : \forall (m : Nat0),
-        substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (Nat0.increment m))
-        = Binding.De.Bruijn.extend &u &s (Nat0.increment m).
+        substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (\increment m))
+        = Binding.De.Bruijn.extend &u &s (\increment m).
   {
     intros m.
-    euclid substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (Nat0.increment &m))
-      = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (rename Nat0.increment (&s &m))
+    euclid substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (\increment &m))
+      = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (rename (\increment) (&s &m))
           per lift_increment &s &m
       = substitute
-          (fun (k : Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment k))
+          (fun (k : Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (\increment k))
           (&s &m)
           per substitution.composition.renaming
-                (Binding.De.Bruijn.extend &u Lambda.Index) Nat0.increment (&s &m)
+                (Binding.De.Bruijn.extend &u Lambda.Index) (\increment) (&s &m)
       = substitute Lambda.Index (&s &m)
           per substitution.extensionality
                 Lambda.Index
-                (fun (k : Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment k))
+                (fun (k : Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (\increment k))
                 &back (&s &m)
       = &s &m
           per substitution.identity (&s &m)
-      = Binding.De.Bruijn.extend &u &s (Nat0.increment &m)
+      = Binding.De.Bruijn.extend &u &s (\increment &m)
           per extension_increment &u &s &m.
   }
   lemma pointwise
@@ -1186,11 +1187,11 @@ Proof.
   {
     intros z z' k.
     lemma step
-      : \forall (m : Nat0), Parallel (lift &z (Nat0.increment m)) (lift &z' (Nat0.increment m)).
+      : \forall (m : Nat0), Parallel (lift &z (\increment m)) (lift &z' (\increment m)).
     {
       intros m.
       leibniz (lift_increment &z &m), (lift_increment &z' &m) in |- *.
-      ipso (parallel.renaming Nat0.increment _ _ (&k &m)).
+      ipso (parallel.renaming (\increment) _ _ (&k &m)).
     }
     ipso (index_cases _ (Parallel.index Nat0.Zero) &step).
   }
@@ -2073,9 +2074,9 @@ Proof.
     intros c' t' a' b p IHt r' d' k'.
     lemma step
       : \forall (m : Nat0) (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' (Nat0.increment m) = Some z
+          Binding.De.Bruijn.extend (Some &a') &c' (\increment m) = Some z
           -> Binding.De.Bruijn.extend (Some &a') &d'
-              (Binding.De.Bruijn.lift &r' (Nat0.increment m))
+              (Binding.De.Bruijn.lift &r' (\increment m))
             = Some z.
     {
       intros m z g.
@@ -2119,12 +2120,12 @@ Qed.
 Theorem weakening
   : \forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
       Typing c t a
-      -> Typing (Binding.De.Bruijn.extend (Some b) c) (rename Nat0.increment t) a.
+      -> Typing (Binding.De.Bruijn.extend (Some b) c) (rename (\increment) t) a.
 Proof.
   intros c t a b h.
   lemma shifted
     : \forall (n : Nat0) (z : Simple),
-        &c n = Some z -> Binding.De.Bruijn.extend (Some &b) &c (Nat0.increment n) = Some z.
+        &c n = Some z -> Binding.De.Bruijn.extend (Some &b) &c (\increment n) = Some z.
   {
     intros n z e.
     leibniz (Lambda.Law.extension_increment (Some &b) &c &n) in |- *.
@@ -2132,7 +2133,7 @@ Proof.
   }
   let proof facto
     := typing.renaming
-      Nat0.increment &c (Binding.De.Bruijn.extend (Some &b) &c) &t &a &shifted &h.
+      (\increment) &c (Binding.De.Bruijn.extend (Some &b) &c) &t &a &shifted &h.
   ipso facto.
 Qed.
 
@@ -2183,8 +2184,8 @@ Proof.
     intros c' t' a' b p IHt s' d' k'.
     lemma step
       : \forall (m : Nat0) (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' (Nat0.increment m) = Some z
-          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' (Nat0.increment m)) z.
+          Binding.De.Bruijn.extend (Some &a') &c' (\increment m) = Some z
+          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' (\increment m)) z.
     {
       intros m z g.
       leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
@@ -2230,8 +2231,8 @@ Proof.
   intros c t u a b h k.
   lemma step
     : \forall (m : Nat0) (z : Simple),
-        Binding.De.Bruijn.extend (Some &a) &c (Nat0.increment m) = Some z
-        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment m)) z.
+        Binding.De.Bruijn.extend (Some &a) &c (\increment m) = Some z
+        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index (\increment m)) z.
   {
     intros m z g.
     leibniz (Lambda.Law.extension_increment (Some &a) &c &m) in &g.
@@ -2525,8 +2526,8 @@ Proof.
       }
       lemma step
         : \forall (m : Nat0) (z : Simple),
-            Binding.De.Bruijn.extend (Some &a') &c' (Nat0.increment m) = Some z
-            -> Reducible z (Binding.De.Bruijn.extend &u &s (Nat0.increment m)).
+            Binding.De.Bruijn.extend (Some &a') &c' (\increment m) = Some z
+            -> Reducible z (Binding.De.Bruijn.extend &u &s (\increment m)).
       {
         intros m z g.
         leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.

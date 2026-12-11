@@ -17,6 +17,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -784,7 +785,7 @@ Local Fixpoint rank {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O
   | []       => 0%n0
   | p :: ps' =>
       match (p <=> x) with
-      | Comparison.Less => (++ rank x ps')%n0
+      | Comparison.Less => (\increment rank x ps')%n0
       | _               => rank x ps'
       end
   end.
@@ -795,7 +796,7 @@ Local Fixpoint rank {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O
 Local Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[Nat0] :=
   match l with
   | []      => 0%n0 :: []
-  | _ :: l' => 0%n0 :: (\map (fun (n : Nat0) . (++ n)%n0) (ranks l'))
+  | _ :: l' => 0%n0 :: (\map (fun (n : Nat0) . (\increment n)%n0) (ranks l'))
   end.
 
 (* The six ends of three intervals. *)
@@ -1166,7 +1167,7 @@ Module composition. (* Interval.Allen.Law.composition *)
 
 (* Interval.Allen.Law.composition.increment_order *)
 Local Lemma increment_order
-  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> ((++ a) <= (++ b))%n0.
+  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
 Proof.
   intros a b h.
   leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
@@ -1176,7 +1177,7 @@ Qed.
 
 (* Interval.Allen.Law.composition.increment_strict *)
 Local Lemma increment_strict
-  : \forall (a : Nat0) (b : Nat0), (a < b)%n0 -> ((++ a) < (++ b))%n0.
+  : \forall (a : Nat0) (b : Nat0), (a < b)%n0 -> ((\increment a) < (\increment b))%n0.
 Proof.
   intros a b h.
   leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
@@ -1186,7 +1187,7 @@ Qed.
 
 (* Interval.Allen.Law.composition.increment_lift *)
 Local Lemma increment_lift
-  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (a < (++ b))%n0.
+  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (a < (\increment b))%n0.
 Proof.
   intros a b h.
   let proof s := Nat0.Law.incrementation.order.extensivity &b.
@@ -1297,20 +1298,20 @@ Proof.
   - intros n h.
     let proof h'
       : &n = 0%n0
-        \Disjunction List.Contains &n (\map (fun (m : Nat0) . (++ m)%n0) (composition.ranks &l'))
+        \Disjunction List.Contains &n (\map (fun (m : Nat0) . (\increment m)%n0) (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
     + ipso (&e \disj _).
     + let proof s
         := List.Law.mapping.membership.specification
-          (fun (m : Nat0) . (++ m)%n0) &n (composition.ranks &l').
+          (fun (m : Nat0) . (\increment m)%n0) &n (composition.ranks &l').
       modus aequans &s, &g |- w.
       match &w with | m  d end.
       match &d with | dm e end.
       leibniz &e in |- *.
       let proof facto
         := List.Law.mapping.preservation.membership
-          (fun (m : Nat0) . (++ m)%n0) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
+          (fun (m : Nat0) . (\increment m)%n0) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
       ipso (_ \disj facto).
 Qed.
 
@@ -1327,7 +1328,7 @@ Proof.
     match (&p <=> &x) with | Less | Equal | Greater end.
     + let proof facto
         := List.Law.mapping.preservation.membership
-          (fun (m : Nat0) . (++ m)%n0) _ (composition.ranks &ps') &IH.
+          (fun (m : Nat0) . (\increment m)%n0) _ (composition.ranks &ps') &IH.
       ipso (_ \disj facto).
     + ipso (ranks_widening &p &ps' _ &IH).
     + ipso (ranks_widening &p &ps' _ &IH).

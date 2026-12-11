@@ -13,6 +13,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -131,7 +132,7 @@ End exponent. (* F64.Format.Law.exponent *)
 Module precision. (* F64.Format.Law.precision *)
 
 (* F64.Format.Law.precision.specification *)
-Theorem specification : precision = (++ width.significand.trailing)%nat_fast.
+Theorem specification : precision = (\increment width.significand.trailing)%nat_fast.
 Proof.
   quod idem est.
 Qed.
@@ -141,7 +142,7 @@ End precision. (* F64.Format.Law.precision *)
 Module bias. (* F64.Format.Law.bias *)
 
 (* F64.Format.Law.bias.specification *)
-Theorem specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
+Theorem specification : (10 * (\increment bias) = 10 ^ width.exponent)%nat_fast.
 Proof.
   quod idem est.
 Qed.

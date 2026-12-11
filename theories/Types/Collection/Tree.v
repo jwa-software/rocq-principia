@@ -19,6 +19,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -72,7 +73,7 @@ Definition induction
 Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
-  | Node l _ r => ++ (size l + size r)
+  | Node l _ r => \increment (size l + size r)
   end.
 
 (* The height of a leaf is zero, so a tree of one element has height one. *)
@@ -81,7 +82,7 @@ Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
 Fixpoint height {A : \Universe} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
-  | Node l _ r => ++ (\max (height l) (height r))
+  | Node l _ r => \increment (\max (height l) (height r))
   end.
 
 Module convert. (* Tree.Binary.convert *)

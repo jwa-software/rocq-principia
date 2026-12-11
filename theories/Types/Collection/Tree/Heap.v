@@ -14,8 +14,9 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -77,9 +78,9 @@ Definition rank := fun {A : \Universe} (h : Heap A) .
 (* [\forall {A : \Universe}, Heap A -> A -> Heap A -> Heap A] *)
 Definition node := fun {A : \Universe} (l : Heap A) (a : A) (r : Heap A) .
   match ((rank l) <=> (rank r)) with
-  | Comparison.Less    => Tree.Heap.Node r a l (++ rank l)
-  | Comparison.Equal   => Tree.Heap.Node l a r (++ rank r)
-  | Comparison.Greater => Tree.Heap.Node l a r (++ rank r)
+  | Comparison.Less    => Tree.Heap.Node r a l (\increment rank l)
+  | Comparison.Equal   => Tree.Heap.Node l a r (\increment rank r)
+  | Comparison.Greater => Tree.Heap.Node l a r (\increment rank r)
   end.
 
 (* The element at the root, and [None] on a leaf. *)
@@ -132,7 +133,7 @@ Fixpoint All {A : \Universe} (P : A -> \Prop) (h : Heap A) : \Prop :=
 Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
   match h with
   | Leaf         => \Verum
-  | Node l _ r k => k = (++ rank r) \Conjunction rank r <= rank l \Conjunction Ranked l \Conjunction Ranked r
+  | Node l _ r k => k = (\increment rank r) \Conjunction rank r <= rank l \Conjunction Ranked l \Conjunction Ranked r
   end.
 
 Module test. (* Tree.Heap.test *)
@@ -259,8 +260,8 @@ Proof.
   intros A p l a r.
   simpl node in |- *.
   match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end;
-    try? [ipso (conversion.counting &p &l &a &r (++ rank &r))].
-  leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
+    try? [ipso (conversion.counting &p &l &a &r (\increment rank &r))].
+  leibniz (conversion.counting &p &r &a &l (\increment rank &l)) in |- *.
   leibniz
     (Nat0.Fast.Law.addition.commutativity
       (List.count &p (&a :: [])) (List.count &p (convert.into.list &l)))

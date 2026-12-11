@@ -29,6 +29,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -2179,7 +2180,7 @@ Local Lemma lengthened
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (v : V) (l : \List[K \Product V]),
       Map.Ordered.list.find k l = None
-      -> List.length (Map.Ordered.list.insert (k \product v) l) = (++ (List.length l))%nat0_fast.
+      -> List.length (Map.Ordered.list.insert (k \product v) l) = (\increment (List.length l))%nat0_fast.
 Proof.
   intros K E lt O V k v l.
   match &l with | | q l' by IH end per List.induction.
@@ -2225,7 +2226,7 @@ Local Lemma shortened
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
       (k : K) (w : V) (l : \List[K \Product V]),
       Map.Ordered.list.find k l = Some w
-      -> (++ (List.length (Map.Ordered.list.remove k l)))%nat0_fast = List.length l.
+      -> (\increment (List.length (Map.Ordered.list.remove k l)))%nat0_fast = List.length l.
 Proof.
   intros K E lt O V k w l.
   match &l with | | q l' by IH end per List.induction.
@@ -2386,7 +2387,7 @@ Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (insert (k \product v) m) = (\increment (size m))%nat0_fast.
 Proof.
   intros K E lt O V EV ltV OV k v m t.
   simpl test.member in &t.
@@ -2588,7 +2589,7 @@ Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (extend (k \product v) m) = (\increment (size m))%nat0_fast.
 Proof.
   intros K E lt O V EV ltV OV k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -2691,7 +2692,7 @@ Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (k : K) (m : T K V),
-      test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
+      test.member k m = true -> (\increment (size (remove k m)))%nat0_fast = size m.
 Proof.
   intros K E lt O V EV ltV OV k m t.
   simpl test.member in &t.

@@ -24,6 +24,7 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Not.
@@ -756,7 +757,7 @@ Local Lemma dropped
       (k : K) (w : V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = Some w
-      -> (++ (List.length (Map.list.remove k l)))%nat0_fast = List.length l.
+      -> (\increment (List.length (Map.list.remove k l)))%nat0_fast = List.length l.
 Proof.
   intros K R D V k w l.
   match &l with | | q l' by IH end per List.induction.
@@ -1056,7 +1057,7 @@ Module size. (* Map.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (insert (k \product v) m) = (\increment (size m))%nat0_fast.
 Proof.
   intros K R D V k v m t.
   simpl test.member in &t.
@@ -1243,7 +1244,7 @@ Module size. (* Map.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (extend (k \product v) m) = (\increment (size m))%nat0_fast.
 Proof.
   intros K R D V k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -1341,7 +1342,7 @@ Module size. (* Map.Law.removal.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
+      test.member k m = true -> (\increment (size (remove k m)))%nat0_fast = size m.
 Proof.
   intros K R D V k m t.
   simpl test.member in &t.

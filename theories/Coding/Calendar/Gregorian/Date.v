@@ -21,6 +21,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -1456,13 +1457,13 @@ Proof.
       ipso ((refl (days.before.year &y + days.in'.year &y)) \disj _).
     }
     ipso &facto.
-  - lemma shift : \forall (b : Nat.Fast), (y + (++ b))%nat_fast = ((y + b) + 1)%nat_fast.
+  - lemma shift : \forall (b : Nat.Fast), (y + (\increment b))%nat_fast = ((y + b) + 1)%nat_fast.
     {
       intro b.
-      lemma facto : Nat.Fast.convert.into.nat (y + (++ b))%nat_fast = Nat.Fast.convert.into.nat ((y + b) + 1)%nat_fast.
+      lemma facto : Nat.Fast.convert.into.nat (y + (\increment b))%nat_fast = Nat.Fast.convert.into.nat ((y + b) + 1)%nat_fast.
       {
         leibniz
-          (Nat.Fast.Law.conversion.addition &y (++ &b)%nat_fast),
+          (Nat.Fast.Law.conversion.addition &y (\increment &b)%nat_fast),
           (Nat.Fast.Law.conversion.incrementation &b),
           (Nat.Fast.Law.conversion.addition (&y + &b)%nat_fast 1),
           (Nat.Fast.Law.conversion.addition &y &b)
@@ -1501,7 +1502,7 @@ Proof.
     }
     lemma facto
       : days.before.year y + days.in'.year y
-        <= days.before.year (y + (++ Nat.Fast.convert.from.nat n'))%nat_fast.
+        <= days.before.year (y + (\increment Nat.Fast.convert.from.nat n'))%nat_fast.
     {
       leibniz (&shift (Nat.Fast.convert.from.nat &n')) in |- *.
       ipso &step.

@@ -30,6 +30,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -1121,7 +1122,7 @@ End read. (* Json.read *)
 (* Json.fuel *)
 (* [Nat.Fast -> \List[Utf8] -> Nat.Fast] *)
 Definition fuel := fun (base : Nat.Fast) (l : \List[Utf8]) .
-  List.fold.right (fun (_ : Utf8) (n : Nat.Fast) . (++ (++ n))%nat_fast) base l.
+  List.fold.right (fun (_ : Utf8) (n : Nat.Fast) . (\increment (\increment n))%nat_fast) base l.
 
 (* Reading without fuel. The three readers become one descent, on which of
  * them runs and on what: [(l \coproduct _)] reads a value of [l],
@@ -1153,7 +1154,7 @@ Definition measure := fun (k : Key) .
   | l \coproduct _                =>
       (Nat0.Fast.convert.into.nat0 (\cardinality l) + Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
   | _ \coproduct (l \coproduct _) =>
-      (++ (Nat0.Fast.convert.into.nat0 (\cardinality l)
+      (\increment (Nat0.Fast.convert.into.nat0 (\cardinality l)
           + Nat0.Fast.convert.into.nat0 (\cardinality l)))%n0
   | _ \coproduct (_ \coproduct l) =>
       (Nat0.Fast.convert.into.nat0 (\cardinality l) + Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
@@ -1861,7 +1862,7 @@ Module fuel. (* Json.Law.fuel *)
 (* Json.Law.fuel.unfolding *)
 Theorem unfolding
   : \forall (f : Nat.Fast) (c : Utf8) (l : \List[Utf8]),
-      fuel f (c :: l) = (++ (++ (fuel f l)))%nat_fast.
+      fuel f (c :: l) = (\increment (\increment (fuel f l)))%nat_fast.
 Proof.
   intros f c l.
   quod idem est.
@@ -1870,12 +1871,12 @@ Qed.
 (* Json.Law.fuel.successor *)
 Theorem successor
   : \forall (f : Nat.Fast) (l : \List[Utf8]),
-      fuel (++ f)%nat_fast l = (++ (fuel f l))%nat_fast.
+      fuel (\increment f)%nat_fast l = (\increment (fuel f l))%nat_fast.
 Proof.
   intros f l.
   match &l with | | c l' by IH end per List.induction.
   - quod idem est.
-  - leibniz (fuel.unfolding (++ &f)%nat_fast &c &l'), (fuel.unfolding &f &c &l'), &IH in |- *.
+  - leibniz (fuel.unfolding (\increment &f)%nat_fast &c &l'), (fuel.unfolding &f &c &l'), &IH in |- *.
     quod idem est.
 Qed.
 
@@ -1889,10 +1890,10 @@ Proof.
   - quod idem est.
   - lemma step
       : fuel &f ((&c :: &p') ++ &r)
-        = (++ (++ (fuel &f (&p' ++ &r))))%nat_fast.
+        = (\increment (\increment (fuel &f (&p' ++ &r))))%nat_fast.
     { quod idem est. }
     leibniz &step, &IH, (fuel.unfolding &f &c &p') in |- *.
-    leibniz (fuel.successor (++ (fuel &f &p'))%nat_fast &r) in |- *.
+    leibniz (fuel.successor (\increment (fuel &f &p'))%nat_fast &r) in |- *.
     leibniz (fuel.successor (fuel &f &p') &r) in |- *.
     quod idem est.
 Qed.
@@ -1901,7 +1902,7 @@ Qed.
 (* Json.Law.fuel.succession *)
 Theorem succession
   : \forall (f : Nat.Fast),
-      read.iterate (++ f)%nat_fast read.exhausted = read.step (read.iterate f read.exhausted).
+      read.iterate (\increment f)%nat_fast read.exhausted = read.step (read.iterate f read.exhausted).
 Proof.
   lemma commutation
     : \forall (b : Nat.Fast) (R : read.Readers),
@@ -1932,7 +1933,7 @@ Proof.
   }
   lemma general
     : \forall (f : Nat.Fast) (R : read.Readers),
-        read.iterate (++ f)%nat_fast R = read.step (read.iterate f R).
+        read.iterate (\increment f)%nat_fast R = read.step (read.iterate f R).
   {
     intro f.
     match &f with | | f' by IH | f' by IH end per Nat.Fast.induction.
@@ -1942,11 +1943,11 @@ Proof.
       quod idem est.
     - intro R.
       lemma facto
-        : read.iterate (++ &f')%nat_fast (read.iterate (++ &f')%nat_fast &R)
+        : read.iterate (\increment &f')%nat_fast (read.iterate (\increment &f')%nat_fast &R)
           = read.step (read.step (read.iterate &f' (read.iterate &f' &R))).
       {
-        euclid read.iterate (++ &f')%nat_fast (read.iterate (++ &f')%nat_fast &R)
-          = read.iterate (++ &f')%nat_fast (read.step (read.iterate &f' &R))   per &IH &R
+        euclid read.iterate (\increment &f')%nat_fast (read.iterate (\increment &f')%nat_fast &R)
+          = read.iterate (\increment &f')%nat_fast (read.step (read.iterate &f' &R))   per &IH &R
           = read.step (read.iterate &f' (read.step (read.iterate &f' &R)))
               per &IH (read.step (read.iterate &f' &R))
           = read.step (read.step (read.iterate &f' (read.iterate &f' &R)))
@@ -3607,7 +3608,7 @@ Module elements. (* Json.Law.reading.elements *)
 (* Json.Law.reading.elements.unfolding *)
 Lemma unfolding
   : \forall (n : Nat.Fast) (l : \List[Utf8]),
-      read.elements (++ n)%nat_fast l
+      read.elements (\increment n)%nat_fast l
       = match read.value n l with
         | Result.Error e           => Result.Error e
         | Result.Ok (v \product r) =>
@@ -3660,7 +3661,7 @@ Lemma inversion
         \forall (f : Nat.Fast) (l : \List[Utf8]) (X : \List[Utf8]),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Array (a :: vs))) ++ l
           = Utf8.OneByte 0x5b%byte I :: X ->
-          read.elements (++ (fuel f X))%nat_fast X
+          read.elements (\increment (fuel f X))%nat_fast X
           = Result.Ok ((a :: vs) \product l).
 Proof.
   intro vs.
@@ -3717,7 +3718,7 @@ Proof.
       ipso
         (congru ((\map) (Product.map.first (fun (vs : \List[Json]) . &a :: vs))),
           (&IH &all' &b &Pb
-            (++ (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a))))%nat_fast
+            (\increment (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a))))%nat_fast
             &l &X' &H0)).
 Qed.
 
@@ -3728,7 +3729,7 @@ Module members. (* Json.Law.reading.members *)
 (* Json.Law.reading.members.unfolding *)
 Lemma unfolding
   : \forall (n : Nat.Fast) (l : \List[Utf8]),
-      read.members (++ n)%nat_fast l
+      read.members (\increment n)%nat_fast l
       = match read.string (List.drop.while test.whitespace l) with
         | Result.Error e           => Result.Error e
         | Result.Ok (s \product r) =>
@@ -3778,7 +3779,7 @@ Qed.
 Lemma step
   : \forall (n : Utf8.String) (w : Json) (N : Nat.Fast) (R : \List[Utf8]),
       read.value N (Utf8.String.convert.into.list (generator.utf8.string w) ++ R) = Result.Ok (w \product R) ->
-      read.members (++ N)%nat_fast
+      read.members (\increment N)%nat_fast
         (Utf8.String.convert.into.list (quote n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string w) ++ R))
       = match List.drop.while test.whitespace R with
         | []        => Result.Error (Error.UnexpectedEnd \product [])
@@ -3844,7 +3845,7 @@ Lemma inversion
         \forall (f : Nat.Fast) (l : \List[Utf8]) (X : \List[Utf8]),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Object ((n \product w) :: ms))) ++ l
           = Utf8.OneByte 0x7b%byte I :: X ->
-          read.members (++ (fuel f X))%nat_fast X
+          read.members (\increment (fuel f X))%nat_fast X
           = Result.Ok (((n \product w) :: ms) \product l).
 Proof.
   intro ms.
@@ -3879,11 +3880,11 @@ Proof.
           (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l)),
         <- (fuel.successor (fuel &f (Utf8.String.convert.into.list (quote &n)))
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l)),
-        <- (fuel.successor (++ (fuel &f (Utf8.String.convert.into.list (quote &n))))%nat_fast
+        <- (fuel.successor (\increment (fuel &f (Utf8.String.convert.into.list (quote &n))))%nat_fast
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l))
         in |- *.
       ipso
-        (&Pw (++ (++ (fuel &f (Utf8.String.convert.into.list (quote &n)))))%nat_fast
+        (&Pw (\increment (\increment (fuel &f (Utf8.String.convert.into.list (quote &n)))))%nat_fast
           ("}"%utf8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
           (Identity.reflexivity _)).
     }
@@ -3927,11 +3928,11 @@ Proof.
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X'')),
           <- (fuel.successor (fuel &f (Utf8.String.convert.into.list (quote &n)))
               (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X'')),
-          <- (fuel.successor (++ (fuel &f (Utf8.String.convert.into.list (quote &n))))%nat_fast
+          <- (fuel.successor (\increment (fuel &f (Utf8.String.convert.into.list (quote &n))))%nat_fast
               (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X''))
           in |- *.
         ipso
-          (&Pw (++ (++ (fuel &f (Utf8.String.convert.into.list (quote &n)))))%nat_fast
+          (&Pw (\increment (\increment (fuel &f (Utf8.String.convert.into.list (quote &n)))))%nat_fast
             (","%utf8c :: &X'') (Identity.reflexivity _) (Identity.reflexivity _)
             (Identity.reflexivity _)).
       }
@@ -3939,9 +3940,9 @@ Proof.
         : fuel &f
             (Utf8.String.convert.into.list (quote &n)
               ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X''))
-          = (++
+          = (\increment
               (fuel
-                (++ (++ (++
+                (\increment (\increment (\increment
                   (fuel (fuel &f (Utf8.String.convert.into.list (quote &n)))
                     (Utf8.String.convert.into.list (generator.utf8.string &w))))))
                 &X''))%nat_fast.
@@ -3959,12 +3960,12 @@ Proof.
           in |- *.
         leibniz
           (fuel.successor
-            (++ (++
+            (\increment (\increment
               (fuel (fuel &f (Utf8.String.convert.into.list (quote &n)))
                 (Utf8.String.convert.into.list (generator.utf8.string &w)))))%nat_fast
             &X''),
           (fuel.successor
-            (++
+            (\increment
               (fuel (fuel &f (Utf8.String.convert.into.list (quote &n)))
                 (Utf8.String.convert.into.list (generator.utf8.string &w))))%nat_fast
             &X''),
@@ -3992,7 +3993,7 @@ Module value. (* Json.Law.reading.value *)
 (* Json.Law.reading.value.unfolding *)
 Lemma unfolding
   : \forall (n : Nat.Fast) (l : \List[Utf8]),
-      read.value (++ n)%nat_fast l
+      read.value (\increment n)%nat_fast l
       = match List.drop.while test.whitespace l with
         | []     => Result.Error (Error.UnexpectedEnd \product [])
         | c :: r =>
@@ -4292,7 +4293,7 @@ Module opening. (* Json.Law.reading.value.opening *)
 (* Json.Law.reading.value.opening.array *)
 Lemma array
   : \forall (v : Json) (Y : \List[Utf8]) (n : Nat.Fast),
-      read.value (++ n)%nat_fast
+      read.value (\increment n)%nat_fast
         (Utf8.OneByte 0x5b%byte I :: (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y))
       = \map (Product.map.first Json.Array)
           (read.elements n (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y)).
@@ -4357,7 +4358,7 @@ Qed.
 (* Json.Law.reading.value.opening.object *)
 Lemma object
   : \forall (n : Nat.Fast) (X : \List[Utf8]),
-      read.value (++ n)%nat_fast (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
+      read.value (\increment n)%nat_fast (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
       = \map (Product.map.first Json.Object) (read.members n (""""%utf8c :: X)).
 Proof.
   intros n X.
@@ -4514,7 +4515,7 @@ Proof.
         leibniz &eY in |- *.
         leibniz
           (reading.value.opening.array &a &Y
-            (++
+            (\increment
               (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a) ++ &Y)))%nat_fast)
           in |- *.
         leibniz <- &eY in |- *.
@@ -4546,7 +4547,7 @@ Proof.
           leibniz <- &ex in &H0 |- *.
           leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte I) (""""%utf8c :: &X1)) in |- *.
           leibniz
-            (reading.value.opening.object (++ (fuel &f (""""%utf8c :: &X1)))%nat_fast &X1)
+            (reading.value.opening.object (\increment (fuel &f (""""%utf8c :: &X1)))%nat_fast &X1)
             in |- *.
           leibniz
             (reading.members.inversion &ms' &all' &n &w &Pw &f &l (""""%utf8c :: &X1) &H0)
@@ -4566,11 +4567,11 @@ Lemma value
         (\forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
         \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                        read.elements (++ (fuel f s))%nat_fast s
-                        = read.elements (++ (fuel g s))%nat_fast s)
+                        read.elements (\increment (fuel f s))%nat_fast s
+                        = read.elements (\increment (fuel g s))%nat_fast s)
         \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                        read.members (++ (fuel f s))%nat_fast s
-                        = read.members (++ (fuel g s))%nat_fast s)) ->
+                        read.members (\increment (fuel f s))%nat_fast s
+                        = read.members (\increment (fuel g s))%nat_fast s)) ->
       \forall (f : Nat.Fast) (g : Nat.Fast),
         read.value (fuel f (c0 :: l0)) (c0 :: l0)
         = read.value (fuel g (c0 :: l0)) (c0 :: l0).
@@ -4578,8 +4579,8 @@ Proof.
   intros c0 l0 IH f g.
   leibniz (fuel.unfolding &f &c0 &l0), (fuel.unfolding &g &c0 &l0) in |- *.
   leibniz
-    (reading.value.unfolding (++ (fuel &f &l0))%nat_fast (&c0 :: &l0)),
-    (reading.value.unfolding (++ (fuel &g &l0))%nat_fast (&c0 :: &l0))
+    (reading.value.unfolding (\increment (fuel &f &l0))%nat_fast (&c0 :: &l0)),
+    (reading.value.unfolding (\increment (fuel &g &l0))%nat_fast (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r end.
@@ -4601,14 +4602,14 @@ Lemma elements
         (\forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
         \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                        read.elements (++ (fuel f s))%nat_fast s
-                        = read.elements (++ (fuel g s))%nat_fast s)
+                        read.elements (\increment (fuel f s))%nat_fast s
+                        = read.elements (\increment (fuel g s))%nat_fast s)
         \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                        read.members (++ (fuel f s))%nat_fast s
-                        = read.members (++ (fuel g s))%nat_fast s)) ->
+                        read.members (\increment (fuel f s))%nat_fast s
+                        = read.members (\increment (fuel g s))%nat_fast s)) ->
       \forall (f : Nat.Fast) (g : Nat.Fast),
-        read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
-        = read.elements (++ (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
+        read.elements (\increment (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
+        = read.elements (\increment (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH f g.
   leibniz
@@ -4634,7 +4635,7 @@ Proof.
       leibniz (fuel.concatenation &f &q0 &r'), (fuel.concatenation &g &q0 &r') in |- *.
       leibniz <- (fuel.successor (fuel &f &q0) &r') in |- *.
       leibniz <- (fuel.successor (fuel &g &q0) &r') in |- *.
-      leibniz (&E (++ (fuel &f &q0))%nat_fast (++ (fuel &g &q0))%nat_fast) in |- *.
+      leibniz (&E (\increment (fuel &f &q0))%nat_fast (\increment (fuel &g &q0))%nat_fast) in |- *.
       quod idem est.
   - quod idem est.
 Qed.
@@ -4646,14 +4647,14 @@ Lemma members
         (\forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
         \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                        read.elements (++ (fuel f s))%nat_fast s
-                        = read.elements (++ (fuel g s))%nat_fast s)
+                        read.elements (\increment (fuel f s))%nat_fast s
+                        = read.elements (\increment (fuel g s))%nat_fast s)
         \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                        read.members (++ (fuel f s))%nat_fast s
-                        = read.members (++ (fuel g s))%nat_fast s)) ->
+                        read.members (\increment (fuel f s))%nat_fast s
+                        = read.members (\increment (fuel g s))%nat_fast s)) ->
       \forall (f : Nat.Fast) (g : Nat.Fast),
-        read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
-        = read.members (++ (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
+        read.members (\increment (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
+        = read.members (\increment (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH f g.
   leibniz
@@ -4678,19 +4679,19 @@ Proof.
       leibniz (fuel.concatenation &f &q0 &r'), (fuel.concatenation &g &q0 &r') in |- *.
       leibniz <- (fuel.successor (fuel &f &q0) &r') in |- *.
       leibniz <- (fuel.successor (fuel &g &q0) &r') in |- *.
-      leibniz <- (fuel.successor (++ (fuel &f &q0))%nat_fast &r') in |- *.
-      leibniz <- (fuel.successor (++ (fuel &g &q0))%nat_fast &r') in |- *.
+      leibniz <- (fuel.successor (\increment (fuel &f &q0))%nat_fast &r') in |- *.
+      leibniz <- (fuel.successor (\increment (fuel &g &q0))%nat_fast &r') in |- *.
       leibniz
-        (&V (++ (++ (fuel &g &q0)))%nat_fast
-          (++ (++ (fuel &f &q0)))%nat_fast)
+        (&V (\increment (\increment (fuel &g &q0)))%nat_fast
+          (\increment (\increment (fuel &f &q0)))%nat_fast)
         in |- *.
       match
-        (read.value (fuel (++ (++ (fuel &f &q0)))%nat_fast &r')
+        (read.value (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &r')
           &r')
       with | q' | e end |- Ev.
       * match &q' with | v r2 end.
         match (reading.value.consumption
-                (fuel (++ (++ (fuel &f &q0)))%nat_fast &r'))
+                (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &r'))
         with | CV _ end.
         let proof cv := &CV &r' &v &r2 &Ev.
         let proof w2 := reading.whitespace.consumption &r2.
@@ -4709,29 +4710,29 @@ Proof.
           match &EM with | _ M end.
           leibniz &e1 in |- *.
           leibniz
-            (fuel.concatenation (++ (++ (fuel &f &q0)))%nat_fast &q1
+            (fuel.concatenation (\increment (\increment (fuel &f &q0)))%nat_fast &q1
                 (&d :: &r3)),
-            (fuel.concatenation (++ (++ (fuel &g &q0)))%nat_fast &q1
+            (fuel.concatenation (\increment (\increment (fuel &g &q0)))%nat_fast &q1
                 (&d :: &r3))
             in |- *.
           leibniz
-            (fuel.unfolding (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1)
+            (fuel.unfolding (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &q1)
                 &d &r3),
-            (fuel.unfolding (fuel (++ (++ (fuel &g &q0)))%nat_fast &q1)
+            (fuel.unfolding (fuel (\increment (\increment (fuel &g &q0)))%nat_fast &q1)
                 &d &r3)
             in |- *.
           leibniz
             <- (fuel.successor
-                  (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1) &r3),
+                  (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &q1) &r3),
             <- (fuel.successor
-                  (fuel (++ (++ (fuel &g &q0)))%nat_fast &q1) &r3)
+                  (fuel (\increment (\increment (fuel &g &q0)))%nat_fast &q1) &r3)
             in |- *.
           leibniz
             (&M
-              (++
-                (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1))%nat_fast
-              (++
-                (fuel (++ (++ (fuel &g &q0)))%nat_fast &q1))%nat_fast)
+              (\increment
+                (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &q1))%nat_fast
+              (\increment
+                (fuel (\increment (\increment (fuel &g &q0)))%nat_fast &q1))%nat_fast)
             in |- *.
           quod idem est.
       * quod idem est.
@@ -4746,11 +4747,11 @@ Lemma invariance
       (\forall (f : Nat.Fast) (g : Nat.Fast),
         read.value (fuel f s) s = read.value (fuel g s) s)
       \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                      read.elements (++ (fuel f s))%nat_fast s
-                      = read.elements (++ (fuel g s))%nat_fast s)
+                      read.elements (\increment (fuel f s))%nat_fast s
+                      = read.elements (\increment (fuel g s))%nat_fast s)
       \Conjunction (\forall (f : Nat.Fast) (g : Nat.Fast),
-                      read.members (++ (fuel f s))%nat_fast s
-                      = read.members (++ (fuel g s))%nat_fast s).
+                      read.members (\increment (fuel f s))%nat_fast s
+                      = read.members (\increment (fuel g s))%nat_fast s).
 Proof.
   intro l.
   match &l with | | c0 l0 by IH end per List.induction.
@@ -4828,10 +4829,10 @@ Lemma value
           \neg (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel \product r)))
         \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                        \neg (read.elements (++ (fuel f s))%nat_fast s
+                        \neg (read.elements (\increment (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))
         \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                        \neg (read.members (++ (fuel f s))%nat_fast s
+                        \neg (read.members (\increment (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))) ->
       \forall (f : Nat.Fast) (r : \List[Utf8]),
         \neg (read.value (fuel f (c0 :: l0)) (c0 :: l0)
@@ -4839,7 +4840,7 @@ Lemma value
 Proof.
   intros c0 l0 IH f r e.
   leibniz (fuel.unfolding &f &c0 &l0) in &e.
-  leibniz (reading.value.unfolding (++ (fuel &f &l0))%nat_fast (&c0 :: &l0)) in &e.
+  leibniz (reading.value.unfolding (\increment (fuel &f &l0))%nat_fast (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r0 end.
   - ex (refusal.reason &e) quodlibet.
@@ -4854,7 +4855,7 @@ Proof.
       * match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
         -- ex &e quodlibet.
         --
-          match (read.elements (++ (fuel (fuel &f &q0) &r0))%nat_fast &r0)
+          match (read.elements (\increment (fuel (fuel &f &q0) &r0))%nat_fast &r0)
           with | q | g end |- Ee.
           ++ ex &e quodlibet.
           ++
@@ -4868,7 +4869,7 @@ Proof.
           match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
           ++ ex &e quodlibet.
           ++
-            match (read.members (++ (fuel (fuel &f &q0) &r0))%nat_fast &r0)
+            match (read.members (\increment (fuel (fuel &f &q0) &r0))%nat_fast &r0)
             with | q | g end |- Em.
             ** ex &e quodlibet.
             **
@@ -4886,13 +4887,13 @@ Lemma elements
           \neg (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel \product r)))
         \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                        \neg (read.elements (++ (fuel f s))%nat_fast s
+                        \neg (read.elements (\increment (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))
         \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                        \neg (read.members (++ (fuel f s))%nat_fast s
+                        \neg (read.members (\increment (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))) ->
       \forall (f : Nat.Fast) (r : \List[Utf8]),
-        \neg (read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
+        \neg (read.elements (\increment (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
@@ -4915,14 +4916,14 @@ Proof.
         leibniz (fuel.concatenation &f &q0 &r') in &e.
         leibniz <- (fuel.successor (fuel &f &q0) &r') in &e.
         match
-          (read.elements (++ (fuel (++ (fuel &f &q0))%nat_fast &r'))%nat_fast
+          (read.elements (\increment (fuel (\increment (fuel &f &q0))%nat_fast &r'))%nat_fast
             &r')
         with | q' | g end |- Ee.
         -- ex &e quodlibet.
         --
           simpl in &e.
           leibniz (Result.Law.error.injectivity &e) in &Ee.
-          ipso (&E (++ (fuel &f &q0))%nat_fast &r &Ee).
+          ipso (&E (\increment (fuel &f &q0))%nat_fast &r &Ee).
       * match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
         -- ex &e quodlibet.
         -- ex (refusal.reason &e) quodlibet.
@@ -4938,13 +4939,13 @@ Lemma members
           \neg (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel \product r)))
         \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                        \neg (read.elements (++ (fuel f s))%nat_fast s
+                        \neg (read.elements (\increment (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))
         \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                        \neg (read.members (++ (fuel f s))%nat_fast s
+                        \neg (read.members (\increment (fuel f s))%nat_fast s
                           = Result.Error (Error.OutOfFuel \product r)))) ->
       \forall (f : Nat.Fast) (r : \List[Utf8]),
-        \neg (read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
+        \neg (read.members (\increment (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
@@ -4967,16 +4968,16 @@ Proof.
         leibniz (fuel.unfolding &f &c0 &l0), &e0 in &e.
         leibniz (fuel.concatenation &f &q0 &r') in &e.
         leibniz <- (fuel.successor (fuel &f &q0) &r') in &e.
-        leibniz <- (fuel.successor (++ (fuel &f &q0))%nat_fast &r') in &e.
+        leibniz <- (fuel.successor (\increment (fuel &f &q0))%nat_fast &r') in &e.
         match
-          (read.value (fuel (++ (++ (fuel &f &q0)))%nat_fast &r')
+          (read.value (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &r')
             &r')
         with | q' | g end |- Ev.
         --
           match &q' with | v r2 end.
           match
             (reading.value.consumption
-              (fuel (++ (++ (fuel &f &q0)))%nat_fast &r'))
+              (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &r'))
           with | CV _ end.
           let proof cv := &CV &r' &v &r2 &Ev.
           let proof w2 := reading.whitespace.consumption &r2.
@@ -4997,23 +4998,23 @@ Proof.
               match &EM with | _ M end.
               leibniz &e1 in &e.
               leibniz
-                (fuel.concatenation (++ (++ (fuel &f &q0)))%nat_fast &q1
+                (fuel.concatenation (\increment (\increment (fuel &f &q0)))%nat_fast &q1
                   (&d :: &r3))
                 in &e.
               leibniz
-                (fuel.unfolding (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1)
+                (fuel.unfolding (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &q1)
                   &d &r3)
                 in &e.
               leibniz
                 <- (fuel.successor
-                    (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1) &r3)
+                    (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &q1) &r3)
                 in &e.
               match
                 (read.members
-                  (++
+                  (\increment
                     (fuel
-                      (++
-                        (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1))%nat_fast
+                      (\increment
+                        (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &q1))%nat_fast
                       &r3))%nat_fast
                   &r3)
               with | q'' | g end |- Em.
@@ -5022,8 +5023,8 @@ Proof.
                 leibniz (Result.Law.error.injectivity &e) in &Em.
                 ipso
                   (&M
-                    (++
-                      (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1))%nat_fast
+                    (\increment
+                      (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &q1))%nat_fast
                     &r &Em).
             **
               match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
@@ -5031,7 +5032,7 @@ Proof.
               --- ex (refusal.reason &e) quodlibet.
         --
           leibniz (Result.Law.error.injectivity &e) in &Ev.
-          ipso (&V (++ (++ (fuel &f &q0)))%nat_fast &r &Ev).
+          ipso (&V (\increment (\increment (fuel &f &q0)))%nat_fast &r &Ev).
       * ex (refusal.reason &e) quodlibet.
   - leibniz (Result.Law.error.injectivity &e) in &Es.
     ipso (reading.string.inexhaustibility (List.drop.while test.whitespace (&c0 :: &l0)) &r &Es).
@@ -5046,10 +5047,10 @@ Lemma inexhaustibility
         \neg (read.value (fuel f s) s
           = Result.Error (Error.OutOfFuel \product r)))
       \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                      \neg (read.elements (++ (fuel f s))%nat_fast s
+                      \neg (read.elements (\increment (fuel f s))%nat_fast s
                         = Result.Error (Error.OutOfFuel \product r)))
       \Conjunction (\forall (f : Nat.Fast) (r : \List[Utf8]),
-                      \neg (read.members (++ (fuel f s))%nat_fast s
+                      \neg (read.members (\increment (fuel f s))%nat_fast s
                         = Result.Error (Error.OutOfFuel \product r))).
 Proof.
   intro l.
@@ -5685,11 +5686,11 @@ Lemma value
         \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
-                        = read.elements (++ (fuel f s))%nat_fast s)
+                        = read.elements (\increment (fuel f s))%nat_fast s)
         \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
-                        = read.members (++ (fuel f s))%nat_fast s)) ->
+                        = read.members (\increment (fuel f s))%nat_fast s)) ->
       \forall (a : Accessible (Induced (<)%n0 measure) ((c0 :: l0) \coproduct _)) (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step ((c0 :: l0) \coproduct _) a)
         = read.value (fuel f (c0 :: l0)) (c0 :: l0).
@@ -5697,7 +5698,7 @@ Proof.
   intros c0 l0 IH a f.
   leibniz (Accessible.Law.recursion.unfolding descend.step ((&c0 :: &l0) \coproduct _) &a) in |- *.
   leibniz (fuel.unfolding &f &c0 &l0) in |- *.
-  leibniz (reading.value.unfolding (++ (fuel &f &l0))%nat_fast (&c0 :: &l0)) in |- *.
+  leibniz (reading.value.unfolding (\increment (fuel &f &l0))%nat_fast (&c0 :: &l0)) in |- *.
   simpl descend.step at 1 in |- *.
   simpl descend.step.value in |- *.
   let w := reading.whitespace.consumption (&c0 :: &l0) in |- *.
@@ -5765,15 +5766,15 @@ Lemma elements
         \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
-                        = read.elements (++ (fuel f s))%nat_fast s)
+                        = read.elements (\increment (fuel f s))%nat_fast s)
         \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
-                        = read.members (++ (fuel f s))%nat_fast s)) ->
+                        = read.members (\increment (fuel f s))%nat_fast s)) ->
       \forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct ((c0 :: l0) \coproduct _)))
         (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step (_ \coproduct ((c0 :: l0) \coproduct _)) a)
-        = read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0).
+        = read.elements (\increment (fuel f (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH a f.
   let proof V := descent.agreement.value &c0 &l0 &IH.
@@ -5817,7 +5818,7 @@ Proof.
         match &EM with | E _ end.
         lemma supply
           : fuel &f (&c0 :: &l0)
-            = (++ (fuel (++ (fuel &f &q0))%nat_fast &r'))%nat_fast.
+            = (\increment (fuel (\increment (fuel &f &q0))%nat_fast &r'))%nat_fast.
         {
           leibniz (fuel.unfolding &f &c0 &l0), &e0 in |- *.
           leibniz (fuel.concatenation &f &q0 &r') in |- *.
@@ -5831,7 +5832,7 @@ Proof.
             (Accessible.descend &a
               (measure.elements.elements (&c0 :: &l0) &c &r'
                 (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w)))
-            (++ (fuel &f &q0))%nat_fast)
+            (\increment (fuel &f &q0))%nat_fast)
           in |- *.
         quod idem est.
       * match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
@@ -5853,17 +5854,17 @@ Lemma members
         \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
-                        = read.elements (++ (fuel f s))%nat_fast s)
+                        = read.elements (\increment (fuel f s))%nat_fast s)
         \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                         (f : Nat.Fast),
                         Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
-                        = read.members (++ (fuel f s))%nat_fast s)) ->
+                        = read.members (\increment (fuel f s))%nat_fast s)) ->
       \forall
         (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct (c0 :: l0))))
         (f : Nat.Fast),
         Sigma.witness
           (Accessible.recursion descend.step (_ \coproduct (_ \coproduct (c0 :: l0))) a)
-        = read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0).
+        = read.members (\increment (fuel f (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH a f.
   leibniz
@@ -5898,18 +5899,18 @@ Proof.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
         lemma supply
           : fuel &f (&c0 :: &l0)
-            = fuel (++ (++ (fuel &f &q0)))%nat_fast &r'.
+            = fuel (\increment (\increment (fuel &f &q0)))%nat_fast &r'.
         {
           leibniz (fuel.unfolding &f &c0 &l0), &e0 in |- *.
           leibniz (fuel.concatenation &f &q0 &r') in |- *.
           leibniz <- (fuel.successor (fuel &f &q0) &r') in |- *.
-          leibniz <- (fuel.successor (++ (fuel &f &q0))%nat_fast &r') in |- *.
+          leibniz <- (fuel.successor (\increment (fuel &f &q0))%nat_fast &r') in |- *.
           quod idem est.
         }
         leibniz &supply in |- *.
         leibniz
           <- (&V (Accessible.descend &a (measure.members.value (&c0 :: &l0) &c &r' &hc))
-              (++ (++ (fuel &f &q0)))%nat_fast)
+              (\increment (\increment (fuel &f &q0)))%nat_fast)
           in |- *.
         match
           (Accessible.recursion descend.step (&r' \coproduct _)
@@ -5958,25 +5959,25 @@ Proof.
                     (&e &v &r'' (Identity.reflexivity _)) &w2.
               match &hp with | introduction p3 e3 end.
               lemma supply'
-                : fuel (++ (++ (fuel &f &q0)))%nat_fast &r'
-                  = (++
+                : fuel (\increment (\increment (fuel &f &q0)))%nat_fast &r'
+                  = (\increment
                       (fuel
-                        (++
-                          (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3))%nat_fast
+                        (\increment
+                          (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &p3))%nat_fast
                         &r'''))%nat_fast.
               {
                 leibniz &e3 in |- *.
                 leibniz
-                  (fuel.concatenation (++ (++ (fuel &f &q0)))%nat_fast &p3
+                  (fuel.concatenation (\increment (\increment (fuel &f &q0)))%nat_fast &p3
                     (&d :: &r'''))
                   in |- *.
                 leibniz
                   (fuel.unfolding
-                    (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3) &d &r''')
+                    (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &p3) &d &r''')
                   in |- *.
                 leibniz
                   <- (fuel.successor
-                      (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3) &r''')
+                      (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &p3) &r''')
                   in |- *.
                 quod idem est.
               }
@@ -5984,8 +5985,8 @@ Proof.
               leibniz &supply' in |- *.
               leibniz
                 (&M (Accessible.descend &a (measure.members.members (&c0 :: &l0) &d &r''' &hd))
-                  (++
-                    (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3))%nat_fast)
+                  (\increment
+                    (fuel (\increment (\increment (fuel &f &q0)))%nat_fast &p3))%nat_fast)
                 in |- *.
               quod idem est.
             **
@@ -6013,11 +6014,11 @@ Lemma agreement
       \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (s \coproduct _)))
                       (f : Nat.Fast),
                       Sigma.witness (Accessible.recursion descend.step (_ \coproduct (s \coproduct _)) a)
-                      = read.elements (++ (fuel f s))%nat_fast s)
+                      = read.elements (\increment (fuel f s))%nat_fast s)
       \Conjunction (\forall (a : Accessible (Induced (<)%n0 measure) (_ \coproduct (_ \coproduct s)))
                       (f : Nat.Fast),
                       Sigma.witness (Accessible.recursion descend.step (_ \coproduct (_ \coproduct s)) a)
-                      = read.members (++ (fuel f s))%nat_fast s).
+                      = read.members (\increment (fuel f s))%nat_fast s).
 Proof.
   intro l.
   match &l with | | c0 l0 by IH end per List.induction.

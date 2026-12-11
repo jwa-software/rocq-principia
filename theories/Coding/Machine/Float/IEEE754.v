@@ -21,6 +21,7 @@ From Principia Require Import Types.Number.Rational.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -165,7 +166,7 @@ End exponent. (* IEEE754.Format.Law.exponent *)
 Module precision. (* IEEE754.Format.Law.precision *)
 
 (* IEEE754.Format.Law.precision.specification *)
-Parameter specification : precision = (++ width.significand.trailing)%nat_fast.
+Parameter specification : precision = (\increment width.significand.trailing)%nat_fast.
 
 End precision. (* IEEE754.Format.Law.precision *)
 
@@ -173,7 +174,7 @@ Module bias. (* IEEE754.Format.Law.bias *)
 
 (* Twice one more than the bias is [2^w]. *)
 (* IEEE754.Format.Law.bias.specification *)
-Parameter specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
+Parameter specification : (10 * (\increment bias) = 10 ^ width.exponent)%nat_fast.
 
 End bias. (* IEEE754.Format.Law.bias *)
 
@@ -235,7 +236,7 @@ Definition value := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed
 (* Laws of [Nat] stated for [Nat.Fast], which the proofs below share. *)
 (* IEEE754.nat_fast_incrementation_specification *)
 Local Lemma nat_fast_incrementation_specification
-  : \forall (b : Nat.Fast), ((++ b) = b + Nat.Fast.Unity)%nat_fast.
+  : \forall (b : Nat.Fast), ((\increment b) = b + Nat.Fast.Unity)%nat_fast.
 Proof.
   intro b.
   mutatis mutandis in |- *.
@@ -254,7 +255,7 @@ Qed.
 (* IEEE754.nat_fast_exponentiation_doubling *)
 Local Lemma nat_fast_exponentiation_doubling
   : \forall (l : Nat.Fast),
-      ((Nat.Fast.Unity :: 0) ^ (++ l) = ((Nat.Fast.Unity :: 0) ^ l) :: 0)%nat_fast.
+      ((Nat.Fast.Unity :: 0) ^ (\increment l) = ((Nat.Fast.Unity :: 0) ^ l) :: 0)%nat_fast.
 Proof.
   intro l.
   mutatis mutandis in |- *.
@@ -293,7 +294,7 @@ Qed.
 
 (* IEEE754.incrementation_specification *)
 Local Lemma incrementation_specification
-  : \forall (n : Nat0.Fast), ((++ n) = n + (Nat0.Fast.Positive Nat.Fast.Unity))%nat0_fast.
+  : \forall (n : Nat0.Fast), ((\increment n) = n + (Nat0.Fast.Positive Nat.Fast.Unity))%nat0_fast.
 Proof.
   intro n.
   mutatis mutandis in |- *.
@@ -305,7 +306,7 @@ Proof.
 Qed.
 
 (* IEEE754.incrementation_order_positivity *)
-Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), (0 < (++ n))%nat0_fast.
+Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), (0 < (\increment n))%nat0_fast.
 Proof.
   intro n.
   mutatis mutandis in |- *.
@@ -2556,8 +2557,8 @@ Local Lemma specification
       (q : Nat0.Fast) (r : Nat0.Fast) (r' : Nat.Fast) (m : Nat0.Fast) (w : Nat0.Fast),
       (r + Nat0.Fast.Positive r' = Nat0.Fast.Positive y)%nat0_fast
       -> ((m = q \Conjunction (r <= Nat0.Fast.Positive r')%nat0_fast)
-        \Disjunction (m = (++ q)%nat0_fast \Conjunction (Nat0.Fast.Positive r' <= r)%nat0_fast))
-      -> ((w <= Nat0.Fast.Positive t * q)%nat0_fast \Disjunction (Nat0.Fast.Positive t * (++ q) <= w)%nat0_fast)
+        \Disjunction (m = (\increment q)%nat0_fast \Conjunction (Nat0.Fast.Positive r' <= r)%nat0_fast))
+      -> ((w <= Nat0.Fast.Positive t * q)%nat0_fast \Disjunction (Nat0.Fast.Positive t * (\increment q) <= w)%nat0_fast)
       -> (Rational.abs
             (value s (Nat0.Fast.Positive t * (q * Nat0.Fast.Positive y + r))%nat0_fast y g
               - value s (Nat0.Fast.Positive t * m * Nat0.Fast.Positive y)%nat0_fast y g)%q
@@ -2574,7 +2575,7 @@ Local Lemma specification
                         \Disjunction (w = 0%nat0_fast \Conjunction m = 0%nat0_fast)
                         \Disjunction (r = Nat0.Fast.Positive r'
                                       \Conjunction (w = (Nat0.Fast.Positive t * q)%nat0_fast
-                                                    \Disjunction w = (Nat0.Fast.Positive t * (++ q))%nat0_fast))).
+                                                    \Disjunction w = (Nat0.Fast.Positive t * (\increment q))%nat0_fast))).
 Proof.
   intros s sz y g t q r r' m w split choice gap.
   let X := (Nat0.Fast.Positive &t * (&q * Nat0.Fast.Positive &y + &r))%nat0_fast in |- *.
@@ -2601,7 +2602,7 @@ Proof.
         (Nat0.Fast.Positive &t * &q * Nat0.Fast.Positive &y)%nat0_fast _).
   }
   lemma high
-    : (Nat0.Fast.Positive &t * (++ &q) * Nat0.Fast.Positive &y
+    : (Nat0.Fast.Positive &t * (\increment &q) * Nat0.Fast.Positive &y
       = &X + Nat0.Fast.Positive &t * Nat0.Fast.Positive &r')%nat0_fast.
   {
     match
@@ -2617,7 +2618,7 @@ Proof.
     simpl &X in |- *.
     leibniz
       (Nat0.Fast.Law.multiplication.associativity
-        (Nat0.Fast.Positive &t) (++ &q)%nat0_fast (Nat0.Fast.Positive &y)),
+        (Nat0.Fast.Positive &t) (\increment &q)%nat0_fast (Nat0.Fast.Positive &y)),
       (incrementation_specification &q), &right, &one, <- &left,
       (Nat0.Fast.Law.addition.associativity
         (&q * Nat0.Fast.Positive &y)%nat0_fast &r (Nat0.Fast.Positive &r')),
@@ -2700,7 +2701,7 @@ Proof.
             leibniz &jz, &wz, <- &mq in &hj.
             ipso (((refl _) \conj &hj) \disj _).
       * let proof hj := subtraction_saturating_specification _ _ &hw.
-        let j := (Nat0.Fast.sub.saturating &w (Nat0.Fast.Positive &t * (++ &q)))%nat0_fast in &hj.
+        let j := (Nat0.Fast.sub.saturating &w (Nat0.Fast.Positive &t * (\increment &q)))%nat0_fast in &hj.
         let proof j := &j.
         lemma ex3
           : (&w * Nat0.Fast.Positive &y
@@ -2709,7 +2710,7 @@ Proof.
         {
           match
             (Nat0.Fast.Law.multiplication.distributivity.over.addition
-              (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &t * (++ &q))%nat0_fast &j)
+              (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &t * (\increment &q))%nat0_fast &j)
             with | _ right end.
           leibniz
             <- &hj, &right, &high,
@@ -2748,7 +2749,7 @@ Proof.
                     (&j * Nat0.Fast.Positive &y)%nat0_fast)
                   in &c.
                 let proof jz := &unit _ _ (&zero _ _ &c).
-                match (Nat0.Fast.Law.addition.identity (Nat0.Fast.Positive &t * (++ &q))%nat0_fast)
+                match (Nat0.Fast.Law.addition.identity (Nat0.Fast.Positive &t * (\increment &q))%nat0_fast)
                   with | _ wz end.
                 leibniz &jz, &wz in &hj.
                 ipso (_ \disj (_ \disj (&tie \conj (_ \disj (symm &hj))))).
@@ -2847,7 +2848,7 @@ Proof.
                 leibniz <- &c in &l'.
                 ex (order_strict_irreflexivity _ &l') quodlibet.
       * let proof hj := subtraction_saturating_specification _ _ &hw.
-        let j := (Nat0.Fast.sub.saturating &w (Nat0.Fast.Positive &t * (++ &q)))%nat0_fast in &hj.
+        let j := (Nat0.Fast.sub.saturating &w (Nat0.Fast.Positive &t * (\increment &q)))%nat0_fast in &hj.
         let proof j := &j.
         lemma ex3
           : (&w * Nat0.Fast.Positive &y
@@ -2856,7 +2857,7 @@ Proof.
         {
           match
             (Nat0.Fast.Law.multiplication.distributivity.over.addition
-              (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &t * (++ &q))%nat0_fast &j)
+              (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &t * (\increment &q))%nat0_fast &j)
             with | _ right end.
           leibniz
             <- &hj, &right, &high,
@@ -2890,7 +2891,7 @@ Proof.
                 (&j * Nat0.Fast.Positive &y)%nat0_fast)
               in &c.
             let proof jz := &unit _ _ (&zero _ _ &c).
-            match (Nat0.Fast.Law.addition.identity (Nat0.Fast.Positive &t * (++ &q))%nat0_fast)
+            match (Nat0.Fast.Law.addition.identity (Nat0.Fast.Positive &t * (\increment &q))%nat0_fast)
               with | _ wz end.
             leibniz &jz, &wz, <- &mq in &hj.
             ipso (((refl _) \conj (symm &hj)) \disj _).
@@ -3638,10 +3639,10 @@ Local Definition division := fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Na
   | Comparison.Less    => (x /. y)%nat0_fast
   | Comparison.Equal   =>
       match up (x /. y)%nat0_fast with
-      | true  => (++ (x /. y))%nat0_fast
+      | true  => (\increment (x /. y))%nat0_fast
       | false => (x /. y)%nat0_fast
       end
-  | Comparison.Greater => (++ (x /. y))%nat0_fast
+  | Comparison.Greater => (\increment (x /. y))%nat0_fast
   end.
 
 (* [a / d * 2^t] rounded to the nearest integer, the power of two in the
@@ -3918,11 +3919,11 @@ Local Lemma doubling
 Proof.
   leibniz F.Law.precision.specification in |- *.
   (* Stated for every [t], so that no step computes with the width itself. *)
-  lemma general : \forall (t : Nat.Fast), (10 ^ (++ t) = (10 ^ t) :: 0)%nat_fast.
+  lemma general : \forall (t : Nat.Fast), (10 ^ (\increment t) = (10 ^ t) :: 0)%nat_fast.
   {
     intro t.
     lemma facto
-      : Nat.Fast.convert.into.nat (10 ^ (++ t))%nat_fast
+      : Nat.Fast.convert.into.nat (10 ^ (\increment t))%nat_fast
         = Nat.Fast.convert.into.nat ((10 ^ t) :: 0)%nat_fast.
     {
       lemma appended
@@ -3934,7 +3935,7 @@ Proof.
       }
       leibniz
         &appended,
-        (Nat.Fast.Law.conversion.exponentiation 10%nat_fast (++ &t)%nat_fast),
+        (Nat.Fast.Law.conversion.exponentiation 10%nat_fast (\increment &t)%nat_fast),
         (Nat.Fast.Law.conversion.exponentiation 10%nat_fast &t),
         (Nat.Fast.Law.conversion.incrementation &t)
         in |- *.
@@ -4574,11 +4575,11 @@ Proof.
             (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) (Nat0.Fast.Positive &q)),
           &widened.
       let proof next
-        : (Nat0.Fast.Positive (10 * (++ F.bias))%nat_fast <= Nat0.Fast.Positive &q)%nat0_fast
+        : (Nat0.Fast.Positive (10 * (\increment F.bias))%nat_fast <= Nat0.Fast.Positive &q)%nat0_fast
         := order_succession _ _ &above.
       leibniz <- F.Law.bias.specification in &h.
       ex (order_strict_irreflexivity
-            (Nat0.Fast.Positive (10 * (++ F.bias))%nat_fast)
+            (Nat0.Fast.Positive (10 * (\increment F.bias))%nat_fast)
             (Closure.Reflexive.Law.left.absorption &next &h))
         quodlibet.
 Qed.
@@ -5993,7 +5994,7 @@ Qed.
 Local Lemma saturation
   : \forall (up : Nat0.Fast -> Bool),
       (\forall (q : Nat0.Fast),
-        (++ q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast -> up q = true)
+        (\increment q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast -> up q = true)
       -> \forall (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
             (value 0%bit
               (Nat0.Fast.sub.saturating
@@ -6168,7 +6169,7 @@ Proof.
         in &qlow.
       let proof qlt := multiplication_left_order_strict_cancellation _ _ _ &qlow.
       lemma stepped
-        : ((++ &q) * Nat0.Fast.Positive &y
+        : ((\increment &q) * Nat0.Fast.Positive &y
           = &q * Nat0.Fast.Positive &y + Nat0.Fast.Positive &y)%nat0_fast.
       {
         match (Nat0.Fast.Law.multiplication.distributivity.over.addition
@@ -6188,7 +6189,7 @@ Proof.
           (Nat0.Fast.Positive 10%nat_fast) _ _ (positive_order_positivity 10%nat_fast) &shy.
       leibniz
         <- (Nat0.Fast.Law.multiplication.associativity
-          (Nat0.Fast.Positive 10%nat_fast) (++ &q)%nat0_fast (Nat0.Fast.Positive &y))
+          (Nat0.Fast.Positive 10%nat_fast) (\increment &q)%nat0_fast (Nat0.Fast.Positive &y))
         in &doubled.
       let proof hB' := &hB.
       leibniz
@@ -6199,7 +6200,7 @@ Proof.
       leibniz
         (Nat0.Fast.Law.multiplication.commutativity &T (Nat0.Fast.Positive &y)),
         (Nat0.Fast.Law.multiplication.commutativity
-          (Nat0.Fast.Positive 10%nat_fast * (++ &q))%nat0_fast (Nat0.Fast.Positive &y))
+          (Nat0.Fast.Positive 10%nat_fast * (\increment &q))%nat0_fast (Nat0.Fast.Positive &y))
         in &tq.
       let proof tlt := multiplication_left_order_strict_cancellation _ _ _ &tq.
       let proof tsucc := order_succession _ _ &tlt.
@@ -6293,11 +6294,11 @@ Proof.
         --  ipso (rounding.infinity &s &q &k &qpos &top (_ \disj &after)).
         --  match (&up &q) with | | end.
             ++  ipso
-                  (rounding.infinity &s (++ &q)%nat0_fast &k (incrementation_order_positivity &q) &top
+                  (rounding.infinity &s (\increment &q)%nat0_fast &k (incrementation_order_positivity &q) &top
                     (_ \disj &after)).
             ++  ipso (rounding.infinity &s &q &k &qpos &top (_ \disj &after)).
         --  ipso
-              (rounding.infinity &s (++ &q)%nat0_fast &k (incrementation_order_positivity &q) &top
+              (rounding.infinity &s (\increment &q)%nat0_fast &k (incrementation_order_positivity &q) &top
                 (_ \disj &after)).
 Qed.
 
@@ -6307,7 +6308,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.oddness *)
 Local Lemma oddness
   : \forall (q : Nat0.Fast),
-      (++ q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
+      (\increment q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
       -> (fun (q : Nat0.Fast) .
             match q with
             | Nat0.Fast.Zero                             => false
@@ -6720,7 +6721,7 @@ Local Lemma choice
       -> (round.division up x y = (x /. y)%nat0_fast
           \Conjunction ((x %. y) <= Nat0.Fast.Positive r')%nat0_fast
           \Conjunction ((x %. y)%nat0_fast = Nat0.Fast.Positive r' -> up (x /. y)%nat0_fast = false))
-        \Disjunction (round.division up x y = (++ (x /. y))%nat0_fast
+        \Disjunction (round.division up x y = (\increment (x /. y))%nat0_fast
                       \Conjunction (Nat0.Fast.Positive r' <= (x %. y))%nat0_fast
                       \Conjunction ((x %. y)%nat0_fast = Nat0.Fast.Positive r' -> up (x /. y)%nat0_fast = true)).
 Proof.
@@ -6916,7 +6917,7 @@ Local Lemma proximity
                                                         d)%nat_fast)%nat0_fast
                                                     = false)
                                       \Disjunction (round.quotient up a d (e - round.quantum a d e)%b
-                                                    = (++ (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
+                                                    = (\increment (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
                                                       /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
                                                         d)%nat_fast))%nat0_fast
                                                     \Conjunction up
@@ -6932,7 +6933,7 @@ Local Lemma proximity
                                                         Nat.Fast.Unity (round.quantum a d e)
                                                     \Disjunction Rational.abs w
                                                                   = value 0%bit
-                                                                      (++ (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b *
+                                                                      (\increment (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b *
                                                                         a)%nat_fast
                                                                         /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
                                                                           d)%nat_fast))%nat0_fast
@@ -6986,7 +6987,7 @@ Proof.
   let &R in &ch.
   lemma choice'
     : (&m = &Q \Conjunction (&R <= Nat0.Fast.Positive &r')%nat0_fast)
-      \Disjunction (&m = (++ &Q)%nat0_fast \Conjunction (Nat0.Fast.Positive &r' <= &R)%nat0_fast).
+      \Disjunction (&m = (\increment &Q)%nat0_fast \Conjunction (Nat0.Fast.Positive &r' <= &R)%nat0_fast).
   {
     match &ch with | lo | hi end.
     - match &lo with | l1 l2 end.
@@ -7004,11 +7005,11 @@ Proof.
                       = value &s (Nat0.Fast.Positive &t * &m * Nat0.Fast.Positive &y)%nat0_fast &y &g
         \Conjunction value &sz &mz Nat.Fast.Unity &ez = value &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g
         \Conjunction ((&v <= Nat0.Fast.Positive &t * &Q)%nat0_fast
-                      \Disjunction (Nat0.Fast.Positive &t * (++ &Q) <= &v)%nat0_fast)
+                      \Disjunction (Nat0.Fast.Positive &t * (\increment &Q) <= &v)%nat0_fast)
         \Conjunction value 0%bit &Q Nat.Fast.Unity &k
                       = value 0%bit (Nat0.Fast.Positive &t * &Q)%nat0_fast Nat.Fast.Unity &g
-        \Conjunction value 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity &k
-                      = value 0%bit (Nat0.Fast.Positive &t * (++ &Q))%nat0_fast Nat.Fast.Unity &g.
+        \Conjunction value 0%bit (\increment &Q)%nat0_fast Nat.Fast.Unity &k
+                      = value 0%bit (Nat0.Fast.Positive &t * (\increment &Q))%nat0_fast Nat.Fast.Unity &g.
   {
     match (Ordered.trichotomy &ez &k)
       : Disjunction with | introduction_left before | introduction_right rest end.
@@ -7087,7 +7088,7 @@ Proof.
                       (Closure.Reflexive.Law.right.absorption &narrow &chain)) \disj _).
                   **  divide et impera.
                       --- ipso (&move 0%bit &Q Nat.Fast.Unity).
-                      --- ipso (&move 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity).
+                      --- ipso (&move 0%bit (\increment &Q)%nat0_fast Nat.Fast.Unity).
     - lemma kle : (&k <= &ez)%b.
       {
         match &rest with | same | after end.
@@ -7101,7 +7102,7 @@ Proof.
         with | one_q _ end.
       match (Nat0.Fast.Law.multiplication.identity &m) with | one_m _ end.
       match (Nat0.Fast.Law.multiplication.identity &Q) with | one_low _ end.
-      match (Nat0.Fast.Law.multiplication.identity (++ &Q)%nat0_fast) with | one_high _ end.
+      match (Nat0.Fast.Law.multiplication.identity (\increment &Q)%nat0_fast) with | one_high _ end.
       divide et impera.
       + leibniz &one_q, &whole in |- *.
         quod idem est.
@@ -7169,7 +7170,7 @@ Proof.
           ipso (symm (distance.expansion 0%bit &v Nat.Fast.Unity &g &y)).
         }
         lemma decided
-          : (&m = &Q \Conjunction &up &Q = false) \Disjunction (&m = (++ &Q)%nat0_fast \Conjunction &up &Q = true).
+          : (&m = &Q \Conjunction &up &Q = false) \Disjunction (&m = (\increment &Q)%nat0_fast \Conjunction &up &Q = true).
         {
           match &ch with | lo | hi end.
           - match &lo with | l1 l2 end.
@@ -7183,7 +7184,7 @@ Proof.
           : Rational.abs (value &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
               = value 0%bit &Q Nat.Fast.Unity &k
             \Disjunction Rational.abs (value &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
-                          = value 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity &k.
+                          = value 0%bit (\increment &Q)%nat0_fast Nat.Fast.Unity &k.
         {
           leibniz &av in |- *.
           match &vq with | lq | hq end.
@@ -7277,7 +7278,7 @@ Proof.
           (rounding.saturation
             (fun (_ : Nat0.Fast) . true)
             (fun (q : Nat0.Fast)
-                (_ : (++ q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) .
+                (_ : (\increment q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) .
               refl true)
             &s &a &d &e &t)).
 Qed.
@@ -7461,7 +7462,7 @@ Local Lemma balance
                         | Nat0.Fast.Positive (Nat.Fast.AppendOne _)  => true
                         end) q
                       = false)
-      \Disjunction (m = (++ q)%nat0_fast
+      \Disjunction (m = (\increment q)%nat0_fast
                     \Conjunction (fun (q : Nat0.Fast) .
                                     match q with
                                     | Nat0.Fast.Zero                             => false
@@ -7512,7 +7513,7 @@ Proof.
           := &f.
         ex &f quodlibet.
       * match &hi with | mq _ end.
-        exists (Nat0.Fast.Positive (++ &u)%nat_fast).
+        exists (Nat0.Fast.Positive (\increment &u)%nat_fast).
         leibniz &mq in |- *.
         quod idem est.
 Qed.
@@ -8180,7 +8181,7 @@ Theorem magnitude
       -> Rational.abs (value s n d e - r)%q = Rational.abs (value s n d e - w)%q
       -> (Rational.abs w <= Rational.abs r)%q.
 Proof.
-  lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), (n < (++ n))%nat0_fast.
+  lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), (n < (\increment n))%nat0_fast.
   {
     intro n.
     mutatis mutandis in |- *.
@@ -10347,7 +10348,7 @@ Proof.
     simpl Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
     leibniz <- F.Law.bias.specification in |- *.
-    lemma step : ((F.bias :: 1) + Nat.Fast.Unity = 10 * (++ F.bias))%nat_fast.
+    lemma step : ((F.bias :: 1) + Nat.Fast.Unity = 10 * (\increment F.bias))%nat_fast.
     {
       leibniz <- (nat_fast_incrementation_specification (F.bias :: 1)%nat_fast) in |- *.
       quod idem est.

@@ -29,6 +29,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -2058,7 +2059,7 @@ Module size. (* Map.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (insert (k \product v) m) = (\increment (size m))%nat0_fast.
 Proof.
   intros K E V lt O k v m e.
   leibniz (membership.projection &k &m) in &e.
@@ -2256,7 +2257,7 @@ Module size. (* Map.Avl.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (extend (k \product v) m) = (\increment (size m))%nat0_fast.
 Proof.
   intros K E V lt O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -2394,7 +2395,7 @@ Module size. (* Map.Avl.Law.removal.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
       {O : Ordered lt} (k : K) (m : Avl K V),
-      test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
+      test.member k m = true -> (\increment (size (remove k m)))%nat0_fast = size m.
 Proof.
   intros K E V lt O k m e.
   leibniz (membership.projection &k &m) in &e.
