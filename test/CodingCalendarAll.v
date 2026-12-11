@@ -42,7 +42,7 @@ Example coding_calendar_all_delivers_month_succession_backward_inverse
   := Month.Law.succession.backward.inverse.
 
 Example coding_calendar_all_delivers_month_ordered
-  : Ordered Month.LessThan
+  : Ordered Month.Precedes
   := _.
 
 Example coding_calendar_all_computes_month_convert_into_nat_fast
@@ -320,7 +320,7 @@ Example coding_calendar_all_delivers_date_validity_boundedness
   := Date.Law.validity.boundedness.
 
 Example coding_calendar_all_delivers_date_order_strict_reflection
-  : forall (x1 : Date) (x2 : Date), Date.less_than x1 x2 = true <-> (x1 < x2)%date
+  : forall (x1 : Date) (x2 : Date), Date.precedes x1 x2 = true <-> (x1 < x2)%date
   := Date.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_date_equality_reflection
@@ -348,7 +348,7 @@ Example coding_calendar_all_delivers_date_number_injectivity
   := @Date.Law.number.injectivity.
 
 Example coding_calendar_all_delivers_date_ordered
-  : Ordered Date.LessThan
+  : Ordered Date.Precedes
   := _.
 
 Example coding_calendar_all_delivers_date_calendar_boundedness
@@ -369,7 +369,7 @@ Example coding_calendar_all_delivers_date_calendar_validity
 
 Example coding_calendar_all_delivers_date_calendar_ordinal_validity
   : forall (y : Nat.Fast) (d : Nat.Fast),
-      Assert (d \less_than_or_equal_to (Date.days.in'.year y))
+      Assert (d \precedes_or_equal_to (Date.days.in'.year y))
       -> Assert
           (Date.test.valid y
               (Date.month.after.days y (Nat0.Fast.sub.saturating d 1))
@@ -701,8 +701,8 @@ Example coding_calendar_all_delivers_date_unix_specification
   : forall (u : Bin.Signed) (d : Date), Date.convert.from.unix.day u = Some d <-> Date.convert.into.unix.day d = u
   := Date.Law.unix.specification.
 
-Example coding_calendar_all_computes_date_less_than_or_equal_to
-  : ((Date.introduction 1970 Month.January 1 I) \less_than_or_equal_to (Date.introduction 2000 Month.January 1 I))
+Example coding_calendar_all_computes_date_precedes_or_equal_to
+  : ((Date.introduction 1970 Month.January 1 I) \precedes_or_equal_to (Date.introduction 2000 Month.January 1 I))
     = true
   := Identity.reflexivity _.
 
@@ -1025,16 +1025,16 @@ Example coding_calendar_all_computes_iso_week_date_convert_into_date_2020_53_7
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_weekday_ordered
-  : Ordered Weekday.LessThan
+  : Ordered Weekday.Precedes
   := _.
 
 Example coding_calendar_all_delivers_weekday_order_strict_transitivity
   : forall (w1 : Weekday) (w2 : Weekday) (w3 : Weekday),
-      Weekday.LessThan w1 w2 -> Weekday.LessThan w2 w3 -> Weekday.LessThan w1 w3
+      Weekday.Precedes w1 w2 -> Weekday.Precedes w2 w3 -> Weekday.Precedes w1 w3
   := @Weekday.Law.order.strict.transitivity.
 
 Example coding_calendar_all_delivers_weekday_order_strict_reflection
-  : forall (w1 : Weekday) (w2 : Weekday), Weekday.less_than w1 w2 = true <-> Weekday.LessThan w1 w2
+  : forall (w1 : Weekday) (w2 : Weekday), Weekday.precedes w1 w2 = true <-> Weekday.Precedes w1 w2
   := Weekday.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_weekday_equality_reflection
@@ -1050,7 +1050,7 @@ Example coding_calendar_all_computes_weekday_compare_friday_friday
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_iso_week_date_ordered
-  : Ordered IsoWeekDate.LessThan
+  : Ordered IsoWeekDate.Precedes
   := _.
 
 Example coding_calendar_all_delivers_iso_week_date_conversion_date_injectivity
@@ -1060,11 +1060,11 @@ Example coding_calendar_all_delivers_iso_week_date_conversion_date_injectivity
 
 Example coding_calendar_all_delivers_iso_week_date_order_strict_transitivity
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate) (x3 : IsoWeekDate),
-      IsoWeekDate.LessThan x1 x2 -> IsoWeekDate.LessThan x2 x3 -> IsoWeekDate.LessThan x1 x3
+      IsoWeekDate.Precedes x1 x2 -> IsoWeekDate.Precedes x2 x3 -> IsoWeekDate.Precedes x1 x3
   := @IsoWeekDate.Law.order.strict.transitivity.
 
 Example coding_calendar_all_delivers_iso_week_date_order_strict_reflection
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), IsoWeekDate.less_than x1 x2 = true <-> IsoWeekDate.LessThan x1 x2
+  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), IsoWeekDate.precedes x1 x2 = true <-> IsoWeekDate.Precedes x1 x2
   := IsoWeekDate.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_iso_week_date_equality_reflection
@@ -1188,7 +1188,7 @@ Example coding_calendar_all_delivers_time_order_strict_transitivity
   := @Time.Law.order.strict.transitivity.
 
 Example coding_calendar_all_delivers_time_order_strict_reflection
-  : forall (x1 : Time) (x2 : Time), Time.less_than x1 x2 = true <-> (x1 < x2)%time
+  : forall (x1 : Time) (x2 : Time), Time.precedes x1 x2 = true <-> (x1 < x2)%time
   := Time.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_time_equality_reflection
@@ -1196,7 +1196,7 @@ Example coding_calendar_all_delivers_time_equality_reflection
   := Time.Law.equality.reflection.
 
 Example coding_calendar_all_delivers_time_ordered
-  : Ordered Time.LessThan
+  : Ordered Time.Precedes
   := _.
 
 Example coding_calendar_all_delivers_time_unix
@@ -1250,7 +1250,7 @@ Example coding_calendar_all_delivers_time_unix_order_strict_transitivity
   := @Time.Unix.Law.order.strict.transitivity.
 
 Example coding_calendar_all_delivers_time_unix_order_strict_reflection
-  : forall (u1 : Time.Unix) (u2 : Time.Unix), Time.Unix.less_than u1 u2 = true <-> (u1 < u2)%unix
+  : forall (u1 : Time.Unix) (u2 : Time.Unix), Time.Unix.precedes u1 u2 = true <-> (u1 < u2)%unix
   := Time.Unix.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_time_unix_equality_reflection
@@ -1258,5 +1258,5 @@ Example coding_calendar_all_delivers_time_unix_equality_reflection
   := Time.Unix.Law.equality.reflection.
 
 Example coding_calendar_all_delivers_time_unix_ordered
-  : Ordered Time.Unix.LessThan
+  : Ordered Time.Unix.Precedes
   := _.

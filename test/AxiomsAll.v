@@ -40,7 +40,7 @@ Example axioms_all_delivers_conditional_disjunction
   := @Classical.Law.conditional.disjunction.
 
 Example axioms_all_delivers_completeness_bool
-  : Lattice.Complete Bool.LessThanOrEqualTo (\and) (\or)
+  : Lattice.Complete Bool.PrecedesOrEqualTo (\and) (\or)
   := Classical.Law.completeness.bool.
 
 Example axioms_all_delivers_completeness_bool_infimum

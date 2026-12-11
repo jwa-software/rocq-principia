@@ -37,113 +37,113 @@ Example coding_all_delivers_byte_or_idempotent
 
 Example coding_all_delivers_u8_tests
   : forall (m : U8) (n : U8),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : U8) (n : U8) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u16_tests
   : forall (m : U16) (n : U16),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : U16) (n : U16) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u32_tests
   : forall (m : U32) (n : U32),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : U32) (n : U32) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u64_tests
   : forall (m : U64) (n : U64),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : U64) (n : U64) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i8_tests
   : forall (m : I8) (n : I8),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : I8) (n : I8) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i16_tests
   : forall (m : I16) (n : I16),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : I16) (n : I16) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i32_tests
   : forall (m : I32) (n : I32),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : I32) (n : I32) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i64_tests
   : forall (m : I64) (n : I64),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : I64) (n : I64) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_ascii_tests
   : forall (m : Ascii) (n : Ascii),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : Ascii) (n : Ascii) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_ascii_string_tests
   : forall (m : Ascii.String) (n : Ascii.String),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : Ascii.String) (n : Ascii.String) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_utf8_tests
   : forall (m : Utf8) (n : Utf8),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : Utf8) (n : Utf8) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_utf8_string_tests
   : forall (m : Utf8.String) (n : Utf8.String),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : Utf8.String) (n : Utf8.String) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_month_tests
   : forall (m : Month) (n : Month),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : Month) (n : Month) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_date_tests
   : forall (m : Date) (n : Date),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : Date) (n : Date) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_weekday_tests
   : forall (m : Weekday) (n : Weekday),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : Weekday) (n : Weekday) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_iso_week_date_tests
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      (m \greater_than n) = (n \less_than m)
-      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
+      (m \succeeds n) = (n \precedes m)
+      /\ (m \succeeds_or_equal_to n) = (n \precedes_or_equal_to m)
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 

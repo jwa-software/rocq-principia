@@ -71,11 +71,11 @@ Example types_base_all_delivers_bool_or_not_truth
       (Bool.Law.or.truth.specification b1 b2) \conj (Bool.Law.not.truth.specification b1).
 
 Example types_base_all_delivers_bool_and_or_bounded_lattice
-  : Lattice.Bounded Bool.LessThanOrEqualTo (\and) (\or) false true
+  : Lattice.Bounded Bool.PrecedesOrEqualTo (\and) (\or) false true
   := _.
 
 Example types_base_all_delivers_bool_and_or_distributive_lattice
-  : Lattice.Distributive Bool.LessThanOrEqualTo (\and) (\or)
+  : Lattice.Distributive Bool.PrecedesOrEqualTo (\and) (\or)
   := _.
 
 Example types_base_all_delivers_bool_lattice_meeting_right_annihilation
@@ -184,7 +184,7 @@ Example types_base_all_delivers_kleene3_truth_top
   := Kleene3.Law.truth.top.
 
 Example types_base_all_delivers_kleene3_min_max_bounded_lattice
-  : Lattice.Bounded Kleene3.TruthLessThanOrEqualTo (\min) (\max)
+  : Lattice.Bounded Kleene3.TruthPrecedesOrEqualTo (\min) (\max)
       Kleene3.false Kleene3.true
   := _.
 

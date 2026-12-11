@@ -101,7 +101,7 @@ Example coding_text_all_delivers_ascii_order_transitivity
   := @Ascii.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_ascii_order_strict_reflection
-  : forall (x : Ascii) (y : Ascii), Ascii.less_than x y = true <-> (x < y)%ac
+  : forall (x : Ascii) (y : Ascii), Ascii.precedes x y = true <-> (x < y)%ac
   := Ascii.Law.order.strict.reflection.
 
 Example coding_text_all_delivers_ascii_equality_reflection
@@ -343,7 +343,7 @@ Example coding_text_all_delivers_ascii_string_order_transitivity
   := @Ascii.String.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_ascii_string_order_strict_reflection
-  : forall (s : Ascii.String) (t : Ascii.String), Ascii.String.less_than s t = true <-> (s < t)%a
+  : forall (s : Ascii.String) (t : Ascii.String), Ascii.String.precedes s t = true <-> (s < t)%a
   := Ascii.String.Law.order.strict.reflection.
 
 Example coding_text_all_delivers_ascii_string_equality_reflection
@@ -769,7 +769,7 @@ Example coding_text_all_delivers_utf8_order_transitivity
   := @Utf8.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_utf8_order_strict_reflection
-  : forall (x : Utf8) (y : Utf8), Utf8.less_than x y = true <-> (x < y)%utf8c
+  : forall (x : Utf8) (y : Utf8), Utf8.precedes x y = true <-> (x < y)%utf8c
   := Utf8.Law.order.strict.reflection.
 
 Example coding_text_all_delivers_utf8_equality_reflection
@@ -970,7 +970,7 @@ Example coding_text_all_delivers_utf8_string_order_transitivity
   := @Utf8.String.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_utf8_string_order_strict_reflection
-  : forall (s : Utf8.String) (t : Utf8.String), Utf8.String.less_than s t = true <-> (s < t)%utf8
+  : forall (s : Utf8.String) (t : Utf8.String), Utf8.String.precedes s t = true <-> (s < t)%utf8
   := Utf8.String.Law.order.strict.reflection.
 
 Example coding_text_all_delivers_utf8_string_equality_reflection
