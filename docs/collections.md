@@ -23,7 +23,7 @@ Definition l : \List[Nat0] := 3 :: 1 :: 2 :: [].
 Compute \map (\increment) l.                               (* 4 :: 2 :: 3 :: [] *)
 Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
-Compute List.sort.merge (\less_than_or_equal_to) l.          (* 1 :: 2 :: 3 :: [] *)
+Compute List.sort.merge l.                                  (* 1 :: 2 :: 3 :: [] *)
 
 Definition s := Menge.Ordered.convert.from.list l.
 Compute Menge.Ordered.convert.into.list s.                   (* 1 :: 2 :: 3 :: [] *)
@@ -48,7 +48,8 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 - **The type.** `\List[A]` is empty, `[]`, or an element before a list, `a :: l`, both under the key `%list`. The constructors are `List.Nil` and `List.Cons`.
 - **The operations.** `l1 ++ l2` joins two lists, `\map f l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `\cardinality l` counts the elements. `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file.
 - **An end is an `Option`.** `List.head`, `List.last` and `List.tail` answer `None` on the empty list, since it has no end.
-- **Sorting takes a test.** `List.sort.merge le l` sorts by a test `le : A -> A -> Bool`, and `List.sort.insertion` does the same more slowly. Their laws take the totality and the transitivity of `le` as premises.
+- **Sorting follows the order of the elements.** `List.sort.merge l` sorts by the `Ordered` instance of the element type, and `List.sort.insertion l` does the same more slowly; their laws take no premise. `List.insert`, `List.merge`, `List.maximum` and `List.minimum` go the same way.
+- **Another order is given by `.by'`.** `List.sort.merge.by' le l` sorts by a test `le : A -> A -> Bool`, for an order that is not the instance's (descending, by a key), and so do `List.insert.by'` and its kin. Their laws take the totality and the transitivity of `le` as premises. The prime is there because `by` is a keyword of Rocq.
 - **What it does not say.** That a list has an element; that is `List.Plus`. Nor that its elements are distinct or in order; those are the sorted collections below.
 
 ---
@@ -115,7 +116,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 - **The problem.** A program often needs only the element that comes first, again and again: the next job, the nearest vertex. Keeping everything sorted for that is more work than it takes.
 - **The type.** A heap keeps at its root the element that comes first. `Tree.Heap A` is a leftist heap: each node stores its rank, the length of its rightmost path, and the merge of two heaps walks down that path, which stays short.
-- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge`, which take the order `le` as an argument: `Tree.Heap.Min.push le a h`.
+- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. Another order is given by `.by'`: `Tree.Heap.Min.push.by' le a h`.
 - **What it does not say.** That the other elements are in order: `Tree.Heap.convert.into.list` lists them as the tree holds them, which is not sorted.
 
 ---

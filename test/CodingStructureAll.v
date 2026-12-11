@@ -196,9 +196,9 @@ Example coding_structure_all_delivers_queue_priority_is_the_heap
 
 Example coding_structure_all_computes_queue_priority_max
   : Queue.Priority.top
-      (Queue.Priority.Max.push (\less_than_or_equal_to) 2%n0
-        (Queue.Priority.Max.push (\less_than_or_equal_to) 3%n0
-          (Queue.Priority.Max.push (\less_than_or_equal_to) 1%n0 Queue.Priority.empty)))
+      (Queue.Priority.Max.push 2%n0
+        (Queue.Priority.Max.push 3%n0
+          (Queue.Priority.Max.push 1%n0 Queue.Priority.empty)))
     = Some 3%n0
   := Identity.reflexivity _.
 
@@ -206,9 +206,9 @@ Example coding_structure_all_delivers_queue_priority_shared_law
   : forall (A : Type) (le : A -> A -> Bool),
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       forall (h : Queue.Priority A) (m : A),
-        Queue.Priority.Min.Ordered le h -> Queue.Priority.top h = Some m
+        Queue.Priority.Min.Ordered.by' le h -> Queue.Priority.top h = Some m
         -> Queue.Priority.All (fun (b : A) . le m b = true) h
-  := @Tree.Heap.Min.Law.top.minimality.
+  := @Tree.Heap.Min.Law.top.by'.minimality.
 
 Example coding_structure_all_computes_queue_test_member
   : Queue.test.member (C := Comparable.Bool_comparable) Bool.false

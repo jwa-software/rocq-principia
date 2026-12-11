@@ -588,20 +588,8 @@ Example types_all_delivers_count
 
 Example types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted (\less_than_or_equal_to) (List.sort.insertion (\less_than_or_equal_to) l)
-  := List.Law.sorting.insertion.sortedness
-      (fun (m : Nat0) (n : Nat0) .
-          Biconditional.Law.backward.elimination
-            (Disjunction.Law.congruence
-              (Ordered.Law.order.reflection m n) (Ordered.Law.order.reflection n m))
-            (Closure.Reflexive.Law.totality m n))
-      (fun (a : Nat0) (b : Nat0) (c : Nat0)
-          (h1 : (a \less_than_or_equal_to b) = true) (h2 : (b \less_than_or_equal_to c) = true) .
-          Biconditional.Law.backward.elimination
-            (Ordered.Law.order.reflection a c)
-            (Closure.Reflexive.Law.transitivity a b c
-              (Biconditional.Law.forward.elimination (Ordered.Law.order.reflection a b) h1)
-              (Biconditional.Law.forward.elimination (Ordered.Law.order.reflection b c) h2))).
+      List.Sorted (\less_than_or_equal_to) (List.sort.insertion l)
+  := List.Law.sorting.insertion.sortedness.
 
 Example types_all_delivers_integer
   : Integer
@@ -652,8 +640,8 @@ Example types_all_delivers_range_inclusive
 
 Example types_all_delivers_extrema
   : Option Nat0 \Product Option Nat0
-  := ((List.maximum (\less_than_or_equal_to) (List.Cons Nat0.Zero List.Nil))
-    \product (List.minimum (\less_than_or_equal_to) (List.Cons Nat0.Zero List.Nil))).
+  := ((List.maximum (List.Cons Nat0.Zero List.Nil))
+    \product (List.minimum (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
   : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))

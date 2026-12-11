@@ -198,33 +198,59 @@ Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (x : Plus A)
   | Cons a x' => f a :: map f x'
   end.
 
+Module maximum. (* List.Plus.maximum *)
+
 (* The greatest element under [le], with no [Option] around it: every value
  * of this type carries one. [le a b] answers whether [a] may precede [b],
- * as it does for [insert] and [sort.insertion].
+ * as it does for [List.insert.by'] and [List.sort.insertion.by'].
  *)
-(* List.Plus.maximum *)
+(* List.Plus.maximum.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Plus A -> A] *)
-Fixpoint maximum {A : \Universe} (le : A -> A -> Bool) (x : Plus A) : A :=
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (x : Plus A) : A :=
   match x with
   | One  a    => a
   | Cons a x' =>
-      match le a (maximum le x') with
-      | true  => maximum le x'
+      match le a (by' le x') with
+      | true  => by' le x'
       | false => a
       end
   end.
 
-(* List.Plus.minimum *)
+End maximum. (* List.Plus.maximum *)
+
+(* The greatest element of [x] by the order of the elements. *)
+(* List.Plus.maximum *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> Plus A -> A]
+ *)
+Definition maximum
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (x : Plus A) .
+  maximum.by' (\less_than_or_equal_to) x.
+
+Module minimum. (* List.Plus.minimum *)
+
+(* List.Plus.minimum.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Plus A -> A] *)
-Fixpoint minimum {A : \Universe} (le : A -> A -> Bool) (x : Plus A) : A :=
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (x : Plus A) : A :=
   match x with
   | One  a    => a
   | Cons a x' =>
-      match le a (minimum le x') with
+      match le a (by' le x') with
       | true  => a
-      | false => minimum le x'
+      | false => by' le x'
       end
   end.
+
+End minimum. (* List.Plus.minimum *)
+
+(* The least element of [x] by the order of the elements. *)
+(* List.Plus.minimum *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> Plus A -> A]
+ *)
+Definition minimum
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (x : Plus A) .
+  minimum.by' (\less_than_or_equal_to) x.
 
 (* [x] and [y] are as long as each other, and [tester] passes each element of
  * [x] with the element of [y] at its place. [tester] is bound outside the
@@ -493,18 +519,20 @@ End mapping. (* List.Plus.Law.mapping *)
 
 Module maximum. (* List.Plus.Law.maximum *)
 
+Module by'. (* List.Plus.Law.maximum.by' *)
+
 (* Neither law below needs a premise that the list is non-empty, nor reads a
  * [Some]: what [List] states around an [Option] is stated here about the
  * element itself.
  *)
-(* List.Plus.Law.maximum.bound *)
+(* List.Plus.Law.maximum.by'.bound *)
 Theorem bound
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       \forall (x : Plus A) (a : A),
-        a \in x -> le a (maximum le x) = true.
+        a \in x -> le a (maximum.by' le x) = true.
 Proof.
   intros A le total transitive x.
   match x with | b | b x' by IH end per Plus.induction.
@@ -516,7 +544,7 @@ Proof.
   - intros a h.
     simpl in h.
     simpl in |- *.
-    match (le b (maximum le x')) with end |- s.
+    match (le b (maximum.by' le x')) with end |- s.
     + match h with | e | m end.
       * leibniz e in |- *.
         ipso s.
@@ -525,34 +553,58 @@ Proof.
       match h with | e | m end.
       * leibniz e in |- *.
         ipso (List.Law.comparison.reflexivity total b).
-      * ipso (transitive a (maximum le x') b (IH a m) ha).
+      * ipso (transitive a (maximum.by' le x') b (IH a m) ha).
 Qed.
 
-(* List.Plus.Law.maximum.membership *)
+(* List.Plus.Law.maximum.by'.membership *)
 Theorem membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (x : Plus A),
-      maximum le x \in x.
+      maximum.by' le x \in x.
 Proof.
   intros A le x.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
-  match (le b (maximum le x')) with end |- s.
+  match (le b (maximum.by' le x')) with end |- s.
   - ipso (_ \disj IH).
   - ipso ((refl b) \disj _).
+Qed.
+
+End by'. (* List.Plus.Law.maximum.by' *)
+
+(* List.Plus.Law.maximum.bound *)
+Theorem bound
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (x : Plus A) (a : A),
+      a \in x -> (a \less_than_or_equal_to (maximum x)) = true.
+Proof.
+  intros A E lt O x a.
+  ipso (maximum.by'.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
+Qed.
+
+(* List.Plus.Law.maximum.membership *)
+Theorem membership
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (x : Plus A),
+      maximum x \in x.
+Proof.
+  intros A E lt O x.
+  ipso (maximum.by'.membership (\less_than_or_equal_to) x).
 Qed.
 
 End maximum. (* List.Plus.Law.maximum *)
 
 Module minimum. (* List.Plus.Law.minimum *)
 
-(* List.Plus.Law.minimum.bound *)
+Module by'. (* List.Plus.Law.minimum.by' *)
+
+(* List.Plus.Law.minimum.by'.bound *)
 Theorem bound
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       \forall (x : Plus A) (a : A),
-        a \in x -> le (minimum le x) a = true.
+        a \in x -> le (minimum.by' le x) a = true.
 Proof.
   intros A le total transitive x.
   match x with | b | b x' by IH end per Plus.induction.
@@ -564,11 +616,11 @@ Proof.
   - intros a h.
     simpl in h.
     simpl in |- *.
-    match (le b (minimum le x')) with end |- s.
+    match (le b (minimum.by' le x')) with end |- s.
     + match h with | e | m end.
       * leibniz e in |- *.
         ipso (List.Law.comparison.reflexivity total b).
-      * ipso (transitive b (minimum le x') a s (IH a m)).
+      * ipso (transitive b (minimum.by' le x') a s (IH a m)).
     + let proof ha := List.Law.comparison.contraposition total s.
       match h with | e | m end.
       * leibniz e in |- *.
@@ -576,17 +628,39 @@ Proof.
       * ipso (IH a m).
 Qed.
 
-(* List.Plus.Law.minimum.membership *)
+(* List.Plus.Law.minimum.by'.membership *)
 Theorem membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (x : Plus A),
-      minimum le x \in x.
+      minimum.by' le x \in x.
 Proof.
   intros A le x.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
-  match (le b (minimum le x')) with end |- s.
+  match (le b (minimum.by' le x')) with end |- s.
   - ipso ((refl b) \disj _).
   - ipso (_ \disj IH).
+Qed.
+
+End by'. (* List.Plus.Law.minimum.by' *)
+
+(* List.Plus.Law.minimum.bound *)
+Theorem bound
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (x : Plus A) (a : A),
+      a \in x -> ((minimum x) \less_than_or_equal_to a) = true.
+Proof.
+  intros A E lt O x a.
+  ipso (minimum.by'.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
+Qed.
+
+(* List.Plus.Law.minimum.membership *)
+Theorem membership
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (x : Plus A),
+      minimum x \in x.
+Proof.
+  intros A E lt O x.
+  ipso (minimum.by'.membership (\less_than_or_equal_to) x).
 Qed.
 
 End minimum. (* List.Plus.Law.minimum *)
@@ -662,30 +736,58 @@ Qed.
  * else: on a list that came from here it is always a [Some], and what it
  * wraps is the answer this type gives outright.
  *)
-(* List.Plus.Law.conversion.maximum *)
-Theorem maximum
+Module maximum. (* List.Plus.Law.conversion.maximum *)
+
+(* List.Plus.Law.conversion.maximum.by' *)
+Theorem by'
   : \forall {A : \Universe} (le : A -> A -> Bool) (x : Plus A),
-      List.maximum le (convert.into.list x) = Some (maximum le x).
+      List.maximum.by' le (convert.into.list x) = Some (List.Plus.maximum.by' le x).
 Proof.
   intros A le x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
   leibniz IH in |- *.
   simpl in |- *.
-  match (le a (maximum le x')) with end |- s; quod idem est.
+  match (le a (List.Plus.maximum.by' le x')) with end |- s; quod idem est.
 Qed.
+
+End maximum. (* List.Plus.Law.conversion.maximum *)
+
+(* List.Plus.Law.conversion.maximum *)
+Theorem maximum
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (x : Plus A),
+      List.maximum (convert.into.list x) = Some (maximum x).
+Proof.
+  intros A E lt O x.
+  ipso (conversion.maximum.by' (\less_than_or_equal_to) x).
+Qed.
+
+Module minimum. (* List.Plus.Law.conversion.minimum *)
+
+(* List.Plus.Law.conversion.minimum.by' *)
+Theorem by'
+  : \forall {A : \Universe} (le : A -> A -> Bool) (x : Plus A),
+      List.minimum.by' le (convert.into.list x) = Some (List.Plus.minimum.by' le x).
+Proof.
+  intros A le x.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  simpl in |- *.
+  match (le a (List.Plus.minimum.by' le x')) with end |- s; quod idem est.
+Qed.
+
+End minimum. (* List.Plus.Law.conversion.minimum *)
 
 (* List.Plus.Law.conversion.minimum *)
 Theorem minimum
-  : \forall {A : \Universe} (le : A -> A -> Bool) (x : Plus A),
-      List.minimum le (convert.into.list x) = Some (minimum le x).
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (x : Plus A),
+      List.minimum (convert.into.list x) = Some (minimum x).
 Proof.
-  intros A le x.
-  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
-  leibniz IH in |- *.
-  simpl in |- *.
-  match (le a (minimum le x')) with end |- s; quod idem est.
+  intros A E lt O x.
+  ipso (conversion.minimum.by' (\less_than_or_equal_to) x).
 Qed.
 
 End conversion. (* List.Plus.Law.conversion *)

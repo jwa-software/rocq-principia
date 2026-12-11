@@ -83,13 +83,13 @@ Example types_collection_all_delivers_list_plus_functor
 Example types_collection_all_delivers_list_plus_extrema
   : forall (A : Type) (le : A -> A -> Bool) (x : List+ A), A
   := fun (A : Type) (le : A -> A -> Bool) (x : List+ A) .
-      List.Plus.maximum le [List.Plus.minimum le x]%list_plus.
+      List.Plus.maximum.by' le [List.Plus.minimum.by' le x]%list_plus.
 
 Example types_collection_all_delivers_list_plus_conversion
   : forall (A : Type) (le : A -> A -> Bool) (x : List+ A),
-      List.maximum le (List.Plus.convert.into.list x)
-      = Some (List.Plus.maximum le x)
-  := @List.Plus.Law.conversion.maximum.
+      List.maximum.by' le (List.Plus.convert.into.list x)
+      = Some (List.Plus.maximum.by' le x)
+  := @List.Plus.Law.conversion.maximum.by'.
 
 Example types_collection_all_delivers_list_heterogeneous
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
@@ -553,58 +553,58 @@ Example types_collection_all_delivers_list_sortedness_mapping
 
 Example types_collection_all_delivers_list_merge
   : forall (A : Type), (A -> A -> Bool) -> List A -> List A -> List A
-  := @List.merge.
+  := @List.merge.by'.
 
 Example types_collection_all_delivers_list_merging_membership
   : forall (A : Type) (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
-      b \in List.merge le l1 l2
+      b \in List.merge.by' le l1 l2
       <-> b \in l1 \/ b \in l2
-  := @List.Law.merging.membership.
+  := @List.Law.merging.by'.membership.
 
 Example types_collection_all_delivers_list_merging_length
   : forall (A : Type) (le : A -> A -> Bool) (l1 : List A) (l2 : List A),
-      List.length (List.merge le l1 l2) = (List.length l1 + List.length l2)%nat0_fast
-  := @List.Law.merging.length.
+      List.length (List.merge.by' le l1 l2) = (List.length l1 + List.length l2)%nat0_fast
+  := @List.Law.merging.by'.length.
 
 Example types_collection_all_delivers_list_merging_count
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
-      List.count p (List.merge le l1 l2) = (List.count p l1 + List.count p l2)%nat0_fast
-  := @List.Law.merging.count.
+      List.count p (List.merge.by' le l1 l2) = (List.count p l1 + List.count p l2)%nat0_fast
+  := @List.Law.merging.by'.count.
 
 Example types_collection_all_delivers_list_merging_sortedness
   : forall (A : Type) (le : A -> A -> Bool),
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (l1 : List A) (l2 : List A),
-        List.Sorted le l1 -> List.Sorted le l2 -> List.Sorted le (List.merge le l1 l2)
-  := @List.Law.merging.sortedness.
+        List.Sorted le l1 -> List.Sorted le l2 -> List.Sorted le (List.merge.by' le l1 l2)
+  := @List.Law.merging.by'.sortedness.
 
 Example types_collection_all_delivers_list_sort_merge
   : forall (A : Type), (A -> A -> Bool) -> List A -> List A
-  := @List.sort.merge.
+  := @List.sort.merge.by'.
 
 Example types_collection_all_delivers_list_sort_merge_push
   : forall (A : Type), (A -> A -> Bool) -> List A -> List (List A) -> List (List A)
-  := @List.sort.merge.push.
+  := @List.sort.merge.push.by'.
 
 Example types_collection_all_delivers_list_sorting_merge_push_membership
   : forall (A : Type) (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
-      b \in List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s)
+      b \in List.fold.right (List.merge.by' le) List.Nil (List.sort.merge.push.by' le l s)
       <-> b \in l
-          \/ b \in List.fold.right (List.merge le) List.Nil s
-  := @List.Law.sorting.merge.push.membership.
+          \/ b \in List.fold.right (List.merge.by' le) List.Nil s
+  := @List.Law.sorting.merge.push.by'.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_push_length
   : forall (A : Type) (le : A -> A -> Bool) (s : List (List A)) (l : List A),
-      List.length (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s))
-      = (List.length l + List.length (List.fold.right (List.merge le) List.Nil s))%nat0_fast
-  := @List.Law.sorting.merge.push.length.
+      List.length (List.fold.right (List.merge.by' le) List.Nil (List.sort.merge.push.by' le l s))
+      = (List.length l + List.length (List.fold.right (List.merge.by' le) List.Nil s))%nat0_fast
+  := @List.Law.sorting.merge.push.by'.length.
 
 Example types_collection_all_delivers_list_sorting_merge_push_count
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
-      List.count p (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s))
-      = (List.count p l + List.count p (List.fold.right (List.merge le) List.Nil s))%nat0_fast
-  := @List.Law.sorting.merge.push.count.
+      List.count p (List.fold.right (List.merge.by' le) List.Nil (List.sort.merge.push.by' le l s))
+      = (List.count p l + List.count p (List.fold.right (List.merge.by' le) List.Nil s))%nat0_fast
+  := @List.Law.sorting.merge.push.by'.count.
 
 Example types_collection_all_delivers_list_sorting_merge_push_sortedness
   : forall (A : Type) (le : A -> A -> Bool),
@@ -612,53 +612,73 @@ Example types_collection_all_delivers_list_sorting_merge_push_sortedness
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (s : List (List A)) (l : List A),
         List.Sorted le l -> List.All (List.Sorted le) s
-        -> List.All (List.Sorted le) (List.sort.merge.push le l s)
-  := @List.Law.sorting.merge.push.sortedness.
+        -> List.All (List.Sorted le) (List.sort.merge.push.by' le l s)
+  := @List.Law.sorting.merge.push.by'.sortedness.
 
 Example types_collection_all_delivers_list_sorting_merge_sortedness
   : forall (A : Type) (le : A -> A -> Bool),
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
-      forall (l : List A), List.Sorted le (List.sort.merge le l)
-  := @List.Law.sorting.merge.sortedness.
+      forall (l : List A), List.Sorted le (List.sort.merge.by' le l)
+  := @List.Law.sorting.merge.by'.sortedness.
+
+Example types_collection_all_computes_list_sort_by_the_instance
+  : List.sort.merge (3%n0 :: 1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ List.sort.insertion (3%n0 :: 1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ List.insert 2%n0 (1%n0 :: 3%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ List.merge (1%n0 :: 3%n0 :: [])%list (2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ List.maximum (3%n0 :: 1%n0 :: 2%n0 :: [])%list = Some 3%n0
+    /\ List.minimum (3%n0 :: 1%n0 :: 2%n0 :: [])%list = Some 1%n0
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_sorting_merge_sortedness_by_the_instance
+  : forall (l : List Nat0), List.Sorted (\less_than_or_equal_to) (List.sort.merge l)
+  := List.Law.sorting.merge.sortedness.
+
+Example types_collection_all_delivers_tree_heap_min_merging_order_by_the_instance
+  : forall (h1 : Tree.Heap Nat0) (h2 : Tree.Heap Nat0),
+      Tree.Heap.Min.Ordered h1 -> Tree.Heap.Min.Ordered h2
+      -> Tree.Heap.Min.Ordered (Tree.Heap.Min.merge h1 h2)
+  := Tree.Heap.Min.Law.merging.preservation.order.
 
 Example types_collection_all_delivers_list_sorting_merge_forward_preservation_membership
   : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in List.sort.merge le l -> a \in l
-  := @List.Law.sorting.merge.forward.preservation.membership.
+      a \in List.sort.merge.by' le l -> a \in l
+  := @List.Law.sorting.merge.by'.forward.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_backward_preservation_membership
   : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in l -> a \in List.sort.merge le l
-  := @List.Law.sorting.merge.backward.preservation.membership.
+      a \in l -> a \in List.sort.merge.by' le l
+  := @List.Law.sorting.merge.by'.backward.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_membership
   : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in List.sort.merge le l <-> a \in l
-  := @List.Law.sorting.merge.preservation.membership.
+      a \in List.sort.merge.by' le l <-> a \in l
+  := @List.Law.sorting.merge.by'.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_length
   : forall (A : Type) (le : A -> A -> Bool) (l : List A),
-      List.length (List.sort.merge le l) = List.length l
-  := @List.Law.sorting.merge.preservation.length.
+      List.length (List.sort.merge.by' le l) = List.length l
+  := @List.Law.sorting.merge.by'.preservation.length.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_count
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
-      List.count p (List.sort.merge le l) = List.count p l
-  := @List.Law.sorting.merge.preservation.count.
+      List.count p (List.sort.merge.by' le l) = List.count p l
+  := @List.Law.sorting.merge.by'.preservation.count.
 
 Example types_collection_all_delivers_list_insertion_count
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
-      List.count p (List.insert le a l) = List.count p (a :: l)%list
-  := @List.Law.insertion.count.
+      List.count p (List.insert.by' le a l) = List.count p (a :: l)%list
+  := @List.Law.insertion.by'.count.
 
 Example types_collection_all_delivers_list_sorting_insertion_preservation_count
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
-      List.count p (List.sort.insertion le l) = List.count p l
-  := @List.Law.sorting.insertion.preservation.count.
+      List.count p (List.sort.insertion.by' le l) = List.count p l
+  := @List.Law.sorting.insertion.by'.preservation.count.
 
 Example types_collection_all_computes_list_sort_merge
-  : List.sort.merge (\less_than_or_equal_to)
+  : List.sort.merge
       (5%n0 :: 3%n0 :: 9%n0 :: 1%n0 :: 3%n0 :: 7%n0 :: [])%list
     = (1%n0 :: 3%n0 :: 3%n0 :: 5%n0 :: 7%n0 :: 9%n0 :: [])%list
   := Identity.reflexivity _.
@@ -1592,27 +1612,27 @@ Qed.
 
 Example types_collection_all_computes_tree_heap_min_pop
   : Option.map \pi_1
-      (Tree.Heap.Min.pop (\less_than_or_equal_to)
-        (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
-          (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0
-            (Tree.Heap.Min.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf))))
+      (Tree.Heap.Min.pop
+        (Tree.Heap.Min.push 2%n0
+          (Tree.Heap.Min.push 1%n0
+            (Tree.Heap.Min.push 3%n0 Tree.Heap.Leaf))))
     = Some 1%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_max_pop
   : Option.map \pi_1
-      (Tree.Heap.Max.pop (\less_than_or_equal_to)
-        (Tree.Heap.Max.push (\less_than_or_equal_to) 2%n0
-          (Tree.Heap.Max.push (\less_than_or_equal_to) 1%n0
-            (Tree.Heap.Max.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf))))
+      (Tree.Heap.Max.pop
+        (Tree.Heap.Max.push 2%n0
+          (Tree.Heap.Max.push 1%n0
+            (Tree.Heap.Max.push 3%n0 Tree.Heap.Leaf))))
     = Some 3%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_top
   : Tree.Heap.top
-      (Tree.Heap.Min.merge (\less_than_or_equal_to)
-        (Tree.Heap.Min.push (\less_than_or_equal_to) 4%n0 Tree.Heap.Leaf)
-        (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0 Tree.Heap.Leaf))
+      (Tree.Heap.Min.merge
+        (Tree.Heap.Min.push 4%n0 Tree.Heap.Leaf)
+        (Tree.Heap.Min.push 2%n0 Tree.Heap.Leaf))
     = Some 2%n0
   := Identity.reflexivity _.
 
@@ -1621,45 +1641,45 @@ Example types_collection_all_delivers_tree_heap_min_merging_preservation_order
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (h1 : Tree.Heap A) (h2 : Tree.Heap A),
-        Tree.Heap.Min.Ordered le h1 -> Tree.Heap.Min.Ordered le h2
-        -> Tree.Heap.Min.Ordered le (Tree.Heap.Min.merge le h1 h2)
-  := @Tree.Heap.Min.Law.merging.preservation.order.
+        Tree.Heap.Min.Ordered.by' le h1 -> Tree.Heap.Min.Ordered.by' le h2
+        -> Tree.Heap.Min.Ordered.by' le (Tree.Heap.Min.merge.by' le h1 h2)
+  := @Tree.Heap.Min.Law.merging.by'.preservation.order.
 
 Example types_collection_all_delivers_tree_heap_min_merging_preservation_rank
   : forall (A : Type) (le : A -> A -> Bool) (h1 : Tree.Heap A) (h2 : Tree.Heap A),
-      Tree.Heap.Ranked h1 -> Tree.Heap.Ranked h2 -> Tree.Heap.Ranked (Tree.Heap.Min.merge le h1 h2)
-  := @Tree.Heap.Min.Law.merging.preservation.rank.
+      Tree.Heap.Ranked h1 -> Tree.Heap.Ranked h2 -> Tree.Heap.Ranked (Tree.Heap.Min.merge.by' le h1 h2)
+  := @Tree.Heap.Min.Law.merging.by'.preservation.rank.
 
 Example types_collection_all_delivers_tree_heap_min_merging_counting
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (h1 : Tree.Heap A) (h2 : Tree.Heap A),
-      List.count p (Tree.Heap.convert.into.list (Tree.Heap.Min.merge le h1 h2))
+      List.count p (Tree.Heap.convert.into.list (Tree.Heap.Min.merge.by' le h1 h2))
       = (List.count p (Tree.Heap.convert.into.list h1)
           + List.count p (Tree.Heap.convert.into.list h2))%nat0_fast
-  := @Tree.Heap.Min.Law.merging.counting.
+  := @Tree.Heap.Min.Law.merging.by'.counting.
 
 Example types_collection_all_delivers_tree_heap_min_top_minimality
   : forall (A : Type) (le : A -> A -> Bool),
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Min.Ordered le h -> Tree.Heap.top h = Some m
+        Tree.Heap.Min.Ordered.by' le h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . le m b = true) h
-  := @Tree.Heap.Min.Law.top.minimality.
+  := @Tree.Heap.Min.Law.top.by'.minimality.
 
 Example types_collection_all_delivers_tree_heap_min_popping_counting
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (h : Tree.Heap A) (a : A)
       (h' : Tree.Heap A),
-      Tree.Heap.Min.pop le h = Some (a \product h')
+      Tree.Heap.Min.pop.by' le h = Some (a \product h')
       -> List.count p (Tree.Heap.convert.into.list h)
         = List.count p (a :: Tree.Heap.convert.into.list h')%list
-  := @Tree.Heap.Min.Law.popping.counting.
+  := @Tree.Heap.Min.Law.popping.by'.counting.
 
 Example types_collection_all_delivers_tree_heap_max_top_maximality
   : forall (A : Type) (le : A -> A -> Bool),
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Max.Ordered le h -> Tree.Heap.top h = Some m
+        Tree.Heap.Max.Ordered.by' le h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . le b m = true) h
-  := @Tree.Heap.Max.Law.top.maximality.
+  := @Tree.Heap.Max.Law.top.by'.maximality.
 
 Example types_collection_all_delivers_tree_heap_contains
   : forall (A : Type) (a : A) (h : Tree.Heap A),
@@ -1683,8 +1703,8 @@ Example types_collection_all_delivers_tree_heap_iteration_specification
   := @Tree.Heap.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_heap_membership_notation
-  : 2%n0 \in Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
-      (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0 Tree.Heap.Leaf).
+  : 2%n0 \in Tree.Heap.Min.push 2%n0
+      (Tree.Heap.Min.push 1%n0 Tree.Heap.Leaf).
 Proof.
   simpl Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
   simpl in |- *.
@@ -4782,14 +4802,14 @@ Example types_collection_all_delivers_tree_binary_membership_reflection
 
 Example types_collection_all_computes_tree_heap_test_member
   : Tree.Heap.test.member 2%n0
-      (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
-        (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0
-          (Tree.Heap.Min.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf)))
+      (Tree.Heap.Min.push 2%n0
+        (Tree.Heap.Min.push 1%n0
+          (Tree.Heap.Min.push 3%n0 Tree.Heap.Leaf)))
     = true
     /\ Tree.Heap.test.member 4%n0
-        (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
-          (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0
-            (Tree.Heap.Min.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf)))
+        (Tree.Heap.Min.push 2%n0
+          (Tree.Heap.Min.push 1%n0
+            (Tree.Heap.Min.push 3%n0 Tree.Heap.Leaf)))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
