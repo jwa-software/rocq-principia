@@ -130,8 +130,8 @@ Definition restrict
         end
     | Interval.Endpoint.Open (Finite a) =>
         \pi_2 (\pi_2 (Tree.Avl.split \pi_1 a t))
-    | Interval.Endpoint.Open -inf       => t
-    | Interval.Endpoint.Open +inf       => Tree.Avl.Leaf
+    | Interval.Endpoint.Open \ninf      => t
+    | Interval.Endpoint.Open \pinf      => Tree.Avl.Leaf
     end in
   match Interval.superior i with
   | Interval.Endpoint.Closed c        =>
@@ -142,8 +142,8 @@ Definition restrict
       end
   | Interval.Endpoint.Open (Finite c) =>
       \pi_1 (Tree.Avl.split \pi_1 c above)
-  | Interval.Endpoint.Open -inf       => Tree.Avl.Leaf
-  | Interval.Endpoint.Open +inf       => above
+  | Interval.Endpoint.Open \ninf      => Tree.Avl.Leaf
+  | Interval.Endpoint.Open \pinf      => above
   end.
 
 End tree. (* Map.Avl.tree *)
@@ -781,8 +781,8 @@ Local Lemma inferior_cut
                 end
             | Interval.Endpoint.Open (Finite a) =>
                 \pi_2 (\pi_2 (Tree.Avl.split \pi_1 a u))
-            | Interval.Endpoint.Open -inf       => u
-            | Interval.Endpoint.Open +inf       => Tree.Avl.Leaf
+            | Interval.Endpoint.Open \ninf      => u
+            | Interval.Endpoint.Open \pinf      => Tree.Avl.Leaf
             end ->
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 w)
         \Conjunction (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
@@ -960,7 +960,7 @@ Proof.
         : \forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open -inf)
+                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
         intro p.
@@ -1045,7 +1045,7 @@ Proof.
         : \forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open +inf)
+                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
         intro p.
@@ -1086,8 +1086,8 @@ Local Lemma superior_cut
                 end
             | Interval.Endpoint.Open (Finite c) =>
                 \pi_1 (Tree.Avl.split \pi_1 c u)
-            | Interval.Endpoint.Open -inf       => Tree.Avl.Leaf
-            | Interval.Endpoint.Open +inf       => u
+            | Interval.Endpoint.Open \ninf      => Tree.Avl.Leaf
+            | Interval.Endpoint.Open \pinf      => u
             end ->
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 w)
         \Conjunction (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
@@ -1265,7 +1265,7 @@ Proof.
         : \forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open -inf)
+                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
         intro p.
@@ -1349,7 +1349,7 @@ Proof.
         : \forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
-                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open +inf)
+                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
         intro p.

@@ -66,7 +66,7 @@ Definition superior
   | Interval.introduction _ b => b
   end.
 
-(* The point at which the inferior end of [i] lies, [-inf] or [+inf] included. *)
+(* The point at which the inferior end of [i] lies, [\ninf] or [\pinf] included. *)
 (* Interval.start *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Interval A -> Extended A]
@@ -78,7 +78,7 @@ Definition start
   | Interval.Endpoint.Open   e => e
   end.
 
-(* The point at which the superior end of [i] lies, [-inf] or [+inf] included. *)
+(* The point at which the superior end of [i] lies, [\ninf] or [\pinf] included. *)
 (* Interval.finish *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Interval A -> Extended A]
@@ -90,7 +90,7 @@ Definition finish
   | Interval.Endpoint.Open   e => e
   end.
 
-(* Both ends of [i] lie at values of [A], at neither [-inf] nor [+inf]. *)
+(* Both ends of [i] lie at values of [A], at neither [\ninf] nor [\pinf]. *)
 (* Interval.Bounded *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Interval A -> \Prop] *)
 Definition Bounded

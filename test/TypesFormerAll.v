@@ -116,6 +116,15 @@ Example types_former_all_computes_extended_match
     = false
   := Identity.reflexivity _.
 
+Example types_former_all_computes_extended_words_match
+  : (fun (e : Extended Bool) . match e with | \ninf => false | Finite b => b | \pinf => true end) \pinf
+    = true
+  := Identity.reflexivity _.
+
+Example types_former_all_delivers_extended_words_symbols
+  : (\ninf : Extended Bool) = -inf /\ (\pinf : Extended Bool) = +inf
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
 Example types_former_all_delivers_extended_functor
   : Extended Bool
   := Functor.map (\not) (Finite true).

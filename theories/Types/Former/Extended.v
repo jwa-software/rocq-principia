@@ -18,8 +18,8 @@ Local Unset Elimination Schemes.
 
 Module Extended. (* Extended *)
 
-(* A value of [A], or one of the two infinities: [-inf] below every value and
- * [+inf] above every value.
+(* A value of [A], or one of the two infinities: [\ninf] below every value and
+ * [\pinf] above every value.
  *)
 (* Extended.T *)
 Inductive T (A : \Universe) : \Universe :=
@@ -33,14 +33,20 @@ Arguments Extended.PositiveInfinity {A}.
 
 Abbreviation Extended := T.
 
-Notation "-inf" := Extended.NegativeInfinity.
+Notation "\ninf" := Extended.NegativeInfinity
+  : principia_type_scope.
 
-Notation "+inf" := Extended.PositiveInfinity.
+Notation "\pinf" := Extended.PositiveInfinity
+  : principia_type_scope.
+
+Notation "-inf" := Extended.NegativeInfinity (only parsing).
+
+Notation "+inf" := Extended.PositiveInfinity (only parsing).
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Extended.induction *)
 (* [\forall (A : \Universe) (P : Extended A -> \Prop),
- *    P -inf -> (\forall (a : A), P (Finite a)) -> P +inf -> \forall (e : Extended A), P e]
+ *    P \ninf -> (\forall (a : A), P (Finite a)) -> P \pinf -> \forall (e : Extended A), P e]
  *)
 Definition induction
   : \forall (A : \Universe) (P : Extended A -> \Prop),
@@ -59,7 +65,7 @@ Definition induction
       | Extended.PositiveInfinity => positive
       end.
 
-(* [-inf] is below every other value and [+inf] above every other value; two
+(* [\ninf] is below every other value and [\pinf] above every other value; two
  * finite values are ordered as in [A].
  *)
 (* Extended.precedes *)
@@ -69,11 +75,11 @@ Definition induction
 Definition precedes := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                         (p : Extended A) (q : Extended A) .
   match p, q with
-  | -inf, -inf         => false
-  | -inf, _            => true
-  | _, -inf            => false
-  | +inf, _            => false
-  | _, +inf            => true
+  | \ninf, \ninf       => false
+  | \ninf, _           => true
+  | _, \ninf           => false
+  | \pinf, _           => false
+  | _, \pinf           => true
   | Finite a, Finite b => (a \precedes b)
   end.
 
@@ -82,11 +88,11 @@ Definition precedes := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Pr
 Definition Precedes := fun {A : \Universe} (R : A -> A -> \Prop)
                       (p : Extended A) (q : Extended A) .
   match p, q with
-  | -inf, -inf         => \Falsum
-  | -inf, _            => \Verum
-  | _, -inf            => \Falsum
-  | +inf, _            => \Falsum
-  | _, +inf            => \Verum
+  | \ninf, \ninf       => \Falsum
+  | \ninf, _           => \Verum
+  | _, \ninf           => \Falsum
+  | \pinf, _           => \Falsum
+  | _, \pinf           => \Verum
   | Finite a, Finite b => R a b
   end.
 
@@ -95,15 +101,15 @@ Definition Precedes := fun {A : \Universe} (R : A -> A -> \Prop)
 Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool)
                       (p : Extended A) (q : Extended A) .
   match p, q with
-  | -inf, -inf         => true
+  | \ninf, \ninf       => true
   | Finite a, Finite b => tester a b
-  | +inf, +inf         => true
+  | \pinf, \pinf       => true
   | _, _               => false
   end.
 
 Module hash. (* Extended.hash *)
 
-(* [p] read into a hasher: [-inf] as 00, [+inf] as 10, and a finite value
+(* [p] read into a hasher: [\ninf] as 00, [\pinf] as 10, and a finite value
  * as 01, then the value by [absorber].
  *)
 (* Extended.hash.absorb *)
@@ -113,9 +119,9 @@ Module hash. (* Extended.hash *)
 Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) (p : Extended A) (s : S) .
   match p with
-  | -inf     => Hasher.absorb false (Hasher.absorb false s)
+  | \ninf    => Hasher.absorb false (Hasher.absorb false s)
   | Finite a => absorber a (Hasher.absorb true (Hasher.absorb false s))
-  | +inf     => Hasher.absorb false (Hasher.absorb true s)
+  | \pinf    => Hasher.absorb false (Hasher.absorb true s)
   end.
 
 End hash. (* Extended.hash *)
@@ -125,9 +131,9 @@ End hash. (* Extended.hash *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> Extended A -> Extended B] *)
 Definition map := fun {A : \Universe} {B : \Universe} (f : A -> B) (e : Extended A) .
   match e return Extended B with
-  | -inf     => -inf
+  | \ninf    => \ninf
   | Finite a => Finite (f a)
-  | +inf     => +inf
+  | \pinf    => \pinf
   end.
 
 Module Law1. (* Extended.Law *)
@@ -254,7 +260,7 @@ Proof.
   intros A E R O p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
-    + ipso (_ \disj ((refl -inf) \disj _)).
+    + ipso (_ \disj ((refl \ninf) \disj _)).
     + disj I, _.
     + disj I, _.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
@@ -272,7 +278,7 @@ Proof.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
     + ipso (_ \disj (_ \disj I)).
     + ipso (_ \disj (_ \disj I)).
-    + ipso (_ \disj ((refl +inf) \disj _)).
+    + ipso (_ \disj ((refl \pinf) \disj _)).
 Qed.
 
 End strict. (* Extended.Law.order.strict *)
@@ -291,11 +297,11 @@ Qed.
 (* Extended.Law.order.bottom *)
 Theorem bottom
   : \forall {A : \Universe} (R : A -> A -> \Prop) (e : Extended A),
-      Closure.Reflexive (Precedes R) -inf e.
+      Closure.Reflexive (Precedes R) \ninf e.
 Proof.
   intros A R e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
-  - disj (refl -inf).
+  - disj (refl \ninf).
   - disj I.
   - disj I.
 Qed.
@@ -303,13 +309,13 @@ Qed.
 (* Extended.Law.order.top *)
 Theorem top
   : \forall {A : \Universe} (R : A -> A -> \Prop) (e : Extended A),
-      Closure.Reflexive (Precedes R) e +inf.
+      Closure.Reflexive (Precedes R) e \pinf.
 Proof.
   intros A R e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj I.
   - disj I.
-  - disj (refl +inf).
+  - disj (refl \pinf).
 Qed.
 
 End order. (* Extended.Law.order *)
@@ -329,7 +335,7 @@ Instance Extended_hash
   fun (A : \Universe) (X : Hash A) .
     ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
-(* The order of [A] with [-inf] below it and [+inf] above it. *)
+(* The order of [A] with [\ninf] below it and [\pinf] above it. *)
 Instance Extended_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Ordered (Precedes R) :=
@@ -350,7 +356,7 @@ Module left. (* Extended.Law.minimum.left *)
 Theorem identity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\min) +inf e = e.
+      (\min) \pinf e = e.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -360,7 +366,7 @@ Qed.
 Theorem annihilation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\min) -inf e = -inf.
+      (\min) \ninf e = \ninf.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -374,7 +380,7 @@ Module right. (* Extended.Law.minimum.right *)
 Theorem identity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\min) e +inf = e.
+      (\min) e \pinf = e.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -384,7 +390,7 @@ Qed.
 Theorem annihilation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\min) e -inf = -inf.
+      (\min) e \ninf = \ninf.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -392,12 +398,12 @@ Qed.
 
 End right. (* Extended.Law.minimum.right *)
 
-(* [-inf] annihilates under [min], from both sides. *)
+(* [\ninf] annihilates under [min], from both sides. *)
 (* Extended.Law.minimum.annihilativity *)
 Theorem annihilativity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\min) -inf e = -inf \Conjunction (\min) e -inf = -inf.
+      (\min) \ninf e = \ninf \Conjunction (\min) e \ninf = \ninf.
 Proof.
   intros A E R O e.
   divide et impera.
@@ -415,7 +421,7 @@ Module left. (* Extended.Law.maximum.left *)
 Theorem identity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\max) -inf e = e.
+      (\max) \ninf e = e.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -425,7 +431,7 @@ Qed.
 Theorem annihilation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\max) +inf e = +inf.
+      (\max) \pinf e = \pinf.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -439,7 +445,7 @@ Module right. (* Extended.Law.maximum.right *)
 Theorem identity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\max) e -inf = e.
+      (\max) e \ninf = e.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -449,7 +455,7 @@ Qed.
 Theorem annihilation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\max) e +inf = +inf.
+      (\max) e \pinf = \pinf.
 Proof.
   intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -457,12 +463,12 @@ Qed.
 
 End right. (* Extended.Law.maximum.right *)
 
-(* [+inf] annihilates under [max], from both sides. *)
+(* [\pinf] annihilates under [max], from both sides. *)
 (* Extended.Law.maximum.annihilativity *)
 Theorem annihilativity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
-      (\max) +inf e = +inf \Conjunction (\max) e +inf = +inf.
+      (\max) \pinf e = \pinf \Conjunction (\max) e \pinf = \pinf.
 Proof.
   intros A E R O e.
   divide et impera.
@@ -477,11 +483,11 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* Extended.Law *)
 
-(* [+inf] is the identity of [min]. *)
+(* [\pinf] is the identity of [min]. *)
 Instance Extended_min_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
-      Monoid (Ordered.min (A := Extended A)) +inf :=
+      Monoid (Ordered.min (A := Extended A)) \pinf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.semi_group := Ordered_min_semigroup
       ; Monoid.identity :=
@@ -489,11 +495,11 @@ Instance Extended_min_monoid
             (Extended.Law.minimum.left.identity e) \conj
               (Extended.Law.minimum.right.identity e) |}).
 
-(* [-inf] is the identity of [max]. *)
+(* [\ninf] is the identity of [max]. *)
 Instance Extended_max_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
-      Monoid (Ordered.max (A := Extended A)) -inf :=
+      Monoid (Ordered.max (A := Extended A)) \ninf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.semi_group := Ordered_max_semigroup
       ; Monoid.identity :=
@@ -501,26 +507,26 @@ Instance Extended_max_monoid
             (Extended.Law.maximum.left.identity e) \conj
               (Extended.Law.maximum.right.identity e) |}).
 
-(* [-inf] annihilates under [min]. *)
+(* [\ninf] annihilates under [min]. *)
 Instance Extended_min_annihilative
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
-      Annihilative (Ordered.min (A := Extended A)) -inf :=
+      Annihilative (Ordered.min (A := Extended A)) \ninf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Annihilative.annihilativity := Extended.Law.minimum.annihilativity |}).
 
-(* [+inf] annihilates under [max]. *)
+(* [\pinf] annihilates under [max]. *)
 Instance Extended_max_annihilative
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
-      Annihilative (Ordered.max (A := Extended A)) +inf :=
+      Annihilative (Ordered.max (A := Extended A)) \pinf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Annihilative.annihilativity := Extended.Law.maximum.annihilativity |}).
 
 Instance Extended_min_abelian_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
-      Monoid.Abelian (Ordered.min (A := Extended A)) +inf :=
+      Monoid.Abelian (Ordered.min (A := Extended A)) \pinf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.Abelian.monoid := Extended_min_monoid
       ; Monoid.Abelian.commutativity := Ordered_min_commutative |}).
@@ -528,29 +534,29 @@ Instance Extended_min_abelian_monoid
 Instance Extended_max_abelian_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
-      Monoid.Abelian (Ordered.max (A := Extended A)) -inf :=
+      Monoid.Abelian (Ordered.max (A := Extended A)) \ninf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.Abelian.monoid := Extended_max_monoid
       ; Monoid.Abelian.commutativity := Ordered_max_commutative |}).
 
-(* Under the [<=] of the order, [-inf] is the bottom of the lattice of [min] and [max]. *)
+(* Under the [<=] of the order, [\ninf] is the bottom of the lattice of [min] and [max]. *)
 Instance Extended_min_max_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Lattice.Bounded.Below
         (Closure.Reflexive (Precedes R))
-        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) -inf :=
+        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \ninf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
       ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom R |}).
 
-(* Under the [<=] of the order, [+inf] is the top of the lattice of [min] and [max]. *)
+(* Under the [<=] of the order, [\pinf] is the top of the lattice of [min] and [max]. *)
 Instance Extended_min_max_bounded_above_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Lattice.Bounded.Above
         (Closure.Reflexive (Precedes R))
-        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) +inf :=
+        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \pinf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
       ; Lattice.Bounded.Above.top := Extended.Law.order.top R |}).
@@ -561,7 +567,7 @@ Instance Extended_min_max_bounded_lattice
       Lattice.Bounded
         (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A))
-        -inf +inf :=
+        \ninf \pinf :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.bounded_below_lattice := Extended_min_max_bounded_below_lattice
       ; Lattice.Bounded.bounded_above_lattice := Extended_min_max_bounded_above_lattice |}).

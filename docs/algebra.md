@@ -144,7 +144,7 @@ Definition neutrality_of_strings
 - **The problem.** `0 * 5` is `0`, and so is `5 * 0`: a value that, on either side, gives back itself whatever the other operand. Not every operation has one: no `n` makes `n + 5` equal `n`.
 - **The class.** `Annihilative op zero` has one field, `Annihilative.annihilativity x`: `op zero x = zero /\ op x zero = zero`, from the left and from the right.
 - **One side only is not annihilativity.** A law that states one side keeps the name `left.annihilation` or `right.annihilation`, such as `Integer.Law.multiplication.left.annihilation`.
-- **Not only arithmetic.** On `Extended A`, `-inf` annihilates under `Ordered.min` and `+inf` under `Ordered.max`, by the instances `Extended_min_annihilative` and `Extended_max_annihilative`.
+- **Not only arithmetic.** On `Extended A`, `\ninf` annihilates under `Ordered.min` and `\pinf` under `Ordered.max`, by the instances `Extended_min_annihilative` and `Extended_max_annihilative`.
 
 ---
 
@@ -257,4 +257,4 @@ The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in 
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*

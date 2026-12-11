@@ -3888,8 +3888,8 @@ Definition div := fun (m : Rounding) (x : T) (y : T) .
 
 Module root. (* IEEE754.Model.root *)
 
-(* A NaN, [-inf] and a negative nonzero value give [nan.quiet], and a zero
- * or [+inf] is its own root. A positive value is [n \mul 4^k] for
+(* A NaN, [infinity.negative] and a negative nonzero value give [nan.quiet], and a zero
+ * or [infinity.positive] is its own root. A positive value is [n \mul 4^k] for
  * [k = \negate (bias \add t)], one below the least exponent, and its root is [q \mul 2^k]
  * for the root [q] of [n] when no remainder is left, and lies strictly
  * between [q \mul 2^k] and [(q \add 1) \mul 2^k] otherwise, where [(q \add 1/2) \mul 2^k]
@@ -11564,8 +11564,8 @@ Proof.
         quod idem est.
 Qed.
 
-(* An infinity ends the comparison of values: +inf lies above every value but
- * itself and a NaN, -inf below.
+(* An infinity ends the comparison of values: [infinity.positive] lies above every value
+ * but itself and a NaN, [infinity.negative] below.
  *)
 Module infinity. (* IEEE754.Model.Law.comparison.numeric.infinity *)
 

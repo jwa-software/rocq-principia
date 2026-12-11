@@ -1859,7 +1859,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* [completeness] with [-inf] and [+inf] among the ends, where four values of [A] stand in a
+(* [completeness] with [\ninf] and [\pinf] among the ends, where four values of [A] stand in a
  * row.
  *)
 (* Interval.Allen.Law.composition.completeness.unbounded *)
@@ -1875,7 +1875,7 @@ Theorem unbounded
 Proof.
   intros A E R O a0 a1 a2 a3 l01 l12 l23.
   let proof facto
-    := composition.completeness -inf (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3) +inf
+    := composition.completeness \ninf (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3) \pinf
       (refl Comparison.Less)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a0) (Finite &a1)), &l01)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a1) (Finite &a2)), &l12)
