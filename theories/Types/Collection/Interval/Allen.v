@@ -18,6 +18,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -1165,7 +1166,7 @@ Module composition. (* Interval.Allen.Law.composition *)
 
 (* Interval.Allen.Law.composition.increment_order *)
 Local Lemma increment_order
-  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (++ a <= ++ b)%n0.
+  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> ((++ a) <= (++ b))%n0.
 Proof.
   intros a b h.
   leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
@@ -1175,7 +1176,7 @@ Qed.
 
 (* Interval.Allen.Law.composition.increment_strict *)
 Local Lemma increment_strict
-  : \forall (a : Nat0) (b : Nat0), (a < b)%n0 -> (++ a < ++ b)%n0.
+  : \forall (a : Nat0) (b : Nat0), (a < b)%n0 -> ((++ a) < (++ b))%n0.
 Proof.
   intros a b h.
   leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
@@ -1185,7 +1186,7 @@ Qed.
 
 (* Interval.Allen.Law.composition.increment_lift *)
 Local Lemma increment_lift
-  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (a < ++ b)%n0.
+  : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (a < (++ b))%n0.
 Proof.
   intros a b h.
   let proof s := Nat0.Law.incrementation.order.extensivity &b.

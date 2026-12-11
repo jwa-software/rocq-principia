@@ -18,11 +18,13 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -241,7 +243,7 @@ Definition upper := fun (c : Ascii) .
 (* [Ascii -> Ascii] *)
 Definition lower := fun (c : Ascii) .
   match test.en.upper c with
-  | true  => convert.from.byte (Byte.or (convert.into.byte c) 0x20%byte)
+  | true  => convert.from.byte ((convert.into.byte c) \or 0x20%byte)
   | false => c
   end.
 

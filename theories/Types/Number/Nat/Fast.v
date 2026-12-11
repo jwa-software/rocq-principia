@@ -7,11 +7,11 @@ From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
-From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -21,6 +21,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -1868,14 +1869,14 @@ Proof.
       ipso &h.
     - ipso (order.strict.transitivity &h &less).
   }
-  lemma tight : \forall (c : Fast), ++ c <= (Unity :: 0) ^ length c.
+  lemma tight : \forall (c : Fast), (++ c) <= (Unity :: 0) ^ length c.
   {
     intro c.
     match &c with
     | Unity | AppendZero (c' by IH) | AppendOne (c' by IH)
     end per Nat.Fast.induction.
     - ipso (Closure.Reflexive.Law.reflexivity (Unity :: 0)).
-    - lemma unfolding : length (&c' :: 0) = ++ (length &c').
+    - lemma unfolding : length (&c' :: 0) = (++ (length &c')).
       {
         quod idem est.
       }
@@ -1888,7 +1889,7 @@ Proof.
       }
       let proof facto := Closure.Reflexive.Law.inclusion _ _ (&right _ _ _ &step (&kept _ _ &IH)).
       ipso facto.
-    - lemma unfolding : length (&c' :: 1) = ++ (length &c').
+    - lemma unfolding : length (&c' :: 1) = (++ (length &c')).
       {
         quod idem est.
       }
@@ -1902,13 +1903,13 @@ Proof.
     | Unity | AppendZero (c' by IH) | AppendOne (c' by IH)
     end per Nat.Fast.induction.
     - ipso (Closure.Reflexive.Law.reflexivity (Unity :: 0)).
-    - lemma unfolding : length (&c' :: 0) = ++ (length &c').
+    - lemma unfolding : length (&c' :: 0) = (++ (length &c')).
       {
         quod idem est.
       }
       leibniz &unfolding, (&doubling (length &c')) in |- *.
       ipso (&kept _ _ &IH).
-    - lemma unfolding : length (&c' :: 1) = ++ (length &c').
+    - lemma unfolding : length (&c' :: 1) = (++ (length &c')).
       {
         quod idem est.
       }
@@ -1926,7 +1927,7 @@ Proof.
       let proof facto := Closure.Reflexive.Law.inclusion _ _ (&left _ _ _ (&kept _ _ &IH) &step).
       ipso facto.
   }
-  lemma below : &b < ++ &b.
+  lemma below : &b < (++ &b).
   {
     simpl LessThan in |- *.
     exists Unity.

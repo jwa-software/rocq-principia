@@ -25,13 +25,15 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
-From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -957,7 +959,7 @@ Fixpoint all {A : \Universe} (p : A -> Bool) (l : List A) : Bool :=
 Fixpoint distinct {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : List A) : Bool :=
   match l with
   | []      => true
-  | a :: l' => \not (test.any (fun (b : A) . a == b) l') \and distinct l'
+  | a :: l' => (\not (test.any (fun (b : A) . a == b) l')) \and distinct l'
   end.
 
 End test. (* List.test *)
@@ -1177,7 +1179,7 @@ Proof.
   match &h with | introduction q e end.
   leibniz &e in |- *.
   leibniz (length.additivity.over.concatenation &q (&a :: &r)) in |- *.
-  lemma cons : length (&a :: &r) = ++ length &r.
+  lemma cons : length (&a :: &r) = (++ length &r).
   { quod idem est. }
   leibniz &cons in |- *.
   mutatis mutandis in |- *.
@@ -1858,7 +1860,7 @@ Qed.
 
 (* List.Law.appending.length *)
 Theorem length
-  : \forall {A : \Universe} (l : List A) (a : A), length (append l a) = ++ length l.
+  : \forall {A : \Universe} (l : List A) (a : A), length (append l a) = (++ length l).
 Proof.
   intros A l a.
   leibniz (appending.specification l a) in |- *.
@@ -3028,7 +3030,7 @@ End partitioning. (* List.Law.partitioning *)
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_positivity *)
 Local Lemma incrementation_positivity
-  : \forall (n : Nat0.Fast), \forsome (q : Nat.Fast), ++ n = Nat0.Fast.Positive q.
+  : \forall (n : Nat0.Fast), \forsome (q : Nat.Fast), (++ n) = Nat0.Fast.Positive q.
 Proof.
   intro n.
   match &n with | | p end.
@@ -3043,7 +3045,7 @@ Module indexing. (* List.Law.indexing *)
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.indexing.incrementation_order_strict_cancellation *)
 Local Lemma incrementation_order_strict_cancellation
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
+  : \forall (m : Nat0.Fast) (n : Nat0.Fast), (++ m) < (++ n) -> m < n.
 Proof.
   intros m n lt.
   mutatis mutandis in &lt |- *.
@@ -3056,7 +3058,7 @@ Qed.
 (* List.Law.indexing.positive_predecessor *)
 Local Lemma positive_predecessor
   : \forall (q : Nat.Fast),
-      Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
+      Nat0.Fast.Positive q = (++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1).
 Proof.
   intro q.
   mutatis mutandis in |- *.
@@ -3088,7 +3090,7 @@ Proof.
       let proof facto
         := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l')).
       ipso facto.
-    + lemma lift : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ++ m < ++ n.
+    + lemma lift : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> (++ m) < (++ n).
       {
         intros m n lt.
         mutatis mutandis in &lt |- *.
@@ -3211,7 +3213,7 @@ Theorem translation
 Proof.
   intros A l1 l2 i.
   match l1 with | | a l' by IH end per List.induction; try? [quod idem est].
-  lemma shift : (++ length &l') + &i = ++ (length &l' + &i).
+  lemma shift : (++ length &l') + &i = (++ (length &l' + &i)).
   {
     mutatis mutandis in |- *.
     let x := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
@@ -3221,7 +3223,7 @@ Proof.
       = (Nat.One + (&x + &y))%n0   per Nat0.Law.addition.associativity (Nat0.Positive Nat.One) &x &y
       = (++ (&x + &y))%n0          per Nat0.Law.incrementation.specification (&x + &y)%n0.
   }
-  lemma facto : nth (&a :: (&l' ++ &l2)) (++ length &l' + &i) = nth &l2 &i.
+  lemma facto : nth (&a :: (&l' ++ &l2)) ((++ length &l') + &i) = nth &l2 &i.
   {
     leibniz &shift, (indexing.increment a (l' ++ l2) (length l' + i)) in |- *.
     ipso &IH.
@@ -3236,12 +3238,12 @@ End indexing. (* List.Law.indexing *)
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_exhaustion *)
 Local Lemma incrementation_exhaustion
-  : \forall (n : Nat0.Fast), n = 0 \Disjunction \forsome (j : Nat0.Fast), n = ++ j.
+  : \forall (n : Nat0.Fast), n = 0 \Disjunction \forsome (j : Nat0.Fast), n = (++ j).
 Proof.
   intros n.
   match &n with | | p end.
   - ipso ((refl Nat0.Fast.Zero) \disj _).
-  - lemma facto : \forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
+  - lemma facto : \forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = (++ j).
     {
       exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
       mutatis mutandis in |- *.
@@ -3991,7 +3993,7 @@ Proof.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.order.bottom _).
   }
-  lemma lift : \forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> ++ x <= ++ y.
+  lemma lift : \forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> (++ x) <= (++ y).
   {
     intros x y h.
     mutatis mutandis in &h |- *.
@@ -3999,10 +4001,10 @@ Proof.
             (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &y)) in |- *.
     ipso (Nat0.Law.addition.order.monotonicity 1%n0 _ _ &h).
   }
-  lemma step : \forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> x <= ++ y.
+  lemma step : \forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> x <= (++ y).
   {
     intros x y h.
-    lemma g : &y < ++ &y.
+    lemma g : &y < (++ &y).
     {
       mutatis mutandis in |- *.
       ipso (Nat0.Law.incrementation.order.extensivity _).
@@ -4215,7 +4217,7 @@ Qed.
 (* List.Law.insertion.length *)
 Lemma length
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
-      length (insert le a l) = ++ length l.
+      length (insert le a l) = (++ length l).
 Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
@@ -4338,17 +4340,17 @@ Proof.
         mutatis mutandis in |- *.
         let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
         let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
-        euclid (++ (&x + ++ &y))%n0
-          = (Nat.One + (&x + ++ &y))%n0   per Nat0.Law.incrementation.specification (&x + ++ &y)%n0
-          = (Nat.One + &x + ++ &y)%n0
+        euclid (++ (&x + (++ &y)))%n0
+          = (Nat.One + (&x + (++ &y)))%n0   per Nat0.Law.incrementation.specification (&x + (++ &y))%n0
+          = (Nat.One + &x + (++ &y))%n0
               per Nat0.Law.addition.associativity (Nat0.Positive Nat.One) &x (++ &y)%n0
-          = (++ &x + ++ &y)%n0            per Nat0.Law.incrementation.specification &x.
+          = ((++ &x) + (++ &y))%n0            per Nat0.Law.incrementation.specification &x.
       * simpl in &IH2 |- *.
         leibniz &IH2 in |- *.
         mutatis mutandis in |- *.
         let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
         let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
-        leibniz (Nat0.Law.incrementation.specification (++ &x + &y)%n0),
+        leibniz (Nat0.Law.incrementation.specification ((++ &x) + &y)%n0),
                 (Nat0.Law.incrementation.specification &y) in |- *.
         let proof facto := Nat0.Law.addition.left.commutativity (Nat0.Positive Nat.One) (++ &x)%n0 &y.
         ipso facto.
@@ -4360,7 +4362,7 @@ Theorem count
       count p (merge le l1 l2) = count p l1 + count p l2.
 Proof.
   intros A le p l1.
-  lemma left_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = ++ x + y.
+  lemma left_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), (++ (x + y)) = (++ x) + y.
   {
     intros x y.
     mutatis mutandis in |- *.
@@ -4371,7 +4373,7 @@ Proof.
             (Nat0.Law.addition.associativity Nat.One &u &v) in |- *.
     quod idem est.
   }
-  lemma right_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = x + ++ y.
+  lemma right_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), (++ (x + y)) = x + (++ y).
   {
     intros x y.
     mutatis mutandis in |- *.
@@ -4918,7 +4920,7 @@ Proof.
   leibniz &IH in |- *.
   lemma one : length (&a :: []) = 1.
   { quod idem est. }
-  lemma cons : length (&a :: &l') = ++ length &l'.
+  lemma cons : length (&a :: &l') = (++ length &l').
   { quod idem est. }
   leibniz &one, &cons in |- *.
   mutatis mutandis in |- *.
@@ -5043,7 +5045,7 @@ Module length. (* List.Law.sorted.insertion.length *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
-      \neg (a \in l) -> length (sorted.insert a l) = ++ length l.
+      \neg (a \in l) -> length (sorted.insert a l) = (++ length l).
 Proof.
   intros A E lt O a l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
@@ -5121,7 +5123,7 @@ Module removal. (* List.Law.sorted.removal *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (b : A) (l : List A),
-      Sorted (\less_than) l -> (b \in sorted.remove a l \Biconditional b \in l \Conjunction \neg (b = a)).
+      Sorted (\less_than) l -> (b \in sorted.remove a l \Biconditional b \in l \Conjunction (\neg (b = a))).
 Proof.
   intros A E lt O a b l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
@@ -5241,7 +5243,7 @@ Module length. (* List.Law.sorted.removal.length *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (l : List A),
-      Sorted (\less_than) l -> a \in l -> ++ length (sorted.remove a l) = length l.
+      Sorted (\less_than) l -> a \in l -> (++ length (sorted.remove a l)) = length l.
 Proof.
   intros A E lt O a l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
@@ -5627,7 +5629,7 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (l : List A) (m : List A) (b : A),
       Sorted (\less_than) l -> Sorted (\less_than) m
-      -> (b \in sorted.difference l m \Biconditional b \in l \Conjunction \neg (b \in m)).
+      -> (b \in sorted.difference l m \Biconditional b \in l \Conjunction (\neg (b \in m))).
 Proof.
   intros A E lt O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
@@ -5979,7 +5981,7 @@ Proof.
   - ipso &d.
   - lemma step
       : test.distinct (&a :: &l)
-        = \not (test.any (fun (x : &A) . &a == x) &l) \and test.distinct &l.
+        = (\not (test.any (fun (x : &A) . &a == x) &l)) \and test.distinct &l.
     {
       quod idem est.
     }
@@ -6002,7 +6004,7 @@ Proof.
     ipso &d.
   - intro d.
     let proof d'
-      : (\not (test.any (fun (b : &A) . &a == b) &l') \and test.distinct &l') = true
+      : ((\not (test.any (fun (b : &A) . &a == b) &l')) \and test.distinct &l') = true
       := &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d' |- parts.
     match &parts with | n dl end.
@@ -6156,13 +6158,13 @@ Theorem specification
       i \in range start stop \Biconditional start <= i \Conjunction i < stop.
 Proof.
   intros start stop i.
-  lemma next : \forall (m : Nat0.Fast), m < ++ m.
+  lemma next : \forall (m : Nat0.Fast), m < (++ m).
   {
     intros m.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity _).
   }
-  lemma shift : \forall (m : Nat0.Fast) (k : Nat0.Fast), ++ m + k = m + ++ k.
+  lemma shift : \forall (m : Nat0.Fast) (k : Nat0.Fast), (++ m) + k = m + (++ k).
   {
     intros m k.
     mutatis mutandis in |- *.
@@ -6173,7 +6175,7 @@ Proof.
             (Nat0.Law.addition.associativity Nat.One &x &y) in |- *.
     ipso (Nat0.Law.addition.left.commutativity Nat.One &x &y).
   }
-  lemma succession : \forall (m : Nat0.Fast) (k : Nat0.Fast), m < k -> ++ m <= k.
+  lemma succession : \forall (m : Nat0.Fast) (k : Nat0.Fast), m < k -> (++ m) <= k.
   {
     intros m k h.
     mutatis mutandis in &h |- *.
@@ -6211,7 +6213,7 @@ Proof.
       + intro h.
         match &h with | e | m end.
         * leibniz &e in |- *.
-          lemma above : &n < &n + ++ List.length &l'.
+          lemma above : &n < &n + (++ List.length &l').
           {
             mutatis mutandis in |- *.
             let x := Nat0.Fast.convert.into.nat0 &n in |- *.
@@ -6295,8 +6297,8 @@ Proof.
   intros p.
   lemma arithmetic
     : \forall (x : Nat0) (f : Nat0) (k : Nat0),
-        (f + f + k = k * ((++ x + ++ x) + k)
-        -> (x + f) + (x + f) + ++ k = ++ k * ((x + x) + ++ k))%n0.
+        (f + f + k = k * (((++ x) + (++ x)) + k)
+        -> (x + f) + (x + f) + (++ k) = (++ k) * ((x + x) + (++ k)))%n0.
   {
     intros x f k h.
     leibniz (Nat0.Law.incrementation.specification &x) in &h.
@@ -6451,7 +6453,7 @@ Theorem specification
       i \in range.inclusive start stop \Biconditional start <= i \Conjunction i <= stop.
 Proof.
   intros start stop i.
-  lemma lower : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
+  lemma lower : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < (++ n) -> m <= n.
   {
     intros m n h.
     mutatis mutandis in &h |- *.
@@ -6462,7 +6464,7 @@ Proof.
       := modus aequans (Nat0.Law.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h.
     ipso facto.
   }
-  lemma upper : \forall (m : Nat0.Fast) (n : Nat0.Fast), m <= n -> m < ++ n.
+  lemma upper : \forall (m : Nat0.Fast) (n : Nat0.Fast), m <= n -> m < (++ n).
   {
     intros m n h.
     mutatis mutandis in &h |- *.
@@ -6481,7 +6483,7 @@ Proof.
     ipso (low \conj (&lower _ _ high)).
   - intro c.
     match c with | low high end.
-    lemma bounds : start <= i \Conjunction i < ++ stop.
+    lemma bounds : start <= i \Conjunction i < (++ stop).
     {
       ipso (low \conj (&upper _ _ high)).
     }

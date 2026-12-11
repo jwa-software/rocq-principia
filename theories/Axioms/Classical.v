@@ -10,6 +10,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Or.
 
 (* Classical logic: one axiom, excluded middle, and what follows from it. *)
 Module Classical. (* Classical *)
@@ -18,7 +19,7 @@ Module excluded. (* Classical.excluded *)
 
 (* Every proposition holds or fails. *)
 (* Classical.excluded.middle *)
-Axiom middle : \forall (P : \Prop), P \Disjunction \neg P.
+Axiom middle : \forall (P : \Prop), P \Disjunction (\neg P).
 
 End excluded. (* Classical.excluded *)
 
@@ -61,7 +62,7 @@ Module Morgan. (* Classical.Law.De.Morgan *)
 
 (* The half of De Morgan for a conjunction that needs the axiom. *)
 (* Classical.Law.De.Morgan.conjunction *)
-Theorem conjunction : \forall {A : \Prop} {B : \Prop}, \neg (A \Conjunction B) -> \neg A \Disjunction \neg B.
+Theorem conjunction : \forall {A : \Prop} {B : \Prop}, \neg (A \Conjunction B) -> (\neg A) \Disjunction (\neg B).
 Proof.
   intros A B h.
   match (excluded.middle &A) with | a | na end.
@@ -111,7 +112,7 @@ End contraposition. (* Classical.Law.contraposition *)
 Module conditional. (* Classical.Law.conditional *)
 
 (* Classical.Law.conditional.disjunction *)
-Theorem disjunction : \forall {A : \Prop} {B : \Prop}, (A -> B) \Biconditional \neg A \Disjunction B.
+Theorem disjunction : \forall {A : \Prop} {B : \Prop}, (A -> B) \Biconditional (\neg A) \Disjunction B.
 Proof.
   intros A B.
   divide et impera.
@@ -241,7 +242,7 @@ Proof.
     intro S.
     simpl Lattice.Infimum in |- *.
     simpl Lattice.Below in |- *.
-    match (excluded.middle (\forsome (a : Nat0), &S a \Conjunction \neg (a = Nat0.Zero)))
+    match (excluded.middle (\forsome (a : Nat0), &S a \Conjunction (\neg (a = Nat0.Zero))))
     with | some | none end.
     - match &some with | a0 h0 end.
       match &h0 with | member0 positive0 end.
@@ -312,13 +313,13 @@ Proof.
     simpl Lattice.Below in |- *.
     match
       (excluded.middle
-        (\forsome (u : Nat0), (\forall (a : Nat0), &S a -> Nat0.Divides a u) \Conjunction \neg (u = Nat0.Zero)))
+        (\forsome (u : Nat0), (\forall (a : Nat0), &S a -> Nat0.Divides a u) \Conjunction (\neg (u = Nat0.Zero))))
     with | some | none end.
     - match &some with | u0 h0 end.
       match &h0 with | upper0 positive0 end.
       match
         (&least
-          (fun (g : Nat0) . \neg (g = Nat0.Zero) \Conjunction (\forall (a : Nat0), &S a -> Nat0.Divides a g))
+          (fun (g : Nat0) . (\neg (g = Nat0.Zero)) \Conjunction (\forall (a : Nat0), &S a -> Nat0.Divides a g))
           &u0 (&positive0 \conj &upper0))
       with | g hg end.
       match &hg with | pg minimal end.

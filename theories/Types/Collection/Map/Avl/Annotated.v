@@ -23,6 +23,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Module Map. (* Map *)
@@ -1571,13 +1572,13 @@ Proof.
   {
     intros q _.
     match (&p (\pi_1 q)) with | | end.
-    - simpl Support.iverson, (\not _) in |- *.
+    - simpl Support.iverson, (\not _), Bool.Bool_not, Bool.not in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (\pi_2 q)) with | _ r end.
       ipso &r.
-    - simpl Support.iverson, (\not _) in |- *.
+    - simpl Support.iverson, (\not _), Bool.Bool_not, Bool.not in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.

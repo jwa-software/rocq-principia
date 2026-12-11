@@ -26,6 +26,8 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -1309,7 +1311,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (R j k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction (\neg (R j k)).
 Proof.
   intros K R D V j k m.
   match (&j == &k) with | | end |- c.

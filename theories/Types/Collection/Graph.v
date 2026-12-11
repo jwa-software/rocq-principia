@@ -27,6 +27,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -1494,7 +1495,7 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (v : K) (x : K) (g : Directed K),
-      test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction \neg (x = v).
+      test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
 Proof.
   intros K E lt O v x g.
   simpl test.member, remove.vertex in |- *.
@@ -1508,7 +1509,7 @@ Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (remove.vertex v g) = true
-      \Biconditional test.edge x y g = true \Conjunction \neg (x = v) \Conjunction \neg (y = v).
+      \Biconditional test.edge x y g = true \Conjunction (\neg (x = v)) \Conjunction (\neg (y = v)).
 Proof.
   intros K E lt O v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
@@ -1597,7 +1598,7 @@ Qed.
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
-      test.edge x y (remove.edge u v g) = true \Biconditional test.edge x y g = true \Conjunction \neg (x = u \Conjunction y = v).
+      test.edge x y (remove.edge u v g) = true \Biconditional test.edge x y g = true \Conjunction (\neg (x = u \Conjunction y = v)).
 Proof.
   intros K E lt O u v x y g.
   lemma here
@@ -2795,7 +2796,7 @@ Qed.
 Local Lemma exclusion
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (s : K) (l : \List[K]) (v : K),
-      v \in others s l \Biconditional v \in l \Conjunction \neg (v = s).
+      v \in others s l \Biconditional v \in l \Conjunction (\neg (v = s)).
 Proof.
   intros K E lt O s l v.
   simpl others in |- *.

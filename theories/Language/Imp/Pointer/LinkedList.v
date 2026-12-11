@@ -14,6 +14,7 @@ From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Open Scope principia_imp_pointer_scope.

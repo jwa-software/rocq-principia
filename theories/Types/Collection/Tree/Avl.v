@@ -17,11 +17,12 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -120,7 +121,7 @@ Definition Contains := fun {A : \Universe} (a : A) (t : Avl A) .
 Fixpoint Measured {A : \Universe} (t : Avl A) : \Prop :=
   match t with
   | Tree.Avl.Leaf         => \Verum
-  | Tree.Avl.Node l _ r h => h = ++ (\max (height l) (height r)) \Conjunction Measured l \Conjunction Measured r
+  | Tree.Avl.Node l _ r h => h = (++ (\max (height l) (height r))) \Conjunction Measured l \Conjunction Measured r
   end.
 
 (* At each node the heights of the two subtrees are equal or one apart. Each
@@ -132,7 +133,7 @@ Fixpoint Balanced {A : \Universe} (t : Avl A) : \Prop :=
   match t with
   | Tree.Avl.Leaf         => \Verum
   | Tree.Avl.Node l _ r _ =>
-      (height l = height r \Disjunction height l = ++ (height r) \Disjunction height r = ++ (height l))
+      (height l = height r \Disjunction height l = (++ (height r)) \Disjunction height r = (++ (height l)))
       \Conjunction Balanced l
       \Conjunction Balanced r
   end.
@@ -658,8 +659,8 @@ Proof.
             (((height &l) == (++ (height &r))) \or
               ((height &r) == (++ (height &l)))))
         \Biconditional height &l = height &r
-          \Disjunction height &l = ++ (height &r)
-          \Disjunction height &r = ++ (height &l).
+          \Disjunction height &l = (++ (height &r))
+          \Disjunction height &r = (++ (height &l)).
     {
       let proof d1
         := Assert.Law.disjunction
@@ -802,7 +803,7 @@ End search. (* Tree.Avl.Law.search *)
 (* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Tree.Avl.Law.incrementation_injectivity *)
 Local Lemma incrementation_injectivity
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
+  : \forall (m : Nat0.Fast) (n : Nat0.Fast), (++ m) = (++ n) -> m = n.
 Proof.
   intros m n e.
   mutatis mutandis in &e |- *.
@@ -810,7 +811,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_extensivity *)
-Local Lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), n < ++ n.
+Local Lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), n < (++ n).
 Proof.
   intros n.
   mutatis mutandis in |- *.
@@ -818,7 +819,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_positivity *)
-Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), 0 < ++ n.
+Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), 0 < (++ n).
 Proof.
   intros n.
   mutatis mutandis in |- *.
@@ -834,7 +835,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_twice *)
-Local Lemma incrementation_order_twice : \forall (n : Nat0.Fast), n < ++ (++ n).
+Local Lemma incrementation_order_twice : \forall (n : Nat0.Fast), n < (++ (++ n)).
 Proof.
   intros n.
   let proof facto
@@ -844,7 +845,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_thrice *)
-Local Lemma incrementation_order_thrice : \forall (n : Nat0.Fast), n < ++ (++ (++ n)).
+Local Lemma incrementation_order_thrice : \forall (n : Nat0.Fast), n < (++ (++ (++ n))).
 Proof.
   intros n.
   let proof facto
@@ -855,7 +856,7 @@ Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_left *)
 Local Lemma maximum_incrementation_left
-  : \forall (n : Nat0.Fast), \max (++ n) n = ++ n.
+  : \forall (n : Nat0.Fast), \max (++ n) n = (++ n).
 Proof.
   intros n.
   lemma r : Closure.Reflexive Nat0.Fast.LessThan &n (++ &n).
@@ -868,7 +869,7 @@ Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_right *)
 Local Lemma maximum_incrementation_right
-  : \forall (n : Nat0.Fast), \max n (++ n) = ++ n.
+  : \forall (n : Nat0.Fast), \max n (++ n) = (++ n).
 Proof.
   intros n.
   leibniz (Ordered.Law.maximum.commutativity &n (++ &n)) in |- *.
@@ -1059,7 +1060,7 @@ Qed.
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> Balanced r ->
-      height l = ++ (++ (height r)) -> Balanced (rotate.right l a r).
+      height l = (++ (++ (height r))) -> Balanced (rotate.right l a r).
 Proof.
   intros A l a r ml bl br h.
   match &l with | Leaf | Node ll b lr hl end.
@@ -1204,8 +1205,8 @@ Qed.
 (* Tree.Avl.Law.rotation.right.growth *)
 Theorem growth
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Measured l -> Balanced l -> height l = ++ (++ (height r)) ->
-      height (rotate.right l a r) = height l \Disjunction height (rotate.right l a r) = ++ (height l).
+      Measured l -> Balanced l -> height l = (++ (++ (height r))) ->
+      height (rotate.right l a r) = height l \Disjunction height (rotate.right l a r) = (++ (height l)).
 Proof.
   intros A l a r ml bl h.
   match &l with | Leaf | Node ll b lr hl end.
@@ -1499,7 +1500,7 @@ Qed.
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced l -> Balanced r ->
-      height r = ++ (++ (height l)) -> Balanced (rotate.left l a r).
+      height r = (++ (++ (height l))) -> Balanced (rotate.left l a r).
 Proof.
   intros A l a r mr bl br h.
   match &r with | Leaf | Node rl b rr hr end.
@@ -1642,8 +1643,8 @@ Qed.
 (* Tree.Avl.Law.rotation.left.growth *)
 Theorem growth
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Measured r -> Balanced r -> height r = ++ (++ (height l)) ->
-      height (rotate.left l a r) = height r \Disjunction height (rotate.left l a r) = ++ (height r).
+      Measured r -> Balanced r -> height r = (++ (++ (height l))) ->
+      height (rotate.left l a r) = height r \Disjunction height (rotate.left l a r) = (++ (height r)).
 Proof.
   intros A l a r mr br h.
   match &r with | Leaf | Node rl b rr hr end.
@@ -1802,10 +1803,10 @@ Theorem balance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r
-        \Disjunction height l = ++ (height r)
-        \Disjunction height r = ++ (height l)
-        \Disjunction height l = ++ (++ (height r))
-        \Disjunction height r = ++ (++ (height l)) ->
+        \Disjunction height l = (++ (height r))
+        \Disjunction height r = (++ (height l))
+        \Disjunction height l = (++ (++ (height r)))
+        \Disjunction height r = (++ (++ (height l))) ->
       Balanced (balance l a r).
 Proof.
   intros A l a r ml mr bl br near.
@@ -1821,7 +1822,7 @@ Proof.
         |- e.
       ipso (rotation.left.balance &l &a &r &mr &bl &br &e).
     + lemma rel
-      : height &l = height &r \Disjunction height &l = ++ (height &r) \Disjunction height &r = ++ (height &l).
+      : height &l = height &r \Disjunction height &l = (++ (height &r)) \Disjunction height &r = (++ (height &l)).
       {
         match &near with | e | n1 end.
         - disj &e, _.
@@ -1907,10 +1908,10 @@ Module shrinkage. (* Tree.Avl.Law.balancing.shrinkage *)
 Lemma left
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
       Measured r -> Balanced r ->
-      h = height r \Disjunction h = ++ (height r) \Disjunction height r = ++ h ->
+      h = height r \Disjunction h = (++ (height r)) \Disjunction height r = (++ h) ->
       height l = h \Disjunction ++ (height l) = h ->
-      height (Tree.Avl.balance l a r) = ++ (\max h (height r))
-      \Disjunction ++ (height (Tree.Avl.balance l a r)) = ++ (\max h (height r)).
+      height (Tree.Avl.balance l a r) = (++ (\max h (height r)))
+      \Disjunction ++ (height (Tree.Avl.balance l a r)) = (++ (\max h (height r))).
 Proof.
   intros A l a r h mr br rel g.
   simpl Tree.Avl.balance in |- *.
@@ -2038,10 +2039,10 @@ Qed.
 Lemma right
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
       Measured l -> Balanced l ->
-      height l = h \Disjunction height l = ++ h \Disjunction h = ++ (height l) ->
+      height l = h \Disjunction height l = (++ h) \Disjunction h = (++ (height l)) ->
       height r = h \Disjunction ++ (height r) = h ->
-      height (Tree.Avl.balance l a r) = ++ (\max (height l) h)
-      \Disjunction ++ (height (Tree.Avl.balance l a r)) = ++ (\max (height l) h).
+      height (Tree.Avl.balance l a r) = (++ (\max (height l) h))
+      \Disjunction ++ (height (Tree.Avl.balance l a r)) = (++ (\max (height l) h)).
 Proof.
   intros A l a r h ml bl rel g.
   simpl Tree.Avl.balance in |- *.
@@ -2398,7 +2399,7 @@ Lemma invariance
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
         Balanced (insert a t)
-        \Conjunction (height (insert a t) = height t \Disjunction height (insert a t) = ++ (height t)).
+        \Conjunction (height (insert a t) = height t \Disjunction height (insert a t) = (++ (height t))).
 Proof.
   intros A E lt O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -2423,10 +2424,10 @@ Proof.
       let proof ml' := insertion.preservation.measurement &a &l &ml.
       lemma near
         : height (insert &a &l) = height &r
-          \Disjunction height (insert &a &l) = ++ (height &r)
-          \Disjunction height &r = ++ (height (insert &a &l))
-          \Disjunction height (insert &a &l) = ++ (++ (height &r))
-          \Disjunction height &r = ++ (++ (height (insert &a &l))).
+          \Disjunction height (insert &a &l) = (++ (height &r))
+          \Disjunction height &r = (++ (height (insert &a &l)))
+          \Disjunction height (insert &a &l) = (++ (++ (height &r)))
+          \Disjunction height &r = (++ (++ (height (insert &a &l)))).
       {
         match &rel with | q | rel' end.
         - match &g with | k | k end.
@@ -2578,10 +2579,10 @@ Proof.
       let proof mr' := insertion.preservation.measurement &a &r &mr.
       lemma near
         : height &l = height (insert &a &r)
-          \Disjunction height &l = ++ (height (insert &a &r))
-          \Disjunction height (insert &a &r) = ++ (height &l)
-          \Disjunction height &l = ++ (++ (height (insert &a &r)))
-          \Disjunction height (insert &a &r) = ++ (++ (height &l)).
+          \Disjunction height &l = (++ (height (insert &a &r)))
+          \Disjunction height (insert &a &r) = (++ (height &l))
+          \Disjunction height &l = (++ (++ (height (insert &a &r))))
+          \Disjunction height (insert &a &r) = (++ (++ (height &l))).
       {
         match &rel with | q | rel' end.
         - match &g with | k | k end.
@@ -2751,7 +2752,7 @@ Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
-      height (insert a t) = height t \Disjunction height (insert a t) = ++ (height t).
+      height (insert a t) = height t \Disjunction height (insert a t) = (++ (height t)).
 Proof.
   intros A E lt O a t m bt.
   match (insertion.preservation.invariance &a &t &m &bt) with | _ grown end.
@@ -2768,7 +2769,7 @@ Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = false ->
-      \cardinality (convert.into.tree (insert a t)) = ++ (\cardinality (convert.into.tree t)).
+      \cardinality (convert.into.tree (insert a t)) = (++ (\cardinality (convert.into.tree t))).
 Proof.
   intros A E lt O a t.
   simpl (\cardinality _), Tree_Binary_sized in |- *.
@@ -3152,10 +3153,10 @@ Proof.
       match &ih with | bl' g end.
       lemma near
         : height &l' = height &r
-          \Disjunction height &l' = ++ (height &r)
-          \Disjunction height &r = ++ (height &l')
-          \Disjunction height &l' = ++ (++ (height &r))
-          \Disjunction height &r = ++ (++ (height &l')).
+          \Disjunction height &l' = (++ (height &r))
+          \Disjunction height &r = (++ (height &l'))
+          \Disjunction height &l' = (++ (++ (height &r)))
+          \Disjunction height &r = (++ (++ (height &l'))).
       {
         match &rel with | q | rel' end.
         - match &g with | k | k end.
@@ -3205,7 +3206,7 @@ Qed.
 Theorem size
   : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       pop.minimum t = Some (m \product rest) ->
-      ++ (\cardinality (convert.into.tree rest)) = \cardinality (convert.into.tree t).
+      (++ (\cardinality (convert.into.tree rest))) = \cardinality (convert.into.tree t).
 Proof.
   intros A t.
   simpl (\cardinality _), Tree_Binary_sized in |- *.
@@ -3395,7 +3396,7 @@ Qed.
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
-      height l = height r \Disjunction height l = ++ (height r) \Disjunction height r = ++ (height l) ->
+      height l = height r \Disjunction height l = (++ (height r)) \Disjunction height r = (++ (height l)) ->
       Balanced (join l r).
 Proof.
   intros A l r ml mr bl br rel.
@@ -3408,10 +3409,10 @@ Proof.
     match &inv with | br' g end.
     lemma near
       : height &l = height &r'
-        \Disjunction height &l = ++ (height &r')
-        \Disjunction height &r' = ++ (height &l)
-        \Disjunction height &l = ++ (++ (height &r'))
-        \Disjunction height &r' = ++ (++ (height &l)).
+        \Disjunction height &l = (++ (height &r'))
+        \Disjunction height &r' = (++ (height &l))
+        \Disjunction height &l = (++ (++ (height &r')))
+        \Disjunction height &r' = (++ (++ (height &l))).
     {
       match &rel with | q | rel' end.
       - match &g with | k | k end.
@@ -3439,7 +3440,7 @@ End joining. (* Tree.Avl.Law.joining *)
  *)
 (* Tree.Avl.Law.incrementation_order_discreteness *)
 Local Lemma incrementation_order_discreteness
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
+  : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < (++ n) -> m <= n.
 Proof.
   intros m n h.
   mutatis mutandis in &h |- *.
@@ -3453,7 +3454,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.strict_decision *)
-Local Lemma strict_decision : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \Disjunction \neg (m < n).
+Local Lemma strict_decision : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \Disjunction (\neg (m < n)).
 Proof.
   intros m n.
   match (&m <=> &n) with | Less | Equal | Greater end |- c.
@@ -3472,7 +3473,7 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.zero_exclusion *)
-Local Lemma zero_exclusion : \forall (n : Nat0.Fast), \neg (++ n < 0).
+Local Lemma zero_exclusion : \forall (n : Nat0.Fast), \neg ((++ n) < 0).
 Proof.
   intros n.
   simpl (\neg _) in |- *.
@@ -3484,7 +3485,7 @@ Qed.
 (* What is not below [z] and not more than one above it is [z] or one above. *)
 (* Tree.Avl.Law.closeness *)
 Local Lemma closeness
-  : \forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> \neg (++ z < w) -> w = z \Disjunction w = ++ z.
+  : \forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> \neg ((++ z) < w) -> w = z \Disjunction w = (++ z).
 Proof.
   intros z w le n.
   match ((++ &z) <=> &w) with | Less | Equal | Greater end |- c.
@@ -3509,7 +3510,7 @@ Qed.
 (* Tree.Avl.Law.descent_bound *)
 Local Lemma descent_bound
   : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
-      x = y \Disjunction x = ++ y \Disjunction y = ++ x -> ++ z < ++ (\max x y) -> z <= y.
+      x = y \Disjunction x = (++ y) \Disjunction y = (++ x) -> (++ z) < (++ (\max x y)) -> z <= y.
 Proof.
   intros x y z rel g.
   let proof g' := incrementation_order_discreteness (++ &z) (\max &x &y) &g.
@@ -3544,7 +3545,7 @@ Qed.
 (* Tree.Avl.Law.gap_exclusion *)
 Local Lemma gap_exclusion
   : \forall (m : Nat0.Fast) (n : Nat0.Fast),
-      m = ++ (++ n) -> m = n \Disjunction m = ++ n \Disjunction n = ++ m -> \Falsum.
+      m = (++ (++ n)) -> m = n \Disjunction m = (++ n) \Disjunction n = (++ m) -> \Falsum.
 Proof.
   intros m n e rel.
   match &rel with | f | rel' end.
@@ -3564,7 +3565,7 @@ Qed.
 (* Tree.Avl.Law.node_height *)
 Local Lemma node_height
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
-      height (node p b q) = ++ (\max (height p) (height q)).
+      height (node p b q) = (++ (\max (height p) (height q))).
 Proof.
   intros A p b q.
   quod idem est.
@@ -3573,7 +3574,7 @@ Qed.
 (* Tree.Avl.Law.balance_as_node *)
 Local Lemma balance_as_node
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
-      height p = height q \Disjunction height p = ++ (height q) \Disjunction height q = ++ (height p)
+      height p = height q \Disjunction height p = (++ (height q)) \Disjunction height q = (++ (height p))
       -> Tree.Avl.balance p b q = node p b q.
 Proof.
   intros A p b q rel.
@@ -3589,7 +3590,7 @@ Proof.
       := modus aequans
           (Setoid.Decidable.reflection (height &q) (++ (++ (height &p)))), &t2.
     lemma flipped
-      : height &q = height &p \Disjunction height &q = ++ (height &p) \Disjunction height &p = ++ (height &q).
+      : height &q = height &p \Disjunction height &q = (++ (height &p)) \Disjunction height &p = (++ (height &q)).
     {
       match &rel with | f | rel' end.
       - ipso ((symm &f) \disj _).
@@ -3603,7 +3604,7 @@ Qed.
 (* Tree.Avl.Law.balance_as_rotation_left *)
 Local Lemma balance_as_rotation_left
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
-      height q = ++ (++ (height p)) -> Tree.Avl.balance p b q = rotate.left p b q.
+      height q = (++ (++ (height p))) -> Tree.Avl.balance p b q = rotate.left p b q.
 Proof.
   intros A p b q e.
   simpl Tree.Avl.balance in |- *.
@@ -3627,7 +3628,7 @@ Qed.
 (* Tree.Avl.Law.balance_as_rotation_right *)
 Local Lemma balance_as_rotation_right
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
-      height p = ++ (++ (height q)) -> Tree.Avl.balance p b q = rotate.right p b q.
+      height p = (++ (++ (height q))) -> Tree.Avl.balance p b q = rotate.right p b q.
 Proof.
   intros A p b q e.
   simpl Tree.Avl.balance in |- *.
@@ -3647,11 +3648,11 @@ Qed.
 Local Lemma rebalance_right
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
-      height p = y \Disjunction height p = ++ y \Disjunction y = ++ (height p) ->
-      height q = y \Disjunction height q = ++ y ->
+      height p = y \Disjunction height p = (++ y) \Disjunction y = (++ (height p)) ->
+      height q = y \Disjunction height q = (++ y) ->
       Balanced (Tree.Avl.balance p b q)
-      \Conjunction (height (Tree.Avl.balance p b q) = ++ (\max (height p) y)
-                    \Disjunction height (Tree.Avl.balance p b q) = ++ (++ (\max (height p) y))).
+      \Conjunction (height (Tree.Avl.balance p b q) = (++ (\max (height p) y))
+                    \Disjunction height (Tree.Avl.balance p b q) = (++ (++ (\max (height p) y)))).
 Proof.
   intros A p b q y mp mq bp bq rp rq.
   let proof m1 := maximum_incrementation_left (height &p).
@@ -3662,7 +3663,7 @@ Proof.
         : height &p = height &q
         := trans &e, (symm &f).
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (&rel \disj _).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max (height &p) &y).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max (height &p) &y)).
       {
         leibniz
           (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q), &f
@@ -3670,14 +3671,14 @@ Proof.
         quod idem est.
       }
       ipso (&bal \conj (&hb \disj _)).
-    + lemma rel : height &q = ++ (height &p).
+    + lemma rel : height &q = (++ (height &p)).
       {
         leibniz &f, <- &e in |- *.
         quod idem est.
       }
       let proof bal
         := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (_ \disj (&rel \disj _))).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (\max (height &p) &y)).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (++ (\max (height &p) &y))).
       {
         leibniz
           (balance_as_node &p &b &q (_ \disj (_ \disj &rel))), (node_height &p &b &q)
@@ -3688,13 +3689,13 @@ Proof.
       ipso (&bal \conj (_ \disj &hb)).
   - match &rp' with | e | e end.
     + match &rq with | f | f end.
-      * lemma rel : height &p = ++ (height &q).
+      * lemma rel : height &p = (++ (height &q)).
         {
           leibniz &e, &f in |- *.
           quod idem est.
         }
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (&rel \disj _)).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max (height &p) &y).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max (height &p) &y)).
         {
           leibniz
             (balance_as_node &p &b &q (_ \disj (&rel \disj _))), (node_height &p &b &q)
@@ -3707,7 +3708,7 @@ Proof.
           : height &p = height &q
           := trans &e, (symm &f).
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (&rel \disj _).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max (height &p) &y).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max (height &p) &y)).
         {
           leibniz (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q) in |- *.
           leibniz &e, &f, (Ordered.Law.maximum.idempotence (++ &y)) in |- *.
@@ -3719,11 +3720,11 @@ Proof.
         ipso (&bal \conj (&hb \disj _)).
     + match &rq with | f | f end.
       * let proof rel
-          : height &q = ++ (height &p)
+          : height &q = (++ (height &p))
           := trans &f, &e.
         let proof bal
           := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (_ \disj (&rel \disj _))).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max (height &p) &y).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max (height &p) &y)).
         {
           leibniz
             (balance_as_node &p &b &q (_ \disj (_ \disj &rel))), (node_height &p &b &q)
@@ -3733,7 +3734,7 @@ Proof.
         }
         ipso (&bal \conj (&hb \disj _)).
       * let proof gap
-          : height &q = ++ (++ (height &p))
+          : height &q = (++ (++ (height &p)))
           := trans &f, (congru Nat0.Fast.increment, &e).
         let proof bal
           := balancing.balance
@@ -3752,11 +3753,11 @@ Qed.
 Local Lemma rebalance_left
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
-      y = height q \Disjunction y = ++ (height q) \Disjunction height q = ++ y ->
-      height p = y \Disjunction height p = ++ y ->
+      y = height q \Disjunction y = (++ (height q)) \Disjunction height q = (++ y) ->
+      height p = y \Disjunction height p = (++ y) ->
       Balanced (Tree.Avl.balance p b q)
-      \Conjunction (height (Tree.Avl.balance p b q) = ++ (\max y (height q))
-                    \Disjunction height (Tree.Avl.balance p b q) = ++ (++ (\max y (height q)))).
+      \Conjunction (height (Tree.Avl.balance p b q) = (++ (\max y (height q)))
+                    \Disjunction height (Tree.Avl.balance p b q) = (++ (++ (\max y (height q))))).
 Proof.
   intros A p b q y mp mq bp bq rq rp.
   let proof m1 := maximum_incrementation_left (height &q).
@@ -3767,7 +3768,7 @@ Proof.
         : height &p = height &q
         := trans &f, &e.
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (&rel \disj _).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max &y (height &q)).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max &y (height &q))).
       {
         leibniz
           (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q), &f
@@ -3775,13 +3776,13 @@ Proof.
         quod idem est.
       }
       ipso (&bal \conj (&hb \disj _)).
-    + lemma rel : height &p = ++ (height &q).
+    + lemma rel : height &p = (++ (height &q)).
       {
         leibniz &f, &e in |- *.
         quod idem est.
       }
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (&rel \disj _)).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (\max &y (height &q))).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (++ (\max &y (height &q)))).
       {
         leibniz
           (balance_as_node &p &b &q (_ \disj (&rel \disj _))), (node_height &p &b &q)
@@ -3793,10 +3794,10 @@ Proof.
   - match &rq' with | e | e end.
     + match &rp with | f | f end.
       * let proof rel
-          : height &p = ++ (height &q)
+          : height &p = (++ (height &q))
           := trans &f, &e.
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (&rel \disj _)).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max &y (height &q)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max &y (height &q))).
         {
           leibniz
             (balance_as_node &p &b &q (_ \disj (&rel \disj _))), (node_height &p &b &q)
@@ -3806,7 +3807,7 @@ Proof.
         }
         ipso (&bal \conj (&hb \disj _)).
       * let proof gap
-          : height &p = ++ (++ (height &q))
+          : height &p = (++ (++ (height &q)))
           := trans &f, (congru Nat0.Fast.increment, &e).
         let proof bal
           := balancing.balance
@@ -3817,14 +3818,14 @@ Proof.
         leibniz &gap in &growth.
         conj &bal, &growth.
     + match &rp with | f | f end.
-      * lemma rel : height &q = ++ (height &p).
+      * lemma rel : height &q = (++ (height &p)).
         {
           leibniz &e, &f in |- *.
           quod idem est.
         }
         let proof bal
           := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (_ \disj (&rel \disj _))).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max &y (height &q)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max &y (height &q))).
         {
           leibniz
             (balance_as_node &p &b &q (_ \disj (_ \disj &rel))), (node_height &p &b &q)
@@ -3837,7 +3838,7 @@ Proof.
           : height &p = height &q
           := trans &f, (symm &e).
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (&rel \disj _).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (\max &y (height &q)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = (++ (\max &y (height &q))).
         {
           leibniz (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q) in |- *.
           leibniz &f, &e, (Ordered.Law.maximum.idempotence (++ &y)) in |- *.
@@ -3853,7 +3854,7 @@ Qed.
 (* Tree.Avl.Law.link_right_descent *)
 Local Lemma link_right_descent
   : \forall {A : \Universe} (ll : Avl A) (b : A) (lr : Avl A) (h : Nat0.Fast) (a : A) (r : Avl A),
-      ++ (height r) < h
+      (++ (height r)) < h
       -> link.right (Tree.Avl.Node ll b lr h) a r = Tree.Avl.balance ll b (link.right lr a r).
 Proof.
   intros A ll b lr h a r g.
@@ -3866,7 +3867,7 @@ Qed.
 (* Tree.Avl.Law.link_right_stop *)
 Local Lemma link_right_stop
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      \neg (++ (height r) < height l) -> link.right l a r = node l a r.
+      \neg ((++ (height r)) < height l) -> link.right l a r = node l a r.
 Proof.
   intros A l a r n.
   match &l with | Leaf | Node ll b lr h end.
@@ -3883,7 +3884,7 @@ Qed.
 (* Tree.Avl.Law.link_left_descent *)
 Local Lemma link_left_descent
   : \forall {A : \Universe} (l : Avl A) (a : A) (rl : Avl A) (b : A) (rr : Avl A) (h : Nat0.Fast),
-      ++ (height l) < h
+      (++ (height l)) < h
       -> link.left l a (Tree.Avl.Node rl b rr h) = Tree.Avl.balance (link.left l a rl) b rr.
 Proof.
   intros A l a rl b rr h g.
@@ -3896,7 +3897,7 @@ Qed.
 (* Tree.Avl.Law.link_left_stop *)
 Local Lemma link_left_stop
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      \neg (++ (height l) < height r) -> link.left l a r = node l a r.
+      \neg ((++ (height l)) < height r) -> link.left l a r = node l a r.
 Proof.
   intros A l a r n.
   match &r with | Leaf | Node rl b rr h end.
@@ -3914,19 +3915,19 @@ Qed.
 (* Tree.Avl.Law.link_base_right *)
 Local Lemma link_base_right
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Balanced l -> Balanced r -> height r <= height l -> \neg (++ (height r) < height l) ->
+      Balanced l -> Balanced r -> height r <= height l -> \neg ((++ (height r)) < height l) ->
       Balanced (node l a r)
-      \Conjunction (height (node l a r) = height l \Disjunction height (node l a r) = ++ (height l)).
+      \Conjunction (height (node l a r) = height l \Disjunction height (node l a r) = (++ (height l))).
 Proof.
   intros A l a r bl br le n.
   let proof rel := closeness (height &r) (height &l) &le &n.
-  lemma rel3 : height &l = height &r \Disjunction height &l = ++ (height &r) \Disjunction height &r = ++ (height &l).
+  lemma rel3 : height &l = height &r \Disjunction height &l = (++ (height &r)) \Disjunction height &r = (++ (height &l)).
   {
     match &rel with | e | e end.
     - disj &e, _.
     - ipso (_ \disj (&e \disj _)).
   }
-  lemma hn : height (node &l &a &r) = ++ (height &l).
+  lemma hn : height (node &l &a &r) = (++ (height &l)).
   {
     let proof m := modus aequans (Ordered.Law.maximum.specification (height &l) (height &r)), &le.
     leibniz (node_height &l &a &r), &m in |- *.
@@ -3938,19 +3939,19 @@ Qed.
 (* Tree.Avl.Law.link_base_left *)
 Local Lemma link_base_left
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Balanced l -> Balanced r -> height l <= height r -> \neg (++ (height l) < height r) ->
+      Balanced l -> Balanced r -> height l <= height r -> \neg ((++ (height l)) < height r) ->
       Balanced (node l a r)
-      \Conjunction (height (node l a r) = height r \Disjunction height (node l a r) = ++ (height r)).
+      \Conjunction (height (node l a r) = height r \Disjunction height (node l a r) = (++ (height r))).
 Proof.
   intros A l a r bl br le n.
   let proof rel := closeness (height &l) (height &r) &le &n.
-  lemma rel3 : height &l = height &r \Disjunction height &l = ++ (height &r) \Disjunction height &r = ++ (height &l).
+  lemma rel3 : height &l = height &r \Disjunction height &l = (++ (height &r)) \Disjunction height &r = (++ (height &l)).
   {
     match &rel with | e | e end.
     - ipso ((symm &e) \disj _).
     - ipso (_ \disj (_ \disj &e)).
   }
-  lemma hn : height (node &l &a &r) = ++ (height &r).
+  lemma hn : height (node &l &a &r) = (++ (height &r)).
   {
     let proof m := modus aequans (Ordered.Law.maximum.specification (height &r) (height &l)), &le.
     leibniz
@@ -4094,7 +4095,7 @@ Lemma invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r -> height r <= height l ->
       Balanced (link.right l a r)
-      \Conjunction (height (link.right l a r) = height l \Disjunction height (link.right l a r) = ++ (height l)).
+      \Conjunction (height (link.right l a r) = height l \Disjunction height (link.right l a r) = (++ (height l))).
 Proof.
   intros A l a r.
   match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
@@ -4247,7 +4248,7 @@ Lemma invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r -> height l <= height r ->
       Balanced (link.left l a r)
-      \Conjunction (height (link.left l a r) = height r \Disjunction height (link.left l a r) = ++ (height r)).
+      \Conjunction (height (link.left l a r) = height r \Disjunction height (link.left l a r) = (++ (height r))).
 Proof.
   intros A l a r.
   match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
@@ -4266,7 +4267,7 @@ Proof.
       match &rest' with | brl brr end.
       leibniz &mh, (Ordered.Law.maximum.commutativity (height &rl) (height &rr)) in &g.
       lemma flipped
-        : height &rr = height &rl \Disjunction height &rr = ++ (height &rl) \Disjunction height &rl = ++ (height &rr).
+        : height &rr = height &rl \Disjunction height &rr = (++ (height &rl)) \Disjunction height &rl = (++ (height &rr)).
       {
         match &rel with | e | rel' end.
         - ipso ((symm &e) \disj _).
@@ -4356,7 +4357,7 @@ Local Lemma link_invariance
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       Balanced (link l a r)
       \Conjunction (height (link l a r) = \max (height l) (height r)
-                    \Disjunction height (link l a r) = ++ (\max (height l) (height r))).
+                    \Disjunction height (link l a r) = (++ (\max (height l) (height r)))).
 Proof.
   intros A l a r ml mr bl br.
   simpl link in |- *.
@@ -4456,7 +4457,7 @@ Theorem height
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height (link l a r) = \max (height l) (height r)
-      \Disjunction height (link l a r) = ++ (\max (height l) (height r)).
+      \Disjunction height (link l a r) = (++ (\max (height l) (height r))).
 Proof.
   intros A l a r ml mr bl br.
   match (linking.link_invariance &l &a &r &ml &mr &bl &br) with | bal h end.
@@ -4473,7 +4474,7 @@ Theorem membership
       (a : A) (b : A) (t : Avl A),
         Ordered lt t ->
         (Tree.Binary.Contains b (convert.into.tree (remove a t))
-          \Biconditional Tree.Binary.Contains b (convert.into.tree t) \Conjunction \neg (b = a)).
+          \Biconditional Tree.Binary.Contains b (convert.into.tree t) \Conjunction (\neg (b = a))).
 Proof.
   intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
@@ -4514,7 +4515,7 @@ Proof.
           \Biconditional (Tree.Binary.Contains &b (convert.into.tree &l)
                 \Disjunction &b = &c
                 \Disjunction Tree.Binary.Contains &b (convert.into.tree &r))
-              \Conjunction \neg (&b = &a).
+              \Conjunction (\neg (&b = &a)).
       {
         divide et impera.
         - intro h.
@@ -4607,7 +4608,7 @@ Proof.
           \Biconditional (Tree.Binary.Contains &b (convert.into.tree &l)
                 \Disjunction &b = &c
                 \Disjunction Tree.Binary.Contains &b (convert.into.tree &r))
-              \Conjunction \neg (&b = &a).
+              \Conjunction (\neg (&b = &a)).
       {
         divide et impera.
         - intro h.
@@ -4789,10 +4790,10 @@ Proof.
       let proof ml' := removal.preservation.measurement &a &l &ml.
       lemma near
         : height (remove &a &l) = height &r
-          \Disjunction height (remove &a &l) = ++ (height &r)
-          \Disjunction height &r = ++ (height (remove &a &l))
-          \Disjunction height (remove &a &l) = ++ (++ (height &r))
-          \Disjunction height &r = ++ (++ (height (remove &a &l))).
+          \Disjunction height (remove &a &l) = (++ (height &r))
+          \Disjunction height &r = (++ (height (remove &a &l)))
+          \Disjunction height (remove &a &l) = (++ (++ (height &r)))
+          \Disjunction height &r = (++ (++ (height (remove &a &l)))).
       {
         match &rel with | q | rel' end.
         - match &g with | k' | k' end.
@@ -4844,10 +4845,10 @@ Proof.
       let proof mr' := removal.preservation.measurement &a &r &mr.
       lemma near
         : height &l = height (remove &a &r)
-          \Disjunction height &l = ++ (height (remove &a &r))
-          \Disjunction height (remove &a &r) = ++ (height &l)
-          \Disjunction height &l = ++ (++ (height (remove &a &r)))
-          \Disjunction height (remove &a &r) = ++ (++ (height &l)).
+          \Disjunction height &l = (++ (height (remove &a &r)))
+          \Disjunction height (remove &a &r) = (++ (height &l))
+          \Disjunction height &l = (++ (++ (height (remove &a &r))))
+          \Disjunction height (remove &a &r) = (++ (++ (height &l))).
       {
         match &rel with | q | rel' end.
         - match &g with | k' | k' end.
@@ -4907,7 +4908,7 @@ Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = true ->
-      ++ (\cardinality (convert.into.tree (remove a t))) = \cardinality (convert.into.tree t).
+      (++ (\cardinality (convert.into.tree (remove a t)))) = \cardinality (convert.into.tree t).
 Proof.
   intros A E lt O a t.
   simpl (\cardinality _), Tree_Binary_sized in |- *.
@@ -5170,7 +5171,7 @@ Proof.
   match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
   - match (strict_decision (++ (height &r)) 0) with | g | n end.
     + ex (zero_exclusion (height &r) &g) quodlibet.
-    + lemma n' : \neg (++ (height (map &f &r)) < height (map &f (@Tree.Avl.Leaf &A))).
+    + lemma n' : \neg ((++ (height (map &f &r))) < height (map &f (@Tree.Avl.Leaf &A))).
       {
         leibniz (mapping.invariance.height &f &r) in |- *.
         ipso &n.
@@ -5226,7 +5227,7 @@ Proof.
   match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
   - match (strict_decision (++ (height &l)) 0) with | g | n end.
     + ex (zero_exclusion (height &l) &g) quodlibet.
-    + lemma n' : \neg (++ (height (map &f &l)) < height (map &f (@Tree.Avl.Leaf &A))).
+    + lemma n' : \neg ((++ (height (map &f &l))) < height (map &f (@Tree.Avl.Leaf &A))).
       {
         leibniz (mapping.invariance.height &f &l) in |- *.
         ipso &n.
