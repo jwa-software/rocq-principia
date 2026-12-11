@@ -374,7 +374,7 @@ Proof.
       intros s h g.
       match &g with | g0 g1 end.
       match &g1 with | g2 g3 end.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g3 |- *.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g3 |- *.
       match &g3 with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.
@@ -391,7 +391,7 @@ Proof.
           -> s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ (&am ** &bn)%imp_pointer s h.
     {
       intros s h g.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g |- *.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g |- *.
       match &g with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.
@@ -447,7 +447,7 @@ Proof.
       match &g3 with | g4 g5 end.
       let proof g6
         := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &am &bn &s &h &g5.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g6 |- *.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g6 |- *.
       match &g6 with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.
@@ -466,7 +466,7 @@ Proof.
             /\ (&am ** &bn)%imp_pointer s h.
     {
       intros s h g.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g.
       match &g with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.
@@ -534,7 +534,7 @@ Proof.
       match &g1 with | g2 g3 end.
       match &g3 with | g4 g5 end.
       match &g5 with | g6 g7 end.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g7 |- *.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g7 |- *.
       match &g7 with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.
@@ -560,7 +560,7 @@ Proof.
             /\ (&an ** &bn)%imp_pointer s h.
     {
       intros s h g.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g.
       match &g with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.
@@ -633,7 +633,7 @@ Proof.
       match &g5 with | g6 g7 end.
       let proof g8
         := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &an &bn &s &h &g7.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g8 |- *.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g8 |- *.
       match &g8 with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.
@@ -658,7 +658,7 @@ Proof.
           -> (&an ** &bm)%imp_pointer s h.
     {
       intros s h g.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g.
       match &g with | h1 k1 end.
       match &k1 with | h2 k2 end.
       match &k2 with | j k3 end.

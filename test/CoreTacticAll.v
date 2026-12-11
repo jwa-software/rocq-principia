@@ -671,62 +671,62 @@ Proof.
   ipso &k.
 Qed.
 
-Example core_tactic_all_delivers_simpl_definition
+Example core_tactic_all_delivers_unfold_definition
   : forall (A : Prop), ~ A -> ~ A -> A -> Falsum.
 Proof.
   intros A na1 na2 a.
-  simpl (~ _) in na1, na2.
+  unfold (~ _) in na1, na2.
   ipso (na1 a).
 Qed.
 
-Example core_tactic_all_delivers_simpl_definition_and_goal
+Example core_tactic_all_delivers_unfold_definition_and_goal
   : forall (A : Prop), ~ A -> ~ A.
 Proof.
   intros A na.
-  simpl (~ _) in na |- *.
+  unfold (~ _) in na |- *.
   ipso na.
 Qed.
 
-Example core_tactic_all_delivers_simpl_goal
+Example core_tactic_all_delivers_unfold_goal
   : forall (A : Prop), A -> ~ ~ A.
 Proof.
   intros A a.
-  simpl (~ _) in |- *.
+  unfold (~ _) in |- *.
   intro na.
   ipso (na a).
 Qed.
 
-Example core_tactic_all_delivers_simpl_first_occurrence
+Example core_tactic_all_delivers_unfold_first_occurrence
   : forall (A : Prop), ~ A /\ ~ A -> (A -> Falsum) /\ ~ A.
 Proof.
   intros A h.
-  simpl (~ _) at 1 in h.
+  unfold (~ _) at 1 in h.
   lazy_match! Constr.type &h with
   | (A -> Falsum) /\ ~ A => ipso h
   end.
 Qed.
 
-Example core_tactic_all_delivers_simpl_second_occurrence
+Example core_tactic_all_delivers_unfold_second_occurrence
   : forall (A : Prop), ~ A /\ ~ A -> ~ A /\ (A -> Falsum).
 Proof.
   intros A h.
-  simpl (~ _) at 2 in h.
+  unfold (~ _) at 2 in h.
   lazy_match! Constr.type &h with
   | ~ A /\ (A -> Falsum) => ipso h
   end.
 Qed.
 
-Example core_tactic_all_delivers_simpl_occurrence_in_goal
+Example core_tactic_all_delivers_unfold_occurrence_in_goal
   : forall (A : Prop), ~ A /\ ~ A -> ~ A /\ ~ A.
 Proof.
   intros A h.
-  simpl (~ _) at 2 in |- *.
+  unfold (~ _) at 2 in |- *.
   lazy_match! goal with
   | [ |- ~ A /\ (A -> Falsum) ] => ipso h
   end.
 Qed.
 
-Example core_tactic_all_delivers_simpl_four_definitions
+Example core_tactic_all_delivers_unfold_four_definitions
   : forall (m : Nat0) (n : Nat0),
       Nat0.Even m /\ Nat0.Odd n
       /\ Nat0.Divides m n /\ Nat0.LessThan m n
@@ -734,12 +734,12 @@ Example core_tactic_all_delivers_simpl_four_definitions
         /\ Nat0.Divides m n /\ Nat0.LessThan m n.
 Proof.
   intros m n e.
-  simpl Nat0.Even, Nat0.Odd, Nat0.Divides,
+  unfold Nat0.Even, Nat0.Odd, Nat0.Divides,
       Nat0.LessThan in e.
   ipso e.
 Qed.
 
-Example core_tactic_all_delivers_simpl_ten_definitions
+Example core_tactic_all_delivers_unfold_ten_definitions
   : forall (m : Nat0) (n : Nat0),
       Nat0.Even m /\ Nat0.Odd n
       /\ Nat0.Divides m n /\ Nat0.LessThan m n
@@ -751,17 +751,17 @@ Example core_tactic_all_delivers_simpl_ten_definitions
         /\ Nat0.sub m n = None /\ (m \precedes_or_equal_to n) = true /\ \min m n = m.
 Proof.
   intros m n e.
-  simpl Nat0.Even, Nat0.Odd, Nat0.Divides,
+  unfold Nat0.Even, Nat0.Odd, Nat0.Divides,
       Nat0.LessThan, Nat0.LessThanOrEqualTo, Nat0.add,
       Nat0.mul, Nat0.sub, (\precedes_or_equal_to), (\min) in e.
   ipso e.
 Qed.
 
-Example core_tactic_all_delivers_simpl_everywhere
+Example core_tactic_all_delivers_unfold_everywhere
   : forall (A : Prop), ~ A -> A -> Falsum.
 Proof.
   intros A na a.
-  simpl (~ _) in *.
+  unfold (~ _) in *.
   ipso (na a).
 Qed.
 
@@ -769,7 +769,7 @@ Example core_tactic_all_delivers_simpl_reduction_everywhere
   : forall (m : Nat) (n : Nat), Nat.add Nat.One m = n -> Nat.add Nat.One m = n.
 Proof.
   intros m n e.
-  simpl in *.
+  simpl *.
   ipso e.
 Qed.
 
@@ -777,7 +777,7 @@ Example core_tactic_all_delivers_simpl_reduction
   : forall (m : Nat) (n : Nat), Nat.add Nat.One m = n -> Nat.add Nat.One m = n.
 Proof.
   intros m n e.
-  simpl in e |- *.
+  simpl e |- *.
   ipso e.
 Qed.
 
@@ -785,7 +785,7 @@ Example core_tactic_all_delivers_simpl_reduction_goal
   : forall (m : Nat), Nat.add Nat.One m = Nat.add Nat.One m.
 Proof.
   intro m.
-  simpl in |- *.
+  simpl.
   quod idem est.
 Qed.
 
@@ -1809,7 +1809,7 @@ Proof.
   lazy_match! goal with
   | [ |- Nat.add m m = k ] => ()
   end.
-  simpl &k in |- *.
+  unfold &k in |- *.
   quod idem est.
 Qed.
 
@@ -1878,17 +1878,24 @@ Proof.
   quod idem est.
 Qed.
 
+Example core_tactic_all_delivers_unfold_refusing
+  : forall (A : Prop) (m : Nat), A -> m = m.
+Proof.
+  intros A m a.
+  refuses "unfold: Negation does not occur in the goal" unfold (~ _) in |- *.
+  refuses "unfold: Negation does not occur in a" unfold (~ _) in &a.
+  let k := &m.
+  refuses "unfold: k is a local definition; write &k to unfold it" unfold k in |- *.
+  quod idem est.
+Qed.
+
 Example core_tactic_all_delivers_simpl_refusing
   : forall (A : Prop) (m : Nat), A -> m = m.
 Proof.
   intros A m a.
-  refuses "simpl: Negation does not occur in the goal" simpl (~ _) in |- *.
-  refuses "simpl: Negation does not occur in a" simpl (~ _) in &a.
-  refuses "simpl: the goal has nothing to reduce" simpl in |- *.
-  refuses "simpl: x is not in the context" simpl in &x.
+  refuses "simpl: the goal has nothing to reduce" simpl.
+  refuses "simpl: x is not in the context" simpl &x.
   refuses "simpl: a has nothing to reduce" let proof b := simpl &a.
-  let k := &m.
-  refuses "simpl: k is a local definition; write &k to unfold it" simpl k in |- *.
   quod idem est.
 Qed.
 
@@ -2278,7 +2285,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_on_an_order
 Proof.
   intros a b h.
   mutatis mutandis (Nat.Fast -> Nat) in &h |- *.
-  simpl Nat.LessThanOrEqualTo in |- *.
+  unfold Nat.LessThanOrEqualTo in |- *.
   disj _, &h.
 Qed.
 
@@ -2774,7 +2781,7 @@ Example core_tactic_all_delivers_try_over_the_branches
   : forall (c : Comparison), c = Comparison.Equal -> Comparison.transpose c = Comparison.Equal.
 Proof.
   intros c e.
-  match &c with | | | end; simpl Comparison.transpose in |- *;
+  match &c with | | | end; unfold Comparison.transpose in |- *;
     try [ex &e quodlibet | quod idem est].
 Qed.
 
@@ -2782,7 +2789,7 @@ Example core_tactic_all_delivers_try_with_a_sequence_over_the_branches
   : forall (c : Comparison), Comparison.transpose (Comparison.transpose c) = c.
 Proof.
   intro c.
-  match &c with | | | end; try [simpl Comparison.transpose in |- *; quod idem est].
+  match &c with | | | end; try [unfold Comparison.transpose in |- *; quod idem est].
 Qed.
 
 Example core_tactic_all_delivers_try_refusing_a_branch
@@ -2790,8 +2797,8 @@ Example core_tactic_all_delivers_try_refusing_a_branch
 Proof.
   intros c e.
   refuses "try: no tactic of the list closes the goal"
-    (match &c with | | | end; simpl Comparison.transpose in |- *; try [ex &e quodlibet]).
-  match &c with | | | end; simpl Comparison.transpose in |- *;
+    (match &c with | | | end; unfold Comparison.transpose in |- *; try [ex &e quodlibet]).
+  match &c with | | | end; unfold Comparison.transpose in |- *;
     try [ex &e quodlibet | quod idem est].
 Qed.
 
@@ -2799,7 +2806,7 @@ Example core_tactic_all_delivers_try_lenient_leaving_a_branch
   : forall (c : Comparison), c = Comparison.Equal -> Comparison.transpose c = Comparison.Equal.
 Proof.
   intros c e.
-  match &c with | | | end; simpl Comparison.transpose in |- *; try? [ex &e quodlibet].
+  match &c with | | | end; unfold Comparison.transpose in |- *; try? [ex &e quodlibet].
   quod idem est.
 Qed.
 
@@ -2807,8 +2814,8 @@ Example core_tactic_all_delivers_try_lenient_restoring_a_branch
   : forall (c : Comparison), c = Comparison.Equal -> Comparison.transpose c = Comparison.Equal.
 Proof.
   intros c e.
-  match &c with | | | end; try? [simpl Comparison.transpose in |- * | ex &e quodlibet].
-  simpl Comparison.transpose in |- *.
+  match &c with | | | end; try? [unfold Comparison.transpose in |- * | ex &e quodlibet].
+  unfold Comparison.transpose in |- *.
   quod idem est.
 Qed.
 

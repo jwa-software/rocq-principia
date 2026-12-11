@@ -10,7 +10,7 @@ Example tactic_all_delivers
 Proof.
   intros A B a b.
   rm &b.
-  simpl in &a.
+  simpl &a.
   mv &a c.
   lemma d : &A.
   {

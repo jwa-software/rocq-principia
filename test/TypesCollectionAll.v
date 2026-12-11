@@ -770,7 +770,7 @@ Proof.
     lemma below : forall (y : Nat0), &R y Nat0.Zero -> Accessible &R y.
     {
       intros y r.
-      simpl &R in &r.
+      unfold &R in &r.
       match &r with | a e end.
       ex &e quodlibet.
     }
@@ -783,12 +783,12 @@ Proof.
     - lemma below : forall (y : Nat0), &R y (Nat0.Positive Nat.One) -> Accessible &R y.
       {
         intros y r.
-        simpl &R in &r.
+        unfold &R in &r.
         match &r with | a e end.
-        simpl in &e.
+        simpl &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
-        simpl in &e'.
+        simpl &e'.
         leibniz <- &e' in |- *.
         ipso &zero.
       }
@@ -797,12 +797,12 @@ Proof.
         : forall (y : Nat0), &R y (Nat0.Positive (Nat.Successor &m)) -> Accessible &R y.
       {
         intros y r.
-        simpl &R in &r.
+        unfold &R in &r.
         match &r with | a e end.
-        simpl in &e.
+        simpl &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
-        simpl in &e'.
+        simpl &e'.
         leibniz <- &e' in |- *.
         ipso &IH.
       }
@@ -1605,8 +1605,8 @@ Example types_collection_all_delivers_tree_avl_iteration_specification
 Example types_collection_all_delivers_tree_avl_membership_notation
   : 2%n0 \in Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf).
 Proof.
-  simpl Container.Contains, Tree_Avl_container, Tree.Avl.Contains in |- *.
-  simpl in |- *.
+  unfold Container.Contains, Tree_Avl_container, Tree.Avl.Contains in |- *.
+  simpl.
   ipso (_ \disj (_ \disj (_ \disj ((refl 2%n0) \disj _)))).
 Qed.
 
@@ -1706,8 +1706,8 @@ Example types_collection_all_delivers_tree_heap_membership_notation
   : 2%n0 \in Tree.Heap.Min.push 2%n0
       (Tree.Heap.Min.push 1%n0 Tree.Heap.Leaf).
 Proof.
-  simpl Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
-  simpl in |- *.
+  unfold Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
+  simpl.
   ipso ((refl 2%n0) \disj _).
 Qed.
 
@@ -2165,7 +2165,7 @@ Example types_collection_all_delivers_menge_ordered_membership_reflection
 Example types_collection_all_delivers_menge_ordered_membership_by_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge_ordered : Menge.Ordered Nat0).
 Proof.
-  simpl Container.Contains, Menge_Ordered_container in |- *.
+  unfold Container.Contains, Menge_Ordered_container in |- *.
   per reflexionem Menge.Ordered.Law.membership.reflection.
 Qed.
 
@@ -2200,7 +2200,7 @@ Example types_collection_all_computes_menge_of_menge
 Example types_collection_all_delivers_menge_membership_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge : Menge Nat0).
 Proof.
-  simpl Container.Contains, Menge_container in |- *.
+  unfold Container.Contains, Menge_container in |- *.
   per reflexionem Menge.Law.membership.reflection.
 Qed.
 
@@ -2442,12 +2442,12 @@ Proof.
             (fun (n : Nat0) . n = 0%n0)
             (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (\increment m)%n0)).
   {
-    simpl Lattice.Monotone in |- *.
+    unfold Lattice.Monotone in |- *.
     intros s t st.
-    simpl Lattice.Below in &st |- *.
-    simpl Menge.Predicate.Included in &st |- *.
+    unfold Lattice.Below in &st |- *.
+    unfold Menge.Predicate.Included in &st |- *.
     intros n h.
-    simpl Menge.Predicate.union, Menge.Predicate.Contains in &h |- *.
+    unfold Menge.Predicate.union, Menge.Predicate.Contains in &h |- *.
     match &h with | z | successor end.
     - disj &z, _.
     - match &successor with | m both end.
@@ -2459,10 +2459,10 @@ Proof.
   exists &x.
   divide et impera.
   - ipso &fixed.
-  - simpl Lattice.Fixed, Lattice.Equivalent in &fixed.
+  - unfold Lattice.Fixed, Lattice.Equivalent in &fixed.
     match &fixed with | into _ end.
-    simpl Lattice.Below in &into.
-    simpl Menge.Predicate.Included in &into.
+    unfold Lattice.Below in &into.
+    unfold Menge.Predicate.Included in &into.
     lemma step
       : forall (n : Nat0),
           n = 0%n0 \/ (forsome (m : Nat0), Menge.Predicate.Contains m &x /\ n = (\increment m)%n0)
@@ -2496,9 +2496,9 @@ Example types_collection_all_delivers_menge_predicate_container
 Example types_collection_all_delivers_menge_predicate_membership_notation
   : 2%n0 \in Menge.Predicate.union (fun (n : Nat0) . n = 1%n0) (fun (n : Nat0) . n = 2%n0).
 Proof.
-  simpl Container.Contains, Menge_Predicate_container, Menge.Predicate.Contains in |- *.
-  simpl Menge.Predicate.union in |- *.
-  simpl Menge.Predicate.Contains in |- *.
+  unfold Container.Contains, Menge_Predicate_container, Menge.Predicate.Contains in |- *.
+  unfold Menge.Predicate.union in |- *.
+  unfold Menge.Predicate.Contains in |- *.
   ipso (_ \disj (refl 2%n0)).
 Qed.
 
@@ -2781,7 +2781,7 @@ Example types_collection_all_delivers_multiset_sorted_iteration_specification
 Example types_collection_all_delivers_multiset_sorted_membership_notation
   : 2%n0 \in Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list.
 Proof.
-  simpl Container.Contains, Multiset_Sorted_container, Multiset.Sorted.Contains in |- *.
+  unfold Container.Contains, Multiset_Sorted_container, Multiset.Sorted.Contains in |- *.
   intro e.
   let proof f
     : 1%nat0_fast = 0%nat0_fast
@@ -4353,7 +4353,7 @@ Example types_collection_all_delivers_interval_membership_notation
   : 3%n0 \in Interval.introduction
       (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)).
 Proof.
-  simpl Container.Contains, Interval_container in |- *.
+  unfold Container.Contains, Interval_container in |- *.
   per reflexionem Interval.Law.membership.reflection.
 Qed.
 
