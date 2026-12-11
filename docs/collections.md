@@ -209,14 +209,15 @@ A class lets one name serve every collection that has an instance of it:
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
 | `Functor F` | One change applied to every element, with the notation `\map` | `(\increment) \map (Some 1)` is `Some 2` |
 | `Bifunctor F` | Two changes, one applied to each side | `Bifunctor.map f g (a \product b)` is `(f a) \product (g b)` |
-| `Monad F` | Steps chained, each of which may fail, with the notation `\bind` | `m \bind f`, `Monad.unit` |
+| `Applicative F` | A `Functor` that also applies the functions it holds to the values it holds, with the notations `\pure` and `\ap` | `(\pure true : Option Bool)` is `Some true`, `(Some (\not)) \ap (Some true)` is `Some false` |
+| `Monad F` | An `Applicative` whose steps are chained, each of which may fail, with the notation `\bind` | `m \bind f`, `\pure a` |
 
 - **`Sized` and `Container` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Range step steps`, has an instance too.
-- **`Functor` and `Monad` are classes over a container `F : Type -> Type`**, such as `List` and `Option`, and each states its laws as fields.
+- **`Functor`, `Applicative` and `Monad` are classes over a container `F : Type -> Type`**, such as `List` and `Option`, and each states its laws as fields; a `Monad` holds its `Applicative`, which holds its `Functor`.
 - **`Bifunctor` is a class over a former of two types `F : Type -> Type -> Type`**, such as `Product` and `Coproduct`, and states its laws as fields too.
-- **The operations are written by their notations**: `\cardinality c`, `f \map x` and `m \bind f`, and `(\cardinality)`, `(\map)` and `(\bind)` for an operation by itself. `Bifunctor.map` has no notation.
+- **The operations are written by their notations**: `\cardinality c`, `f \map x`, `\pure a`, `fs \ap xs` and `m \bind f`, and `(\cardinality)`, `(\map)`, `(\pure)`, `(\ap)` and `(\bind)` for an operation by itself. `Bifunctor.map` has no notation.
 - **What they do not say.** `Sized` and `Container` state no law: a count alone, or a relation alone, constrains nothing. And a `Functor` does not say how many elements there are, or in which order.
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

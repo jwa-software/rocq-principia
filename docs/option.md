@@ -39,7 +39,7 @@ The other operations, `Option.test.some`, `Option.adjoin`, etc., stand in the sa
 
 ## The classes it is an instance of
 
-- **`Functor` and `Monad`.** `Option.map` and `Option.bind` are their operations, by the instances `Option_functor` and `Option_monad`; outside `Option.v` they are written `f \map o` and `o \bind f`.
+- **`Functor`, `Applicative` and `Monad`.** `Option.map`, `Option.ap` and `Option.bind` are their operations and `Some` their `\pure`, by the instances `Option_functor`, `Option_applicative` and `Option_monad`; outside `Option.v` they are written `f \map o`, `fs \ap o` and `o \bind f`.
 - **`Comparable`.** Where the values have a `Comparable` instance, so have the options: `Some true == None` is `false`.
 - **`Monoid`.** `Option.adjoin op` makes a monoid of any semigroup `op`, with `None` as its identity. See [Algebra](algebra.md#monoid).
 
@@ -51,4 +51,4 @@ The laws of each operation stand in `theories/Types/Former/Option.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

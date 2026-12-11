@@ -8,7 +8,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 `Result E A` is the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none. It stands in `theories/Types/Former/Result.v`, and `From Principia Require Import Types.All` brings it.
 
 - **The problem.** An [Option](option.md) says that there is no value, and not why. A reader that refuses a text has to say where it stopped and for what reason, so that the caller can report it or decide what to do.
-- **The type.** `Ok a` holds the value `a`, and `Error e` holds the error `e`. Both are written bare, without `Result.` in front. The type of the error comes first, so that `Result E` takes the type of the value as `Option` does and is a `Functor` and a `Monad`; it extracts to OCaml's own `result`, whose parameters come the other way round.
+- **The type.** `Ok a` holds the value `a`, and `Error e` holds the error `e`. Both are written bare, without `Result.` in front. The type of the error comes first, so that `Result E` takes the type of the value as `Option` does and is a `Functor`, an `Applicative` and a `Monad`; it extracts to OCaml's own `result`, whose parameters come the other way round.
 - **A type of its own.** `Coproduct E A` holds the same values, but `Ok` and `Error` say which side is the answer, and `\map` acts on the value alone.
 - **What it does not say.** More than one error. A chain of `\bind` stops at its first error and reports that one only.
 
@@ -49,7 +49,7 @@ The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the sa
 
 ## The classes it is an instance of
 
-- **`Functor` and `Monad`**, for every type `E` of errors. `Result.map` and `Result.bind` are their operations, by the instances `Result_functor` and `Result_monad`; outside `Result.v` they are written `f \map r` and `r \bind f`.
+- **`Functor`, `Applicative` and `Monad`**, for every type `E` of errors. `Result.map`, `Result.ap` and `Result.bind` are their operations and `Ok` their `\pure`, by the instances `Result_functor`, `Result_applicative` and `Result_monad`; outside `Result.v` they are written `f \map r`, `fs \ap r` and `r \bind f`; `fs \ap r` gives the error of `fs` first, then the one of `r`.
 - **`Comparable`.** Where the values and the errors each have a `Comparable` instance, so have the results.
 
 ---
@@ -60,4 +60,4 @@ The laws of each operation stand in `theories/Types/Former/Result.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*
