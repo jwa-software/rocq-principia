@@ -16,6 +16,8 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) : \Prop :=
   ; identity
     : \forall (x : A), op identity x = x \Conjunction op x identity = x }.
 
+#[global] Hint Mode T ! - - : typeclass_instances.
+
 Abbreviation Monoid := T.
 
 Module Abelian. (* Monoid.Abelian *)
@@ -26,6 +28,8 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) : \Prop :=
     :: Monoid op identity
   ; commutativity
     :: Commutative op }.
+
+#[global] Hint Mode T ! - - : typeclass_instances.
 
 Abbreviation Abelian := T.
 
@@ -147,6 +151,8 @@ Class T {A : \Universe} {B : \Universe}
     :: Semi.Group.Homomorphism op op' f
   ; unitality
     : f identity = identity' }.
+
+#[global] Hint Mode T ! - - - - - - : typeclass_instances.
 
 Abbreviation Homomorphism := T.
 

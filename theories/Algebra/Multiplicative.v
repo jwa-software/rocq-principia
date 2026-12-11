@@ -14,6 +14,8 @@ Class T {A : \Universe} {B : \Universe}
   { multiplicativity
     : (\forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) \Conjunction f one = one' }.
 
+#[global] Hint Mode T ! - - - - - - : typeclass_instances.
+
 Abbreviation Multiplicative := T.
 
 Module Law. (* Multiplicative.Law *)

@@ -12,6 +12,8 @@ Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   { commutativity
     : \forall (x : A) (y : A), op x y = op y x }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Commutative := T.
 
 Module Law. (* Commutative.Law *)

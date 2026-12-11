@@ -11,6 +11,8 @@ Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   { associativity
     : \forall (x : A) (y : A) (z : A), op (op x y) z = op x (op y z) }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Associative := T.
 
 End Associative. (* Associative *)

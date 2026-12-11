@@ -28,6 +28,8 @@ Class T {A : \Universe}
   ; annihilativity
     :: Annihilative mul zero }.
 
+#[global] Hint Mode T ! - - - - : typeclass_instances.
+
 Abbreviation Ring := T.
 
 Module Homomorphism. (* Semi.Ring.Homomorphism *)
@@ -46,6 +48,8 @@ Class T {A : \Universe} {B : \Universe}
     :: Additive add zero add' zero' f
   ; multiplicativity
     :: Multiplicative mul one mul' one' f }.
+
+#[global] Hint Mode T ! - - - - - - - - - - : typeclass_instances.
 
 Abbreviation Homomorphism := T.
 
@@ -101,6 +105,8 @@ Class T {A : \Universe}
     : \forall (x : A) (y : A),
       add x y = zero -> x = zero \Conjunction y = zero }.
 
+#[global] Hint Mode T ! - - - - : typeclass_instances.
+
 Abbreviation Conical := T.
 
 End Conical. (* Semi.Ring.Conical *)
@@ -120,6 +126,8 @@ Class T {A : \Universe}
   ; integrality
     : \forall (x : A) (y : A),
       mul x y = zero -> x = zero \Disjunction y = zero }.
+
+#[global] Hint Mode T ! - - - - : typeclass_instances.
 
 Abbreviation Integral := T.
 
@@ -142,6 +150,8 @@ Class T {A : \Universe}
     :: Ring add zero mul one
   ; idempotence
     :: Idempotent add }.
+
+#[global] Hint Mode T ! - - - - : typeclass_instances.
 
 Abbreviation Idempotent := T.
 

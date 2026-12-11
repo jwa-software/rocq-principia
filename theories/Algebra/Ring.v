@@ -22,6 +22,8 @@ Class T {A : \Universe}
   ; distributivity
     :: Distributive mul add }.
 
+#[global] Hint Mode T ! - - - - - : typeclass_instances.
+
 Abbreviation Ring := T.
 
 Module Law. (* Ring.Law *)
@@ -222,6 +224,8 @@ Class T {A : \Universe} {B : \Universe}
         : \Prop :=
   { semi_ring_homomorphism
     :: Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f }.
+
+#[global] Hint Mode T ! - - - - - - - - - - - - : typeclass_instances.
 
 Abbreviation Homomorphism := T.
 
