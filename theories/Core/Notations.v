@@ -95,51 +95,45 @@ Delimit Scope principia_byte_scope with byte.
 Declare Scope principia_literal_byte_scope.
 Delimit Scope principia_literal_byte_scope with literal_byte.
 
-(* The [U8] arithmetic, delimited but not opened. *)
+(* The notations of [U8], delimited but not opened. *)
 Declare Scope principia_u8_scope.
 Delimit Scope principia_u8_scope with u8.
 
-(* The [I8] arithmetic, delimited but not opened. *)
+(* The notations of [I8], delimited but not opened. *)
 Declare Scope principia_i8_scope.
 Delimit Scope principia_i8_scope with i8.
 
-(* The [U16] arithmetic, delimited but not opened. *)
+(* The notations of [U16], delimited but not opened. *)
 Declare Scope principia_u16_scope.
 Delimit Scope principia_u16_scope with u16.
 
-(* The [I16] arithmetic, delimited but not opened. *)
+(* The notations of [I16], delimited but not opened. *)
 Declare Scope principia_i16_scope.
 Delimit Scope principia_i16_scope with i16.
 
-(* The [U32] arithmetic, delimited but not opened. *)
+(* The notations of [U32], delimited but not opened. *)
 Declare Scope principia_u32_scope.
 Delimit Scope principia_u32_scope with u32.
 
-(* The [I32] arithmetic, delimited but not opened. *)
+(* The notations of [I32], delimited but not opened. *)
 Declare Scope principia_i32_scope.
 Delimit Scope principia_i32_scope with i32.
 
-(* The [U64] arithmetic, delimited but not opened. *)
+(* The notations of [U64], delimited but not opened. *)
 Declare Scope principia_u64_scope.
 Delimit Scope principia_u64_scope with u64.
 
-(* The [I64] arithmetic, delimited but not opened. *)
+(* The notations of [I64], delimited but not opened. *)
 Declare Scope principia_i64_scope.
 Delimit Scope principia_i64_scope with i64.
 
-(* The arithmetic of the width that [Signed.Model] takes, delimited but not
+(* The notations of the width that [Signed.Model] takes, delimited but not
  * opened.
  *)
 Declare Scope principia_signed_scope.
 Delimit Scope principia_signed_scope with signed.
 
-(* The arithmetic of the width that [Modular.Theory] takes, delimited but not
- * opened.
- *)
-Declare Scope principia_modular_scope.
-Delimit Scope principia_modular_scope with modular.
-
-(* The arithmetic of the width that [Unsigned.Model] takes, delimited but not
+(* The notations of the width that [Unsigned.Model] takes, delimited but not
  * opened.
  *)
 Declare Scope principia_unsigned_scope.
@@ -181,9 +175,9 @@ Delimit Scope principia_utf8_scope with utf8c.
 Declare Scope principia_utf8_string_scope.
 Delimit Scope principia_utf8_string_scope with utf8.
 
-(* One scope per numeral type, delimited but not opened, so that [+] and [*]
-  name that type's operations only under its delimiter: [(m + n)%n],
-  [(m + n)%n0]. Two types cannot share a scope, since one spelling would
+(* One scope per numeral type, delimited but not opened, so that a numeral and
+  the type's own notations read that type only under its delimiter: [1%n],
+  [(m \add 1)%n0]. Two types cannot share a scope, since one spelling would
   then have two meanings.
 
   A key is short where it is written often: the scope name says which type

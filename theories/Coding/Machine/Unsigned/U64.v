@@ -22,17 +22,23 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
 (* An unsigned integer of sixty-four bits: a [Word.W64] read as a number from 0
- * to 18446744073709551615 (2^64 - 1), its arithmetic wrapping modulo
+ * to 18446744073709551615 (2^64 \sub 1), its arithmetic wrapping modulo
  * 18446744073709551616 (2^64). In this file [1000000] is 64, written in binary
  * digits.
  *)
@@ -111,7 +117,7 @@ Qed.
 (* U64.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -129,7 +135,7 @@ Module shifting. (* U64.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -158,19 +164,30 @@ Include Unsigned.Model Width.
 
 Abbreviation U64 := T.
 
-Notation "x + y" := (add x y) (only parsing)
-  : principia_u64_scope.
-Notation "x - y" := (sub x y) (only parsing)
-  : principia_u64_scope.
-Notation "- x" := (negate x)
-  (at level 35, right associativity, only parsing)
-  : principia_u64_scope.
-Notation "x * y" := (mul x y) (only parsing)
-  : principia_u64_scope.
-Notation "x /. y" := (divide x y) (only parsing)
-  : principia_u64_scope.
-Notation "x %. y" := (modulo x y) (only parsing)
-  : principia_u64_scope.
+Instance U64_add
+  : Add U64 U64 U64 :=
+  {| Add.add := add |}.
+
+Instance U64_sub
+  : Sub U64 U64 U64 :=
+  {| Sub.sub := sub |}.
+
+Instance U64_negate
+  : Negate U64 U64 :=
+  {| Negate.negate := negate |}.
+
+Instance U64_mul
+  : Mul U64 U64 U64 :=
+  {| Mul.mul := mul |}.
+
+Instance U64_div
+  : Div U64 U64 (Option U64) :=
+  {| Div.div := divide |}.
+
+Instance U64_modulo
+  : Modulo U64 U64 (Option U64) :=
+  {| Modulo.modulo := modulo |}.
+
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u64_scope.
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -236,42 +253,48 @@ Bind Scope principia_u64_scope with U64.
 Coercion U64.convert.into.nat0.fast : U64 >-> Nat0.Fast.
 Add Printing Coercion U64.convert.into.nat0.fast.
 
+Existing Instance U64.U64_add.
+Existing Instance U64.U64_div.
+Existing Instance U64.U64_modulo.
+Existing Instance U64.U64_mul.
+Existing Instance U64.U64_negate.
+Existing Instance U64.U64_sub.
 Existing Instance U64.U64_comparable.
 Existing Instance U64.U64_hash.
 Existing Instance U64.U64_ordered.
 
 Instance U64_add_monoid
-  : Monoid U64.add U64.Zero :=
+  : Monoid (\add) U64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U64.Law.addition.associativity |} |}
    ; Monoid.identity := U64.Law.addition.identity |}.
 
 Instance U64_mul_monoid
-  : Monoid U64.mul U64.One :=
+  : Monoid (\mul) U64.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U64.Law.multiplication.associativity |} |}
    ; Monoid.identity := U64.Law.multiplication.identity |}.
 
 Instance U64_add_commutative
-  : Commutative U64.add :=
+  : Commutative (A := U64) (\add) :=
   {| Commutative.commutativity := U64.Law.addition.commutativity |}.
 
 Instance U64_mul_commutative
-  : Commutative U64.mul :=
+  : Commutative (A := U64) (\mul) :=
   {| Commutative.commutativity := U64.Law.multiplication.commutativity |}.
 
 Instance U64_add_group
-  : Group U64.add U64.Zero U64.negate :=
+  : Group (\add) U64.Zero (\negate) :=
   {| Group.monoid := U64_add_monoid
    ; Group.inverse := U64.Law.addition.inverse |}.
 
 Instance U64_add_abelian_group
-  : Group.Abelian U64.add U64.Zero U64.negate :=
+  : Group.Abelian (\add) U64.Zero (\negate) :=
   {| Group.Abelian.group := U64_add_group
    ; Group.Abelian.commutativity := U64_add_commutative |}.
 
 Instance U64_ring
-  : Ring U64.add U64.Zero U64.negate U64.mul U64.One :=
+  : Ring (\add) U64.Zero (\negate) (\mul) U64.One :=
   {| Ring.abelian_group := U64_add_abelian_group
    ; Ring.monoid := U64_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := U64.Law.multiplication.distributivity.over.addition |} |}.

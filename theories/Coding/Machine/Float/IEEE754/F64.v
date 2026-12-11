@@ -14,7 +14,12 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Pow.
+From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
@@ -120,7 +125,7 @@ End maximum. (* F64.Format.Law.exponent.maximum *)
 Module minimum. (* F64.Format.Law.exponent.minimum *)
 
 (* F64.Format.Law.exponent.minimum.specification *)
-Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
+Theorem specification : exponent.minimum = (1 \sub exponent.maximum)%b.
 Proof.
   quod idem est.
 Qed.
@@ -142,7 +147,7 @@ End precision. (* F64.Format.Law.precision *)
 Module bias. (* F64.Format.Law.bias *)
 
 (* F64.Format.Law.bias.specification *)
-Theorem specification : (10 * (\increment bias) = 10 ^ width.exponent)%nat_fast.
+Theorem specification : (10 \mul (\increment bias) = 10 \pow width.exponent)%nat_fast.
 Proof.
   quod idem est.
 Qed.
@@ -153,7 +158,7 @@ Module modulus. (* F64.Format.Law.modulus *)
 
 (* F64.Format.Law.modulus.specification *)
 Theorem specification
-  : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
+  : modulus = (10 \mul 10 \pow width.exponent \mul 10 \pow width.significand.trailing)%nat_fast.
 Proof.
   quod idem est.
 Qed.
@@ -172,7 +177,7 @@ Qed.
 (* F64.Format.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
 Proof.
   ipso U64.Law.conversion.reduction.
 Qed.
@@ -211,6 +216,10 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* F64.hash *)
 
+Instance F64_negate
+  : Negate F64 F64 :=
+  {| Negate.negate := negate |}.
+
 Instance F64_comparable
   : Comparable F64 :=
   {| Setoid.Decidable.equal_to   := equal_to
@@ -232,6 +241,7 @@ End F64. (* F64 *)
 
 Abbreviation F64 := F64.T.
 
+Existing Instance F64.F64_negate.
 Existing Instance F64.F64_comparable.
 Existing Instance F64.F64_hash.
 Existing Instance F64.F64_ordered.

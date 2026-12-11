@@ -13,7 +13,10 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Pow.
 
 Import Nat.Fast.Bits.
 
@@ -103,7 +106,7 @@ Module exponent. (* Power.Law.nat.exponent *)
 (* Power.Law.nat.exponent.addition *)
 Theorem addition
   : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
-      op (nat op a x) (nat op b x) = nat op (a + b)%n x.
+      op (nat op a x) (nat op b x) = nat op (a \add b)%n x.
 Proof.
   intros A op Sg x a b.
   match a with | | a' by IH end per Nat.induction.
@@ -116,7 +119,7 @@ Qed.
 (* Power.Law.nat.exponent.multiplication *)
 Theorem multiplication
   : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
-      nat op b (nat op a x) = nat op (a * b)%n x.
+      nat op b (nat op a x) = nat op (a \mul b)%n x.
 Proof.
   intros A op Sg x a b.
   match b with | | b' by IH end per Nat.induction.
@@ -124,8 +127,12 @@ Proof.
     quod idem est.
   - leibniz (Nat.Law.multiplication.commutativity &a (Nat.Successor &b')) in |- *.
     simpl in |- *.
-    leibniz (Nat.Law.multiplication.commutativity &b' &a), &IH in |- *.
-    ipso (addition &x &a (&a * &b')%n).
+    lemma unfolding : (Nat.Successor &b' \mul &a)%n = (&a \add (&b' \mul &a))%n.
+    {
+      quod idem est.
+    }
+    leibniz &unfolding, (Nat.Law.multiplication.commutativity &b' &a), &IH in |- *.
+    ipso (addition &x &a (&a \mul &b')%n).
 Qed.
 
 End exponent. (* Power.Law.nat.exponent *)
@@ -174,7 +181,7 @@ Qed.
 
 (* Power.Law.nat.specialization *)
 Theorem specialization
-  : \forall (m : Nat) (k : Nat), nat Nat.mul k m = Nat.power m k.
+  : \forall (m : Nat) (k : Nat), nat (\mul) k m = (m \pow k).
 Proof.
   intros m k.
   match k with | | k' by IH end per Nat.induction.
@@ -233,7 +240,7 @@ Qed.
 
 (* Power.Law.nat.fast.specialization *)
 Theorem specialization
-  : \forall (m : Nat.Fast) (k : Nat.Fast), nat.fast Nat.Fast.mul k m = Nat.Fast.power m k.
+  : \forall (m : Nat.Fast) (k : Nat.Fast), nat.fast (\mul) k m = (m \pow k).
 Proof.
   intros m k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
@@ -269,7 +276,7 @@ Module exponent. (* Power.Law.nat0.exponent *)
 Theorem addition
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
-      op (nat0 op e a x) (nat0 op e b x) = nat0 op e (a + b)%n0 x.
+      op (nat0 op e a x) (nat0 op e b x) = nat0 op e (a \add b)%n0 x.
 Proof.
   intros A op e M x a b.
   match a with | | p end; match b with | | q end; simpl in |- *.
@@ -286,7 +293,7 @@ Qed.
 Theorem multiplication
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
-      nat0 op e b (nat0 op e a x) = nat0 op e (a * b)%n0 x.
+      nat0 op e b (nat0 op e a x) = nat0 op e (a \mul b)%n0 x.
 Proof.
   intros A op e M x a b.
   match a with | | p end; match b with | | q end; simpl in |- *.
@@ -369,12 +376,12 @@ Qed.
 (* Power.Law.nat0.specialization *)
 Theorem specialization
   : \forall (m : Nat0) (k : Nat0),
-      nat0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k.
+      nat0 (\mul) (Nat0.Positive Nat.One) k m = (m \pow k).
 Proof.
   intros m k.
   match k with | | q end.
   - quod idem est.
-  - simpl nat0, Nat0.power in |- *.
+  - simpl nat0, (_ \pow _) in |- *.
     match m with | | p end.
     + match q with | | q' end; quod idem est.
     + match q with | | q' by IH end per Nat.induction.
@@ -426,12 +433,12 @@ Qed.
 (* Power.Law.nat0.fast.specialization *)
 Theorem specialization
   : \forall (m : Nat0.Fast) (k : Nat0.Fast),
-      nat0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k.
+      nat0.fast (\mul) (Nat0.Fast.Positive Nat.Fast.Unity) k m = (m \pow k).
 Proof.
   intros m k.
   match k with | | q end.
   - quod idem est.
-  - simpl nat0.fast, Nat0.Fast.power in |- *.
+  - simpl nat0.fast, (_ \pow _) in |- *.
     match m with | | p end.
     + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
       * quod idem est.

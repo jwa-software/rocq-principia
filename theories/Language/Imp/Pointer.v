@@ -1341,7 +1341,7 @@ Module Assertion. (* Imp.Pointer.Assertion *)
 Definition Empty : Assertion := fun (s : Imp.State) (h : Memory.Heap) .
   Map.Avl.Equivalent h Memory.Heap.empty.
 
-(* The heap holds the cells [e], [e + 1], ... and no other, with the values of
+(* The heap holds the cells [e], [e \add 1], ... and no other, with the values of
  * [es] in order, all read in the state.
  *)
 (* Imp.Pointer.Assertion.PointsTo *)

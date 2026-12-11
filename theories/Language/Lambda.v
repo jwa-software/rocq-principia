@@ -89,7 +89,7 @@ Fixpoint rename (r : Nat0 -> Nat0) (t : Lambda) : Lambda :=
   end.
 
 (* A substitution used under one more binder: [0] stays a variable, and the
- * term for [n + 1] is the term for [n] with its free variables one further.
+ * term for [n \add 1] is the term for [n] with its free variables one further.
  *)
 (* Lambda.lift *)
 (* [(Nat0 -> Lambda) -> Nat0 -> Lambda] *)
@@ -309,7 +309,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* A fact at every index follows from the fact at [0] and at every [n + 1]. *)
+(* A fact at every index follows from the fact at [0] and at every [n \add 1]. *)
 (* Lambda.Law.index_cases *)
 Local Lemma index_cases
   : \forall (P : Nat0 -> \Prop),

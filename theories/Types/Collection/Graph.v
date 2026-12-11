@@ -22,12 +22,14 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -207,8 +209,8 @@ Local Definition measure := fun {K : \Universe} {E : Comparable K} {lt : K -> K 
                               (g : Directed K)
                               (p : Product (\List[K]) (Menge.Ordered K)) .
   (\increment (\increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
-    * unvisited g (\pi_2 p)
-  + Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p)))%n0.
+    \mul unvisited g (\pi_2 p)
+  \add Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p)))%n0.
 
 Module Law1. (* Graph.Directed.Law *)
 
@@ -269,51 +271,51 @@ Proof.
   }
   lemma strict
     : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (S : Nat0) (R : Nat0),
-        (U' < U)%n0 -> (S < W)%n0 -> (W * U' + (S + R) < W * U + (\increment R))%n0.
+        (U' < U)%n0 -> (S < W)%n0 -> (W \mul U' \add (S \add R) < W \mul U \add (\increment R))%n0.
   {
     intros W U U' S R less small.
     let proof a
-      : (&R + &S < &R + &W)%n0
+      : (&R \add &S < &R \add &W)%n0
       := Nat0.Law.addition.order.strict.monotonicity &R &S &W &small.
     leibniz (Nat0.Law.addition.commutativity &R &S), (Nat0.Law.addition.commutativity &R &W) in &a.
     let proof b
-      : (&W * &U' + (&S + &R) < &W * &U' + (&W + &R))%n0
-      := Nat0.Law.addition.order.strict.monotonicity (&W * &U')%n0 _ _ &a.
-    lemma c : (&W * &U' + (&W + &R) = &W * (&U' + (Nat0.Positive Nat.One)) + &R)%n0.
+      : (&W \mul &U' \add (&S \add &R) < &W \mul &U' \add (&W \add &R))%n0
+      := Nat0.Law.addition.order.strict.monotonicity (&W \mul &U')%n0 _ _ &a.
+    lemma c : (&W \mul &U' \add (&W \add &R) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R)%n0.
     {
       leibniz
         (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)%n0),
         (Nat0.Law.multiplication.right.identity &W)
         in |- *.
-      leibniz (Nat0.Law.addition.associativity (&W * &U')%n0 &W &R) in |- *.
+      leibniz (Nat0.Law.addition.associativity (&W \mul &U')%n0 &W &R) in |- *.
       quod idem est.
     }
     leibniz &c in &b.
     let proof d := Nat0.Law.order.succession &U' &U &less.
     let proof f
-      : (&W * (&U' + (Nat0.Positive Nat.One)) <= &W * &U)%n0
+      : (&W \mul (&U' \add (Nat0.Positive Nat.One)) <= &W \mul &U)%n0
       := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &d.
     let proof h
-      : (&W * (&U' + (Nat0.Positive Nat.One)) + &R <= &W * &U + &R)%n0
+      : (&W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R <= &W \mul &U \add &R)%n0
       := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
     let proof i
-      : (&W * &U + &R < &W * &U + (\increment &R))%n0
+      : (&W \mul &U \add &R < &W \mul &U \add (\increment &R))%n0
       := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
     ipso (Nat0.Law.order.strict.transitivity (Closure.Reflexive.Law.right.absorption &b &h) &i).
   }
   lemma weak
     : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (R : Nat0),
-        (U' <= U)%n0 -> (W * U' + (0 + R) < W * U + (\increment R))%n0.
+        (U' <= U)%n0 -> (W \mul U' \add (0 \add R) < W \mul U \add (\increment R))%n0.
   {
     intros W U U' R le.
     let proof z := Nat0.Law.addition.left.identity &R.
     leibniz &z in |- *.
     let proof f := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &le.
     let proof h
-      : (&W * &U' + &R <= &W * &U + &R)%n0
+      : (&W \mul &U' \add &R <= &W \mul &U \add &R)%n0
       := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
     let proof i
-      : (&W * &U + &R < &W * &U + (\increment &R))%n0
+      : (&W \mul &U \add &R < &W \mul &U \add (\increment &R))%n0
       := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
     ipso (Closure.Reflexive.Law.left.absorption &h &i).
   }
@@ -427,7 +429,7 @@ Proof.
         := Identity.reflexivity _.
       let proof additivity
         : \cardinality (List.concat (&f &a) (\bind &l' &f))
-          = ((\cardinality (&f &a)) + (\cardinality (\bind &l' &f)))%nat0_fast
+          = ((\cardinality (&f &a)) \add (\cardinality (\bind &l' &f)))%nat0_fast
         := List.Law.length.additivity.over.concatenation (&f &a) (\bind &l' &f).
       leibniz
         &bd,
@@ -480,7 +482,7 @@ Proof.
     let proof additivity
       : \cardinality (List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest)
         = ((\cardinality (Menge.Ordered.convert.into.list (successors &x &g)))
-          + (\cardinality &rest))%nat0_fast
+          \add (\cardinality &rest))%nat0_fast
       := List.Law.length.additivity.over.concatenation
           (Menge.Ordered.convert.into.list (successors &x &g)) &rest.
     leibniz
@@ -3693,7 +3695,7 @@ Proof.
     leibniz &e in |- *.
     let proof additivity
       : \cardinality (List.reverse &l' ++ &x :: [])%list
-        = ((\cardinality (List.reverse &l')) + (\cardinality (&x :: [])%list))%nat0_fast
+        = ((\cardinality (List.reverse &l')) \add (\cardinality (&x :: [])%list))%nat0_fast
       := List.Law.length.additivity.over.concatenation (List.reverse &l') (&x :: [])%list.
     leibniz &additivity, &IH in |- *.
     lemma one

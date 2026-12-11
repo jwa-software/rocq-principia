@@ -23,12 +23,15 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Nand.
 From Principia Require Import Types.Typeclass.Nimplies.
 From Principia Require Import Types.Typeclass.Nor.
@@ -653,14 +656,14 @@ Qed.
 (* Word.W32.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
 Proof.
   intro n.
   lemma step
     : \forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
-        t = ((\pi_2 (Byte.split.nat0.fast m)) %. k)%nat0_fast ->
+        t = ((\pi_2 (Byte.split.nat0.fast m)) \modulo k)%nat0_fast ->
         Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
-        = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
+        = (m \modulo (k \mul Byte.modulus)%nat_fast)%nat0_fast.
   {
     intros m k t e.
     leibniz &e in |- *.
@@ -670,8 +673,8 @@ Proof.
   let r1 := (\pi_2 (Byte.split.nat0.fast &r0)).
   let r2 := (\pi_2 (Byte.split.nat0.fast &r1)).
   let k1 := Byte.modulus.
-  let k2 := (&k1 * Byte.modulus)%nat_fast.
-  let k3 := (&k2 * Byte.modulus)%nat_fast.
+  let k2 := (&k1 \mul Byte.modulus)%nat_fast.
+  let k3 := (&k2 \mul Byte.modulus)%nat_fast.
   ipso
     (&step &n &k3 _
       (&step &r0 &k2 _
@@ -698,7 +701,7 @@ Proof.
     quod idem est.
   }
   lemma small
-    : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m %. modulus = m)%nat0_fast.
+    : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m \modulo modulus = m)%nat0_fast.
   {
     intros m h.
     mutatis mutandis in &h |- *.
@@ -726,7 +729,7 @@ Qed.
 (* Word.W32.Width.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
   : \forall (x : T),
-      (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
+      (convert.into.nat0.fast (double x) = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
 Proof.
   intro x.
   match &x with | introduction x3 x2 x1 x0 end.
@@ -745,20 +748,20 @@ Proof.
     quod idem est.
   }
   lemma twice
-    : \forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+    : \forall (n : Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
   {
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
+  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity)%nat0_fast.
   {
     intro n.
     mutatis mutandis in |- *.
     let w := Nat0.Fast.convert.into.nat0 &n in |- *.
-    lemma sum : ((&w * Nat0.Positive Nat.One) + Nat0.Zero = &w)%n0.
+    lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w)%n0.
     {
       leibniz
-        (Nat0.Law.addition.right.identity (&w * Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)%n0),
         (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
@@ -773,9 +776,9 @@ Proof.
     &same, (&twice (convert.into.nat0.fast (Word.W32.introduction &x3 &x2 &x1 &x0)))
     in |- *.
   let k0 := Nat.Fast.Unity.
-  let k1 := (&k0 * Byte.modulus)%nat_fast.
-  let k2 := (&k1 * Byte.modulus)%nat_fast.
-  let k3 := (&k2 * Byte.modulus)%nat_fast.
+  let k1 := (&k0 \mul Byte.modulus)%nat_fast.
+  let k2 := (&k1 \mul Byte.modulus)%nat_fast.
+  let k3 := (&k2 \mul Byte.modulus)%nat_fast.
   let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x3.
   let a2 := Byte.append.nat0.fast &a1 &x2.
   let a3 := Byte.append.nat0.fast &a2 &x1.
@@ -862,8 +865,8 @@ Theorem signed
   : \forall (x : T),
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (bit.highest x)
-            * Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+          \add Bit.convert.into.nat0.fast (bit.highest x)
+            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
 Proof.
   intro x.
   leibniz <- (halving &x) in |- *.

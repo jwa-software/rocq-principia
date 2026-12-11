@@ -15,6 +15,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
@@ -2795,7 +2796,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + let proof s := balancing.size &l &b (insert &a &r).
@@ -2812,7 +2813,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
               (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-              <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
       quod idem est.
 Qed.
 
@@ -3240,7 +3241,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
       quod idem est.
 Qed.
 
@@ -3292,7 +3293,7 @@ Qed.
 Theorem size
   : \forall {A : \Universe} (l : Avl A) (r : Avl A),
       \cardinality (convert.into.tree (join l r))
-      = (\cardinality (convert.into.tree l)) + (\cardinality (convert.into.tree r)).
+      = (\cardinality (convert.into.tree l)) \add (\cardinality (convert.into.tree r)).
 Proof.
   intros A l r.
   simpl join in |- *.
@@ -3319,7 +3320,7 @@ Proof.
     let &y in |- *.
     leibniz (Nat0.Law.incrementation.specification &y),
             (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-            <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
+            <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
     quod idem est.
 Qed.
 
@@ -4933,7 +4934,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
       quod idem est.
     + let proof j := joining.size &l &r.
       simpl (\cardinality _), Tree_Binary_sized in &j.
@@ -4953,7 +4954,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
               (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-              <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
       quod idem est.
 Qed.
 

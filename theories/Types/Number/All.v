@@ -27,7 +27,6 @@ From Principia Require Export Types.Number.Rational.Fast.
 
 (* A numeral with no [%] key is an [Integer] wherever no number type is
  * expected: [Nat], [Nat0] and [Integer] bind their scopes to themselves, and
- * this opens the integer one for a file that imports the umbrella. It opens
- * the scope's notations as well, so a bare [a + b] reads as [Integer.add].
+ * this opens the integer one for a file that imports the umbrella.
  *)
 Open Scope principia_integer_scope.

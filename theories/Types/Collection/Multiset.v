@@ -17,11 +17,13 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -98,7 +100,7 @@ Definition remove
  *)
 Definition size
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K) .
-  Map.Avl.Annotated.sum Nat0.Fast.add Nat0.Fast.Zero x.
+  Map.Avl.Annotated.sum (\add) Nat0.Fast.Zero x.
 
 (* Each element as often as in [x] and [y] together. *)
 (* Multiset.Sorted.union *)
@@ -108,7 +110,7 @@ Definition size
 Definition union
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) .
-  Map.Avl.Annotated.add Nat0.Fast.add Nat0.Fast.Zero x y.
+  Map.Avl.Annotated.add (\add) Nat0.Fast.Zero x y.
 
 (* Each count of [x] capped at the count in [y], which [scale] hands over as
  * the first argument.
@@ -210,7 +212,7 @@ Definition distinct
 Definition filter := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
                       (p : K -> Bool) (x : Sorted K) .
   Map.Avl.Annotated.scale
-    (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.mul n c)
+    (fun (c : Nat0.Fast) (n : Nat0.Fast) . (n \mul c))
     (fun (k : K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (p k))
     x.
 
@@ -317,7 +319,7 @@ Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (u : K),
       count u (insert a x)
-      = count u x + Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
+      = count u x \add Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
   intros K E lt O a x u.
   let proof e
@@ -419,10 +421,10 @@ Module union. (* Multiset.Sorted.Law.union *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (u : K),
-      count u (union x y) = count u x + count u y.
+      count u (union x y) = count u x \add count u y.
 Proof.
   intros K E lt O x y u.
-  ipso (@Map.Avl.Annotated.Law.addition.specification &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y &u).
+  ipso (@Map.Avl.Annotated.Law.addition.specification &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
 (* Multiset.Sorted.Law.union.congruence *)
@@ -435,7 +437,7 @@ Theorem congruence
 Proof.
   intros K E lt O x x' y y' hx hy.
   ipso
-    (@Map.Avl.Annotated.Law.addition.congruence &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _
+    (@Map.Avl.Annotated.Law.addition.congruence &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _
       &x &x' &y &y' &hx &hy).
 Qed.
 
@@ -846,9 +848,9 @@ Proof.
   intros K E lt O p x u.
   let proof e
     : count &u (filter &p &x)
-      = Nat0.Fast.mul (count &u &x) (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p &u))
+      = ((count &u &x) \mul (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p &u)))
     := scaling
-        (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.mul n c)
+        (fun (c : Nat0.Fast) (n : Nat0.Fast) . (n \mul c))
         (fun (k : &K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p k))
         &u &x (fun (c : Nat0.Fast) . Identity.reflexivity Nat0.Fast.Zero).
   leibniz &e in |- *.
@@ -892,17 +894,17 @@ Theorem emptiness
       {O : Ordered lt}, size (empty (K := K)) = Nat0.Fast.Zero.
 Proof.
   intros K E lt O.
-  ipso (Map.Avl.Annotated.Law.sum.emptiness Nat0.Fast.add Nat0.Fast.Zero).
+  ipso (Map.Avl.Annotated.Law.sum.emptiness (\add) Nat0.Fast.Zero).
 Qed.
 
 (* Multiset.Sorted.Law.size.additivity *)
 Theorem additivity
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K),
-      size (union x y) = size x + size y.
+      size (union x y) = size x \add size y.
 Proof.
   intros K E lt O x y.
-  ipso (@Map.Avl.Annotated.Law.sum.additivity &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y).
+  ipso (@Map.Avl.Annotated.Law.sum.additivity &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y).
 Qed.
 
 (* Multiset.Sorted.Law.size.insertion *)
@@ -934,7 +936,7 @@ Proof.
   let proof s
     : size (insert &a &x) = size (union (singleton &a) &x)
     := @Map.Avl.Annotated.Law.sum.congruence
-        &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ _ _ &k.
+        &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &a) &x) in |- *.
   let proof o
     : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
@@ -958,7 +960,7 @@ Lemma accumulation
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (u : K) (l : \List[K]) (x : Sorted K),
       count u (List.fold.left (fun (y : Sorted K) (a : K) . insert a y) x l)
-      = count u x + List.count (fun (b : K) . (b == u)) l.
+      = count u x \add List.count (fun (b : K) . (b == u)) l.
 Proof.
   intros K E lt O u l.
   match &l with | | a l' by IH end per List.induction.
@@ -974,7 +976,7 @@ Proof.
     let proof e
       : List.count (fun (b : &K) . (b == &u)) (&a :: &l')
         = List.count (fun (b : &K) . (b == &u)) (&a :: [])
-          + List.count (fun (b : &K) . (b == &u)) &l'
+          \add List.count (fun (b : &K) . (b == &u)) &l'
       := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
       : List.count (fun (b : &K) . (b == &u)) (&a :: [])
@@ -1017,12 +1019,12 @@ Proof.
   intros K E lt O x u.
   let proof e
     : count &u &x
-      = List.summation Nat0.Fast.add Nat0.Fast.Zero
+      = List.summation (\add) Nat0.Fast.Zero
           (fun (p : Product &K Nat0.Fast) .
             Support.iverson Nat0.Fast.Zero (\pi_2 p)
               ((\pi_1 p) == &u))
           (Map.Avl.convert.into.list &x)
-    := @Map.Avl.Annotated.Law.annotation.expansion &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &u &x.
+    := @Map.Avl.Annotated.Law.annotation.expansion &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ &u &x.
   leibniz &e in |- *.
   simpl convert.into.list in |- *.
   let ps := Map.Avl.convert.into.list &x in |- *.

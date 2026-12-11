@@ -17,14 +17,18 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Pow.
+From Principia Require Import Types.Typeclass.Sub.
 
 Local Unset Elimination Schemes.
 
@@ -105,7 +109,7 @@ Fixpoint length (b : Fast) : Fast :=
   | b' :: 1 => \increment (length b')
   end.
 
-(* [b] with [bit] written after its lowest bit: [2b], or [2b + 1] when [bit]
+(* [b] with [bit] written after its lowest bit: [2b], or [2b \add 1] when [bit]
  * is [true]. [Nat0.Fast] carries the same operation on its own type, and
  * takes its arguments in the same order.
  *)
@@ -136,8 +140,8 @@ Definition bit := fun (bit : Bool) (b : Fast) .
 
 Module with'. (* Nat.Fast.add.with' *)
 
-(* Bit by bit from the least significant end, the carry passed on: [a + b]
- * when [carried] is [false], [a + b + 1] when it is [true]. Each bit is read
+(* Bit by bit from the least significant end, the carry passed on: [a \add b]
+ * when [carried] is [false], [a \add b \add 1] when it is [true]. Each bit is read
  * once, so a sum costs as many steps as the longer operand has bits.
  *
  * Every case is [append.bit <this bit> <the rest>], so each reads as the
@@ -146,7 +150,7 @@ Module with'. (* Nat.Fast.add.with' *)
  * and its negation where they sum to an odd one. The rest is what is left
  * to add, and takes a carry of its own wherever the column can reach two.
  *
- * The carry is threaded rather than dropped: [a + b + 1] is [increment (a + b)],
+ * The carry is threaded rather than dropped: [a \add b \add 1] is [increment (a \add b)],
  * so the carried cases are redundant in principle, but [AppendOne] meeting [AppendOne]
  * would then call [increment] once per digit and a sum would cost the square of
  * its length instead of its length.
@@ -174,27 +178,29 @@ End add. (* Nat.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
 Definition add := fun (a : Fast) (b : Fast) . add.with'.carry false a b.
 
-Notation "a + b" := (add a b) (only parsing)
-  : principia_nat_fast_scope.
+Instance Nat_Fast_add
+  : Add Fast Fast Fast :=
+  {| Add.add := add |}.
 
-(* Shift and add: [2a * b] is [a * b] shifted, [(2a + 1) * b] adds [b]. *)
+(* Shift and add: [2a \mul b] is [a \mul b] shifted, [(2a \add 1) \mul b] adds [b]. *)
 (* Nat.Fast.mul *)
 (* [Fast -> Fast -> Fast] *)
 Fixpoint mul (a : Fast) (b : Fast) : Fast :=
   match a with
   | Unity   => b
   | a' :: 0 => (mul a' b) :: 0
-  | a' :: 1 => add b ((mul a' b) :: 0)
+  | a' :: 1 => b \add ((mul a' b) :: 0)
   end.
 
-Notation "a * b" := (mul a b) (only parsing)
-  : principia_nat_fast_scope.
+Instance Nat_Fast_mul
+  : Mul Fast Fast Fast :=
+  {| Mul.mul := mul |}.
 
 (* Nat.Fast.square *)
 (* [Fast -> Fast] *)
-Definition square := fun (b : Fast) . b * b.
+Definition square := fun (b : Fast) . b \mul b.
 
-(* Squaring once per bit of the exponent: [a ^ 2n] squares [a ^ n] instead
+(* Squaring once per bit of the exponent: [a \pow 2n] squares [a \pow n] instead
  * of computing it twice, so a power costs as many steps as [n] has bits.
  *)
 (* Nat.Fast.power *)
@@ -203,15 +209,16 @@ Fixpoint power (a : Fast) (n : Fast) : Fast :=
   match n with
   | Unity   => a
   | n' :: 0 => square (power a n')
-  | n' :: 1 => a * square (power a n')
+  | n' :: 1 => a \mul square (power a n')
   end.
 
-Notation "a ^ n" := (power a n) (only parsing)
-  : principia_nat_fast_scope.
+Instance Nat_Fast_pow
+  : Pow Fast Fast Fast :=
+  {| Pow.pow := power |}.
 
 Module Difference. (* Nat.Fast.Difference *)
 
-(* Where [a] sits relative to [b], which is all [a - b] can report when only
+(* Where [a] sits relative to [b], which is all [a \sub b] can report when only
  * positives exist: less, equal, or greater by this much.
  *)
 (* Nat.Fast.Difference.T *)
@@ -234,7 +241,7 @@ Definition zero := fun (d : Difference) .
   | Greater p => Greater (p :: 0)
   end.
 
-(* [2d + 1]: from zero it reaches one. *)
+(* [2d \add 1]: from zero it reaches one. *)
 (* Nat.Fast.Difference.append.one *)
 (* [Difference -> Difference] *)
 Definition one := fun (d : Difference) .
@@ -244,7 +251,7 @@ Definition one := fun (d : Difference) .
   | Greater p => Greater (p :: 1)
   end.
 
-(* [2d], or [2d + 1] when [bit] is [true]: the counterpart of [append.bit] on
+(* [2d], or [2d \add 1] when [bit] is [true]: the counterpart of [append.bit] on
  * [Fast], and what lets one arm below answer for both borrows.
  *)
 (* Nat.Fast.Difference.append.bit *)
@@ -266,14 +273,14 @@ Module difference. (* Nat.Fast.difference *)
 Module with'. (* Nat.Fast.difference.with' *)
 
 (* Bit by bit from the least significant end, the borrow passed on as
- * [add.with'.carry] passes its carry: [a - b] when [borrowed] is [false],
- * [a - b - 1] when it is [true].
+ * [add.with'.carry] passes its carry: [a \sub b] when [borrowed] is [false],
+ * [a \sub b \sub 1] when it is [true].
  *
  * Seven of the nine cases answer for both borrows at once, in the shape
  * [Difference.append.bit <this bit> <the rest>] that every case of
  * [add.with'.carry] has. Two cannot. At [Unity] against [Unity] the answer is
  * [Equal] or [Less], and neither is a bit appended to anything. At [AppendOne]
- * against [Unity] the borrow decides whether the rest is [a'] or [a' - 1],
+ * against [Unity] the borrow decides whether the rest is [a'] or [a' \sub 1],
  * which are answers of different shapes rather than one answer under two
  * bits. Those two keep a [match borrowed] of their own.
  *)
@@ -310,7 +317,7 @@ Definition difference := fun (a : Fast) (b : Fast) . difference.with'.borrow fal
 
 (* Nat.Fast.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
-Definition LessThan := fun (a : Fast) (b : Fast) . \forsome (k : Fast), a + k = b.
+Definition LessThan := fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add k = b.
 
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_fast_scope.
@@ -379,7 +386,7 @@ Definition less_than := fun (a : Fast) (b : Fast) .
   end.
 
 
-(* [a - b], [None] unless it is positive, as [Nat.sub] is. *)
+(* [a \sub b], [None] unless it is positive, as [Nat.sub] is. *)
 (* Nat.Fast.sub *)
 (* [Fast -> Fast -> Option Fast] *)
 Definition sub := fun (a : Fast) (b : Fast) .
@@ -387,6 +394,10 @@ Definition sub := fun (a : Fast) (b : Fast) .
   | Difference.Greater p => Some p
   | _                    => None
   end.
+
+Instance Nat_Fast_sub
+  : Sub Fast Fast (Option Fast) :=
+  {| Sub.sub := sub |}.
 
 Module sub. (* Nat.Fast.sub *)
 
@@ -556,8 +567,8 @@ End numeral. (* Nat.Fast.convert.into.numeral *)
 Fixpoint nat (b : Fast) : Nat :=
   match b with
   | Unity   => Nat.One
-  | b' :: 0 => (nat b' + nat b')%n
-  | b' :: 1 => Nat.Successor (nat b' + nat b')%n
+  | b' :: 0 => (nat b' \add nat b')%n
+  | b' :: 1 => Nat.Successor (nat b' \add nat b')%n
   end.
 
 End into. (* Nat.Fast.convert.into *)
@@ -593,7 +604,7 @@ Definition numeral := fun (u : Literal.Unsigned) .
   end.
 
 (* [acc] with the decimal digits [d] appended, the most significant first, each
- * step [acc * ten + d]; a digit 0 only multiplies. The literals are declared
+ * step [acc \mul ten \add d]; a digit 0 only multiplies. The literals are declared
  * at the end of this file, so ten and the digits are written as
  * constructors.
  *)
@@ -603,16 +614,16 @@ Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
   let ten := Unity :: 0 :: 1 :: 0 in
   match d with
   | Literal.DEC.Unsigned.End      => acc
-  | Literal.DEC.Unsigned.Zero d'  => dec (acc * ten) d'
-  | Literal.DEC.Unsigned.One d'   => dec (acc * ten + Unity) d'
-  | Literal.DEC.Unsigned.Two d'   => dec (acc * ten + (Unity :: 0)) d'
-  | Literal.DEC.Unsigned.Three d' => dec (acc * ten + (Unity :: 1)) d'
-  | Literal.DEC.Unsigned.Four d'  => dec (acc * ten + (Unity :: 0 :: 0)) d'
-  | Literal.DEC.Unsigned.Five d'  => dec (acc * ten + (Unity :: 0 :: 1)) d'
-  | Literal.DEC.Unsigned.Six d'   => dec (acc * ten + (Unity :: 1 :: 0)) d'
-  | Literal.DEC.Unsigned.Seven d' => dec (acc * ten + (Unity :: 1 :: 1)) d'
-  | Literal.DEC.Unsigned.Eight d' => dec (acc * ten + (Unity :: 0 :: 0 :: 0)) d'
-  | Literal.DEC.Unsigned.Nine d'  => dec (acc * ten + (Unity :: 0 :: 0 :: 1)) d'
+  | Literal.DEC.Unsigned.Zero d'  => dec (acc \mul ten) d'
+  | Literal.DEC.Unsigned.One d'   => dec (acc \mul ten \add Unity) d'
+  | Literal.DEC.Unsigned.Two d'   => dec (acc \mul ten \add (Unity :: 0)) d'
+  | Literal.DEC.Unsigned.Three d' => dec (acc \mul ten \add (Unity :: 1)) d'
+  | Literal.DEC.Unsigned.Four d'  => dec (acc \mul ten \add (Unity :: 0 :: 0)) d'
+  | Literal.DEC.Unsigned.Five d'  => dec (acc \mul ten \add (Unity :: 0 :: 1)) d'
+  | Literal.DEC.Unsigned.Six d'   => dec (acc \mul ten \add (Unity :: 1 :: 0)) d'
+  | Literal.DEC.Unsigned.Seven d' => dec (acc \mul ten \add (Unity :: 1 :: 1)) d'
+  | Literal.DEC.Unsigned.Eight d' => dec (acc \mul ten \add (Unity :: 0 :: 0 :: 0)) d'
+  | Literal.DEC.Unsigned.Nine d'  => dec (acc \mul ten \add (Unity :: 0 :: 0 :: 1)) d'
   end.
 
 Module numeral. (* Nat.Fast.convert.from.numeral *)
@@ -671,9 +682,7 @@ Proof.
   end per Nat.Fast.induction; try? [quod idem est].
   simpl in |- *.
   leibniz &IH in |- *.
-  simpl in |- *.
-  leibniz (Nat.Law.addition.right.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
-  quod idem est.
+  ipso (congru Nat.Successor, (Nat.Law.addition.right.successor (convert.into.nat &b') (convert.into.nat &b'))).
 Qed.
 
 (* Nat.Fast.Law.conversion.retraction *)
@@ -690,12 +699,11 @@ Qed.
 
 (* Nat.Fast.Law.conversion.doubling *)
 Lemma doubling
-  : \forall (n : Nat), convert.from.nat (n + n)%n = (convert.from.nat n) :: 0.
+  : \forall (n : Nat), convert.from.nat (n \add n)%n = (convert.from.nat n) :: 0.
 Proof.
   intro n.
   match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
-  simpl in |- *.
-  leibniz (Nat.Law.addition.right.successor &n' &n') in |- *.
+  leibniz (Nat.Law.addition.successor &n' &n') in |- *.
   simpl in |- *.
   leibniz &IH in |- *.
   quod idem est.
@@ -730,8 +738,8 @@ Lemma carry
   : \forall (carry : Bool) (a : Fast) (b : Fast),
       convert.into.nat (add.with'.carry carry a b)
       = match carry with
-        | true  => Nat.Successor (convert.into.nat a + convert.into.nat b)%n
-        | false => (convert.into.nat a + convert.into.nat b)%n
+        | true  => Nat.Successor (convert.into.nat a \add convert.into.nat b)%n
+        | false => (convert.into.nat a \add convert.into.nat b)%n
         end.
 Proof.
   intros carry a.
@@ -754,22 +762,19 @@ Proof.
       match &carry with | true | false end; try? [quod idem est].
       simpl in |- *.
       leibniz (conversion.incrementation &b') in |- *.
-      simpl in |- *.
-      leibniz (Nat.Law.addition.right.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
+      leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
       quod idem est.
     +
       match &carry with | true | false end.
       *
         simpl in |- *.
         leibniz (conversion.incrementation &b') in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
         quod idem est.
       *
         simpl in |- *.
         leibniz (conversion.incrementation &b') in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
         quod idem est.
   -
     intros carry b.
@@ -779,20 +784,19 @@ Proof.
       *
         simpl in |- *.
         leibniz (conversion.incrementation &a') in |- *.
-        leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' + convert.into.nat &a')%n Nat.One) in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
+        leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' \add convert.into.nat &a')%n Nat.One) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
         quod idem est.
       *
         simpl in |- *.
-        leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' + convert.into.nat &a')%n Nat.One) in |- *.
+        leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' \add convert.into.nat &a')%n Nat.One) in |- *.
         quod idem est.
     +
       match &carry with | true | false end.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
         leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
@@ -801,7 +805,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
         leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
@@ -813,25 +817,24 @@ Proof.
         simpl in |- *.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
-            = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
+            = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &b')%n
-                                              (convert.into.nat &a' + convert.into.nat &b')%n) in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &a')%n
-                                              (convert.into.nat &b' + convert.into.nat &b')%n) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &b')%n
+                                        (convert.into.nat &a' \add convert.into.nat &b')%n) in |- *.
+        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' \add convert.into.nat &a')%n
+                                              (convert.into.nat &b' \add convert.into.nat &b')%n) in |- *.
         leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
           in |- *.
         quod idem est.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &a')%n
-                                              (convert.into.nat &b' + convert.into.nat &b')%n) in |- *.
+        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' \add convert.into.nat &a')%n
+                                              (convert.into.nat &b' \add convert.into.nat &b')%n) in |- *.
         leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
           in |- *.
         quod idem est.
@@ -843,16 +846,14 @@ Proof.
       *
         simpl in |- *.
         leibniz (conversion.incrementation &a') in |- *.
-        leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' + convert.into.nat &a')%n Nat.One) in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
+        leibniz (Nat.Law.addition.commutativity (Nat.Successor (convert.into.nat &a' \add convert.into.nat &a')) Nat.One) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
         quod idem est.
       *
         simpl in |- *.
         leibniz (conversion.incrementation &a') in |- *.
-        leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' + convert.into.nat &a')%n Nat.One) in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
+        leibniz (Nat.Law.addition.commutativity (Nat.Successor (convert.into.nat &a' \add convert.into.nat &a')) Nat.One) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
         quod idem est.
     +
       match &carry with | true | false end.
@@ -860,22 +861,21 @@ Proof.
         simpl in |- *.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
-            = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
+            = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &b')%n
-                                              (convert.into.nat &a' + convert.into.nat &b')%n) in |- *.
-        leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &b')%n
+                                        (convert.into.nat &a' \add convert.into.nat &b')%n) in |- *.
+        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
           in |- *.
         quod idem est.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
-        leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
+        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
           in |- *.
         quod idem est.
     +
@@ -884,46 +884,43 @@ Proof.
         simpl in |- *.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
-            = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
+            = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &b')%n
-                                              (convert.into.nat &a' + convert.into.nat &b')%n) in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &a')%n
-                                              (convert.into.nat &b' + convert.into.nat &b')%n) in |- *.
-        leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &b')%n
+                                        (convert.into.nat &a' \add convert.into.nat &b')%n) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &a')%n
+                                        (convert.into.nat &b' \add convert.into.nat &b')%n) in |- *.
+        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
           in |- *.
         quod idem est.
       *
         simpl in |- *.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
-            = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
+            = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
-        simpl in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &b')%n
-                                              (convert.into.nat &a' + convert.into.nat &b')%n) in |- *.
-        leibniz (Nat.Law.addition.right.successor (convert.into.nat &a' + convert.into.nat &a')%n
-                                              (convert.into.nat &b' + convert.into.nat &b')%n) in |- *.
-        leibniz (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &b')%n
+                                        (convert.into.nat &a' \add convert.into.nat &b')%n) in |- *.
+        leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &a')%n
+                                        (convert.into.nat &b' \add convert.into.nat &b')%n) in |- *.
+        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
           in |- *.
         quod idem est.
 Qed.
 
 (* Nat.Fast.Law.conversion.addition *)
 Theorem addition
-  : \forall (a : Fast) (b : Fast), convert.into.nat (a + b) = (convert.into.nat a + convert.into.nat b)%n.
+  : \forall (a : Fast) (b : Fast), convert.into.nat (a \add b) = (convert.into.nat a \add convert.into.nat b)%n.
 Proof.
   intros a b.
-  simpl add in |- *.
   ipso (conversion.carry false &a &b).
 Qed.
 
 (* Nat.Fast.Law.conversion.multiplication *)
 Theorem multiplication
-  : \forall (a : Fast) (b : Fast), convert.into.nat (a * b) = (convert.into.nat a * convert.into.nat b)%n.
+  : \forall (a : Fast) (b : Fast), convert.into.nat (a \mul b) = (convert.into.nat a \mul convert.into.nat b)%n.
 Proof.
   intros a b.
   match a with
@@ -935,16 +932,19 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
+    let proof IH : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b := &IH.
     leibniz &IH in |- *.
     leibniz (Nat.Law.multiplication.right.distributivity.over.addition
               (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a')) in |- *.
     quod idem est.
   -
     let proof e := conversion.addition &b ((mul &a' &b) :: 0).
+    simpl (_ \mul _) at 1 in |- *.
     simpl in &e |- *.
     leibniz &e in |- *.
+    let proof IH : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b := &IH.
     leibniz &IH in |- *.
-    leibniz (Nat.Law.multiplication.right.distributivity.over.addition
+    leibniz <- (Nat.Law.multiplication.right.distributivity.over.addition
               (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a')) in |- *.
     quod idem est.
 Qed.
@@ -969,17 +969,18 @@ Qed.
 
 (* Nat.Fast.Law.conversion.exponentiation *)
 Theorem exponentiation
-  : \forall (a : Fast) (n : Fast), convert.into.nat (a ^ n) = (convert.into.nat a ^ convert.into.nat n)%n.
+  : \forall (a : Fast) (n : Fast), convert.into.nat (a \pow n) = (convert.into.nat a \pow convert.into.nat n)%n.
 Proof.
   intros a n.
-  lemma split : \forall (x : Nat) (k : Nat) (l : Nat), (x ^ k * x ^ l = x ^ (k + l))%n.
+  lemma split : \forall (x : Nat) (k : Nat) (l : Nat), (x \pow k \mul x \pow l = x \pow (k \add l))%n.
   {
     intros x k l.
     match k with | One | Successor (k' by IH') end per Nat.induction; try? [quod idem est].
-    simpl in |- *.
-    leibniz (Nat.Law.multiplication.associativity x (x ^ k')%n (x ^ l)%n) in |- *.
-    leibniz IH' in |- *.
-    quod idem est.
+    euclid x \pow Nat.Successor k' \mul x \pow l
+      = (x \mul x \pow k') \mul x \pow l   per definitionem
+      = x \mul (x \pow k' \mul x \pow l)   per Nat.Law.multiplication.associativity x (x \pow k') (x \pow l)
+      = x \mul x \pow (k' \add l)          per IH'
+      = x \pow (Nat.Successor k' \add l)   per definitionem.
   }
   match n with
   | Unity
@@ -989,17 +990,21 @@ Proof.
   -
     quod idem est.
   -
+    simpl (_ \pow _) at 1 in |- *.
     simpl in |- *.
     simpl square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
+    let proof IH : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n' := &IH.
     leibniz &IH in |- *.
     leibniz (&split (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
     quod idem est.
   -
+    simpl (_ \pow _) at 1 in |- *.
     simpl in |- *.
     leibniz (conversion.multiplication &a (square (power &a &n'))) in |- *.
     simpl square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
+    let proof IH : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n' := &IH.
     leibniz &IH in |- *.
     leibniz (&split (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
     quod idem est.
@@ -1007,7 +1012,7 @@ Qed.
 
 Module difference. (* Nat.Fast.Law.conversion.difference *)
 
-(* A difference [d] stands for [m - n] when its outcome agrees with [m] and
+(* A difference [d] stands for [m \sub n] when its outcome agrees with [m] and
  * [n]; the lemmas below carry that agreement through the operations
  * [difference.with'.borrow] applies to the difference of the rest.
  *)
@@ -1017,12 +1022,12 @@ Lemma doubling
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
-      | Difference.Greater p => (n + convert.into.nat p)%n = m
+      | Difference.Greater p => (n \add convert.into.nat p)%n = m
       end ->
       match Difference.append.zero d with
-      | Difference.Less      => (m + m < n + n)%n
-      | Difference.Equal     => (m + m)%n = (n + n)%n
-      | Difference.Greater p => (n + n + convert.into.nat p)%n = (m + m)%n
+      | Difference.Less      => (m \add m < n \add n)%n
+      | Difference.Equal     => (m \add m)%n = (n \add n)%n
+      | Difference.Greater p => (n \add n \add convert.into.nat p)%n = (m \add m)%n
       end.
 Proof.
   intros d m n.
@@ -1034,7 +1039,7 @@ Proof.
     match &h : Exists with
     | introduction k e
     end.
-    exists (&k + &k)%n.
+    exists (&k \add &k)%n.
     leibniz <- &e in |- *.
     leibniz (Nat.Law.addition.interchange &m &k &m &k) in |- *.
     quod idem est.
@@ -1059,12 +1064,12 @@ Lemma successor
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
-      | Difference.Greater p => (n + convert.into.nat p)%n = m
+      | Difference.Greater p => (n \add convert.into.nat p)%n = m
       end ->
       match Difference.append.one d with
-      | Difference.Less      => (Nat.Successor (m + m) < n + n)%n
-      | Difference.Equal     => Nat.Successor (m + m)%n = (n + n)%n
-      | Difference.Greater p => (n + n + convert.into.nat p)%n = Nat.Successor (m + m)%n
+      | Difference.Less      => (Nat.Successor (m \add m) < n \add n)%n
+      | Difference.Equal     => Nat.Successor (m \add m)%n = (n \add n)%n
+      | Difference.Greater p => (n \add n \add convert.into.nat p)%n = Nat.Successor (m \add m)%n
       end.
 Proof.
   intros d m n.
@@ -1077,31 +1082,29 @@ Proof.
     match &k with | One | Successor k' end.
     +
       exists Nat.One.
-      simpl in |- *.
-      leibniz <- &e in |- *.
-      leibniz (Nat.Law.addition.interchange &m Nat.One &m Nat.One) in |- *.
-      simpl in |- *.
-      leibniz (Nat.Law.addition.right.successor (&m + &m)%n Nat.One) in |- *.
-      quod idem est.
+      euclid Nat.Successor (&m \add &m) \add Nat.One
+        = (&m \add &m) \add (Nat.One \add Nat.One) per Nat.Law.addition.right.successor (&m \add &m) Nat.One
+        = (&m \add Nat.One) \add (&m \add Nat.One) per Nat.Law.addition.interchange &m Nat.One &m Nat.One
+        = &n \add &n                               per &e.
     +
-      exists (&k' + Nat.Successor &k')%n.
-      simpl in |- *.
-      leibniz <- &e in |- *.
-      leibniz (Nat.Law.addition.interchange &m (Nat.Successor &k') &m (Nat.Successor &k')) in |- *.
-      simpl in |- *.
-      leibniz (Nat.Law.addition.right.successor (&m + &m)%n (&k' + Nat.Successor &k')%n)
-        in |- *.
-      quod idem est.
+      exists (&k' \add Nat.Successor &k')%n.
+      euclid Nat.Successor (&m \add &m) \add (&k' \add Nat.Successor &k')
+        = (&m \add &m) \add Nat.Successor (&k' \add Nat.Successor &k')
+          per Nat.Law.addition.right.successor (&m \add &m) (&k' \add Nat.Successor &k')
+        = (&m \add &m) \add (Nat.Successor &k' \add Nat.Successor &k') per definitionem
+        = (&m \add Nat.Successor &k') \add (&m \add Nat.Successor &k')
+          per Nat.Law.addition.interchange &m (Nat.Successor &k') &m (Nat.Successor &k')
+        = &n \add &n per &e.
   -
     intro h.
     simpl in |- *.
     leibniz &h in |- *.
-    leibniz (Nat.Law.addition.commutativity (&n + &n)%n Nat.One) in |- *.
+    leibniz (Nat.Law.addition.commutativity (&n \add &n)%n Nat.One) in |- *.
     quod idem est.
   -
     intro h.
     simpl in |- *.
-    leibniz (Nat.Law.addition.right.successor (&n + &n)%n (convert.into.nat &p + convert.into.nat &p)%n) in |- *.
+    leibniz (Nat.Law.addition.right.successor (&n \add &n)%n (convert.into.nat &p \add convert.into.nat &p)%n) in |- *.
     leibniz <- &h in |- *.
     leibniz (Nat.Law.addition.interchange &n (convert.into.nat &p) &n (convert.into.nat &p)) in |- *.
     quod idem est.
@@ -1115,13 +1118,13 @@ Lemma cancellation
       match d with
       | Difference.Less      => (Nat.Successor m < Nat.Successor n)%n
       | Difference.Equal     => Nat.Successor m = Nat.Successor n
-      | Difference.Greater p => (Nat.Successor n + convert.into.nat p)%n = Nat.Successor m
+      | Difference.Greater p => (Nat.Successor n \add convert.into.nat p)%n = Nat.Successor m
       end
       \Biconditional
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
-      | Difference.Greater p => (n + convert.into.nat p)%n = m
+      | Difference.Greater p => (n \add convert.into.nat p)%n = m
       end.
 Proof.
   intros d m n.
@@ -1143,13 +1146,10 @@ Proof.
     divide et impera.
     +
       intro e.
-      simpl in &e.
       ipso (Nat.Law.successor.injectivity &e).
     +
       intro e.
-      simpl in |- *.
-      leibniz &e in |- *.
-      quod idem est.
+      ipso (congru Nat.Successor, &e).
 Qed.
 
 End difference. (* Nat.Fast.Law.conversion.difference *)
@@ -1162,13 +1162,13 @@ Lemma borrow
           match difference.with'.borrow true a b with
           | Difference.Less      => (convert.into.nat a < Nat.Successor (convert.into.nat b))%n
           | Difference.Equal     => convert.into.nat a = Nat.Successor (convert.into.nat b)
-          | Difference.Greater p => (Nat.Successor (convert.into.nat b) + convert.into.nat p)%n = convert.into.nat a
+          | Difference.Greater p => (Nat.Successor (convert.into.nat b) \add convert.into.nat p)%n = convert.into.nat a
           end
       | false =>
           match difference.with'.borrow false a b with
           | Difference.Less      => (convert.into.nat a < convert.into.nat b)%n
           | Difference.Equal     => convert.into.nat a = convert.into.nat b
-          | Difference.Greater p => (convert.into.nat b + convert.into.nat p)%n = convert.into.nat a
+          | Difference.Greater p => (convert.into.nat b \add convert.into.nat p)%n = convert.into.nat a
           end
       end.
 Proof.
@@ -1197,7 +1197,7 @@ Proof.
       *
         simpl in |- *.
         simpl Nat.LessThan in |- *.
-        exists (convert.into.nat &b' + convert.into.nat &b')%n.
+        exists (convert.into.nat &b' \add convert.into.nat &b')%n.
         quod idem est.
       *
         simpl in |- *.
@@ -1207,19 +1207,19 @@ Proof.
           exists Nat.One.
           quod idem est.
         --
-          exists (&k + Nat.Successor &k)%n.
+          exists (&k \add Nat.Successor &k)%n.
           quod idem est.
     +
       match borrow with | true | false end.
       *
         simpl in |- *.
         simpl Nat.LessThan in |- *.
-        exists (Nat.Successor (convert.into.nat &b' + convert.into.nat &b')%n).
+        exists (Nat.Successor (convert.into.nat &b' \add convert.into.nat &b')%n).
         quod idem est.
       *
         simpl in |- *.
         simpl Nat.LessThan in |- *.
-        exists (convert.into.nat &b' + convert.into.nat &b')%n.
+        exists (convert.into.nat &b' \add convert.into.nat &b')%n.
         quod idem est.
   -
     intros borrow b.
@@ -1241,7 +1241,7 @@ Proof.
         let proof facto := modus aequans
           (conversion.difference.cancellation
             (Difference.append.one (difference.with'.borrow false &a' Unity))
-            (convert.into.nat &a' + convert.into.nat &a')%n Nat.One),
+            (convert.into.nat &a' \add convert.into.nat &a')%n Nat.One),
           &h.
         ipso facto.
     +
@@ -1254,8 +1254,8 @@ Proof.
         let proof facto := modus aequans
           (conversion.difference.cancellation
             (Difference.append.one (difference.with'.borrow true &a' &b'))
-            (convert.into.nat &a' + convert.into.nat &a')%n
-            (Nat.Successor (convert.into.nat &b' + convert.into.nat &b')%n)),
+            (convert.into.nat &a' \add convert.into.nat &a')%n
+            (Nat.Successor (convert.into.nat &b' \add convert.into.nat &b')%n)),
           &h.
         ipso facto.
       *
@@ -1279,8 +1279,8 @@ Proof.
         let proof facto := modus aequans
           (conversion.difference.cancellation
             (Difference.append.one (difference.with'.borrow true &a' &b'))
-            (convert.into.nat &a' + convert.into.nat &a')%n
-            (Nat.Successor (convert.into.nat &b' + convert.into.nat &b')%n)),
+            (convert.into.nat &a' \add convert.into.nat &a')%n
+            (Nat.Successor (convert.into.nat &b' \add convert.into.nat &b')%n)),
           &h.
         ipso facto.
   -
@@ -1318,8 +1318,8 @@ Proof.
           := modus aequans
               (conversion.difference.cancellation
                 (Difference.append.zero (difference.with'.borrow false &a' &b'))
-                (convert.into.nat &a' + convert.into.nat &a')%n
-                (convert.into.nat &b' + convert.into.nat &b')%n),
+                (convert.into.nat &a' \add convert.into.nat &a')%n
+                (convert.into.nat &b' \add convert.into.nat &b')%n),
             &h.
         ipso facto.
       *
@@ -1352,8 +1352,8 @@ Proof.
           := modus aequans
             (conversion.difference.cancellation
               (Difference.append.zero (difference.with'.borrow false &a' &b'))
-              (convert.into.nat &a' + convert.into.nat &a')%n
-              (convert.into.nat &b' + convert.into.nat &b')%n),
+              (convert.into.nat &a' \add convert.into.nat &a')%n
+              (convert.into.nat &b' \add convert.into.nat &b')%n),
             &h.
         ipso facto.
 Qed.
@@ -1365,7 +1365,7 @@ Lemma difference
       match Nat.Fast.difference a b with
       | Difference.Less      => (convert.into.nat a < convert.into.nat b)%n
       | Difference.Equal     => convert.into.nat a = convert.into.nat b
-      | Difference.Greater p => (convert.into.nat b + convert.into.nat p)%n = convert.into.nat a
+      | Difference.Greater p => (convert.into.nat b \add convert.into.nat p)%n = convert.into.nat a
       end.
 Proof.
   intros a b.
@@ -1455,7 +1455,7 @@ End comparison. (* Nat.Fast.Law.conversion.comparison *)
 (* Nat.Fast.Law.conversion.subtraction *)
 Theorem subtraction
   : \forall (a : Fast) (b : Fast),
-      \map convert.into.nat (sub a b) = Nat.sub (convert.into.nat a) (convert.into.nat b).
+      \map convert.into.nat (sub a b) = ((convert.into.nat a) \sub (convert.into.nat b)).
 Proof.
   intros a b.
   simpl sub in |- *.
@@ -1472,24 +1472,21 @@ Proof.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
       := _ \disj &h.
-    leibniz (Nat.Law.subtraction.truncation &le) in |- *.
-    quod idem est.
+    ipso (Nat.Law.subtraction.truncation &le).
   -
     intro h.
     simpl in |- *.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
       := &h \disj _.
-    leibniz (Nat.Law.subtraction.truncation &le) in |- *.
-    quod idem est.
+    ipso (Nat.Law.subtraction.truncation &le).
   -
     intro h.
     simpl in |- *.
     leibniz <- &h in |- *.
     leibniz
-      (Nat.Law.addition.commutativity (convert.into.nat &b) (convert.into.nat &p)),
-      (Nat.Law.subtraction.inversion.addition (convert.into.nat &p) (convert.into.nat &b)) in |- *.
-    quod idem est.
+      (Nat.Law.addition.commutativity (convert.into.nat &b) (convert.into.nat &p)) in |- *.
+    ipso (Nat.Law.subtraction.inversion.addition (convert.into.nat &p) (convert.into.nat &b)).
 Qed.
 
 Module subtraction. (* Nat.Fast.Law.conversion.subtraction *)
@@ -1509,11 +1506,13 @@ Proof.
   end.
   -
     intro e.
+    simpl (_ \sub _) in &e.
     simpl in &e |- *.
     leibniz <- &e in |- *.
     quod idem est.
   -
     intro e.
+    simpl (_ \sub _) in &e.
     simpl in &e.
     leibniz <- &e in |- *.
     quod idem est.
@@ -1567,7 +1566,7 @@ Proof.
     simpl LessThan in |- *.
     exists (convert.from.nat &j).
     lemma f
-      : convert.into.nat (&a + convert.from.nat &j) = convert.into.nat &b.
+      : convert.into.nat (&a \add convert.from.nat &j) = convert.into.nat &b.
     {
       leibniz
         (conversion.addition &a (convert.from.nat &j)),
@@ -1652,14 +1651,14 @@ Module addition. (* Nat.Fast.Law.addition *)
 
 (* Nat.Fast.Law.addition.associativity *)
 Theorem associativity
-  : \forall (a : Fast) (b : Fast) (c : Fast), (a + b) + c = a + (b + c).
+  : \forall (a : Fast) (b : Fast) (c : Fast), (a \add b) \add c = a \add (b \add c).
 Proof.
   intros a b c.
   lemma f
-    : convert.into.nat ((&a + &b) + &c) = convert.into.nat (&a + (&b + &c)).
+    : convert.into.nat ((&a \add &b) \add &c) = convert.into.nat (&a \add (&b \add &c)).
   {
-    leibniz (conversion.addition (&a + &b) &c), (conversion.addition &a &b),
-            (conversion.addition &a (&b + &c)), (conversion.addition &b &c) in |- *.
+    leibniz (conversion.addition (&a \add &b) &c), (conversion.addition &a &b),
+            (conversion.addition &a (&b \add &c)), (conversion.addition &b &c) in |- *.
     let proof facto
       := Nat.Law.addition.associativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
     ipso facto.
@@ -1668,10 +1667,10 @@ Proof.
 Qed.
 
 (* Nat.Fast.Law.addition.commutativity *)
-Theorem commutativity : \forall (a : Fast) (b : Fast), a + b = b + a.
+Theorem commutativity : \forall (a : Fast) (b : Fast), a \add b = b \add a.
 Proof.
   intros a b.
-  lemma f : convert.into.nat (&a + &b) = convert.into.nat (&b + &a).
+  lemma f : convert.into.nat (&a \add &b) = convert.into.nat (&b \add &a).
   {
     leibniz (conversion.addition &a &b), (conversion.addition &b &a) in |- *.
     let proof facto := Nat.Law.addition.commutativity (convert.into.nat &a) (convert.into.nat &b).
@@ -1683,7 +1682,7 @@ Qed.
 (* Nat.Fast.Law.addition.cancellativity *)
 Theorem cancellativity
   : \forall (a : Fast) (b : Fast) (c : Fast),
-    (a + b = a + c -> b = c) \Conjunction (a + b = c + b -> a = c).
+    (a \add b = a \add c -> b = c) \Conjunction (a \add b = c \add b -> a = c).
 Proof.
   intros a b c.
   let proof n := Nat.Law.addition.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1707,13 +1706,13 @@ Module multiplication. (* Nat.Fast.Law.multiplication *)
 
 (* Nat.Fast.Law.multiplication.associativity *)
 Theorem associativity
-  : \forall (a : Fast) (b : Fast) (c : Fast), (a * b) * c = a * (b * c).
+  : \forall (a : Fast) (b : Fast) (c : Fast), (a \mul b) \mul c = a \mul (b \mul c).
 Proof.
   intros a b c.
-  lemma f : convert.into.nat ((&a * &b) * &c) = convert.into.nat (&a * (&b * &c)).
+  lemma f : convert.into.nat ((&a \mul &b) \mul &c) = convert.into.nat (&a \mul (&b \mul &c)).
   {
-    leibniz (conversion.multiplication (&a * &b) &c), (conversion.multiplication &a &b),
-            (conversion.multiplication &a (&b * &c)), (conversion.multiplication &b &c)
+    leibniz (conversion.multiplication (&a \mul &b) &c), (conversion.multiplication &a &b),
+            (conversion.multiplication &a (&b \mul &c)), (conversion.multiplication &b &c)
       in |- *.
     let proof facto
       := Nat.Law.multiplication.associativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1723,10 +1722,10 @@ Proof.
 Qed.
 
 (* Nat.Fast.Law.multiplication.commutativity *)
-Theorem commutativity : \forall (a : Fast) (b : Fast), a * b = b * a.
+Theorem commutativity : \forall (a : Fast) (b : Fast), a \mul b = b \mul a.
 Proof.
   intros a b.
-  lemma f : convert.into.nat (&a * &b) = convert.into.nat (&b * &a).
+  lemma f : convert.into.nat (&a \mul &b) = convert.into.nat (&b \mul &a).
   {
     leibniz (conversion.multiplication &a &b), (conversion.multiplication &b &a) in |- *.
     let proof facto := Nat.Law.multiplication.commutativity (convert.into.nat &a) (convert.into.nat &b).
@@ -1737,11 +1736,11 @@ Qed.
 
 (* Nat.Fast.Law.multiplication.identity *)
 Theorem identity
-  : \forall (b : Fast), (Unity * b = b) \Conjunction (b * Unity = b).
+  : \forall (b : Fast), (Unity \mul b = b) \Conjunction (b \mul Unity = b).
 Proof.
   intro b.
   divide et impera; try? [quod idem est].
-  lemma f : convert.into.nat (&b * Unity) = convert.into.nat &b.
+  lemma f : convert.into.nat (&b \mul Unity) = convert.into.nat &b.
   {
     leibniz (conversion.multiplication &b Unity) in |- *.
     ipso (Nat.Law.multiplication.right.identity (convert.into.nat &b)).
@@ -1752,7 +1751,7 @@ Qed.
 (* Nat.Fast.Law.multiplication.cancellativity *)
 Theorem cancellativity
   : \forall (a : Fast) (b : Fast) (c : Fast),
-      (a * b = a * c -> b = c) \Conjunction (a * b = c * b -> a = c).
+      (a \mul b = a \mul c -> b = c) \Conjunction (a \mul b = c \mul b -> a = c).
 Proof.
   intros a b c.
   let proof n := Nat.Law.multiplication.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1846,13 +1845,13 @@ End equality. (* Nat.Fast.Law.equality *)
 
 Module length. (* Nat.Fast.Law.length *)
 
-(* [b] has [length b] bits: [2^(length b - 1) <= b < 2^(length b)]. *)
+(* [b] has [length b] bits: [2^(length b \sub 1) <= b < 2^(length b)]. *)
 (* Nat.Fast.Law.length.boundedness *)
 Theorem boundedness
-  : \forall (b : Fast), b < (Unity :: 0) ^ length b \Conjunction (Unity :: 0) ^ length b <= (b :: 0).
+  : \forall (b : Fast), b < (Unity :: 0) \pow length b \Conjunction (Unity :: 0) \pow length b <= (b :: 0).
 Proof.
   intro b.
-  lemma doubling : \forall (l : Fast), (Unity :: 0) ^ (\increment l) = ((Unity :: 0) ^ l) :: 0.
+  lemma doubling : \forall (l : Fast), (Unity :: 0) \pow (\increment l) = ((Unity :: 0) \pow l) :: 0.
   {
     intro l.
     mutatis mutandis in |- *.
@@ -1891,7 +1890,7 @@ Proof.
       ipso &h.
     - ipso (order.strict.transitivity &h &less).
   }
-  lemma tight : \forall (c : Fast), (\increment c) <= (Unity :: 0) ^ length c.
+  lemma tight : \forall (c : Fast), (\increment c) <= (Unity :: 0) \pow length c.
   {
     intro c.
     match &c with
@@ -1918,7 +1917,7 @@ Proof.
       leibniz &unfolding, (&doubling (length &c')) in |- *.
       ipso (&kept _ _ &IH).
   }
-  lemma lower : \forall (c : Fast), (Unity :: 0) ^ length c <= (c :: 0).
+  lemma lower : \forall (c : Fast), (Unity :: 0) \pow length c <= (c :: 0).
   {
     intro c.
     match &c with
@@ -2183,36 +2182,40 @@ Instance Nat_Fast_less_than_well_founded
   : WF (<)%nat_fast :=
   {| WF.accessibility := Nat.Fast.order.strict.wellfoundedness |}.
 
+Existing Instance Nat.Fast.Nat_Fast_add.
 Existing Instance Nat.Fast.Nat_Fast_decrement.
 Existing Instance Nat.Fast.Nat_Fast_increment.
+Existing Instance Nat.Fast.Nat_Fast_mul.
+Existing Instance Nat.Fast.Nat_Fast_pow.
+Existing Instance Nat.Fast.Nat_Fast_sub.
 Existing Instance Nat.Fast.Nat_Fast_comparable.
 Existing Instance Nat.Fast.Nat_Fast_hash.
 Existing Instance Nat.Fast.Nat_Fast_ordered.
 
 Instance Nat_Fast_add_semigroup
-  : Semi.Group Nat.Fast.add :=
+  : Semi.Group (A := Nat.Fast) (\add) :=
   {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.addition.associativity |} |}.
 
 Instance Nat_Fast_add_cancellative
-  : Cancellative Nat.Fast.add :=
+  : Cancellative (A := Nat.Fast) (\add) :=
   {| Cancellative.cancellativity := Nat.Fast.Law.addition.cancellativity |}.
 
 Instance Nat_Fast_mul_cancellative
-  : Cancellative Nat.Fast.mul :=
+  : Cancellative (A := Nat.Fast) (\mul) :=
   {| Cancellative.cancellativity := Nat.Fast.Law.multiplication.cancellativity |}.
 
 Instance Nat_Fast_mul_monoid
-  : Monoid Nat.Fast.mul Nat.Fast.Unity :=
+  : Monoid (\mul) Nat.Fast.Unity :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.multiplication.identity |}.
 
 Instance Nat_Fast_add_commutative
-  : Commutative Nat.Fast.add :=
+  : Commutative (A := Nat.Fast) (\add) :=
   {| Commutative.commutativity := Nat.Fast.Law.addition.commutativity |}.
 
 Instance Nat_Fast_mul_commutative
-  : Commutative Nat.Fast.mul :=
+  : Commutative (A := Nat.Fast) (\mul) :=
   {| Commutative.commutativity := Nat.Fast.Law.multiplication.commutativity |}.
 
 Instance Nat_Fast_min_semigroup

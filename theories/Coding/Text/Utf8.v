@@ -18,6 +18,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
@@ -2189,7 +2190,7 @@ Module over. (* Utf8.String.Law.length.additivity.over *)
 (* Utf8.String.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall (s : String) (t : String),
-      length (s ++ t)%utf8 = (length s + length t)%nat0_fast.
+      length (s ++ t)%utf8 = (length s \add length t)%nat0_fast.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -2323,7 +2324,7 @@ Module right. (* Utf8.String.Law.indexing.right *)
 (* Utf8.String.Law.indexing.right.translation *)
 Theorem translation
   : \forall (s : String) (t : String) (i : Nat0.Fast),
-      get (s ++ t)%utf8 (length s + i)%nat0_fast = get t i.
+      get (s ++ t)%utf8 (length s \add i)%nat0_fast = get t i.
 Proof.
   intros s t i.
   match &s with | introduction l1 end.

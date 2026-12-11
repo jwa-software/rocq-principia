@@ -24,6 +24,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
@@ -308,7 +309,7 @@ Module over. (* List.Plus.Law.length.additivity.over *)
 (* List.Plus.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (x : Plus A) (y : Plus A),
-      length (x ++ y) = (length x + length y)%nat_fast.
+      length (x ++ y) = (length x \add length y)%nat_fast.
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.

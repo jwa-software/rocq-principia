@@ -13,6 +13,7 @@ From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -201,7 +202,7 @@ Proof.
     let proof q1
       : Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e (Imp.Arithmetic.Number 1%z)) &s
         = Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e' (Imp.Arithmetic.Number 1%z)) &t
-      := congru (fun (x : Integer) . (x + 1)%z), &q.
+      := congru (fun (x : Integer) . (x \add 1)%z), &q.
     leibniz <- &q1, <- &q in |- *.
     divide et impera.
     + ipso &n.
@@ -438,7 +439,7 @@ Local Lemma opening
           \forsome (z : \neg (p = 0%z)),
             s i = p \Conjunction s j = w
             \Conjunction (Imp.Arithmetic.Number p |-> [Imp.Arithmetic.Number a]%list_plus
-                          ** (Imp.Arithmetic.Number (p + 1)%z |-> [Imp.Arithmetic.Number n]%list_plus
+                          ** (Imp.Arithmetic.Number (p \add 1)%z |-> [Imp.Arithmetic.Number n]%list_plus
                               ** (Imp.Pointer.Assertion.LinkedList us (Imp.Arithmetic.Number n)
                                   ** Imp.Pointer.Assertion.LinkedList ws (Imp.Arithmetic.Number w))))
                           s h.
@@ -477,7 +478,7 @@ Proof.
   let proof l2' := Imp.Pointer.Assertion.Law.linkage.invariance &ws _ &s &s &h2 &l2.
   lemma big
     : ((Imp.Arithmetic.Number (&s &i) |-> [Imp.Arithmetic.Number &a]%list_plus
-        ** (Imp.Arithmetic.Number (&s &i + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus
+        ** (Imp.Arithmetic.Number (&s &i \add 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus
             ** Imp.Pointer.Assertion.LinkedList &us' (Imp.Arithmetic.Number &n)))
       ** Imp.Pointer.Assertion.LinkedList &ws (Imp.Arithmetic.Number (&s &j)))
       &s &h.
@@ -522,7 +523,7 @@ Local Lemma step
           (fun (s : Imp.State) (h : Memory.Heap) .
             s i = p \Conjunction s j = w
             \Conjunction (Imp.Arithmetic.Number p |-> [Imp.Arithmetic.Number a]%list_plus
-                          ** (Imp.Arithmetic.Number (p + 1)%z |-> [Imp.Arithmetic.Number n]%list_plus
+                          ** (Imp.Arithmetic.Number (p \add 1)%z |-> [Imp.Arithmetic.Number n]%list_plus
                               ** (Imp.Pointer.Assertion.LinkedList us (Imp.Arithmetic.Number n)
                                   ** Imp.Pointer.Assertion.LinkedList ws (Imp.Arithmetic.Number w))))
                           s h)
@@ -544,9 +545,9 @@ Proof.
   let pa : Imp.Pointer.Assertion
     := (Imp.Arithmetic.Number &p |-> [Imp.Arithmetic.Number &a]%list_plus).
   let pn : Imp.Pointer.Assertion
-    := (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus).
+    := (Imp.Arithmetic.Number (&p \add 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus).
   let pw : Imp.Pointer.Assertion
-    := (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &w]%list_plus).
+    := (Imp.Arithmetic.Number (&p \add 1)%z |-> [Imp.Arithmetic.Number &w]%list_plus).
   let lu : Imp.Pointer.Assertion
     := Imp.Pointer.Assertion.LinkedList &us (Imp.Arithmetic.Number &n).
   let lw : Imp.Pointer.Assertion
@@ -610,8 +611,8 @@ Proof.
       : \forall (s : Imp.State) (h : Memory.Heap),
           s &i = &p \Conjunction s &j = &w \Conjunction (&pa ** (&pn ** (&lu ** &lw))) s h
           -> ((fun (s' : Imp.State) (h' : Memory.Heap) .
-                Imp.Arithmetic.evaluate &e1 s' = (&p + 1)%z
-                \Conjunction (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus)
+                Imp.Arithmetic.evaluate &e1 s' = (&p \add 1)%z
+                \Conjunction (Imp.Arithmetic.Number (&p \add 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus)
                               s' h')
               ** &r) s h.
     {
@@ -619,8 +620,8 @@ Proof.
       match &g with | si g1 end.
       match &g1 with | sj x end.
       let proof q
-        : Imp.Arithmetic.evaluate &e1 &s = (&p + 1)%z
-        := congru (fun (y : Integer) . (y + 1)%z), &si.
+        : Imp.Arithmetic.evaluate &e1 &s = (&p \add 1)%z
+        := congru (fun (y : Integer) . (y \add 1)%z), &si.
       let proof x1 := reversal.exchange _ _ _ &s &h &x.
       simpl Imp.Pointer.Assertion.Conjunction.Separating in &x1 |- *.
       match &x1 with | h1 x2 end.
@@ -638,7 +639,7 @@ Proof.
       : \forall (s : Imp.State) (h : Memory.Heap),
           ((fun (s' : Imp.State) (h' : Memory.Heap) .
               s' &k = &n
-              \Conjunction (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus) s' h')
+              \Conjunction (Imp.Arithmetic.Number (&p \add 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus) s' h')
             ** &r) s h
           -> s &i = &p \Conjunction s &j = &w \Conjunction s &k = &n \Conjunction (&pn ** (&pa ** (&lu ** &lw))) s h.
     {
@@ -666,7 +667,7 @@ Proof.
     let proof facto
       := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
           (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-            (Imp.Pointer.Separation.Derivable.lookup &k &e1 (&p + 1)%z &n) &independent)
+            (Imp.Pointer.Separation.Derivable.lookup &k &e1 (&p \add 1)%z &n) &independent)
           &post.
     ipso facto.
   }
@@ -710,8 +711,8 @@ Proof.
       match &g1 with | sj g2 end.
       match &g2 with | sk x end.
       let proof q
-        : Imp.Arithmetic.evaluate &e1 &s = (&p + 1)%z
-        := congru (fun (y : Integer) . (y + 1)%z), &si.
+        : Imp.Arithmetic.evaluate &e1 &s = (&p \add 1)%z
+        := congru (fun (y : Integer) . (y \add 1)%z), &si.
       simpl Imp.Pointer.Assertion.Conjunction.Separating in &x |- *.
       match &x with | h1 x1 end.
       match &x1 with | h2 x2 end.
@@ -754,8 +755,8 @@ Proof.
       match &y1 with | sj y2 end.
       match &y2 with | sk c end.
       let proof q
-        : Imp.Arithmetic.evaluate &e1 &s = (&p + 1)%z
-        := congru (fun (y : Integer) . (y + 1)%z), &si.
+        : Imp.Arithmetic.evaluate &e1 &s = (&p \add 1)%z
+        := congru (fun (y : Integer) . (y \add 1)%z), &si.
       lemma x'
         : Map.Avl.Equivalent &h1
             (Memory.Heap.block (Imp.Arithmetic.evaluate &e1 &s) [&s &j]%list_plus).
@@ -874,8 +875,8 @@ Proof.
               : Imp.Arithmetic.evaluate
                   &e2
                   &s2
-                = (&p + 1)%z
-              := congru (fun (y : Integer) . (y + 1)%z), &tj.
+                = (&p \add 1)%z
+              := congru (fun (y : Integer) . (y \add 1)%z), &tj.
             lemma fa
               : \forall (m' : Memory.Heap),
                   &pa &s m'

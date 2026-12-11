@@ -20,12 +20,16 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Nand.
 From Principia Require Import Types.Typeclass.Nimplies.
 From Principia Require Import Types.Typeclass.Nor.
@@ -1491,7 +1495,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.appending *)
 Theorem appending
   : \forall (n : Nat0.Fast) (x : Byte),
-      append.nat0.fast n x = (n * modulus + convert.into.nat0.fast x)%nat0_fast.
+      append.nat0.fast n x = (n \mul (modulus : Nat0.Fast) \add convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros n x.
   leibniz (Nat0.Fast.Law.multiplication.commutativity &n (Nat0.Fast.Positive modulus)) in |- *.
@@ -1527,13 +1531,13 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.split_division *)
 Local Lemma split_division
   : \forall (n : Nat0.Fast),
-      ((n /. modulus) = \pi_2 (split.nat0.fast n))%nat0_fast
-      \Conjunction ((n %. modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
+      ((n \div modulus) = \pi_2 (split.nat0.fast n))%nat0_fast
+      \Conjunction ((n \modulo modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
 Proof.
   intro n.
   lemma witness
-    : ((\pi_2 (split.nat0.fast &n)) * modulus
-        + convert.into.nat0.fast (convert.from.nat0.fast &n) = &n
+    : ((\pi_2 (split.nat0.fast &n)) \mul (modulus : Nat0.Fast)
+        \add convert.into.nat0.fast (convert.from.nat0.fast &n) = &n
       \Conjunction convert.into.nat0.fast (convert.from.nat0.fast &n) < modulus)%nat0_fast.
   {
     divide et impera.
@@ -1556,7 +1560,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
 Proof.
   intro n.
   match (split_division &n) with | _ remainder end.
@@ -1566,7 +1570,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.splitting *)
 Theorem splitting
   : \forall (n : Nat0.Fast),
-      split.nat0.fast n = ((convert.from.nat0.fast n) \product (n /. modulus)%nat0_fast).
+      split.nat0.fast n = ((convert.from.nat0.fast n) \product (n \div modulus)%nat0_fast).
 Proof.
   intro n.
   match (split_division &n) with | quotient _ end.
@@ -1603,7 +1607,7 @@ End splitting. (* Byte.Law.conversion.nat0.fast.splitting *)
 Local Lemma bit_appending
   : \forall (b : Bit) (n : Nat0.Fast),
       Nat0.Fast.append.bit (Bit.convert.into.bool b) n
-      = (10 * n + Bit.convert.into.nat0.fast b)%nat0_fast.
+      = (10 \mul n \add Bit.convert.into.nat0.fast b)%nat0_fast.
 Proof.
   intros b n.
   match &b with | | end; match &n with | | p end; quod idem est.
@@ -1614,19 +1618,19 @@ Module boundedness. (* Byte.Law.conversion.nat0.fast.boundedness *)
 (* Byte.Law.conversion.nat0.fast.boundedness.propagation *)
 Theorem propagation
   : \forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
-      (m < k -> append.nat0.fast m x < k * modulus)%nat0_fast.
+      (m < k -> append.nat0.fast m x < k \mul (modulus : Nat0.Fast))%nat0_fast.
 Proof.
   intros m k x h.
   lemma step
     : \forall (g : Nat0.Fast) (n : Nat0.Fast) (b : Bit),
-        (g < n -> Nat0.Fast.append.bit (Bit.convert.into.bool b) g < 10 * n)%nat0_fast.
+        (g < n -> Nat0.Fast.append.bit (Bit.convert.into.bool b) g < 10 \mul n)%nat0_fast.
   {
     intros g n b e.
     leibniz (bit_appending &b &g) in |- *.
     ipso (Bit.Law.conversion.binary.boundedness.propagation &g &n &b &e).
   }
   lemma shape
-    : (&k * modulus = 10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * &k))))))))%nat0_fast.
+    : (&k \mul (modulus : Nat0.Fast) = 10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul &k))))))))%nat0_fast.
   {
     leibniz (Nat0.Fast.Law.multiplication.commutativity &k (Nat0.Fast.Positive modulus)) in |- *.
     match &k with | | q end; quod idem est.
@@ -1641,12 +1645,12 @@ Qed.
 Module lower. (* Byte.Law.conversion.nat0.fast.boundedness.lower *)
 
 (* A lower bound of a number goes up one byte: if [m] is [k] or more, then
- * [m] with a byte appended is [k * 256] or more.
+ * [m] with a byte appended is [k \mul 256] or more.
  *)
 (* Byte.Law.conversion.nat0.fast.boundedness.lower.propagation *)
 Theorem propagation
   : \forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
-      (k <= m -> k * modulus <= append.nat0.fast m x)%nat0_fast.
+      (k <= m -> k \mul (modulus : Nat0.Fast) <= append.nat0.fast m x)%nat0_fast.
 Proof.
   intros m k x h.
   leibniz (conversion.nat0.fast.appending &m &x) in |- *.
@@ -1654,14 +1658,14 @@ Proof.
   let m' := Nat0.Fast.convert.into.nat0 &m in &h |- *.
   let k' := Nat0.Fast.convert.into.nat0 &k in &h |- *.
   let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
-  let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
+  let u := Nat0.Fast.convert.into.nat0 (modulus : Nat0.Fast) in |- *.
   let proof scaled := Nat0.Law.multiplication.left.order.monotonicity &u &k' &m' &h.
   leibniz
     (Nat0.Law.multiplication.commutativity &u &k'),
     (Nat0.Law.multiplication.commutativity &u &m')
     in &scaled.
-  let proof wide := Nat0.Law.addition.right.order.extensivity &i (&m' * &u)%n0.
-  leibniz (Nat0.Law.addition.commutativity &i (&m' * &u)%n0) in &wide.
+  let proof wide := Nat0.Law.addition.right.order.extensivity &i (&m' \mul &u)%n0.
+  leibniz (Nat0.Law.addition.commutativity &i (&m' \mul &u)%n0) in &wide.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &wide).
 Qed.
 
@@ -1727,7 +1731,7 @@ Theorem prepending
   : \forall (c : Bit) (x : Byte),
       (convert.into.nat0.fast (prepend.bit c x)
         = convert.into.nat0.fast (prepend.bit Bit.Zero x)
-          + Bit.convert.into.nat0.fast c * 10000000)%nat0_fast.
+          \add Bit.convert.into.nat0.fast c \mul 10000000)%nat0_fast.
 Proof.
   intros c x.
   match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1736,28 +1740,28 @@ Proof.
     match &x2 with | | end; match &x1 with | | end; quod idem est.
 Qed.
 
-(* A number [c * p + t] with a byte appended is [c * (p * 256)] plus [t] with
+(* A number [c \mul p \add t] with a byte appended is [c \mul (p \mul 256)] plus [t] with
  * that byte appended.
  *)
 (* Byte.Law.conversion.nat0.fast.appending_decomposition *)
 Local Lemma appending_decomposition
   : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
-      v = (c * p + t)%nat0_fast ->
-      append.nat0.fast v x = (c * (p * modulus) + append.nat0.fast t x)%nat0_fast.
+      v = (c \mul p \add t)%nat0_fast ->
+      append.nat0.fast v x = (c \mul (p \mul (modulus : Nat0.Fast)) \add append.nat0.fast t x)%nat0_fast.
 Proof.
   intros v c p t x e.
   match
     (Nat0.Fast.Law.multiplication.distributivity.over.addition
-      (Nat0.Fast.Positive modulus) (&c * &p)%nat0_fast &t)
+      (Nat0.Fast.Positive modulus) (&c \mul &p)%nat0_fast &t)
     with | _ spread end.
   leibniz
     &e,
-    (appending (&c * &p + &t)%nat0_fast &x),
+    (appending (&c \mul &p \add &t)%nat0_fast &x),
     (appending &t &x),
     &spread,
     (Nat0.Fast.Law.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
     (Nat0.Fast.Law.addition.associativity
-      (&c * (&p * modulus))%nat0_fast (&t * modulus)%nat0_fast (convert.into.nat0.fast &x))
+      (&c \mul (&p \mul (modulus : Nat0.Fast)))%nat0_fast (&t \mul (modulus : Nat0.Fast))%nat0_fast (convert.into.nat0.fast &x))
     in |- *.
   quod idem est.
 Qed.
@@ -1781,33 +1785,33 @@ Proof.
 Qed.
 
 (* Appending a byte keeps a remainder: the remainder by [k] with the byte
- * appended is the remainder by [k * 256] of the number with it appended.
+ * appended is the remainder by [k \mul 256] of the number with it appended.
  *)
 (* Byte.Law.conversion.nat0.fast.appending.reduction *)
 Theorem reduction
   : \forall (r : Nat0.Fast) (k : Nat.Fast) (x : Byte),
-      (append.nat0.fast (r %. k) x
-        = append.nat0.fast r x %. (k * modulus)%nat_fast)%nat0_fast.
+      (append.nat0.fast (r \modulo k) x
+        = append.nat0.fast r x \modulo (k \mul modulus)%nat_fast)%nat0_fast.
 Proof.
   intros r k x.
-  lemma decomposed : &r = ((&r /. &k) * Nat0.Fast.Positive &k + (&r %. &k))%nat0_fast.
+  lemma decomposed : &r = ((&r \div &k) \mul Nat0.Fast.Positive &k \add (&r \modulo &k))%nat0_fast.
   {
     mutatis mutandis in |- *.
     ipso (Nat0.Law.division.dividend.reconstruction _ _).
   }
   let proof spread
     := appending_decomposition
-      &r (&r /. &k)%nat0_fast (Nat0.Fast.Positive &k) (&r %. &k)%nat0_fast &x &decomposed.
-  lemma remainder : (&r %. &k < Nat0.Fast.Positive &k)%nat0_fast.
+      &r (&r \div &k)%nat0_fast (Nat0.Fast.Positive &k) (&r \modulo &k)%nat0_fast &x &decomposed.
+  lemma remainder : (&r \modulo &k < Nat0.Fast.Positive &k)%nat0_fast.
   {
     mutatis mutandis in |- *.
     ipso (Nat0.Law.division.remainder.boundedness _ _).
   }
   lemma witness
-    : ((&r /. &k) * Nat0.Fast.Positive (&k * modulus)%nat_fast
-        + append.nat0.fast (&r %. &k) &x = append.nat0.fast &r &x
-      \Conjunction append.nat0.fast (&r %. &k) &x
-                    < Nat0.Fast.Positive (&k * modulus)%nat_fast)%nat0_fast.
+    : ((&r \div &k) \mul Nat0.Fast.Positive (&k \mul modulus)%nat_fast
+        \add append.nat0.fast (&r \modulo &k) &x = append.nat0.fast &r &x
+      \Conjunction append.nat0.fast (&r \modulo &k) &x
+                    < Nat0.Fast.Positive (&k \mul modulus)%nat_fast)%nat0_fast.
   {
     divide et impera.
     - ipso &spread.
@@ -1861,43 +1865,43 @@ Proof.
       match &x1 with | | end; match &x0 with | | end; quod idem est.
 Qed.
 
-(* Appending a byte to [n + c] adds [c * 256] to the number with the byte
+(* Appending a byte to [n \add c] adds [c \mul 256] to the number with the byte
  * appended to [n].
  *)
 (* Byte.Law.conversion.nat0.fast.appending.additivity *)
 Theorem additivity
   : \forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
-      (append.nat0.fast (n + c) x = append.nat0.fast n x + c * modulus)%nat0_fast.
+      (append.nat0.fast (n \add c) x = append.nat0.fast n x \add c \mul (modulus : Nat0.Fast))%nat0_fast.
 Proof.
   intros n c x.
   leibniz
-    (conversion.nat0.fast.appending (&n + &c)%nat0_fast &x),
+    (conversion.nat0.fast.appending (&n \add &c)%nat0_fast &x),
     (conversion.nat0.fast.appending &n &x)
     in |- *.
   mutatis mutandis in |- *.
   let n' := Nat0.Fast.convert.into.nat0 &n in |- *.
   let c' := Nat0.Fast.convert.into.nat0 &c in |- *.
   let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
-  let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
+  let u := Nat0.Fast.convert.into.nat0 (modulus : Nat0.Fast) in |- *.
   leibniz
     (Nat0.Law.multiplication.right.distributivity.over.addition &u &n' &c'),
-    (Nat0.Law.addition.associativity (&n' * &u)%n0 (&c' * &u)%n0 &i),
-    (Nat0.Law.addition.commutativity (&c' * &u)%n0 &i),
-    <- (Nat0.Law.addition.associativity (&n' * &u)%n0 &i (&c' * &u)%n0)
+    (Nat0.Law.addition.associativity (&n' \mul &u)%n0 (&c' \mul &u)%n0 &i),
+    (Nat0.Law.addition.commutativity (&c' \mul &u)%n0 &i),
+    <- (Nat0.Law.addition.associativity (&n' \mul &u)%n0 &i (&c' \mul &u)%n0)
     in |- *.
   quod idem est.
 Qed.
 
 Module additivity. (* Byte.Law.conversion.nat0.fast.appending.additivity *)
 
-(* One byte of a sum: if [t] is [n + c], then [t] with a byte appended is [n]
- * with the byte appended, plus [c * 256].
+(* One byte of a sum: if [t] is [n \add c], then [t] with a byte appended is [n]
+ * with the byte appended, plus [c \mul 256].
  *)
 (* Byte.Law.conversion.nat0.fast.appending.additivity.propagation *)
 Theorem propagation
   : \forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
-      t = (n + c)%nat0_fast ->
-      (append.nat0.fast t x = append.nat0.fast n x + c * modulus)%nat0_fast.
+      t = (n \add c)%nat0_fast ->
+      (append.nat0.fast t x = append.nat0.fast n x \add c \mul (modulus : Nat0.Fast))%nat0_fast.
 Proof.
   intros n c x t e.
   leibniz &e in |- *.
@@ -1913,8 +1917,8 @@ Module reduction. (* Byte.Law.conversion.nat0.fast.reduction *)
 (* Byte.Law.conversion.nat0.fast.reduction.propagation *)
 Theorem propagation
   : \forall (n : Nat0.Fast) (k : Nat.Fast),
-      (append.nat0.fast ((\pi_2 (split.nat0.fast n)) %. k) (\pi_1 (split.nat0.fast n))
-        = n %. (k * modulus)%nat_fast)%nat0_fast.
+      (append.nat0.fast ((\pi_2 (split.nat0.fast n)) \modulo k) (\pi_1 (split.nat0.fast n))
+        = n \modulo (k \mul modulus)%nat_fast)%nat0_fast.
 Proof.
   intros n k.
   let proof facto
@@ -1931,15 +1935,15 @@ Module doubling. (* Byte.Law.conversion.nat0.fast.doubling *)
 (* One byte of a doubling under a remainder: if [t] is the remainder by [k]
  * of the double of the number above with the byte's highest bit added, then
  * [t] with the byte appended, [c] written after its lowest bit, is the
- * remainder by [k * 256] of the double of the whole with [c] added.
+ * remainder by [k \mul 256] of the double of the whole with [c] added.
  *)
 (* Byte.Law.conversion.nat0.fast.doubling.propagation *)
 Theorem propagation
   : \forall (n : Nat0.Fast) (x : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
-      t = (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n %. k)%nat0_fast ->
+      t = (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n \modulo k)%nat0_fast ->
       append.nat0.fast t (append.bit c x)
       = (Nat0.Fast.append.bit (Bit.convert.into.bool c) (append.nat0.fast n x)
-          %. (k * modulus)%nat_fast)%nat0_fast.
+          \modulo (k \mul modulus)%nat_fast)%nat0_fast.
 Proof.
   intros n x c t k e.
   leibniz &e, (appending.doubling &n &x &c) in |- *.

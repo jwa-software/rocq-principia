@@ -16,7 +16,7 @@ Module De. (* Binding.De *)
  *)
 Module Bruijn. (* Binding.De.Bruijn *)
 
-(* [a] at [0], and the value of [s] at [n] moved to [n + 1]. *)
+(* [a] at [0], and the value of [s] at [n] moved to [n \add 1]. *)
 (* Binding.De.Bruijn.extend *)
 (* [\forall {A : \Universe}, A -> (Nat0 -> A) -> Nat0 -> A] *)
 Definition extend := fun {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0) .
@@ -26,7 +26,7 @@ Definition extend := fun {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0) .
   | Nat0.Positive (Nat.Successor p) => s (Nat0.Positive p)
   end.
 
-(* A renaming used under one more binder: [0] stays, and [n + 1] goes where
+(* A renaming used under one more binder: [0] stays, and [n \add 1] goes where
  * [r] takes [n], one place further.
  *)
 (* Binding.De.Bruijn.lift *)

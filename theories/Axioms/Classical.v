@@ -362,7 +362,6 @@ Proof.
       + intros zc a member.
         simpl Nat0.Divides in &zc.
         match &zc with | k e end.
-        simpl in &e.
         leibniz <- &e in |- *.
         ipso (Nat0.Law.divisibility.top &a).
       + intro h.

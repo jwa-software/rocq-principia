@@ -137,8 +137,8 @@ Abbreviation Integral := Integral.T.
 
 Module Idempotent. (* Semi.Ring.Idempotent *)
 
-(* A semiring whose sum is idempotent, [add x x = x]: [min] and [+], [max]
- * and [*], [or] and [and] on [Bool]. It is never a ring unless trivial: an
+(* A semiring whose sum is idempotent, [add x x = x]: [min] and [\add], [max]
+ * and [\mul], [or] and [and] on [Bool]. It is never a ring unless trivial: an
  * inverse [y] of [x] under [add] gives [x = add x (add x y) = add x y = zero].
  *)
 (* Semi.Ring.Idempotent.T *)

@@ -22,17 +22,23 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
 (* An unsigned integer of thirty-two bits: a [Word.W32] read as a number from 0
- * to 4294967295 (2^32 - 1), its arithmetic wrapping modulo 4294967296 (2^32).
+ * to 4294967295 (2^32 \sub 1), its arithmetic wrapping modulo 4294967296 (2^32).
  * In this file [100000] is 32, written in binary digits.
  *)
 
@@ -110,7 +116,7 @@ Qed.
 (* U32.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -128,7 +134,7 @@ Module shifting. (* U32.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -157,19 +163,30 @@ Include Unsigned.Model Width.
 
 Abbreviation U32 := T.
 
-Notation "x + y" := (add x y) (only parsing)
-  : principia_u32_scope.
-Notation "x - y" := (sub x y) (only parsing)
-  : principia_u32_scope.
-Notation "- x" := (negate x)
-  (at level 35, right associativity, only parsing)
-  : principia_u32_scope.
-Notation "x * y" := (mul x y) (only parsing)
-  : principia_u32_scope.
-Notation "x /. y" := (divide x y) (only parsing)
-  : principia_u32_scope.
-Notation "x %. y" := (modulo x y) (only parsing)
-  : principia_u32_scope.
+Instance U32_add
+  : Add U32 U32 U32 :=
+  {| Add.add := add |}.
+
+Instance U32_sub
+  : Sub U32 U32 U32 :=
+  {| Sub.sub := sub |}.
+
+Instance U32_negate
+  : Negate U32 U32 :=
+  {| Negate.negate := negate |}.
+
+Instance U32_mul
+  : Mul U32 U32 U32 :=
+  {| Mul.mul := mul |}.
+
+Instance U32_div
+  : Div U32 U32 (Option U32) :=
+  {| Div.div := divide |}.
+
+Instance U32_modulo
+  : Modulo U32 U32 (Option U32) :=
+  {| Modulo.modulo := modulo |}.
+
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u32_scope.
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -235,42 +252,48 @@ Bind Scope principia_u32_scope with U32.
 Coercion U32.convert.into.nat0.fast : U32 >-> Nat0.Fast.
 Add Printing Coercion U32.convert.into.nat0.fast.
 
+Existing Instance U32.U32_add.
+Existing Instance U32.U32_div.
+Existing Instance U32.U32_modulo.
+Existing Instance U32.U32_mul.
+Existing Instance U32.U32_negate.
+Existing Instance U32.U32_sub.
 Existing Instance U32.U32_comparable.
 Existing Instance U32.U32_hash.
 Existing Instance U32.U32_ordered.
 
 Instance U32_add_monoid
-  : Monoid U32.add U32.Zero :=
+  : Monoid (\add) U32.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U32.Law.addition.associativity |} |}
    ; Monoid.identity := U32.Law.addition.identity |}.
 
 Instance U32_mul_monoid
-  : Monoid U32.mul U32.One :=
+  : Monoid (\mul) U32.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U32.Law.multiplication.associativity |} |}
    ; Monoid.identity := U32.Law.multiplication.identity |}.
 
 Instance U32_add_commutative
-  : Commutative U32.add :=
+  : Commutative (A := U32) (\add) :=
   {| Commutative.commutativity := U32.Law.addition.commutativity |}.
 
 Instance U32_mul_commutative
-  : Commutative U32.mul :=
+  : Commutative (A := U32) (\mul) :=
   {| Commutative.commutativity := U32.Law.multiplication.commutativity |}.
 
 Instance U32_add_group
-  : Group U32.add U32.Zero U32.negate :=
+  : Group (\add) U32.Zero (\negate) :=
   {| Group.monoid := U32_add_monoid
    ; Group.inverse := U32.Law.addition.inverse |}.
 
 Instance U32_add_abelian_group
-  : Group.Abelian U32.add U32.Zero U32.negate :=
+  : Group.Abelian (\add) U32.Zero (\negate) :=
   {| Group.Abelian.group := U32_add_group
    ; Group.Abelian.commutativity := U32_add_commutative |}.
 
 Instance U32_ring
-  : Ring U32.add U32.Zero U32.negate U32.mul U32.One :=
+  : Ring (\add) U32.Zero (\negate) (\mul) U32.One :=
   {| Ring.abelian_group := U32_add_abelian_group
    ; Ring.monoid := U32_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := U32.Law.multiplication.distributivity.over.addition |} |}.

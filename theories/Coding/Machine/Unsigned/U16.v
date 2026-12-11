@@ -22,17 +22,23 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
 (* An unsigned integer of sixteen bits: a [Word.W16] read as a number from 0 to
- * 65535 (2^16 - 1), its arithmetic wrapping modulo 65536 (2^16). In this file
+ * 65535 (2^16 \sub 1), its arithmetic wrapping modulo 65536 (2^16). In this file
  * [10000] is 16, written in binary digits.
  *)
 
@@ -110,7 +116,7 @@ Qed.
 (* U16.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
 Proof.
   ipso Word.W16.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -128,7 +134,7 @@ Module shifting. (* U16.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
 Proof.
   ipso Word.W16.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -157,19 +163,30 @@ Include Unsigned.Model Width.
 
 Abbreviation U16 := T.
 
-Notation "x + y" := (add x y) (only parsing)
-  : principia_u16_scope.
-Notation "x - y" := (sub x y) (only parsing)
-  : principia_u16_scope.
-Notation "- x" := (negate x)
-  (at level 35, right associativity, only parsing)
-  : principia_u16_scope.
-Notation "x * y" := (mul x y) (only parsing)
-  : principia_u16_scope.
-Notation "x /. y" := (divide x y) (only parsing)
-  : principia_u16_scope.
-Notation "x %. y" := (modulo x y) (only parsing)
-  : principia_u16_scope.
+Instance U16_add
+  : Add U16 U16 U16 :=
+  {| Add.add := add |}.
+
+Instance U16_sub
+  : Sub U16 U16 U16 :=
+  {| Sub.sub := sub |}.
+
+Instance U16_negate
+  : Negate U16 U16 :=
+  {| Negate.negate := negate |}.
+
+Instance U16_mul
+  : Mul U16 U16 U16 :=
+  {| Mul.mul := mul |}.
+
+Instance U16_div
+  : Div U16 U16 (Option U16) :=
+  {| Div.div := divide |}.
+
+Instance U16_modulo
+  : Modulo U16 U16 (Option U16) :=
+  {| Modulo.modulo := modulo |}.
+
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u16_scope.
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -235,42 +252,48 @@ Bind Scope principia_u16_scope with U16.
 Coercion U16.convert.into.nat0.fast : U16 >-> Nat0.Fast.
 Add Printing Coercion U16.convert.into.nat0.fast.
 
+Existing Instance U16.U16_add.
+Existing Instance U16.U16_div.
+Existing Instance U16.U16_modulo.
+Existing Instance U16.U16_mul.
+Existing Instance U16.U16_negate.
+Existing Instance U16.U16_sub.
 Existing Instance U16.U16_comparable.
 Existing Instance U16.U16_hash.
 Existing Instance U16.U16_ordered.
 
 Instance U16_add_monoid
-  : Monoid U16.add U16.Zero :=
+  : Monoid (\add) U16.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U16.Law.addition.associativity |} |}
    ; Monoid.identity := U16.Law.addition.identity |}.
 
 Instance U16_mul_monoid
-  : Monoid U16.mul U16.One :=
+  : Monoid (\mul) U16.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U16.Law.multiplication.associativity |} |}
    ; Monoid.identity := U16.Law.multiplication.identity |}.
 
 Instance U16_add_commutative
-  : Commutative U16.add :=
+  : Commutative (A := U16) (\add) :=
   {| Commutative.commutativity := U16.Law.addition.commutativity |}.
 
 Instance U16_mul_commutative
-  : Commutative U16.mul :=
+  : Commutative (A := U16) (\mul) :=
   {| Commutative.commutativity := U16.Law.multiplication.commutativity |}.
 
 Instance U16_add_group
-  : Group U16.add U16.Zero U16.negate :=
+  : Group (\add) U16.Zero (\negate) :=
   {| Group.monoid := U16_add_monoid
    ; Group.inverse := U16.Law.addition.inverse |}.
 
 Instance U16_add_abelian_group
-  : Group.Abelian U16.add U16.Zero U16.negate :=
+  : Group.Abelian (\add) U16.Zero (\negate) :=
   {| Group.Abelian.group := U16_add_group
    ; Group.Abelian.commutativity := U16_add_commutative |}.
 
 Instance U16_ring
-  : Ring U16.add U16.Zero U16.negate U16.mul U16.One :=
+  : Ring (\add) U16.Zero (\negate) (\mul) U16.One :=
   {| Ring.abelian_group := U16_add_abelian_group
    ; Ring.monoid := U16_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := U16.Law.multiplication.distributivity.over.addition |} |}.

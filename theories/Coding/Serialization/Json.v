@@ -25,15 +25,19 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
+From Principia Require Import Types.Typeclass.Sub.
 
 Local Unset Elimination Schemes.
 
@@ -408,7 +412,7 @@ Definition unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
   match Utf8.convert.into.hex h3, Utf8.convert.into.hex h2, Utf8.convert.into.hex h1, Utf8.convert.into.hex h0
   with
   | Some d3, Some d2, Some d1, Some d0 =>
-      Some (((d3 * 10000 + d2) * 10000 + d1) * 10000 + d0)%nat0_fast
+      Some (((d3 \mul 10000 \add d2) \mul 10000 \add d1) \mul 10000 \add d0)%nat0_fast
   | _, _, _, _ => None
   end.
 
@@ -682,7 +686,7 @@ Definition exponent := fun (l : \List[Utf8]) .
     | x \product l'' =>
         Result.Ok
           (match \pi_1 sign with
-           | true  => Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast x))
+           | true  => \negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast x))
            | false => Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast x)
            end \product
             l'')
@@ -710,16 +714,16 @@ Definition unsigned := fun (l : \List[Utf8]) .
   let count := fix count (d : Literal.DEC.Unsigned) : Nat0.Fast :=
     match d with
     | Literal.DEC.Unsigned.End      => 0%nat0_fast
-    | Literal.DEC.Unsigned.Zero d'  => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.One d'   => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Two d'   => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Three d' => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Four d'  => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Five d'  => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Six d'   => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Seven d' => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Eight d' => (count d' + 1)%nat0_fast
-    | Literal.DEC.Unsigned.Nine d'  => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Zero d'  => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.One d'   => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Two d'   => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Three d' => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Four d'  => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Five d'  => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Six d'   => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Seven d' => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Eight d' => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Nine d'  => (count d' \add 1)%nat0_fast
     end in
   match read.integer l with
   | Result.Error e => Result.Error e
@@ -738,7 +742,7 @@ Definition unsigned := fun (l : \List[Utf8]) .
                   Result.Ok
                     (((Nat0.Fast.convert.from.dec
                           (Nat0.Fast.convert.from.dec 0%nat0_fast i) f') \product
-                        (x - Bin.Signed.convert.from.nat0.fast (count f'))%b) \product
+                        (x \sub Bin.Signed.convert.from.nat0.fast (count f'))%b) \product
                       l3)
               end
           end
@@ -764,7 +768,7 @@ Definition number := fun (l : \List[Utf8]) .
       | true  =>
           \map
             (Product.map.first
-              (Product.map.first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
+              (Product.map.first (fun (n : Nat0.Fast) . \negate (Bin.Signed.convert.from.nat0.fast n))))
             (read.number.unsigned l')
       | false => unsigned
       end
@@ -807,8 +811,8 @@ Fixpoint characters (l : \List[Utf8])
                 | true  =>
                     unit
                       (10000000000000000
-                        + Nat0.Fast.sub.saturating high 1101100000000000 * 10000000000
-                        + Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
+                        \add Nat0.Fast.sub.saturating high 1101100000000000 \mul 10000000000
+                        \add Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
                       l''
                 end
             end
@@ -1152,12 +1156,12 @@ Definition Suffix := fun {A : \Universe} (l : \List[Utf8])
 Definition measure := fun (k : Key) .
   match k with
   | l \coproduct _                =>
-      (Nat0.Fast.convert.into.nat0 (\cardinality l) + Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
+      (Nat0.Fast.convert.into.nat0 (\cardinality l) \add Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
   | _ \coproduct (l \coproduct _) =>
       (\increment (Nat0.Fast.convert.into.nat0 (\cardinality l)
-          + Nat0.Fast.convert.into.nat0 (\cardinality l)))%n0
+          \add Nat0.Fast.convert.into.nat0 (\cardinality l)))%n0
   | _ \coproduct (_ \coproduct l) =>
-      (Nat0.Fast.convert.into.nat0 (\cardinality l) + Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
+      (Nat0.Fast.convert.into.nat0 (\cardinality l) \add Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
   end.
 
 (* The answer of each reader with the evidence about what follows it. *)
@@ -2436,7 +2440,7 @@ Proof.
             | d :: l' => Result.Error (Error.UnexpectedCharacter \product (d :: l'))
             end
         | y \product l' =>
-            Result.Ok ((Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast y))) \product l')
+            Result.Ok ((\negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast y))) \product l')
         end.
   {
     quod idem est.
@@ -2611,7 +2615,7 @@ Proof.
     : read.number (Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 ++ &r)
       = \map
           (Product.map.first
-            (Product.map.first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
+            (Product.map.first (fun (n : Nat0.Fast) . \negate (Bin.Signed.convert.from.nat0.fast n))))
           (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &r)).
   {
     quod idem est.
@@ -5188,7 +5192,7 @@ Proof.
       (Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (\cardinality &r)
-          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
+          \add Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
@@ -5206,7 +5210,7 @@ Proof.
     (Induced.Law.introduction
       (Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (\cardinality &l)
-        + Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0)).
+        \add Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0)).
 Qed.
 
 (* Json.Law.measure.elements.elements *)
@@ -5225,17 +5229,17 @@ Proof.
     := Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (\cardinality &r)
-          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
+          \add Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter).
   let proof raised
     := Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive Nat.One) _ _ &double.
   leibniz
     <- (Nat0.Law.incrementation.specification
           (Nat0.Fast.convert.into.nat0 (\cardinality &r)
-          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0),
+          \add Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0),
     <- (Nat0.Law.incrementation.specification
           (Nat0.Fast.convert.into.nat0 (\cardinality &l)
-          + Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0)
+          \add Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0)
     in &raised.
   ipso (Induced.Law.introduction &raised).
 Qed.
@@ -5258,7 +5262,7 @@ Proof.
       (Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (\cardinality &r)
-          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
+          \add Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
@@ -5277,7 +5281,7 @@ Proof.
       (Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (\cardinality &r)
-          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
+          \add Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
