@@ -1,0 +1,30 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Core.All.
+
+Module Or. (* Or *)
+
+(* An operation [or] on the values of [A]. It states no law: the laws of an or are those of
+ * the classes of [Algebra] over [(\or)].
+ *)
+(* Or.T *)
+Class T (A : \Universe) : \Universe :=
+  { or : A -> A -> A }.
+
+Arguments or : simpl never.
+
+#[global] Hint Mode T ! : typeclass_instances.
+
+Abbreviation Or := T.
+
+End Or. (* Or *)
+
+Abbreviation Or := Or.T.
+
+(* [a \or b] is the or of the type of [a] and [b]; [(\or)] is the operation by itself. *)
+Notation "( \or )" := Or.or
+  : principia_type_scope.
+Notation "a \or b" := (Or.or a b)
+  : principia_type_scope.

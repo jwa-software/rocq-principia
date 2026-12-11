@@ -13,6 +13,9 @@ From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
 
@@ -34,6 +37,10 @@ Definition not := fun (b : Bool) .
   | false => true
   end.
 
+Instance Bool_not
+  : Not Bool :=
+  {| Not.not := not |}.
+
 (* Bool.and *)
 (* [Bool -> Bool -> Bool] *)
 Definition and := fun (b1 : Bool) (b2 : Bool) .
@@ -54,6 +61,10 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
   | false => b2
   end.
 
+Instance Bool_or
+  : Or Bool :=
+  {| Or.or := or |}.
+
 (* Bool.xor *)
 (* [Bool -> Bool -> Bool] *)
 Definition xor := fun (b1 : Bool) (b2 : Bool) .
@@ -61,6 +72,10 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
   | true  => not b2
   | false => b2
   end.
+
+Instance Bool_xor
+  : Xor Bool :=
+  {| Xor.xor := xor |}.
 
 (* [true] unless both are [true]. *)
 (* Bool.nand *)
@@ -107,25 +122,14 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
   | false => false
   end.
 
-(* The operations written as words, in the global scope; [Bool] has no symbols.
- * Each takes only [Bool]s and binds as the symbol of the same operation does
- * on the other types: [\not] as [!], [\nand] as [\and], [\xor] and [\xnor] as
- * [^^], [\or] and [\nor] as [||]; [\nimplies] and [\implies] stand below
- * [\or], as [-/>] and [->] stand below [\/]. Outside this file the
- * operations are written only so; [\and] is the class [And]'s.
+(* The other gates, written as words in the global scope, each taking only [Bool]s and binding
+ * as the word of its gate does ([\nand] as [\and], [\xnor] as [\xor], [\nor] as [\or]);
+ * [\nimplies] and [\implies] stand below [\or], as [-/>] and [->] stand below [\/].
  *)
 
-(* An operation by itself, as a function: [(\not)] is [not], [(\or)] is
- * [or]. Each is declared before its own form, so that [or a b] prints as
- * [a \or b] and a lone [or] as [(\or)]; declared after, [( \not] would be
- * read as the start of [\not b].
+(* An operation by itself, as a function: [(\nand)] is [nand]. Each is declared before its own
+ * form, so that [nand a b] prints as [a \nand b] and a lone [nand] as [(\nand)].
  *)
-Notation "( \not )" := not
-  : principia_type_scope.
-Notation "( \or )" := or
-  : principia_type_scope.
-Notation "( \xor )" := xor
-  : principia_type_scope.
 Notation "( \nand )" := nand
   : principia_type_scope.
 Notation "( \nor )" := nor
@@ -137,12 +141,6 @@ Notation "( \implies )" := implies
 Notation "( \nimplies )" := nimplies
   : principia_type_scope.
 
-Notation "\not b" := (not b)
-  : principia_type_scope.
-Notation "b1 \or b2" := (or b1 b2)
-  : principia_type_scope.
-Notation "b1 \xor b2" := (xor b1 b2)
-  : principia_type_scope.
 Notation "b1 \nand b2" := (nand b1 b2)
   : principia_type_scope.
 Notation "b1 \nor b2" := (nor b1 b2)
@@ -201,7 +199,7 @@ Qed.
 End truth. (* Bool.Law.truth *)
 
 (* Bool.Law.distinctness *)
-Theorem distinctness : \neg (true = false) \Conjunction \neg (false = true).
+Theorem distinctness : (\neg (true = false)) \Conjunction (\neg (false = true)).
 Proof.
   divide et impera.
   - ipso distinctness.forward.
@@ -235,7 +233,7 @@ Module Morgan. (* Bool.Law.not.De.Morgan *)
  *)
 (* Bool.Law.not.De.Morgan.and *)
 Theorem and
-  : \forall (b1 : Bool) (b2 : Bool), \not (b1 \and b2) = \not b1 \or \not b2.
+  : \forall (b1 : Bool) (b2 : Bool), \not (b1 \and b2) = (\not b1) \or (\not b2).
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; quod idem est.
@@ -243,7 +241,7 @@ Qed.
 
 (* Bool.Law.not.De.Morgan.or *)
 Theorem or
-  : \forall (b1 : Bool) (b2 : Bool), \not (b1 \or b2) = \not b1 \and \not b2.
+  : \forall (b1 : Bool) (b2 : Bool), \not (b1 \or b2) = (\not b1) \and (\not b2).
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; quod idem est.
@@ -259,7 +257,7 @@ Module truth. (* Bool.Law.not.truth *)
 Theorem specification : \forall (b : Bool), \not b = true \Biconditional b = false.
 Proof.
   intro b.
-  match &b with | true | false end; simpl in |- *.
+  match &b with | true | false end; simpl (\not _) in |- *.
   - divide et impera.
     + quod est absurdum.
     + quod est absurdum.
@@ -536,7 +534,7 @@ Theorem conicality
   : \forall (b1 : Bool) (b2 : Bool), b1 \or b2 = false -> b1 = false \Conjunction b2 = false.
 Proof.
   intros b1 b2 e.
-  match b1 with | | end; match b2 with | | end; simpl in e.
+  match b1 with | | end; match b2 with | | end; simpl (_ \or _) in e.
   - ex e quodlibet.
   - ex e quodlibet.
   - ex e quodlibet.
@@ -575,7 +573,7 @@ Proof.
     intro e.
     match &b1 with | | end.
     + ipso (&h1 (Identity.reflexivity true)).
-    + simpl in &e.
+    + simpl (_ \or _) in &e.
       ipso (&h2 &e).
 Qed.
 
@@ -586,7 +584,7 @@ Theorem specification
   : \forall (b1 : Bool) (b2 : Bool), b1 \or b2 = true \Biconditional b1 = true \Disjunction b2 = true.
 Proof.
   intros b1 b2.
-  match &b1 with | true | false end; match &b2 with | true | false end; simpl in |- *.
+  match &b1 with | true | false end; match &b2 with | true | false end; simpl (_ \or _) in |- *.
   - divide et impera.
     + intro e.
       disj &e, _.
@@ -722,7 +720,7 @@ Module implies. (* Bool.Law.implies *)
 (* [implies] is [or] with its left side negated. *)
 (* Bool.Law.implies.specification *)
 Theorem specification
-  : \forall (b1 : Bool) (b2 : Bool), b1 \implies b2 = \not b1 \or b2.
+  : \forall (b1 : Bool) (b2 : Bool), b1 \implies b2 = (\not b1) \or b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; quod idem est.
@@ -768,6 +766,9 @@ Abbreviation true  := Bool.true.
 Abbreviation false := Bool.false.
 
 Existing Instance Bool.Bool_and.
+Existing Instance Bool.Bool_not.
+Existing Instance Bool.Bool_or.
+Existing Instance Bool.Bool_xor.
 
 Export (notations) Bool.
 
@@ -794,11 +795,11 @@ Instance Bool_and_commutative
   {| Commutative.commutativity := Bool.Law.and.commutativity |}.
 
 Instance Bool_or_commutative
-  : Commutative (\or) :=
+  : Commutative (A := Bool) (\or) :=
   {| Commutative.commutativity := Bool.Law.or.commutativity |}.
 
 Instance Bool_xor_commutative
-  : Commutative (\xor) :=
+  : Commutative (A := Bool) (\xor) :=
   {| Commutative.commutativity := Bool.Law.xor.commutativity |}.
 
 Instance Bool_and_idempotent
@@ -806,7 +807,7 @@ Instance Bool_and_idempotent
   {| Idempotent.idempotence := Bool.Law.and.idempotence |}.
 
 Instance Bool_or_idempotent
-  : Idempotent (\or) :=
+  : Idempotent (A := Bool) (\or) :=
   {| Idempotent.idempotence := Bool.Law.or.idempotence |}.
 
 Instance Bool_xor_group
@@ -861,16 +862,16 @@ Instance Bool_or_and_idempotent_semiring
    ; Semi.Ring.Idempotent.idempotence := Bool_or_idempotent |}.
 
 Instance Bool_and_xor_distributive
-  : Distributive (\and) (\xor) :=
+  : Distributive (A := Bool) (\and) (\xor) :=
   {| Distributive.distributivity := Bool.Law.and.distributivity.over.xor |}.
 
 Instance Bool_and_or_distributive
-  : Distributive (\and) (\or) :=
+  : Distributive (A := Bool) (\and) (\or) :=
   {| Distributive.distributivity := Bool.Law.and.distributivity.over.or |}.
 
 (* Unlike the sum of a ring, [or] distributes over [and] too. *)
 Instance Bool_or_and_distributive
-  : Distributive (\or) (\and) :=
+  : Distributive (A := Bool) (\or) (\and) :=
   {| Distributive.distributivity := Bool.Law.or.distributivity.over.and |}.
 
 (* De Morgan: [not] carries [and] and [true] to [or] and [false]. *)
