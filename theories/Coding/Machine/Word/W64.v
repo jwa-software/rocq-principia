@@ -23,11 +23,22 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
+From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
 
@@ -138,11 +149,12 @@ Definition modulus :=
 (* [W64 -> W64] *)
 Definition not := fun (x : W64) .
   Word.W64.introduction
-    (Byte.not (byte.seven x)) (Byte.not (byte.six x)) (Byte.not (byte.five x)) (Byte.not (byte.four x))
-    (Byte.not (byte.three x)) (Byte.not (byte.two x)) (Byte.not (byte.one x)) (Byte.not (byte.zero x)).
+    (\not (byte.seven x)) (\not (byte.six x)) (\not (byte.five x)) (\not (byte.four x))
+    (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
-Notation "~. x" := (not x) (only parsing)
-  : principia_w64_scope.
+Instance W64_not
+  : Not W64 W64 :=
+  {| Not.not := not |}.
 
 (* Byte by byte. *)
 (* Word.W64.and *)
@@ -155,32 +167,75 @@ Definition and := fun (x : W64) (y : W64) .
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
 Instance W64_and
-  : And W64 :=
+  : And W64 W64 W64 :=
   {| And.and := and |}.
 
 (* Word.W64.or *)
 (* [W64 -> W64 -> W64] *)
 Definition or := fun (x : W64) (y : W64) .
   Word.W64.introduction
-    (Byte.or (byte.seven x) (byte.seven y)) (Byte.or (byte.six x) (byte.six y))
-    (Byte.or (byte.five x) (byte.five y)) (Byte.or (byte.four x) (byte.four y))
-    (Byte.or (byte.three x) (byte.three y)) (Byte.or (byte.two x) (byte.two y))
-    (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
+    ((byte.seven x) \or (byte.seven y)) ((byte.six x) \or (byte.six y))
+    ((byte.five x) \or (byte.five y)) ((byte.four x) \or (byte.four y))
+    ((byte.three x) \or (byte.three y)) ((byte.two x) \or (byte.two y))
+    ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
-Notation "x || y" := (or x y) (only parsing)
-  : principia_w64_scope.
+Instance W64_or
+  : Or W64 W64 W64 :=
+  {| Or.or := or |}.
 
 (* Word.W64.xor *)
 (* [W64 -> W64 -> W64] *)
 Definition xor := fun (x : W64) (y : W64) .
   Word.W64.introduction
-    (Byte.xor (byte.seven x) (byte.seven y)) (Byte.xor (byte.six x) (byte.six y))
-    (Byte.xor (byte.five x) (byte.five y)) (Byte.xor (byte.four x) (byte.four y))
-    (Byte.xor (byte.three x) (byte.three y)) (Byte.xor (byte.two x) (byte.two y))
-    (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
+    ((byte.seven x) \xor (byte.seven y)) ((byte.six x) \xor (byte.six y))
+    ((byte.five x) \xor (byte.five y)) ((byte.four x) \xor (byte.four y))
+    ((byte.three x) \xor (byte.three y)) ((byte.two x) \xor (byte.two y))
+    ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
-Notation "x ^^ y" := (xor x y) (only parsing)
-  : principia_w64_scope.
+Instance W64_xor
+  : Xor W64 W64 W64 :=
+  {| Xor.xor := xor |}.
+
+(* The other gates, bit by bit, by their meaning. *)
+(* Word.W64.nand *)
+(* [W64 -> W64 -> W64] *)
+Definition nand := fun (x : W64) (y : W64) . \not (x \and y).
+
+Instance W64_nand
+  : Nand W64 W64 W64 :=
+  {| Nand.nand := nand |}.
+
+(* Word.W64.nor *)
+(* [W64 -> W64 -> W64] *)
+Definition nor := fun (x : W64) (y : W64) . \not (x \or y).
+
+Instance W64_nor
+  : Nor W64 W64 W64 :=
+  {| Nor.nor := nor |}.
+
+(* Word.W64.xnor *)
+(* [W64 -> W64 -> W64] *)
+Definition xnor := fun (x : W64) (y : W64) . \not (x \xor y).
+
+Instance W64_xnor
+  : Xnor W64 W64 W64 :=
+  {| Xnor.xnor := xnor |}.
+
+(* Word.W64.implies *)
+(* [W64 -> W64 -> W64] *)
+Definition implies := fun (x : W64) (y : W64) . (\not x) \or y.
+
+Instance W64_implies
+  : Implies W64 W64 W64 :=
+  {| Implies.implies := implies |}.
+
+(* Word.W64.nimplies *)
+(* [W64 -> W64 -> W64] *)
+Definition nimplies := fun (x : W64) (y : W64) . x \and (\not y).
+
+Instance W64_nimplies
+  : Nimplies W64 W64 W64 :=
+  {| Nimplies.nimplies := nimplies |}.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W64.double *)
@@ -506,12 +561,30 @@ Definition modulus := modulus.
 Definition Zero := Zero.
 (* Word.W64.Width.not *)
 Definition not := not.
+(* Word.W64.Width.Not_instance *)
+Definition Not_instance := W64_not.
 (* Word.W64.Width.and *)
 Definition and := and.
+(* Word.W64.Width.And_instance *)
+Definition And_instance := W64_and.
 (* Word.W64.Width.or *)
 Definition or := or.
+(* Word.W64.Width.Or_instance *)
+Definition Or_instance := W64_or.
 (* Word.W64.Width.xor *)
 Definition xor := xor.
+(* Word.W64.Width.Xor_instance *)
+Definition Xor_instance := W64_xor.
+(* Word.W64.Width.Nand_instance *)
+Definition Nand_instance := W64_nand.
+(* Word.W64.Width.Nor_instance *)
+Definition Nor_instance := W64_nor.
+(* Word.W64.Width.Xnor_instance *)
+Definition Xnor_instance := W64_xnor.
+(* Word.W64.Width.Implies_instance *)
+Definition Implies_instance := W64_implies.
+(* Word.W64.Width.Nimplies_instance *)
+Definition Nimplies_instance := W64_nimplies.
 
 Module bit. (* Word.W64.Width.bit *)
 
@@ -634,6 +707,105 @@ Definition equal_to := equal_to.
 
 Module Law. (* Word.W64.Width.Law *)
 
+Module not. (* Word.W64.Width.Law.not *)
+
+(* Word.W64.Width.Law.not.specification *)
+Theorem specification : \forall (x : T), \not x = not x.
+Proof.
+  intros x.
+  quod idem est.
+Qed.
+
+End not. (* Word.W64.Width.Law.not *)
+
+Module and. (* Word.W64.Width.Law.and *)
+
+(* Word.W64.Width.Law.and.specification *)
+Theorem specification : \forall (x : T) (y : T), x \and y = and x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End and. (* Word.W64.Width.Law.and *)
+
+Module or. (* Word.W64.Width.Law.or *)
+
+(* Word.W64.Width.Law.or.specification *)
+Theorem specification : \forall (x : T) (y : T), x \or y = or x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End or. (* Word.W64.Width.Law.or *)
+
+Module xor. (* Word.W64.Width.Law.xor *)
+
+(* Word.W64.Width.Law.xor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \xor y = xor x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End xor. (* Word.W64.Width.Law.xor *)
+
+Module nand. (* Word.W64.Width.Law.nand *)
+
+(* Word.W64.Width.Law.nand.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nand y = \not (x \and y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nand. (* Word.W64.Width.Law.nand *)
+
+Module nor. (* Word.W64.Width.Law.nor *)
+
+(* Word.W64.Width.Law.nor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nor y = \not (x \or y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nor. (* Word.W64.Width.Law.nor *)
+
+Module xnor. (* Word.W64.Width.Law.xnor *)
+
+(* Word.W64.Width.Law.xnor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \xnor y = \not (x \xor y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End xnor. (* Word.W64.Width.Law.xnor *)
+
+Module implies. (* Word.W64.Width.Law.implies *)
+
+(* Word.W64.Width.Law.implies.specification *)
+Theorem specification : \forall (x : T) (y : T), x \implies y = (\not x) \or y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End implies. (* Word.W64.Width.Law.implies *)
+
+Module nimplies. (* Word.W64.Width.Law.nimplies *)
+
+(* Word.W64.Width.Law.nimplies.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nimplies y = x \and (\not y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nimplies. (* Word.W64.Width.Law.nimplies *)
+
 Module modulus. (* Word.W64.Width.Law.modulus *)
 
 (* Word.W64.Width.Law.modulus.specification *)
@@ -671,7 +843,7 @@ Qed.
 (* Word.W64.Width.Law.conversion.bytes.not *)
 Theorem not
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
+      convert.into.bytes e (not x) = \map (\not) (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -694,7 +866,7 @@ Qed.
 Theorem or
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\or) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -706,7 +878,7 @@ Qed.
 Theorem xor
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\xor) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -757,14 +929,14 @@ Qed.
 (* Word.W64.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
   lemma step
     : \forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
-        t = ((\pi_2 (Byte.split.nat0.fast m)) %. k)%nat0_fast ->
+        t = ((\pi_2 (Byte.split.nat0.fast m)) \modulo k) ->
         Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
-        = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
+        = (m \modulo (k \mul Byte.modulus))%nat0_fast.
   {
     intros m k t e.
     leibniz &e in |- *.
@@ -778,12 +950,12 @@ Proof.
   let r5 := (\pi_2 (Byte.split.nat0.fast &r4)).
   let r6 := (\pi_2 (Byte.split.nat0.fast &r5)).
   let k1 := Byte.modulus.
-  let k2 := (&k1 * Byte.modulus)%nat_fast.
-  let k3 := (&k2 * Byte.modulus)%nat_fast.
-  let k4 := (&k3 * Byte.modulus)%nat_fast.
-  let k5 := (&k4 * Byte.modulus)%nat_fast.
-  let k6 := (&k5 * Byte.modulus)%nat_fast.
-  let k7 := (&k6 * Byte.modulus)%nat_fast.
+  let k2 := (&k1 \mul Byte.modulus).
+  let k3 := (&k2 \mul Byte.modulus).
+  let k4 := (&k3 \mul Byte.modulus).
+  let k5 := (&k4 \mul Byte.modulus).
+  let k6 := (&k5 \mul Byte.modulus).
+  let k7 := (&k6 \mul Byte.modulus).
   ipso
     (&step &n &k7 _
       (&step &r0 &k6 _
@@ -818,7 +990,7 @@ Proof.
     quod idem est.
   }
   lemma small
-    : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m %. modulus = m)%nat0_fast.
+    : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m \modulo modulus = m)%nat0_fast.
   {
     intros m h.
     mutatis mutandis in &h |- *.
@@ -846,7 +1018,7 @@ Qed.
 (* Word.W64.Width.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
   : \forall (x : T),
-      (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
+      (convert.into.nat0.fast (double x) = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
 Proof.
   intro x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -873,20 +1045,20 @@ Proof.
     quod idem est.
   }
   lemma twice
-    : \forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+    : \forall (n : Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
   {
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
+  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
     mutatis mutandis in |- *.
     let w := Nat0.Fast.convert.into.nat0 &n in |- *.
-    lemma sum : ((&w * Nat0.Positive Nat.One) + Nat0.Zero = &w)%n0.
+    lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {
       leibniz
-        (Nat0.Law.addition.right.identity (&w * Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
         (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
@@ -903,13 +1075,13 @@ Proof.
       (convert.into.nat0.fast (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
     in |- *.
   let k0 := Nat.Fast.Unity.
-  let k1 := (&k0 * Byte.modulus)%nat_fast.
-  let k2 := (&k1 * Byte.modulus)%nat_fast.
-  let k3 := (&k2 * Byte.modulus)%nat_fast.
-  let k4 := (&k3 * Byte.modulus)%nat_fast.
-  let k5 := (&k4 * Byte.modulus)%nat_fast.
-  let k6 := (&k5 * Byte.modulus)%nat_fast.
-  let k7 := (&k6 * Byte.modulus)%nat_fast.
+  let k1 := (&k0 \mul Byte.modulus).
+  let k2 := (&k1 \mul Byte.modulus).
+  let k3 := (&k2 \mul Byte.modulus).
+  let k4 := (&k3 \mul Byte.modulus).
+  let k5 := (&k4 \mul Byte.modulus).
+  let k6 := (&k5 \mul Byte.modulus).
+  let k7 := (&k6 \mul Byte.modulus).
   let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x7.
   let a2 := Byte.append.nat0.fast &a1 &x6.
   let a3 := Byte.append.nat0.fast &a2 &x5.
@@ -1031,8 +1203,8 @@ Theorem signed
   : \forall (x : T),
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (bit.highest x)
-            * Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+          \add Bit.convert.into.nat0.fast (bit.highest x)
+            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
 Proof.
   intro x.
   leibniz <- (halving &x) in |- *.
@@ -1169,6 +1341,14 @@ Abbreviation W64 := W64.T.
 End Word. (* Word *)
 
 Existing Instance Word.W64.W64_and.
+Existing Instance Word.W64.W64_not.
+Existing Instance Word.W64.W64_or.
+Existing Instance Word.W64.W64_xor.
+Existing Instance Word.W64.W64_implies.
+Existing Instance Word.W64.W64_nand.
+Existing Instance Word.W64.W64_nimplies.
+Existing Instance Word.W64.W64_nor.
+Existing Instance Word.W64.W64_xnor.
 Existing Instance Word.W64.W64_comparable.
 Existing Instance Word.W64.W64_hash.
 
@@ -1184,19 +1364,19 @@ Number Notation Word.W64 Word.W64.convert.from.numeral Word.W64.convert.into.num
 Bind Scope principia_w64_scope with Word.W64.
 
 Instance W64_and_monoid
-  : Monoid (\and) (Word.W64.not Word.W64.Zero) :=
+  : Monoid (\and) (\not Word.W64.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.and.associativity |} |}
    ; Monoid.identity := Word.W64.Law.and.identity |}.
 
 Instance W64_or_monoid
-  : Monoid Word.W64.or Word.W64.Zero :=
+  : Monoid (\or) Word.W64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.or.associativity |} |}
    ; Monoid.identity := Word.W64.Law.or.identity |}.
 
 Instance W64_xor_monoid
-  : Monoid Word.W64.xor Word.W64.Zero :=
+  : Monoid (\xor) Word.W64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W64.Law.xor.identity |}.
@@ -1206,11 +1386,11 @@ Instance W64_and_commutative
   {| Commutative.commutativity := Word.W64.Law.and.commutativity |}.
 
 Instance W64_or_commutative
-  : Commutative Word.W64.or :=
+  : Commutative (A := Word.W64) (\or) :=
   {| Commutative.commutativity := Word.W64.Law.or.commutativity |}.
 
 Instance W64_xor_commutative
-  : Commutative Word.W64.xor :=
+  : Commutative (A := Word.W64) (\xor) :=
   {| Commutative.commutativity := Word.W64.Law.xor.commutativity |}.
 
 Instance W64_and_idempotent
@@ -1218,23 +1398,23 @@ Instance W64_and_idempotent
   {| Idempotent.idempotence := Word.W64.Law.and.idempotence |}.
 
 Instance W64_or_idempotent
-  : Idempotent Word.W64.or :=
+  : Idempotent (A := Word.W64) (\or) :=
   {| Idempotent.idempotence := Word.W64.Law.or.idempotence |}.
 
 Instance W64_xor_group
-  : Group Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x) :=
+  : Group (\xor) Word.W64.Zero (fun (x : Word.W64) . x) :=
   {| Group.monoid := W64_xor_monoid
    ; Group.inverse := Word.W64.Law.xor.inverse |}.
 
 Instance W64_xor_abelian_group
-  : Group.Abelian Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x) :=
+  : Group.Abelian (\xor) Word.W64.Zero (fun (x : Word.W64) . x) :=
   {| Group.Abelian.group := W64_xor_group
    ; Group.Abelian.commutativity := W64_xor_commutative |}.
 
 Instance W64_ring
   : Ring
-      Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x)
-      (\and) (Word.W64.not Word.W64.Zero) :=
+      (\xor) Word.W64.Zero (fun (x : Word.W64) . x)
+      (\and) (\not Word.W64.Zero) :=
   {| Ring.abelian_group := W64_xor_abelian_group
    ; Ring.monoid := W64_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W64.Law.and.distributivity.over.xor |} |}.

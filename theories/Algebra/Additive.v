@@ -14,6 +14,8 @@ Class T {A : \Universe} {B : \Universe}
   { additivity
     : (\forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) \Conjunction f zero = zero' }.
 
+#[global] Hint Mode T ! - - - - - - : typeclass_instances.
+
 Abbreviation Additive := T.
 
 Module Law. (* Additive.Law *)

@@ -20,6 +20,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -790,7 +791,7 @@ Module size. (* Menge.Ordered.Law.insertion.size *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (s : T A),
-      test.member a s = false -> size (insert a s) = ++ (size s).
+      test.member a s = false -> size (insert a s) = (\increment (size s)).
 Proof.
   intros A E lt O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
@@ -835,7 +836,7 @@ Module removal. (* Menge.Ordered.Law.removal *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (b : A) (s : T A),
-      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction \neg (b = a).
+      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction (\neg (b = a)).
 Proof.
   intros A E lt O a b s.
   let proof listed
@@ -865,7 +866,7 @@ Module size. (* Menge.Ordered.Law.removal.size *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
       (a : A) (s : T A),
-      test.member a s = true -> ++ (size (remove a s)) = size s.
+      test.member a s = true -> (\increment (size (remove a s))) = size s.
 Proof.
   intros A E lt O a s h.
   modus aequans (conversion.membership &a &s), &h |- present.

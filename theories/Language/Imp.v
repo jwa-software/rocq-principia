@@ -9,9 +9,14 @@ From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Local Unset Elimination Schemes.
 
@@ -32,7 +37,7 @@ Definition State := Nat0 -> Integer.
 
 Module Arithmetic. (* Imp.Arithmetic *)
 
-(* An arithmetic expression: [x + 1], with [x] the location [0], is
+(* An arithmetic expression: [x \add 1], with [x] the location [0], is
  * [Addition (Location 0) (Number 1)].
  *)
 (* Imp.Arithmetic.T *)
@@ -77,9 +82,9 @@ Fixpoint evaluate (e : T) (s : State) : Integer :=
   match e with
   | Imp.Arithmetic.Number n           => n
   | Imp.Arithmetic.Location x         => s x
-  | Imp.Arithmetic.Addition a b       => Integer.add (evaluate a s) (evaluate b s)
-  | Imp.Arithmetic.Subtraction a b    => Integer.sub (evaluate a s) (evaluate b s)
-  | Imp.Arithmetic.Multiplication a b => Integer.mul (evaluate a s) (evaluate b s)
+  | Imp.Arithmetic.Addition a b       => ((evaluate a s) \add (evaluate b s))
+  | Imp.Arithmetic.Subtraction a b    => ((evaluate a s) \sub (evaluate b s))
+  | Imp.Arithmetic.Multiplication a b => ((evaluate a s) \mul (evaluate b s))
   end.
 
 End Arithmetic. (* Imp.Arithmetic *)
@@ -150,7 +155,7 @@ End Boolean. (* Imp.Boolean *)
 Abbreviation Boolean := Boolean.T.
 
 (* Imp, the small imperative language of the textbooks (Winskel's IMP): a
- * program changes a state, which gives each location a number. [x := x + 1],
+ * program changes a state, which gives each location a number. [x := x \add 1],
  * with [x] the location [0], is [Assignment 0 (Addition (Location 0) (Number 1))].
  *)
 (* Imp.T *)

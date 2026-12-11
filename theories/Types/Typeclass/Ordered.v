@@ -6,12 +6,13 @@ From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
-From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Export Relation.Closure.
 From Principia Require Import Relation.Lattice.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Not.
 
 Module Ordered. (* Ordered *)
 

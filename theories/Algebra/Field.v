@@ -28,6 +28,8 @@ Class T {A : \Universe}
   ; nontriviality
     : \neg (zero = one) }.
 
+#[global] Hint Mode T ! - - - - - - : typeclass_instances.
+
 Abbreviation Field := T.
 
 End Field. (* Field *)

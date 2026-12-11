@@ -23,21 +23,27 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
 (* A signed integer of sixty-four bits: a [Word.W64] read in two's complement,
- * from -9223372036854775808 (-2^63) to 9223372036854775807 (2^63 - 1), its
+ * from -9223372036854775808 (-2^63) to 9223372036854775807 (2^63 \sub 1), its
  * arithmetic wrapping modulo 18446744073709551616 (2^64). In this file
  * [1000000000000000000000000000000000000000000000000000000000000000] is 2^63
  * and [11000000000000000000000000000000000000000000000000000000000000000] is
- * 2^64 + 2^63, written in binary digits.
+ * 2^64 \add 2^63, written in binary digits.
  *)
 
 Module I64. (* I64 *)
@@ -117,7 +123,7 @@ End half. (* I64.Width.Law.half *)
 Module modulus. (* I64.Width.Law.modulus *)
 
 (* I64.Width.Law.modulus.specification *)
-Theorem specification : modulus = (half + half)%nat_fast.
+Theorem specification : modulus = (half \add half).
 Proof.
   quod idem est.
 Qed.
@@ -127,7 +133,7 @@ End modulus. (* I64.Width.Law.modulus *)
 Module beyond. (* I64.Width.Law.beyond *)
 
 (* I64.Width.Law.beyond.specification *)
-Theorem specification : beyond = (modulus + half)%nat_fast.
+Theorem specification : beyond = (modulus \add half).
 Proof.
   quod idem est.
 Qed.
@@ -146,7 +152,7 @@ Qed.
 (* I64.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -189,7 +195,7 @@ Theorem halving
   : \forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
+          \add Bit.convert.into.nat0.fast (bit.highest x) \mul Nat0.Fast.Positive half)%nat0_fast.
 Proof.
   intro x.
   ipso (Word.W64.Law.conversion.nat0.fast.halving.signed &x).
@@ -212,19 +218,6 @@ Include Signed.Model Width.
 
 Abbreviation I64 := T.
 
-Notation "x + y" := (add x y) (only parsing)
-  : principia_i64_scope.
-Notation "x - y" := (sub x y) (only parsing)
-  : principia_i64_scope.
-Notation "- x" := (negate x)
-  (at level 35, right associativity, only parsing)
-  : principia_i64_scope.
-Notation "x * y" := (mul x y) (only parsing)
-  : principia_i64_scope.
-Notation "x /. y" := (divide x y) (only parsing)
-  : principia_i64_scope.
-Notation "x %. y" := (modulo x y) (only parsing)
-  : principia_i64_scope.
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i64_scope.
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -291,42 +284,48 @@ Bind Scope principia_i64_scope with I64.
 Coercion I64.convert.into.bin.signed : I64 >-> Bin.Signed.
 Add Printing Coercion I64.convert.into.bin.signed.
 
+Existing Instance I64.T_add.
+Existing Instance I64.T_div.
+Existing Instance I64.T_modulo.
+Existing Instance I64.T_mul.
+Existing Instance I64.T_negate.
+Existing Instance I64.T_sub.
 Existing Instance I64.I64_comparable.
 Existing Instance I64.I64_hash.
 Existing Instance I64.I64_ordered.
 
 Instance I64_add_monoid
-  : Monoid I64.add I64.Zero :=
+  : Monoid (\add) I64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I64.Law.addition.associativity |} |}
    ; Monoid.identity := I64.Law.addition.identity |}.
 
 Instance I64_mul_monoid
-  : Monoid I64.mul I64.One :=
+  : Monoid (\mul) I64.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I64.Law.multiplication.associativity |} |}
    ; Monoid.identity := I64.Law.multiplication.identity |}.
 
 Instance I64_add_commutative
-  : Commutative I64.add :=
+  : Commutative (A := I64) (\add) :=
   {| Commutative.commutativity := I64.Law.addition.commutativity |}.
 
 Instance I64_mul_commutative
-  : Commutative I64.mul :=
+  : Commutative (A := I64) (\mul) :=
   {| Commutative.commutativity := I64.Law.multiplication.commutativity |}.
 
 Instance I64_add_group
-  : Group I64.add I64.Zero I64.negate :=
+  : Group (\add) I64.Zero (\negate) :=
   {| Group.monoid := I64_add_monoid
    ; Group.inverse := I64.Law.addition.inverse |}.
 
 Instance I64_add_abelian_group
-  : Group.Abelian I64.add I64.Zero I64.negate :=
+  : Group.Abelian (\add) I64.Zero (\negate) :=
   {| Group.Abelian.group := I64_add_group
    ; Group.Abelian.commutativity := I64_add_commutative |}.
 
 Instance I64_ring
-  : Ring I64.add I64.Zero I64.negate I64.mul I64.One :=
+  : Ring (\add) I64.Zero (\negate) (\mul) I64.One :=
   {| Ring.abelian_group := I64_add_abelian_group
    ; Ring.monoid := I64_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := I64.Law.multiplication.distributivity.over.addition |} |}.

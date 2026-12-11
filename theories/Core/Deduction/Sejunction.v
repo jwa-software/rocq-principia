@@ -106,7 +106,7 @@ End decomposition. (* Sejunction.Law.decomposition *)
  *)
 (* Sejunction.Law.specification *)
 Theorem specification
-  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction \neg (A \Conjunction B).
+  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction (\neg (A \Conjunction B)).
 Proof.
   intros A B.
   divide et impera.

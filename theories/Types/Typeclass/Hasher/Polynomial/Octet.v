@@ -6,9 +6,12 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Hasher.Polynomial.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
 
 Local Unset Elimination Schemes.
 
@@ -59,7 +62,7 @@ Definition absorb := fun (b : Bool) (p : T) .
       match Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast with
       | true  =>
           introduction
-            (R.reduce (h * radix + (Nat0.Fast.append.bit b buffer \and 11111111))%nat0_fast)
+            (R.reduce (h \mul radix \add (Nat0.Fast.append.bit b buffer \and 11111111))%nat0_fast)
             1%nat0_fast
       | false => introduction h (Nat0.Fast.append.bit b buffer)
       end
@@ -72,7 +75,7 @@ Definition absorb := fun (b : Bool) (p : T) .
 (* [T -> Nat0.Fast] *)
 Definition squeeze := fun (p : T) .
   match p with
-  | introduction h buffer => R.reduce (h * radix + buffer)%nat0_fast
+  | introduction h buffer => R.reduce (h \mul radix \add buffer)
   end.
 
 End hasher. (* Hasher.Polynomial.Octet.Model.hasher *)
@@ -88,18 +91,18 @@ Theorem completion
       Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = true
       -> hasher.absorb b (introduction h buffer)
          = introduction
-             ((h * radix + (Nat0.Fast.append.bit b buffer %. 100000000%nat_fast)) %. modulus)%nat0_fast
+             ((h \mul radix \add (Nat0.Fast.append.bit b buffer \modulo 100000000%nat_fast)) \modulo modulus)%nat0_fast
              1%nat0_fast.
 Proof.
   intros b h buffer e.
   let proof octet
     : (Nat0.Fast.append.bit b buffer \and 11111111
-       = Nat0.Fast.append.bit b buffer %. 100000000%nat_fast)%nat0_fast
+       = Nat0.Fast.append.bit b buffer \modulo 100000000%nat_fast)%nat0_fast
     := Nat0.Fast.Law.bitwise.and.remainder 1000%nat_fast 11111111%nat0_fast
          (Nat0.Fast.append.bit b buffer) (Identity.reflexivity _).
   let proof word
     := R.Law.reduction.specification
-         (h * radix + (Nat0.Fast.append.bit b buffer %. 100000000%nat_fast))%nat0_fast.
+         (h \mul radix \add (Nat0.Fast.append.bit b buffer \modulo 100000000%nat_fast))%nat0_fast.
   simpl hasher.absorb in |- *.
   leibniz &e, &octet, &word in |- *.
   quod idem est.
@@ -130,8 +133,8 @@ Proof.
   intros p.
   match &p with | h buffer end.
   simpl hasher.squeeze in |- *.
-  leibniz (R.Law.reduction.specification (&h * radix + &buffer)%nat0_fast) in |- *.
-  ipso (Nat0.Fast.Law.division.remainder.boundedness (&h * radix + &buffer)%nat0_fast modulus).
+  leibniz (R.Law.reduction.specification (&h \mul radix \add &buffer)) in |- *.
+  ipso (Nat0.Fast.Law.division.remainder.boundedness (&h \mul radix \add &buffer) modulus).
 Qed.
 
 End squeezing. (* Hasher.Polynomial.Octet.Model.Law.squeezing *)
@@ -148,7 +151,7 @@ Abbreviation Octet := Octet.T.
 
 Module Mersenne. (* Hasher.Polynomial.Mersenne *)
 
-(* The octet hasher modulo the Mersenne prime 2^61 - 1. *)
+(* The octet hasher modulo the Mersenne prime 2^61 \sub 1. *)
 Module Octet. (* Hasher.Polynomial.Mersenne.Octet *)
 
 Include Hasher.Polynomial.Octet.Model Hasher.Polynomial.Prime.

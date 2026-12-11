@@ -97,7 +97,7 @@ The library loads no prelude, and the compiled plugins it uses are Rocq's own:
 
 ```
 Example coding_all_delivers_bit
-  : forall (b : Bit), (b \bxor b)%bit = 0%bit
+  : forall (b : Bit), (b \xor b)%bit = 0%bit
   := Bit.Law.xor.irreflexivity.
 
 Example types_base_all_computes_kleene3_test_true_unknown
@@ -127,4 +127,4 @@ A new axiom or a proof left `Admitted` makes `make test` fail and show the diffe
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*

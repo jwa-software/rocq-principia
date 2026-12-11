@@ -8,6 +8,7 @@ From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
 From Principia Require Import Relation.Transitive.
 From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Typeclass.Not.
 
 Module Setoid. (* Setoid *)
 

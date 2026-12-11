@@ -35,9 +35,9 @@ A base type is built from no other type: every constructor takes no argument, so
 
 - **The problem.** A proposition cannot be computed: `n = 3` is a statement, not an answer. A test that a program runs needs a value that it can return and that a `match` can take apart.
 - **The type.** `Bool` has `true` and `false`.
-- **The operations.** `Bool.not`, `Bool.and`, `Bool.or` and `Bool.xor`; their negations `Bool.nand`, `Bool.nor` and `Bool.xnor`; and the implication `Bool.implies` with its negation `Bool.nimplies`. They are written as words in every file, with no scope to open: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor`, `\xnor`, `\implies` and `\nimplies`. Each but `\and` takes only `Bool`s. `\not` binds tightest, then `\and` and `\nand`, `\xor` and `\xnor`, and `\or` and `\nor`, as `!`, `^^` and `||` bind on the other types; `\nimplies` and `\implies` come after, and `\implies` groups to the right: `\not true \or false \and true` is `false`, and `a \and b \implies c` is `(a \and b) \implies c`.
-- **Only the words, outside `Bool.v`.** The functions are written by their words everywhere else, and Rocq prints them so. An operation by itself, as an argument, is written in parentheses: `(\or)` is `Bool.or` and `(\not)` is `Bool.not`, as in `Distributive (\and) (\xor)`, `List.summation (\and) true l` or `\map (\not) o`.
-- **`\and` is the and of every type.** It is the operation of the class `And`, in `Types.Typeclass.And`, and the type of its operands chooses it: `true \and false` is the and of `Bool`, and `(6 \and 3)%n0` the bitwise and of `Nat0`, `2`. `Bool`, `Bit`, `Byte`, the words, `Nat0`, `Nat0.Fast` and `Kleene3` have one. An and whose operands have no known type is refused, and `simpl` leaves `a \and b` as it is: `simpl (_ \and _)` computes it.
+- **The operations.** `Bool.not`, `Bool.and`, `Bool.or` and `Bool.xor`; their negations `Bool.nand`, `Bool.nor` and `Bool.xnor`; and the implication `Bool.implies` with its negation `Bool.nimplies`. They are written as words in every file, with no scope to open: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor`, `\xnor`, `\implies` and `\nimplies`. `\not` binds tightest, then `\and` and `\nand`, `\xor` and `\xnor`, and `\or` and `\nor`; `\nimplies` and `\implies` come after, and `\implies` groups to the right: `\not true \or false \and true` is `false`, and `a \and b \implies c` is `(a \and b) \implies c`.
+- **Only the words, outside `Bool.v`.** The functions are written by their words everywhere else, and Rocq prints them so. An operation by itself, as an argument, is written in parentheses, as in `Distributive (\and) (\xor)`, `List.summation (\and) true l` or `\map (\not) o`.
+- **The gates are those of every type.** Each is the operation of a class of `Types.Typeclass` (`Not`, `And`, `Or`, `Xor`, `Nand`, `Nor`, `Xnor`, `Implies` and `Nimplies`), and the type of its operands chooses it: `true \and false` is the and of `Bool`, and `(6 \and 3)%n0` the bitwise and of `Nat0`, `2`. `Bool`, `Bit`, `Byte` and the words have all nine, `Nat0` and `Nat0.Fast` `\and`, `\or` and `\xor`, and `Kleene3` `\not`, `\and`, `\or` and `\implies`. An operation whose operands have no known type is refused, and `simpl` leaves `a \and b` as it is: `simpl (_ \and _)` computes it.
 - **The laws are under the gate names**, `Bool.Law.not`, `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `implies` and `nimplies`: `Bool.Law.and.commutativity`, `Bool.Law.not.De.Morgan.and`, `Bool.Law.nand.specification`. The names `conjunction`, `disjunction` and the like are kept for the connectives of propositions.
 - **As a proposition.** `Assert b`, in `Types.Former.Assert`, reads a `Bool` as the proposition that it is `true`, for the laws that tie a test to its statement.
 - **What it does not say.** That a value may be unknown; that is `Kleene3`.
@@ -58,7 +58,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **The type.** `Kleene3` has `Kleene3.true`, `Kleene3.unknown` and `Kleene3.false`. The negation, the conversions and the two orders belong to the type, and their notations stand under `%k3`.
 - **The logics.** The connectives `and`, `or` and `implies` belong to a logic on these values, and there are two. `Kleene3.Strong` is the strong three-valued logic of Kleene, also called K3, and `Kleene3.Weak` is his weak one. `Kleene3.Logic` lists what a logic on these values has, its operations and the laws of both, and Rocq checks each logic against it.
 - **The files.** `theories/Types/Base/Kleene3.v` holds the type, `Kleene3/Logic.v` holds `Kleene3.Logic`, and `Kleene3/Strong.v` and `Kleene3/Weak.v` hold the two logics.
-- **The operations.** `Kleene3.not`, `Kleene3.Strong.and` and `Kleene3.Strong.or`, written `!`, `\and` and `||`: `\and` is the and of the class `And`, which `Kleene3` gives to this logic, and `!` and `||` stand under `%k3_strong`, which also holds the orders, so one scope writes a whole formula. Their laws are under the gate names, `Kleene3.Strong.Law.and.commutativity`, as those of `Bool` are. `!` swaps `true` and `false` and keeps `unknown`. `\and` takes the lesser of its arguments, and `||` the greater:
+- **The operations.** `Kleene3.not`, `Kleene3.Strong.and`, `Kleene3.Strong.or` and `Kleene3.Strong.implies`, written `\not`, `\and`, `\or` and `\implies`, the operations of the classes `Not`, `And`, `Or` and `Implies`, which `Kleene3` gives to its not and to the connectives of this logic; `%k3_strong` holds the orders, so one scope writes a whole formula. Their laws are under the gate names, `Kleene3.Strong.Law.and.commutativity`, as those of `Bool` are. `\not` swaps `true` and `false` and keeps `unknown`. `\and` takes the lesser of its arguments, and `\or` the greater:
 
 | `\and` | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
@@ -72,13 +72,13 @@ A base type is built from no other type: every constructor takes no argument, so
 | **`unknown`** | `true` | `unknown` | `unknown` |
 | **`false`** | `true` | `unknown` | `false` |
 
-- **A known argument can decide.** `(Kleene3.unknown \and Kleene3.false)%k3_strong` is `Kleene3.false`, and `(Kleene3.unknown || Kleene3.true)%k3_strong` is `Kleene3.true`, whatever the unknown value turns out to be.
-- **Implication.** `Kleene3.Strong.implies v1 v2` is `(! v1 || v2)%k3_strong`, so `Kleene3.Strong.implies Kleene3.unknown Kleene3.unknown` is `Kleene3.unknown`, not `Kleene3.true`.
-- **What it does not have.** The excluded middle and the law of contradiction: `(Kleene3.unknown || ! Kleene3.unknown)%k3_strong` and `(Kleene3.unknown \and ! Kleene3.unknown)%k3_strong` are both `Kleene3.unknown`. A law that holds for `Bool` holds for `Kleene3` only when it has no such case.
+- **A known argument can decide.** `(Kleene3.unknown \and Kleene3.false)%k3_strong` is `Kleene3.false`, and `(Kleene3.unknown \or Kleene3.true)%k3_strong` is `Kleene3.true`, whatever the unknown value turns out to be.
+- **Implication.** `v1 \implies v2` is `(\not v1) \or v2`, so `Kleene3.unknown \implies Kleene3.unknown` is `Kleene3.unknown`, not `Kleene3.true`.
+- **What it does not have.** The excluded middle and the law of contradiction: `(Kleene3.unknown \or (\not Kleene3.unknown))%k3_strong` and `(Kleene3.unknown \and (\not Kleene3.unknown))%k3_strong` are both `Kleene3.unknown`. A law that holds for `Bool` holds for `Kleene3` only when it has no such case.
 
 ### The weak logic
 
-`Kleene3.Weak.and` and `Kleene3.Weak.or`, written `\and` and `||` under `%k3_weak`, where `\and` is this logic's, give `unknown` as soon as one argument is `unknown`. On the known values they are the connectives of `Bool`:
+`Kleene3.Weak.and`, `Kleene3.Weak.or` and `Kleene3.Weak.implies`, written `\and`, `\or` and `\implies` under `%k3_weak`, where they are this logic's, give `unknown` as soon as one argument is `unknown`. On the known values they are the connectives of `Bool`:
 
 | `\and` | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
@@ -102,13 +102,13 @@ The two logics give different results only where one argument is `unknown` and t
 | <code>Kleene3.true &#124;&#124; Kleene3.unknown</code> | `Kleene3.true` | `Kleene3.unknown` |
 
 - **What it keeps.** Every law of `Kleene3.Logic`: associativity, distributivity, De Morgan, etc.
-- **What it loses.** Absorption: `(Kleene3.false \and (Kleene3.false || Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
+- **What it loses.** Absorption: `(Kleene3.false \and (Kleene3.false \or Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
 - **`unknown` decides.** `Kleene3.Weak.Law.and.annihilativity` says that `unknown \and v` and `v \and unknown` are `unknown`, and `Kleene3.Weak.Law.and.unknown.specification` that an `\and` is `unknown` exactly when an argument is. `Kleene3.Weak.Law.or` has the same two laws.
 - **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.and` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
 
 ### All and any
 
-Each logic folds a list of values into one: `all` is the `\and` of the values, `true` for the empty list, and `any` their `||`, `false` for the empty list. They are `List.summation` of the logic's `and` and `or`.
+Each logic folds a list of values into one: `all` is the `\and` of the values, `true` for the empty list, and `any` their `\or`, `false` for the empty list. They are `List.summation` of the logic's `and` and `or`.
 
 | The values of the list | `Kleene3.Strong.all` | `Kleene3.Weak.all` | `Kleene3.Strong.any` | `Kleene3.Weak.any` |
 |:---|:---|:---|:---|:---|

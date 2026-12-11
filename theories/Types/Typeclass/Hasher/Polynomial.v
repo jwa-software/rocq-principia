@@ -6,8 +6,11 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
 
 Local Unset Elimination Schemes.
 
@@ -36,7 +39,7 @@ Module reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
 (* Hasher.Polynomial.Ring.Law.reduction.specification *)
 Parameter specification
-  : \forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
 
 End reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
@@ -88,7 +91,7 @@ Definition initial := introduction 1%nat0_fast.
 (* [Bool -> T -> T] *)
 Definition absorb := fun (b : Bool) (p : T) .
   match p with
-  | introduction h => introduction (R.reduce (h * radix + digit b)%nat0_fast)
+  | introduction h => introduction (R.reduce (h \mul radix \add digit b))
   end.
 
 (* The value so far, modulo [modulus]. *)
@@ -109,10 +112,10 @@ Module absorbing. (* Hasher.Polynomial.Model.Law.absorbing *)
 (* Hasher.Polynomial.Model.Law.absorbing.specification *)
 Theorem specification
   : \forall (b : Bool) (h : Nat0.Fast),
-      hasher.absorb b (introduction h) = introduction ((h * radix + digit b) %. modulus)%nat0_fast.
+      hasher.absorb b (introduction h) = introduction ((h \mul radix \add digit b) \modulo modulus).
 Proof.
   intros b h.
-  congru introduction, (R.Law.reduction.specification (h * radix + digit b)%nat0_fast) |- facto.
+  congru introduction, (R.Law.reduction.specification (h \mul radix \add digit b)) |- facto.
   ipso facto.
 Qed.
 
@@ -154,7 +157,7 @@ Definition radix := 11110100001001000011%nat0_fast.
 (* [Nat.Fast] *)
 Definition modulus := 10000000000000000000000000000000000000000000000000000000000000000%nat_fast.
 
-(* 2^64 - 1, the Mersenne number whose 64 binary digits are all [1]: a value
+(* 2^64 \sub 1, the Mersenne number whose 64 binary digits are all [1]: a value
  * with only these bits kept is its remainder modulo [modulus].
  *)
 (* Hasher.Polynomial.Power.mersenne *)
@@ -167,7 +170,7 @@ Definition mersenne := 111111111111111111111111111111111111111111111111111111111
  *)
 (* Hasher.Polynomial.Power.reduce *)
 (* [Nat0.Fast -> Nat0.Fast] *)
-Definition reduce := fun (n : Nat0.Fast) . (n \and mersenne)%nat0_fast.
+Definition reduce := fun (n : Nat0.Fast) . (n \and mersenne).
 
 Module Law. (* Hasher.Polynomial.Power.Law *)
 
@@ -175,7 +178,7 @@ Module reduction. (* Hasher.Polynomial.Power.Law.reduction *)
 
 (* Hasher.Polynomial.Power.Law.reduction.specification *)
 Theorem specification
-  : \forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
   ipso (Nat0.Fast.Law.bitwise.and.remainder 1000000%nat_fast mersenne &n (Identity.reflexivity _)).
@@ -189,7 +192,7 @@ End Power. (* Hasher.Polynomial.Power *)
 
 Include Model Power.
 
-(* The numbers modulo the Mersenne prime 2^61 - 1, in which every bit of a
+(* The numbers modulo the Mersenne prime 2^61 \sub 1, in which every bit of a
  * code depends on every bit read; the codes have 61 bits.
  *)
 Module Prime <: Ring. (* Hasher.Polynomial.Prime *)
@@ -199,7 +202,7 @@ Module Prime <: Ring. (* Hasher.Polynomial.Prime *)
 (* [Nat0.Fast] *)
 Definition radix := 11110100001001000011%nat0_fast.
 
-(* 2^61 - 1, whose 61 binary digits are all [1]. *)
+(* 2^61 \sub 1, whose 61 binary digits are all [1]. *)
 (* Hasher.Polynomial.Prime.modulus *)
 (* [Nat.Fast] *)
 Definition modulus := 1111111111111111111111111111111111111111111111111111111111111%nat_fast.
@@ -212,7 +215,7 @@ Definition modulus := 1111111111111111111111111111111111111111111111111111111111
 (* Hasher.Polynomial.Prime.reduce *)
 (* [Nat0.Fast -> Nat0.Fast] *)
 Definition reduce := fun (n : Nat0.Fast) .
-  (((n \and Nat0.Fast.Positive modulus) + Nat0.Fast.shift.right n 111101%nat0_fast) %. modulus)%nat0_fast.
+  (((n \and Nat0.Fast.Positive modulus) \add Nat0.Fast.shift.right n 111101%nat0_fast) \modulo modulus)%nat0_fast.
 
 Module Law. (* Hasher.Polynomial.Prime.Law *)
 
@@ -220,7 +223,7 @@ Module reduction. (* Hasher.Polynomial.Prime.Law.reduction *)
 
 (* Hasher.Polynomial.Prime.Law.reduction.specification *)
 Theorem specification
-  : \forall (n : Nat0.Fast), reduce n = (n %. modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
   let proof f := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).
@@ -234,7 +237,7 @@ End Law. (* Hasher.Polynomial.Prime.Law *)
 
 End Prime. (* Hasher.Polynomial.Prime *)
 
-(* The polynomial hasher modulo the Mersenne prime 2^61 - 1. *)
+(* The polynomial hasher modulo the Mersenne prime 2^61 \sub 1. *)
 Module Mersenne. (* Hasher.Polynomial.Mersenne *)
 
 Include Model Prime.

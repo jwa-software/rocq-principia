@@ -76,7 +76,7 @@ Under a binder, both move their function one place: the bound variable `0` stays
 ```
 From Principia Require Import Language.All.
 
-Compute Lambda.rename Nat0.increment
+Compute Lambda.rename (\increment)
   (Lambda.Abstraction (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 1%n0))).
 (* Lambda.Abstraction (Lambda.Application (Lambda.Index 0) (Lambda.Index 2)) *)
 
@@ -194,4 +194,4 @@ With them, every term with a type is reducible at its type, and so strongly norm
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-11*

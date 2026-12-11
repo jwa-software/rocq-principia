@@ -13,9 +13,11 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -77,9 +79,9 @@ Definition rank := fun {A : \Universe} (h : Heap A) .
 (* [\forall {A : \Universe}, Heap A -> A -> Heap A -> Heap A] *)
 Definition node := fun {A : \Universe} (l : Heap A) (a : A) (r : Heap A) .
   match ((rank l) <=> (rank r)) with
-  | Comparison.Less    => Tree.Heap.Node r a l (++ rank l)
-  | Comparison.Equal   => Tree.Heap.Node l a r (++ rank r)
-  | Comparison.Greater => Tree.Heap.Node l a r (++ rank r)
+  | Comparison.Less    => Tree.Heap.Node r a l (\increment rank l)
+  | Comparison.Equal   => Tree.Heap.Node l a r (\increment rank r)
+  | Comparison.Greater => Tree.Heap.Node l a r (\increment rank r)
   end.
 
 (* The element at the root, and [None] on a leaf. *)
@@ -132,7 +134,7 @@ Fixpoint All {A : \Universe} (P : A -> \Prop) (h : Heap A) : \Prop :=
 Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
   match h with
   | Leaf         => \Verum
-  | Node l _ r k => k = (++ rank r) \Conjunction rank r <= rank l \Conjunction Ranked l \Conjunction Ranked r
+  | Node l _ r k => k = (\increment rank r) \Conjunction rank r <= rank l \Conjunction Ranked l \Conjunction Ranked r
   end.
 
 Module test. (* Tree.Heap.test *)
@@ -187,7 +189,7 @@ Theorem counting
   : \forall {A : \Universe} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A) (k : Nat0.Fast),
       List.count p (convert.into.list (Node l a r k))
       = List.count p (convert.into.list l)
-        + (List.count p (a :: []) + List.count p (convert.into.list r)).
+        \add (List.count p (a :: []) \add List.count p (convert.into.list r)).
 Proof.
   intros A p l a r k.
   let proof e
@@ -224,7 +226,7 @@ End membership. (* Tree.Heap.Law.membership *)
 (* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Tree.Heap.Law.addition_left_commutativity *)
 Local Lemma addition_left_commutativity
-  : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
+  : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x \add (y \add z) = y \add (x \add z).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
@@ -254,13 +256,13 @@ Theorem counting
   : \forall {A : \Universe} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A),
       List.count p (convert.into.list (node l a r))
       = List.count p (convert.into.list l)
-        + (List.count p (a :: []) + List.count p (convert.into.list r)).
+        \add (List.count p (a :: []) \add List.count p (convert.into.list r)).
 Proof.
   intros A p l a r.
   simpl node in |- *.
   match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end;
-    try? [ipso (conversion.counting &p &l &a &r (++ rank &r))].
-  leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
+    try? [ipso (conversion.counting &p &l &a &r (\increment rank &r))].
+  leibniz (conversion.counting &p &r &a &l (\increment rank &l)) in |- *.
   leibniz
     (Nat0.Fast.Law.addition.commutativity
       (List.count &p (&a :: [])) (List.count &p (convert.into.list &l)))
@@ -607,7 +609,7 @@ End preservation. (* Tree.Heap.Min.Law.merging.preservation *)
 Theorem counting
   : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
       List.count p (convert.into.list (merge le h1 h2))
-      = List.count p (convert.into.list h1) + List.count p (convert.into.list h2).
+      = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
 Proof.
   intros A le p h1.
   match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
@@ -633,7 +635,7 @@ Proof.
         leibniz
           (Nat0.Fast.Law.addition.associativity
             (List.count &p (convert.into.list &l1))
-            (List.count &p (&a1 :: []) + List.count &p (convert.into.list &r1))
+            (List.count &p (&a1 :: []) \add List.count &p (convert.into.list &r1))
             (List.count &p (convert.into.list (Node &l2 &a2 &r2 &k2))))
           in |- *.
         leibniz
@@ -658,7 +660,7 @@ Proof.
           (Tree.Heap.Law.addition_left_commutativity
             (List.count &p (convert.into.list &l2))
             (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1)))
-            (List.count &p (&a2 :: []) + List.count &p (convert.into.list &r2)))
+            (List.count &p (&a2 :: []) \add List.count &p (convert.into.list &r2)))
           in |- *.
         quod idem est.
 Qed.
@@ -988,7 +990,7 @@ End preservation. (* Tree.Heap.Max.Law.merging.preservation *)
 Theorem counting
   : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
       List.count p (convert.into.list (merge le h1 h2))
-      = List.count p (convert.into.list h1) + List.count p (convert.into.list h2).
+      = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
 Proof.
   intros A le p h1 h2.
   ipso (Tree.Heap.Min.Law.merging.counting (fun (x : &A) (y : &A) . &le y x) &p &h1 &h2).

@@ -17,11 +17,11 @@ From Ltac2 Require Constr Control List Message Std String.
 
 (* De Morgan, unfolding a negated disjunction or a negated [\forsome].
  *
- *   de morgan <H>    \neg (A \Disjunction B) |- \neg A \Conjunction \neg B
+ *   de morgan <H>    \neg (A \Disjunction B) |- (\neg A) \Conjunction (\neg B)
  *                    \neg (\forsome x, P x) |- \forall x, \neg P x
  *
  * Only these two unfold. [\neg (A \Conjunction B)] and [\neg (\forall x, P x)] are refused
- * with an error saying why: [\neg A \Disjunction \neg B] would have to name which of [A] and
+ * with an error saying why: [(\neg A) \Disjunction (\neg B)] would have to name which of [A] and
  * [B] fails, and [\forsome x, \neg P x] which [x] fails, and neither premise
  * says, so those directions are not constructive. Any other shape is
  * refused as well.
@@ -37,9 +37,9 @@ From Ltac2 Require Constr Control List Message Std String.
  * <hypotheses> is a comma-separated list of names, one or more. These change
  * the targets themselves and add nothing. On the goal the same two shapes
  * are rewritten, each an equivalence, so a provable goal stays provable.
- * [\neg (A \Conjunction B)] and [\neg (\forall x, P x)] are refused there too: [\neg A \Disjunction \neg B]
+ * [\neg (A \Conjunction B)] and [\neg (\forall x, P x)] are refused there too: [(\neg A) \Disjunction (\neg B)]
  * and [\forsome x, \neg P x] would prove them, but may not be provable where the
- * original is, as [\neg (A \Conjunction \neg A)] shows.
+ * original is, as [\neg (A \Conjunction (\neg A))] shows.
  *
  * [Ltac2.Notations] is imported for [lazy_match!] inside this file; an
  * [Import] does not travel, so a file importing this one still sees none of
@@ -117,7 +117,7 @@ Ltac2 de_morgan_in_goal () :=
   | [ |- \neg (?a \Disjunction ?b) ] =>
       Control.refine (fun () =>
         open_constr:(Biconditional.Law.backward.elimination (Negation.Law.De.Morgan.disjunction $a $b)
-          (_ : \neg $a \Conjunction \neg $b)))
+          (_ : (\neg $a) \Conjunction (\neg $b))))
   | [ |- \neg (@Exists ?a ?p) ] =>
       let after := universal_negation a p in
       Control.refine (fun () =>

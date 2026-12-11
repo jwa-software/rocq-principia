@@ -38,7 +38,7 @@ Module Morgan. (* Negation.Law.De.Morgan *)
  *)
 (* Negation.Law.De.Morgan.disjunction *)
 Theorem disjunction
-  : \forall (A : \Prop) (B : \Prop), \neg (A \Disjunction B) \Biconditional \neg A \Conjunction \neg B.
+  : \forall (A : \Prop) (B : \Prop), \neg (A \Disjunction B) \Biconditional (\neg A) \Conjunction (\neg B).
 Proof.
   intros A B.
   simpl (\neg _) in |- *.
@@ -63,7 +63,7 @@ Qed.
  *)
 (* Negation.Law.De.Morgan.conjunction *)
 Theorem conjunction
-  : \forall {A : \Prop} {B : \Prop}, \neg A \Disjunction \neg B -> \neg (A \Conjunction B).
+  : \forall {A : \Prop} {B : \Prop}, (\neg A) \Disjunction (\neg B) -> \neg (A \Conjunction B).
 Proof.
   intros A B.
   simpl (\neg _) in |- *.

@@ -11,6 +11,8 @@ Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   { idempotence
     : \forall (x : A), op x x = x }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Idempotent := T.
 
 End Idempotent. (* Idempotent *)

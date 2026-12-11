@@ -11,6 +11,7 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -36,8 +37,9 @@ Definition not := fun (v : Kleene3) .
   | false   => true
   end.
 
-Notation "! v" := (not v) (only parsing)
-  : principia_kleene3_scope.
+Instance Kleene3_not
+  : Not Kleene3 Kleene3 :=
+  {| Not.not := not |}.
 
 Local Open Scope principia_kleene3_scope.
 
@@ -198,7 +200,7 @@ Module Law. (* Kleene3.Law *)
 Module not. (* Kleene3.Law.not *)
 
 (* Kleene3.Law.not.involution *)
-Theorem involution : \forall (v : Kleene3), ! ! v = v.
+Theorem involution : \forall (v : Kleene3), \not \not v = v.
 Proof.
   intros v.
   match v with | true | unknown | false end; quod idem est.
@@ -207,10 +209,10 @@ Qed.
 Module truth. (* Kleene3.Law.not.truth *)
 
 (* Kleene3.Law.not.truth.specification *)
-Theorem specification : \forall (v : Kleene3), ! v = true \Biconditional v = false.
+Theorem specification : \forall (v : Kleene3), \not v = true \Biconditional v = false.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl in |- *;
+  match v with | true | unknown | false end; simpl (\not _) in |- *;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -219,10 +221,10 @@ End truth. (* Kleene3.Law.not.truth *)
 Module falsity. (* Kleene3.Law.not.falsity *)
 
 (* Kleene3.Law.not.falsity.specification *)
-Theorem specification : \forall (v : Kleene3), ! v = false \Biconditional v = true.
+Theorem specification : \forall (v : Kleene3), \not v = false \Biconditional v = true.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl in |- *;
+  match v with | true | unknown | false end; simpl (\not _) in |- *;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -231,10 +233,10 @@ End falsity. (* Kleene3.Law.not.falsity *)
 Module unknown. (* Kleene3.Law.not.unknown *)
 
 (* Kleene3.Law.not.unknown.specification *)
-Theorem specification : \forall (v : Kleene3), ! v = unknown \Biconditional v = unknown.
+Theorem specification : \forall (v : Kleene3), \not v = unknown \Biconditional v = unknown.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl in |- *;
+  match v with | true | unknown | false end; simpl (\not _) in |- *;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -262,7 +264,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.conversion.not *)
-Theorem not : \forall (b : Bool), convert.from.bool (\not b) = ! convert.from.bool b.
+Theorem not : \forall (b : Bool), convert.from.bool (\not b) = \not convert.from.bool b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -362,7 +364,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.truth.not *)
-Theorem not : \forall (v : Kleene3), test.true (! v) = \not (test.not.false v).
+Theorem not : \forall (v : Kleene3), test.true (\not v) = \not (test.not.false v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -388,7 +390,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.falsity.not *)
-Theorem not : \forall (v : Kleene3), test.not.false (! v) = \not (test.true v).
+Theorem not : \forall (v : Kleene3), test.not.false (\not v) = \not (test.true v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -563,7 +565,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.information.incomparability *)
-Theorem incomparability : \neg (true [= false) \Conjunction \neg (false [= true).
+Theorem incomparability : (\neg (true [= false)) \Conjunction (\neg (false [= true)).
 Proof.
   divide et impera; simpl (\neg _) in |- *; intro h; simpl (_ [= _) in &h;
     match &h : Disjunction with | introduction_left e | introduction_right e end; ex &e quodlibet.
@@ -572,16 +574,16 @@ Qed.
 Module monotonicity. (* Kleene3.Law.information.monotonicity *)
 
 (* Kleene3.Law.information.monotonicity.not *)
-Theorem not : \forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
+Theorem not : \forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> \not v1 [= \not v2.
 Proof.
   intros v1 v2 h.
   simpl (_ [= _) in &h |- *.
   match &h : Disjunction with | introduction_left a | introduction_right e end.
   - leibniz &a in |- *.
-    simpl in |- *.
+    simpl (\not _) in |- *.
     ipso ((refl unknown) \disj _).
   - leibniz &e in |- *.
-    ipso (_ \disj (refl (! &v2))).
+    ipso (_ \disj (refl (\not &v2))).
 Qed.
 
 End monotonicity. (* Kleene3.Law.information.monotonicity *)
@@ -615,6 +617,7 @@ Export (notations) Kleene3.
 
 Existing Instance Kleene3.Kleene3_comparable.
 Existing Instance Kleene3.Kleene3_hash.
+Existing Instance Kleene3.Kleene3_not.
 Existing Instance Kleene3.Kleene3_ordered.
 
 Instance Kleene3_information_partial_order

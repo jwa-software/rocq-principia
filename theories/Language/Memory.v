@@ -10,6 +10,7 @@ From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Typeclass.Add.
 
 (* The memory of a program, where its pointers point. *)
 Module Memory. (* Memory *)
@@ -40,13 +41,13 @@ Definition Disjoint := fun (h1 : Heap) (h2 : Heap) .
 Definition union := fun (h1 : Heap) (h2 : Heap) .
   Map.Avl.union (fun (v1 : Integer) (v2 : Integer) . v1) h1 h2.
 
-(* The cells [a], [a + 1], ..., which hold the values of [vs] in order. *)
+(* The cells [a], [a \add 1], ..., which hold the values of [vs] in order. *)
 (* Memory.Heap.block *)
 (* [Integer -> \List.Plus[Integer] -> Heap] *)
 Fixpoint block (a : Integer) (vs : \List.Plus[Integer]) : Heap :=
   match vs with
   | List.Plus.One v      => Map.Avl.insert (a \product v) empty
-  | List.Plus.Cons v vs' => Map.Avl.insert (a \product v) (block (a + 1)%z vs')
+  | List.Plus.Cons v vs' => Map.Avl.insert (a \product v) (block (a \add 1)%z vs')
   end.
 
 Module Law. (* Memory.Heap.Law *)

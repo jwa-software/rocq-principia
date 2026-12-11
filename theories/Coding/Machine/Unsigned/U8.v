@@ -22,17 +22,23 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
 (* An unsigned integer of eight bits: a [Word.W8] read as a number from 0 to
- * 255 (2^8 - 1), its arithmetic wrapping modulo 256 (2^8). In this file
+ * 255 (2^8 \sub 1), its arithmetic wrapping modulo 256 (2^8). In this file
  * [1000] is 8, written in binary digits.
  *)
 
@@ -110,7 +116,7 @@ Qed.
 (* U8.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W8.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -128,7 +134,7 @@ Module shifting. (* U8.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
 Proof.
   ipso Word.W8.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -157,19 +163,6 @@ Include Unsigned.Model Width.
 
 Abbreviation U8 := T.
 
-Notation "x + y" := (add x y) (only parsing)
-  : principia_u8_scope.
-Notation "x - y" := (sub x y) (only parsing)
-  : principia_u8_scope.
-Notation "- x" := (negate x)
-  (at level 35, right associativity, only parsing)
-  : principia_u8_scope.
-Notation "x * y" := (mul x y) (only parsing)
-  : principia_u8_scope.
-Notation "x /. y" := (divide x y) (only parsing)
-  : principia_u8_scope.
-Notation "x %. y" := (modulo x y) (only parsing)
-  : principia_u8_scope.
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u8_scope.
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -235,42 +228,48 @@ Bind Scope principia_u8_scope with U8.
 Coercion U8.convert.into.nat0.fast : U8 >-> Nat0.Fast.
 Add Printing Coercion U8.convert.into.nat0.fast.
 
+Existing Instance U8.T_add.
+Existing Instance U8.T_div.
+Existing Instance U8.T_modulo.
+Existing Instance U8.T_mul.
+Existing Instance U8.T_negate.
+Existing Instance U8.T_sub.
 Existing Instance U8.U8_comparable.
 Existing Instance U8.U8_hash.
 Existing Instance U8.U8_ordered.
 
 Instance U8_add_monoid
-  : Monoid U8.add U8.Zero :=
+  : Monoid (\add) U8.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U8.Law.addition.associativity |} |}
    ; Monoid.identity := U8.Law.addition.identity |}.
 
 Instance U8_mul_monoid
-  : Monoid U8.mul U8.One :=
+  : Monoid (\mul) U8.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U8.Law.multiplication.associativity |} |}
    ; Monoid.identity := U8.Law.multiplication.identity |}.
 
 Instance U8_add_commutative
-  : Commutative U8.add :=
+  : Commutative (A := U8) (\add) :=
   {| Commutative.commutativity := U8.Law.addition.commutativity |}.
 
 Instance U8_mul_commutative
-  : Commutative U8.mul :=
+  : Commutative (A := U8) (\mul) :=
   {| Commutative.commutativity := U8.Law.multiplication.commutativity |}.
 
 Instance U8_add_group
-  : Group U8.add U8.Zero U8.negate :=
+  : Group (\add) U8.Zero (\negate) :=
   {| Group.monoid := U8_add_monoid
    ; Group.inverse := U8.Law.addition.inverse |}.
 
 Instance U8_add_abelian_group
-  : Group.Abelian U8.add U8.Zero U8.negate :=
+  : Group.Abelian (\add) U8.Zero (\negate) :=
   {| Group.Abelian.group := U8_add_group
    ; Group.Abelian.commutativity := U8_add_commutative |}.
 
 Instance U8_ring
-  : Ring U8.add U8.Zero U8.negate U8.mul U8.One :=
+  : Ring (\add) U8.Zero (\negate) (\mul) U8.One :=
   {| Ring.abelian_group := U8_add_abelian_group
    ; Ring.monoid := U8_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := U8.Law.multiplication.distributivity.over.addition |} |}.

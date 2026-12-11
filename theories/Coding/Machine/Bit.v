@@ -17,10 +17,20 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
+From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
 
@@ -41,13 +51,17 @@ Inductive T : \Universe :=
 
 Abbreviation Bit := T.
 
-(* Bit.bnot *)
+(* Bit.not *)
 (* [Bit -> Bit] *)
-Definition bnot := fun (b : Bit) .
+Definition not := fun (b : Bit) .
   match b with
   | Zero => One
   | One  => Zero
   end.
+
+Instance Bit_not
+  : Not Bit Bit :=
+  {| Not.not := not |}.
 
 (* Bit.and *)
 (* [Bit -> Bit -> Bit] *)
@@ -58,113 +72,97 @@ Definition and := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_and
-  : And Bit :=
+  : And Bit Bit Bit :=
   {| And.and := and |}.
 
-(* Bit.bor *)
+(* Bit.or *)
 (* [Bit -> Bit -> Bit] *)
-Definition bor := fun (b1 : Bit) (b2 : Bit) .
+Definition or := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => b2
   | One  => One
   end.
 
-(* Bit.bxor *)
+Instance Bit_or
+  : Or Bit Bit Bit :=
+  {| Or.or := or |}.
+
+(* Bit.xor *)
 (* [Bit -> Bit -> Bit] *)
-Definition bxor := fun (b1 : Bit) (b2 : Bit) .
+Definition xor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => b2
-  | One  => bnot b2
+  | One  => \not b2
   end.
+
+Instance Bit_xor
+  : Xor Bit Bit Bit :=
+  {| Xor.xor := xor |}.
 
 (* [One] unless both are [One]. *)
-(* Bit.bnand *)
+(* Bit.nand *)
 (* [Bit -> Bit -> Bit] *)
-Definition bnand := fun (b1 : Bit) (b2 : Bit) .
+Definition nand := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
-  | One  => bnot b2
+  | One  => \not b2
   end.
 
+Instance Bit_nand
+  : Nand Bit Bit Bit :=
+  {| Nand.nand := nand |}.
+
 (* [One] when both are [Zero]. *)
-(* Bit.bnor *)
+(* Bit.nor *)
 (* [Bit -> Bit -> Bit] *)
-Definition bnor := fun (b1 : Bit) (b2 : Bit) .
+Definition nor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
-  | Zero => bnot b2
+  | Zero => \not b2
   | One  => Zero
   end.
 
+Instance Bit_nor
+  : Nor Bit Bit Bit :=
+  {| Nor.nor := nor |}.
+
 (* [One] when the two are the same. *)
-(* Bit.bxnor *)
+(* Bit.xnor *)
 (* [Bit -> Bit -> Bit] *)
-Definition bxnor := fun (b1 : Bit) (b2 : Bit) .
+Definition xnor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
-  | Zero => bnot b2
+  | Zero => \not b2
   | One  => b2
   end.
 
+Instance Bit_xnor
+  : Xnor Bit Bit Bit :=
+  {| Xnor.xnor := xnor |}.
+
 (* [Zero] only when [b1] is [One] and [b2] is [Zero]. *)
-(* Bit.bimplies *)
+(* Bit.implies *)
 (* [Bit -> Bit -> Bit] *)
-Definition bimplies := fun (b1 : Bit) (b2 : Bit) .
+Definition implies := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
   | One  => b2
   end.
 
+Instance Bit_implies
+  : Implies Bit Bit Bit :=
+  {| Implies.implies := implies |}.
+
 (* [One] only when [b1] is [One] and [b2] is [Zero]. *)
-(* Bit.bnimplies *)
+(* Bit.nimplies *)
 (* [Bit -> Bit -> Bit] *)
-Definition bnimplies := fun (b1 : Bit) (b2 : Bit) .
+Definition nimplies := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => Zero
-  | One  => bnot b2
+  | One  => \not b2
   end.
 
-(* The operations written as words, in the global scope, as those of [Bool]
- * are; the [b] keeps them apart from the words of [Bool]. Each takes only
- * [Bit]s and binds as the word of [Bool] does. Outside this file the
- * operations are written only so; [\and] is the class [And]'s.
- *)
-
-(* An operation by itself, as a function: [(\bnot)] is [bnot], [(\bor)] is
- * [bor]. Each is declared before its own form, so that [bor a b] prints as
- * [a \bor b].
- *)
-Notation "( \bnot )" := bnot
-  : principia_type_scope.
-Notation "( \bor )" := bor
-  : principia_type_scope.
-Notation "( \bxor )" := bxor
-  : principia_type_scope.
-Notation "( \bnand )" := bnand
-  : principia_type_scope.
-Notation "( \bnor )" := bnor
-  : principia_type_scope.
-Notation "( \bxnor )" := bxnor
-  : principia_type_scope.
-Notation "( \bimplies )" := bimplies
-  : principia_type_scope.
-Notation "( \bnimplies )" := bnimplies
-  : principia_type_scope.
-
-Notation "\bnot b" := (bnot b)
-  : principia_type_scope.
-Notation "b1 \bor b2" := (bor b1 b2)
-  : principia_type_scope.
-Notation "b1 \bxor b2" := (bxor b1 b2)
-  : principia_type_scope.
-Notation "b1 \bnand b2" := (bnand b1 b2)
-  : principia_type_scope.
-Notation "b1 \bnor b2" := (bnor b1 b2)
-  : principia_type_scope.
-Notation "b1 \bxnor b2" := (bxnor b1 b2)
-  : principia_type_scope.
-Notation "b1 \bimplies b2" := (bimplies b1 b2)
-  : principia_type_scope.
-Notation "b1 \bnimplies b2" := (bnimplies b1 b2)
-  : principia_type_scope.
+Instance Bit_nimplies
+  : Nimplies Bit Bit Bit :=
+  {| Nimplies.nimplies := nimplies |}.
 
 Module convert. (* Bit.convert *)
 
@@ -230,13 +228,13 @@ Module add. (* Bit.add *)
 
 Module with'. (* Bit.add.with' *)
 
-(* The carry out and the sum of [carried + a + b], the carry first on both
+(* The carry out and the sum of [carried \add a \add b], the carry first on both
  * sides.
  *)
 (* Bit.add.with'.carry *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition carry := fun (carried : Bit) (a : Bit) (b : Bit) .
-  ((bor (and a b) (and carried (bxor a b))) \product (bxor (bxor a b) carried)).
+  (((a \and b) \or (carried \and (a \xor b))) \product ((a \xor b) \xor carried)).
 
 End with'. (* Bit.add.with' *)
 
@@ -246,13 +244,13 @@ Module sub. (* Bit.sub *)
 
 Module with'. (* Bit.sub.with' *)
 
-(* The borrow out and the difference of [a - b - borrowed], the borrow first
+(* The borrow out and the difference of [a \sub b \sub borrowed], the borrow first
  * on both sides, as for [add.with'.carry].
  *)
 (* Bit.sub.with'.borrow *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition borrow := fun (borrowed : Bit) (a : Bit) (b : Bit) .
-  ((bor (and (bnot a) b) (and borrowed (bnot (bxor a b)))) \product (bxor (bxor a b) borrowed)).
+  ((((\not a) \and b) \or (borrowed \and (\not (a \xor b)))) \product ((a \xor b) \xor borrowed)).
 
 End with'. (* Bit.sub.with' *)
 
@@ -301,7 +299,7 @@ Qed.
 End distinctness. (* Bit.Law.distinctness *)
 
 (* Bit.Law.distinctness *)
-Theorem distinctness : \neg (Zero = One) \Conjunction \neg (One = Zero).
+Theorem distinctness : (\neg (Zero = One)) \Conjunction (\neg (One = Zero)).
 Proof.
   divide et impera.
   - ipso distinctness.forward.
@@ -311,7 +309,7 @@ Qed.
 Module not. (* Bit.Law.not *)
 
 (* Bit.Law.not.involution *)
-Theorem involution : \forall (b : Bit), \bnot \bnot b = b.
+Theorem involution : \forall (b : Bit), \not \not b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -370,7 +368,7 @@ Module over. (* Bit.Law.and.left.distributivity.over *)
 (* Bit.Law.and.left.distributivity.over.xor *)
 Theorem xor
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      b1 \and (b2 \bxor b3) = (b1 \and b2) \bxor (b1 \and b3).
+      b1 \and (b2 \xor b3) = (b1 \and b2) \xor (b1 \and b3).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -394,7 +392,7 @@ Module over. (* Bit.Law.and.right.distributivity.over *)
 (* Bit.Law.and.right.distributivity.over.xor *)
 Theorem xor
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b2 \bxor b3) \and b1 = (b2 \and b1) \bxor (b3 \and b1).
+      (b2 \xor b3) \and b1 = (b2 \and b1) \xor (b3 \and b1).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -416,8 +414,8 @@ Module over. (* Bit.Law.and.distributivity.over *)
 (* Bit.Law.and.distributivity.over.xor *)
 Theorem xor
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b1 \and (b2 \bxor b3) = (b1 \and b2) \bxor (b1 \and b3))
-    \Conjunction ((b2 \bxor b3) \and b1 = (b2 \and b1) \bxor (b3 \and b1)).
+      (b1 \and (b2 \xor b3) = (b1 \and b2) \xor (b1 \and b3))
+    \Conjunction ((b2 \xor b3) \and b1 = (b2 \and b1) \xor (b3 \and b1)).
 Proof.
   intros b1 b2 b3.
   divide et impera.
@@ -436,7 +434,7 @@ Module or. (* Bit.Law.or *)
 (* Bit.Law.or.associativity *)
 Theorem associativity
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b1 \bor b2) \bor b3 = b1 \bor (b2 \bor b3).
+      (b1 \or b2) \or b3 = b1 \or (b2 \or b3).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -447,7 +445,7 @@ Qed.
 
 (* Bit.Law.or.commutativity *)
 Theorem commutativity
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bor b2 = b2 \bor b1.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \or b2 = b2 \or b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -457,7 +455,7 @@ Qed.
 
 (* Bit.Law.or.identity *)
 Theorem identity
-  : \forall (b : Bit), (Zero \bor b = b) \Conjunction (b \bor Zero = b).
+  : \forall (b : Bit), (Zero \or b = b) \Conjunction (b \or Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -467,7 +465,7 @@ Proof.
 Qed.
 
 (* Bit.Law.or.idempotence *)
-Theorem idempotence : \forall (b : Bit), b \bor b = b.
+Theorem idempotence : \forall (b : Bit), b \or b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -480,7 +478,7 @@ Module xor. (* Bit.Law.xor *)
 (* Bit.Law.xor.associativity *)
 Theorem associativity
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b1 \bxor b2) \bxor b3 = b1 \bxor (b2 \bxor b3).
+      (b1 \xor b2) \xor b3 = b1 \xor (b2 \xor b3).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -491,7 +489,7 @@ Qed.
 
 (* Bit.Law.xor.commutativity *)
 Theorem commutativity
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bxor b2 = b2 \bxor b1.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \xor b2 = b2 \xor b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -501,7 +499,7 @@ Qed.
 
 (* Bit.Law.xor.identity *)
 Theorem identity
-  : \forall (b : Bit), (Zero \bxor b = b) \Conjunction (b \bxor Zero = b).
+  : \forall (b : Bit), (Zero \xor b = b) \Conjunction (b \xor Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -511,7 +509,7 @@ Proof.
 Qed.
 
 (* Bit.Law.xor.irreflexivity *)
-Theorem irreflexivity : \forall (b : Bit), b \bxor b = Zero.
+Theorem irreflexivity : \forall (b : Bit), b \xor b = Zero.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -519,7 +517,7 @@ Qed.
 
 (* Bit.Law.xor.inverse *)
 Theorem inverse
-  : \forall (b : Bit), (b \bxor b = Zero) \Conjunction (b \bxor b = Zero).
+  : \forall (b : Bit), (b \xor b = Zero) \Conjunction (b \xor b = Zero).
 Proof.
   intros b.
   divide et impera; ipso (xor.irreflexivity b).
@@ -529,10 +527,10 @@ End xor. (* Bit.Law.xor *)
 
 Module nand. (* Bit.Law.nand *)
 
-(* [bnand] is [and] followed by [bnot]. *)
+(* [nand] is [and] followed by [not]. *)
 (* Bit.Law.nand.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \bnot (b1 \and b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \nand b2 = \not (b1 \and b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -542,10 +540,10 @@ End nand. (* Bit.Law.nand *)
 
 Module nor. (* Bit.Law.nor *)
 
-(* [bnor] is [bor] followed by [bnot]. *)
+(* [nor] is [or] followed by [not]. *)
 (* Bit.Law.nor.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \bnot (b1 \bor b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \nor b2 = \not (b1 \or b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -555,10 +553,10 @@ End nor. (* Bit.Law.nor *)
 
 Module xnor. (* Bit.Law.xnor *)
 
-(* [bxnor] is [bxor] followed by [bnot]. *)
+(* [xnor] is [xor] followed by [not]. *)
 (* Bit.Law.xnor.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \bnot (b1 \bxor b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \xnor b2 = \not (b1 \xor b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -568,10 +566,10 @@ End xnor. (* Bit.Law.xnor *)
 
 Module implies. (* Bit.Law.implies *)
 
-(* [bimplies] is [bor] with its left side negated. *)
+(* [implies] is [or] with its left side negated. *)
 (* Bit.Law.implies.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bimplies b2 = \bnot b1 \bor b2.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \implies b2 = (\not b1) \or b2.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -581,10 +579,10 @@ End implies. (* Bit.Law.implies *)
 
 Module nimplies. (* Bit.Law.nimplies *)
 
-(* [bnimplies] is [bimplies] followed by [bnot]. *)
+(* [nimplies] is [implies] followed by [not]. *)
 (* Bit.Law.nimplies.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \bnot (b1 \bimplies b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \nimplies b2 = \not (b1 \implies b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -634,9 +632,9 @@ Qed.
 (* Bit.Law.conversion.binary.carry *)
 Theorem carry
   : \forall (carry : Bit) (a : Bit) (b : Bit),
-      (convert.into.nat0.fast carry + convert.into.nat0.fast a + convert.into.nat0.fast b
-        = 10 * convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
-          + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
+      (convert.into.nat0.fast carry \add convert.into.nat0.fast a \add convert.into.nat0.fast b
+        = 10 \mul convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
+          \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
 Proof.
   intros carry a b.
   mutatis mutandis in |- *.
@@ -648,9 +646,9 @@ Qed.
 
 Module carry. (* Bit.Law.conversion.binary.carry *)
 
-(* An adder of [n + 1] places from one of [n]. If the carry out of [a + b]
- * plus [x] plus [y] is [m * o + s], then [carry] plus [x] and [y] with [a]
- * and [b] appended below is [(10 * m) * o] plus [s] with the sum bit
+(* An adder of [n \add 1] places from one of [n]. If the carry out of [a \add b]
+ * plus [x] plus [y] is [m \mul o \add s], then [carry] plus [x] and [y] with [a]
+ * and [b] appended below is [(10 \mul m) \mul o] plus [s] with the sum bit
  * appended below.
  *)
 (* Bit.Law.conversion.binary.carry.propagation *)
@@ -658,11 +656,11 @@ Theorem propagation
   : \forall (carry : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
-      (convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b)) + x + y
-        = m * o + s)%nat0_fast ->
-      (convert.into.nat0.fast carry + (10 * x + convert.into.nat0.fast a) + (10 * y + convert.into.nat0.fast b)
-        = (10 * m) * o
-          + (10 * s + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))))%nat0_fast.
+      (convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b)) \add x \add y
+        = m \mul o \add s) ->
+      (convert.into.nat0.fast carry \add (10 \mul x \add convert.into.nat0.fast a) \add (10 \mul y \add convert.into.nat0.fast b)
+        = (10 \mul m) \mul o
+          \add (10 \mul s \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))))%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
@@ -671,23 +669,23 @@ Proof.
   lemma arithmetic
     : \forall (c : Nat0) (p : Nat0) (q : Nat0) (c' : Nat0) (r : Nat0)
         (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
-        (c + p + q = 2 * c' + r)%n0 ->
-        (c' + x + y = m * o + s)%n0 ->
-        (c + (2 * x + p) + (2 * y + q) = (2 * m) * o + (2 * s + r))%n0.
+        (c \add p \add q = 2 \mul c' \add r)%n0 ->
+        (c' \add x \add y = m \mul o \add s) ->
+        (c \add (2 \mul x \add p) \add (2 \mul y \add q) = (2 \mul m) \mul o \add (2 \mul s \add r))%n0.
   {
     intros c p q c' r x y m o s e h.
     leibniz
-      (Nat0.Law.addition.left.commutativity &c (2 * &x)%n0 &p),
-      (Nat0.Law.addition.interchange (2 * &x)%n0 (&c + &p)%n0 (2 * &y)%n0 &q),
+      (Nat0.Law.addition.left.commutativity &c (2 \mul &x)%n0 &p),
+      (Nat0.Law.addition.interchange (2 \mul &x)%n0 (&c \add &p) (2 \mul &y)%n0 &q),
       &e,
-      <- (Nat0.Law.addition.associativity (2 * &x + 2 * &y)%n0 (2 * &c')%n0 &r),
+      <- (Nat0.Law.addition.associativity (2 \mul &x \add 2 \mul &y)%n0 (2 \mul &c')%n0 &r),
       <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x &y),
-      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&x + &y)%n0 &c'),
-      (Nat0.Law.addition.commutativity (&x + &y)%n0 &c'),
+      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&x \add &y) &c'),
+      (Nat0.Law.addition.commutativity (&x \add &y) &c'),
       <- (Nat0.Law.addition.associativity &c' &x &y),
       &h,
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&m * &o)%n0 &s),
-      (Nat0.Law.addition.associativity (2 * (&m * &o))%n0 (2 * &s)%n0 &r),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&m \mul &o) &s),
+      (Nat0.Law.addition.associativity (2 \mul (&m \mul &o))%n0 (2 \mul &s)%n0 &r),
       <- (Nat0.Law.multiplication.associativity 2%n0 &m &o)
       in |- *.
     quod idem est.
@@ -699,16 +697,16 @@ Proof.
   ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
 
-(* [a + b] is the carry out plus the sum bit, except when [a] and [b] agree
+(* [a \add b] is the carry out plus the sum bit, except when [a] and [b] agree
  * and the sum bit differs from them.
  *)
 (* Bit.Law.conversion.binary.carry.conservation *)
 Theorem conservation
   : \forall (carry : Bit) (a : Bit) (b : Bit),
-      and (bnot (bxor a b)) (bxor (\pi_2 (add.with'.carry carry a b)) a) = Zero ->
-      (convert.into.nat0.fast a + convert.into.nat0.fast b
+      (\not (a \xor b)) \and ((\pi_2 (add.with'.carry carry a b)) \xor a) = Zero ->
+      (convert.into.nat0.fast a \add convert.into.nat0.fast b
         = convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
-          + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
+          \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))).
 Proof.
   intros carry a b h.
   mutatis mutandis in |- *.
@@ -731,9 +729,9 @@ End carry. (* Bit.Law.conversion.binary.carry *)
 (* Bit.Law.conversion.binary.borrow *)
 Theorem borrow
   : \forall (borrow : Bit) (a : Bit) (b : Bit),
-      (convert.into.nat0.fast a + 10 * convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b))
-        = convert.into.nat0.fast b + convert.into.nat0.fast borrow
-          + convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b)))%nat0_fast.
+      (convert.into.nat0.fast a \add 10 \mul convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b))
+        = convert.into.nat0.fast b \add convert.into.nat0.fast borrow
+          \add convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b)))%nat0_fast.
 Proof.
   intros borrow a b.
   mutatis mutandis in |- *.
@@ -746,8 +744,8 @@ Qed.
 Module borrow. (* Bit.Law.conversion.binary.borrow *)
 
 (* [conversion.binary.carry.propagation] for a subtractor. If [x] plus
- * [m * o] is [y] plus the borrow out of [a - b] plus [s], then [x] with [a]
- * appended below plus [(10 * m) * o] is [y] with [b] appended below plus
+ * [m \mul o] is [y] plus the borrow out of [a \sub b] plus [s], then [x] with [a]
+ * appended below plus [(10 \mul m) \mul o] is [y] with [b] appended below plus
  * [borrow] plus [s] with the difference bit appended below.
  *)
 (* Bit.Law.conversion.binary.borrow.propagation *)
@@ -755,12 +753,12 @@ Theorem propagation
   : \forall (borrow : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
-      (x + m * o
-        = y + convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b)) + s)%nat0_fast ->
-      (10 * x + convert.into.nat0.fast a + (10 * m) * o
-        = 10 * y + convert.into.nat0.fast b + convert.into.nat0.fast borrow
-          + (10 * s
-            + convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b))))%nat0_fast.
+      (x \add m \mul o
+        = y \add convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b)) \add s) ->
+      (10 \mul x \add convert.into.nat0.fast a \add (10 \mul m) \mul o
+        = 10 \mul y \add convert.into.nat0.fast b \add convert.into.nat0.fast borrow
+          \add (10 \mul s
+            \add convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b))))%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
@@ -769,28 +767,28 @@ Proof.
   lemma arithmetic
     : \forall (p : Nat0) (q : Nat0) (w : Nat0) (v : Nat0) (r : Nat0)
         (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
-        (p + 2 * v = q + w + r)%n0 ->
-        (x + m * o = y + v + s)%n0 ->
-        (2 * x + p + (2 * m) * o = 2 * y + q + w + (2 * s + r))%n0.
+        (p \add 2 \mul v = q \add w \add r)%n0 ->
+        (x \add m \mul o = y \add v \add s) ->
+        (2 \mul x \add p \add (2 \mul m) \mul o = 2 \mul y \add q \add w \add (2 \mul s \add r))%n0.
   {
     intros p q w v r x y m o s e h.
     leibniz
       (Nat0.Law.multiplication.associativity 2%n0 &m &o),
-      (Nat0.Law.addition.associativity (2 * &x)%n0 &p (2 * (&m * &o))%n0),
-      (Nat0.Law.addition.commutativity &p (2 * (&m * &o))%n0),
-      <- (Nat0.Law.addition.associativity (2 * &x)%n0 (2 * (&m * &o))%n0 &p),
-      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x (&m * &o)%n0),
+      (Nat0.Law.addition.associativity (2 \mul &x)%n0 &p (2 \mul (&m \mul &o))%n0),
+      (Nat0.Law.addition.commutativity &p (2 \mul (&m \mul &o))%n0),
+      <- (Nat0.Law.addition.associativity (2 \mul &x)%n0 (2 \mul (&m \mul &o))%n0 &p),
+      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x (&m \mul &o)),
       &h,
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&y + &v)%n0 &s),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&y \add &v) &s),
       (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &y &v),
-      (Nat0.Law.addition.associativity (2 * &y)%n0 (2 * &v)%n0 (2 * &s)%n0),
-      (Nat0.Law.addition.commutativity (2 * &v)%n0 (2 * &s)%n0),
-      <- (Nat0.Law.addition.associativity (2 * &y)%n0 (2 * &s)%n0 (2 * &v)%n0),
-      (Nat0.Law.addition.associativity (2 * &y + 2 * &s)%n0 (2 * &v)%n0 &p),
-      (Nat0.Law.addition.commutativity (2 * &v)%n0 &p),
+      (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &v)%n0 (2 \mul &s)%n0),
+      (Nat0.Law.addition.commutativity (2 \mul &v)%n0 (2 \mul &s)%n0),
+      <- (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &s)%n0 (2 \mul &v)%n0),
+      (Nat0.Law.addition.associativity (2 \mul &y \add 2 \mul &s)%n0 (2 \mul &v)%n0 &p),
+      (Nat0.Law.addition.commutativity (2 \mul &v)%n0 &p),
       &e,
-      (Nat0.Law.addition.interchange (2 * &y)%n0 (2 * &s)%n0 (&q + &w)%n0 &r),
-      <- (Nat0.Law.addition.associativity (2 * &y)%n0 &q &w)
+      (Nat0.Law.addition.interchange (2 \mul &y)%n0 (2 \mul &s)%n0 (&q \add &w) &r),
+      <- (Nat0.Law.addition.associativity (2 \mul &y)%n0 &q &w)
       in |- *.
     quod idem est.
   }
@@ -818,12 +816,12 @@ Qed.
 Module boundedness. (* Bit.Law.conversion.binary.boundedness *)
 
 (* A bit appended below a number less than [m] gives one less than
- * [10 * m].
+ * [10 \mul m].
  *)
 (* Bit.Law.conversion.binary.boundedness.propagation *)
 Theorem propagation
   : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
-      (h < m -> 10 * h + convert.into.nat0.fast b < 10 * m)%nat0_fast.
+      (h < m -> 10 \mul h \add convert.into.nat0.fast b < 10 \mul m)%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
@@ -831,22 +829,22 @@ Proof.
   }
   lemma arithmetic
     : \forall (g : Nat0) (n : Nat0) (c : Bit),
-        (g < n -> 2 * g + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c) < 2 * n)%n0.
+        (g < n -> 2 \mul g \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c) < 2 \mul n)%n0.
   {
     intros g n c f.
     simpl Nat0.LessThan in &f.
     match &f with | k fk end.
     lemma bound
-      : (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &c) < 2 * Nat0.Positive &k)%n0.
+      : (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &c) < 2 \mul Nat0.Positive &k)%n0.
     {
       simpl Nat0.LessThan in |- *.
       match &c with | Zero | One end.
-      - exists (2 * &k)%n.
+      - exists (2 \mul &k)%n.
         quod idem est.
       - match &k with | One | Successor k' end.
         + exists Nat.One.
           quod idem est.
-        + exists (&k' + Nat.Successor &k')%n.
+        + exists (&k' \add Nat.Successor &k').
           quod idem est.
     }
     leibniz
@@ -855,8 +853,8 @@ Proof.
       in |- *.
     ipso
       (Nat0.Law.addition.order.strict.monotonicity
-        (2 * &g)%n0 (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &c))
-        (2 * Nat0.Positive &k)%n0 &bound).
+        (2 \mul &g)%n0 (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &c))
+        (2 \mul Nat0.Positive &k)%n0 &bound).
   }
   intros h m b e.
   mutatis mutandis in &e |- *.
@@ -866,11 +864,11 @@ Qed.
 
 Module lower. (* Bit.Law.conversion.binary.boundedness.lower *)
 
-(* A bit appended below a number at least [m] gives one at least [10 * m]. *)
+(* A bit appended below a number at least [m] gives one at least [10 \mul m]. *)
 (* Bit.Law.conversion.binary.boundedness.lower.propagation *)
 Theorem propagation
   : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
-      (m <= h -> 10 * m <= 10 * h + convert.into.nat0.fast b)%nat0_fast.
+      (m <= h -> 10 \mul m <= 10 \mul h \add convert.into.nat0.fast b)%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
@@ -880,19 +878,19 @@ Proof.
   mutatis mutandis in &e |- *.
   leibniz &two in |- *.
   lemma padded
-    : (2 * Nat0.Fast.convert.into.nat0 &h
-        <= 2 * Nat0.Fast.convert.into.nat0 &h
-          + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))%n0.
+    : (2 \mul Nat0.Fast.convert.into.nat0 &h
+        <= 2 \mul Nat0.Fast.convert.into.nat0 &h
+          \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))%n0.
   {
     leibniz
       (Nat0.Law.addition.commutativity
-        (2 * Nat0.Fast.convert.into.nat0 &h)%n0
+        (2 \mul Nat0.Fast.convert.into.nat0 &h)%n0
         (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)))
       in |- *.
     ipso
       (Nat0.Law.addition.right.order.extensivity
         (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))
-        (2 * Nat0.Fast.convert.into.nat0 &h)%n0).
+        (2 \mul Nat0.Fast.convert.into.nat0 &h)%n0).
   }
   match &e with | same | smaller end.
   - leibniz &same in |- *.
@@ -915,7 +913,7 @@ End boundedness. (* Bit.Law.conversion.binary.boundedness *)
 (* Bit.Law.conversion.binary.halving *)
 Theorem halving
   : \forall (h : Nat0.Fast) (b : Bit),
-      Nat0.Fast.halve (10 * h + convert.into.nat0.fast b)%nat0_fast = h.
+      Nat0.Fast.halve (10 \mul h \add convert.into.nat0.fast b)%nat0_fast = h.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
@@ -927,9 +925,9 @@ Proof.
   leibniz &two in &bound |- *.
   simpl Nat0.halve in |- *.
   lemma witness
-    : (Nat0.Fast.convert.into.nat0 &h * 2 + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
-        = 2 * Nat0.Fast.convert.into.nat0 &h
-          + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
+    : (Nat0.Fast.convert.into.nat0 &h \mul 2 \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
+        = 2 \mul Nat0.Fast.convert.into.nat0 &h
+          \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
       \Conjunction Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b) < 2)%n0.
   {
     divide et impera.
@@ -938,8 +936,8 @@ Proof.
     - ipso &bound.
   }
   match (Nat0.Law.division.uniqueness
-          (2 * Nat0.Fast.convert.into.nat0 &h
-            + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))%n0
+          (2 \mul Nat0.Fast.convert.into.nat0 &h
+            \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))%n0
           2%n
           (Nat0.Fast.convert.into.nat0 &h)
           (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))
@@ -953,7 +951,7 @@ Module halving. (* Bit.Law.conversion.binary.halving *)
 (* Bit.Law.conversion.binary.halving.injectivity *)
 Theorem injectivity
   : \forall {h : Nat0.Fast} {k : Nat0.Fast} {a : Bit} {b : Bit},
-      (10 * h + convert.into.nat0.fast a = 10 * k + convert.into.nat0.fast b)%nat0_fast ->
+      (10 \mul h \add convert.into.nat0.fast a = 10 \mul k \add convert.into.nat0.fast b)%nat0_fast ->
       h = k \Conjunction a = b.
 Proof.
   intros h k a b e.
@@ -976,18 +974,18 @@ End halving. (* Bit.Law.conversion.binary.halving *)
 Module appending. (* Bit.Law.conversion.binary.appending *)
 
 (* A bit [a] appended below [v], written as [c] times [p] plus [t], gives
- * [c] times [10 * p] plus [a] appended below [t]: the top part [c] keeps
+ * [c] times [10 \mul p] plus [a] appended below [t]: the top part [c] keeps
  * its place while the rest grows by one bit.
  *)
 (* Bit.Law.conversion.binary.appending.propagation *)
 Theorem propagation
   : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (a : Bit),
-      v = (c * p + t)%nat0_fast ->
-      (10 * v + convert.into.nat0.fast a = c * (10 * p) + (10 * t + convert.into.nat0.fast a))%nat0_fast.
+      v = (c \mul p \add t) ->
+      (10 \mul v \add convert.into.nat0.fast a = c \mul (10 \mul p) \add (10 \mul t \add convert.into.nat0.fast a))%nat0_fast.
 Proof.
   intros v c p t a e.
   match (Nat0.Fast.Law.multiplication.distributivity.over.addition
-          10%nat0_fast (&c * &p)%nat0_fast &t)
+          10%nat0_fast (&c \mul &p) &t)
   with | spread _ end.
   leibniz
     &e,
@@ -996,7 +994,7 @@ Proof.
     (Nat0.Fast.Law.multiplication.commutativity 10%nat0_fast &c),
     (Nat0.Fast.Law.multiplication.associativity &c 10%nat0_fast &p),
     (Nat0.Fast.Law.addition.associativity
-      (&c * (10 * &p))%nat0_fast (10 * &t)%nat0_fast (convert.into.nat0.fast &a))
+      (&c \mul (10 \mul &p))%nat0_fast (10 \mul &t)%nat0_fast (convert.into.nat0.fast &a))
     in |- *.
   quod idem est.
 Qed.
@@ -1021,10 +1019,10 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-(* Two bits [equal_to] finds different are a bit and its [bnot]. *)
+(* Two bits [equal_to] finds different are a bit and its [not]. *)
 (* Bit.Law.equality.refutation *)
 Theorem refutation
-  : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \bnot b1.
+  : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \not b1.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1052,6 +1050,14 @@ End Bit. (* Bit *)
 Abbreviation Bit := Bit.T.
 
 Existing Instance Bit.Bit_and.
+Existing Instance Bit.Bit_not.
+Existing Instance Bit.Bit_or.
+Existing Instance Bit.Bit_xor.
+Existing Instance Bit.Bit_implies.
+Existing Instance Bit.Bit_nand.
+Existing Instance Bit.Bit_nimplies.
+Existing Instance Bit.Bit_nor.
+Existing Instance Bit.Bit_xnor.
 Existing Instance Bit.Bit_comparable.
 Existing Instance Bit.Bit_hash.
 
@@ -1070,13 +1076,13 @@ Instance Bit_and_monoid
    ; Monoid.identity := Bit.Law.and.identity |}.
 
 Instance Bit_or_monoid
-  : Monoid (\bor) 0%bit :=
+  : Monoid (\or) 0%bit :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.or.associativity |} |}
    ; Monoid.identity := Bit.Law.or.identity |}.
 
 Instance Bit_xor_monoid
-  : Monoid (\bxor) 0%bit :=
+  : Monoid (\xor) 0%bit :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.xor.associativity |} |}
    ; Monoid.identity := Bit.Law.xor.identity |}.
@@ -1086,11 +1092,11 @@ Instance Bit_and_commutative
   {| Commutative.commutativity := Bit.Law.and.commutativity |}.
 
 Instance Bit_or_commutative
-  : Commutative (\bor) :=
+  : Commutative (A := Bit) (\or) :=
   {| Commutative.commutativity := Bit.Law.or.commutativity |}.
 
 Instance Bit_xor_commutative
-  : Commutative (\bxor) :=
+  : Commutative (A := Bit) (\xor) :=
   {| Commutative.commutativity := Bit.Law.xor.commutativity |}.
 
 Instance Bit_and_idempotent
@@ -1098,21 +1104,21 @@ Instance Bit_and_idempotent
   {| Idempotent.idempotence := Bit.Law.and.idempotence |}.
 
 Instance Bit_or_idempotent
-  : Idempotent (\bor) :=
+  : Idempotent (A := Bit) (\or) :=
   {| Idempotent.idempotence := Bit.Law.or.idempotence |}.
 
 Instance Bit_xor_group
-  : Group (\bxor) 0%bit (fun (b : Bit) . b) :=
+  : Group (\xor) 0%bit (fun (b : Bit) . b) :=
   {| Group.monoid := Bit_xor_monoid
    ; Group.inverse := Bit.Law.xor.inverse |}.
 
 Instance Bit_xor_abelian_group
-  : Group.Abelian (\bxor) 0%bit (fun (b : Bit) . b) :=
+  : Group.Abelian (\xor) 0%bit (fun (b : Bit) . b) :=
   {| Group.Abelian.group := Bit_xor_group
    ; Group.Abelian.commutativity := Bit_xor_commutative |}.
 
 Instance Bit_ring
-  : Ring (\bxor) 0%bit (fun (b : Bit) . b) (\and) 1%bit :=
+  : Ring (\xor) 0%bit (fun (b : Bit) . b) (\and) 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.and.distributivity.over.xor |} |}.

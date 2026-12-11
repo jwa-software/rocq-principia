@@ -11,6 +11,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { antisymmetry
     : \forall (x : A) (y : A), R x y -> R y x -> x = y }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Antisymmetric := T.
 
 End Antisymmetric. (* Antisymmetric *)

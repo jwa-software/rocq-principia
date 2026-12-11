@@ -13,13 +13,16 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -71,7 +74,7 @@ Definition induction
 Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
-  | Node l _ r => ++ (size l + size r)
+  | Node l _ r => \increment (size l \add size r)
   end.
 
 (* The height of a leaf is zero, so a tree of one element has height one. *)
@@ -80,7 +83,7 @@ Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
 Fixpoint height {A : \Universe} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
-  | Node l _ r => ++ (\max (height l) (height r))
+  | Node l _ r => \increment (\max (height l) (height r))
   end.
 
 Module convert. (* Tree.Binary.convert *)
@@ -242,28 +245,28 @@ Proof.
     let hr := Nat0.Fast.convert.into.nat0 (height &r) in &IHr |- *.
     let sl := Nat0.Fast.convert.into.nat0 (size &l) in &IHl |- *.
     let sr := Nat0.Fast.convert.into.nat0 (size &r) in &IHr |- *.
-    lemma leftward : (&hl <= &sl + &sr)%n0.
+    lemma leftward : (&hl <= &sl \add &sr)%n0.
     {
-      lemma summand : (&sl <= &sl + &sr)%n0.
+      lemma summand : (&sl <= &sl \add &sr)%n0.
       {
         leibniz (Nat0.Law.addition.commutativity &sl &sr) in |- *.
         ipso (Nat0.Law.addition.right.order.extensivity &sr &sl).
       }
-      let proof facto := Closure.Reflexive.Law.transitivity &hl &sl (&sl + &sr)%n0 &IHl &summand.
+      let proof facto := Closure.Reflexive.Law.transitivity &hl &sl (&sl \add &sr) &IHl &summand.
       ipso facto.
     }
-    lemma rightward : (&hr <= &sl + &sr)%n0.
+    lemma rightward : (&hr <= &sl \add &sr)%n0.
     {
       let proof summand := Nat0.Law.addition.right.order.extensivity &sl &sr.
-      let proof facto := Closure.Reflexive.Law.transitivity &hr &sr (&sl + &sr)%n0 &IHr &summand.
+      let proof facto := Closure.Reflexive.Law.transitivity &hr &sr (&sl \add &sr) &IHr &summand.
       ipso facto.
     }
     let proof together
-      := Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
+      := Ordered.Law.maximum.universality (&sl \add &sr) &hl &hr &leftward &rightward.
     leibniz (Nat0.Law.incrementation.specification (\max &hl &hr)),
-            (Nat0.Law.incrementation.specification (&sl + &sr)%n0) in |- *.
+            (Nat0.Law.incrementation.specification (&sl \add &sr)) in |- *.
     let proof facto
-      := Nat0.Law.addition.order.monotonicity Nat.One (\max &hl &hr) (&sl + &sr)%n0 &together.
+      := Nat0.Law.addition.order.monotonicity Nat.One (\max &hl &hr) (&sl \add &sr) &together.
     ipso facto.
 Qed.
 
@@ -458,7 +461,7 @@ Proof.
   let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
   let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
   leibniz (Nat0.Law.incrementation.specification &sr),
-          (Nat0.Law.incrementation.specification (&sl + &sr)%n0),
+          (Nat0.Law.incrementation.specification (&sl \add &sr)),
           (Nat0.Law.addition.left.commutativity &sl Nat.One &sr) in |- *.
   quod idem est.
 Qed.

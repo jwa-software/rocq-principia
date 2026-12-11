@@ -8,6 +8,8 @@ From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 
 Module Kleene3. (* Kleene3 *)
 
@@ -41,17 +43,17 @@ Module Morgan. (* Kleene3.Logic.Law.not.De.Morgan *)
 
 (* Kleene3.Logic.Law.not.De.Morgan.and *)
 Parameter and
-  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (and v1 v2) = or (! v1) (! v2).
+  : \forall (v1 : Kleene3) (v2 : Kleene3), \not (and v1 v2) = or (\not v1) (\not v2).
 (* Kleene3.Logic.Law.not.De.Morgan.or *)
 Parameter or
-  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (or v1 v2) = Kleene3.Logic.and (! v1) (! v2).
+  : \forall (v1 : Kleene3) (v2 : Kleene3), \not (or v1 v2) = Kleene3.Logic.and (\not v1) (\not v2).
 
 End Morgan. (* Kleene3.Logic.Law.not.De.Morgan *)
 
 End De. (* Kleene3.Logic.Law.not.De *)
 
 (* Kleene3.Logic.Law.not.normality *)
-Parameter normality : \forall (v1 : Kleene3) (v2 : Kleene3), and v1 (! v1) <= or v2 (! v2).
+Parameter normality : \forall (v1 : Kleene3) (v2 : Kleene3), and v1 (\not v1) <= or v2 (\not v2).
 
 End not. (* Kleene3.Logic.Law.not *)
 
@@ -204,7 +206,7 @@ Module implication. (* Kleene3.Logic.Law.implication *)
 
 (* Kleene3.Logic.Law.implication.contraposition *)
 Parameter contraposition
-  : \forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (! v2) (! v1).
+  : \forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (\not v2) (\not v1).
 
 End implication. (* Kleene3.Logic.Law.implication *)
 
@@ -299,7 +301,7 @@ Module De. (* Kleene3.Logic.Law.all.De *)
 
 (* Kleene3.Logic.Law.all.De.Morgan *)
 Parameter Morgan
-  : \forall (l : \List[Kleene3]), ! (all l) = any (\map Kleene3.not l).
+  : \forall (l : \List[Kleene3]), \not (all l) = any (\map (\not) l).
 
 End De. (* Kleene3.Logic.Law.all.De *)
 
@@ -347,7 +349,7 @@ Module De. (* Kleene3.Logic.Law.any.De *)
 
 (* Kleene3.Logic.Law.any.De.Morgan *)
 Parameter Morgan
-  : \forall (l : \List[Kleene3]), ! (any l) = all (\map Kleene3.not l).
+  : \forall (l : \List[Kleene3]), \not (any l) = all (\map (\not) l).
 
 End De. (* Kleene3.Logic.Law.any.De *)
 

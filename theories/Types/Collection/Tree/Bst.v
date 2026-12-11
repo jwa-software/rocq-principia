@@ -934,7 +934,7 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered.Ordered lt}
       (a : A) (b : A) (t : Tree.Binary A),
         Ordered lt t ->
-        (Tree.Binary.Contains b (remove a t) \Biconditional Tree.Binary.Contains b t \Conjunction \neg (b = a)).
+        (Tree.Binary.Contains b (remove a t) \Biconditional Tree.Binary.Contains b t \Conjunction (\neg (b = a))).
 Proof.
   intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.

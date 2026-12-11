@@ -21,10 +21,16 @@ From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Local Unset Elimination Schemes.
 
@@ -50,9 +56,9 @@ Definition make := fun (n : Integer) (d : Nat) .
   in
   let g  := Nat0.gcd.nat n' d
   in
-  let numerator   := (n /. g)%z
+  let numerator   := (n \div g)
   in
-  let denominator := Nat0.divide.nat.exact d g (Nat0.Law.gcd.nat.right.divisibility n' d)
+  let denominator := Nat0.quotient.nat.exact d g (Nat0.Law.gcd.nat.right.divisibility n' d)
   in
   Rational.introduction numerator denominator (Integer.Law.division.exhaustiveness n d).
 
@@ -78,7 +84,7 @@ Definition Zero :=
       (Integer.abs Integer.Zero)
       (Nat.One)
       ((refl Nat0.Zero)
-        : (Integer.abs Integer.Zero %. Nat.One)%n0 = Nat0.Zero)).
+        : (Integer.abs Integer.Zero \modulo Nat.One) = Nat0.Zero)).
 
 (* Rational.One *)
 (* [Rational] *)
@@ -88,17 +94,18 @@ Definition One :=
       (Integer.abs Nat.One)
       (Nat.One)
       ((refl Nat0.Zero)
-        : (Integer.abs Nat.One %. Nat.One)%n0 = Nat0.Zero)).
+        : (Integer.abs Nat.One \modulo Nat.One) = Nat0.Zero)).
 
 (* Rational.negate *)
 (* [Rational -> Rational] *)
 Definition negate := fun (x : Rational) .
-  let n := Integer.negate (numerator x) in
+  let n := \negate (numerator x) in
   let d := denominator x in
   make n d.
 
-Notation "- x" := (negate x) (at level 35, right associativity, only parsing)
-  : principia_rational_scope.
+Instance Rational_negate
+  : Negate Rational Rational :=
+  {| Negate.negate := negate |}.
 
 (* Rational.add *)
 (* [Rational -> Rational -> Rational] *)
@@ -109,31 +116,34 @@ Definition add := fun (x : Rational) (y : Rational) .
   let dy := denominator y in
   let dx' : Integer := dx in
   let dy' : Integer := dy in
-  let n := (nx * dy' + ny * dx')%z in
-  let d := (dx * dy)%n in
+  let n := (nx \mul dy' \add ny \mul dx') in
+  let d := (dx \mul dy) in
   make n d.
 
-Notation "x + y" := (add x y) (only parsing)
-  : principia_rational_scope.
+Instance Rational_add
+  : Add Rational Rational Rational :=
+  {| Add.add := add |}.
 
 (* Rational.sub *)
 (* [Rational -> Rational -> Rational] *)
-Definition sub := fun (x : Rational) (y : Rational) . let y := negate y in add x y.
+Definition sub := fun (x : Rational) (y : Rational) . let y := \negate y in x \add y.
 
-Notation "x - y" := (sub x y) (only parsing)
-  : principia_rational_scope.
+Instance Rational_sub
+  : Sub Rational Rational Rational :=
+  {| Sub.sub := sub |}.
 
 (* Rational.mul *)
 (* [Rational -> Rational -> Rational] *)
 Definition mul := fun (x : Rational) (y : Rational) .
-  let n := (numerator x * numerator y)%z
+  let n := (numerator x \mul numerator y)
   in
-  let d := (denominator x *  denominator y)%n
+  let d := (denominator x \mul  denominator y)
   in
   make n d.
 
-Notation "x * y" := (mul x y) (only parsing)
-  : principia_rational_scope.
+Instance Rational_mul
+  : Mul Rational Rational Rational :=
+  {| Mul.mul := mul |}.
 
 (* x/y -> y/x *)
 (* Rational.inverse *)
@@ -161,8 +171,8 @@ Definition reciprocal := fun (x : Rational) .
 (* Rational.LessThan *)
 (* [Rational -> Rational -> \Prop] *)
 Definition LessThan := fun (x : Rational) (y : Rational) .
-  (numerator x * denominator y
-    < numerator y * denominator x)%z.
+  (numerator x \mul (denominator y : Integer)
+    < numerator y \mul (denominator x : Integer))%z.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_rational_scope.
@@ -186,7 +196,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* Rational.equal_to *)
 (* [Rational -> Rational -> Bool] *)
 Definition equal_to := fun (x : Rational) (y : Rational) .
-  ((numerator x * denominator y)%z == (numerator y * denominator x)%z).
+  ((numerator x \mul (denominator y : Integer)) == (numerator y \mul (denominator x : Integer))).
 
 Module hash. (* Rational.hash *)
 
@@ -203,14 +213,14 @@ End hash. (* Rational.hash *)
 (* Rational.less_than *)
 (* [Rational -> Rational -> Bool] *)
 Definition less_than := fun (x : Rational) (y : Rational) .
-  ((numerator x * denominator y)%z \less_than (numerator y * denominator x)%z).
+  ((numerator x \mul (denominator y : Integer)) \less_than (numerator y \mul (denominator x : Integer))).
 
-(* [negate z] below zero, [z] otherwise. *)
+(* [\negate z] below zero, [z] otherwise. *)
 (* Rational.abs *)
 (* [Rational -> Rational] *)
 Definition abs := fun (z : Rational) .
   match less_than z Zero with
-  | true  => negate z
+  | true  => \negate z
   | false => z
   end.
 
@@ -304,31 +314,31 @@ Proof.
   match x with | n d h end.
   simpl numerator, denominator in |- *.
 
-  lemma whole : (n /. Nat.One)%z = n.
+  lemma whole : (n \div Nat.One) = n.
   {
     let proof e := Integer.Law.division.exactness
                   n Nat.One
                   (Nat0.Law.divisibility.bottom (Integer.abs n)).
     let proof i := Integer.Law.multiplication.right.identity
-                  (n /. Nat.One)%z.
+                  (n \div Nat.One).
     symm in i.
     ipso (trans i, e).
   }
 
-  lemma undivided : (d /. (Nat.One))%n0
-          = d.
+  lemma undivided : ((d : Nat0) \div (Nat.One))
+          = (d : Nat0).
   {
     let proof e := Nat0.Law.division.exactness
                   d (Nat.One)
                   (Nat0.Law.divisibility.bottom d).
     let proof i := Nat0.Law.multiplication.right.identity
-                  (d /. (Nat.One))%n0.
+                  ((d : Nat0) \div (Nat.One)).
     symm in i.
     ipso (trans i, e).
   }
 
-  lemma same : (d /. Nat0.gcd.nat (Integer.abs n) d)%n0
-          = (d /. (Nat.One))%n0.
+  lemma same : ((d : Nat0) \div Nat0.gcd.nat (Integer.abs n) d)
+          = ((d : Nat0) \div (Nat.One)).
   {
     leibniz h in |- *.
     quod idem est.
@@ -345,13 +355,13 @@ Proof.
   {
     simpl make        in |- *.
     simpl denominator in |- *.
-    let proof c := Nat0.Law.divide.nat.exact.congruence
+    let proof c := Nat0.Law.quotient.nat.exact.congruence
                   d (Nat0.gcd.nat (Integer.abs n) d)
                   (Nat0.Law.gcd.nat.right.divisibility (Integer.abs n) d)
                   d Nat.One
                   (Nat0.Law.divisibility.bottom d)
                   same.
-    let proof s := Nat0.Law.divide.nat.exact.specification
+    let proof s := Nat0.Law.quotient.nat.exact.specification
                   d Nat.One
                   (Nat0.Law.divisibility.bottom d).
     leibniz undivided in s.
@@ -364,19 +374,19 @@ Qed.
 (* Rational.Law.making.invariance *)
 Theorem invariance
   : \forall (n : Integer) (d : Nat) (k : Nat),
-      make (k * n)%z (k * d)%n = make n d.
+      make ((k : Integer) \mul n) (k \mul d) = make n d.
 Proof.
   intros n d k.
 
   lemma common : Nat0.gcd.nat
-              (Integer.abs (k * n)%z)
-              (k * d)%n
-          = (k * Nat0.gcd.nat (Integer.abs n) d)%n.
+              (Integer.abs ((k : Integer) \mul n))
+              (k \mul d)
+          = (k \mul Nat0.gcd.nat (Integer.abs n) d).
   {
     let proof am := Integer.Law.multiplication.magnitude k n.
     let proof am
-      : Integer.abs (k * n)%z
-        = (k * Integer.abs n)%n0
+      : Integer.abs ((k : Integer) \mul n)
+        = ((k : Nat0) \mul Integer.abs n)
       := &am.
     leibniz am in |- *.
     let proof gd := Nat0.Law.gcd.nat.left.distributivity.multiplication
@@ -387,10 +397,10 @@ Proof.
 
   simpl make in |- *.
 
-  lemma top : (k * n /. Nat0.gcd.nat
-                (Integer.abs (k * n))
-                (k * d)%n)%z
-          = (n /. Nat0.gcd.nat (Integer.abs n) d)%z.
+  lemma top : ((k : Integer) \mul n \div Nat0.gcd.nat
+                (Integer.abs ((k : Integer) \mul n))
+                (k \mul d))%z
+          = (n \div Nat0.gcd.nat (Integer.abs n) d).
   {
     leibniz common in |- *.
     let proof facto := Integer.Law.division.invariance
@@ -398,40 +408,40 @@ Proof.
     ipso facto.
   }
 
-  lemma bottom : Nat0.divide.nat.exact
-                (k * d)%n
+  lemma bottom : Nat0.quotient.nat.exact
+                (k \mul d)
                 (Nat0.gcd.nat
-                  (Integer.abs (k * n)%z)
-                  (k * d)%n)
+                  (Integer.abs ((k : Integer) \mul n))
+                  (k \mul d))
                 (Nat0.Law.gcd.nat.right.divisibility
-                  (Integer.abs (k * n)%z)
-                  (k * d)%n)
-          = Nat0.divide.nat.exact
+                  (Integer.abs ((k : Integer) \mul n))
+                  (k \mul d))
+          = Nat0.quotient.nat.exact
                 d
                 (Nat0.gcd.nat (Integer.abs n) d)
                 (Nat0.Law.gcd.nat.right.divisibility (Integer.abs n) d).
   {
     lemma quotients
-      : ((&k * &d)%n
-        /. Nat0.gcd.nat (Integer.abs (k * &n)%z) (&k * &d)%n)%n0
-        = (d /. Nat0.gcd.nat (Integer.abs &n) &d)%n0.
+      : (((&k \mul &d : Nat) : Nat0)
+        \div Nat0.gcd.nat (Integer.abs ((k : Integer) \mul &n)) (&k \mul &d))%n0
+        = ((d : Nat0) \div Nat0.gcd.nat (Integer.abs &n) &d).
     {
       leibniz common in |- *.
       let proof inv := Nat0.Law.division.invariance
                     d
                     (Nat0.gcd.nat (Integer.abs n) d) k.
       let proof inv
-        : ((k * d)%n
-          /. (k * Nat0.gcd.nat (Integer.abs n) d)%n)%n0
-          = (d /. Nat0.gcd.nat (Integer.abs n) d)%n0
+        : (((k \mul d : Nat) : Nat0)
+          \div (k \mul Nat0.gcd.nat (Integer.abs n) d))%n0
+          = ((d : Nat0) \div Nat0.gcd.nat (Integer.abs n) d)
         := &inv.
       ipso inv.
     }
-    ipso (Nat0.Law.divide.nat.exact.congruence _ _ _ _ _ _ &quotients).
+    ipso (Nat0.Law.quotient.nat.exact.congruence _ _ _ _ _ _ &quotients).
   }
 
   let proof facto := extensionality
-    (make (k * &n)%z (&k * &d)%n)
+    (make ((k : Integer) \mul &n) (&k \mul &d))
     (make &n &d)
     &top &bottom.
   ipso facto.
@@ -440,20 +450,20 @@ Qed.
 (* Rational.Law.making.proportionality *)
 Theorem proportionality
   : \forall (a : Integer) (b : Nat),
-      (numerator (make a b) * b)%z
-      = (a * denominator (make a b))%z.
+      (numerator (make a b) \mul (b : Integer))
+      = (a \mul (denominator (make a b) : Integer)).
 Proof.
   intros a b.
   simpl make in |- *.
   simpl numerator, denominator in |- *.
 
-  lemma bottom : (Nat0.divide.nat.exact
+  lemma bottom : (Nat0.quotient.nat.exact
                 b (Nat0.gcd.nat (Integer.abs a) b)
                 (Nat0.Law.gcd.nat.right.divisibility (Integer.abs a) b)
-              * Nat0.gcd.nat (Integer.abs a) b)%n
+              \mul Nat0.gcd.nat (Integer.abs a) b)
           = b.
   {
-    let proof s := Nat0.Law.divide.nat.exact.specification
+    let proof s := Nat0.Law.quotient.nat.exact.specification
                   b (Nat0.gcd.nat (Integer.abs a) b)
                   (Nat0.Law.gcd.nat.right.divisibility
                     (Integer.abs a) b).
@@ -468,10 +478,10 @@ Proof.
   }
 
   lemma lifted : Integer.Positive b
-          = (Nat0.divide.nat.exact
+          = ((Nat0.quotient.nat.exact
                     b (Nat0.gcd.nat (Integer.abs a) b)
                     (Nat0.Law.gcd.nat.right.divisibility
-                      (Integer.abs a) b) * Nat0.gcd.nat (Integer.abs a) b)%z.
+                      (Integer.abs a) b) : Integer) \mul (Nat0.gcd.nat (Integer.abs a) b : Integer)).
   {
     congru Integer.Positive, bottom |- c.
     symm in c.
@@ -479,8 +489,8 @@ Proof.
     quod idem est.
   }
 
-  lemma whole : ((a /. Nat0.gcd.nat (Integer.abs a) b)
-                * Nat0.gcd.nat (Integer.abs a) b)%z
+  lemma whole : ((a \div Nat0.gcd.nat (Integer.abs a) b)
+                \mul (Nat0.gcd.nat (Integer.abs a) b : Integer))
           = a.
   {
     let proof facto := Integer.Law.division.exactness
@@ -491,16 +501,16 @@ Proof.
 
   leibniz lifted in |- *.
   leibniz (Integer.Law.multiplication.commutativity
-            (Nat0.divide.nat.exact
+            (Nat0.quotient.nat.exact
                 b (Nat0.gcd.nat (Integer.abs a) b)
                 (Nat0.Law.gcd.nat.right.divisibility (Integer.abs a) b))
             (Nat0.gcd.nat (Integer.abs a) b))
     in |- *.
   let proof assoc := symm
                 (Integer.Law.multiplication.associativity
-                  (a /. Nat0.gcd.nat (Integer.abs a) b)%z
+                  (a \div Nat0.gcd.nat (Integer.abs a) b)
                   (Nat0.gcd.nat (Integer.abs a) b)
-                  (Nat0.divide.nat.exact
+                  (Nat0.quotient.nat.exact
                       b (Nat0.gcd.nat (Integer.abs a) b)
                       (Nat0.Law.gcd.nat.right.divisibility
                         (Integer.abs a) b))).
@@ -513,14 +523,14 @@ Qed.
 Theorem characterisation
   : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       make a b = make c d
-      \Biconditional (a * d)%z
-        = (c * b)%z.
+      \Biconditional (a \mul (d : Integer))
+        = (c \mul (b : Integer)).
 Proof.
   intros a b c d.
 
   lemma swap : \forall (x : Integer) (y : Integer) (z : Integer),
-              (x * y * z)%z
-              = (x * z * y)%z.
+              (x \mul y \mul z)
+              = (x \mul z \mul y).
   {
     intros x y z.
     leibniz (Integer.Law.multiplication.associativity x y z) in |- *.
@@ -560,15 +570,15 @@ Proof.
     leibniz hp in P1.
     leibniz hq in P1.
 
-    lemma Q1 : (r * b * d)%z
-                = (a * s * d)%z.
+    lemma Q1 : (r \mul (b : Integer) \mul (d : Integer))
+                = (a \mul (s : Integer) \mul (d : Integer)).
     {
       leibniz P1 in |- *.
       quod idem est.
     }
 
-    lemma Q2 : (r * d * b)%z
-                = (c * s * b)%z.
+    lemma Q2 : (r \mul (d : Integer) \mul (b : Integer))
+                = (c \mul (s : Integer) \mul (b : Integer)).
     {
       leibniz P2 in |- *.
       quod idem est.
@@ -580,26 +590,26 @@ Proof.
     leibniz (swap a s d) in Q.
     leibniz (swap c s b) in Q.
     leibniz (Integer.Law.multiplication.commutativity
-              (a * d)%z
+              (a \mul (d : Integer))
               s) in Q.
     leibniz (Integer.Law.multiplication.commutativity
-              (c * b)%z
+              (c \mul (b : Integer))
               s) in Q.
     let proof facto := Integer.Law.multiplication.cancellation
-      s (a * d)%z
-      (c * b)%z nzs Q.
+      s (a \mul (d : Integer))
+      (c \mul (b : Integer)) nzs Q.
     ipso facto.
 
   - intro e.
 
-    lemma nzbd : \neg ((b * d)%z
+    lemma nzbd : \neg (((b : Integer) \mul (d : Integer))
             = Integer.Zero).
     {
       quod est absurdum.
     }
 
-    lemma widened : (p * s * (b * d))%z
-            = (r * q * (b * d))%z.
+    lemma widened : (p \mul (s : Integer) \mul ((b : Integer) \mul (d : Integer)))
+            = (r \mul (q : Integer) \mul ((b : Integer) \mul (d : Integer))).
     {
       leibniz (Integer.Law.multiplication.interchange
                 p s b d) in |- *.
@@ -621,23 +631,23 @@ Proof.
     }
 
     leibniz (Integer.Law.multiplication.commutativity
-              (p * s)%z
-              (b * d)%z) in widened.
+              (p \mul (s : Integer))
+              ((b : Integer) \mul (d : Integer))) in widened.
     leibniz (Integer.Law.multiplication.commutativity
-              (r * q)%z
-              (b * d)%z) in widened.
+              (r \mul (q : Integer))
+              ((b : Integer) \mul (d : Integer))) in widened.
     let proof cross := Integer.Law.multiplication.cancellation
-                  (b * d)%z
-                  (p * s)%z
-                  (r * q)%z
+                  ((b : Integer) \mul (d : Integer))
+                  (p \mul (s : Integer))
+                  (r \mul (q : Integer))
                   nzbd widened.
 
     congru Integer.abs, cross |- m.
     leibniz (Integer.Law.multiplication.magnitude p s) in m.
     leibniz (Integer.Law.multiplication.magnitude r q) in m.
     let proof m
-      : (Integer.abs p * s)%n0
-        = (Integer.abs r * q)%n0
+      : (Integer.abs p \mul (s : Nat0))
+        = (Integer.abs r \mul (q : Nat0))
       := &m.
 
     lemma coprime1 : Nat0.gcd q (Integer.abs p)
@@ -717,8 +727,8 @@ Proof.
     ipso r.
   }
 
-  lemma cross : (Integer.Zero * Nat.One)%z
-          = (Integer.Zero * b)%z.
+  lemma cross : (Integer.Zero \mul (Nat.One : Integer))
+          = (Integer.Zero \mul (b : Integer)).
   {
     leibniz (Integer.Law.multiplication.left.annihilation Nat.One) in |- *.
     leibniz (Integer.Law.multiplication.left.annihilation b)     in |- *.
@@ -735,12 +745,11 @@ Module addition. (* Rational.Law.making.addition *)
 (* Rational.Law.making.addition.homomorphism *)
 Theorem homomorphism
   : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
-      (make a b) + (make c d)
-      = make (a * d + c * b)%z
-            (b * d)%n.
+      (make a b) \add (make c d)
+      = make (a \mul (d : Integer) \add c \mul (b : Integer))
+            (b \mul d).
 Proof.
   intros a b c d.
-  simpl add in |- *.
 
   let proof P1 := making.proportionality a b.
   let proof P2 := making.proportionality c d.
@@ -748,15 +757,14 @@ Proof.
   match (make a b) with | p q I1 end |- E1.
   match (make c d) with | r s I2 end |- E2.
   simpl numerator, denominator in P1, P2.
-  simpl numerator, denominator in |- *.
 
   let b' : Integer := b in *.
   let d' : Integer := d in *.
   let q' : Integer := q in *.
   let s' : Integer := s in *.
 
-  lemma first : (p * s' * (b' * d'))%z
-          = (a * d' * (q' * s'))%z.
+  lemma first : (p \mul s' \mul (b' \mul d'))
+          = (a \mul d' \mul (q' \mul s')).
   {
     leibniz (Integer.Law.multiplication.interchange p s' b' d') in |- *.
     leibniz P1 in |- *.
@@ -765,8 +773,8 @@ Proof.
     quod idem est.
   }
 
-  lemma second : (r * q' * (b' * d'))%z
-          = (c * b' * (q' * s'))%z.
+  lemma second : (r \mul q' \mul (b' \mul d'))
+          = (c \mul b' \mul (q' \mul s')).
   {
     leibniz (Integer.Law.multiplication.commutativity b' d') in |- *.
     leibniz (Integer.Law.multiplication.interchange r q' d' b') in |- *.
@@ -777,17 +785,17 @@ Proof.
     quod idem est.
   }
 
-  lemma cross : ((p * s' + r * q') * (b * d)%n)%z
-          = ((a * d' + c * b') * (q * s)%n)%z.
+  lemma cross : ((p \mul s' \add r \mul q') \mul ((b \mul d : Nat) : Integer))
+          = ((a \mul d' \add c \mul b') \mul ((q \mul s : Nat) : Integer)).
   {
     lemma facto
-      : ((&p * &s' + &r * &q') * (&b' * &d'))%z
-        = ((&a * &d' + &c * &b') * (&q' * &s'))%z.
+      : ((&p \mul &s' \add &r \mul &q') \mul (&b' \mul &d'))
+        = ((&a \mul &d' \add &c \mul &b') \mul (&q' \mul &s')).
     {
       leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-                (b' * d')%z (p * s')%z (r * q')%z) in |- *.
+                (b' \mul d') (p \mul s') (r \mul q')) in |- *.
       leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-                (q' * s')%z (a * d')%z (c * b')%z) in |- *.
+                (q' \mul s') (a \mul d') (c \mul b')) in |- *.
       leibniz first  in |- *.
       leibniz second in |- *.
       quod idem est.
@@ -796,10 +804,10 @@ Proof.
   }
 
   let proof criterion := making.characterisation
-                (p * s' + r * q')%z
-                (q * s)%n
-                (a * d' + c * b')%z
-                (b * d)%n.
+                (p \mul s' \add r \mul q')
+                (q \mul s)
+                (a \mul d' \add c \mul b')
+                (b \mul d).
   modus aequans criterion, cross |- joined.
   ipso joined.
 Qed.
@@ -811,10 +819,9 @@ Module multiplication. (* Rational.Law.making.multiplication *)
 (* Rational.Law.making.multiplication.homomorphism *)
 Theorem homomorphism
   : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
-    (make a b) * (make c d) = make (a * c)%z (b * d)%n.
+    (make a b) \mul (make c d) = make (a \mul c) (b \mul d).
 Proof.
   intros a b c d.
-  simpl mul in |- *.
 
   let proof P1 := making.proportionality a b.
   let proof P2 := making.proportionality c d.
@@ -822,14 +829,13 @@ Proof.
   match (make a b) with | p q I1 end |- E1.
   match (make c d) with | r s I2 end |- E2.
   simpl numerator, denominator in P1, P2.
-  simpl numerator, denominator in |- *.
 
-  lemma cross : (p * r * (b * d)%n)%z
-          = (a * c * (q * s)%n)%z.
+  lemma cross : (p \mul r \mul ((b \mul d : Nat) : Integer))
+          = (a \mul c \mul ((q \mul s : Nat) : Integer)).
   {
     lemma facto
-      : (&p * &r * (b * d))%z
-        = (&a * &c * (q * s))%z.
+      : (&p \mul &r \mul ((b : Integer) \mul (d : Integer)))
+        = (&a \mul &c \mul ((q : Integer) \mul (s : Integer))).
     {
       leibniz (Integer.Law.multiplication.interchange
                 p r b d) in |- *.
@@ -843,8 +849,8 @@ Proof.
   }
 
   let proof criterion := making.characterisation
-                (p * r)%z (q * s)%n
-                (a * c)%z (b * d)%n.
+                (p \mul r) (q \mul s)
+                (a \mul c) (b \mul d).
   modus aequans criterion, cross |- joined.
   ipso joined.
 Qed.
@@ -856,19 +862,17 @@ Module negation. (* Rational.Law.making.negation *)
 (* Rational.Law.making.negation.homomorphism *)
 Theorem homomorphism
   : \forall (a : Integer) (b : Nat),
-      negate (make a b) = make (Integer.negate a) b.
+      \negate (make a b) = make (\negate a) b.
 Proof.
   intros a b.
-  simpl negate in |- *.
 
   let proof P1 := making.proportionality a b.
 
   match (make a b) with | p q I1 end |- E1.
   simpl numerator, denominator in P1.
-  simpl numerator, denominator in |- *.
 
-  lemma cross : (Integer.negate p * b)%z
-          = (Integer.negate a * q)%z.
+  lemma cross : ((\negate p) \mul (b : Integer))
+          = ((\negate a) \mul (q : Integer)).
   {
     leibniz (Integer.Law.multiplication.left.negation p b) in |- *.
     leibniz (Integer.Law.multiplication.left.negation a q) in |- *.
@@ -877,7 +881,7 @@ Proof.
   }
 
   let proof criterion := making.characterisation
-                (Integer.negate p) q (Integer.negate a) b.
+                (\negate p) q (\negate a) b.
   modus aequans criterion, cross |- joined.
   ipso joined.
 Qed.
@@ -892,7 +896,7 @@ Module strict. (* Rational.Law.making.order.strict *)
 Theorem characterisation
   : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       LessThan (make a b) (make c d)
-      \Biconditional Integer.LessThan (a * d)%z (c * b)%z.
+      \Biconditional Integer.LessThan (a \mul (d : Integer)) (c \mul (b : Integer)).
 Proof.
   intros a b c d.
   let proof P1 := making.proportionality a b.
@@ -905,8 +909,8 @@ Proof.
 
   lemma scaling : \forall (m : Integer) (n : Integer) (k : Nat),
               (m < n)%z
-              \Biconditional (m * k
-                  < n * k)%z.
+              \Biconditional (m \mul (k : Integer)
+                  < n \mul (k : Integer))%z.
   {
     intros m n k.
     divide et impera.
@@ -922,7 +926,7 @@ Proof.
       + ipso &below.
       + match &rest with | equal | above end.
         * leibniz &equal in &h.
-          ex (Integer.Law.order.strict.irreflexivity (&n * k)%z &h)
+          ex (Integer.Law.order.strict.irreflexivity (&n \mul (k : Integer)) &h)
             quodlibet.
         * let proof back
             := Integer.Law.multiplication.left.order.strict.monotonicity
@@ -930,13 +934,13 @@ Proof.
           leibniz (Integer.Law.multiplication.commutativity k &n),
                   (Integer.Law.multiplication.commutativity k &m) in &back.
           let proof loop := Integer.Law.order.strict.transitivity &h &back.
-          ex (Integer.Law.order.strict.irreflexivity (&m * k)%z &loop)
+          ex (Integer.Law.order.strict.irreflexivity (&m \mul (k : Integer)) &loop)
             quodlibet.
   }
 
   lemma left_side
-    : (&p * s * (&b * &d)%n)%z
-      = (&a * d * (&q * &s)%n)%z.
+    : (&p \mul (s : Integer) \mul ((&b \mul &d : Nat) : Integer))
+      = (&a \mul (d : Integer) \mul ((&q \mul &s : Nat) : Integer)).
   {
     leibniz <- (Integer.Law.multiplication.positive.homomorphism &b &d),
             <- (Integer.Law.multiplication.positive.homomorphism &q &s) in |- *.
@@ -951,8 +955,8 @@ Proof.
   }
 
   lemma right_side
-    : (&r * q * (&b * &d)%n)%z
-      = (&c * b * (&q * &s)%n)%z.
+    : (&r \mul (q : Integer) \mul ((&b \mul &d : Nat) : Integer))
+      = (&c \mul (b : Integer) \mul ((&q \mul &s : Nat) : Integer)).
   {
     leibniz <- (Integer.Law.multiplication.positive.homomorphism &b &d),
             <- (Integer.Law.multiplication.positive.homomorphism &q &s) in |- *.
@@ -973,24 +977,24 @@ Proof.
   divide et impera.
   - intro h.
     modus aequans
-      (&scaling (&p * s)%z (&r * q)%z
-                (&b * &d)%n),
+      (&scaling (&p \mul (s : Integer)) (&r \mul (q : Integer))
+                (&b \mul &d)),
       &h |- scaled.
     leibniz &left_side, &right_side in &scaled.
     modus aequans
-      (&scaling (&a * d)%z (&c * b)%z
-                (&q * &s)%n),
+      (&scaling (&a \mul (d : Integer)) (&c \mul (b : Integer))
+                (&q \mul &s)),
       &scaled |- facto.
     ipso facto.
   - intro h.
     modus aequans
-      (&scaling (&a * d)%z (&c * b)%z
-                (&q * &s)%n),
+      (&scaling (&a \mul (d : Integer)) (&c \mul (b : Integer))
+                (&q \mul &s)),
       &h |- scaled.
     leibniz <- &left_side, <- &right_side in &scaled.
     modus aequans
-      (&scaling (&p * s)%z (&r * q)%z
-                (&b * &d)%n),
+      (&scaling (&p \mul (s : Integer)) (&r \mul (q : Integer))
+                (&b \mul &d)),
       &scaled |- facto.
     ipso facto.
 Qed.
@@ -1005,8 +1009,8 @@ End making. (* Rational.Law.making *)
 Theorem characterisation
   : \forall (x : Rational) (y : Rational),
       x = y
-      \Biconditional (numerator x * denominator y)%z
-        = (numerator y * denominator x)%z.
+      \Biconditional (numerator x \mul (denominator y : Integer))
+        = (numerator y \mul (denominator x : Integer)).
 Proof.
   intros x y.
   let proof c := making.characterisation
@@ -1022,47 +1026,47 @@ Module addition. (* Rational.Law.addition *)
 (* Rational.Law.addition.associativity *)
 Theorem associativity
   : \forall (x : Rational) (y : Rational) (z : Rational),
-      (x + y) + z = x + (y + z).
+      (x \add y) \add z = x \add (y \add z).
 Proof.
   intros x y z.
 
   lemma general : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat) (e : Integer) (f : Nat),
-              ((make a b) + (make c d)) + (make e f)
-            = (make a b) + ((make c d) + (make e f)).
+              ((make a b) \add (make c d)) \add (make e f)
+            = (make a b) \add ((make c d) \add (make e f)).
   {
     intros a b c d e f.
     leibniz (making.addition.homomorphism a b c d) in |- *.
     leibniz (making.addition.homomorphism c d e f) in |- *.
     leibniz (making.addition.homomorphism
-              (a * d + c * b)%z
-              (b * d)%n
+              (a \mul (d : Integer) \add c \mul (b : Integer))
+              (b \mul d)
               e f) in |- *.
     leibniz (making.addition.homomorphism
               a b
-              (c * f + e * d)%z
-              (d * f)%n) in |- *.
+              (c \mul (f : Integer) \add e \mul (d : Integer))
+              (d \mul f)) in |- *.
 
     let b' : Integer := b in *.
     let d' : Integer := d in *.
     let f' : Integer := f in *.
 
     lemma facto
-      : make ((&a * &d' + &c * &b') * &f' + &e * (&b' * &d'))%z
-            (&b * &d * &f)%n
-        = make (&a * (&d' * &f') + (&c * &f' + &e * &d') * &b')%z
-              (&b * (&d * &f))%n.
+      : make ((&a \mul &d' \add &c \mul &b') \mul &f' \add &e \mul (&b' \mul &d'))
+            (&b \mul &d \mul &f)
+        = make (&a \mul (&d' \mul &f') \add (&c \mul &f' \add &e \mul &d') \mul &b')
+              (&b \mul (&d \mul &f)).
     {
-      lemma tops : ((a * d' + c * b') * (f') + (e) * (b' * d'))%z
-              = ((a) * (d' * f') + (c * f' + e * d') * (b'))%z.
+      lemma tops : ((a \mul d' \add c \mul b') \mul (f') \add (e) \mul (b' \mul d'))
+              = ((a) \mul (d' \mul f') \add (c \mul f' \add e \mul d') \mul (b')).
       {
         leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-                  f' (a * d')%z (c * b')%z) in |- *.
+                  f' (a \mul d') (c \mul b')) in |- *.
         leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-                  b' (c * f')%z (e * d')%z) in |- *.
+                  b' (c \mul f') (e \mul d')) in |- *.
         leibniz (Integer.Law.addition.associativity
-                  (a * d' * f')%z
-                  (c * b' * f')%z
-                  (e * (b' * d'))%z) in |- *.
+                  (a \mul d' \mul f')
+                  (c \mul b' \mul f')
+                  (e \mul (b' \mul d'))) in |- *.
         leibniz (Integer.Law.multiplication.associativity a d' f') in |- *.
         leibniz (Integer.Law.multiplication.associativity c b' f') in |- *.
         leibniz (Integer.Law.multiplication.associativity c f' b') in |- *.
@@ -1091,13 +1095,15 @@ Qed.
 
 (* Rational.Law.addition.commutativity *)
 Theorem commutativity
-  : \forall (x : Rational) (y : Rational), x + y = y + x.
+  : \forall (x : Rational) (y : Rational), x \add y = y \add x.
 Proof.
   intros x y.
+  simpl (_ \add _) in |- *.
+  simpl in |- *.
   simpl add in |- *.
   leibniz (Integer.Law.addition.commutativity
-            (numerator x * denominator y)%z
-            (numerator y * denominator x)%z) in |- *.
+            (numerator x \mul (denominator y : Integer))
+            (numerator y \mul (denominator x : Integer))) in |- *.
   leibniz (Nat.Law.multiplication.commutativity (denominator x) (denominator y)) in |- *.
   quod idem est.
 Qed.
@@ -1105,19 +1111,18 @@ Qed.
 Module left. (* Rational.Law.addition.left *)
 
 (* Rational.Law.addition.left.identity *)
-Theorem identity : \forall (x : Rational), Zero + x = x.
+Theorem identity : \forall (x : Rational), Zero \add x = x.
 Proof.
   intro x.
-  simpl add in |- *.
   lemma facto
-    : make (Integer.Zero * denominator &x + numerator &x * Nat.One)%z
+    : make (Integer.Zero \mul (denominator &x : Integer) \add numerator &x \mul (Nat.One : Integer))
           (denominator &x)
       = &x.
   {
     leibniz (Integer.Law.multiplication.left.annihilation
               (denominator x)) in |- *.
     leibniz (Integer.Law.addition.left.identity
-              (numerator x * Nat.One)%z) in |- *.
+              (numerator x \mul (Nat.One : Integer))) in |- *.
     leibniz (Integer.Law.multiplication.right.identity (numerator x)) in |- *.
     ipso (making.retraction x).
   }
@@ -1125,18 +1130,18 @@ Proof.
 Qed.
 
 (* Rational.Law.addition.left.inverse *)
-Theorem inverse : \forall (x : Rational), (negate x) + x = Zero.
+Theorem inverse : \forall (x : Rational), (\negate x) \add x = Zero.
 Proof.
   intro x.
 
-  lemma general : \forall (a : Integer) (b : Nat), (negate (make a b)) + (make a b) = Zero.
+  lemma general : \forall (a : Integer) (b : Nat), (\negate (make a b)) \add (make a b) = Zero.
   {
     intros a b.
     leibniz (making.negation.homomorphism a b) in |- *.
-    leibniz (making.addition.homomorphism (Integer.negate a) b a b) in |- *.
+    leibniz (making.addition.homomorphism (\negate a) b a b) in |- *.
     leibniz (Integer.Law.multiplication.left.negation (a) b) in |- *.
-    leibniz (Integer.Law.addition.left.inverse (a * b)%z) in |- *.
-    ipso (making.annihilation (b * b)%n).
+    leibniz (Integer.Law.addition.left.inverse (a \mul (b : Integer))) in |- *.
+    ipso (making.annihilation (b \mul b)).
   }
 
   let proof g := general (numerator x) (denominator x).
@@ -1147,19 +1152,19 @@ Qed.
 (* Rational.Law.addition.left.cancellation *)
 Theorem cancellation
   : \forall (k : Rational) (m : Rational) (n : Rational),
-      k + m = k + n -> m = n.
+      k \add m = k \add n -> m = n.
 Proof.
   intros k m n e.
 
-  let proof am := addition.associativity (negate k) k m.
+  let proof am := addition.associativity (\negate k) k m.
   leibniz (addition.left.inverse k)  in am.
   leibniz (addition.left.identity m) in am.
 
-  let proof an := addition.associativity (negate k) k n.
+  let proof an := addition.associativity (\negate k) k n.
   leibniz (addition.left.inverse k)  in an.
   leibniz (addition.left.identity n) in an.
 
-  congru (fun (t : Rational) . add (negate k) t), e |- h.
+  congru (fun (t : Rational) . add (\negate k) t), e |- h.
   simpl in h.
 
   symm in an.
@@ -1171,13 +1176,12 @@ End left. (* Rational.Law.addition.left *)
 Module right. (* Rational.Law.addition.right *)
 
 (* Rational.Law.addition.right.identity *)
-Theorem identity : \forall (x : Rational), x + Zero = x.
+Theorem identity : \forall (x : Rational), x \add Zero = x.
 Proof.
   intro x.
-  simpl add in |- *.
   lemma facto
-    : make (numerator &x * Nat.One + Integer.Zero * denominator &x)%z
-          (denominator &x * Nat.One)%n
+    : make (numerator &x \mul (Nat.One : Integer) \add Integer.Zero \mul (denominator &x : Integer))
+          (denominator &x \mul Nat.One)
       = &x.
   {
     leibniz (Integer.Law.multiplication.right.identity (numerator x)) in |- *.
@@ -1190,21 +1194,21 @@ Proof.
 Qed.
 
 (* Rational.Law.addition.right.inverse *)
-Theorem inverse : \forall (x : Rational), x + (negate x) = Zero.
+Theorem inverse : \forall (x : Rational), x \add (\negate x) = Zero.
 Proof.
   intro x.
 
   lemma general : \forall (a : Integer) (b : Nat),
-              add (make a b) (negate (make a b)) = Zero.
+              (make a b) \add (\negate (make a b)) = Zero.
   {
     intros a b.
     leibniz (making.negation.homomorphism a b) in |- *.
-    leibniz (making.addition.homomorphism a b (Integer.negate a) b) in |- *.
+    leibniz (making.addition.homomorphism a b (\negate a) b) in |- *.
     leibniz (Integer.Law.multiplication.left.negation
               a b) in |- *.
     leibniz (Integer.Law.addition.right.inverse
-              (a * b)%z) in |- *.
-    ipso (making.annihilation (b * b)%n).
+              (a \mul (b : Integer))) in |- *.
+    ipso (making.annihilation (b \mul b)).
   }
 
   let proof g := general (numerator x) (denominator x).
@@ -1215,19 +1219,19 @@ Qed.
 (* Rational.Law.addition.right.cancellation *)
 Theorem cancellation
   : \forall (k : Rational) (m : Rational) (n : Rational),
-      add m k = add n k -> m = n.
+      m \add k = n \add k -> m = n.
 Proof.
   intros k m n e.
 
-  let proof am := addition.associativity m k (negate k).
+  let proof am := addition.associativity m k (\negate k).
   leibniz (addition.right.inverse k)  in am.
   leibniz (addition.right.identity m) in am.
 
-  let proof an := addition.associativity n k (negate k).
+  let proof an := addition.associativity n k (\negate k).
   leibniz (addition.right.inverse k)  in an.
   leibniz (addition.right.identity n) in an.
 
-  congru (fun (t : Rational) . add t (negate k)), e |- h.
+  congru (fun (t : Rational) . t \add (\negate k)), e |- h.
   simpl in h.
 
   symm in am.
@@ -1238,7 +1242,7 @@ End right. (* Rational.Law.addition.right *)
 
 (* Rational.Law.addition.identity *)
 Theorem identity
-  : \forall (x : Rational), (Zero + x = x) \Conjunction (x + Zero = x).
+  : \forall (x : Rational), (Zero \add x = x) \Conjunction (x \add Zero = x).
 Proof.
   intro x.
   divide et impera.
@@ -1249,7 +1253,7 @@ Qed.
 (* Rational.Law.addition.inverse *)
 Theorem inverse
   : \forall (x : Rational),
-      ((negate x) + x = Zero) \Conjunction (x + (negate x) = Zero).
+      ((\negate x) \add x = Zero) \Conjunction (x \add (\negate x) = Zero).
 Proof.
   intro x.
   divide et impera.
@@ -1260,7 +1264,7 @@ Qed.
 (* Rational.Law.addition.cancellativity *)
 Theorem cancellativity
   : \forall (m : Rational) (n : Rational) (k : Rational),
-      (m + n = m + k -> n = k) \Conjunction (m + n = k + n -> m = k).
+      (m \add n = m \add k -> n = k) \Conjunction (m \add n = k \add n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -1272,14 +1276,14 @@ Module inversion. (* Rational.Law.addition.inversion *)
 
 (* Rational.Law.addition.inversion.subtraction *)
 Theorem subtraction
-  : \forall (x : Rational) (y : Rational), (x - y) + y = x.
+  : \forall (x : Rational) (y : Rational), (x \sub y) \add y = x.
 Proof.
   intros x y.
   let proof s
-    : &x - &y = &x + (negate &y)
+    : &x \sub &y = &x \add (\negate &y)
     := refl _.
   leibniz &s in |- *.
-  leibniz (addition.associativity &x (negate &y) &y) in |- *.
+  leibniz (addition.associativity &x (\negate &y) &y) in |- *.
   leibniz (addition.left.inverse &y) in |- *.
   ipso (addition.right.identity &x).
 Qed.
@@ -1293,7 +1297,7 @@ Module strict. (* Rational.Law.addition.order.strict *)
 (* Rational.Law.addition.order.strict.monotonicity *)
 Theorem monotonicity
   : \forall (z : Rational) (x : Rational) (y : Rational),
-      x < y -> z + x < z + y.
+      x < y -> z \add x < z \add y.
 Proof.
   intros z x y h.
   match &z with | e f hz end.
@@ -1309,13 +1313,13 @@ Proof.
           (making.addition.homomorphism &e &f &c &d) in |- *.
 
   lemma lower
-    : ((&e * b + &a * f) * (&f * &d)%n)%z
-      = (&e * b * (&f * &d)%n + (&f * &f)%n * (&a * d))%z.
+    : ((&e \mul (b : Integer) \add &a \mul (f : Integer)) \mul ((&f \mul &d : Nat) : Integer))
+      = (&e \mul (b : Integer) \mul ((&f \mul &d : Nat) : Integer) \add ((&f \mul &f : Nat) : Integer) \mul (&a \mul (d : Integer))).
   {
     leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-              (&f * &d)%n
-              (&e * b)%z
-              (&a * f)%z) in |- *.
+              ((&f \mul &d : Nat) : Integer)
+              (&e \mul (b : Integer))
+              (&a \mul (f : Integer))) in |- *.
     leibniz <- (Integer.Law.multiplication.positive.homomorphism &f &d),
             <- (Integer.Law.multiplication.positive.homomorphism &f &f) in |- *.
     leibniz (Integer.Law.multiplication.commutativity &a f) in |- *.
@@ -1325,13 +1329,13 @@ Proof.
   }
 
   lemma upper
-    : ((&e * d + &c * f) * (&f * &b)%n)%z
-      = (&e * b * (&f * &d)%n + (&f * &f)%n * (&c * b))%z.
+    : ((&e \mul (d : Integer) \add &c \mul (f : Integer)) \mul ((&f \mul &b : Nat) : Integer))
+      = (&e \mul (b : Integer) \mul ((&f \mul &d : Nat) : Integer) \add ((&f \mul &f : Nat) : Integer) \mul (&c \mul (b : Integer))).
   {
     leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-              (&f * &b)%n
-              (&e * d)%z
-              (&c * f)%z) in |- *.
+              ((&f \mul &b : Nat) : Integer)
+              (&e \mul (d : Integer))
+              (&c \mul (f : Integer))) in |- *.
     leibniz <- (Integer.Law.multiplication.positive.homomorphism &f &b),
             <- (Integer.Law.multiplication.positive.homomorphism &f &d),
             <- (Integer.Law.multiplication.positive.homomorphism &f &f) in |- *.
@@ -1348,17 +1352,17 @@ Proof.
   }
 
   lemma cross
-    : ((&e * b + &a * f) * (&f * &d)%n
-      < (&e * d + &c * f) * (&f * &b)%n)%z.
+    : ((&e \mul (b : Integer) \add &a \mul (f : Integer)) \mul ((&f \mul &d : Nat) : Integer)
+      < (&e \mul (d : Integer) \add &c \mul (f : Integer)) \mul ((&f \mul &b : Nat) : Integer))%z.
   {
     let proof scaled := Integer.Law.multiplication.left.order.strict.monotonicity
-                          (&f * &f)%n
-                          (&a * d)%z
-                          (&c * b)%z
-                          (Integer.Law.order.sign.positivity (&f * &f)%n)
+                          ((&f \mul &f : Nat) : Integer)
+                          (&a \mul (d : Integer))
+                          (&c \mul (b : Integer))
+                          (Integer.Law.order.sign.positivity (&f \mul &f))
                           &h.
     let proof shifted := Integer.Law.addition.order.strict.monotonicity
-                          (&e * b * (&f * &d)%n)%z
+                          (&e \mul (b : Integer) \mul ((&f \mul &d : Nat) : Integer))
                           _ _ &scaled.
     leibniz <- &lower, <- &upper in &shifted.
     ipso &shifted.
@@ -1378,7 +1382,7 @@ Module subtraction. (* Rational.Law.subtraction *)
 
 (* Rational.Law.subtraction.specification *)
 Theorem specification
-  : \forall (x : Rational) (y : Rational), x - y = x + (negate y).
+  : \forall (x : Rational) (y : Rational), x \sub y = x \add (\negate y).
 Proof.
   intros x y.
   quod idem est.
@@ -1388,11 +1392,11 @@ Module inversion. (* Rational.Law.subtraction.inversion *)
 
 (* Rational.Law.subtraction.inversion.addition *)
 Theorem addition
-  : \forall (x : Rational) (y : Rational), (x + y) - y = x.
+  : \forall (x : Rational) (y : Rational), (x \add y) \sub y = x.
 Proof.
   intros x y.
-  leibniz (subtraction.specification (&x + &y) &y) in |- *.
-  leibniz (addition.associativity &x &y (negate &y)) in |- *.
+  leibniz (subtraction.specification (&x \add &y) &y) in |- *.
+  leibniz (addition.associativity &x &y (\negate &y)) in |- *.
   leibniz (addition.right.inverse &y) in |- *.
   ipso (addition.right.identity &x).
 Qed.
@@ -1401,40 +1405,40 @@ End inversion. (* Rational.Law.subtraction.inversion *)
 
 Module right. (* Rational.Law.subtraction.right *)
 
-(* [x - Zero] is [x + negate Zero], and [negate Zero] reduces to a value
+(* [x \sub Zero] is [x \add (\negate Zero)], and [\negate Zero] reduces to a value
  * whose proof differs from [Zero]'s; reading it through
- * [addition.inversion] instead needs no fact about [negate Zero].
+ * [addition.inversion] instead needs no fact about [\negate Zero].
  *)
 (* Rational.Law.subtraction.right.identity *)
-Theorem identity : \forall (x : Rational), x - Zero = x.
+Theorem identity : \forall (x : Rational), x \sub Zero = x.
 Proof.
   intros x.
-  leibniz <- (addition.right.identity (&x - Zero)) in |- *.
+  leibniz <- (addition.right.identity (&x \sub Zero)) in |- *.
   ipso (addition.inversion.subtraction &x Zero).
 Qed.
 
 End right. (* Rational.Law.subtraction.right *)
 
-(* [b - a] and [a - b] sum to [Zero], so [a - b] is the inverse of [b - a]. *)
+(* [b \sub a] and [a \sub b] sum to [Zero], so [a \sub b] is the inverse of [b \sub a]. *)
 (* Rational.Law.subtraction.anticommutativity *)
-Theorem anticommutativity : \forall (a : Rational) (b : Rational), negate (b - a) = a - b.
+Theorem anticommutativity : \forall (a : Rational) (b : Rational), \negate (b \sub a) = a \sub b.
 Proof.
   intros a b.
-  lemma sum : (&b - &a) + (&a - &b) = Zero.
+  lemma sum : (&b \sub &a) \add (&a \sub &b) = Zero.
   {
-    euclid (&b - &a) + (&a - &b)
-      = (&b + negate &a) + (&a - &b)          per subtraction.specification &b &a
-      = (&b + negate &a) + (&a + negate &b)   per subtraction.specification &a &b
-      = &b + (negate &a + (&a + negate &b))
-          per addition.associativity &b (negate &a) (&a + negate &b)
-      = &b + ((negate &a + &a) + negate &b)   per addition.associativity (negate &a) &a (negate &b)
-      = &b + (Zero + negate &b)               per addition.left.inverse &a
-      = &b + negate &b                        per addition.left.identity (negate &b)
+    euclid (&b \sub &a) \add (&a \sub &b)
+      = (&b \add (\negate &a)) \add (&a \sub &b)          per subtraction.specification &b &a
+      = (&b \add (\negate &a)) \add (&a \add (\negate &b))   per subtraction.specification &a &b
+      = &b \add ((\negate &a) \add (&a \add (\negate &b)))
+          per addition.associativity &b (\negate &a) (&a \add (\negate &b))
+      = &b \add (((\negate &a) \add &a) \add (\negate &b))   per addition.associativity (\negate &a) &a (\negate &b)
+      = &b \add (Zero \add (\negate &b))               per addition.left.inverse &a
+      = &b \add (\negate &b)                        per addition.left.identity (\negate &b)
       = Zero                                  per addition.right.inverse &b.
   }
-  let proof inverse := addition.right.inverse (&b - &a).
+  let proof inverse := addition.right.inverse (&b \sub &a).
   leibniz <- &sum in &inverse.
-  let proof facto := addition.left.cancellation (&b - &a) (negate (&b - &a)) (&a - &b) &inverse.
+  let proof facto := addition.left.cancellation (&b \sub &a) (\negate (&b \sub &a)) (&a \sub &b) &inverse.
   ipso facto.
 Qed.
 
@@ -1444,9 +1448,11 @@ Module multiplication. (* Rational.Law.multiplication *)
 
 (* Rational.Law.multiplication.commutativity *)
 Theorem commutativity
-  : \forall (x : Rational) (y : Rational), x * y = y * x.
+  : \forall (x : Rational) (y : Rational), x \mul y = y \mul x.
 Proof.
   intros x y.
+  simpl (_ \mul _) in |- *.
+  simpl in |- *.
   simpl mul in |- *.
   leibniz (Integer.Law.multiplication.commutativity (numerator   x) (numerator   y)) in |- *.
   leibniz (Nat.Law.multiplication.commutativity (denominator x) (denominator y)) in |- *.
@@ -1456,21 +1462,21 @@ Qed.
 (* Rational.Law.multiplication.associativity *)
 Theorem associativity
   : \forall (x : Rational) (y : Rational) (z : Rational),
-      (x * y) * z = x * (y * z).
+      (x \mul y) \mul z = x \mul (y \mul z).
 Proof.
   intros x y z.
 
   lemma general : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat) (e : Integer) (f : Nat),
-              ((make a b) * (make c d)) * (make e f)
-            = (make a b) * ((make c d) * (make e f)).
+              ((make a b) \mul (make c d)) \mul (make e f)
+            = (make a b) \mul ((make c d) \mul (make e f)).
   {
     intros a b c d e f.
     leibniz (making.multiplication.homomorphism a b c d) in |- *.
     leibniz (making.multiplication.homomorphism c d e f) in |- *.
     leibniz (making.multiplication.homomorphism
-              (a * c)%z (b * d)%n e f) in |- *.
+              (a \mul c) (b \mul d) e f) in |- *.
     leibniz (making.multiplication.homomorphism
-              a b (c * e)%z (d * f)%n) in |- *.
+              a b (c \mul e) (d \mul f)) in |- *.
     leibniz (Integer.Law.multiplication.associativity a c e) in |- *.
     leibniz (Nat.Law.multiplication.associativity b d f) in |- *.
     quod idem est.
@@ -1489,12 +1495,11 @@ Qed.
 Module left. (* Rational.Law.multiplication.left *)
 
 (* Rational.Law.multiplication.left.identity *)
-Theorem identity : \forall (x : Rational), mul One x = x.
+Theorem identity : \forall (x : Rational), One \mul x = x.
 Proof.
   intro x.
-  simpl mul in |- *.
   lemma facto
-    : make (Nat.One * numerator &x)%z (denominator &x) = &x.
+    : make ((Nat.One : Integer) \mul numerator &x) (denominator &x) = &x.
   {
     leibniz (Integer.Law.multiplication.left.identity (numerator x)) in |- *.
     ipso (making.retraction x).
@@ -1503,12 +1508,11 @@ Proof.
 Qed.
 
 (* Rational.Law.multiplication.left.annihilation *)
-Theorem annihilation : \forall (x : Rational), Zero * x = Zero.
+Theorem annihilation : \forall (x : Rational), Zero \mul x = Zero.
 Proof.
   intro x.
-  simpl mul in |- *.
   lemma facto
-    : make (Integer.Zero * numerator &x)%z (denominator &x) = Zero.
+    : make (Integer.Zero \mul numerator &x) (denominator &x) = Zero.
   {
     leibniz (Integer.Law.multiplication.left.annihilation (numerator x)) in |- *.
     ipso (making.annihilation (denominator x)).
@@ -1523,61 +1527,61 @@ Module over. (* Rational.Law.multiplication.left.distributivity.over *)
 (* Rational.Law.multiplication.left.distributivity.over.addition *)
 Theorem addition
   : \forall (x : Rational) (y : Rational) (z : Rational),
-      x * (y + z) = (x * y) + (x * z).
+      x \mul (y \add z) = (x \mul y) \add (x \mul z).
 Proof.
   intros x y z.
 
   lemma general : \forall (a : Integer) (b : Nat) (c : Integer) (d : Nat)
                     (e : Integer) (f : Nat),
-              (make a b) * ((make c d) + (make e f))
-            = ((make a b) * (make c d)) + ((make a b) * (make e f)).
+              (make a b) \mul ((make c d) \add (make e f))
+            = ((make a b) \mul (make c d)) \add ((make a b) \mul (make e f)).
   {
     intros a b c d e f.
     leibniz (making.addition.homomorphism c d e f) in |- *.
     leibniz (making.multiplication.homomorphism
               a b
-              (c * f + e * d)%z
-              (d * f)%n) in |- *.
+              (c \mul (f : Integer) \add e \mul (d : Integer))
+              (d \mul f)) in |- *.
     leibniz (making.multiplication.homomorphism a b c d) in |- *.
     leibniz (making.multiplication.homomorphism a b e f) in |- *.
     leibniz (making.addition.homomorphism
-              (a * c)%z (b * d)%n
-              (a * e)%z (b * f)%n) in |- *.
+              (a \mul c) (b \mul d)
+              (a \mul e) (b \mul f)) in |- *.
 
     let b' : Integer := b.
     let d' : Integer := d in *.
     let f' : Integer := f in *.
 
     lemma facto
-      : make (&a * (&c * &f' + &e * &d'))%z
-            (&b * (&d * &f))%n
-        = make (&a * &c * (&b' * &f') + &a * &e * (&b' * &d'))%z
-              (&b * &d * (&b * &f))%n.
+      : make (&a \mul (&c \mul &f' \add &e \mul &d'))
+            (&b \mul (&d \mul &f))
+        = make (&a \mul &c \mul (&b' \mul &f') \add &a \mul &e \mul (&b' \mul &d'))
+              (&b \mul &d \mul (&b \mul &f)).
     {
-      lemma tops : (a * c * (b' * f') + a * e * (b' * d'))%z
-              = (b' * ((a) * (c * f' + e * d')))%z.
+      lemma tops : (a \mul c \mul (b' \mul f') \add a \mul e \mul (b' \mul d'))
+              = (b' \mul ((a) \mul (c \mul f' \add e \mul d'))).
       {
         leibniz (Integer.Law.multiplication.left.distributivity.over.addition
-                  a (c * f')%z (e * d')%z) in |- *.
+                  a (c \mul f') (e \mul d')) in |- *.
         leibniz (Integer.Law.multiplication.left.distributivity.over.addition
                   b'
-                  (a * (c * f'))%z
-                  (a * (e * d'))%z) in |- *.
+                  (a \mul (c \mul f'))
+                  (a \mul (e \mul d'))) in |- *.
         leibniz (Integer.Law.multiplication.interchange a c b' f') in |- *.
         leibniz (Integer.Law.multiplication.interchange a e b' d') in |- *.
         leibniz (Integer.Law.multiplication.commutativity a b') in |- *.
         leibniz (Integer.Law.multiplication.associativity
-                  b' a (c * f')%z) in |- *.
+                  b' a (c \mul f')) in |- *.
         leibniz (Integer.Law.multiplication.associativity
-                  b' a (e * d')%z) in |- *.
+                  b' a (e \mul d')) in |- *.
         quod idem est.
       }
 
-      lemma bots : (b * d * (b * f))%n
-              = ((b) * (b * (d * f)))%n.
+      lemma bots : (b \mul d \mul (b \mul f))
+              = ((b) \mul (b \mul (d \mul f))).
       {
-        leibniz (Nat.Law.multiplication.associativity b d (b * f)%n) in |- *.
-        leibniz (Nat.Law.multiplication.commutativity d (b * f)%n) in |- *.
+        leibniz (Nat.Law.multiplication.associativity b d (b \mul f)) in |- *.
+        leibniz (Nat.Law.multiplication.commutativity d (b \mul f)) in |- *.
         leibniz (Nat.Law.multiplication.associativity b f d) in |- *.
         leibniz (Nat.Law.multiplication.commutativity f d) in |- *.
         quod idem est.
@@ -1587,8 +1591,8 @@ Proof.
       leibniz bots in |- *.
       symm in |- *.
       let proof facto := making.invariance
-        ((a) * (c * f' + e * d'))%z
-        ((b) * (d * f))%n
+        ((a) \mul (c \mul f' \add e \mul d'))
+        ((b) \mul (d \mul f))
         (b).
       ipso facto.
     }
@@ -1616,7 +1620,7 @@ Module strict. (* Rational.Law.multiplication.left.order.strict *)
 (* Rational.Law.multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
   : \forall (z : Rational) (x : Rational) (y : Rational),
-      Zero < z -> x < y -> z * x < z * y.
+      Zero < z -> x < y -> z \mul x < z \mul y.
 Proof.
   intros z x y positive h.
   match &z with | e f hz end.
@@ -1624,10 +1628,9 @@ Proof.
   match &y with | c d hy end.
   simpl ( _ < _ ), numerator, denominator in &positive, &h.
   simpl Zero in &positive.
-  simpl in &positive.
+  let proof positive : Integer.LessThan Integer.Zero (e \mul (Nat.One : Integer)) := &positive.
   match &e with | k | | k end.
-  - simpl in &positive.
-    match &positive with | j e end.
+  - match &positive with | j e end.
     leibniz (Integer.Law.addition.left.identity j) in &e.
     ex &e quodlibet.
   - ex (Integer.Law.order.strict.irreflexivity Integer.Zero &positive) quodlibet.
@@ -1640,8 +1643,8 @@ Proof.
             (making.multiplication.homomorphism k &f &c &d) in |- *.
 
     lemma lower
-      : (k * &a * (&f * &d)%n)%z
-        = ((&k * &f)%n * (&a * d))%z.
+      : ((k : Integer) \mul &a \mul ((&f \mul &d : Nat) : Integer))
+        = (((&k \mul &f : Nat) : Integer) \mul (&a \mul (d : Integer))).
     {
       leibniz <- (Integer.Law.multiplication.positive.homomorphism &f &d),
               <- (Integer.Law.multiplication.positive.homomorphism &k &f) in |- *.
@@ -1651,8 +1654,8 @@ Proof.
     }
 
     lemma upper
-      : (k * &c * (&f * &b)%n)%z
-        = ((&k * &f)%n * (&c * b))%z.
+      : ((k : Integer) \mul &c \mul ((&f \mul &b : Nat) : Integer))
+        = (((&k \mul &f : Nat) : Integer) \mul (&c \mul (b : Integer))).
     {
       leibniz <- (Integer.Law.multiplication.positive.homomorphism &f &b),
               <- (Integer.Law.multiplication.positive.homomorphism &k &f) in |- *.
@@ -1662,14 +1665,14 @@ Proof.
     }
 
     lemma cross
-      : (k * &a * (&f * &d)%n
-        < k * &c * (&f * &b)%n)%z.
+      : ((k : Integer) \mul &a \mul ((&f \mul &d : Nat) : Integer)
+        < (k : Integer) \mul &c \mul ((&f \mul &b : Nat) : Integer))%z.
     {
       let proof scaled := Integer.Law.multiplication.left.order.strict.monotonicity
-                            (&k * &f)%n
-                            (&a * d)%z
-                            (&c * b)%z
-                            (Integer.Law.order.sign.positivity (&k * &f)%n)
+                            ((&k \mul &f : Nat) : Integer)
+                            (&a \mul (d : Integer))
+                            (&c \mul (b : Integer))
+                            (Integer.Law.order.sign.positivity (&k \mul &f))
                             &h.
       leibniz <- &lower, <- &upper in &scaled.
       ipso &scaled.
@@ -1688,7 +1691,7 @@ End left. (* Rational.Law.multiplication.left *)
 Module right. (* Rational.Law.multiplication.right *)
 
 (* Rational.Law.multiplication.right.identity *)
-Theorem identity : \forall (x : Rational), x * One = x.
+Theorem identity : \forall (x : Rational), x \mul One = x.
 Proof.
   intro x.
   leibniz (multiplication.commutativity x One) in |- *.
@@ -1696,7 +1699,7 @@ Proof.
 Qed.
 
 (* Rational.Law.multiplication.right.annihilation *)
-Theorem annihilation : \forall (x : Rational), x * Zero = Zero.
+Theorem annihilation : \forall (x : Rational), x \mul Zero = Zero.
 Proof.
   intro x.
   leibniz (multiplication.commutativity x Zero) in |- *.
@@ -1710,10 +1713,10 @@ Module over. (* Rational.Law.multiplication.right.distributivity.over *)
 (* Rational.Law.multiplication.right.distributivity.over.addition *)
 Theorem addition
   : \forall (x : Rational) (y : Rational) (z : Rational),
-      (y + z) * x = (y * x) + (z * x).
+      (y \add z) \mul x = (y \mul x) \add (z \mul x).
 Proof.
   intros x y z.
-  leibniz (multiplication.commutativity (y + z) x) in |- *.
+  leibniz (multiplication.commutativity (y \add z) x) in |- *.
   leibniz (multiplication.left.distributivity.over.addition x y z) in |- *.
   leibniz (multiplication.commutativity x y) in |- *.
   leibniz (multiplication.commutativity x z) in |- *.
@@ -1728,7 +1731,7 @@ End right. (* Rational.Law.multiplication.right *)
 
 (* Rational.Law.multiplication.identity *)
 Theorem identity
-  : \forall (x : Rational), (One * x = x) \Conjunction (x * One = x).
+  : \forall (x : Rational), (One \mul x = x) \Conjunction (x \mul One = x).
 Proof.
   intro x.
   divide et impera.
@@ -1743,8 +1746,8 @@ Module over. (* Rational.Law.multiplication.distributivity.over *)
 (* Rational.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : \forall (x : Rational) (y : Rational) (z : Rational),
-      (x * (y + z) = (x * y) + (x * z))
-    \Conjunction ((y + z) * x = (y * x) + (z * x)).
+      (x \mul (y \add z) = (x \mul y) \add (x \mul z))
+    \Conjunction ((y \add z) \mul x = (y \mul x) \add (z \mul x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1763,7 +1766,7 @@ Module inverse. (* Rational.Law.inverse *)
 (* Rational.Law.inverse.specification *)
 Theorem specification
   : \forall (x : Rational) (y : Rational),
-      inverse x = Some y -> x * y = One.
+      inverse x = Some y -> x \mul y = One.
 Proof.
   intros x y e.
 
@@ -1787,19 +1790,19 @@ Proof.
     leibniz hy in |- *.
     let d := denominator x in *.
     leibniz (making.multiplication.homomorphism (Integer.Negative p) (d) (Integer.Negative d) (p)) in |- *.
-    lemma facto : make (&p * &d)%n (&d * &p)%n = One.
+    lemma facto : make ((&p \mul &d : Nat) : Integer) (&d \mul &p) = One.
     {
-      lemma cross : ((p * d)%n * Nat.One)%z
-              = (Nat.One * (d * p)%n)%z.
+      lemma cross : (((p \mul d : Nat) : Integer) \mul (Nat.One : Integer))
+              = ((Nat.One : Integer) \mul ((d \mul p : Nat) : Integer)).
       {
         lemma facto
-          : ((&p * &d)%n * Nat.One)%z
-            = (Nat.One * (&d * &p)%n)%z.
+          : (((&p \mul &d : Nat) : Integer) \mul (Nat.One : Integer))
+            = ((Nat.One : Integer) \mul ((&d \mul &p : Nat) : Integer)).
         {
           leibniz (Integer.Law.multiplication.right.identity
-                    (p * d)%n) in |- *.
+                    ((p \mul d : Nat) : Integer)) in |- *.
           leibniz (Integer.Law.multiplication.left.identity
-                    (d * p)%n) in |- *.
+                    ((d \mul p : Nat) : Integer)) in |- *.
           leibniz (Nat.Law.multiplication.commutativity p d) in |- *.
           quod idem est.
         }
@@ -1807,8 +1810,8 @@ Proof.
       }
 
       let proof criterion := making.characterisation
-                    (p * d)%n
-                    (d * p)%n
+                    ((p \mul d : Nat) : Integer)
+                    (d \mul p)
                     Nat.One
                     (Nat.One).
       modus aequans criterion, cross |- joined.
@@ -1827,17 +1830,17 @@ Proof.
     leibniz (making.multiplication.homomorphism
               p (d)
               d (p)) in |- *.
-    lemma facto : make (&p * &d)%n (&d * &p)%n = One.
+    lemma facto : make ((&p \mul &d : Nat) : Integer) (&d \mul &p) = One.
     {
-      lemma cross : ((p * d)%n * Nat.One)%z
-              = (Nat.One * (d * p)%n)%z.
+      lemma cross : (((p \mul d : Nat) : Integer) \mul (Nat.One : Integer))
+              = ((Nat.One : Integer) \mul ((d \mul p : Nat) : Integer)).
       {
         lemma facto
-          : ((&p * &d)%n * Nat.One)%z
-            = (Nat.One * (&d * &p)%n)%z.
+          : (((&p \mul &d : Nat) : Integer) \mul (Nat.One : Integer))
+            = ((Nat.One : Integer) \mul ((&d \mul &p : Nat) : Integer)).
         {
-          leibniz (Integer.Law.multiplication.right.identity (p * d)%n) in |- *.
-          leibniz (Integer.Law.multiplication.left.identity (d * p)%n) in |- *.
+          leibniz (Integer.Law.multiplication.right.identity ((p \mul d : Nat) : Integer)) in |- *.
+          leibniz (Integer.Law.multiplication.left.identity ((d \mul p : Nat) : Integer)) in |- *.
           leibniz (Nat.Law.multiplication.commutativity p d) in |- *.
           quod idem est.
         }
@@ -1845,8 +1848,8 @@ Proof.
       }
 
       let proof criterion := making.characterisation
-                    (p * d)%n
-                    (d * p)%n
+                    ((p \mul d : Nat) : Integer)
+                    (d \mul p)
                     Nat.One
                     (Nat.One).
       modus aequans criterion, cross |- joined.
@@ -1884,7 +1887,7 @@ Module reciprocal. (* Rational.Law.reciprocal *)
 
 (* Rational.Law.reciprocal.inversion *)
 Theorem inversion
-  : \forall (x : Rational), \neg (x = Zero) -> x * reciprocal x = One.
+  : \forall (x : Rational), \neg (x = Zero) -> x \mul reciprocal x = One.
 Proof.
   intros x n.
   simpl reciprocal in |- *.
@@ -1924,8 +1927,8 @@ Proof.
   let e := numerator   z in *.
   let f := denominator z in *.
 
-  lemma bridge : (f * (c * b))%z
-          = (b * (c * f))%z.
+  lemma bridge : ((f : Integer) \mul (c \mul (b : Integer)))
+          = ((b : Integer) \mul (c \mul (f : Integer))).
   {
     let proof h := symm
                   (Integer.Law.multiplication.associativity
@@ -1934,13 +1937,13 @@ Proof.
     leibniz (Integer.Law.multiplication.commutativity
               f c) in |- *.
     leibniz (Integer.Law.multiplication.commutativity
-              (c * f)%z
+              (c \mul (f : Integer))
               b) in |- *.
     quod idem est.
   }
 
-  lemma leftward : (f * (a * d))%z
-          = (d * (a * f))%z.
+  lemma leftward : ((f : Integer) \mul (a \mul (d : Integer)))
+          = ((d : Integer) \mul (a \mul (f : Integer))).
   {
     let proof h := symm
                   (Integer.Law.multiplication.associativity
@@ -1950,13 +1953,13 @@ Proof.
               f
               (a)) in |- *.
     leibniz (Integer.Law.multiplication.commutativity
-              (a * f)%z
+              (a \mul (f : Integer))
               d) in |- *.
     quod idem est.
   }
 
-  lemma rightward : (b * (e * d))%z
-          = (d * (e * b))%z.
+  lemma rightward : ((b : Integer) \mul (e \mul (d : Integer)))
+          = ((d : Integer) \mul (e \mul (b : Integer))).
   {
     let proof h := symm
                   (Integer.Law.multiplication.associativity
@@ -1966,17 +1969,17 @@ Proof.
     leibniz h in |- *.
     leibniz (Integer.Law.multiplication.commutativity b e) in |- *.
     leibniz (Integer.Law.multiplication.commutativity
-              (e * b)%z
+              (e \mul (b : Integer))
               d) in |- *.
     quod idem est.
   }
 
   let proof S1 := Integer.Law.multiplication.left.order.strict.monotonicity
-                f (a * d)%z
-                  (c * b)%z (Integer.Law.order.sign.positivity f) H1.
+                f (a \mul (d : Integer))
+                  (c \mul (b : Integer)) (Integer.Law.order.sign.positivity f) H1.
   let proof S2 := Integer.Law.multiplication.left.order.strict.monotonicity
-                b (c * f)%z
-                  (e * d)%z (Integer.Law.order.sign.positivity b) H2.
+                b (c \mul (f : Integer))
+                  (e \mul (d : Integer)) (Integer.Law.order.sign.positivity b) H2.
 
   leibniz bridge    in S1.
   leibniz leftward  in S1.
@@ -1985,8 +1988,8 @@ Proof.
   let proof chain := Integer.Law.order.strict.transitivity S1 S2.
 
   match (Ordered.trichotomy
-          (a * f)%z
-          (e * b)%z)
+          (a \mul (f : Integer))
+          (e \mul (b : Integer)))
         with | lt | rest end.
 
   - ipso &lt.
@@ -1995,15 +1998,15 @@ Proof.
 
     + leibniz &eq in chain.
       let proof ir := Integer.Law.order.strict.irreflexivity
-                    (d * (e * b))%z.
+                    ((d : Integer) \mul (e \mul (b : Integer))).
       ex (ir chain) quodlibet.
 
     + let proof back := Integer.Law.multiplication.left.order.strict.monotonicity
-                    d (e * b)%z
-                      (a * f)%z (Integer.Law.order.sign.positivity d) &gt.
+                    d (e \mul (b : Integer))
+                      (a \mul (f : Integer)) (Integer.Law.order.sign.positivity d) &gt.
       let proof loop := Integer.Law.order.strict.transitivity chain back.
       let proof ir := Integer.Law.order.strict.irreflexivity
-                    (d * (a * f))%z.
+                    ((d : Integer) \mul (a \mul (f : Integer))).
       ex (ir loop) quodlibet.
 Qed.
 
@@ -2012,7 +2015,7 @@ Theorem irreflexivity : \forall (x : Rational), \neg (x < x).
 Proof.
   intro x.
   simpl ( _ < _ ) in |- *.
-  ipso (Integer.Law.order.strict.irreflexivity (numerator &x * denominator &x)%z).
+  ipso (Integer.Law.order.strict.irreflexivity (numerator &x \mul (denominator &x : Integer))).
 Qed.
 
 (* Rational.Law.order.strict.reflection *)
@@ -2021,7 +2024,7 @@ Theorem reflection
 Proof.
   intros x y.
   simpl less_than, ( _ < _ ) in |- *.
-  ipso (Ordered.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z).
+  ipso (Ordered.reflection (numerator &x \mul (denominator &y : Integer)) (numerator &y \mul (denominator &x : Integer))).
 Qed.
 
 (* Rational.Law.order.strict.trichotomy *)
@@ -2031,7 +2034,7 @@ Proof.
   intros x y.
   let proof t
     := Integer.Law.order.strict.trichotomy
-        (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
+        (numerator &x \mul (denominator &y : Integer)) (numerator &y \mul (denominator &x : Integer)).
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left cross | introduction_right greater end.
@@ -2045,23 +2048,23 @@ Module negation. (* Rational.Law.order.negation *)
 
 Module strict. (* Rational.Law.order.negation.strict *)
 
-(* Adding [negate x + negate y] to both sides of [x < y] gives
- * [negate y < negate x].
+(* Adding [(\negate x) \add (\negate y)] to both sides of [x < y] gives
+ * [(\negate y) < (\negate x)].
  *)
 (* Rational.Law.order.negation.strict.reversal *)
-Theorem reversal : \forall (x : Rational) (y : Rational), x < y -> negate y < negate x.
+Theorem reversal : \forall (x : Rational) (y : Rational), x < y -> \negate y < \negate x.
 Proof.
   intros x y h.
-  let proof g := addition.order.strict.monotonicity (negate &x + negate &y) &x &y &h.
+  let proof g := addition.order.strict.monotonicity ((\negate &x) \add (\negate &y)) &x &y &h.
   leibniz
-    (addition.commutativity (negate &x) (negate &y)),
-    (addition.associativity (negate &y) (negate &x) &x),
+    (addition.commutativity (\negate &x) (\negate &y)),
+    (addition.associativity (\negate &y) (\negate &x) &x),
     (addition.left.inverse &x),
-    (addition.right.identity (negate &y)),
-    (addition.commutativity (negate &y) (negate &x)),
-    (addition.associativity (negate &x) (negate &y) &y),
+    (addition.right.identity (\negate &y)),
+    (addition.commutativity (\negate &y) (\negate &x)),
+    (addition.associativity (\negate &x) (\negate &y) &y),
     (addition.left.inverse &y),
-    (addition.right.identity (negate &x))
+    (addition.right.identity (\negate &x))
     in &g.
   ipso &g.
 Qed.
@@ -2076,13 +2079,13 @@ Module left. (* Rational.Law.order.subtraction.left *)
 
 (* Rational.Law.order.subtraction.left.monotonicity *)
 Theorem monotonicity
-  : \forall (x : Rational) (y : Rational) (z : Rational), x < y -> x - z < y - z.
+  : \forall (x : Rational) (y : Rational) (z : Rational), x < y -> x \sub z < y \sub z.
 Proof.
   intros x y z h.
-  let proof g := addition.order.strict.monotonicity (negate &z) &x &y &h.
+  let proof g := addition.order.strict.monotonicity (\negate &z) &x &y &h.
   leibniz
-    (addition.commutativity (negate &z) &x),
-    (addition.commutativity (negate &z) &y),
+    (addition.commutativity (\negate &z) &x),
+    (addition.commutativity (\negate &z) &y),
     <- (subtraction.specification &x &z),
     <- (subtraction.specification &y &z)
     in &g.
@@ -2095,7 +2098,7 @@ Module right. (* Rational.Law.order.subtraction.right *)
 
 (* Rational.Law.order.subtraction.right.antitonicity *)
 Theorem antitonicity
-  : \forall (x : Rational) (y : Rational) (z : Rational), x < y -> z - y < z - x.
+  : \forall (x : Rational) (y : Rational) (z : Rational), x < y -> z \sub y < z \sub x.
 Proof.
   intros x y z h.
   let proof g
@@ -2107,21 +2110,21 @@ Qed.
 End right. (* Rational.Law.order.subtraction.right *)
 
 (* Rational.Law.order.subtraction.positivity *)
-Theorem positivity : \forall (a : Rational) (b : Rational), a < b \Biconditional Zero < b - a.
+Theorem positivity : \forall (a : Rational) (b : Rational), a < b \Biconditional Zero < b \sub a.
 Proof.
   intros a b.
   leibniz (subtraction.specification &b &a) in |- *.
   divide et impera.
   - intro h.
-    let proof g := addition.order.strict.monotonicity (negate &a) &a &b &h.
-    leibniz (addition.left.inverse &a), (addition.commutativity (negate &a) &b) in &g.
+    let proof g := addition.order.strict.monotonicity (\negate &a) &a &b &h.
+    leibniz (addition.left.inverse &a), (addition.commutativity (\negate &a) &b) in &g.
     ipso &g.
   - intro h.
-    let proof g := addition.order.strict.monotonicity &a Zero (&b + negate &a) &h.
+    let proof g := addition.order.strict.monotonicity &a Zero (&b \add (\negate &a)) &h.
     leibniz
       (addition.right.identity &a),
-      (addition.commutativity &b (negate &a)),
-      <- (addition.associativity &a (negate &a) &b),
+      (addition.commutativity &b (\negate &a)),
+      <- (addition.associativity &a (\negate &a) &b),
       (addition.right.inverse &a),
       (addition.left.identity &b)
       in &g.
@@ -2141,7 +2144,7 @@ Proof.
   intros x y.
   simpl equal_to in |- *.
   let proof r
-    := Setoid.Decidable.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
+    := Setoid.Decidable.reflection (numerator &x \mul (denominator &y : Integer)) (numerator &y \mul (denominator &x : Integer)).
   divide et impera.
   - intro c.
     ipso (modus aequans (characterisation &x &y), (modus aequans &r, &c)).
@@ -2179,7 +2182,7 @@ Proof.
   match (less_than &w Zero) with | true | false end |- k.
   - let proof l := modus aequans (order.strict.reflection &w Zero), &k.
     let proof up := modus aequans (order.subtraction.positivity &w Zero), &l.
-    leibniz (subtraction.specification Zero &w), (addition.left.identity (negate &w)) in &up.
+    leibniz (subtraction.specification Zero &w), (addition.left.identity (\negate &w)) in &up.
     ipso (Closure.Reflexive.Law.inclusion _ _ &up).
   - match (order.strict.trichotomy &w Zero) : Disjunction with
     | introduction_left l | introduction_right rest
@@ -2198,25 +2201,25 @@ End magnitude. (* Rational.Law.magnitude *)
 (* Laws of [negate]. *)
 Module negation. (* Rational.Law.negation *)
 
-(* [negate (negate w)] is [w], and [negate Zero] is [Zero], each by
+(* [\negate (\negate w)] is [w], and [\negate Zero] is [Zero], each by
  * [addition.left.cancellation].
  *)
 (* Rational.Law.negation.magnitude *)
-Theorem magnitude : \forall (w : Rational), abs (negate w) = abs w.
+Theorem magnitude : \forall (w : Rational), abs (\negate w) = abs w.
 Proof.
   intro w.
-  lemma involution : negate (negate &w) = &w.
+  lemma involution : \negate (\negate &w) = &w.
   {
-    lemma both : negate &w + negate (negate &w) = negate &w + &w.
+    lemma both : (\negate &w) \add (\negate (\negate &w)) = (\negate &w) \add &w.
     {
-      leibniz (addition.right.inverse (negate &w)), (addition.left.inverse &w) in |- *.
+      leibniz (addition.right.inverse (\negate &w)), (addition.left.inverse &w) in |- *.
       quod idem est.
     }
-    ipso (addition.left.cancellation (negate &w) (negate (negate &w)) &w &both).
+    ipso (addition.left.cancellation (\negate &w) (\negate (\negate &w)) &w &both).
   }
-  lemma zero : negate Zero = Zero.
+  lemma zero : \negate Zero = Zero.
   {
-    leibniz <- (addition.right.identity (negate Zero)) in |- *.
+    leibniz <- (addition.right.identity (\negate Zero)) in |- *.
     ipso (addition.left.inverse Zero).
   }
   match (order.strict.trichotomy &w Zero) : Disjunction with
@@ -2224,7 +2227,7 @@ Proof.
   end.
   - let proof up := order.negation.strict.reversal &w Zero &l.
     leibniz &zero in &up.
-    leibniz (magnitude.identity (negate &w) (Closure.Reflexive.Law.inclusion _ _ &up)) in |- *.
+    leibniz (magnitude.identity (\negate &w) (Closure.Reflexive.Law.inclusion _ _ &up)) in |- *.
     simpl abs in |- *.
     leibniz (modus aequans (order.strict.reflection &w Zero), &l) in |- *.
     quod idem est.
@@ -2235,7 +2238,7 @@ Proof.
       leibniz &zero in &down.
       leibniz (magnitude.identity &w (Closure.Reflexive.Law.inclusion _ _ &above)) in |- *.
       simpl abs in |- *.
-      leibniz (modus aequans (order.strict.reflection (negate &w) Zero), &down) in |- *.
+      leibniz (modus aequans (order.strict.reflection (\negate &w) Zero), &down) in |- *.
       ipso &involution.
 Qed.
 
@@ -2252,7 +2255,7 @@ Proof.
   simpl convert.from.integer in e.
   modus aequans (making.characterisation m Nat.One n Nat.One), e |- cross.
   let proof cross
-    : (m * Nat.One)%z = (n * Nat.One)%z
+    : (m \mul (Nat.One : Integer)) = (n \mul (Nat.One : Integer))
     := &cross.
   leibniz (Integer.Law.multiplication.right.identity m) in cross.
   leibniz (Integer.Law.multiplication.right.identity n) in cross.
@@ -2262,20 +2265,20 @@ Qed.
 (* Rational.Law.embedding.addition *)
 Theorem addition
   : \forall (m : Integer) (n : Integer),
-      convert.from.integer (m + n)%z
-    = (convert.from.integer m) + (convert.from.integer n).
+      convert.from.integer (m \add n)
+    = (convert.from.integer m) \add (convert.from.integer n).
 Proof.
   intros m n.
   simpl convert.from.integer in |- *.
   leibniz (making.addition.homomorphism m Nat.One n Nat.One) in |- *.
   lemma facto
-    : make (&m + &n)%z Nat.One
-      = make (&m * Nat.One + &n * Nat.One)%z
-            (Nat.One * Nat.One)%n.
+    : make (&m \add &n) Nat.One
+      = make (&m \mul (Nat.One : Integer) \add &n \mul (Nat.One : Integer))
+            (Nat.One \mul Nat.One).
   {
     leibniz (Integer.Law.multiplication.right.identity m) in |- *.
     leibniz (Integer.Law.multiplication.right.identity n) in |- *.
-    lemma facto : make (&m + &n)%z Nat.One = make (&m + &n)%z Nat.One.
+    lemma facto : make (&m \add &n) Nat.One = make (&m \add &n) Nat.One.
     {
       quod idem est.
     }
@@ -2287,13 +2290,13 @@ Qed.
 (* Rational.Law.embedding.multiplication *)
 Theorem multiplication
   : \forall (m : Integer) (n : Integer),
-      convert.from.integer (m * n)%z
-    = (convert.from.integer m) * (convert.from.integer n).
+      convert.from.integer (m \mul n)
+    = (convert.from.integer m) \mul (convert.from.integer n).
 Proof.
   intros m n.
   simpl convert.from.integer in |- *.
   leibniz (making.multiplication.homomorphism m Nat.One n Nat.One) in |- *.
-  lemma facto : make (&m * &n)%z Nat.One = make (&m * &n)%z Nat.One.
+  lemma facto : make (&m \mul &n) Nat.One = make (&m \mul &n) Nat.One.
   {
     quod idem est.
   }
@@ -2426,7 +2429,7 @@ Qed.
 Theorem failure
   : \forall (x : Rational),
       convert.into.nat0 x = None
-      \Biconditional \neg (denominator x = Nat.One) \Disjunction (numerator x < Integer.Zero)%z.
+      \Biconditional (\neg (denominator x = Nat.One)) \Disjunction (numerator x < Integer.Zero)%z.
 Proof.
   intro x.
   simpl convert.into.nat0 in |- *.
@@ -2494,7 +2497,7 @@ Qed.
 Theorem failure
   : \forall (x : Rational),
       convert.into.nat x = None
-      \Biconditional \neg (denominator x = Nat.One) \Disjunction (numerator x <= Integer.Zero)%z.
+      \Biconditional (\neg (denominator x = Nat.One)) \Disjunction (numerator x <= Integer.Zero)%z.
 Proof.
   intro x.
   simpl convert.into.nat in |- *.
@@ -2536,6 +2539,11 @@ Abbreviation Rational := Rational.T.
 
 Export (notations) Rational.
 
+Existing Instance Rational.Rational_add.
+Existing Instance Rational.Rational_mul.
+Existing Instance Rational.Rational_negate.
+Existing Instance Rational.Rational_sub.
+
 (* An [Integer] stands wherever a [Rational] is expected, and through it a
  * [Nat] or a [Nat0]; the conversion is printed where it happened.
  *)
@@ -2562,43 +2570,43 @@ Instance Rational_ordered
    ; Ordered.transitivity  := Rational.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Rational.Law.order.strict.trichotomy |}.
 
-Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
+Instance Rational_add_monoid : Monoid (\add) Rational.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Law.addition.identity |}.
 
-Instance Rational_add_commutative : Commutative Rational.add :=
+Instance Rational_add_commutative : Commutative (A := Rational) (\add) :=
   {| Commutative.commutativity := Rational.Law.addition.commutativity |}.
 
-Instance Rational_mul_monoid : Monoid Rational.mul Rational.One :=
+Instance Rational_mul_monoid : Monoid (\mul) Rational.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Law.multiplication.identity |}.
 
-Instance Rational_mul_commutative : Commutative Rational.mul :=
+Instance Rational_mul_commutative : Commutative (A := Rational) (\mul) :=
   {| Commutative.commutativity := Rational.Law.multiplication.commutativity |}.
 
 Instance Rational_add_group
-  : Group Rational.add Rational.Zero Rational.negate :=
+  : Group (\add) Rational.Zero (\negate) :=
   {| Group.monoid  := Rational_add_monoid
    ; Group.inverse := Rational.Law.addition.inverse |}.
 
 Instance Rational_add_abelian_group
-  : Group.Abelian Rational.add Rational.Zero Rational.negate :=
+  : Group.Abelian (\add) Rational.Zero (\negate) :=
   {| Group.Abelian.group       := Rational_add_group
    ; Group.Abelian.commutativity := Rational_add_commutative |}.
 
 Instance Rational_ring
-  : Ring Rational.add Rational.Zero Rational.negate
-      Rational.mul Rational.One :=
+  : Ring (\add) Rational.Zero (\negate)
+      (\mul) Rational.One :=
   {| Ring.abelian_group  := Rational_add_abelian_group
    ; Ring.monoid         := Rational_mul_monoid
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Law.multiplication.distributivity.over.addition |} |}.
 
 Instance Rational_field
-  : Field Rational.add Rational.Zero Rational.negate
-      Rational.mul Rational.One Rational.reciprocal :=
+  : Field (\add) Rational.Zero (\negate)
+      (\mul) Rational.One Rational.reciprocal :=
   {| Field.ring          := Rational_ring
    ; Field.commutativity := Rational_mul_commutative
    ; Field.inversion     := Rational.Law.reciprocal.inversion

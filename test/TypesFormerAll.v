@@ -6,6 +6,7 @@
  * so anything it fails to re-export is a build failure here.
  *)
 From Principia Require Import Types.Former.All.
+From Principia Require Import Types.Typeclass.Not.
 
 Example types_former_all_delivers_types
   : forall (A : Type) (B : Type),

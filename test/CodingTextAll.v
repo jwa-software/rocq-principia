@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Coding.Text.All.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.

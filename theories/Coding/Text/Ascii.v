@@ -16,13 +16,16 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -241,7 +244,7 @@ Definition upper := fun (c : Ascii) .
 (* [Ascii -> Ascii] *)
 Definition lower := fun (c : Ascii) .
   match test.en.upper c with
-  | true  => convert.from.byte (Byte.or (convert.into.byte c) 0x20%byte)
+  | true  => convert.from.byte ((convert.into.byte c) \or 0x20%byte)
   | false => c
   end.
 
@@ -1219,7 +1222,7 @@ Module over. (* Ascii.String.Law.length.additivity.over *)
 (* Ascii.String.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall (s : String) (t : String),
-      length (s ++ t)%a = (length s + length t)%nat0_fast.
+      length (s ++ t)%a = (length s \add length t).
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -1353,7 +1356,7 @@ Module right. (* Ascii.String.Law.indexing.right *)
 (* Ascii.String.Law.indexing.right.translation *)
 Theorem translation
   : \forall (s : String) (t : String) (i : Nat0.Fast),
-      get (s ++ t)%a (length s + i)%nat0_fast = get t i.
+      get (s ++ t)%a (length s \add i) = get t i.
 Proof.
   intros s t i.
   match &s with | introduction l1 end.

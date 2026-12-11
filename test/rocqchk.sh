@@ -17,6 +17,11 @@
 # was loaded assumes: the axioms, and the constants and types accepted with
 # a check of the kernel turned off. It has to be the text of the file
 # <expected>; the script fails, and shows both, when it is not.
+#
+# The modules are shared among one run of rocqchk per core, eight at most,
+# which go at once: each module, largest first, goes to the run with the
+# least to check. A run loads the other modules unchecked, so every module is
+# checked once and the summary of every run covers all that is loaded.
 set -eu
 
 expected=$1
@@ -33,33 +38,76 @@ for layer in Tactic Core Algebra Relation Types Coding Language Axioms All; do
   paths="$paths -R $theories/$layer $(logical "$layer")"
 done
 
+# The cores: POSIX names them NPROCESSORS_ONLN, older systems
+# _NPROCESSORS_ONLN; one run when neither gives a number.
+runs=1
+for name in NPROCESSORS_ONLN _NPROCESSORS_ONLN; do
+  value=$(getconf "$name" 2> /dev/null || true)
+  case $value in
+    '' | *[!0-9]* | 0) ;;
+    *) runs=$value; break ;;
+  esac
+done
+if [ "$runs" -gt 8 ]; then runs=8; fi
+
+work=${TMPDIR:-/tmp}/rocqchk.$$
+mkdir -m 700 "$work"
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+
 # -norec checks the module it names and leaves its dependencies unchecked;
-# a dependency inside the layers named is itself in the list.
-modules=
+# a dependency inside the layers named is itself in a run. The size of a
+# compiled file stands for the time its check takes.
 for layer in "$@"; do
   prefix=$(logical "$layer")
   for file in $(cd "$theories/$layer" && find . -name '*.vo' | sort); do
     name=$(echo "$file" | sed 's|^\./||; s|\.vo$||; s|/|.|g')
-    modules="$modules -norec $prefix.$name"
+    echo "$(wc -c < "$theories/$layer/$file") $prefix.$name"
   done
-done
+done | sort -rn | awk -v runs="$runs" -v work="$work" '
+  {
+    best = 0
+    for (i = 1; i < runs; i++) if (load[i] < load[best]) best = i
+    load[best] += $1
+    print "-norec " $2 > (work "/run" best)
+  }'
 
 # rocqchk writes its summary where it writes its warnings, so both streams
-# are read; what stands before the summary is shown only on a failure.
-# shellcheck disable=SC2086
-if ! output=$(rocqchk -silent -o $paths $modules 2>&1); then
-  echo "$output" >&2
-  exit 1
-fi
+# are kept; what stands before the summary is shown only on a failure.
+for run in "$work"/run*; do
+  (
+    # shellcheck disable=SC2046,SC2086
+    if rocqchk -silent -o $paths $(cat "$run") > "$run.out" 2>&1; then
+      echo 0 > "$run.status"
+    else
+      echo 1 > "$run.status"
+    fi
+  ) &
+done
+wait
 
-found=$(echo "$output" | sed -n '/^\* /,$p' | sed '/^ *$/d')
-if [ "$found" != "$(cat "$expected")" ]; then
-  {
-    echo "rocqchk.sh: the layers $* assume what $expected does not allow."
-    echo "--- allowed"
-    cat "$expected"
-    echo "--- found"
-    echo "$found"
-  } >&2
-  exit 1
-fi
+failed=0
+for run in "$work"/run*; do
+  case "$run" in *.out | *.status) continue ;; esac
+  if [ "$(cat "$run.status")" != 0 ]; then
+    cat "$run.out" >&2
+    failed=1
+  fi
+done
+if [ "$failed" != 0 ]; then exit 1; fi
+
+# Every run loads the same modules, so one summary that differs is shown.
+for run in "$work"/run*; do
+  case "$run" in *.out | *.status) continue ;; esac
+  found=$(sed -n '/^\* /,$p' "$run.out" | sed '/^ *$/d')
+  if [ "$found" != "$(cat "$expected")" ]; then
+    {
+      echo "rocqchk.sh: the layers $* assume what $expected does not allow."
+      echo "--- allowed"
+      cat "$expected"
+      echo "--- found"
+      echo "$found"
+    } >&2
+    exit 1
+  fi
+done

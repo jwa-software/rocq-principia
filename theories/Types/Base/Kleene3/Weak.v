@@ -14,6 +14,9 @@ From Principia Require Import Types.Base.Kleene3.Strong.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 
 Module Kleene3. (* Kleene3 *)
 
@@ -56,12 +59,10 @@ Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
   | Kleene3.false   => v2
   end.
 
-Notation "v1 || v2" := (or v1 v2) (only parsing)
+Notation "v1 \or v2" := (or v1 v2)
   : principia_kleene3_weak_scope.
 
-(* [!] and the orders once more, so that one scope writes a whole formula. *)
-Notation "! v" := (Kleene3.not v) (only parsing)
-  : principia_kleene3_weak_scope.
+(* The orders once more, so that one scope writes a whole formula. *)
 Notation "v1 < v2" := (Kleene3.TruthLessThan v1 v2) (only parsing)
   : principia_kleene3_weak_scope.
 Notation "v1 <= v2" := (Kleene3.TruthLessThanOrEqualTo v1 v2) (only parsing)
@@ -73,12 +74,13 @@ Notation "v1 >= v2" := (Kleene3.TruthLessThanOrEqualTo v2 v1) (only parsing)
 Notation "v1 [= v2" := (Kleene3.InformationLessThanOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_weak_scope.
 
-Local Open Scope principia_kleene3_weak_scope.
-
-(* The implication [! v1 || v2] of this logic. *)
+(* The implication [(\not v1) \or v2] of this logic. *)
 (* Kleene3.Weak.implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
+Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ((\not v1) \or v2)%k3_weak.
+
+Notation "v1 \implies v2" := (implies v1 v2)
+  : principia_kleene3_weak_scope.
 
 (* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Weak.all *)
@@ -102,7 +104,7 @@ Module Morgan. (* Kleene3.Weak.Law.not.De.Morgan *)
 
 (* Kleene3.Weak.Law.not.De.Morgan.and *)
 Theorem and
-  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 \and v2) = ! v1 || ! v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (\not (v1 \and v2) = (\not v1) \or (\not v2))%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -110,7 +112,7 @@ Qed.
 
 (* Kleene3.Weak.Law.not.De.Morgan.or *)
 Theorem or
-  : \forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 \and ! v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (\not (v1 \or v2) = (\not v1) \and (\not v2))%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -120,11 +122,11 @@ End Morgan. (* Kleene3.Weak.Law.not.De.Morgan *)
 
 End De. (* Kleene3.Weak.Law.not.De *)
 
-(* [v1 \and ! v1] is [false] or [unknown], and [v2 || ! v2] is [true] or
+(* [v1 \and (\not v1)] is [false] or [unknown], and [v2 \or (\not v2)] is [true] or
  * [unknown], so the first is never above the second in the truth order.
  *)
 (* Kleene3.Weak.Law.not.normality *)
-Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and ! v1 <= v2 || ! v2.
+Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), ((v1 \and (\not v1)) <= (v2 \or (\not v2)))%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl (_ <= _) in |- *;
@@ -138,7 +140,7 @@ Module and. (* Kleene3.Weak.Law.and *)
 (* Kleene3.Weak.Law.and.associativity *)
 Theorem associativity
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v1 \and v2) \and v3 = v1 \and (v2 \and v3).
+      ((v1 \and v2) \and v3 = v1 \and (v2 \and v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
   match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
@@ -147,7 +149,7 @@ Qed.
 
 (* Kleene3.Weak.Law.and.commutativity *)
 Theorem commutativity
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and v2 = v2 \and v1.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \and v2 = v2 \and v1)%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -155,14 +157,14 @@ Qed.
 
 (* Kleene3.Weak.Law.and.identity *)
 Theorem identity
-  : \forall (v : Kleene3), (Kleene3.true \and v = v) \Conjunction (v \and Kleene3.true = v).
+  : \forall (v : Kleene3), ((Kleene3.true \and v = v) \Conjunction (v \and Kleene3.true = v))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.and.idempotence *)
-Theorem idempotence : \forall (v : Kleene3), v \and v = v.
+Theorem idempotence : \forall (v : Kleene3), (v \and v = v)%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; quod idem est.
@@ -172,7 +174,7 @@ Qed.
 (* Kleene3.Weak.Law.and.annihilativity *)
 Theorem annihilativity
   : \forall (v : Kleene3),
-      (Kleene3.unknown \and v = Kleene3.unknown) \Conjunction (v \and Kleene3.unknown = Kleene3.unknown).
+      ((Kleene3.unknown \and v = Kleene3.unknown) \Conjunction (v \and Kleene3.unknown = Kleene3.unknown))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
@@ -187,7 +189,7 @@ Module over. (* Kleene3.Weak.Law.and.left.distributivity.over *)
 (* Kleene3.Weak.Law.and.left.distributivity.over.or *)
 Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      v1 \and (v2 || v3) = (v1 \and v2) || (v1 \and v3).
+      (v1 \and (v2 \or v3) = (v1 \and v2) \or (v1 \and v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
   match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
@@ -209,7 +211,7 @@ Module over. (* Kleene3.Weak.Law.and.right.distributivity.over *)
 (* Kleene3.Weak.Law.and.right.distributivity.over.or *)
 Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v2 || v3) \and v1 = (v2 \and v1) || (v3 \and v1).
+      ((v2 \or v3) \and v1 = (v2 \and v1) \or (v3 \and v1))%k3_weak.
 Proof.
   intros v1 v2 v3.
   match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
@@ -229,8 +231,8 @@ Module over. (* Kleene3.Weak.Law.and.distributivity.over *)
 (* Kleene3.Weak.Law.and.distributivity.over.or *)
 Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v1 \and (v2 || v3) = (v1 \and v2) || (v1 \and v3))
-    \Conjunction ((v2 || v3) \and v1 = (v2 \and v1) || (v3 \and v1)).
+      ((v1 \and (v2 \or v3) = (v1 \and v2) \or (v1 \and v3))
+    \Conjunction ((v2 \or v3) \and v1 = (v2 \and v1) \or (v3 \and v1)))%k3_weak.
 Proof.
   intros v1 v2 v3.
   divide et impera.
@@ -247,7 +249,7 @@ Module truth. (* Kleene3.Weak.Law.and.truth *)
 (* Kleene3.Weak.Law.and.truth.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 \and v2 = Kleene3.true \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
+      (v1 \and v2)%k3_weak = Kleene3.true \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -267,7 +269,7 @@ Module unknown. (* Kleene3.Weak.Law.and.unknown *)
 (* Kleene3.Weak.Law.and.unknown.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 \and v2 = Kleene3.unknown \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
+      (v1 \and v2)%k3_weak = Kleene3.unknown \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -293,7 +295,7 @@ Module or. (* Kleene3.Weak.Law.or *)
 (* Kleene3.Weak.Law.or.associativity *)
 Theorem associativity
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v1 || v2) || v3 = v1 || (v2 || v3).
+      ((v1 \or v2) \or v3 = v1 \or (v2 \or v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
   match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
@@ -302,7 +304,7 @@ Qed.
 
 (* Kleene3.Weak.Law.or.commutativity *)
 Theorem commutativity
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = v2 || v1.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \or v2 = v2 \or v1)%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -310,14 +312,14 @@ Qed.
 
 (* Kleene3.Weak.Law.or.identity *)
 Theorem identity
-  : \forall (v : Kleene3), (Kleene3.false || v = v) \Conjunction (v || Kleene3.false = v).
+  : \forall (v : Kleene3), ((Kleene3.false \or v = v) \Conjunction (v \or Kleene3.false = v))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.or.idempotence *)
-Theorem idempotence : \forall (v : Kleene3), v || v = v.
+Theorem idempotence : \forall (v : Kleene3), (v \or v = v)%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; quod idem est.
@@ -327,7 +329,7 @@ Qed.
 (* Kleene3.Weak.Law.or.annihilativity *)
 Theorem annihilativity
   : \forall (v : Kleene3),
-      (Kleene3.unknown || v = Kleene3.unknown) \Conjunction (v || Kleene3.unknown = Kleene3.unknown).
+      ((Kleene3.unknown \or v = Kleene3.unknown) \Conjunction (v \or Kleene3.unknown = Kleene3.unknown))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
@@ -342,7 +344,7 @@ Module over. (* Kleene3.Weak.Law.or.left.distributivity.over *)
 (* Kleene3.Weak.Law.or.left.distributivity.over.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      v1 || (v2 \and v3) = (v1 || v2) \and (v1 || v3).
+      (v1 \or (v2 \and v3) = (v1 \or v2) \and (v1 \or v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
   match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
@@ -364,7 +366,7 @@ Module over. (* Kleene3.Weak.Law.or.right.distributivity.over *)
 (* Kleene3.Weak.Law.or.right.distributivity.over.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v2 \and v3) || v1 = (v2 || v1) \and (v3 || v1).
+      ((v2 \and v3) \or v1 = (v2 \or v1) \and (v3 \or v1))%k3_weak.
 Proof.
   intros v1 v2 v3.
   match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
@@ -384,8 +386,8 @@ Module over. (* Kleene3.Weak.Law.or.distributivity.over *)
 (* Kleene3.Weak.Law.or.distributivity.over.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
-      (v1 || (v2 \and v3) = (v1 || v2) \and (v1 || v3))
-    \Conjunction ((v2 \and v3) || v1 = (v2 || v1) \and (v3 || v1)).
+      ((v1 \or (v2 \and v3) = (v1 \or v2) \and (v1 \or v3))
+    \Conjunction ((v2 \and v3) \or v1 = (v2 \or v1) \and (v3 \or v1)))%k3_weak.
 Proof.
   intros v1 v2 v3.
   divide et impera.
@@ -402,7 +404,7 @@ Module falsity. (* Kleene3.Weak.Law.or.falsity *)
 (* Kleene3.Weak.Law.or.falsity.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 || v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Conjunction v2 = Kleene3.false.
+      (v1 \or v2)%k3_weak = Kleene3.false \Biconditional v1 = Kleene3.false \Conjunction v2 = Kleene3.false.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -422,7 +424,7 @@ Module unknown. (* Kleene3.Weak.Law.or.unknown *)
 (* Kleene3.Weak.Law.or.unknown.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      v1 || v2 = Kleene3.unknown \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
+      (v1 \or v2)%k3_weak = Kleene3.unknown \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -447,7 +449,7 @@ Module implication. (* Kleene3.Weak.Law.implication *)
 
 (* Kleene3.Weak.Law.implication.contraposition *)
 Theorem contraposition
-  : \forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (! v2) (! v1).
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \implies v2 = (\not v2) \implies (\not v1))%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -460,8 +462,8 @@ Module conversion. (* Kleene3.Weak.Law.conversion *)
 (* Kleene3.Weak.Law.conversion.and *)
 Theorem and
   : \forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (b1 \and b2)%principia_type
-      = Kleene3.convert.from.bool b1 \and Kleene3.convert.from.bool b2.
+      Kleene3.convert.from.bool (b1 \and b2)
+      = (Kleene3.convert.from.bool b1 \and Kleene3.convert.from.bool b2)%k3_weak.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; quod idem est.
@@ -471,7 +473,7 @@ Qed.
 Theorem or
   : \forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (b1 \or b2)
-      = Kleene3.convert.from.bool b1 || Kleene3.convert.from.bool b2.
+      = (Kleene3.convert.from.bool b1 \or Kleene3.convert.from.bool b2)%k3_weak.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; quod idem est.
@@ -481,7 +483,7 @@ Qed.
 Theorem implication
   : \forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool ((\not b1) \or b2)
-      = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
+      = ((Kleene3.convert.from.bool b1) \implies (Kleene3.convert.from.bool b2))%k3_weak.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; quod idem est.
@@ -496,7 +498,7 @@ Module truth. (* Kleene3.Weak.Law.testing.truth *)
 (* Kleene3.Weak.Law.testing.truth.and *)
 Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.true (v1 \and v2) = ((Kleene3.test.true v1) \and (Kleene3.test.true v2))%principia_type.
+      Kleene3.test.true (v1 \and v2)%k3_weak = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -509,7 +511,7 @@ Module falsity. (* Kleene3.Weak.Law.testing.falsity *)
 (* Kleene3.Weak.Law.testing.falsity.or *)
 Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.not.false (v1 || v2)
+      Kleene3.test.not.false (v1 \or v2)%k3_weak
       = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
@@ -527,7 +529,7 @@ Module monotonicity. (* Kleene3.Weak.Law.information.monotonicity *)
 (* Kleene3.Weak.Law.information.monotonicity.and *)
 Theorem and
   : \forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
-      v1 [= v1' -> v2 [= v2' -> v1 \and v2 [= v1' \and v2'.
+      v1 [= v1' -> v2 [= v2' -> ((v1 \and v2) [= (v1' \and v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl (_ [= _) in &h1, &h2 |- *.
@@ -539,13 +541,13 @@ Proof.
   - leibniz &a2 in |- *.
     match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &e2 in |- *.
-    ipso (_ \disj (refl (&v1' \and &v2'))).
+    ipso (_ \disj (refl (&v1' \and &v2')%k3_weak)).
 Qed.
 
 (* Kleene3.Weak.Law.information.monotonicity.or *)
 Theorem or
   : \forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
-      v1 [= v1' -> v2 [= v2' -> v1 || v2 [= v1' || v2'.
+      v1 [= v1' -> v2 [= v2' -> ((v1 \or v2) [= (v1' \or v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl (_ [= _) in &h1, &h2 |- *.
@@ -557,13 +559,13 @@ Proof.
   - leibniz &a2 in |- *.
     match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &e2 in |- *.
-    ipso (_ \disj (refl (&v1' || &v2'))).
+    ipso (_ \disj (refl (&v1' \or &v2')%k3_weak)).
 Qed.
 
 (* Kleene3.Weak.Law.information.monotonicity.implication *)
 Theorem implication
   : \forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
-      v1 [= v1' -> v2 [= v2' -> implies v1 v2 [= implies v1' v2'.
+      v1 [= v1' -> v2 [= v2' -> ((v1 \implies v2) [= (v1' \implies v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl implies in |- *.
@@ -580,7 +582,7 @@ Module approximation. (* Kleene3.Weak.Law.information.approximation *)
 
 (* Kleene3.Weak.Law.information.approximation.and *)
 Theorem and
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and v2 [= (v1 \and v2)%principia_type.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \and v2)%k3_weak [= (v1 \and v2).
 Proof.
   intros v1 v2.
   simpl (_ [= _) in |- *.
@@ -590,7 +592,7 @@ Qed.
 
 (* Kleene3.Weak.Law.information.approximation.or *)
 Theorem or
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 [= Kleene3.Strong.or v1 v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \or v2)%k3_weak [= (v1 \or v2).
 Proof.
   intros v1 v2.
   simpl (_ [= _) in |- *.
@@ -600,7 +602,7 @@ Qed.
 
 (* Kleene3.Weak.Law.information.approximation.implication *)
 Theorem implication
-  : \forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 [= Kleene3.Strong.implies v1 v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \implies v2)%k3_weak [= (v1 \implies v2).
 Proof.
   intros v1 v2.
   simpl (_ [= _) in |- *.
@@ -671,7 +673,7 @@ Module over. (* Kleene3.Weak.Law.all.distributivity.over *)
 
 (* Kleene3.Weak.Law.all.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = all l1 \and all l2.
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = (all l1 \and all l2)%k3_weak.
 Proof.
   intros l1 l2.
   let proof m
@@ -688,7 +690,7 @@ End distributivity. (* Kleene3.Weak.Law.all.distributivity *)
 Module De. (* Kleene3.Weak.Law.all.De *)
 
 (* Kleene3.Weak.Law.all.De.Morgan *)
-Theorem Morgan : \forall (l : \List[Kleene3]), ! (all l) = any (\map Kleene3.not l).
+Theorem Morgan : \forall (l : \List[Kleene3]), \not (all l) = any (\map (\not) l).
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -794,7 +796,7 @@ Module over. (* Kleene3.Weak.Law.any.distributivity.over *)
 
 (* Kleene3.Weak.Law.any.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), any (l1 ++ l2) = any l1 || any l2.
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), any (l1 ++ l2) = (any l1 \or any l2)%k3_weak.
 Proof.
   intros l1 l2.
   let proof m
@@ -811,7 +813,7 @@ End distributivity. (* Kleene3.Weak.Law.any.distributivity *)
 Module De. (* Kleene3.Weak.Law.any.De *)
 
 (* Kleene3.Weak.Law.any.De.Morgan *)
-Theorem Morgan : \forall (l : \List[Kleene3]), ! (any l) = all (\map Kleene3.not l).
+Theorem Morgan : \forall (l : \List[Kleene3]), \not (any l) = all (\map (\not) l).
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.

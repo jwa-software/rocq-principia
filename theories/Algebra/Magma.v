@@ -13,6 +13,8 @@ Module Magma. (* Magma *)
 (* Magma.T *)
 Class T {A : \Universe} (op : A -> A -> A) : \Prop := introduction {}.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Magma := T.
 
 End Magma. (* Magma *)

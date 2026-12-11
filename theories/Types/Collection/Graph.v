@@ -22,11 +22,15 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -204,9 +208,9 @@ Local Definition unvisited
 Local Definition measure := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
                               (g : Directed K)
                               (p : Product (\List[K]) (Menge.Ordered K)) .
-  (Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
-    * unvisited g (\pi_2 p)
-  + Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p)))%n0.
+  (\increment (\increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
+    \mul unvisited g (\pi_2 p)
+  \add Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p))).
 
 Module Law1. (* Graph.Directed.Law *)
 
@@ -227,7 +231,7 @@ Proof.
   {
     simpl measure, \pi_1, \pi_2 in |- *.
     let proof one
-      : \cardinality (List.Cons &x &rest) = Nat0.Fast.increment (\cardinality &rest)
+      : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
       := Identity.reflexivity _.
     leibniz &one, (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)) in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity _)).
@@ -252,14 +256,14 @@ Local Lemma visiting
 Proof.
   intros K E lt O g x rest s e.
   lemma increasing
-    : \forall (m : Nat0) (n : Nat0), (m < n)%n0 -> (Nat0.increment m < Nat0.increment n)%n0.
+    : \forall (m : Nat0) (n : Nat0), (m < n)%n0 -> ((\increment m) < (\increment n))%n0.
   {
     intros m n h.
     leibniz (Nat0.Law.incrementation.specification &m), (Nat0.Law.incrementation.specification &n) in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &h).
   }
   lemma weakly
-    : \forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> (Nat0.increment m <= Nat0.increment n)%n0.
+    : \forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> ((\increment m) <= (\increment n))%n0.
   {
     intros m n h.
     leibniz (Nat0.Law.incrementation.specification &m), (Nat0.Law.incrementation.specification &n) in |- *.
@@ -267,51 +271,51 @@ Proof.
   }
   lemma strict
     : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (S : Nat0) (R : Nat0),
-        (U' < U)%n0 -> (S < W)%n0 -> (W * U' + (S + R) < W * U + Nat0.increment R)%n0.
+        (U' < U)%n0 -> (S < W)%n0 -> (W \mul U' \add (S \add R) < W \mul U \add (\increment R))%n0.
   {
     intros W U U' S R less small.
     let proof a
-      : (&R + &S < &R + &W)%n0
+      : (&R \add &S < &R \add &W)%n0
       := Nat0.Law.addition.order.strict.monotonicity &R &S &W &small.
     leibniz (Nat0.Law.addition.commutativity &R &S), (Nat0.Law.addition.commutativity &R &W) in &a.
     let proof b
-      : (&W * &U' + (&S + &R) < &W * &U' + (&W + &R))%n0
-      := Nat0.Law.addition.order.strict.monotonicity (&W * &U')%n0 _ _ &a.
-    lemma c : (&W * &U' + (&W + &R) = &W * (&U' + (Nat0.Positive Nat.One)) + &R)%n0.
+      : (&W \mul &U' \add (&S \add &R) < &W \mul &U' \add (&W \add &R))%n0
+      := Nat0.Law.addition.order.strict.monotonicity (&W \mul &U') _ _ &a.
+    lemma c : (&W \mul &U' \add (&W \add &R) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R).
     {
       leibniz
-        (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)),
         (Nat0.Law.multiplication.right.identity &W)
         in |- *.
-      leibniz (Nat0.Law.addition.associativity (&W * &U')%n0 &W &R) in |- *.
+      leibniz (Nat0.Law.addition.associativity (&W \mul &U') &W &R) in |- *.
       quod idem est.
     }
     leibniz &c in &b.
     let proof d := Nat0.Law.order.succession &U' &U &less.
     let proof f
-      : (&W * (&U' + (Nat0.Positive Nat.One)) <= &W * &U)%n0
+      : (&W \mul (&U' \add (Nat0.Positive Nat.One)) <= &W \mul &U)%n0
       := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &d.
     let proof h
-      : (&W * (&U' + (Nat0.Positive Nat.One)) + &R <= &W * &U + &R)%n0
+      : (&W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R <= &W \mul &U \add &R)%n0
       := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
     let proof i
-      : (&W * &U + &R < &W * &U + Nat0.increment &R)%n0
+      : (&W \mul &U \add &R < &W \mul &U \add (\increment &R))%n0
       := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
     ipso (Nat0.Law.order.strict.transitivity (Closure.Reflexive.Law.right.absorption &b &h) &i).
   }
   lemma weak
     : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (R : Nat0),
-        (U' <= U)%n0 -> (W * U' + (0 + R) < W * U + Nat0.increment R)%n0.
+        (U' <= U)%n0 -> (W \mul U' \add (0 \add R) < W \mul U \add (\increment R))%n0.
   {
     intros W U U' R le.
     let proof z := Nat0.Law.addition.left.identity &R.
     leibniz &z in |- *.
     let proof f := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &le.
     let proof h
-      : (&W * &U' + &R <= &W * &U + &R)%n0
+      : (&W \mul &U' \add &R <= &W \mul &U \add &R)%n0
       := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
     let proof i
-      : (&W * &U + &R < &W * &U + Nat0.increment &R)%n0
+      : (&W \mul &U \add &R < &W \mul &U \add (\increment &R))%n0
       := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
     ipso (Closure.Reflexive.Law.left.absorption &h &i).
   }
@@ -327,14 +331,14 @@ Proof.
     - let proof cp
         : List.count &p (List.Cons &a &l')
           = match &p &a with
-            | true  => Nat0.Fast.increment (List.count &p &l')
+            | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
         := Identity.reflexivity _.
       let proof cq
         : List.count &p' (List.Cons &a &l')
           = match &p' &a with
-            | true  => Nat0.Fast.increment (List.count &p' &l')
+            | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
             end
         := Identity.reflexivity _.
@@ -371,14 +375,14 @@ Proof.
       let proof cp
         : List.count &p (List.Cons &a &l')
           = match &p &a with
-            | true  => Nat0.Fast.increment (List.count &p &l')
+            | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
         := Identity.reflexivity _.
       let proof cq
         : List.count &p' (List.Cons &a &l')
           = match &p' &a with
-            | true  => Nat0.Fast.increment (List.count &p' &l')
+            | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
             end
         := Identity.reflexivity _.
@@ -425,7 +429,7 @@ Proof.
         := Identity.reflexivity _.
       let proof additivity
         : \cardinality (List.concat (&f &a) (\bind &l' &f))
-          = ((\cardinality (&f &a)) + (\cardinality (\bind &l' &f)))%nat0_fast
+          = ((\cardinality (&f &a)) \add (\cardinality (\bind &l' &f)))
         := List.Law.length.additivity.over.concatenation (&f &a) (\bind &l' &f).
       leibniz
         &bd,
@@ -473,12 +477,12 @@ Proof.
   {
     simpl measure, unvisited, \pi_1, \pi_2 in |- *.
     let proof one
-      : \cardinality (List.Cons &x &rest) = Nat0.Fast.increment (\cardinality &rest)
+      : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
       := Identity.reflexivity _.
     let proof additivity
       : \cardinality (List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest)
         = ((\cardinality (Menge.Ordered.convert.into.list (successors &x &g)))
-          + (\cardinality &rest))%nat0_fast
+          \add (\cardinality &rest))
       := List.Law.length.additivity.over.concatenation
           (Menge.Ordered.convert.into.list (successors &x &g)) &rest.
     leibniz
@@ -527,7 +531,7 @@ Proof.
       let proof small
         : (Nat0.Fast.convert.into.nat0
             (\cardinality (Menge.Ordered.convert.into.list (successors &x &g)))
-          < Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges &g))))%n0
+          < (\increment (\increment (Nat0.Fast.convert.into.nat0 (count.edges &g)))))%n0
         := Closure.Reflexive.Law.left.absorption &within
             (Nat0.Law.order.strict.transitivity
               (Nat0.Law.incrementation.order.extensivity _) (Nat0.Law.incrementation.order.extensivity _)).
@@ -1494,7 +1498,7 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (v : K) (x : K) (g : Directed K),
-      test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction \neg (x = v).
+      test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
 Proof.
   intros K E lt O v x g.
   simpl test.member, remove.vertex in |- *.
@@ -1508,7 +1512,7 @@ Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (remove.vertex v g) = true
-      \Biconditional test.edge x y g = true \Conjunction \neg (x = v) \Conjunction \neg (y = v).
+      \Biconditional test.edge x y g = true \Conjunction (\neg (x = v)) \Conjunction (\neg (y = v)).
 Proof.
   intros K E lt O v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
@@ -1597,7 +1601,7 @@ Qed.
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
-      test.edge x y (remove.edge u v g) = true \Biconditional test.edge x y g = true \Conjunction \neg (x = u \Conjunction y = v).
+      test.edge x y (remove.edge u v g) = true \Biconditional test.edge x y g = true \Conjunction (\neg (x = u \Conjunction y = v)).
 Proof.
   intros K E lt O u v x y g.
   lemma here
@@ -1808,7 +1812,7 @@ Proof.
       quod idem est.
   - divide et impera.
     + intro h.
-      lemma positive : \forall (n : Nat0.Fast), \neg (Nat0.Fast.increment n = Nat0.Fast.Zero).
+      lemma positive : \forall (n : Nat0.Fast), \neg ((\increment n) = Nat0.Fast.Zero).
       {
         intro n.
         simpl (\neg _) in |- *.
@@ -2795,7 +2799,7 @@ Qed.
 Local Lemma exclusion
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (s : K) (l : \List[K]) (v : K),
-      v \in others s l \Biconditional v \in l \Conjunction \neg (v = s).
+      v \in others s l \Biconditional v \in l \Conjunction (\neg (v = s)).
 Proof.
   intros K E lt O s l v.
   simpl others in |- *.
@@ -2839,7 +2843,7 @@ Proof.
   - ipso I.
   - lemma step
       : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l')%list)
-        = Nat0.increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
+        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
     {
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
@@ -2852,7 +2856,7 @@ Qed.
 (* Graph.Directed.Law.arranging.bounding.extension *)
 Local Lemma extension
   : \forall {K : \Universe} (l : \List[K]) (fuel : Nat0),
-      Bounded l fuel -> Bounded l (Nat0.increment fuel).
+      Bounded l fuel -> Bounded l (\increment fuel).
 Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
@@ -3691,15 +3695,15 @@ Proof.
     leibniz &e in |- *.
     let proof additivity
       : \cardinality (List.reverse &l' ++ &x :: [])%list
-        = ((\cardinality (List.reverse &l')) + (\cardinality (&x :: [])%list))%nat0_fast
+        = ((\cardinality (List.reverse &l')) \add (\cardinality (&x :: [])%list))%nat0_fast
       := List.Law.length.additivity.over.concatenation (List.reverse &l') (&x :: [])%list.
     leibniz &additivity, &IH in |- *.
     lemma one
-      : \cardinality (&x :: &l')%list = Nat0.Fast.increment (\cardinality &l').
+      : \cardinality (&x :: &l')%list = (\increment (\cardinality &l')).
     {
       quod idem est.
     }
-    lemma unit : \cardinality (&x :: [])%list = Nat0.Fast.increment Nat0.Fast.Zero.
+    lemma unit : \cardinality (&x :: [])%list = (\increment Nat0.Fast.Zero).
     {
       quod idem est.
     }
@@ -3707,7 +3711,7 @@ Proof.
     mutatis mutandis in |- *.
     let n := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
     leibniz (Nat0.Law.incrementation.specification &n),
-      (Nat0.Law.addition.commutativity &n (Nat0.increment Nat0.Zero)) in |- *.
+      (Nat0.Law.addition.commutativity &n (\increment Nat0.Zero)) in |- *.
     quod idem est.
 Qed.
 
@@ -3767,7 +3771,7 @@ Module bounding. (* Graph.Directed.Law.layering.bounding *)
 (* Graph.Directed.Law.layering.bounding.successor *)
 Local Lemma successor
   : \forall {K : \Universe} (q : \List[K]) (y : K) (k : Nat0),
-      Bounded q k -> Bounded (y :: q)%list (Nat0.increment k).
+      Bounded q k -> Bounded (y :: q)%list (\increment k).
 Proof.
   intros K q y k h.
   match &k with | | p end.
@@ -3780,7 +3784,7 @@ Qed.
 (* Graph.Directed.Law.layering.bounding.descent *)
 Local Lemma descent
   : \forall {K : \Universe} (r : \List[K]) (v : K) (k : Nat0),
-      Bounded (v :: r)%list (Nat0.increment k) -> Bounded r k.
+      Bounded (v :: r)%list (\increment k) -> Bounded r k.
 Proof.
   intros K r v k h.
   match &k with | | p end.
@@ -3871,7 +3875,7 @@ Qed.
 Local Lemma shrinking
   : \forall {K : \Universe} (q : K -> Bool) (q' : K -> Bool) (l : \List[K]) (y : K) (n : Nat0),
       (\forall (x : K), q' x = true -> q x = true) -> y \in l -> q y = true ->
-      q' y = false -> Bounded (List.filter q l) (Nat0.increment n) ->
+      q' y = false -> Bounded (List.filter q l) (\increment n) ->
       Bounded (List.filter q' l) n.
 Proof.
   intros K q q' l y.
@@ -3920,7 +3924,7 @@ Qed.
 (* Graph.Directed.Law.layering.bounding.appending *)
 Local Lemma appending
   : \forall {K : \Universe} (a : \List[K]) (x : K) (k : Nat0),
-      Bounded a k -> Bounded (a ++ x :: [])%list (Nat0.increment k).
+      Bounded a k -> Bounded (a ++ x :: [])%list (\increment k).
 Proof.
   intros K a x.
   match &a with | | y a' by IH end per List.induction.
@@ -3971,7 +3975,7 @@ Proof.
   - intros n h.
     lemma step
       : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l')%list)
-        = Nat0.increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
+        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
     {
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
@@ -3979,7 +3983,7 @@ Proof.
     match &n with | | m end.
     + ex &h quodlibet.
     + lemma climb
-        : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (Nat0.increment a <= Nat0.increment b)%n0.
+        : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
       {
         intros a b ab.
         leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
@@ -4697,7 +4701,7 @@ Local Lemma shrinkage
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
       {O : Ordered lt} (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (n : Nat0),
-      Bounded (unreached g T) (Nat0.increment n) ->
+      Bounded (unreached g T) (\increment n) ->
       q \in \pi_1 (admit g (candidates g F) List.Nil T) ->
       Bounded (unreached g (\pi_2 (admit g (candidates g F) List.Nil T))) n.
 Proof.
@@ -5146,7 +5150,7 @@ Theorem soundness
       Map.Avl.find v (distances u g) = Some d ->
       \forsome (l : \List[K]),
         Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v
-        \Conjunction \cardinality l = (++ d)%nat0_fast.
+        \Conjunction \cardinality l = (\increment d).
 Proof.
   intros K E lt O u v g d e.
   simpl distances in &e.
@@ -5208,7 +5212,7 @@ Proof.
     + ex &hp quodlibet.
     + lemma step
         : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &p')%list)
-          = Nat0.increment (Nat0.Fast.convert.into.nat0 &d).
+          = \increment (Nat0.Fast.convert.into.nat0 &d).
       {
         leibniz <- &dp in |- *.
         ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &p')).

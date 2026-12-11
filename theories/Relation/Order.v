@@ -24,6 +24,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { reflexivity  :: Reflexive  R
   ; transitivity :: Transitive R }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Pre := T.
 
 End Pre. (* Order.Pre *)
@@ -37,6 +39,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { pre_order    :: Order.Pre     R
   ; antisymmetry :: Antisymmetric R }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Partial := T.
 
 Module Strict. (* Order.Partial.Strict *)
@@ -45,6 +49,8 @@ Module Strict. (* Order.Partial.Strict *)
 Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { irreflexivity :: Irreflexive R
   ; transitivity  :: Transitive  R }.
+
+#[global] Hint Mode T ! - : typeclass_instances.
 
 Abbreviation Strict := T.
 
@@ -82,6 +88,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { partial_order :: Order.Partial        R
   ; totality      :: Relation.Total.Total R }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Total := T.
 
 Module Strict. (* Order.Total.Strict *)
@@ -90,6 +98,8 @@ Module Strict. (* Order.Total.Strict *)
 Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { strict_partial_order :: Order.Partial.Strict R
   ; trichotomy           :: Trichotomous         R }.
+
+#[global] Hint Mode T ! - : typeclass_instances.
 
 Abbreviation Strict := T.
 

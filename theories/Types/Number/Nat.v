@@ -7,19 +7,25 @@ From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
-From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Pow.
+From Principia Require Import Types.Typeclass.Sub.
 
 Local Unset Elimination Schemes.
 
@@ -64,33 +70,37 @@ Fixpoint add (m : Nat) (n : Nat) : Nat :=
   | S m' => S (add m' n)
   end.
 
+Instance Nat_add
+  : Add Nat Nat Nat :=
+  {| Add.add := add |}.
+
 (* Nat.mul *)
 (* [Nat -> Nat -> Nat] *)
 Fixpoint mul (m : Nat) (n : Nat) : Nat :=
   match m with
   | 1    => n
-  | S m' => add n (mul m' n)
+  | S m' => n \add (mul m' n)
   end.
 
-Notation "m + n" := (add m n) (only parsing)
-  : principia_nat_scope.
-Notation "m * n" := (mul m n) (only parsing)
-  : principia_nat_scope.
+Instance Nat_mul
+  : Mul Nat Nat Nat :=
+  {| Mul.mul := mul |}.
 
 (* Nat.square *)
 (* [Nat -> Nat] *)
-Definition square := fun (n : Nat) . n * n.
+Definition square := fun (n : Nat) . n \mul n.
 
 (* Nat.increment *)
 (* [Nat -> Nat] *)
 Definition increment := fun (n : Nat) . S n.
 
-Notation "++ n" := (increment n) (only parsing)
-  : principia_nat_scope.
+Instance Nat_increment
+  : Increment Nat Nat :=
+  {| Increment.increment := increment |}.
 
 (* Nat.LessThan *)
 (* [Nat -> Nat -> \Prop] *)
-Definition LessThan := fun (m : Nat) (n : Nat) . \forsome (k : Nat), m + k = n.
+Definition LessThan := fun (m : Nat) (n : Nat) . \forsome (k : Nat), m \add k = n.
 
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_scope.
@@ -118,11 +128,12 @@ Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
 Fixpoint power (m : Nat) (n : Nat) : Nat :=
   match n with
   | 1    => m
-  | S n' => m * power m n'
+  | S n' => m \mul power m n'
   end.
 
-Notation "m ^ n" := (power m n) (only parsing)
-  : principia_nat_scope.
+Instance Nat_pow
+  : Pow Nat Nat Nat :=
+  {| Pow.pow := power |}.
 
 (* Nat.equal_to *)
 (* [Nat -> Nat -> Bool] *)
@@ -172,17 +183,39 @@ Fixpoint sub (m : Nat) (n : Nat) : Option Nat :=
       end
   end.
 
+Instance Nat_sub
+  : Sub Nat Nat (Option Nat) :=
+  {| Sub.sub := sub |}.
+
 Module sub. (* Nat.sub *)
 
 (* Nat.sub.saturating *)
 (* [Nat -> Nat -> Nat] *)
 Definition saturating := fun (m : Nat) (n : Nat) .
-  match sub m n with
+  match m \sub n with
   | Some k => k
   | None   => 1
   end.
 
 End sub. (* Nat.sub *)
+
+(* One less than [n], [None] when [n] is [1]. *)
+(* Nat.decrement *)
+(* [Nat -> Option Nat] *)
+Definition decrement := fun (n : Nat) . n \sub 1.
+
+Instance Nat_decrement
+  : Decrement Nat (Option Nat) :=
+  {| Decrement.decrement := decrement |}.
+
+Module decrement. (* Nat.decrement *)
+
+(* One less than [n], and [1] when [n] is [1]. *)
+(* Nat.decrement.saturating *)
+(* [Nat -> Nat] *)
+Definition saturating := fun (n : Nat) . sub.saturating n 1.
+
+End decrement. (* Nat.decrement *)
 
 Local Abbreviation ten := (S (S (S (S (S (S (S (S (S 1))))))))) (only parsing).
 
@@ -198,19 +231,19 @@ Module append. (* Nat.append *)
 Definition digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
   match n, d with
   | None,   _      => d
-  | Some m, None   => Some (m * base)
-  | Some m, Some k => Some (m * base + k)
+  | Some m, None   => Some (m \mul base)
+  | Some m, Some k => Some (m \mul base \add k)
   end.
 
-(* [n] with [bit] written after its lowest bit: [2n], or [2n + 1] when [bit]
+(* [n] with [bit] written after its lowest bit: [2n], or [2n \add 1] when [bit]
  * is [true].
  *)
 (* Nat.append.bit *)
 (* [Bool -> Nat -> Nat] *)
 Definition bit := fun (bit : Bool) (n : Nat) .
   match bit with
-  | true  => S (n + n)
-  | false => n + n
+  | true  => S (n \add n)
+  | false => n \add n
   end.
 
 End append. (* Nat.append *)
@@ -471,8 +504,7 @@ Proof.
   match h : Exists with | introduction k e end.
   simpl ( _ < _ ) in |- *.
   exists k.
-  simpl in |- *.
-  leibniz e in |- *.
+  leibniz <- e in |- *.
   quod idem est.
 Qed.
 
@@ -485,8 +517,7 @@ Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
   match h : Exists with | introduction k e end.
-  simpl in e.
-  let proof e' := successor.injectivity e.
+  let proof e' : m \add k = n := successor.injectivity e.
   simpl ( _ < _ ) in |- *.
   exists &k.
   ipso &e'.
@@ -498,44 +529,75 @@ End order. (* Nat.Law.successor.order *)
 
 End successor. (* Nat.Law.successor *)
 
+Module decrementation. (* Nat.Law.decrementation *)
+
+(* Nat.Law.decrementation.retraction *)
+Theorem retraction : \forall (n : Nat), \decrement (\increment n) = Some n.
+Proof.
+  intro n.
+  quod idem est.
+Qed.
+
+(* Nat.Law.decrementation.truncation *)
+Theorem truncation : \decrement 1 = None.
+Proof.
+  quod idem est.
+Qed.
+
+Module saturating. (* Nat.Law.decrementation.saturating *)
+
+(* Nat.Law.decrementation.saturating.retraction *)
+Theorem retraction : \forall (n : Nat), decrement.saturating (\increment n) = n.
+Proof.
+  intro n.
+  quod idem est.
+Qed.
+
+(* Nat.Law.decrementation.saturating.truncation *)
+Theorem truncation : decrement.saturating 1 = 1.
+Proof.
+  quod idem est.
+Qed.
+
+End saturating. (* Nat.Law.decrementation.saturating *)
+
+End decrementation. (* Nat.Law.decrementation *)
+
 Module addition. (* Nat.Law.addition *)
 
 (* Nat.Law.addition.associativity *)
 Theorem associativity
-  : \forall (l : Nat) (m : Nat) (n : Nat), (l + m) + n = l + (m + n).
+  : \forall (l : Nat) (m : Nat) (n : Nat), (l \add m) \add n = l \add (m \add n).
 Proof.
   intros l m n.
   match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
-  simpl in |- *.
-  leibniz IH in |- *.
-  quod idem est.
+  ipso (congru Successor, IH).
 Qed.
 
 (* Nat.Law.addition.commutativity *)
-Theorem commutativity : \forall (m : Nat) (n : Nat), m + n = n + m.
+Theorem commutativity : \forall (m : Nat) (n : Nat), m \add n = n \add m.
 Proof.
   intros m n.
   match &m with | One | Successor (m' by IH) end per Nat.induction.
   -
+    simpl (_ \add _) in |- *.
     simpl in |- *.
     match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
     simpl in |- *.
     leibniz (symm IH2) in |- *.
     quod idem est.
   -
-    simpl in |- *.
-    leibniz IH in |- *.
-    rm IH.
+    let proof e : S &m' \add &n = S (&n \add &m') := congru Successor, &IH.
+    leibniz &e in |- *.
+    rm e IH.
     match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
-    simpl in |- *.
-    leibniz (symm IH2) in |- *.
-    quod idem est.
+    ipso (congru Successor, &IH2).
 Qed.
 
 Module identity. (* Nat.Law.addition.identity *)
 
 (* Nat.Law.addition.identity.absence *)
-Theorem absence : \forall (k : Nat) (n : Nat), \neg (k + n = n).
+Theorem absence : \forall (k : Nat) (n : Nat), \neg (k \add n = n).
 Proof.
   intros k n.
   match &n with | One | Successor (n' by IH) end per Nat.induction.
@@ -548,8 +610,7 @@ Proof.
     simpl (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k (S n')) in e.
-    simpl in e.
-    let proof e' := successor.injectivity e.
+    let proof e' : n' \add k = n' := successor.injectivity e.
     leibniz (addition.commutativity n' k) in e'.
     simpl (\neg _) in IH.
     ipso (modus ponens IH, e').
@@ -561,25 +622,23 @@ Module left. (* Nat.Law.addition.left *)
 
 (* Nat.Law.addition.left.cancellation *)
 Theorem cancellation
-  : \forall {m : Nat} {n : Nat} {k : Nat}, m + n = m + k -> n = k.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, m \add n = m \add k -> n = k.
 Proof.
   intros m n k.
   match &m with | One | Successor (m' by IH) end per Nat.induction.
-  - simpl in |- *.
-    intro e.
+  - intro e.
     ipso (successor.injectivity e).
-  - simpl in |- *.
-    intro e.
-    let proof e' := successor.injectivity e.
+  - intro e.
+    let proof e' : m' \add n = m' \add k := successor.injectivity e.
     ipso (modus ponens IH, e').
 Qed.
 
 (* Nat.Law.addition.left.commutativity *)
 Lemma commutativity
-  : \forall (l : Nat) (m : Nat) (n : Nat), l + (m + n) = m + (l + n).
+  : \forall (l : Nat) (m : Nat) (n : Nat), l \add (m \add n) = m \add (l \add n).
 Proof.
   intros l m n.
-  leibniz (addition.commutativity l (m + n)) in |- *.
+  leibniz (addition.commutativity l (m \add n)) in |- *.
   leibniz (addition.associativity m n l)     in |- *.
   leibniz (addition.commutativity n l)       in |- *.
   quod idem est.
@@ -591,7 +650,7 @@ Module right. (* Nat.Law.addition.right *)
 
 (* Nat.Law.addition.right.cancellation *)
 Theorem cancellation
-  : \forall {m : Nat} {n : Nat} {k : Nat}, m + n = k + n -> m = k.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, m \add n = k \add n -> m = k.
 Proof.
   intros m n k e.
   leibniz (addition.commutativity k n) in e.
@@ -601,7 +660,7 @@ Qed.
 
 (* Nat.Law.addition.right.commutativity *)
 Lemma commutativity
-  : \forall (l : Nat) (m : Nat) (n : Nat), (l + m) + n = (l + n) + m.
+  : \forall (l : Nat) (m : Nat) (n : Nat), (l \add m) \add n = (l \add n) \add m.
 Proof.
   intros l m n.
   leibniz (addition.associativity l m n) in |- *.
@@ -615,43 +674,39 @@ Qed.
  *)
 (* Nat.Law.addition.right.successor *)
 Theorem successor
-  : \forall (m : Nat) (n : Nat), m + S n = S (m + n).
+  : \forall (m : Nat) (n : Nat), m \add S n = S (m \add n).
 Proof.
   intros m n.
   leibniz (addition.commutativity m (S n)) in |- *.
-  simpl in |- *.
-  leibniz (addition.commutativity n m) in |- *.
-  quod idem est.
+  ipso (congru Successor, (addition.commutativity n m)).
 Qed.
 
 End right. (* Nat.Law.addition.right *)
 
 (* Nat.Law.addition.successor *)
 Theorem successor
-  : \forall (m : Nat) (n : Nat), S m + S n = S (S (m + n)).
+  : \forall (m : Nat) (n : Nat), S m \add S n = S (S (m \add n)).
 Proof.
   intros m n.
-  simpl in |- *.
-  leibniz (addition.right.successor &m &n) in |- *.
-  quod idem est.
+  ipso (congru Successor, (addition.right.successor &m &n)).
 Qed.
 
 (* Nat.Law.addition.interchange *)
 Theorem interchange
   : \forall (a : Nat) (b : Nat) (c : Nat) (d : Nat),
-      (a + b) + (c + d) = (a + c) + (b + d).
+      (a \add b) \add (c \add d) = (a \add c) \add (b \add d).
 Proof.
   intros a b c d.
-  leibniz (addition.associativity a b (c + d))    in |- *.
+  leibniz (addition.associativity a b (c \add d))    in |- *.
   leibniz (addition.left.commutativity b c d)     in |- *.
-  leibniz <- (addition.associativity a c (b + d)) in |- *.
+  leibniz <- (addition.associativity a c (b \add d)) in |- *.
   quod idem est.
 Qed.
 
 (* Nat.Law.addition.cancellativity *)
 Theorem cancellativity
   : \forall (m : Nat) (n : Nat) (k : Nat),
-    (m + n = m + k -> n = k) \Conjunction (m + n = k + n -> m = k).
+    (m \add n = m \add k -> n = k) \Conjunction (m \add n = k \add n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -662,7 +717,7 @@ Qed.
 Module order. (* Nat.Law.addition.order *)
 
 (* Nat.Law.addition.order.extensivity *)
-Theorem extensivity : \forall (m : Nat) (k : Nat), m < m + k.
+Theorem extensivity : \forall (m : Nat) (k : Nat), m < m \add k.
 Proof.
   intros m k.
   simpl ( _ < _ ) in |- *.
@@ -672,7 +727,7 @@ Qed.
 
 (* Nat.Law.addition.order.monotonicity *)
 Theorem monotonicity
-  : \forall (k : Nat) (m : Nat) (n : Nat), m < n -> k + m < k + n.
+  : \forall (k : Nat) (m : Nat) (n : Nat), m < n -> k \add m < k \add n.
 Proof.
   intros k m n h.
   simpl ( _ < _ ) in h.
@@ -726,7 +781,7 @@ Proof.
 
   simpl ( _ < _ ) in |- *.
 
-  exists (k1 + k2).
+  exists (k1 \add k2).
 
   let proof a := symm (addition.associativity l k1 k2).
   leibniz a, e1 in |- *.
@@ -831,7 +886,6 @@ Proof.
     simpl ( _ <= _ ) in |- *.
     match k with | One | Successor k' end.
     + leibniz (addition.commutativity m 1) in e.
-      simpl in e.
       ipso ((successor.injectivity e) \disj _).
     + leibniz (addition.right.successor m k') in e.
       lemma below : m < n.
@@ -862,44 +916,43 @@ End order. (* Nat.Law.order *)
 Module multiplication. (* Nat.Law.multiplication *)
 
 (* Nat.Law.multiplication.commutativity *)
-Theorem commutativity : \forall (m : Nat) (n : Nat), m * n = n * m.
+Theorem commutativity : \forall (m : Nat) (n : Nat), m \mul n = n \mul m.
 Proof.
   intros m n.
   match m with | One | Successor (m' by IH) end
-      per Nat.induction;
-      simpl in |- *.
+      per Nat.induction.
   -
     match n with | One | Successor (n' by IH2) end
-        per Nat.induction;
-        simpl in |- *.
+        per Nat.induction.
     +
       quod idem est.
     +
-      let proof IH2' := symm IH2.
-      leibniz IH2'
-              in |- *.
-      quod idem est.
+      ipso (congru Successor, IH2).
   -
-    leibniz IH in |- *.
-    rm IH.
-    match n with | One | Successor (n' by IH2) end
-        per Nat.induction;
-        simpl in |- *.
-    +
-      quod idem est.
-    +
-      symm in IH2.
-      leibniz IH2
-          in |- *.
-      leibniz (addition.left.commutativity n' m' (n' * m'))
-          in |- *.
-      quod idem est.
+    lemma facto : n \add (n \mul m') = n \mul S m'.
+    {
+      rm IH.
+      match n with | One | Successor (n' by IH2) end
+          per Nat.induction.
+      +
+        quod idem est.
+      +
+        euclid S n' \add (S n' \mul m')
+          = S (n' \add (m' \add (n' \mul m'))) per definitionem
+          = S (m' \add (n' \add (n' \mul m'))) per addition.left.commutativity n' m' (n' \mul m')
+          = S (m' \add (n' \mul S m'))         per IH2
+          = S n' \mul S m'                     per definitionem.
+    }
+    euclid S m' \mul n
+      = n \add (m' \mul n) per definitionem
+      = n \add (n \mul m') per IH
+      = n \mul S m'        per facto.
 Qed.
 
 Module left. (* Nat.Law.multiplication.left *)
 
 (* Nat.Law.multiplication.left.identity *)
-Theorem identity : \forall (n : Nat), 1 * n = n.
+Theorem identity : \forall (n : Nat), 1 \mul n = n.
 Proof.
   intro n.
   quod idem est.
@@ -912,16 +965,17 @@ Module over. (* Nat.Law.multiplication.left.distributivity.over *)
 (* Nat.Law.multiplication.left.distributivity.over.addition *)
 Theorem addition
   : \forall (l : Nat) (m : Nat) (n : Nat),
-      l * (m + n) = (l * m) + (l * n).
+      l \mul (m \add n) = (l \mul m) \add (l \mul n).
 Proof.
   intros l m n.
-  match l with | One | Successor (l' by IH) end per Nat.induction; simpl in |- *;
-    try? [quod idem est].
-  leibniz IH in |- *.
-  leibniz (addition.associativity m n ((l' * m) + (l' * n))) in |- *.
-  leibniz (addition.left.commutativity n (l' * m) (l' * n))  in |- *.
-  leibniz (addition.associativity m (l' * m) (n + (l' * n))) in |- *.
-  quod idem est.
+  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
+  euclid S l' \mul (m \add n)
+    = (m \add n) \add (l' \mul (m \add n))           per definitionem
+    = (m \add n) \add ((l' \mul m) \add (l' \mul n)) per IH
+    = m \add (n \add ((l' \mul m) \add (l' \mul n))) per addition.associativity m n ((l' \mul m) \add (l' \mul n))
+    = m \add ((l' \mul m) \add (n \add (l' \mul n))) per addition.left.commutativity n (l' \mul m) (l' \mul n)
+    = (m \add (l' \mul m)) \add (n \add (l' \mul n)) per addition.associativity m (l' \mul m) (n \add (l' \mul n))
+    = (S l' \mul m) \add (S l' \mul n)               per definitionem.
 Qed.
 
 End over. (* Nat.Law.multiplication.left.distributivity.over *)
@@ -930,14 +984,15 @@ End distributivity. (* Nat.Law.multiplication.left.distributivity *)
 
 (* Nat.Law.multiplication.left.commutativity *)
 Lemma commutativity
-  : \forall (l : Nat) (m : Nat) (n : Nat), l * (m * n) = m * (l * n).
+  : \forall (l : Nat) (m : Nat) (n : Nat), l \mul (m \mul n) = m \mul (l \mul n).
 Proof.
   intros l m n.
-  match l with | One | Successor (l' by IH) end per Nat.induction; simpl in |- *;
-    try? [quod idem est].
-  leibniz IH in |- *.
-  leibniz (multiplication.left.distributivity.over.addition m n (l' * n)) in |- *.
-  quod idem est.
+  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
+  euclid S l' \mul (m \mul n)
+    = (m \mul n) \add (l' \mul (m \mul n)) per definitionem
+    = (m \mul n) \add (m \mul (l' \mul n)) per IH
+    = m \mul (n \add (l' \mul n))          per multiplication.left.distributivity.over.addition m n (l' \mul n)
+    = m \mul (S l' \mul n)                 per definitionem.
 Qed.
 
 Module order. (* Nat.Law.multiplication.left.order *)
@@ -945,13 +1000,13 @@ Module order. (* Nat.Law.multiplication.left.order *)
 (* Nat.Law.multiplication.left.order.monotonicity *)
 Theorem monotonicity
   : \forall (k : Nat) (m : Nat) (n : Nat),
-      m < n -> k * m < k * n.
+      m < n -> k \mul m < k \mul n.
 Proof.
   intros k m n h.
   simpl ( _ < _ ) in h.
   match h : Exists with | introduction d e end.
   simpl ( _ < _ ) in |- *.
-  exists (k * d).
+  exists (k \mul d).
   let proof dist := symm
                 (multiplication.left.distributivity.over.addition k m d).
   leibniz dist in |- *.
@@ -963,7 +1018,7 @@ End order. (* Nat.Law.multiplication.left.order *)
 
 (* Nat.Law.multiplication.left.cancellation *)
 Theorem cancellation
-  : \forall {m : Nat} {n : Nat} {k : Nat}, m * n = m * k -> n = k.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, m \mul n = m \mul k -> n = k.
 Proof.
   intros m n k e.
   let proof t := order.strict.trichotomy n k.
@@ -971,7 +1026,7 @@ Proof.
   - let proof lt'
       := multiplication.left.order.monotonicity m n k &lt.
     let proof i
-      := order.strict.irreflexivity (m * k).
+      := order.strict.irreflexivity (m \mul k).
     simpl (\neg _) in i.
     leibniz e in lt'.
     modus ponens i, lt' |- falso.
@@ -980,7 +1035,7 @@ Proof.
     + ipso &eq.
     + let proof gt' := multiplication.left.order.monotonicity m k n &gt.
       leibniz e in gt'.
-      let proof i := order.strict.irreflexivity (m * k).
+      let proof i := order.strict.irreflexivity (m \mul k).
       simpl (\neg _) in i.
       modus ponens i, gt' |- falso.
       ex falso quodlibet.
@@ -991,7 +1046,7 @@ End left. (* Nat.Law.multiplication.left *)
 Module right. (* Nat.Law.multiplication.right *)
 
 (* Nat.Law.multiplication.right.identity *)
-Theorem identity : \forall (n : Nat), n * 1 = n.
+Theorem identity : \forall (n : Nat), n \mul 1 = n.
 Proof.
   intro n.
   leibniz (multiplication.commutativity &n 1) in |- *.
@@ -1005,10 +1060,10 @@ Module over. (* Nat.Law.multiplication.right.distributivity.over *)
 (* Nat.Law.multiplication.right.distributivity.over.addition *)
 Theorem addition
   : \forall (l : Nat) (m : Nat) (n : Nat),
-      (m + n) * l = (m * l) + (n * l).
+      (m \add n) \mul l = (m \mul l) \add (n \mul l).
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (m + n) l)                 in |- *.
+  leibniz (multiplication.commutativity (m \add n) l)                 in |- *.
   leibniz (multiplication.left.distributivity.over.addition l m n) in |- *.
   leibniz (multiplication.commutativity l m)                       in |- *.
   leibniz (multiplication.commutativity l n)                       in |- *.
@@ -1021,7 +1076,7 @@ End distributivity. (* Nat.Law.multiplication.right.distributivity *)
 
 (* Nat.Law.multiplication.right.cancellation *)
 Theorem cancellation
-  : \forall {m : Nat} {n : Nat} {k : Nat}, m * n = k * n -> m = k.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, m \mul n = k \mul n -> m = k.
 Proof.
   intros m n k e.
   leibniz (multiplication.commutativity m n) in e.
@@ -1031,11 +1086,11 @@ Qed.
 
 (* Nat.Law.multiplication.right.commutativity *)
 Lemma commutativity
-  : \forall (l : Nat) (m : Nat) (n : Nat), (l * m) * n = (l * n) * m.
+  : \forall (l : Nat) (m : Nat) (n : Nat), (l \mul m) \mul n = (l \mul n) \mul m.
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (l * m) n)  in |- *.
-  leibniz (multiplication.commutativity (l * n) m)  in |- *.
+  leibniz (multiplication.commutativity (l \mul m) n)  in |- *.
+  leibniz (multiplication.commutativity (l \mul n) m)  in |- *.
   leibniz (multiplication.left.commutativity n l m) in |- *.
   leibniz (multiplication.left.commutativity m l n) in |- *.
   leibniz (multiplication.commutativity n m)        in |- *.
@@ -1047,19 +1102,20 @@ End right. (* Nat.Law.multiplication.right *)
 (* Nat.Law.multiplication.associativity *)
 Theorem associativity
   : \forall (l : Nat) (m : Nat) (n : Nat),
-    (l * m) * n = l * (m * n).
+    (l \mul m) \mul n = l \mul (m \mul n).
 Proof.
   intros l m n.
-  match l with | One | Successor (l' by IH) end per Nat.induction; simpl in |- *;
-    try? [quod idem est].
-  leibniz (multiplication.right.distributivity.over.addition n m (l' * m)) in |- *.
-  leibniz IH in |- *.
-  quod idem est.
+  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
+  euclid (S l' \mul m) \mul n
+    = (m \add (l' \mul m)) \mul n          per definitionem
+    = (m \mul n) \add ((l' \mul m) \mul n) per multiplication.right.distributivity.over.addition n m (l' \mul m)
+    = (m \mul n) \add (l' \mul (m \mul n)) per IH
+    = S l' \mul (m \mul n)                 per definitionem.
 Qed.
 
 (* Nat.Law.multiplication.identity *)
 Theorem identity
-  : \forall (n : Nat), (1 * n = n) \Conjunction (n * 1 = n).
+  : \forall (n : Nat), (1 \mul n = n) \Conjunction (n \mul 1 = n).
 Proof.
   intro n.
   divide et impera.
@@ -1071,10 +1127,10 @@ Module identity. (* Nat.Law.multiplication.identity *)
 
 (* Nat.Law.multiplication.identity.factorization *)
 Theorem factorization
-  : \forall {k : Nat} {j : Nat}, k * j = 1 -> k = 1 \Conjunction j = 1.
+  : \forall {k : Nat} {j : Nat}, k \mul j = 1 -> k = 1 \Conjunction j = 1.
 Proof.
   intros k j e.
-  match k with | One | Successor k' end; simpl in e.
+  match k with | One | Successor k' end.
   - divide et impera; try? [quod idem est].
     ipso e.
   - match j with
@@ -1091,10 +1147,10 @@ Module over. (* Nat.Law.multiplication.distributivity.over *)
 (* Nat.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : \forall (a : Nat) (b : Nat) (c : Nat) (d : Nat),
-      (a + b) * (c + d) = ((a * c) + (a * d)) + ((b * c) + (b * d)).
+      (a \add b) \mul (c \add d) = ((a \mul c) \add (a \mul d)) \add ((b \mul c) \add (b \mul d)).
 Proof.
   intros a b c d.
-  leibniz (multiplication.right.distributivity.over.addition (c + d) a b) in |- *.
+  leibniz (multiplication.right.distributivity.over.addition (c \add d) a b) in |- *.
   leibniz (multiplication.left.distributivity.over.addition a c d)        in |- *.
   leibniz (multiplication.left.distributivity.over.addition b c d)        in |- *.
   quod idem est.
@@ -1107,8 +1163,8 @@ End distributivity. (* Nat.Law.multiplication.distributivity *)
 (* Nat.Law.multiplication.cancellativity *)
 Theorem cancellativity
   : \forall (m : Nat) (n : Nat) (k : Nat),
-      (m * n = m * k -> n = k)
-    \Conjunction (m * n = k * n -> m = k).
+      (m \mul n = m \mul k -> n = k)
+    \Conjunction (m \mul n = k \mul n -> m = k).
 Proof.
   intros m n k.
   divide et impera.
@@ -1123,10 +1179,10 @@ Module exponentiation. (* Nat.Law.exponentiation *)
 Module order. (* Nat.Law.exponentiation.order *)
 
 (* Nat.Law.exponentiation.order.extensivity *)
-Theorem extensivity : \forall (m : Nat) (n : Nat), m <= m ^ n.
+Theorem extensivity : \forall (m : Nat) (n : Nat), m <= m \pow n.
 Proof.
   intros m n.
-  lemma wider : \forall (x : Nat) (y : Nat), x <= x * y.
+  lemma wider : \forall (x : Nat) (y : Nat), x <= x \mul y.
   {
     intros x y.
     let proof unit := multiplication.right.identity &x.
@@ -1145,7 +1201,7 @@ Proof.
   }
   match &n with | One | Successor n' end.
   - ipso (Closure.Reflexive.Law.reflexivity &m).
-  - ipso (&wider &m (&m ^ &n')).
+  - ipso (&wider &m (&m \pow &n')).
 Qed.
 
 End order. (* Nat.Law.exponentiation.order *)
@@ -1174,7 +1230,7 @@ Qed.
 
 (* Nat.Law.equality.decidability *)
 Theorem decidability
-  : \forall (m : Nat) (n : Nat), m = n \Disjunction \neg (m = n).
+  : \forall (m : Nat) (n : Nat), m = n \Disjunction (\neg (m = n)).
 Proof.
   intros m n.
   match (equal_to &m &n) with | true | false end |- e.
@@ -1204,7 +1260,7 @@ Module subtraction. (* Nat.Law.subtraction *)
 
 (* Nat.Law.subtraction.truncation *)
 Theorem truncation
-  : \forall {m : Nat} {n : Nat}, m <= n -> sub m n = None.
+  : \forall {m : Nat} {n : Nat}, m <= n -> m \sub n = None.
 Proof.
   intros m n h.
   simpl ( _ <= _ ) in h.
@@ -1213,8 +1269,7 @@ Proof.
     leibniz e in |- *.
     rm e.
     match n with | One | Successor (n' by IH) end
-        per Nat.induction;
-        simpl in |- *.
+        per Nat.induction.
     + quod idem est.
     + ipso IH.
   -
@@ -1224,8 +1279,7 @@ Proof.
     leibniz e' in |- *.
     rm e e'.
     match m with | One | Successor (m' by IH) end
-        per Nat.induction;
-        simpl in |- *.
+        per Nat.induction.
     + quod idem est.
     + ipso IH.
 Qed.
@@ -1234,15 +1288,14 @@ Module inversion. (* Nat.Law.subtraction.inversion *)
 
 (* Nat.Law.subtraction.inversion.addition *)
 Theorem addition
-  : \forall (m : Nat) (n : Nat), sub (m + n) n = Some m.
+  : \forall (m : Nat) (n : Nat), (m \add n) \sub n = Some m.
 Proof.
   intros m n.
   match n with | One | Successor (n' by IH) end per Nat.induction.
   - leibniz (addition.commutativity m 1) in |- *.
     quod idem est.
   - leibniz (addition.commutativity m (S n')) in |- *.
-    simpl in |- *.
-    leibniz (addition.commutativity n' m) in |- *.
+    leibniz (addition.commutativity m n') in IH.
     ipso IH.
 Qed.
 
@@ -1250,10 +1303,10 @@ End inversion. (* Nat.Law.subtraction.inversion *)
 
 (* Nat.Law.subtraction.cancellation *)
 Theorem cancellation
-  : \forall (k : Nat) (m : Nat) (n : Nat), sub (k + m) (k + n) = sub m n.
+  : \forall (k : Nat) (m : Nat) (n : Nat), (k \add m) \sub (k \add n) = m \sub n.
 Proof.
   intros k m n.
-  match k with | One | Successor (k' by IH) end per Nat.induction; simpl in |- *;
+  match k with | One | Successor (k' by IH) end per Nat.induction;
     try? [quod idem est].
   ipso IH.
 Qed.
@@ -1262,7 +1315,7 @@ Module forward. (* Nat.Law.subtraction.forward *)
 
 (* Nat.Law.subtraction.forward.specification *)
 Lemma specification
-  : \forall {m : Nat} {n : Nat} {k : Nat}, sub m n = Some k -> n + k = m.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, m \sub n = Some k -> n \add k = m.
 Proof.
   intros m.
   match &m with | One | Successor (m' by IH) end per Nat.induction.
@@ -1270,7 +1323,6 @@ Proof.
     quod est absurdum.
   -
     intros n k.
-    simpl in |- *.
     match n with
     | One
     | Successor n' end.
@@ -1281,9 +1333,7 @@ Proof.
       quod idem est.
     +
       intro e.
-      simpl in |- *.
-      leibniz (IH n' k e) in |- *.
-      quod idem est.
+      ipso (congru Successor, (IH n' k e)).
 Qed.
 
 End forward. (* Nat.Law.subtraction.forward *)
@@ -1292,7 +1342,7 @@ Module backward. (* Nat.Law.subtraction.backward *)
 
 (* Nat.Law.subtraction.backward.specification *)
 Lemma specification
-  : \forall {m : Nat} {n : Nat} {k : Nat}, n + k = m -> sub m n = Some k.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, n \add k = m -> m \sub n = Some k.
 Proof.
   intros m n k e.
   symm in e.
@@ -1305,7 +1355,7 @@ End backward. (* Nat.Law.subtraction.backward *)
 
 (* Nat.Law.subtraction.specification *)
 Theorem specification
-  : \forall (m : Nat) (n : Nat) (k : Nat), sub m n = Some k \Biconditional n + k = m.
+  : \forall (m : Nat) (n : Nat) (k : Nat), m \sub n = Some k \Biconditional n \add k = m.
 Proof.
   intros m n k.
   divide et impera.
@@ -1329,7 +1379,7 @@ Module inversion. (* Nat.Law.subtraction.saturating.inversion *)
 
 (* Nat.Law.subtraction.saturating.inversion.addition *)
 Theorem addition
-  : \forall (m : Nat) (n : Nat), sub.saturating (m + n) n = m.
+  : \forall (m : Nat) (n : Nat), sub.saturating (m \add n) n = m.
 Proof.
   intros m n.
   simpl sub.saturating in |- *.
@@ -1341,7 +1391,7 @@ End inversion. (* Nat.Law.subtraction.saturating.inversion *)
 
 (* Nat.Law.subtraction.saturating.specification *)
 Theorem specification
-  : \forall {m : Nat} {n : Nat}, n < m -> n + sub.saturating m n = m.
+  : \forall {m : Nat} {n : Nat}, n < m -> n \add sub.saturating m n = m.
 Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
@@ -1424,12 +1474,10 @@ Proof.
     match &h : Exists with | introduction k e end.
     leibniz (Nat.Law.addition.commutativity &y &k) in &e.
     match &k with | One | Successor k' end.
-    - simpl in &e.
-      let proof e' := Nat.Law.successor.injectivity &e.
+    - let proof e' : &y = &n := Nat.Law.successor.injectivity &e.
       leibniz &e' in &s.
       ipso &s.
-    - simpl in &e.
-      let proof e' := Nat.Law.successor.injectivity &e.
+    - let proof e' : &k' \add &y = &n := Nat.Law.successor.injectivity &e.
       lemma smaller : &y < &n.
       {
         simpl ( _ < _ ) in |- *.
@@ -1479,34 +1527,40 @@ Instance Nat_less_than_well_founded
   : WF (<)%n :=
   {| WF.accessibility := Nat.order.strict.wellfoundedness |}.
 
+Existing Instance Nat.Nat_add.
+Existing Instance Nat.Nat_mul.
+Existing Instance Nat.Nat_pow.
+Existing Instance Nat.Nat_sub.
+Existing Instance Nat.Nat_decrement.
+Existing Instance Nat.Nat_increment.
 Existing Instance Nat.Nat_comparable.
 Existing Instance Nat.Nat_hash.
 Existing Instance Nat.Nat_ordered.
 
 Instance Nat_add_semigroup
-  : Semi.Group Nat.add :=
+  : Semi.Group (A := Nat) (\add) :=
   {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.addition.associativity |} |}.
 
 Instance Nat_add_cancellative
-  : Cancellative Nat.add :=
+  : Cancellative (A := Nat) (\add) :=
   {| Cancellative.cancellativity := Nat.Law.addition.cancellativity |}.
 
 Instance Nat_mul_cancellative
-  : Cancellative Nat.mul :=
+  : Cancellative (A := Nat) (\mul) :=
   {| Cancellative.cancellativity := Nat.Law.multiplication.cancellativity |}.
 
 Instance Nat_mul_monoid
-  : Monoid Nat.mul Nat.One :=
+  : Monoid (\mul) Nat.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Law.multiplication.identity |}.
 
 Instance Nat_add_commutative
-  : Commutative Nat.add :=
+  : Commutative (A := Nat) (\add) :=
   {| Commutative.commutativity := Nat.Law.addition.commutativity |}.
 
 Instance Nat_mul_commutative
-  : Commutative Nat.mul :=
+  : Commutative (A := Nat) (\mul) :=
   {| Commutative.commutativity := Nat.Law.multiplication.commutativity |}.
 
 Instance Nat_min_semigroup

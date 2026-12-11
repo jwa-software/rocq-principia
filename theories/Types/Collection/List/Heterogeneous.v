@@ -25,8 +25,9 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -225,7 +226,7 @@ Proof.
     match &x with | a x' end.
     lemma cons
       : Nat0.Fast.convert.into.nat0 (\cardinality (&A :: &types'))
-        = Nat0.increment (Nat0.Fast.convert.into.nat0 (\cardinality &types')).
+        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &types')).
     {
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
     }

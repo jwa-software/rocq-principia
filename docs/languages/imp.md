@@ -226,19 +226,19 @@ Lemma round
 Proof.
   intros m n s h.
   euclid ((&s Z + &s Y) + (&s X - 1) * &s Y)%z
-    = ((&s Z + &s Y) + (&s X + Integer.negate 1) * &s Y)%z
+    = ((&s Z + &s Y) + (&s X + (- (1))) * &s Y)%z
         per Integer.Law.subtraction.specification (&s X) 1%z
-    = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate 1 * &s Y))%z
+    = ((&s Z + &s Y) + (&s X * &s Y + (- (1)) * &s Y))%z
         per Integer.Law.multiplication.right.distributivity.over.addition (&s Y) (&s X)
-              (Integer.negate 1%z)
-    = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate (1 * &s Y)))%z
+              (- (1))%z
+    = ((&s Z + &s Y) + (&s X * &s Y + (- (1 * &s Y))))%z
         per Integer.Law.multiplication.left.negation 1%z (&s Y)
-    = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate (&s Y)))%z
+    = ((&s Z + &s Y) + (&s X * &s Y + (- (&s Y))))%z
         per Integer.Law.multiplication.left.identity (&s Y)
-    = (&s Z + (&s Y + (&s X * &s Y + Integer.negate (&s Y))))%z
-        per Integer.Law.addition.associativity (&s Z) (&s Y) (&s X * &s Y + Integer.negate (&s Y))%z
-    = (&s Z + (&s X * &s Y + (&s Y + Integer.negate (&s Y))))%z
-        per Integer.Law.addition.left.commutativity (&s Y) (&s X * &s Y)%z (Integer.negate (&s Y))
+    = (&s Z + (&s Y + (&s X * &s Y + (- (&s Y)))))%z
+        per Integer.Law.addition.associativity (&s Z) (&s Y) (&s X * &s Y + (- (&s Y)))%z
+    = (&s Z + (&s X * &s Y + (&s Y + (- (&s Y)))))%z
+        per Integer.Law.addition.left.commutativity (&s Y) (&s X * &s Y)%z (- (&s Y))
     = (&s Z + (&s X * &s Y + 0))%z
         per Integer.Law.addition.right.inverse (&s Y)
     = (&s Z + &s X * &s Y)%z
@@ -405,4 +405,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*

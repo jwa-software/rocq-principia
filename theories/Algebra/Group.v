@@ -17,6 +17,8 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) (inverse : A -> A) : \
   ; inverse
     : \forall (x : A), op (inverse x) x = identity \Conjunction op x (inverse x) = identity }.
 
+#[global] Hint Mode T ! - - - : typeclass_instances.
+
 Abbreviation Group := T.
 
 Module Law. (* Group.Law *)
@@ -288,6 +290,8 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) (inverse : A -> A) : \
   ; commutativity
     :: Commutative op }.
 
+#[global] Hint Mode T ! - - - : typeclass_instances.
+
 Abbreviation Abelian := T.
 
 Module Law. (* Group.Abelian.Law *)
@@ -328,6 +332,8 @@ Class T {A : \Universe} {B : \Universe}
         : \Prop :=
   { monoid_homomorphism
     :: Monoid.Homomorphism op identity op' identity' f }.
+
+#[global] Hint Mode T ! - - - - - - - - : typeclass_instances.
 
 Abbreviation Homomorphism := T.
 

@@ -17,6 +17,8 @@ Class T {A : \Universe} (op : A -> A -> A) : \Prop :=
   ; associativity
     :: Associative op }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Group := T.
 
 Module Law. (* Semi.Group.Law *)
@@ -46,6 +48,8 @@ Module Homomorphism. (* Semi.Group.Homomorphism *)
 Class T {A : \Universe} {B : \Universe} (op : A -> A -> A) (op' : B -> B -> B) (f : A -> B) : \Prop :=
   { preservation
     : \forall (x : A) (y : A), f (op x y) = op' (f x) (f y) }.
+
+#[global] Hint Mode T ! - - - - : typeclass_instances.
 
 Abbreviation Homomorphism := T.
 

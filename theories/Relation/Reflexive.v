@@ -11,6 +11,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { reflexivity
     : \forall (x : A), R x x }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Reflexive := T.
 
 End Reflexive. (* Reflexive *)

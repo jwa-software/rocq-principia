@@ -9,6 +9,8 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 
 (* Whether a value of a semiring differs from [zero], and the two values that
  * carry the answer back into the semiring. [zero] and [one] are arguments,
@@ -65,7 +67,7 @@ Proof.
   intros A C zero x.
   simpl test in |- *.
   let proof r := Setoid.Decidable.Law.equality.refutation &x &zero.
-  match (&x == &zero) with | | end; simpl in |- *.
+  match (&x == &zero) with | | end; simpl (\not _) in |- *.
   - divide et impera.
     + quod est absurdum.
     + intro n.
@@ -89,7 +91,7 @@ Proof.
   intros A C zero x.
   simpl test in |- *.
   let proof r := Setoid.Decidable.reflection &x &zero.
-  match (&x == &zero) with | | end; simpl in |- *.
+  match (&x == &zero) with | | end; simpl (\not _) in |- *.
   - divide et impera.
     + intro e.
       ipso (modus aequans &r, (Identity.reflexivity true)).
@@ -105,7 +107,7 @@ Qed.
 (* Every value is [zero] or is not, as [test] answers. *)
 (* Support.Law.testing.decision *)
 Theorem decision
-  : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A), x = zero \Disjunction \neg (x = zero).
+  : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A), x = zero \Disjunction (\neg (x = zero)).
 Proof.
   intros A C zero x.
   match (test &zero &x) with | | end |- t.

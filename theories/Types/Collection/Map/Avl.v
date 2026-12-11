@@ -29,6 +29,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -220,7 +221,7 @@ Theorem membership
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert k v t))
           \Biconditional p = (k \product v)
-              \Disjunction (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction \neg (\pi_1 p = k))).
+              \Disjunction (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction (\neg (\pi_1 p = k)))).
 Proof.
   intros K V E lt O k v t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -457,7 +458,7 @@ Theorem membership
       (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (remove k t))
-          \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction \neg (\pi_1 p = k)).
+          \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction (\neg (\pi_1 p = k))).
 Proof.
   intros K V E lt O k t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -2058,7 +2059,7 @@ Module size. (* Map.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (insert (k \product v) m) = (\increment (size m)).
 Proof.
   intros K E V lt O k v m e.
   leibniz (membership.projection &k &m) in &e.
@@ -2256,7 +2257,7 @@ Module size. (* Map.Avl.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
       {O : Ordered lt} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (extend (k \product v) m) = (++ (size m))%nat0_fast.
+      test.member k m = false -> size (extend (k \product v) m) = (\increment (size m)).
 Proof.
   intros K E V lt O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -2345,7 +2346,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
       {O : Ordered lt} (j : K) (k : K) (m : Avl K V),
-      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (j = k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction (\neg (j = k)).
 Proof.
   intros K E V lt O j k m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
@@ -2394,7 +2395,7 @@ Module size. (* Map.Avl.Law.removal.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
       {O : Ordered lt} (k : K) (m : Avl K V),
-      test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
+      test.member k m = true -> (\increment (size (remove k m))) = size m.
 Proof.
   intros K E V lt O k m e.
   leibniz (membership.projection &k &m) in &e.

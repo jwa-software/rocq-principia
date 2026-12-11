@@ -67,31 +67,25 @@ Delimit Scope principia_map_ordered_scope with map_ordered.
 Declare Scope principia_assignment_scope.
 Delimit Scope principia_assignment_scope with assignment.
 
-(* The [Kleene3] negation and orders, delimited but not opened, under the
- * symbols [!] and [||] and the word [\and]: a [Kleene3] is a truth value too, with one more
- * value between. [Bool] itself is written with words, [\not], [\and], [\or].
+(* The orders of [Kleene3], delimited but not opened: a [Kleene3] is a truth value too, with
+ * one more value between.
  *)
 Declare Scope principia_kleene3_scope.
 Delimit Scope principia_kleene3_scope with k3.
 
-(* The connectives of [Kleene3.Strong], with the negation and the orders. *)
+(* The orders once more, for the formulas of [Kleene3.Strong]. *)
 Declare Scope principia_kleene3_strong_scope.
 Delimit Scope principia_kleene3_strong_scope with k3_strong.
 
-(* The connectives of [Kleene3.Weak], with the negation and the orders. *)
+(* The connectives of [Kleene3.Weak], with the orders. *)
 Declare Scope principia_kleene3_weak_scope.
 Delimit Scope principia_kleene3_weak_scope with k3_weak.
 
-(* The [Bit] operations, delimited but not opened, each spelled with a dot
- * ([~.], [&.], [|.], [^.]) apart from the [Bool] ones: a bit is a binary
- * digit and a [Bool] a truth value.
- *)
+(* The [Bit] literals, [0%bit] and [1%bit], delimited but not opened. *)
 Declare Scope principia_bit_scope.
 Delimit Scope principia_bit_scope with bit.
 
-(* The [Byte] operations, the [Bit] ones taken field by field, delimited but
- * not opened under the same spellings.
- *)
+(* The hexadecimal literals of [Byte], delimited but not opened. *)
 Declare Scope principia_byte_scope.
 Delimit Scope principia_byte_scope with byte.
 
@@ -101,83 +95,63 @@ Delimit Scope principia_byte_scope with byte.
 Declare Scope principia_literal_byte_scope.
 Delimit Scope principia_literal_byte_scope with literal_byte.
 
-(* The [U8] arithmetic, delimited but not opened. *)
+(* The notations of [U8], delimited but not opened. *)
 Declare Scope principia_u8_scope.
 Delimit Scope principia_u8_scope with u8.
 
-(* The [I8] arithmetic, delimited but not opened. *)
+(* The notations of [I8], delimited but not opened. *)
 Declare Scope principia_i8_scope.
 Delimit Scope principia_i8_scope with i8.
 
-(* The [U16] arithmetic, delimited but not opened. *)
+(* The notations of [U16], delimited but not opened. *)
 Declare Scope principia_u16_scope.
 Delimit Scope principia_u16_scope with u16.
 
-(* The [I16] arithmetic, delimited but not opened. *)
+(* The notations of [I16], delimited but not opened. *)
 Declare Scope principia_i16_scope.
 Delimit Scope principia_i16_scope with i16.
 
-(* The [U32] arithmetic, delimited but not opened. *)
+(* The notations of [U32], delimited but not opened. *)
 Declare Scope principia_u32_scope.
 Delimit Scope principia_u32_scope with u32.
 
-(* The [I32] arithmetic, delimited but not opened. *)
+(* The notations of [I32], delimited but not opened. *)
 Declare Scope principia_i32_scope.
 Delimit Scope principia_i32_scope with i32.
 
-(* The [U64] arithmetic, delimited but not opened. *)
+(* The notations of [U64], delimited but not opened. *)
 Declare Scope principia_u64_scope.
 Delimit Scope principia_u64_scope with u64.
 
-(* The [I64] arithmetic, delimited but not opened. *)
+(* The notations of [I64], delimited but not opened. *)
 Declare Scope principia_i64_scope.
 Delimit Scope principia_i64_scope with i64.
 
-(* The arithmetic of the width that [Signed.Model] takes, delimited but not
+(* The notations of the width that [Signed.Model] takes, delimited but not
  * opened.
  *)
 Declare Scope principia_signed_scope.
 Delimit Scope principia_signed_scope with signed.
 
-(* The arithmetic of the width that [Modular.Theory] takes, delimited but not
- * opened.
- *)
-Declare Scope principia_modular_scope.
-Delimit Scope principia_modular_scope with modular.
-
-(* The arithmetic of the width that [Unsigned.Model] takes, delimited but not
+(* The notations of the width that [Unsigned.Model] takes, delimited but not
  * opened.
  *)
 Declare Scope principia_unsigned_scope.
 Delimit Scope principia_unsigned_scope with unsigned.
 
-(* The bitwise operations of the width that [Word.Model] takes, delimited but
- * not opened.
- *)
-Declare Scope principia_word_scope.
-Delimit Scope principia_word_scope with word.
-
-(* The [Word.W16] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings, and its hexadecimal literals.
- *)
+(* The hexadecimal literals of [Word.W16], delimited but not opened. *)
 Declare Scope principia_w16_scope.
 Delimit Scope principia_w16_scope with w16.
 
-(* The [Word.W32] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings, and its hexadecimal literals.
- *)
+(* The hexadecimal literals of [Word.W32], delimited but not opened. *)
 Declare Scope principia_w32_scope.
 Delimit Scope principia_w32_scope with w32.
 
-(* The [Word.W64] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings, and its hexadecimal literals.
- *)
+(* The hexadecimal literals of [Word.W64], delimited but not opened. *)
 Declare Scope principia_w64_scope.
 Delimit Scope principia_w64_scope with w64.
 
-(* The [Word.W128] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings, and its hexadecimal literals.
- *)
+(* The hexadecimal literals of [Word.W128], delimited but not opened. *)
 Declare Scope principia_w128_scope.
 Delimit Scope principia_w128_scope with w128.
 
@@ -201,9 +175,9 @@ Delimit Scope principia_utf8_scope with utf8c.
 Declare Scope principia_utf8_string_scope.
 Delimit Scope principia_utf8_string_scope with utf8.
 
-(* One scope per numeral type, delimited but not opened, so that [+] and [*]
-  name that type's operations only under its delimiter: [(m + n)%n],
-  [(m + n)%n0]. Two types cannot share a scope, since one spelling would
+(* One scope per numeral type, delimited but not opened, so that a numeral and
+  the type's own notations read that type only under its delimiter: [1%n],
+  [(m \add 1)%n0]. Two types cannot share a scope, since one spelling would
   then have two meanings.
 
   A key is short where it is written often: the scope name says which type
@@ -262,7 +236,7 @@ Delimit Scope principia_imp_pointer_scope with imp_pointer.
 
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
-  between [/\] and [\/] as [^^] sits between [\and] and [||], and [!] is to
+  between [/\] and [\/] as [\xor] sits between [\and] and [\or], and [\not] is to
   that boolean row what [~] is to this one, below all of it. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).
@@ -329,11 +303,11 @@ Reserved Notation "\neg x"
   (at level 75, right associativity).
 Reserved Notation "x ^ y"
   (at level 30, right associativity).
-Reserved Notation "! b"
-  (at level 35, right associativity).
-(* The words of the operations of [Bool] and of the class [And], each at the
- * level of its symbol: [\not] as [!], [\and] and [\nand] as [&&], [\xor] and [\xnor] as
- * [^^], [\or] and [\nor] as [||].
+(* Each word of the arithmetic stands at the level of its symbol. *)
+Reserved Notation "x \pow y"
+  (at level 30, right associativity).
+(* The words of the gates, from the one that binds tightest: [\not]; [\and] and [\nand];
+ * [\xor] and [\xnor]; [\or] and [\nor].
  *)
 Reserved Notation "\not b"
   (at level 35, right associativity).
@@ -349,7 +323,7 @@ Reserved Notation "x \or y"
   (at level 50, left associativity).
 Reserved Notation "x \nor y"
   (at level 50, left associativity).
-(* The two implications of [Bool] stand below [\or] and above [=], as [-/>] and
+(* The two implications stand below [\or] and above [=], as [-/>] and
  * [->] stand below [\/] for propositions: [a \and b \implies c = true] is
  * [((a \and b) \implies c) = true].
  *)
@@ -357,53 +331,42 @@ Reserved Notation "x \nimplies y"
   (at level 56, no associativity).
 Reserved Notation "x \implies y"
   (at level 58, right associativity).
-(* The operations of [Bit], each at the level of the word of [Bool]. *)
-Reserved Notation "\bnot b"
-  (at level 35, right associativity).
-Reserved Notation "x \bnand y"
-  (at level 40, left associativity).
-Reserved Notation "x \bxor y"
-  (at level 45, left associativity).
-Reserved Notation "x \bxnor y"
-  (at level 45, left associativity).
-Reserved Notation "x \bor y"
-  (at level 50, left associativity).
-Reserved Notation "x \bnor y"
-  (at level 50, left associativity).
-Reserved Notation "x \bnimplies y"
-  (at level 56, no associativity).
-Reserved Notation "x \bimplies y"
-  (at level 58, right associativity).
-(* [~] is reserved below [=] for propositions, so the bit complement takes a
- * token of its own at the level of [!].
- *)
-Reserved Notation "~. b"
-  (at level 35, right associativity).
-Reserved Notation "x && y"
-  (at level 40, left associativity).
 Reserved Notation "x * y"
+  (at level 40, left associativity).
+Reserved Notation "x \mul y"
   (at level 40, left associativity).
 (* [x % y] is the scope delimiter's own syntax, so the quotient and the
  * remainder both carry a dot.
  *)
 Reserved Notation "x /. y"
   (at level 40, left associativity).
+Reserved Notation "x \div y"
+  (at level 40, left associativity).
 Reserved Notation "x %. y"
   (at level 40, left associativity).
-Reserved Notation "x ^^ y"
-  (at level 45, left associativity).
-Reserved Notation "x || y"
-  (at level 50, left associativity).
+Reserved Notation "x \modulo y"
+  (at level 40, left associativity).
 Reserved Notation "x + y"
+  (at level 50, left associativity).
+Reserved Notation "x \add y"
   (at level 50, left associativity).
 (* The infix [-] shares its symbol with the prefix [- x] at level 35, which
  * binds tighter than the infix.
  *)
 Reserved Notation "x - y"
   (at level 50, left associativity).
+Reserved Notation "x \sub y"
+  (at level 50, left associativity).
+Reserved Notation "- x"
+  (at level 35, right associativity).
+Reserved Notation "\negate x"
+  (at level 35, right associativity).
 Reserved Notation "x ++ y"
   (at level 60, right associativity).
-Reserved Notation "++ n"
+(* One more and one less, binding as [\not] does. *)
+Reserved Notation "\increment n"
+  (at level 35, right associativity).
+Reserved Notation "\decrement n"
   (at level 35, right associativity).
 Reserved Notation "a :: l"
   (at level 60, right associativity).

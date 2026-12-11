@@ -23,6 +23,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Module Map. (* Map *)
@@ -673,7 +674,7 @@ Proof.
       in |- *.
     match ((&h k) == &u) with | true | false end |- c.
     - let proof e := modus aequans (Setoid.Decidable.reflection (&h k) &u), &c.
-      simpl Support.iverson in |- *.
+      simpl in |- *.
       leibniz &e in |- *.
       quod idem est.
     - simpl Support.iverson in |- *.
@@ -1571,13 +1572,15 @@ Proof.
   {
     intros q _.
     match (&p (\pi_1 q)) with | | end.
-    - simpl Support.iverson, (\not _) in |- *.
+    - simpl (\not _) in |- *.
+      simpl in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (\pi_2 q)) with | _ r end.
       ipso &r.
-    - simpl Support.iverson, (\not _) in |- *.
+    - simpl (\not _) in |- *.
+      simpl in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
@@ -1685,7 +1688,7 @@ Proof.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
     match (&u == k) with | true | false end |- c.
     - let proof e := modus aequans (Setoid.Decidable.reflection &u k), &c.
-      simpl Support.iverson in |- *.
+      simpl in |- *.
       leibniz &e in |- *.
       match (Distributive.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
       ipso &d.

@@ -13,6 +13,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Increment.
 
 Module Array. (* Array *)
 
@@ -196,7 +197,7 @@ Proof.
   lemma step
     : \forall (q : Nat.Fast),
         Nat0.Fast.Positive q
-        = Nat0.Fast.increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast).
+        = \increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast).
   {
     intros q.
     mutatis mutandis in |- *.
@@ -227,7 +228,7 @@ Proof.
         lemma same : Nat0.Fast.Positive &p = Nat0.Fast.Positive &q.
         {
           leibniz (&step &p), (&step &q) in |- *.
-          ipso (congru Nat0.Fast.increment, &e).
+          ipso (congru (\increment), &e).
         }
         ipso (&ne &same).
       }

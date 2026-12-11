@@ -13,6 +13,8 @@ Class T {A : \Universe} (mul : A -> A -> A) (add : A -> A -> A) : \Prop :=
         mul x (add y z) = add (mul x y) (mul x z)
         \Conjunction mul (add y z) x = add (mul y x) (mul z x) }.
 
+#[global] Hint Mode T ! - - : typeclass_instances.
+
 Abbreviation Distributive := T.
 
 End Distributive. (* Distributive *)

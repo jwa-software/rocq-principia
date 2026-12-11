@@ -12,8 +12,12 @@ From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -408,7 +412,7 @@ Module removal. (* Menge.Law.removal *)
 (* Menge.Law.removal.membership *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
-      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction \neg (R b a).
+      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction (\neg (R b a)).
 Proof.
   intros A R D a b s.
   lemma respectful : \forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).

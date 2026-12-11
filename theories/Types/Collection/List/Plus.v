@@ -24,15 +24,18 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -124,7 +127,7 @@ Fixpoint last {A : \Universe} (x : Plus A) : A :=
 Fixpoint length {A : \Universe} (x : Plus A) : Nat.Fast :=
   match x with
   | One  _    => Nat.Fast.Unity
-  | Cons _ x' => Nat.Fast.increment (length x')
+  | Cons _ x' => \increment (length x')
   end.
 
 Module convert. (* List.Plus.convert *)
@@ -306,7 +309,7 @@ Module over. (* List.Plus.Law.length.additivity.over *)
 (* List.Plus.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (x : Plus A) (y : Plus A),
-      length (x ++ y) = (length x + length y)%nat_fast.
+      length (x ++ y) = (length x \add length y).
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.

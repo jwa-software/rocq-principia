@@ -24,7 +24,7 @@ Proof.
 ```
   a, b, c : Nat0
   ============================
-  Nat0.add (Nat0.add a b) c = Nat0.add c (Nat0.add b a)
+  a + b + c = c + (b + a)
 ```
 
 Without `euclid`, the proof is two rewritings. The lines give the laws. They do not show the formulas between:
@@ -130,8 +130,8 @@ A formula that contains one of the relations of a chain stands in parentheses. T
 
 ```
   n, u : Nat0
-  beyond : Nat0.LessThan n (Nat0.mul u u)
-  within : Nat0.LessThanOrEqualTo (Nat0.mul u u) n
+  beyond : Nat0.LessThan n (u * u)
+  within : Nat0.LessThanOrEqualTo (u * u) n
   ============================
   Falsum
 ```
@@ -145,8 +145,8 @@ A formula that contains one of the relations of a chain stands in parentheses. T
 
 ```
   n, u : Nat0
-  beyond : Nat0.LessThan n (Nat0.mul u u)
-  within : Nat0.LessThanOrEqualTo (Nat0.mul u u) n
+  beyond : Nat0.LessThan n (u * u)
+  within : Nat0.LessThanOrEqualTo (u * u) n
   loop : Nat0.LessThan n n
   ============================
   Falsum
@@ -241,4 +241,4 @@ The header of [`theories/Core/Tactic/EUCLID.v`](../../theories/Core/Tactic/EUCLI
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-11*

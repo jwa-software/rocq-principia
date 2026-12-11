@@ -57,7 +57,7 @@ for file in README.md COMMERCIAL.md $(git ls-files -- 'docs/*.md'); do
   if git diff --quiet HEAD -- "$file"; then
     changed="$(git log -1 --format=%as "$fork..HEAD" -- "$file")"
   else
-    changed="$(date +%F)"
+    changed="$(date +%Y-%m-%d)"
   fi
   written="$(tail -n 1 "$file" | cut -d ' ' -f 3 | tr -d '*')"
   if [ "$written" != "$changed" ]; then

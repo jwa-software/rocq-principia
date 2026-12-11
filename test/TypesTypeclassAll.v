@@ -6,6 +6,12 @@
  * else, so anything it fails to re-export is a build failure here.
  *)
 From Principia Require Import Types.Typeclass.All.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Example types_typeclass_all_delivers_container_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
@@ -321,3 +327,57 @@ Example types_typeclass_all_delivers_and
 
 Fail Definition types_typeclass_all_refuses_and_of_unknown_type
   := fun x y . x \and y.
+
+Fail Definition types_typeclass_all_refuses_not_of_unknown_type
+  := fun x . \not x.
+
+Fail Definition types_typeclass_all_refuses_or_of_unknown_type
+  := fun x y . x \or y.
+
+Fail Definition types_typeclass_all_refuses_xor_of_unknown_type
+  := fun x y . x \xor y.
+
+Fail Definition types_typeclass_all_refuses_nand_of_unknown_type
+  := fun x y . x \nand y.
+
+Fail Definition types_typeclass_all_refuses_implies_of_unknown_type
+  := fun x y . x \implies y.
+
+Fail Definition types_typeclass_all_refuses_increment_of_unknown_type
+  := fun x . \increment x.
+
+Fail Definition types_typeclass_all_refuses_add_of_unknown_type
+  := fun x y . x \add y.
+
+Fail Definition types_typeclass_all_refuses_sub_of_unknown_type
+  := fun x y . x \sub y.
+
+Fail Definition types_typeclass_all_refuses_mul_of_unknown_type
+  := fun x y . x \mul y.
+
+Fail Definition types_typeclass_all_refuses_div_of_unknown_type
+  := fun x y . x \div y.
+
+Fail Definition types_typeclass_all_refuses_modulo_of_unknown_type
+  := fun x y . x \modulo y.
+
+Fail Definition types_typeclass_all_refuses_pow_of_unknown_type
+  := fun x y . x \pow y.
+
+Fail Definition types_typeclass_all_refuses_negate_of_unknown_type
+  := fun x . \negate x.
+
+Fail Definition types_typeclass_all_refuses_add_of_two_types
+  := fun (m : Nat0) (p : Nat) . m \add p.
+
+Fail Definition types_typeclass_all_refuses_nor_of_unknown_type
+  := fun x y . x \nor y.
+
+Fail Definition types_typeclass_all_refuses_xnor_of_unknown_type
+  := fun x y . x \xnor y.
+
+Fail Definition types_typeclass_all_refuses_nimplies_of_unknown_type
+  := fun x y . x \nimplies y.
+
+Fail Definition types_typeclass_all_refuses_decrement_of_unknown_type
+  := fun x . \decrement x.

@@ -23,19 +23,25 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
 (* A signed integer of thirty-two bits: a [Word.W32] read in two's complement,
- * from -2147483648 (-2^31) to 2147483647 (2^31 - 1), its arithmetic wrapping
+ * from -2147483648 (-2^31) to 2147483647 (2^31 \sub 1), its arithmetic wrapping
  * modulo 4294967296 (2^32). In this file [10000000000000000000000000000000] is
- * 2^31 and [110000000000000000000000000000000] is 2^32 + 2^31, written in
+ * 2^31 and [110000000000000000000000000000000] is 2^32 \add 2^31, written in
  * binary digits.
  *)
 
@@ -114,7 +120,7 @@ End half. (* I32.Width.Law.half *)
 Module modulus. (* I32.Width.Law.modulus *)
 
 (* I32.Width.Law.modulus.specification *)
-Theorem specification : modulus = (half + half)%nat_fast.
+Theorem specification : modulus = (half \add half).
 Proof.
   quod idem est.
 Qed.
@@ -124,7 +130,7 @@ End modulus. (* I32.Width.Law.modulus *)
 Module beyond. (* I32.Width.Law.beyond *)
 
 (* I32.Width.Law.beyond.specification *)
-Theorem specification : beyond = (modulus + half)%nat_fast.
+Theorem specification : beyond = (modulus \add half).
 Proof.
   quod idem est.
 Qed.
@@ -143,7 +149,7 @@ Qed.
 (* I32.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -186,7 +192,7 @@ Theorem halving
   : \forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
+          \add Bit.convert.into.nat0.fast (bit.highest x) \mul Nat0.Fast.Positive half)%nat0_fast.
 Proof.
   intro x.
   ipso (Word.W32.Law.conversion.nat0.fast.halving.signed &x).
@@ -209,19 +215,6 @@ Include Signed.Model Width.
 
 Abbreviation I32 := T.
 
-Notation "x + y" := (add x y) (only parsing)
-  : principia_i32_scope.
-Notation "x - y" := (sub x y) (only parsing)
-  : principia_i32_scope.
-Notation "- x" := (negate x)
-  (at level 35, right associativity, only parsing)
-  : principia_i32_scope.
-Notation "x * y" := (mul x y) (only parsing)
-  : principia_i32_scope.
-Notation "x /. y" := (divide x y) (only parsing)
-  : principia_i32_scope.
-Notation "x %. y" := (modulo x y) (only parsing)
-  : principia_i32_scope.
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i32_scope.
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
@@ -288,42 +281,48 @@ Bind Scope principia_i32_scope with I32.
 Coercion I32.convert.into.bin.signed : I32 >-> Bin.Signed.
 Add Printing Coercion I32.convert.into.bin.signed.
 
+Existing Instance I32.T_add.
+Existing Instance I32.T_div.
+Existing Instance I32.T_modulo.
+Existing Instance I32.T_mul.
+Existing Instance I32.T_negate.
+Existing Instance I32.T_sub.
 Existing Instance I32.I32_comparable.
 Existing Instance I32.I32_hash.
 Existing Instance I32.I32_ordered.
 
 Instance I32_add_monoid
-  : Monoid I32.add I32.Zero :=
+  : Monoid (\add) I32.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I32.Law.addition.associativity |} |}
    ; Monoid.identity := I32.Law.addition.identity |}.
 
 Instance I32_mul_monoid
-  : Monoid I32.mul I32.One :=
+  : Monoid (\mul) I32.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I32.Law.multiplication.associativity |} |}
    ; Monoid.identity := I32.Law.multiplication.identity |}.
 
 Instance I32_add_commutative
-  : Commutative I32.add :=
+  : Commutative (A := I32) (\add) :=
   {| Commutative.commutativity := I32.Law.addition.commutativity |}.
 
 Instance I32_mul_commutative
-  : Commutative I32.mul :=
+  : Commutative (A := I32) (\mul) :=
   {| Commutative.commutativity := I32.Law.multiplication.commutativity |}.
 
 Instance I32_add_group
-  : Group I32.add I32.Zero I32.negate :=
+  : Group (\add) I32.Zero (\negate) :=
   {| Group.monoid := I32_add_monoid
    ; Group.inverse := I32.Law.addition.inverse |}.
 
 Instance I32_add_abelian_group
-  : Group.Abelian I32.add I32.Zero I32.negate :=
+  : Group.Abelian (\add) I32.Zero (\negate) :=
   {| Group.Abelian.group := I32_add_group
    ; Group.Abelian.commutativity := I32_add_commutative |}.
 
 Instance I32_ring
-  : Ring I32.add I32.Zero I32.negate I32.mul I32.One :=
+  : Ring (\add) I32.Zero (\negate) (\mul) I32.One :=
   {| Ring.abelian_group := I32_add_abelian_group
    ; Ring.monoid := I32_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := I32.Law.multiplication.distributivity.over.addition |} |}.
