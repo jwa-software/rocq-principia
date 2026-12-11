@@ -785,7 +785,7 @@ Local Fixpoint rank {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O
   | []       => 0%n0
   | p :: ps' =>
       match (p <=> x) with
-      | Comparison.Less => (\increment rank x ps')%n0
+      | Comparison.Less => (\increment rank x ps')
       | _               => rank x ps'
       end
   end.
@@ -796,7 +796,7 @@ Local Fixpoint rank {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O
 Local Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[Nat0] :=
   match l with
   | []      => 0%n0 :: []
-  | _ :: l' => 0%n0 :: (\map (fun (n : Nat0) . (\increment n)%n0) (ranks l'))
+  | _ :: l' => 0%n0 :: (\map (fun (n : Nat0) . (\increment n)) (ranks l'))
   end.
 
 (* The six ends of three intervals. *)
@@ -1298,20 +1298,20 @@ Proof.
   - intros n h.
     let proof h'
       : &n = 0%n0
-        \Disjunction List.Contains &n (\map (fun (m : Nat0) . (\increment m)%n0) (composition.ranks &l'))
+        \Disjunction List.Contains &n (\map (fun (m : Nat0) . (\increment m)) (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
     + ipso (&e \disj _).
     + let proof s
         := List.Law.mapping.membership.specification
-          (fun (m : Nat0) . (\increment m)%n0) &n (composition.ranks &l').
+          (fun (m : Nat0) . (\increment m)) &n (composition.ranks &l').
       modus aequans &s, &g |- w.
       match &w with | m  d end.
       match &d with | dm e end.
       leibniz &e in |- *.
       let proof facto
         := List.Law.mapping.preservation.membership
-          (fun (m : Nat0) . (\increment m)%n0) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
+          (fun (m : Nat0) . (\increment m)) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
       ipso (_ \disj facto).
 Qed.
 
@@ -1328,7 +1328,7 @@ Proof.
     match (&p <=> &x) with | Less | Equal | Greater end.
     + let proof facto
         := List.Law.mapping.preservation.membership
-          (fun (m : Nat0) . (\increment m)%n0) _ (composition.ranks &ps') &IH.
+          (fun (m : Nat0) . (\increment m)) _ (composition.ranks &ps') &IH.
       ipso (_ \disj facto).
     + ipso (ranks_widening &p &ps' _ &IH).
     + ipso (ranks_widening &p &ps' _ &IH).

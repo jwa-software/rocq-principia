@@ -309,7 +309,7 @@ Module over. (* List.Plus.Law.length.additivity.over *)
 (* List.Plus.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (x : Plus A) (y : Plus A),
-      length (x ++ y) = (length x \add length y)%nat_fast.
+      length (x ++ y) = (length x \add length y).
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.

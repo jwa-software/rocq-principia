@@ -73,7 +73,7 @@ Definition add := fun (m : Nat0) (n : Nat0) .
   | + p =>
       match n with
       | 0   => + p
-      | + q => + (p \add q)%n
+      | + q => + (p \add q)
       end
   end.
 
@@ -89,7 +89,7 @@ Definition mul := fun (m : Nat0) (n : Nat0) .
   | + p =>
       match n with
       | 0   => 0
-      | + q => + (p \mul q)%n
+      | + q => + (p \mul q)
       end
   end.
 
@@ -128,7 +128,7 @@ Definition power := fun (m : Nat0) (n : Nat0) .
   | + q =>
       match m with
       | 0   => 0
-      | + p => + (p \pow q)%n
+      | + p => + (p \pow q)
       end
   end.
 
@@ -333,7 +333,7 @@ Qed.
 Theorem injectivity : \forall {m : Nat0} {n : Nat0}, (\increment m) = (\increment n) -> m = n.
 Proof.
   intros m n e.
-  match &m with | | p end; match &n with | | q end; simpl (\increment _), Nat0_increment in &e; simpl in &e.
+  match &m with | | p end; match &n with | | q end; simpl (\increment _) in &e; simpl in &e.
   - quod idem est.
   - let proof e' := positive.injectivity &e.
     ex &e' quodlibet.
@@ -539,7 +539,7 @@ Proof.
   match &n with | | n' end.
   - exists k.
     quod idem est.
-  - exists (n' \add k)%n.
+  - exists (n' \add k).
     quod idem est.
 Qed.
 
@@ -826,7 +826,7 @@ Proof.
   match h with | d e end.
   symm in e.
   simpl ( _ < _ ) in |- *.
-  exists (k \mul d)%n.
+  exists (k \mul d).
   match &m with | | m' end.
   - leibniz e in |- *.
     quod idem est.
@@ -850,7 +850,7 @@ Proof.
     + ipso (positive.order.positivity &q).
     + match &l with | d e end.
       ex &e quodlibet.
-    + let proof u := modus aequans (positive.order.embedding (&c \mul &p)%n (&c \mul &q)%n), &l.
+    + let proof u := modus aequans (positive.order.embedding (&c \mul &p) (&c \mul &q)), &l.
       lemma below : (&p < &q)%n.
       {
         match (Nat.Law.order.strict.trichotomy &p &q) with | less | rest end.
@@ -954,7 +954,7 @@ Proof.
       : (+ &p) < (+ Nat.Successor &k') \mul (+ &p).
       {
         simpl ( _ < _ ) in |- *.
-        exists (k' \mul p)%n.
+        exists (k' \mul p).
         quod idem est.
       }
       disj _, facto.
@@ -1010,7 +1010,7 @@ Theorem homomorphism
   : \forall (m : Nat0) (a : Nat0) (b : Nat0), m \pow (a \add b) = m \pow a \mul m \pow b.
 Proof.
   lemma split
-    : \forall (x : Nat) (i : Nat) (j : Nat), (x \pow (i \add j) = x \pow i \mul x \pow j)%n.
+    : \forall (x : Nat) (i : Nat) (j : Nat), (x \pow (i \add j) = x \pow i \mul x \pow j).
   {
     intros x i j.
     match i with | | i' by IH end per Nat.induction; try? [quod idem est].
@@ -1075,7 +1075,7 @@ Proof.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
   simpl ( _ < _ ) in |- *.
-  exists (k1 \add k2)%n.
+  exists (k1 \add k2).
   symm in e1, e2.
   leibniz e2, e1 in |- *.
   leibniz (addition.associativity l (+ k1) (+ k2)) in |- *.
@@ -1577,7 +1577,7 @@ Definition left := fun (n : Nat0) (k : Nat0) . n \mul (+ two) \pow k.
 Definition right := fun (n : Nat0) (k : Nat0) .
   match k with
   | 0    => n
-  | + k' => n \div (two \pow k')%n
+  | + k' => n \div (two \pow k')
   end.
 
 End shift. (* Nat0.shift *)
@@ -2107,17 +2107,11 @@ Proof.
   - quod idem est.
 
   - simpl in |- *.
-    let proof e
-      : n' \sub n' = None
-      := Nat.Law.subtraction.truncation (Closure.Reflexive.Law.reflexivity n').
-    leibniz e in |- *.
+    leibniz (Nat.Law.subtraction.truncation (Closure.Reflexive.Law.reflexivity n')) in |- *.
     quod idem est.
 
   - simpl in |- *.
-    let proof e
-      : (m' \add n') \sub n' = Some m'
-      := Nat.Law.subtraction.inversion.addition m' n'.
-    leibniz e in |- *.
+    leibniz (Nat.Law.subtraction.inversion.addition m' n') in |- *.
     quod idem est.
 Qed.
 
@@ -2135,10 +2129,7 @@ Proof.
     leibniz e in |- *.
     match &n with | | n' end; try? [quod idem est].
     simpl in |- *.
-    let proof e'
-      : n' \sub n' = None
-      := Nat.Law.subtraction.truncation (Closure.Reflexive.Law.reflexivity n').
-    leibniz e' in |- *.
+    leibniz (Nat.Law.subtraction.truncation (Closure.Reflexive.Law.reflexivity n')) in |- *.
     quod idem est.
 
   -
@@ -2147,10 +2138,8 @@ Proof.
     leibniz (symm e) in |- *.
     match &m with | | m' end; try? [quod idem est].
     simpl in |- *.
-    let proof e'
-      : m' \sub (m' \add k) = None
-      := Nat.Law.subtraction.truncation (_ \disj (Nat.Law.addition.order.extensivity m' k)).
-    leibniz e' in |- *.
+    leibniz
+      (Nat.Law.subtraction.truncation (_ \disj (Nat.Law.addition.order.extensivity m' k))) in |- *.
     quod idem est.
 Qed.
 
@@ -2198,30 +2187,19 @@ Proof.
   match k with | | k' end; try? [quod idem est].
   match m with | | m' end; match n with | | n' end.
   - simpl in |- *.
-    let proof e
-      : k' \sub k' = None
-      := Nat.Law.subtraction.truncation (Closure.Reflexive.Law.reflexivity k').
-    leibniz e in |- *.
+    leibniz (Nat.Law.subtraction.truncation (Closure.Reflexive.Law.reflexivity k')) in |- *.
     quod idem est.
   - simpl in |- *.
-    let proof e
-      : k' \sub (k' \add n') = None
-      := Nat.Law.subtraction.truncation (_ \disj (Nat.Law.addition.order.extensivity k' n')).
-    leibniz e in |- *.
+    leibniz
+      (Nat.Law.subtraction.truncation (_ \disj (Nat.Law.addition.order.extensivity k' n'))) in |- *.
     quod idem est.
   - simpl in |- *.
     leibniz (Nat.Law
               .addition.commutativity k' m') in |- *.
-    let proof e
-      : (m' \add k') \sub k' = Some m'
-      := Nat.Law.subtraction.inversion.addition m' k'.
-    leibniz e in |- *.
+    leibniz (Nat.Law.subtraction.inversion.addition m' k') in |- *.
     quod idem est.
   - simpl in |- *.
-    let proof e
-      : (k' \add m') \sub (k' \add n') = m' \sub n'
-      := Nat.Law.subtraction.cancellation k' m' n'.
-    leibniz e in |- *.
+    leibniz (Nat.Law.subtraction.cancellation k' m' n') in |- *.
     quod idem est.
 Qed.
 
@@ -2254,9 +2232,11 @@ End saturating. (* Nat0.Law.subtraction.saturating *)
 
 (* Nat0.Law.subtraction.truncation *)
 Theorem truncation
-  : \forall {m : Nat0} {n : Nat0}, m < n -> sub m n = None.
+  : \forall {m : Nat0} {n : Nat0}, m < n -> m \sub n = None.
 Proof.
   intros m n h.
+  simpl (_ \sub _) in |- *.
+  simpl in |- *.
   simpl sub in |- *.
   match (n \less_than_or_equal_to m) with | | end |- c; try? [quod idem est].
   let proof r := Ordered.Law.order.reflection n m.
@@ -2278,9 +2258,11 @@ Module inversion. (* Nat0.Law.subtraction.inversion *)
 
 (* Nat0.Law.subtraction.inversion.addition *)
 Theorem addition
-  : \forall (m : Nat0) (n : Nat0), sub (m \add n) n = Some m.
+  : \forall (m : Nat0) (n : Nat0), (m \add n) \sub n = Some m.
 Proof.
   intros m n.
+  simpl (_ \sub _) in |- *.
+  simpl in |- *.
   simpl sub in |- *.
   leibniz (subtraction.saturating
             .inversion.addition m n) in |- *.
@@ -2297,13 +2279,15 @@ End inversion. (* Nat0.Law.subtraction.inversion *)
 (* Nat0.Law.subtraction.specification *)
 Theorem specification
   : \forall (m : Nat0) (n : Nat0) (k : Nat0),
-      sub m n = Some k \Biconditional n \add k = m.
+      m \sub n = Some k \Biconditional n \add k = m.
 Proof.
   intros m n k.
   divide et impera.
 
   - intro e.
     symm in e.
+    simpl (_ \sub _) in e.
+    simpl in e.
     simpl sub in e.
     match (n \less_than_or_equal_to m) with | | end |- c; try? [quod est absurdum].
     let proof e' := Option.Law.some.injectivity e.
@@ -2714,7 +2698,7 @@ Qed.
 (* Nat0.Law.division.invariance *)
 Theorem invariance
   : \forall (n : Nat0) (d : Nat) (k : Nat),
-      (((+ k) \mul n) \div (k \mul d)%n) = n \div d.
+      (((+ k) \mul n) \div (k \mul d)) = n \div d.
 Proof.
   intros n d k.
 
@@ -2724,8 +2708,8 @@ Proof.
     := division.remainder.boundedness n d.
 
   lemma witness
-  : (((n \div d) \mul (+ (k \mul d)%n)) \add ((+ k) \mul (n \modulo d)) = (+ k) \mul n)
-  \Conjunction ((+ k) \mul (n \modulo d)) < (+ (k \mul d)%n).
+  : (((n \div d) \mul (+ (k \mul d))) \add ((+ k) \mul (n \modulo d)) = (+ k) \mul n)
+  \Conjunction ((+ k) \mul (n \modulo d)) < (+ (k \mul d)).
   {
     divide et impera.
     -
@@ -2761,7 +2745,7 @@ Proof.
 
   match (division.uniqueness
           ((+ k) \mul n)
-          (k \mul d)%n
+          (k \mul d)
           (n \div d)
           ((+ k) \mul (n \modulo d))
           witness)
@@ -2798,17 +2782,17 @@ Qed.
 (* Nat0.Law.division.iteration *)
 Theorem iteration
   : \forall (n : Nat0) (a : Nat) (b : Nat),
-      ((n \div a) \div b) = (n \div (a \mul b)%n).
+      ((n \div a) \div b) = (n \div (a \mul b)).
 Proof.
   intros n a b.
   match (division.specification &n &a) with | e1 bound1 end.
   match (division.specification (&n \div &a) &b) with | e2 bound2 end.
-  lemma product : (+ (&b \mul &a)%n) = (+ &b) \mul (+ &a).
+  lemma product : (+ (&b \mul &a)) = (+ &b) \mul (+ &a).
   {
     quod idem est.
   }
   lemma reconstruction
-    : (((&n \div &a) \div &b) \mul (+ (&a \mul &b)%n))
+    : (((&n \div &a) \div &b) \mul (+ (&a \mul &b)))
       \add ((((&n \div &a) \modulo &b) \mul (+ &a)) \add (&n \modulo &a))
       = &n.
   {
@@ -2824,7 +2808,7 @@ Proof.
     ipso &e1.
   }
   lemma bound
-    : ((((&n \div &a) \modulo &b) \mul (+ &a)) \add (&n \modulo &a)) < (+ (&a \mul &b)%n).
+    : ((((&n \div &a) \modulo &b) \mul (+ &a)) \add (&n \modulo &a)) < (+ (&a \mul &b)).
   {
     simpl ( _ < _ ) in &bound2.
     match &bound2 with | k ek end.
@@ -2847,7 +2831,7 @@ Proof.
       (((&n \div &a) \modulo &b) \mul (+ &a)) (&n \modulo &a) ((+ &k) \mul (+ &a)) &small.
     ipso facto.
   }
-  match (division.uniqueness &n (&a \mul &b)%n ((&n \div &a) \div &b)
+  match (division.uniqueness &n (&a \mul &b) ((&n \div &a) \div &b)
       ((((&n \div &a) \modulo &b) \mul (+ &a)) \add (&n \modulo &a))
       (&reconstruction \conj &bound))
     with | quotient _ end.
@@ -3087,7 +3071,7 @@ Module modulo. (* Nat0.Law.modulo *)
 (* Nat0.Law.modulo.homogeneity *)
 Theorem homogeneity
   : \forall (n : Nat0) (d : Nat) (k : Nat),
-      (((+ k) \mul n) \modulo (k \mul d)%n) = (+ k) \mul (n \modulo d).
+      (((+ k) \mul n) \modulo (k \mul d)) = (+ k) \mul (n \modulo d).
 Proof.
   intros n d k.
 
@@ -3097,8 +3081,8 @@ Proof.
     := division.remainder.boundedness n d.
 
   lemma witness
-  : (((n \div d) \mul (+ (k \mul d)%n)) \add ((+ k) \mul (n \modulo d)) = (+ k) \mul n)
-  \Conjunction ((+ k) \mul (n \modulo d)) < (+ (k \mul d)%n).
+  : (((n \div d) \mul (+ (k \mul d))) \add ((+ k) \mul (n \modulo d)) = (+ k) \mul n)
+  \Conjunction ((+ k) \mul (n \modulo d)) < (+ (k \mul d)).
   {
     divide et impera.
     - lemma facto
@@ -3129,7 +3113,7 @@ Proof.
 
   match (division.uniqueness
           ((+ k) \mul n)
-          (k \mul d)%n
+          (k \mul d)
           (n \div d)
           ((+ k) \mul (n \modulo d))
           witness)
@@ -3280,10 +3264,10 @@ End product. (* Nat0.Law.modulo.product *)
  *)
 (* Nat0.Law.modulo.nesting *)
 Theorem nesting
-  : \forall (n : Nat0) (d : Nat) (k : Nat), (n \modulo (d \mul k)%n) \modulo d = n \modulo d.
+  : \forall (n : Nat0) (d : Nat) (k : Nat), (n \modulo (d \mul k)) \modulo d = n \modulo d.
 Proof.
   intros n d k.
-  match (division.specification &n (&d \mul &k)%n) with | e _ end.
+  match (division.specification &n (&d \mul &k)) with | e _ end.
   lemma self : (+ d) \modulo d = 0.
   {
     lemma positive : 0 < + d.
@@ -3303,38 +3287,38 @@ Proof.
       with | _ remainder end.
     ipso &remainder.
   }
-  lemma multiple : ((n \div (d \mul k)%n) \mul (+ (d \mul k)%n)) \modulo d = 0.
+  lemma multiple : ((n \div (d \mul k)) \mul (+ (d \mul k))) \modulo d = 0.
   {
     lemma reordered
-      : (n \div (d \mul k)%n) \mul ((+ d) \mul (+ k)) = (+ d) \mul ((n \div (d \mul k)%n) \mul (+ k)).
+      : (n \div (d \mul k)) \mul ((+ d) \mul (+ k)) = (+ d) \mul ((n \div (d \mul k)) \mul (+ k)).
     {
-      euclid (&n \div (&d \mul &k)%n) \mul ((+ &d) \mul (+ &k))
-        = ((&n \div (&d \mul &k)%n) \mul (+ &d)) \mul (+ &k)
-            per multiplication.associativity (&n \div (&d \mul &k)%n) (+ &d) (+ &k)
-        = ((+ &d) \mul (&n \div (&d \mul &k)%n)) \mul (+ &k)
-            per multiplication.commutativity (&n \div (&d \mul &k)%n) (+ &d)
-        = (+ &d) \mul ((&n \div (&d \mul &k)%n) \mul (+ &k))
-            per multiplication.associativity (+ &d) (&n \div (&d \mul &k)%n) (+ &k).
+      euclid (&n \div (&d \mul &k)) \mul ((+ &d) \mul (+ &k))
+        = ((&n \div (&d \mul &k)) \mul (+ &d)) \mul (+ &k)
+            per multiplication.associativity (&n \div (&d \mul &k)) (+ &d) (+ &k)
+        = ((+ &d) \mul (&n \div (&d \mul &k))) \mul (+ &k)
+            per multiplication.commutativity (&n \div (&d \mul &k)) (+ &d)
+        = (+ &d) \mul ((&n \div (&d \mul &k)) \mul (+ &k))
+            per multiplication.associativity (+ &d) (&n \div (&d \mul &k)) (+ &k).
     }
-    lemma facto : ((n \div (d \mul k)%n) \mul ((+ d) \mul (+ k))) \modulo d = 0.
+    lemma facto : ((n \div (d \mul k)) \mul ((+ d) \mul (+ k))) \modulo d = 0.
     {
       leibniz &reordered in |- *.
-      leibniz <- (modulo.product.left.absorption (+ &d) ((&n \div (&d \mul &k)%n) \mul (+ &k)) &d) in |- *.
+      leibniz <- (modulo.product.left.absorption (+ &d) ((&n \div (&d \mul &k)) \mul (+ &k)) &d) in |- *.
       leibniz &self in |- *.
-      match (multiplication.annihilativity ((&n \div (&d \mul &k)%n) \mul (+ &k))) with | left _ end.
+      match (multiplication.annihilativity ((&n \div (&d \mul &k)) \mul (+ &k))) with | left _ end.
       leibniz &left in |- *.
       quod idem est.
     }
     ipso &facto.
   }
   lemma facto
-    : (((n \div (d \mul k)%n) \mul (+ (d \mul k)%n)) \add (n \modulo (d \mul k)%n)) \modulo d = (n \modulo (d \mul k)%n) \modulo d.
+    : (((n \div (d \mul k)) \mul (+ (d \mul k))) \add (n \modulo (d \mul k))) \modulo d = (n \modulo (d \mul k)) \modulo d.
   {
     leibniz
-      (addition.commutativity ((&n \div (&d \mul &k)%n) \mul (+ (&d \mul &k)%n)) (&n \modulo (&d \mul &k)%n))
+      (addition.commutativity ((&n \div (&d \mul &k)) \mul (+ (&d \mul &k))) (&n \modulo (&d \mul &k)))
       in |- *.
-    let proof facto := modulo.sum.right.invariance (&n \modulo (&d \mul &k)%n)
-      ((&n \div (&d \mul &k)%n) \mul (+ (&d \mul &k)%n)) &d &multiple.
+    let proof facto := modulo.sum.right.invariance (&n \modulo (&d \mul &k))
+      ((&n \div (&d \mul &k)) \mul (+ (&d \mul &k))) &d &multiple.
     ipso facto.
   }
   leibniz &e in &facto.
@@ -3870,9 +3854,9 @@ Proof.
       ipso facto.
     + leibniz (gcd.recurrence a q) in |- *.
       lemma facto
-      : (+ &k) \mul gcd (+ &q) (&a \modulo &q) = gcd ((+ &k) \mul &a) (+ (&k \mul &q)%n).
+      : (+ &k) \mul gcd (+ &q) (&a \modulo &q) = gcd ((+ &k) \mul &a) (+ (&k \mul &q)).
       {
-        leibniz (gcd.recurrence ((+ k) \mul a) (k \mul q)%n) in |- *.
+        leibniz (gcd.recurrence ((+ k) \mul a) (k \mul q)) in |- *.
         leibniz (modulo.homogeneity a q k) in |- *.
         lemma facto
         : (+ &k) \mul gcd (+ &q) (&a \modulo &q)
@@ -4096,18 +4080,18 @@ Module distributivity. (* Nat0.Law.gcd.nat.left.distributivity *)
 (* Nat0.Law.gcd.nat.left.distributivity.multiplication *)
 Theorem multiplication
   : \forall (k : Nat) (q : Nat) (a : Nat0),
-      (k \mul gcd.nat a q)%n = gcd.nat ((+ k) \mul a) (k \mul q)%n.
+      (k \mul gcd.nat a q) = gcd.nat ((+ k) \mul a) (k \mul q).
 Proof.
   intros k q a.
   let proof h
     := gcd.left.distributivity.multiplication k (+ q) a.
   leibniz (gcd.nat.specification q a) in h.
   let proof h
-    : (+ k) \mul (+ (gcd.nat a q)) = gcd ((+ k) \mul a) (+ (k \mul q)%n)
+    : (+ k) \mul (+ (gcd.nat a q)) = gcd ((+ k) \mul a) (+ (k \mul q))
     := &h.
-  leibniz (gcd.nat.specification (k \mul q)%n ((+ k) \mul a)) in h.
+  leibniz (gcd.nat.specification (k \mul q) ((+ k) \mul a)) in h.
   let proof h
-    : (+ (k \mul gcd.nat a q)%n) = (+ (gcd.nat ((+ k) \mul a) (k \mul q)%n))
+    : (+ (k \mul gcd.nat a q)) = (+ (gcd.nat ((+ k) \mul a) (k \mul q)))
     := &h.
   ipso (positive.injectivity h).
 Qed.
@@ -4176,7 +4160,7 @@ Proof.
     ipso e.
   }
   lemma bottom
-  : (gcd.nat a q \mul quotient.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))%n
+  : (gcd.nat a q \mul quotient.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))
   = q.
   {
     let proof s
@@ -5760,7 +5744,7 @@ Proof.
       ipso &r.
     +
       leibniz (addition.associativity (+ &q) (+ &q) (+ &s)) in &r.
-      exists (&q \add &s)%n.
+      exists (&q \add &s).
       ipso &r.
 Qed.
 
@@ -5783,13 +5767,13 @@ Proof.
   -
     simpl shift.left, shift.right in |- *.
     lemma sum
-      : &n \mul (+ (two \pow &k')%n) \add 0 = &n \mul (+ (two \pow &k')%n).
+      : &n \mul (+ (two \pow &k')) \add 0 = &n \mul (+ (two \pow &k')).
     {
-      ipso (addition.right.identity (&n \mul (+ (two \pow &k')%n))).
+      ipso (addition.right.identity (&n \mul (+ (two \pow &k')))).
     }
-    match (division.uniqueness (&n \mul (+ (two \pow &k')%n))
-      (two \pow &k')%n &n 0
-      (&sum \conj (addition.right.order.positivity 0 (two \pow &k')%n)))
+    match (division.uniqueness (&n \mul (+ (two \pow &k')))
+      (two \pow &k') &n 0
+      (&sum \conj (addition.right.order.positivity 0 (two \pow &k'))))
     with | quotient _ end.
     ipso &quotient.
 Qed.
@@ -5813,12 +5797,12 @@ Theorem successor
 Proof.
   intros n k.
   lemma facto
-    : &n \mul ((+ two) \mul (+ (two \pow &k)%n))
-      = ((+ two) \mul &n) \mul (+ (two \pow &k)%n).
+    : &n \mul ((+ two) \mul (+ (two \pow &k)))
+      = ((+ two) \mul &n) \mul (+ (two \pow &k)).
   {
     leibniz
       <- (multiplication.associativity
-            &n (+ two) (+ (two \pow &k)%n)),
+            &n (+ two) (+ (two \pow &k))),
       (multiplication.commutativity &n (+ two))
       in |- *.
     quod idem est.
@@ -5860,14 +5844,15 @@ Theorem successor
 Proof.
   intros n i.
   match &i with | | k end; try? [quod idem est].
-  simpl shift.right, halve, (\increment _), Nat0_increment, increment in |- *.
-  leibniz (division.iteration &n two (two \pow &k)%n) in |- *.
+  simpl (\increment _) in |- *.
+  simpl shift.right, halve in |- *.
+  leibniz (division.iteration &n two (two \pow &k)) in |- *.
   quod idem est.
 Qed.
 
 (* Nat0.Law.shifting.right.quotient *)
 Theorem quotient
-  : \forall (n : Nat0) (k : Nat), shift.right n (+ k) = n \div (two \pow k)%n.
+  : \forall (n : Nat0) (k : Nat), shift.right n (+ k) = n \div (two \pow k).
 Proof.
   intros n k.
   quod idem est.
@@ -5882,7 +5867,7 @@ Proof.
   match &a with | | p end; match &b with | | q end; try? [quod idem est].
   simpl in |- *.
   leibniz
-    (division.iteration &n (two \pow &p)%n (two \pow &q)%n),
+    (division.iteration &n (two \pow &p) (two \pow &q)),
     <- (positive.injectivity (exponentiation.addition.homomorphism (+ two) (+ &p) (+ &q)))
     in |- *.
   quod idem est.
@@ -6530,14 +6515,14 @@ Local Fixpoint mersenne (k : Nat) : Nat0 :=
 
 (* Nat0.Law.bitwise.and.remainder.succession *)
 Local Lemma succession
-  : \forall (k : Nat), mersenne k \add (+ Nat.One) = + (two \pow k)%n.
+  : \forall (k : Nat), mersenne k \add (+ Nat.One) = + (two \pow k).
 Proof.
   intros k.
   match k with | | k' by IH end per Nat.induction.
   - quod idem est.
   - lemma next : mersenne (Nat.Successor &k') = append.bit true (mersenne &k').
     { quod idem est. }
-    lemma twice : + (two \pow Nat.Successor &k')%n = (+ (two \pow &k')%n) \add (+ (two \pow &k')%n).
+    lemma twice : + (two \pow Nat.Successor &k') = (+ (two \pow &k')) \add (+ (two \pow &k')).
     { quod idem est. }
     leibniz &next, &twice, <- &IH in |- *.
     simpl append.bit in |- *.
@@ -6603,12 +6588,12 @@ Qed.
 (* Nat0.Law.bitwise.and.remainder.doubling *)
 Local Lemma doubling
   : \forall (b : Bool) (h : Nat0) (d : Nat),
-      append.bit b h \modulo (two \mul d)%n = append.bit b (h \modulo d).
+      append.bit b h \modulo (two \mul d) = append.bit b (h \modulo d).
 Proof.
   intros b h d.
-  lemma twice : + (two \mul &d)%n = (+ &d) \add (+ &d).
+  lemma twice : + (two \mul &d) = (+ &d) \add (+ &d).
   { quod idem est. }
-  lemma sum : (&h \div &d) \mul (+ (two \mul &d)%n) \add append.bit &b (&h \modulo &d) = append.bit &b &h.
+  lemma sum : (&h \div &d) \mul (+ (two \mul &d)) \add append.bit &b (&h \modulo &d) = append.bit &b &h.
   {
     leibniz &twice,
       (multiplication.left.distributivity.over.addition (&h \div &d) (+ &d) (+ &d)),
@@ -6617,12 +6602,12 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma bound : append.bit &b (&h \modulo &d) < + (two \mul &d)%n.
+  lemma bound : append.bit &b (&h \modulo &d) < + (two \mul &d).
   {
     leibniz &twice in |- *.
     ipso (boundedness &b (&h \modulo &d) (+ &d) (division.remainder.boundedness &h &d)).
   }
-  let proof u := division.uniqueness (append.bit &b &h) (two \mul &d)%n
+  let proof u := division.uniqueness (append.bit &b &h) (two \mul &d)
                    (&h \div &d) (append.bit &b (&h \modulo &d)) (&sum \conj &bound).
   match &u with | _ r end.
   ipso &r.
@@ -6647,7 +6632,7 @@ Qed.
 (* Nat0.Law.bitwise.and.remainder.step *)
 Local Lemma step
   : \forall (b : Bool) (h : Nat0) (m : Nat0) (d : Nat),
-      h \and m = h \modulo d -> append.bit b h \and append.bit true m = append.bit b h \modulo (two \mul d)%n.
+      h \and m = h \modulo d -> append.bit b h \and append.bit true m = append.bit b h \modulo (two \mul d).
 Proof.
   intros b h m d e.
   leibniz <- (appending.distributivity.over.and &b true &h &m),
@@ -6660,7 +6645,7 @@ Qed.
  *)
 (* Nat0.Law.bitwise.and.remainder.characterization *)
 Local Lemma characterization
-  : \forall (k : Nat) (n : Nat0), n \and mersenne k = n \modulo (two \pow k)%n.
+  : \forall (k : Nat) (n : Nat0), n \and mersenne k = n \modulo (two \pow k).
 Proof.
   intros k.
   match k with | | k' by IH end per Nat.induction.
@@ -6668,7 +6653,7 @@ Proof.
     leibniz <- (appending.decomposition &n) in |- *.
     lemma one : mersenne Nat.One = append.bit true 0.
     { quod idem est. }
-    lemma two : (two \pow Nat.One)%n = (two \mul Nat.One)%n.
+    lemma two : (two \pow Nat.One) = (two \mul Nat.One).
     { quod idem est. }
     leibniz &one, &two in |- *.
     lemma base : halve &n \and 0 = halve &n \modulo Nat.One.
@@ -6682,10 +6667,10 @@ Proof.
     leibniz <- (appending.decomposition &n) in |- *.
     lemma next : mersenne (Nat.Successor &k') = append.bit true (mersenne &k').
     { quod idem est. }
-    lemma twice : (two \pow Nat.Successor &k')%n = (two \mul two \pow &k')%n.
+    lemma twice : (two \pow Nat.Successor &k') = (two \mul two \pow &k').
     { quod idem est. }
     leibniz &next, &twice in |- *.
-    ipso (step (test.bit &n 0) (halve &n) (mersenne &k') (two \pow &k')%n (&IH (halve &n))).
+    ipso (step (test.bit &n 0) (halve &n) (mersenne &k') (two \pow &k') (&IH (halve &n))).
 Qed.
 
 End remainder. (* Nat0.Law.bitwise.and.remainder *)
@@ -6698,7 +6683,7 @@ End remainder. (* Nat0.Law.bitwise.and.remainder *)
 (* Nat0.Law.bitwise.and.remainder *)
 Theorem remainder
   : \forall (k : Nat) (m : Nat0) (n : Nat0),
-      m \add (+ Nat.One) = + (two \pow k)%n -> n \and m = n \modulo (two \pow k)%n.
+      m \add (+ Nat.One) = + (two \pow k) -> n \and m = n \modulo (two \pow k).
 Proof.
   intros k m n e.
   leibniz <- (remainder.succession &k) in &e.
@@ -6715,43 +6700,43 @@ Qed.
 (* Nat0.Law.bitwise.and.folding *)
 Theorem folding
   : \forall (k : Nat) (d : Nat) (n : Nat0),
-      (+ d) \add (+ Nat.One) = + (two \pow k)%n
+      (+ d) \add (+ Nat.One) = + (two \pow k)
       -> n \modulo d = ((n \and (+ d)) \add shift.right n (+ k)) \modulo d.
 Proof.
   intros k d n e.
   leibniz (remainder &k (+ &d) &n &e) in |- *.
   simpl shift.right in |- *.
-  let proof r := division.dividend.reconstruction &n (two \pow &k)%n.
+  let proof r := division.dividend.reconstruction &n (two \pow &k).
   leibniz <- &e in &r.
-  leibniz (multiplication.left.distributivity.over.addition (&n \div (two \pow &k)%n) (+ &d) (+ Nat.One)),
-    (multiplication.right.identity (&n \div (two \pow &k)%n)) in &r.
-  lemma multiple : ((&n \div (two \pow &k)%n) \mul (+ &d)) \modulo &d = 0.
+  leibniz (multiplication.left.distributivity.over.addition (&n \div (two \pow &k)) (+ &d) (+ Nat.One)),
+    (multiplication.right.identity (&n \div (two \pow &k))) in &r.
+  lemma multiple : ((&n \div (two \pow &k)) \mul (+ &d)) \modulo &d = 0.
   {
-    lemma divides : Divides (+ &d) ((&n \div (two \pow &k)%n) \mul (+ &d)).
+    lemma divides : Divides (+ &d) ((&n \div (two \pow &k)) \mul (+ &d)).
     {
       simpl Divides in |- *.
-      exists (&n \div (two \pow &k)%n).
-      ipso (multiplication.commutativity (+ &d) (&n \div (two \pow &k)%n)).
+      exists (&n \div (two \pow &k)).
+      ipso (multiplication.commutativity (+ &d) (&n \div (two \pow &k))).
     }
-    modus aequans (divisibility.remainder ((&n \div (two \pow &k)%n) \mul (+ &d)) &d), &divides |- m.
+    modus aequans (divisibility.remainder ((&n \div (two \pow &k)) \mul (+ &d)) &d), &divides |- m.
     ipso &m.
   }
   lemma swap
-    : ((&n \div (two \pow &k)%n) \mul (+ &d) \add (&n \div (two \pow &k)%n)) \add (&n \modulo (two \pow &k)%n)
-      = ((&n \modulo (two \pow &k)%n) \add (&n \div (two \pow &k)%n)) \add (&n \div (two \pow &k)%n) \mul (+ &d).
+    : ((&n \div (two \pow &k)) \mul (+ &d) \add (&n \div (two \pow &k))) \add (&n \modulo (two \pow &k))
+      = ((&n \modulo (two \pow &k)) \add (&n \div (two \pow &k))) \add (&n \div (two \pow &k)) \mul (+ &d).
   {
     leibniz
-      (addition.associativity ((&n \div (two \pow &k)%n) \mul (+ &d)) (&n \div (two \pow &k)%n)
-         (&n \modulo (two \pow &k)%n)),
-      (addition.commutativity ((&n \div (two \pow &k)%n) \mul (+ &d))
-         ((&n \div (two \pow &k)%n) \add (&n \modulo (two \pow &k)%n))),
-      (addition.commutativity (&n \div (two \pow &k)%n) (&n \modulo (two \pow &k)%n))
+      (addition.associativity ((&n \div (two \pow &k)) \mul (+ &d)) (&n \div (two \pow &k))
+        (&n \modulo (two \pow &k))),
+      (addition.commutativity ((&n \div (two \pow &k)) \mul (+ &d))
+        ((&n \div (two \pow &k)) \add (&n \modulo (two \pow &k)))),
+      (addition.commutativity (&n \div (two \pow &k)) (&n \modulo (two \pow &k)))
       in |- *.
     quod idem est.
   }
   let proof v
-    := modulo.sum.right.invariance ((&n \modulo (two \pow &k)%n) \add (&n \div (two \pow &k)%n))
-         ((&n \div (two \pow &k)%n) \mul (+ &d)) &d &multiple.
+    := modulo.sum.right.invariance ((&n \modulo (two \pow &k)) \add (&n \div (two \pow &k)))
+      ((&n \div (two \pow &k)) \mul (+ &d)) &d &multiple.
   leibniz <- &swap, &r in &v.
   ipso &v.
 Qed.

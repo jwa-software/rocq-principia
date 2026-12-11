@@ -90,17 +90,17 @@ Instance Kleene3_implies
   : Implies Kleene3 :=
   {| Implies.implies := implies |}.
 
-(* The [and] of the values of a list, [true] for the empty list. *)
+(* The [\and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Strong.all *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition all := fun (l : \List[Kleene3]) .
-  List.summation and Kleene3.true (fun (v : Kleene3) . v) l.
+  List.summation (\and) Kleene3.true (fun (v : Kleene3) . v) l.
 
-(* The [or] of the values of a list, [false] for the empty list. *)
+(* The [\or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Strong.any *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition any := fun (l : \List[Kleene3]) .
-  List.summation or Kleene3.false (fun (v : Kleene3) . v) l.
+  List.summation (\or) Kleene3.false (fun (v : Kleene3) . v) l.
 
 Module Law. (* Kleene3.Strong.Law *)
 
@@ -591,7 +591,6 @@ Theorem contraposition
   : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \implies v2 = (\not v2) \implies (\not v1).
 Proof.
   intros v1 v2.
-  simpl (_ \implies _), Kleene3_implies, implies in |- *.
   match v1 with | true | unknown | false end;
     match v2 with | true | unknown | false end;
     quod idem est.
@@ -628,7 +627,6 @@ Theorem implication
       = (Kleene3.convert.from.bool b1) \implies (Kleene3.convert.from.bool b2).
 Proof.
   intros b1 b2.
-  simpl (_ \implies _), Kleene3_implies, implies in |- *.
   match b1 with | true | false end; match b2 with | true | false end; quod idem est.
 Qed.
 
@@ -766,7 +764,6 @@ Theorem implication
       v1 [= v1' -> v2 [= v2' -> (v1 \implies v2) [= (v1' \implies v2').
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  simpl (_ \implies _), Kleene3_implies, implies in |- *.
   ipso
     (information.monotonicity.or (Kleene3.Law.information.monotonicity.not &h1) &h2).
 Qed.

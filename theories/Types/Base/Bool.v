@@ -74,7 +74,7 @@ Instance Bool_or
 (* [Bool -> Bool -> Bool] *)
 Definition xor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
-  | true  => not b2
+  | true  => \not b2
   | false => b2
   end.
 
@@ -87,7 +87,7 @@ Instance Bool_xor
 (* [Bool -> Bool -> Bool] *)
 Definition nand := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
-  | true  => not b2
+  | true  => \not b2
   | false => true
   end.
 
@@ -101,7 +101,7 @@ Instance Bool_nand
 Definition nor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => false
-  | false => not b2
+  | false => \not b2
   end.
 
 Instance Bool_nor
@@ -114,7 +114,7 @@ Instance Bool_nor
 Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => b2
-  | false => not b2
+  | false => \not b2
   end.
 
 Instance Bool_xnor
@@ -139,7 +139,7 @@ Instance Bool_implies
 (* [Bool -> Bool -> Bool] *)
 Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
-  | true  => not b2
+  | true  => \not b2
   | false => false
   end.
 

@@ -210,7 +210,7 @@ Local Definition measure := fun {K : \Universe} {E : Comparable K} {lt : K -> K 
                               (p : Product (\List[K]) (Menge.Ordered K)) .
   (\increment (\increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
     \mul unvisited g (\pi_2 p)
-  \add Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p)))%n0.
+  \add Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p))).
 
 Module Law1. (* Graph.Directed.Law *)
 
@@ -280,14 +280,14 @@ Proof.
     leibniz (Nat0.Law.addition.commutativity &R &S), (Nat0.Law.addition.commutativity &R &W) in &a.
     let proof b
       : (&W \mul &U' \add (&S \add &R) < &W \mul &U' \add (&W \add &R))%n0
-      := Nat0.Law.addition.order.strict.monotonicity (&W \mul &U')%n0 _ _ &a.
-    lemma c : (&W \mul &U' \add (&W \add &R) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R)%n0.
+      := Nat0.Law.addition.order.strict.monotonicity (&W \mul &U') _ _ &a.
+    lemma c : (&W \mul &U' \add (&W \add &R) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R).
     {
       leibniz
-        (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)),
         (Nat0.Law.multiplication.right.identity &W)
         in |- *.
-      leibniz (Nat0.Law.addition.associativity (&W \mul &U')%n0 &W &R) in |- *.
+      leibniz (Nat0.Law.addition.associativity (&W \mul &U') &W &R) in |- *.
       quod idem est.
     }
     leibniz &c in &b.
@@ -429,7 +429,7 @@ Proof.
         := Identity.reflexivity _.
       let proof additivity
         : \cardinality (List.concat (&f &a) (\bind &l' &f))
-          = ((\cardinality (&f &a)) \add (\cardinality (\bind &l' &f)))%nat0_fast
+          = ((\cardinality (&f &a)) \add (\cardinality (\bind &l' &f)))
         := List.Law.length.additivity.over.concatenation (&f &a) (\bind &l' &f).
       leibniz
         &bd,
@@ -482,7 +482,7 @@ Proof.
     let proof additivity
       : \cardinality (List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest)
         = ((\cardinality (Menge.Ordered.convert.into.list (successors &x &g)))
-          \add (\cardinality &rest))%nat0_fast
+          \add (\cardinality &rest))
       := List.Law.length.additivity.over.concatenation
           (Menge.Ordered.convert.into.list (successors &x &g)) &rest.
     leibniz
@@ -5150,7 +5150,7 @@ Theorem soundness
       Map.Avl.find v (distances u g) = Some d ->
       \forsome (l : \List[K]),
         Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v
-        \Conjunction \cardinality l = (\increment d)%nat0_fast.
+        \Conjunction \cardinality l = (\increment d).
 Proof.
   intros K E lt O u v g d e.
   simpl distances in &e.

@@ -396,7 +396,7 @@ Module of'. (* Date.day.of' *)
 Definition year := fun (x : Date) .
   match days.before.month (year x) (month x) with
   | Nat0.Fast.Zero       => day x
-  | Nat0.Fast.Positive p => (p \add day x)%nat_fast
+  | Nat0.Fast.Positive p => (p \add day x)
   end.
 
 End of'. (* Date.day.of' *)
@@ -522,10 +522,6 @@ Proof.
 Qed.
 
 Module leap. (* Date.Law.leap *)
-
-(* The statement adds years, so [+] is read as [Nat.Fast]'s. *)
-Local Open Scope principia_nat_fast_scope.
-Local Open Scope principia_nat_fast_decimal_scope.
 
 (* Date.Law.leap.periodicity *)
 Theorem periodicity : \forall (y : Year), test.leap (y \add 400) = test.leap y.
@@ -873,7 +869,7 @@ End months. (* Date.Law.months *)
 (* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Date.Law.division_dividend_reconstruction *)
 Local Lemma division_dividend_reconstruction
-  : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m \div d) \mul (d : Nat0.Fast)) \add (m \modulo d) = m)%nat0_fast.
+  : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m \div d) \mul (d : Nat0.Fast)) \add (m \modulo d) = m).
 Proof.
   intros m d.
   mutatis mutandis in |- *.
@@ -898,7 +894,7 @@ Qed.
 (* Date.Law.modulo_nesting *)
 Local Lemma modulo_nesting
   : \forall (m : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-      ((m \modulo (d \mul k)%nat_fast) \modulo d = m \modulo d)%nat0_fast.
+      ((m \modulo (d \mul k)) \modulo d = m \modulo d)%nat0_fast.
 Proof.
   intros m d k.
   mutatis mutandis in |- *.
@@ -946,11 +942,11 @@ Module antecedence. (* Date.Law.year.antecedence *)
  *)
 (* Date.Law.year.antecedence.translation *)
 Theorem translation
-  : \forall (y : Year) (k : Nat.Fast), years.before (y \add k)%nat_fast = years.before y \add (k : Nat0.Fast).
+  : \forall (y : Year) (k : Nat.Fast), years.before (y \add k) = years.before y \add (k : Nat0.Fast).
 Proof.
   intros y k.
   lemma facto
-    : Nat0.Fast.convert.into.nat0 (years.before (y \add k)%nat_fast)
+    : Nat0.Fast.convert.into.nat0 (years.before (y \add k))
       = Nat0.Fast.convert.into.nat0 (years.before y \add (k : Nat0.Fast)).
   {
     simpl years.before in |- *.
@@ -1450,7 +1446,7 @@ Qed.
 (* Date.Law.year.monotonicity *)
 Theorem monotonicity
   : \forall (y : Year) (k : Nat.Fast),
-      days.before.year y \add (days.in'.year y : Nat0.Fast) <= days.before.year (y \add k)%nat_fast.
+      days.before.year y \add (days.in'.year y : Nat0.Fast) <= days.before.year (y \add k).
 Proof.
   intros y k.
   leibniz <- (Nat.Fast.Law.conversion.section &k) in |- *.
@@ -1465,35 +1461,35 @@ Proof.
       ipso ((refl (days.before.year &y \add (days.in'.year &y : Nat0.Fast))) \disj _).
     }
     ipso &facto.
-  - lemma shift : \forall (b : Nat.Fast), (y \add (\increment b))%nat_fast = ((y \add b) \add 1)%nat_fast.
+  - lemma shift : \forall (b : Nat.Fast), (y \add (\increment b)) = ((y \add b) \add 1)%nat_fast.
     {
       intro b.
-      lemma facto : Nat.Fast.convert.into.nat (y \add (\increment b))%nat_fast = Nat.Fast.convert.into.nat ((y \add b) \add 1)%nat_fast.
+      lemma facto : Nat.Fast.convert.into.nat (y \add (\increment b)) = Nat.Fast.convert.into.nat ((y \add b) \add 1)%nat_fast.
       {
         leibniz
-          (Nat.Fast.Law.conversion.addition &y (\increment &b)%nat_fast),
+          (Nat.Fast.Law.conversion.addition &y (\increment &b)),
           (Nat.Fast.Law.conversion.incrementation &b),
-          (Nat.Fast.Law.conversion.addition (&y \add &b)%nat_fast 1),
+          (Nat.Fast.Law.conversion.addition (&y \add &b) 1),
           (Nat.Fast.Law.conversion.addition &y &b)
           in |- *.
         leibniz
           (Nat.Law.addition.right.successor (Nat.Fast.convert.into.nat &y) (Nat.Fast.convert.into.nat &b)),
           (Nat.Law.addition.commutativity
-            (Nat.Fast.convert.into.nat &y \add Nat.Fast.convert.into.nat &b)%n (Nat.Fast.convert.into.nat 1))
+            (Nat.Fast.convert.into.nat &y \add Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat 1))
           in |- *.
         quod idem est.
       }
       ipso (Nat.Fast.Law.conversion.injectivity &facto).
     }
     lemma extended
-      : days.before.year (y \add Nat.Fast.convert.from.nat n')%nat_fast
-        <= days.before.year (y \add Nat.Fast.convert.from.nat n')%nat_fast
-          \add (days.in'.year (y \add Nat.Fast.convert.from.nat n')%nat_fast : Nat0.Fast).
+      : days.before.year (y \add Nat.Fast.convert.from.nat n')
+        <= days.before.year (y \add Nat.Fast.convert.from.nat n')
+          \add (days.in'.year (y \add Nat.Fast.convert.from.nat n') : Nat0.Fast).
     {
       leibniz
         (Nat0.Fast.Law.addition.commutativity
-          (days.before.year (&y \add Nat.Fast.convert.from.nat &n')%nat_fast)
-          (days.in'.year (&y \add Nat.Fast.convert.from.nat &n')%nat_fast))
+          (days.before.year (&y \add Nat.Fast.convert.from.nat &n'))
+          (days.in'.year (&y \add Nat.Fast.convert.from.nat &n')))
         in |- *.
       mutatis mutandis in |- *.
       ipso (Nat0.Law.addition.right.order.extensivity _ _).
@@ -1502,15 +1498,15 @@ Proof.
       : days.before.year y \add (days.in'.year y : Nat0.Fast)
         <= days.before.year ((y \add Nat.Fast.convert.from.nat n') \add 1)%nat_fast.
     {
-      leibniz (year.succession (&y \add Nat.Fast.convert.from.nat &n')%nat_fast) in |- *.
+      leibniz (year.succession (&y \add Nat.Fast.convert.from.nat &n')) in |- *.
       euclid days.before.year &y \add (days.in'.year &y : Nat0.Fast)
-        <= days.before.year (&y \add Nat.Fast.convert.from.nat &n')%nat_fast   per &IH
-        <= days.before.year (&y \add Nat.Fast.convert.from.nat &n')%nat_fast
-            \add (days.in'.year (&y \add Nat.Fast.convert.from.nat &n')%nat_fast : Nat0.Fast)  per &extended.
+        <= days.before.year (&y \add Nat.Fast.convert.from.nat &n')   per &IH
+        <= days.before.year (&y \add Nat.Fast.convert.from.nat &n')
+            \add (days.in'.year (&y \add Nat.Fast.convert.from.nat &n') : Nat0.Fast)  per &extended.
     }
     lemma facto
       : days.before.year y \add (days.in'.year y : Nat0.Fast)
-        <= days.before.year (y \add (\increment Nat.Fast.convert.from.nat n'))%nat_fast.
+        <= days.before.year (y \add (\increment Nat.Fast.convert.from.nat n')).
     {
       leibniz (&shift (Nat.Fast.convert.from.nat &n')) in |- *.
       ipso &step.
@@ -1936,9 +1932,9 @@ Module remainder. (* Date.Law.division.clamped.remainder *)
 (* Date.Law.division.clamped.remainder.boundedness *)
 Lemma boundedness
   : \forall (r : Nat0.Fast) (d : Nat.Fast),
-      r < ((4 \mul d) \add 1 : Nat.Fast)
+      r < ((4 : Nat0.Fast) \mul (d : Nat0.Fast)) \add (1 : Nat0.Fast)
       -> \pi_2 (divide.euclidean.clamped.at'.three r d) < d
-        \Disjunction (r = (4 \mul d : Nat.Fast) \Conjunction \pi_2 (divide.euclidean.clamped.at'.three r d) = d \Conjunction \pi_1 (divide.euclidean.clamped.at'.three r d) = 3).
+        \Disjunction (r = (4 : Nat0.Fast) \mul (d : Nat0.Fast) \Conjunction \pi_2 (divide.euclidean.clamped.at'.three r d) = d \Conjunction \pi_1 (divide.euclidean.clamped.at'.three r d) = 3).
 Proof.
   intros r d h.
   lemma discreteness : \forall (x : Nat0.Fast) (y : Nat0.Fast), x < y \add (1 : Nat0.Fast) -> x <= y.
@@ -2171,7 +2167,7 @@ Proof.
     let A := Nat0.Fast.convert.into.nat0 &a in |- *.
     let B := Nat0.Fast.convert.into.nat0 &b in |- *.
     leibniz
-      <- (Nat0.Law.modulo.sum.left.absorption (Nat0.Positive &K \mul &A)%n0 &B &K),
+      <- (Nat0.Law.modulo.sum.left.absorption (Nat0.Positive &K \mul &A) &B &K),
       <- (Nat0.Law.modulo.product.left.absorption (Nat0.Positive &K) &A &K),
       &whole
       in |- *.
@@ -2438,7 +2434,7 @@ Proof.
   lemma unique
     : \forall (m : Nat0.Fast) (d : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive d)%nat0_fast
-        -> ((((m \mul (d : Nat0.Fast)) \add r) \div d = m)%nat0_fast) \Conjunction ((((m \mul (d : Nat0.Fast)) \add r) \modulo d = r)%nat0_fast).
+        -> ((((m \mul (d : Nat0.Fast)) \add r) \div d = m)) \Conjunction ((((m \mul (d : Nat0.Fast)) \add r) \modulo d = r)).
   {
     intros m d r h.
     mutatis mutandis in &h.
@@ -2743,7 +2739,7 @@ Module unix. (* Date.convert.from.unix *)
 (* Date.convert.from.unix.day *)
 (* [Bin.Signed -> Option Date] *)
 Definition day := fun (u : Bin.Signed) .
-  \map convert.from.days (Bin.Signed.convert.into.nat0.fast (u \add (day.number epoch.unix : Bin.Signed))%b).
+  \map convert.from.days (Bin.Signed.convert.into.nat0.fast (u \add (day.number epoch.unix : Bin.Signed))).
 
 End unix. (* Date.convert.from.unix *)
 
@@ -3035,8 +3031,8 @@ Proof.
       euclid (Nat0.sub.saturating (&u \add (&v \add 1)) 1)%n0
         = (Nat0.sub.saturating ((&u \add &v) \add 1) 1)%n0
             per Nat0.Law.addition.associativity &u &v (Nat0.Positive Nat.One)
-        = (&u \add &v)%n0
-            per Nat0.Law.subtraction.saturating.inversion.addition (&u \add &v)%n0 (Nat0.Positive Nat.One)
+        = (&u \add &v)
+            per Nat0.Law.subtraction.saturating.inversion.addition (&u \add &v) (Nat0.Positive Nat.One)
         = (&u \add Nat0.sub.saturating (&v \add 1) 1)%n0
             per Nat0.Law.subtraction.saturating.inversion.addition &v (Nat0.Positive Nat.One).
     }
@@ -4053,7 +4049,7 @@ Proof.
   lemma unique
     : \forall (q : Nat0.Fast) (d : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive d)%nat0_fast
-        -> ((((q \mul (d : Nat0.Fast)) \add r) \div d = q)%nat0_fast) \Conjunction ((((q \mul (d : Nat0.Fast)) \add r) \modulo d = r)%nat0_fast).
+        -> ((((q \mul (d : Nat0.Fast)) \add r) \div d = q)) \Conjunction ((((q \mul (d : Nat0.Fast)) \add r) \modulo d = r)).
   {
     intros q d r h.
     mutatis mutandis in &h.
@@ -4262,8 +4258,8 @@ Proof.
   }
   lemma unique
     : \forall (q : Nat0.Fast) (w : Nat.Fast) (r : Nat0.Fast) (t : Nat0.Fast),
-        ((q \mul (w : Nat0.Fast)) \add r = t)%nat0_fast -> (r < Nat0.Fast.Positive w)%nat0_fast
-        -> ((t \div w = q)%nat0_fast) \Conjunction ((t \modulo w = r)%nat0_fast).
+        ((q \mul (w : Nat0.Fast)) \add r = t) -> (r < Nat0.Fast.Positive w)%nat0_fast
+        -> ((t \div w = q)) \Conjunction ((t \modulo w = r)).
   {
     intros q w r t sum bound.
     mutatis mutandis in &sum, &bound.
@@ -4561,7 +4557,7 @@ Module unix. (* Date.Law.unix *)
 
 (* Date.Law.unix.addition *)
 Theorem addition
-  : \forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d \add (k : Bin.Signed))%b.
+  : \forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d \add (k : Bin.Signed)).
 Proof.
   intros d k.
   simpl convert.into.unix.day, between.days in |- *.
@@ -4586,7 +4582,7 @@ Qed.
 Theorem section : \forall (d : Date), convert.from.unix.day (convert.into.unix.day d) = Some d.
 Proof.
   intro d.
-  lemma shifted : (convert.into.unix.day d \add (day.number epoch.unix : Bin.Signed))%b = (day.number d : Bin.Signed).
+  lemma shifted : (convert.into.unix.day d \add (day.number epoch.unix : Bin.Signed)) = (day.number d : Bin.Signed).
   {
     simpl convert.into.unix.day, between.days in |- *.
     mutatis mutandis in |- *.
@@ -4595,7 +4591,7 @@ Proof.
     leibniz <- (Integer.Law.difference.nat0.right.identity &e) in |- *.
     leibniz (Integer.Law.difference.nat0.additivity &n &e &e Nat0.Zero) in |- *.
     leibniz (Nat0.Law.addition.right.identity &e) in |- *.
-    let proof balanced := Nat0.Law.addition.right.identity (&n \add &e)%n0.
+    let proof balanced := Nat0.Law.addition.right.identity (&n \add &e).
     leibniz (Integer.Law.difference.nat0.invariance &balanced) in |- *.
     ipso (Integer.Law.difference.nat0.right.identity &n).
   }
@@ -4620,7 +4616,7 @@ Proof.
   divide et impera.
   -
     simpl convert.from.unix.day in |- *.
-    match (Bin.Signed.convert.into.nat0.fast (&u \add (day.number epoch.unix : Bin.Signed))%b) with | | n end |- e.
+    match (Bin.Signed.convert.into.nat0.fast (&u \add (day.number epoch.unix : Bin.Signed))) with | | n end |- e.
     +
       quod est absurdum.
     +
@@ -4628,7 +4624,7 @@ Proof.
       let proof same := Option.Law.some.injectivity &h.
       leibniz <- &same in |- *.
       lemma facto
-        : convert.into.unix.day (convert.from.days n) = ((n : Bin.Signed) \add (\negate (day.number epoch.unix : Bin.Signed)))%b.
+        : convert.into.unix.day (convert.from.days n) = ((n : Bin.Signed) \add (\negate (day.number epoch.unix : Bin.Signed))).
       {
         simpl convert.into.unix.day, between.days in |- *.
         leibniz (number.retraction &n) in |- *.
@@ -4646,7 +4642,7 @@ Proof.
       }
       leibniz &facto in |- *.
       modus aequans
-        (Bin.Signed.Law.narrowing.nat0.fast.specification (&u \add (day.number epoch.unix : Bin.Signed))%b &n), &e
+        (Bin.Signed.Law.narrowing.nat0.fast.specification (&u \add (day.number epoch.unix : Bin.Signed)) &n), &e
         |- g.
       leibniz <- &g in |- *.
       mutatis mutandis in |- *.

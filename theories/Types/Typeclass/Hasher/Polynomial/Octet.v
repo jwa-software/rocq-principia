@@ -75,7 +75,7 @@ Definition absorb := fun (b : Bool) (p : T) .
 (* [T -> Nat0.Fast] *)
 Definition squeeze := fun (p : T) .
   match p with
-  | introduction h buffer => R.reduce (h \mul radix \add buffer)%nat0_fast
+  | introduction h buffer => R.reduce (h \mul radix \add buffer)
   end.
 
 End hasher. (* Hasher.Polynomial.Octet.Model.hasher *)
@@ -133,8 +133,8 @@ Proof.
   intros p.
   match &p with | h buffer end.
   simpl hasher.squeeze in |- *.
-  leibniz (R.Law.reduction.specification (&h \mul radix \add &buffer)%nat0_fast) in |- *.
-  ipso (Nat0.Fast.Law.division.remainder.boundedness (&h \mul radix \add &buffer)%nat0_fast modulus).
+  leibniz (R.Law.reduction.specification (&h \mul radix \add &buffer)) in |- *.
+  ipso (Nat0.Fast.Law.division.remainder.boundedness (&h \mul radix \add &buffer) modulus).
 Qed.
 
 End squeezing. (* Hasher.Polynomial.Octet.Model.Law.squeezing *)

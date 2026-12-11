@@ -84,15 +84,15 @@ Definition second : Nat.Fast := 1000000000.
 
 (* Time.nanoseconds.in'.minute *)
 (* [Nat.Fast] *)
-Definition minute : Nat.Fast := (nanoseconds.in'.second \mul seconds.in'.minute)%nat_fast.
+Definition minute : Nat.Fast := (nanoseconds.in'.second \mul seconds.in'.minute).
 
 (* Time.nanoseconds.in'.hour *)
 (* [Nat.Fast] *)
-Definition hour : Nat.Fast := (nanoseconds.in'.minute \mul minutes.in'.hour)%nat_fast.
+Definition hour : Nat.Fast := (nanoseconds.in'.minute \mul minutes.in'.hour).
 
 (* Time.nanoseconds.in'.day *)
 (* [Nat.Fast] *)
-Definition day : Nat.Fast := (nanoseconds.in'.hour \mul hours.in'.day)%nat_fast.
+Definition day : Nat.Fast := (nanoseconds.in'.hour \mul hours.in'.day).
 
 End in'. (* Time.nanoseconds.in' *)
 
@@ -295,7 +295,7 @@ Qed.
 (* Time.Law.division_nesting *)
 Local Lemma division_nesting
   : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-      (n \modulo (d \mul k)%nat_fast) \modulo d = n \modulo d.
+      (n \modulo (d \mul k)) \modulo d = n \modulo d.
 Proof.
   intros n d k.
   mutatis mutandis in |- *.
@@ -308,7 +308,7 @@ Qed.
 (* Time.Law.division_quotient_boundedness *)
 Local Lemma division_quotient_boundedness
   : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-      n < ((d \mul k)%nat_fast : Nat.Fast) -> n \div d < k.
+      n < ((d \mul k) : Nat.Fast) -> n \div d < k.
 Proof.
   intros n d k h.
   match (Ordered.trichotomy (n \div d) (k : Nat0.Fast)) with | smaller | rest end.
@@ -336,7 +336,7 @@ Qed.
 (* Time.Law.division_position *)
 Local Lemma division_position
   : \forall (q : Nat0.Fast) (r : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-      q < k -> r < d -> (q \mul (d : Nat0.Fast)) \add r < ((d \mul k)%nat_fast : Nat.Fast).
+      q < k -> r < d -> (q \mul (d : Nat0.Fast)) \add r < ((d \mul k) : Nat.Fast).
 Proof.
   intros q r d k hq hr.
   mutatis mutandis in &hq, &hr |- *.
@@ -751,7 +751,7 @@ Definition day := fun (u : Unix) .
 (* Time.Unix.make *)
 (* [Bin.Signed -> Time -> Unix] *)
 Definition make := fun (d : Bin.Signed) (t : Time) .
-  Unix.introduction ((d \mul (nanoseconds.in'.day : Bin.Signed)) \add (Time.convert.into.nanoseconds t : Bin.Signed))%b.
+  Unix.introduction ((d \mul (nanoseconds.in'.day : Bin.Signed)) \add (Time.convert.into.nanoseconds t : Bin.Signed)).
 
 (* Time.Unix.equal_to *)
 (* [Unix -> Unix -> Bool] *)
@@ -802,7 +802,7 @@ Module Law1. (* Time.Unix.Law *)
 (* Time.Unix.Law.floored_reconstruction *)
 Local Lemma floored_reconstruction
   : \forall (n : Bin.Signed) (d : Nat.Fast),
-      ((Bin.Signed.divide.floored n d \mul (d : Bin.Signed)) \add (Bin.Signed.modulo.floored n d : Bin.Signed))%b = n.
+      ((Bin.Signed.divide.floored n d \mul (d : Bin.Signed)) \add (Bin.Signed.modulo.floored n d : Bin.Signed)) = n.
 Proof.
   intros n d.
   mutatis mutandis in |- *.
@@ -828,7 +828,7 @@ Qed.
 (* Time.Unix.Law.floored_uniqueness *)
 Local Lemma floored_uniqueness
   : \forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
-      ((q \mul (d : Bin.Signed)) \add (r : Bin.Signed))%b = n -> r < d
+      ((q \mul (d : Bin.Signed)) \add (r : Bin.Signed)) = n -> r < d
       -> Bin.Signed.divide.floored n d = q \Conjunction Bin.Signed.modulo.floored n d = r.
 Proof.
   intros n d q r e h.
@@ -907,7 +907,7 @@ Proof.
     leibniz <- &e in |- *.
     match
       (Law1.floored_uniqueness
-        ((&d \mul (nanoseconds.in'.day : Bin.Signed)) \add (Time.convert.into.nanoseconds &t : Bin.Signed))%b
+        ((&d \mul (nanoseconds.in'.day : Bin.Signed)) \add (Time.convert.into.nanoseconds &t : Bin.Signed))
         nanoseconds.in'.day &d (Time.convert.into.nanoseconds &t)
         (refl _) (Time.Law.conversion.nanoseconds.boundedness &t))
     with | quotient remainder end.

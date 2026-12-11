@@ -2796,7 +2796,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + let proof s := balancing.size &l &b (insert &a &r).
@@ -2813,7 +2813,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
               (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
       quod idem est.
 Qed.
 
@@ -3241,7 +3241,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
       quod idem est.
 Qed.
 
@@ -3320,7 +3320,7 @@ Proof.
     let &y in |- *.
     leibniz (Nat0.Law.incrementation.specification &y),
             (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-            <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
+            <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
     quod idem est.
 Qed.
 
@@ -4934,7 +4934,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
       quod idem est.
     + let proof j := joining.size &l &r.
       simpl (\cardinality _), Tree_Binary_sized in &j.
@@ -4954,7 +4954,7 @@ Proof.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
               (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)%n0) in |- *.
+              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
       quod idem est.
 Qed.
 

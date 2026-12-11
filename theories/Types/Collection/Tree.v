@@ -252,21 +252,21 @@ Proof.
         leibniz (Nat0.Law.addition.commutativity &sl &sr) in |- *.
         ipso (Nat0.Law.addition.right.order.extensivity &sr &sl).
       }
-      let proof facto := Closure.Reflexive.Law.transitivity &hl &sl (&sl \add &sr)%n0 &IHl &summand.
+      let proof facto := Closure.Reflexive.Law.transitivity &hl &sl (&sl \add &sr) &IHl &summand.
       ipso facto.
     }
     lemma rightward : (&hr <= &sl \add &sr)%n0.
     {
       let proof summand := Nat0.Law.addition.right.order.extensivity &sl &sr.
-      let proof facto := Closure.Reflexive.Law.transitivity &hr &sr (&sl \add &sr)%n0 &IHr &summand.
+      let proof facto := Closure.Reflexive.Law.transitivity &hr &sr (&sl \add &sr) &IHr &summand.
       ipso facto.
     }
     let proof together
-      := Ordered.Law.maximum.universality (&sl \add &sr)%n0 &hl &hr &leftward &rightward.
+      := Ordered.Law.maximum.universality (&sl \add &sr) &hl &hr &leftward &rightward.
     leibniz (Nat0.Law.incrementation.specification (\max &hl &hr)),
-            (Nat0.Law.incrementation.specification (&sl \add &sr)%n0) in |- *.
+            (Nat0.Law.incrementation.specification (&sl \add &sr)) in |- *.
     let proof facto
-      := Nat0.Law.addition.order.monotonicity Nat.One (\max &hl &hr) (&sl \add &sr)%n0 &together.
+      := Nat0.Law.addition.order.monotonicity Nat.One (\max &hl &hr) (&sl \add &sr) &together.
     ipso facto.
 Qed.
 
@@ -461,7 +461,7 @@ Proof.
   let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
   let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
   leibniz (Nat0.Law.incrementation.specification &sr),
-          (Nat0.Law.incrementation.specification (&sl \add &sr)%n0),
+          (Nat0.Law.incrementation.specification (&sl \add &sr)),
           (Nat0.Law.addition.left.commutativity &sl Nat.One &sr) in |- *.
   quod idem est.
 Qed.

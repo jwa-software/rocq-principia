@@ -192,7 +192,7 @@ Module sub. (* Nat.sub *)
 (* Nat.sub.saturating *)
 (* [Nat -> Nat -> Nat] *)
 Definition saturating := fun (m : Nat) (n : Nat) .
-  match sub m n with
+  match m \sub n with
   | Some k => k
   | None   => 1
   end.
@@ -1234,7 +1234,7 @@ Module subtraction. (* Nat.Law.subtraction *)
 
 (* Nat.Law.subtraction.truncation *)
 Theorem truncation
-  : \forall {m : Nat} {n : Nat}, m <= n -> sub m n = None.
+  : \forall {m : Nat} {n : Nat}, m <= n -> m \sub n = None.
 Proof.
   intros m n h.
   simpl ( _ <= _ ) in h.
@@ -1243,8 +1243,7 @@ Proof.
     leibniz e in |- *.
     rm e.
     match n with | One | Successor (n' by IH) end
-        per Nat.induction;
-        simpl in |- *.
+        per Nat.induction.
     + quod idem est.
     + ipso IH.
   -
@@ -1254,8 +1253,7 @@ Proof.
     leibniz e' in |- *.
     rm e e'.
     match m with | One | Successor (m' by IH) end
-        per Nat.induction;
-        simpl in |- *.
+        per Nat.induction.
     + quod idem est.
     + ipso IH.
 Qed.
@@ -1264,7 +1262,7 @@ Module inversion. (* Nat.Law.subtraction.inversion *)
 
 (* Nat.Law.subtraction.inversion.addition *)
 Theorem addition
-  : \forall (m : Nat) (n : Nat), sub (m \add n) n = Some m.
+  : \forall (m : Nat) (n : Nat), (m \add n) \sub n = Some m.
 Proof.
   intros m n.
   match n with | One | Successor (n' by IH) end per Nat.induction.
@@ -1279,10 +1277,10 @@ End inversion. (* Nat.Law.subtraction.inversion *)
 
 (* Nat.Law.subtraction.cancellation *)
 Theorem cancellation
-  : \forall (k : Nat) (m : Nat) (n : Nat), sub (k \add m) (k \add n) = sub m n.
+  : \forall (k : Nat) (m : Nat) (n : Nat), (k \add m) \sub (k \add n) = m \sub n.
 Proof.
   intros k m n.
-  match k with | One | Successor (k' by IH) end per Nat.induction; simpl in |- *;
+  match k with | One | Successor (k' by IH) end per Nat.induction;
     try? [quod idem est].
   ipso IH.
 Qed.
@@ -1291,7 +1289,7 @@ Module forward. (* Nat.Law.subtraction.forward *)
 
 (* Nat.Law.subtraction.forward.specification *)
 Lemma specification
-  : \forall {m : Nat} {n : Nat} {k : Nat}, sub m n = Some k -> n \add k = m.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, m \sub n = Some k -> n \add k = m.
 Proof.
   intros m.
   match &m with | One | Successor (m' by IH) end per Nat.induction.
@@ -1299,7 +1297,6 @@ Proof.
     quod est absurdum.
   -
     intros n k.
-    simpl in |- *.
     match n with
     | One
     | Successor n' end.
@@ -1319,7 +1316,7 @@ Module backward. (* Nat.Law.subtraction.backward *)
 
 (* Nat.Law.subtraction.backward.specification *)
 Lemma specification
-  : \forall {m : Nat} {n : Nat} {k : Nat}, n \add k = m -> sub m n = Some k.
+  : \forall {m : Nat} {n : Nat} {k : Nat}, n \add k = m -> m \sub n = Some k.
 Proof.
   intros m n k e.
   symm in e.
@@ -1332,7 +1329,7 @@ End backward. (* Nat.Law.subtraction.backward *)
 
 (* Nat.Law.subtraction.specification *)
 Theorem specification
-  : \forall (m : Nat) (n : Nat) (k : Nat), sub m n = Some k \Biconditional n \add k = m.
+  : \forall (m : Nat) (n : Nat) (k : Nat), m \sub n = Some k \Biconditional n \add k = m.
 Proof.
   intros m n k.
   divide et impera.

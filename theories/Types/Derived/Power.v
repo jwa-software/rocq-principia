@@ -106,7 +106,7 @@ Module exponent. (* Power.Law.nat.exponent *)
 (* Power.Law.nat.exponent.addition *)
 Theorem addition
   : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
-      op (nat op a x) (nat op b x) = nat op (a \add b)%n x.
+      op (nat op a x) (nat op b x) = nat op (a \add b) x.
 Proof.
   intros A op Sg x a b.
   match a with | | a' by IH end per Nat.induction.
@@ -119,7 +119,7 @@ Qed.
 (* Power.Law.nat.exponent.multiplication *)
 Theorem multiplication
   : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
-      nat op b (nat op a x) = nat op (a \mul b)%n x.
+      nat op b (nat op a x) = nat op (a \mul b) x.
 Proof.
   intros A op Sg x a b.
   match b with | | b' by IH end per Nat.induction.
@@ -127,12 +127,12 @@ Proof.
     quod idem est.
   - leibniz (Nat.Law.multiplication.commutativity &a (Nat.Successor &b')) in |- *.
     simpl in |- *.
-    lemma unfolding : (Nat.Successor &b' \mul &a)%n = (&a \add (&b' \mul &a))%n.
+    lemma unfolding : (Nat.Successor &b' \mul &a) = (&a \add (&b' \mul &a)).
     {
       quod idem est.
     }
     leibniz &unfolding, (Nat.Law.multiplication.commutativity &b' &a), &IH in |- *.
-    ipso (addition &x &a (&a \mul &b')%n).
+    ipso (addition &x &a (&a \mul &b')).
 Qed.
 
 End exponent. (* Power.Law.nat.exponent *)
@@ -276,7 +276,7 @@ Module exponent. (* Power.Law.nat0.exponent *)
 Theorem addition
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
-      op (nat0 op e a x) (nat0 op e b x) = nat0 op e (a \add b)%n0 x.
+      op (nat0 op e a x) (nat0 op e b x) = nat0 op e (a \add b) x.
 Proof.
   intros A op e M x a b.
   match a with | | p end; match b with | | q end; simpl in |- *.
@@ -293,7 +293,7 @@ Qed.
 Theorem multiplication
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
-      nat0 op e b (nat0 op e a x) = nat0 op e (a \mul b)%n0 x.
+      nat0 op e b (nat0 op e a x) = nat0 op e (a \mul b) x.
 Proof.
   intros A op e M x a b.
   match a with | | p end; match b with | | q end; simpl in |- *.

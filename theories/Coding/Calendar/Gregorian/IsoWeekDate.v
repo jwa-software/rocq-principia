@@ -251,7 +251,7 @@ Proof.
     match (Nat0.Law.division.specification &n &w) with | e _ end.
     let proof f
       := Nat0.Law.subtraction.saturating.inversion.addition
-        ((&n \div &w) \mul Nat0.Positive &w)%n0 (&n \modulo &w)%n0.
+        ((&n \div &w) \mul Nat0.Positive &w) (&n \modulo &w).
     leibniz &e in &f.
     ipso &f.
   }
@@ -291,7 +291,7 @@ Proof.
   intro y.
   leibniz (start.decomposition &y) in |- *.
   lemma recombined
-    : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m \div d) \mul (d : Nat0.Fast)) \add (m \modulo d) = m)%nat0_fast.
+    : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m \div d) \mul (d : Nat0.Fast)) \add (m \modulo d) = m).
   {
     intros m d.
     mutatis mutandis in |- *.
@@ -1285,7 +1285,7 @@ Proof.
   lemma unique
     : \forall (q : Nat0.Fast) (v : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive v)%nat0_fast
-        -> ((((q \mul (v : Nat0.Fast)) \add r) \div v = q)%nat0_fast) \Conjunction ((((q \mul (v : Nat0.Fast)) \add r) \modulo v = r)%nat0_fast).
+        -> ((((q \mul (v : Nat0.Fast)) \add r) \div v = q)) \Conjunction ((((q \mul (v : Nat0.Fast)) \add r) \modulo v = r)).
   {
     intros q v r h.
     mutatis mutandis in &h.

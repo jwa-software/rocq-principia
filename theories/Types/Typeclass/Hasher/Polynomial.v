@@ -39,7 +39,7 @@ Module reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
 (* Hasher.Polynomial.Ring.Law.reduction.specification *)
 Parameter specification
-  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
 
 End reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
@@ -91,7 +91,7 @@ Definition initial := introduction 1%nat0_fast.
 (* [Bool -> T -> T] *)
 Definition absorb := fun (b : Bool) (p : T) .
   match p with
-  | introduction h => introduction (R.reduce (h \mul radix \add digit b)%nat0_fast)
+  | introduction h => introduction (R.reduce (h \mul radix \add digit b))
   end.
 
 (* The value so far, modulo [modulus]. *)
@@ -112,10 +112,10 @@ Module absorbing. (* Hasher.Polynomial.Model.Law.absorbing *)
 (* Hasher.Polynomial.Model.Law.absorbing.specification *)
 Theorem specification
   : \forall (b : Bool) (h : Nat0.Fast),
-      hasher.absorb b (introduction h) = introduction ((h \mul radix \add digit b) \modulo modulus)%nat0_fast.
+      hasher.absorb b (introduction h) = introduction ((h \mul radix \add digit b) \modulo modulus).
 Proof.
   intros b h.
-  congru introduction, (R.Law.reduction.specification (h \mul radix \add digit b)%nat0_fast) |- facto.
+  congru introduction, (R.Law.reduction.specification (h \mul radix \add digit b)) |- facto.
   ipso facto.
 Qed.
 
@@ -170,7 +170,7 @@ Definition mersenne := 111111111111111111111111111111111111111111111111111111111
  *)
 (* Hasher.Polynomial.Power.reduce *)
 (* [Nat0.Fast -> Nat0.Fast] *)
-Definition reduce := fun (n : Nat0.Fast) . (n \and mersenne)%nat0_fast.
+Definition reduce := fun (n : Nat0.Fast) . (n \and mersenne).
 
 Module Law. (* Hasher.Polynomial.Power.Law *)
 
@@ -178,7 +178,7 @@ Module reduction. (* Hasher.Polynomial.Power.Law.reduction *)
 
 (* Hasher.Polynomial.Power.Law.reduction.specification *)
 Theorem specification
-  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
   ipso (Nat0.Fast.Law.bitwise.and.remainder 1000000%nat_fast mersenne &n (Identity.reflexivity _)).
@@ -223,7 +223,7 @@ Module reduction. (* Hasher.Polynomial.Prime.Law.reduction *)
 
 (* Hasher.Polynomial.Prime.Law.reduction.specification *)
 Theorem specification
-  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus)%nat0_fast.
+  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
   let proof f := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).

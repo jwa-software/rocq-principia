@@ -254,7 +254,7 @@ Definition Contains :=
     (x : A) (r : Range step steps) .
     \forsome (j : Nat0.Fast),
       (j \mul Nat0.Fast.Positive (stride r) < steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = advance step (j \mul Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
+      \Conjunction x = advance step (j \mul Nat0.Fast.Positive (stride r)) (inferior r).
 
 Module test. (* Range.test *)
 
@@ -296,7 +296,7 @@ Theorem membership
       List.Contains x (List.convert.from.iterator (I := iterator step) ((c \product k) \product d))
       \Biconditional \forsome (j : Nat0.Fast),
             (j \mul Nat0.Fast.Positive d < k)%nat0_fast
-            \Conjunction x = advance step (j \mul Nat0.Fast.Positive d)%nat0_fast c.
+            \Conjunction x = advance step (j \mul Nat0.Fast.Positive d) c.
 Proof.
   intros A step x bound.
   lemma composition
@@ -313,7 +313,7 @@ Proof.
   }
   lemma additivity
     : \forall (m : Nat0.Fast) (n : Nat0.Fast) (a : &A),
-        advance &step m (advance &step n a) = advance &step (m \add n)%nat0_fast a.
+        advance &step m (advance &step n a) = advance &step (m \add n) a.
   {
     lemma pointwise
       : \forall (k : Nat0.Fast) (a : &A),
@@ -333,7 +333,7 @@ Proof.
     leibniz
       (&pointwise &m (advance &step &n &a)),
       (&pointwise &n &a),
-      (&pointwise (&m \add &n)%nat0_fast &a),
+      (&pointwise (&m \add &n) &a),
       (Nat0.Fast.Law.conversion.addition &m &n)
       in |- *.
     let proof facto := congru (fun (f : A -> A) . f a),
@@ -483,7 +483,7 @@ Proof.
               (List.convert.from.iterator (I := iterator &step) ((c \product k) \product d))
             \Biconditional \forsome (j : Nat0.Fast),
                   (j \mul Nat0.Fast.Positive d < k)%nat0_fast
-                  \Conjunction &x = advance &step (j \mul Nat0.Fast.Positive d)%nat0_fast c).
+                  \Conjunction &x = advance &step (j \mul Nat0.Fast.Positive d) c).
   {
     intros k recurse c d.
     match &k with | | p end.
@@ -522,11 +522,11 @@ Proof.
           divide et impera.
           --
             leibniz (&succession &j &d) in |- *.
-            ipso (modus aequans (&shift (&j \mul Nat0.Fast.Positive &d)%nat0_fast &p &d), &below).
+            ipso (modus aequans (&shift (&j \mul Nat0.Fast.Positive &d) &p &d), &below).
           --
             leibniz
               (&succession &j &d),
-              <- (&additivity (&j \mul Nat0.Fast.Positive &d)%nat0_fast (Nat0.Fast.Positive &d) &c)
+              <- (&additivity (&j \mul Nat0.Fast.Positive &d) (Nat0.Fast.Positive &d) &c)
               in |- *.
             ipso &e.
       + intro h.
@@ -539,7 +539,7 @@ Proof.
                 (j \mul Nat0.Fast.Positive d
                   < Nat0.Fast.sub.saturating
                       (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast
-                \Conjunction x = advance step (j \mul Nat0.Fast.Positive d)%nat0_fast
+                \Conjunction x = advance step (j \mul Nat0.Fast.Positive d)
                                   (advance step (Nat0.Fast.Positive d) c).
           {
             exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
@@ -732,7 +732,7 @@ Definition Contains :=
     (x : A) (r : Inclusive step steps) .
     \forsome (j : Nat0.Fast),
       (j \mul Nat0.Fast.Positive (stride r) <= steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = Range.advance step (j \mul Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
+      \Conjunction x = Range.advance step (j \mul Nat0.Fast.Positive (stride r)) (inferior r).
 
 Module test. (* Range.Inclusive.test *)
 
@@ -805,7 +805,7 @@ Proof.
     lemma witness
       : \forsome (i : Nat0.Fast),
           (i \mul Nat0.Fast.Positive d < steps a b \add 1)%nat0_fast
-          \Conjunction x = Range.advance step (i \mul Nat0.Fast.Positive d)%nat0_fast a.
+          \Conjunction x = Range.advance step (i \mul Nat0.Fast.Positive d) a.
     {
       exists &j.
       ipso ((modus aequans (&discrete &j), &below) \conj &e).

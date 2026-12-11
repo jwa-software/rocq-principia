@@ -240,20 +240,20 @@ Proof.
         ((\increment (k \add j)) = n -> n <= (\increment f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
   {
     intros k j n f l e hf hl.
-    let proof below := Nat0.Law.incrementation.order.extensivity (&k \add &j)%n0.
+    let proof below := Nat0.Law.incrementation.order.extensivity (&k \add &j).
     leibniz &e in &below.
     let proof within := Closure.Reflexive.Law.right.absorption &below &hf.
     leibniz (Nat0.Law.incrementation.specification &f),
             (Nat0.Law.addition.commutativity 1%n0 &f) in &within.
-    modus aequans (Nat0.Law.order.discreteness (&k \add &j)%n0 &f), &within |- sum.
+    modus aequans (Nat0.Law.order.discreteness (&k \add &j) &f), &within |- sum.
     let proof left := Nat0.Law.addition.right.order.extensivity &j &k.
     leibniz (Nat0.Law.addition.commutativity &j &k) in &left.
     let proof right := Nat0.Law.addition.right.order.extensivity &k &j.
     let proof kn
       := Closure.Reflexive.Law.inclusion &k &n (Closure.Reflexive.Law.left.absorption &left &below).
     let proof kl := Closure.Reflexive.Law.transitivity &k &n &l &kn &hl.
-    let proof kf := Closure.Reflexive.Law.transitivity &k (&k \add &j)%n0 &f &left &sum.
-    let proof jf := Closure.Reflexive.Law.transitivity &j (&k \add &j)%n0 &f &right &sum.
+    let proof kf := Closure.Reflexive.Law.transitivity &k (&k \add &j) &f &left &sum.
+    let proof jf := Closure.Reflexive.Law.transitivity &j (&k \add &j) &f &right &sum.
     ipso (&kf \conj &jf \conj &kl).
   }
   intros k j n f l e hf hl.
@@ -282,10 +282,10 @@ Proof.
   {
     intros k j n l r e hl d.
     leibniz <- &e, &d in &hl.
-    leibniz (Nat0.Law.incrementation.specification (&k \add &j)%n0),
+    leibniz (Nat0.Law.incrementation.specification (&k \add &j)),
             (Nat0.Law.addition.left.commutativity 1%n0 &k &j),
             <- (Nat0.Law.incrementation.specification &j) in &hl.
-    ipso (Nat0.Law.addition.order.cancellation &k (\increment &j)%n0 &r &hl).
+    ipso (Nat0.Law.addition.order.cancellation &k (\increment &j) &r &hl).
   }
   intros k j n l r e hl d.
   mutatis mutandis in &e, &hl, &d |- *.
@@ -429,9 +429,9 @@ Proof.
     leibniz &d in |- *.
     match &c with | e | b end.
     - leibniz &e in |- *.
-      ipso (Nat0.Law.addition.right.order.extensivity (&n \add &n)%n0 1%n0).
-    - let proof grow := Nat0.Law.addition.right.order.extensivity 1%n0 (&n \add &n)%n0.
-      leibniz (Nat0.Law.addition.commutativity 1%n0 (&n \add &n)%n0) in &grow.
+      ipso (Nat0.Law.addition.right.order.extensivity (&n \add &n) 1%n0).
+    - let proof grow := Nat0.Law.addition.right.order.extensivity 1%n0 (&n \add &n).
+      leibniz (Nat0.Law.addition.commutativity 1%n0 (&n \add &n)) in &grow.
       ipso (Closure.Reflexive.Law.transitivity _ _ _ &b &grow).
   }
   intros n h c.
