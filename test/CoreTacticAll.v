@@ -2255,7 +2255,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_in_the_goal
   : forall (c : Nat0.Fast) (s : Nat0.Fast), (c <= c + s)%nat0_fast.
 Proof.
   intros c s.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   leibniz
     (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &s))
     in |- *.
@@ -2267,7 +2267,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_in_a_hypothesis_and_the_goal
   : forall (a : Nat.Fast) (b : Nat.Fast) (c : Nat.Fast), (a + b = c -> b + a = c)%nat_fast.
 Proof.
   intros a b c e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Nat.Fast -> Nat) in &e |- *.
   leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
     in |- *.
   ipso &e.
@@ -2277,7 +2277,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_on_an_order
   : forall (a : Nat.Fast) (b : Nat.Fast), (a < b -> a <= b)%nat_fast.
 Proof.
   intros a b h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat.Fast -> Nat) in &h |- *.
   simpl Nat.LessThanOrEqualTo in |- *.
   disj _, &h.
 Qed.
@@ -2286,7 +2286,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_several_operations
   : forall (m : Nat0.Fast) (n : Nat0.Fast) (k : Nat0.Fast), (m < n -> k + m < k + n)%nat0_fast.
 Proof.
   intros m n k h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   ipso (Nat0.Law.addition.order.strict.monotonicity
           (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
           (Nat0.Fast.convert.into.nat0 &n) &h).
@@ -2297,7 +2297,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_beneath_a_negation
       ~ ((m * n)%nat0_fast = Nat0.Fast.Zero) -> ~ (m = Nat0.Fast.Zero).
 Proof.
   intros m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   intro e.
   leibniz &e in &h.
   match (Nat0.Law.multiplication.annihilativity (Nat0.Fast.convert.into.nat0 &n)) with | l _ end.
@@ -2308,7 +2308,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_everywhere
   : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
 Proof.
   intros m n e.
-  mutatis mutandis in *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in *.
   ipso (symm &e).
 Qed.
 
@@ -2317,7 +2317,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_bitwise_operations
       ((m \and n) \or o)%nat0_fast = (o \or (n \and m))%nat0_fast.
 Proof.
   intros m n o.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   leibniz
     (Nat0.Law.bitwise.and.commutativity
       (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n))
@@ -2331,7 +2331,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_on_the_signed_order
   : forall (x : Bin.Signed) (y : Bin.Signed), (x < y -> - y < - x)%b.
 Proof.
   intros x y h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
   ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &h).
 Qed.
 
@@ -2339,7 +2339,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_signed_operations
   : forall (x : Bin.Signed) (y : Bin.Signed), ((x - y) + y)%b = x.
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   ipso (Integer.Law.addition.inversion.subtraction _ _).
 Qed.
 
@@ -2347,7 +2347,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_halving_and_appending
   : forall (b : Bool) (n : Nat0.Fast), Nat0.Fast.halve (Nat0.Fast.append.bit b n) = n.
 Proof.
   intros b n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.halving.retraction &b (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
@@ -2356,7 +2356,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
       Nat0.Fast.shift.right (Nat0.Fast.shift.left n k) k = n.
 Proof.
   intros n k.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &k)).
 Qed.
 
@@ -2365,7 +2365,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
       Nat0.Fast.test.bit (Nat0.Fast.append.bit b n) Nat0.Fast.Zero = b.
 Proof.
   intros b n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.bit.parity &b (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
@@ -2376,7 +2376,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_squaring_and_appending
         = Nat.Fast.convert.into.nat b.
 Proof.
   intros a b e.
-  mutatis mutandis in &e.
+  mutatis mutandis (Nat.Fast -> Nat) in &e.
   ipso &e.
 Qed.
 
@@ -2385,7 +2385,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_keeping_a_term_with_no_law
       Nat0.Fast.Euclid.with'.fuel k m n = Nat0.Fast.Euclid.with'.fuel k m n.
 Proof.
   intros k m n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   lazy_match! goal with
   | [ |- Nat0.Fast.convert.into.nat0 (Nat0.Fast.Euclid.with'.fuel _ _ _) = _ ] => ()
   end.
@@ -2396,17 +2396,30 @@ Example core_tactic_all_delivers_mutatis_mutandis_refusing
   : forall (m : Nat0.Fast) (x : Nat0), x = x -> m = m.
 Proof.
   intros m x e.
-  refuses "mutatis mutandis: e has nothing to move" mutatis mutandis in &e.
-  refuses "mutatis mutandis: z is not in the context" mutatis mutandis in &z.
-  refuses "mutatis mutandis: m is not a proposition" mutatis mutandis in &m.
+  refuses "mutatis mutandis: e has nothing to move" mutatis mutandis (Nat0.Fast -> Nat0) in &e.
+  refuses "mutatis mutandis: z is not in the context" mutatis mutandis (Nat0.Fast -> Nat0) in &z.
+  refuses "mutatis mutandis: m is not a proposition" mutatis mutandis (Nat0.Fast -> Nat0) in &m.
   let y := Nat0.add &x &x.
   refuses "mutatis mutandis: y is a local definition, which mutatis mutandis does not move"
-    mutatis mutandis in &y.
-  mutatis mutandis in |- *.
-  refuses "mutatis mutandis: the goal has nothing to move" mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &y.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  refuses "mutatis mutandis: the goal has nothing to move" mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   refuses "mutatis mutandis: nothing moves, neither in the context nor in the goal"
-    mutatis mutandis in *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in *.
   quod idem est.
+Qed.
+
+Example core_tactic_all_delivers_mutatis_mutandis_refusing_a_pair
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
+Proof.
+  intros m n e.
+  refuses "mutatis mutandis: no registered conversion has the type (Nat0.Fast.T -> Nat)"
+    mutatis mutandis (Nat0.Fast -> Nat) in |- *.
+  refuses "mutatis mutandis: nothing moves along (Nat.Fast.T -> Nat)"
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
+  symm &e |- f.
+  ipso &f.
 Qed.
 
 Example core_tactic_all_delivers_euclid
@@ -3036,8 +3049,8 @@ Example core_tactic_all_delivers_strict_checking_of_mutatis_mutandis
   : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
 Proof.
   intros m n e.
-  refuses "mutatis mutandis: e is in the context; write &e" mutatis mutandis in e.
-  mutatis mutandis in &e |- *.
+  refuses "mutatis mutandis: e is in the context; write &e" mutatis mutandis (Nat0.Fast -> Nat0) in e.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
   ipso (symm &e).
 Qed.
 
