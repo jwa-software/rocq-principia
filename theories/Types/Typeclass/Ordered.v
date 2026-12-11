@@ -16,82 +16,82 @@ From Principia Require Import Types.Typeclass.Not.
 
 Module Ordered. (* Ordered *)
 
-(* A strict total order [lt] on a type whose values [Comparable] tells apart, decided by
- * [less_than].
+(* A strict total order [R] on a type whose values [Comparable] tells apart, decided by
+ * [precedes].
  *)
 (* Ordered.T *)
-Class T {A : \Universe} {E : Comparable A} (lt : A -> A -> \Prop) : \Universe :=
-  { less_than
+Class T {A : \Universe} {E : Comparable A} (R : A -> A -> \Prop) : \Universe :=
+  { precedes
     : A -> A -> Bool
   ; reflection
     : \forall (m : A) (n : A),
-      less_than m n = true \Biconditional lt m n
+      precedes m n = true \Biconditional R m n
   ; irreflexivity
     : \forall (n : A),
-      \neg (lt n n)
+      \neg (R n n)
   ; transitivity
     : \forall (l : A) (m : A) (n : A),
-      lt l m -> lt m n -> lt l n
+      R l m -> R m n -> R l n
   ; trichotomy
     : \forall (m : A) (n : A),
-      lt m n \Disjunction m = n \Disjunction lt n m }.
+      R m n \Disjunction m = n \Disjunction R n m }.
 
-Arguments less_than : simpl never.
+Arguments precedes : simpl never.
 
 #[global] Hint Mode T ! - - : typeclass_instances.
 
 Abbreviation Ordered := T.
 
-(* [Comparison.Equal] where [Comparable] finds the values equal; otherwise [less_than]
+(* [Comparison.Equal] where [Comparable] finds the values equal; otherwise [precedes]
  * decides between the other two.
  *)
 (* Ordered.compare *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *   Ordered lt -> A -> A -> Comparison]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> A -> A -> Comparison]
  *)
 Definition compare
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   match (m == n) with
   | true  => Comparison.Equal
   | false =>
-      match Ordered.less_than m n with
+      match Ordered.precedes m n with
       | true  => Comparison.Less
       | false => Comparison.Greater
       end
   end.
 
-(* Ordered.less_than_or_equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> Bool] *)
-Definition less_than_or_equal_to
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
-  \not (Ordered.less_than n m).
+(* Ordered.precedes_or_equal_to *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
+Definition precedes_or_equal_to
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  \not (Ordered.precedes n m).
 
-(* Ordered.greater_than *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> Bool] *)
-Definition greater_than
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
-  Ordered.less_than n m.
+(* Ordered.succeeds *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
+Definition succeeds
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  Ordered.precedes n m.
 
-(* Ordered.greater_than_or_equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> Bool] *)
-Definition greater_than_or_equal_to
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
-  less_than_or_equal_to n m.
+(* Ordered.succeeds_or_equal_to *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
+Definition succeeds_or_equal_to
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  precedes_or_equal_to n m.
 
 (* Ordered.min *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> A] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> A] *)
 Definition min
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
-  match Ordered.less_than n m with
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  match Ordered.precedes n m with
   | true  => n
   | false => m
   end.
 
 (* Ordered.max *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> A -> A -> A] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> A] *)
 Definition max
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (m : A) (n : A) .
-  match Ordered.less_than m n with
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  match Ordered.precedes m n with
   | true  => n
   | false => m
   end.
@@ -104,12 +104,12 @@ Module comparison. (* Ordered.Law.comparison *)
 Theorem specification
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    (compare m n = Comparison.Less \Biconditional lt m n) \Conjunction (compare m n = Comparison.Equal \Biconditional m = n).
+    (compare m n = Comparison.Less \Biconditional R m n) \Conjunction (compare m n = Comparison.Equal \Biconditional m = n).
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   simpl compare in |- *.
   match (&m == &n) with | | end |- c.
   - let proof same := modus aequans (Setoid.Decidable.reflection &m &n), &c.
@@ -123,7 +123,7 @@ Proof.
     + intro e.
       quod idem est.
   - let proof distinct := modus aequans (Setoid.Decidable.Law.equality.refutation &m &n), &c.
-    match (Ordered.less_than &m &n) with | | end |- d.
+    match (Ordered.precedes &m &n) with | | end |- d.
     + divide et impera; divide et impera.
       * intro e.
         ipso (modus aequans (Ordered.reflection &m &n), &d).
@@ -147,12 +147,12 @@ Qed.
 Theorem reflexivity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (n : A),
     compare n n = Comparison.Equal.
 Proof.
-  intros A E lt O n.
+  intros A E R O n.
   match (comparison.specification &n &n) with | _ s end.
   ipso (modus aequans &s, (refl &n)).
 Qed.
@@ -162,12 +162,12 @@ Qed.
 Theorem antisymmetry
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
     compare m n = Comparison.transpose (compare n m).
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   match (compare &n &m) with | | | end |- c.
   - match (comparison.specification &n &m) with | s _ end.
     let proof h := modus aequans &s, &c.
@@ -205,12 +205,12 @@ Module strict. (* Ordered.Law.comparison.strict *)
 Theorem specification
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    compare m n = Comparison.Less \Biconditional lt m n.
+    compare m n = Comparison.Less \Biconditional R m n.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   match (comparison.specification &m &n) with | s _ end.
   ipso &s.
 Qed.
@@ -219,12 +219,12 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (m : A) (n : A),
     compare l m = Comparison.Less -> compare m n = Comparison.Less -> compare l n = Comparison.Less.
 Proof.
-  intros A E lt O l m n lm mn.
+  intros A E R O l m n lm mn.
   let proof lm' := modus aequans (comparison.strict.specification &l &m), &lm.
   let proof mn' := modus aequans (comparison.strict.specification &m &n), &mn.
   ipso (modus aequans (comparison.strict.specification &l &n), (Ordered.transitivity &l &m &n &lm' &mn')).
@@ -237,12 +237,12 @@ Module transposition. (* Ordered.Law.comparison.strict.transposition *)
 Theorem specification
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    compare m n = Comparison.Greater \Biconditional lt n m.
+    compare m n = Comparison.Greater \Biconditional R n m.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   leibniz (comparison.antisymmetry m n) in |- *.
   divide et impera.
   - intro e.
@@ -268,36 +268,36 @@ Module equality. (* Ordered.Law.comparison.equality *)
 Theorem specification
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
     compare m n = Comparison.Equal \Biconditional m = n.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   match (comparison.specification &m &n) with | _ s end.
   ipso &s.
 Qed.
 
 End equality. (* Ordered.Law.comparison.equality *)
 
-(* An order embedding [f], [lt m n] exactly when [f m] is below [f n], keeps the answer of
+(* An order embedding [f], [R m n] exactly when [f m] is below [f n], keeps the answer of
  * [compare].
  *)
 (* Ordered.Law.comparison.embedding *)
 Theorem embedding
   : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> \Prop}
-      {OA : Ordered ltA}
+      {RA : A -> A -> \Prop}
+      {OA : Ordered RA}
       {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> \Prop}
-      {OB : Ordered ltB}
+      {RB : B -> B -> \Prop}
+      {OB : Ordered RB}
       (f : A -> B),
-    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
+    (\forall (m : A) (n : A), RA m n \Biconditional RB (f m) (f n)) ->
     \forall (m : A) (n : A), compare m n = compare (f m) (f n).
 Proof.
-  intros A EA ltA OA B EB ltB OB f h m n.
+  intros A EA RA OA B EB RB OB f h m n.
   match (compare &m &n) with | Less | Equal | Greater end |- c.
   - let proof l := modus aequans (comparison.strict.specification &m &n), &c.
     let proof l' := modus aequans (&h &m &n), &l.
@@ -319,12 +319,12 @@ Module strict. (* Ordered.Law.order.strict *)
 Theorem refutation
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    Ordered.less_than m n = false \Biconditional Closure.Reflexive lt n m.
+    Ordered.precedes m n = false \Biconditional Closure.Reflexive R n m.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   simpl Closure.Reflexive in |- *.
   divide et impera.
   - intro f.
@@ -336,7 +336,7 @@ Proof.
       * ipso ((symm &same) \disj _).
       * ipso (_ \disj &greater).
   - intro h.
-    match (Ordered.less_than &m &n) with | | end |- t.
+    match (Ordered.precedes &m &n) with | | end |- t.
     + let proof less := modus aequans (Ordered.reflection &m &n), &t.
       match &h with | same | greater end.
       * leibniz &same in &less.
@@ -345,57 +345,57 @@ Proof.
     + quod idem est.
 Qed.
 
-(* [m] is less than [n] exactly when [n] is not less than or equal to [m]. *)
+(* [m] precedes [n] exactly when [n] does not precede or equal [m]. *)
 (* Ordered.Law.order.strict.complement *)
 Theorem complement
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    Ordered.less_than m n = \not (less_than_or_equal_to n m).
+    Ordered.precedes m n = \not (precedes_or_equal_to n m).
 Proof.
-  intros A E lt O m n.
-  simpl less_than_or_equal_to in |- *.
-  match (Ordered.less_than &m &n) with | | end; quod idem est.
+  intros A E R O m n.
+  simpl precedes_or_equal_to in |- *.
+  match (Ordered.precedes &m &n) with | | end; quod idem est.
 Qed.
 
 (* Ordered.Law.order.strict.transposition *)
 Theorem transposition
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    greater_than m n = Ordered.less_than n m.
+    succeeds m n = Ordered.precedes n m.
 Proof.
-  intros A E lt O m n.
-  simpl greater_than in |- *.
+  intros A E R O m n.
+  simpl succeeds in |- *.
   quod idem est.
 Qed.
 
-(* An order embedding [f], [lt m n] exactly when [f m] is below [f n], keeps the answer of
- * [less_than].
+(* An order embedding [f], [R m n] exactly when [f m] is below [f n], keeps the answer of
+ * [precedes].
  *)
 (* Ordered.Law.order.strict.embedding *)
 Theorem embedding
   : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> \Prop}
-      {OA : Ordered ltA}
+      {RA : A -> A -> \Prop}
+      {OA : Ordered RA}
       {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> \Prop}
-      {OB : Ordered ltB}
+      {RB : B -> B -> \Prop}
+      {OB : Ordered RB}
       (f : A -> B),
-    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
-    \forall (m : A) (n : A), Ordered.less_than m n = Ordered.less_than (f m) (f n).
+    (\forall (m : A) (n : A), RA m n \Biconditional RB (f m) (f n)) ->
+    \forall (m : A) (n : A), Ordered.precedes m n = Ordered.precedes (f m) (f n).
 Proof.
-  intros A EA ltA OA B EB ltB OB f h m n.
-  match (Ordered.less_than &m &n) with | true | false end |- c.
+  intros A EA RA OA B EB RB OB f h m n.
+  match (Ordered.precedes &m &n) with | true | false end |- c.
   - let proof l := modus aequans (&h &m &n), (modus aequans (Ordered.reflection &m &n), &c).
     ipso (modus aequans (Ordered.reflection (&f &m) (&f &n)), &l).
-  - match (Ordered.less_than (&f &m) (&f &n)) with | true | false end |- d; try? [quod idem est].
+  - match (Ordered.precedes (&f &m) (&f &n)) with | true | false end |- d; try? [quod idem est].
     let proof l
       := modus aequans (&h &m &n), (modus aequans (Ordered.reflection (&f &m) (&f &n)), &d).
     let proof t := modus aequans (Ordered.reflection &m &n), &l.
@@ -407,12 +407,12 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (m : A) (n : A),
-    Ordered.less_than l m = true -> Ordered.less_than m n = true -> Ordered.less_than l n = true.
+    Ordered.precedes l m = true -> Ordered.precedes m n = true -> Ordered.precedes l n = true.
 Proof.
-  intros A E lt O l m n lm mn.
+  intros A E R O l m n lm mn.
   let proof lm' := modus aequans (Ordered.reflection &l &m), &lm.
   let proof mn' := modus aequans (Ordered.reflection &m &n), &mn.
   ipso (modus aequans (Ordered.reflection &l &n), (Ordered.transitivity &l &m &n &lm' &mn')).
@@ -422,12 +422,12 @@ Qed.
 Theorem irreflexivity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (n : A),
-    Ordered.less_than n n = false.
+    Ordered.precedes n n = false.
 Proof.
-  intros A E lt O n.
+  intros A E R O n.
   ipso (modus aequans (order.strict.refutation &n &n), (Closure.Reflexive.Law.reflexivity &n)).
 Qed.
 
@@ -437,15 +437,15 @@ End strict. (* Ordered.Law.order.strict *)
 Theorem reflection
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    less_than_or_equal_to m n = true \Biconditional Closure.Reflexive lt m n.
+    precedes_or_equal_to m n = true \Biconditional Closure.Reflexive R m n.
 Proof.
-  intros A E lt O m n.
-  simpl less_than_or_equal_to in |- *.
+  intros A E R O m n.
+  simpl precedes_or_equal_to in |- *.
   let proof r := order.strict.refutation &n &m.
-  match (Ordered.less_than &n &m) with | | end.
+  match (Ordered.precedes &n &m) with | | end.
   - divide et impera.
     + quod est absurdum.
     + intro h.
@@ -462,15 +462,15 @@ Qed.
 Theorem refutation
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    less_than_or_equal_to m n = false \Biconditional lt n m.
+    precedes_or_equal_to m n = false \Biconditional R n m.
 Proof.
-  intros A E lt O m n.
-  simpl less_than_or_equal_to in |- *.
+  intros A E R O m n.
+  simpl precedes_or_equal_to in |- *.
   let proof r := Ordered.reflection &n &m.
-  match (Ordered.less_than &n &m) with | | end.
+  match (Ordered.precedes &n &m) with | | end.
   - divide et impera.
     + intro e.
       ipso (modus aequans &r, (refl Bool.true)).
@@ -487,13 +487,13 @@ Qed.
 Theorem transposition
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    greater_than_or_equal_to m n = less_than_or_equal_to n m.
+    succeeds_or_equal_to m n = precedes_or_equal_to n m.
 Proof.
-  intros A E lt O m n.
-  simpl greater_than_or_equal_to in |- *.
+  intros A E R O m n.
+  simpl succeeds_or_equal_to in |- *.
   quod idem est.
 Qed.
 
@@ -501,16 +501,16 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (m : A) (n : A),
-    less_than_or_equal_to l m = true -> less_than_or_equal_to m n = true
-    -> less_than_or_equal_to l n = true.
+    precedes_or_equal_to l m = true -> precedes_or_equal_to m n = true
+    -> precedes_or_equal_to l n = true.
 Proof.
-  intros A E lt O l m n lm mn.
+  intros A E R O l m n lm mn.
   modus aequans (order.reflection &l &m), &lm |- lm'.
   modus aequans (order.reflection &m &n), &mn |- mn'.
-  lemma facto : Closure.Reflexive &lt &l &n.
+  lemma facto : Closure.Reflexive &R &l &n.
   {
     simpl Closure.Reflexive in &lm', &mn' |- *.
     match &lm' with | e | below end.
@@ -528,12 +528,12 @@ Qed.
 Theorem totality
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    less_than_or_equal_to m n = true \Disjunction less_than_or_equal_to n m = true.
+    precedes_or_equal_to m n = true \Disjunction precedes_or_equal_to n m = true.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   match (Ordered.trichotomy &m &n) with | below | rest end.
   - let proof h := Closure.Reflexive.Law.inclusion &m &n &below.
     disj (modus aequans (order.reflection &m &n), &h), _.
@@ -555,8 +555,8 @@ Import Law1.
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Ordered.Law1.order.reflection) :: known ().
 
-(* [lt] is a strict total order. Declared ahead of [minimum] and [maximum],
- * whose proofs need them; the [<=] of [lt] is then an [Order.Total] by
+(* [R] is a strict total order. Declared ahead of [minimum] and [maximum],
+ * whose proofs need them; the [<=] of [R] is then an [Order.Total] by
  * [Closure_Reflexive_total_order].
  *)
 
@@ -565,18 +565,18 @@ Section Strict.
 Context
   {A : \Universe}
   {E : Comparable A}
-  {lt : A -> A -> \Prop}
-  {O : Ordered lt}.
+  {R : A -> A -> \Prop}
+  {O : Ordered R}.
 
 #[export] Instance Ordered_strict_partial_order
-  : Order.Partial.Strict lt :=
+  : Order.Partial.Strict R :=
   {| Order.Partial.Strict.irreflexivity :=
       {| Irreflexive.irreflexivity := Ordered.irreflexivity |}
    ; Order.Partial.Strict.transitivity  :=
       {| Transitive.transitivity   := Ordered.transitivity |} |}.
 
 #[export] Instance Ordered_strict_total_order
-  : Order.Total.Strict lt :=
+  : Order.Total.Strict R :=
   {| Order.Total.Strict.strict_partial_order    := Ordered_strict_partial_order
    ; Order.Total.Strict.trichotomy :=
       {| Trichotomous.trichotomy := Ordered.trichotomy |} |}.
@@ -591,14 +591,14 @@ Module minimum. (* Ordered.Law.minimum *)
 Theorem specification
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    min m n = m \Biconditional Closure.Reflexive lt m n.
+    min m n = m \Biconditional Closure.Reflexive R m n.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   simpl min in |- *.
-  match (Ordered.less_than &n &m) with | | end |- c.
+  match (Ordered.precedes &n &m) with | | end |- c.
   - let proof less := modus aequans (Ordered.reflection &n &m), &c.
     divide et impera.
     + intro e.
@@ -622,15 +622,15 @@ Module left. (* Ordered.Law.minimum.left *)
 Lemma projection
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (r : A),
-    Closure.Reflexive lt (min l r) l.
+    Closure.Reflexive R (min l r) l.
 Proof.
-  intros A E lt O l r.
+  intros A E R O l r.
   simpl min in |- *.
   simpl Closure.Reflexive in |- *.
-  match (Ordered.less_than &r &l) with | | end |- c.
+  match (Ordered.precedes &r &l) with | | end |- c.
   - ipso (_ \disj (modus aequans (Ordered.reflection &r &l), &c)).
   - ipso ((refl &l) \disj _).
 Qed.
@@ -643,14 +643,14 @@ Module right. (* Ordered.Law.minimum.right *)
 Lemma projection
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (r : A),
-    Closure.Reflexive lt (min l r) r.
+    Closure.Reflexive R (min l r) r.
 Proof.
-  intros A E lt O l r.
+  intros A E R O l r.
   simpl min in |- *.
-  match (Ordered.less_than &r &l) with | | end |- c.
+  match (Ordered.precedes &r &l) with | | end |- c.
   - simpl Closure.Reflexive in |- *.
     ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &r &l), &c).
@@ -662,26 +662,26 @@ End right. (* Ordered.Law.minimum.right *)
 Theorem universality
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (k : A) (m : A) (n : A),
-    Closure.Reflexive lt k m -> Closure.Reflexive lt k n -> Closure.Reflexive lt k (min m n).
+    Closure.Reflexive R k m -> Closure.Reflexive R k n -> Closure.Reflexive R k (min m n).
 Proof.
-  intros A E lt O k m n h1 h2.
+  intros A E R O k m n h1 h2.
   simpl min in |- *.
-  match (Ordered.less_than &n &m) with | | end; ut supra.
+  match (Ordered.precedes &n &m) with | | end; ut supra.
 Qed.
 
 (* Ordered.Law.minimum.commutativity *)
 Theorem commutativity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
     min m n = min n m.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   let proof facto := Closure.Reflexive.Law.antisymmetry (min m n) (min n m)
     (minimum.universality
       (min m n) n m
@@ -696,13 +696,13 @@ Qed.
 Theorem associativity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (m : A) (n : A),
     min (min l m) n = min l (min m n).
 Proof.
-  intros A E lt O l m n.
-  lemma forth : Closure.Reflexive &lt (min (min &l &m) &n) (min &l (min &m &n)).
+  intros A E R O l m n.
+  lemma forth : Closure.Reflexive &R (min (min &l &m) &n) (min &l (min &m &n)).
   {
     let proof below_l := euclid min (min l m) n
       <= min l m   per minimum.left.projection (min l m) n
@@ -719,7 +719,7 @@ Proof.
         (minimum.right.projection (min l m) n)).
     ipso facto.
   }
-  lemma back : Closure.Reflexive &lt (min &l (min &m &n)) (min (min &l &m) &n).
+  lemma back : Closure.Reflexive &R (min &l (min &m &n)) (min (min &l &m) &n).
   {
     let proof below_m := euclid min l (min m n)
       <= min m n   per minimum.right.projection l (min m n)
@@ -749,14 +749,14 @@ Qed.
 Theorem idempotence
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (n : A),
     min n n = n.
 Proof.
-  intros A E lt O n.
+  intros A E R O n.
   simpl min in |- *.
-  match (Ordered.less_than &n &n) with | | end; quod idem est.
+  match (Ordered.precedes &n &n) with | | end; quod idem est.
 Qed.
 
 (* An order embedding [f] carries [min] over. *)
@@ -764,20 +764,20 @@ Qed.
 Theorem embedding
   : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> \Prop}
-      {OA : Ordered ltA}
+      {RA : A -> A -> \Prop}
+      {OA : Ordered RA}
       {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> \Prop}
-      {OB : Ordered ltB}
+      {RB : B -> B -> \Prop}
+      {OB : Ordered RB}
       (f : A -> B),
-    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
+    (\forall (m : A) (n : A), RA m n \Biconditional RB (f m) (f n)) ->
     \forall (m : A) (n : A), f (min m n) = min (f m) (f n).
 Proof.
-  intros A EA ltA OA B EB ltB OB f h m n.
+  intros A EA RA OA B EB RB OB f h m n.
   simpl min in |- *.
   leibniz (order.strict.embedding &f &h &n &m) in |- *.
-  match (Ordered.less_than (&f &n) (&f &m)) with | true | false end; quod idem est.
+  match (Ordered.precedes (&f &n) (&f &m)) with | true | false end; quod idem est.
 Qed.
 
 End minimum. (* Ordered.Law.minimum *)
@@ -788,14 +788,14 @@ Module maximum. (* Ordered.Law.maximum *)
 Theorem specification
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
-    max m n = m \Biconditional Closure.Reflexive lt n m.
+    max m n = m \Biconditional Closure.Reflexive R n m.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   simpl max in |- *.
-  match (Ordered.less_than &m &n) with | | end |- c.
+  match (Ordered.precedes &m &n) with | | end |- c.
   - let proof less := modus aequans (Ordered.reflection &m &n), &c.
     divide et impera.
     + intro e.
@@ -819,14 +819,14 @@ Module right. (* Ordered.Law.maximum.right *)
 Lemma injection
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (r : A),
-    Closure.Reflexive lt r (max l r).
+    Closure.Reflexive R r (max l r).
 Proof.
-  intros A E lt O l r.
+  intros A E R O l r.
   simpl max in |- *.
-  match (Ordered.less_than &l &r) with | | end |- c.
+  match (Ordered.precedes &l &r) with | | end |- c.
   - simpl Closure.Reflexive in |- *.
     ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &l &r), &c).
@@ -838,15 +838,15 @@ End right. (* Ordered.Law.maximum.right *)
 Theorem universality
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (k : A)
       (m : A) (n : A),
-    Closure.Reflexive lt m k -> Closure.Reflexive lt n k -> Closure.Reflexive lt (max m n) k.
+    Closure.Reflexive R m k -> Closure.Reflexive R n k -> Closure.Reflexive R (max m n) k.
 Proof.
-  intros A E lt O k m n h1 h2.
+  intros A E R O k m n h1 h2.
   simpl max in |- *.
-  match (Ordered.less_than &m &n) with | | end; ut supra.
+  match (Ordered.precedes &m &n) with | | end; ut supra.
 Qed.
 
 Module left. (* Ordered.Law.maximum.left *)
@@ -855,15 +855,15 @@ Module left. (* Ordered.Law.maximum.left *)
 Lemma injection
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (r : A),
-    Closure.Reflexive lt l (max l r).
+    Closure.Reflexive R l (max l r).
 Proof.
-  intros A E lt O l r.
+  intros A E R O l r.
   simpl max in |- *.
   simpl Closure.Reflexive in |- *.
-  match (Ordered.less_than &l &r) with | | end |- c.
+  match (Ordered.precedes &l &r) with | | end |- c.
   - ipso (_ \disj (modus aequans (Ordered.reflection &l &r), &c)).
   - ipso ((refl &l) \disj _).
 Qed.
@@ -875,24 +875,24 @@ Module distributivity. (* Ordered.Law.maximum.left.distributivity *)
 Local Lemma minimum
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (a : A) (b : A) (c : A),
     min a (max b c) = max (min a b) (min a c).
 Proof.
-  intros A E lt O a b c.
+  intros A E R O a b c.
   lemma forth
-    : Closure.Reflexive &lt (min &a (max &b &c)) (max (min &a &b) (min &a &c)).
+    : Closure.Reflexive &R (min &a (max &b &c)) (max (min &a &b) (min &a &c)).
   {
     match (Closure.Reflexive.Law.totality &b &c) with | bc | cb end.
     - let proof top
-        : Closure.Reflexive &lt (max &b &c) &c
+        : Closure.Reflexive &R (max &b &c) &c
         := maximum.universality &c &b &c &bc (Closure.Reflexive.Law.reflexivity &c).
       let proof narrowed := euclid min &a (max &b &c)
         <= max &b &c   per minimum.right.projection &a (max &b &c)
         <= &c          per &top.
       let proof below
-        : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &c)
+        : Closure.Reflexive &R (min &a (max &b &c)) (min &a &c)
         := minimum.universality (min &a (max &b &c)) &a &c
           (minimum.left.projection &a (max &b &c)) &narrowed.
       euclid min &a (max &b &c)
@@ -900,13 +900,13 @@ Proof.
         <= max (min &a &b) (min &a &c)
             per maximum.right.injection (min &a &b) (min &a &c).
     - let proof top
-        : Closure.Reflexive &lt (max &b &c) &b
+        : Closure.Reflexive &R (max &b &c) &b
         := maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
       let proof narrowed := euclid min &a (max &b &c)
         <= max &b &c   per minimum.right.projection &a (max &b &c)
         <= &b          per &top.
       let proof below
-        : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &b)
+        : Closure.Reflexive &R (min &a (max &b &c)) (min &a &b)
         := minimum.universality (min &a (max &b &c)) &a &b
           (minimum.left.projection &a (max &b &c)) &narrowed.
       euclid min &a (max &b &c)
@@ -915,7 +915,7 @@ Proof.
             per maximum.left.injection (min &a &b) (min &a &c).
   }
   lemma back
-    : Closure.Reflexive &lt (max (min &a &b) (min &a &c)) (min &a (max &b &c)).
+    : Closure.Reflexive &R (max (min &a &b) (min &a &c)) (min &a (max &b &c)).
   {
     let proof within_b := euclid min &a &b
       <= &b          per minimum.right.projection &a &b
@@ -941,12 +941,12 @@ End left. (* Ordered.Law.maximum.left *)
 Theorem commutativity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (m : A) (n : A),
     max m n = max n m.
 Proof.
-  intros A E lt O m n.
+  intros A E R O m n.
   let proof facto := Closure.Reflexive.Law.antisymmetry (max m n) (max n m)
     (maximum.universality
       (max n m) m n
@@ -961,13 +961,13 @@ Qed.
 Theorem associativity
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (l : A) (m : A) (n : A),
     max (max l m) n = max l (max m n).
 Proof.
-  intros A E lt O l m n.
-  lemma forth : Closure.Reflexive &lt (max (max &l &m) &n) (max &l (max &m &n)).
+  intros A E R O l m n.
+  lemma forth : Closure.Reflexive &R (max (max &l &m) &n) (max &l (max &m &n)).
   {
     let proof above_m := euclid m
       <= max m n             per maximum.left.injection m n
@@ -986,7 +986,7 @@ Proof.
       &above_n.
     ipso facto.
   }
-  lemma back : Closure.Reflexive &lt (max &l (max &m &n)) (max (max &l &m) &n).
+  lemma back : Closure.Reflexive &R (max &l (max &m &n)) (max (max &l &m) &n).
   {
     let proof above_l := euclid l
       <= max l m             per maximum.left.injection l m
@@ -1015,14 +1015,14 @@ Qed.
 Theorem idempotence
   : \forall {A : \Universe}
       {E : Comparable A}
-      {lt : A -> A -> \Prop}
-      {O : Ordered lt}
+      {R : A -> A -> \Prop}
+      {O : Ordered R}
       (n : A),
     max n n = n.
 Proof.
-  intros A E lt O n.
+  intros A E R O n.
   simpl max in |- *.
-  match (Ordered.less_than &n &n) with | | end; quod idem est.
+  match (Ordered.precedes &n &n) with | | end; quod idem est.
 Qed.
 
 (* An order embedding [f] carries [max] over. *)
@@ -1030,20 +1030,20 @@ Qed.
 Theorem embedding
   : \forall {A : \Universe}
       {EA : Comparable A}
-      {ltA : A -> A -> \Prop}
-      {OA : Ordered ltA}
+      {RA : A -> A -> \Prop}
+      {OA : Ordered RA}
       {B : \Universe}
       {EB : Comparable B}
-      {ltB : B -> B -> \Prop}
-      {OB : Ordered ltB}
+      {RB : B -> B -> \Prop}
+      {OB : Ordered RB}
       (f : A -> B),
-    (\forall (m : A) (n : A), ltA m n \Biconditional ltB (f m) (f n)) ->
+    (\forall (m : A) (n : A), RA m n \Biconditional RB (f m) (f n)) ->
     \forall (m : A) (n : A), f (max m n) = max (f m) (f n).
 Proof.
-  intros A EA ltA OA B EB ltB OB f h m n.
+  intros A EA RA OA B EB RB OB f h m n.
   simpl max in |- *.
   leibniz (order.strict.embedding &f &h &m &n) in |- *.
-  match (Ordered.less_than (&f &m) (&f &n)) with | true | false end; quod idem est.
+  match (Ordered.precedes (&f &m) (&f &n)) with | true | false end; quod idem est.
 Qed.
 
 End maximum. (* Ordered.Law.maximum *)
@@ -1058,21 +1058,21 @@ End Ordered. (* Ordered *)
 Abbreviation Ordered := Ordered.T.
 
 (* The operations of [Ordered] for every ordered type: [m <=> n] compares,
- * [m \less_than n] and its three siblings answer a [Bool] where [<] and [<=]
+ * [m \precedes n] and its three siblings answer a [Bool] where [<] and [<=]
  * are propositions, and [\max l m n] and [\min l m n] take the greatest and
  * the least of two or more values. Each operation by itself is in
- * parentheses, [(<=>)], [(\less_than)], [(\max)], declared before its own form
+ * parentheses, [(<=>)], [(\precedes)], [(\max)], declared before its own form
  * so that both are read and printed.
  *)
 Notation "( <=> )" := Ordered.compare
   : principia_type_scope.
-Notation "( \less_than )" := Ordered.less_than
+Notation "( \precedes )" := Ordered.precedes
   : principia_type_scope.
-Notation "( \less_than_or_equal_to )" := Ordered.less_than_or_equal_to
+Notation "( \precedes_or_equal_to )" := Ordered.precedes_or_equal_to
   : principia_type_scope.
-Notation "( \greater_than )" := Ordered.greater_than
+Notation "( \succeeds )" := Ordered.succeeds
   : principia_type_scope.
-Notation "( \greater_than_or_equal_to )" := Ordered.greater_than_or_equal_to
+Notation "( \succeeds_or_equal_to )" := Ordered.succeeds_or_equal_to
   : principia_type_scope.
 Notation "( \max )" := Ordered.max
   : principia_type_scope.
@@ -1080,13 +1080,13 @@ Notation "( \min )" := Ordered.min
   : principia_type_scope.
 Notation "m <=> n" := (Ordered.compare m n)
   : principia_type_scope.
-Notation "m \less_than n" := (Ordered.less_than m n)
+Notation "m \precedes n" := (Ordered.precedes m n)
   : principia_type_scope.
-Notation "m \less_than_or_equal_to n" := (Ordered.less_than_or_equal_to m n)
+Notation "m \precedes_or_equal_to n" := (Ordered.precedes_or_equal_to m n)
   : principia_type_scope.
-Notation "m \greater_than n" := (Ordered.greater_than m n)
+Notation "m \succeeds n" := (Ordered.succeeds m n)
   : principia_type_scope.
-Notation "m \greater_than_or_equal_to n" := (Ordered.greater_than_or_equal_to m n)
+Notation "m \succeeds_or_equal_to n" := (Ordered.succeeds_or_equal_to m n)
   : principia_type_scope.
 Notation "\max x .. y z" := (Ordered.max x .. (Ordered.max y z) ..)
   (at level 10, x at level 9, y at level 9, z at level 9)
@@ -1103,8 +1103,8 @@ Section Orders.
 Context
   {A : \Universe}
   {E : Comparable A}
-  {lt : A -> A -> \Prop}
-  {O : Ordered lt}.
+  {R : A -> A -> \Prop}
+  {O : Ordered R}.
 
 (* [min] and [max] of every ordered type. *)
 #[export] Instance Ordered_min_idempotent
@@ -1131,15 +1131,15 @@ Context
   : Commutative (A := A) Ordered.max :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
-(* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound;
+(* Under the [<=] of [R], [min] is the greatest lower bound and [max] the least upper bound;
  * a lattice that a type declares itself is found first.
  *)
 #[export] Instance Ordered_min_max_lattice
-  : Lattice (Closure.Reflexive lt) Ordered.min Ordered.max | 10 :=
+  : Lattice (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
   {| Lattice.pre_order := Order.Partial.pre_order
   ; Lattice.infimum :=
       fun (a : A) (b : A) (c : A) .
-          (fun (h : Closure.Reflexive lt c (Ordered.min a b)) .
+          (fun (h : Closure.Reflexive R c (Ordered.min a b)) .
             (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
                 (Ordered.Law.minimum.left.projection a b)) \conj
               (Closure.Reflexive.Law.transitivity c (Ordered.min a b) b h
@@ -1148,7 +1148,7 @@ Context
             (Conjunction.Law.currying _ _ _) (Ordered.Law.minimum.universality c a b))
   ; Lattice.supremum :=
       fun (a : A) (b : A) (c : A) .
-          (fun (h : Closure.Reflexive lt (Ordered.max a b) c) .
+          (fun (h : Closure.Reflexive R (Ordered.max a b) c) .
             (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
                 (Ordered.Law.maximum.left.injection a b) h) \conj
               (Closure.Reflexive.Law.transitivity b (Ordered.max a b) c
@@ -1160,7 +1160,7 @@ Context
  * type declares itself is found first.
  *)
 #[export] Instance Ordered_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive lt) Ordered.min Ordered.max | 10 :=
+  : Lattice.Distributive (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
   {| Lattice.Distributive.lattice := Ordered_min_max_lattice
   ; Lattice.Distributive.distributivity :=
       fun (a : A) (b : A) (c : A) .
