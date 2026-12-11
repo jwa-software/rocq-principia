@@ -3,7 +3,12 @@
  *)
 
 From Principia Require Import Coding.Calendar.All.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Div.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Open Scope principia_nat_fast_decimal_scope.
@@ -243,18 +248,18 @@ Example coding_calendar_all_delivers_date_months_succession
   : forall (y : Nat.Fast) (m : Month),
       ~ (m = Month.December)
       -> Date.days.before.month y (Month.next m)
-        = (Date.days.before.month y m + Date.days.in'.month y m)%nat0_fast
+        = (Date.days.before.month y m + (Date.days.in'.month y m : Nat0.Fast))%nat0_fast
   := Date.Law.months.succession.
 
 Example coding_calendar_all_delivers_date_months_completion
   : forall (y : Nat.Fast),
-      (Date.days.before.month y Month.December + 31%nat_fast_decimal)%nat0_fast
-      = Date.days.in'.year y
+      (Date.days.before.month y Month.December + (31%nat_fast_decimal : Nat0.Fast))%nat0_fast
+      = (Date.days.in'.year y : Nat0.Fast)
   := Date.Law.months.completion.
 
 Example coding_calendar_all_delivers_date_months_boundedness
   : forall (y : Nat.Fast) (m : Month),
-      (Date.days.before.month y m + Date.days.in'.month y m <= Date.days.in'.year y)%nat0_fast
+      (Date.days.before.month y m + (Date.days.in'.month y m : Nat0.Fast) <= Date.days.in'.year y)%nat0_fast
   := Date.Law.months.boundedness.
 
 Example coding_calendar_all_delivers_date_year_length_dichotomy
@@ -268,7 +273,7 @@ Example coding_calendar_all_delivers_date_year_length_specification
 Example coding_calendar_all_delivers_date_ordinal_decomposition
   : forall (x : Date),
       (Date.day.of'.year x : Nat0.Fast)
-      = (Date.days.before.month (Date.year x) (Date.month x) + Date.day x)%nat0_fast
+      = (Date.days.before.month (Date.year x) (Date.month x) + (Date.day x : Nat0.Fast))%nat0_fast
   := Date.Law.ordinal.decomposition.
 
 Example coding_calendar_all_delivers_date_ordinal_boundedness
@@ -277,35 +282,35 @@ Example coding_calendar_all_delivers_date_ordinal_boundedness
 
 Example coding_calendar_all_delivers_date_year_antecedence_translation
   : forall (y : Nat.Fast) (k : Nat.Fast),
-      Date.years.before (y + k)%nat_fast = (Date.years.before y + k)%nat0_fast
+      Date.years.before (y + k)%nat_fast = (Date.years.before y + (k : Nat0.Fast))%nat0_fast
   := Date.Law.year.antecedence.translation.
 
 Example coding_calendar_all_delivers_date_year_periodicity
   : forall (y : Nat.Fast),
       Date.days.before.year (y + 400%nat_fast_decimal)%nat_fast
-      = (Date.days.before.year y + Date.days.in'.quadricentennium)%nat0_fast
+      = (Date.days.before.year y + (Date.days.in'.quadricentennium : Nat0.Fast))%nat0_fast
   := Date.Law.year.periodicity.
 
 Example coding_calendar_all_delivers_date_year_antecedence_restoration
-  : forall (y : Nat.Fast), (Date.years.before y + 1%nat_fast_decimal)%nat0_fast = y
+  : forall (y : Nat.Fast), (Date.years.before y + (1%nat_fast_decimal : Nat0.Fast))%nat0_fast = (y : Nat0.Fast)
   := Date.Law.year.antecedence.restoration.
 
 Example coding_calendar_all_delivers_date_year_succession
   : forall (y : Nat.Fast),
       Date.days.before.year (y + 1)%nat_fast
-      = (Date.days.before.year y + Date.days.in'.year y)%nat0_fast
+      = (Date.days.before.year y + (Date.days.in'.year y : Nat0.Fast))%nat0_fast
   := Date.Law.year.succession.
 
 Example coding_calendar_all_delivers_date_year_monotonicity
   : forall (y : Nat.Fast) (k : Nat.Fast),
-      (Date.days.before.year y + Date.days.in'.year y
+      (Date.days.before.year y + (Date.days.in'.year y : Nat0.Fast)
         <= Date.days.before.year (y + k)%nat_fast)%nat0_fast
   := Date.Law.year.monotonicity.
 
 Example coding_calendar_all_delivers_date_months_monotonicity
   : forall (y : Nat.Fast) (m1 : Month) (m2 : Month),
       (m1 <=> m2) = Comparison.Less
-      -> (Date.days.before.month y m1 + Date.days.in'.month y m1
+      -> (Date.days.before.month y m1 + (Date.days.in'.month y m1 : Nat0.Fast)
           <= Date.days.before.month y m2)%nat0_fast
   := Date.Law.months.monotonicity.
 
@@ -324,8 +329,8 @@ Example coding_calendar_all_delivers_date_equality_reflection
 
 Example coding_calendar_all_delivers_date_number_decomposition
   : forall (x : Date),
-      (Date.day.number x + 1%nat_fast_decimal)%nat0_fast
-      = (Date.days.before.year (Date.year x) + Date.day.of'.year x)%nat0_fast
+      (Date.day.number x + (1%nat_fast_decimal : Nat0.Fast))%nat0_fast
+      = (Date.days.before.year (Date.year x) + (Date.day.of'.year x : Nat0.Fast))%nat0_fast
   := Date.Law.number.decomposition.
 
 Example coding_calendar_all_delivers_date_number_comparison
@@ -352,7 +357,7 @@ Example coding_calendar_all_delivers_date_calendar_boundedness
       -> (Date.days.before.month y (Date.month.after.days y days) <= days)%nat0_fast
         /\ (days
             < Date.days.before.month y (Date.month.after.days y days)
-              + Date.days.in'.month y (Date.month.after.days y days))%nat0_fast
+              + (Date.days.in'.month y (Date.month.after.days y days) : Nat0.Fast))%nat0_fast
   := Date.Law.calendar.boundedness.
 
 Example coding_calendar_all_delivers_date_calendar_validity
@@ -389,14 +394,14 @@ Example coding_calendar_all_delivers_date_calendar_reconstruction
 
 Example coding_calendar_all_delivers_date_division_year_boundedness
   : forall (n : Nat0.Fast),
-      (\pi_2 (Date.div.year n)
-        < Date.days.in'.year (Nat0.Fast.successor (\pi_1 (Date.div.year n))))%nat0_fast
+      (\pi_2 (Date.divide.euclidean.year n)
+        < Date.days.in'.year (Nat0.Fast.successor (\pi_1 (Date.divide.euclidean.year n))))%nat0_fast
   := Date.Law.division.year.boundedness.
 
 Example coding_calendar_all_delivers_date_division_year_reconstruction
   : forall (n : Nat0.Fast),
-      (Date.days.before.year (Nat0.Fast.successor (\pi_1 (Date.div.year n)))
-        + \pi_2 (Date.div.year n))%nat0_fast
+      (Date.days.before.year (Nat0.Fast.successor (\pi_1 (Date.divide.euclidean.year n)))
+        + \pi_2 (Date.divide.euclidean.year n))%nat0_fast
       = n
   := Date.Law.division.year.reconstruction.
 
@@ -418,18 +423,18 @@ Example coding_calendar_all_delivers_date_weekdays_totality
 
 Example coding_calendar_all_delivers_date_weekdays_succession
   : forall (n : Nat0.Fast),
-      Date.weekday.of'.day.number (n + 1%nat_fast_decimal)%nat0_fast
+      Date.weekday.of'.day.number (n + (1%nat_fast_decimal : Nat0.Fast))%nat0_fast
       = Weekday.next (Date.weekday.of'.day.number n)
   := Date.Law.weekdays.succession.
 
 Example coding_calendar_all_delivers_date_weekdays_periodicity
   : forall (n : Nat0.Fast),
-      Date.weekday.of'.day.number (n + Weekday.days.in'.week)%nat0_fast = Date.weekday.of'.day.number n
+      Date.weekday.of'.day.number (n + (Weekday.days.in'.week : Nat0.Fast))%nat0_fast = Date.weekday.of'.day.number n
   := Date.Law.weekdays.periodicity.
 
 Example coding_calendar_all_delivers_date_weekdays_quadricentennium_periodicity
   : forall (n : Nat0.Fast),
-      Date.weekday.of'.day.number (n + Date.days.in'.quadricentennium)%nat0_fast
+      Date.weekday.of'.day.number (n + (Date.days.in'.quadricentennium : Nat0.Fast))%nat0_fast
       = Date.weekday.of'.day.number n
   := Date.Law.weekdays.quadricentennium.periodicity.
 
@@ -571,7 +576,7 @@ Example coding_calendar_all_delivers_date_last_month_decomposition
       (Date.day.number (Date.month's.last.day d) + 1
         = Date.days.before.year (Date.year d)
           + (Date.days.before.month (Date.year d) (Date.month d)
-            + Date.days.in'.month (Date.year d) (Date.month d)))%nat0_fast
+            + (Date.days.in'.month (Date.year d) (Date.month d) : Nat0.Fast)))%nat0_fast
   := Date.Law.last.month.decomposition.
 
 Example coding_calendar_all_delivers_date_last_month_order
@@ -588,7 +593,7 @@ Example coding_calendar_all_delivers_date_last_year_specification
 Example coding_calendar_all_delivers_date_last_year_decomposition
   : forall (d : Date),
       (Date.day.number (Date.year's.last.day d) + 1
-        = Date.days.before.year (Date.year d) + Date.days.in'.year (Date.year d))%nat0_fast
+        = Date.days.before.year (Date.year d) + (Date.days.in'.year (Date.year d) : Nat0.Fast))%nat0_fast
   := Date.Law.last.year.decomposition.
 
 Example coding_calendar_all_delivers_date_last_year_order
@@ -631,7 +636,7 @@ Example coding_calendar_all_delivers_date_addition_months_identity
 
 Example coding_calendar_all_delivers_date_addition_years_specification
   : forall (d : Date) (k : Nat0.Fast),
-      (Date.year (Date.add.years d k) : Nat0.Fast) = (Date.year d + k)%nat0_fast
+      (Date.year (Date.add.years d k) : Nat0.Fast) = ((Date.year d : Nat0.Fast) + k)%nat0_fast
       /\ Date.month (Date.add.years d k) = Date.month d
       /\ Date.day (Date.add.years d k)
           = \min (Date.day d) (Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))
@@ -649,7 +654,7 @@ Example coding_calendar_all_delivers_date_addition_years_identity
 
 Example coding_calendar_all_delivers_date_addition_years_reduction
   : forall (d : Date) (k : Nat0.Fast),
-      Date.add.years d k = Date.add.months d (k * Month.months.in'.year)%nat0_fast
+      Date.add.years d k = Date.add.months d (k * (Month.months.in'.year : Nat0.Fast))%nat0_fast
   := Date.Law.addition.years.reduction.
 
 Example coding_calendar_all_delivers_date_subtraction_inversion_addition
@@ -685,7 +690,7 @@ Example coding_calendar_all_delivers_date_difference_specification
 
 Example coding_calendar_all_delivers_date_unix_addition
   : forall (d : Date) (k : Nat0.Fast),
-      Date.convert.into.unix.day (Date.add.days d k) = (Date.convert.into.unix.day d + k)%b
+      Date.convert.into.unix.day (Date.add.days d k) = (Date.convert.into.unix.day d + (k : Bin.Signed))%b
   := Date.Law.unix.addition.
 
 Example coding_calendar_all_delivers_date_unix_section
@@ -732,7 +737,7 @@ Example coding_calendar_all_computes_date_between_days_2000_01_01_2024_02_29
 Example coding_calendar_all_computes_date_between_days_2024_02_29_2000_01_01
   : Date.between.days
       (Date.introduction 2024 Month.February 29 I) (Date.introduction 2000 Month.January 1 I)
-    = (- 8825%nat0_fast_decimal)%b
+    = (- (8825%nat0_fast_decimal : Bin.Signed))%b
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_months_first_day_2024_07_15
@@ -825,7 +830,7 @@ Example coding_calendar_all_computes_date_convert_into_unix_day_2000_01_01
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_into_unix_day_0001_01_01
-  : Date.convert.into.unix.day (Date.introduction 1 Month.January 1 I) = (- 719162%nat0_fast_decimal)%b
+  : Date.convert.into.unix.day (Date.introduction 1 Month.January 1 I) = (- (719162%nat0_fast_decimal : Bin.Signed))%b
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_unix_day_0
@@ -833,7 +838,7 @@ Example coding_calendar_all_computes_date_convert_from_unix_day_0
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_unix_day_refusal
-  : Date.convert.from.unix.day (- 719163%nat0_fast_decimal)%b = None
+  : Date.convert.from.unix.day (- (719163%nat0_fast_decimal : Bin.Signed))%b = None
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_date_weekdays_specification
@@ -866,7 +871,7 @@ Example coding_calendar_all_delivers_iso_week_date_january_decomposition
 Example coding_calendar_all_delivers_iso_week_date_january_succession
   : forall (y : Nat.Fast),
       Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast)
-      = (Date.day.number (IsoWeekDate.year's.january.fourth y) + Date.days.in'.year y)%nat0_fast
+      = (Date.day.number (IsoWeekDate.year's.january.fourth y) + (Date.days.in'.year y : Nat0.Fast))%nat0_fast
   := IsoWeekDate.Law.january.succession.
 
 Example coding_calendar_all_delivers_iso_week_date_january_weekday
@@ -881,7 +886,7 @@ Example coding_calendar_all_delivers_iso_week_date_start_decomposition
   : forall (y : Nat.Fast),
       IsoWeekDate.year's.start y
       = (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week
-        * Weekday.days.in'.week)%nat0_fast
+        * (Weekday.days.in'.week : Nat0.Fast))%nat0_fast
   := IsoWeekDate.Law.start.decomposition.
 
 Example coding_calendar_all_delivers_iso_week_date_start_weekday
@@ -892,7 +897,7 @@ Example coding_calendar_all_delivers_iso_week_date_start_boundedness
   : forall (y : Nat.Fast),
       (IsoWeekDate.year's.start y <= Date.day.number (IsoWeekDate.year's.january.fourth y)
         /\ Date.day.number (IsoWeekDate.year's.january.fourth y)
-            < IsoWeekDate.year's.start y + Weekday.days.in'.week)%nat0_fast
+            < IsoWeekDate.year's.start y + (Weekday.days.in'.week : Nat0.Fast))%nat0_fast
   := IsoWeekDate.Law.start.boundedness.
 
 Example coding_calendar_all_delivers_iso_week_date_year_length_dichotomy
@@ -918,7 +923,7 @@ Example coding_calendar_all_delivers_iso_week_date_year_length_carry
 Example coding_calendar_all_delivers_iso_week_date_year_succession
   : forall (y : Nat.Fast),
       IsoWeekDate.year's.start (y + 1)%nat_fast
-      = (IsoWeekDate.year's.start y + IsoWeekDate.weeks.in'.year y * Weekday.days.in'.week)%nat0_fast
+      = (IsoWeekDate.year's.start y + IsoWeekDate.weeks.in'.year y * (Weekday.days.in'.week : Nat0.Fast))%nat0_fast
   := IsoWeekDate.Law.year.succession.
 
 Example coding_calendar_all_delivers_iso_week_date_extensionality
@@ -934,7 +939,7 @@ Example coding_calendar_all_delivers_iso_week_date_week_boundedness
       let y :=
         Date.year
           (Date.convert.from.days
-            (k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)%nat0_fast) in
+            (k * (Weekday.days.in'.week : Nat0.Fast) + Weekday.convert.into.nat0.fast Weekday.Thursday)%nat0_fast) in
       (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week <= k
         /\ k < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week)%nat0_fast
   := IsoWeekDate.Law.week.boundedness.
@@ -943,8 +948,8 @@ Example coding_calendar_all_delivers_iso_week_date_week_location
   : forall (y : Nat.Fast) (k : Nat0.Fast),
       (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week <= k
         -> k < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
-        -> Date.days.before.year y <= k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
-          /\ k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
+        -> Date.days.before.year y <= k * (Weekday.days.in'.week : Nat0.Fast) + Weekday.convert.into.nat0.fast Weekday.Thursday
+          /\ k * (Weekday.days.in'.week : Nat0.Fast) + Weekday.convert.into.nat0.fast Weekday.Thursday
               < Date.days.before.year (y + 1)%nat_fast)%nat0_fast
   := IsoWeekDate.Law.week.location.
 
@@ -1144,9 +1149,9 @@ Example coding_calendar_all_delivers_time_conversion_nanoseconds_specification
 Example coding_calendar_all_delivers_time_conversion_nanoseconds_decomposition
   : forall (x : Time),
       Time.convert.into.nanoseconds x
-      = ((Time.hour x * Time.nanoseconds.in'.hour)
-          + (Time.minute x * Time.nanoseconds.in'.minute)
-          + (Time.second x * Time.nanoseconds.in'.second)
+      = ((Time.hour x * (Time.nanoseconds.in'.hour : Nat0.Fast))
+          + (Time.minute x * (Time.nanoseconds.in'.minute : Nat0.Fast))
+          + (Time.second x * (Time.nanoseconds.in'.second : Nat0.Fast))
           + Time.nanosecond x)%nat0_fast
   := Time.Law.conversion.nanoseconds.decomposition.
 

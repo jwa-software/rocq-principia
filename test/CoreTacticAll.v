@@ -1901,11 +1901,11 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_leibniz_refusing_a_law_waiting_for_arguments
-  : forall (m : Nat) (n : Nat), Nat.add m n = Nat.add n m.
+  : forall (m : Nat) (n : Nat), m + n = n + m.
 Proof.
   intros m n.
-  refuses "leibniz: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n
-          m), a law still waiting for arguments; write (Nat.Law.addition.commutativity <arguments>)"
+  refuses "leibniz: Nat.Law.addition.commutativity proves (forall m n : Nat, m + n = n + m), a law
+          still waiting for arguments; write (Nat.Law.addition.commutativity <arguments>)"
     leibniz Nat.Law.addition.commutativity in |- *.
   leibniz (Nat.Law.addition.commutativity &m &n) in |- *.
   quod idem est.
@@ -2509,35 +2509,31 @@ Example core_tactic_all_delivers_euclid_refusing
   : forall (m : Nat) (n : Nat), m = n -> (m + n = n + m)%n.
 Proof.
   intros m n e.
-  refuses "euclid, step 1: (Nat.Law.addition.associativity m n n) does not prove (Nat.add m n = Nat.add
-          n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in
-          (Nat.add m n)"
+  refuses "euclid, step 1: (Nat.Law.addition.associativity m n n) does not prove (m + n = n + m):
+          neither side of (m + n + n = m + (n + n)) occurs in (m + n)"
     euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.Law.addition.associativity &m &n &n.
-  refuses "euclid, step 1: the reasons e, (Nat.Law.addition.commutativity m n) do not prove (Nat.add m
-          n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)"
+  refuses "euclid, step 1: the reasons e, (Nat.Law.addition.commutativity m n) do not prove (m + n =
+          n + m): neither side of (m + n = n + m) occurs in (n + n)"
     euclid (&m + &n)%n
     = (&n + &m)%n   per &e, Nat.Law.addition.commutativity &m &n.
-  refuses "euclid, step 1: the formula (Nat.add m n) is the one before it" euclid (&m + &n)%n
+  refuses "euclid, step 1: the formula (m + n) is the one before it" euclid (&m + &n)%n
     = (&m + &n)%n   per Nat.Law.addition.commutativity &m &n.
-  refuses "euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n =
-          Nat.add n m)"
+  refuses "euclid: the chain proves (m + n = n + n), but the goal is (m + n = n + m)"
     euclid (&m + &n)%n
     = (&n + &n)%n   per &e.
   refuses "euclid: e is already in the context" euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.Law.addition.commutativity &m &n
     |- e.
-  refuses "euclid, step 1: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n =
-          Nat.add n m), a law still waiting for arguments; write Nat.Law.addition.commutativity
-          <arguments>"
+  refuses "euclid, step 1: Nat.Law.addition.commutativity proves (forall m n : Nat, m + n = n + m),
+          a law still waiting for arguments; write Nat.Law.addition.commutativity <arguments>"
     euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.Law.addition.commutativity.
   refuses "euclid, step 1: definitionem stands alone, with no other reason" euclid (&m + &n)%n
     = (&n + &m)%n   per definitionem, &e.
-  refuses "euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)" euclid (&m + &n)%n
+  refuses "euclid, step 1: (m + n) does not compute to (n + m)" euclid (&m + &n)%n
     = (&n + &m)%n   per definitionem.
-  refuses "euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n =
-          Nat.add n m)"
+  refuses "euclid: the chain proves (m + n = n + n), but the goal is (m + n = n + m)"
     ipso (euclid (&m + &n)%n
     = (&n + &n)%n   per &e).
   euclid (&m + &n)%n
@@ -2653,7 +2649,7 @@ Proof.
     <= &c   per &le.
   refuses "euclid, step 1: lt proves (Nat0.LessThan a b), which is not a < c" euclid &a
     < &c   per &lt.
-  refuses "euclid, step 1: e proves (a = Nat0.add a 0), an equation; write the step with ="
+  refuses "euclid, step 1: e proves (a = a + 0%n0), an equation; write the step with ="
     euclid &a
     < &b   per &e.
   refuses "euclid: lt is already in the context" euclid &a

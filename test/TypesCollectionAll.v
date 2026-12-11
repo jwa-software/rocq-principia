@@ -13,6 +13,7 @@ From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.All.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
@@ -21,8 +22,10 @@ From Principia Require Import Types.Typeclass.Hasher.Polynomial.
 From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Pow.
 
 Example types_collection_all_delivers
   : forall (A : Type) (a : A), List A

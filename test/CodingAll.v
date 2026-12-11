@@ -5,6 +5,7 @@
 From Principia Require Import Coding.All.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
 
@@ -332,7 +333,7 @@ Example coding_all_delivers_json
         (Json.Array
           (Json.Null
             :: Json.Boolean true
-            :: Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b
+            :: Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b
             :: Json.String "b"%utf8
             :: [])%list))
         :: [])%list.
@@ -532,7 +533,7 @@ Example coding_all_delivers_json_test_boolean_of_null
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_test_number_of_a_number
-  : Json.test.number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b) = true
+  : Json.test.number (Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b) = true
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_test_number_of_a_string
@@ -572,8 +573,8 @@ Example coding_all_delivers_json_boolean_of_null
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_number_of_a_number
-  : Json.number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b)
-    = Some ((Bin.Signed.Positive 15%nat_fast_decimal) \product (- 1%nat0_fast_decimal)%b)
+  : Json.number (Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b)
+    = Some ((Bin.Signed.Positive 15%nat_fast_decimal) \product (- (1%nat0_fast_decimal : Bin.Signed))%b)
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_string_of_a_string
@@ -612,8 +613,8 @@ Example coding_all_computes_json_equal_of_two_kinds
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_equal_of_two_forms_of_a_number
-  : ((Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b) ==
-      (Json.Number 150%nat_fast_decimal (- 2%nat0_fast_decimal)%b))
+  : ((Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b) ==
+      (Json.Number 150%nat_fast_decimal (- (2%nat0_fast_decimal : Bin.Signed))%b))
     = false
   := Identity.reflexivity _.
 
@@ -641,7 +642,7 @@ Example coding_all_computes_json_convert_into_utf8_string_of_numbers
   : Json.convert.into.utf8.string
       (Json.Array
         (Json.Number 42%nat_fast_decimal 0%b
-          :: Json.Number (- 7%nat0_fast_decimal)%b 3%nat_fast_decimal
+          :: Json.Number (- (7%nat0_fast_decimal : Bin.Signed))%b 3%nat_fast_decimal
           :: Json.Number 0%b 0%b
           :: [])%list)
     = "[42,-7e3,0]"%utf8
@@ -888,7 +889,7 @@ Example coding_all_delivers_json_conversion_utf8_string_inexhaustibility
 Example coding_all_computes_json_read_number_of_a_fraction
   : Json.read.number (Utf8.String.convert.into.list "-1.50e3,"%utf8)
     = Ok
-        (((- 10010110%nat0_fast)%b \product 1%b) \product
+        (((- (10010110%nat0_fast : Bin.Signed))%b \product 1%b) \product
           (Utf8.String.convert.into.list ","%utf8))
   := Identity.reflexivity _.
 
@@ -960,10 +961,10 @@ Example coding_all_computes_json_convert_from_utf8_string_of_numbers
     = Ok
         (Json.Array
           (Json.Number 42%nat_fast_decimal 0%b
-            :: Json.Number (- 7%nat0_fast_decimal)%b 3%nat_fast_decimal
+            :: Json.Number (- (7%nat0_fast_decimal : Bin.Signed))%b 3%nat_fast_decimal
             :: Json.Number 0%b 0%b
-            :: Json.Number (- 15%nat0_fast_decimal)%b 2%nat_fast_decimal
-            :: Json.Number 250%nat_fast_decimal (- 2%nat0_fast_decimal)%b
+            :: Json.Number (- (15%nat0_fast_decimal : Bin.Signed))%b 2%nat_fast_decimal
+            :: Json.Number 250%nat_fast_decimal (- (2%nat0_fast_decimal : Bin.Signed))%b
             :: [])%list)
   := Identity.reflexivity _.
 

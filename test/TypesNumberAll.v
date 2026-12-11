@@ -9,12 +9,19 @@
  *)
 From Principia Require Import Core.Tactic.All.
 From Principia Require Import Types.Number.All.
+From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Decrement.
+From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Modulo.
+From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Pow.
+From Principia Require Import Types.Typeclass.Sub.
 From Principia Require Import Types.Typeclass.Xor.
 
 Import Nat.Fast.Bits.
@@ -496,9 +503,9 @@ Example types_number_all_delivers_well_founded_magnitude
 Example types_number_all_delivers_divide_nat_exact
   : forall (d : Nat) (g : Nat)
       (h : Nat0.Divides (Nat0.Positive g) (Nat0.Positive d)),
-      Nat0.Positive (Nat0.divide.nat.exact d g h)
+      Nat0.Positive (Nat0.quotient.nat.exact d g h)
       = Nat0.divide (Nat0.Positive d) g
-  := Nat0.Law.divide.nat.exact.specification.
+  := Nat0.Law.quotient.nat.exact.specification.
 
 Example types_number_all_delivers_gcd_nat_left_divisibility
   : forall (a : Nat0) (q : Nat),
@@ -568,9 +575,9 @@ Example types_number_all_delivers_divide_nat_exact_congruence
               (Nat0.Positive g2) (Nat0.Positive d2)),
       Nat0.divide (Nat0.Positive d1) g1
       = Nat0.divide (Nat0.Positive d2) g2
-      -> Nat0.divide.nat.exact d1 g1 h1
-        = Nat0.divide.nat.exact d2 g2 h2
-  := Nat0.Law.divide.nat.exact.congruence.
+      -> Nat0.quotient.nat.exact d1 g1 h1
+        = Nat0.quotient.nat.exact d2 g2 h2
+  := Nat0.Law.quotient.nat.exact.congruence.
 
 Example types_number_all_delivers_division_exactness
   : forall (n : Nat0) (d : Nat),
@@ -582,7 +589,7 @@ Example types_number_all_delivers_gcd_nat_exhaustiveness
   : forall (a : Nat0) (q : Nat),
       Nat0.gcd.nat
         (Nat0.divide a (Nat0.gcd.nat a q))
-        (Nat0.divide.nat.exact q (Nat0.gcd.nat a q)
+        (Nat0.quotient.nat.exact q (Nat0.gcd.nat a q)
           (Nat0.Law.gcd.nat.right.divisibility a q))
       = Nat.One
   := Nat0.Law.gcd.nat.exhaustiveness.
@@ -622,7 +629,7 @@ Example types_number_all_delivers_integer_division_exhaustiveness
       Nat0.gcd.nat
         (Integer.abs
           (Integer.divide x (Nat0.gcd.nat (Integer.abs x) d)))
-        (Nat0.divide.nat.exact d
+        (Nat0.quotient.nat.exact d
           (Nat0.gcd.nat (Integer.abs x) d)
           (Nat0.Law.gcd.nat.right.divisibility (Integer.abs x) d))
       = Nat.One
@@ -663,7 +670,7 @@ Example types_number_all_delivers_integer_difference_nat0_right_identity
   := Integer.Law.difference.nat0.right.identity.
 
 Example types_number_all_delivers_integer_difference_nat0_left_negation
-  : forall (b : Nat0), Integer.sub.nat0 Nat0.Zero b = (- b)%z
+  : forall (b : Nat0), Integer.sub.nat0 Nat0.Zero b = (- (b : Integer))%z
   := Integer.Law.difference.nat0.left.negation.
 
 Example types_number_all_delivers_integer_addition_order_strict_cancellation
@@ -1603,7 +1610,7 @@ Example types_number_all_delivers_decimal_printing_computes
  *)
 Example types_number_all_delivers_product
   : Product Nat0.Fast Nat0.Fast
-  := Nat0.Fast.div 1011%nat0_fast 11%nat_fast.
+  := Nat0.Fast.divide.euclidean 1011%nat0_fast 11%nat_fast.
 
 Example types_number_all_delivers_nat
   : Nat
@@ -2350,7 +2357,7 @@ Example types_number_all_delivers_nat0_fast_radication_square_step
 Example types_number_all_delivers_nat0_fast_radication_square_nat_fast_specification
   : forall (n : Nat.Fast) (q : Nat0.Fast) (rho : Nat0.Fast),
       Nat0.Fast.root.square.nat.fast n = (q \product rho)
-      -> (q * q + rho = n)%nat0_fast /\ (rho <= q + q)%nat0_fast
+      -> (q * q + rho = (n : Nat0.Fast))%nat0_fast /\ (rho <= q + q)%nat0_fast
   := Nat0.Fast.Law.radication.square.nat.fast.specification.
 
 Example types_number_all_delivers_nat0_fast_radication_square_characterization
