@@ -622,7 +622,7 @@ Proof.
   intros a b e.
   match &a with | Zero | One end;
     match &b with | Zero | One end;
-    simpl in &e.
+    simpl &e.
   - quod idem est.
   - ex &e quodlibet.
   - ex &e quodlibet.
@@ -713,7 +713,7 @@ Proof.
   match &carry with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
-    simpl in &h.
+    simpl &h.
   - quod idem est.
   - quod idem est.
   - quod idem est.
@@ -805,7 +805,7 @@ End borrow. (* Bit.Law.conversion.binary.borrow *)
 Theorem boundedness : \forall (b : Bit), (convert.into.nat0.fast b < 10)%nat0_fast.
 Proof.
   intros b.
-  simpl Nat0.Fast.LessThan in |- *.
+  unfold Nat0.Fast.LessThan in |- *.
   match &b with | Zero | One end.
   - exists 10%nat_fast.
     quod idem est.
@@ -832,12 +832,12 @@ Proof.
         (g < n -> 2 \mul g \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c) < 2 \mul n)%n0.
   {
     intros g n c f.
-    simpl Nat0.LessThan in &f.
+    unfold Nat0.LessThan in &f.
     match &f with | k fk end.
     lemma bound
       : (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &c) < 2 \mul Nat0.Positive &k)%n0.
     {
-      simpl Nat0.LessThan in |- *.
+      unfold Nat0.LessThan in |- *.
       match &c with | Zero | One end.
       - exists (2 \mul &k)%n.
         quod idem est.
@@ -898,7 +898,7 @@ Proof.
   - let proof twice
       := Nat0.Law.multiplication.left.order.strict.monotonicity
           2%n (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &h) &smaller.
-    simpl Nat0.LessThanOrEqualTo in |- *.
+    unfold Nat0.LessThanOrEqualTo in |- *.
     match &padded with | same | above end.
     + leibniz <- &same in |- *.
       disj _, &twice.
@@ -923,7 +923,7 @@ Proof.
   let proof bound := conversion.binary.boundedness &b.
   mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &bound |- *.
   leibniz &two in &bound |- *.
-  simpl Nat0.halve in |- *.
+  unfold Nat0.halve in |- *.
   lemma witness
     : (Nat0.Fast.convert.into.nat0 &h \mul 2 \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
         = 2 \mul Nat0.Fast.convert.into.nat0 &h
@@ -1012,7 +1012,7 @@ Theorem reflection
   : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl in |- *.
+  match &b1 with | | end; match &b2 with | | end; simpl.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
@@ -1025,7 +1025,7 @@ Theorem refutation
   : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \not b1.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl in |- *.
+  match &b1 with | | end; match &b2 with | | end; simpl.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; quod idem est.

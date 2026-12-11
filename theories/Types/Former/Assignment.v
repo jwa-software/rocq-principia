@@ -101,7 +101,7 @@ Theorem inverse
       select (store f [k := v]) k = v.
 Proof.
   intros K V C f k v.
-  simpl select, store, key, value in |- *.
+  unfold select, store, key, value in |- *.
   leibniz (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)) in |- *.
   quod idem est.
 Qed.
@@ -113,7 +113,7 @@ Theorem preservation
       \neg (j = k) -> select (store f [k := v]) j = select f j.
 Proof.
   intros K V C f k v j h.
-  simpl select, store, key, value in |- *.
+  unfold select, store, key, value in |- *.
   let proof r
     : (&j == &k) = true \Biconditional &j = &k
     := Setoid.Decidable.reflection &j &k.
@@ -130,7 +130,7 @@ Theorem absorption
       select (store (store f [k := a]) [k := b]) j = select (store f [k := b]) j.
 Proof.
   intros K V C f k a b j.
-  simpl select, store, key, value in |- *.
+  unfold select, store, key, value in |- *.
   match (&j == &k) with | | end; quod idem est.
 Qed.
 
@@ -144,7 +144,7 @@ Theorem commutativity
       = select (store (store f [k2 := v2]) [k1 := v1]) j.
 Proof.
   intros K V C f k1 v1 k2 v2 j h.
-  simpl select, store, key, value in |- *.
+  unfold select, store, key, value in |- *.
   let proof r1
     : (&j == &k1) = true \Biconditional &j = &k1
     := Setoid.Decidable.reflection &j &k1.
@@ -169,7 +169,7 @@ Theorem identity
       select (store f [k := select f k]) j = select f j.
 Proof.
   intros K V C f k j.
-  simpl select, store, key, value in |- *.
+  unfold select, store, key, value in |- *.
   let proof r
     : (&j == &k) = true \Biconditional &j = &k
     := Setoid.Decidable.reflection &j &k.
@@ -199,7 +199,7 @@ Proof.
   - intro e.
     match &a with | k1 v1 end.
     match &b with | k2 v2 end.
-    simpl equal_to, key, value in &e.
+    unfold equal_to, key, value in &e.
     modus aequans (Bool.Law.and.truth.specification _ _), &e |- s.
     match &s with | ek ev end.
     leibniz
@@ -210,7 +210,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     match &a with | k v end.
-    simpl equal_to, key, value in |- *.
+    unfold equal_to, key, value in |- *.
     leibniz
       (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)),
       (modus aequans (Setoid.Decidable.reflection &v &v), (Identity.reflexivity &v))

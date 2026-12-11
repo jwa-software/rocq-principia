@@ -113,18 +113,18 @@ Proof.
   - intro h.
     match h with | a nb | na b end; divide et impera.
     + ipso (a \disj _).
-    + simpl (\neg _) in nb |- *.
+    + unfold (\neg _) in nb |- *.
       intro ab.
       match ab with | _ b end.
       ipso (nb b).
     + ipso (_ \disj b).
-    + simpl (\neg _) in na |- *.
+    + unfold (\neg _) in na |- *.
       intro ab.
       match ab with | a _ end.
       ipso (na a).
   - intro h.
     match h with | ab nab end.
-    simpl (\neg _) in nab.
+    unfold (\neg _) in nab.
     match ab with | a | b end.
     + let proof nb
         : \neg B
@@ -200,7 +200,7 @@ Theorem conjunction
 Proof.
   intros A B.
   intro h.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro ab.
   match ab with | a b end.
   match h  with | _ nb | na _ end.
@@ -214,15 +214,15 @@ Theorem biconditional
 Proof.
   intros A B.
   intro h.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro e.
   match e with | ab ba end.
   match h with | a nb | na b end.
-  - simpl (\neg _) in nb.
+  - unfold (\neg _) in nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - simpl (\neg _) in na.
+  - unfold (\neg _) in na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.
@@ -259,14 +259,14 @@ Proof.
   intros A B.
   intro e.
   match e with | ab ba end.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
   match h with | a nb | na b end.
-  - simpl (\neg _) in nb.
+  - unfold (\neg _) in nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - simpl (\neg _) in na.
+  - unfold (\neg _) in na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.

@@ -72,7 +72,7 @@ In the state `m : Nat`, with the goal `forsome n : Nat, n = m`, unless the cause
 
 ## Limits
 
-- The goal must be written as `forsome`. `exists` does not read a definition: on the goal `Reached m`, write `simpl Reached in |- *.` first. The goal is then `forsome n : Nat, n = m`.
+- The goal must be written as `forsome`. `exists` does not read a definition: on the goal `Reached m`, write `unfold Reached in |- *.` first. The goal is then `forsome n : Nat, n = m`.
 - `exists` works on the goal. To use a hypothesis `h : forsome n : Nat, P n`, take it apart with [`match`](match.md): `match &h with | w p end.` gives `w : Nat` and `p : P w`.
 
 ---
@@ -83,4 +83,4 @@ The header of [`theories/Core/Tactic/EXISTS.v`](../../theories/Core/Tactic/EXIST
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-11*

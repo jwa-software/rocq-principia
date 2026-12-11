@@ -65,7 +65,8 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 
 | Tactic | What it does |
 |:---|:---|
-| [`simpl`](tactics/simpl.md) | Write the body of a definition for its name. Compute. |
+| [`simpl`](tactics/simpl.md) | Compute. |
+| [`unfold`](tactics/unfold.md) | Write the body of a definition for its name. |
 | [`leibniz`](tactics/leibniz.md) | Rewrite by an equation. |
 | [`euclid`](tactics/euclid.md) | Write a derivation as a chain of formulas, each with its reason. |
 | [`mutatis mutandis`](tactics/mutatis-mutandis.md) | Move a statement about one type into another type, through a conversion. |
@@ -98,7 +99,8 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | <code>destruct h as [a &#124; b] eqn:e</code> | [<code>match &amp;h with &#124; a &#124; b end &#124;- e</code>](tactics/match.md) |
 | <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match &amp;n with &#124; One &#124; Successor (n' by IH) end per Nat.induction</code>](tactics/match.md) |
 | <code>rewrite e in h &#124;- *</code> | [<code>leibniz &amp;e in &amp;h &#124;- *</code>](tactics/leibniz.md) |
-| `unfold d in h`, `simpl in h` | [`simpl d in &h`, `simpl in &h`](tactics/simpl.md) |
+| `unfold d in h` | [`unfold d in &h`](tactics/unfold.md) |
+| `simpl in h`, `simpl` | [`simpl &h`, `simpl`](tactics/simpl.md) |
 | `pose (x := t)`, `set (x := t) in h` | [`let x := t`, `let x := t in &h`](tactics/let.md) |
 | `pose proof t as p` | [`let proof p := t`](tactics/let.md) |
 | `assert (h : T)` | [`lemma h : T.`](tactics/lemma.md) |
@@ -196,7 +198,7 @@ Example last
   : forall (m : Month), Month.next m = Month.January -> m = Month.December.
 Proof.
   intros m e.
-  match &m with | | | | | | | | | | | | end; simpl Month.next in &e;
+  match &m with | | | | | | | | | | | | end; unfold Month.next in &e;
     try [ex &e quodlibet | quod idem est].
 Qed.
 ```
@@ -213,8 +215,8 @@ The page of [`try`](tactics/try.md) shows the twelve goals, the same proof witho
    - `ipso &h` closes the goal when the statement of `h` computes to it.
    - `leibniz` takes an equation given whole, never a law left to be instantiated.
 
-   A step that changes a statement by computing is written out, with `simpl`, or as the term `simpl &h`, which is `&h` with its type reduced: `leibniz (simpl &e) in |- *`.
-2. **Every refusal says what and where**, in the tactic's own words: `simpl: negate does not occur in h`, `rm: the goal depends on n, so it cannot be cleared`.
+   A step that changes a statement by computing is written out, with `unfold` or `simpl`, or as the term `simpl &h`, which is `&h` with its type reduced: `leibniz (simpl &e) in |- *`.
+2. **Every refusal says what and where**, in the tactic's own words: `unfold: negate does not occur in h`, `rm: the goal depends on n, so it cannot be cleared`.
 3. **A name of the context may be written `&h`**: a hypothesis, a local definition or a type introduced by `intros`. By default the bare name is accepted as well. `Ltac2 Set Local.checking := Strict` makes the mark required: every tactic then refuses a bare name of the context with `<tactic>: h is in the context; write &h`. A name of the library, and a name being introduced, such as the `b` after `as`, never take the mark.
 4. **A type has one eliminator, its `induction`, written by hand.** A file that declares a type opens with `Local Unset Elimination Schemes.`, so Rocq generates none of its own: `Nat.T_ind` does not exist, and `match ... per Nat.induction` names the only one there is. The flag is local to the file, so your own types keep the eliminators Rocq generates for them.
 

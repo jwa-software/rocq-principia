@@ -53,7 +53,7 @@ Theorem reflection
   : \forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true \Biconditional e1 = e2.
 Proof.
   intros e1 e2.
-  match &e1 with | | end; match &e2 with | | end; simpl in |- *.
+  match &e1 with | | end; match &e2 with | | end; simpl.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.

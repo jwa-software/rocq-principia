@@ -510,7 +510,7 @@ Proof.
   intros x1 x2.
   match &x1 with | introduction y1 m1 d1 a1 end.
   match &x2 with | introduction y2 m2 d2 a2 end.
-  simpl year, month, day in |- *.
+  unfold year, month, day in |- *.
   intros ey em ed.
   extro &a2.
   match &ey with | end.
@@ -554,8 +554,8 @@ Proof.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &zero |- *.
     ipso (Nat0.Law.modulo.sum.right.invariance (Nat0.Positive (Nat.Fast.convert.into.nat &y)) _ _ &zero).
   }
-  simpl test.leap in |- *.
-  simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+  unfold test.leap in |- *.
+  unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
   leibniz &four, &hundred, &four_hundred in |- *.
   quod idem est.
 Qed.
@@ -582,7 +582,7 @@ Proof.
   intros y m.
   lemma lower : (28 \precedes_or_equal_to (days.in'.month y m)) = true.
   {
-    simpl days.in'.month, (\precedes_or_equal_to) in |- *.
+    unfold days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -591,7 +591,7 @@ Proof.
   }
   lemma upper : ((days.in'.month y m) \precedes_or_equal_to 31) = true.
   {
-    simpl days.in'.month, (\precedes_or_equal_to) in |- *.
+    unfold days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -638,8 +638,8 @@ Theorem completion
   : \forall (y : Year), days.before.month y Month.December \add (31 : Nat0.Fast) = (days.in'.year y : Nat0.Fast).
 Proof.
   intro y.
-  simpl days.before.month, days.in'.month, days.in'.year in |- *.
-  simpl days.in'.year.leap, days.in'.year.common in |- *.
+  unfold days.before.month, days.in'.month, days.in'.year in |- *.
+  unfold days.in'.year.leap, days.in'.year.common in |- *.
   match (test.leap &y) with | | end;
     quod idem est.
 Qed.
@@ -654,7 +654,7 @@ Proof.
     : ((days.before.month y m \add (days.in'.month y m : Nat0.Fast)) \precedes_or_equal_to (days.in'.year y : Nat0.Fast))
       = true.
   {
-    simpl days.before.month, days.in'.month, days.in'.year, (\precedes_or_equal_to)
+    unfold days.before.month, days.in'.month, days.in'.year, (\precedes_or_equal_to)
       in |- *.
     match (test.leap &y) with | | end;
       match &m with
@@ -689,8 +689,8 @@ Proof.
       end
       = true.
   {
-    simpl (<=>) in |- *.
-    simpl days.before.month, days.in'.month, (\precedes_or_equal_to)
+    unfold (<=>) in |- *.
+    unfold days.before.month, days.in'.month, (\precedes_or_equal_to)
       in |- *.
     match (test.leap &y) with | | end;
       match &m1 with
@@ -718,7 +718,7 @@ Proof.
   intros y m.
   lemma facto : test.valid y m 1 = true.
   {
-    simpl test.valid, days.in'.month, (\precedes_or_equal_to) in |- *.
+    unfold test.valid, days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -734,7 +734,7 @@ Proof.
   intros y m.
   lemma facto : test.valid y m (days.in'.month y m) = true.
   {
-    simpl test.valid, days.in'.month, (\precedes_or_equal_to) in |- *.
+    unfold test.valid, days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -757,7 +757,7 @@ Proof.
     := modus aequans
       (Ordered.Law.order.reflection (\min &n (days.in'.month &y &m)) (days.in'.month &y &m)),
       &below.
-  simpl test.valid in |- *.
+  unfold test.valid in |- *.
   ipso (modus aequans (Assert.Law.specification _), &checked).
 Qed.
 
@@ -794,7 +794,7 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro e.
   match (&pin 11 &below) with | eleven | below11 end.
   {
@@ -909,7 +909,7 @@ Module length. (* Date.Law.year.length *)
 Theorem dichotomy : \forall (y : Year), days.in'.year y = 365 \Disjunction days.in'.year y = 366.
 Proof.
   intro y.
-  simpl days.in'.year in |- *.
+  unfold days.in'.year in |- *.
   match (test.leap &y) with | | end.
   - ipso (_ \disj (refl 366)).
   - ipso ((refl 365) \disj _).
@@ -919,8 +919,8 @@ Qed.
 Theorem specification : \forall (y : Year), days.in'.year y = 366 \Biconditional test.leap y = true.
 Proof.
   intro y.
-  simpl days.in'.year in |- *.
-  simpl days.in'.year.leap, days.in'.year.common in |- *.
+  unfold days.in'.year in |- *.
+  unfold days.in'.year.leap, days.in'.year.common in |- *.
   match (test.leap &y) with | | end.
   - divide et impera.
     + intro e.
@@ -949,13 +949,13 @@ Proof.
     : Nat0.Fast.convert.into.nat0 (years.before (y \add k))
       = Nat0.Fast.convert.into.nat0 (years.before y \add (k : Nat0.Fast)).
   {
-    simpl years.before in |- *.
+    unfold years.before in |- *.
     leibniz
       (Nat0.Fast.Law.conversion.subtraction.saturating ((y \add k : Nat.Fast) : Nat0.Fast) 1),
       (Nat0.Fast.Law.conversion.addition (Nat0.Fast.sub.saturating y 1) k),
       (Nat0.Fast.Law.conversion.subtraction.saturating y 1)
       in |- *.
-    simpl Nat0.Fast.convert.into.nat0 in |- *.
+    unfold Nat0.Fast.convert.into.nat0 in |- *.
     leibniz (Nat.Fast.Law.conversion.addition &y &k) in |- *.
     let a := Nat.Fast.convert.into.nat &y in |- *.
     let proof a := &a.
@@ -977,12 +977,12 @@ Proof.
   intro y.
   lemma facto : Nat0.Fast.convert.into.nat0 (years.before y \add (1 : Nat0.Fast)) = Nat0.Fast.convert.into.nat0 y.
   {
-    simpl years.before in |- *.
+    unfold years.before in |- *.
     leibniz
       (Nat0.Fast.Law.conversion.addition (Nat0.Fast.sub.saturating y 1) 1),
       (Nat0.Fast.Law.conversion.subtraction.saturating y 1)
       in |- *.
-    simpl Nat0.Fast.convert.into.nat0 in |- *.
+    unfold Nat0.Fast.convert.into.nat0 in |- *.
     leibniz
       (Nat0.Law.addition.commutativity
         (Nat0.sub.saturating
@@ -1026,8 +1026,8 @@ Theorem periodicity
       = days.before.year y \add (days.in'.quadricentennium : Nat0.Fast).
 Proof.
   intro y.
-  simpl days.before.year in |- *.
-  simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+  unfold days.before.year in |- *.
+  unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
   leibniz (year.antecedence.translation &y 400) in |- *.
   let n := years.before &y in |- *.
   lemma quotient : (n \add (400 : Nat0.Fast)) \div 400 = (n \div 400) \add (1 : Nat0.Fast).
@@ -1084,8 +1084,8 @@ Theorem succession
       days.before.year (y \add 1)%nat_fast = days.before.year y \add (days.in'.year y : Nat0.Fast).
 Proof.
   intro y.
-  simpl days.before.year in |- *.
-  simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+  unfold days.before.year in |- *.
+  unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
   leibniz (year.antecedence.translation &y 1) in |- *.
   let n := years.before &y in |- *.
   let proof restored := year.antecedence.restoration &y.
@@ -1209,8 +1209,8 @@ Proof.
     }
     lemma length : days.in'.year y = 366.
     {
-      simpl days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
-      simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+      unfold days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
+      unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
       leibniz &y4, &y100, &y400 in |- *.
       quod idem est.
     }
@@ -1244,7 +1244,7 @@ Proof.
       : ((days.in'.century : Nat0.Fast) \mul (3 : Nat0.Fast)) \add (((days.in'.quadrennium : Nat0.Fast) \mul (24 : Nat0.Fast)) \add (((days.in'.year.common : Nat0.Fast) \mul (3 : Nat0.Fast)) \add (366 : Nat0.Fast)))
         = (days.in'.quadricentennium : Nat0.Fast).
     {
-      simpl days.in'.quadricentennium, days.in'.century, days.in'.quadrennium, days.in'.year.common
+      unfold days.in'.quadricentennium, days.in'.century, days.in'.quadrennium, days.in'.year.common
         in |- *.
       quod idem est.
     }
@@ -1288,8 +1288,8 @@ Proof.
       }
       lemma length : days.in'.year y = 365.
       {
-        simpl days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
-        simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+        unfold days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
+        unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
         leibniz &y4, &y100, &y400 in |- *.
         match (n \modulo 400) with | | p end;
           quod idem est.
@@ -1366,8 +1366,8 @@ Proof.
         }
         lemma length : days.in'.year y = 366.
         {
-          simpl days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
-          simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+          unfold days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
+          unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
           leibniz &y4, &y100 in |- *.
           match (n \modulo 100) with | | p end;
             quod idem est.
@@ -1417,8 +1417,8 @@ Proof.
         }
         lemma length : days.in'.year y = 365.
         {
-          simpl days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
-          simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+          unfold days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
+          unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
           leibniz &y4 in |- *.
           match (n \modulo 4) with | | p end;
             quod idem est.
@@ -1530,7 +1530,7 @@ Proof.
         n < days.before.year (a \add 1)%nat_fast -> days.before.year b <= n -> \neg ((a < b)%nat_fast).
   {
     intros a b ua lb.
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro h.
     match &h with | k e end.
     let proof m := year.monotonicity &a &k.
@@ -1595,7 +1595,7 @@ Proof.
   }
   lemma first : ((days.before.month y Month.January) \precedes_or_equal_to days) = true.
   {
-    simpl days.before.month, (\precedes_or_equal_to) in |- *.
+    unfold days.before.month, (\precedes_or_equal_to) in |- *.
     match &days with | | p end; quod idem est.
   }
   lemma last : days < days.before.month y Month.December \add (days.in'.month y Month.December : Nat0.Fast).
@@ -1603,7 +1603,7 @@ Proof.
     leibniz <- (months.completion &y) in &h.
     ipso &h.
   }
-  simpl month.after.days, calendar in |- *.
+  unfold month.after.days, calendar in |- *.
   match ((days.before.month y Month.December) \precedes_or_equal_to days) with | | end |- december.
   {
     ipso (&placed Month.December &december &last).
@@ -1665,7 +1665,7 @@ Proof.
           (Nat0.Fast.successor
               (Nat0.Fast.sub.saturating days (days.before.month y (month.after.days y days))))).
   {
-    simpl test.valid in |- *.
+    unfold test.valid in |- *.
     let m := month.after.days y days in &started, &before |- *.
     let proof m := &m.
     let c := days.before.month y m in &started, &before |- *.
@@ -1683,7 +1683,7 @@ Proof.
     {
       leibniz <- &restored in &before.
       match &before with | j e end.
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists &j.
       leibniz (Nat0.Fast.Law.addition.associativity &c &s (Nat0.Fast.Positive &j)) in &e.
       match (Nat0.Fast.Law.addition.cancellativity &c (&s \add Nat0.Fast.Positive &j) (Nat0.Fast.Positive &k))
@@ -1729,7 +1729,7 @@ Proof.
     - match &s with | k e end.
       lemma facto : (d : Nat0.Fast) < days.in'.year y.
       {
-        simpl Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.LessThan in |- *.
         exists &k.
         ipso (congru Nat0.Fast.Positive, &e).
       }
@@ -1737,7 +1737,7 @@ Proof.
   }
   lemma earlier : Nat0.Fast.sub.saturating d 1 < d.
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists 1.
     ipso (year.antecedence.restoration &d).
   }
@@ -1760,7 +1760,7 @@ Theorem inversion
       -> calendar y (days.before.month y m \add Nat0.Fast.sub.saturating d 1) = (m \product d).
 Proof.
   intros y m d a.
-  simpl test.valid in &a.
+  unfold test.valid in &a.
   let proof t := modus aequans (Assert.Law.specification _), &a.
   let proof b := modus aequans (Ordered.Law.order.reflection &d (days.in'.month &y &m)), &t.
   lemma fits : (d : Nat0.Fast) <= days.in'.month y m.
@@ -1770,7 +1770,7 @@ Proof.
     - match &s with | k e end.
       lemma facto : (d : Nat0.Fast) < days.in'.month y m.
       {
-        simpl Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.LessThan in |- *.
         exists &k.
         ipso (congru Nat0.Fast.Positive, &e).
       }
@@ -1778,7 +1778,7 @@ Proof.
   }
   lemma earlier : Nat0.Fast.sub.saturating d 1 < d.
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists 1.
     ipso (year.antecedence.restoration &d).
   }
@@ -1949,8 +1949,8 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &g.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  simpl divide.euclidean.clamped.at'.three in |- *.
-  simpl \pi_1, \pi_2, (\min) in |- *.
+  unfold divide.euclidean.clamped.at'.three in |- *.
+  unfold \pi_1, \pi_2, (\min) in |- *.
   lemma reconstruction : ((r \div d) \mul (d : Nat0.Fast)) \add (r \modulo d) = r.
   {
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
@@ -2056,8 +2056,8 @@ Lemma reconstruction
       (\pi_1 (divide.euclidean.clamped.at'.three r d) \mul (d : Nat0.Fast)) \add \pi_2 (divide.euclidean.clamped.at'.three r d) = r.
 Proof.
   intros r d.
-  simpl divide.euclidean.clamped.at'.three in |- *.
-  simpl \pi_1, \pi_2 in |- *.
+  unfold divide.euclidean.clamped.at'.three in |- *.
+  unfold \pi_1, \pi_2 in |- *.
   let q := \min (r \div d : Nat0.Fast) 3 in |- *.
   lemma below : q <= r \div d.
   {
@@ -2115,8 +2115,8 @@ Module quotient. (* Date.Law.division.clamped.quotient *)
 Lemma boundedness : \forall (r : Nat0.Fast) (d : Nat.Fast), \pi_1 (divide.euclidean.clamped.at'.three r d) <= 3.
 Proof.
   intros r d.
-  simpl divide.euclidean.clamped.at'.three in |- *.
-  simpl \pi_1 in |- *.
+  unfold divide.euclidean.clamped.at'.three in |- *.
+  unfold \pi_1 in |- *.
   ipso (Ordered.Law.minimum.right.projection (r \div d : Nat0.Fast) 3).
 Qed.
 
@@ -2150,7 +2150,7 @@ Proof.
       }
       lemma below : 0%nat0_fast < k.
       {
-        simpl Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.LessThan in |- *.
         exists &k.
         quod idem est.
       }
@@ -2214,7 +2214,7 @@ Proof.
     rm &Y &C &bounded400 &bounded4.
     lemma common_below_leap : (365 : Nat0.Fast) < 366.
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists 1.
       quod idem est.
     }
@@ -2231,8 +2231,8 @@ Proof.
       leibniz &last_day, &third in |- *.
       lemma leap : test.leap (Nat0.Fast.successor (((((400 : Nat0.Fast) \mul q400) \add ((100 : Nat0.Fast) \mul c)) \add ((4 : Nat0.Fast) \mul q4)) \add (3 : Nat0.Fast))) = true.
       {
-        simpl test.leap in |- *.
-        simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
+        unfold test.leap in |- *.
+        unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
         lemma specification
           : Nat0.Fast.Positive (Nat0.Fast.successor (((((400 : Nat0.Fast) \mul q400) \add ((100 : Nat0.Fast) \mul c)) \add ((4 : Nat0.Fast) \mul q4)) \add (3 : Nat0.Fast)))
             = (((((400 : Nat0.Fast) \mul q400) \add ((100 : Nat0.Fast) \mul c)) \add ((4 : Nat0.Fast) \mul q4)) \add (3 : Nat0.Fast)) \add (1 : Nat0.Fast).
@@ -2284,7 +2284,7 @@ Proof.
         }
         lemma v4 : V \modulo 4 = 0%nat0_fast.
         {
-          simpl &V in |- *.
+          unfold &V in |- *.
           leibniz (&absorption 4 &q4 ((3 : Nat0.Fast) \add (1 : Nat0.Fast))) in |- *.
           quod idem est.
         }
@@ -2351,7 +2351,7 @@ Proof.
             ipso (Nat0.Law.modulo.identity _ _ &v_below).
           }
           leibniz &v_identity in |- *.
-          simpl &V in |- *.
+          unfold &V in |- *.
           let proof N := &N.
           let proof X := &X.
           let proof V := &V.
@@ -2367,7 +2367,7 @@ Proof.
             leibniz &full_century in &e4.
             lemma within : ((4 : Nat0.Fast) \mul (365 : Nat0.Fast)) < 1461.
             {
-              simpl Nat0.Fast.LessThan in |- *.
+              unfold Nat0.Fast.LessThan in |- *.
               exists 1.
               quod idem est.
             }
@@ -2381,11 +2381,11 @@ Proof.
             quod idem est.
           }
           leibniz &y400 in |- *.
-          simpl &X, &V in |- *.
+          unfold &X, &V in |- *.
           leibniz &third_century, &q4_value in |- *.
           quod idem est.
       }
-      simpl days.in'.year in |- *.
+      unfold days.in'.year in |- *.
       leibniz &leap in |- *.
       ipso &common_below_leap.
   }
@@ -2423,7 +2423,7 @@ Proof.
     intros a b h.
     lemma step : b < b \add (1 : Nat0.Fast).
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists 1.
       quod idem est.
     }
@@ -2532,14 +2532,14 @@ Proof.
               (Ordered.Law.order.reflection
                 (((24 : Nat0.Fast) \add (1 : Nat0.Fast)) \mul (days.in'.quadrennium : Nat0.Fast)) (Nat0.Fast.Positive days.in'.century)),
               &chain.
-          simpl days.in'.century, days.in'.quadrennium, days.in'.year.leap, days.in'.year.common
+          unfold days.in'.century, days.in'.quadrennium, days.in'.year.leap, days.in'.year.common
             in &t.
           ex &t quodlibet.
     }
     lemma antecedence : \forall (x : Nat0.Fast), years.before (Nat0.Fast.successor x) = x.
     {
       intro x.
-      simpl years.before in |- *.
+      unfold years.before in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       leibniz (Nat0.Law.successor.specification (Nat0.Fast.convert.into.nat0 &x)) in |- *.
       ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
@@ -2615,7 +2615,7 @@ Proof.
                 Nat0.Fast.Law.multiplication.commutativity years.in'.quadrennium &q4.
     }
     leibniz &shape in |- *.
-    simpl days.before.year in |- *.
+    unfold days.before.year in |- *.
     leibniz
       (&antecedence
         ((&q400 \mul (years.in'.quadricentennium : Nat0.Fast))
@@ -2865,7 +2865,7 @@ Module equality. (* Date.Law.equality *)
 Theorem reflection : \forall (x1 : Date) (x2 : Date), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r
     := Setoid.Decidable.reflection
         ((year &x1) \product ((month &x1) \product (day &x1)))
@@ -2891,7 +2891,7 @@ Module strict. (* Date.Law.order.strict *)
 Theorem irreflexivity : \forall (x : Date), \neg (x < x)%date.
 Proof.
   intro x.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
@@ -2901,7 +2901,7 @@ Theorem transitivity
       (x1 < x2)%date -> (x2 < x3)%date -> (x1 < x3)%date.
 Proof.
   intros x1 x2 x3 h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Ordered.transitivity _ _ _ &h1 &h2).
 Qed.
 
@@ -2910,7 +2910,7 @@ Theorem trichotomy
   : \forall (x1 : Date) (x2 : Date), (x1 < x2)%date \Disjunction x1 = x2 \Disjunction (x2 < x1)%date.
 Proof.
   intros x1 x2.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   let proof t
     := Ordered.trichotomy
         ((year &x1) \product ((month &x1) \product (day &x1)))
@@ -2928,7 +2928,7 @@ Qed.
 Theorem reflection : \forall (x1 : Date) (x2 : Date), precedes x1 x2 = true \Biconditional (x1 < x2)%date.
 Proof.
   intros x1 x2.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 
@@ -2943,7 +2943,7 @@ Theorem decomposition
   : \forall (d : Date), (day.of'.year d : Nat0.Fast) = days.before.month (year d) (month d) \add (day d : Nat0.Fast).
 Proof.
   intro d.
-  simpl day.of'.year in |- *.
+  unfold day.of'.year in |- *.
   match (days.before.month (year &d) (month &d)) with | | p end.
   - quod idem est.
   - quod idem est.
@@ -2955,8 +2955,8 @@ Proof.
   intro d.
   leibniz (ordinal.decomposition &d) in |- *.
   match &d with | introduction y m d a end.
-  simpl year, month, day in |- *.
-  simpl test.valid in &a.
+  unfold year, month, day in |- *.
+  unfold test.valid in &a.
   let proof t := modus aequans (Assert.Law.specification _), &a.
   let proof b := modus aequans (Ordered.Law.order.reflection &d (days.in'.month &y &m)), &t.
   lemma widened : (d : Nat0.Fast) <= days.in'.month y m.
@@ -2966,7 +2966,7 @@ Proof.
     - match &s with | k e end.
       lemma facto : (d : Nat0.Fast) < days.in'.month y m.
       {
-        simpl Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.LessThan in |- *.
         exists &k.
         ipso (congru Nat0.Fast.Positive, &e).
       }
@@ -3061,7 +3061,7 @@ Proof.
   {
     quod idem est.
   }
-  simpl convert.from.ordinal in |- *.
+  unfold convert.from.ordinal in |- *.
   leibniz &facto in |- *.
   ipso (trans (Assert.Law.guarding.evaluation _ _ &within), (congru Some, &same)).
 Qed.
@@ -3076,8 +3076,8 @@ Theorem boundedness : \forall (d : Date), day d <= days.in'.month (year d) (mont
 Proof.
   intro d.
   match &d with | introduction y m d a end.
-  simpl year, month, day in |- *.
-  simpl test.valid in &a.
+  unfold year, month, day in |- *.
+  unfold test.valid in &a.
   let proof t := modus aequans (Assert.Law.specification _), &a.
   let proof b := modus aequans (Ordered.Law.order.reflection &d (days.in'.month &y &m)), &t.
   match &b with | e | s end.
@@ -3085,7 +3085,7 @@ Proof.
   - match &s with | k e end.
     lemma facto : (d : Nat0.Fast) < days.in'.month y m.
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists &k.
       ipso (congru Nat0.Fast.Positive, &e).
     }
@@ -3104,7 +3104,7 @@ Theorem decomposition
   : \forall (d : Date), day.number d \add (1 : Nat0.Fast) = days.before.year (year d) \add (day.of'.year d : Nat0.Fast).
 Proof.
   intro d.
-  simpl day.number in |- *.
+  unfold day.number in |- *.
   leibniz (ordinal.decomposition &d) in |- *.
   leibniz
     (Nat0.Fast.Law.addition.associativity
@@ -3134,7 +3134,7 @@ Theorem boundedness
 Proof.
   intro d.
   divide et impera.
-  - simpl day.number in |- *.
+  - unfold day.number in |- *.
     leibniz
       (Nat0.Fast.Law.addition.associativity
         (days.before.year (year &d)) (days.before.month (year &d) (month &d))
@@ -3155,7 +3155,7 @@ Proof.
     }
     lemma step : day.number d < day.number d \add (1 : Nat0.Fast).
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists Nat.Fast.Unity.
       quod idem est.
     }
@@ -3172,12 +3172,12 @@ Theorem monotonicity
   : \forall (d1 : Date) (d2 : Date), Precedes d1 d2 -> Nat0.Fast.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2 h.
-  simpl Precedes in &h.
+  unfold Precedes in &h.
   lemma cancelled
     : \forall (a : Nat0.Fast) (b : Nat0.Fast), a \add (1 : Nat0.Fast) < b \add (1 : Nat0.Fast) -> a < b.
   {
     intros a b g.
-    simpl Nat0.Fast.LessThan in &g |- *.
+    unfold Nat0.Fast.LessThan in &g |- *.
     match &g with | k e end.
     exists &k.
     leibniz
@@ -3193,7 +3193,7 @@ Proof.
   {
     intros n1 n2 g.
     match &g with | k e end.
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists &k.
     ipso (congru Nat0.Fast.Positive, &e).
   }
@@ -3202,8 +3202,8 @@ Proof.
   {
     match &d1 with | introduction y1 m1 d1 a1 end.
     match &d2 with | introduction y2 m2 d2 a2 end.
-    simpl Product.Precedes, year, month, day in &h.
-    simpl \pi_1, \pi_2 in &h.
+    unfold Product.Precedes, year, month, day in &h.
+    unfold \pi_1, \pi_2 in &h.
     match &h : Disjunction with | introduction_left earlier | introduction_right rest end.
     - match &earlier with | k e end.
       let proof through := ordinal.boundedness (introduction &y1 &m1 &d1 &a1).
@@ -3234,7 +3234,7 @@ Proof.
         match (Nat0.Fast.Law.addition.identity (days.before.year &y2)) with | _ plus_zero end.
         lemma positive : 0%nat0_fast < day.of'.year (introduction y2 m2 d2 a2).
         {
-          simpl Nat0.Fast.LessThan in |- *.
+          unfold Nat0.Fast.LessThan in |- *.
           exists (day.of'.year (introduction &y2 &m2 &d2 &a2)).
           quod idem est.
         }
@@ -3284,7 +3284,7 @@ Proof.
               with | _ plus_zero end.
             lemma positive : 0%nat0_fast < d2.
             {
-              simpl Nat0.Fast.LessThan in |- *.
+              unfold Nat0.Fast.LessThan in |- *.
               exists &d2.
               quod idem est.
             }
@@ -3432,7 +3432,7 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro e.
   match (&pin 6 &below) with | six | below6 end.
   {
@@ -3486,7 +3486,7 @@ Theorem specification
       Weekday.convert.into.nat0.fast (weekday.of'.day.number n) = n \modulo Weekday.days.in'.week.
 Proof.
   intro n.
-  simpl weekday.of'.day.number in |- *.
+  unfold weekday.of'.day.number in |- *.
   match (Weekday.convert.from.nat0.fast (&n \modulo Weekday.days.in'.week)) with | | w end |- e.
   - ex (weekdays.totality &n &e) quodlibet.
   - let proof facto := modus aequans
@@ -3504,7 +3504,7 @@ Theorem succession
       weekday.of'.day.number (n \add (1 : Nat0.Fast)) = Weekday.next (weekday.of'.day.number n).
 Proof.
   intro n.
-  simpl weekday.of'.day.number in |- *.
+  unfold weekday.of'.day.number in |- *.
   lemma below
     : (n \modulo Weekday.days.in'.week < Nat0.Fast.Positive Weekday.days.in'.week)%nat0_fast.
   {
@@ -3616,7 +3616,7 @@ Proof.
   {
     quod idem est.
   }
-  simpl weekday.of'.day.number in |- *.
+  unfold weekday.of'.day.number in |- *.
   lemma invariant
     : (n \add (Weekday.days.in'.week : Nat0.Fast)) \modulo Weekday.days.in'.week = n \modulo Weekday.days.in'.week.
   {
@@ -3638,12 +3638,12 @@ Proof.
   intro n.
   lemma whole : (days.in'.quadricentennium : Nat0.Fast) \modulo Weekday.days.in'.week = 0%nat0_fast.
   {
-    simpl days.in'.quadricentennium, days.in'.century, days.in'.quadrennium, days.in'.year.leap,
+    unfold days.in'.quadricentennium, days.in'.century, days.in'.quadrennium, days.in'.year.leap,
       days.in'.year.common, years.in'.quadrennium, Weekday.days.in'.week
       in |- *.
     quod idem est.
   }
-  simpl weekday.of'.day.number in |- *.
+  unfold weekday.of'.day.number in |- *.
   lemma invariant
     : (n \add (days.in'.quadricentennium : Nat0.Fast)) \modulo Weekday.days.in'.week = n \modulo Weekday.days.in'.week.
   {
@@ -3682,7 +3682,7 @@ Proof.
   intro d.
   match (first.month.specification &d) with | year_kept rest end.
   match &rest with | month_kept day_one end.
-  simpl day.number in |- *.
+  unfold day.number in |- *.
   leibniz &year_kept, &month_kept, &day_one in |- *.
   lemma zero : Nat0.Fast.sub.saturating 1 1 = 0%nat0_fast.
   {
@@ -3700,7 +3700,7 @@ Theorem order : \forall (d : Date), day.number (month's.first.day d) <= day.numb
 Proof.
   intro d.
   leibniz (first.month.decomposition &d) in |- *.
-  simpl day.number in |- *.
+  unfold day.number in |- *.
   leibniz
     (Nat0.Fast.Law.addition.commutativity
       (days.before.year (year &d) \add days.before.month (year &d) (month &d))
@@ -3732,7 +3732,7 @@ Proof.
   intro d.
   match (first.year.specification &d) with | year_kept rest end.
   match &rest with | january day_one end.
-  simpl day.number in |- *.
+  unfold day.number in |- *.
   leibniz &year_kept, &january, &day_one in |- *.
   lemma start : days.before.month (year d) Month.January = 0%nat0_fast.
   {
@@ -3753,7 +3753,7 @@ Theorem order : \forall (d : Date), day.number (year's.first.day d) <= day.numbe
 Proof.
   intro d.
   leibniz (first.year.decomposition &d) in |- *.
-  simpl day.number in |- *.
+  unfold day.number in |- *.
   leibniz
     (Nat0.Fast.Law.addition.associativity
       (days.before.year (year &d)) (days.before.month (year &d) (month &d))
@@ -3905,7 +3905,7 @@ Theorem specification
   : \forall (x : Date) (k : Days), day.number (add.days x k) = day.number x \add k.
 Proof.
   intros x k.
-  simpl add.days in |- *.
+  unfold add.days in |- *.
   ipso (number.retraction (day.number &x \add &k)).
 Qed.
 
@@ -3967,7 +3967,7 @@ Proof.
     intros n y m.
     lemma restored : years.before y = n \div Month.months.in'.year.
     {
-      simpl years.before, &y in |- *.
+      unfold years.before, &y in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       leibniz
         (Nat0.Law.successor.specification
@@ -3978,7 +3978,7 @@ Proof.
     }
     lemma placed : Month.convert.into.nat0.fast m = n \modulo Month.months.in'.year.
     {
-      simpl &m in |- *.
+      unfold &m in |- *.
       match (Month.convert.from.nat0.fast (&n \modulo Month.months.in'.year)) with | | found end |- e.
       - ex (months.totality &n &e) quodlibet.
       - let proof facto := modus aequans
@@ -4033,7 +4033,7 @@ Proof.
   {
     lemma facto : ((Month.convert.into.nat0.fast m) <=> Month.months.in'.year) = Comparison.Less.
     {
-      simpl Month.months.in'.year in |- *.
+      unfold Month.months.in'.year in |- *.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -4218,7 +4218,7 @@ Proof.
   {
     lemma facto : ((Month.convert.into.nat0.fast m) <=> Month.months.in'.year) = Comparison.Less.
     {
-      simpl Month.months.in'.year in |- *.
+      unfold Month.months.in'.year in |- *.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -4332,7 +4332,7 @@ Module inversion. (* Date.Law.subtraction.inversion *)
 Theorem addition : \forall (x : Date) (k : Days), sub.days (add.days x k) k = Some x.
 Proof.
   intros x k.
-  simpl sub.days in |- *.
+  unfold sub.days in |- *.
   leibniz (addition.days.specification &x &k) in |- *.
   lemma below : (k \precedes_or_equal_to (day.number x \add k)) = true.
   {
@@ -4369,7 +4369,7 @@ Proof.
   intros x k y.
   divide et impera.
   -
-    simpl sub.days in |- *.
+    unfold sub.days in |- *.
     match (&k \precedes_or_equal_to (day.number &x)) with | | end |- c.
     +
       intro e.
@@ -4404,7 +4404,7 @@ Qed.
 Theorem failure : \forall (x : Date) (k : Days), sub.days x k = None \Biconditional day.number x < k.
 Proof.
   intros x k.
-  simpl sub.days in |- *.
+  unfold sub.days in |- *.
   match (&k \precedes_or_equal_to (day.number &x)) with | | end |- c.
   -
     lemma below : k <= day.number x.
@@ -4455,7 +4455,7 @@ Module succession. (* Date.Law.succession *)
 Theorem specification : \forall (x : Date), day.number (next.day x) = day.number x \add (1 : Nat0.Fast).
 Proof.
   intro x.
-  simpl next.day in |- *.
+  unfold next.day in |- *.
   ipso (addition.days.specification &x 1).
 Qed.
 
@@ -4463,7 +4463,7 @@ Qed.
 Theorem inversion : \forall (x : Date) (y : Date), previous.day x = Some y \Biconditional next.day y = x.
 Proof.
   intros x y.
-  simpl previous.day, next.day in |- *.
+  unfold previous.day, next.day in |- *.
   ipso (subtraction.specification &x 1 &y).
 Qed.
 
@@ -4475,7 +4475,7 @@ Theorem origin
   : \forall (d : Date), previous.day d = None \Biconditional (year d = 1 \Conjunction d = year's.first.day d).
 Proof.
   intro d.
-  simpl previous.day in |- *.
+  unfold previous.day in |- *.
   divide et impera.
   -
     intro e.
@@ -4518,7 +4518,7 @@ Proof.
     {
       leibniz &same in |- *.
       leibniz (first.year.decomposition &d), &one in |- *.
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists Nat.Fast.Unity.
       quod idem est.
     }
@@ -4535,7 +4535,7 @@ Theorem specification
   : \forall (x : Date) (k : Days), between.days x (add.days x k) = Bin.Signed.convert.from.nat0.fast k.
 Proof.
   intros x k.
-  simpl between.days in |- *.
+  unfold between.days in |- *.
   leibniz (addition.days.specification &x &k) in |- *.
   lemma balanced : (day.number x \add k) \add 0%nat0_fast = k \add day.number x.
   {
@@ -4557,7 +4557,7 @@ Theorem addition
   : \forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d \add (k : Bin.Signed)).
 Proof.
   intros d k.
-  simpl convert.into.unix.day, between.days in |- *.
+  unfold convert.into.unix.day, between.days in |- *.
   leibniz (addition.days.specification &d &k) in |- *.
   mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in |- *.
   leibniz <- (Integer.Law.difference.nat0.right.identity (Nat0.Fast.convert.into.nat0 &k)) in |- *.
@@ -4581,7 +4581,7 @@ Proof.
   intro d.
   lemma shifted : (convert.into.unix.day d \add (day.number epoch.unix : Bin.Signed)) = (day.number d : Bin.Signed).
   {
-    simpl convert.into.unix.day, between.days in |- *.
+    unfold convert.into.unix.day, between.days in |- *.
     mutatis mutandis (Bin.Signed -> Integer) in |- *.
     let e := Nat0.Fast.convert.into.nat0 (day.number epoch.unix) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (day.number &d) in |- *.
@@ -4592,7 +4592,7 @@ Proof.
     leibniz (Integer.Law.difference.nat0.invariance &balanced) in |- *.
     ipso (Integer.Law.difference.nat0.right.identity &n).
   }
-  simpl convert.from.unix.day in |- *.
+  unfold convert.from.unix.day in |- *.
   leibniz &shifted, (Bin.Signed.Law.narrowing.nat0.fast.retraction (day.number &d)) in |- *.
   lemma facto : Some (convert.from.days (day.number d)) = Some d.
   {
@@ -4612,7 +4612,7 @@ Proof.
   intros u d.
   divide et impera.
   -
-    simpl convert.from.unix.day in |- *.
+    unfold convert.from.unix.day in |- *.
     match (Bin.Signed.convert.into.nat0.fast (&u \add (day.number epoch.unix : Bin.Signed))) with | | n end |- e.
     +
       quod est absurdum.
@@ -4623,7 +4623,7 @@ Proof.
       lemma facto
         : convert.into.unix.day (convert.from.days n) = ((n : Bin.Signed) \add (\negate (day.number epoch.unix : Bin.Signed))).
       {
-        simpl convert.into.unix.day, between.days in |- *.
+        unfold convert.into.unix.day, between.days in |- *.
         leibniz (number.retraction &n) in |- *.
         mutatis mutandis (Bin.Signed -> Integer) in |- *.
         let e := Nat0.Fast.convert.into.nat0 (day.number epoch.unix) in |- *.

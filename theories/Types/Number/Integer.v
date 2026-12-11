@@ -11,6 +11,7 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.WF.
 From Principia Require Import Types.Base.Bool.
@@ -469,7 +470,7 @@ Lemma injectivity
 Proof.
   intros p q e.
   congru (fun (x : Integer) . match x with | - r => r | 0 => p | + _ => p end), e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso e'.
 Qed.
 
@@ -483,7 +484,7 @@ Lemma injectivity
 Proof.
   intros p q e.
   congru (fun (x : Integer) . match x with | - _ => p | 0 => p | + r => r end), e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso e'.
 Qed.
 
@@ -514,7 +515,7 @@ Proof.
   - quod idem est.
   - ex e quodlibet.
   - ex e quodlibet.
-  - simpl in e.
+  - simpl e.
     let proof e' := magnitude.positive.injectivity e.
     leibniz e' in |- *.
     quod idem est.
@@ -532,7 +533,7 @@ Proof.
   intros n.
   match n with | | n' by IH end per Nat.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     ipso IH.
 Qed.
 
@@ -591,7 +592,7 @@ Local Lemma analysis
 Proof.
   intros P below same above p q.
   match (Nat.Law.order.strict.trichotomy &p &q) with | lt | rest end.
-  - simpl ( _ < _ )%n in &lt.
+  - unfold ( _ < _ )%n in &lt.
     match &lt with | k e end.
     leibniz <- &e, (Nat.Law.addition.commutativity &p &k) in |- *.
     leibniz (difference.nat.right.inversion.addition &k &p) in |- *.
@@ -600,7 +601,7 @@ Proof.
     + leibniz &eq in |- *.
       leibniz (difference.nat.reflexivity &q) in |- *.
       ipso (&same &q).
-    + simpl ( _ < _ )%n in &gt.
+    + unfold ( _ < _ )%n in &gt.
       match &gt with | k e end.
       leibniz <- &e, (Nat.Law.addition.commutativity &q &k) in |- *.
       leibniz (difference.nat.left.inversion.addition &k &q) in |- *.
@@ -720,7 +721,7 @@ Proof.
   - intro e.
     let proof s := difference.nat.specification p q.
     leibniz e in s.
-    simpl in s.
+    simpl s.
     let proof e' := Nat0.Law.positive.injectivity s.
     leibniz (Nat.Law.addition.commutativity p k) in |- *.
     ipso e'.
@@ -744,7 +745,7 @@ Proof.
   - intro e.
     let proof s := difference.nat.specification p q.
     leibniz e in s.
-    simpl in s.
+    simpl s.
     let proof e' := Nat0.Law.positive.injectivity s.
     ipso e'.
   - intro e.
@@ -765,7 +766,7 @@ Proof.
   - intro e.
     let proof s := difference.nat.specification p q.
     leibniz e in s.
-    simpl in s.
+    simpl s.
     let proof e' := Nat0.Law.positive.injectivity s.
     leibniz (Nat.Law.addition.commutativity q k) in |- *.
     ipso e'.
@@ -831,7 +832,7 @@ Proof.
   intros n.
   match n with | | p end.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     ipso (difference.nat.reflexivity p).
 Qed.
 
@@ -847,7 +848,7 @@ Proof.
   intros k a.
   match a with | | q end.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     ipso (difference.nat.left.inversion.addition k q).
 Qed.
 
@@ -874,7 +875,7 @@ Proof.
   intros k a.
   match a with | | q end.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     ipso (difference.nat.right.inversion.addition k q).
 Qed.
 
@@ -900,7 +901,7 @@ Proof.
   - quod idem est.
   - quod idem est.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     ipso (difference.nat.specification p q).
 Qed.
 
@@ -932,23 +933,23 @@ Proof.
   - match c with | | r end; match d with | | s end.
     + let proof e := Nat0.Law.positive.injectivity h.
       leibniz e in |- *.
-      simpl in |- *.
+      simpl.
       leibniz (difference.nat.reflexivity q) in |- *.
       quod idem est.
     + let proof e := Nat0.Law.positive.injectivity h.
       symm in e.
       leibniz e in |- *.
-      simpl in |- *.
+      simpl.
       leibniz (Nat.Law.addition.commutativity p s) in |- *.
       leibniz (difference.nat.right.inversion.addition s p) in |- *.
       quod idem est.
     + let proof e := Nat0.Law.positive.injectivity h.
       leibniz e in |- *.
-      simpl in |- *.
+      simpl.
       leibniz (difference.nat.left.inversion.addition r q) in |- *.
       quod idem est.
     + let proof e := Nat0.Law.positive.injectivity h.
-      simpl in |- *.
+      simpl.
       ipso (difference.nat.invariance e).
 Qed.
 
@@ -962,7 +963,7 @@ Proof.
   - quod idem est.
   - quod idem est.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     ipso (difference.nat.negation p q).
 Qed.
 
@@ -1287,9 +1288,9 @@ Theorem monotonicity
       m < n -> k \add m < k \add n.
 Proof.
   intros k m n h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
   match h with | d e end.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists d.
   leibniz (addition.associativity k m (+ d)) in |- *.
   leibniz e in |- *.
@@ -1339,7 +1340,7 @@ Proof.
   match &h with | e | smaller end.
   - leibniz <- &e in |- *.
     ipso &first.
-  - simpl ( _ < _ ) in &smaller, &first |- *.
+  - unfold ( _ < _ ) in &smaller, &first |- *.
     match &smaller with | p ep end.
     match &first with | q eq end.
     exists (&q \add &p).
@@ -1442,9 +1443,9 @@ Module strict. (* Integer.Law.order.strict *)
 Theorem irreflexivity : \forall (n : Integer), \neg (n < n).
 Proof.
   intros n.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
   match h with | k e end.
   let proof e' := trans e, (symm (addition.right.identity n)).
   let proof f := addition.left.cancellation e'.
@@ -1457,10 +1458,10 @@ Theorem transitivity
       l < m -> m < n -> l < n.
 Proof.
   intros l m n h1 h2.
-  simpl ( _ < _ ) in h1, h2.
+  unfold ( _ < _ ) in h1, h2.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists (k1 \add k2).
   lemma facto : &l \add ((+ &k1) \add (+ &k2)) = &n.
   {
@@ -1476,13 +1477,13 @@ Theorem reflection
   : \forall (m : Integer) (n : Integer), less_than m n = true \Biconditional m < n.
 Proof.
   intros m n.
-  simpl ( _ < _ ) in |- *.
-  simpl (_ \add _) in |- *.
+  unfold ( _ < _ ) in |- *.
+  unfold (_ \add _) in |- *.
   match &m with | Negative m' | Zero | Positive m' end;
-    match &n with | Negative n' | Zero | Positive n' end; divide et impera; simpl in |- *.
+    match &n with | Negative n' | Zero | Positive n' end; divide et impera; simpl.
   - intro c.
     let proof lt := modus aequans (Ordered.reflection &n' &m'), &c.
-    simpl ( _ < _ )%n in &lt.
+    unfold ( _ < _ )%n in &lt.
     match &lt : Exists with | introduction k e end.
     exists &k.
     leibniz (Nat.Law.addition.commutativity &n' &k) in &e.
@@ -1492,7 +1493,7 @@ Proof.
     modus aequans (difference.nat.negative.specification &k &m' &n'), &e |- e'.
     lemma smaller : (&n' < &m')%n.
     {
-      simpl ( _ < _ )%n in |- *.
+      unfold ( _ < _ )%n in |- *.
       exists &k.
       leibniz (Nat.Law.addition.commutativity &n' &k) in |- *.
       ipso &e'.
@@ -1531,7 +1532,7 @@ Proof.
     ex &e quodlibet.
   - intro c.
     let proof lt := modus aequans (Ordered.reflection &m' &n'), &c.
-    simpl ( _ < _ )%n in &lt.
+    unfold ( _ < _ )%n in &lt.
     match &lt : Exists with | introduction k e end.
     exists &k.
     leibniz <- &e in |- *.
@@ -1541,7 +1542,7 @@ Proof.
     let proof e' := magnitude.positive.injectivity &e.
     lemma smaller : (&m' < &n')%n.
     {
-      simpl ( _ < _ )%n in |- *.
+      unfold ( _ < _ )%n in |- *.
       exists &k.
       ipso &e'.
     }
@@ -1596,7 +1597,7 @@ Module sign. (* Integer.Law.order.sign *)
 Theorem negativity : \forall (p : Nat), - p < 0.
 Proof.
   intro p.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists &p.
   ipso (addition.left.inverse (+ &p)).
 Qed.
@@ -1605,7 +1606,7 @@ Qed.
 Theorem positivity : \forall (p : Nat), 0 < + p.
 Proof.
   intro p.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists &p.
   quod idem est.
 Qed.
@@ -1746,7 +1747,7 @@ Module incrementation. (* Integer.Law.order.incrementation *)
 Theorem extensivity : \forall (x : Integer), x < x \add (+ Nat.One).
 Proof.
   intro x.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists Nat.One.
   quod idem est.
 Qed.
@@ -1760,7 +1761,7 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    simpl ( _ < _ ) in &h.
+    unfold ( _ < _ ) in &h.
     match &h with | k e end.
     match &k with | One | Successor j end.
     + disj &e, _.
@@ -1771,7 +1772,7 @@ Proof.
       }
       lemma later : &x \add (+ Nat.One) < &y.
       {
-        simpl ( _ < _ ) in |- *.
+        unfold ( _ < _ ) in |- *.
         exists &j.
         ipso facto.
       }
@@ -1787,7 +1788,7 @@ Qed.
 Theorem adjacency : \forall (x : Integer) (y : Integer), \neg (x < y \Conjunction y < x \add (+ Nat.One)).
 Proof.
   intros x y.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
   match &h with | above below end.
   match (modus aequans (order.incrementation.specification &x &y), &above) with | e | later end.
@@ -1804,7 +1805,7 @@ Module decrementation. (* Integer.Law.order.decrementation *)
 Theorem extensivity : \forall (x : Integer), x \sub (+ Nat.One) < x.
 Proof.
   intro x.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists Nat.One.
   euclid (&x \sub (+ Nat.One)) \add (+ Nat.One)
     = (&x \add (\negate (+ Nat.One))) \add (+ Nat.One)   per subtraction.specification &x (+ Nat.One)
@@ -1858,16 +1859,16 @@ Proof.
   }
   divide et impera.
   - intro h.
-    simpl Nat0.LessThan in &h.
+    unfold Nat0.LessThan in &h.
     match &h with | k e end.
-    simpl LessThan in |- *.
+    unfold LessThan in |- *.
     exists &k.
     leibniz <- (&additivity &m &k), &e in |- *.
     quod idem est.
   - intro h.
-    simpl LessThan in &h.
+    unfold LessThan in &h.
     match &h with | k e end.
-    simpl Nat0.LessThan in |- *.
+    unfold Nat0.LessThan in |- *.
     exists &k.
     leibniz <- (&additivity &m &k) in &e.
     ipso (embedding.injectivity &e).
@@ -1894,7 +1895,7 @@ Theorem reflection
 Proof.
   intros m n.
   match &m with | Negative m' | Zero | Positive m' end;
-    match &n with | Negative n' | Zero | Positive n' end; divide et impera; simpl in |- *.
+    match &n with | Negative n' | Zero | Positive n' end; divide et impera; simpl.
   - intro c.
     leibniz (modus aequans (Setoid.Decidable.reflection &m' &n'), &c) in |- *.
     quod idem est.
@@ -2022,9 +2023,9 @@ Lemma addition
       (+ k) \mul (m \add n) = ((+ k) \mul m) \add ((+ k) \mul n).
 Proof.
   intros k m n.
-  simpl (_ \add _) in |- *.
-  simpl in |- *.
-  simpl add in |- *.
+  unfold (_ \add _) in |- *.
+  simpl.
+  unfold add in |- *.
   leibniz (difference.nat0.scaling k
             (ramp m \add ramp n)
             (ramp (\negate m) \add ramp (\negate n))) in |- *.
@@ -2106,12 +2107,12 @@ Theorem monotonicity
   : \forall (k : Integer) (m : Integer) (n : Integer), 0 < k -> m < n -> k \mul m < k \mul n.
 Proof.
   intros k m n hk h.
-  simpl ( _ < _ ) in &hk.
+  unfold ( _ < _ ) in &hk.
   match &hk with | p positive end.
   leibniz <- &positive in |- *.
-  simpl ( _ < _ ) in &h.
+  unfold ( _ < _ ) in &h.
   match &h with | d e end.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists (&p \mul &d).
   lemma facto : ((+ &p) \mul &m) \add ((+ &p) \mul (+ &d)) = (+ &p) \mul &n.
   {
@@ -2288,7 +2289,7 @@ Proof.
     + match (Nat.Law.multiplication.cancellativity p a b) with | cancel _ end.
       leibniz (cancel (magnitude.negative.injectivity e)) in |- *.
       quod idem est.
-  - simpl (\neg _) in nonzero.
+  - unfold (\neg _) in nonzero.
     modus ponens nonzero, (refl 0) |- f.
     ex f quodlibet.
   - match m with | a | | a end; match n with | b | | b end.
@@ -2554,7 +2555,7 @@ Proof.
       let proof n := order.negation.reversal &x &y &l.
       ipso (modus aequans (Ordered.Law.order.strict.refutation (\negate &x) (\negate &y)), &n).
   }
-  simpl (\min), (\max) in |- *.
+  unfold (\min), (\max) in |- *.
   leibniz &flipped in |- *.
   match (&y \precedes &x) with | true | false end; quod idem est.
 Qed.
@@ -2601,13 +2602,13 @@ Theorem magnitude
 Proof.
   intros x d.
   match x with | p | | p end.
-  - simpl (_ \div _) at 1 in |- *.
-    simpl in |- *.
+  - unfold (_ \div _) at 1 in |- *.
+    simpl.
     match ((p : Nat0) \div d) with | | k end;
       quod idem est.
   - quod idem est.
-  - simpl (_ \div _) at 1 in |- *.
-    simpl in |- *.
+  - unfold (_ \div _) at 1 in |- *.
+    simpl.
     match ((p : Nat0) \div d) with | | k end;
       quod idem est.
 Qed.
@@ -2620,16 +2621,16 @@ Theorem exactness
 Proof.
   intros x d h.
   match x with | x' | | x' end.
-  - simpl (_ \div _) in |- *.
-    simpl in |- *.
+  - unfold (_ \div _) in |- *.
+    simpl.
     let proof e := Nat0.Law.division.exactness
                   x' d h.
     match ((x' : Nat0) \div d) with | | m end.
     + ex e quodlibet.
     + ipso (congru Negative, (Nat0.Law.positive.injectivity e)).
   - quod idem est.
-  - simpl (_ \div _) in |- *.
-    simpl in |- *.
+  - unfold (_ \div _) in |- *.
+    simpl.
     let proof e := Nat0.Law.division.exactness
                   x' d h.
     match ((x' : Nat0) \div d) with | | m end.
@@ -2661,8 +2662,8 @@ Proof.
   match x with | p | | p end.
   - lemma facto : (- (&k \mul &p)) \div (&k \mul &d) = (- &p) \div &d.
     {
-      simpl (_ \div _) in |- *.
-      simpl in |- *.
+      unfold (_ \div _) in |- *.
+      simpl.
       let proof h := Nat0.Law.division.invariance
                     p d k.
       let proof h
@@ -2676,8 +2677,8 @@ Proof.
   - quod idem est.
   - lemma facto : (+ (&k \mul &p)) \div (&k \mul &d) = (+ &p) \div &d.
     {
-      simpl (_ \div _) in |- *.
-      simpl in |- *.
+      unfold (_ \div _) in |- *.
+      simpl.
       let proof h := Nat0.Law.division.invariance
                     p d k.
       let proof h
@@ -2747,13 +2748,13 @@ Theorem magnitude
 Proof.
   intros x d.
   match &x with | p | | p end.
-  - simpl (_ \modulo _) at 1 in |- *.
-    simpl in |- *.
+  - unfold (_ \modulo _) at 1 in |- *.
+    simpl.
     match ((p : Nat0) \modulo d) with | | k end;
       quod idem est.
   - quod idem est.
-  - simpl (_ \modulo _) at 1 in |- *.
-    simpl in |- *.
+  - unfold (_ \modulo _) at 1 in |- *.
+    simpl.
     match ((p : Nat0) \modulo d) with | | k end;
       quod idem est.
 Qed.
@@ -2770,7 +2771,7 @@ Theorem reconstruction
       (divide.floored x d \mul (+ d)) \add convert.from.nat0 (modulo.floored x d) = x.
 Proof.
   intros x d.
-  simpl divide.floored, modulo.floored in |- *.
+  unfold divide.floored, modulo.floored in |- *.
   let below := ramp (\negate &x) in |- *.
   let above := ramp &x in |- *.
   let less := Nat0.sub.saturating (Nat0.Positive &d) (Nat0.Positive Nat.One) in |- *.
@@ -2780,7 +2781,7 @@ Proof.
   }
   lemma positive : (Nat0.Zero < Nat0.Positive d)%n0.
   {
-    simpl Nat0.LessThan in |- *.
+    unfold Nat0.LessThan in |- *.
     exists &d.
     quod idem est.
   }
@@ -2849,7 +2850,7 @@ Theorem boundedness
   : \forall (x : Integer) (d : Nat), (modulo.floored x d < Nat0.Positive d)%n0.
 Proof.
   intros x d.
-  simpl modulo.floored in |- *.
+  unfold modulo.floored in |- *.
   ipso (Nat0.Law.division.remainder.boundedness _ _).
 Qed.
 
@@ -2950,7 +2951,7 @@ Module divisibility. (* Integer.Law.divisibility *)
 Theorem reflexivity : \forall (n : Integer), Divides n n.
 Proof.
   intros n.
-  simpl Divides in |- *.
+  unfold Divides in |- *.
   exists (+ Nat.One).
   ipso (multiplication.right.identity n).
 Qed.
@@ -2961,10 +2962,10 @@ Theorem transitivity
       Divides l m -> Divides m n -> Divides l n.
 Proof.
   intros l m n h1 h2.
-  simpl Divides in h1, h2.
+  unfold Divides in h1, h2.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
-  simpl Divides in |- *.
+  unfold Divides in |- *.
   exists (k1 \mul k2).
   leibniz <- (multiplication.associativity l k1 k2)
           in |- *.
@@ -2981,10 +2982,10 @@ Theorem closure
       Divides d m -> Divides d n -> Divides d (m \add n).
 Proof.
   intros d m n h1 h2.
-  simpl Divides in h1, h2.
+  unfold Divides in h1, h2.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
-  simpl Divides in |- *.
+  unfold Divides in |- *.
   exists (k1 \add k2).
   leibniz (multiplication.left.distributivity.over.addition d k1 k2) in |- *.
   leibniz e1 in |- *.
@@ -3001,9 +3002,9 @@ Theorem closure
   : \forall (d : Integer) (m : Integer) (n : Integer), Divides d m -> Divides d (m \mul n).
 Proof.
   intros d m n h.
-  simpl Divides in h.
+  unfold Divides in h.
   match h with | k e end.
-  simpl Divides in |- *.
+  unfold Divides in |- *.
   exists (k \mul n).
   leibniz <- (multiplication.associativity d k n) in |- *.
   leibniz e in |- *.
@@ -3019,9 +3020,9 @@ Proof.
   intros d n.
   divide et impera.
   - intro h.
-    simpl Divides in h.
+    unfold Divides in h.
     match h with | k hk end.
-    simpl Nat0.Divides in |- *.
+    unfold Nat0.Divides in |- *.
     exists (abs k).
     leibniz <- hk in |- *.
     ipso (multiplication.magnitude d k).
@@ -3033,25 +3034,25 @@ Proof.
       let proof flip
         : (- p) \mul (n \div p) = \negate ((+ p) \mul (n \div p))
         := multiplication.left.negation (+ p) (n \div p).
-      simpl Divides in |- *.
+      unfold Divides in |- *.
       exists (\negate (n \div p)).
       leibniz (multiplication.right.negation (- p) (n \div p)) in |- *.
       leibniz flip in |- *.
       leibniz (negation.involution ((+ p) \mul (n \div p))) in |- *.
       leibniz (multiplication.commutativity (+ p) (n \div p)) in |- *.
       ipso x.
-    + simpl Nat0.Divides in h.
+    + unfold Nat0.Divides in h.
       match h with | k hk end.
       match n with | q | | q end.
       * ex hk quodlibet.
-      * simpl Divides in |- *.
+      * unfold Divides in |- *.
         exists 0.
         quod idem est.
       * ex hk quodlibet.
     + let proof x
         : (n \div p) \mul (+ p) = n
         := division.exactness n p h.
-      simpl Divides in |- *.
+      unfold Divides in |- *.
       exists (n \div p).
       leibniz (multiplication.commutativity (+ p) (n \div p)) in |- *.
       ipso x.
@@ -3062,7 +3063,7 @@ Theorem reflection
   : \forall (d : Integer) (n : Integer), divides d n = true \Biconditional Divides d n.
 Proof.
   intros d n.
-  simpl divides in |- *.
+  unfold divides in |- *.
   let proof facto := Biconditional.Law.transitivity
     (Nat0.Law.divisibility.reflection (abs d) (abs n))
     (Biconditional.Law.symmetry (divisibility.magnitude d n)).
@@ -3081,7 +3082,7 @@ Proof.
   - match p with | | p' by IH end per Nat.induction.
     + lemma side : Odd (- Nat.One).
       {
-        simpl Odd in |- *.
+        unfold Odd in |- *.
         exists (- Nat.One).
         quod idem est.
       }
@@ -3089,9 +3090,9 @@ Proof.
     + match IH with | ev | od end.
       * lemma side : Odd (- (Nat.Successor &p')).
         {
-          simpl Even, Divides in ev.
+          unfold Even, Divides in ev.
           match ev with | k e end.
-          simpl Odd in |- *.
+          unfold Odd in |- *.
           exists (k \add (- Nat.One)).
           leibniz (multiplication.left.distributivity.over.addition (+ two) k (- Nat.One))
             in |- *.
@@ -3113,9 +3114,9 @@ Proof.
         disj _, &side.
       * lemma side : Even (- (Nat.Successor &p')).
         {
-          simpl Odd in od.
+          unfold Odd in od.
           match od with | k e end.
-          simpl Even, Divides in |- *.
+          unfold Even, Divides in |- *.
           exists k.
           congru (fun (x : Integer) . x \add (- Nat.One)), e |- e'.
           let proof e'
@@ -3139,7 +3140,7 @@ Proof.
   - match p with | | p' by IH end per Nat.induction.
     + lemma side : Odd (+ Nat.One).
       {
-        simpl Odd in |- *.
+        unfold Odd in |- *.
         exists 0.
         quod idem est.
       }
@@ -3147,9 +3148,9 @@ Proof.
     + match IH with | ev | od end.
       * lemma side : Odd (+ (Nat.Successor &p')).
         {
-          simpl Even, Divides in ev.
+          unfold Even, Divides in ev.
           match ev with | k e end.
-          simpl Odd in |- *.
+          unfold Odd in |- *.
           exists k.
           leibniz e in |- *.
           ipso (congru Positive, (Nat.Law.addition.commutativity p' Nat.One)).
@@ -3157,9 +3158,9 @@ Proof.
         disj _, &side.
       * lemma side : Even (+ (Nat.Successor &p')).
         {
-          simpl Odd in od.
+          unfold Odd in od.
           match od with | k e end.
-          simpl Even, Divides in |- *.
+          unfold Even, Divides in |- *.
           exists (k \add (+ Nat.One)).
           leibniz (multiplication.left.distributivity.over.addition
                     (+ two) k (+ Nat.One)) in |- *.
@@ -3188,9 +3189,9 @@ Theorem closure
   : \forall {m : Integer} {n : Integer}, Even m -> Even n -> Even (m \add n).
 Proof.
   intros m n h1 h2.
-  simpl Even in h1.
-  simpl Even in h2.
-  simpl Even in |- *.
+  unfold Even in h1.
+  unfold Even in h2.
+  unfold Even in |- *.
   ipso (divisibility.addition.closure h1 h2).
 Qed.
 
@@ -3200,7 +3201,7 @@ End addition. (* Integer.Law.parity.even.addition *)
 Theorem magnitude : \forall (n : Integer), Even n \Biconditional Nat0.Even (abs n).
 Proof.
   intros n.
-  simpl Even, Nat0.Even in |- *.
+  unfold Even, Nat0.Even in |- *.
   ipso (divisibility.magnitude (+ two) n).
 Qed.
 
@@ -3208,7 +3209,7 @@ Qed.
 Theorem reflection : \forall (n : Integer), test.even n = true \Biconditional Even n.
 Proof.
   intros n.
-  simpl test.even in |- *.
+  unfold test.even in |- *.
   let proof facto := Biconditional.Law.transitivity
     (Nat0.Law.parity.even.reflection (abs n))
     (Biconditional.Law.symmetry (parity.even.magnitude n)).
@@ -3221,12 +3222,12 @@ End even. (* Integer.Law.parity.even *)
 Theorem exclusion : \forall (n : Integer), \neg (Even n \Conjunction Odd n).
 Proof.
   intros n.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
   match h with | he ho end.
-  simpl Even, Divides in he.
+  unfold Even, Divides in he.
   match he with | k ek end.
-  simpl Odd in ho.
+  unfold Odd in ho.
   match ho with | j ej end.
   lemma unit : (+ two) \mul (k \add (\negate j)) = (+ Nat.One).
   {
@@ -3254,13 +3255,13 @@ Proof.
   }
   lemma ev : Nat0.Even (Nat0.Positive Nat.One).
   {
-    simpl Nat0.Even, Nat0.Divides in |- *.
+    unfold Nat0.Even, Nat0.Divides in |- *.
     exists (abs (add k (\negate j))).
     ipso m'.
   }
   lemma od : Nat0.Odd (Nat0.Positive Nat.One).
   {
-    simpl Nat0.Odd in |- *.
+    unfold Nat0.Odd in |- *.
     exists Nat0.Zero.
     quod idem est.
   }
@@ -3276,10 +3277,10 @@ Theorem evenness
   : \forall {m : Integer} {n : Integer}, Odd m -> Odd n -> Even (m \add n).
 Proof.
   intros m n h1 h2.
-  simpl Odd in h1, h2.
+  unfold Odd in h1, h2.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
-  simpl Even, Divides in |- *.
+  unfold Even, Divides in |- *.
   exists ((k1 \add k2) \add (+ Nat.One)).
   symm in e1, e2.
   leibniz e1 in |- *.
@@ -3328,7 +3329,7 @@ Qed.
 Theorem reflection : \forall (n : Integer), test.odd n = true \Biconditional Odd n.
 Proof.
   intros n.
-  simpl test.odd in |- *.
+  unfold test.odd in |- *.
   let proof facto := Biconditional.Law.transitivity
     (Nat0.Law.parity.odd.reflection (abs n))
     (Biconditional.Law.symmetry (parity.odd.magnitude n)).
@@ -3346,7 +3347,7 @@ Theorem reflection
   : \forall (a : Integer) (b : Integer), coprime a b = true \Biconditional Coprime a b.
 Proof.
   intros a b.
-  simpl coprime, Coprime in |- *.
+  unfold coprime, Coprime in |- *.
   ipso (Nat0.Law.coprimality.reflection (abs a) (abs b)).
 Qed.
 
@@ -3376,11 +3377,11 @@ Proof.
   - intro e.
     match x with | Negative p | Zero | Positive p end.
     + ex e quodlibet.
-    + simpl convert.into.nat0 in e.
+    + unfold convert.into.nat0 in e.
       let proof f := Option.Law.some.injectivity e.
       leibniz <- f in |- *.
       quod idem est.
-    + simpl convert.into.nat0 in e.
+    + unfold convert.into.nat0 in e.
       let proof f := Option.Law.some.injectivity e.
       leibniz <- f in |- *.
       quod idem est.
@@ -3397,7 +3398,7 @@ Proof.
   divide et impera.
   - intro e.
     match x with | Negative p | Zero | Positive p end.
-    + simpl ( _ < _ ) in |- *.
+    + unfold ( _ < _ ) in |- *.
       exists p.
       ipso (addition.left.inverse (+ p)).
     + ex e quodlibet.
@@ -3408,7 +3409,7 @@ Proof.
     + ex (order.strict.irreflexivity 0 h) quodlibet.
     + lemma above : 0 < + p.
       {
-        simpl ( _ < _ ) in |- *.
+        unfold ( _ < _ ) in |- *.
         exists p.
         ipso (addition.left.identity (+ p)).
       }
@@ -3437,7 +3438,7 @@ Proof.
     match x with | Negative q | Zero | Positive q end.
     + ex e quodlibet.
     + ex e quodlibet.
-    + simpl convert.into.nat in e.
+    + unfold convert.into.nat in e.
       let proof f := Option.Law.some.injectivity e.
       leibniz f in |- *.
       quod idem est.
@@ -3453,11 +3454,11 @@ Proof.
   intro x.
   divide et impera.
   - intro e.
-    simpl ( _ <= _ ) in |- *.
+    unfold ( _ <= _ ) in |- *.
     match x with | Negative p | Zero | Positive p end.
     + lemma below : - p < 0.
       {
-        simpl ( _ < _ ) in |- *.
+        unfold ( _ < _ ) in |- *.
         exists p.
         ipso (addition.left.inverse (+ p)).
       }
@@ -3465,7 +3466,7 @@ Proof.
     + ipso ((refl 0) \disj _).
     + ex e quodlibet.
   - intro h.
-    simpl ( _ <= _ ) in h.
+    unfold ( _ <= _ ) in h.
     match h with | e | lt end.
     + leibniz e in |- *.
       quod idem est.
@@ -3474,7 +3475,7 @@ Proof.
       * quod idem est.
       * lemma above : 0 < + p.
         {
-          simpl ( _ < _ ) in |- *.
+          unfold ( _ < _ ) in |- *.
           exists p.
           ipso (addition.left.identity (+ p)).
         }

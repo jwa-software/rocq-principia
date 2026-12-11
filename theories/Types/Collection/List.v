@@ -12,6 +12,7 @@ From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Base.Unit.
@@ -296,12 +297,12 @@ Proof.
     intros l' l h.
     match &h with | a e end.
     match &l with | | b m end; try? [quod est absurdum].
-    simpl pop in &e.
+    unfold pop in &e.
     let proof same := Option.Law.some.injectivity &e.
     congru \pi_2, &same |- later.
-    simpl in &later.
+    simpl &later.
     leibniz <- &later in |- *.
-    simpl length in |- *.
+    unfold length in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity _).
   }
@@ -1111,7 +1112,7 @@ Theorem associativity
 Proof.
   intros A l1 l2 l3.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1134,7 +1135,7 @@ Lemma identity : \forall {A : \Universe} (l : List A), l ++ [] = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1158,7 +1159,7 @@ Theorem catamorphism
 Proof.
   intros A l1 l2.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1192,11 +1193,11 @@ Proof.
   intros A a l b r h.
   match &h with | introduction q e end.
   match &q with | | x q' end.
-  - simpl in &e.
+  - simpl &e.
     match (cons.injectivity &e) with | _ e' end.
     exists [].
     ipso &e'.
-  - simpl in &e.
+  - simpl &e.
     match (cons.injectivity &e) with | _ e' end.
     exists (&q' ++ &b :: []).
     leibniz &e', (concatenation.associativity &q' (&b :: []) &r) in |- *.
@@ -1220,7 +1221,7 @@ Theorem concatenation
 Proof.
   intros A l1 l2.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
@@ -1245,7 +1246,7 @@ Theorem catamorphism
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1270,7 +1271,7 @@ Proof.
   let y := Nat0.Fast.convert.into.nat0 (length &q) in |- *.
   let proof below := Nat0.Law.incrementation.order.extensivity &x.
   let proof within := Nat0.Law.addition.right.order.extensivity &y (\increment &x).
-  simpl ( _ <= _ )%n0 in &within.
+  unfold ( _ <= _ )%n0 in &within.
   match &within with | same | smaller end.
   - leibniz <- &same in |- *.
     ipso &below.
@@ -1289,7 +1290,7 @@ Theorem identity
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1302,7 +1303,7 @@ Theorem composition
 Proof.
   intros A B C f g l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1316,7 +1317,7 @@ Theorem involution
 Proof.
   intros A f h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (&h &a), IH in |- *.
   quod idem est.
 Qed.
@@ -1332,7 +1333,7 @@ Theorem concatenation
 Proof.
   intros A B f l1 l2.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1351,7 +1352,7 @@ Theorem catamorphism
 Proof.
   intros A B f l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1368,9 +1369,9 @@ Theorem membership
 Proof.
   intros A B f a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | e | h' end.
     + lemma side : &f &a = &f &b.
@@ -1389,7 +1390,7 @@ Theorem length
 Proof.
   intros A B f l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1410,9 +1411,9 @@ Proof.
   intros A B f b l.
   divide et impera.
   - match l with | | a l' by IH end per List.induction.
-    + simpl in |- *.
+    + simpl.
       quod est absurdum.
-    + simpl in |- *.
+    + simpl.
       intro h.
       match h with | e | h' end.
       * exists &a.
@@ -1442,7 +1443,7 @@ Theorem identity
   : \forall {A : \Universe} {B : \Universe} (a : A) (f : A -> List B), bind (a :: []) f = f a.
 Proof.
   intros A B a f.
-  simpl bind in |- *.
+  unfold bind in |- *.
   leibniz (concatenation.right.identity (&f &a)) in |- *.
   quod idem est.
 Qed.
@@ -1457,7 +1458,7 @@ Theorem identity
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1475,7 +1476,7 @@ Theorem concatenation
 Proof.
   intros A B l1 l2 f.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   leibniz (concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)) in |- *.
   quod idem est.
@@ -1493,7 +1494,7 @@ Theorem associativity
 Proof.
   intros A B C l f g.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (binding.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
   leibniz IH in |- *.
   quod idem est.
@@ -1507,29 +1508,29 @@ Theorem membership
 Proof.
   intros A B l f b.
   match &l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + quod est absurdum.
     + intro w.
       match &w with | a c end.
       match &c with | m _ end.
       ex &m quodlibet.
-  - simpl bind in |- *.
+  - unfold bind in |- *.
     lemma joined
       : \forall (l1 : List &B) (l2 : List &B),
           &b \in l1 ++ l2 \Biconditional &b \in l1 \Disjunction &b \in l2.
     {
       intros l1 l2.
-      simpl (_ \in _), List_container in |- *.
+      unfold (_ \in _), List_container in |- *.
       match &l1 with | | c l1' by IHc end per List.induction.
-      - simpl in |- *.
+      - simpl.
         divide et impera.
         + intro h.
           disj _, &h.
         + intro h.
           match &h with | z | h' end; try? [quod est absurdum].
           ipso &h'.
-      - simpl in |- *.
+      - simpl.
         divide et impera.
         + intro h.
           match &h with | e | h' end.
@@ -1560,7 +1561,7 @@ Proof.
     + intro w.
       match &w with | a' c end.
       match &c with | m n end.
-      simpl (_ \in _), List_container, Contains in &m.
+      unfold (_ \in _), List_container, Contains in &m.
       match &m with | e | m' end.
       * leibniz &e in &n.
         ipso (modus aequans &split, (&n \disj _)).
@@ -1587,7 +1588,7 @@ Theorem concatenation
 Proof.
   intros A B f z l1 l2.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1615,7 +1616,7 @@ Proof.
   - intro z.
     quod idem est.
   - intro z.
-    simpl in |- *.
+    simpl.
     ipso (&IH (&f &z &a)).
 Qed.
 
@@ -1637,13 +1638,13 @@ Proof.
   - intro z.
     quod idem est.
   - intro z.
-    simpl in |- *.
-    simpl append in |- *.
+    simpl.
+    unfold append in |- *.
     leibniz
       (folding.right.composition.over.concatenation
         (fun (b : &A) (c : &B) . &f c b) &z (reverse &l') (&a :: []))
       in |- *.
-    simpl in |- *.
+    simpl.
     ipso (&IH (&f &z &a)).
 Qed.
 
@@ -1659,8 +1660,8 @@ Theorem vacuity
   : \forall {A : \Universe} (a : A), a \notin [].
 Proof.
   intros A a.
-  simpl (\neg _) in |- *.
-  simpl in |- *.
+  unfold (\neg _) in |- *.
+  simpl.
   ut supra.
 Qed.
 
@@ -1677,10 +1678,10 @@ Lemma concatenation
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     ipso (_ \disj h).
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | e | h' end.
     + ipso ((e \disj _) \disj _).
@@ -1708,11 +1709,11 @@ Lemma concatenation
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | f | h2 end; try? [quod est absurdum].
     ipso h2.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | h1 | h2 end.
     + match h1 with | e | h1' end.
@@ -1753,9 +1754,9 @@ Theorem catamorphism
       = fold.right (fun (b : A) (rest : \Prop) . a = b \Disjunction rest) \Falsum l.
 Proof.
   intros A a l.
-  simpl (_ \in _), List_container in |- *.
+  unfold (_ \in _), List_container in |- *.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1773,14 +1774,14 @@ Proof.
       := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
-  simpl (_ \in _), List_container in |- *.
+  unfold (_ \in _), List_container in |- *.
   match &l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
       ex &h quodlibet.
-  - simpl test.member, List.Contains in |- *.
+  - unfold test.member, List.Contains in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head &b) &IH).
@@ -1802,11 +1803,11 @@ Theorem concatenation
 Proof.
   intros A l1 l2.
   match l1 with | | a l1' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     leibniz (concatenation.right.identity (reverse &l2)) in |- *.
     quod idem est.
-  - simpl in |- *.
-    simpl append in |- *.
+  - simpl.
+    unfold append in |- *.
     leibniz IH in |- *.
     leibniz (concatenation.associativity (reverse &l2) (reverse &l1') (&a :: [])) in |- *.
     quod idem est.
@@ -1822,10 +1823,10 @@ Theorem involution
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
-  simpl append in |- *.
+  simpl.
+  unfold append in |- *.
   leibniz (reversal.antidistributivity.over.concatenation (reverse &l') (&a :: [])) in |- *.
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -1841,13 +1842,13 @@ Lemma membership
 Proof.
   intros A a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (_ \disj (&IH &h1)).
-    + simpl in h2.
+    + simpl h2.
       match h2 with | e | f end; try? [quod est absurdum].
       ipso (e \disj _).
 Qed.
@@ -1867,16 +1868,16 @@ Lemma membership
 Proof.
   intros A a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     intro h.
     lemma facto : &a \in reverse &l' \Disjunction &a \in (&b :: []).
     {
       match h with | e | h' end.
       + lemma singleton : &a \in (&b :: []).
         {
-          simpl in |- *.
+          simpl.
           ipso (e \disj _).
         }
         disj _, &singleton.
@@ -1911,9 +1912,9 @@ Theorem specification
   : \forall {A : \Universe} (l : List A), reverse.fast l = reverse l.
 Proof.
   intros A l.
-  simpl reverse.fast in |- *.
+  unfold reverse.fast in |- *.
   leibniz (folding.left.reversal (fun (r : List &A) (a : &A) . a :: r) [] &l) in |- *.
-  simpl in |- *.
+  simpl.
   (* The folded function is [Cons] behind a [fun], and the stated type equates the two. *)
   let proof c
     : fold.right (fun (a : &A) (r : List &A) . a :: r) [] (reverse &l)
@@ -1945,7 +1946,7 @@ Proof.
   intros A l a.
   leibniz (appending.specification l a) in |- *.
   leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
-  simpl in |- *.
+  simpl.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let x := Nat0.Fast.convert.into.nat0 (length &l) in |- *.
   leibniz (Nat0.Law.incrementation.specification &x) in |- *.
@@ -1964,7 +1965,7 @@ Proof.
   - intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (_ \disj h1).
-    + simpl in h2.
+    + simpl h2.
       match h2 with | e | f end; try? [quod est absurdum].
       ipso (e \disj _).
   - intro h.
@@ -1973,7 +1974,7 @@ Proof.
       match h with | e | h' end.
       + lemma singleton : &b \in (&a :: []).
         {
-          simpl in |- *.
+          simpl.
           ipso (e \disj _).
         }
         disj _, &singleton.
@@ -2007,9 +2008,9 @@ Theorem concatenation
 Proof.
   intros A p l1 l2.
   match l1 with | | b l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (p b) with | | end.
-  - simpl in |- *.
+  - simpl.
     leibniz IH in |- *.
     quod idem est.
   - ipso IH.
@@ -2033,7 +2034,7 @@ Theorem catamorphism
 Proof.
   intros A p l.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -2047,11 +2048,11 @@ Lemma specification
 Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     quod est absurdum.
-  - simpl in |- *.
+  - simpl.
     match (p b) with | | end |- pb.
-    + simpl in |- *.
+    + simpl.
       intro h.
       match h with | e | h' end.
       * divide et impera.
@@ -2081,20 +2082,20 @@ Lemma specification
 Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | f _ end.
     ex f quodlibet.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | h1 pa end.
     match h1 with | e | h' end.
     + leibniz e in pa.
       leibniz pa in |- *.
-      simpl in |- *.
+      simpl.
       ipso (e \disj _).
     + match (p b) with | | end.
-      * simpl in |- *.
+      * simpl.
         ipso (_ \disj (&IH (&h' \conj &pa))).
       * ipso (&IH (&h' \conj &pa)).
 Qed.
@@ -2125,16 +2126,16 @@ Proof.
   - intro h.
     ipso &h.
   - let proof o := Bool.Law.or.truth.specification (&q &a) (test.any &q &l').
-    simpl filter in |- *.
+    unfold filter in |- *.
     match (&p &a) with | true | false end |- e.
-    + simpl test.any in |- *.
+    + unfold test.any in |- *.
       intro h.
       modus aequans (Bool.Law.or.truth.specification _ _), &h |- d.
       match &d with | x | y end.
       * ipso (modus aequans &o, (&x \disj _)).
       * ipso (modus aequans &o, (_ \disj (&IH &y))).
     + intro h.
-      simpl test.any in |- *.
+      unfold test.any in |- *.
       ipso (modus aequans &o, (_ \disj (&IH &h))).
 Qed.
 
@@ -2160,12 +2161,12 @@ Lemma concatenation
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     divide et impera.
     + ipso I.
     + ipso h.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | pb h' end.
     match (IH h') with | h1 h2 end.
@@ -2185,9 +2186,9 @@ Lemma specification
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     quod est absurdum.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | pb h' end.
     intros a ha.
@@ -2212,11 +2213,11 @@ Lemma concatenation
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | _ h2 end.
     ipso h2.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | h1 h2 end.
     match h1 with | pb h1' end.
@@ -2236,10 +2237,10 @@ Lemma specification
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     ipso I.
-  - simpl in |- *.
+  - simpl.
     intro h.
     divide et impera.
     + ipso (&h &b ((refl &b) \disj _)).
@@ -2293,13 +2294,13 @@ Theorem reflection
 Proof.
   intros A p l.
   match &l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro t.
       ipso I.
     + intro t.
       quod idem est.
-  - simpl in |- *.
+  - simpl.
     let proof c := Bool.Law.and.truth.specification (&p &a) (test.all &p &l').
     divide et impera.
     + intro t.
@@ -2317,9 +2318,9 @@ Lemma monotonicity
 Proof.
   intros A P Q l h.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     intro c.
     match c with | pb all' end.
     ipso ((h b pb) \conj (IH all')).
@@ -2332,7 +2333,7 @@ Theorem catamorphism
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -2355,10 +2356,10 @@ Lemma concatenation
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     ipso (_ \disj h).
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | pb | h' end.
     + ipso ((pb \disj _) \disj _).
@@ -2378,9 +2379,9 @@ Lemma specification
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     quod est absurdum.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | pb | h' end.
     + exists b.
@@ -2410,11 +2411,11 @@ Lemma concatenation
 Proof.
   intros A P l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | f | h2 end; try? [quod est absurdum].
     ipso h2.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | h1 | h2 end.
     + match h1 with | pb | h1' end.
@@ -2434,12 +2435,12 @@ Lemma specification
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | a ha end.
     match ha with | f _ end.
     ex f quodlibet.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | a ha end.
     match ha with | ha' pa end.
@@ -2495,7 +2496,7 @@ Theorem catamorphism
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -2507,13 +2508,13 @@ Theorem reflection
 Proof.
   intros A p l.
   match &l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro t.
       ex &t quodlibet.
     + intro f.
       ex &f quodlibet.
-  - simpl in |- *.
+  - simpl.
     let proof c := Bool.Law.or.truth.specification (&p &a) (test.any &p &l').
     divide et impera.
     + intro t.
@@ -2541,9 +2542,9 @@ Lemma specification
 Proof.
   intros A a l.
   match l with | | b rest end.
-  - simpl in |- *.
+  - simpl.
     quod est absurdum.
-  - simpl in |- *.
+  - simpl.
     intro e.
     let proof e' := Option.Law.some.injectivity e.
     exists rest.
@@ -2593,9 +2594,9 @@ Lemma specification
 Proof.
   intros A l l'.
   match l with | | b rest end.
-  - simpl in |- *.
+  - simpl.
     quod est absurdum.
-  - simpl in |- *.
+  - simpl.
     intro e.
     let proof e' := Option.Law.some.injectivity e.
     exists b.
@@ -2644,14 +2645,14 @@ Lemma specification
       last l = Some a -> \forsome (l' : List A), l = append l' a.
 Proof.
   intros A a l.
-  simpl last in |- *.
+  unfold last in |- *.
   leibniz (reversal.fast.specification &l) in |- *.
   intro h.
   match (head.forward.specification h) with | r e end.
   exists (reverse r).
   congru reverse, e |- e'.
   leibniz (reversal.involution &l) in e'.
-  simpl in e'.
+  simpl e'.
   ipso e'.
 Qed.
 
@@ -2667,7 +2668,7 @@ Proof.
   intros A a l.
   intro h.
   match h with | l' e end.
-  simpl last in |- *.
+  unfold last in |- *.
   leibniz (reversal.fast.specification &l) in |- *.
   leibniz e in |- *.
   leibniz (appending.reversal &l' &a) in |- *.
@@ -2699,19 +2700,19 @@ Lemma specification
       initial l = Some l' -> \forsome (a : A), l = append l' a.
 Proof.
   intros A l l'.
-  simpl initial in |- *.
+  unfold initial in |- *.
   leibniz (reversal.fast.specification &l) in |- *.
   match (reverse l) with | | b r end |- er.
-  - simpl in |- *.
+  - simpl.
     quod est absurdum.
-  - simpl in |- *.
+  - simpl.
     intro h.
     leibniz (reversal.fast.specification &r) in &h.
     let proof e' := Option.Law.some.injectivity h.
     exists b.
     congru reverse, er |- er'.
     leibniz (reversal.involution &l) in er'.
-    simpl in er'.
+    simpl er'.
     leibniz e' in er'.
     ipso er'.
 Qed.
@@ -2728,11 +2729,11 @@ Proof.
   intros A l l'.
   intro h.
   match h with | a e end.
-  simpl initial in |- *.
+  unfold initial in |- *.
   leibniz (reversal.fast.specification &l) in |- *.
   leibniz e in |- *.
   leibniz (appending.reversal &l' &a) in |- *.
-  simpl in |- *.
+  simpl.
   leibniz (reversal.fast.specification (reverse &l')) in |- *.
   leibniz (reversal.involution &l') in |- *.
   quod idem est.
@@ -2764,9 +2765,9 @@ Lemma specification
 Proof.
   intros A a l' l.
   match l with | | b rest end.
-  - simpl in |- *.
+  - simpl.
     quod est absurdum.
-  - simpl in |- *.
+  - simpl.
     intro e.
     let proof e' := Option.Law.some.injectivity e.
     let proof e'' := Product.Law.introduction.injectivity e'.
@@ -2846,9 +2847,9 @@ Theorem unzipping
 Proof.
   intros A B l.
   match l with | | p l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
-  simpl unzip in IH.
-  simpl in IH.
+  simpl.
+  unfold unzip in IH.
+  simpl IH.
   leibniz IH in |- *.
   leibniz <- (Product.Law.introduction.surjectivity p) in |- *.
   quod idem est.
@@ -2868,19 +2869,19 @@ Proof.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2.
     match l2 with | | b l2' end; try? [quod idem est].
-    simpl in |- *.
+    simpl.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     leibniz (Nat0.Law.minimum.left.annihilation
               (\increment Nat0.Fast.convert.into.nat0 (length l2'))) in |- *.
     quod idem est.
   - intros l2.
     match l2 with | | b l2' end.
-    + simpl in |- *.
+    + simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       leibniz (Nat0.Law.minimum.right.annihilation
                 (\increment Nat0.Fast.convert.into.nat0 (length l1'))) in |- *.
       quod idem est.
-    + simpl in |- *.
+    + simpl.
       leibniz (IH l2') in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
@@ -2912,7 +2913,7 @@ Proof.
   - intros m n.
     match m with | | b m' end; try? [quod idem est].
     match n with | | c n' end; try? [quod idem est].
-    simpl in |- *.
+    simpl.
     leibniz (&h &a &b &c), (IH &m' &n') in |- *.
     quod idem est.
 Qed.
@@ -2929,7 +2930,7 @@ Proof.
     match m with | | b m' end; quod idem est.
   - intros m.
     match m with | | b m' end; try? [quod idem est].
-    simpl in |- *.
+    simpl.
     leibniz (&h &a &b), (IH &m') in |- *.
     quod idem est.
 Qed.
@@ -2943,7 +2944,7 @@ Theorem diagonal
 Proof.
   intros A B f g h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (&h &a), IH in |- *.
   quod idem est.
 Qed.
@@ -2961,7 +2962,7 @@ Theorem identity
 Proof.
   intros A f g h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (&h &a), IH in |- *.
   quod idem est.
 Qed.
@@ -2980,7 +2981,7 @@ Proof.
   - intros m n.
     match m with | | b m' end; try? [quod idem est].
     match n with | | c n' end; try? [quod idem est].
-    simpl in |- *.
+    simpl.
     leibniz (&h &a &b &c), (IH &m' &n') in |- *.
     quod idem est.
 Qed.
@@ -2997,7 +2998,7 @@ Theorem identity
 Proof.
   intros A f g h l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (&h &a), IH in |- *.
   quod idem est.
 Qed.
@@ -3017,7 +3018,7 @@ Proof.
     match n with | | c n' end.
     + match l with | | a l' end; quod idem est.
     + match l with | | a l' end; try? [quod idem est].
-      simpl in |- *.
+      simpl.
       leibniz (&h &a &b &c), (IH &n' &l') in |- *.
       quod idem est.
 Qed.
@@ -3046,28 +3047,28 @@ Proof.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2 e.
     match l2 with | | b l2' end; try? [quod idem est].
-    simpl in e.
+    simpl e.
     let proof e' := symm e.
     mutatis mutandis (Nat0.Fast -> Nat0) in &e'.
     let y := Nat0.Fast.convert.into.nat0 (length &l2') in &e'.
     leibniz (Nat0.Law.incrementation.specification &y) in e'.
     leibniz (Nat0.Law.addition.commutativity Nat.One &y) in e'.
     let proof h := Nat0.Law.addition.right.identity.absence &y Nat.One.
-    simpl (\neg _) in h.
+    unfold (\neg _) in h.
     modus ponens h, e' |- f.
     ex f quodlibet.
   - intros l2 e.
     match l2 with | | b l2' end.
-    + simpl in e.
+    + simpl e.
       mutatis mutandis (Nat0.Fast -> Nat0) in &e.
       let x := Nat0.Fast.convert.into.nat0 (length &l1') in &e.
       leibniz (Nat0.Law.incrementation.specification &x) in e.
       leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
       let proof h := Nat0.Law.addition.right.identity.absence &x Nat.One.
-      simpl (\neg _) in h.
+      unfold (\neg _) in h.
       modus ponens h, e |- f.
       ex f quodlibet.
-    + simpl in e.
+    + simpl e.
       mutatis mutandis (Nat0.Fast -> Nat0) in &e.
       leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (length l1')))
         in e.
@@ -3076,11 +3077,11 @@ Proof.
       let proof e' := Nat0.Law.addition.left.cancellation e.
       let proof e' := Nat0.Fast.Law.conversion.injectivity &e'.
       let proof IH' := IH l2' e'.
-      simpl unzip in IH'.
+      unfold unzip in IH'.
       let proof e'' := Product.Law.introduction.injectivity IH'.
       match e'' with | e1 e2 end.
-      simpl unzip in |- *.
-      simpl in |- *.
+      unfold unzip in |- *.
+      simpl.
       leibniz e1 in |- *.
       leibniz e2 in |- *.
       quod idem est.
@@ -3100,7 +3101,7 @@ Theorem specification
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   match (p a) with | | end |- pa; quod idem est.
 Qed.
@@ -3165,7 +3166,7 @@ Proof.
     ex e quodlibet.
   - intros i h.
     match i with | | p end.
-    + simpl in |- *.
+    + simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let proof facto
         := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l')).
@@ -3178,10 +3179,10 @@ Proof.
                 (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in |- *.
         ipso (Nat0.Law.addition.order.strict.monotonicity Nat.One _ _ &lt).
       }
-      simpl in h.
+      simpl h.
       let proof lt := IH _ h.
       leibniz (positive_predecessor &p) in |- *.
-      simpl in |- *.
+      simpl.
       ipso (&lift _ _ &lt).
 Qed.
 
@@ -3197,23 +3198,23 @@ Proof.
   intros A l.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
-    simpl in h.
+    simpl h.
     mutatis mutandis (Nat0.Fast -> Nat0) in &h.
-    simpl ( _ < _ )%n0 in h.
+    unfold ( _ < _ )%n0 in h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
-    simpl (\neg _) in r.
+    unfold (\neg _) in r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
     match i with | | p end.
-    + simpl in |- *.
+    + simpl.
       exists b.
       quod idem est.
     + leibniz (positive_predecessor &p) in &h.
-      simpl in h.
+      simpl h.
       let proof lt := incrementation_order_strict_cancellation _ _ &h.
-      simpl in |- *.
+      simpl.
       ipso (IH _ lt).
 Qed.
 
@@ -3248,7 +3249,7 @@ Proof.
   let proof positive := incrementation_positivity &i.
   match &positive with | introduction q e end.
   leibniz &e in &back |- *.
-  simpl in |- *.
+  simpl.
   leibniz &back in |- *.
   quod idem est.
 Qed.
@@ -3264,20 +3265,20 @@ Proof.
   intros A l1 l2.
   match l1 with | | b l' by IH end per List.induction.
   - intros i h.
-    simpl in h.
+    simpl h.
     mutatis mutandis (Nat0.Fast -> Nat0) in &h.
-    simpl ( _ < _ )%n0 in h.
+    unfold ( _ < _ )%n0 in h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
-    simpl (\neg _) in r.
+    unfold (\neg _) in r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
     match i with | | p end; try? [quod idem est].
     leibniz (positive_predecessor &p) in &h.
-    simpl in h.
+    simpl h.
     let proof lt := incrementation_order_strict_cancellation _ _ &h.
-    simpl in |- *.
+    simpl.
     ipso (IH _ lt).
 Qed.
 
@@ -3352,7 +3353,7 @@ Proof.
   let proof positive := incrementation_positivity &n.
   match &positive with | introduction q e end.
   leibniz &e in &back |- *.
-  simpl in |- *.
+  simpl.
   leibniz &back in |- *.
   quod idem est.
 Qed.
@@ -3365,14 +3366,14 @@ Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
   - intros n.
-    simpl in |- *.
+    simpl.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     leibniz (Nat0.Law.minimum.right.annihilation (Nat0.Fast.convert.into.nat0 n)) in |- *.
     quod idem est.
   - intros n.
     match (incrementation_exhaustion &n) with | zero | positive end.
     + leibniz &zero in |- *.
-      simpl in |- *.
+      simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       leibniz (Nat0.Law.minimum.left.annihilation
                 (\increment Nat0.Fast.convert.into.nat0 (length l'))) in |- *.
@@ -3380,7 +3381,7 @@ Proof.
     + match &positive with | introduction j e end.
       leibniz &e in |- *.
       leibniz (taking.increment &a &l' &j) in |- *.
-      simpl in |- *.
+      simpl.
       leibniz (IH &j) in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
@@ -3433,7 +3434,7 @@ Proof.
     let proof positive := incrementation_positivity &k.
     match &positive with | introduction q e end.
     leibniz &e in &back |- *.
-    simpl in |- *.
+    simpl.
     leibniz &back in |- *.
     quod idem est.
   }
@@ -3444,7 +3445,7 @@ Proof.
   - intros n.
     match (incrementation_exhaustion &n) with | zero | positive end.
     + leibniz &zero in |- *.
-      simpl in |- *.
+      simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       leibniz (Nat0.Law.subtraction.saturating.right.identity
                 (\increment Nat0.Fast.convert.into.nat0 (length l'))) in |- *.
@@ -3453,7 +3454,7 @@ Proof.
       leibniz &e in |- *.
       leibniz (&past &a &l' &j) in |- *.
       leibniz (IH &j) in |- *.
-      simpl in |- *.
+      simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
@@ -3483,11 +3484,11 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - exists [].
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     match (&p &a) with | | end.
     + match &IH with | introduction q e end.
       exists (&a :: &q).
-      simpl in |- *.
+      simpl.
       leibniz <- &e in |- *.
       quod idem est.
     + exists [].
@@ -3511,7 +3512,7 @@ Proof.
     quod idem est.
   - intros n.
     match n with | | p end; try? [quod idem est].
-    simpl in |- *.
+    simpl.
     leibniz (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) in |- *.
     quod idem est.
 Qed.
@@ -3535,15 +3536,15 @@ Proof.
     match m with | | m' by IH end per Nat.induction; try? [quod idem est].
     ipso (congru (List.Cons &a), &IH).
   }
-  simpl replicate in |- *.
+  unfold replicate in |- *.
   match q with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end
     per Nat.Fast.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (&split (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &b)), &IH
       in |- *.
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (&split (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &b)), &IH
       in |- *.
     quod idem est.
@@ -3573,13 +3574,13 @@ Proof.
         -> length (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
   {
     intros r q e.
-    simpl in |- *.
+    simpl.
     leibniz (length.additivity.over.concatenation &r &r), &e in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     quod idem est.
   }
   match n with | | p end; try? [quod idem est].
-  simpl replicate in |- *.
+  unfold replicate in |- *.
   match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
   - quod idem est.
   - ipso (&even _ _ &IH).
@@ -3600,9 +3601,9 @@ Theorem concatenation
       sum (l1 ++ l2) = sum l1 \add sum l2.
 Proof.
   intros l1 l2.
-  simpl sum in |- *.
+  unfold sum in |- *.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   ipso (Nat0.Fast.Law.addition.associativity
     a (fold.right (\add) Nat0.Fast.Zero l1')
@@ -3627,7 +3628,7 @@ Theorem concatenation
       product (l1 ++ l2) = product l1 \mul product l2.
 Proof.
   intros l1 l2.
-  simpl product in |- *.
+  unfold product in |- *.
   match l1 with | | a l1' by IH end per List.induction.
   - leibniz (concatenation.left.identity l2) in |- *.
     lemma facto
@@ -3640,7 +3641,7 @@ Proof.
       quod idem est.
     }
     ipso facto.
-  - simpl in |- *.
+  - simpl.
     leibniz IH in |- *.
     leibniz (Nat0.Fast.Law.multiplication.associativity
               a (fold.right (\mul) 1 l1')
@@ -3662,9 +3663,9 @@ Theorem specification
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (p a) with | | end.
-  - simpl in |- *.
+  - simpl.
     leibniz IH in |- *.
     quod idem est.
   - ipso IH.
@@ -3681,7 +3682,7 @@ Theorem concatenation
 Proof.
   intros A p l1 l2.
   match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (&p &a) with | | end.
   - leibniz &IH in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
@@ -3709,7 +3710,7 @@ Theorem replication
 Proof.
   intros A p n a.
   match (&p &a) with | | end |- c.
-  - simpl Support.iverson in |- *.
+  - unfold Support.iverson in |- *.
     lemma even
       : \forall (r : List A) (q : Nat.Fast),
           count &p r = Nat0.Fast.Positive q
@@ -3726,23 +3727,23 @@ Proof.
           -> count &p (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
     {
       intros r q e.
-      simpl in |- *.
+      simpl.
       leibniz &c in |- *.
-      simpl in |- *.
+      simpl.
       leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       quod idem est.
     }
     match &n with | | k end; try? [quod idem est].
-    simpl replicate in |- *.
+    unfold replicate in |- *.
     match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
       per Nat.Fast.induction.
-    + simpl in |- *.
+    + simpl.
       leibniz &c in |- *.
       quod idem est.
     + ipso (&even _ _ &IH).
     + ipso (&odd _ _ &IH).
-  - simpl Support.iverson in |- *.
+  - unfold Support.iverson in |- *.
     lemma even
       : \forall (r : List A), count &p r = 0 -> count &p (r ++ r) = 0.
     {
@@ -3754,16 +3755,16 @@ Proof.
       : \forall (r : List A), count &p r = 0 -> count &p (&a :: (r ++ r)) = 0.
     {
       intros r e.
-      simpl in |- *.
+      simpl.
       leibniz &c in |- *.
       leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
       quod idem est.
     }
     match &n with | | k end; try? [quod idem est].
-    simpl replicate in |- *.
+    unfold replicate in |- *.
     match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
       per Nat.Fast.induction.
-    + simpl in |- *.
+    + simpl.
       leibniz &c in |- *.
       quod idem est.
     + ipso (&even _ &IH).
@@ -3779,13 +3780,13 @@ Theorem specification
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro e.
       ipso I.
     + intro v.
       quod idem est.
-  - simpl in |- *.
+  - simpl.
     match (p a) with | | end.
     + divide et impera.
       * intro e.
@@ -3794,7 +3795,7 @@ Proof.
         leibniz (Nat0.Law.incrementation.specification &x) in e.
         leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
         let proof r := Nat0.Law.addition.right.identity.absence &x Nat.One.
-        simpl (\neg _) in r.
+        unfold (\neg _) in r.
         modus ponens r, e |- f.
         ex f quodlibet.
       * intro c.
@@ -3831,14 +3832,14 @@ Proof.
   intros A ordering transitive l a m.
   match &l with | | b l' by IH end per List.induction.
   - intros sl sm al am.
-    simpl in |- *.
+    simpl.
     conj &am, &sm.
   - intros sl sm al am.
     let proof sl0 := simpl &sl.
     match &sl0 with | bl sl' end.
     let proof al0 := simpl &al.
     match &al0 with | ba al' end.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + lemma bm : All (fun (c : &A) . &ordering &b c = true) &m.
       {
@@ -3898,9 +3899,9 @@ Proof.
   {
     intros P k.
     match &k with | | a k' by IH end per List.induction.
-    - simpl in |- *.
+    - simpl.
       ipso (Biconditional.Law.reflexivity _).
-    - simpl in |- *.
+    - simpl.
       divide et impera.
       + intro w.
         match &w with | pa rest end.
@@ -3910,9 +3911,9 @@ Proof.
         ipso (&pa \conj (modus aequans &IH, &rest)).
   }
   match &l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ipso (Biconditional.Law.reflexivity _).
-  - simpl in |- *.
+  - simpl.
     let proof q := &under (fun (b : &B) . &ordering (&f &a) b = true) &l'.
     divide et impera.
     + intro w.
@@ -3932,11 +3933,11 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - ut supra.
   - intro s.
-    simpl in &s.
+    simpl &s.
     match &s with | al sl end.
-    simpl in |- *.
+    simpl.
     match (&p &a) with | | end.
-    + simpl in |- *.
+    + simpl.
       lemma below : \forall (b : &A), b \in filter &p &l' -> &ordering &a b = true.
       {
         intros b c.
@@ -3969,7 +3970,7 @@ Proof.
     match &l2 with | | b l2' end; try? [quod idem est].
     lemma held : &b \in (&b :: &l2').
     {
-      simpl in |- *.
+      simpl.
       ipso ((Identity.reflexivity &b) \disj _).
     }
     let proof c := modus aequans (&same &b), &held.
@@ -3977,30 +3978,30 @@ Proof.
   - intros l2 s1 s2 same.
     lemma held : &a \in (&a :: &l1').
     {
-      simpl in |- *.
+      simpl.
       ipso ((Identity.reflexivity &a) \disj _).
     }
     match &l2 with | | b l2' end.
     + let proof c := modus aequans (&same &a), &held.
       ex &c quodlibet.
-    + simpl in &s1.
+    + simpl &s1.
       match &s1 with | a1 s1' end.
-      simpl in &s2.
+      simpl &s2.
       match &s2 with | b2 s2' end.
       lemma ab : &a = &b.
       {
         let proof ain := modus aequans (&same &a), &held.
-        simpl in &ain.
+        simpl &ain.
         match &ain with | e | ain' end.
         - ipso &e.
         - let proof ba := quantification.all.forward.specification &b2 &a &ain'.
           lemma bheld : &b \in (&b :: &l2').
           {
-            simpl in |- *.
+            simpl.
             ipso ((Identity.reflexivity &b) \disj _).
           }
           let proof bin := modus aequans (&same &b), &bheld.
-          simpl in &bin.
+          simpl &bin.
           match &bin with | e | bin' end.
           + ipso &e.
           + let proof ab' := quantification.all.forward.specification &a1 &b &bin'.
@@ -4015,11 +4016,11 @@ Proof.
         - intro c.
           lemma c1 : x \in (&a :: &l1').
           {
-            simpl in |- *.
+            simpl.
             disj _, &c.
           }
           let proof c2 := modus aequans (&same x), &c1.
-          simpl in &c2.
+          simpl &c2.
           match &c2 with | e | c3 end.
           + let proof ax
               : &ordering &a x = true
@@ -4031,11 +4032,11 @@ Proof.
         - intro c.
           lemma c1 : x \in (&b :: &l2').
           {
-            simpl in |- *.
+            simpl.
             disj _, &c.
           }
           let proof c2 := modus aequans (&same x), &c1.
-          simpl in &c2.
+          simpl &c2.
           match &c2 with | e | c3 end.
           + let proof bx
               : &ordering &b x = true
@@ -4094,7 +4095,7 @@ Proof.
     + ipso (Closure.Reflexive.Law.reflexivity _).
     + lemma held : &a \in (&a :: &l').
       {
-        simpl in |- *.
+        simpl.
         ipso ((Identity.reflexivity &a) \disj _).
       }
       ex (&inside &a &held) quodlibet.
@@ -4107,22 +4108,22 @@ Proof.
       match &sm0 with | bm rm end.
       lemma held : &a \in (&a :: &l').
       {
-        simpl in |- *.
+        simpl.
         ipso ((Identity.reflexivity &a) \disj _).
       }
       let proof am := &inside &a &held.
-      simpl in &am.
+      simpl &am.
       match &am with | ab | am' end.
       * lemma within : \forall (x : &A), x \in &l' -> x \in &m'.
         {
           intros x xl.
           lemma xl' : &x \in (&a :: &l').
           {
-            simpl in |- *.
+            simpl.
             disj _, &xl.
           }
           let proof xm := &inside &x &xl'.
-          simpl in &xm.
+          simpl &xm.
           match &xm with | xb | xm' end.
           - let proof ax
               : &ordering &a &x = true
@@ -4140,9 +4141,9 @@ Proof.
         {
           intros x xl.
           let proof xm := &inside &x &xl.
-          simpl in &xm.
+          simpl &xm.
           match &xm with | xb | xm' end.
-          - simpl in &xl.
+          - simpl &xl.
             match &xl with | xa | xl' end.
             + leibniz &xa in &xb.
               leibniz &xb in &ba.
@@ -4177,16 +4178,16 @@ Lemma all
 Proof.
   intros A ordering P a l pa.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro v.
     ipso (pa \conj v).
-  - simpl in |- *.
+  - simpl.
     intro c.
     match c with | pb all' end.
     match (ordering a b) with | | end.
-    + simpl in |- *.
+    + simpl.
       ipso (pa \conj (pb \conj all')).
-    + simpl in |- *.
+    + simpl.
       ipso (pb \conj (IH all')).
 Qed.
 
@@ -4202,20 +4203,20 @@ Lemma sortedness
 Proof.
   intros A ordering total transitive a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     intro v.
     ipso (v \conj v).
-  - simpl in |- *.
+  - simpl.
     intro s.
     match s with | below sorted' end.
     match (ordering a b) with | | end |- c.
-    + simpl in |- *.
+    + simpl.
       let proof below_a := quantification.all.monotonicity
                     (fun (x : A) (h : ordering b x = true) . transitive a b x c h) below.
       let proof facto := (c \conj below_a) \conj
         (below \conj sorted').
       ipso facto.
-    + simpl in |- *.
+    + simpl.
       let proof t := total a b.
       match t with | ab | ba end.
       * leibniz c in ab.
@@ -4237,13 +4238,13 @@ Lemma membership
 Proof.
   intros A ordering a b l.
   match l with | | c l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     match (ordering a c) with | | end.
-    + simpl in |- *.
+    + simpl.
       ut supra.
-    + simpl in |- *.
+    + simpl.
       intro h.
       match h with | e | h' end.
       * ipso (_ \disj (e \disj _)).
@@ -4264,13 +4265,13 @@ Lemma membership
 Proof.
   intros A ordering a b l.
   match l with | | c l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     match (ordering a c) with | | end.
-    + simpl in |- *.
+    + simpl.
       ut supra.
-    + simpl in |- *.
+    + simpl.
       intro h.
       match h with | e | h' end.
       * ipso (_ \disj (IH (e \disj _))).
@@ -4299,9 +4300,9 @@ Lemma length
 Proof.
   intros A ordering a l.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (ordering a b) with | | end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -4313,11 +4314,11 @@ Lemma count
 Proof.
   intros A ordering p a l.
   match &l with | | b l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (&ordering &a &b) with | | end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IH in |- *.
-  simpl in |- *.
+  simpl.
   match (&p &a) with | | end; match (&p &b) with | | end; quod idem est.
 Qed.
 
@@ -4378,7 +4379,7 @@ Proof.
   intros A ordering l1.
   match &l1 with | | a l1' by IH1 end per List.induction.
   - intros l2 b.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + intro h.
       disj _, &h.
@@ -4388,7 +4389,7 @@ Proof.
   - intros l2.
     match &l2 with | | c l2' by IH2 end per List.induction.
     + intros b.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro h.
         disj &h, _.
@@ -4396,9 +4397,9 @@ Proof.
         match &h with | h' | f end; try? [quod est absurdum].
         ipso &h'.
     + intros b.
-      simpl in |- *.
+      simpl.
       match (&ordering &a &c) with | | end.
-      * simpl in |- *.
+      * simpl.
         let proof m := &IH1 (&c :: &l2') &b.
         divide et impera.
         --
@@ -4417,7 +4418,7 @@ Proof.
             ** disj &e, _.
             ** ipso (_ \disj (modus aequans &m, (&h1' \disj _))).
           ++ ipso (_ \disj (modus aequans &m, (_ \disj &h2))).
-      * simpl in |- *.
+      * simpl.
         let proof m := &IH2 &b.
         divide et impera.
         --
@@ -4449,15 +4450,15 @@ Proof.
     quod idem est.
   - intros l2.
     match &l2 with | | c l2' by IH2 end per List.induction.
-    + simpl in |- *.
+    + simpl.
       match (Nat0.Fast.Law.addition.identity (\increment length &l1')) with | _ r end.
       leibniz &r in |- *.
       quod idem est.
-    + simpl in |- *.
+    + simpl.
       match (&ordering &a &c) with | | end.
-      * simpl in |- *.
+      * simpl.
         let proof h := &IH1 (&c :: &l2').
-        simpl in &h.
+        simpl &h.
         leibniz &h in |- *.
         mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
         let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
@@ -4467,7 +4468,7 @@ Proof.
           = ((Nat.One : Nat0) \add &x \add (\increment &y))
               per Nat0.Law.addition.associativity (Nat0.Positive Nat.One) &x (\increment &y)
           = ((\increment &x) \add (\increment &y))            per Nat0.Law.incrementation.specification &x.
-      * simpl in &IH2 |- *.
+      * simpl &IH2 |- *.
         leibniz &IH2 in |- *.
         mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
         let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
@@ -4512,15 +4513,15 @@ Proof.
     match &l2 with | | c l2' by IH2 end per List.induction.
     + match (Nat0.Fast.Law.addition.identity (count &p (&a :: &l1'))) with | _ r end.
       ipso &r.
-    + simpl in |- *.
+    + simpl.
       match (&ordering &a &c) with | | end.
-      * simpl in |- *.
+      * simpl.
         let proof h := &IH1 (&c :: &l2').
-        simpl in &h.
+        simpl &h.
         leibniz &h in |- *.
         match (&p &a) with | | end; match (&p &c) with | | end;
           try [quod idem est | ipso (&left_incrementation _ _)].
-      * simpl in &IH2 |- *.
+      * simpl &IH2 |- *.
         leibniz &IH2 in |- *.
         match (&p &a) with | | end; match (&p &c) with | | end;
           try [quod idem est | ipso (&right_incrementation _ _)].
@@ -4546,9 +4547,9 @@ Proof.
       match &s1' with | a1 r1 end.
       let proof s2' := simpl &s2.
       match &s2' with | c2 r2 end.
-      simpl in |- *.
+      simpl.
       match (&ordering &a &c) with | | end |- e.
-      * simpl in |- *.
+      * simpl.
         lemma each
           : \forall (x : &A), x \in merge.by' &ordering &l1' (&c :: &l2') -> &ordering &a x = true.
         {
@@ -4556,7 +4557,7 @@ Proof.
           match (modus aequans (merging.by'.membership &ordering &l1' (&c :: &l2') &x), &h)
             with | k1 | k2 end.
           - ipso (quantification.all.forward.specification &a1 &x &k1).
-          - simpl in &k2.
+          - simpl &k2.
             match &k2 with | k | k' end.
             + leibniz &k in |- *.
               ipso &e.
@@ -4567,7 +4568,7 @@ Proof.
         let proof facto := (quantification.all.backward.specification &each) \conj
           (&IH1 (&c :: &l2') &r1 &s2).
         ipso facto.
-      * simpl in |- *.
+      * simpl.
         lemma ca : &ordering &c &a = true.
         {
           match (&total &a &c) with | ac | ca' end.
@@ -4581,7 +4582,7 @@ Proof.
           intros x h.
           match (modus aequans (merging.by'.membership &ordering (&a :: &l1') &l2' &x), &h)
             with | k1 | k2 end.
-          - simpl in &k1.
+          - simpl &k1.
             match &k1 with | k | k' end.
             + leibniz &k in |- *.
               ipso &ca.
@@ -4656,9 +4657,9 @@ Theorem sortedness
 Proof.
   intros A ordering total transitive l.
   match l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ipso I.
-  - simpl in |- *.
+  - simpl.
     let proof facto := insertion.by'.sortedness
       total transitive a (sort.insertion.by' ordering l') IH.
     ipso facto.
@@ -4675,9 +4676,9 @@ Lemma membership
 Proof.
   intros A ordering a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     intro h.
     let proof h' := insertion.by'.forward.membership h.
     match h' with | e | h'' end.
@@ -4700,9 +4701,9 @@ Lemma membership
 Proof.
   intros A ordering a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     intro h.
     lemma facto : &a = &b \Disjunction &a \in sort.insertion.by' &ordering &l'.
     {
@@ -4738,7 +4739,7 @@ Theorem length
 Proof.
   intros A ordering l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (insertion.by'.length ordering a (sort.insertion.by' ordering l')) in |- *.
   leibniz IH in |- *.
   quod idem est.
@@ -4751,9 +4752,9 @@ Theorem count
 Proof.
   intros A ordering p l.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (insertion.by'.count &ordering &p &a (sort.insertion.by' &ordering &l')) in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
@@ -4849,11 +4850,11 @@ Proof.
   intros A ordering s.
   match &s with | | m s' by IH end per List.induction.
   - intros l b.
-    simpl in |- *.
+    simpl.
     ipso (merging.by'.membership &ordering &l [] &b).
   - intros l b.
     match &m with | | d m' end.
-    + simpl in |- *.
+    + simpl.
       let proof facto := merging.by'.membership
         &ordering &l (fold.right (List.merge.by' &ordering) [] &s') &b.
       ipso facto.
@@ -4891,12 +4892,12 @@ Proof.
   intros A ordering s.
   match &s with | | m s' by IH end per List.induction.
   - intros l.
-    simpl in |- *.
+    simpl.
     leibniz (merging.by'.length &ordering &l []) in |- *.
     quod idem est.
   - intros l.
     match &m with | | d m' end.
-    + simpl in |- *.
+    + simpl.
       leibniz (merging.by'.length
                 &ordering &l (fold.right (List.merge.by' &ordering) [] &s'))
         in |- *.
@@ -4922,12 +4923,12 @@ Proof.
   intros A ordering p s.
   match &s with | | m s' by IH end per List.induction.
   - intros l.
-    simpl in |- *.
+    simpl.
     leibniz (merging.by'.count &ordering &p &l []) in |- *.
     quod idem est.
   - intros l.
     match &m with | | d m' end.
-    + simpl in |- *.
+    + simpl.
       leibniz (merging.by'.count &ordering &p &l (fold.right (List.merge.by' &ordering) [] &s')) in |- *.
       quod idem est.
     + leibniz (push_unfolding &ordering &l &d &m' &s'), (&IH (List.merge.by' &ordering &l (&d :: &m'))),
@@ -4953,15 +4954,15 @@ Proof.
   intros A ordering total transitive s.
   match &s with | | m s' by IH end per List.induction.
   - intros l sl all.
-    simpl in |- *.
+    simpl.
     ipso (&sl \conj I).
   - intros l sl all.
     let proof all' := simpl &all.
     match &all' with | sm rest end.
     match &m with | | d m' end.
-    + simpl in |- *.
+    + simpl.
       conj &sl, &rest.
-    + simpl in |- *.
+    + simpl.
       let proof facto := I \conj
         (&IH (List.merge.by' &ordering &l (&d :: &m'))
           (merging.by'.sortedness &total &transitive &l (&d :: &m') &sl &sm)
@@ -4984,18 +4985,18 @@ Theorem sortedness
       \forall (l : List A), Sorted ordering (sort.merge.by' ordering l).
 Proof.
   intros A ordering total transitive l.
-  simpl sort.merge.by' in |- *.
+  unfold sort.merge.by' in |- *.
   lemma runs
     : All (Sorted &ordering)
         (fold.right (fun (a : &A) (s : List (List &A)) . sort.merge.push.by' &ordering (a :: []) s) [] &l).
   {
     match &l with | | a l' by IH end per List.induction.
-    - simpl in |- *.
+    - simpl.
       ipso I.
-    - simpl in |- *.
+    - simpl.
       lemma single : Sorted &ordering (&a :: []).
       {
-        simpl in |- *.
+        simpl.
         ipso (I \conj I).
       }
       let proof facto := sorting.merge.push.by'.sortedness &total &transitive _ (&a :: []) &single &IH.
@@ -5008,12 +5009,12 @@ Proof.
     intros s.
     match &s with | | m s' by IH end per List.induction.
     - intro all.
-      simpl in |- *.
+      simpl.
       ipso I.
     - intro all.
       let proof all' := simpl &all.
       match &all' with | sm rest end.
-      simpl in |- *.
+      simpl.
       ipso (merging.by'.sortedness &total &transitive &m _ &sm (&IH &rest)).
   }
   ipso (&collapse _ &runs).
@@ -5029,9 +5030,9 @@ Lemma membership
       a \in sort.merge.by' ordering l -> a \in l.
 Proof.
   intros A ordering a l.
-  simpl sort.merge.by' in |- *.
+  unfold sort.merge.by' in |- *.
   match &l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
   - intro h.
     match (modus aequans
@@ -5040,11 +5041,11 @@ Proof.
                 (fun (x : &A) (s : List (List &A)) . sort.merge.push.by' &ordering (x :: []) s) [] &l')
               (&b :: []) &a),
             &h) with | k1 | k2 end.
-    + simpl in &k1.
+    + simpl &k1.
       match &k1 with | e | f end; try? [quod est absurdum].
-      simpl in |- *.
+      simpl.
       disj &e, _.
-    + simpl in |- *.
+    + simpl.
       ipso (_ \disj (&IH &k2)).
 Qed.
 
@@ -5062,12 +5063,12 @@ Lemma membership
       a \in l -> a \in sort.merge.by' ordering l.
 Proof.
   intros A ordering a l.
-  simpl sort.merge.by' in |- *.
+  unfold sort.merge.by' in |- *.
   match &l with | | b l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
   - intro h.
-    simpl in &h.
+    simpl &h.
     lemma facto
       : &a \in (&b :: [])
         \Disjunction &a \in fold.right (List.merge.by' &ordering) []
@@ -5077,7 +5078,7 @@ Proof.
       match &h with | e | h' end.
       + lemma single : &a \in (&b :: []).
         {
-          simpl in |- *.
+          simpl.
           disj &e, _.
         }
         disj &single, _.
@@ -5129,7 +5130,7 @@ Theorem length
       length (sort.merge.by' ordering l) = length l.
 Proof.
   intros A ordering l.
-  simpl sort.merge.by' in |- *.
+  unfold sort.merge.by' in |- *.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   leibniz (sort_unfolding &ordering &a &l') in |- *.
   leibniz (sorting.merge.push.by'.length &ordering
@@ -5155,7 +5156,7 @@ Theorem count
       count p (sort.merge.by' ordering l) = count p l.
 Proof.
   intros A ordering p l.
-  simpl sort.merge.by' in |- *.
+  unfold sort.merge.by' in |- *.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   leibniz (sort_unfolding &ordering &a &l') in |- *.
   leibniz (sorting.merge.push.by'.count &ordering &p
@@ -5231,13 +5232,13 @@ Theorem membership
 Proof.
   intros A E R O a b l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ipso (Biconditional.Law.reflexivity _).
-  - simpl in |- *.
+  - simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
-    + simpl in |- *.
+    + simpl.
       ipso (Biconditional.Law.reflexivity _).
-    + simpl in |- *.
+    + simpl.
       modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       divide et impera.
       * intro h.
@@ -5248,7 +5249,7 @@ Proof.
           leibniz &ac in &ba.
           disj &ba, _.
         -- ipso &inside.
-    + simpl in |- *.
+    + simpl.
       divide et impera.
       * intro h.
         match &h with | bc | inside end.
@@ -5280,7 +5281,7 @@ Proof.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
-    simpl in |- *.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
       modus aequans (Ordered.reflection &a &c), &ac |- ac'.
@@ -5318,28 +5319,28 @@ Proof.
   - intro n.
     quod idem est.
   - intro n.
-    simpl in |- *.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + quod idem est.
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       lemma held : &a \in (&c :: &l').
       {
-        simpl in |- *.
+        simpl.
         disj &ac, _.
       }
       ex (&n &held) quodlibet.
     + lemma n' : \neg (&a \in &l').
       {
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
-          simpl in |- *.
+          simpl.
           disj _, &h.
         }
         ex (&n &held) quodlibet.
       }
-      simpl in |- *.
+      simpl.
       leibniz (&IH &n') in |- *.
       quod idem est.
 Qed.
@@ -5357,8 +5358,8 @@ Proof.
   - intros s h.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
-    simpl in &h.
-    simpl in |- *.
+    simpl &h.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
       match &h with | ac' | al end.
@@ -5374,7 +5375,7 @@ Proof.
       match &h with | ac' | al end.
       * leibniz &ac' in &ca.
         ex (Ordered.irreflexivity &c &ca) quodlibet.
-      * simpl in |- *.
+      * simpl.
         leibniz (&IH &sl &al) in |- *.
         quod idem est.
 Qed.
@@ -5394,7 +5395,7 @@ Proof.
   intros A E R O a b l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intro s.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -5403,16 +5404,16 @@ Proof.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
-    simpl in |- *.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
-    + simpl in |- *.
+    + simpl.
       modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
       lemma differs : &b \in (&c :: &l') -> \neg (&b = &a).
       {
         intro h.
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro ba.
-        simpl in &h.
+        simpl &h.
         match &h with | bc | bl end.
         - leibniz &ba in &bc.
           leibniz &bc in &ac.
@@ -5435,7 +5436,7 @@ Proof.
       * intro h.
         lemma differs : \neg (&b = &a).
         {
-          simpl (\neg _) in |- *.
+          unfold (\neg _) in |- *.
           intro ba.
           let proof cb
             : (&c \precedes &b) = true
@@ -5450,7 +5451,7 @@ Proof.
         match &d with | bc | bl end.
         -- ex (&n (trans &bc, (symm &ac))) quodlibet.
         -- ipso &bl.
-    + simpl in |- *.
+    + simpl.
       modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
       let proof r := &IH &sl.
       divide et impera.
@@ -5459,7 +5460,7 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            simpl (\neg _) in |- *.
+            unfold (\neg _) in |- *.
             intro ba.
             leibniz &bc in &ba.
             leibniz &ba in &ca.
@@ -5489,7 +5490,7 @@ Proof.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
-    simpl in |- *.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + ipso (&cl \conj &sl).
     + ipso &sl.
@@ -5518,8 +5519,8 @@ Proof.
   - intros s h.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
-    simpl in &h.
-    simpl in |- *.
+    simpl &h.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
       match &h with | ac' | al end.
@@ -5535,7 +5536,7 @@ Proof.
       match &h with | ac' | al end.
       * leibniz &ac' in &ca.
         ex (Ordered.irreflexivity &c &ca) quodlibet.
-      * simpl in |- *.
+      * simpl.
         leibniz (&IH &sl &al) in |- *.
         quod idem est.
 Qed.
@@ -5551,28 +5552,28 @@ Proof.
   - intro n.
     quod idem est.
   - intro n.
-    simpl in |- *.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + quod idem est.
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       lemma held : &a \in (&c :: &l').
       {
-        simpl in |- *.
+        simpl.
         disj &ac, _.
       }
       ex (&n &held) quodlibet.
     + lemma n' : \neg (&a \in &l').
       {
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
-          simpl in |- *.
+          simpl.
           disj _, &h.
         }
         ex (&n &held) quodlibet.
       }
-      simpl in |- *.
+      simpl.
       leibniz (&IH &n') in |- *.
       quod idem est.
 Qed.
@@ -5592,7 +5593,7 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
   - intros m b.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + intro h.
       disj _, &h.
@@ -5602,7 +5603,7 @@ Proof.
   - intro m.
     match &m with | Nil | Cons c (m' by IH2) end per List.induction.
     + intro b.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro h.
         disj &h, _.
@@ -5610,9 +5611,9 @@ Proof.
         match &h with | h' | f end; try? [quod est absurdum].
         ipso &h'.
     + intro b.
-      simpl in |- *.
+      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
-      * simpl in |- *.
+      * simpl.
         let proof r := &IH1 (&c :: &m') &b.
         divide et impera.
         --
@@ -5631,7 +5632,7 @@ Proof.
             ** disj &ba, _.
             ** ipso (_ \disj (modus aequans &r, (&bl \disj _))).
           ++ ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
-      * simpl in |- *.
+      * simpl.
         modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
         let proof r := &IH1 &m' &b.
         divide et impera.
@@ -5654,7 +5655,7 @@ Proof.
             match &d with | bc | bm end.
             ** ipso ((trans &bc, (symm &ac)) \disj _).
             ** ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
-      * simpl in |- *.
+      * simpl.
         let proof r := &IH2 &b.
         divide et impera.
         --
@@ -5692,7 +5693,7 @@ Proof.
       match &s1' with | al rl end.
       let proof s2' := simpl &s2.
       match &s2' with | cm rm end.
-      simpl in |- *.
+      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
         modus aequans (Ordered.reflection &a &c), &ac |- ac'.
@@ -5702,7 +5703,7 @@ Proof.
           intros x h.
           match (modus aequans (sorted.union.membership &l' (&c :: &m') &x), &h) with | xl | xm end.
           - ipso (quantification.all.forward.specification &al &x &xl).
-          - simpl in &xm.
+          - simpl &xm.
             match &xm with | xc | xm' end.
             + leibniz &xc in |- *.
               ipso &ac'.
@@ -5731,7 +5732,7 @@ Proof.
         {
           intros x h.
           match (modus aequans (sorted.union.membership (&a :: &l') &m' &x), &h) with | xl | xm end.
-          - simpl in &xl.
+          - simpl &xl.
             match &xl with | xa | xl' end.
             + leibniz &xa in |- *.
               ipso &ca'.
@@ -5756,7 +5757,7 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
   - intros m b s1 s2.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -5765,7 +5766,7 @@ Proof.
   - intro m.
     match &m with | Nil | Cons c (m' by IH2) end per List.induction.
     + intros b s1 s2.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * quod est absurdum.
       * intro h.
@@ -5776,7 +5777,7 @@ Proof.
       match &s1' with | al rl end.
       let proof s2' := simpl &s2.
       match &s2' with | cm rm end.
-      simpl in |- *.
+      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
         let proof r := &IH1 (&c :: &m') &b &rl &s2.
@@ -5803,7 +5804,7 @@ Proof.
               modus aequans (Ordered.reflection &c &a), &ca |- ca'.
               ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
           ++ ipso (modus aequans &r, (&bl \conj &bm)).
-      * simpl in |- *.
+      * simpl.
         modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
         let proof r := &IH1 &m' &b &rl &rm.
         divide et impera.
@@ -5871,7 +5872,7 @@ Proof.
       match &s1' with | al rl end.
       let proof s2' := simpl &s2.
       match &s2' with | cm rm end.
-      simpl in |- *.
+      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
       * ipso (&IH1 (&c :: &m') &rl &s2).
       * lemma above
@@ -5900,7 +5901,7 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
   - intros m b s1 s2.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -5924,16 +5925,16 @@ Proof.
       match &s1' with | al rl end.
       let proof s2' := simpl &s2.
       match &s2' with | cm rm end.
-      simpl in |- *.
+      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
-      * simpl in |- *.
+      * simpl.
         modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
         let proof r := &IH1 (&c :: &m') &b &rl &s2.
         lemma outside : \neg (&a \in (&c :: &m')).
         {
-          simpl (\neg _) in |- *.
+          unfold (\neg _) in |- *.
           intro h.
-          simpl in &h.
+          simpl &h.
           match &h with | ac' | am end.
           - leibniz &ac' in &ac.
             ex (Ordered.irreflexivity &c &ac) quodlibet.
@@ -5969,7 +5970,7 @@ Proof.
           match &both with | bl n end.
           lemma outside : \neg (&b = &c \Disjunction &b \in &m').
           {
-            simpl (\neg _) in |- *.
+            unfold (\neg _) in |- *.
             intro d.
             match &d with | bc | bm end.
             - leibniz &bc, <- &ac in &bl.
@@ -5991,7 +5992,7 @@ Proof.
           ++
             lemma n' : \neg (&b \in &m').
             {
-              simpl (\neg _) in |- *.
+              unfold (\neg _) in |- *.
               intro bm.
               ex (&n (_ \disj &bm)) quodlibet.
             }
@@ -6005,11 +6006,11 @@ Proof.
           match &both with | bl n end.
           lemma outside : \neg (&b = &c \Disjunction &b \in &m').
           {
-            simpl (\neg _) in |- *.
+            unfold (\neg _) in |- *.
             intro d.
             match &d with | bc | bm end.
             - leibniz &bc in &bl.
-              simpl in &bl.
+              simpl &bl.
               match &bl with | ca' | cl end.
               + leibniz &ca' in &ca.
                 ex (Ordered.irreflexivity &a &ca) quodlibet.
@@ -6026,7 +6027,7 @@ Proof.
           match &h with | bl n end.
           lemma n' : \neg (&b \in &m').
           {
-            simpl (\neg _) in |- *.
+            unfold (\neg _) in |- *.
             intro bm.
             ex (&n (_ \disj &bm)) quodlibet.
           }
@@ -6052,7 +6053,7 @@ Proof.
       match &s1' with | al rl end.
       let proof s2' := simpl &s2.
       match &s2' with | cm rm end.
-      simpl in |- *.
+      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
       * lemma above
           : \forall (x : &A), x \in sorted.difference &l' (&c :: &m') -> (&a \precedes x) = true.
@@ -6081,7 +6082,7 @@ Proof.
   - ipso (Biconditional.Law.reflexivity _).
   - match &l' with | Nil | Cons c k end.
     + ipso (Biconditional.Law.reflexivity _).
-    + simpl in |- *.
+    + simpl.
       match (&a == &c) with | true | false end |- e.
       * modus aequans (Comparable.Law.equality.reflection &a &c), &e |- ac.
         divide et impera.
@@ -6093,7 +6094,7 @@ Proof.
           match &h with | ba | inside end.
           ++ ipso (modus aequans &IH, ((trans &ba, &ac) \disj _)).
           ++ ipso (modus aequans &IH, &inside).
-      * simpl in |- *.
+      * simpl.
         divide et impera.
         --
           intro h.
@@ -6124,13 +6125,13 @@ Proof.
           \Conjunction Sorted (\precedes_or_equal_to) (&c :: &k)
         := &s.
       match &s0 with | al sc end.
-      simpl in |- *.
+      simpl.
       match (&a == &c) with | true | false end |- e.
       * ipso (&IH &sc).
       * modus aequans (Setoid.Decidable.Law.equality.refutation &a &c), &e |- ac.
         lemma held : &c \in (&c :: &k).
         {
-          simpl in |- *.
+          simpl.
           ipso ((Identity.reflexivity &c) \disj _).
         }
         let proof below
@@ -6145,10 +6146,10 @@ Proof.
             : (&a \precedes_or_equal_to &x) = true
             := quantification.all.forward.specification &al &x &xm.
           modus aequans (Ordered.Law.order.reflection &a &x), &ax |- ax'.
-          simpl Closure.Reflexive in &ax'.
+          unfold Closure.Reflexive in &ax'.
           match &ax' with | same | less end.
           - leibniz <- &same in &xm.
-            simpl in &xm.
+            simpl &xm.
             match &xm with | same' | ak end.
             + ex (&ac &same') quodlibet.
             + let proof sc0
@@ -6210,7 +6211,7 @@ Theorem membership
       \Biconditional R b a \Disjunction test.any (fun (x : A) . b == x) l = true.
 Proof.
   intros A R D a b l.
-  simpl distinct.insert in |- *.
+  unfold distinct.insert in |- *.
   match (test.any (fun (x : &A) . &a == x) &l) with | true | false end |- h.
   - divide et impera.
     + intro c.
@@ -6220,7 +6221,7 @@ Proof.
       * leibniz (distinct.membership.respect &b &a &l &r) in |- *.
         ipso &h.
       * ipso &c.
-  - simpl test.any in |- *.
+  - unfold test.any in |- *.
     let proof o
       := Bool.Law.or.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l).
     let proof r := Setoid.Decidable.reflection &b &a.
@@ -6242,7 +6243,7 @@ Theorem distinctness
       test.distinct l = true -> test.distinct (distinct.insert a l) = true.
 Proof.
   intros A R D a l d.
-  simpl distinct.insert in |- *.
+  unfold distinct.insert in |- *.
   match (test.any (fun (x : &A) . &a == x) &l) with | true | false end |- h.
   - ipso &d.
   - lemma step
@@ -6277,7 +6278,7 @@ Proof.
     match (Bool.Law.dichotomy (&p &a)) with | e | e end.
     + lemma unfolding : filter &p (&a :: &l') = &a :: filter &p &l'.
       {
-        simpl filter in |- *.
+        unfold filter in |- *.
         leibniz &e in |- *.
         quod idem est.
       }
@@ -6302,7 +6303,7 @@ Proof.
       quod idem est.
     + lemma unfolding : filter &p (&a :: &l') = filter &p &l'.
       {
-        simpl filter in |- *.
+        unfold filter in |- *.
         leibniz &e in |- *.
         quod idem est.
       }
@@ -6329,9 +6330,9 @@ Proof.
   - let proof o
       := Bool.Law.or.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l').
     let proof r := Setoid.Decidable.reflection &b &a.
-    simpl filter in |- *.
+    unfold filter in |- *.
     match (&p &a) with | true | false end |- e.
-    + simpl test.any in |- *.
+    + unfold test.any in |- *.
       let proof o'
         := Bool.Law.or.truth.specification (&b == &a)
             (test.any (fun (x : &A) . &b == x) (filter &p &l')).
@@ -6356,11 +6357,11 @@ Proof.
       * intro h.
         modus aequans &IH, &h |- both.
         match &both with | c pb end.
-        simpl test.any in |- *.
+        unfold test.any in |- *.
         ipso ((modus aequans &o, (_ \disj &c)) \conj &pb).
       * intro h.
         match &h with | c pb end.
-        simpl test.any in &c.
+        unfold test.any in &c.
         modus aequans &o, &c |- d.
         match &d with | ba | rest end.
         --
@@ -6402,11 +6403,11 @@ Proof.
     - intros n.
       quod idem est.
     - intros n.
-      simpl in |- *.
+      simpl.
       leibniz (&IH (\increment &n)) in |- *.
       quod idem est.
   }
-  simpl range in |- *.
+  unfold range in |- *.
   leibniz (&walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start)
     in |- *.
   let proof facto := replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction.
@@ -6463,7 +6464,7 @@ Proof.
     intros l.
     match &l with | | u l' by IH end per List.induction.
     - intros n j.
-      simpl in |- *.
+      simpl.
       divide et impera.
       + quod est absurdum.
       + intro c.
@@ -6474,7 +6475,7 @@ Proof.
         let proof loop := Closure.Reflexive.Law.right.absorption &high &low.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
     - intros n j.
-      simpl in |- *.
+      simpl.
       divide et impera.
       + intro h.
         match &h with | e | m end.
@@ -6508,7 +6509,7 @@ Proof.
           ipso
             (_ \disj (modus aequans (&IH (\increment &n) &j), ((&succession _ _ &lt) \conj &high))).
   }
-  simpl range in |- *.
+  unfold range in |- *.
   let proof w
     := &walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start &i.
   leibniz (replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) in &w.
@@ -6532,7 +6533,7 @@ Proof.
       ipso (Nat0.Law.subtraction.saturating.truncation &le).
     }
     leibniz &empty in |- *.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro c.
@@ -6593,7 +6594,7 @@ Proof.
             (Nat0.Law.multiplication.left.identity &e),
             <- &double in |- *.
     leibniz (Nat0.Law.addition.interchange &x &f &x &f) in |- *.
-    simpl &e in |- *.
+    unfold &e in |- *.
     leibniz (Nat0.Law.addition.associativity (&x \add &x) (&f \add &f) ((Nat.One : Nat0) \add &k)),
             (Nat0.Law.addition.associativity (&x \add &x) ((Nat.One : Nat0) \add &k) (&f \add &f)),
             (Nat0.Law.addition.commutativity (&f \add &f) ((Nat.One : Nat0) \add &k)) in |- *.
@@ -6624,7 +6625,7 @@ Proof.
       quod idem est.
     - intros n.
       let proof h := &IH (\increment &n).
-      simpl in |- *.
+      simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
       ipso (&arithmetic _ _ _ &h).
   }
@@ -6667,7 +6668,7 @@ Proof.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity _).
   }
-  simpl sum, range in |- *.
+  unfold sum, range in |- *.
   leibniz &whole in |- *.
   let proof g := &gauss (replicate (\increment &p : Nat.Fast) Unit.introduction) 0.
   leibniz (replication.length (\increment &p : Nat.Fast) Unit.introduction) in &g.
@@ -6811,9 +6812,9 @@ Proof.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + simpl in |- *.
+    + simpl.
       divide et impera; quod est absurdum.
-    + simpl in |- *.
+    + simpl.
       divide et impera.
       * intro t.
         ipso I.
@@ -6821,9 +6822,9 @@ Proof.
         quod idem est.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + simpl in |- *.
+    + simpl.
       divide et impera; quod est absurdum.
-    + simpl in |- *.
+    + simpl.
       match (&a \precedes &b) with | true | false end |- c.
       * divide et impera.
         --
@@ -6874,10 +6875,10 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
   - intro h.
-    simpl in &h.
+    simpl &h.
     ex &h quodlibet.
   - intro h.
-    simpl in &h.
+    simpl &h.
     match &h : Disjunction with | introduction_left l | introduction_right r end.
     + ex (Ordered.irreflexivity &a &l) quodlibet.
     + match &r : Conjunction with | introduction _ s end.
@@ -6895,12 +6896,12 @@ Proof.
   - intros m n h1 h2.
     match &m with | Nil | Cons b m' end;
       match &n with | Nil | Cons c n' end;
-      simpl in &h1, &h2 |- *;
+      simpl &h1, &h2 |- *;
       try [ipso I | quod est absurdum].
   - intros m n h1 h2.
     match &m with | Nil | Cons b m' end;
       match &n with | Nil | Cons c n' end;
-      simpl in &h1, &h2 |- *;
+      simpl &h1, &h2 |- *;
       try? [quod est absurdum].
     match &h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
       match &h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
@@ -6970,7 +6971,7 @@ Proof.
   divide et impera.
   - intro e.
     match l with | | a l' end; try? [quod idem est].
-    simpl in e.
+    simpl e.
     match (maximum.by' ordering l') with | | m end; try? [quod est absurdum].
     match (ordering a m) with end; ex e quodlibet.
   - intro e.
@@ -6993,26 +6994,26 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl in e.
+    simpl e.
     match (maximum.by' ordering l') with | | m' end |- r.
     + modus aequans (maximum.by'.absence.specification ordering l'), r |- en.
       let proof e' := Option.Law.some.injectivity e.
       leibniz en in |- *.
       leibniz <- e' in |- *.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * ipso (comparison.reflexivity total a).
       * ipso I.
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
-        simpl in |- *.
+        simpl.
         divide et impera.
         -- ipso s.
         -- ipso (IH m' (refl (Some m'))).
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
-        simpl in |- *.
+        simpl.
         let proof ha := comparison.contraposition total s.
         divide et impera.
         -- ipso (comparison.reflexivity total a).
@@ -7032,18 +7033,18 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl in e.
+    simpl e.
     match (maximum.by' ordering l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
-      simpl in |- *.
+      simpl.
       ipso ((symm e') \disj _).
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
-        simpl in |- *.
+        simpl.
         ipso (_ \disj (&IH &m' (refl (Some &m')))).
       * let proof e' := Option.Law.some.injectivity e.
-        simpl in |- *.
+        simpl.
         ipso ((symm e') \disj _).
 Qed.
 
@@ -7100,7 +7101,7 @@ Proof.
   divide et impera.
   - intro e.
     match l with | | a l' end; try? [quod idem est].
-    simpl in e.
+    simpl e.
     match (minimum.by' ordering l') with | | m end; try? [quod est absurdum].
     match (ordering a m) with end; ex e quodlibet.
   - intro e.
@@ -7123,20 +7124,20 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl in e.
+    simpl e.
     match (minimum.by' ordering l') with | | m' end |- r.
     + modus aequans (minimum.by'.absence.specification ordering l'), r |- en.
       let proof e' := Option.Law.some.injectivity e.
       leibniz en in |- *.
       leibniz <- e' in |- *.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * ipso (comparison.reflexivity total a).
       * ipso I.
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
-        simpl in |- *.
+        simpl.
         divide et impera.
         -- ipso (comparison.reflexivity total a).
         --
@@ -7146,7 +7147,7 @@ Proof.
           ipso facto.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
-        simpl in |- *.
+        simpl.
         divide et impera.
         -- ipso (comparison.contraposition total s).
         -- ipso (IH m' (refl (Some m'))).
@@ -7161,18 +7162,18 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl in e.
+    simpl e.
     match (minimum.by' ordering l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
-      simpl in |- *.
+      simpl.
       ipso ((symm e') \disj _).
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
-        simpl in |- *.
+        simpl.
         ipso ((symm e') \disj _).
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
-        simpl in |- *.
+        simpl.
         ipso (_ \disj (&IH &m' (refl (Some &m')))).
 Qed.
 
@@ -7224,7 +7225,7 @@ Theorem membership
       a \in convert.from.option o \Biconditional o = Some a.
 Proof.
   intros A o a.
-  match o with | | b end; simpl in |- *.
+  match o with | | b end; simpl.
   - divide et impera.
     + quod est absurdum.
     + intro e.
@@ -7256,7 +7257,7 @@ Theorem exhaustion
       Iterator.next s = None -> convert.from.iterator s = [].
 Proof.
   intros S A I s e.
-  simpl convert.from.iterator in |- *.
+  unfold convert.from.iterator in |- *.
   leibniz (Iterator.Law.unfolding [] (fun (a : &A) (l : List &A) . a :: l) &s), &e in |- *.
   quod idem est.
 Qed.
@@ -7268,7 +7269,7 @@ Theorem recurrence
       convert.from.iterator s = a :: convert.from.iterator s'.
 Proof.
   intros S A I s a s' e.
-  simpl convert.from.iterator in |- *.
+  unfold convert.from.iterator in |- *.
   leibniz (Iterator.Law.unfolding [] (fun (a : &A) (l : List &A) . a :: l) &s), &e in |- *.
   quod idem est.
 Qed.
@@ -7285,7 +7286,7 @@ Proof.
         (fun (x : &S) .
           \forall (y : &B), Iterator.fold &f y x = fold.left &f y (convert.from.iterator x)).
   {
-    simpl Induction.Step in |- *.
+    unfold Induction.Step in |- *.
     intros x recurse y.
     match (Iterator.next &x) with | | p end |- e.
     - leibniz (Iterator.Law.folding.exhaustion &f &y &x &e),
@@ -7294,7 +7295,7 @@ Proof.
     - match &p with | a x' end.
       leibniz (Iterator.Law.folding.recurrence &f &y &x &a &x' &e),
               (conversion.iterator.recurrence &x &a &x' &e) in |- *.
-      simpl in |- *.
+      simpl.
       let proof facto
         := &recurse &x' (Exists.introduction &a (refl (Some (&a \product &x')))) (&f &y &a).
       ipso facto.
@@ -7376,19 +7377,19 @@ Proof.
     intros n.
     match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
     - intros y x y' x' e.
-      simpl in &e.
+      simpl &e.
       match (Iterator.next &x) with | | p end |- en.
       + congru \pi_2, &e |- e'.
         ex &e' quodlibet.
       + match &p with | a x1 end.
         congru \pi_2, &e |- e'.
-        simpl in &e'.
+        simpl &e'.
         let proof same := Option.Law.some.injectivity &e'.
         leibniz <- &same in |- *.
         leibniz (&step &x &a &x1 &en) in |- *.
         quod idem est.
     - intros y x y' x' e.
-      simpl in &e.
+      simpl &e.
       match (Iterator.fold.with'.fuel &b &f &y &x) with | y1 o end |- e1.
       match &o with | | x1 end.
       + congru \pi_2, &e |- e'.
@@ -7411,7 +7412,7 @@ Proof.
               per &h2
           = Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x))   per &h1.
     - intros y x y' x' e.
-      simpl in &e.
+      simpl &e.
       match (Iterator.next &x) with | | p end |- en.
       + congru \pi_2, &e |- e'.
         ex &e' quodlibet.
@@ -7459,7 +7460,7 @@ Proof.
     intros n.
     match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
     - intros y x hx.
-      simpl in |- *.
+      simpl.
       match (Iterator.next &x) with | | p end |- en.
       + leibniz (Iterator.Law.folding.exhaustion &f &y &x &en) in |- *.
         quod idem est.
@@ -7471,12 +7472,12 @@ Proof.
                 (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
                 0%n0
                 &hx.
-        simpl ( _ < _ )%n0 in &below.
+        unfold ( _ < _ )%n0 in &below.
         match &below with | k e end.
         match (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1))) with | | q end;
           ex &e quodlibet.
     - intros y x hx.
-      simpl in |- *.
+      simpl.
       leibniz (&doubling &b) in &hx.
       match (Iterator.fold.with'.fuel &b &f &y &x) with | y1 o end |- e1.
       let proof r := Iterator.Law.folding.fuel.resumption &b &f &y &x.
@@ -7495,7 +7496,7 @@ Proof.
         leibniz &r in |- *.
         ipso (&IH &y1 &x1 &below).
     - intros y x hx.
-      simpl in |- *.
+      simpl.
       match (Iterator.next &x) with | | p end |- en.
       + leibniz (Iterator.Law.folding.exhaustion &f &y &x &en) in |- *.
         quod idem est.
@@ -7561,21 +7562,21 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - intros all m.
     match &m with | | b m' end.
-    + simpl in |- *.
+    + simpl.
       divide et impera; intro e; quod idem est.
-    + simpl in |- *.
+    + simpl.
       divide et impera; intro e; ex &e quodlibet.
   - intros all m.
-    simpl in &all.
+    simpl &all.
     match &all with | head rest end.
     match &m with | | b m' end.
-    + simpl in |- *.
+    + simpl.
       divide et impera; intro e; ex &e quodlibet.
-    + simpl in |- *.
+    + simpl.
       let proof first := &head &b.
       let proof others := &IH &rest &m'.
       match (tester &a &b) with | | end.
-      * simpl (_ \and _) in |- *.
+      * unfold (_ \and _) in |- *.
         let proof ab := modus aequans &first, (Identity.reflexivity true).
         divide et impera.
         --
@@ -7587,7 +7588,7 @@ Proof.
           intro e.
           match (cons.injectivity &e) with | _ lm end.
           ipso (modus aequans &others, &lm).
-      * simpl (_ \and _) in |- *.
+      * unfold (_ \and _) in |- *.
         divide et impera.
         --
           quod est absurdum.
@@ -7629,11 +7630,11 @@ Proof.
   intros X A plus zero M g l.
   match &l with | | x l' by IH end per List.induction.
   - intro a.
-    simpl in |- *.
+    simpl.
     match (Monoid.identity &a) with | _ r end.
     ipso &r.
   - intro a.
-    simpl in |- *.
+    simpl.
     leibniz (&IH (&plus &a (&g &x))) in |- *.
     ipso (Associative.associativity &a (&g &x) (summation &plus &zero &g &l')).
 Qed.
@@ -7646,7 +7647,7 @@ Theorem vanishing
 Proof.
   intros X A plus zero M l.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IH in |- *.
   match (Monoid.identity &zero) with | z _ end.
   ipso &z.
@@ -7661,10 +7662,10 @@ Theorem concatenation
 Proof.
   intros X A plus zero M g l1 l2.
   match &l1 with | | x l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     match (Monoid.identity (summation &plus &zero &g &l2)) with | z _ end.
     ipso &z.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     let proof facto
       := Associative.associativity
@@ -7681,10 +7682,10 @@ Theorem additivity
 Proof.
   intros X A plus zero M g1 g2 l.
   match &l with | | x l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     match (Monoid.identity &zero) with | z _ end.
     ipso &z.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     let proof facto
       := Commutative.Law.interchange
@@ -7702,10 +7703,10 @@ Theorem left
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     match (Annihilative.annihilativity &c) with | _ r end.
     ipso &r.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
     ipso &d.
@@ -7719,10 +7720,10 @@ Theorem right
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     match (Annihilative.annihilativity &c) with | a _ end.
     ipso &a.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
     ipso &d.
@@ -7742,10 +7743,10 @@ Proof.
   - intro h.
     quod idem est.
   - intro h.
-    simpl in |- *.
+    simpl.
     lemma cx : &x \in (&x :: &l').
     {
-      simpl in |- *.
+      simpl.
       ipso ((Identity.reflexivity &x) \disj _).
     }
     lemma h' : \forall (y : &X), y \in &l' -> &g1 y = &g2 y.
@@ -7753,7 +7754,7 @@ Proof.
       intros y c.
       lemma c' : y \in (&x :: &l').
       {
-        simpl in |- *.
+        simpl.
         disj _, &c.
       }
       ipso (&h y &c').
@@ -7771,9 +7772,9 @@ Theorem interchange
 Proof.
   intros X Y A plus zero M f l1 l2.
   match &l1 with | | x l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ipso (summation.vanishing &l2).
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     let proof facto
       := Identity.symmetry
@@ -7793,9 +7794,9 @@ Proof.
   intros X A B plus zero plus' zero' f g l h.
   match &h with | hp hz end.
   match &l with | | x l' by IH end per List.induction.
-  - simpl in |- *.
+  - simpl.
     ipso &hz.
-  - simpl in |- *.
+  - simpl.
     leibniz (&hp (&g &x) (summation &plus &zero &g &l')), &IH in |- *.
     quod idem est.
 Qed.
@@ -7808,7 +7809,7 @@ Theorem mapping
 Proof.
   intros X Y A plus zero g phi l.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
@@ -7854,10 +7855,10 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
   - intros s c e.
-    simpl in &s.
+    simpl &s.
     match &s with | ax sl end.
-    simpl in &c.
-    simpl in |- *.
+    simpl &c.
+    simpl.
     match &c with | yx | yl end.
     + leibniz &yx in &e.
       leibniz &yx in |- *.
@@ -7900,7 +7901,7 @@ Theorem catamorphism
 Proof.
   intros X A plus zero g l.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IH in |- *.
   quod idem est.
 Qed.

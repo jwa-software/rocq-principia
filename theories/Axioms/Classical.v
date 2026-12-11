@@ -68,7 +68,7 @@ Proof.
   match (excluded.middle &A) with | a | na end.
   - lemma nb : \neg &B.
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro b.
       ipso (&h (&a \conj &b)).
     }
@@ -140,9 +140,9 @@ Proof.
   lemma infimum : \forall (S : Bool -> \Prop), \forsome (m : Bool), Lattice.Infimum S m.
   {
     intro S.
-    simpl Lattice.Infimum in |- *.
-    simpl Lattice.Below in |- *.
-    simpl Bool.PrecedesOrEqualTo in |- *.
+    unfold Lattice.Infimum in |- *.
+    unfold Lattice.Below in |- *.
+    unfold Bool.PrecedesOrEqualTo in |- *.
     match (excluded.middle (&S false)) with | low | high end.
     - exists false.
       intro c.
@@ -164,9 +164,9 @@ Proof.
   lemma supremum : \forall (S : Bool -> \Prop), \forsome (m : Bool), Lattice.Supremum S m.
   {
     intro S.
-    simpl Lattice.Supremum in |- *.
-    simpl Lattice.Below in |- *.
-    simpl Bool.PrecedesOrEqualTo in |- *.
+    unfold Lattice.Supremum in |- *.
+    unfold Lattice.Below in |- *.
+    unfold Bool.PrecedesOrEqualTo in |- *.
     match (excluded.middle (&S true)) with | high | low end.
     - exists true.
       intro c.
@@ -210,7 +210,7 @@ Proof.
     - lemma descent : Induction.Step Nat0.LessThan (fun (k : Nat0) . \neg &P k).
       {
         intros k below.
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro pk.
         ipso
           (&none
@@ -228,10 +228,10 @@ Proof.
     : \forall (d : Nat0) (p : Nat), Nat0.Divides d (Nat0.Positive p) -> \neg (d = Nat0.Zero).
   {
     intros d p h.
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro z.
     leibniz &z in &h.
-    simpl Nat0.Divides in &h.
+    unfold Nat0.Divides in &h.
     match &h with | k e end.
     ex &e quodlibet.
   }
@@ -240,8 +240,8 @@ Proof.
         \forsome (m : Nat0), Lattice.Infimum (L := Nat0.Law.lattice.divisibility) S m.
   {
     intro S.
-    simpl Lattice.Infimum in |- *.
-    simpl Lattice.Below in |- *.
+    unfold Lattice.Infimum in |- *.
+    unfold Lattice.Below in |- *.
     match (excluded.middle (\forsome (a : Nat0), &S a \Conjunction (\neg (a = Nat0.Zero))))
     with | some | none end.
     - match &some with | a0 h0 end.
@@ -309,8 +309,8 @@ Proof.
         \forsome (m : Nat0), Lattice.Supremum (L := Nat0.Law.lattice.divisibility) S m.
   {
     intro S.
-    simpl Lattice.Supremum in |- *.
-    simpl Lattice.Below in |- *.
+    unfold Lattice.Supremum in |- *.
+    unfold Lattice.Below in |- *.
     match
       (excluded.middle
         (\forsome (u : Nat0), (\forall (a : Nat0), &S a -> Nat0.Divides a u) \Conjunction (\neg (u = Nat0.Zero))))
@@ -360,7 +360,7 @@ Proof.
       intro c.
       divide et impera.
       + intros zc a member.
-        simpl Nat0.Divides in &zc.
+        unfold Nat0.Divides in &zc.
         match &zc with | k e end.
         leibniz <- &e in |- *.
         ipso (Nat0.Law.divisibility.top &a).

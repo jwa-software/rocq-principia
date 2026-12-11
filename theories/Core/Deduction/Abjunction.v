@@ -48,7 +48,7 @@ Proof.
   intros A B.
   intro h.
   match h with | a nb end.
-  simpl (\neg _) in nb |- *.
+  unfold (\neg _) in nb |- *.
   intro ab.
   let proof b := ab a.
   let proof facto := nb b.
@@ -66,11 +66,11 @@ Proof.
   intros A B.
   divide et impera.
   - intro h.
-    simpl (\neg _) in h |- *.
+    unfold (\neg _) in h |- *.
     intro a.
     intro nb.
     ipso (h (a \abj nb)).
-  - simpl (\neg _) in |- *.
+  - unfold (\neg _) in |- *.
     intro f.
     intro h.
     match h with | a nb end.
@@ -93,7 +93,7 @@ Proof.
   - match h with | a1 nb1 end.
     divide et impera.
     + ipso (a12 a1).
-    + simpl (\neg _) in nb1 |- *.
+    + unfold (\neg _) in nb1 |- *.
       intro b2.
       let proof b1 := b21 b2.
       let proof facto := nb1 b1.
@@ -101,7 +101,7 @@ Proof.
   - match h with | a2 nb2 end.
     divide et impera.
     + ipso (a21 a2).
-    + simpl (\neg _) in nb2 |- *.
+    + unfold (\neg _) in nb2 |- *.
       intro b1.
       let proof b2 := b12 b1.
       let proof facto := nb2 b2.
@@ -136,10 +136,10 @@ Theorem abjunction
 Proof.
   intros A B.
   intro ab.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
   match h with | a nb end.
-  simpl (\neg _) in nb.
+  unfold (\neg _) in nb.
   let proof b := ab a.
   let proof facto := nb b.
   ipso facto.

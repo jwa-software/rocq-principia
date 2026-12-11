@@ -370,7 +370,7 @@ Proof.
   divide et impera.
   - intro h.
     match &r with | b | e end.
-    + simpl in &h.
+    + simpl &h.
       leibniz (Option.Law.some.injectivity &h) in |- *.
       quod idem est.
     + ex &h quodlibet.
@@ -392,7 +392,7 @@ Theorem reflection
       equal_to ((==) \product (==)) r1 r2 = true \Biconditional r1 = r2.
 Proof.
   intros A E CA CE r1 r2.
-  match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
+  match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl.
   - let proof h
       : (&a1 == &a2) = true \Biconditional &a1 = &a2
       := Setoid.Decidable.reflection &a1 &a2.

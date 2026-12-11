@@ -103,7 +103,7 @@ Proof.
   let proof word
     := R.Law.reduction.specification
          (h \mul radix \add (Nat0.Fast.append.bit b buffer \modulo 100000000%nat_fast))%nat0_fast.
-  simpl hasher.absorb in |- *.
+  unfold hasher.absorb in |- *.
   leibniz &e, &octet, &word in |- *.
   quod idem est.
 Qed.
@@ -116,7 +116,7 @@ Theorem accumulation
       -> hasher.absorb b (introduction h buffer) = introduction h (Nat0.Fast.append.bit b buffer).
 Proof.
   intros b h buffer e.
-  simpl hasher.absorb in |- *.
+  unfold hasher.absorb in |- *.
   leibniz &e in |- *.
   quod idem est.
 Qed.
@@ -132,7 +132,7 @@ Theorem boundedness
 Proof.
   intros p.
   match &p with | h buffer end.
-  simpl hasher.squeeze in |- *.
+  unfold hasher.squeeze in |- *.
   leibniz (R.Law.reduction.specification (&h \mul radix \add &buffer)) in |- *.
   ipso (Nat0.Fast.Law.division.remainder.boundedness (&h \mul radix \add &buffer) modulus).
 Qed.

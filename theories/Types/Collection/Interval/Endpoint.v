@@ -114,9 +114,9 @@ Theorem reflection
 Proof.
   intros A E R O b x.
   match &b with | Closed a | Open e end.
-  - simpl test.inferior, Inferior, (\precedes_or_equal_to) in |- *.
+  - unfold test.inferior, Inferior, (\precedes_or_equal_to) in |- *.
     match (&x \precedes &a) with | true | false end |- c;
-      simpl in |- *;
+      simpl;
       divide et impera.
     + quod est absurdum.
     + intro n.
@@ -127,7 +127,7 @@ Proof.
       ex &t quodlibet.
     + intro n.
       ipso I.
-  - simpl test.inferior, Inferior in |- *.
+  - unfold test.inferior, Inferior in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.specification _)
           (Ordered.reflection &e (Finite &x)).
@@ -142,7 +142,7 @@ Theorem specification
       Inferior R (Endpoint.Closed a) x \Biconditional Closure.Reflexive R a x.
 Proof.
   intros A E R O a x.
-  simpl Inferior in |- *.
+  unfold Inferior in |- *.
   divide et impera.
   - intro n.
     match (Ordered.trichotomy &a &x) : Disjunction with
@@ -169,7 +169,7 @@ Theorem specification
       Inferior R (Endpoint.Open (Finite a)) x \Biconditional R a x.
 Proof.
   intros A R a x.
-  simpl Inferior in |- *.
+  unfold Inferior in |- *.
   ipso (Extended.Law.order.embedding &R &a &x).
 Qed.
 
@@ -183,7 +183,7 @@ Theorem universality
       Inferior R (Endpoint.Open -inf) x.
 Proof.
   intros A R x.
-  simpl Inferior, Extended.Precedes in |- *.
+  unfold Inferior, Extended.Precedes in |- *.
   ipso I.
 Qed.
 
@@ -197,7 +197,7 @@ Theorem exclusion
       \neg Inferior R (Endpoint.Open +inf) x.
 Proof.
   intros A R x.
-  simpl Inferior, Extended.Precedes, (\neg _) in |- *.
+  unfold Inferior, Extended.Precedes, (\neg _) in |- *.
   quod est absurdum.
 Qed.
 
@@ -216,11 +216,11 @@ Theorem reflection
 Proof.
   intros A E R O b x.
   match &b with | Closed c | Open e end.
-  - simpl test.superior, Superior in |- *.
+  - unfold test.superior, Superior in |- *.
     let proof r := inferiority.reflection (Endpoint.Closed &x) &c.
-    simpl test.inferior, Inferior in &r.
+    unfold test.inferior, Inferior in &r.
     ipso &r.
-  - simpl test.superior, Superior in |- *.
+  - unfold test.superior, Superior in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.specification _)
           (Ordered.reflection (Finite &x) &e).
@@ -235,12 +235,12 @@ Theorem specification
       Superior R (Endpoint.Closed c) x \Biconditional Closure.Reflexive R x c.
 Proof.
   intros A E R O c x.
-  simpl Superior in |- *.
+  unfold Superior in |- *.
   lemma facto : Inferior &R (Endpoint.Closed &x) &c \Biconditional Closure.Reflexive &R &x &c.
   {
     ipso (inferiority.closed.specification &x &c).
   }
-  simpl Inferior in facto.
+  unfold Inferior in facto.
   ipso facto.
 Qed.
 
@@ -254,7 +254,7 @@ Theorem specification
       Superior R (Endpoint.Open (Finite c)) x \Biconditional R x c.
 Proof.
   intros A R c x.
-  simpl Superior in |- *.
+  unfold Superior in |- *.
   ipso (Extended.Law.order.embedding &R &x &c).
 Qed.
 
@@ -268,7 +268,7 @@ Theorem universality
       Superior R (Endpoint.Open +inf) x.
 Proof.
   intros A R x.
-  simpl Superior, Extended.Precedes in |- *.
+  unfold Superior, Extended.Precedes in |- *.
   ipso I.
 Qed.
 
@@ -282,7 +282,7 @@ Theorem exclusion
       \neg Superior R (Endpoint.Open -inf) x.
 Proof.
   intros A R x.
-  simpl Superior, Extended.Precedes, (\neg _) in |- *.
+  unfold Superior, Extended.Precedes, (\neg _) in |- *.
   quod est absurdum.
 Qed.
 

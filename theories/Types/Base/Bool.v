@@ -252,7 +252,7 @@ Module truth. (* Bool.Law.not.truth *)
 Theorem specification : \forall (b : Bool), \not b = true \Biconditional b = false.
 Proof.
   intro b.
-  match &b with | true | false end; simpl (\not _) in |- *.
+  match &b with | true | false end; unfold (\not _) in |- *.
   - divide et impera.
     + quod est absurdum.
     + quod est absurdum.
@@ -344,7 +344,7 @@ Theorem specification
   : \forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true \Biconditional b1 = true \Conjunction b2 = true.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl (_ \and _) in |- *.
+  match &b1 with | | end; match &b2 with | | end; unfold (_ \and _) in |- *.
   - divide et impera.
     + intro e.
       ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
@@ -376,7 +376,7 @@ Local Lemma infimum
       PrecedesOrEqualTo c (b1 \and b2) \Biconditional (PrecedesOrEqualTo c b1 \Conjunction PrecedesOrEqualTo c b2).
 Proof.
   intros b1 b2 c.
-  simpl PrecedesOrEqualTo in |- *.
+  unfold PrecedesOrEqualTo in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -529,7 +529,7 @@ Theorem conicality
   : \forall (b1 : Bool) (b2 : Bool), b1 \or b2 = false -> b1 = false \Conjunction b2 = false.
 Proof.
   intros b1 b2 e.
-  match b1 with | | end; match b2 with | | end; simpl (_ \or _) in e.
+  match b1 with | | end; match b2 with | | end; unfold (_ \or _) in e.
   - ex e quodlibet.
   - ex e quodlibet.
   - ex e quodlibet.
@@ -545,7 +545,7 @@ Local Lemma supremum
       PrecedesOrEqualTo (b1 \or b2) c \Biconditional (PrecedesOrEqualTo b1 c \Conjunction PrecedesOrEqualTo b2 c).
 Proof.
   intros b1 b2 c.
-  simpl PrecedesOrEqualTo in |- *.
+  unfold PrecedesOrEqualTo in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -568,7 +568,7 @@ Proof.
     intro e.
     match &b1 with | | end.
     + ipso (&h1 (Identity.reflexivity true)).
-    + simpl (_ \or _) in &e.
+    + unfold (_ \or _) in &e.
       ipso (&h2 &e).
 Qed.
 
@@ -579,7 +579,7 @@ Theorem specification
   : \forall (b1 : Bool) (b2 : Bool), b1 \or b2 = true \Biconditional b1 = true \Disjunction b2 = true.
 Proof.
   intros b1 b2.
-  match &b1 with | true | false end; match &b2 with | true | false end; simpl (_ \or _) in |- *.
+  match &b1 with | true | false end; match &b2 with | true | false end; unfold (_ \or _) in |- *.
   - divide et impera.
     + intro e.
       disj &e, _.
@@ -743,7 +743,7 @@ Theorem reflection
   : \forall (b1 : Bool) (b2 : Bool), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl in |- *.
+  match &b1 with | | end; match &b2 with | | end; simpl.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.

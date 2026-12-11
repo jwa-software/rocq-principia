@@ -95,7 +95,7 @@ Proof.
   intros A op e M k.
   match k with | | k' by IH end per Nat.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     match (Monoid.identity &e) with | l _ end.
     ipso &l.
@@ -111,7 +111,7 @@ Proof.
   intros A op Sg x a b.
   match a with | | a' by IH end per Nat.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (Associative.associativity &x (nat &op &a' &x) (nat &op &b &x)), &IH in |- *.
     quod idem est.
 Qed.
@@ -126,7 +126,7 @@ Proof.
   - leibniz (Nat.Law.multiplication.commutativity &a Nat.One) in |- *.
     quod idem est.
   - leibniz (Nat.Law.multiplication.commutativity &a (Nat.Successor &b')) in |- *.
-    simpl in |- *.
+    simpl.
     lemma unfolding : (Nat.Successor &b' \mul &a) = (&a \add (&b' \mul &a)).
     {
       quod idem est.
@@ -146,7 +146,7 @@ Proof.
   intros A op Sg C x y a.
   match a with | | a' by IH end per Nat.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     ipso (Commutative.Law.interchange &x &y (nat &op &a' &x) (nat &op &a' &y)).
 Qed.
@@ -159,7 +159,7 @@ Proof.
   intros A op I x a.
   match a with | | a' by IH end per Nat.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     ipso (Idempotent.idempotence &x).
 Qed.
@@ -171,10 +171,10 @@ Theorem replication
 Proof.
   intros A op e M x a.
   match a with | | a' by IH end per Nat.induction.
-  - simpl in |- *.
+  - simpl.
     match (Monoid.identity &x) with | _ r end.
     ipso &r.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     quod idem est.
 Qed.
@@ -186,7 +186,7 @@ Proof.
   intros m k.
   match k with | | k' by IH end per Nat.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     quod idem est.
 Qed.
@@ -204,12 +204,12 @@ Proof.
   intros A op Sg x k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
   - quod idem est.
-  - simpl in |- *.
-    simpl square in |- *.
+  - simpl.
+    unfold square in |- *.
     leibniz &IH in |- *.
     ipso (nat.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k')).
-  - simpl in |- *.
-    simpl square in |- *.
+  - simpl.
+    unfold square in |- *.
     leibniz &IH in |- *.
     leibniz (nat.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k'))
       in |- *.
@@ -227,12 +227,12 @@ Proof.
   intros A op I x k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
   - quod idem est.
-  - simpl in |- *.
-    simpl square in |- *.
+  - simpl.
+    unfold square in |- *.
     leibniz &IH in |- *.
     ipso (Idempotent.idempotence &x).
-  - simpl in |- *.
-    simpl square in |- *.
+  - simpl.
+    unfold square in |- *.
     leibniz &IH in |- *.
     leibniz (Idempotent.idempotence &x) in |- *.
     ipso (Idempotent.idempotence &x).
@@ -245,10 +245,10 @@ Proof.
   intros m k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     quod idem est.
 Qed.
@@ -265,7 +265,7 @@ Theorem identity
       nat0 op e k e = e.
 Proof.
   intros A op e M k.
-  match k with | | p end; simpl in |- *.
+  match k with | | p end; simpl.
   - quod idem est.
   - ipso (nat.identity &p).
 Qed.
@@ -279,7 +279,7 @@ Theorem addition
       op (nat0 op e a x) (nat0 op e b x) = nat0 op e (a \add b) x.
 Proof.
   intros A op e M x a b.
-  match a with | | p end; match b with | | q end; simpl in |- *.
+  match a with | | p end; match b with | | q end; simpl.
   - match (Monoid.identity &e) with | l _ end.
     ipso &l.
   - match (Monoid.identity (nat &op &q &x)) with | l _ end.
@@ -296,7 +296,7 @@ Theorem multiplication
       nat0 op e b (nat0 op e a x) = nat0 op e (a \mul b) x.
 Proof.
   intros A op e M x a b.
-  match a with | | p end; match b with | | q end; simpl in |- *.
+  match a with | | p end; match b with | | q end; simpl.
   - quod idem est.
   - ipso (nat.identity &q).
   - quod idem est.
@@ -312,7 +312,7 @@ Theorem distributivity
       nat0 op e a (op x y) = op (nat0 op e a x) (nat0 op e a y).
 Proof.
   intros A op e M C x y a.
-  match a with | | p end; simpl in |- *.
+  match a with | | p end; simpl.
   - match (Monoid.identity &e) with | l _ end.
     ipso &l.
   - ipso (nat.distributivity &x &y &p).
@@ -326,7 +326,7 @@ Proof.
   intros A op e I x a h.
   match a with | | p end.
   - ex (&h (Identity.reflexivity Nat0.Zero)) quodlibet.
-  - simpl in |- *.
+  - simpl.
     ipso (nat.idempotence &x &p).
 Qed.
 
@@ -381,12 +381,12 @@ Proof.
   intros m k.
   match k with | | q end.
   - quod idem est.
-  - simpl nat0, (_ \pow _) in |- *.
+  - unfold nat0, (_ \pow _) in |- *.
     match m with | | p end.
     + match q with | | q' end; quod idem est.
     + match q with | | q' by IH end per Nat.induction.
       * quod idem est.
-      * simpl in |- *.
+      * simpl.
         leibniz &IH in |- *.
         quod idem est.
 Qed.
@@ -399,7 +399,7 @@ Theorem conversion
       nat0.fast op e k x = nat0 op e (Nat0.Fast.convert.into.nat0 k) x.
 Proof.
   intros A op e Sg x k.
-  match k with | | p end; simpl in |- *.
+  match k with | | p end; simpl.
   - quod idem est.
   - ipso (nat.fast.conversion &x &p).
 Qed.
@@ -412,7 +412,7 @@ Proof.
   intros A op e I x a h.
   match a with | | p end.
   - ex (&h (Identity.reflexivity Nat0.Fast.Zero)) quodlibet.
-  - simpl in |- *.
+  - simpl.
     ipso (nat.fast.idempotence &x &p).
 Qed.
 
@@ -438,20 +438,20 @@ Proof.
   intros m k.
   match k with | | q end.
   - quod idem est.
-  - simpl nat0.fast, (_ \pow _) in |- *.
+  - unfold nat0.fast, (_ \pow _) in |- *.
     match m with | | p end.
     + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
       * quod idem est.
-      * simpl in |- *.
+      * simpl.
         leibniz &IH in |- *.
         quod idem est.
       * quod idem est.
     + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
       * quod idem est.
-      * simpl in |- *.
+      * simpl.
         leibniz &IH in |- *.
         quod idem est.
-      * simpl in |- *.
+      * simpl.
         leibniz &IH in |- *.
         quod idem est.
 Qed.

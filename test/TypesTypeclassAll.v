@@ -119,7 +119,7 @@ Proof.
     lemma below : forall (y : Nat0), &R y Nat0.Zero -> Accessible &R y.
     {
       intros y r.
-      simpl &R in &r.
+      unfold &R in &r.
       match &r with | a e end.
       ex &e quodlibet.
     }
@@ -132,12 +132,12 @@ Proof.
     - lemma below : forall (y : Nat0), &R y (Nat0.Positive Nat.One) -> Accessible &R y.
       {
         intros y r.
-        simpl &R in &r.
+        unfold &R in &r.
         match &r with | a e end.
-        simpl in &e.
+        simpl &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
-        simpl in &e'.
+        simpl &e'.
         leibniz <- &e' in |- *.
         ipso &zero.
       }
@@ -146,12 +146,12 @@ Proof.
         : forall (y : Nat0), &R y (Nat0.Positive (Nat.Successor &m)) -> Accessible &R y.
       {
         intros y r.
-        simpl &R in &r.
+        unfold &R in &r.
         match &r with | a e end.
-        simpl in &e.
+        simpl &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
-        simpl in &e'.
+        simpl &e'.
         leibniz <- &e' in |- *.
         ipso &IH.
       }

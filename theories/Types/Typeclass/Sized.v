@@ -54,8 +54,8 @@ Theorem reflection
       Assert (test.empty x) \Biconditional cardinality x = Nat0.Fast.Zero.
 Proof.
   intros C S x.
-  simpl test.empty in |- *.
-  match (cardinality x) with | | p end |- c; divide et impera; simpl in |- *.
+  unfold test.empty in |- *.
+  match (cardinality x) with | | p end |- c; divide et impera; simpl.
   - intro h.
     quod idem est.
   - intro e.
@@ -75,7 +75,7 @@ Theorem reflection
       Assert (test.not.empty x) \Biconditional \neg (cardinality x = Nat0.Fast.Zero).
 Proof.
   intros C S x.
-  simpl test.not.empty in |- *.
+  unfold test.not.empty in |- *.
   let proof n := Assert.Law.negation (test.empty x).
   let proof c := Negation.Law.congruence (emptiness.reflection x).
   ipso (Biconditional.Law.transitivity n c).

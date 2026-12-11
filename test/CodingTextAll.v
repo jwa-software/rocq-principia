@@ -280,8 +280,8 @@ Example coding_text_all_delivers_ascii_string_iteration_specification
 Example coding_text_all_delivers_ascii_string_membership_notation
   : "b"%ac \in "abc"%a.
 Proof.
-  simpl Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
-  simpl in |- *.
+  unfold Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
+  simpl.
   ipso (_ \disj ((refl "b"%ac) \disj _)).
 Qed.
 
@@ -596,8 +596,8 @@ Example coding_text_all_delivers_utf8_string_iteration_specification
 Example coding_text_all_delivers_utf8_string_membership_notation
   : "b"%utf8c \in "abc"%utf8.
 Proof.
-  simpl Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
-  simpl in |- *.
+  unfold Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
+  simpl.
   ipso (_ \disj ((refl "b"%utf8c) \disj _)).
 Qed.
 

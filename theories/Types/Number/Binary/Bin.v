@@ -11,6 +11,7 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.WF.
 From Principia Require Import Types.Base.Bool.
@@ -495,7 +496,7 @@ Proof.
   -
     match &y with | q | | q end.
     +
-      simpl convert.into.integer in &e.
+      unfold convert.into.integer in &e.
       leibniz (Nat.Fast.Law.conversion.injectivity
                 (Integer.Law.magnitude.negative.injectivity &e)) in |- *.
       quod idem est.
@@ -518,7 +519,7 @@ Proof.
     +
       ex &e quodlibet.
     +
-      simpl convert.into.integer in &e.
+      unfold convert.into.integer in &e.
       leibniz (Nat.Fast.Law.conversion.injectivity
                 (Integer.Law.magnitude.positive.injectivity &e)) in |- *.
       quod idem est.
@@ -584,7 +585,7 @@ Theorem difference
     = Integer.sub.nat (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q).
 Proof.
   intros p q.
-  simpl sub.nat.fast in |- *.
+  unfold sub.nat.fast in |- *.
   let proof forward := Nat.Fast.Law.conversion.difference &p &q.
   let proof backward := Nat.Fast.Law.conversion.difference &q &p.
   extros &forward &backward.
@@ -736,23 +737,23 @@ Proof.
   divide et impera.
   -
     intro h.
-    simpl LessThan in &h.
+    unfold LessThan in &h.
     match &h with | k e end.
-    simpl Integer.LessThan in |- *.
+    unfold Integer.LessThan in |- *.
     exists (Nat.Fast.convert.into.nat &k).
     leibniz <- &e in |- *.
     leibniz (conversion.addition &x (Positive &k)) in |- *.
     quod idem est.
   -
     intro h.
-    simpl Integer.LessThan in &h.
+    unfold Integer.LessThan in &h.
     match &h with | j e end.
-    simpl LessThan in |- *.
+    unfold LessThan in |- *.
     exists (Nat.Fast.convert.from.nat &j).
     lemma f : convert.into.integer (&x \add (+ Nat.Fast.convert.from.nat &j)) = convert.into.integer &y.
     {
       leibniz (conversion.addition &x (Positive (Nat.Fast.convert.from.nat &j))) in |- *.
-      simpl convert.into.integer in |- *.
+      unfold convert.into.integer in |- *.
       leibniz (Nat.Fast.Law.conversion.retraction &j) in |- *.
       ipso &e.
     }
@@ -768,7 +769,7 @@ Theorem order
       \Biconditional Integer.LessThanOrEqualTo (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
-  simpl LessThanOrEqualTo, Integer.LessThanOrEqualTo in |- *.
+  unfold LessThanOrEqualTo, Integer.LessThanOrEqualTo in |- *.
   divide et impera.
   -
     intro h.
@@ -790,7 +791,7 @@ Theorem multiplication
       convert.into.integer (x \mul y) = convert.into.integer x \mul convert.into.integer y.
 Proof.
   intros x y.
-  match &x with | p | | p end; match &y with | q | | q end; simpl in |- *.
+  match &x with | p | | p end; match &y with | q | | q end; simpl.
   -
     leibniz (Nat.Fast.Law.conversion.multiplication &p &q) in |- *.
     quod idem est.
@@ -827,8 +828,8 @@ Proof.
       : Nat0.Fast.convert.into.nat0 ((p : Nat0.Fast) \div &d)
         = ((Nat.Fast.convert.into.nat &p : Nat0) \div Nat.Fast.convert.into.nat &d)
       := Nat0.Fast.Law.conversion.division p &d.
-    simpl (_ \div _) at 1 in |- *.
-    simpl in |- *.
+    unfold (_ \div _) at 1 in |- *.
+    simpl.
     leibniz (conversion.negation (convert.from.nat0.fast ((p : Nat0.Fast) \div &d))),
       (conversion.embedding ((p : Nat0.Fast) \div &d)), &c in |- *.
     quod idem est.
@@ -839,8 +840,8 @@ Proof.
       : Nat0.Fast.convert.into.nat0 ((p : Nat0.Fast) \div &d)
         = ((Nat.Fast.convert.into.nat &p : Nat0) \div Nat.Fast.convert.into.nat &d)
       := Nat0.Fast.Law.conversion.division p &d.
-    simpl (_ \div _) at 1 in |- *.
-    simpl in |- *.
+    unfold (_ \div _) at 1 in |- *.
+    simpl.
     leibniz (conversion.embedding ((p : Nat0.Fast) \div &d)), &c in |- *.
     quod idem est.
 Qed.
@@ -857,8 +858,8 @@ Proof.
       : Nat0.Fast.convert.into.nat0 ((p : Nat0.Fast) \modulo &d)
         = ((Nat.Fast.convert.into.nat &p : Nat0) \modulo Nat.Fast.convert.into.nat &d)
       := Nat0.Fast.Law.conversion.modulo p &d.
-    simpl (_ \modulo _) at 1 in |- *.
-    simpl in |- *.
+    unfold (_ \modulo _) at 1 in |- *.
+    simpl.
     leibniz (conversion.negation (convert.from.nat0.fast ((p : Nat0.Fast) \modulo &d))),
       (conversion.embedding ((p : Nat0.Fast) \modulo &d)), &c in |- *.
     quod idem est.
@@ -869,8 +870,8 @@ Proof.
       : Nat0.Fast.convert.into.nat0 ((p : Nat0.Fast) \modulo &d)
         = ((Nat.Fast.convert.into.nat &p : Nat0) \modulo Nat.Fast.convert.into.nat &d)
       := Nat0.Fast.Law.conversion.modulo p &d.
-    simpl (_ \modulo _) at 1 in |- *.
-    simpl in |- *.
+    unfold (_ \modulo _) at 1 in |- *.
+    simpl.
     leibniz (conversion.embedding ((p : Nat0.Fast) \modulo &d)), &c in |- *.
     quod idem est.
 Qed.
@@ -923,7 +924,7 @@ Proof.
     (conversion.ramp &x),
     (conversion.negation &x)
     in |- *.
-  simpl Nat0.Fast.convert.into.nat0 in |- *.
+  unfold Nat0.Fast.convert.into.nat0 in |- *.
   lemma one : Nat.Fast.convert.into.nat Nat.Fast.Unity = Nat.One.
   {
     quod idem est.
@@ -941,7 +942,7 @@ Theorem floored
       = Integer.divide.floored (convert.into.integer x) (Nat.Fast.convert.into.nat d).
 Proof.
   intros x d.
-  simpl divide.floored, Integer.divide.floored in |- *.
+  unfold divide.floored, Integer.divide.floored in |- *.
   leibniz
     (conversion.difference.extension
       ((Signed.ramp &x
@@ -974,7 +975,7 @@ Theorem floored
       = Integer.modulo.floored (convert.into.integer x) (Nat.Fast.convert.into.nat d).
 Proof.
   intros x d.
-  simpl modulo.floored, Integer.modulo.floored in |- *.
+  unfold modulo.floored, Integer.modulo.floored in |- *.
   leibniz
     (Nat0.Fast.Law.conversion.modulo
       (Signed.ramp &x
@@ -1041,10 +1042,10 @@ Proof.
   - intro e.
     match &x with | p | | p end.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
   - intro e.

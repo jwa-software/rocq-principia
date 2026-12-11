@@ -736,7 +736,7 @@ Proof.
   match &x with | introduction x1 x0 end.
   lemma unity : (0 < 1)%nat0_fast.
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }
@@ -776,7 +776,7 @@ Proof.
     intros u v e.
     match &u with | introduction u1 u0 end.
     match &v with | introduction v1 v0 end.
-    simpl convert.into.nat0.fast, Word.W16.convert.into.nat0.fast in &e.
+    unfold convert.into.nat0.fast, Word.W16.convert.into.nat0.fast in &e.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | _ q1 end.
     leibniz &q0, &q1 in |- *.

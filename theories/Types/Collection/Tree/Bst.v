@@ -253,9 +253,9 @@ Proof.
     ipso (Biconditional.Law.transitivity (Assert.Law.specification _) (Ordered.reflection &x &y)).
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     ipso (Biconditional.Law.reflexivity _).
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro h.
       modus aequans (Assert.Law.conjunction _ _), &h |- h1.
@@ -302,7 +302,7 @@ Proof.
   intros A E R O t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intro o.
-    simpl in |- *.
+    simpl.
     ipso I.
   - intro o.
     let proof o0 := simpl &o.
@@ -331,7 +331,7 @@ Proof.
             &ar'.
       ipso facto.
     }
-    simpl in |- *.
+    simpl.
     let proof facto
       := List.Law.sortedness.concatenation
           (\precedes) Ordered.Law.order.strict.transitivity (Tree.Binary.convert.into.list &l) &a
@@ -354,7 +354,7 @@ Proof.
     intro u.
     match &u with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
     - intro s.
-      simpl in |- *.
+      simpl.
       ipso I.
     - intro s.
       let proof s0 := simpl &s.
@@ -372,7 +372,7 @@ Proof.
             &ar.
       modus aequans (Tree.Binary.Law.conversion.all _ &l), &al' |- below.
       modus aequans (Tree.Binary.Law.conversion.all _ &r), &ar' |- above.
-      simpl in |- *.
+      simpl.
       ipso (&below \conj &above \conj (&IHl &sl) \conj (&IHr &sr)).
   }
   ipso ((order.sortedness &t) \iff (&backward &t)).
@@ -391,19 +391,19 @@ Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - intro o.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro f.
       ex &f quodlibet.
   - intro o.
-    simpl in &o.
+    simpl &o.
     match &o with | below o1 end.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
-    simpl in |- *.
+    simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     (* [a] is below [b]: it is in the left subtree or nowhere. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
@@ -476,7 +476,7 @@ Theorem all
 Proof.
   intros A E R O P a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro h.
       match &h with | v h' end.
@@ -485,9 +485,9 @@ Proof.
     + intro h.
       match &h with | pa v end.
       ipso (I \conj (&pa \conj I)).
-  - simpl in |- *.
+  - simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
-    + simpl in |- *.
+    + simpl.
       divide et impera.
       * intro h.
         match &h with | inserted rest end.
@@ -501,7 +501,7 @@ Proof.
         conj &inserted, &rest.
     (* [a] is [b], already in the tree: [P a] is [P b]. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro h.
         match &h with | pl h' end.
@@ -515,7 +515,7 @@ Proof.
       * intro h.
         match &h with | pa rest end.
         ipso &rest.
-    + simpl in |- *.
+    + simpl.
       divide et impera.
       * intro h.
         match &h with | pl h' end.
@@ -542,7 +542,7 @@ Theorem membership
 Proof.
   intros A E R O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro h.
       match &h with | f | h' end; try? [quod est absurdum].
@@ -551,9 +551,9 @@ Proof.
     + intro h.
       match &h with | e | f end; try? [quod est absurdum].
       ipso (_ \disj (&e \disj _)).
-  - simpl in |- *.
+  - simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- k.
-    + simpl in |- *.
+    + simpl.
       divide et impera.
       * intro h.
         match &h with | m | rest end.
@@ -576,7 +576,7 @@ Proof.
           ++ disj _, &rest.
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &k |- ac.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro h.
         disj _, &h.
@@ -586,7 +586,7 @@ Proof.
           trans &e, &ac |- bc.
           ipso (_ \disj (&bc \disj _)).
         -- ipso &present.
-    + simpl in |- *.
+    + simpl.
       divide et impera.
       * intro h.
         match &h with | m | h' end.
@@ -623,18 +623,18 @@ Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - intro o.
-    simpl in |- *.
+    simpl.
     ipso (I \conj (I \conj (I \conj I))).
   - intro o.
-    simpl in &o.
+    simpl &o.
     match &o with | below o1 end.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
-    simpl in |- *.
+    simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
-      simpl in |- *.
+      simpl.
       let proof spec
         : Tree.Binary.All (fun (x : &A) . &R x &b) (insert &a &l)
           \Biconditional &R &a &b \Conjunction Tree.Binary.All (fun (x : &A) . &R x &b) &l
@@ -642,12 +642,12 @@ Proof.
       modus aequans &spec, (&ab \conj &below) |- inserted.
       modus ponens &IHl, &lower |- kept.
       ipso (&inserted \conj (&above \conj (&kept \conj &upper))).
-    + simpl in |- *.
+    + simpl.
       ipso (&below \conj (&above \conj (&lower \conj &upper))).
     (* [a] goes into the right subtree, and is above [b] as all of it is. *)
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification &a &b), &c |- ba.
-      simpl in |- *.
+      simpl.
       let proof spec
         : Tree.Binary.All (fun (x : &A) . &R &b x) (insert &a &r)
           \Biconditional &R &b &a \Conjunction Tree.Binary.All (fun (x : &A) . &R &b x) &r
@@ -674,7 +674,7 @@ Proof.
   - match &t with | Leaf | Node l a r end.
     + intro e.
       quod idem est.
-    + simpl in |- *.
+    + simpl.
       match (pop.minimum &l) with | None | Some p end |- found.
       * quod est absurdum.
       * match &p with | m l' end.
@@ -699,14 +699,14 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest.
-    simpl in |- *.
+    simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
       leibniz &empty in |- *.
       leibniz <- &am, <- &rr in |- *.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro h.
         match &h with | f | h' end; try? [quod est absurdum].
@@ -717,7 +717,7 @@ Proof.
       intros e b.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &mm, <- &nr in |- *.
-      simpl in |- *.
+      simpl.
       let proof spec := &IHl &m' &l' (refl (Some (&m' \product &l'))) &b.
       divide et impera.
       * intro h.
@@ -756,11 +756,11 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest o.
-    simpl in &o.
+    simpl &o.
     match &o with | below o1 end.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
-    simpl in |- *.
+    simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
@@ -773,7 +773,7 @@ Proof.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &mm, <- &nr in |- *.
-      simpl in |- *.
+      simpl.
       let proof smaller := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       lemma inside : Tree.Binary.Contains &m' &l.
       {
@@ -807,11 +807,11 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest o.
-    simpl in &o.
+    simpl &o.
     match &o with | below o1 end.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
-    simpl in |- *.
+    simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
@@ -822,7 +822,7 @@ Proof.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &nr in |- *.
-      simpl in |- *.
+      simpl.
       let proof kept := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &R b &a) &l), &below
@@ -853,11 +853,11 @@ Theorem membership
       Tree.Binary.Contains b (join l r) \Biconditional Tree.Binary.Contains b l \Disjunction Tree.Binary.Contains b r.
 Proof.
   intros A l r b.
-  simpl join in |- *.
+  unfold join in |- *.
   match (pop.minimum &r) with | None | Some p end |- found.
   - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + intro h.
       disj &h, _.
@@ -865,7 +865,7 @@ Proof.
       match &h with | m | f end; try? [quod est absurdum].
       ipso &m.
   - match &p with | m r' end.
-    simpl in |- *.
+    simpl.
     let proof spec := popping.minimum.membership &r &m &r' &found &b.
     divide et impera.
     + intro h.
@@ -892,11 +892,11 @@ Theorem preservation
         Ordered R l -> Ordered R r -> Ordered R (join l r).
 Proof.
   intros A R transitive b l r below above lower upper.
-  simpl join in |- *.
+  unfold join in |- *.
   match (pop.minimum &r) with | None | Some p end |- found.
   - ipso &lower.
   - match &p with | m r' end.
-    simpl in |- *.
+    simpl.
     lemma inside : Tree.Binary.Contains &m &r.
     {
       modus aequans
@@ -936,14 +936,14 @@ Proof.
   intros A E R O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
   - intro o.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
       match &h with | f differs end.
       ex &f quodlibet.
   - intro o.
-    simpl in &o.
+    simpl &o.
     match &o with | below o1 end.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
@@ -955,11 +955,11 @@ Proof.
     modus aequans
       (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &c x) &r), &above
       |- over.
-    simpl in |- *.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &k |- ac.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro h.
         match &h with | m | h' end.
@@ -972,7 +972,7 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              simpl (\neg _) in |- *.
+              unfold (\neg _) in |- *.
               intro ba.
               leibniz <- &ba in &ac.
               leibniz &e in &ac.
@@ -982,7 +982,7 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              simpl (\neg _) in |- *.
+              unfold (\neg _) in |- *.
               intro ba.
               let proof cb
                 : &R &c &b
@@ -1008,7 +1008,7 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            simpl (\neg _) in |- *.
+            unfold (\neg _) in |- *.
             intro ba.
             let proof bc
               : &R &b &c
@@ -1021,7 +1021,7 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            simpl (\neg _) in |- *.
+            unfold (\neg _) in |- *.
             intro ba.
             let proof cb
               : &R &c &b
@@ -1044,14 +1044,14 @@ Proof.
     (* [a] is above [c]: it is removed from the right subtree. *)
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification &a &c), &k |- ca.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro h.
         match &h with | m | h' end.
         --
           lemma differs : \neg (&b = &a).
           {
-            simpl (\neg _) in |- *.
+            unfold (\neg _) in |- *.
             intro ba.
             let proof bc
               : &R &b &c
@@ -1065,7 +1065,7 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              simpl (\neg _) in |- *.
+              unfold (\neg _) in |- *.
               intro ba.
               leibniz <- &ba in &ca.
               leibniz &e in &ca.
@@ -1096,17 +1096,17 @@ Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
   - intro o.
-    simpl in |- *.
+    simpl.
     ipso I.
   - intro o.
-    simpl in &o.
+    simpl &o.
     match &o with | below o1 end.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
-    simpl in |- *.
+    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
-    + simpl in |- *.
+    + simpl.
       modus ponens &IHl, &lower |- kept.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R x &c) &l), &below
@@ -1131,7 +1131,7 @@ Proof.
             &c &l &r &below &above &lower &upper.
       ipso facto.
     (* What is left of the right subtree was in it, so it is still above [c]. *)
-    + simpl in |- *.
+    + simpl.
       modus ponens &IHr, &upper |- kept.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &c x) &r), &above
@@ -1165,7 +1165,7 @@ Local Lemma order_decomposition
         \Conjunction Ordered R r.
 Proof.
   intros A R l b r o.
-  simpl in &o.
+  simpl &o.
   match &o with | al rest end.
   match &rest with | ar rest' end.
   match &rest' with | ol or end.
@@ -1181,8 +1181,8 @@ Local Lemma closure_exclusion
       \forall (x : A) (y : A), R x y -> \neg Closure.Reflexive R y x.
 Proof.
   intros A E R O x y g.
-  simpl (\neg _) in |- *.
-  simpl Closure.Reflexive in |- *.
+  unfold (\neg _) in |- *.
+  unfold Closure.Reflexive in |- *.
   intro d.
   match &d with | e | g' end.
   - leibniz &e in &g.
@@ -1201,7 +1201,7 @@ Proof.
   - ipso &g.
   - lemma reflexive : Closure.Reflexive &R &y &x.
     {
-      simpl Closure.Reflexive in |- *.
+      unfold Closure.Reflexive in |- *.
       match &d with | e | g end.
       * ipso ((symm &e) \disj _).
       * disj _, &g.
@@ -1220,12 +1220,12 @@ Theorem specification
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r end.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + quod est absurdum.
     + intro n.
       quod idem est.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + match (minimum &l) with | None | Some y end |- found; intro e; ex &e quodlibet.
     + intro n.
@@ -1256,7 +1256,7 @@ Proof.
     match (order_decomposition &l &x &r &o) with | below rest end.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
-    simpl in |- *.
+    simpl.
     match (minimum &l) with | None | Some y end |- found.
     + modus aequans (minimum.absence.specification &l), &found |- empty.
       divide et impera.
@@ -1268,8 +1268,8 @@ Proof.
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R &x b.
         {
           intros b m.
-          simpl in &m.
-          simpl Closure.Reflexive in |- *.
+          simpl &m.
+          unfold Closure.Reflexive in |- *.
           match &m with | mb | m' end.
           - ex (&empty &b &mb) quodlibet.
           - match &m' with | same | mr end.
@@ -1301,10 +1301,10 @@ Proof.
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R &y b.
         {
           intros b m.
-          simpl in &m.
+          simpl &m.
           match &m with | mb | m' end.
           - ipso (&below' &b &mb).
-          - simpl Closure.Reflexive in |- *.
+          - unfold Closure.Reflexive in |- *.
             match &m' with | same | mr end.
             + leibniz &same in |- *.
               ipso (_ \disj (&below &y &my)).
@@ -1350,12 +1350,12 @@ Theorem specification
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r end.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + quod est absurdum.
     + intro n.
       quod idem est.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + match (maximum &r) with | None | Some y end |- found; intro e; ex &e quodlibet.
     + intro n.
@@ -1386,7 +1386,7 @@ Proof.
     match (order_decomposition &l &x &r &o) with | below rest end.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
-    simpl in |- *.
+    simpl.
     match (maximum &r) with | None | Some y end |- found.
     + modus aequans (maximum.absence.specification &r), &found |- empty.
       divide et impera.
@@ -1398,8 +1398,8 @@ Proof.
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R b &x.
         {
           intros b m.
-          simpl in &m.
-          simpl Closure.Reflexive in |- *.
+          simpl &m.
+          unfold Closure.Reflexive in |- *.
           match &m with | mb | m' end.
           - ipso (_ \disj (&below &b &mb)).
           - match &m' with | same | mr end.
@@ -1431,13 +1431,13 @@ Proof.
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R b &y.
         {
           intros b m.
-          simpl in &m.
+          simpl &m.
           match &m with | mb | m' end.
-          - simpl Closure.Reflexive in |- *.
+          - unfold Closure.Reflexive in |- *.
             let proof by' := Ordered.transitivity &b &x &y (&below &b &mb) (&above &y &my).
             disj _, &by'.
           - match &m' with | same | mr end.
-            + simpl Closure.Reflexive in |- *.
+            + unfold Closure.Reflexive in |- *.
               leibniz &same in |- *.
               ipso (_ \disj (&above &y &my)).
             + ipso (&above' &b &mr).
@@ -1490,7 +1490,7 @@ Proof.
     match (order_decomposition &l &x &r &o) with | below rest end.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
-    simpl in |- *.
+    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
@@ -1556,7 +1556,7 @@ Proof.
     match (order_decomposition &l &x &r &o) with | below rest end.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
-    simpl in |- *.
+    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
@@ -1570,7 +1570,7 @@ Proof.
               -> &R &a b -> \neg Closure.Reflexive &R b &k.
         {
           intros b m g.
-          simpl in &m.
+          simpl &m.
           match &m with | mb | m' end.
           - ipso (&between &b &mb &g).
           - match &m' with | same | mb end.
@@ -1605,7 +1605,7 @@ Proof.
     + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k &x), &c.
       lemma xk : Closure.Reflexive &R &x &k.
       {
-        simpl Closure.Reflexive in |- *.
+        unfold Closure.Reflexive in |- *.
         ipso ((symm &kx) \disj _).
       }
       divide et impera.
@@ -1650,7 +1650,7 @@ Proof.
                 -> &R &x b -> \neg Closure.Reflexive &R b &k.
           {
             intros b m g.
-            simpl in &m.
+            simpl &m.
             match &m with | mb | m' end.
             - let proof bx := &below &b &mb.
               ex (Order.Partial.Strict.Law.asymmetry &b &x &bx &g) quodlibet.
@@ -1671,7 +1671,7 @@ Proof.
                 -> &R &a b -> \neg Closure.Reflexive &R b &k.
           {
             intros b m g.
-            simpl in &m.
+            simpl &m.
             match &m with | mb | m' end.
             - let proof bx := &below &b &mb.
               let proof xa := &above &a &mr.
@@ -1741,7 +1741,7 @@ Proof.
     match (order_decomposition &l &x &r &o) with | below rest end.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
-    simpl in |- *.
+    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
@@ -1807,7 +1807,7 @@ Proof.
     match (order_decomposition &l &x &r &o) with | below rest end.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
-    simpl in |- *.
+    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
@@ -1823,7 +1823,7 @@ Proof.
                 -> &R b &x -> \neg Closure.Reflexive &R &k b.
           {
             intros b m g.
-            simpl in &m.
+            simpl &m.
             match &m with | mb | m' end.
             - ipso (closure_exclusion &b &k (&lower &b &mb)).
             - match &m' with | same | mr end.
@@ -1844,7 +1844,7 @@ Proof.
                 -> &R b &a -> \neg Closure.Reflexive &R &k b.
           {
             intros b m g.
-            simpl in &m.
+            simpl &m.
             match &m with | mb | m' end.
             - ipso (&between &b &mb &g).
             - match &m' with | same | mb end.
@@ -1891,7 +1891,7 @@ Proof.
     + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k &x), &c.
       lemma kx' : Closure.Reflexive &R &k &x.
       {
-        simpl Closure.Reflexive in |- *.
+        unfold Closure.Reflexive in |- *.
         disj &kx, _.
       }
       divide et impera.
@@ -1934,7 +1934,7 @@ Proof.
               -> &R b &a -> \neg Closure.Reflexive &R &k b.
         {
           intros b m g.
-          simpl in &m.
+          simpl &m.
           match &m with | mb | m' end.
           - let proof bk := Ordered.transitivity &b &x &k (&below &b &mb) &xk.
             ipso (closure_exclusion &b &k &bk).

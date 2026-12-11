@@ -994,7 +994,7 @@ Theorem involution : \forall (x : Byte), \not \not x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  simpl (\not _) in |- *.
+  unfold (\not _) in |- *.
   ipso
     (congruence
       (Bit.Law.not.involution &x7) (Bit.Law.not.involution &x6)
@@ -1016,7 +1016,7 @@ Proof.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
-  simpl (_ \and _) in |- *.
+  unfold (_ \and _) in |- *.
   ipso
     (congruence
       (Bit.Law.and.associativity &x7 &y7 &z7)
@@ -1036,7 +1036,7 @@ Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl (_ \and _) in |- *.
+  unfold (_ \and _) in |- *.
   ipso
     (congruence
       (Bit.Law.and.commutativity &x7 &y7)
@@ -1067,7 +1067,7 @@ Theorem idempotence : \forall (x : Byte), x \and x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  simpl (_ \and _) in |- *.
+  unfold (_ \and _) in |- *.
   ipso
     (congruence
       (Bit.Law.and.idempotence &x7)
@@ -1095,7 +1095,7 @@ Proof.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
-  simpl (_ \xor _) in |- *.
+  unfold (_ \xor _) in |- *.
   ipso
     (congruence
       (Bit.Law.and.left.distributivity.over.xor &x7 &y7 &z7)
@@ -1129,7 +1129,7 @@ Proof.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
-  simpl (_ \xor _) in |- *.
+  unfold (_ \xor _) in |- *.
   ipso
     (congruence
       (Bit.Law.and.right.distributivity.over.xor &x7 &y7 &z7)
@@ -1181,7 +1181,7 @@ Proof.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
-  simpl (_ \or _) in |- *.
+  unfold (_ \or _) in |- *.
   ipso
     (congruence
       (Bit.Law.or.associativity &x7 &y7 &z7)
@@ -1201,7 +1201,7 @@ Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl (_ \or _) in |- *.
+  unfold (_ \or _) in |- *.
   ipso
     (congruence
       (Bit.Law.or.commutativity &x7 &y7)
@@ -1232,7 +1232,7 @@ Theorem idempotence : \forall (x : Byte), x \or x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  simpl (_ \or _) in |- *.
+  unfold (_ \or _) in |- *.
   ipso
     (congruence
       (Bit.Law.or.idempotence &x7)
@@ -1258,7 +1258,7 @@ Proof.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
-  simpl (_ \xor _) in |- *.
+  unfold (_ \xor _) in |- *.
   ipso
     (congruence
       (Bit.Law.xor.associativity &x7 &y7 &z7)
@@ -1278,7 +1278,7 @@ Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl (_ \xor _) in |- *.
+  unfold (_ \xor _) in |- *.
   ipso
     (congruence
       (Bit.Law.xor.commutativity &x7 &y7)
@@ -1309,8 +1309,8 @@ Theorem irreflexivity : \forall (x : Byte), x \xor x = Zero.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  simpl Zero in |- *.
-  simpl (_ \xor _) in |- *.
+  unfold Zero in |- *.
+  unfold (_ \xor _) in |- *.
   ipso
     (congruence
       (Bit.Law.xor.irreflexivity &x7) (Bit.Law.xor.irreflexivity &x6)
@@ -1446,10 +1446,10 @@ Theorem section
       \map convert.from.literal.byte (\map convert.into.literal.byte l) = l.
 Proof.
   intros l.
-  simpl (\map _ _), List_functor in |- *.
+  unfold (\map _ _), List_functor in |- *.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (conversion.literal.byte.section &x), &IH in |- *.
     quod idem est.
 Qed.
@@ -1575,7 +1575,7 @@ Proof.
   intro n.
   match (split_division &n) with | quotient _ end.
   leibniz &quotient in |- *.
-  simpl convert.from.nat0.fast in |- *.
+  unfold convert.from.nat0.fast in |- *.
   match (split.nat0.fast &n) with | b r end.
   quod idem est.
 Qed.
@@ -1708,7 +1708,7 @@ Proof.
   let proof strict := Ordered.reflection (convert.into.nat0.fast &x) 10000000%nat0_fast.
   lemma above : \neg (convert.into.nat0.fast &x < 10000000)%nat0_fast.
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro l.
     let proof e := modus aequans &strict, &l.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1970,7 +1970,7 @@ Proof.
   intros n y x t e.
   lemma last : convert.from.nat0.fast (append.nat0.fast &n &y) = &y.
   {
-    simpl convert.from.nat0.fast in |- *.
+    unfold convert.from.nat0.fast in |- *.
     leibniz (splitting.inversion.appending &n &y) in |- *.
     quod idem est.
   }
@@ -1997,7 +1997,7 @@ Proof.
   - intro e.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | y7 y6 y5 y4 y3 y2 y1 y0 end.
-    simpl in &e.
+    simpl &e.
     modus aequans (Bool.Law.and.truth.specification _ _), &e |- s7.
     match &s7 with | e7 r7 end.
     modus aequans (Bool.Law.and.truth.specification _ _), &r7 |- s6.
@@ -2026,7 +2026,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
+    simpl.
     leibniz
       (modus aequans (Bit.Law.equality.reflection &x7 &x7), (Identity.reflexivity &x7)),
       (modus aequans (Bit.Law.equality.reflection &x6 &x6), (Identity.reflexivity &x6)),

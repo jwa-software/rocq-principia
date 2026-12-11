@@ -255,22 +255,22 @@ Proof.
   divide et impera.
   - intro e.
     match &n with | Unity | AppendZero n1 | AppendOne n1 end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
-      * simpl in &e.
+      * simpl &e.
         leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl in &e.
+          simpl &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
@@ -278,38 +278,38 @@ Proof.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl in &e.
+          simpl &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
         -- ex &e quodlibet.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
-      * simpl in &e.
+      * simpl &e.
         leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl in &e.
+          simpl &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
@@ -317,13 +317,13 @@ Proof.
         -- ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl in &e.
+          simpl &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
@@ -373,28 +373,28 @@ Proof.
   divide et impera.
   - intro e.
     match &k with | | p end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + match &p with | Unity | AppendZero p1 | AppendOne p1 end.
-      * simpl in &e.
+      * simpl &e.
         leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
-          simpl in &e.
+          simpl &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         --
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl in &e.
+              simpl &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
             ** ex &e quodlibet.
@@ -403,13 +403,13 @@ Proof.
         --
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl in &e.
+              simpl &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
             ** ex &e quodlibet.
@@ -417,19 +417,19 @@ Proof.
           ++ ex &e quodlibet.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
-          simpl in &e.
+          simpl &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         --
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl in &e.
+              simpl &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
             ** ex &e quodlibet.
@@ -438,13 +438,13 @@ Proof.
         --
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl in &e.
+              simpl &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
             ** ex &e quodlibet.
@@ -509,7 +509,7 @@ Module equality. (* Month.Law.equality *)
 Theorem reflection : \forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true \Biconditional m1 = m2.
 Proof.
   intros m1 m2.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r := Setoid.Decidable.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
   divide et impera.
   - intro c.
@@ -530,7 +530,7 @@ Theorem transitivity
       Precedes m1 m2 -> Precedes m2 m3 -> Precedes m1 m3.
 Proof.
   intros m1 m2 m3 h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -539,7 +539,7 @@ Qed.
 Theorem irreflexivity : \forall (m : Month), \neg (Precedes m m).
 Proof.
   intro m.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Nat.Fast.Law.order.strict.irreflexivity (convert.into.nat.fast &m)).
 Qed.
 
@@ -561,7 +561,7 @@ Qed.
 Theorem reflection : \forall (m1 : Month) (m2 : Month), precedes m1 m2 = true \Biconditional Precedes m1 m2.
 Proof.
   intros m1 m2.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
 Qed.
 

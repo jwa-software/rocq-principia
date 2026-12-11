@@ -176,7 +176,7 @@ Proof.
   intros A C p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
     match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
-    simpl in |- *;
+    simpl;
     try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex &e quodlibet].
   let proof r
     : (&a == &b) = true \Biconditional &a = &b
@@ -206,13 +206,13 @@ Proof.
   - intro c.
     match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
       match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
-      simpl in &c |- *;
+      simpl &c |- *;
       try? [ipso I | ex &c quodlibet].
     ipso (modus aequans (Ordered.reflection &a &b), &c).
   - intro h.
     match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
       match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
-      simpl in &h |- *;
+      simpl &h |- *;
       try? [quod idem est | ex &h quodlibet].
     ipso (modus aequans (Ordered.reflection &a &b), &h).
 Qed.
@@ -225,7 +225,7 @@ Theorem irreflexivity
 Proof.
   intros A E R O p h.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
-    simpl in &h;
+    simpl &h;
     try? [ex &h quodlibet].
   ex (Ordered.irreflexivity &a &h) quodlibet.
 Qed.
@@ -240,7 +240,7 @@ Proof.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
     match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
     match &r with | NegativeInfinity | Finite c | PositiveInfinity end;
-    simpl in &h1, &h2 |- *;
+    simpl &h1, &h2 |- *;
     try? [ipso I | quod est absurdum].
   ipso (Ordered.transitivity &a &b &c &h1 &h2).
 Qed.
@@ -284,7 +284,7 @@ Theorem embedding
       Precedes R (Finite a) (Finite b) \Biconditional R a b.
 Proof.
   intros A R a b.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   divide et impera; intro h; ipso &h.
 Qed.
 

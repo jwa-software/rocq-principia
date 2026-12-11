@@ -134,7 +134,7 @@ Theorem reflexivity
       Equivalent a a.
 Proof.
   intros A le meet join L a.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   ipso ((Reflexive.reflexivity &a) \conj (Reflexive.reflexivity &a)).
 Qed.
 
@@ -145,7 +145,7 @@ Theorem symmetry
       Equivalent a b -> Equivalent b a.
 Proof.
   intros A le meet join L a b h.
-  simpl Equivalent in &h |- *.
+  unfold Equivalent in &h |- *.
   match &h with | ab ba end.
   conj &ba, &ab.
 Qed.
@@ -157,7 +157,7 @@ Theorem transitivity
       Equivalent a b -> Equivalent b c -> Equivalent a c.
 Proof.
   intros A le meet join L a b c h1 h2.
-  simpl Equivalent in &h1, &h2 |- *.
+  unfold Equivalent in &h1, &h2 |- *.
   match &h1 with | ab ba end.
   match &h2 with | bc cb end.
   ipso
@@ -173,7 +173,7 @@ Theorem antisymmetry
       Equivalent a b -> a = b.
 Proof.
   intros A le meet join L P a b h.
-  simpl Equivalent in &h.
+  unfold Equivalent in &h.
   match &h with | ab ba end.
   ipso (Antisymmetric.antisymmetry &a &b &ab &ba).
 Qed.
@@ -191,12 +191,12 @@ Theorem transitivity
       a [[ b -> b [[ c -> a [[ c.
 Proof.
   intros A le meet join L a b c h k.
-  simpl StrictlyBelow in &h, &k |- *.
+  unfold StrictlyBelow in &h, &k |- *.
   match &h with | ab nba end.
   match &k with | bc _ end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - simpl (\neg _) in |- *.
+  - unfold (\neg _) in |- *.
     intro ca.
     ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
 Qed.
@@ -213,11 +213,11 @@ Theorem absorption
       a [= b -> b [[ c -> a [[ c.
 Proof.
   intros A le meet join L a b c ab k.
-  simpl StrictlyBelow in &k |- *.
+  unfold StrictlyBelow in &k |- *.
   match &k with | bc ncb end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - simpl (\neg _) in |- *.
+  - unfold (\neg _) in |- *.
     intro ca.
     ex (&ncb (Transitive.transitivity &c &a &b &ca &ab)) quodlibet.
 Qed.
@@ -236,11 +236,11 @@ Theorem absorption
       a [[ b -> b [= c -> a [[ c.
 Proof.
   intros A le meet join L a b c h bc.
-  simpl StrictlyBelow in &h |- *.
+  unfold StrictlyBelow in &h |- *.
   match &h with | ab nba end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - simpl (\neg _) in |- *.
+  - unfold (\neg _) in |- *.
     intro ca.
     ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
 Qed.
@@ -304,7 +304,7 @@ Theorem commutativity
       Equivalent (meet a b) (meet b a).
 Proof.
   intros A le meet join L a b.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso
       (meeting.universality &b &a (&meet &a &b)
@@ -321,7 +321,7 @@ Theorem associativity
       Equivalent (meet (meet a b) c) (meet a (meet b c)).
 Proof.
   intros A le meet join L a b c.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - let proof below_a
       : &meet (&meet &a &b) &c [= &a
@@ -360,7 +360,7 @@ Theorem idempotence
       Equivalent (meet a a) a.
 Proof.
   intros A le meet join L a.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso (meeting.left.intensivity &a &a).
   - ipso (meeting.universality &a &a &a (Reflexive.reflexivity &a) (Reflexive.reflexivity &a)).
@@ -393,7 +393,7 @@ Theorem absorption
       Equivalent (meet a (join a b)) a.
 Proof.
   intros A le meet join L a b.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso (meeting.left.intensivity &a (&join &a &b)).
   - let proof bounds
@@ -558,7 +558,7 @@ Theorem annihilation
       Equivalent (meet a bottom) bottom.
 Proof.
   intros A le meet join bottom B a.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso (Lattice.Law.meeting.right.intensivity &a &bottom).
   - ipso
@@ -581,7 +581,7 @@ Theorem identity
       Equivalent (join a bottom) a.
 Proof.
   intros A le meet join bottom B a.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso
       (Lattice.Law.joining.universality &a &bottom &a
@@ -627,7 +627,7 @@ Theorem identity
       Equivalent (meet a top) a.
 Proof.
   intros A le meet join top B a.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso (Lattice.Law.meeting.left.intensivity &a &top).
   - ipso
@@ -650,7 +650,7 @@ Theorem annihilation
       Equivalent (join a top) top.
 Proof.
   intros A le meet join top B a.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso
       (Lattice.Law.joining.universality &a &top &top
@@ -746,7 +746,7 @@ Theorem meeting
       Equivalent (join a (meet b c)) (meet (join a b) (join a c)).
 Proof.
   intros A le meet join D a b c.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   divide et impera.
   - ipso
       (Lattice.Law.joining.universality &a (&meet &b &c) (&meet (&join &a &b) (&join &a &c))
@@ -756,10 +756,10 @@ Proof.
           (Lattice.Law.joining.right.extensivity &a &b) (Lattice.Law.joining.right.extensivity &a &c))).
   - let proof outer
       := meeting.left.distributivity.over.joining (&join &a &b) &a &c.
-    simpl Equivalent in &outer.
+    unfold Equivalent in &outer.
     match &outer with | outer_below _ end.
     let proof inner := meeting.left.distributivity.over.joining &c &a &b.
-    simpl Equivalent in &inner.
+    unfold Equivalent in &inner.
     match &inner with | inner_below _ end.
     let proof term_a
       : &meet (&join &a &b) &a [= &join &a (&meet &b &c)
@@ -854,7 +854,7 @@ Theorem minimum
 Proof.
   intros A le meet join C f monotone.
   match (Lattice.Complete.infimum (fun (a : &A) . &f a [= a)) with | m h end.
-  simpl Infimum in &h.
+  unfold Infimum in &h.
   lemma lower : \forall (a : &A), &f a [= a -> &m [= a.
   {
     ipso (modus aequans (&h &m), (Reflexive.reflexivity &m)).
@@ -876,10 +876,10 @@ Proof.
   }
   exists &m.
   divide et impera.
-  - simpl Fixed, Equivalent in |- *.
+  - unfold Fixed, Equivalent in |- *.
     conj &descent, &ascent.
   - intros y fixed.
-    simpl Fixed, Equivalent in &fixed.
+    unfold Fixed, Equivalent in &fixed.
     match &fixed with | below _ end.
     ipso (&lower &y &below).
 Qed.
@@ -897,7 +897,7 @@ Proof.
   lemma dual
     : Monotone (L := Lattice.Law.duality (Lattice.Complete.lattice (T := &C))) &f.
   {
-    simpl Monotone, Below in |- *.
+    unfold Monotone, Below in |- *.
     intros a b h.
     ipso (&monotone &b &a &h).
   }

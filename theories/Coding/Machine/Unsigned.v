@@ -54,7 +54,7 @@ Proof.
     leibniz &e in |- *.
     lemma next : (Nat.One < Nat.Successor Nat.One)%n.
     {
-      simpl Nat.LessThan in |- *.
+      unfold Nat.LessThan in |- *.
       exists Nat.One.
       quod idem est.
     }
@@ -777,7 +777,7 @@ Proof.
         (Nat0.Fast.Law.addition.commutativity
           (convert.into.nat0.fast &y) (Bit.convert.into.nat0.fast 0))
         in |- *.
-      simpl in |- *.
+      simpl.
       match (Nat0.Fast.Law.addition.identity (convert.into.nat0.fast &y)) with | left _ end.
       leibniz
         &left,
@@ -894,9 +894,9 @@ Proof.
   lemma facto
     : \map convert.into.nat0.fast (divide &x &y) = Some ((x : Nat0.Fast) \div &d).
   {
-    simpl divide in |- *.
+    unfold divide in |- *.
     leibniz &e in |- *.
-    simpl (\map _ _), Option_functor, Option.map in |- *.
+    unfold (\map _ _), Option_functor, Option.map in |- *.
     leibniz
       (conversion.reduction ((x : Nat0.Fast) \div &d)),
       (Modular.Law.remainder.identity ((x : Nat0.Fast) \div &d) modulus &below)
@@ -926,9 +926,9 @@ Proof.
   lemma facto
     : \map convert.into.nat0.fast (modulo &x &y) = Some ((x : Nat0.Fast) \modulo &d).
   {
-    simpl modulo in |- *.
+    unfold modulo in |- *.
     leibniz &e in |- *.
-    simpl (\map _ _), Option_functor, Option.map in |- *.
+    unfold (\map _ _), Option_functor, Option.map in |- *.
     leibniz
       (conversion.reduction ((x : Nat0.Fast) \modulo &d)),
       (Modular.Law.remainder.identity ((x : Nat0.Fast) \modulo &d) modulus &below)
@@ -977,7 +977,7 @@ Proof.
     - quod idem est.
     - quod idem est.
   }
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz (&through (convert.into.nat0.fast &x)), (conversion.section &x) in |- *.
   quod idem est.
 Qed.
@@ -1226,7 +1226,7 @@ Qed.
 Theorem irreflexivity : \forall (x : T), \neg (x < x).
 Proof.
   intro x.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
   let proof g := modus aequans (order.strict.specification &x &x), &h.
   ex (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nat0.fast &x) &g) quodlibet.
@@ -1416,7 +1416,7 @@ Proof.
   intro x.
   lemma above : \neg (convert.into.nat0.fast Max < convert.into.nat0.fast x)%nat0_fast.
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro g.
     let proof spec := maximum.specification.
     let proof bound := conversion.boundedness &x.
@@ -1448,7 +1448,7 @@ Proof.
     - ipso ((refl 0%nat0_fast) \disj _).
     - lemma facto : (0 < Nat0.Fast.Positive p)%nat0_fast.
       {
-        simpl Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.LessThan in |- *.
         exists &p.
         quod idem est.
       }
@@ -1787,7 +1787,7 @@ Proof.
   intros x h.
   lemma g : (convert.into.nat0.fast x < convert.into.nat0.fast x \add 1)%nat0_fast.
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }
@@ -1804,7 +1804,7 @@ Proof.
   let proof g := modus aequans (order.strict.specification &x &y), &h.
   lemma below : \neg (x = Max).
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro e.
     leibniz &e in &g.
     let proof r := Closure.Reflexive.Law.right.absorption &g (bound.range &y).
@@ -1894,7 +1894,7 @@ Proof.
   lemma g
     : (convert.into.nat0.fast (x \sub One) < convert.into.nat0.fast (x \sub One) \add 1)%nat0_fast.
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }
@@ -1919,7 +1919,7 @@ Proof.
     {
       lemma facto : divide &x &y = None.
       {
-        simpl divide in |- *.
+        unfold divide in |- *.
         leibniz &e in |- *.
         quod idem est.
       }
@@ -1929,11 +1929,11 @@ Proof.
     ex &eq quodlibet.
   - let proof dq := conversion.division &x &y &d &e.
     leibniz &eq in &dq.
-    simpl (\map _ _), Option_functor, Option.map in &dq.
+    unfold (\map _ _), Option_functor, Option.map in &dq.
     let proof quotient := Option.Law.some.injectivity &dq.
     let proof dr := conversion.modulo &x &y &d &e.
     leibniz &er in &dr.
-    simpl (\map _ _), Option_functor, Option.map in &dr.
+    unfold (\map _ _), Option_functor, Option.map in &dr.
     let proof remainder := Option.Law.some.injectivity &dr.
     lemma absorbed
       : \forall (a : Nat0.Fast) (b : Nat0.Fast) (m : Nat.Fast),

@@ -127,7 +127,7 @@ Proof.
   - intro c.
     ex &c quodlibet.
   - intros c t.
-    simpl in &c |- *.
+    simpl &c |- *.
     let proof o := Bool.Law.or.truth.specification (&p &x) (List.test.any &p &l').
     match &c with | ax | inside end.
     + leibniz &ax in &t.
@@ -147,7 +147,7 @@ Proof.
   intros K R D V j k l jk.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (Setoid.Decidable.Law.equality.respect &j &k (\pi_1 &q) &jk) in |- *.
     match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
     ipso &IH.
@@ -164,7 +164,7 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     ex &h quodlibet.
-  - simpl in |- *.
+  - simpl.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + intro h.
       let proof qv := Option.Law.some.injectivity &h.
@@ -198,10 +198,10 @@ Proof.
   - intros d c.
     ex &c quodlibet.
   - intros d c.
-    simpl in &d.
+    simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
-    simpl in &c |- *.
+    simpl &c |- *.
     match &c with | qx | inside end.
     + leibniz &qx in |- *.
       leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &x)) in |- *.
@@ -240,15 +240,15 @@ Theorem absence
       find k (remove k l) = None.
 Proof.
   intros K R D V k l.
-  simpl remove in |- *.
+  unfold remove in |- *.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
-    + simpl in |- *.
+    + simpl.
       ipso &IH.
-    + simpl in |- *.
+    + simpl.
       leibniz &c in |- *.
       ipso &IH.
 Qed.
@@ -260,20 +260,20 @@ Theorem independence
       \neg (R j k) -> find j (remove k l) = find j l.
 Proof.
   intros K R D V j k l jk.
-  simpl remove in |- *.
+  unfold remove in |- *.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
-      simpl in |- *.
+      simpl.
       match (&j == (\pi_1 &q)) with | | end |- d.
       * modus aequans (Setoid.Decidable.reflection &j (\pi_1 &q)), &d |- jq.
         let proof qk := @Symmetric.symmetry &K &R _ &k (\pi_1 &q) &kq.
         ex (&jk (@Transitive.transitivity &K &R _ &j (\pi_1 &q) &k &jq &qk)) quodlibet.
       * ipso &IH.
-    + simpl in |- *.
+    + simpl.
       match (&j == (\pi_1 &q)) with | | end; try? [quod idem est].
       ipso &IH.
 Qed.
@@ -314,7 +314,7 @@ Proof.
             -> ((\pi_1 &p) =/= (\pi_1 x)) = ((\pi_1 &p) =/= (\pi_1 y)).
       {
         intros x y r.
-        simpl Setoid.Decidable.not_equal_to in |- *.
+        unfold Setoid.Decidable.not_equal_to in |- *.
         leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 x)) in |- *.
         leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 y)) in |- *.
         leibniz (Setoid.Decidable.Law.equality.respect (\pi_1 x) (\pi_1 y) (\pi_1 &p) &r) in |- *.
@@ -324,12 +324,12 @@ Proof.
         := @List.Law.distinct.filtering.membership _ _ (@keyed &K &R &D &V)
             (fun (q : &K \Product &V) . (\pi_1 &p) =/= (\pi_1 q)) &p &l &respects.
       match (modus aequans &m, &a) with | _ t end.
-      simpl Setoid.Decidable.not_equal_to in &t.
+      unfold Setoid.Decidable.not_equal_to in &t.
       leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &p)) in &t.
       ex &t quodlibet.
     - quod idem est.
   }
-  simpl in |- *.
+  simpl.
   leibniz &none in |- *.
   ipso (distinctness (\pi_1 &p) &l &d).
 Qed.
@@ -364,7 +364,7 @@ Proof.
   - intro d.
     quod idem est.
   - intro d.
-    simpl in &d.
+    simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
     let proof e
@@ -736,17 +736,17 @@ Local Lemma untouched
       Map.list.find k l = None -> Map.list.remove k l = l.
 Proof.
   intros K R D V k l.
-  simpl Map.list.remove in |- *.
+  unfold Map.list.remove in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + intro h.
       ex &h quodlibet.
     + intro h.
-      simpl in |- *.
+      simpl.
       ipso (congru (List.Cons &q), (&IH &h)).
 Qed.
 
@@ -764,10 +764,10 @@ Proof.
   - intros d h.
     ex &h quodlibet.
   - intro d.
-    simpl in &d.
+    simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
-    simpl in |- *.
+    simpl.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + intro h.
       modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
@@ -795,11 +795,11 @@ Proof.
       }
       lemma kept : Map.list.remove &k (&q :: &l') = &l'.
       {
-        simpl Map.list.remove in |- *.
-        simpl in |- *.
+        unfold Map.list.remove in |- *.
+        simpl.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
-        simpl in |- *.
+        simpl.
         ipso (untouched &k &l' &none).
       }
       leibniz &kept in |- *.
@@ -807,14 +807,14 @@ Proof.
     + intro h.
       lemma kept : Map.list.remove &k (&q :: &l') = &q :: Map.list.remove &k &l'.
       {
-        simpl Map.list.remove in |- *.
-        simpl in |- *.
+        unfold Map.list.remove in |- *.
+        simpl.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
       leibniz &kept in |- *.
-      simpl in |- *.
+      simpl.
       leibniz (&IH &d' &h) in |- *.
       quod idem est.
 Qed.
@@ -909,7 +909,7 @@ Theorem specification
       test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K R D V k m.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   match (find &k &m) with | | w end.
   - divide et impera.
     + quod est absurdum.
@@ -931,7 +931,7 @@ Theorem respect
       R j k -> test.member j m = test.member k m.
 Proof.
   intros K R D V j k m r.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   leibniz (search.respect &j &k &m &r) in |- *.
   quod idem est.
 Qed.
@@ -960,7 +960,7 @@ Proof.
   intros K R D V k v m.
   leibniz (conversion1.search &k (insert (&k \product &v) &m)) in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
-  simpl in |- *.
+  simpl.
   leibniz (Setoid.Decidable.Law.equality.reflexivity &k) in |- *.
   quod idem est.
 Qed.
@@ -976,7 +976,7 @@ Proof.
   leibniz (conversion1.search &j &m) in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   let proof c := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &jk.
-  simpl in |- *.
+  simpl.
   leibniz &c in |- *.
   ipso (Law1.list.removal.independence &j &k _ &jk).
 Qed.
@@ -991,7 +991,7 @@ Proof.
   match (&j == &k) with | | end |- c.
   - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
     leibniz (Law2.membership.respect &j &k (insert (&k \product &v) &m) &jk) in |- *.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (retrieval &k &v &m) in |- *.
     divide et impera.
     + intro t.
@@ -999,7 +999,7 @@ Proof.
     + intro d.
       quod idem est.
   - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (independence &j &k &v &m &jk) in |- *.
     divide et impera.
     + intro t.
@@ -1021,7 +1021,7 @@ Theorem commutation
           (insert (k \product w) (insert (j \product v) m)).
 Proof.
   intros K R D V j k v w m jk.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro i.
   match (&i == &j) with | | end |- c.
   - modus aequans (Setoid.Decidable.reflection &i &j), &c |- ij.
@@ -1061,7 +1061,7 @@ Theorem growth
       test.member k m = false -> size (insert (k \product v) m) = (\increment (size m)).
 Proof.
   intros K R D V k v m t.
-  simpl test.member in &t.
+  unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz <- (conversion1.size (insert (&k \product &v) &m)), <- (conversion1.size &m) in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
@@ -1078,7 +1078,7 @@ Theorem invariance
       test.member k m = true -> size (insert (k \product v) m) = size m.
 Proof.
   intros K R D V k v m t.
-  simpl test.member in &t.
+  unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz <- (conversion1.size (insert (&k \product &v) &m)), <- (conversion1.size &m) in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
@@ -1143,10 +1143,10 @@ Proof.
   - intros m0 d c.
     ex &c quodlibet.
   - intros m0 d c r.
-    simpl in &d.
+    simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
-    simpl in &c.
+    simpl &c.
     match &c with | e | c' end.
     + leibniz <- &e in &n |- *.
       lemma none
@@ -1206,7 +1206,7 @@ Theorem retrieval
       test.member k m = false -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K R D V k v m t.
-  simpl test.member in &t.
+  unfold test.member in &t.
   leibniz (extended &k &v &m) in |- *.
   match (find &k &m) with | | w end.
   - ipso (insertion.retrieval &k &v &m).
@@ -1220,7 +1220,7 @@ Theorem preservation
       test.member k m = true -> extend (k \product v) m = m.
 Proof.
   intros K R D V k v m t.
-  simpl test.member in &t.
+  unfold test.member in &t.
   leibniz (extended &k &v &m) in |- *.
   match (find &k &m) with | | w end.
   - ex &t quodlibet.
@@ -1251,7 +1251,7 @@ Proof.
   intros K R D V k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
   leibniz (extended &k &v &m) in |- *.
-  simpl test.member in &t.
+  unfold test.member in &t.
   match (find &k &m) with | | w end.
   - ipso &g.
   - ex &t quodlibet.
@@ -1319,7 +1319,7 @@ Proof.
   intros K R D V j k m.
   match (&j == &k) with | | end |- c.
   - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (search.respect &j &k (remove &k &m) &jk) in |- *.
     leibniz (absence &k &m) in |- *.
     divide et impera.
@@ -1328,7 +1328,7 @@ Proof.
       match &h with | _ n end.
       ex (&n &jk) quodlibet.
   - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (independence &j &k &m &jk) in |- *.
     divide et impera.
     + intro t.
@@ -1347,7 +1347,7 @@ Theorem shrinkage
       test.member k m = true -> (\increment (size (remove k m))) = size m.
 Proof.
   intros K R D V k m t.
-  simpl test.member in &t.
+  unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz <- (conversion1.size (remove &k &m)), <- (conversion1.size &m) in |- *.
   leibniz (conversion &k &m) in |- *.
@@ -1363,7 +1363,7 @@ Theorem invariance
       test.member k m = false -> size (remove k m) = size m.
 Proof.
   intros K R D V k m t.
-  simpl test.member in &t.
+  unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz <- (conversion1.size (remove &k &m)), <- (conversion1.size &m) in |- *.
   leibniz (conversion &k &m) in |- *.
@@ -1525,9 +1525,9 @@ Theorem membership
       test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K R D V f k m1 m2.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
   - divide et impera.
     + quod est absurdum.
     + intro d.
@@ -1556,7 +1556,7 @@ Theorem associativity
       Equivalent (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
 Proof.
   intros K R D V f S m1 m2 m3.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
@@ -1572,7 +1572,7 @@ Theorem commutativity
       Equivalent (union f m1 m2) (union f m2 m1).
 Proof.
   intros K R D V f C m1 m2.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
@@ -1586,7 +1586,7 @@ Theorem idempotence
       Equivalent (union f m m) m.
 Proof.
   intros K R D V f I m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   ipso (Option.Law.adjoining.idempotence _).
@@ -1601,7 +1601,7 @@ Theorem identity
       Equivalent (union f empty m) m.
 Proof.
   intros K R D V f m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k empty &m) in |- *.
   leibniz (emptiness &V &k) in |- *.
@@ -1619,7 +1619,7 @@ Theorem identity
       Equivalent (union f m empty) m.
 Proof.
   intros K R D V f m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m empty) in |- *.
   leibniz (emptiness &V &k) in |- *.
@@ -1713,7 +1713,7 @@ Proof.
             (&k' \product &a)
           = true.
       {
-        simpl in |- *.
+        simpl.
         leibniz &e in |- *.
         quod idem est.
       }
@@ -1755,9 +1755,9 @@ Theorem membership
       \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
 Proof.
   intros K R D V f k m1 m2.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
   - divide et impera.
     + quod est absurdum.
     + intro c.
@@ -1788,7 +1788,7 @@ Theorem associativity
         (intersection f m1 (intersection f m2 m3)).
 Proof.
   intros K R D V f S m1 m2 m3.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k (intersection &f &m1 &m2) &m3) in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
@@ -1797,7 +1797,7 @@ Proof.
   match (find &k &m1) with | | a end; try? [quod idem est].
   match (find &k &m2) with | | b end; try? [quod idem est].
   match (find &k &m3) with | | c end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (Associative.associativity &a &b &c) in |- *.
   quod idem est.
 Qed.
@@ -1809,12 +1809,12 @@ Theorem commutativity
       Equivalent (intersection f m1 m2) (intersection f m2 m1).
 Proof.
   intros K R D V f C m1 m2.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
   match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (Commutative.commutativity &a &b) in |- *.
   quod idem est.
 Qed.
@@ -1826,11 +1826,11 @@ Theorem idempotence
       Equivalent (intersection f m m) m.
 Proof.
   intros K R D V f I m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   match (find &k &m) with | | a end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (Idempotent.idempotence &a) in |- *.
   quod idem est.
 Qed.
@@ -1845,7 +1845,7 @@ Proof.
   intros K R D V f m.
   lemma left : Equivalent (intersection &f empty &m) empty.
   {
-    simpl Equivalent in |- *.
+    unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k empty &m) in |- *.
     leibniz (emptiness &V &k) in |- *.
@@ -1853,7 +1853,7 @@ Proof.
   }
   lemma right : Equivalent (intersection &f &m empty) empty.
   {
-    simpl Equivalent in |- *.
+    unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k &m empty) in |- *.
     leibniz (emptiness &V &k) in |- *.
@@ -1940,7 +1940,7 @@ Proof.
   intros K R D V W f k l.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
     ipso &IH.
 Qed.
@@ -1979,7 +1979,7 @@ Theorem membership
       test.member k (map f m) = test.member k m.
 Proof.
   intros K R D V W f k m.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   leibniz (search &f &k &m) in |- *.
   match (find &k &m) with | | v end; quod idem est.
 Qed.
@@ -1991,7 +1991,7 @@ Theorem keys
       keys.list (map f m) = keys.list m.
 Proof.
   intros K R D V W f m.
-  simpl keys.list in |- *.
+  unfold keys.list in |- *.
   leibniz (conversion &f &m) in |- *.
   ipso (List.Law.mapping.composition
           (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_1 _).
@@ -2004,7 +2004,7 @@ Theorem values
       values (map f m) = \map f (values m).
 Proof.
   intros K R D V W f m.
-  simpl values in |- *.
+  unfold values in |- *.
   leibniz (conversion &f &m) in |- *.
   let proof l := List.Law.mapping.composition
     (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2 (convert.into.list &m).
@@ -2126,7 +2126,7 @@ Theorem emptiness
       Menge.Equivalent (keys.menge (@empty K R D V)) Menge.empty.
 Proof.
   intros K R D V.
-  simpl Menge.Equivalent in |- *.
+  unfold Menge.Equivalent in |- *.
   intro a.
   leibniz (membership &a (@empty &K &R &D &V)) in |- *.
   leibniz (Menge.Law.emptiness &a) in |- *.
@@ -2142,7 +2142,7 @@ Theorem union
         (Menge.union (keys.menge m1) (keys.menge m2)).
 Proof.
   intros K R D V f m1 m2.
-  simpl Menge.Equivalent in |- *.
+  unfold Menge.Equivalent in |- *.
   intro a.
   leibniz (membership &a (Map.union &f &m1 &m2)) in |- *.
   let proof r := Menge.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
@@ -2161,7 +2161,7 @@ Theorem intersection
         (Menge.intersection (keys.menge m1) (keys.menge m2)).
 Proof.
   intros K R D V f m1 m2.
-  simpl Menge.Equivalent in |- *.
+  unfold Menge.Equivalent in |- *.
   intro a.
   leibniz (membership &a (Map.intersection &f &m1 &m2)) in |- *.
   let proof r := Menge.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
@@ -2208,7 +2208,7 @@ Theorem appending
       convert.from.list (List.append l p) = insert p (convert.from.list l).
 Proof.
   intros K R D V l p.
-  simpl convert.from.list in |- *.
+  unfold convert.from.list in |- *.
   leibniz
     (List.Law.appending.specification &l &p),
     (List.Law.folding.left.composition.over.concatenation
@@ -2256,7 +2256,7 @@ Theorem reflexivity
       Equivalent m m.
 Proof.
   intros K R D V m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   quod idem est.
 Qed.
@@ -2268,7 +2268,7 @@ Theorem symmetry
       Equivalent m1 m2 -> Equivalent m2 m1.
 Proof.
   intros K R D V m1 m2 h.
-  simpl Equivalent in &h |- *.
+  unfold Equivalent in &h |- *.
   intro k.
   ipso (symm (&h &k)).
 Qed.
@@ -2280,7 +2280,7 @@ Theorem transitivity
       Equivalent m1 m2 -> Equivalent m2 m3 -> Equivalent m1 m3.
 Proof.
   intros K R D V m1 m2 m3 h12 h23.
-  simpl Equivalent in &h12, &h23 |- *.
+  unfold Equivalent in &h12, &h23 |- *.
   intro k.
   ipso (trans (&h12 &k), (&h23 &k)).
 Qed.
@@ -2295,7 +2295,7 @@ Theorem reflexivity
       Included m m.
 Proof.
   intros K R D V m.
-  simpl Included in |- *.
+  unfold Included in |- *.
   intros k v h.
   ipso &h.
 Qed.
@@ -2307,7 +2307,7 @@ Theorem transitivity
       Included m1 m2 -> Included m2 m3 -> Included m1 m3.
 Proof.
   intros K R D V m1 m2 m3 h12 h23.
-  simpl Included in &h12, &h23 |- *.
+  unfold Included in &h12, &h23 |- *.
   intros k v h.
   ipso (&h23 &k &v (&h12 &k &v &h)).
 Qed.
@@ -2319,8 +2319,8 @@ Theorem antisymmetry
       Included m1 m2 -> Included m2 m1 -> Equivalent m1 m2.
 Proof.
   intros K R D V m1 m2 h12 h21.
-  simpl Included in &h12, &h21.
-  simpl Equivalent in |- *.
+  unfold Included in &h12, &h21.
+  unfold Equivalent in |- *.
   intro k.
   match (find &k &m1) with | | v end |- f1.
   - match (find &k &m2) with | | w end |- f2.
@@ -2338,7 +2338,7 @@ Theorem reflection
       test.included m1 m2 = true \Biconditional Included m1 m2.
 Proof.
   intros K R D V DV m1 m2.
-  simpl test.included, Included in |- *.
+  unfold test.included, Included in |- *.
   lemma passes
     : \forall (p : &K \Product &V),
         (match find (\pi_1 p) &m2 with
@@ -2412,7 +2412,7 @@ Theorem reflection
       equal_to m1 m2 = true \Biconditional Equivalent m1 m2.
 Proof.
   intros K R D V DV m1 m2.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof a := Bool.Law.and.truth.specification (test.included &m1 &m2) (test.included &m2 &m1).
   let proof i12 := inclusion.reflection &m1 &m2.
   let proof i21 := inclusion.reflection &m2 &m1.
@@ -2422,17 +2422,17 @@ Proof.
     match &parts with | t12 t21 end.
     ipso (inclusion.antisymmetry &m1 &m2 (modus aequans &i12, &t12) (modus aequans &i21, &t21)).
   - intro h.
-    simpl Equivalent in &h.
+    unfold Equivalent in &h.
     lemma s12 : Included &m1 &m2.
     {
-      simpl Included in |- *.
+      unfold Included in |- *.
       intros k v f.
       leibniz <- (&h k) in |- *.
       ipso &f.
     }
     lemma s21 : Included &m2 &m1.
     {
-      simpl Included in |- *.
+      unfold Included in |- *.
       intros k v f.
       leibniz (&h k) in |- *.
       ipso &f.

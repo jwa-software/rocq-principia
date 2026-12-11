@@ -134,7 +134,7 @@ Theorem reflection
       Assert (test.member x i) \Biconditional Contains x i.
 Proof.
   intros A E R O x i.
-  simpl test.member, Contains in |- *.
+  unfold test.member, Contains in |- *.
   ipso
     (Biconditional.Law.transitivity
       (Assert.Law.conjunction

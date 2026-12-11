@@ -65,9 +65,9 @@ Theorem reflection
       test zero x = true \Biconditional \neg (x = zero).
 Proof.
   intros A C zero x.
-  simpl test in |- *.
+  unfold test in |- *.
   let proof r := Setoid.Decidable.Law.equality.refutation &x &zero.
-  match (&x == &zero) with | | end; simpl (\not _) in |- *.
+  match (&x == &zero) with | | end; unfold (\not _) in |- *.
   - divide et impera.
     + quod est absurdum.
     + intro n.
@@ -86,9 +86,9 @@ Theorem refutation
       test zero x = false \Biconditional x = zero.
 Proof.
   intros A C zero x.
-  simpl test in |- *.
+  unfold test in |- *.
   let proof r := Setoid.Decidable.reflection &x &zero.
-  match (&x == &zero) with | | end; simpl (\not _) in |- *.
+  match (&x == &zero) with | | end; unfold (\not _) in |- *.
   - divide et impera.
     + intro e.
       ipso (modus aequans &r, (Identity.reflexivity true)).
@@ -217,10 +217,10 @@ Theorem specification
       indicator zero one x = zero \Biconditional x = zero.
 Proof.
   intros A add zero mul one S C x.
-  simpl indicator in |- *.
+  unfold indicator in |- *.
   match (test &zero &x) with | | end |- c.
   - let proof nx := modus aequans (testing.reflection &zero &x), &c.
-    simpl iverson in |- *.
+    unfold iverson in |- *.
     divide et impera.
     + intro e.
       match (Monoid.identity (op := &mul) &x) with | _ r end.
@@ -231,7 +231,7 @@ Proof.
     + intro e.
       ex (&nx &e) quodlibet.
   - let proof zx := modus aequans (testing.refutation &zero &x), &c.
-    simpl iverson in |- *.
+    unfold iverson in |- *.
     divide et impera.
     + intro e.
       ipso &zx.
@@ -254,13 +254,13 @@ Proof.
   match (test &zero &x) with | | end |- c.
   - lemma i : indicator &zero &one &x = &one.
     {
-      simpl indicator in |- *.
+      unfold indicator in |- *.
       leibniz &c in |- *.
       quod idem est.
     }
     leibniz &i in |- *.
     divide et impera.
-    + simpl indicator in |- *.
+    + unfold indicator in |- *.
       match (test &zero &one) with | | end |- d.
       * quod idem est.
       * let proof z := modus aequans (testing.refutation &zero &one), &d.
@@ -269,13 +269,13 @@ Proof.
       ipso &l.
   - lemma i : indicator &zero &one &x = &zero.
     {
-      simpl indicator in |- *.
+      unfold indicator in |- *.
       leibniz &c in |- *.
       quod idem est.
     }
     leibniz &i in |- *.
     divide et impera.
-    + simpl indicator in |- *.
+    + unfold indicator in |- *.
       let proof t := modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero).
       leibniz &t in |- *.
       quod idem est.
@@ -292,7 +292,7 @@ Theorem complementarity
       \Conjunction mul (indicator zero one x) (complement.indicator zero one x) = zero.
 Proof.
   intros A add zero mul one S C x.
-  simpl indicator, complement.indicator in |- *.
+  unfold indicator, complement.indicator in |- *.
   match (test &zero &x) with | | end.
   - divide et impera.
     + match (Monoid.identity (op := &add) &one) with | _ r end.

@@ -21,7 +21,7 @@ From Ltac2 Require Constr Control Fresh Ident Int List Message Std.
  * [let proof]: [let] without [in] refuses one.
  *
  * With [in], [let] also writes <x> for each occurrence of <e> in the places
- * named, the four of [simpl]: [in &h1, &h2], [in &h1 |- *], [in |- *],
+ * named, the four of [unfold]: [in &h1, &h2], [in &h1 |- *], [in |- *],
  * [in *]. It fails when <e> does not occur in a hypothesis named, in the
  * goal when [|- *] is named, or anywhere under [in *]. With [at <n>], typed
  * or not, only the <n>th occurrence of <e>, counting from one, is written

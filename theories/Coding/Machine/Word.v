@@ -987,7 +987,7 @@ Proof.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Nat0.Fast.shift.left in |- *.
+    unfold Nat0.Fast.shift.left in |- *.
     let proof bound := W.Law.conversion.nat0.fast.boundedness &x.
     mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
     ipso (symm (Nat0.Law.modulo.identity _ _ &bound)).
@@ -995,7 +995,7 @@ Proof.
     + lemma reduced
         : shift.left &x (Nat0.Fast.Positive &n) = shift.left.nat.fast &x &n.
       {
-        simpl shift.left in |- *.
+        unfold shift.left in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
@@ -1003,7 +1003,7 @@ Proof.
       ipso (&placed &n &x).
     + lemma cleared : shift.left &x (Nat0.Fast.Positive &n) = W.Zero.
       {
-        simpl shift.left in |- *.
+        unfold shift.left in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
@@ -1017,13 +1017,13 @@ Proof.
       quod idem est.
     + lemma cleared : shift.left &x (Nat0.Fast.Positive &n) = W.Zero.
       {
-        simpl shift.left in |- *.
+        unfold shift.left in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
       modus aequans (Ordered.Law.comparison.strict.transposition.specification &n W.bits), &c
         |- below.
-      simpl Nat.Fast.LessThan in &below.
+      unfold Nat.Fast.LessThan in &below.
       match &below with | j e end.
       leibniz
         &cleared,
@@ -1145,8 +1145,8 @@ Proof.
     let w := Nat0.Fast.convert.into.nat0 (into &b) in &bound |- *.
     let u := Nat.Fast.convert.into.nat W.modulus in &bound, &s.
     let t := Nat.Fast.convert.into.nat W.bits in &s |- *.
-    simpl Nat0.shift.left in &s.
-    simpl Nat0.shift.right in |- *.
+    unfold Nat0.shift.left in &s.
+    unfold Nat0.shift.right in |- *.
     let proof s
       : Nat0.Positive &u
         = (Nat0.Positive Nat.One \mul Nat0.Positive ((Nat.Successor Nat.One) \pow &t))
@@ -1200,7 +1200,7 @@ Proof.
     + lemma reduced
         : shift.right &x (Nat0.Fast.Positive &n) = shift.right.nat.fast &x &n.
       {
-        simpl shift.right in |- *.
+        unfold shift.right in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
@@ -1208,7 +1208,7 @@ Proof.
       ipso (&placed &n &x).
     + lemma cleared : shift.right &x (Nat0.Fast.Positive &n) = W.Zero.
       {
-        simpl shift.right in |- *.
+        unfold shift.right in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
@@ -1222,13 +1222,13 @@ Proof.
       quod idem est.
     + lemma cleared : shift.right &x (Nat0.Fast.Positive &n) = W.Zero.
       {
-        simpl shift.right in |- *.
+        unfold shift.right in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
       modus aequans (Ordered.Law.comparison.strict.transposition.specification &n W.bits), &c
         |- below.
-      simpl Nat.Fast.LessThan in &below.
+      unfold Nat.Fast.LessThan in &below.
       match &below with | j e end.
       leibniz
         &cleared,
@@ -1785,7 +1785,7 @@ Module left. (* Word.Model.Law.rotation.left *)
 Theorem period : \forall (x : W.T), rotate.left x W.bits = x.
 Proof.
   intros x.
-  simpl rotate.left in |- *.
+  unfold rotate.left in |- *.
   leibniz (remainder_vanishing W.bits) in |- *.
   quod idem est.
 Qed.
@@ -1807,7 +1807,7 @@ Proof.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
     - ipso &placed.
     - intros y.
-      simpl in |- *.
+      simpl.
       leibniz (&IH (rotate.left.nat.fast &y &n')), (&IH &y) in |- *.
       quod idem est.
     - intros y.
@@ -1835,7 +1835,7 @@ Proof.
       quod idem est.
   }
   intros x k.
-  simpl rotate.left, rotate.right in |- *.
+  unfold rotate.left, rotate.right in |- *.
   match ((&k \modulo W.bits)) with | Zero | Positive n end.
   - quod idem est.
   - ipso (&undone &n &x).
@@ -1849,7 +1849,7 @@ Module right. (* Word.Model.Law.rotation.right *)
 Theorem period : \forall (x : W.T), rotate.right x W.bits = x.
 Proof.
   intros x.
-  simpl rotate.right in |- *.
+  unfold rotate.right in |- *.
   leibniz (remainder_vanishing W.bits) in |- *.
   quod idem est.
 Qed.
@@ -1871,7 +1871,7 @@ Proof.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
     - ipso &placed.
     - intros y.
-      simpl in |- *.
+      simpl.
       leibniz (&IH (rotate.right.nat.fast &y &n')), (&IH &y) in |- *.
       quod idem est.
     - intros y.
@@ -1899,7 +1899,7 @@ Proof.
       quod idem est.
   }
   intros x k.
-  simpl rotate.left, rotate.right in |- *.
+  unfold rotate.left, rotate.right in |- *.
   match ((&k \modulo W.bits)) with | Zero | Positive n end.
   - quod idem est.
   - ipso (&undone &n &x).

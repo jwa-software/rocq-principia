@@ -312,7 +312,7 @@ Theorem reflection
       equal_to (==) o1 o2 = true \Biconditional o1 = o2.
 Proof.
   intros A C o1 o2.
-  match &o1 with | | a end; match &o2 with | | b end; simpl in |- *.
+  match &o1 with | | a end; match &o2 with | | b end; simpl.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
@@ -370,7 +370,7 @@ Proof.
     + quod idem est.
     + match &o3 with | | c end.
       * quod idem est.
-      * simpl adjoin in |- *.
+      * unfold adjoin in |- *.
         leibniz (Associative.associativity &a &b &c) in |- *.
         quod idem est.
 Qed.
@@ -387,7 +387,7 @@ Proof.
     + quod idem est.
   - match &o2 with | | b end.
     + quod idem est.
-    + simpl adjoin in |- *.
+    + unfold adjoin in |- *.
       leibniz (Commutative.commutativity &a &b) in |- *.
       quod idem est.
 Qed.
@@ -399,7 +399,7 @@ Proof.
   intros A op D o.
   match &o with | | a end.
   - quod idem est.
-  - simpl adjoin in |- *.
+  - unfold adjoin in |- *.
     leibniz (Idempotent.idempotence &a) in |- *.
     quod idem est.
 Qed.

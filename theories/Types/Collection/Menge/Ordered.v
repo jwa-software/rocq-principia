@@ -473,7 +473,7 @@ Theorem reflection
       test.member a s = true \Biconditional Contains a s.
 Proof.
   intros A E R O a s.
-  simpl Contains in |- *.
+  unfold Contains in |- *.
   divide et impera; ut supra.
 Qed.
 
@@ -742,7 +742,7 @@ Proof.
   extro &s0.
   match &k with | | b k' by IH end per List.induction.
   - intro s0.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + intro c.
       disj &c, _.
@@ -792,7 +792,7 @@ Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -884,7 +884,7 @@ Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -933,7 +933,7 @@ Proof.
           \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -1022,7 +1022,7 @@ Proof.
           \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -1154,7 +1154,7 @@ Proof.
           -> &R &b c -> \neg Closure.Reflexive &R c &a.
     {
       intros c cc g.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1242,7 +1242,7 @@ Proof.
           -> &R c &b -> \neg Closure.Reflexive &R &a c.
     {
       intros c cc g.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1356,7 +1356,7 @@ Theorem supremum
       Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
   intros A E R O s t u.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -1451,7 +1451,7 @@ Theorem infimum
       Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
   intros A E R O s t u.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -1601,7 +1601,7 @@ Proof.
     match &h with | bs bt end.
     lemma n : \neg (&b \in convert.into.list &t).
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro inside.
       let proof found := modus aequans &mt, &inside.
       leibniz &bt in &found.
@@ -1631,7 +1631,7 @@ Proof.
     intro k.
     match &k with | Nil | Cons a (k' by IH) end per List.induction.
     - intro b0.
-      simpl in |- *.
+      simpl.
       divide et impera.
       + intro e.
         lemma none : \forall (x : &A), \Falsum -> test.member x &t = true.
@@ -1677,7 +1677,7 @@ Proof.
         }
         ipso (modus aequans &i, (&head \conj &rest)).
   }
-  simpl test.included, fold in |- *.
+  unfold test.included, fold in |- *.
   let &all in |- *.
   let proof g := &general (convert.into.list &s) Bool.true.
   divide et impera.
@@ -1702,7 +1702,7 @@ Theorem reflexivity
       Included s s.
 Proof.
   intros A E R O s.
-  simpl Included in |- *.
+  unfold Included in |- *.
   ut supra.
 Qed.
 
@@ -1713,7 +1713,7 @@ Theorem transitivity
       Included s t -> Included t u -> Included s u.
 Proof.
   intros A E R O s t u st tu.
-  simpl Included in &st, &tu |- *.
+  unfold Included in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
@@ -1726,7 +1726,7 @@ Theorem antisymmetry
       Included s t -> Included t s -> s = t.
 Proof.
   intros A E R O s t st ts.
-  simpl Included in &st, &ts.
+  unfold Included in &st, &ts.
   lemma same : \forall (a : &A), test.member a &s = true \Biconditional test.member a &t = true.
   {
     intro a.
@@ -1741,7 +1741,7 @@ Theorem bottom
       Included empty s.
 Proof.
   intros A E R O s.
-  simpl Included in |- *.
+  unfold Included in |- *.
   intros a c.
   leibniz (emptiness &a) in &c.
   ex &c quodlibet.
@@ -1761,7 +1761,7 @@ Proof.
   lemma forward : equal_to &s &t = true -> &s = &t.
   {
     intro e.
-    simpl equal_to in &e.
+    unfold equal_to in &e.
     modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
     let proof listed := congru Tree.Canonical.convert.into.list, &same.
     ipso (extensionality &s &t &listed).
@@ -1770,7 +1770,7 @@ Proof.
   {
     intro e.
     match &e with end.
-    simpl equal_to in |- *.
+    unfold equal_to in |- *.
     ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (convert.into.tree &s))).
   }
   ipso (&forward \iff &backward).

@@ -30,7 +30,7 @@ Theorem asymmetry
       R x y -> ~ R y x.
 Proof.
   intros A R S x y forward.
-  simpl (~ _) in |- *.
+  unfold (~ _) in |- *.
   intro backward.
   ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
     quodlibet.

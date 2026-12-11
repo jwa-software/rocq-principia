@@ -115,8 +115,8 @@ Example coding_structure_all_delivers_queue_iteration_specification
 Example coding_structure_all_delivers_queue_membership_notation
   : 2%n0 \in Queue.push 2%n0 (Queue.push 1%n0 Queue.empty).
 Proof.
-  simpl Container.Contains, Queue_container, Queue.Contains in |- *.
-  simpl in |- *.
+  unfold Container.Contains, Queue_container, Queue.Contains in |- *.
+  simpl.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 
@@ -185,8 +185,8 @@ Example coding_structure_all_delivers_queue_de_iteration_specification
 Example coding_structure_all_delivers_queue_de_membership_notation
   : 2%n0 \in Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty).
 Proof.
-  simpl Container.Contains, Queue_DE_container, Queue.DE.Contains in |- *.
-  simpl in |- *.
+  unfold Container.Contains, Queue_DE_container, Queue.DE.Contains in |- *.
+  simpl.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 

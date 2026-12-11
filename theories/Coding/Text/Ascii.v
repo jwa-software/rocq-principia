@@ -286,7 +286,7 @@ Module u8. (* Ascii.Law.conversion.u8 *)
 Theorem injectivity : \forall {x : Ascii} {y : Ascii}, convert.into.u8 x = convert.into.u8 y -> x = y.
 Proof.
   intros x y e.
-  simpl convert.into.u8 in &e.
+  unfold convert.into.u8 in &e.
   congru U8.convert.into.bits, &e |- f.
   leibniz
     (U8.Law.conversion.bits.retraction (convert.into.byte &x)),
@@ -311,13 +311,13 @@ Proof.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
+  - unfold convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
       (Byte.Law.conversion.literal.byte.section
         (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     quod idem est.
-  - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
+  - unfold convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
       (Byte.Law.conversion.literal.byte.section
         (Byte.introduction 1 1 0 0 0 0 1 &b6)),
@@ -339,7 +339,7 @@ Module equality. (* Ascii.Law.equality *)
 Theorem reflection : \forall (x : Ascii) (y : Ascii), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r := Setoid.Decidable.reflection (convert.into.u8 &x) (convert.into.u8 &y).
   divide et impera.
   - intro c.
@@ -359,7 +359,7 @@ Theorem transitivity
   : \forall {x : Ascii} {y : Ascii} {z : Ascii}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (U8.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -368,7 +368,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Ascii), \neg (x < x).
 Proof.
   intro x.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (U8.Law.order.strict.irreflexivity (convert.into.u8 &x)).
 Qed.
 
@@ -388,7 +388,7 @@ Qed.
 Theorem reflection : \forall (x : Ascii) (y : Ascii), precedes x y = true \Biconditional x < y.
 Proof.
   intros x y.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.u8 &x) (convert.into.u8 &y)).
 Qed.
 
@@ -431,7 +431,7 @@ Lemma specification
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (R := Precedes) &c &high.
-  simpl (\and) in |- *.
+  unfold (\and) in |- *.
   match (&low \precedes_or_equal_to &c) with | | end |- el.
   - let proof l := Ordered.Law.order.reflection (R := Precedes) &low &c.
     divide et impera.
@@ -462,7 +462,7 @@ Theorem specification
       test.digit c = true \Biconditional convert.from.byte 0x30%byte <= c \Conjunction c <= convert.from.byte 0x39%byte.
 Proof.
   intros c.
-  simpl test.digit in |- *.
+  unfold test.digit in |- *.
   ipso (classification.range.specification (convert.from.byte 0x30%byte) (convert.from.byte 0x39%byte) &c).
 Qed.
 
@@ -476,7 +476,7 @@ Theorem specification
       test.en.upper c = true \Biconditional convert.from.byte 0x41%byte <= c \Conjunction c <= convert.from.byte 0x5a%byte.
 Proof.
   intros c.
-  simpl test.en.upper in |- *.
+  unfold test.en.upper in |- *.
   ipso (classification.range.specification (convert.from.byte 0x41%byte) (convert.from.byte 0x5a%byte) &c).
 Qed.
 
@@ -490,7 +490,7 @@ Theorem specification
       test.en.lower c = true \Biconditional convert.from.byte 0x61%byte <= c \Conjunction c <= convert.from.byte 0x7a%byte.
 Proof.
   intros c.
-  simpl test.en.lower in |- *.
+  unfold test.en.lower in |- *.
   ipso (classification.range.specification (convert.from.byte 0x61%byte) (convert.from.byte 0x7a%byte) &c).
 Qed.
 
@@ -503,8 +503,8 @@ Theorem specification
   : \forall (c : Ascii), test.en.letter c = true \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
 Proof.
   intros c.
-  simpl test.en.letter in |- *.
-  simpl (\or) in |- *.
+  unfold test.en.letter in |- *.
+  unfold (\or) in |- *.
   match (test.en.upper &c) with | | end.
   - divide et impera.
     + intro e.
@@ -533,8 +533,8 @@ Proof.
   intros c.
   let proof r
     := classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
-  simpl test.whitespace in |- *.
-  simpl (\or) in |- *.
+  unfold test.whitespace in |- *.
+  unfold (\or) in |- *.
   match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s
       := equality.reflection &c (convert.from.byte 0x20%byte).
@@ -588,7 +588,7 @@ Module upper. (* Ascii.Law.casing.en.upper *)
 Theorem invariance : \forall (c : Ascii), test.en.lower c = false -> case.en.upper c = c.
 Proof.
   intros c h.
-  simpl case.en.upper in |- *.
+  unfold case.en.upper in |- *.
   leibniz &h in |- *.
   quod idem est.
 Qed.
@@ -654,7 +654,7 @@ Module lower. (* Ascii.Law.casing.en.lower *)
 Theorem invariance : \forall (c : Ascii), test.en.upper c = false -> case.en.lower c = c.
 Proof.
   intros c h.
-  simpl case.en.lower in |- *.
+  unfold case.en.lower in |- *.
   leibniz &h in |- *.
   quod idem est.
 Qed.
@@ -1040,7 +1040,7 @@ Proof.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl Ascii.convert.into.literal.bytes in |- *.
+  - unfold Ascii.convert.into.literal.bytes in |- *.
     let x := Byte.convert.into.literal.byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx
@@ -1048,10 +1048,10 @@ Proof.
       := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
-    simpl in |- *.
+    simpl.
     leibniz &hx in |- *.
     quod idem est.
-  - simpl Ascii.convert.into.literal.bytes in |- *.
+  - unfold Ascii.convert.into.literal.bytes in |- *.
     let x1 :=
       Byte.convert.into.literal.byte
         (Byte.introduction 1 1 0 0 0 0 1 &b6)
@@ -1069,7 +1069,7 @@ Proof.
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
     let proof x2 := &x2.
-    simpl in |- *.
+    simpl.
     leibniz &hx1, &hx2 in |- *.
     quod idem est.
 Qed.
@@ -1112,7 +1112,7 @@ Proof.
         in |- *.
       quod idem est.
   }
-  simpl convert.from.literal.bytes, convert.into.literal.bytes, convert.into.list in |- *.
+  unfold convert.from.literal.bytes, convert.into.literal.bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   quod idem est.
 Qed.
@@ -1128,22 +1128,22 @@ Local Lemma retraction
   : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
-  simpl conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
+  unfold conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
 Qed.
 
 (* Two numerals written with the same characters have the same digits. *)
@@ -1168,7 +1168,7 @@ Module membership. (* Ascii.String.membership *)
 Theorem reflection : \forall (c : Ascii) (s : String), Assert (test.member c s) \Biconditional Contains c s.
 Proof.
   intros c s.
-  simpl test.member, Contains in |- *.
+  unfold test.member, Contains in |- *.
   ipso (List.Law.membership.reflection &c (convert.into.list &s)).
 Qed.
 
@@ -1184,7 +1184,7 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   match &u with | introduction l3 end.
-  simpl concat, convert.into.list in |- *.
+  unfold concat, convert.into.list in |- *.
   leibniz (List.Law.concatenation.associativity &l1 &l2 &l3) in |- *.
   quod idem est.
 Qed.
@@ -1197,10 +1197,10 @@ Proof.
   match &s with | introduction l end.
   match (List.Law.concatenation.identity &l) with | left right end.
   divide et impera.
-  - simpl concat, convert.into.list, empty in |- *.
+  - unfold concat, convert.into.list, empty in |- *.
     leibniz &left in |- *.
     quod idem est.
-  - simpl concat, convert.into.list, empty in |- *.
+  - unfold concat, convert.into.list, empty in |- *.
     leibniz &right in |- *.
     quod idem est.
 Qed.
@@ -1221,7 +1221,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, concat, convert.into.list in |- *.
+  unfold length, concat, convert.into.list in |- *.
   ipso (List.Law.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
@@ -1244,7 +1244,7 @@ Theorem length : \forall (s : String), length (case.en.upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, case.en.upper, convert.into.list in |- *.
+  unfold length, case.en.upper, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.upper &l).
 Qed.
 
@@ -1261,7 +1261,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl case.en.upper, concat, convert.into.list in |- *.
+  unfold case.en.upper, concat, convert.into.list in |- *.
   ipso
     (congru Ascii.String.introduction,
       (List.Law.mapping.distributivity.over.concatenation Ascii.case.en.upper &l1 &l2)).
@@ -1282,7 +1282,7 @@ Theorem length : \forall (s : String), length (case.en.lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, case.en.lower, convert.into.list in |- *.
+  unfold length, case.en.lower, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.lower &l).
 Qed.
 
@@ -1299,7 +1299,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl case.en.lower, concat, convert.into.list in |- *.
+  unfold case.en.lower, concat, convert.into.list in |- *.
   ipso
     (congru Ascii.String.introduction,
       (List.Law.mapping.distributivity.over.concatenation Ascii.case.en.lower &l1 &l2)).
@@ -1324,7 +1324,7 @@ Theorem specification
 Proof.
   intros s i.
   match &s with | introduction l end.
-  simpl get, length, convert.into.list in |- *.
+  unfold get, length, convert.into.list in |- *.
   ipso (List.Law.indexing.specification &l &i).
 Qed.
 
@@ -1338,8 +1338,8 @@ Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, convert.into.list in &h.
-  simpl get, concat, convert.into.list in |- *.
+  unfold length, convert.into.list in &h.
+  unfold get, concat, convert.into.list in |- *.
   ipso (List.Law.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
 
@@ -1355,7 +1355,7 @@ Proof.
   intros s t i.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl get, length, concat, convert.into.list in |- *.
+  unfold get, length, concat, convert.into.list in |- *.
   ipso (List.Law.indexing.right.translation &l1 &l2 &i).
 Qed.
 
@@ -1370,7 +1370,7 @@ Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (length s) =
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -1383,7 +1383,7 @@ Theorem length
 Proof.
   intros s start len.
   match &s with | introduction l end.
-  simpl length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz
     (List.Law.taking.length (List.drop &start &l) &len),
     (List.Law.dropping.length &l &start)
@@ -1401,14 +1401,14 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl equal_to, convert.into.list in |- *.
+  unfold equal_to, convert.into.list in |- *.
   let proof r := Setoid.Decidable.reflection &l &m.
   divide et impera.
   - intro e.
     ipso (congru Ascii.String.introduction, (modus aequans &r, &e)).
   - intro e.
     congru convert.into.list, &e |- e'.
-    simpl in &e'.
+    simpl &e'.
     ipso (modus aequans &r, &e').
 Qed.
 
@@ -1423,7 +1423,7 @@ Theorem transitivity
   : \forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%a.
 Proof.
   intros s t u h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Ordered.transitivity _ _ _ &h1 &h2).
 Qed.
 
@@ -1432,7 +1432,7 @@ Qed.
 Theorem irreflexivity : \forall (s : String), \neg (Precedes s s).
 Proof.
   intro s.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
@@ -1442,7 +1442,7 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl Precedes, convert.into.list in |- *.
+  unfold Precedes, convert.into.list in |- *.
   match (Ordered.trichotomy &l &m) : Disjunction with
   | introduction_left less | introduction_right rest
   end.
@@ -1456,7 +1456,7 @@ Qed.
 Theorem reflection : \forall (s : String) (t : String), precedes s t = true \Biconditional Precedes s t.
 Proof.
   intros s t.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 

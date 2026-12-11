@@ -293,7 +293,7 @@ Proof.
     | before | meets | overlaps | starts | during | finishes | equals
     | finished_by | contains | started_by | overlapped_by | met_by | after
     end;
-    simpl in |- *;
+    simpl;
     divide et impera;
     intro e;
     try [quod idem est | ex &e quodlibet].
@@ -309,7 +309,7 @@ Module strict. (* Interval.Allen.Law.order.strict *)
 Theorem reflection : \forall (r : Allen) (s : Allen), precedes r s = true \Biconditional Precedes r s.
 Proof.
   intros r s.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (index &r) (index &s)).
 Qed.
 
@@ -317,7 +317,7 @@ Qed.
 Theorem irreflexivity : \forall (r : Allen), \neg (Precedes r r).
 Proof.
   intros r.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Ordered.irreflexivity (index &r)).
 Qed.
 
@@ -326,7 +326,7 @@ Theorem transitivity
   : \forall {r : Allen} {s : Allen} {t : Allen}, Precedes r s -> Precedes s t -> Precedes r t.
 Proof.
   intros r s t h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Nat0.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -335,7 +335,7 @@ Theorem trichotomy
   : \forall (r : Allen) (s : Allen), Precedes r s \Disjunction r = s \Disjunction Precedes s r.
 Proof.
   intros r s.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   match (Ordered.trichotomy (index &r) (index &s)) : Disjunction with
   | introduction_left l | introduction_right rest
   end.
@@ -941,7 +941,7 @@ Local Lemma reversal
 Proof.
   intros A E R O x y h.
   leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
-  simpl Comparison.transpose in |- *.
+  unfold Comparison.transpose in |- *.
   quod idem est.
 Qed.
 
@@ -954,7 +954,7 @@ Local Lemma inversion
 Proof.
   intros A E R O x y h.
   leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
-  simpl Comparison.transpose in |- *.
+  unfold Comparison.transpose in |- *.
   quod idem est.
 Qed.
 
@@ -992,8 +992,8 @@ Theorem specification
         Proper i -> Proper j -> (Holds r i j \Biconditional relate i j = r).
 Proof.
   intros A E R O r i j pi pj.
-  simpl Proper in &pi, &pj.
-  simpl Holds, relate in |- *.
+  unfold Proper in &pi, &pj.
+  unfold Holds, relate in |- *.
   extros &pi &pj.
   let sa := Interval.start &i in |- *.
   let proof sa := &sa.
@@ -1135,7 +1135,7 @@ Proof.
     | before | meets | overlaps | starts | during | finishes | equals
     | finished_by | contains | started_by | overlapped_by | met_by | after
     end;
-      simpl Holds in &h |- *.
+      unfold Holds in &h |- *.
     - ipso &h.
     - ipso &h.
     - ipso &h.
@@ -1188,7 +1188,7 @@ Local Lemma increment_lift
 Proof.
   intros a b h.
   let proof s := Nat0.Law.incrementation.order.extensivity &b.
-  simpl Nat0.LessThanOrEqualTo, Closure.Reflexive in &h.
+  unfold Nat0.LessThanOrEqualTo, Closure.Reflexive in &h.
   match &h with | e | l end.
   - leibniz &e in |- *.
     ipso &s.
@@ -1204,9 +1204,9 @@ Local Lemma rank_monotonicity
 Proof.
   intros A E R O ps x y h.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
-  - simpl composition.rank in |- *.
+  - unfold composition.rank in |- *.
     disj (refl 0%n0).
-  - simpl composition.rank in |- *.
+  - unfold composition.rank in |- *.
     match (&p <=> &x) with | Less | Equal | Greater end |- c.
     + let proof py
         : (&p <=> &y) = Comparison.Less
@@ -1234,8 +1234,8 @@ Proof.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - quod est absurdum.
   - intro m.
-    simpl List.Contains in &m.
-    simpl composition.rank in |- *.
+    unfold List.Contains in &m.
+    unfold composition.rank in |- *.
     match &m with | e | m' end.
     + leibniz <- &e in |- *.
       leibniz (coincidence &x &x (refl &x)), &h in |- *.
@@ -1288,7 +1288,7 @@ Proof.
   intros B q l.
   match &l with | Nil | Cons q' (l' by IH) end per List.induction.
   - intros n h.
-    simpl composition.ranks, List.Contains in &h.
+    unfold composition.ranks, List.Contains in &h.
     match &h with | e | f end.
     + ipso (&e \disj _).
     + ex &f quodlibet.
@@ -1321,7 +1321,7 @@ Proof.
   intros A E R O ps x.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - ipso ((refl 0%n0) \disj _).
-  - simpl composition.rank in |- *.
+  - unfold composition.rank in |- *.
     match (&p <=> &x) with | Less | Equal | Greater end.
     + let proof facto
         := List.Law.mapping.preservation.membership
@@ -1347,7 +1347,7 @@ Local Lemma transfer
       -> relate i' j' = relate i j.
 Proof.
   intros A E R O B E2 R2 O2 i j i' j' h1 h2 h3 h4.
-  simpl relate in |- *.
+  unfold relate in |- *.
   leibniz &h1, &h2, &h3, &h4 in |- *.
   quod idem est.
 Qed.
@@ -1392,7 +1392,7 @@ Proof.
     := List.Law.binding.membership &l
       (fun (q : Nat0) . \map (composition.span q) (List.filter (fun (k : Nat0) . (q \precedes k)) &l))
       (composition.span &m &n).
-  simpl composition.spans in |- *.
+  unfold composition.spans in |- *.
   ipso (modus aequans &s, (Exists.introduction &m (&hm \conj &g))).
 Qed.
 
@@ -1404,7 +1404,7 @@ Local Lemma ranking_membership
         -> List.Contains (composition.ranking ps i) (composition.spans (composition.ranks ps)).
 Proof.
   intros A E R O ps i p si fi.
-  simpl Proper in &p.
+  unfold Proper in &p.
   let proof c := rank_preservation &ps _ _ &si &fi.
   leibniz &p in &c.
   let proof facto
@@ -1425,7 +1425,7 @@ Proof.
   intros B p l x.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod est absurdum.
-  - simpl composition.every, List.Contains in |- *.
+  - unfold composition.every, List.Contains in |- *.
     match (&p &b) with | true | false end |- c.
     + intros h m.
       match &m with | e | m' end.
@@ -1496,7 +1496,7 @@ Proof.
   let proof h3
     : Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
     := every_specification _ _ _ &h2 (ranking_membership &ps &k &pk &sk &fk).
-  simpl (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in |- *.
+  unfold (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in |- *.
   euclid Menge.Ordered.test.member (relate &i &k) (compose (relate &i &j) (relate &j &k))
     = Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k'))
         per &rij, &rjk, &rik
@@ -1511,7 +1511,7 @@ Proof.
   intros B p l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod est absurdum.
-  - simpl composition.any in |- *.
+  - unfold composition.any in |- *.
     match (&p &b) with | true | false end |- c.
     + intro h.
       exists &b.
@@ -1532,7 +1532,7 @@ Local Lemma spans_inversion
           \Conjunction i = composition.span m n.
 Proof.
   intros l i h.
-  simpl composition.spans in &h.
+  unfold composition.spans in &h.
   let proof s
     := List.Law.binding.membership &l
       (fun (q : Nat0) .
@@ -1631,7 +1631,7 @@ Local Lemma realization
               P i \Conjunction P j \Conjunction P k \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E R O f P e p r s t h.
-  simpl (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in &h.
+  unfold (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in &h.
   let proof l := modus aequans (Menge.Ordered.Law.conversion.membership &t (compose &r &s)), &h.
   let proof w := every_specification _ _ _ (completing &r &s) &l.
   match (any_specification _ _ &w) with | i' wi end.

@@ -121,7 +121,7 @@ Proof.
   intros A k a.
   match k with | | k' by IH end per Nat.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IH in |- *.
     quod idem est.
 Qed.
@@ -178,7 +178,7 @@ Proof.
     match &x with | a x' end.
     match &i with | | p end.
     + quod idem est.
-    + simpl in |- *.
+    + simpl.
       ipso (&IH &x' (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b).
 Qed.
 
@@ -219,7 +219,7 @@ Proof.
     + ex (&ne (Identity.reflexivity _)) quodlibet.
     + quod idem est.
     + quod idem est.
-    + simpl in |- *.
+    + simpl.
       lemma d
         : \neg (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
             = Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
@@ -247,7 +247,7 @@ Proof.
   intros n A x i b.
   match &n with | | k end.
   - quod idem est.
-  - simpl get, set, List.Fixed.convert.into.list in |- *.
+  - unfold get, set, List.Fixed.convert.into.list in |- *.
     ipso (setting.plus.retrieval &k &x &i &b).
 Qed.
 
@@ -259,7 +259,7 @@ Proof.
   intros n A x i j b ne.
   match &n with | | k end.
   - quod idem est.
-  - simpl get, set, List.Fixed.convert.into.list in |- *.
+  - unfold get, set, List.Fixed.convert.into.list in |- *.
     ipso (setting.plus.independence &k &x &i &j &b &ne).
 Qed.
 

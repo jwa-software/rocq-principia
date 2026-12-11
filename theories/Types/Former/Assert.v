@@ -49,7 +49,7 @@ Theorem conjunction
       Assert (b1 \and b2) \Biconditional Assert b1 \Conjunction Assert b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
+  match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
   - divide et impera; ipso I.
   - ipso I.
   - ex h quodlibet.
@@ -69,7 +69,7 @@ Theorem disjunction
       Assert (b1 \or b2) \Biconditional Assert b1 \Disjunction Assert b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
+  match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
   - ipso (I \disj _).
   - ipso I.
   - ipso (I \disj _).
@@ -86,7 +86,7 @@ Theorem sejunction
       Assert (b1 \xor b2) \Biconditional Assert b1 \Sejunction Assert b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
+  match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
   - ex h quodlibet.
   - match h with | t nt | nt t end; ipso (modus ponens nt, t).
   - ipso (I \sej (fun (f : \Falsum) . f)).
@@ -102,8 +102,8 @@ Theorem negation
   : \forall (b : Bool), Assert (\not b) \Biconditional \neg Assert b.
 Proof.
   intros b.
-  simpl (\neg _) in |- *.
-  match b with | | end; simpl in |- *; divide et impera; intro h.
+  unfold (\neg _) in |- *.
+  match b with | | end; simpl; divide et impera; intro h.
   - ex h quodlibet.
   - ipso (modus ponens h, I).
   - intro k.
@@ -115,7 +115,7 @@ Qed.
 Theorem specification : \forall (b : Bool), Assert b \Biconditional b = true.
 Proof.
   intros b.
-  match b with | | end; simpl in |- *; divide et impera; intro h.
+  match b with | | end; simpl; divide et impera; intro h.
   - quod idem est.
   - ipso I.
   - ex h quodlibet.
@@ -128,7 +128,7 @@ Theorem uniqueness : \forall (b : Bool) (p : Assert b) (q : Assert b), p = q.
 Proof.
   intros b p q.
   match &b with | | end.
-  - simpl Assert in &p, &q.
+  - unfold Assert in &p, &q.
     match &p with end.
     match &q with end.
     quod idem est.
@@ -143,7 +143,7 @@ Theorem evaluation
 Proof.
   intros X b f p.
   match &b with | | end.
-  - simpl guard in |- *.
+  - unfold guard in |- *.
     leibniz (uniqueness true &p I) in |- *.
     quod idem est.
   - ex &p quodlibet.
@@ -156,7 +156,7 @@ Theorem inversion
 Proof.
   intros X b f x h.
   match &b with | | end.
-  - simpl guard in &h.
+  - unfold guard in &h.
     exists I.
     ipso (Option.Law.some.injectivity &h).
   - ex &h quodlibet.

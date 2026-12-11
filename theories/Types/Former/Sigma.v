@@ -65,7 +65,7 @@ Theorem injectivity
 Proof.
   intros A B a1 b1 a2 b2 e.
   congru Sigma.witness, e |- a.
-  simpl in &a.
+  simpl &a.
   ipso &a.
 Qed.
 

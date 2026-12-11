@@ -228,7 +228,7 @@ Proof.
     : (measure &g (&rest \product &s)
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    simpl measure, \pi_1, \pi_2 in |- *.
+    unfold measure, \pi_1, \pi_2 in |- *.
     let proof one
       : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
       := Identity.reflexivity _.
@@ -389,7 +389,7 @@ Proof.
       let proof up := Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
       leibniz <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l')) in &up.
-      simpl (_ \in _), List.List_container, List.Contains in &c.
+      unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz <- &same in |- *.
         leibniz &pw, &pw' in |- *.
@@ -435,7 +435,7 @@ Proof.
         &additivity,
         (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (\bind &l' &f)))
         in |- *.
-      simpl (_ \in _), List.List_container, List.Contains in &c.
+      unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz &same in |- *.
         let proof z
@@ -474,7 +474,7 @@ Proof.
           (Menge.Ordered.insert &x &s))
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    simpl measure, unvisited, \pi_1, \pi_2 in |- *.
+    unfold measure, unvisited, \pi_1, \pi_2 in |- *.
     let proof one
       : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
       := Identity.reflexivity _.
@@ -522,7 +522,7 @@ Proof.
             (fun (w : &K) .
               \map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
             &x &inside.
-      simpl (\map _ _), List_functor, (\cardinality _), List_sized in &within.
+      unfold (\map _ _), List_functor, (\cardinality _), List_sized in &within.
       leibniz
         (List.Law.mapping.preservation.length (Product.introduction &x)
           (Menge.Ordered.convert.into.list (successors &x &g)))
@@ -537,8 +537,8 @@ Proof.
       ipso (&strict _ _ _ _ _ &fewer &small).
     - lemma none : successors &x &g = {}%menge_ordered.
       {
-        simpl Map.Ordered.test.member in &f.
-        simpl successors in |- *.
+        unfold Map.Ordered.test.member in &f.
+        unfold successors in |- *.
         match (Map.Ordered.find &x &g) with | | z end.
         - quod idem est.
         - ex &f quodlibet.
@@ -1252,7 +1252,7 @@ Theorem reflection
       Assert (test.member v g) \Biconditional Contains v g.
 Proof.
   intros K E R O v g.
-  simpl Contains in |- *.
+  unfold Contains in |- *.
   ipso (Assert.Law.specification (test.member &v &g)).
 Qed.
 
@@ -1267,7 +1267,7 @@ Theorem reflection
       Assert (test.edge u v g) \Biconditional Edge u v g.
 Proof.
   intros K E R O u v g.
-  simpl Edge in |- *.
+  unfold Edge in |- *.
   ipso (Assert.Law.specification (test.edge &u &v &g)).
 Qed.
 
@@ -1281,7 +1281,7 @@ Theorem membership
       test.member v empty = false.
 Proof.
   intros K E R O v.
-  simpl test.member, Map.Ordered.test.member, empty in |- *.
+  unfold test.member, Map.Ordered.test.member, empty in |- *.
   leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &v) in |- *.
   quod idem est.
 Qed.
@@ -1292,9 +1292,9 @@ Theorem adjacency
       test.edge u v empty = false.
 Proof.
   intros K E R O u v.
-  simpl test.edge, successors, empty in |- *.
+  unfold test.edge, successors, empty in |- *.
   leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &u) in |- *.
-  simpl Option.unwrap.or in |- *.
+  unfold Option.unwrap.or in |- *.
   ipso (Menge.Ordered.Law.emptiness &v).
 Qed.
 
@@ -1303,7 +1303,7 @@ Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}, Valid (empty (K := K)).
 Proof.
   intros K E R O u v h.
-  simpl Edge in &h.
+  unfold Edge in &h.
   leibniz (emptiness.adjacency &u &v) in &h.
   ex &h quodlibet.
 Qed.
@@ -1321,7 +1321,7 @@ Theorem membership
       test.member x (insert.vertex v g) = true \Biconditional x = v \Disjunction test.member x g = true.
 Proof.
   intros K E R O v x g.
-  simpl test.member, insert.vertex in |- *.
+  unfold test.member, insert.vertex in |- *.
   ipso (Map.Ordered.Law.insertion.membership &x &v (successors &v &g) &g).
 Qed.
 
@@ -1333,18 +1333,18 @@ Theorem adjacency
       test.edge x y (insert.vertex v g) = test.edge x y g.
 Proof.
   intros K E R O v x y g.
-  simpl test.edge, insert.vertex in |- *.
+  unfold test.edge, insert.vertex in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
-    simpl successors in |- *.
+    unfold successors in |- *.
     leibniz
       (Map.Ordered.Law.insertion.retrieval &v
         (Option.unwrap.or {}%menge_ordered (Map.Ordered.find &v &g)) &g)
       in |- *.
     quod idem est.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
-    simpl successors in |- *.
+    unfold successors in |- *.
     leibniz
       (Map.Ordered.Law.insertion.independence &x &v
         (Option.unwrap.or {}%menge_ordered (Map.Ordered.find &v &g)) &g &different)
@@ -1359,12 +1359,12 @@ Theorem validity
       Valid g -> Valid (insert.vertex v g).
 Proof.
   intros K E R O v g valid x y h.
-  simpl Edge in &h.
+  unfold Edge in &h.
   leibniz (insertion.vertex.adjacency &v &x &y &g) in &h.
   let proof inside
     : Contains &y &g
     := &valid &x &y &h.
-  simpl Contains in |- *.
+  unfold Contains in |- *.
   ipso (modus aequans (insertion.vertex.membership &v &y &g), (_ \disj &inside)).
 Qed.
 
@@ -1379,7 +1379,7 @@ Theorem membership
       test.member x (insert.edge u v g) = true \Biconditional x = u \Disjunction x = v \Disjunction test.member x g = true.
 Proof.
   intros K E R O u v x g.
-  simpl test.member, insert.edge in |- *.
+  unfold test.member, insert.edge in |- *.
   ipso
     (Biconditional.Law.transitivity
       (Map.Ordered.Law.insertion.membership &x &u
@@ -1400,7 +1400,7 @@ Proof.
         successors w (Map.Ordered.insert (w \product s) m) = s.
   {
     intros w s m.
-    simpl successors in |- *.
+    unfold successors in |- *.
     leibniz (Map.Ordered.Law.insertion.retrieval &w &s &m) in |- *.
     quod idem est.
   }
@@ -1409,13 +1409,13 @@ Proof.
         \neg (w = z) -> successors w (Map.Ordered.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
-    simpl successors in |- *.
+    unfold successors in |- *.
     leibniz (Map.Ordered.Law.insertion.independence &w &z &s &m &d) in |- *.
     quod idem est.
   }
   let proof kept := insertion.vertex.adjacency &v &x &y &g.
-  simpl test.edge in &kept.
-  simpl test.edge, insert.edge in |- *.
+  unfold test.edge in &kept.
+  unfold test.edge, insert.edge in |- *.
   match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
     leibniz &same in |- *.
@@ -1460,9 +1460,9 @@ Theorem validity
       Valid g -> Valid (insert.edge u v g).
 Proof.
   intros K E R O u v g valid x y h.
-  simpl Edge in &h.
+  unfold Edge in &h.
   modus aequans (insertion.edge.adjacency &u &v &x &y &g), &h |- d.
-  simpl Contains in |- *.
+  unfold Contains in |- *.
   match &d with | both | found end.
   - match &both with | _ ye end.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (&ye \disj _))).
@@ -1487,7 +1487,7 @@ Theorem membership
       test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
 Proof.
   intros K E R O v x g.
-  simpl test.member, remove.vertex in |- *.
+  unfold test.member, remove.vertex in |- *.
   leibniz (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &g))
     in |- *.
   ipso (Map.Ordered.Law.removal.membership &x &v &g).
@@ -1501,13 +1501,13 @@ Theorem adjacency
       \Biconditional test.edge x y g = true \Conjunction (\neg (x = v)) \Conjunction (\neg (y = v)).
 Proof.
   intros K E R O v x y g.
-  simpl test.edge, remove.vertex, successors in |- *.
+  unfold test.edge, remove.vertex, successors in |- *.
   leibniz (Map.Ordered.Law.mapping.search (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &g)) in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Ordered.Law.removal.absence &v &g) in |- *.
-    simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    unfold (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
     leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
     divide et impera.
     + quod est absurdum.
@@ -1518,14 +1518,14 @@ Proof.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Ordered.Law.removal.independence &x &v &g &different) in |- *.
     match (Map.Ordered.find &x &g) with | | s end.
-    + simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
       leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
-    + simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
       let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
@@ -1545,14 +1545,14 @@ Theorem validity
       Valid g -> Valid (remove.vertex v g).
 Proof.
   intros K E R O v g valid x y h.
-  simpl Edge in &h.
+  unfold Edge in &h.
   modus aequans (removal.vertex.adjacency &v &x &y &g), &h |- p.
   match &p with | found rest end.
   match &rest with | _ yv end.
   let proof inside
     : Contains &y &g
     := &valid &x &y &found.
-  simpl Contains in |- *.
+  unfold Contains in |- *.
   ipso (modus aequans (removal.vertex.membership &v &y &g), (&inside \conj &yv)).
 Qed.
 
@@ -1567,17 +1567,17 @@ Theorem membership
       test.member x (remove.edge u v g) = test.member x g.
 Proof.
   intros K E R O u v x g.
-  simpl test.member, remove.edge in |- *.
+  unfold test.member, remove.edge in |- *.
   match (Map.Ordered.find &u &g) with | | s end |- f.
   - quod idem est.
   - match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
     + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
-      simpl Map.Ordered.test.member in |- *.
+      unfold Map.Ordered.test.member in |- *.
       leibniz (Map.Ordered.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &g), &f in |- *.
       quod idem est.
     + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
-      simpl Map.Ordered.test.member in |- *.
+      unfold Map.Ordered.test.member in |- *.
       leibniz (Map.Ordered.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &g &different)
         in |- *.
       quod idem est.
@@ -1595,7 +1595,7 @@ Proof.
         successors w (Map.Ordered.insert (w \product s) m) = s.
   {
     intros w s m.
-    simpl successors in |- *.
+    unfold successors in |- *.
     leibniz (Map.Ordered.Law.insertion.retrieval &w &s &m) in |- *.
     quod idem est.
   }
@@ -1604,23 +1604,23 @@ Proof.
         \neg (w = z) -> successors w (Map.Ordered.insert (z \product s) m) = successors w m.
   {
     intros w z s m d.
-    simpl successors in |- *.
+    unfold successors in |- *.
     leibniz (Map.Ordered.Law.insertion.independence &w &z &s &m &d) in |- *.
     quod idem est.
   }
-  simpl test.edge, remove.edge in |- *.
+  unfold test.edge, remove.edge in |- *.
   match (Map.Ordered.find &u &g) with | | s end |- f.
   - divide et impera.
     + intro h.
       divide et impera.
       * ipso &h.
-      * simpl (\neg _) in |- *.
+      * unfold (\neg _) in |- *.
         intro both.
         match &both with | xu _ end.
         leibniz &xu in &h.
-        simpl successors in &h.
+        unfold successors in &h.
         leibniz &f in &h.
-        simpl Option.unwrap.or in &h.
+        unfold Option.unwrap.or in &h.
         leibniz (Menge.Ordered.Law.emptiness &y) in &h.
         ex &h quodlibet.
     + intro h.
@@ -1632,7 +1632,7 @@ Proof.
       leibniz (&here &u (Menge.Ordered.remove &v &s) &g) in |- *.
       lemma at' : successors &u &g = &s.
       {
-        simpl successors in |- *.
+        unfold successors in |- *.
         leibniz &f in |- *.
         quod idem est.
       }
@@ -1645,7 +1645,7 @@ Proof.
         divide et impera.
         -- ipso &found.
         --
-          simpl (\neg _) in |- *.
+          unfold (\neg _) in |- *.
           intro both.
           match &both with | _ ye end.
           ex (&yv &ye) quodlibet.
@@ -1653,7 +1653,7 @@ Proof.
         match &h with | found other end.
         lemma yv : \neg (&y = &v).
         {
-          simpl (\neg _) in |- *.
+          unfold (\neg _) in |- *.
           intro ye.
           ex (&other ((refl &u) \conj &ye)) quodlibet.
         }
@@ -1665,7 +1665,7 @@ Proof.
         divide et impera.
         -- ipso &h.
         --
-          simpl (\neg _) in |- *.
+          unfold (\neg _) in |- *.
           intro both.
           match &both with | xu _ end.
           ex (&different &xu) quodlibet.
@@ -1681,13 +1681,13 @@ Theorem validity
       Valid g -> Valid (remove.edge u v g).
 Proof.
   intros K E R O u v g valid x y h.
-  simpl Edge in &h.
+  unfold Edge in &h.
   modus aequans (removal.edge.adjacency &u &v &x &y &g), &h |- p.
   match &p with | found _ end.
   let proof inside
     : Contains &y &g
     := &valid &x &y &found.
-  simpl Contains in |- *.
+  unfold Contains in |- *.
   leibniz (removal.edge.membership &u &v &y &g) in |- *.
   ipso &inside.
 Qed.
@@ -1719,7 +1719,7 @@ Theorem adjacency
       test.edge u v g = true \Biconditional (u \product v) \in edges g.
 Proof.
   intros K E R O u v g.
-  simpl edges in |- *.
+  unfold edges in |- *.
   let proof b
     := List.Law.binding.membership (vertices &g)
         (fun (w : &K) .
@@ -1729,10 +1729,10 @@ Proof.
   - intro h.
     lemma vertex : test.member &u &g = true.
     {
-      simpl test.member, Map.Ordered.test.member in |- *.
-      simpl test.edge, successors in &h.
+      unfold test.member, Map.Ordered.test.member in |- *.
+      unfold test.edge, successors in &h.
       match (Map.Ordered.find &u &g) with | | s end.
-      - simpl Option.unwrap.or in &h.
+      - unfold Option.unwrap.or in &h.
         leibniz (Menge.Ordered.Law.emptiness &v) in &h.
         ex &h quodlibet.
       - quod idem est.
@@ -1770,7 +1770,7 @@ Theorem specification
       count.vertices g = \cardinality (vertices g).
 Proof.
   intros K E R O g.
-  simpl count.vertices, vertices in |- *.
+  unfold count.vertices, vertices in |- *.
   ipso (symm (Map.Ordered.Law.keys.list.length &g)).
 Qed.
 
@@ -1801,7 +1801,7 @@ Proof.
       lemma positive : \forall (n : Nat0.Fast), \neg ((\increment n) = Nat0.Fast.Zero).
       {
         intro n.
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro e.
         match &n with | | p end; ex &e quodlibet.
       }
@@ -1809,7 +1809,7 @@ Proof.
     + intro h.
       lemma first : &b \in (&b :: &l)%list.
       {
-        simpl (_ \in _), List.List_container, List.Contains in |- *.
+        unfold (_ \in _), List.List_container, List.Contains in |- *.
         ipso ((refl &b) \disj _).
       }
       modus aequans (&listed &b), &first |- m.
@@ -1844,10 +1844,10 @@ Proof.
         \Biconditional (&x \product &y) \in l' \Disjunction test.edge &x &y g0 = true.
   {
     intro l'.
-    simpl (_ \in _), List.List_container in |- *.
+    unfold (_ \in _), List.List_container in |- *.
     match &l' with | | p l'' by IH end per List.induction.
     - intro g0.
-      simpl in |- *.
+      simpl.
       divide et impera.
       + intro h.
         disj _, &h.
@@ -1856,11 +1856,11 @@ Proof.
         * ex &z quodlibet.
         * ipso &h'.
     - intro g0.
-      simpl List.fold.left, List.Contains in |- *.
+      unfold List.fold.left, List.Contains in |- *.
       match &p with | a c end.
       let proof step := &IH (insert.edge &a &c &g0).
       let proof added := insertion.edge.adjacency &a &c &x &y &g0.
-      simpl \pi_1, \pi_2 in |- *.
+      unfold \pi_1, \pi_2 in |- *.
       divide et impera.
       + intro h.
         modus aequans &step, &h |- d.
@@ -1884,7 +1884,7 @@ Proof.
           -- ipso (modus aequans &step, (&later \disj _)).
         * ipso (modus aequans &step, (_ \disj (modus aequans &added, (_ \disj &old)))).
   }
-  simpl convert.from.list in |- *.
+  unfold convert.from.list in |- *.
   let proof f := &folded &l empty.
   leibniz (emptiness.adjacency &x &y) in &f.
   divide et impera.
@@ -1917,12 +1917,12 @@ Proof.
     match &l' with | | p l'' by IH end per List.induction.
     - ut supra.
     - intros g0 valid.
-      simpl List.fold.left in |- *.
+      unfold List.fold.left in |- *.
       ipso
         (&IH (insert.edge (\pi_1 &p) (\pi_2 &p) &g0)
           (insertion.edge.validity (\pi_1 &p) (\pi_2 &p) &g0 &valid)).
   }
-  simpl convert.from.list in |- *.
+  unfold convert.from.list in |- *.
   ipso (&folded &l empty (emptiness.validity)).
 Qed.
 
@@ -1949,8 +1949,8 @@ Proof.
           (successors &u &g2)
           (&e &u).
     let proof member := &m &u.
-    simpl successors in &same.
-    simpl test.member, Map.Ordered.test.member in &member.
+    unfold successors in &same.
+    unfold test.member, Map.Ordered.test.member in &member.
     match (Map.Ordered.find &u &g1) with | | s1 end;
       match (Map.Ordered.find &u &g2) with | | s2 end.
     - quod idem est.
@@ -1973,7 +1973,7 @@ Proof.
   match &p with | introduction todo s end.
   match &todo with | | x rest end.
   - quod idem est.
-  - simpl explore in |- *.
+  - unfold explore in |- *.
     lemma both
       : \forall (b : Bool) (q : Menge.Ordered.test.member &x &s = b),
           match b as b' return Menge.Ordered.test.member &x &s = b' -> Menge.Ordered &K with
@@ -2045,7 +2045,7 @@ Local Lemma skipping
 Proof.
   intros K E R O g x rest s t.
   leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
-  simpl explore in |- *.
+  unfold explore in |- *.
   lemma convoy
     : \forall (b : Bool) (q : Menge.Ordered.test.member &x &s = b),
         b = true ->
@@ -2080,7 +2080,7 @@ Local Lemma visiting
 Proof.
   intros K E R O g x rest s f.
   leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
-  simpl explore in |- *.
+  unfold explore in |- *.
   lemma convoy
     : \forall (b : Bool) (q : Menge.Ordered.test.member &x &s = b),
         b = false ->
@@ -2113,7 +2113,7 @@ Local Lemma extension
       Reachable u x g -> Edge x w g -> Reachable u w g.
 Proof.
   intros K E R O g u x w r e.
-  simpl Reachable in &r |- *.
+  unfold Reachable in &r |- *.
   match &r with | same | path end.
   - leibniz &same in |- *.
     ipso (_ \disj (Closure.Transitive.step _ &x &w &e)).
@@ -2259,7 +2259,7 @@ Proof.
   {
     intros q IH closed.
     match &q with | introduction todo s end.
-    simpl \pi_1, \pi_2 in &closed |- *.
+    unfold \pi_1, \pi_2 in &closed |- *.
     match &todo with | | x rest end.
     - leibniz (searching.ending &g &s) in |- *.
       divide et impera.
@@ -2282,7 +2282,7 @@ Proof.
           let proof d := &closed &w &y &z &f.
           match &d with | inside | c end.
           - disj &inside, _.
-          - simpl (_ \in _), List.List_container, List.Contains in &c.
+          - unfold (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             + leibniz &same in |- *.
               disj &e, _.
@@ -2296,7 +2296,7 @@ Proof.
         * divide et impera.
           --
             intros v c.
-            simpl (_ \in _), List.List_container, List.Contains in &c.
+            unfold (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
@@ -2338,7 +2338,7 @@ Proof.
           - let proof d' := &closed &w &y &old &f.
             match &d' with | inside | c end.
             + ipso ((modus aequans (&inserted &y), (_ \disj &inside)) \disj _).
-            + simpl (_ \in _), List.List_container, List.Contains in &c.
+            + unfold (_ \in _), List.List_container, List.Contains in &c.
               match &c with | same | later end.
               * ipso ((modus aequans (&inserted &y), (&same \disj _)) \disj _).
               * ipso (_ \disj (modus aequans (&joined &y), (_ \disj &later))).
@@ -2352,7 +2352,7 @@ Proof.
         * divide et impera.
           --
             intros v c.
-            simpl (_ \in _), List.List_container, List.Contains in &c.
+            unfold (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
@@ -2412,7 +2412,7 @@ Proof.
       : \forall (w : &K), w \in (List.Cons &u List.Nil) -> Reachable &u w &g.
     {
       intros w c.
-      simpl (_ \in _), List.List_container, List.Contains in &c.
+      unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | z end.
       - leibniz &same in |- *.
         ipso (Closure.Reflexive.Law.reflexivity &u).
@@ -2462,7 +2462,7 @@ Proof.
               (z : Menge.Ordered.test.member a (reachable &u &g) = true) .
             IH (&closure a b z f))).
     }
-    simpl Reachable in &r.
+    unfold Reachable in &r.
     match &r with | same | path end.
     + leibniz <- &same in |- *.
       ipso (modus aequans (Assert.Law.specification (test.reachable &u &u &g)), &start).
@@ -2482,10 +2482,10 @@ Local Lemma origin
       Edge u v g -> Contains u g.
 Proof.
   intros K E R O u v g h.
-  simpl Contains, test.member, Map.Ordered.test.member in |- *.
-  simpl Edge, test.edge, successors in &h.
+  unfold Contains, test.member, Map.Ordered.test.member in |- *.
+  unfold Edge, test.edge, successors in &h.
   match (Map.Ordered.find &u &g) with | | s end.
-  - simpl Option.unwrap.or in &h.
+  - unfold Option.unwrap.or in &h.
     leibniz (Menge.Ordered.Law.emptiness &v) in &h.
     ex &h quodlibet.
   - quod idem est.
@@ -2503,13 +2503,13 @@ Proof.
   intros K E R O g v l.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
-  - simpl entered in |- *.
+  - unfold entered in |- *.
     match (Menge.Ordered.test.member &v (successors &x &g)) with | | end |- m.
     + quod est absurdum.
     + intros e u c.
       match &c with | same | later end.
       * leibniz &same in |- *.
-        simpl (\neg _), Edge, test.edge in |- *.
+        unfold (\neg _), Edge, test.edge in |- *.
         intro f.
         leibniz &m in &f.
         ex &f quodlibet.
@@ -2525,15 +2525,15 @@ Local Lemma presence
 Proof.
   intros K E R O g v l.
   match &l with | | x l' by IH end per List.induction.
-  - simpl entered in |- *.
+  - unfold entered in |- *.
     quod est absurdum.
-  - simpl entered in |- *.
+  - unfold entered in |- *.
     match (Menge.Ordered.test.member &v (successors &x &g)) with | | end |- m.
     + intro e.
       exists &x.
       divide et impera.
       * ipso ((refl &x) \disj _).
-      * simpl Edge, test.edge in |- *.
+      * unfold Edge, test.edge in |- *.
         ipso &m.
     + intro e.
       match (&IH &e) with | introduction u h end.
@@ -2555,9 +2555,9 @@ Local Lemma selection
 Proof.
   intros K E R O g l c s.
   match &c with | | v c' by IH end per List.induction.
-  - simpl source in |- *.
+  - unfold source in |- *.
     quod est absurdum.
-  - simpl source in |- *.
+  - unfold source in |- *.
     match (entered &g &v &l) with | | end |- n.
     + intro e.
       match (&IH &e) with | inside free end.
@@ -2582,7 +2582,7 @@ Proof.
   intros K E R O g l c.
   match &c with | | w c' by IH end per List.induction.
   - quod est absurdum.
-  - simpl source in |- *.
+  - unfold source in |- *.
     match (entered &g &w &l) with | | end |- n.
     + intros e v inside.
       match &inside with | same | later end.
@@ -2599,7 +2599,7 @@ Local Lemma exclusion
       v \in others s l \Biconditional v \in l \Conjunction (\neg (v = s)).
 Proof.
   intros K E R O s l v.
-  simpl others in |- *.
+  unfold others in |- *.
   let proof f
     := List.Law.filtering.specification
         (fun (w : &K) . \not (w == &s)) &v &l.
@@ -2679,7 +2679,7 @@ Proof.
   - intros fuel h.
     match &fuel with | | q end.
     + ex &h quodlibet.
-    + simpl List.filter in |- *.
+    + unfold List.filter in |- *.
       match (&p &x) with | | end |- e.
       * match &q with | | q' end.
         -- ipso (&IH Nat0.Zero &h).
@@ -2703,7 +2703,7 @@ Proof.
   intros K E R O s l.
   match &l with | | y l' by IH end per List.induction.
   - intros x fuel c b.
-    simpl others, List.filter in |- *.
+    unfold others, List.filter in |- *.
     match (&x == &s) with | true | false end |- q.
     + ipso I.
     + match &c with | same | z end.
@@ -2711,7 +2711,7 @@ Proof.
         ex (&other (symm &same)) quodlibet.
       * ex &z quodlibet.
   - intros x fuel c b.
-    simpl others, List.filter in |- *.
+    unfold others, List.filter in |- *.
     match (&x == &s) with | true | false end |- q.
     + ipso
         (arranging.bounding.filtering
@@ -2747,7 +2747,7 @@ Local Lemma emptiness
 Proof.
   intros K l order e.
   match &l with | | x l' end.
-  - simpl finish in &e.
+  - unfold finish in &e.
     divide et impera.
     + quod idem est.
     + ipso (symm (Option.Law.some.injectivity &e)).
@@ -2830,9 +2830,9 @@ Proof.
       ipso &h.
   - intros l1 v l2.
     match &l1 with | | y l1' end.
-    + simpl List.concat in |- *.
+    + unfold List.concat in |- *.
       quod est absurdum.
-    + simpl List.concat in |- *.
+    + unfold List.concat in |- *.
       quod est absurdum.
 Qed.
 
@@ -2883,13 +2883,13 @@ Local Lemma ordering
 Proof.
   intros K E R O g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
-  - simpl List.concat in |- *.
+  - unfold List.concat in |- *.
     intro e.
     match (List.Law.cons.injectivity &e) with | sv rl end.
     leibniz <- &sv in |- *.
     leibniz <- &rl in |- *.
     divide et impera.
-    + simpl (\neg _) in |- *.
+    + unfold (\neg _) in |- *.
       intro c.
       modus aequans (&covered &s), &c |- o.
       match (modus aequans (arranging.exclusion &s &l &s), &o) with | _ other end.
@@ -3238,9 +3238,9 @@ Proof.
               &order = (l1 ++ c :: l2)%list -> b \in l1) .
           &beyond a b c f IH)).
   }
-  simpl Acyclic in |- *.
+  unfold Acyclic in |- *.
   intro v.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro t.
   lemma vertex : Contains &v &g.
   {
@@ -3265,7 +3265,7 @@ Proof.
     ipso (&regroup &q &v &r &v &l2).
   }
   match (&ordered &q &v (&r ++ &v :: &l2)%list &whole) with | once _ end.
-  simpl (\neg _) in &once.
+  unfold (\neg _) in &once.
   ipso
     (&once
       (modus aequans (List.Law.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
@@ -3288,7 +3288,7 @@ Proof.
   match
     (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g) &l &e)
     with | covered ordered end.
-  simpl Topological in |- *.
+  unfold Topological in |- *.
   divide et impera.
   - intro v.
     divide et impera.
@@ -3308,7 +3308,7 @@ Proof.
   intros K E R O g.
   divide et impera.
   - intro e.
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro a.
     lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
     {
@@ -3337,7 +3337,7 @@ Theorem reflection
       Assert (test.acyclic g) \Biconditional Acyclic g.
 Proof.
   intros K E R O g.
-  simpl test.acyclic, Option.test.some in |- *.
+  unfold test.acyclic, Option.test.some in |- *.
   match (sort.topological &g) with | | l end |- e.
   - divide et impera.
     + quod est absurdum.
@@ -3385,7 +3385,7 @@ Qed.
 Local Lemma last : \forall {K : \Universe} (l : \List[K]), List.last l = List.head (List.reverse l).
 Proof.
   intros K l.
-  simpl List.last in |- *.
+  unfold List.last in |- *.
   leibniz (List.Law.reversal.fast.specification &l) in |- *.
   quod idem est.
 Qed.
@@ -3639,7 +3639,7 @@ Proof.
   - intros n s h.
     ipso I.
   - intros n s h.
-    simpl List.filter in &h |- *.
+    unfold List.filter in &h |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
@@ -3679,7 +3679,7 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
   - intros n s c qy q'y h.
-    simpl List.filter in &h |- *.
+    unfold List.filter in &h |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
@@ -3801,7 +3801,7 @@ Local Lemma membership
       Map.Avl.test.member k m = true \Biconditional \forsome (v : V), Map.Avl.find k m = Some v.
 Proof.
   intros K E R O V k m.
-  simpl Map.Avl.test.member in |- *.
+  unfold Map.Avl.test.member in |- *.
   match (Map.Avl.find &k &m) with | | v end |- e.
   - divide et impera.
     + quod est absurdum.
@@ -4111,7 +4111,7 @@ Proof.
         --
           let proof e := &yz &same.
           leibniz &e in &cy.
-          simpl Contains, test.member in &cy.
+          unfold Contains, test.member in &cy.
           leibniz &m in &cy.
           ex &cy quodlibet.
         -- ipso (&IH &N &T &q &y &later &hd &cy).
@@ -4210,7 +4210,7 @@ Local Lemma candidacy
                       p = (y :: q)%list \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Edge x y g.
 Proof.
   intros K E R O g F p h.
-  simpl candidates in &h.
+  unfold candidates in &h.
   modus aequans
     (List.Law.binding.membership &F
       (fun (q : \List[&K]) .
@@ -4240,7 +4240,7 @@ Proof.
         divide et impera.
         -- quod idem est.
         --
-          simpl Edge, test.edge in |- *.
+          unfold Edge, test.edge in |- *.
           ipso (modus aequans (Menge.Ordered.Law.conversion.membership &y (successors &x &g)), &iny).
 Qed.
 
@@ -4253,12 +4253,12 @@ Local Lemma offering
       (y :: q)%list \in candidates g F.
 Proof.
   intros K E R O g F q x y inside hd f.
-  simpl candidates in |- *.
+  unfold candidates in |- *.
   match &q with | | x' s end.
   - ex &hd quodlibet.
   - let proof same := Option.Law.some.injectivity &hd.
     leibniz &same in &inside |- *.
-    simpl Edge, test.edge in &f.
+    unfold Edge, test.edge in &f.
     let proof listed
       := modus aequans (Menge.Ordered.Law.conversion.membership &y (successors &x &g)), &f.
     let proof mapped
@@ -4322,7 +4322,7 @@ Local Lemma soundness
       Sound u g (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
   intros K E R O u g F T j s f.
-  simpl Sound in |- *.
+  unfold Sound in |- *.
   intros v p e.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | n end.
   - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
@@ -4366,7 +4366,7 @@ Local Lemma leastness
       Least u g (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
   intros K E R O u g F T j l f near.
-  simpl Least in |- *.
+  unfold Least in |- *.
   intros v p e r br hr botr n bound.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
   - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
@@ -4383,7 +4383,7 @@ Proof.
     match (&f &q &inq) with | _ bq end.
     lemma missing : \neg Bounded &r (Nat0.Positive &j).
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro b.
       let proof mem := &near &r &v &br &hr &botr &b.
       leibniz &nv in &mem.
@@ -4402,7 +4402,7 @@ Local Lemma front
         (\pi_2 (admit g (candidates g F) List.Nil T)) (Nat0.Positive (Nat.Successor j)).
 Proof.
   intros K E R O g F T j f.
-  simpl Front in |- *.
+  unfold Front in |- *.
   intros q h.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &h) with | old | new end.
   - ex &old quodlibet.
@@ -4433,7 +4433,7 @@ Local Lemma nearness
         (Nat0.Positive (Nat.Successor j)).
 Proof.
   intros K E R O u g F T j near open.
-  simpl Near in |- *.
+  unfold Near in |- *.
   intros r v br hr botr bound.
   match &r with | | v' r' end.
   - ex &hr quodlibet.
@@ -4469,7 +4469,7 @@ Local Lemma openness
         (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
   intros K E R O g F T open.
-  simpl Open in |- *.
+  unfold Open in |- *.
   intros v p y e f cy.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
   - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
@@ -4617,7 +4617,7 @@ Proof.
     + leibniz (layering.unfolding.emptiness &g Nat.One &T) in |- *.
       lemma closed : Closed &g &T.
       {
-        simpl Closed in |- *.
+        unfold Closed in |- *.
         intros v p y e e' cy.
         match (&open &v &p &y &e &e' &cy) with | old | frontal end.
         - ipso &old.
@@ -4636,7 +4636,7 @@ Proof.
       lemma closed
         : Closed &g (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)).
       {
-        simpl Closed in |- *.
+        unfold Closed in |- *.
         intros v p y e e' cy.
         match (&open' &v &p &y &e &e' &cy) with | old | frontal end.
         - ipso &old.
@@ -4654,7 +4654,7 @@ Proof.
               : &y \in unreached &g
                   (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)).
             {
-              simpl unreached in |- *.
+              unfold unreached in |- *.
               lemma kept
                 : \not (Map.Avl.test.member &y
                       (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
@@ -4692,7 +4692,7 @@ Proof.
     + leibniz (layering.unfolding.emptiness &g (Nat.Successor &p') &T) in |- *.
       lemma closed : Closed &g &T.
       {
-        simpl Closed in |- *.
+        unfold Closed in |- *.
         intros v p y e e' cy.
         match (&open &v &p &y &e &e' &cy) with | old | frontal end.
         - ipso &old.
@@ -4766,7 +4766,7 @@ Local Lemma result
       \Conjunction (Contains u g -> Map.Avl.test.member u (reached u g) = true).
 Proof.
   intros K E R O u g.
-  simpl reached in |- *.
+  unfold reached in |- *.
   match (Map.Ordered.test.member &u &g) with | | end |- m.
   - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
     {
@@ -4781,7 +4781,7 @@ Proof.
     + ex (layering.bounding.emptiness (vertices &g) &u &start &inu) quodlibet.
     + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
-        simpl Sound in |- *.
+        unfold Sound in |- *.
         intros v p0 e.
         match (layering.beginning &u &v &p0 &e) with | vu pu end.
         leibniz &vu, &pu in |- *.
@@ -4789,7 +4789,7 @@ Proof.
       }
       lemma l0 : Least &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
-        simpl Least in |- *.
+        unfold Least in |- *.
         intros v p0 e r br hr botr n b.
         match (layering.beginning &u &v &p0 &e) with | _ pu end.
         leibniz &pu in |- *.
@@ -4804,7 +4804,7 @@ Proof.
             (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
             (Nat0.Positive Nat.One).
       {
-        simpl Front in |- *.
+        unfold Front in |- *.
         intros q inq.
         match &inq with | same | none end.
         - leibniz &same in |- *.
@@ -4820,7 +4820,7 @@ Proof.
         : Near &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
             (Nat0.Positive Nat.One).
       {
-        simpl Near in |- *.
+        unfold Near in |- *.
         intros r v br hr botr b.
         match &r with | | x r' end.
         - ex &hr quodlibet.
@@ -4839,7 +4839,7 @@ Proof.
         : Open &g ((&u :: []) :: [])%list
             (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
-        simpl Open in |- *.
+        unfold Open in |- *.
         intros v p0 y e e' cy.
         match (layering.beginning &u &v &p0 &e) with | vu _ end.
         leibniz &vu in |- *.
@@ -4890,21 +4890,21 @@ Proof.
       ex &e quodlibet.
     }
     divide et impera.
-    + simpl Sound in |- *.
+    + unfold Sound in |- *.
       intros v p e.
       ex (&nothing &v &p &e) quodlibet.
     + divide et impera.
-      * simpl Least in |- *.
+      * unfold Least in |- *.
         intros v p e.
         ex (&nothing &v &p &e) quodlibet.
       * divide et impera.
         --
-          simpl Closed in |- *.
+          unfold Closed in |- *.
           intros v p y e.
           ex (&nothing &v &p &e) quodlibet.
         --
           intro cu.
-          simpl Contains, test.member in &cu.
+          unfold Contains, test.member in &cu.
           leibniz &m in &cu.
           ex &cu quodlibet.
 Qed.
@@ -4950,12 +4950,12 @@ Theorem soundness
         \Conjunction \cardinality l = (\increment d).
 Proof.
   intros K E R O u v g d e.
-  simpl distances in &e.
+  unfold distances in &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl (\map _ _), Option_functor, Option.map in &e.
+  - unfold (\map _ _), Option_functor, Option.map in &e.
     let proof dp := Option.Law.some.injectivity &e.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
@@ -4987,13 +4987,13 @@ Theorem minimality
       (d < \cardinality l)%nat0_fast.
 Proof.
   intros K E R O u v g d l e w hl ll.
-  simpl distances in &e.
+  unfold distances in &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound rest end.
   match &rest with | least _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl (\map _ _), Option_functor, Option.map in &e.
+  - unfold (\map _ _), Option_functor, Option.map in &e.
     let proof dp := Option.Law.some.injectivity &e.
     match (walking.backward &g &l &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
@@ -5035,7 +5035,7 @@ Theorem failure
       \Biconditional \neg (\forsome (l : \List[K]), Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v).
 Proof.
   intros K E R O u v g.
-  simpl distances in |- *.
+  unfold distances in |- *.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.
   match (layering.result &u &g) with | sound rest end.
   match &rest with | _ rest' end.
@@ -5043,7 +5043,7 @@ Proof.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - divide et impera.
     + intro e.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro h.
       match &h with | introduction l h' end.
       match &h' with | w rest'' end.
@@ -5247,7 +5247,7 @@ Proof.
               leibniz &same in &hq.
               let proof xx := Option.Law.some.injectivity &hq.
               leibniz &xx in &m.
-              simpl Edge, test.edge in &exv.
+              unfold Edge, test.edge in &exv.
               leibniz &m in &exv.
               ex &exv quodlibet.
             ** ipso (&third &q &x &later &hq &exv).
@@ -5504,11 +5504,11 @@ Theorem soundness
       Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v.
 Proof.
   intros K E R O u v g l e.
-  simpl path.shortest in &e.
+  unfold path.shortest in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl (\map _ _), Option_functor, Option.map in &e.
+  - unfold (\map _ _), Option_functor, Option.map in &e.
     leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
@@ -5525,12 +5525,12 @@ Theorem minimality
       (\cardinality l <= \cardinality l')%nat0_fast.
 Proof.
   intros K E R O u v g l l' e w hl ll.
-  simpl path.shortest in &e.
+  unfold path.shortest in &e.
   match (layering.result &u &g) with | _ rest end.
   match &rest with | least _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl (\map _ _), Option_functor, Option.map in &e.
+  - unfold (\map _ _), Option_functor, Option.map in &e.
     leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (walking.backward &g &l' &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
@@ -5558,10 +5558,10 @@ Proof.
   intros K E R O u v g.
   lemma same : path.shortest &u &v &g = None \Biconditional Map.Avl.find &v (distances &u &g) = None.
   {
-    simpl path.shortest, distances in |- *.
+    unfold path.shortest, distances in |- *.
     leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.
     match (Map.Avl.find &v (reached &u &g)) with | | p end.
-    - simpl (\map _ _), Option_functor, Option.map in |- *.
+    - unfold (\map _ _), Option_functor, Option.map in |- *.
       divide et impera.
       + intro h.
         quod idem est.
@@ -5630,7 +5630,7 @@ Theorem soundness
       path.longest g = Some l -> Walk l g.
 Proof.
   intros K E R O g l e.
-  simpl path.longest in &e.
+  unfold path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
   - let proof e'
       : @None (\List[&K]) = Some &l
@@ -5666,7 +5666,7 @@ Theorem maximality
       path.longest g = Some l -> Walk l' g -> (\cardinality l' <= \cardinality l)%nat0_fast.
 Proof.
   intros K E R O g l l' e w.
-  simpl path.longest in &e.
+  unfold path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
   - let proof e'
       : @None (\List[&K]) = Some &l
@@ -5751,7 +5751,7 @@ Proof.
   intros K E R O g.
   lemma same : path.longest &g = None \Biconditional sort.topological &g = None.
   {
-    simpl path.longest in |- *.
+    unfold path.longest in |- *.
     match (sort.topological &g) with | | order end.
     - divide et impera.
       + intro h.

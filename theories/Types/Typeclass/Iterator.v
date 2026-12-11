@@ -113,9 +113,9 @@ Proof.
   intros S A I P base combine s.
   lemma extensional : Induction.Step.Extensional (fold.step (S := &S) &base &combine).
   {
-    simpl Induction.Step.Extensional in |- *.
+    unfold Induction.Step.Extensional in |- *.
     intros x f g h.
-    simpl fold.step in |- *.
+    unfold fold.step in |- *.
     lemma general
       : \forall (o : Option (&A \Product &S)) (e : next &x = o),
           match o as o' return next &x = o' -> &P with
@@ -143,7 +143,7 @@ Proof.
     ipso (&general (next &x) (Identity.reflexivity (next &x))).
   }
   leibniz (WF.Law.recursion.unfolding (W := wf) &extensional &s) in |- *.
-  simpl fold.step at 1 in |- *.
+  unfold fold.step at 1 in |- *.
   match (next &s) with | | p end.
   - quod idem est.
   - match &p with | a s' end.
@@ -158,10 +158,10 @@ Theorem exhaustion
       next s = None -> fold f z s = z.
 Proof.
   intros S A I B f z s e.
-  simpl fold in |- *.
+  unfold fold in |- *.
   congru (fun (k : &B -> &B) . k &z),
     (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
-  simpl in &u.
+  simpl &u.
   leibniz &u, &e in |- *.
   quod idem est.
 Qed.
@@ -173,10 +173,10 @@ Theorem recurrence
       next s = Some (a \product s') -> fold f z s = fold f (f z a) s'.
 Proof.
   intros S A I B f z s a s' e.
-  simpl fold in |- *.
+  unfold fold in |- *.
   congru (fun (k : &B -> &B) . k &z),
     (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
-  simpl in &u.
+  simpl &u.
   leibniz &u, &e in |- *.
   quod idem est.
 Qed.
@@ -196,13 +196,13 @@ Proof.
   intros S A I B fuel f.
   match &fuel with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
   - intros z s.
-    simpl in |- *.
+    simpl.
     match (next &s) with | | p end |- e.
     + ipso (folding.exhaustion &f &z &s &e).
     + match &p with | a s' end.
       ipso (folding.recurrence &f &z &s &a &s' &e).
   - intros z s.
-    simpl in |- *.
+    simpl.
     let proof h := &IH &z &s.
     match (fold.with'.fuel &b &f &z &s) with | z' o end.
     match &o with | | s' end.
@@ -210,7 +210,7 @@ Proof.
     + leibniz &h in |- *.
       ipso (&IH &z' &s').
   - intros z s.
-    simpl in |- *.
+    simpl.
     match (next &s) with | | p end |- n.
     + ipso (folding.exhaustion &f &z &s &n).
     + match &p with | a s1 end.

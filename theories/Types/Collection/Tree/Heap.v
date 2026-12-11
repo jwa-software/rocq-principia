@@ -174,7 +174,7 @@ Proof.
     let proof p0 := simpl &p.
     match &p0 with | pl p1 end.
     match &p1 with | pa pr end.
-    simpl in |- *.
+    simpl.
     ipso ((&IHl &pl) \conj ((&weaker &a &pa) \conj (&IHr &pr))).
 Qed.
 
@@ -214,7 +214,7 @@ Theorem reflection
       Assert (test.member a h) \Biconditional Contains a h.
 Proof.
   intros A C a h.
-  simpl test.member, Contains in |- *.
+  unfold test.member, Contains in |- *.
   ipso (List.Law.membership.reflection &a (convert.into.list &h)).
 Qed.
 
@@ -238,13 +238,13 @@ Theorem quantification
       All P l -> P a -> All P r -> All P (node l a r).
 Proof.
   intros A P l a r pl pa pr.
-  simpl node in |- *.
+  unfold node in |- *.
   match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end.
-  - simpl in |- *.
+  - simpl.
     ipso (&pr \conj (&pa \conj &pl)).
-  - simpl in |- *.
+  - simpl.
     ipso (&pl \conj (&pa \conj &pr)).
-  - simpl in |- *.
+  - simpl.
     ipso (&pl \conj (&pa \conj &pr)).
 Qed.
 
@@ -256,7 +256,7 @@ Theorem counting
         \add (List.count p (a :: []) \add List.count p (convert.into.list r)).
 Proof.
   intros A p l a r.
-  simpl node in |- *.
+  unfold node in |- *.
   match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end;
     try? [ipso (conversion.counting &p &l &a &r (\increment rank &r))].
   leibniz (conversion.counting &p &r &a &l (\increment rank &l)) in |- *.
@@ -283,19 +283,19 @@ Theorem rank
       Ranked l -> Ranked r -> Ranked (node l a r).
 Proof.
   intros A l a r rl rr.
-  simpl node in |- *.
+  unfold node in |- *.
   match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end |- c.
   - modus aequans (Ordered.Law.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
-    simpl in |- *.
+    simpl.
     ipso ((refl _) \conj ((_ \disj &lt) \conj (&rr \conj &rl))).
   - modus aequans (Ordered.Law.comparison.equality.specification (rank &l) (rank &r)), &c |- e.
-    simpl in |- *.
+    simpl.
     ipso ((refl _) \conj (((symm &e) \disj _) \conj (&rl \conj &rr))).
   - let proof t := Ordered.Law.comparison.antisymmetry (rank &r) (rank &l).
     leibniz &c in &t.
-    simpl in &t.
+    simpl &t.
     modus aequans (Ordered.Law.comparison.strict.specification (rank &r) (rank &l)), &t |- lt.
-    simpl in |- *.
+    simpl.
     ipso ((refl _) \conj ((_ \disj &lt) \conj (&rl \conj &rr))).
 Qed.
 
@@ -435,13 +435,13 @@ Theorem order
       Ordered.by' ordering l -> Ordered.by' ordering r -> Ordered.by' ordering (node l a r).
 Proof.
   intros A ordering l a r al ar sl sr.
-  simpl node in |- *.
+  unfold node in |- *.
   match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end.
-  - simpl in |- *.
+  - simpl.
     ipso (&ar \conj (&al \conj (&sr \conj &sl))).
-  - simpl in |- *.
+  - simpl.
     ipso (&al \conj (&ar \conj (&sl \conj &sr))).
-  - simpl in |- *.
+  - simpl.
     ipso (&al \conj (&ar \conj (&sl \conj &sr))).
 Qed.
 
@@ -474,7 +474,7 @@ Theorem minimality
 Proof.
   intros A ordering total h m s e.
   match &h with | | l a r k end; try? [quod est absurdum].
-  simpl in &e.
+  simpl &e.
   let proof am := Option.Law.some.injectivity &e.
   let proof s0 := simpl &s.
   match &s0 with | al s1 end.
@@ -484,7 +484,7 @@ Proof.
     match (&total &a &a) with | t | t end; ipso &t.
   }
   leibniz <- &am in |- *.
-  simpl in |- *.
+  simpl.
   ipso (&al \conj (&aa \conj &ar)).
 Qed.
 
@@ -526,7 +526,7 @@ Theorem specification
       = node l1 a1 (merge.by' ordering r1 (Node l2 a2 r2 k2)).
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
-  simpl in |- *.
+  simpl.
   leibniz &c in |- *.
   quod idem est.
 Qed.
@@ -553,7 +553,7 @@ Theorem specification
       = node l2 a2 (merge.by' ordering (Node l1 a1 r1 k1) r2).
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
-  simpl in |- *.
+  simpl.
   leibniz &c in |- *.
   quod idem est.
 Qed.
@@ -865,7 +865,7 @@ Theorem order
       \forall (a : A) (h : Heap A), Ordered.by' ordering h -> Ordered.by' ordering (push.by' ordering a h).
 Proof.
   intros A ordering total transitive a h s.
-  simpl push.by' in |- *.
+  unfold push.by' in |- *.
   let proof facto
     := merging.by'.preservation.order &total &transitive _ _
         (construction.by'.order Leaf &a Leaf I I I I) &s.
@@ -878,7 +878,7 @@ Theorem rank
       Ranked h -> Ranked (push.by' ordering a h).
 Proof.
   intros A ordering a h g.
-  simpl push.by' in |- *.
+  unfold push.by' in |- *.
   let proof facto := merging.by'.preservation.rank &ordering _ _ (Tree.Heap.Law.construction.rank Leaf &a Leaf I I) &g.
   ipso facto.
 Qed.
@@ -891,7 +891,7 @@ Theorem counting
       List.count p (convert.into.list (push.by' ordering a h)) = List.count p (a :: convert.into.list h).
 Proof.
   intros A ordering p a h.
-  simpl push.by' in |- *.
+  unfold push.by' in |- *.
   leibniz (merging.by'.counting &ordering &p (node Leaf &a Leaf) &h) in |- *.
   let proof e
     : convert.into.list (node Leaf &a Leaf) = &a :: []
@@ -960,7 +960,7 @@ Theorem order
 Proof.
   intros A ordering total transitive h a h' s e.
   match &h with | | l b r k end; try? [quod est absurdum].
-  simpl in &e.
+  simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | _ g end.
   leibniz <- &g in |- *.
@@ -978,7 +978,7 @@ Theorem rank
 Proof.
   intros A ordering h a h' g e.
   match &h with | | l b r k end; try? [quod est absurdum].
-  simpl in &e.
+  simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | _ d end.
   leibniz <- &d in |- *.
@@ -998,7 +998,7 @@ Theorem minimality
 Proof.
   intros A ordering h a h' s e.
   match &h with | | l b r k end; try? [quod est absurdum].
-  simpl in &e.
+  simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | ba g end.
   leibniz <- &g, <- &ba in |- *.
@@ -1016,7 +1016,7 @@ Theorem counting
 Proof.
   intros A ordering p h a h' e.
   match &h with | | l b r k end; try? [quod est absurdum].
-  simpl in &e.
+  simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | ba g end.
   leibniz <- &g, <- &ba in |- *.
