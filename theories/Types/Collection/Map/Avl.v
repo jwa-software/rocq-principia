@@ -4253,9 +4253,6 @@ End iteration. (* Map.Avl.Law.iteration *)
 End Law2. (* Map.Avl.Law *)
 Import Law2.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Map.Avl.Law2.equality.reflection) :: known ().
-
 Module Law := Law1 <+ Law2. (* Map.Avl.Law *)
 
 End Avl. (* Map.Avl *)

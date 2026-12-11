@@ -159,9 +159,6 @@ End Width. (* U64.Width *)
 
 Include Unsigned.Model Width.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@U64.Law.order.strict.reflection) :: known ().
-
 Abbreviation U64 := T.
 
 Notation "x < y" := (LessThan x y) (only parsing)

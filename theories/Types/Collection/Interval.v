@@ -145,9 +145,6 @@ Proof.
         (Interval.Endpoint.Law.superiority.reflection (superior &i) &x))).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Interval.Law.membership.reflection) :: known ().
-
 End membership. (* Interval.Law.membership *)
 
 End Law. (* Interval.Law *)

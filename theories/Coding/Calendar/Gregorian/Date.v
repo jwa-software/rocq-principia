@@ -2932,9 +2932,6 @@ Proof.
   ipso (Ordered.reflection _ _).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Date.Law2.order.strict.reflection) :: known ().
-
 End strict. (* Date.Law.order.strict *)
 
 End order. (* Date.Law.order *)

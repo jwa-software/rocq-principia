@@ -577,9 +577,6 @@ Proof.
           ex &t quodlibet.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Product.Law.order.strict.reflection) :: known ().
-
 (* Product.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
   : \forall {A : \Universe} {B : \Universe}

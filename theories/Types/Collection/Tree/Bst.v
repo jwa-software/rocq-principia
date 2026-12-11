@@ -292,9 +292,6 @@ Proof.
       ipso (modus aequans (Assert.Law.conjunction _ _), (&hb \conj &h4)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Bst.Law.order.reflection) :: known ().
-
 (* An ordered tree lists its elements in increasing order. *)
 (* Tree.Bst.Law.order.sortedness *)
 Theorem sortedness

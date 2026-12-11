@@ -1277,9 +1277,6 @@ Instance Bin_Signed_magnitude_well_founded
   WF.induced.preservation (<)%nat0_fast Bin.Signed.abs
     Nat0_Fast_less_than_well_founded.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Bin.Signed.Law.order.strict.reflection) :: known ().
-
 Instance Bin_Signed_comparable
   : Comparable Bin.Signed :=
   {| Setoid.Decidable.equal_to   := Bin.Signed.equal_to

@@ -626,9 +626,6 @@ Proof.
       ipso (modus aequans (Assert.Law.conjunction _ _), (&he \conj &w3)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Avl.Law.measurement.reflection) :: known ().
-
 End measurement. (* Tree.Avl.Law.measurement *)
 
 (* The laws of the rule [Balanced], under a noun of their own: [balance]
@@ -717,9 +714,6 @@ Proof.
       ipso (modus aequans (Assert.Law.conjunction _ _), (&hr \conj &w3)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Avl.Law.equilibrium.reflection) :: known ().
-
 End equilibrium. (* Tree.Avl.Law.equilibrium *)
 
 Module order. (* Tree.Avl.Law.order *)
@@ -732,9 +726,6 @@ Proof.
   intros A E R O t.
   ipso (Tree.Bst.Law.order.reflection (convert.into.tree &t)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Avl.Law.order.reflection) :: known ().
 
 End order. (* Tree.Avl.Law.order *)
 
@@ -770,9 +761,6 @@ Proof.
     modus aequans (Assert.Law.conjunction _ _), (&ab \conj &ao) |- w3.
     ipso (modus aequans (Assert.Law.conjunction _ _), (&am \conj &w3)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Avl.Law.validity.reflection) :: known ().
 
 End validity. (* Tree.Avl.Law.validity *)
 

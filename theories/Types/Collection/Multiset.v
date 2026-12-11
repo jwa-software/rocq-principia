@@ -798,9 +798,6 @@ Proof.
       (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Multiset.Sorted.Law.membership.reflection) :: known ().
-
 End membership. (* Multiset.Sorted.Law.membership *)
 
 Module distinct. (* Multiset.Sorted.Law.distinct *)

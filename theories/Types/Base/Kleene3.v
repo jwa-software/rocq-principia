@@ -478,9 +478,6 @@ Proof.
       simpl precedes in |- *; try [quod idem est | ex &h quodlibet].
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Kleene3.Law.truth.strict.reflection) :: known ().
-
 End strict. (* Kleene3.Law.truth.strict *)
 
 (* Kleene3.Law.truth.bottom *)

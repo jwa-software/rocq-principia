@@ -1388,9 +1388,6 @@ End equality. (* Nat0.Law.equality *)
 End Law1. (* Nat0.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Law1.order.strict.reflection) :: known ().
-
 Module order. (* Nat0.order *)
 
 Module strict. (* Nat0.order.strict *)
@@ -6881,21 +6878,6 @@ End bitwise. (* Nat0.Law.bitwise *)
 
 End Law3. (* Nat0.Law *)
 Import Law3.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Law3.divisibility.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Law3.coprimality.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Law3.compositeness.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Law3.parity.even.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Law3.parity.odd.reflection) :: known ().
 
 Module Law := Law1 <+ Law2 <+ Law3. (* Nat0.Law *)
 

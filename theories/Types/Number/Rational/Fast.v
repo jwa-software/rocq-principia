@@ -1224,9 +1224,6 @@ Number Notation Rational.Fast Rational.Fast.convert.from.numeral
   Rational.Fast.convert.into.numeral
   : principia_rational_fast_scope.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Rational.Fast.Law.order.strict.reflection) :: known ().
-
 Instance Rational_Fast_comparable
   : Comparable Rational.Fast :=
   {| Setoid.Decidable.equal_to   := Rational.Fast.equal_to

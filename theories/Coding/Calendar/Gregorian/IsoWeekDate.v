@@ -1519,9 +1519,6 @@ Proof.
   ipso (Ordered.reflection (convert.into.date &x1) (convert.into.date &x2)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@IsoWeekDate.Law2.order.strict.reflection) :: known ().
-
 End strict. (* IsoWeekDate.Law.order.strict *)
 
 End order. (* IsoWeekDate.Law.order *)

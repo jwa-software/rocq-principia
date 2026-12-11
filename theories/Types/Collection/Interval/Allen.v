@@ -352,9 +352,6 @@ End order. (* Interval.Allen.Law.order *)
 End Law1. (* Interval.Allen.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Interval.Allen.Law1.order.strict.reflection) :: known ().
-
 Instance Interval_Allen_comparable
   : Comparable Allen :=
   {| Setoid.Decidable.equal_to   := equal_to

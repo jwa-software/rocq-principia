@@ -197,9 +197,6 @@ End Format. (* F64.Format *)
 
 Include IEEE754.Model Format.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@F64.Law.comparison.totalOrder.reflection) :: known ().
-
 Abbreviation F64 := T.
 
 Module hash. (* F64.hash *)

@@ -5780,18 +5780,6 @@ End paths. (* Graph.Directed.Law.paths *)
 End Law2. (* Graph.Directed.Law *)
 Import Law2.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.Law2.membership.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.Law2.adjacency.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.Law2.reachability.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.Law2.acyclicity.reflection) :: known ().
-
 Module Law := Law1 <+ Law2. (* Graph.Directed.Law *)
 
 End Directed. (* Graph.Directed *)

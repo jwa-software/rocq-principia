@@ -693,9 +693,6 @@ Proof.
       ipso (modus aequans &c1, (&al \conj &h2)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Binary.Law.quantification.all.reflection) :: known ().
-
 End all. (* Tree.Binary.Law.quantification.all *)
 
 Module any. (* Tree.Binary.Law.quantification.any *)
@@ -760,9 +757,6 @@ Proof.
               (Disjunction.Law.congruence (&head &b) &IHr))).
     ipso facto.
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Binary.Law.membership.reflection) :: known ().
 
 End membership. (* Tree.Binary.Law.membership *)
 

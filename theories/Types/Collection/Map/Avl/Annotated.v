@@ -3189,9 +3189,6 @@ End coincidence. (* Map.Avl.Annotated.Law.coincidence *)
 End Law2. (* Map.Avl.Annotated.Law *)
 Import Law2.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Map.Avl.Annotated.Law2.coincidence.reflection) :: known ().
-
 Module Law := Law1 <+ Law2. (* Map.Avl.Annotated.Law *)
 
 End Annotated. (* Map.Avl.Annotated *)

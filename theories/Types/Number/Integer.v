@@ -2389,9 +2389,6 @@ End multiplication. (* Integer.Law.multiplication *)
 End Law1. (* Integer.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Integer.Law1.order.strict.reflection) :: known ().
-
 Instance Integer_comparable
   : Comparable Integer :=
   {| Setoid.Decidable.equal_to   := equal_to
@@ -3072,9 +3069,6 @@ Proof.
   ipso facto.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Integer.Law2.divisibility.reflection) :: known ().
-
 End divisibility. (* Integer.Law.divisibility *)
 
 Module parity. (* Integer.Law.parity *)
@@ -3221,9 +3215,6 @@ Proof.
   ipso facto.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Integer.Law2.parity.even.reflection) :: known ().
-
 End even. (* Integer.Law.parity.even *)
 
 (* Integer.Law.parity.exclusion *)
@@ -3344,9 +3335,6 @@ Proof.
   ipso facto.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Integer.Law2.parity.odd.reflection) :: known ().
-
 End odd. (* Integer.Law.parity.odd *)
 
 End parity. (* Integer.Law.parity *)
@@ -3361,9 +3349,6 @@ Proof.
   simpl coprime, Coprime in |- *.
   ipso (Nat0.Law.coprimality.reflection (abs a) (abs b)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Integer.Law2.coprimality.reflection) :: known ().
 
 End coprimality. (* Integer.Law.coprimality *)
 

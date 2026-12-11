@@ -565,9 +565,6 @@ Proof.
   ipso (Ordered.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Month.Law.order.strict.reflection) :: known ().
-
 End strict. (* Month.Law.order.strict *)
 
 End order. (* Month.Law.order *)

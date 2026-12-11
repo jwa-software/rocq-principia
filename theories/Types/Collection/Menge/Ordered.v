@@ -477,9 +477,6 @@ Proof.
   divide et impera; ut supra.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Menge.Ordered.Law.membership.reflection) :: known ().
-
 (* Two sets on which [test.member] agrees at every element are the same set. *)
 (* Menge.Ordered.Law.membership.extensionality *)
 Theorem extensionality
@@ -1794,9 +1791,6 @@ Proof.
   intros A E R O s t.
   ipso (List.Law.order.strict.reflection (convert.into.list &s) (convert.into.list &t)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Menge.Ordered.Law.order.strict.reflection) :: known ().
 
 (* Menge.Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity

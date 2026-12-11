@@ -456,9 +456,6 @@ Proof.
   ipso (Ordered.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Weekday.Law.order.strict.reflection) :: known ().
-
 End strict. (* Weekday.Law.order.strict *)
 
 End order. (* Weekday.Law.order *)

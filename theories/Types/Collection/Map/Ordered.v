@@ -3637,9 +3637,6 @@ Proof.
   ipso (List.Law.order.strict.reflection (convert.into.list &m1) (convert.into.list &m2)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Map.Ordered.Law2.order.strict.reflection) :: known ().
-
 (* Map.Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}

@@ -3337,12 +3337,6 @@ Import Law1.
     :: constr:(@Nat0.Fast.Law1.conversion.divisibility)
     :: known ().
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Fast.Law1.conversion.primality.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.Fast.Law1.order.strict.reflection) :: known ().
-
 Instance Nat0_Fast_comparable
   : Comparable Fast :=
   {| Setoid.Decidable.equal_to   := equal_to

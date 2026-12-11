@@ -295,9 +295,6 @@ Proof.
   divide et impera; ut supra.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Menge.Law.membership.reflection) :: known ().
-
 (* Related values are in the same sets. *)
 (* Menge.Law.membership.respect *)
 Theorem respect
@@ -670,9 +667,6 @@ Proof.
   intros A R D s t.
   ipso (inclusion.listing (convert.into.list &s) &t).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Menge.Law.inclusion.reflection) :: known ().
 
 (* Menge.Law.inclusion.reflexivity *)
 Theorem reflexivity
