@@ -38,12 +38,22 @@ for layer in Tactic Core Algebra Relation Types Coding Language Axioms All; do
   paths="$paths -R $theories/$layer $(logical "$layer")"
 done
 
-runs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
+# The cores: POSIX names them NPROCESSORS_ONLN, older systems
+# _NPROCESSORS_ONLN; one run when neither gives a number.
+runs=1
+for name in NPROCESSORS_ONLN _NPROCESSORS_ONLN; do
+  value=$(getconf "$name" 2> /dev/null || true)
+  case $value in
+    '' | *[!0-9]* | 0) ;;
+    *) runs=$value; break ;;
+  esac
+done
 if [ "$runs" -gt 8 ]; then runs=8; fi
-if [ "$runs" -lt 1 ]; then runs=1; fi
 
-work=$(mktemp -d)
+work=${TMPDIR:-/tmp}/rocqchk.$$
+mkdir -m 700 "$work"
 trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
 
 # -norec checks the module it names and leaves its dependencies unchecked;
 # a dependency inside the layers named is itself in a run. The size of a

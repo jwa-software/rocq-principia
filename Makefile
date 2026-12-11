@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+# The make of POSIX, which GNU make and BSD make both run.
+.POSIX:
+
 # Build entry points for Principia.
 #
 #   make            run the whole check chain, as make check: clean, build,
@@ -26,15 +29,14 @@
 # Each command but the last runs under `opam exec`, so that the dune and Rocq
 # of the active switch are used whether or not the shell has been initialised
 # with `opam env`.
-OPAM_EXEC := opam exec --
+OPAM_EXEC = opam exec --
 
 .PHONY: check build test fmt fmt-check clean opam deps revision-check
 
-.DEFAULT_GOAL := check
-
-# The commands are not echoed, so a run that passes prints only the last line;
-# the output of a step that fails is shown as it comes. The revision check is
-# made against main here; CI calls each target by itself.
+# The first target, so the default one. The commands are not echoed, so a run
+# that passes prints only the last line; the output of a step that fails is
+# shown as it comes. The revision check is made against main here; CI calls
+# each target by itself.
 check:
 	@$(OPAM_EXEC) dune clean
 	@$(OPAM_EXEC) dune build
