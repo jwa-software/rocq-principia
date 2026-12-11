@@ -16,7 +16,7 @@ Example coding_serialization_all_computes_json_test_null
   := Identity.reflexivity _.
 
 Example coding_serialization_all_delivers_json_reading
-  : Utf8.String -> Result Json (Product Json.Error Nat0.Fast)
+  : Utf8.String -> Result (Product Json.Error Nat0.Fast) Json
   := Json.convert.from.utf8.string.
 
 Example coding_serialization_all_delivers_json_writing

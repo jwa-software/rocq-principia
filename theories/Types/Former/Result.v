@@ -17,23 +17,23 @@ Local Unset Elimination Schemes.
 Module Result. (* Result *)
 
 (* The outcome of a computation that may fail: a value of [A], or an error of
- * [E] that says why there is none. [Ok] comes first, as in OCaml's
- * [('a, 'e) result].
+ * [E] that says why there is none. The error type comes first, so that
+ * [Result E] is the former of the value type.
  *)
 (* Result.T *)
-Inductive T (A : \Universe) (E : \Universe) : \Universe :=
-  | Ok    : A -> T A E
-  | Error : E -> T A E.
+Inductive T (E : \Universe) (A : \Universe) : \Universe :=
+  | Ok    : A -> T E A
+  | Error : E -> T E A.
 
-Arguments Ok    {A} {E} a.
-Arguments Error {A} {E} e.
+Arguments Ok    {E} {A} a.
+Arguments Error {E} {A} e.
 
 Abbreviation Result := T.
 
 (* Result.map *)
-(* [\forall {A : \Universe} {B : \Universe} {E : \Universe}, (A -> B) -> Result A E -> Result B E] *)
-Definition map := fun {A : \Universe} {B : \Universe} {E : \Universe} (f : A -> B) (r : Result A E) .
-  match r return Result B E with
+(* [\forall {E : \Universe} {A : \Universe} {B : \Universe}, (A -> B) -> Result E A -> Result E B] *)
+Definition map := fun {E : \Universe} {A : \Universe} {B : \Universe} (f : A -> B) (r : Result E A) .
+  match r return Result E B with
   | Ok a    => Ok (f a)
   | Error e => Error e
   end.
@@ -41,9 +41,9 @@ Definition map := fun {A : \Universe} {B : \Universe} {E : \Universe} (f : A -> 
 Module map. (* Result.map *)
 
 (* Result.map.error *)
-(* [\forall {A : \Universe} {E : \Universe} {F : \Universe}, (E -> F) -> Result A E -> Result A F] *)
-Definition error := fun {A : \Universe} {E : \Universe} {F : \Universe} (g : E -> F) (r : Result A E) .
-  match r return Result A F with
+(* [\forall {E : \Universe} {F : \Universe} {A : \Universe}, (E -> F) -> Result E A -> Result F A] *)
+Definition error := fun {E : \Universe} {F : \Universe} {A : \Universe} (g : E -> F) (r : Result E A) .
+  match r return Result F A with
   | Ok a    => Ok a
   | Error e => Error (g e)
   end.
@@ -54,8 +54,8 @@ End map. (* Result.map *)
  * is.
  *)
 (* Result.bind *)
-(* [\forall {A : \Universe} {B : \Universe} {E : \Universe}, Result A E -> (A -> Result B E) -> Result B E] *)
-Definition bind := fun {A : \Universe} {B : \Universe} {E : \Universe} (r : Result A E) (f : A -> Result B E) .
+(* [\forall {E : \Universe} {A : \Universe} {B : \Universe}, Result E A -> (A -> Result E B) -> Result E B] *)
+Definition bind := fun {E : \Universe} {A : \Universe} {B : \Universe} (r : Result E A) (f : A -> Result E B) .
   match r with
   | Ok a    => f a
   | Error e => Error e
@@ -65,8 +65,8 @@ Module unwrap. (* Result.unwrap *)
 
 (* The value held, or [d] when there is an error. *)
 (* Result.unwrap.or *)
-(* [\forall {A : \Universe} {E : \Universe}, A -> Result A E -> A] *)
-Definition or := fun {A : \Universe} {E : \Universe} (d : A) (r : Result A E) .
+(* [\forall {E : \Universe} {A : \Universe}, A -> Result E A -> A] *)
+Definition or := fun {E : \Universe} {A : \Universe} (d : A) (r : Result E A) .
   match r with
   | Ok a    => a
   | Error _ => d
@@ -77,16 +77,16 @@ End unwrap. (* Result.unwrap *)
 Module test. (* Result.test *)
 
 (* Result.test.ok *)
-(* [\forall {A : \Universe} {E : \Universe}, Result A E -> Bool] *)
-Definition ok := fun {A : \Universe} {E : \Universe} (r : Result A E) .
+(* [\forall {E : \Universe} {A : \Universe}, Result E A -> Bool] *)
+Definition ok := fun {E : \Universe} {A : \Universe} (r : Result E A) .
   match r with
   | Ok _    => true
   | Error _ => false
   end.
 
 (* Result.test.error *)
-(* [\forall {A : \Universe} {E : \Universe}, Result A E -> Bool] *)
-Definition error := fun {A : \Universe} {E : \Universe} (r : Result A E) .
+(* [\forall {E : \Universe} {A : \Universe}, Result E A -> Bool] *)
+Definition error := fun {E : \Universe} {A : \Universe} (r : Result E A) .
   match r with
   | Ok _    => false
   | Error _ => true
@@ -100,8 +100,8 @@ Module into. (* Result.convert.into *)
 
 (* The value held, or [None] for an error, which is dropped. *)
 (* Result.convert.into.option *)
-(* [\forall {A : \Universe} {E : \Universe}, Result A E -> Option A] *)
-Definition option := fun {A : \Universe} {E : \Universe} (r : Result A E) .
+(* [\forall {E : \Universe} {A : \Universe}, Result E A -> Option A] *)
+Definition option := fun {E : \Universe} {A : \Universe} (r : Result E A) .
   match r with
   | Ok a    => Some a
   | Error _ => None
@@ -113,8 +113,8 @@ Module from. (* Result.convert.from *)
 
 (* The value held, or the error [e] when there is none. *)
 (* Result.convert.from.option *)
-(* [\forall {A : \Universe} {E : \Universe}, E -> Option A -> Result A E] *)
-Definition option := fun {A : \Universe} {E : \Universe} (e : E) (o : Option A) .
+(* [\forall {E : \Universe} {A : \Universe}, E -> Option A -> Result E A] *)
+Definition option := fun {E : \Universe} {A : \Universe} (e : E) (o : Option A) .
   match o with
   | Some a => Ok a
   | None   => Error e
@@ -128,12 +128,12 @@ End convert. (* Result.convert *)
  * that the second passes.
  *)
 (* Result.equal_to *)
-(* [\forall {A : \Universe} {E : \Universe},
- *    (A -> A -> Bool) \Product (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
+(* [\forall {E : \Universe} {A : \Universe},
+ *    (A -> A -> Bool) \Product (E -> E -> Bool) -> Result E A -> Result E A -> Bool]
  *)
-Definition equal_to := fun {A : \Universe} {E : \Universe}
+Definition equal_to := fun {E : \Universe} {A : \Universe}
                     (tester : (A -> A -> Bool) \Product (E -> E -> Bool))
-                    (r1 : Result A E) (r2 : Result A E) .
+                    (r1 : Result E A) (r2 : Result E A) .
   match r1, r2 with
   | Ok a1,    Ok a2    => \pi_1 tester a1 a2
   | Error e1, Error e2 => \pi_2 tester e1 e2
@@ -144,12 +144,12 @@ Module hash. (* Result.hash *)
 
 (* A bit for the constructor, then the value or the error by its absorber. *)
 (* Result.hash.absorb *)
-(* [\forall {A : \Universe} {E : \Universe} {S : \Universe} {Code : \Universe},
- *    Hasher S Code -> (A -> S -> S) \Product (E -> S -> S) -> Result A E -> S -> S]
+(* [\forall {E : \Universe} {A : \Universe} {S : \Universe} {Code : \Universe},
+ *    Hasher S Code -> (A -> S -> S) \Product (E -> S -> S) -> Result E A -> S -> S]
  *)
-Definition absorb := fun {A : \Universe} {E : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb := fun {E : \Universe} {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : (A -> S -> S) \Product (E -> S -> S))
-                    (r : Result A E) (s : S) .
+                    (r : Result E A) (s : S) .
   match r with
   | Ok a    => \pi_1 absorber a (Hasher.absorb false s)
   | Error e => \pi_2 absorber e (Hasher.absorb true s)
@@ -161,7 +161,7 @@ Module Law. (* Result.Law *)
 
 (* Result.Law.distinctness *)
 Theorem distinctness
-  : \forall {A : \Universe} {E : \Universe} (a : A) (e : E), \neg (Ok a = Error e).
+  : \forall {E : \Universe} {A : \Universe} (a : A) (e : E), \neg (Ok a = Error e).
 Proof.
   quod est absurdum.
 Qed.
@@ -170,8 +170,8 @@ Module ok. (* Result.Law.ok *)
 
 (* Result.Law.ok.injectivity *)
 Theorem injectivity
-  : \forall {A : \Universe} {E : \Universe} {a : A} {b : A},
-      @Ok A E a = Ok b -> a = b.
+  : \forall {E : \Universe} {A : \Universe} {a : A} {b : A},
+      @Ok E A a = Ok b -> a = b.
 Proof.
   intros A E a b h.
   exue &h |- facto.
@@ -184,8 +184,8 @@ Module error. (* Result.Law.error *)
 
 (* Result.Law.error.injectivity *)
 Theorem injectivity
-  : \forall {A : \Universe} {E : \Universe} {e : E} {f : E},
-      @Error A E e = Error f -> e = f.
+  : \forall {E : \Universe} {A : \Universe} {e : E} {f : E},
+      @Error E A e = Error f -> e = f.
 Proof.
   intros A E e f h.
   exue &h |- facto.
@@ -198,7 +198,7 @@ Module mapping. (* Result.Law.mapping *)
 
 (* Result.Law.mapping.identity *)
 Theorem identity
-  : \forall {A : \Universe} {E : \Universe} (r : Result A E), map (fun (a : A) . a) r = r.
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A), map (fun (a : A) . a) r = r.
 Proof.
   intros A E r.
   match &r with | a | e end; quod idem est.
@@ -206,8 +206,8 @@ Qed.
 
 (* Result.Law.mapping.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {E : \Universe} (f : A -> B) (g : B -> C)
-      (r : Result A E),
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
+      (r : Result E A),
       map g (map f r) = map (fun (a : A) . g (f a)) r.
 Proof.
   intros A B C E f g r.
@@ -218,7 +218,7 @@ Module error. (* Result.Law.mapping.error *)
 
 (* Result.Law.mapping.error.identity *)
 Theorem identity
-  : \forall {A : \Universe} {E : \Universe} (r : Result A E), map.error (fun (e : E) . e) r = r.
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A), map.error (fun (e : E) . e) r = r.
 Proof.
   intros A E r.
   match &r with | a | e end; quod idem est.
@@ -226,8 +226,8 @@ Qed.
 
 (* Result.Law.mapping.error.composition *)
 Theorem composition
-  : \forall {A : \Universe} {E : \Universe} {F : \Universe} {G : \Universe} (f : E -> F) (g : F -> G)
-      (r : Result A E),
+  : \forall {E : \Universe} {F : \Universe} {G : \Universe} {A : \Universe} (f : E -> F) (g : F -> G)
+      (r : Result E A),
       map.error g (map.error f r) = map.error (fun (e : E) . g (f e)) r.
 Proof.
   intros A E F G f g r.
@@ -244,7 +244,7 @@ Module left. (* Result.Law.binding.left *)
 
 (* Result.Law.binding.left.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} {E : \Universe} (a : A) (f : A -> Result B E),
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} (a : A) (f : A -> Result E B),
       bind (Ok a) f = f a.
 Proof.
   intros A B E a f.
@@ -257,7 +257,7 @@ Module right. (* Result.Law.binding.right *)
 
 (* Result.Law.binding.right.identity *)
 Theorem identity
-  : \forall {A : \Universe} {E : \Universe} (r : Result A E), bind r (fun (a : A) . Ok a) = r.
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A), bind r (fun (a : A) . Ok a) = r.
 Proof.
   intros A E r.
   match &r with | a | e end; quod idem est.
@@ -267,8 +267,8 @@ End right. (* Result.Law.binding.right *)
 
 (* Result.Law.binding.associativity *)
 Theorem associativity
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {E : \Universe} (r : Result A E)
-      (f : A -> Result B E) (g : B -> Result C E),
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} {C : \Universe} (r : Result E A)
+      (f : A -> Result E B) (g : B -> Result E C),
       bind (bind r f) g = bind r (fun (a : A) . bind (f a) g).
 Proof.
   intros A B C E r f g.
@@ -283,7 +283,7 @@ Module or. (* Result.Law.unwrapping.or *)
 
 (* Result.Law.unwrapping.or.retraction *)
 Theorem retraction
-  : \forall {A : \Universe} {E : \Universe} (d : A) (a : A), unwrap.or d (@Ok A E a) = a.
+  : \forall {E : \Universe} {A : \Universe} (d : A) (a : A), unwrap.or d (@Ok E A a) = a.
 Proof.
   intros A E d a.
   quod idem est.
@@ -291,7 +291,7 @@ Qed.
 
 (* Result.Law.unwrapping.or.fallback *)
 Theorem fallback
-  : \forall {A : \Universe} {E : \Universe} (d : A) (e : E), unwrap.or d (@Error A E e) = d.
+  : \forall {E : \Universe} {A : \Universe} (d : A) (e : E), unwrap.or d (@Error E A e) = d.
 Proof.
   intros A E d e.
   quod idem est.
@@ -307,7 +307,7 @@ Module ok. (* Result.Law.classification.ok *)
 
 (* Result.Law.classification.ok.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : \Universe} (r : Result A E),
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A),
       test.ok r = true \Biconditional \forsome (a : A), r = Ok a.
 Proof.
   intros A E r.
@@ -329,7 +329,7 @@ Module error. (* Result.Law.classification.error *)
 
 (* Result.Law.classification.error.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : \Universe} (r : Result A E),
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A),
       test.error r = true \Biconditional \forsome (e : E), r = Error e.
 Proof.
   intros A E r.
@@ -355,7 +355,7 @@ Module option. (* Result.Law.conversion.option *)
 
 (* Result.Law.conversion.option.retraction *)
 Theorem retraction
-  : \forall {A : \Universe} {E : \Universe} (e : E) (o : Option A), convert.into.option (convert.from.option e o) = o.
+  : \forall {E : \Universe} {A : \Universe} (e : E) (o : Option A), convert.into.option (convert.from.option e o) = o.
 Proof.
   intros A E e o.
   match &o with | | a end; quod idem est.
@@ -363,7 +363,7 @@ Qed.
 
 (* Result.Law.conversion.option.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : \Universe} (r : Result A E) (a : A),
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A) (a : A),
       convert.into.option r = Some a \Biconditional r = Ok a.
 Proof.
   intros A E r a.
@@ -387,8 +387,8 @@ Module equality. (* Result.Law.equality *)
 
 (* Result.Law.equality.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : \Universe} {CA : Comparable A} {CE : Comparable E}
-      (r1 : Result A E) (r2 : Result A E),
+  : \forall {E : \Universe} {A : \Universe} {CA : Comparable A} {CE : Comparable E}
+      (r1 : Result E A) (r2 : Result E A),
       equal_to ((==) \product (==)) r1 r2 = true \Biconditional r1 = r2.
 Proof.
   intros A E CA CE r1 r2.
@@ -421,15 +421,15 @@ End Law. (* Result.Law *)
 
 (* A result tells its values apart when its values and its errors do. *)
 Instance Result_comparable
-  : \forall {A : \Universe} {E : \Universe} {CA : Comparable A} {CE : Comparable E},
-      Comparable (Result A E) :=
-  fun (A : \Universe) (E : \Universe) (CA : Comparable A) (CE : Comparable E) .
+  : \forall {E : \Universe} {A : \Universe} {CA : Comparable A} {CE : Comparable E},
+      Comparable (Result E A) :=
+  fun (E : \Universe) (A : \Universe) (CA : Comparable A) (CE : Comparable E) .
     ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
       ; Setoid.Decidable.reflection := Result.Law.equality.reflection |}).
 
 Instance Result_hash
-  : \forall {A : \Universe} {E : \Universe} {XA : Hash A} {XE : Hash E}, Hash (Result A E) :=
-  fun (A : \Universe) (E : \Universe) (XA : Hash A) (XE : Hash E) .
+  : \forall {E : \Universe} {A : \Universe} {XA : Hash A} {XE : Hash E}, Hash (Result E A) :=
+  fun (E : \Universe) (A : \Universe) (XA : Hash A) (XE : Hash E) .
     ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
           hash.absorb (Hash.absorb \product Hash.absorb) |}).
 
@@ -447,20 +447,20 @@ Abbreviation Ok    := Result.Ok.
 Abbreviation Error := Result.Error.
 
 Instance Result_functor
-  : \forall (E : \Universe), Functor (fun (A : \Universe) . Result A E) :=
+  : \forall (E : \Universe), Functor (Result E) :=
   fun (E : \Universe) .
-    ({| Functor.map         := fun (A : \Universe) (B : \Universe) . @Result.map A B E
-      ; Functor.identity    := fun (A : \Universe) . @Result.Law.mapping.identity A E
+    ({| Functor.map         := fun (A : \Universe) (B : \Universe) . @Result.map E A B
+      ; Functor.identity    := fun (A : \Universe) . @Result.Law.mapping.identity E A
       ; Functor.composition :=
-          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.mapping.composition A B C E |}).
+          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.mapping.composition E A B C |}).
 
 Instance Result_monad
-  : \forall (E : \Universe), Monad (fun (A : \Universe) . Result A E) :=
+  : \forall (E : \Universe), Monad (Result E) :=
   fun (E : \Universe) .
-    ({| Monad.unit          := fun (A : \Universe) (a : A) . @Ok A E a
-      ; Monad.bind          := fun (A : \Universe) (B : \Universe) . @Result.bind A B E
+    ({| Monad.unit          := fun (A : \Universe) (a : A) . @Ok E A a
+      ; Monad.bind          := fun (A : \Universe) (B : \Universe) . @Result.bind E A B
       ; Monad.identity      :=
-          fun (A : \Universe) (B : \Universe) (a : A) (f : A -> Result B E) (r : Result A E) .
+          fun (A : \Universe) (B : \Universe) (a : A) (f : A -> Result E B) (r : Result E A) .
             (Result.Law.binding.left.identity a f) \conj (Result.Law.binding.right.identity r)
       ; Monad.associativity :=
-          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.binding.associativity A B C E |}).
+          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.binding.associativity E A B C |}).

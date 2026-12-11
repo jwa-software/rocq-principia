@@ -22,7 +22,7 @@
 
 (library
  (name principia_extraction)
- (modules Principia)
+ (modules Principia Principia_result)
  (wrapped false)
  (flags
   (:standard -w -a)))

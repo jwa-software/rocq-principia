@@ -42,7 +42,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 | `Bool` | `bool` | `true`, `false` |
 | `Option` | `option` | `None`, `Some` |
 | `Product` | `( * )`, a pair | `(,)` |
-| `Result` | `result` | `Ok`, `Error` |
+| `Result` | `result`, through `Principia_result.t`, which swaps its parameters | `Ok`, `Error` |
 | `List` | `list` | `[]`, `(::)` |
 
 - **Each mapping is trusted.** The extractor pairs the constructors with the OCaml ones by position and checks nothing more, so a mapping is correct only if that order is. `Option` declares `None` first, and its mapping follows the declaration.
@@ -67,4 +67,4 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-11*

@@ -3,7 +3,7 @@
  *)
 
 (* A type former builds a type from other types: [Option A], [Product A B],
- * [Coproduct A B], [Result A E], [Assignment K V], [Extended A], the
+ * [Coproduct A B], [Result E A], [Assignment K V], [Extended A], the
  * dependent [Sigma], and [Assert b], the proposition a [Bool] reads as.
  *)
 
