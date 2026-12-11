@@ -168,7 +168,7 @@ The law says that the test gives `true` exactly when the statement holds. You pr
 Theorem reflection : forall (s : Switch), lit s = true <-> Lit s.
 Proof.
   intros s.
-  simpl Lit in |- *.
+  unfold Lit in |- *.
   match &s with | | end; divide et impera; intro e; try [quod idem est | ex &e quodlibet].
 Qed.
 ```
