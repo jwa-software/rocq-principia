@@ -9,7 +9,7 @@ A collection holds several values of one type: a list, a tree, a set, a map. `th
 
 - **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.nth`.
-- **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered Nat0`, and a sort takes a test `le`.
+- **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered Nat0`, and a sort takes a test `ordering`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
 
 ```
@@ -49,7 +49,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 - **The operations.** `l1 ++ l2` joins two lists, `\map f l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `\cardinality l` counts the elements. `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file.
 - **An end is an `Option`.** `List.head`, `List.last` and `List.tail` answer `None` on the empty list, since it has no end.
 - **Sorting follows the order of the elements.** `List.sort.merge l` sorts by the `Ordered` instance of the element type, and `List.sort.insertion l` does the same more slowly; their laws take no premise. `List.insert`, `List.merge`, `List.maximum` and `List.minimum` go the same way.
-- **Another order is given by `.by'`.** `List.sort.merge.by' le l` sorts by a test `le : A -> A -> Bool`, for an order that is not the instance's (descending, by a key), and so do `List.insert.by'` and its kin. Their laws take the totality and the transitivity of `le` as premises. The prime is there because `by` is a keyword of Rocq.
+- **Another order is given by `.by'`.** `List.sort.merge.by' ordering l` sorts by a test `ordering : A -> A -> Bool`, for an order that is not the instance's (descending, by a key), and so do `List.insert.by'` and its kin. Their laws take the totality and the transitivity of `ordering` as premises. The prime is there because `by` is a keyword of Rocq.
 - **What it does not say.** That a list has an element; that is `List.Plus`. Nor that its elements are distinct or in order; those are the sorted collections below.
 
 ---
@@ -84,7 +84,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 ## Tree.Bst
 
 - **The problem.** To find an element in a plain tree, a search may have to visit every node. Where the elements stand in order, it follows one path.
-- **The rule.** A search tree is a `Tree.Binary` in which, at every node, the left subtree holds what is below the element and the right subtree what is above it. `Tree.Bst` adds no type: it states the rule as the proposition `Tree.Bst.Ordered lt t`, and tests it with `Tree.Bst.test.ordered`.
+- **The rule.** A search tree is a `Tree.Binary` in which, at every node, the left subtree holds what is below the element and the right subtree what is above it. `Tree.Bst` adds no type: it states the rule as the proposition `Tree.Bst.Ordered R t`, and tests it with `Tree.Bst.test.ordered`.
 - **The operations.** `Tree.Bst.test.member a t` searches, `Tree.Bst.insert a t` puts an element at its place, and `Tree.Bst.remove a t` takes one out. Each reads the order from the `Ordered` instance of the elements.
 - **What it does not say.** That a tree keeps the rule, or stays low. A `Tree.Binary` put together by hand need not be ordered, so each law that needs the rule has it as a premise. And elements inserted in increasing order make a chain, in which a search goes through every element; `Tree.Avl` keeps its trees balanced.
 
@@ -116,7 +116,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 - **The problem.** A program often needs only the element that comes first, again and again: the next job, the nearest vertex. Keeping everything sorted for that is more work than it takes.
 - **The type.** A heap keeps at its root the element that comes first. `Tree.Heap A` is a leftist heap: each node stores its rank, the length of its rightmost path, and the merge of two heaps walks down that path, which stays short.
-- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. Another order is given by `.by'`: `Tree.Heap.Min.push.by' le a h`.
+- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. Another order is given by `.by'`: `Tree.Heap.Min.push.by' ordering a h`.
 - **What it does not say.** That the other elements are in order: `Tree.Heap.convert.into.list` lists them as the tree holds them, which is not sorted.
 
 ---
@@ -138,7 +138,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 - **The operations.** `Menge.Ordered.empty` is the set of nothing, `Menge.Ordered.insert a s` and `Menge.Ordered.remove a s` change one element, and `Menge.Ordered.test.member a s` searches along one path of the tree. `Menge.Ordered.union`, `Menge.Ordered.intersection`, `Menge.Ordered.test.included`, etc., stand in the same file. `Menge.Ordered.convert.into.list` gives the elements in order. A change builds the tree again from the list of the elements, in time linear in their number.
 - **Writing a set.** The scope `%menge_ordered` gives a set notations of its own. `{}` is the empty set, and `{ 3, 1, 3 }` is the set of `1` and `3`. `s ++ t` is the union, `s ** t` the intersection and `s -- t` the difference. The words `s \union t`, `s \intersection t` and `s \difference t` mean the same, and Rocq prints the symbols. Where a set is expected, the notations need no `%menge_ordered`, and the order of the set comes from the expected type: `Definition s : Menge.Ordered Nat0 := { 3%n0, 1%n0, 2%n0 }.` Beside `=` and `==`, which expect no type of their own, they do: `({ 1%n0, 2%n0 } == { 2%n0, 1%n0 })%menge_ordered`.
 - **Lookups by position.** `Menge.Ordered.floor a s` is the greatest element at or below `a`, and `Menge.Ordered.ceiling a s` the least element at or above `a`. `Menge.Ordered.minimum s` and `Menge.Ordered.maximum s` are the two ends. Each answers `None` where no element fits, and each follows one path of the tree.
-- **Comparing sets.** `s == t` decides whether two sets hold the same elements, which is when `s = t`. Two sets are ordered as the lists of their elements, so `\less_than`, `<=>`, `\min` and `\max` compare them. The inclusion `Menge.Ordered.Included s t` is a partial order, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it, see [Lattice](lattice.md).
+- **Comparing sets.** `s == t` decides whether two sets hold the same elements, which is when `s = t`. Two sets are ordered as the lists of their elements, so `\precedes`, `<=>`, `\min` and `\max` compare them. The inclusion `Menge.Ordered.Included s t` is a partial order, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it, see [Lattice](lattice.md).
 - **What it does not say.** That two sets built from two lists are `=` by computation: each carries the proof of its own build. `Menge.Ordered.Law.extensionality` proves them `=` from their lists, and `==` decides it by computation.
 - **A set with no tree.** `Menge.Predicate A` is a set given by the proposition its members satisfy, which may be infinite. It stands in `theories/Types/Collection/Menge/Predicate.v` and is described in [Lattice](lattice.md#sets-given-by-a-predicate).
 
@@ -184,7 +184,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 - **The type.** `Interval.Allen` has a constructor for each relation of Allen's interval algebra, named as Allen names it: `before`, `meets`, `overlaps`, `starts`, `during`, `finishes`, `equals`, and the converses `after`, `met_by`, `overlapped_by`, `started_by`, `contains`, `finished_by`. `Interval.Allen.converse r` is the relation `r` read the other way.
 - **Reading the relation.** `Interval.Allen.relate i j` is the relation in which `i` stands to `j`, read off comparisons of their ends. For `i` closed at `8` and `12` and `j` closed at `12` and `13`, it is `Interval.Allen.meets`. `Interval.Allen.Holds r i j` states Allen's condition for `r` on the ends. Between two proper intervals, whose start lies before their finish (`Interval.Allen.Proper`), `Holds` is true of the relation that `relate` gives and of no other.
 - **The composition table.** `Interval.Allen.compose r s` is the set of the relations that `i` can have to `k` when `i` stands in relation `r` to `j` and `j` in relation `s` to `k`. It is a `Menge.Ordered`: for `meets` and `during` it is `{ Interval.Allen.overlaps, Interval.Allen.starts, Interval.Allen.during }`. The laws prove the table right in both directions. Three proper intervals always have a relation from the table, and each relation in the table is had by some three intervals, wherever six points of the type stand in a row. `Search _ inside Interval.Allen.Law.` lists the laws.
-- **What it does not say.** Whether an end is open or closed. A relation reads only the point at which an end lies, so the interval closed at `0` and open at `1` meets the interval closed at `1` and `2`, as the interval closed at `0` and `1` does. The laws say nothing of an interval that is not proper, such as a single point. `Interval.Allen.less_than` orders the relations as they are declared, so that a set of relations can be kept, and means nothing more.
+- **What it does not say.** Whether an end is open or closed. A relation reads only the point at which an end lies, so the interval closed at `0` and open at `1` meets the interval closed at `1` and `2`, as the interval closed at `0` and `1` does. The laws say nothing of an interval that is not proper, such as a single point. `Interval.Allen.precedes` orders the relations as they are declared, so that a set of relations can be kept, and means nothing more.
 
 ---
 

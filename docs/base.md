@@ -47,7 +47,7 @@ A base type is built from no other type: every constructor takes no argument, so
 ## Comparison
 
 - **The problem.** Two `Bool` tests, `<` and `=`, take two runs to order two values, and a search tree or a sort needs the whole answer at once.
-- **The type.** `Comparison` has `Comparison.Less`, `Comparison.Equal` and `Comparison.Greater`, read as "the first argument is less than, equal to, or greater than the second". Every `compare` of the library answers one, as [Order](order.md) explains.
+- **The type.** `Comparison` has `Comparison.Less`, `Comparison.Equal` and `Comparison.Greater`, read as "the first argument precedes, equals or succeeds the second". Every `compare` of the library answers one, as [Order](order.md) explains.
 - **`Comparison.transpose` swaps the arguments.** `Comparison.transpose Comparison.Less` is `Comparison.Greater`, and `Comparison.Equal` stays.
 
 ---
@@ -142,7 +142,7 @@ Each logic folds a list of values into one: `all` is the `\and` of the values, `
    false
 ```
 
-- **The truth order** is `false < unknown < true`, written `<` and `<=` under `%k3`. `Kleene3.less_than` decides it, so `Kleene3` is an ordered type, and in this order `Kleene3.Strong.and` is the minimum and `Kleene3.Strong.or` the maximum.
+- **The truth order** is `false < unknown < true`, written `<` and `<=` under `%k3`. `Kleene3.precedes` decides it, so `Kleene3` is an ordered type, and in this order `Kleene3.Strong.and` is the minimum and `Kleene3.Strong.or` the maximum.
 - **The information order**, written `v1 [= v2` under `%k3`, holds when `v1` is `unknown` or `v1` is `v2`: `unknown` carries no information, and `true` and `false` carry all of it. `true` and `false` are not comparable in it, so it is a partial order and not a total one.
 - **Every connective is monotone in the information order.** More information in the arguments never takes information from the result, which is why a known argument can decide.
 

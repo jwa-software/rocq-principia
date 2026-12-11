@@ -84,7 +84,7 @@ The tactic computes the left side:
 | An equation | The two sides compute to the same term. | The two sides compute to two different constructors. |
 | Another proposition | It computes to `Verum`. | It computes to `Falsum`. |
 
-So `true` is not the only value that a test can give. A law `(m <=> n) = Comparison.Less <-> lt m n` is a law of reflection too.
+So `true` is not the only value that a test can give. A law `(m <=> n) = Comparison.Less <-> R m n` is a law of reflection too.
 
 ---
 
@@ -104,7 +104,7 @@ So `true` is not the only value that a test can give. A law `(m <=> n) = Compari
 
 - A registered law has a line `Ltac2 Set PER_REFLEXIONEM.laws` after it in its file.
 - `Nat0.Prime` has two laws, and one of them is registered. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number and is registered. `Nat0.Law.primality.reflection` tests in `Nat0` and is used by name.
-- A law can take an instance of a class before its statement. `Tree.Avl.Law.order.reflection` takes `Ordered lt`, and the tactic finds the instance of `Nat0`. A type with no instance has no such law: for `a \in (a :: [])%list` with `a : A` and `A` a variable, the message is `per reflexionem: no registered law reflects the goal`.
+- A law can take an instance of a class before its statement. `Tree.Avl.Law.order.reflection` takes `Ordered R`, and the tactic finds the instance of `Nat0`. A type with no instance has no such law: for `a \in (a :: [])%list` with `a : A` and `A` a variable, the message is `per reflexionem: no registered law reflects the goal`.
 - After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem.` closes `Nat0.Prime 5 /\ ~ Nat0.Prime 6`.
 
 ---
@@ -118,8 +118,8 @@ So `true` is not the only value that a test can give. A law `(m <=> n) = Compari
 | `per reflexionem Nat0.Law.primality.reflection.` | `Nat0.Prime 97` | A law by its name. The goal gives the values of its variables. |
 | `per reflexionem (Nat0.Law.primality.reflection 97%n0).` | `Nat0.Prime 97` | A law with its arguments, in parentheses. |
 | <code>per reflexionem &amp;r.</code> | `P 7%n0`, with `r : forall n : Nat0, Nat0.test.prime n = true <-> P n` in the context | An item of the context. |
-| `per reflexionem (Ordered.reflection (A := Nat0)).` | `Nat0.LessThan 3 5` | A law for each type with an instance of `Ordered`, with the type named, since its right side `lt m n` does not tell it. The tactic finds the instance of `Nat0`. |
-| `per reflexionem Tree.Avl.Law.order.reflection.` | `Tree.Avl.Ordered lt Tree.Avl.Leaf`, with `o : Ordered lt` in the context | A law that takes an instance of a class. The tactic finds `o` in the context. |
+| `per reflexionem (Ordered.reflection (A := Nat0)).` | `Nat0.LessThan 3 5` | A law for each type with an instance of `Ordered`, with the type named, since its right side `R m n` does not tell it. The tactic finds the instance of `Nat0`. |
+| `per reflexionem Tree.Avl.Law.order.reflection.` | `Tree.Avl.Ordered R Tree.Avl.Leaf`, with `o : Ordered R` in the context | A law that takes an instance of a class. The tactic finds `o` in the context. |
 | `per reflexionem Nat0.Law.divisibility.reflection.` | `Nat0.Even 90` | The right side of the law is `Nat0.Divides d n`. `Nat0.Even 90` computes to `Nat0.Divides 2 90`. |
 
 ---
@@ -245,7 +245,7 @@ With a law named, the first three errors are the same.
 - **A test on a variable does not compute.** For `Nat0.Prime n` with `n` a variable, the test stays as it is. Give `n` its values first, by `match`.
 - **The goal is one statement, or one statement under one `~`.** The tactic does not take `Nat0.Prime 5 /\ Nat0.Prime 7` or `~ ~ Nat0.Prime 5` apart. For both the message is `per reflexionem: no registered law reflects the goal`.
 - **Some goals have two registered laws.** `\cardinality ([] : \List[Nat0])%list = 0%nat0_fast` has `Sized.Law.emptiness.reflection` and `Comparable.Law.equality.reflection`, since a size is a number and numbers have an instance of `Comparable`. `per reflexionem Sized.Law.emptiness.reflection.` closes it. The same holds for its negation.
-- **Some laws are used only by name.** The tactic finds a registered law by the head of its right side. The right side of `Ordered.reflection` is `lt m n`, and `lt` is a variable. The right sides of `Multiset.Sorted.Law.inclusion.reflection` and `Menge.Ordered.Law.inclusion.reflection` begin with `forall`.
+- **Some laws are used only by name.** The tactic finds a registered law by the head of its right side. The right side of `Ordered.reflection` is `R m n`, and `R` is a variable. The right sides of `Multiset.Sorted.Law.inclusion.reflection` and `Menge.Ordered.Law.inclusion.reflection` begin with `forall`.
 - **A registered law is found by the name that the goal is written with.** With `Definition Dozens (n : Nat0) : Prop := Nat0.Divides 12%n0 n.`, the goal `Dozens 144` has no registered law. `per reflexionem Nat0.Law.divisibility.reflection.` closes it, and so does `simpl Dozens in |- *.` before `per reflexionem.`
 
 ---
@@ -262,4 +262,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*
