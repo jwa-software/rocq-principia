@@ -2802,50 +2802,53 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem
   : Nat0.Prime 7%n0.
 Proof.
-  per reflexionem.
+  per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_negation
   : ~ Nat0.Prime 6%n0.
 Proof.
-  per reflexionem.
+  per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_prime_of_three_digits
   : Nat0.Prime 997%n0 /\ ~ Nat0.Prime 999%n0.
 Proof.
-  divide et impera; per reflexionem.
+  divide et impera; per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_test_under_assert
   : 2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list.
 Proof.
-  per reflexionem.
+  per reflexionem List.Law.membership.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_negation_with_a_test_under_assert
   : ~ (5%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list).
 Proof.
-  per reflexionem.
+  per reflexionem List.Law.membership.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_each_goal
   : Nat0.Divides 7%n0 91%n0 /\ ~ Nat0.Coprime 6%n0 9%n0.
 Proof.
-  divide et impera; per reflexionem.
+  divide et impera.
+  - per reflexionem Nat0.Law.divisibility.reflection.
+  - per reflexionem Nat0.Law.coprimality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_evenness
   : Nat0.Even 90%n0.
 Proof.
-  per reflexionem.
+  per reflexionem Nat0.Law.parity.even.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_false_statement
   : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
 Proof.
   intros h.
-  refuses "per reflexionem: the statement is false" per reflexionem.
+  refuses "per reflexionem: the statement is false"
+    per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
   ipso &h.
 Qed.
 
@@ -2853,7 +2856,8 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_negated_true_stateme
   : ~ Nat0.Prime 7%n0 -> ~ Nat0.Prime 7%n0.
 Proof.
   intros h.
-  refuses "per reflexionem: the statement is true, so its negation is not provable" per reflexionem.
+  refuses "per reflexionem: the statement is true, so its negation is not provable"
+    per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
   ipso &h.
 Qed.
 
@@ -2862,21 +2866,10 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_test_that_does_not_c
 Proof.
   intros n p o.
   divide et impera.
-  - Fail per reflexionem.
+  - Fail per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
     ipso &p.
-  - Fail per reflexionem.
+  - Fail per reflexionem Nat0.Law.parity.even.reflection.
     ipso &o.
-Qed.
-
-Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_no_registered_law
-  : forall (A : Prop), A -> ~ A -> A /\ ~ A.
-Proof.
-  intros A a n.
-  divide et impera.
-  - Fail per reflexionem.
-    ipso &a.
-  - Fail per reflexionem.
-    ipso &n.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_whose_class_has_no_instance
@@ -2884,7 +2877,6 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_whose_class_has_
       a \in (a :: [])%list -> a \in (a :: [])%list.
 Proof.
   intros A a h.
-  refuses "per reflexionem: no registered law reflects the goal" per reflexionem.
   refuses "per reflexionem: the law does not reflect the goal"
     per reflexionem List.Law.membership.reflection.
   ipso &h.
@@ -2893,16 +2885,16 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_lenient
   : Nat0.Prime 7%n0.
 Proof.
-  per reflexionem?.
+  per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_lenient_leaving_what_it_refuses
   : forall (A : Prop) (n : Nat0),
       A -> Nat0.Prime 6%n0 -> Nat0.Prime n
-      -> (A /\ Nat0.Prime 6%n0) /\ (Nat0.Prime n /\ (1%n0 :: [])%list = (1%n0 :: [])%list).
+      -> (A /\ Nat0.Prime 6%n0) /\ (Nat0.Prime n /\ Nat0.Prime 7%n0).
 Proof.
   intros A n a s p.
-  divide et impera; divide et impera; per reflexionem?.
+  divide et impera; divide et impera; per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.
   - ipso &a.
   - ipso &s.
   - ipso &p.
@@ -2979,7 +2971,7 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_does_not_re
 Proof.
   refuses "per reflexionem: the law does not reflect the goal"
     per reflexionem Nat0.Law.coprimality.reflection.
-  per reflexionem.
+  per reflexionem Nat0.Law.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_is_not_a_biconditional
@@ -2987,26 +2979,24 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_is_not_a_bi
 Proof.
   refuses "per reflexionem: the law is not a biconditional"
     per reflexionem Nat0.Law.addition.commutativity.
-  per reflexionem.
+  per reflexionem Nat0.Law.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_by_a_law_that_takes_an_instance
   : Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf).
 Proof.
-  per reflexionem.
+  per reflexionem Tree.Avl.Law.order.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_an_equation
   : Comparison.Less = Comparison.Less /\ ~ (Comparison.Less = Comparison.Equal).
 Proof.
-  divide et impera; per reflexionem.
+  divide et impera; per reflexionem Comparable.Law.equality.reflection.
 Qed.
 
-Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_two_registered_laws
+Example core_tactic_all_delivers_per_reflexionem_on_a_cardinality
   : Sized.cardinality ([] : List Nat0)%list = 0%nat0_fast.
 Proof.
-  refuses "per reflexionem: more than one registered law reflects the goal; name one"
-    per reflexionem.
   per reflexionem Sized.Law.emptiness.reflection.
 Qed.
 

@@ -2166,7 +2166,7 @@ Example types_collection_all_delivers_menge_ordered_membership_by_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge_ordered : Menge.Ordered Nat0).
 Proof.
   simpl Container.Contains, Menge_Ordered_container in |- *.
-  per reflexionem.
+  per reflexionem Menge.Ordered.Law.membership.reflection.
 Qed.
 
 Example types_collection_all_computes_menge_ordered_instances
@@ -2201,13 +2201,13 @@ Example types_collection_all_delivers_menge_membership_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge : Menge Nat0).
 Proof.
   simpl Container.Contains, Menge_container in |- *.
-  per reflexionem.
+  per reflexionem Menge.Law.membership.reflection.
 Qed.
 
 Example types_collection_all_delivers_menge_inclusion_reflection
   : Menge.Included ({ 2%n0 }%menge : Menge Nat0) { 1%n0, 2%n0 }%menge.
 Proof.
-  per reflexionem.
+  per reflexionem Menge.Law.inclusion.reflection.
 Qed.
 
 Example types_collection_all_delivers_menge_membership_respect
@@ -4354,7 +4354,7 @@ Example types_collection_all_delivers_interval_membership_notation
       (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)).
 Proof.
   simpl Container.Contains, Interval_container in |- *.
-  per reflexionem.
+  per reflexionem Interval.Law.membership.reflection.
 Qed.
 
 Example types_collection_all_delivers_interval_endpoint_inferiority_reflection
