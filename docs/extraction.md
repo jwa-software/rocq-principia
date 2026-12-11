@@ -25,7 +25,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 ## What the output looks like
 
 - **Each type keeps its module.** `Menge.Ordered.insert` is `Principia.Menge.Ordered.insert`.
-- **Some names take a prefix.** The extractor escapes a name that OCaml reserves, or that would clash, with `coq_` or `Coq_`: `Bool.and` is `Principia.Bool.coq_and`, and a type `T` is `coq_T`. A lowercase module takes `Coq_` too, since an OCaml module is capitalized: `U8.convert.into.nat0.fast` is `Principia.U8.Coq_convert.Coq_into.Coq_nat0.fast`.
+- **Some names take a prefix.** The extractor escapes a name that OCaml reserves, or that would clash, with `coq_` or `Coq_`: `Bool.and` is `Principia.Bool.coq_and`, and a type `T` is `coq_T`. A lowercase module takes `Coq_` too, since an OCaml module is capitalized: `U8.convert.into.nat0.fast` is `Principia.U8.Coq_convert.Coq_into.Coq_nat0.fast`. Modules of one name are told apart by a numbered prefix: the `Map` that holds `Map.Avl` is `Principia.Map`, the one that holds `Map.Ordered` `Principia.Coq_Map`, and the one that holds `Map.Avl.Annotated` `Principia.Coq0_Map`.
 - **Proofs disappear.** `Menge.Ordered` holds a tree and a proof that the tree is canonical; in OCaml it is the tree alone, and `Menge.Ordered.insert` takes the element type's `Comparable` and `Ordered` instances, the element and the set, the relation `lt` gone.
 - **A descent becomes plain recursion.** A function defined by well-founded recursion extracts to a `let rec`, the proof of accessibility gone.
 - **A case that a proof ruled out becomes `assert false`.** A division by a number proved nonzero has a zero branch that cannot run, and it extracts so.

@@ -250,6 +250,21 @@ let () =
   check "Map.Avl.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
   check "Map.Avl.find" (Map.Avl.find e o (nat0 2) m = Some false);
   check "Map.Avl.find, absent" (Map.Avl.find e o (nat0 4) m = None);
+  let g =
+    Graph.Directed.Coq_insert.edge
+      e
+      o
+      (nat0 2)
+      (nat0 3)
+      (Graph.Directed.Coq_insert.edge e o (nat0 1) (nat0 2) (Graph.Directed.empty e o))
+  in
+  check "Graph.Directed.vertices" (ints (Graph.Directed.vertices e o g) = [ 1; 2; 3 ]);
+  check
+    "Graph.Directed.test.reachable"
+    (Graph.Directed.Coq_test.reachable e o (nat0 1) (nat0 3) g);
+  check
+    "Graph.Directed.test.reachable, against the edges"
+    (not (Graph.Directed.Coq_test.reachable e o (nat0 3) (nat0 1) g));
   check "Map.Avl.test.member" (Map.Avl.Coq_test.member e o (nat0 3) m);
   check "Map.Avl.test.member, absent" (not (Map.Avl.Coq_test.member e o (nat0 4) m));
   let n = Map.Avl.remove e o (nat0 2) m in
@@ -280,18 +295,18 @@ let () =
   in
   check
     "Map.Avl.Annotated.annotation"
-    (int_of_nat0 (Coq_Map.Avl.Annotated.annotation e o (nat0 0) (nat0 2) counts) = 5
-     && int_of_nat0 (Coq_Map.Avl.Annotated.annotation e o (nat0 0) (nat0 4) counts) = 0);
+    (int_of_nat0 (Coq0_Map.Avl.Annotated.annotation e o (nat0 0) (nat0 2) counts) = 5
+     && int_of_nat0 (Coq0_Map.Avl.Annotated.annotation e o (nat0 0) (nat0 4) counts) = 0);
   let parity k = Nat0.modulo k (Nat.Successor Nat.One) in
   let by_parity =
-    Coq_Map.Avl.Annotated.Coq_push.forward e o Nat0.add (nat0 0) e o parity counts
+    Coq0_Map.Avl.Annotated.Coq_push.forward e o Nat0.add (nat0 0) e o parity counts
   in
   check "Map.Avl.Annotated.push.forward" (numbers by_parity = [ 0, 5; 1, 10 ]);
   check
     "Map.Avl.Annotated.sum"
-    (int_of_nat0 (Coq_Map.Avl.Annotated.sum e o Nat0.add (nat0 0) by_parity) = 15);
+    (int_of_nat0 (Coq0_Map.Avl.Annotated.sum e o Nat0.add (nat0 0) by_parity) = 15);
   let by_sum =
-    Coq_Map.Avl.Annotated.convolve
+    Coq0_Map.Avl.Annotated.convolve
       e
       o
       e
@@ -308,28 +323,33 @@ let () =
   check
     "Map.Avl.Annotated.convolve"
     (numbers by_sum = [ 2, 9; 3, 30; 4, 67; 5, 70; 6, 49 ]
-     && int_of_nat0 (Coq_Map.Avl.Annotated.sum e o Nat0.add (nat0 0) by_sum) = 225);
+     && int_of_nat0 (Coq0_Map.Avl.Annotated.sum e o Nat0.add (nat0 0) by_sum) = 225);
   let with_zero =
-    Coq_Map.Avl.Annotated.add
+    Coq0_Map.Avl.Annotated.add
       e
       o
       Nat0.add
       (nat0 0)
       counts
-      (Coq_Map.Avl.Annotated.singleton e o (nat0 4) (nat0 0))
+      (Coq0_Map.Avl.Annotated.singleton e o (nat0 4) (nat0 0))
   in
   let tester = e in
   check
     "Map.Avl.Annotated.normalize"
     (numbers with_zero = [ 1, 3; 2, 5; 3, 7; 4, 0 ]
-     && numbers (Coq_Map.Avl.Annotated.normalize e o tester (nat0 0) with_zero)
+     && numbers (Coq0_Map.Avl.Annotated.normalize e o tester (nat0 0) with_zero)
         = [ 1, 3; 2, 5; 3, 7 ]);
   check
     "Map.Avl.Annotated.test.coincident"
-    (Coq_Map.Avl.Annotated.Coq_test.coincident e o tester (nat0 0) counts with_zero
+    (Coq0_Map.Avl.Annotated.Coq_test.coincident e o tester (nat0 0) counts with_zero
      && not
-          (Coq_Map.Avl.Annotated.Coq_test.coincident e o tester (nat0 0) counts by_parity)
-    );
+          (Coq0_Map.Avl.Annotated.Coq_test.coincident
+             e
+             o
+             tester
+             (nat0 0)
+             counts
+             by_parity));
   let sum =
     U8.add
       (U8.Coq_convert.Coq_from.Coq_nat0.fast (bin0 200))
