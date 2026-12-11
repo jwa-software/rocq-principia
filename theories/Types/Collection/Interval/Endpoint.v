@@ -50,54 +50,54 @@ Definition induction
       | Endpoint.Open e   => open e
       end.
 
-(* The inferior end [b] admits [x], in the order [lt]: [x] is not below [a] for [Closed a],
+(* The inferior end [b] admits [x], in the order [R]: [x] is not below [a] for [Closed a],
  * and [Finite x] is above [e] for [Open e].
  *)
 (* Interval.Endpoint.Inferior *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
-Definition Inferior := fun {A : \Universe} (lt : A -> A -> \Prop) (b : Endpoint A) (x : A) .
+Definition Inferior := fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed a => \neg (lt x a)
-  | Endpoint.Open   e => Extended.LessThan lt e (Finite x)
+  | Endpoint.Closed a => \neg (R x a)
+  | Endpoint.Open   e => Extended.Precedes R e (Finite x)
   end.
 
-(* The superior end [b] admits [x], in the order [lt]: [x] is not above [c] for [Closed c],
+(* The superior end [b] admits [x], in the order [R]: [x] is not above [c] for [Closed c],
  * and [Finite x] is below [e] for [Open e].
  *)
 (* Interval.Endpoint.Superior *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
-Definition Superior := fun {A : \Universe} (lt : A -> A -> \Prop) (b : Endpoint A) (x : A) .
+Definition Superior := fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed c => \neg (lt c x)
-  | Endpoint.Open   e => Extended.LessThan lt (Finite x) e
+  | Endpoint.Closed c => \neg (R c x)
+  | Endpoint.Open   e => Extended.Precedes R (Finite x) e
   end.
 
 Module test. (* Interval.Endpoint.test *)
 
 (* Whether the inferior end [b] admits [x]. *)
 (* Interval.Endpoint.test.inferior *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Endpoint A -> A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Endpoint A -> A -> Bool]
  *)
 Definition inferior
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed a => (a \less_than_or_equal_to x)
-  | Endpoint.Open   e => (e \less_than (Finite x))
+  | Endpoint.Closed a => (a \precedes_or_equal_to x)
+  | Endpoint.Open   e => (e \precedes (Finite x))
   end.
 
 (* Whether the superior end [b] admits [x]. *)
 (* Interval.Endpoint.test.superior *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Endpoint A -> A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Endpoint A -> A -> Bool]
  *)
 Definition superior
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed c => (x \less_than_or_equal_to c)
-  | Endpoint.Open   e => ((Finite x) \less_than e)
+  | Endpoint.Closed c => (x \precedes_or_equal_to c)
+  | Endpoint.Open   e => ((Finite x) \precedes e)
   end.
 
 End test. (* Interval.Endpoint.test *)
@@ -108,14 +108,14 @@ Module inferiority. (* Interval.Endpoint.Law.inferiority *)
 
 (* Interval.Endpoint.Law.inferiority.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A),
-      Assert (test.inferior b x) \Biconditional Inferior lt b x.
+      Assert (test.inferior b x) \Biconditional Inferior R b x.
 Proof.
-  intros A E lt O b x.
+  intros A E R O b x.
   match &b with | Closed a | Open e end.
-  - simpl test.inferior, Inferior, (\less_than_or_equal_to) in |- *.
-    match (&x \less_than &a) with | true | false end |- c;
+  - simpl test.inferior, Inferior, (\precedes_or_equal_to) in |- *.
+    match (&x \precedes &a) with | true | false end |- c;
       simpl in |- *;
       divide et impera.
     + quod est absurdum.
@@ -141,10 +141,10 @@ Module closed. (* Interval.Endpoint.Law.inferiority.closed *)
 
 (* Interval.Endpoint.Law.inferiority.closed.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A) (x : A),
-      Inferior lt (Endpoint.Closed a) x \Biconditional Closure.Reflexive lt a x.
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (x : A),
+      Inferior R (Endpoint.Closed a) x \Biconditional Closure.Reflexive R a x.
 Proof.
-  intros A E lt O a x.
+  intros A E R O a x.
   simpl Inferior in |- *.
   divide et impera.
   - intro n.
@@ -168,12 +168,12 @@ Module open. (* Interval.Endpoint.Law.inferiority.open *)
 
 (* Interval.Endpoint.Law.inferiority.open.specification *)
 Theorem specification
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (a : A) (x : A),
-      Inferior lt (Endpoint.Open (Finite a)) x \Biconditional lt a x.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (a : A) (x : A),
+      Inferior R (Endpoint.Open (Finite a)) x \Biconditional R a x.
 Proof.
-  intros A lt a x.
+  intros A R a x.
   simpl Inferior in |- *.
-  ipso (Extended.Law.order.embedding &lt &a &x).
+  ipso (Extended.Law.order.embedding &R &a &x).
 Qed.
 
 End open. (* Interval.Endpoint.Law.inferiority.open *)
@@ -182,11 +182,11 @@ Module negative. (* Interval.Endpoint.Law.inferiority.negative *)
 
 (* Interval.Endpoint.Law.inferiority.negative.universality *)
 Theorem universality
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
-      Inferior lt (Endpoint.Open -inf) x.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
+      Inferior R (Endpoint.Open -inf) x.
 Proof.
-  intros A lt x.
-  simpl Inferior, Extended.LessThan in |- *.
+  intros A R x.
+  simpl Inferior, Extended.Precedes in |- *.
   ipso I.
 Qed.
 
@@ -196,11 +196,11 @@ Module positive. (* Interval.Endpoint.Law.inferiority.positive *)
 
 (* Interval.Endpoint.Law.inferiority.positive.exclusion *)
 Theorem exclusion
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
-      \neg Inferior lt (Endpoint.Open +inf) x.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
+      \neg Inferior R (Endpoint.Open +inf) x.
 Proof.
-  intros A lt x.
-  simpl Inferior, Extended.LessThan, (\neg _) in |- *.
+  intros A R x.
+  simpl Inferior, Extended.Precedes, (\neg _) in |- *.
   quod est absurdum.
 Qed.
 
@@ -208,16 +208,16 @@ End positive. (* Interval.Endpoint.Law.inferiority.positive *)
 
 End inferiority. (* Interval.Endpoint.Law.inferiority *)
 
-(* [Superior lt (Closed c) x] is [Inferior lt (Closed x) c]. *)
+(* [Superior R (Closed c) x] is [Inferior R (Closed x) c]. *)
 Module superiority. (* Interval.Endpoint.Law.superiority *)
 
 (* Interval.Endpoint.Law.superiority.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A),
-      Assert (test.superior b x) \Biconditional Superior lt b x.
+      Assert (test.superior b x) \Biconditional Superior R b x.
 Proof.
-  intros A E lt O b x.
+  intros A E R O b x.
   match &b with | Closed c | Open e end.
   - simpl test.superior, Superior in |- *.
     let proof r := inferiority.reflection (Endpoint.Closed &x) &c.
@@ -237,12 +237,12 @@ Module closed. (* Interval.Endpoint.Law.superiority.closed *)
 
 (* Interval.Endpoint.Law.superiority.closed.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (c : A) (x : A),
-      Superior lt (Endpoint.Closed c) x \Biconditional Closure.Reflexive lt x c.
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (c : A) (x : A),
+      Superior R (Endpoint.Closed c) x \Biconditional Closure.Reflexive R x c.
 Proof.
-  intros A E lt O c x.
+  intros A E R O c x.
   simpl Superior in |- *.
-  lemma facto : Inferior &lt (Endpoint.Closed &x) &c \Biconditional Closure.Reflexive &lt &x &c.
+  lemma facto : Inferior &R (Endpoint.Closed &x) &c \Biconditional Closure.Reflexive &R &x &c.
   {
     ipso (inferiority.closed.specification &x &c).
   }
@@ -256,12 +256,12 @@ Module open. (* Interval.Endpoint.Law.superiority.open *)
 
 (* Interval.Endpoint.Law.superiority.open.specification *)
 Theorem specification
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (c : A) (x : A),
-      Superior lt (Endpoint.Open (Finite c)) x \Biconditional lt x c.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (c : A) (x : A),
+      Superior R (Endpoint.Open (Finite c)) x \Biconditional R x c.
 Proof.
-  intros A lt c x.
+  intros A R c x.
   simpl Superior in |- *.
-  ipso (Extended.Law.order.embedding &lt &x &c).
+  ipso (Extended.Law.order.embedding &R &x &c).
 Qed.
 
 End open. (* Interval.Endpoint.Law.superiority.open *)
@@ -270,11 +270,11 @@ Module positive. (* Interval.Endpoint.Law.superiority.positive *)
 
 (* Interval.Endpoint.Law.superiority.positive.universality *)
 Theorem universality
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
-      Superior lt (Endpoint.Open +inf) x.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
+      Superior R (Endpoint.Open +inf) x.
 Proof.
-  intros A lt x.
-  simpl Superior, Extended.LessThan in |- *.
+  intros A R x.
+  simpl Superior, Extended.Precedes in |- *.
   ipso I.
 Qed.
 
@@ -284,11 +284,11 @@ Module negative. (* Interval.Endpoint.Law.superiority.negative *)
 
 (* Interval.Endpoint.Law.superiority.negative.exclusion *)
 Theorem exclusion
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (x : A),
-      \neg Superior lt (Endpoint.Open -inf) x.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
+      \neg Superior R (Endpoint.Open -inf) x.
 Proof.
-  intros A lt x.
-  simpl Superior, Extended.LessThan, (\neg _) in |- *.
+  intros A R x.
+  simpl Superior, Extended.Precedes, (\neg _) in |- *.
   quod est absurdum.
 Qed.
 

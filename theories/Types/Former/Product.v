@@ -160,23 +160,23 @@ End hash. (* Product.hash *)
 (* Lexicographic: the first components by their order, the second components by
  * theirs only when the first are equal.
  *)
-(* Product.less_than *)
-(* [\forall {A : \Universe} {B : \Universe} {EA : Comparable A} {ltA : A -> A -> \Prop},
- *    Ordered ltA ->
- *    \forall {EB : Comparable B} {ltB : B -> B -> \Prop},
- *    Ordered ltB -> Product A B -> Product A B -> Bool]
+(* Product.precedes *)
+(* [\forall {A : \Universe} {B : \Universe} {EA : Comparable A} {RA : A -> A -> \Prop},
+ *    Ordered RA ->
+ *    \forall {EB : Comparable B} {RB : B -> B -> \Prop},
+ *    Ordered RB -> Product A B -> Product A B -> Bool]
  *)
-Definition less_than := fun {A : \Universe} {B : \Universe}
-                        {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
-                        {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
+Definition precedes := fun {A : \Universe} {B : \Universe}
+                        {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+                        {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
                         (p : Product A B) (q : Product A B) .
   match p, q return Bool with
   | (a1 \product b1), (a2 \product b2) =>
-      match (a1 \less_than a2) with
+      match (a1 \precedes a2) with
       | true  => true
       | false =>
           match (a1 == a2) with
-          | true  => (b1 \less_than b2)
+          | true  => (b1 \precedes b2)
           | false => false
           end
       end
@@ -185,14 +185,14 @@ Definition less_than := fun {A : \Universe} {B : \Universe}
 (* [p] is below [q] when its first component is below, or the first components are equal and
  * its second is below.
  *)
-(* Product.LessThan *)
+(* Product.Precedes *)
 (* [\forall {A : \Universe} {B : \Universe},
  *    (A -> A -> \Prop) -> (B -> B -> \Prop) -> Product A B -> Product A B -> \Prop]
  *)
-Definition LessThan := fun {A : \Universe} {B : \Universe}
-                      (ltA : A -> A -> \Prop) (ltB : B -> B -> \Prop)
+Definition Precedes := fun {A : \Universe} {B : \Universe}
+                      (RA : A -> A -> \Prop) (RB : B -> B -> \Prop)
                       (p : Product A B) (q : Product A B) .
-  ltA (first p) (first q) \Disjunction (first p = first q \Conjunction ltB (second p) (second q)).
+  RA (first p) (first q) \Disjunction (first p = first q \Conjunction RB (second p) (second q)).
 
 Module Law. (* Product.Law *)
 
@@ -532,17 +532,17 @@ Module strict. (* Product.Law.order.strict *)
 (* Product.Law.order.strict.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {B : \Universe}
-      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B) (q : Product A B),
-      less_than p q = true \Biconditional LessThan ltA ltB p q.
+      precedes p q = true \Biconditional Precedes RA RB p q.
 Proof.
-  intros A B EA ltA OA EB ltB OB p q.
+  intros A B EA RA OA EB RB OB p q.
   match &p : Product with | introduction a1 b1 end.
   match &q : Product with | introduction a2 b2 end.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   simpl first, second in |- *.
-  match (&a1 \less_than &a2) with | true | false end |- c.
+  match (&a1 \precedes &a2) with | true | false end |- c.
   - divide et impera.
     + intro t.
       disj (modus aequans (Ordered.reflection &a1 &a2), &c), _.
@@ -583,13 +583,13 @@ Qed.
 (* Product.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
   : \forall {A : \Universe} {B : \Universe}
-      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B),
-      \neg (LessThan ltA ltB p p).
+      \neg (Precedes RA RB p p).
 Proof.
-  intros A B EA ltA OA EB ltB OB p h.
-  simpl LessThan in &h.
+  intros A B EA RA OA EB RB OB p h.
+  simpl Precedes in &h.
   match &h : Disjunction with | introduction_left l | introduction_right r end.
   - ex (Ordered.irreflexivity (first &p) &l) quodlibet.
   - match &r : Conjunction with | introduction _ s end.
@@ -599,16 +599,16 @@ Qed.
 (* Product.Law.order.strict.transitivity *)
 Theorem transitivity
   : \forall {A : \Universe} {B : \Universe}
-      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B) (q : Product A B) (r : Product A B),
-      LessThan ltA ltB p q -> LessThan ltA ltB q r -> LessThan ltA ltB p r.
+      Precedes RA RB p q -> Precedes RA RB q r -> Precedes RA RB p r.
 Proof.
-  intros A B EA ltA OA EB ltB OB p q r h1 h2.
+  intros A B EA RA OA EB RB OB p q r h1 h2.
   match &p : Product with | introduction a1 b1 end.
   match &q : Product with | introduction a2 b2 end.
   match &r : Product with | introduction a3 b3 end.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   simpl first, second in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
     match &h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
@@ -627,15 +627,15 @@ Qed.
 (* Product.Law.order.strict.trichotomy *)
 Theorem trichotomy
   : \forall {A : \Universe} {B : \Universe}
-      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B) (q : Product A B),
-      LessThan ltA ltB p q \Disjunction p = q \Disjunction LessThan ltA ltB q p.
+      Precedes RA RB p q \Disjunction p = q \Disjunction Precedes RA RB q p.
 Proof.
-  intros A B EA ltA OA EB ltB OB p q.
+  intros A B EA RA OA EB RB OB p q.
   match &p : Product with | introduction a1 b1 end.
   match &q : Product with | introduction a2 b2 end.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   simpl first, second in |- *.
   match (Ordered.trichotomy &a1 &a2) : Disjunction with
   | introduction_left l | introduction_right rest
@@ -659,12 +659,12 @@ Qed.
 (* Product.Law.order.strict.precedence *)
 Theorem precedence
   : \forall {A : \Universe} {B : \Universe}
-      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B) (q : Product A B),
-      ((first p) \less_than (first q)) = true -> less_than p q = true.
+      ((first p) \precedes (first q)) = true -> precedes p q = true.
 Proof.
-  intros A B EA ltA OA EB ltB OB p q.
+  intros A B EA RA OA EB RB OB p q.
   match &p with | introduction a x end.
   match &q with | introduction b y end.
   simpl in |- *.
@@ -696,13 +696,13 @@ Instance Product_hash
 (* A product is ordered lexicographically when both components are ordered. *)
 Instance Product_ordered
   : \forall {A : \Universe} {B : \Universe}
-      {EA : Comparable A} {ltA : A -> A -> \Prop} {OA : Ordered ltA}
-      {EB : Comparable B} {ltB : B -> B -> \Prop} {OB : Ordered ltB},
-      Ordered (LessThan ltA ltB) :=
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB},
+      Ordered (Precedes RA RB) :=
   fun (A : \Universe) (B : \Universe)
-    (EA : Comparable A) (ltA : A -> A -> \Prop) (OA : Ordered ltA)
-    (EB : Comparable B) (ltB : B -> B -> \Prop) (OB : Ordered ltB) .
-    ({| Ordered.less_than     := less_than
+    (EA : Comparable A) (RA : A -> A -> \Prop) (OA : Ordered RA)
+    (EB : Comparable B) (RB : B -> B -> \Prop) (OB : Ordered RB) .
+    ({| Ordered.precedes      := precedes
       ; Ordered.reflection    := Product.Law.order.strict.reflection
       ; Ordered.irreflexivity := Product.Law.order.strict.irreflexivity
       ; Ordered.transitivity  := Product.Law.order.strict.transitivity

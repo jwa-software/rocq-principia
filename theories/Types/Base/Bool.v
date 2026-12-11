@@ -157,9 +157,9 @@ Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [a] is below [b] when [a] true makes [b] true. *)
-(* Bool.LessThanOrEqualTo *)
+(* Bool.PrecedesOrEqualTo *)
 (* [Bool -> Bool -> \Prop] *)
-Definition LessThanOrEqualTo := fun (a : Bool) (b : Bool) . a = true -> b = true.
+Definition PrecedesOrEqualTo := fun (a : Bool) (b : Bool) . a = true -> b = true.
 
 Module Law. (* Bool.Law *)
 
@@ -373,10 +373,10 @@ End truth. (* Bool.Law.and.truth *)
 (* Bool.Law.and.infimum *)
 Local Lemma infimum
   : \forall (b1 : Bool) (b2 : Bool) (c : Bool),
-      LessThanOrEqualTo c (b1 \and b2) \Biconditional (LessThanOrEqualTo c b1 \Conjunction LessThanOrEqualTo c b2).
+      PrecedesOrEqualTo c (b1 \and b2) \Biconditional (PrecedesOrEqualTo c b1 \Conjunction PrecedesOrEqualTo c b2).
 Proof.
   intros b1 b2 c.
-  simpl LessThanOrEqualTo in |- *.
+  simpl PrecedesOrEqualTo in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -542,10 +542,10 @@ Qed.
 (* Bool.Law.or.supremum *)
 Local Lemma supremum
   : \forall (b1 : Bool) (b2 : Bool) (c : Bool),
-      LessThanOrEqualTo (b1 \or b2) c \Biconditional (LessThanOrEqualTo b1 c \Conjunction LessThanOrEqualTo b2 c).
+      PrecedesOrEqualTo (b1 \or b2) c \Biconditional (PrecedesOrEqualTo b1 c \Conjunction PrecedesOrEqualTo b2 c).
 Proof.
   intros b1 b2 c.
-  simpl LessThanOrEqualTo in |- *.
+  simpl PrecedesOrEqualTo in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -889,14 +889,14 @@ Instance Bool_not_or_and_homomorphism
    ; Monoid.Homomorphism.unitality := Identity.reflexivity true : \not false = true |}.
 
 #[export] Instance Bool_and_or_lattice
-  : Lattice Bool.LessThanOrEqualTo (\and) (\or) :=
+  : Lattice Bool.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := fun (b : Bool) (h : b = true) . h |}
       ; Order.Pre.transitivity :=
           {| Transitive.transitivity :=
               fun (a : Bool) (b : Bool) (c : Bool)
-                (ab : Bool.LessThanOrEqualTo a b) (bc : Bool.LessThanOrEqualTo b c)
+                (ab : Bool.PrecedesOrEqualTo a b) (bc : Bool.PrecedesOrEqualTo b c)
                 (h : a = true) .
                 bc (ab h) |} |}
   ; Lattice.infimum := Bool.Law.and.infimum
@@ -904,7 +904,7 @@ Instance Bool_not_or_and_homomorphism
 
 (* [false] is below every value, and every value is below [true]. *)
 #[export] Instance Bool_and_or_bounded_lattice
-  : Lattice.Bounded Bool.LessThanOrEqualTo (\and) (\or) false true :=
+  : Lattice.Bounded Bool.PrecedesOrEqualTo (\and) (\or) false true :=
   {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Bool_and_or_lattice
       ; Lattice.Bounded.Below.bottom :=
@@ -916,7 +916,7 @@ Instance Bool_not_or_and_homomorphism
           fun (b : Bool) (_ : b = true) . Identity.reflexivity true |} |}.
 
 #[export] Instance Bool_and_or_distributive_lattice
-  : Lattice.Distributive Bool.LessThanOrEqualTo (\and) (\or) :=
+  : Lattice.Distributive Bool.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.Distributive.lattice := Bool_and_or_lattice
   ; Lattice.Distributive.distributivity :=
       fun (a : Bool) (b : Bool) (c : Bool) .
