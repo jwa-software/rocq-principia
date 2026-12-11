@@ -19,6 +19,7 @@ From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Hasher.Polynomial.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -1110,14 +1111,14 @@ Example types_collection_all_delivers_tree_avl_rotation_right_measurement
 Example types_collection_all_delivers_tree_avl_rotation_right_balance
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
-      Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%nat0_fast -> Tree.Avl.Balanced (Tree.Avl.rotate.right l a r)
+      Tree.Avl.height l = (\increment (\increment (Tree.Avl.height r)))%nat0_fast -> Tree.Avl.Balanced (Tree.Avl.rotate.right l a r)
   := @Tree.Avl.Law.rotation.right.balance.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_growth
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
-      Tree.Avl.Measured l -> Tree.Avl.Balanced l -> Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%nat0_fast ->
+      Tree.Avl.Measured l -> Tree.Avl.Balanced l -> Tree.Avl.height l = (\increment (\increment (Tree.Avl.height r)))%nat0_fast ->
       Tree.Avl.height (Tree.Avl.rotate.right l a r) = Tree.Avl.height l
-      \/ Tree.Avl.height (Tree.Avl.rotate.right l a r) = (++ (Tree.Avl.height l))%nat0_fast
+      \/ Tree.Avl.height (Tree.Avl.rotate.right l a r) = (\increment (Tree.Avl.height l))%nat0_fast
   := @Tree.Avl.Law.rotation.right.growth.
 
 Example types_collection_all_delivers_tree_avl_rotation_left_measurement
@@ -1128,14 +1129,14 @@ Example types_collection_all_delivers_tree_avl_rotation_left_measurement
 Example types_collection_all_delivers_tree_avl_rotation_left_balance
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
-      Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%nat0_fast -> Tree.Avl.Balanced (Tree.Avl.rotate.left l a r)
+      Tree.Avl.height r = (\increment (\increment (Tree.Avl.height l)))%nat0_fast -> Tree.Avl.Balanced (Tree.Avl.rotate.left l a r)
   := @Tree.Avl.Law.rotation.left.balance.
 
 Example types_collection_all_delivers_tree_avl_rotation_left_growth
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
-      Tree.Avl.Measured r -> Tree.Avl.Balanced r -> Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%nat0_fast ->
+      Tree.Avl.Measured r -> Tree.Avl.Balanced r -> Tree.Avl.height r = (\increment (\increment (Tree.Avl.height l)))%nat0_fast ->
       Tree.Avl.height (Tree.Avl.rotate.left l a r) = Tree.Avl.height r
-      \/ Tree.Avl.height (Tree.Avl.rotate.left l a r) = (++ (Tree.Avl.height r))%nat0_fast
+      \/ Tree.Avl.height (Tree.Avl.rotate.left l a r) = (\increment (Tree.Avl.height r))%nat0_fast
   := @Tree.Avl.Law.rotation.left.growth.
 
 Example types_collection_all_delivers_tree_avl_balancing_measurement
@@ -1147,10 +1148,10 @@ Example types_collection_all_delivers_tree_avl_balancing_balance
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
       Tree.Avl.height l = Tree.Avl.height r
-        \/ Tree.Avl.height l = (++ (Tree.Avl.height r))%nat0_fast
-        \/ Tree.Avl.height r = (++ (Tree.Avl.height l))%nat0_fast
-        \/ Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%nat0_fast
-        \/ Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%nat0_fast ->
+        \/ Tree.Avl.height l = (\increment (Tree.Avl.height r))%nat0_fast
+        \/ Tree.Avl.height r = (\increment (Tree.Avl.height l))%nat0_fast
+        \/ Tree.Avl.height l = (\increment (\increment (Tree.Avl.height r)))%nat0_fast
+        \/ Tree.Avl.height r = (\increment (\increment (Tree.Avl.height l)))%nat0_fast ->
       Tree.Avl.Balanced (Tree.Avl.balance l a r)
   := @Tree.Avl.Law.balancing.balance.
 
@@ -1168,7 +1169,7 @@ Example types_collection_all_delivers_tree_avl_insertion_growth
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t ->
       Tree.Avl.height (Tree.Avl.insert a t) = Tree.Avl.height t
-      \/ Tree.Avl.height (Tree.Avl.insert a t) = (++ (Tree.Avl.height t))%nat0_fast
+      \/ Tree.Avl.height (Tree.Avl.insert a t) = (\increment (Tree.Avl.height t))%nat0_fast
   := @Tree.Avl.Law.insertion.growth.
 
 Example types_collection_all_delivers_tree_avl_ordered
@@ -1339,7 +1340,7 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_bala
 Example types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
-      Tree.Avl.height rest = Tree.Avl.height t \/ (++ (Tree.Avl.height rest))%nat0_fast = Tree.Avl.height t
+      Tree.Avl.height rest = Tree.Avl.height t \/ (\increment (Tree.Avl.height rest))%nat0_fast = Tree.Avl.height t
   := @Tree.Avl.Law.popping.minimum.shrinkage.
 
 Example types_collection_all_delivers_tree_avl_joining_membership
@@ -1366,8 +1367,8 @@ Example types_collection_all_delivers_tree_avl_joining_preservation_balance
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
       Tree.Avl.height l = Tree.Avl.height r
-        \/ Tree.Avl.height l = (++ (Tree.Avl.height r))%nat0_fast
-        \/ Tree.Avl.height r = (++ (Tree.Avl.height l))%nat0_fast ->
+        \/ Tree.Avl.height l = (\increment (Tree.Avl.height r))%nat0_fast
+        \/ Tree.Avl.height r = (\increment (Tree.Avl.height l))%nat0_fast ->
       Tree.Avl.Balanced (Tree.Avl.join l r)
   := @Tree.Avl.Law.joining.preservation.balance.
 
@@ -1398,7 +1399,7 @@ Example types_collection_all_delivers_tree_avl_removal_shrinkage
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t ->
       Tree.Avl.height (Tree.Avl.remove a t) = Tree.Avl.height t
-      \/ (++ (Tree.Avl.height (Tree.Avl.remove a t)))%nat0_fast = Tree.Avl.height t
+      \/ (\increment (Tree.Avl.height (Tree.Avl.remove a t)))%nat0_fast = Tree.Avl.height t
   := @Tree.Avl.Law.removal.shrinkage.
 
 Example types_collection_all_computes_tree_avl_test_valid
@@ -1462,13 +1463,13 @@ Example types_collection_all_delivers_tree_avl_insertion_size_growth
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (t : Tree.Avl A),
       Tree.Avl.test.member a t = false ->
       Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.insert a t))
-      = (++ (Tree.Binary.size (Tree.Avl.convert.into.tree t)))%nat0_fast
+      = (\increment (Tree.Binary.size (Tree.Avl.convert.into.tree t)))%nat0_fast
   := @Tree.Avl.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_tree_avl_removal_size_shrinkage
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (t : Tree.Avl A),
       Tree.Avl.test.member a t = true ->
-      (++ (Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.remove a t))))%nat0_fast
+      (\increment (Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.remove a t))))%nat0_fast
       = Tree.Binary.size (Tree.Avl.convert.into.tree t)
   := @Tree.Avl.Law.removal.size.shrinkage.
 
@@ -1804,7 +1805,7 @@ Example types_collection_all_delivers_menge_ordered_insertion_size_growth
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
       (O : Ordered lt) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.test.member a s = false ->
-      Menge.Ordered.size (Menge.Ordered.insert a s) = (++ (Menge.Ordered.size s))%nat0_fast
+      Menge.Ordered.size (Menge.Ordered.insert a s) = (\increment (Menge.Ordered.size s))%nat0_fast
   := @Menge.Ordered.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_menge_ordered_insertion_size_invariance
@@ -1817,7 +1818,7 @@ Example types_collection_all_delivers_menge_ordered_removal_size_shrinkage
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
       (O : Ordered lt) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.test.member a s = true ->
-      (++ (Menge.Ordered.size (Menge.Ordered.remove a s)))%nat0_fast = Menge.Ordered.size s
+      (\increment (Menge.Ordered.size (Menge.Ordered.remove a s)))%nat0_fast = Menge.Ordered.size s
   := @Menge.Ordered.Law.removal.size.shrinkage.
 
 Example types_collection_all_delivers_menge_ordered_removal_size_invariance
@@ -2407,7 +2408,7 @@ Example types_collection_all_delivers_menge_predicate_knaster_tarski_minimum
         (fun (s : Menge.Predicate Nat0) .
           Menge.Predicate.union
             (fun (n : Nat0) . n = 0%n0)
-            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (++ m)%n0))
+            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (\increment m)%n0))
         x
       /\ (forall (n : Nat0), Menge.Predicate.Contains n x).
 Proof.
@@ -2416,7 +2417,7 @@ Proof.
         (fun (s : Menge.Predicate Nat0) .
           Menge.Predicate.union
             (fun (n : Nat0) . n = 0%n0)
-            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (++ m)%n0)).
+            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (\increment m)%n0)).
   {
     simpl Lattice.Monotone in |- *.
     intros s t st.
@@ -2441,7 +2442,7 @@ Proof.
     simpl Menge.Predicate.Included in &into.
     lemma step
       : forall (n : Nat0),
-          n = 0%n0 \/ (forsome (m : Nat0), Menge.Predicate.Contains m &x /\ n = (++ m)%n0)
+          n = 0%n0 \/ (forsome (m : Nat0), Menge.Predicate.Contains m &x /\ n = (\increment m)%n0)
           -> Menge.Predicate.Contains n &x.
     {
       intros n h.
@@ -3043,7 +3044,7 @@ Example types_collection_all_delivers_map_avl_insertion_size_growth
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
       Map.Avl.test.member k m = false ->
-      Map.Avl.size (Map.Avl.insert (k \product v) m) = (++ (Map.Avl.size m))%nat0_fast
+      Map.Avl.size (Map.Avl.insert (k \product v) m) = (\increment (Map.Avl.size m))%nat0_fast
   := @Map.Avl.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_map_avl_insertion_size_invariance
@@ -3068,7 +3069,7 @@ Example types_collection_all_delivers_map_avl_removal_size_shrinkage
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (k : K) (m : Map.Avl K V),
       Map.Avl.test.member k m = true ->
-      (++ (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
+      (\increment (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
   := @Map.Avl.Law.removal.size.shrinkage.
 
 Example types_collection_all_delivers_map_avl_removal_size_invariance
@@ -4959,7 +4960,7 @@ Example types_collection_all_delivers_graph_directed_distances_soundness
       Map.Avl.find v (Graph.Directed.distances u g) = Some d ->
       forsome (l : List Nat0),
         Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v
-        /\ List.length l = (++ d)%nat0_fast
+        /\ List.length l = (\increment d)%nat0_fast
   := Graph.Directed.Law.distances.soundness.
 
 Example types_collection_all_delivers_graph_directed_distances_minimality
@@ -5189,7 +5190,7 @@ Example types_collection_all_delivers_map_ordered_insertion_size_growth
   : forall (k : Nat0) (v : Nat0) (m : Map.Ordered Nat0 Nat0),
       Map.Ordered.test.member k m = false
       -> Map.Ordered.size (Map.Ordered.insert (k \product v) m)
-         = (++ (Map.Ordered.size m))%nat0_fast
+         = (\increment (Map.Ordered.size m))%nat0_fast
   := Map.Ordered.Law.insertion.size.growth.
 
 (* Of many pairs at one key the last stands, in a list long enough to merge runs. *)

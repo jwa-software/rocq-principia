@@ -11,6 +11,8 @@ From Principia Require Import Core.Tactic.All.
 From Principia Require Import Types.Number.All.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Decrement.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Xor.
@@ -1237,7 +1239,7 @@ Example types_number_all_delivers_nat_fast_section
   := Nat.Fast.Law.conversion.section.
 
 Example types_number_all_delivers_nat_fast_incrementation
-  : forall (b : Nat.Fast), Nat.Fast.convert.into.nat (++ b)%nat_fast = Nat.Successor (Nat.Fast.convert.into.nat b)
+  : forall (b : Nat.Fast), Nat.Fast.convert.into.nat (\increment b)%nat_fast = Nat.Successor (Nat.Fast.convert.into.nat b)
   := Nat.Fast.Law.conversion.incrementation.
 
 Example types_number_all_delivers_nat_fast_addition
@@ -1635,6 +1637,19 @@ Example types_number_all_delivers_nat0_subtraction_saturating_zero_specification
 Example types_number_all_computes_nat0_increment
   : Nat0.increment 4%n0 = 5%n0 /\ Nat.increment 4%n = 5%n
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_increment_and_decrement
+  : \increment 4%n0 = 5%n0 /\ \decrement 5%n0 = 4%n0 /\ \decrement 0%n0 = 0%n0 /\ \decrement 1%n = 1%n
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_fast_decrement
+  : \decrement 8%nat0_fast_decimal = 7%nat0_fast_decimal /\ \decrement 8%nat_fast_decimal = 7%nat_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_number_all_delivers_nat0_decrementation_retraction
+  : forall (n : Nat0), \decrement (\increment n) = n
+  := Nat0.Law.decrementation.retraction.
 
 Example types_number_all_computes_nat_square
   : Nat.square 3%n = 9%n

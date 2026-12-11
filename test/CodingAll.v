@@ -4,6 +4,7 @@
 
 From Principia Require Import Coding.All.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
 
@@ -724,12 +725,12 @@ Example coding_all_delivers_json_reading_string_inversion
 
 Example coding_all_delivers_json_fuel_unfolding
   : forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
-      Json.fuel f (c :: l)%list = (++ (++ (Json.fuel f l)))%nat_fast
+      Json.fuel f (c :: l)%list = (\increment (\increment (Json.fuel f l)))%nat_fast
   := Json.Law.fuel.unfolding.
 
 Example coding_all_delivers_json_fuel_successor
   : forall (f : Nat.Fast) (l : List Utf8),
-      Json.fuel (++ f)%nat_fast l = (++ (Json.fuel f l))%nat_fast
+      Json.fuel (\increment f)%nat_fast l = (\increment (Json.fuel f l))%nat_fast
   := Json.Law.fuel.successor.
 
 Example coding_all_delivers_json_fuel_concatenation
@@ -739,7 +740,7 @@ Example coding_all_delivers_json_fuel_concatenation
 
 Example coding_all_delivers_json_fuel_succession
   : forall (f : Nat.Fast),
-      Json.read.iterate (++ f)%nat_fast Json.read.exhausted
+      Json.read.iterate (\increment f)%nat_fast Json.read.exhausted
       = Json.read.step (Json.read.iterate f Json.read.exhausted)
   := Json.Law.fuel.succession.
 
