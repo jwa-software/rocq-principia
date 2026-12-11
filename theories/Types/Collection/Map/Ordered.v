@@ -2084,7 +2084,9 @@ Proof.
   match &m1 with | introduction t1 q1 end.
   match &m2 with | introduction t2 q2 end.
   intro e.
-  let proof tt : &t1 = &t2 := Tree.Canonical.Law.extensionality &t1 &t2 &e.
+  let proof tt
+    : &t1 = &t2
+    := Tree.Canonical.Law.extensionality &t1 &t2 &e.
   extros &q2 &e.
   match &tt with end.
   intros q2 e.
@@ -4100,8 +4102,12 @@ Proof.
       divide et impera.
       * intro e.
         let proof bkv := Option.Law.some.injectivity &e.
-        let proof e1 : \pi_1 &b = &k' := congru \pi_1, &bkv.
-        let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
+        let proof e1
+          : \pi_1 &b = &k'
+          := congru \pi_1, &bkv.
+        let proof e2
+          : \pi_2 &b = &v
+          := congru \pi_2, &bkv.
         leibniz <- &e1, <- &e2 in |- *.
         lemma gaps
           : \forall (j : &K),
@@ -4138,8 +4144,12 @@ Proof.
         divide et impera.
         -- intro e.
            let proof bkv := Option.Law.some.injectivity &e.
-           let proof e1 : \pi_1 &b = &k' := congru \pi_1, &bkv.
-           let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
+           let proof e1
+             : \pi_1 &b = &k'
+             := congru \pi_1, &bkv.
+           let proof e2
+             : \pi_2 &b = &v
+             := congru \pi_2, &bkv.
            leibniz <- &e1, <- &e2 in |- *.
            lemma gaps
              : \forall (j : &K),
@@ -4395,8 +4405,12 @@ Proof.
         divide et impera.
         -- intro y.
            let proof bkv := Option.Law.some.injectivity &y.
-           let proof e1 : \pi_1 &b = &k' := congru \pi_1, &bkv.
-           let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
+           let proof e1
+             : \pi_1 &b = &k'
+             := congru \pi_1, &bkv.
+           let proof e2
+             : \pi_2 &b = &v
+             := congru \pi_2, &bkv.
            leibniz <- &e1, <- &e2 in |- *.
            lemma gaps
              : \forall (j : &K),
@@ -4490,8 +4504,12 @@ Proof.
       divide et impera.
       * intro y.
         let proof bkv := Option.Law.some.injectivity &y.
-        let proof e1 : \pi_1 &b = &k' := congru \pi_1, &bkv.
-        let proof e2 : \pi_2 &b = &v := congru \pi_2, &bkv.
+        let proof e1
+          : \pi_1 &b = &k'
+          := congru \pi_1, &bkv.
+        let proof e2
+          : \pi_2 &b = &v
+          := congru \pi_2, &bkv.
         leibniz <- &e1, <- &e2 in |- *.
         lemma gaps
           : \forall (j : &K),

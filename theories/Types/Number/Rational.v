@@ -1628,7 +1628,9 @@ Proof.
   match &y with | c d hy end.
   simpl ( _ < _ ), numerator, denominator in &positive, &h.
   simpl Zero in &positive.
-  let proof positive : Integer.LessThan Integer.Zero (e \mul (Nat.One : Integer)) := &positive.
+  let proof positive
+    : Integer.LessThan Integer.Zero (e \mul (Nat.One : Integer))
+    := &positive.
   match &e with | k | | k end.
   - match &positive with | j e end.
     leibniz (Integer.Law.addition.left.identity j) in &e.

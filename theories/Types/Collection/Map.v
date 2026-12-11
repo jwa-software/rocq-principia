@@ -779,7 +779,8 @@ Proof.
           match &parts' with | r inside end.
           let proof qk' := @Transitive.transitivity &K &R _ (\pi_1 &q) &k &k'
             (@Symmetric.symmetry &K &R _ &k (\pi_1 &q) &kq) &r.
-          let proof e : ((\pi_1 &q) == &k') = true
+          let proof e
+            : ((\pi_1 &q) == &k') = true
             := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &k'), &qk'.
           let proof a
             : List.test.any
@@ -1154,7 +1155,8 @@ Proof.
         intros k'' u cu rk.
         let proof kk := @Transitive.transitivity &K &R _ &k' &k &k''
           (@Symmetric.symmetry &K &R _ &k &k' &r) &rk.
-        let proof e' : (&k' == &k'') = true
+        let proof e'
+          : (&k' == &k'') = true
           := modus aequans (Setoid.Decidable.reflection &k' &k''), &kk.
         let proof a
           : List.test.any
@@ -1431,7 +1433,9 @@ Proof.
     modus aequans (List.Law.mapping.membership.specification _ _ _), &c |- w.
     match &w with | introduction x parts end.
     match &parts with | inside e end.
-    let proof e' : &k' = \pi_1 &x := congru \pi_1, &e.
+    let proof e'
+      : &k' = \pi_1 &x
+      := congru \pi_1, &e.
     leibniz &e' in |- *.
     ipso (&h &x &inside).
   }
@@ -1893,7 +1897,9 @@ Proof.
     leibniz (conversion &p &m) in &c.
     modus aequans (List.Law.filtering.specification _ _ _), &c |- parts'.
     match &parts' with | c' t end.
-    let proof t' : &p &k' &v = true := &t.
+    let proof t'
+      : &p &k' &v = true
+      := &t.
     leibniz <- (&h &k &k' &v &r) in &t'.
     let proof f
       : find &k &m = Some &v
@@ -2372,7 +2378,8 @@ Proof.
     match &x with | introduction k' parts end.
     match &parts with | r c end.
     let proof passed := List.Law.quantification.all.forward.specification &a _ &c.
-    let proof g : find &k' &m2 = Some &v
+    let proof g
+      : find &k' &m2 = Some &v
       := modus aequans (&passes (&k' \product &v)), &passed.
     ipso (trans (search.respect &k &k' &m2 &r), &g).
   - intro h.

@@ -1855,8 +1855,8 @@ Proof.
       leibniz (Nat0.Law.successor.specification (Nat0.Fast.convert.into.nat0 &s)) in |- *.
       ipso &restored.
     }
-    let proof f :
-      Nat0.Fast.successor s = d
+    let proof f
+      : Nat0.Fast.successor s = d
       := congru (fun (z : Nat0.Fast) . match z with | Nat0.Fast.Zero => Nat.Fast.Unity | Nat0.Fast.Positive p => p end),
           &lifted.
     ipso &f.

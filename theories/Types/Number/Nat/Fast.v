@@ -942,7 +942,9 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    let proof IH : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b := &IH.
+    let proof IH
+      : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b
+      := &IH.
     leibniz &IH in |- *.
     leibniz (Nat.Law.multiplication.right.distributivity.over.addition
               (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a')) in |- *.
@@ -952,7 +954,9 @@ Proof.
     simpl (_ \mul _) at 1 in |- *.
     simpl in &e |- *.
     leibniz &e in |- *.
-    let proof IH : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b := &IH.
+    let proof IH
+      : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b
+      := &IH.
     leibniz &IH in |- *.
     leibniz <- (Nat.Law.multiplication.right.distributivity.over.addition
               (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a')) in |- *.
@@ -1004,7 +1008,9 @@ Proof.
     simpl in |- *.
     simpl square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
-    let proof IH : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n' := &IH.
+    let proof IH
+      : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n'
+      := &IH.
     leibniz &IH in |- *.
     leibniz (&split (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
     quod idem est.
@@ -1014,7 +1020,9 @@ Proof.
     leibniz (conversion.multiplication &a (square (power &a &n'))) in |- *.
     simpl square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
-    let proof IH : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n' := &IH.
+    let proof IH
+      : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n'
+      := &IH.
     leibniz &IH in |- *.
     leibniz (&split (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
     quod idem est.
