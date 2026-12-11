@@ -11,6 +11,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { irreflexivity
     : \forall (x : A), \neg R x x }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Irreflexive := T.
 
 End Irreflexive. (* Irreflexive *)

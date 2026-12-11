@@ -541,6 +541,8 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; bottom
     : \forall (a : A), le bottom a }.
 
+#[global] Hint Mode T ! - - - - : typeclass_instances.
+
 Abbreviation Below := T.
 
 Module Law. (* Lattice.Bounded.Below.Law *)
@@ -608,6 +610,8 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; top
     : \forall (a : A), le a top }.
 
+#[global] Hint Mode T ! - - - - : typeclass_instances.
+
 Abbreviation Above := T.
 
 Module Law. (* Lattice.Bounded.Above.Law *)
@@ -673,6 +677,8 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; bounded_above_lattice
     :: Lattice.Bounded.Above le meet join top }.
 
+#[global] Hint Mode T ! - - - - - : typeclass_instances.
+
 Abbreviation Bounded := T.
 
 End Bounded. (* Lattice.Bounded *)
@@ -689,6 +695,8 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; distributivity
     : \forall (a : A) (b : A) (c : A),
       Equivalent (meet a (join b c)) (join (meet a b) (meet a c)) }.
+
+#[global] Hint Mode T ! - - - : typeclass_instances.
 
 Abbreviation Distributive := T.
 
@@ -807,6 +815,8 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
     : \forall (S : A -> \Prop), \forsome (m : A), Infimum S m
   ; supremum
     : \forall (S : A -> \Prop), \forsome (m : A), Supremum S m }.
+
+#[global] Hint Mode T ! - - - : typeclass_instances.
 
 Abbreviation Complete := T.
 

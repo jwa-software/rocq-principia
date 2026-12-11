@@ -11,6 +11,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { transitivity
     : \forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Transitive := T.
 
 End Transitive. (* Transitive *)

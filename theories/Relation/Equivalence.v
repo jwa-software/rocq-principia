@@ -15,6 +15,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   ; symmetry     :: Symmetric  R
   ; transitivity :: Transitive R }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Equivalence := T.
 
 End Equivalence. (* Equivalence *)

@@ -11,6 +11,8 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { symmetry
     : \forall (x : A) (y : A), R x y -> R y x }.
 
+#[global] Hint Mode T ! - : typeclass_instances.
+
 Abbreviation Symmetric := T.
 
 End Symmetric. (* Symmetric *)
