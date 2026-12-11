@@ -199,7 +199,7 @@ End hash. (* Nat0.Fast.hash *)
 Definition less_than := fun (m : Fast) (n : Fast) .
   match m, n with
   | 0,   + _ => true
-  | + p, + q => (p \less_than q)
+  | + p, + q => (p \precedes q)
   | _,   _   => false
   end.
 
@@ -1025,7 +1025,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : \forall (m : Fast) (n : Fast),
-      less_than m n = ((convert.into.nat0 m) \less_than (convert.into.nat0 n)).
+      less_than m n = ((convert.into.nat0 m) \precedes (convert.into.nat0 n)).
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
@@ -3354,7 +3354,7 @@ Instance Nat0_Fast_hash
 
 Instance Nat0_Fast_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := order.strict.reflection
    ; Ordered.irreflexivity := order.strict.irreflexivity
    ; Ordered.transitivity  := @order.strict.transitivity
@@ -3481,7 +3481,7 @@ Proof.
   lemma unfolded
     : root.square.step (&q \product &rho) &b
       = match
-          (((+ 100%nat_fast) \mul &rho \add &b) \less_than ((+ 100%nat_fast) \mul &q \add (+ Nat.Fast.Unity)))
+          (((+ 100%nat_fast) \mul &rho \add &b) \precedes ((+ 100%nat_fast) \mul &q \add (+ Nat.Fast.Unity)))
         with
         | true  => (((+ 10%nat_fast) \mul &q) \product ((+ 100%nat_fast) \mul &rho \add &b))
         | false =>
@@ -3516,7 +3516,7 @@ Proof.
     ipso &spread.
   }
   match
-    (((+ 100%nat_fast) \mul &rho \add &b) \less_than ((+ 100%nat_fast) \mul &q \add (+ Nat.Fast.Unity)))
+    (((+ 100%nat_fast) \mul &rho \add &b) \precedes ((+ 100%nat_fast) \mul &q \add (+ Nat.Fast.Unity)))
     with | true | false end |- c.
   - let proof e
       : (((+ 10%nat_fast) \mul &q) \product ((+ 100%nat_fast) \mul &rho \add &b)) = (&q' \product &rho')

@@ -191,7 +191,7 @@ End hash. (* Nat0.hash *)
 Definition less_than := fun (m : Nat0) (n : Nat0) .
   match m, n with
   | 0,   + _ => true
-  | + p, + q => (p \less_than q)
+  | + p, + q => (p \precedes q)
   | _,   _   => false
   end.
 
@@ -1496,7 +1496,7 @@ Instance Nat0_hash
 
 Instance Nat0_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := order.strict.reflection
    ; Ordered.irreflexivity := order.strict.irreflexivity
    ; Ordered.transitivity  := @order.strict.transitivity
@@ -1505,7 +1505,7 @@ Instance Nat0_ordered
 (* Nat0.sub *)
 (* [Nat0 -> Nat0 -> Option Nat0] *)
 Definition sub := fun (m : Nat0) (n : Nat0) .
-  match (n \less_than_or_equal_to m) with
+  match (n \precedes_or_equal_to m) with
   | true  => Some (sub.saturating m n)
   | false => None
   end.
@@ -2268,7 +2268,7 @@ Proof.
   simpl (_ \sub _) in |- *.
   simpl in |- *.
   simpl sub in |- *.
-  match (n \less_than_or_equal_to m) with | | end |- c; try? [quod idem est].
+  match (n \precedes_or_equal_to m) with | | end |- c; try? [quod idem est].
   let proof r := Ordered.Law.order.reflection n m.
   modus aequans r, c |- order.
   simpl Closure.Reflexive in order.
@@ -2298,7 +2298,7 @@ Proof.
             .inversion.addition m n) in |- *.
   let proof law3 := Ordered.Law.order.reflection n (m \add n).
   let proof e
-    : (n \less_than_or_equal_to (m \add n)) = true
+    : (n \precedes_or_equal_to (m \add n)) = true
     := modus aequans &law3, (addition.right.order.extensivity m n).
   leibniz e in |- *.
   quod idem est.
@@ -2319,7 +2319,7 @@ Proof.
     simpl (_ \sub _) in e.
     simpl in e.
     simpl sub in e.
-    match (n \less_than_or_equal_to m) with | | end |- c; try? [quod est absurdum].
+    match (n \precedes_or_equal_to m) with | | end |- c; try? [quod est absurdum].
     let proof e' := Option.Law.some.injectivity e.
     let proof r := Ordered.Law.order.reflection n m.
     modus aequans r, c |- order.

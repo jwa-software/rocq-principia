@@ -297,7 +297,7 @@ End hash. (* Rational.Fast.hash *)
 (* Rational.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
 Definition less_than := fun (x : Fast) (y : Fast) .
-  ((numerator x \mul Bin.Signed.Positive (denominator y)) \less_than
+  ((numerator x \mul Bin.Signed.Positive (denominator y)) \precedes
     (numerator y \mul Bin.Signed.Positive (denominator x))).
 
 
@@ -850,13 +850,13 @@ Qed.
 (* Rational.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : \forall (x : Fast) (y : Fast),
-      less_than x y = ((convert.into.rational x) \less_than (convert.into.rational y)).
+      less_than x y = ((convert.into.rational x) \precedes (convert.into.rational y)).
 Proof.
   intros x y.
   lemma unfolded
-    : ((convert.into.rational &x) \less_than (convert.into.rational &y))
+    : ((convert.into.rational &x) \precedes (convert.into.rational &y))
       = ((Rational.numerator (convert.into.rational &x)
-            \mul (Rational.denominator (convert.into.rational &y) : Integer)) \less_than
+            \mul (Rational.denominator (convert.into.rational &y) : Integer)) \precedes
           (Rational.numerator (convert.into.rational &y)
             \mul (Rational.denominator (convert.into.rational &x) : Integer))).
   {
@@ -1238,7 +1238,7 @@ Instance Rational_Fast_hash
 
 Instance Rational_Fast_ordered
   : Ordered (<)%q_fast :=
-  {| Ordered.less_than     := Rational.Fast.less_than
+  {| Ordered.precedes      := Rational.Fast.less_than
    ; Ordered.reflection    := Rational.Fast.Law.order.strict.reflection
    ; Ordered.irreflexivity := Rational.Fast.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := Rational.Fast.Law.order.strict.transitivity
