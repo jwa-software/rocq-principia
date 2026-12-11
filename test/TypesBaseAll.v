@@ -461,9 +461,9 @@ Example types_base_all_computes_kleene3_weak_implies_by_its_scope
   := Identity.reflexivity _.
 
 Example types_base_all_delivers_commutativity_of_every_and
-  : forall (A : Type) (I : And A) (C : Commutative (A := A) (\and)) (a : A) (b : A),
+  : forall (A : Type) (I : And A A A) (C : Commutative (A := A) (\and)) (a : A) (b : A),
       a \and b = b \and a
-  := fun (A : Type) (I : And A) (C : Commutative (A := A) (\and)) (a : A) (b : A) .
+  := fun (A : Type) (I : And A A A) (C : Commutative (A := A) (\and)) (a : A) (b : A) .
        Commutative.commutativity a b.
 
 Example types_base_all_delivers_commutativity_of_kleene3_and
@@ -471,15 +471,15 @@ Example types_base_all_delivers_commutativity_of_kleene3_and
   := fun (a : Kleene3) (b : Kleene3) . Commutative.commutativity a b.
 
 Example types_base_all_delivers_commutativity_of_every_or
-  : forall (A : Type) (I : Or A) (C : Commutative (A := A) (\or)) (a : A) (b : A),
+  : forall (A : Type) (I : Or A A A) (C : Commutative (A := A) (\or)) (a : A) (b : A),
       a \or b = b \or a
-  := fun (A : Type) (I : Or A) (C : Commutative (A := A) (\or)) (a : A) (b : A) .
+  := fun (A : Type) (I : Or A A A) (C : Commutative (A := A) (\or)) (a : A) (b : A) .
        Commutative.commutativity a b.
 
 Example types_base_all_delivers_commutativity_of_every_xor
-  : forall (A : Type) (I : Xor A) (C : Commutative (A := A) (\xor)) (a : A) (b : A),
+  : forall (A : Type) (I : Xor A A A) (C : Commutative (A := A) (\xor)) (a : A) (b : A),
       a \xor b = b \xor a
-  := fun (A : Type) (I : Xor A) (C : Commutative (A := A) (\xor)) (a : A) (b : A) .
+  := fun (A : Type) (I : Xor A A A) (C : Commutative (A := A) (\xor)) (a : A) (b : A) .
        Commutative.commutativity a b.
 
 Example types_base_all_delivers_commutativity_of_kleene3_or

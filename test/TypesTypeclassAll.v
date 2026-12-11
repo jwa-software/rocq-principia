@@ -369,3 +369,15 @@ Fail Definition types_typeclass_all_refuses_negate_of_unknown_type
 
 Fail Definition types_typeclass_all_refuses_add_of_two_types
   := fun (m : Nat0) (p : Nat) . m \add p.
+
+Fail Definition types_typeclass_all_refuses_nor_of_unknown_type
+  := fun x y . x \nor y.
+
+Fail Definition types_typeclass_all_refuses_xnor_of_unknown_type
+  := fun x y . x \xnor y.
+
+Fail Definition types_typeclass_all_refuses_nimplies_of_unknown_type
+  := fun x y . x \nimplies y.
+
+Fail Definition types_typeclass_all_refuses_decrement_of_unknown_type
+  := fun x . \decrement x.

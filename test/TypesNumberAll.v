@@ -1334,19 +1334,19 @@ Example types_number_all_delivers_nat0_fast_conversion_left_shifting
 Example types_number_all_delivers_nat0_fast_bitwise_and_computes
   : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
     \and ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
-    = (Nat.Fast.Unity :: 0 :: 0 :: 0)%nat_fast
+    = ((Nat.Fast.Unity :: 0 :: 0 :: 0)%nat_fast : Nat0.Fast)
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_bitwise_or_computes
   : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
     \or ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
-    = (Nat.Fast.Unity :: 1 :: 1 :: 0)%nat_fast
+    = ((Nat.Fast.Unity :: 1 :: 1 :: 0)%nat_fast : Nat0.Fast)
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_bitwise_xor_computes
   : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
     \xor ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
-    = (Nat.Fast.Unity :: 1 :: 0)%nat_fast
+    = ((Nat.Fast.Unity :: 1 :: 0)%nat_fast : Nat0.Fast)
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_shift_computes
@@ -1646,17 +1646,23 @@ Example types_number_all_computes_nat0_increment
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_increment_and_decrement
-  : \increment 4%n0 = 5%n0 /\ \decrement 5%n0 = 4%n0 /\ \decrement 0%n0 = 0%n0 /\ \decrement 1%n = 1%n
+  : \increment 4%n0 = 5%n0 /\ \decrement 5%n0 = Some 4%n0 /\ \decrement 0%n0 = None /\ \decrement 1%n = None
+    /\ Nat0.decrement.saturating 0%n0 = 0%n0 /\ Nat.decrement.saturating 1%n = 1%n
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
-       \conj (Identity.reflexivity _).
+       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_fast_decrement
-  : \decrement 8%nat0_fast_decimal = 7%nat0_fast_decimal /\ \decrement 8%nat_fast_decimal = 7%nat_fast_decimal
+  : \decrement 8%nat0_fast_decimal = Some 7%nat0_fast_decimal
+    /\ \decrement 8%nat_fast_decimal = Some 7%nat_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat0_decrementation_retraction
-  : forall (n : Nat0), \decrement (\increment n) = n
+  : forall (n : Nat0), \decrement (\increment n) = Some n
   := Nat0.Law.decrementation.retraction.
+
+Example types_number_all_delivers_nat0_decrementation_saturating_retraction
+  : forall (n : Nat0), Nat0.decrement.saturating (\increment n) = n
+  := Nat0.Law.decrementation.saturating.retraction.
 
 Example types_number_all_computes_nat_square
   : Nat.square 3%n = 9%n
