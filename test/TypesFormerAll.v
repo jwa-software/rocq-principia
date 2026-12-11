@@ -103,6 +103,14 @@ Example types_former_all_delivers_option_functor
   : Option Bool
   := Functor.map (\not) (Some true).
 
+Example types_former_all_computes_option_map_infix
+  : (\not) \map (Some true) = Some false
+  := Identity.reflexivity _.
+
+Example types_former_all_computes_option_bind_infix
+  : (Some true) \bind (fun (b : Bool) . Some b) \bind (fun (b : Bool) . Some (\not b)) = Some false
+  := Identity.reflexivity _.
+
 Example types_former_all_delivers_option_comparable
   : Bool
   := ((Some true) == (Some true)).
