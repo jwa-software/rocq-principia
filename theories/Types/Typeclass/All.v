@@ -33,12 +33,14 @@ From Principia Require Export Types.Typeclass.And.
 From Principia Require Export Types.Typeclass.Bifunctor.
 From Principia Require Export Types.Typeclass.Comparable.
 From Principia Require Export Types.Typeclass.Container.
+From Principia Require Export Types.Typeclass.Decrement.
 From Principia Require Export Types.Typeclass.Functor.
 From Principia Require Export Types.Typeclass.Hash.
 From Principia Require Export Types.Typeclass.Hasher.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.Octet.
 From Principia Require Export Types.Typeclass.Implies.
+From Principia Require Export Types.Typeclass.Increment.
 From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Monad.

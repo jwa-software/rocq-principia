@@ -27,8 +27,10 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -93,11 +95,12 @@ Local Open Scope principia_nat0_scope.
 Definition increment := fun (n : Nat0) .
   match n with
   | 0   => + Nat.One
-  | + p => + (Nat.increment p)
+  | + p => + (Nat.Successor p)
   end.
 
-Notation "++ n" := (increment n) (only parsing)
-  : principia_nat0_scope.
+Instance Nat0_increment
+  : Increment Nat0 :=
+  {| Increment.increment := increment |}.
 
 (* [n + 1] as a [Nat], which it always is. *)
 (* Nat0.successor *)
@@ -203,6 +206,15 @@ Definition saturating := fun (m : Nat0) (n : Nat0) .
 
 End sub. (* Nat0.sub *)
 
+(* One less than [n], and [0] when [n] is [0]. *)
+(* Nat0.decrement *)
+(* [Nat0 -> Nat0] *)
+Definition decrement := fun (n : Nat0) . sub.saturating n (+ Nat.One).
+
+Instance Nat0_decrement
+  : Decrement Nat0 :=
+  {| Decrement.decrement := decrement |}.
+
 
 Module convert. (* Nat0.convert *)
 
@@ -303,26 +315,23 @@ End positive. (* Nat0.Law.positive *)
 Module incrementation. (* Nat0.Law.incrementation *)
 
 (* Nat0.Law.incrementation.specification *)
-Lemma specification : \forall (n : Nat0), (++ n) = (+ Nat.One) + n.
+Lemma specification : \forall (n : Nat0), (\increment n) = (+ Nat.One) + n.
 Proof.
   intros n.
   match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* Nat0.Law.incrementation.injectivity *)
-Theorem injectivity : \forall {m : Nat0} {n : Nat0}, (++ m) = (++ n) -> m = n.
+Theorem injectivity : \forall {m : Nat0} {n : Nat0}, (\increment m) = (\increment n) -> m = n.
 Proof.
   intros m n e.
-  match &m with | | p end; match &n with | | q end; simpl in &e.
+  match &m with | | p end; match &n with | | q end; simpl (\increment _), Nat0_increment in &e; simpl in &e.
   - quod idem est.
-  - simpl Nat.increment in &e.
-    let proof e' := positive.injectivity &e.
+  - let proof e' := positive.injectivity &e.
     ex &e' quodlibet.
-  - simpl Nat.increment in &e.
-    let proof e' := positive.injectivity &e.
+  - let proof e' := positive.injectivity &e.
     ex &e' quodlibet.
-  - simpl Nat.increment in &e.
-    let proof e' := Nat.Law.successor.injectivity (positive.injectivity &e).
+  - let proof e' := Nat.Law.successor.injectivity (positive.injectivity &e).
     leibniz &e' in |- *.
     quod idem est.
 Qed.
@@ -330,7 +339,7 @@ Qed.
 Module order. (* Nat0.Law.incrementation.order *)
 
 (* Nat0.Law.incrementation.order.extensivity *)
-Theorem extensivity : \forall (n : Nat0), n < (++ n).
+Theorem extensivity : \forall (n : Nat0), n < (\increment n).
 Proof.
   intros n.
   simpl ( _ < _ ) in |- *.
@@ -341,20 +350,37 @@ Proof.
 Qed.
 
 (* Nat0.Law.incrementation.order.positivity *)
-Theorem positivity : \forall (n : Nat0), 0 < (++ n).
+Theorem positivity : \forall (n : Nat0), 0 < (\increment n).
 Proof.
   intros n.
   simpl ( _ < _ ) in |- *.
   match &n with | | p end.
   - exists Nat.One.
     quod idem est.
-  - exists (Nat.increment &p).
+  - exists (\increment &p).
     quod idem est.
 Qed.
 
 End order. (* Nat0.Law.incrementation.order *)
 
 End incrementation. (* Nat0.Law.incrementation *)
+
+Module decrementation. (* Nat0.Law.decrementation *)
+
+(* Nat0.Law.decrementation.retraction *)
+Theorem retraction : \forall (n : Nat0), (\decrement (\increment n)) = n.
+Proof.
+  intro n.
+  match &n with | | p end; quod idem est.
+Qed.
+
+(* Nat0.Law.decrementation.saturation *)
+Theorem saturation : \decrement 0 = 0.
+Proof.
+  quod idem est.
+Qed.
+
+End decrementation. (* Nat0.Law.decrementation *)
 
 Module addition. (* Nat0.Law.addition *)
 
@@ -1225,16 +1251,16 @@ Qed.
  * room for the successor of [m + m].
  *)
 (* Nat0.Law.order.doubling *)
-Theorem doubling : \forall (m : Nat0) (n : Nat0), m < n -> (++ (m + m)) < n + n.
+Theorem doubling : \forall (m : Nat0) (n : Nat0), m < n -> (\increment (m + m)) < n + n.
 Proof.
   intros m n h.
-  lemma raised : (++ &m) < &n + (+ Nat.One).
+  lemma raised : (\increment &m) < &n + (+ Nat.One).
   {
     leibniz (incrementation.specification &m), (addition.commutativity &n (+ Nat.One)) in |- *.
     ipso (addition.order.strict.monotonicity (+ Nat.One) &m &n &h).
   }
-  let proof step := modus aequans (order.discreteness (++ &m) &n), &raised.
-  lemma split : ++ (&m + &m) = &m + (++ &m).
+  let proof step := modus aequans (order.discreteness (\increment &m) &n), &raised.
+  lemma split : \increment (&m + &m) = &m + (\increment &m).
   {
     leibniz
       (incrementation.specification (&m + &m)),
@@ -1252,7 +1278,7 @@ Proof.
     ipso &upper.
   - let proof facto
       := order.strict.transitivity
-          (addition.order.strict.monotonicity &m (++ &m) &n &smaller)
+          (addition.order.strict.monotonicity &m (\increment &m) &n &smaller)
           &upper.
     ipso facto.
 Qed.
@@ -1512,9 +1538,9 @@ Fixpoint nat (dividend : Nat) (divisor : Nat) : Product Nat0 Nat0 :=
   | Nat.Successor dividend' =>
       match nat dividend' divisor with
       | (quotient \product remainder) =>
-          match ((++ remainder) == (+ divisor)) with
-          | true  => ((++ quotient) \product 0)
-          | false => (quotient \product (++ remainder))
+          match ((\increment remainder) == (+ divisor)) with
+          | true  => ((\increment quotient) \product 0)
+          | false => (quotient \product (\increment remainder))
           end
       end
   end.
@@ -1557,7 +1583,7 @@ Module append. (* Nat0.append *)
 (* [Bool -> Nat0 -> Nat0] *)
 Definition bit := fun (bit : Bool) (n : Nat0) .
   match bit with
-  | true  => ++ (n + n)
+  | true  => \increment (n + n)
   | false => n + n
   end.
 
@@ -2345,8 +2371,8 @@ Proof.
     match (div.nat p' d) with | q r end |- D.
     simpl in e.
     simpl in lt.
-    match ((++ r) == (+ d)) with | | end |- E; divide et impera; simpl in |- *.
-    * let proof law4 := Setoid.Decidable.reflection (++ r) (+ d).
+    match ((\increment r) == (+ d)) with | | end |- E; divide et impera; simpl in |- *.
+    * let proof law4 := Setoid.Decidable.reflection (\increment r) (+ d).
       modus aequans
         &law4,
         E
@@ -5241,7 +5267,7 @@ Qed.
 
 (* Nat0.Law.fibonacci.recurrence *)
 Theorem recurrence
-  : \forall (n : Nat0), fibonacci (++ (++ n)) = fibonacci (++ n) + fibonacci n.
+  : \forall (n : Nat0), fibonacci (\increment (\increment n)) = fibonacci (\increment n) + fibonacci n.
 Proof.
   intros n.
   match n with | | p end; try? [quod idem est].
@@ -5253,7 +5279,7 @@ Proof.
 Qed.
 
 (* Nat0.Law.fibonacci.monotonicity *)
-Theorem monotonicity : \forall (n : Nat0), fibonacci n <= fibonacci (++ n).
+Theorem monotonicity : \forall (n : Nat0), fibonacci n <= fibonacci (\increment n).
 Proof.
   intros n.
   match n with | | p end.
@@ -5279,7 +5305,7 @@ Proof.
 Qed.
 
 (* Nat0.Law.fibonacci.coprimality *)
-Theorem coprimality : \forall (n : Nat0), Coprime (fibonacci n) (fibonacci (++ n)).
+Theorem coprimality : \forall (n : Nat0), Coprime (fibonacci n) (fibonacci (\increment n)).
 Proof.
   intros n.
   simpl Coprime in |- *.
@@ -5300,43 +5326,43 @@ Proof.
       ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
   }
   match n with | | p end; try? [quod idem est].
-  let proof g1 := gcd.left.divisibility (fibonacci (+ p)) (fibonacci (++ (+ p))).
-  let proof g2 := gcd.right.divisibility (fibonacci (+ p)) (fibonacci (++ (+ p))).
-  let proof unit := &core p (gcd (fibonacci (+ p)) (fibonacci (++ (+ p)))) g1 g2.
+  let proof g1 := gcd.left.divisibility (fibonacci (+ p)) (fibonacci (\increment (+ p))).
+  let proof g2 := gcd.right.divisibility (fibonacci (+ p)) (fibonacci (\increment (+ p))).
+  let proof unit := &core p (gcd (fibonacci (+ p)) (fibonacci (\increment (+ p)))) g1 g2.
   let proof facto := divisibility.antisymmetry
     unit
-    (divisibility.bottom (gcd (fibonacci (+ p)) (fibonacci (++ (+ p))))).
+    (divisibility.bottom (gcd (fibonacci (+ p)) (fibonacci (\increment (+ p))))).
   ipso facto.
 Qed.
 
 (* Nat0.Law.fibonacci.addition *)
 Theorem addition
   : \forall (m : Nat0) (n : Nat0),
-      fibonacci (++ (m + n))
-      = (fibonacci (++ m) * fibonacci (++ n)) + (fibonacci m * fibonacci n).
+      fibonacci (\increment (m + n))
+      = (fibonacci (\increment m) * fibonacci (\increment n)) + (fibonacci m * fibonacci n).
 Proof.
   intros m n.
   match n with | | p end.
   - leibniz (addition.right.identity m) in |- *.
     let proof f1
-      : fibonacci (++ 0) = + Nat.One
+      : fibonacci (\increment 0) = + Nat.One
       := refl (+ Nat.One).
     leibniz f1 in |- *.
     leibniz fibonacci.zero in |- *.
-    leibniz (multiplication.right.identity (fibonacci (++ m))) in |- *.
+    leibniz (multiplication.right.identity (fibonacci (\increment m))) in |- *.
     match (multiplication.annihilativity (fibonacci m)) with | _ none end.
     leibniz none in |- *.
-    leibniz (addition.right.identity (fibonacci (++ m))) in |- *.
+    leibniz (addition.right.identity (fibonacci (\increment m))) in |- *.
     quod idem est.
   - lemma core
     : \forall (q : Nat) (a : Nat0),
-        fibonacci (++ (a + (+ q)))
-        = (fibonacci (++ a) * fibonacci (++ (+ q))) + (fibonacci a * fibonacci (+ q)).
+        fibonacci (\increment (a + (+ q)))
+        = (fibonacci (\increment a) * fibonacci (\increment (+ q))) + (fibonacci a * fibonacci (+ q)).
     {
       intros q.
       match q with | | q' by IH end per Nat.induction.
       - intro a.
-        lemma shift : a + (+ Nat.One) = (++ a).
+        lemma shift : a + (+ Nat.One) = (\increment a).
         {
           leibniz (addition.commutativity a (+ Nat.One)) in |- *.
           leibniz <- (incrementation.specification a) in |- *.
@@ -5345,15 +5371,15 @@ Proof.
         leibniz &shift in |- *.
         leibniz (fibonacci.recurrence a) in |- *.
         let proof f2
-          : fibonacci (++ (+ Nat.One)) = + Nat.One
+          : fibonacci (\increment (+ Nat.One)) = + Nat.One
           := refl (+ Nat.One).
         leibniz f2 in |- *.
         leibniz fibonacci.one in |- *.
-        leibniz (multiplication.right.identity (fibonacci (++ a))) in |- *.
+        leibniz (multiplication.right.identity (fibonacci (\increment a))) in |- *.
         leibniz (multiplication.right.identity (fibonacci a)) in |- *.
         quod idem est.
       - intro a.
-        lemma shift : a + (+ (Nat.Successor q')) = (++ a) + (+ q').
+        lemma shift : a + (+ (Nat.Successor q')) = (\increment a) + (+ q').
         {
           let proof s
             : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
@@ -5365,32 +5391,32 @@ Proof.
           quod idem est.
         }
         leibniz &shift in |- *.
-        leibniz (IH (++ a)) in |- *.
+        leibniz (IH (\increment a)) in |- *.
         leibniz (fibonacci.recurrence a) in |- *.
         let proof ea
-          : fibonacci (++ (+ (Nat.Successor q')))
-            = fibonacci (++ (+ q')) + fibonacci (+ q')
+          : fibonacci (\increment (+ (Nat.Successor q')))
+            = fibonacci (\increment (+ q')) + fibonacci (+ q')
           := fibonacci.recurrence (+ q').
         let proof eb
-          : fibonacci (+ (Nat.Successor q')) = fibonacci (++ (+ q'))
-          := refl (fibonacci (++ (+ q'))).
+          : fibonacci (+ (Nat.Successor q')) = fibonacci (\increment (+ q'))
+          := refl (fibonacci (\increment (+ q'))).
         leibniz ea in |- *.
         leibniz eb in |- *.
         leibniz (multiplication.right.distributivity.over.addition
-                  (fibonacci (++ (+ q'))) (fibonacci (++ a)) (fibonacci a)) in |- *.
+                  (fibonacci (\increment (+ q'))) (fibonacci (\increment a)) (fibonacci a)) in |- *.
         leibniz (multiplication.left.distributivity.over.addition
-                  (fibonacci (++ a)) (fibonacci (++ (+ q'))) (fibonacci (+ q'))) in |- *.
+                  (fibonacci (\increment a)) (fibonacci (\increment (+ q'))) (fibonacci (+ q'))) in |- *.
         leibniz (addition.associativity
-                  (fibonacci (++ a) * fibonacci (++ (+ q')))
-                  (fibonacci a * fibonacci (++ (+ q')))
-                  (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
+                  (fibonacci (\increment a) * fibonacci (\increment (+ q')))
+                  (fibonacci a * fibonacci (\increment (+ q')))
+                  (fibonacci (\increment a) * fibonacci (+ q'))) in |- *.
         leibniz (addition.associativity
-                  (fibonacci (++ a) * fibonacci (++ (+ q')))
-                  (fibonacci (++ a) * fibonacci (+ q'))
-                  (fibonacci a * fibonacci (++ (+ q')))) in |- *.
+                  (fibonacci (\increment a) * fibonacci (\increment (+ q')))
+                  (fibonacci (\increment a) * fibonacci (+ q'))
+                  (fibonacci a * fibonacci (\increment (+ q')))) in |- *.
         leibniz (addition.commutativity
-                  (fibonacci a * fibonacci (++ (+ q')))
-                  (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
+                  (fibonacci a * fibonacci (\increment (+ q')))
+                  (fibonacci (\increment a) * fibonacci (+ q'))) in |- *.
         quod idem est.
     }
     ipso (&core p m).
@@ -5404,48 +5430,48 @@ Proof.
   simpl Divides in h.
   match h with | k e end.
   leibniz <- e in |- *.
-  lemma core : \forall (c : Nat0) (j : Nat0), Divides (fibonacci (++ c)) (fibonacci ((++ c) * j)).
+  lemma core : \forall (c : Nat0) (j : Nat0), Divides (fibonacci (\increment c)) (fibonacci ((\increment c) * j)).
   {
     intros c j.
     match j with | | q end.
-    - match (multiplication.annihilativity (++ c)) with | _ none end.
+    - match (multiplication.annihilativity (\increment c)) with | _ none end.
       leibniz none in |- *.
       leibniz fibonacci.zero in |- *.
-      ipso (divisibility.top (fibonacci (++ c))).
+      ipso (divisibility.top (fibonacci (\increment c))).
     - match q with | | q' by IH end per Nat.induction.
-      + leibniz (multiplication.right.identity (++ c)) in |- *.
-        ipso (divisibility.reflexivity (fibonacci (++ c))).
-      + lemma index : (++ c) * (+ (Nat.Successor q')) = (++ (((++ c) * (+ q')) + c)).
+      + leibniz (multiplication.right.identity (\increment c)) in |- *.
+        ipso (divisibility.reflexivity (fibonacci (\increment c))).
+      + lemma index : (\increment c) * (+ (Nat.Successor q')) = (\increment (((\increment c) * (+ q')) + c)).
         {
           let proof s
             : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
             := incrementation.specification (+ q').
           leibniz s in |- *.
           leibniz (addition.commutativity (+ Nat.One) (+ q')) in |- *.
-          leibniz (multiplication.left.distributivity.over.addition (++ c) (+ q') (+ Nat.One))
+          leibniz (multiplication.left.distributivity.over.addition (\increment c) (+ q') (+ Nat.One))
             in |- *.
-          leibniz (multiplication.right.identity (++ c)) in |- *.
-          leibniz (incrementation.specification (((++ c) * (+ q')) + c)) in |- *.
+          leibniz (multiplication.right.identity (\increment c)) in |- *.
+          leibniz (incrementation.specification (((\increment c) * (+ q')) + c)) in |- *.
           leibniz (incrementation.specification c) in |- *.
           leibniz (addition.left.commutativity (((+ Nat.One) + c) * (+ q')) (+ Nat.One) c)
             in |- *.
           quod idem est.
         }
         leibniz &index in |- *.
-        leibniz (fibonacci.addition ((++ c) * (+ q')) c) in |- *.
+        leibniz (fibonacci.addition ((\increment c) * (+ q')) c) in |- *.
         let proof d1
           := divisibility.multiplication.closure
-              (fibonacci (++ c))
-              (fibonacci (++ c))
-              (fibonacci (++ ((++ c) * (+ q'))))
-              (divisibility.reflexivity (fibonacci (++ c))).
+              (fibonacci (\increment c))
+              (fibonacci (\increment c))
+              (fibonacci (\increment ((\increment c) * (+ q'))))
+              (divisibility.reflexivity (fibonacci (\increment c))).
         leibniz (multiplication.commutativity
-                  (fibonacci (++ c))
-                  (fibonacci (++ ((++ c) * (+ q'))))) in d1.
+                  (fibonacci (\increment c))
+                  (fibonacci (\increment ((\increment c) * (+ q'))))) in d1.
         let proof d2
           := divisibility.multiplication.closure
-              (fibonacci (++ c))
-              (fibonacci ((++ c) * (+ q')))
+              (fibonacci (\increment c))
+              (fibonacci ((\increment c) * (+ q')))
               (fibonacci c)
               IH.
         ipso (divisibility.addition.closure d1 d2).
@@ -5496,10 +5522,10 @@ Proof.
       }
       lemma last
       : \forall (r : Nat0),
-          ((a /. q) * (+ q)) + (++ r) = a -> Divides d (fibonacci (++ r)).
+          ((a /. q) * (+ q)) + (\increment r) = a -> Divides d (fibonacci (\increment r)).
       {
         intros r whole.
-        lemma shift : ((a /. q) * (+ q)) + (++ r) = (++ (((a /. q) * (+ q)) + r)).
+        lemma shift : ((a /. q) * (+ q)) + (\increment r) = (\increment (((a /. q) * (+ q)) + r)).
         {
           leibniz (incrementation.specification r) in |- *.
           leibniz (incrementation.specification (((a /. q) * (+ q)) + r)) in |- *.
@@ -5510,35 +5536,35 @@ Proof.
         leibniz <- whole in da.
         leibniz (fibonacci.addition ((a /. q) * (+ q)) r) in da.
         leibniz (addition.commutativity
-                  (fibonacci (++ ((a /. q) * (+ q))) * fibonacci (++ r))
+                  (fibonacci (\increment ((a /. q) * (+ q))) * fibonacci (\increment r))
                   (fibonacci ((a /. q) * (+ q)) * fibonacci r)) in da.
         let proof dp
           := divisibility.multiplication.closure
               d (fibonacci ((a /. q) * (+ q))) (fibonacci r) &fb.
         let proof dq := divisibility.addition.cancellation dp da.
-        lemma unity : gcd d (fibonacci (++ ((a /. q) * (+ q)))) = + Nat.One.
+        lemma unity : gcd d (fibonacci (\increment ((a /. q) * (+ q)))) = + Nat.One.
         {
           let proof g1
-            := gcd.left.divisibility d (fibonacci (++ ((a /. q) * (+ q)))).
+            := gcd.left.divisibility d (fibonacci (\increment ((a /. q) * (+ q)))).
           let proof g2
-            := gcd.right.divisibility d (fibonacci (++ ((a /. q) * (+ q)))).
+            := gcd.right.divisibility d (fibonacci (\increment ((a /. q) * (+ q)))).
           let proof g3 := divisibility.transitivity g1 &fb.
           let proof g4
             := gcd.universality
                 (fibonacci ((a /. q) * (+ q)))
-                (fibonacci (++ ((a /. q) * (+ q))))
-                (gcd d (fibonacci (++ ((a /. q) * (+ q)))))
+                (fibonacci (\increment ((a /. q) * (+ q))))
+                (gcd d (fibonacci (\increment ((a /. q) * (+ q)))))
                 g3 g2.
           let proof c1 := fibonacci.coprimality ((a /. q) * (+ q)).
           simpl Coprime in c1.
           leibniz c1 in g4.
           let proof facto := divisibility.antisymmetry
             g4
-            (divisibility.bottom (gcd d (fibonacci (++ ((a /. q) * (+ q)))))).
+            (divisibility.bottom (gcd d (fibonacci (\increment ((a /. q) * (+ q)))))).
           ipso facto.
         }
         let proof facto := gcd.multiplication.cancellation
-          d (fibonacci (++ ((a /. q) * (+ q)))) (fibonacci (++ r)) dq &unity.
+          d (fibonacci (\increment ((a /. q) * (+ q)))) (fibonacci (\increment r)) dq &unity.
         ipso facto.
       }
       lemma dr : Divides d (fibonacci (a %. q)).
@@ -5685,47 +5711,47 @@ Proof.
   ipso &quotient.
 Qed.
 
-(* [halve n] and [halve (++ n)] are the two halves of [n], the smaller first. *)
+(* [halve n] and [halve (\increment n)] are the two halves of [n], the smaller first. *)
 (* Nat0.Law.halving.partition *)
-Theorem partition : \forall (n : Nat0), halve n + halve (++ n) = n.
+Theorem partition : \forall (n : Nat0), halve n + halve (\increment n) = n.
 Proof.
   intro n.
   match &n with | Zero | Positive p end.
   - quod idem est.
   - match &p with | One | Successor (p' by IH) end per Nat.induction.
     + quod idem est.
-    + lemma shift : ++ (++ (+ &p')) = (+ &p') + (+ two).
+    + lemma shift : \increment (\increment (+ &p')) = (+ &p') + (+ two).
       {
-        euclid ++ (++ (+ &p'))
-          = (+ Nat.One) + (++ (+ &p')) per incrementation.specification (++ (+ &p'))
+        euclid \increment (\increment (+ &p'))
+          = (+ Nat.One) + (\increment (+ &p')) per incrementation.specification (\increment (+ &p'))
           = (+ Nat.One) + ((+ Nat.One) + (+ &p')) per incrementation.specification (+ &p')
           = ((+ Nat.One) + (+ Nat.One)) + (+ &p')
             per addition.associativity (+ Nat.One) (+ Nat.One) (+ &p')
           = (+ two) + (+ &p') per definitionem
           = (+ &p') + (+ two) per addition.commutativity (+ two) (+ &p').
       }
-      lemma two_more : halve (++ (++ (+ &p'))) = halve (+ &p') + (+ Nat.One).
+      lemma two_more : halve (\increment (\increment (+ &p'))) = halve (+ &p') + (+ Nat.One).
       {
         simpl halve in |- *.
         leibniz &shift in |- *.
         ipso (division.translation (+ &p') two).
       }
-      lemma one_more : (+ &p') + (+ Nat.One) = (++ (+ &p')).
+      lemma one_more : (+ &p') + (+ Nat.One) = (\increment (+ &p')).
       {
         euclid (+ &p') + (+ Nat.One)
           = (+ Nat.One) + (+ &p') per addition.commutativity (+ &p') (+ Nat.One)
-          = ++ (+ &p') per incrementation.specification (+ &p').
+          = \increment (+ &p') per incrementation.specification (+ &p').
       }
-      lemma facto : halve (++ (+ &p')) + halve (++ (++ (+ &p'))) = (++ (+ &p')).
+      lemma facto : halve (\increment (+ &p')) + halve (\increment (\increment (+ &p'))) = (\increment (+ &p')).
       {
-        euclid halve (++ (+ &p')) + halve (++ (++ (+ &p')))
-          = halve (++ (+ &p')) + (halve (+ &p') + (+ Nat.One)) per &two_more
-          = halve (+ &p') + (halve (++ (+ &p')) + (+ Nat.One))
-            per addition.left.commutativity (halve (++ (+ &p'))) (halve (+ &p')) (+ Nat.One)
-          = (halve (+ &p') + halve (++ (+ &p'))) + (+ Nat.One)
-            per addition.associativity (halve (+ &p')) (halve (++ (+ &p'))) (+ Nat.One)
+        euclid halve (\increment (+ &p')) + halve (\increment (\increment (+ &p')))
+          = halve (\increment (+ &p')) + (halve (+ &p') + (+ Nat.One)) per &two_more
+          = halve (+ &p') + (halve (\increment (+ &p')) + (+ Nat.One))
+            per addition.left.commutativity (halve (\increment (+ &p'))) (halve (+ &p')) (+ Nat.One)
+          = (halve (+ &p') + halve (\increment (+ &p'))) + (+ Nat.One)
+            per addition.associativity (halve (+ &p')) (halve (\increment (+ &p'))) (+ Nat.One)
           = (+ &p') + (+ Nat.One) per &IH
-          = ++ (+ &p') per &one_more.
+          = \increment (+ &p') per &one_more.
       }
       ipso facto.
 Qed.
@@ -5869,11 +5895,11 @@ Module right. (* Nat0.Law.shifting.right *)
 
 (* Nat0.Law.shifting.right.successor *)
 Theorem successor
-  : \forall (n : Nat0) (i : Nat0), shift.right n (++ i) = shift.right (halve n) i.
+  : \forall (n : Nat0) (i : Nat0), shift.right n (\increment i) = shift.right (halve n) i.
 Proof.
   intros n i.
   match &i with | | k end; try? [quod idem est].
-  simpl shift.right, halve, increment, Nat.increment in |- *.
+  simpl shift.right, halve, (\increment _), Nat0_increment, increment in |- *.
   leibniz (division.iteration &n two (two ^ &k)%n) in |- *.
   quod idem est.
 Qed.
@@ -5931,7 +5957,7 @@ Qed.
 (* Nat0.Law.bit.successor *)
 Theorem successor
   : \forall (bit : Bool) (n : Nat0) (i : Nat0),
-      test.bit (append.bit bit n) (++ i) = test.bit n i.
+      test.bit (append.bit bit n) (\increment i) = test.bit n i.
 Proof.
   intros bit n i.
   simpl test.bit in |- *.
@@ -6921,6 +6947,8 @@ Coercion Nat0.Positive : Nat >-> Nat0.
 Add Printing Coercion Nat0.Positive.
 
 Existing Instance Nat0.Nat0_and.
+Existing Instance Nat0.Nat0_decrement.
+Existing Instance Nat0.Nat0_increment.
 Existing Instance Nat0.Nat0_or.
 Existing Instance Nat0.Nat0_xor.
 Existing Instance Nat0.Nat0_comparable.

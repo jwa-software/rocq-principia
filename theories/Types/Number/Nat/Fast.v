@@ -18,9 +18,11 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -89,8 +91,9 @@ Fixpoint increment (b : Fast) : Fast :=
   | b' :: 1 => (increment b') :: 0
   end.
 
-Notation "++ b" := (increment b) (only parsing)
-  : principia_nat_fast_scope.
+Instance Nat_Fast_increment
+  : Increment Fast :=
+  {| Increment.increment := increment |}.
 
 (* The number of bits of [b], its leading 1 included. *)
 (* Nat.Fast.length *)
@@ -98,8 +101,8 @@ Notation "++ b" := (increment b) (only parsing)
 Fixpoint length (b : Fast) : Fast :=
   match b with
   | Unity   => Unity
-  | b' :: 0 => ++ (length b')
-  | b' :: 1 => ++ (length b')
+  | b' :: 0 => \increment (length b')
+  | b' :: 1 => \increment (length b')
   end.
 
 (* [b] with [bit] written after its lowest bit: [2b], or [2b + 1] when [bit]
@@ -127,7 +130,7 @@ Module add. (* Nat.Fast.add *)
 (* [Bool -> Fast -> Fast] *)
 Definition bit := fun (bit : Bool) (b : Fast) .
   match bit with
-  | true  => increment b
+  | true  => \increment b
   | false => b
   end.
 
@@ -154,11 +157,11 @@ Fixpoint carry (carried : Bool) (a : Fast) (b : Fast) : Fast :=
   match a, b with
   | Unity, Unity     => append.bit carried Unity
   | Unity, b' :: 0   => append.bit (\not carried) (add.bit carried b')
-  | Unity, b' :: 1   => append.bit carried (increment b')
+  | Unity, b' :: 1   => append.bit carried (\increment b')
   | a' :: 0, Unity   => append.bit (\not carried) (add.bit carried a')
   | a' :: 0, b' :: 0 => append.bit carried (carry false a' b')
   | a' :: 0, b' :: 1 => append.bit (\not carried) (carry carried a' b')
-  | a' :: 1, Unity   => append.bit carried (increment a')
+  | a' :: 1, Unity   => append.bit carried (\increment a')
   | a' :: 1, b' :: 0 => append.bit (\not carried) (carry carried a' b')
   | a' :: 1, b' :: 1 => append.bit carried (carry true a' b')
   end.
@@ -398,6 +401,15 @@ Definition saturating := fun (a : Fast) (b : Fast) .
 
 End sub. (* Nat.Fast.sub *)
 
+(* One less than [b], and [Unity] when [b] is [Unity]. *)
+(* Nat.Fast.decrement *)
+(* [Fast -> Fast] *)
+Definition decrement := fun (b : Fast) . sub.saturating b Unity.
+
+Instance Nat_Fast_decrement
+  : Decrement Fast :=
+  {| Decrement.decrement := decrement |}.
+
 Module select. (* Nat.Fast.select *)
 
 (* The digit [high] before [rest] when [carry] is set, [low] otherwise. *)
@@ -635,7 +647,7 @@ End numeral. (* Nat.Fast.convert.from.numeral *)
 Fixpoint nat (n : Nat) : Fast :=
   match n with
   | Nat.One          => Unity
-  | Nat.Successor n' => ++ nat n'
+  | Nat.Successor n' => \increment nat n'
   end.
 
 End from. (* Nat.Fast.convert.from *)
@@ -648,9 +660,10 @@ Module conversion. (* Nat.Fast.Law.conversion *)
 
 (* Nat.Fast.Law.conversion.incrementation *)
 Theorem incrementation
-  : \forall (b : Fast), convert.into.nat (++ b) = Nat.Successor (convert.into.nat b).
+  : \forall (b : Fast), convert.into.nat (\increment b) = Nat.Successor (convert.into.nat b).
 Proof.
   intro b.
+  simpl (\increment _), Nat_Fast_increment in |- *.
   match b with
   | Unity
   | AppendZero (b' by IH)
@@ -1508,6 +1521,14 @@ Qed.
 
 End subtraction. (* Nat.Fast.Law.conversion.subtraction *)
 
+(* Nat.Fast.Law.conversion.decrementation *)
+Theorem decrementation
+  : \forall (b : Fast), convert.into.nat (\decrement b) = (\decrement (convert.into.nat b)).
+Proof.
+  intro b.
+  ipso (conversion.subtraction.saturating b Unity).
+Qed.
+
 (* Nat.Fast.Law.conversion.injectivity *)
 Theorem injectivity
   : \forall {a : Fast} {b : Fast}, convert.into.nat a = convert.into.nat b -> a = b.
@@ -1599,6 +1620,7 @@ End reflexive. (* Nat.Fast.Law.conversion.reflexive *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Nat.Fast.Law1.conversion.incrementation)
+    :: constr:(@Nat.Fast.Law1.conversion.decrementation)
     :: constr:(@Nat.Fast.Law1.conversion.addition)
     :: constr:(@Nat.Fast.Law1.conversion.multiplication)
     :: constr:(@Nat.Fast.Law1.conversion.squaring)
@@ -1830,7 +1852,7 @@ Theorem boundedness
   : \forall (b : Fast), b < (Unity :: 0) ^ length b \Conjunction (Unity :: 0) ^ length b <= (b :: 0).
 Proof.
   intro b.
-  lemma doubling : \forall (l : Fast), (Unity :: 0) ^ (++ l) = ((Unity :: 0) ^ l) :: 0.
+  lemma doubling : \forall (l : Fast), (Unity :: 0) ^ (\increment l) = ((Unity :: 0) ^ l) :: 0.
   {
     intro l.
     mutatis mutandis in |- *.
@@ -1869,19 +1891,19 @@ Proof.
       ipso &h.
     - ipso (order.strict.transitivity &h &less).
   }
-  lemma tight : \forall (c : Fast), (++ c) <= (Unity :: 0) ^ length c.
+  lemma tight : \forall (c : Fast), (\increment c) <= (Unity :: 0) ^ length c.
   {
     intro c.
     match &c with
     | Unity | AppendZero (c' by IH) | AppendOne (c' by IH)
     end per Nat.Fast.induction.
     - ipso (Closure.Reflexive.Law.reflexivity (Unity :: 0)).
-    - lemma unfolding : length (&c' :: 0) = (++ (length &c')).
+    - lemma unfolding : length (&c' :: 0) = (\increment (length &c')).
       {
         quod idem est.
       }
       leibniz &unfolding, (&doubling (length &c')) in |- *.
-      lemma step : (&c' :: 1) < ((++ &c') :: 0).
+      lemma step : (&c' :: 1) < ((\increment &c') :: 0).
       {
         simpl LessThan in |- *.
         exists Unity.
@@ -1889,7 +1911,7 @@ Proof.
       }
       let proof facto := Closure.Reflexive.Law.inclusion _ _ (&right _ _ _ &step (&kept _ _ &IH)).
       ipso facto.
-    - lemma unfolding : length (&c' :: 1) = (++ (length &c')).
+    - lemma unfolding : length (&c' :: 1) = (\increment (length &c')).
       {
         quod idem est.
       }
@@ -1903,13 +1925,13 @@ Proof.
     | Unity | AppendZero (c' by IH) | AppendOne (c' by IH)
     end per Nat.Fast.induction.
     - ipso (Closure.Reflexive.Law.reflexivity (Unity :: 0)).
-    - lemma unfolding : length (&c' :: 0) = (++ (length &c')).
+    - lemma unfolding : length (&c' :: 0) = (\increment (length &c')).
       {
         quod idem est.
       }
       leibniz &unfolding, (&doubling (length &c')) in |- *.
       ipso (&kept _ _ &IH).
-    - lemma unfolding : length (&c' :: 1) = (++ (length &c')).
+    - lemma unfolding : length (&c' :: 1) = (\increment (length &c')).
       {
         quod idem est.
       }
@@ -1927,7 +1949,7 @@ Proof.
       let proof facto := Closure.Reflexive.Law.inclusion _ _ (&left _ _ _ (&kept _ _ &IH) &step).
       ipso facto.
   }
-  lemma below : &b < (++ &b).
+  lemma below : &b < (\increment &b).
   {
     simpl LessThan in |- *.
     exists Unity.
@@ -2161,6 +2183,8 @@ Instance Nat_Fast_less_than_well_founded
   : WF (<)%nat_fast :=
   {| WF.accessibility := Nat.Fast.order.strict.wellfoundedness |}.
 
+Existing Instance Nat.Fast.Nat_Fast_decrement.
+Existing Instance Nat.Fast.Nat_Fast_increment.
 Existing Instance Nat.Fast.Nat_Fast_comparable.
 Existing Instance Nat.Fast.Nat_Fast_hash.
 Existing Instance Nat.Fast.Nat_Fast_ordered.

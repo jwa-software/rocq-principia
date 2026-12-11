@@ -29,9 +29,11 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -104,11 +106,12 @@ Local Open Scope principia_nat0_fast_scope.
 Definition increment := fun (n : Fast) .
   match n with
   | 0   => + Nat.Fast.Unity
-  | + p => + (Nat.Fast.increment p)
+  | + p => + (\increment p)
   end.
 
-Notation "++ n" := (increment n) (only parsing)
-  : principia_nat0_fast_scope.
+Instance Nat0_Fast_increment
+  : Increment Fast :=
+  {| Increment.increment := increment |}.
 
 (* [n + 1] as a [Nat.Fast], which it always is. *)
 (* Nat0.Fast.successor *)
@@ -116,7 +119,7 @@ Notation "++ n" := (increment n) (only parsing)
 Definition successor := fun (n : Fast) .
   match n with
   | 0   => Nat.Fast.Unity
-  | + p => Nat.Fast.increment p
+  | + p => \increment p
   end.
 
 (* Nat0.Fast.power *)
@@ -225,6 +228,15 @@ Definition saturating := fun (m : Fast) (n : Fast) .
   end.
 
 End sub. (* Nat0.Fast.sub *)
+
+(* One less than [n], and [0] when [n] is [0]. *)
+(* Nat0.Fast.decrement *)
+(* [Fast -> Fast] *)
+Definition decrement := fun (n : Fast) . sub.saturating n (+ Nat.Fast.Unity).
+
+Instance Nat0_Fast_decrement
+  : Decrement Fast :=
+  {| Decrement.decrement := decrement |}.
 
 Module append. (* Nat0.Fast.append *)
 
@@ -877,7 +889,7 @@ Module conversion. (* Nat0.Fast.Law.conversion *)
 (* Nat0.Fast.Law.conversion.incrementation *)
 Theorem incrementation
   : \forall (n : Fast),
-      convert.into.nat0 (++ n) = Nat0.increment (convert.into.nat0 n).
+      convert.into.nat0 (\increment n) = (\increment (convert.into.nat0 n)).
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
@@ -1148,6 +1160,14 @@ Qed.
 
 End subtraction. (* Nat0.Fast.Law.conversion.subtraction *)
 
+(* Nat0.Fast.Law.conversion.decrementation *)
+Theorem decrementation
+  : \forall (n : Fast), convert.into.nat0 (\decrement n) = (\decrement (convert.into.nat0 n)).
+Proof.
+  intro n.
+  ipso (conversion.subtraction.saturating n (+ Nat.Fast.Unity)).
+Qed.
+
 (* Nat0.Fast.Law.conversion.injectivity *)
 Theorem injectivity
   : \forall {m : Fast} {n : Fast},
@@ -1221,7 +1241,7 @@ Theorem appending
   : \forall (bit : Bool) (n : Fast),
       convert.into.nat0 (append.bit bit n)
       = match bit with
-        | true  => Nat0.increment (convert.into.nat0 n + convert.into.nat0 n)%n0
+        | true  => \increment (convert.into.nat0 n + convert.into.nat0 n)%n0
         | false => (convert.into.nat0 n + convert.into.nat0 n)%n0
         end.
 Proof.
@@ -1604,7 +1624,7 @@ Proof.
     simpl \pi_1, \pi_2 in |- *.
     let proof a
       : convert.into.nat0 (append.bit true &q)
-        = Nat0.increment (convert.into.nat0 &q + convert.into.nat0 &q)%n0
+        = \increment (convert.into.nat0 &q + convert.into.nat0 &q)%n0
       := conversion.appending true &q.
     leibniz &a in |- *.
     divide et impera.
@@ -2311,6 +2331,7 @@ Qed.
 #[local] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Nat0.Fast.Law1.conversion.incrementation)
+    :: constr:(@Nat0.Fast.Law1.conversion.decrementation)
     :: constr:(@Nat0.Fast.Law1.conversion.successor)
     :: constr:(@Nat0.Fast.Law1.conversion.addition)
     :: constr:(@Nat0.Fast.Law1.conversion.multiplication)
@@ -2782,7 +2803,7 @@ Proof.
     exists (Nat.Fast.convert.into.nat &a).
     quod idem est.
   }
-  lemma one : Nat0.increment (Nat0.Zero + Nat0.Zero)%n0 = Nat0.Positive Nat.One.
+  lemma one : \increment (Nat0.Zero + Nat0.Zero)%n0 = Nat0.Positive Nat.One.
   {
     quod idem est.
   }
@@ -3248,6 +3269,7 @@ Import Law1.
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Nat0.Fast.Law1.conversion.incrementation)
+    :: constr:(@Nat0.Fast.Law1.conversion.decrementation)
     :: constr:(@Nat0.Fast.Law1.conversion.successor)
     :: constr:(@Nat0.Fast.Law1.conversion.addition)
     :: constr:(@Nat0.Fast.Law1.conversion.multiplication)
@@ -4458,6 +4480,8 @@ Coercion Nat0.Fast.Positive : Nat.Fast >-> Nat0.Fast.
 Add Printing Coercion Nat0.Fast.Positive.
 
 Existing Instance Nat0.Fast.Nat0_Fast_and.
+Existing Instance Nat0.Fast.Nat0_Fast_decrement.
+Existing Instance Nat0.Fast.Nat0_Fast_increment.
 Existing Instance Nat0.Fast.Nat0_Fast_or.
 Existing Instance Nat0.Fast.Nat0_Fast_xor.
 Existing Instance Nat0.Fast.Nat0_Fast_comparable.

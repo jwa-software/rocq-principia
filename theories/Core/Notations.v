@@ -352,7 +352,10 @@ Reserved Notation "x - y"
   (at level 50, left associativity).
 Reserved Notation "x ++ y"
   (at level 60, right associativity).
-Reserved Notation "++ n"
+(* One more and one less, binding as [\not] does. *)
+Reserved Notation "\increment n"
+  (at level 35, right associativity).
+Reserved Notation "\decrement n"
   (at level 35, right associativity).
 Reserved Notation "a :: l"
   (at level 60, right associativity).

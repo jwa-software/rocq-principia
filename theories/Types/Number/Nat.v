@@ -7,18 +7,20 @@ From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
-From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -85,8 +87,9 @@ Definition square := fun (n : Nat) . n * n.
 (* [Nat -> Nat] *)
 Definition increment := fun (n : Nat) . S n.
 
-Notation "++ n" := (increment n) (only parsing)
-  : principia_nat_scope.
+Instance Nat_increment
+  : Increment Nat :=
+  {| Increment.increment := increment |}.
 
 (* Nat.LessThan *)
 (* [Nat -> Nat -> \Prop] *)
@@ -183,6 +186,15 @@ Definition saturating := fun (m : Nat) (n : Nat) .
   end.
 
 End sub. (* Nat.sub *)
+
+(* One less than [n], and [1] when [n] is [1]. *)
+(* Nat.decrement *)
+(* [Nat -> Nat] *)
+Definition decrement := fun (n : Nat) . sub.saturating n 1.
+
+Instance Nat_decrement
+  : Decrement Nat :=
+  {| Decrement.decrement := decrement |}.
 
 Local Abbreviation ten := (S (S (S (S (S (S (S (S (S 1))))))))) (only parsing).
 
@@ -497,6 +509,23 @@ End monotonicity. (* Nat.Law.successor.order.monotonicity *)
 End order. (* Nat.Law.successor.order *)
 
 End successor. (* Nat.Law.successor *)
+
+Module decrementation. (* Nat.Law.decrementation *)
+
+(* Nat.Law.decrementation.retraction *)
+Theorem retraction : \forall (n : Nat), (\decrement (\increment n)) = n.
+Proof.
+  intro n.
+  quod idem est.
+Qed.
+
+(* Nat.Law.decrementation.saturation *)
+Theorem saturation : \decrement 1 = 1.
+Proof.
+  quod idem est.
+Qed.
+
+End decrementation. (* Nat.Law.decrementation *)
 
 Module addition. (* Nat.Law.addition *)
 
@@ -1479,6 +1508,8 @@ Instance Nat_less_than_well_founded
   : WF (<)%n :=
   {| WF.accessibility := Nat.order.strict.wellfoundedness |}.
 
+Existing Instance Nat.Nat_decrement.
+Existing Instance Nat.Nat_increment.
 Existing Instance Nat.Nat_comparable.
 Existing Instance Nat.Nat_hash.
 Existing Instance Nat.Nat_ordered.
