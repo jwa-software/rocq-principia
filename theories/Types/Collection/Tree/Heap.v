@@ -226,7 +226,7 @@ Local Lemma addition_left_commutativity
   : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x \add (y \add z) = y \add (x \add z).
 Proof.
   intros x y z.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.addition.left.commutativity _ _ _).
 Qed.
 

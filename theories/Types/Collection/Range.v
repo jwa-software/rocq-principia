@@ -149,7 +149,7 @@ Proof.
       simpl in &later.
       leibniz <- &later in |- *.
       simpl in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       match (Ordered.trichotomy
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &q)))
@@ -378,7 +378,7 @@ Proof.
           < Nat0.Fast.Positive p)%nat0_fast.
   {
     intros p d.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     match (Ordered.trichotomy
             (Nat0.Positive (Nat.Fast.convert.into.nat &d))
             (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
@@ -408,7 +408,7 @@ Proof.
           = j \mul Nat0.Fast.Positive d \add Nat0.Fast.Positive d)%nat0_fast.
   {
     intros j d.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     leibniz
       (Nat0.Law.multiplication.right.distributivity.over.addition
         (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &j)
@@ -425,7 +425,7 @@ Proof.
     intros a p d.
     divide et impera.
     - intro h.
-      mutatis mutandis in &h |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
       let proof under
         := Nat0.Law.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
@@ -438,7 +438,7 @@ Proof.
         in &h.
       ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &h).
     - intro h.
-      mutatis mutandis in &h |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
       match (Ordered.trichotomy
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
@@ -470,7 +470,7 @@ Proof.
         (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1 \add 1 = Nat0.Fast.Positive q)%nat0_fast.
   {
     intro q.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let proof whole
       := Nat0.Law.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
     ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
@@ -497,7 +497,7 @@ Proof.
       + intro h.
         match &h with | j b end.
         match &b with | below _ end.
-        mutatis mutandis in &below.
+        mutatis mutandis (Nat0.Fast -> Nat0) in &below.
         ex (&nothing _ &below) quodlibet.
     - leibniz
         (List.Law.conversion.iterator.recurrence (I := iterator &step)
@@ -785,10 +785,10 @@ Proof.
     intro j.
     divide et impera.
     - intro h.
-      mutatis mutandis in &h |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
     - intro h.
-      mutatis mutandis in &h |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
   }
   let proof walk

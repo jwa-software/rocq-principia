@@ -1066,7 +1066,7 @@ Theorem associativity
       (x \add y) \add z = x \add (y \add z).
 Proof.
   intros x y z.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Signed -> Integer) in |- *.
   ipso (Integer.Law.addition.associativity _ _ _).
 Qed.
 
@@ -1075,7 +1075,7 @@ Theorem commutativity
   : \forall (x : Signed) (y : Signed), x \add y = y \add x.
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Signed -> Integer) in |- *.
   ipso (Integer.Law.addition.commutativity _ _).
 Qed.
 
@@ -1085,9 +1085,9 @@ Theorem identity
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer) in |- *.
     ipso (Integer.Law.addition.left.identity _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer) in |- *.
     ipso (Integer.Law.addition.right.identity _).
 Qed.
 
@@ -1097,9 +1097,9 @@ Theorem inverse
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer) in |- *.
     ipso (Integer.Law.addition.left.inverse _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer) in |- *.
     ipso (Integer.Law.addition.right.inverse _).
 Qed.
 
@@ -1115,7 +1115,7 @@ Theorem transitivity
       x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  mutatis mutandis in &h1, &h2 |- *.
+  mutatis mutandis (Signed -> Integer) in &h1, &h2 |- *.
   ipso (Integer.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -1123,7 +1123,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Signed), \neg (x < x).
 Proof.
   intro x.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Signed -> Integer) in |- *.
   ipso (Integer.Law.order.strict.irreflexivity (convert.into.integer &x)).
 Qed.
 
@@ -1166,7 +1166,7 @@ Theorem commutativity
   : \forall (x : Signed) (y : Signed), x \mul y = y \mul x.
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Signed -> Integer) in |- *.
   ipso (Integer.Law.multiplication.commutativity _ _).
 Qed.
 
@@ -1176,7 +1176,7 @@ Theorem associativity
       (x \mul y) \mul z = x \mul (y \mul z).
 Proof.
   intros x y z.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Signed -> Integer) in |- *.
   ipso (Integer.Law.multiplication.associativity _ _ _).
 Qed.
 
@@ -1186,9 +1186,9 @@ Theorem identity
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer), (Nat.Fast -> Nat) in |- *.
     ipso (Integer.Law.multiplication.left.identity _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer), (Nat.Fast -> Nat) in |- *.
     ipso (Integer.Law.multiplication.right.identity _).
 Qed.
 
@@ -1203,9 +1203,9 @@ Theorem addition
 Proof.
   intros x y z.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer) in |- *.
     ipso (Integer.Law.multiplication.left.distributivity.over.addition _ _ _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Signed -> Integer) in |- *.
     ipso (Integer.Law.multiplication.right.distributivity.over.addition _ _ _).
 Qed.
 

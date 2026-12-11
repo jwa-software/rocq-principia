@@ -2469,7 +2469,7 @@ Proof.
   {
     intros q y.
     match (less_than &n ((+ &q) \mul (+ &q))) with | true | false end |- c;
-      mutatis mutandis in &c;
+      mutatis mutandis (Fast -> Nat0) in &c;
       leibniz <- (&magnitude &q) in &c.
     - let proof below := modus aequans (Ordered.reflection _ _), &c.
       ipso ((&below \conj (refl false)) \disj _).
@@ -2552,7 +2552,7 @@ Proof.
         = (convert.into.nat0 (+ a) \add convert.into.nat0 (+ b))%n0.
   {
     intros a b.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     quod idem est.
   }
   lemma doubling
@@ -2621,7 +2621,7 @@ Proof.
             leibniz (&magnitude Nat.Fast.Unity) in |- *.
             quod idem est.
           }
-          mutatis mutandis in &m.
+          mutatis mutandis (Fast -> Nat0) in &m.
           modus aequans (Nat0.Law.divisibility.remainder _ _), &m |- dv.
           leibniz <- (&magnitude &q) in &dv.
           ipso (((refl (convert.into.nat0 (+ &q))) \disj _) \conj
@@ -2644,7 +2644,7 @@ Proof.
           let proof same := Closure.Reflexive.Law.antisymmetry &d (convert.into.nat0 (+ &q)) &up &low.
           leibniz &same, (&magnitude &q) in &dv.
           modus aequans (Nat0.Law.divisibility.remainder _ _), &dv |- z.
-          mutatis mutandis in &m.
+          mutatis mutandis (Fast -> Nat0) in &m.
           leibniz &z in &m.
           ex &m quodlibet.
   }
@@ -3387,7 +3387,7 @@ Module square. (* Nat0.Fast.Law.radication.square *)
 Local Lemma order_bottom : \forall (x : Fast), 0 <= x.
 Proof.
   intro x.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Fast -> Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (convert.into.nat0 &x)).
 Qed.
 
@@ -3396,7 +3396,7 @@ Local Lemma order_succession
   : \forall (x : Fast) (y : Fast), x < y -> x \add (+ Nat.Fast.Unity) <= y.
 Proof.
   intros x y h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
   ipso (Nat0.Law.order.succession (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
 Qed.
 
@@ -3405,7 +3405,7 @@ Local Lemma multiplication_left_order_monotonicity
   : \forall (k : Fast) (x : Fast) (y : Fast), x <= y -> k \mul x <= k \mul y.
 Proof.
   intros k x y h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Fast -> Nat0) in &h |- *.
   let proof facto := Nat0.Law.multiplication.left.order.monotonicity
     (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
   ipso facto.
@@ -3430,7 +3430,7 @@ Proof.
     : \forall (w : Fast) (x : Fast) (y : Fast) (z : Fast), (w \mul x) \mul (y \mul z) = (w \mul y) \mul (x \mul z).
   {
     intros w x y z.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Fast -> Nat0) in |- *.
     let proof facto := Nat0.Law.multiplication.interchange
       (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
       (convert.into.nat0 &z).
@@ -3440,7 +3440,7 @@ Proof.
     : \forall (w : Fast) (x : Fast) (y : Fast) (z : Fast), (w \add x) \add (y \add z) = (w \add y) \add (x \add z).
   {
     intros w x y z.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Fast -> Nat0) in |- *.
     let proof facto := Nat0.Law.addition.interchange
       (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
       (convert.into.nat0 &z).
@@ -3450,7 +3450,7 @@ Proof.
     : \forall (k : Fast) (x : Fast) (y : Fast), k \add x <= k \add y -> x <= y.
   {
     intros k x y h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Fast -> Nat0) in &h |- *.
     let proof facto := Nat0.Law.addition.order.cancellation
       (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
     ipso facto.
@@ -3459,14 +3459,14 @@ Proof.
     : \forall (x : Fast) (y : Fast), y <= x -> y \add sub.saturating x y = x.
   {
     intros x y h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Fast -> Nat0) in &h |- *.
     ipso (Nat0.Law.subtraction.saturating.specification &h).
   }
   lemma addition_order_accumulation
     : \forall (w : Fast) (x : Fast) (y : Fast) (z : Fast), w <= y -> x <= z -> w \add x <= y \add z.
   {
     intros w x y z h k.
-    mutatis mutandis in &h, &k |- *.
+    mutatis mutandis (Fast -> Nat0) in &h, &k |- *.
     let proof facto := Nat0.Law.addition.order.accumulation
       (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
       (convert.into.nat0 &z) &h &k.
@@ -3759,7 +3759,7 @@ Proof.
     : \forall (k : Fast) (x : Fast) (y : Fast), x <= y -> k \add x <= k \add y.
   {
     intros k x y h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Fast -> Nat0) in &h |- *.
     let proof facto := Nat0.Law.addition.order.monotonicity
       (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
     ipso facto.
@@ -3768,7 +3768,7 @@ Proof.
     : \forall (a : Fast) (b : Fast) (c : Fast) (d : Fast), a <= c -> b < d -> a \add b < c \add d.
   {
     intros a b c d h k.
-    mutatis mutandis in &h, &k |- *.
+    mutatis mutandis (Fast -> Nat0) in &h, &k |- *.
     let proof right
       := Nat0.Law.addition.order.strict.monotonicity
           (convert.into.nat0 &a) (convert.into.nat0 &b) (convert.into.nat0 &d) &k.
@@ -3784,7 +3784,7 @@ Proof.
   lemma addition_right_order_extensivity : \forall (x : Fast) (y : Fast), y <= x \add y.
   {
     intros x y.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Fast -> Nat0) in |- *.
     let proof facto
       := Nat0.Law.addition.right.order.extensivity (convert.into.nat0 &x) (convert.into.nat0 &y).
     ipso facto.
@@ -3792,7 +3792,7 @@ Proof.
   lemma order_strict_irreflexivity : \forall (x : Fast), \neg (x < x).
   {
     intro x.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Fast -> Nat0) in |- *.
     ipso (Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &x)).
   }
   lemma specified : &q \mul &q \add &rho = &n \Conjunction &rho <= &q \add &q.
@@ -4009,7 +4009,7 @@ Theorem remainder
       -> n \and m = n \modulo (10%nat_fast \pow k).
 Proof.
   intros k m n e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
   ipso (Nat0.Law.bitwise.and.remainder (Nat.Fast.convert.into.nat &k)
           (Fast.convert.into.nat0 &m) (Fast.convert.into.nat0 &n) &e).
 Qed.
@@ -4022,7 +4022,7 @@ Theorem folding
       -> n \modulo d = ((n \and (+ d)) \add shift.right n (+ k)) \modulo d.
 Proof.
   intros k d n e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
   ipso (Nat0.Law.bitwise.and.folding (Nat.Fast.convert.into.nat &k) (Nat.Fast.convert.into.nat &d)
           (Fast.convert.into.nat0 &n) &e).
 Qed.

@@ -637,7 +637,7 @@ Theorem carry
           \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
 Proof.
   intros carry a b.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   match &carry with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
@@ -692,7 +692,7 @@ Proof.
   }
   intros carry a b x y m o s h.
   let proof e := conversion.binary.carry &carry &a &b.
-  mutatis mutandis in &e, &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e, &h |- *.
   leibniz &two in &e |- *.
   ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
@@ -709,7 +709,7 @@ Theorem conservation
           \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))).
 Proof.
   intros carry a b h.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   match &carry with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
@@ -734,7 +734,7 @@ Theorem borrow
           \add convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b)))%nat0_fast.
 Proof.
   intros borrow a b.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   match &borrow with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
@@ -794,7 +794,7 @@ Proof.
   }
   intros borrow a b x y m o s h.
   let proof e := conversion.binary.borrow &borrow &a &b.
-  mutatis mutandis in &e, &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e, &h |- *.
   leibniz &two in &e |- *.
   ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
@@ -857,7 +857,7 @@ Proof.
         (2 \mul Nat0.Positive &k)%n0 &bound).
   }
   intros h m b e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
   leibniz &two in |- *.
   ipso (&arithmetic _ _ &b &e).
 Qed.
@@ -875,7 +875,7 @@ Proof.
     quod idem est.
   }
   intros h m b e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
   leibniz &two in |- *.
   lemma padded
     : (2 \mul Nat0.Fast.convert.into.nat0 &h
@@ -921,7 +921,7 @@ Proof.
   }
   intros h b.
   let proof bound := conversion.binary.boundedness &b.
-  mutatis mutandis in &bound |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &bound |- *.
   leibniz &two in &bound |- *.
   simpl Nat0.halve in |- *.
   lemma witness
@@ -963,7 +963,7 @@ Proof.
   divide et impera.
   - ipso &same.
   - leibniz &same in &e.
-    mutatis mutandis in &e.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e.
     let proof f := Nat0.Law.addition.left.cancellation &e.
     let proof g := Nat0.Fast.Law.conversion.injectivity &f.
     ipso (conversion.binary.injectivity &g).

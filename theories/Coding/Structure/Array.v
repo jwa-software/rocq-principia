@@ -200,7 +200,7 @@ Proof.
         = \increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast).
   {
     intros q.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     match (Nat.Fast.convert.into.nat &q) with | | r end.
     - quod idem est.
     - quod idem est.

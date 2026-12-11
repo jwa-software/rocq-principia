@@ -331,7 +331,7 @@ Proof.
   - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (count &u &x) in |- *.
     leibniz (Nat0.Law.incrementation.specification &n),
             (Nat0.Law.addition.commutativity Nat.One &n) in |- *.
@@ -388,7 +388,7 @@ Proof.
     leibniz &d in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity (Nat0.Fast.convert.into.nat0 (count &u &x))).
 Qed.
 
@@ -455,7 +455,7 @@ Proof.
   lemma annihilation : \forall (c : Nat0.Fast), \min 0 c = 0.
   {
     intros c.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.minimum.left.annihilation _).
   }
   ipso
@@ -658,7 +658,7 @@ Proof.
   lemma floor : \forall (c : Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
   {
     intros c.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.subtraction.saturating.truncation (Nat0.Law.order.bottom _)).
   }
   ipso
@@ -716,7 +716,7 @@ Proof.
       : count &a (difference &x &y) = count &a empty
       := &k &a.
     leibniz (difference.specification &x &y &a), (emptiness.specification &a) in &e.
-    mutatis mutandis in &e |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
     lemma k : Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty.
@@ -727,7 +727,7 @@ Proof.
       {
         leibniz (difference.specification &x &y &a), (emptiness.specification &a) in |- *.
         let proof h := &l &a.
-        mutatis mutandis in &h |- *.
+        mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
         ipso (Nat0.Law.subtraction.saturating.truncation &h).
       }
       ipso &g.
@@ -768,7 +768,7 @@ Proof.
   simpl Included in |- *.
   intro a.
   leibniz (emptiness.specification &a) in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
 
@@ -939,7 +939,7 @@ Proof.
     : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
     := Identity.reflexivity _.
   leibniz &o in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
 Qed.
 

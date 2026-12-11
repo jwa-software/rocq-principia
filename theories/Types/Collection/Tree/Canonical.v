@@ -10,6 +10,8 @@ From Principia Require Import Types.Collection.Tree.
 From Principia Require Import Types.Collection.Tree.Bst.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
@@ -209,7 +211,7 @@ Local Lemma halving_partition
       \neg (n = 0) -> (\increment (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) \add Nat0.Fast.halve n)) = n.
 Proof.
   intros n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
   lemma facto
     : \forall (m : Nat0),
         \neg (m = 0%n0) -> ((\increment (Nat0.halve (Nat0.sub.saturating m 1) \add Nat0.halve m)) = m)%n0.
@@ -257,17 +259,17 @@ Proof.
     ipso (&kf \conj &jf \conj &kl).
   }
   intros k j n f l e hf hl.
-  mutatis mutandis in &e, &hf, &hl.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e, &hf, &hl.
   let proof bounds := &facto _ _ _ _ _ &e &hf &hl.
   match &bounds with | kf rest end.
   match &rest with | jf kl end.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &kf.
   - divide et impera.
-    + mutatis mutandis in |- *.
+    + mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso &jf.
-    + mutatis mutandis in |- *.
+    + mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso &kl.
 Qed.
 
@@ -288,7 +290,7 @@ Proof.
     ipso (Nat0.Law.addition.order.cancellation &k (\increment &j) &r &hl).
   }
   intros k j n l r e hl d.
-  mutatis mutandis in &e, &hl, &d |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e, &hl, &d |- *.
   ipso (&facto _ _ _ _ _ &e &hl &d).
 Qed.
 
@@ -296,7 +298,7 @@ Qed.
 Local Lemma bottom_uniqueness : \forall (n : Nat0.Fast), n <= 0 -> n = 0.
 Proof.
   intros n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   ipso (Closure.Reflexive.Law.antisymmetry _ 0%n0 &h (Nat0.Law.order.bottom _)).
 Qed.
 
@@ -306,7 +308,7 @@ Proof.
   intro n.
   simpl (\neg _) in |- *.
   intro e.
-  mutatis mutandis in &e.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
   leibniz &e in &positive.
   ex (Nat0.Law.order.strict.irreflexivity 0%n0 &positive) quodlibet.
@@ -318,7 +320,7 @@ Proof.
   intro n.
   simpl (\neg _) in |- *.
   intro h.
-  mutatis mutandis in &h.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
   let proof falso := Closure.Reflexive.Law.right.absorption &positive &h.
   ex (Nat0.Law.order.strict.irreflexivity 0%n0 &falso) quodlibet.
@@ -328,7 +330,7 @@ Qed.
 Local Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) <= (\increment n) -> m <= n.
 Proof.
   intros m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
           (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &h.
   ipso (Nat0.Law.addition.order.cancellation 1%n0 _ _ &h).
@@ -338,7 +340,7 @@ Qed.
 Local Lemma addition_vanishing : \forall (m : Nat0.Fast) (n : Nat0.Fast), m = m \add n -> n = 0.
 Proof.
   intros m n e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
   trans (Nat0.Law.addition.right.identity (Nat0.Fast.convert.into.nat0 &m)), &e |- e'.
   ipso (symm (Nat0.Law.addition.left.cancellation &e')).
 Qed.
@@ -348,7 +350,7 @@ Local Lemma halving_boundedness
   : \forall (n : Nat0.Fast), Nat0.Fast.halve n \add Nat0.Fast.halve n <= n.
 Proof.
   intro n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.halving.doubling.boundedness _).
 Qed.
 
@@ -372,7 +374,7 @@ Proof.
       ipso &grow.
   }
   intro n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   let m := Nat0.sub.saturating (Nat0.Fast.convert.into.nat0 &n) 1 in |- *.
   let proof facto
     := Closure.Reflexive.Law.transitivity _ &m _
@@ -410,9 +412,9 @@ Proof.
   }
   intros n x h z s c.
   match &c with | e | b end.
-  - mutatis mutandis in &z, &e |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &z, &e |- *.
     ipso (&facto _ _ &z (&e \disj _)).
-  - mutatis mutandis in &z, &s, &b |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &z, &s, &b |- *.
     let proof below := Closure.Reflexive.Law.transitivity _ _ _ &b &s.
     ipso (&facto _ _ &z (_ \disj &below)).
 Qed.
@@ -438,9 +440,9 @@ Proof.
   }
   intros n h c.
   match &c with | e | b end.
-  - mutatis mutandis in &e |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
     ipso (&facto _ _ (&e \disj _)).
-  - mutatis mutandis in &b |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &b |- *.
     ipso (&facto _ _ (_ \disj &b)).
 Qed.
 

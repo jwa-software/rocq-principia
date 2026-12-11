@@ -1822,7 +1822,7 @@ Qed.
 Theorem irreflexivity : \forall (b : Fast), \neg (b < b).
 Proof.
   intro b.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Fast -> Nat) in |- *.
   ipso (Nat.Law.order.strict.irreflexivity (convert.into.nat &b)).
 Qed.
 
@@ -1886,7 +1886,7 @@ Proof.
   lemma doubling : \forall (l : Fast), (Unity :: 0) \pow (\increment l) = ((Unity :: 0) \pow l) :: 0.
   {
     intro l.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Fast -> Nat) in |- *.
     quod idem est.
   }
   lemma doubled : \forall (x : Fast) (y : Fast), x < y -> (x :: 0) < (y :: 0).
@@ -1984,7 +1984,7 @@ Proof.
   {
     simpl LessThan in |- *.
     exists Unity.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Fast -> Nat) in |- *.
     leibniz (Nat.Law.addition.commutativity (convert.into.nat &b) Nat.One) in |- *.
     quod idem est.
   }

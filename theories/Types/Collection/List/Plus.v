@@ -340,11 +340,11 @@ Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.
   - simpl in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat.Fast -> Nat) in |- *.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat.Fast -> Nat) in |- *.
     quod idem est.
 Qed.
 

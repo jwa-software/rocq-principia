@@ -1548,12 +1548,12 @@ Proof.
     - ipso (boundedness (convert.from.nat0.fast &n)).
   }
   match &witness with | sum below end.
-  mutatis mutandis in &sum, &below.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &sum, &below.
   match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | quotient remainder end.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &quotient.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &remainder.
 Qed.
 
@@ -1654,7 +1654,7 @@ Theorem propagation
 Proof.
   intros m k x h.
   leibniz (conversion.nat0.fast.appending &m &x) in |- *.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   let m' := Nat0.Fast.convert.into.nat0 &m in &h |- *.
   let k' := Nat0.Fast.convert.into.nat0 &k in &h |- *.
   let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
@@ -1796,7 +1796,7 @@ Proof.
   intros r k x.
   lemma decomposed : &r = ((&r \div &k) \mul Nat0.Fast.Positive &k \add (&r \modulo &k)).
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.division.dividend.reconstruction _ _).
   }
   let proof spread
@@ -1804,7 +1804,7 @@ Proof.
       &r (&r \div &k) (Nat0.Fast.Positive &k) (&r \modulo &k) &x &decomposed.
   lemma remainder : (&r \modulo &k < Nat0.Fast.Positive &k)%nat0_fast.
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.division.remainder.boundedness _ _).
   }
   lemma witness
@@ -1818,9 +1818,9 @@ Proof.
     - ipso (boundedness.propagation _ _ &x &remainder).
   }
   match &witness with | sum below end.
-  mutatis mutandis in &sum, &below.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &sum, &below.
   match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ rest end.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   ipso &rest.
 Qed.
 
@@ -1878,7 +1878,7 @@ Proof.
     (conversion.nat0.fast.appending (&n \add &c) &x),
     (conversion.nat0.fast.appending &n &x)
     in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let n' := Nat0.Fast.convert.into.nat0 &n in |- *.
   let c' := Nat0.Fast.convert.into.nat0 &c in |- *.
   let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.

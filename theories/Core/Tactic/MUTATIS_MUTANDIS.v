@@ -10,16 +10,21 @@ From Principia Require Import Core.Identity.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
-From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
+From Ltac2 Require Array Constr Control Ident Int List Message Ref Std Unification.
 
 (* Mutatis mutandis: a statement about a type with a conversion [into] is
- * moved into the type [into] lands in. Below, <hypotheses> is a
- * comma-separated list of names, one or more.
+ * moved into the type [into] lands in. Below, <conversions> is a
+ * comma-separated list of [(<source> -> <target>)], one or more, each the
+ * type of one registered conversion, and <hypotheses> a comma-separated list
+ * of names, one or more.
  *
- *   mutatis mutandis in <hypotheses>
- *   mutatis mutandis in <hypotheses> |- *
- *   mutatis mutandis in |- *
- *   mutatis mutandis in *
+ *   mutatis mutandis <conversions> in <hypotheses>
+ *   mutatis mutandis <conversions> in <hypotheses> |- *
+ *   mutatis mutandis <conversions> in |- *
+ *   mutatis mutandis <conversions> in *
+ *
+ * Only the conversions listed move anything, by their laws: the laws whose
+ * statement holds one of them.
  *
  * An equation [x = y] of the type becomes [into x = into y], on the goal by
  * the injectivity law of [into] and on a hypothesis by [Identity.congruence];
@@ -30,7 +35,9 @@ From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
  * A law is tried only at a term that has the head of its left side.
  *
  * A place with nothing to move is refused, and [in *] when nothing moves
- * anywhere. Nothing anywhere may be named [mutatis] or [mutandis].
+ * anywhere; so is a type that no registered conversion has, or more than one
+ * has, and a conversion listed along which nothing moves. Nothing anywhere
+ * may be named [mutatis] or [mutandis].
  *)
 
 (* Each conversion [into : A -> B] with its injectivity law
@@ -90,8 +97,64 @@ Ltac2 rec somes (xs : 'a option list) : 'a list :=
       end
   end.
 
-Ltac2 of_kind (equation : bool) : (constr * int * constr) list :=
-  somes (List.map (left_side equation) (laws ())).
+(* Whether <c> occurs in <t>. *)
+Ltac2 rec mentions (c : constr) (t : constr) : bool :=
+  if Constr.equal c t
+  then true
+  else
+    let found := Ref.ref false in
+    Constr.Unsafe.iter
+      (fun u => if Ref.get found then () else Ref.set found (mentions c u))
+      t;
+    Ref.get found.
+
+(* The conversions a line names, each with its injectivity law. *)
+Ltac2 Type selection := (constr * constr) list.
+
+Ltac2 mentions_one (sel : selection) (t : constr) : bool :=
+  List.exist (fun pair => match pair with (into, _) => mentions into t end) sel.
+
+(* The left side of an equation <t>. *)
+Ltac2 left_of (t : constr) : constr option :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.App _ args =>
+      if Int.equal (Array.length args) 3 then Some (Array.get args 1) else None
+  | _ => None
+  end.
+
+(* Whether <law> holds a conversion of <sel>. *)
+Ltac2 belongs (sel : selection) (law : constr) : bool :=
+  match peel 0 (Constr.type law) with
+  | (_, body) => mentions_one sel body
+  end.
+
+(* The laws of the conversions of <sel>, as [left_side] reads them. *)
+Ltac2 of_kind (sel : selection) (equation : bool) : (constr * int * constr) list :=
+  somes (List.map (left_side equation) (List.filter (belongs sel) (laws ()))).
+
+(* <used> gains every conversion of <sel> that occurs in <t>. *)
+Ltac2 note (sel : selection) (used : constr list Ref.ref) (t : constr) :=
+  List.iter
+    (fun pair =>
+      match pair with
+      | (into, _) =>
+          if mentions into t
+          then
+            if List.exist (Constr.equal into) (Ref.get used)
+            then ()
+            else Ref.set used (into :: Ref.get used)
+          else ()
+      end)
+    sel.
+
+(* <used> gains the conversions of <sel> that the equation <t> moves along:
+ * those its left side holds, or else those its right side holds.
+ *)
+Ltac2 note_equation (sel : selection) (used : constr list Ref.ref) (t : constr) :=
+  match left_of t with
+  | Some left => if mentions_one sel left then note sel used left else note sel used t
+  | None => note sel used t
+  end.
 
 (* Whether <p>, whose [Rel]s stand for the <n> binders of a law, is <t> as
  * written once each binder takes a value; the values are kept in <slots>.
@@ -256,8 +319,8 @@ Ltac2 domain (into : constr) : constr option :=
   | _ => None
   end.
 
-Ltac2 is_conversion (f : constr) : bool :=
-  List.exist (fun c => match c with (into, _) => Constr.equal into f end) (conversions ()).
+Ltac2 is_conversion (sel : selection) (f : constr) : bool :=
+  List.exist (fun c => match c with (into, _) => Constr.equal into f end) sel.
 
 (* The reduction that unfolds the conversion <c> and no other definition. *)
 Ltac2 unfolding (c : constant) : Std.red_flags :=
@@ -267,12 +330,12 @@ Ltac2 unfolding (c : constant) : Std.red_flags :=
 (* <t> when it is a conversion put to a constructor, with the term the
  * conversion computes it to.
  *)
-Ltac2 computed (t : constr) : (constr * constr) option :=
+Ltac2 computed (sel : selection) (t : constr) : (constr * constr) option :=
   match Constr.Unsafe.kind t with
   | Constr.Unsafe.App f args =>
       if Int.equal (Array.length args) 1
       then
-        if is_conversion f
+        if is_conversion sel f
         then
           let argument := Array.get args 0 in
           let head :=
@@ -321,27 +384,33 @@ Ltac2 change (p : place) (s : constr) :=
  * constructor next; [true] once a step was taken. A law whose right side
  * holds its own left side would never stop, so the steps are counted.
  *)
-Ltac2 rec push (p : place) (i : index) (steps : int) (moved : bool) : bool :=
+Ltac2 rec push
+  (sel : selection) (used : constr list Ref.ref) (p : place) (i : index) (steps : int)
+  (moved : bool) : bool :=
   if Int.equal steps 0
   then Local.refuse [says "mutatis mutandis: the laws keep applying without end"]
   else
     let s := statement p in
     match search (first_indexed i) s with
-    | Some e => (rewrite p e; push p i (Int.sub steps 1) true)
+    | Some e =>
+        (note_equation sel used (Constr.type e);
+         rewrite p e; push sel used p i (Int.sub steps 1) true)
     | None =>
-        match search computed s with
-        | Some (u, v) => (change p (replace u v s); push p i (Int.sub steps 1) true)
+        match search (computed sel) s with
+        | Some (u, v) =>
+            (note sel used u; change p (replace u v s); push sel used p i (Int.sub steps 1) true)
         | None => moved
         end
     end.
 
 (* <s> moved, with a proof of the moved statement from <s> and one back. *)
-Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
+Ltac2 rec moved (sel : selection) (used : constr list Ref.ref) (s : constr)
+  : (constr * constr * constr) option :=
   match Constr.Unsafe.kind s with
   | Constr.Unsafe.App head args =>
       if Constr.equal head constr:(Negation)
       then
-        match moved (Array.get args 0) with
+        match moved sel used (Array.get args 0) with
         | Some (s', forth, back) =>
             Some (constr:(Negation $s'),
                   constr:(Negation.Law.contraposition $back),
@@ -362,8 +431,9 @@ Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
                       | None => false
                       end
                   end)
-                (conversions ()) with
+                sel with
         | Some (into, injectivity) =>
+            note sel used into;
             let s' := constr:(Identity ($into $x) ($into $y)) in
             Some (s',
                   constr:(fun (e : $s) => Identity.congruence $into e),
@@ -371,8 +441,12 @@ Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
         | None => None
         end
       else
-        match first_instance (of_kind false) s with
+        match first_instance (of_kind sel false) s with
         | Some law =>
+            (match Constr.Unsafe.kind (Constr.type law) with
+             | Constr.Unsafe.App _ sides => note sel used (Array.get sides 1)
+             | _ => ()
+             end);
             match Constr.Unsafe.kind (Constr.type law) with
             | Constr.Unsafe.App _ sides =>
                 Some (Array.get sides 1,
@@ -388,8 +462,8 @@ Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
 (* The statement of <p> moved, when it is an equation or a relation with a
  * law; [true] when it was.
  *)
-Ltac2 move_statement (p : place) : bool :=
-  match moved (statement p) with
+Ltac2 move_statement (sel : selection) (used : constr list Ref.ref) (p : place) : bool :=
+  match moved sel used (statement p) with
   | Some (s', forth, back) =>
       match p with
       | Goal => (Control.refine (fun () => open_constr:($back (_ : $s'))); true)
@@ -400,9 +474,9 @@ Ltac2 move_statement (p : place) : bool :=
   | None => false
   end.
 
-Ltac2 move (p : place) : bool :=
-  let relation := move_statement p in
-  let pushed := push p (indexed (of_kind true)) 1000 false in
+Ltac2 move (sel : selection) (used : constr list Ref.ref) (p : place) : bool :=
+  let relation := move_statement sel used p in
+  let pushed := push sel used p (indexed (of_kind sel true)) 1000 false in
   if relation then true else pushed.
 
 Ltac2 check_hypothesis (h : ident) :=
@@ -420,50 +494,96 @@ Ltac2 check_hypothesis (h : ident) :=
         Local.refuse [says "mutatis mutandis: "; Message.of_ident h; says " is not a proposition"]
   end.
 
-Ltac2 mutatis_mutandis (hypotheses : ident list) (goal : bool) :=
+(* The registered conversion whose type is <pair>, [<source> -> <target>]. *)
+Ltac2 selected (written : preterm) : constr * constr :=
+  let pair := Constr.pretype written in
+  let fits :=
+    List.filter
+      (fun c => match c with (into, _) => Unification.conv_full (Constr.type into) pair end)
+      (conversions ()) in
+  match fits with
+  | [] =>
+      Local.refuse
+        [says "mutatis mutandis: no registered conversion has the type "; Message.of_constr pair]
+  | c :: rest =>
+      let same d :=
+        match c with
+        | (into, _) => match d with (into', _) => Constr.equal into into' end
+        end in
+      if List.for_all same rest
+      then c
+      else
+        Local.refuse
+          [says "mutatis mutandis: more than one registered conversion has the type ";
+           Message.of_constr pair]
+  end.
+
+(* Refused when a conversion of <sel> moved nothing. *)
+Ltac2 all_used (sel : selection) (used : constr list Ref.ref) :=
+  List.iter
+    (fun pair =>
+      match pair with
+      | (into, _) =>
+          if List.exist (Constr.equal into) (Ref.get used)
+          then ()
+          else
+            Local.refuse
+              [says "mutatis mutandis: nothing moves along "; Message.of_constr (Constr.type into)]
+      end)
+    sel.
+
+Ltac2 mutatis_mutandis (pairs : preterm list) (hypotheses : ident list) (goal : bool) :=
   Control.enter (fun () =>
+    let sel := List.map selected pairs in
+    let used := Ref.ref [] in
     List.iter
       (fun h =>
         check_hypothesis h;
-        if move (Premise h)
+        if move sel used (Premise h)
         then ()
         else
           Local.refuse [says "mutatis mutandis: "; Message.of_ident h; says " has nothing to move"])
       hypotheses;
     if goal
     then
-      if move Goal
+      if move sel used Goal
       then ()
       else Local.refuse [says "mutatis mutandis: the goal has nothing to move"]
-    else ()).
+    else ();
+    all_used sel used).
 
 (* Every hypothesis that is a proposition and the goal; at least one must move. *)
-Ltac2 mutatis_mutandis_everywhere () :=
+Ltac2 mutatis_mutandis_everywhere (pairs : preterm list) :=
   Control.enter (fun () =>
+    let sel := List.map selected pairs in
+    let used := Ref.ref [] in
     let changed :=
       List.fold_left
         (fun acc x =>
           match x with
           | (h, None, t) =>
-              if is_proposition t then (if move (Premise h) then true else acc) else acc
+              if is_proposition t then (if move sel used (Premise h) then true else acc) else acc
           | (_, Some _, _) => acc
           end)
         false (Control.hyps ()) in
-    let goal_changed := if is_proposition (Control.goal ()) then move Goal else false in
+    let goal_changed := if is_proposition (Control.goal ()) then move sel used Goal else false in
     if changed then ()
     else if goal_changed then ()
     else
       Local.refuse
-        [says "mutatis mutandis: nothing moves, neither in the context nor in the goal"]).
+        [says "mutatis mutandis: nothing moves, neither in the context nor in the goal"];
+    all_used sel used).
 
-Ltac2 Notation "mutatis" "mutandis" "in" hypotheses(list1(context_name, ",")) :=
-  mutatis_mutandis (Local.context_idents "mutatis mutandis" hypotheses) false.
+Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ","))
+  "in" hypotheses(list1(context_name, ",")) :=
+  mutatis_mutandis pairs (Local.context_idents "mutatis mutandis" hypotheses) false.
 
-Ltac2 Notation "mutatis" "mutandis" "in" "|-" "*" :=
-  mutatis_mutandis [] true.
+Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ",")) "in" "|-" "*" :=
+  mutatis_mutandis pairs [] true.
 
-Ltac2 Notation "mutatis" "mutandis" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
-  mutatis_mutandis (Local.context_idents "mutatis mutandis" hypotheses) true.
+Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ","))
+  "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
+  mutatis_mutandis pairs (Local.context_idents "mutatis mutandis" hypotheses) true.
 
-Ltac2 Notation "mutatis" "mutandis" "in" "*" :=
-  mutatis_mutandis_everywhere ().
+Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ",")) "in" "*" :=
+  mutatis_mutandis_everywhere pairs.

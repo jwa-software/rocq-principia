@@ -862,7 +862,7 @@ Proof.
     : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m \modulo modulus = m)%nat0_fast.
   {
     intros m h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     ipso (Nat0.Law.modulo.identity _ _ &h).
   }
   lemma fixed
@@ -914,7 +914,7 @@ Proof.
   lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let w := Nat0.Fast.convert.into.nat0 &n in |- *.
     lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {

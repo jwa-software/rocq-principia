@@ -1008,7 +1008,7 @@ Theorem associativity
   : \forall (x : Fast) (y : Fast) (z : Fast), (x \add y) \add z = x \add (y \add z).
 Proof.
   intros x y z.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Fast -> Rational) in |- *.
   ipso (Rational.Law.addition.associativity _ _ _).
 Qed.
 
@@ -1017,7 +1017,7 @@ Theorem commutativity
   : \forall (x : Fast) (y : Fast), x \add y = y \add x.
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Fast -> Rational) in |- *.
   ipso (Rational.Law.addition.commutativity _ _).
 Qed.
 
@@ -1027,9 +1027,9 @@ Theorem identity
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.addition.left.identity _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.addition.right.identity _).
 Qed.
 
@@ -1039,9 +1039,9 @@ Theorem inverse
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.addition.left.inverse _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.addition.right.inverse _).
 Qed.
 
@@ -1054,7 +1054,7 @@ Theorem associativity
   : \forall (x : Fast) (y : Fast) (z : Fast), (x \mul y) \mul z = x \mul (y \mul z).
 Proof.
   intros x y z.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Fast -> Rational) in |- *.
   ipso (Rational.Law.multiplication.associativity _ _ _).
 Qed.
 
@@ -1063,7 +1063,7 @@ Theorem commutativity
   : \forall (x : Fast) (y : Fast), x \mul y = y \mul x.
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Fast -> Rational) in |- *.
   ipso (Rational.Law.multiplication.commutativity _ _).
 Qed.
 
@@ -1073,9 +1073,9 @@ Theorem identity
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.multiplication.left.identity _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.multiplication.right.identity _).
 Qed.
 
@@ -1090,9 +1090,9 @@ Theorem addition
 Proof.
   intros x y z.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.multiplication.left.distributivity.over.addition _ _ _).
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Fast -> Rational) in |- *.
     ipso (Rational.Law.multiplication.right.distributivity.over.addition _ _ _).
 Qed.
 
@@ -1111,7 +1111,7 @@ Theorem transitivity
   : \forall (x : Fast) (y : Fast) (z : Fast), x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  mutatis mutandis in &h1, &h2 |- *.
+  mutatis mutandis (Fast -> Rational) in &h1, &h2 |- *.
   ipso (Rational.Law.order.strict.transitivity _ _ _ &h1 &h2).
 Qed.
 
@@ -1119,7 +1119,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Fast), \neg (x < x).
 Proof.
   intro x.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Fast -> Rational) in |- *.
   ipso (Rational.Law.order.strict.irreflexivity (convert.into.rational &x)).
 Qed.
 

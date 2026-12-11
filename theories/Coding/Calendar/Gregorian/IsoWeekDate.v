@@ -245,7 +245,7 @@ Proof.
       = (Date.day.number (year's.january.fourth y) \div Weekday.days.in'.week) \mul (Weekday.days.in'.week : Nat0.Fast).
   {
     leibniz (Date.Law.weekdays.specification (Date.day.number (year's.january.fourth &y))) in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)) in |- *.
     let w := Nat.Fast.convert.into.nat Weekday.days.in'.week in |- *.
     match (Nat0.Law.division.specification &n &w) with | e _ end.
@@ -272,7 +272,7 @@ Proof.
   match (Nat0.Fast.Law.addition.identity (&q \mul (Weekday.days.in'.week : Nat0.Fast))) with | _ vanishing end.
   lemma remainder : (&q \mul (Weekday.days.in'.week : Nat0.Fast)) \modulo Weekday.days.in'.week = 0%nat0_fast.
   {
-    mutatis mutandis in &vanishing, &positive |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &vanishing, &positive |- *.
     match (Nat0.Law.division.uniqueness _ _ _ _ (&vanishing \conj &positive)) with | _ facto end.
     ipso &facto.
   }
@@ -294,7 +294,7 @@ Proof.
     : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m \div d) \mul (d : Nat0.Fast)) \add (m \modulo d) = m).
   {
     intros m d.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     match (Nat0.Law.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
     with | facto _ end.
     ipso &facto.
@@ -303,7 +303,7 @@ Proof.
     : \forall (m : Nat0.Fast) (d : Nat.Fast), (m \modulo d < Nat0.Fast.Positive d)%nat0_fast.
   {
     intros m d.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     match (Nat0.Law.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
     with | _ facto end.
     ipso &facto.
@@ -315,9 +315,9 @@ Proof.
   leibniz <- &e in |- *.
   divide et impera.
   - leibniz (Nat0.Fast.Law.addition.commutativity (&q \mul (Weekday.days.in'.week : Nat0.Fast)) &r) in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.addition.right.order.extensivity _ _).
-  - mutatis mutandis in &below |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in &below |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &below).
 Qed.
 
@@ -358,7 +358,7 @@ Proof.
       \add Date.day.number (year's.january.fourth y) \modulo Weekday.days.in'.week
       = Date.day.number (year's.january.fourth y).
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     match (Nat0.Law.division.specification
             (Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)))
             (Nat.Fast.convert.into.nat Weekday.days.in'.week))
@@ -382,7 +382,7 @@ Proof.
     leibniz &counted in |- *.
     quod idem est.
   }
-  mutatis mutandis in &whole, &below |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &whole, &below |- *.
   match (Nat0.Law.division.uniqueness _ _ _ _ (&whole \conj &below)) with | facto _ end.
   ipso &facto.
 Qed.
@@ -413,7 +413,7 @@ Proof.
         ((&w \mul (Weekday.days.in'.week : Nat0.Fast)) \add (&q \mul (Weekday.days.in'.week : Nat0.Fast))) (&q \mul (Weekday.days.in'.week : Nat0.Fast))
       = &w \mul (Weekday.days.in'.week : Nat0.Fast).
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
   }
   leibniz
@@ -422,7 +422,7 @@ Proof.
     &inverted
     in |- *.
   match (Nat0.Fast.Law.addition.identity (&w \mul (Weekday.days.in'.week : Nat0.Fast))) with | _ vanishing end.
-  mutatis mutandis in &vanishing, &positive |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &vanishing, &positive |- *.
   match (Nat0.Law.division.uniqueness _ _ _ _ (&vanishing \conj &positive)) with | facto _ end.
   ipso &facto.
 Qed.
@@ -790,14 +790,14 @@ Proof.
     +
       lemma t : (&k \add (1 : Nat0.Fast)) \mul (Weekday.days.in'.week : Nat0.Fast) <= Date.day.number (year's.january.fourth y).
       {
-        mutatis mutandis in &smaller |- *.
+        mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &smaller |- *.
         ipso
           (modus aequans (Nat0.Law.division.characterization _ _ _), (Nat0.Law.order.succession _ _ &smaller)).
       }
       leibniz (january.decomposition &y), (week_multiplication_succession &k) in &t.
       lemma u : (3 : Nat0.Fast) \add Date.days.before.year y <= (3 : Nat0.Fast) \add (&k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast)).
       {
-        mutatis mutandis in &low |- *.
+        mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &low |- *.
         ipso (Nat0.Law.addition.order.monotonicity _ _ _ &low).
       }
       leibniz
@@ -820,7 +820,7 @@ Proof.
         <= &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (3 : Nat0.Fast)  per &u
         <  &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (Weekday.days.in'.week : Nat0.Fast)   per &short
         |- g.
-      mutatis mutandis in &g.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &g.
       ex (Nat0.Law.order.strict.irreflexivity _ &g) quodlibet.
     +
       match &rest with | same | greater end.
@@ -829,13 +829,13 @@ Proof.
   -
     lemma s : &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (1 : Nat0.Fast) <= Date.days.before.year (y \add 1)%nat_fast.
     {
-      mutatis mutandis in &high |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &high |- *.
       ipso (Nat0.Law.order.succession _ _ &high).
     }
     lemma u
       : (3 : Nat0.Fast) \add (&k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (1 : Nat0.Fast)) <= (3 : Nat0.Fast) \add Date.days.before.year (y \add 1)%nat_fast.
     {
-      mutatis mutandis in &s |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &s |- *.
       ipso (Nat0.Law.addition.order.monotonicity _ _ _ &s).
     }
     leibniz
@@ -856,7 +856,7 @@ Proof.
     lemma q
       : &k \add (1 : Nat0.Fast) <= Date.day.number (year's.january.fourth (y \add 1)%nat_fast) \div Weekday.days.in'.week.
     {
-      mutatis mutandis in &u |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &u |- *.
       ipso (modus aequans (Nat0.Law.division.characterization _ _ _), &u).
     }
     lemma step : &k < &k \add (1 : Nat0.Fast).
@@ -893,7 +893,7 @@ Proof.
         \add Date.day.number (year's.january.fourth y) \modulo Weekday.days.in'.week
         = Date.day.number (year's.january.fourth y).
     {
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       match (Nat0.Law.division.specification
               (Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)))
               (Nat.Fast.convert.into.nat Weekday.days.in'.week))
@@ -904,7 +904,7 @@ Proof.
       : Date.day.number (year's.january.fourth y) \modulo Weekday.days.in'.week
         < Nat0.Fast.Positive Weekday.days.in'.week.
     {
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       match (Nat0.Law.division.specification
               (Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)))
               (Nat.Fast.convert.into.nat Weekday.days.in'.week))
@@ -918,13 +918,13 @@ Proof.
       : Date.days.before.year y \add (3 : Nat0.Fast) < &a \mul (Weekday.days.in'.week : Nat0.Fast) \add (Weekday.days.in'.week : Nat0.Fast).
     {
       leibniz <- &e in |- *.
-      mutatis mutandis in &below |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &below |- *.
       ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &below).
     }
     lemma s
       : Date.days.before.year y \add (3 : Nat0.Fast) \add (1 : Nat0.Fast) <= &a \mul (Weekday.days.in'.week : Nat0.Fast) \add (Weekday.days.in'.week : Nat0.Fast).
     {
-      mutatis mutandis in &inside |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &inside |- *.
       ipso (Nat0.Law.order.succession _ _ &inside).
     }
     lemma wide
@@ -944,7 +944,7 @@ Proof.
       in &s.
     lemma c1 : Date.days.before.year y \add (3 : Nat0.Fast) <= &a \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (3 : Nat0.Fast).
     {
-      mutatis mutandis in &s |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &s |- *.
       ipso (Nat0.Law.addition.order.cancellation _ _ _ &s).
     }
     leibniz
@@ -953,7 +953,7 @@ Proof.
       in &c1.
     lemma c2 : Date.days.before.year y <= &a \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast).
     {
-      mutatis mutandis in &c1 |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &c1 |- *.
       ipso (Nat0.Law.addition.order.cancellation _ _ _ &c1).
     }
     lemma multiple : &a \mul (Weekday.days.in'.week : Nat0.Fast) <= &k \mul (Weekday.days.in'.week : Nat0.Fast).
@@ -967,14 +967,14 @@ Proof.
           in |- *.
         lemma strict : (Weekday.days.in'.week : Nat0.Fast) \mul &a < (Weekday.days.in'.week : Nat0.Fast) \mul &k.
         {
-          mutatis mutandis in &smaller |- *.
+          mutatis mutandis (Nat0.Fast -> Nat0) in &smaller |- *.
           ipso (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
         }
         disj _, &strict.
     }
     lemma m3 : (3 : Nat0.Fast) \add &a \mul (Weekday.days.in'.week : Nat0.Fast) <= (3 : Nat0.Fast) \add &k \mul (Weekday.days.in'.week : Nat0.Fast).
     {
-      mutatis mutandis in &multiple |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &multiple |- *.
       ipso (Nat0.Law.addition.order.monotonicity _ _ _ &multiple).
     }
     leibniz
@@ -986,7 +986,7 @@ Proof.
     lemma t
       : (&k \add (1 : Nat0.Fast)) \mul (Weekday.days.in'.week : Nat0.Fast) <= Date.day.number (year's.january.fourth (y \add 1)%nat_fast).
     {
-      mutatis mutandis in &upper |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &upper |- *.
       ipso
         (modus aequans (Nat0.Law.division.characterization _ _ _), (Nat0.Law.order.succession _ _ &upper)).
     }
@@ -1008,7 +1008,7 @@ Proof.
       in &t.
     lemma c : &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (1 : Nat0.Fast) <= Date.days.before.year (y \add 1)%nat_fast.
     {
-      mutatis mutandis in &t |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &t |- *.
       ipso (Nat0.Law.addition.order.cancellation _ _ _ &t).
     }
     lemma step : &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) < &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (1 : Nat0.Fast).
@@ -1041,7 +1041,7 @@ Proof.
   let a := Date.day.number (year's.january.fourth y) \div Weekday.days.in'.week in &lower, &upper |- *.
   lemma restored : &a \add Nat0.Fast.sub.saturating &k &a = &k.
   {
-    mutatis mutandis in &lower |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &lower |- *.
     ipso (Nat0.Law.subtraction.saturating.specification &lower).
   }
   leibniz <- &restored in &upper.
@@ -1059,7 +1059,7 @@ Proof.
   lemma fits
     : Nat0.Fast.Positive (Nat0.Fast.successor (Nat0.Fast.sub.saturating &k &a)) <= weeks.in'.year &y.
   {
-    mutatis mutandis in &inner |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &inner |- *.
     leibniz
       (Nat0.Law.successor.specification
         (Nat0.sub.saturating (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &a)))
@@ -1182,7 +1182,7 @@ Proof.
           (Nat0.Fast.Positive (Nat0.Fast.successor (Nat0.Fast.sub.saturating &k &a))) 1
         = Nat0.Fast.sub.saturating &k &a.
     {
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       leibniz
         (Nat0.Law.successor.specification
           (Nat0.sub.saturating (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &a)))
@@ -1198,7 +1198,7 @@ Proof.
     leibniz <- &distributed in |- *.
     lemma restored : &a \add Nat0.Fast.sub.saturating &k &a = &k.
     {
-      mutatis mutandis in &lower |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &lower |- *.
       ipso (Nat0.Law.subtraction.saturating.specification &lower).
     }
     leibniz &restored in |- *.
@@ -1207,7 +1207,7 @@ Proof.
         \add Date.day.number d \modulo Weekday.days.in'.week
         = Date.day.number d.
     {
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       match (Nat0.Law.division.specification
               (Nat0.Fast.convert.into.nat0 (Date.day.number &d))
               (Nat.Fast.convert.into.nat Weekday.days.in'.week))
@@ -1288,13 +1288,13 @@ Proof.
         -> ((((q \mul (v : Nat0.Fast)) \add r) \div v = q)) \Conjunction ((((q \mul (v : Nat0.Fast)) \add r) \modulo v = r)).
   {
     intros q v r h.
-    mutatis mutandis in &h.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h.
     match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &q) _ ((refl _) \conj &h))
     with | quotient remainder end.
     divide et impera.
-    - mutatis mutandis in |- *.
+    - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso &quotient.
-    - mutatis mutandis in |- *.
+    - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso &remainder.
   }
   match (&unique
@@ -1312,7 +1312,7 @@ Proof.
         (Date.day.number (year's.january.fourth &y) \div Weekday.days.in'.week) (Nat0.Fast.sub.saturating w 1) 1),
       &restored
       in |- *.
-    mutatis mutandis in &within |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &within |- *.
     ipso (Nat0.Law.addition.order.monotonicity _ _ _ &within).
   }
   lemma step
@@ -1332,7 +1332,7 @@ Proof.
       (Nat0.Fast.Law.addition.commutativity
         (Date.day.number (year's.january.fourth &y) \div Weekday.days.in'.week) (Nat0.Fast.sub.saturating w 1))
       in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     ipso (Nat0.Law.addition.right.order.extensivity _ _).
   }
   match (week.location &y
@@ -1390,7 +1390,7 @@ Proof.
             (Date.day.number (year's.january.fourth y) \div Weekday.days.in'.week)
           = Nat0.Fast.sub.saturating w 1.
       {
-        mutatis mutandis in |- *.
+        mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
         ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
       }
       leibniz
