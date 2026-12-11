@@ -254,7 +254,7 @@ Instance I32_hash
 
 Instance I32_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := I32.Law.order.strict.reflection
    ; Ordered.irreflexivity := I32.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @I32.Law.order.strict.transitivity

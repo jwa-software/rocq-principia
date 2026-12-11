@@ -132,9 +132,9 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* Kleene3.hash *)
 
 (* Whether [v1] is below [v2] in the truth order, [false] below [unknown] below [true]. *)
-(* Kleene3.less_than *)
+(* Kleene3.precedes *)
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Definition less_than := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition precedes := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1, v2 with
   | false,   unknown => Bool.true
   | false,   true    => Bool.true
@@ -144,9 +144,9 @@ Definition less_than := fun (v1 : Kleene3) (v2 : Kleene3) .
 
 
 (* The strict truth order, [false < unknown < true]. *)
-(* Kleene3.TruthLessThan *)
+(* Kleene3.TruthPrecedes *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
-Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition TruthPrecedes := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
   | true    => \Falsum
   | unknown =>
@@ -163,36 +163,36 @@ Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
       end
   end.
 
-Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
+Notation "v1 < v2" := (TruthPrecedes v1 v2) (only parsing)
   : principia_kleene3_scope.
 
 (* The truth order, [false <= unknown <= true]. *)
-(* Kleene3.TruthLessThanOrEqualTo *)
+(* Kleene3.TruthPrecedesOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
-Definition TruthLessThanOrEqualTo := Closure.Reflexive TruthLessThan.
+Definition TruthPrecedesOrEqualTo := Closure.Reflexive TruthPrecedes.
 
-Notation "v1 <= v2" := (TruthLessThanOrEqualTo v1 v2) (only parsing)
-  : principia_kleene3_scope.
-
-Notation "v1 > v2" := (TruthLessThan v2 v1) (only parsing)
-  : principia_kleene3_scope.
-Notation "v1 >= v2" := (TruthLessThanOrEqualTo v2 v1) (only parsing)
+Notation "v1 <= v2" := (TruthPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_scope.
 
-Notation "'(<)'" := TruthLessThan (only parsing)
+Notation "v1 > v2" := (TruthPrecedes v2 v1) (only parsing)
   : principia_kleene3_scope.
-Notation "'(<=)'" := TruthLessThanOrEqualTo (only parsing)
+Notation "v1 >= v2" := (TruthPrecedesOrEqualTo v2 v1) (only parsing)
+  : principia_kleene3_scope.
+
+Notation "'(<)'" := TruthPrecedes (only parsing)
+  : principia_kleene3_scope.
+Notation "'(<=)'" := TruthPrecedesOrEqualTo (only parsing)
   : principia_kleene3_scope.
 
 (* The information order: [unknown] lies below the two known values, which
  * are not comparable, so the order is not total.
  *)
-(* Kleene3.InformationLessThanOrEqualTo *)
+(* Kleene3.InformationPrecedesOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
-Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition InformationPrecedesOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \Disjunction v1 = v2.
 
-Notation "v1 [= v2" := (InformationLessThanOrEqualTo v1 v2) (only parsing)
+Notation "v1 [= v2" := (InformationPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_scope.
 
 Module Law. (* Kleene3.Law *)
@@ -464,18 +464,18 @@ Qed.
 
 (* Kleene3.Law.truth.strict.reflection *)
 Theorem reflection
-  : \forall (v1 : Kleene3) (v2 : Kleene3), less_than v1 v2 = Bool.true \Biconditional v1 < v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), precedes v1 v2 = Bool.true \Biconditional v1 < v2.
 Proof.
   intros v1 v2.
   divide et impera; intro h.
   - match &v1 with | true | unknown | false end;
       match &v2 with | true | unknown | false end;
-      simpl less_than in &h;
-      simpl TruthLessThan in |- *; try [ipso I | ex &h quodlibet].
+      simpl precedes in &h;
+      simpl TruthPrecedes in |- *; try [ipso I | ex &h quodlibet].
   - match &v1 with | true | unknown | false end;
       match &v2 with | true | unknown | false end;
-      simpl TruthLessThan in &h;
-      simpl less_than in |- *; try [quod idem est | ex &h quodlibet].
+      simpl TruthPrecedes in &h;
+      simpl precedes in |- *; try [quod idem est | ex &h quodlibet].
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -487,7 +487,7 @@ End strict. (* Kleene3.Law.truth.strict *)
 Theorem bottom : \forall (v : Kleene3), false <= v.
 Proof.
   intros v.
-  simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
+  simpl TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
   match &v with | true | unknown | false end; simpl in |- *;
     try [ipso (_ \disj I) | ipso ((refl false) \disj _)].
 Qed.
@@ -496,7 +496,7 @@ Qed.
 Theorem top : \forall (v : Kleene3), v <= true.
 Proof.
   intros v.
-  simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
+  simpl TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
   match &v with | true | unknown | false end; simpl in |- *;
     try [ipso (_ \disj I) | ipso ((refl true) \disj _)].
 Qed.
@@ -603,7 +603,7 @@ Instance Kleene3_hash
 
 Instance Kleene3_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := Kleene3.less_than
+  {| Ordered.precedes      := Kleene3.precedes
    ; Ordered.reflection    := Kleene3.Law.truth.strict.reflection
    ; Ordered.irreflexivity := Kleene3.Law.truth.strict.irreflexivity
    ; Ordered.transitivity  := @Kleene3.Law.truth.strict.transitivity
@@ -621,7 +621,7 @@ Existing Instance Kleene3.Kleene3_not.
 Existing Instance Kleene3.Kleene3_ordered.
 
 Instance Kleene3_information_partial_order
-  : Order.Partial Kleene3.InformationLessThanOrEqualTo :=
+  : Order.Partial Kleene3.InformationPrecedesOrEqualTo :=
   {| Order.Partial.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Kleene3.Law.information.reflexivity |}
@@ -632,7 +632,7 @@ Instance Kleene3_information_partial_order
 
 (* In the truth order [false] is below every value, and every value is below [true]. *)
 #[export] Instance Kleene3_min_max_bounded_lattice
-  : Lattice.Bounded (Closure.Reflexive Kleene3.TruthLessThan) (\min) (\max)
+  : Lattice.Bounded (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max)
       Kleene3.false Kleene3.true :=
   {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice

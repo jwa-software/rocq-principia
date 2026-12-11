@@ -1006,7 +1006,7 @@ Example types_number_all_delivers_rational_multiplication_left_order_strict_mono
   := Rational.Law.multiplication.left.order.strict.monotonicity.
 
 Example types_number_all_delivers_rational_order_strict_reflection
-  : forall (x : Rational) (y : Rational), (x \less_than y) = true <-> (x < y)%q
+  : forall (x : Rational) (y : Rational), (x \precedes y) = true <-> (x < y)%q
   := Rational.Law.order.strict.reflection.
 
 Example types_number_all_delivers_rational_equality_reflection
@@ -1272,8 +1272,8 @@ Example types_number_all_delivers_nat_fast_comparison_equality
 
 Example types_number_all_delivers_nat_fast_comparison_strict
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      (a \less_than b)
-      = ((Nat.Fast.convert.into.nat a) \less_than (Nat.Fast.convert.into.nat b))
+      (a \precedes b)
+      = ((Nat.Fast.convert.into.nat a) \precedes (Nat.Fast.convert.into.nat b))
   := Nat.Fast.Law.conversion.comparison.strict.
 
 Example types_number_all_delivers_nat_fast_subtraction
@@ -1457,7 +1457,7 @@ Example types_number_all_delivers_bin_signed_inverse
   := Bin.Signed.Law.addition.inverse.
 
 Example types_number_all_delivers_bin_signed_order_strict_reflection
-  : forall (x : Bin.Signed) (y : Bin.Signed), (x \less_than y) = true <-> (x < y)%b
+  : forall (x : Bin.Signed) (y : Bin.Signed), (x \precedes y) = true <-> (x < y)%b
   := Bin.Signed.Law.order.strict.reflection.
 
 Example types_number_all_delivers_bin_signed_equality_reflection
@@ -1892,8 +1892,8 @@ Example types_number_all_delivers_nat0_fast_conversion_comparison_equality
 
 Example types_number_all_delivers_nat0_fast_conversion_comparison_strict
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      (m \less_than n)
-      = ((Nat0.Fast.convert.into.nat0 m) \less_than (Nat0.Fast.convert.into.nat0 n))
+      (m \precedes n)
+      = ((Nat0.Fast.convert.into.nat0 m) \precedes (Nat0.Fast.convert.into.nat0 n))
   := Nat0.Fast.Law.conversion.comparison.strict.
 
 Example types_number_all_delivers_nat0_fast_conversion_minimum
@@ -2114,7 +2114,7 @@ Example types_number_all_computes_rational_fast_comparison
     /\ (types_number_all_rational_fast_half <=>
         (Rational.Fast.make (Bin.Signed.Positive 2%nat_fast_decimal) 4%nat_fast_decimal))
         = Comparison.Equal
-    /\ (types_number_all_rational_fast_third \less_than types_number_all_rational_fast_half)
+    /\ (types_number_all_rational_fast_third \precedes types_number_all_rational_fast_half)
         = true
     /\ Rational.Fast.denominator
         (\max types_number_all_rational_fast_third types_number_all_rational_fast_half)
@@ -2155,8 +2155,8 @@ Example types_number_all_delivers_rational_fast_conversion_inverse
 
 Example types_number_all_delivers_rational_fast_conversion_comparison_strict
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      (x \less_than y)
-      = ((Rational.Fast.convert.into.rational x) \less_than (Rational.Fast.convert.into.rational y))
+      (x \precedes y)
+      = ((Rational.Fast.convert.into.rational x) \precedes (Rational.Fast.convert.into.rational y))
   := Rational.Fast.Law.conversion.comparison.strict.
 
 Example types_number_all_delivers_rational_fast_conversion_comparison_equality
@@ -2237,7 +2237,7 @@ Example types_number_all_delivers_rational_fast_order_strict_transitivity
   := Rational.Fast.Law.order.strict.transitivity.
 
 Example types_number_all_delivers_rational_fast_order_strict_reflection
-  : forall (x : Rational.Fast) (y : Rational.Fast), (x \less_than y) = true <-> (x < y)%q_fast
+  : forall (x : Rational.Fast) (y : Rational.Fast), (x \precedes y) = true <-> (x < y)%q_fast
   := Rational.Fast.Law.order.strict.reflection.
 
 Example types_number_all_delivers_rational_fast_equality_reflection

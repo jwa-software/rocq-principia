@@ -259,13 +259,13 @@ Reserved Notation "x =/= y"
   (at level 70, no associativity).
 Reserved Notation "x <=> y"
   (at level 70, no associativity).
-Reserved Notation "x \less_than y"
+Reserved Notation "x \precedes y"
   (at level 70, no associativity).
-Reserved Notation "x \less_than_or_equal_to y"
+Reserved Notation "x \precedes_or_equal_to y"
   (at level 70, no associativity).
-Reserved Notation "x \greater_than y"
+Reserved Notation "x \succeeds y"
   (at level 70, no associativity).
-Reserved Notation "x \greater_than_or_equal_to y"
+Reserved Notation "x \succeeds_or_equal_to y"
   (at level 70, no associativity).
 (* The ASCII spelling of the information order's square [<=]. *)
 Reserved Notation "x [= y"

@@ -83,11 +83,11 @@ Definition build := fun {A : \Universe} (l : \List[A]) . \pi_1 (fill l (\cardina
 
 (* Whether [t] is ordered and is the tree [build] makes of its elements. *)
 (* Tree.Canonical.canonical *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Tree.Binary A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Tree.Binary A -> Bool]
  *)
 Definition canonical
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (t : Tree.Binary A) .
   (Tree.Bst.test.ordered t) \and (t == build (Tree.Binary.convert.into.list t)).
 
@@ -95,10 +95,10 @@ Definition canonical
  * so two values with the same tree are the same value.
  *)
 (* Tree.Canonical.T *)
-Inductive T (A : \Universe) {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} : \Universe :=
+Inductive T (A : \Universe) {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} : \Universe :=
   | introduction : \forall (t : Tree.Binary A), Assert (canonical t) -> T A.
 
-Arguments introduction {A} {E} {lt} {O} t p.
+Arguments introduction {A} {E} {R} {O} t p.
 
 Abbreviation Canonical := T.
 
@@ -108,11 +108,11 @@ Module into. (* Tree.Canonical.convert.into *)
 
 (* The tree inside. *)
 (* Tree.Canonical.convert.into.tree *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Canonical A -> Tree.Binary A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Canonical A -> Tree.Binary A]
  *)
 Definition tree
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (t : Canonical A) .
   match t with
   | Tree.Canonical.introduction u _ => u
@@ -120,11 +120,11 @@ Definition tree
 
 (* The elements in order. *)
 (* Tree.Canonical.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Canonical A -> \List[A]]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Canonical A -> \List[A]]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (t : Canonical A) .
   Tree.Binary.convert.into.list (convert.into.tree t).
 
@@ -135,8 +135,8 @@ End convert. (* Tree.Canonical.convert *)
 Module test. (* Tree.Canonical.test *)
 
 (* Tree.Canonical.test.canonical *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Tree.Binary A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Tree.Binary A -> Bool]
  *)
 Abbreviation canonical := Tree.Canonical.canonical.
 
@@ -144,11 +144,11 @@ Abbreviation canonical := Tree.Canonical.canonical.
  * one path from the root.
  *)
 (* Tree.Canonical.test.member *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Canonical A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Canonical A -> Bool]
  *)
 Definition member
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (t : Canonical A) .
   Tree.Bst.test.member a (convert.into.tree t).
 
@@ -158,31 +158,31 @@ End test. (* Tree.Canonical.test *)
  * same elements.
  *)
 (* Tree.Canonical.equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Canonical A -> Canonical A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Canonical A -> Canonical A -> Bool]
  *)
 Definition equal_to
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Canonical A) (t : Canonical A) .
   (convert.into.tree s) == (convert.into.tree t).
 
 (* [a] is an element of [t]. *)
 (* Tree.Canonical.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Canonical A -> \Prop]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Canonical A -> \Prop]
  *)
 Definition Contains
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (t : Canonical A) .
   Tree.Binary.Contains a (convert.into.tree t).
 
 (* The number of elements. *)
 (* Tree.Canonical.size *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Canonical A -> Nat0.Fast]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Canonical A -> Nat0.Fast]
  *)
 Definition size
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (t : Canonical A) .
   \cardinality (convert.into.tree t).
 
@@ -190,12 +190,12 @@ Module hash. (* Tree.Canonical.hash *)
 
 (* A value is read as its tree. *)
 (* Tree.Canonical.hash.absorb *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> \forall {S : \Universe} {Code : \Universe},
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \forall {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Hash A -> Canonical A -> S -> S]
  *)
 Definition absorb
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (t : Canonical A) .
   Hash.absorb (H := H) (convert.into.tree t).
 
@@ -444,10 +444,10 @@ Qed.
 
 (* Tree.Canonical.Law.maximum_selection *)
 Local Lemma maximum_selection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A) (b : A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (b : A),
       \max a b = a \Disjunction \max a b = b.
 Proof.
-  intros A E lt O a b.
+  intros A E R O a b.
   match (Ordered.trichotomy &a &b) with | ab | rest end.
   - let proof r
       := modus aequans
@@ -646,10 +646,10 @@ Qed.
 
 (* Tree.Canonical.Law.building.order *)
 Theorem order
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]),
-      List.Sorted (\less_than) l -> Tree.Bst.Ordered lt (build l).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
+      List.Sorted (\precedes) l -> Tree.Bst.Ordered R (build l).
 Proof.
-  intros A E lt O l s.
+  intros A E R O l s.
   let proof c := Tree.Bst.Law.order.characterization (build &l).
   leibniz (building.flattening &l) in &c.
   ipso (modus aequans &c, &s).
@@ -657,10 +657,10 @@ Qed.
 
 (* Tree.Canonical.Law.building.canonicity *)
 Theorem canonicity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]),
-      List.Sorted (\less_than) l -> test.canonical (build l) = true.
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
+      List.Sorted (\precedes) l -> test.canonical (build l) = true.
 Proof.
-  intros A E lt O l s.
+  intros A E R O l s.
   simpl test.canonical in |- *.
   leibniz (building.flattening &l) in |- *.
   modus aequans (Tree.Bst.Law.order.reflection (build &l)), (building.order &l &s) |- o.
@@ -692,10 +692,10 @@ Module conversion. (* Tree.Canonical.Law.conversion *)
 
 (* Tree.Canonical.Law.conversion.order *)
 Theorem order
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (t : Canonical A),
-      Tree.Bst.Ordered lt (convert.into.tree t).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (t : Canonical A),
+      Tree.Bst.Ordered R (convert.into.tree t).
 Proof.
-  intros A E lt O t.
+  intros A E R O t.
   match &t : Canonical with | introduction u p end.
   simpl test.canonical in &p.
   modus aequans (Assert.Law.conjunction _ _), &p |- parts.
@@ -705,10 +705,10 @@ Qed.
 
 (* Tree.Canonical.Law.conversion.sortedness *)
 Theorem sortedness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (t : Canonical A),
-      List.Sorted (\less_than) (convert.into.list t).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (t : Canonical A),
+      List.Sorted (\precedes) (convert.into.list t).
 Proof.
-  intros A E lt O t.
+  intros A E R O t.
   ipso (Tree.Bst.Law.order.sortedness (convert.into.tree &t) (conversion.order &t)).
 Qed.
 
@@ -716,11 +716,11 @@ End conversion. (* Tree.Canonical.Law.conversion *)
 
 (* Tree.Canonical.Law.extensionality *)
 Theorem extensionality
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Canonical A) (t : Canonical A),
       convert.into.list s = convert.into.list t -> s = t.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   lemma fixed
     : \forall (w : Tree.Binary &A),
         Assert (test.canonical w) -> w = build (Tree.Binary.convert.into.list w).
@@ -752,11 +752,11 @@ Module membership. (* Tree.Canonical.Law.membership *)
 
 (* Tree.Canonical.Law.membership.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
       test.member a t = true \Biconditional (a \in convert.into.list t)%list.
 Proof.
-  intros A E lt O a t.
+  intros A E R O a t.
   match &t : Canonical with | introduction u p end.
   simpl test.canonical in &p.
   modus aequans (Assert.Law.conjunction _ _), &p |- parts.
@@ -769,11 +769,11 @@ Qed.
 
 (* Tree.Canonical.Law.membership.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
       test.member a t = true \Biconditional Contains a t.
 Proof.
-  intros A E lt O a t.
+  intros A E R O a t.
   match &t : Canonical with | introduction u p end.
   simpl test.canonical in &p.
   modus aequans (Assert.Law.conjunction _ _), &p |- parts.
@@ -791,11 +791,11 @@ Module equality. (* Tree.Canonical.Law.equality *)
 
 (* Tree.Canonical.Law.equality.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Canonical A) (t : Canonical A),
       equal_to s t = true \Biconditional s = t.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   lemma forward : equal_to &s &t = true -> &s = &t.
   {
     intro e.
@@ -826,36 +826,36 @@ End Tree. (* Tree *)
 
 (* Two values are equal exactly when they hold the same elements. *)
 Instance Tree_Canonical_comparable
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Comparable (Tree.Canonical A) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Setoid.Decidable.equal_to := @Tree.Canonical.equal_to A E lt O
-      ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E lt O |}).
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Setoid.Decidable.equal_to := @Tree.Canonical.equal_to A E R O
+      ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E R O |}).
 
 Instance Tree_Canonical_container
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt}, Container (Tree.Canonical A) A :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Container.Contains := @Tree.Canonical.Contains A E lt O |}).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Container (Tree.Canonical A) A :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Container.Contains := @Tree.Canonical.Contains A E R O |}).
 
 Instance Tree_Canonical_sized
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt}, Sized (Tree.Canonical A) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Sized.cardinality := @Tree.Canonical.size A E lt O |}).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Sized (Tree.Canonical A) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @Tree.Canonical.size A E R O |}).
 
 (* A canonical tree walks as the list of its elements in order. *)
 Instance Tree_Canonical_iterable
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt}, Iterable (Tree.Canonical A) A :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Iterable (Tree.Canonical A) A :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (t : Tree.Canonical A) . Tree.Canonical.convert.into.list t
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Instance Tree_Canonical_hash
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} {X : Hash A},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {X : Hash A},
       Hash (Tree.Canonical A) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) (X : Hash A) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
     ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Tree.Canonical.hash.absorb |}).

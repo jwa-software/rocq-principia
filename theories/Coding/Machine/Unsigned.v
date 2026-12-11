@@ -527,7 +527,7 @@ Definition equal_to := fun (x : T) (y : T) .
 (* Unsigned.Model.less_than *)
 (* [T -> T -> Bool] *)
 Definition less_than := fun (x : T) (y : T) .
-  ((convert.into.nat0.fast x) \less_than (convert.into.nat0.fast y)).
+  ((convert.into.nat0.fast x) \precedes (convert.into.nat0.fast y)).
 
 Local Notation "x < y" := (LessThan x y) (only parsing)
   : principia_unsigned_scope.
@@ -952,7 +952,7 @@ Qed.
 (* Unsigned.Model.Law.conversion.comparison.strict *)
 Theorem strict
   : \forall (x : T) (y : T),
-      less_than x y = ((convert.into.nat0.fast x) \less_than (convert.into.nat0.fast y)).
+      less_than x y = ((convert.into.nat0.fast x) \precedes (convert.into.nat0.fast y)).
 Proof.
   intros x y.
   quod idem est.

@@ -1423,7 +1423,7 @@ Instance Nat_hash
 
 Instance Nat_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := order.strict.reflection
    ; Ordered.irreflexivity := order.strict.irreflexivity
    ; Ordered.transitivity  := @order.strict.transitivity

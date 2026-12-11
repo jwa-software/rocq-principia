@@ -30,8 +30,8 @@ Example coding_calendar_gregorian_all_delivers_date_order_notation
       (x1 < x2)%date <-> (Date.day.number x1 < Date.day.number x2)%nat0_fast
   := Date.Law.number.order.
 
-Example coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
-  : ((Date.introduction 1970 Month.January 1 I) \less_than_or_equal_to (Date.introduction 2000 Month.January 1 I))
+Example coding_calendar_gregorian_all_computes_date_precedes_or_equal_to
+  : ((Date.introduction 1970 Month.January 1 I) \precedes_or_equal_to (Date.introduction 2000 Month.January 1 I))
     = true
   := Identity.reflexivity _.
 
@@ -40,11 +40,11 @@ Example coding_calendar_gregorian_all_computes_date_day_number
   := Identity.reflexivity _.
 
 Example coding_calendar_gregorian_all_delivers_date_ordered
-  : Ordered Date.LessThan
+  : Ordered Date.Precedes
   := _.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_ordered
-  : Ordered IsoWeekDate.LessThan
+  : Ordered IsoWeekDate.Precedes
   := _.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_retraction

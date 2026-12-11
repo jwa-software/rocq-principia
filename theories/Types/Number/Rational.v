@@ -213,7 +213,7 @@ End hash. (* Rational.hash *)
 (* Rational.less_than *)
 (* [Rational -> Rational -> Bool] *)
 Definition less_than := fun (x : Rational) (y : Rational) .
-  ((numerator x \mul (denominator y : Integer)) \less_than (numerator y \mul (denominator x : Integer))).
+  ((numerator x \mul (denominator y : Integer)) \precedes (numerator y \mul (denominator x : Integer))).
 
 (* [\negate z] below zero, [z] otherwise. *)
 (* Rational.abs *)
@@ -2564,7 +2564,7 @@ Instance Rational_hash
 
 Instance Rational_ordered
   : Ordered (<)%q :=
-  {| Ordered.less_than     := Rational.less_than
+  {| Ordered.precedes      := Rational.less_than
    ; Ordered.reflection    := Rational.Law.order.strict.reflection
    ; Ordered.irreflexivity := Rational.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := Rational.Law.order.strict.transitivity

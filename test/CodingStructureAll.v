@@ -203,11 +203,11 @@ Example coding_structure_all_computes_queue_priority_max
   := Identity.reflexivity _.
 
 Example coding_structure_all_delivers_queue_priority_shared_law
-  : forall (A : Type) (le : A -> A -> Bool),
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+  : forall (A : Type) (ordering : A -> A -> Bool),
+      (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Queue.Priority A) (m : A),
-        Queue.Priority.Min.Ordered.by' le h -> Queue.Priority.top h = Some m
-        -> Queue.Priority.All (fun (b : A) . le m b = true) h
+        Queue.Priority.Min.Ordered.by' ordering h -> Queue.Priority.top h = Some m
+        -> Queue.Priority.All (fun (b : A) . ordering m b = true) h
   := @Tree.Heap.Min.Law.top.by'.minimality.
 
 Example coding_structure_all_computes_queue_test_member

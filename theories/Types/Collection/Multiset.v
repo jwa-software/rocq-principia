@@ -37,9 +37,9 @@ Module Multiset. (* Multiset *)
 Module Sorted. (* Multiset.Sorted *)
 
 (* Multiset.Sorted.T *)
-(* [\forall (K : \Universe) {E : Comparable K} {lt : K -> K -> \Prop}, Ordered lt -> \Universe] *)
+(* [\forall (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop}, Ordered R -> \Universe] *)
 Definition T
-  := fun (K : \Universe) {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} .
+  := fun (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
   Map.Avl K Nat0.Fast.
 
 Abbreviation Sorted := T.
@@ -48,67 +48,67 @@ Local Open Scope principia_nat0_fast_scope.
 Local Open Scope principia_list_scope.
 
 (* Multiset.Sorted.empty *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K]
  *)
-Definition empty := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} .
-  @Map.Avl.empty K E lt O Nat0.Fast.
+Definition empty := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
+  @Map.Avl.empty K E R O Nat0.Fast.
 
 (* How many times [a] occurs in [x]. *)
 (* Multiset.Sorted.count *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Sorted K -> Nat0.Fast]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Sorted K -> Nat0.Fast]
  *)
 Definition count
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (a : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
       (x : Sorted K) .
   Map.Avl.Annotated.annotation Nat0.Fast.Zero a x.
 
 (* Multiset.Sorted.singleton *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Sorted K]
  *)
 Definition singleton
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) .
   Map.Avl.Annotated.singleton a (Nat0.Fast.Positive Nat.Fast.Unity).
 
 (* One occurrence more of [a]. *)
 (* Multiset.Sorted.insert *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Sorted K -> Sorted K]
  *)
 Definition insert
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K) .
   Map.Avl.insert (a \product (\increment count a x)) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
 (* Multiset.Sorted.remove *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Sorted K -> Sorted K]
  *)
 Definition remove
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K) .
   Map.Avl.insert (a \product (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity))) x.
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.Sorted.size *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Nat0.Fast]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Nat0.Fast]
  *)
 Definition size
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
   Map.Avl.Annotated.sum (\add) Nat0.Fast.Zero x.
 
 (* Each element as often as in [x] and [y] together. *)
 (* Multiset.Sorted.union *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
  *)
 Definition union
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) .
   Map.Avl.Annotated.add (\add) Nat0.Fast.Zero x y.
 
@@ -116,51 +116,51 @@ Definition union
  * the first argument.
  *)
 (* Multiset.Sorted.intersection *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
  *)
-Definition intersection := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Definition intersection := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
                             (x : Sorted K) (y : Sorted K) .
   Map.Avl.Annotated.scale
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . \min n c) (fun (k : K) . count k y) x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
 (* Multiset.Sorted.supremum *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
  *)
 Definition supremum
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) .
   Map.Avl.Annotated.add (\max) Nat0.Fast.Zero x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
 (* Multiset.Sorted.difference *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
  *)
-Definition difference := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Definition difference := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
                           (x : Sorted K) (y : Sorted K) .
   Map.Avl.Annotated.scale
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.sub.saturating n c) (fun (k : K) . count k y) x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
 (* Multiset.Sorted.Included *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Sorted K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Sorted K -> \Prop]
  *)
 Definition Included
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
       (y : Sorted K) .
   \forall (a : K), count a x <= count a y.
 
 (* [a] occurs in [x] at least once. *)
 (* Multiset.Sorted.Contains *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Sorted K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Sorted K -> \Prop]
  *)
 Definition Contains
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (a : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
       (x : Sorted K) .
   \neg (count a x = Nat0.Fast.Zero).
 
@@ -168,11 +168,11 @@ Module test. (* Multiset.Sorted.test *)
 
 (* Whether [a] occurs in [x] at least once. *)
 (* Multiset.Sorted.test.member *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Sorted K -> Bool]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Sorted K -> Bool]
  *)
 Definition member
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (a : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
       (x : Sorted K) .
   Support.test Nat0.Fast.Zero (count a x).
 
@@ -180,11 +180,11 @@ Definition member
  * away.
  *)
 (* Multiset.Sorted.test.included *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Sorted K -> Bool]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Sorted K -> Bool]
  *)
 Definition included
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) .
   Map.Avl.Annotated.test.coincident Nat0.Fast.Zero (difference x y) empty.
 
@@ -192,11 +192,11 @@ End test. (* Multiset.Sorted.test *)
 
 (* Each element of [x] once. *)
 (* Multiset.Sorted.distinct *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> Sorted K]
  *)
 Definition distinct
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
   Map.Avl.Annotated.map
     (fun (n : Nat0.Fast) .
       Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
@@ -206,10 +206,10 @@ Definition distinct
  * or zero, which [scale] hands over as the second argument.
  *)
 (* Multiset.Sorted.filter *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> (K -> Bool) -> Sorted K -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> (K -> Bool) -> Sorted K -> Sorted K]
  *)
-Definition filter := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Definition filter := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
                       (p : K -> Bool) (x : Sorted K) .
   Map.Avl.Annotated.scale
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . (n \mul c))
@@ -222,11 +222,11 @@ Module into. (* Multiset.Sorted.convert.into *)
 
 (* Each element as many times as it occurs, the elements in their order. *)
 (* Multiset.Sorted.convert.into.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Sorted K -> \List[K]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Sorted K -> \List[K]]
  *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
   \bind (Map.Avl.convert.into.list x)
     (fun (p : Product K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)).
 
@@ -236,11 +236,11 @@ Module from. (* Multiset.Sorted.convert.from *)
 
 (* Each element of [l] inserted in turn. *)
 (* Multiset.Sorted.convert.from.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \List[K] -> Sorted K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \List[K] -> Sorted K]
  *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (l : \List[K]) .
   List.fold.left (fun (x : Sorted K) (a : K) . insert a x) empty l.
 
@@ -250,9 +250,9 @@ End convert. (* Multiset.Sorted.convert *)
 
 (* A multiset walks as the list of its elements, each as many times as it occurs. *)
 Instance Multiset_Sorted_iterable
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt}, Iterable (Sorted K) K :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Iterable (Sorted K) K :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[K]
       ; Iterable.seed := fun (x : Sorted K) . convert.into.list x
       ; Iterable.iterator :=
@@ -265,12 +265,12 @@ Module Law. (* Multiset.Sorted.Law *)
  *)
 (* Multiset.Sorted.Law.scaling *)
 Lemma scaling
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (times : Nat0.Fast -> Nat0.Fast -> Nat0.Fast) (f : K -> Nat0.Fast) (u : K) (x : Sorted K),
       (\forall (c : Nat0.Fast), times c Nat0.Fast.Zero = Nat0.Fast.Zero) ->
       count u (Map.Avl.Annotated.scale times f x) = times (f u) (count u x).
 Proof.
-  intros K E lt O times f u x z.
+  intros K E R O times f u x z.
   match &x with | introduction t p end.
   simpl count, Map.Avl.Annotated.annotation, Map.Avl.Annotated.scale, Map.Avl.find,
     Map.Avl.convert.into.avl in |- *.
@@ -288,10 +288,10 @@ Module emptiness. (* Multiset.Sorted.Law.emptiness *)
 
 (* Multiset.Sorted.Law.emptiness.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K), count u empty = Nat0.Fast.Zero.
 Proof.
-  intros K E lt O u.
+  intros K E R O u.
   ipso (Map.Avl.Annotated.Law.annotation.emptiness Nat0.Fast.Zero &u).
 Qed.
 
@@ -301,12 +301,12 @@ Module singleton. (* Multiset.Sorted.Law.singleton *)
 
 (* Multiset.Sorted.Law.singleton.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (u : K),
       count u (singleton a)
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
-  intros K E lt O a u.
+  intros K E R O a u.
   ipso (Map.Avl.Annotated.Law.singleton.specification Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
 Qed.
 
@@ -316,12 +316,12 @@ Module insertion. (* Multiset.Sorted.Law.insertion *)
 
 (* Multiset.Sorted.Law.insertion.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K) (u : K),
       count u (insert a x)
       = count u x \add Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
-  intros K E lt O a x u.
+  intros K E R O a x u.
   let proof e
     : count &u (insert &a &x)
       = Support.iverson (count &u &x) (\increment count &a &x) (&a == &u)
@@ -343,12 +343,12 @@ Qed.
 
 (* Multiset.Sorted.Law.insertion.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K) (x' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (insert a x) (insert a x').
 Proof.
-  intros K E lt O a x x' h.
+  intros K E R O a x x' h.
   simpl Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (insert &a &x) = count &u (insert &a &x').
@@ -368,13 +368,13 @@ Module removal. (* Multiset.Sorted.Law.removal *)
 
 (* Multiset.Sorted.Law.removal.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K) (u : K),
       count u (remove a x)
       = Nat0.Fast.sub.saturating (count u x)
           (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u)).
 Proof.
-  intros K E lt O a x u.
+  intros K E R O a x u.
   let proof e
     : count &u (remove &a &x)
       = Support.iverson (count &u &x)
@@ -394,12 +394,12 @@ Qed.
 
 (* Multiset.Sorted.Law.removal.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K) (x' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (remove a x) (remove a x').
 Proof.
-  intros K E lt O a x x' h.
+  intros K E R O a x x' h.
   simpl Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (remove &a &x) = count &u (remove &a &x').
@@ -419,25 +419,25 @@ Module union. (* Multiset.Sorted.Law.union *)
 
 (* Multiset.Sorted.Law.union.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (u : K),
       count u (union x y) = count u x \add count u y.
 Proof.
-  intros K E lt O x y u.
-  ipso (@Map.Avl.Annotated.Law.addition.specification &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y &u).
+  intros K E R O x y u.
+  ipso (@Map.Avl.Annotated.Law.addition.specification &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
 (* Multiset.Sorted.Law.union.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (union x y) (union x' y').
 Proof.
-  intros K E lt O x x' y y' hx hy.
+  intros K E R O x x' y y' hx hy.
   ipso
-    (@Map.Avl.Annotated.Law.addition.congruence &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _
+    (@Map.Avl.Annotated.Law.addition.congruence &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _
       &x &x' &y &y' &hx &hy).
 Qed.
 
@@ -447,11 +447,11 @@ Module intersection. (* Multiset.Sorted.Law.intersection *)
 
 (* Multiset.Sorted.Law.intersection.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (u : K),
       count u (intersection x y) = \min (count u x) (count u y).
 Proof.
-  intros K E lt O x y u.
+  intros K E R O x y u.
   lemma annihilation : \forall (c : Nat0.Fast), \min 0 c = 0.
   {
     intros c.
@@ -465,13 +465,13 @@ Qed.
 
 (* Multiset.Sorted.Law.intersection.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (intersection x y) (intersection x' y').
 Proof.
-  intros K E lt O x x' y y' hx hy.
+  intros K E R O x x' y y' hx hy.
   simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (intersection &x &y) = count &u (intersection &x' &y').
@@ -492,11 +492,11 @@ Qed.
 
 (* Multiset.Sorted.Law.intersection.infimum *)
 Theorem infimum
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
       Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
 Proof.
-  intros K E lt O x y z.
+  intros K E R O x y z.
   simpl Included in |- *.
   divide et impera.
   - intro h.
@@ -527,25 +527,25 @@ Module supremum. (* Multiset.Sorted.Law.supremum *)
 
 (* Multiset.Sorted.Law.supremum.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (u : K),
       count u (supremum x y) = \max (count u x) (count u y).
 Proof.
-  intros K E lt O x y u.
+  intros K E R O x y u.
   ipso
     (@Map.Avl.Annotated.Law.addition.specification
-      &K &E &lt &O Nat0.Fast (\max) Nat0.Fast.Zero _ &x &y &u).
+      &K &E &R &O Nat0.Fast (\max) Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
 (* Multiset.Sorted.Law.supremum.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (supremum x y) (supremum x' y').
 Proof.
-  intros K E lt O x x' y y' hx hy.
+  intros K E R O x x' y y' hx hy.
   simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (supremum &x &y) = count &u (supremum &x' &y').
@@ -566,11 +566,11 @@ Qed.
 
 (* Multiset.Sorted.Law.supremum.characterization *)
 Theorem characterization
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
       Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
 Proof.
-  intros K E lt O x y z.
+  intros K E R O x y z.
   simpl Included in |- *.
   divide et impera.
   - intro h.
@@ -602,12 +602,12 @@ Module distributivity. (* Multiset.Sorted.Law.supremum.left.distributivity *)
 (* Count by count, this is [min] distributing over [max] in [Nat0.Fast]. *)
 (* Multiset.Sorted.Law.supremum.left.distributivity.intersection *)
 Local Lemma intersection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
       Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
       \Conjunction Included (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
 Proof.
-  intros K E lt O x y z.
+  intros K E R O x y z.
   simpl Included in |- *.
   divide et impera.
   - intro u.
@@ -650,11 +650,11 @@ Module difference. (* Multiset.Sorted.Law.difference *)
 
 (* Multiset.Sorted.Law.difference.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (u : K),
       count u (difference x y) = Nat0.Fast.sub.saturating (count u x) (count u y).
 Proof.
-  intros K E lt O x y u.
+  intros K E R O x y u.
   lemma floor : \forall (c : Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
   {
     intros c.
@@ -668,13 +668,13 @@ Qed.
 
 (* Multiset.Sorted.Law.difference.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference x y) (difference x' y').
 Proof.
-  intros K E lt O x x' y y' hx hy.
+  intros K E R O x x' y y' hx hy.
   simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (difference &x &y) = count &u (difference &x' &y').
@@ -699,11 +699,11 @@ Module inclusion. (* Multiset.Sorted.Law.inclusion *)
 
 (* Multiset.Sorted.Law.inclusion.reflection *)
 Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K),
       test.included x y = true \Biconditional (\forall (a : K), count a x <= count a y).
 Proof.
-  intros K E lt O x y.
+  intros K E R O x y.
   let proof r
     : test.included &x &y = true
       \Biconditional Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty
@@ -737,10 +737,10 @@ Qed.
 
 (* Multiset.Sorted.Law.inclusion.reflexivity *)
 Theorem reflexivity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K), Included x x.
 Proof.
-  intros K E lt O x.
+  intros K E R O x.
   simpl Included in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
@@ -748,12 +748,12 @@ Qed.
 
 (* Multiset.Sorted.Law.inclusion.transitivity *)
 Theorem transitivity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
       (y : Sorted K)
       (z : Sorted K),
       Included x y -> Included y z -> Included x z.
 Proof.
-  intros K E lt O x y z xy yz.
+  intros K E R O x y z xy yz.
   simpl Included in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
@@ -761,10 +761,10 @@ Qed.
 
 (* Multiset.Sorted.Law.inclusion.bottom *)
 Theorem bottom
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K), Included empty x.
 Proof.
-  intros K E lt O x.
+  intros K E R O x.
   simpl Included in |- *.
   intro a.
   leibniz (emptiness.specification &a) in |- *.
@@ -778,21 +778,21 @@ Module membership. (* Multiset.Sorted.Law.membership *)
 
 (* Multiset.Sorted.Law.membership.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (a : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
       (x : Sorted K),
       test.member a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
-  intros K E lt O a x.
+  intros K E R O a x.
   ipso (Support.Law.testing.reflection Nat0.Fast.Zero (count &a &x)).
 Qed.
 
 (* Multiset.Sorted.Law.membership.reflection *)
 Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (a : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
       (x : Sorted K),
       Assert (test.member a x) \Biconditional Contains a x.
 Proof.
-  intros K E lt O a x.
+  intros K E R O a x.
   ipso
     (Biconditional.Law.transitivity
       (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
@@ -807,12 +807,12 @@ Module distinct. (* Multiset.Sorted.Law.distinct *)
 
 (* Multiset.Sorted.Law.distinct.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
       (u : K),
       count u (distinct x)
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member u x).
 Proof.
-  intros K E lt O x u.
+  intros K E R O x u.
   ipso
     (Map.Avl.Annotated.Law.mapping.specification Nat0.Fast.Zero Nat0.Fast.Zero
       (fun (n : Nat0.Fast) .
@@ -822,12 +822,12 @@ Qed.
 
 (* Multiset.Sorted.Law.distinct.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
       (x' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (distinct x) (distinct x').
 Proof.
-  intros K E lt O x x' h.
+  intros K E R O x x' h.
   ipso
     (Map.Avl.Annotated.Law.mapping.congruence Nat0.Fast.Zero Nat0.Fast.Zero
       (fun (n : Nat0.Fast) .
@@ -841,11 +841,11 @@ Module filtering. (* Multiset.Sorted.Law.filtering *)
 
 (* Multiset.Sorted.Law.filtering.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (p : K -> Bool) (x : Sorted K) (u : K),
       count u (filter p x) = Support.iverson Nat0.Fast.Zero (count u x) (p u).
 Proof.
-  intros K E lt O p x u.
+  intros K E R O p x u.
   let proof e
     : count &u (filter &p &x)
       = ((count &u &x) \mul (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p &u)))
@@ -865,12 +865,12 @@ Qed.
 
 (* Multiset.Sorted.Law.filtering.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (p : K -> Bool) (x : Sorted K) (x' : Sorted K),
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (filter p x) (filter p x').
 Proof.
-  intros K E lt O p x x' h.
+  intros K E R O p x x' h.
   simpl Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (filter &p &x) = count &u (filter &p &x').
@@ -890,30 +890,30 @@ Module size. (* Multiset.Sorted.Law.size *)
 
 (* Multiset.Sorted.Law.size.emptiness *)
 Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt}, size (empty (K := K)) = Nat0.Fast.Zero.
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, size (empty (K := K)) = Nat0.Fast.Zero.
 Proof.
-  intros K E lt O.
+  intros K E R O.
   ipso (Map.Avl.Annotated.Law.sum.emptiness (\add) Nat0.Fast.Zero).
 Qed.
 
 (* Multiset.Sorted.Law.size.additivity *)
 Theorem additivity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K),
       size (union x y) = size x \add size y.
 Proof.
-  intros K E lt O x y.
-  ipso (@Map.Avl.Annotated.Law.sum.additivity &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y).
+  intros K E R O x y.
+  ipso (@Map.Avl.Annotated.Law.sum.additivity &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y).
 Qed.
 
 (* Multiset.Sorted.Law.size.insertion *)
 Theorem insertion
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K),
       size (insert a x) = (\increment size x).
 Proof.
-  intros K E lt O a x.
+  intros K E R O a x.
   (* [insert a x] and the union with [singleton a] differ as maps but
    * coincide as multisets, and coinciding multisets have one size.
    *)
@@ -936,7 +936,7 @@ Proof.
   let proof s
     : size (insert &a &x) = size (union (singleton &a) &x)
     := @Map.Avl.Annotated.Law.sum.congruence
-        &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ _ _ &k.
+        &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &a) &x) in |- *.
   let proof o
     : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
@@ -957,12 +957,12 @@ Module from. (* Multiset.Sorted.Law.conversion.from *)
  *)
 (* Multiset.Sorted.Law.conversion.from.accumulation *)
 Lemma accumulation
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (l : \List[K]) (x : Sorted K),
       count u (List.fold.left (fun (y : Sorted K) (a : K) . insert a y) x l)
       = count u x \add List.count (fun (b : K) . (b == u)) l.
 Proof.
-  intros K E lt O u l.
+  intros K E R O u l.
   match &l with | | a l' by IH end per List.induction.
   - intro x.
     simpl List.fold.left, List.count in |- *.
@@ -992,11 +992,11 @@ Qed.
 
 (* Multiset.Sorted.Law.conversion.from.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (l : \List[K]) (u : K),
       count u (convert.from.list l) = List.count (fun (b : K) . (b == u)) l.
 Proof.
-  intros K E lt O l u.
+  intros K E R O l u.
   simpl convert.from.list in |- *.
   leibniz
     (conversion.from.accumulation &u &l empty), (emptiness.specification &u)
@@ -1012,11 +1012,11 @@ Module into. (* Multiset.Sorted.Law.conversion.into *)
 
 (* Multiset.Sorted.Law.conversion.into.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (u : K),
       List.count (fun (b : K) . (b == u)) (convert.into.list x) = count u x.
 Proof.
-  intros K E lt O x u.
+  intros K E R O x u.
   let proof e
     : count &u &x
       = List.summation (\add) Nat0.Fast.Zero
@@ -1024,7 +1024,7 @@ Proof.
             Support.iverson Nat0.Fast.Zero (\pi_2 p)
               ((\pi_1 p) == &u))
           (Map.Avl.convert.into.list &x)
-    := @Map.Avl.Annotated.Law.annotation.expansion &K &E &lt &O Nat0.Fast (\add) Nat0.Fast.Zero _ &u &x.
+    := @Map.Avl.Annotated.Law.annotation.expansion &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &u &x.
   leibniz &e in |- *.
   simpl convert.into.list in |- *.
   let ps := Map.Avl.convert.into.list &x in |- *.
@@ -1067,10 +1067,10 @@ Module iteration. (* Multiset.Sorted.Law.iteration *)
 
 (* Multiset.Sorted.Law.iteration.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (x : Sorted K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
-  intros K E lt O x.
+  intros K E R O x.
   ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
@@ -1093,47 +1093,47 @@ Existing Instance Multiset.Sorted.Multiset_Sorted_iterable.
 
 (* The count is [Multiset.Sorted.size], every element counted as often as it occurs. *)
 Instance Multiset_Sorted_sized
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt}, Sized (Multiset.Sorted K) :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
-    ({| Sized.cardinality := @Multiset.Sorted.size K E lt O |}).
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Sized (Multiset.Sorted K) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @Multiset.Sorted.size K E R O |}).
 
 Instance Multiset_Sorted_container
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt}, Container (Multiset.Sorted K) K :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
-    ({| Container.Contains := @Multiset.Sorted.Contains K E lt O |}).
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Container (Multiset.Sorted K) K :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Container.Contains := @Multiset.Sorted.Contains K E R O |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export] Instance Multiset_Sorted_intersection_supremum_lattice
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt},
-      Lattice (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
-        (@Multiset.Sorted.supremum K E lt O) :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Lattice (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
+        (@Multiset.Sorted.supremum K E R O) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Sorted.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=
               {| Transitive.transitivity := Multiset.Sorted.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := @Multiset.Sorted.Law.intersection.infimum K E lt O
+      ; Lattice.infimum := @Multiset.Sorted.Law.intersection.infimum K E R O
       ; Lattice.supremum := Multiset.Sorted.Law.supremum.characterization |}).
 
 (* The empty multiset is included in every multiset. *)
 #[export] Instance Multiset_Sorted_intersection_supremum_bounded_below_lattice
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt},
-      Lattice.Bounded.Below (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
-        (@Multiset.Sorted.supremum K E lt O) Multiset.Sorted.empty :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Lattice.Bounded.Below (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
+        (@Multiset.Sorted.supremum K E R O) Multiset.Sorted.empty :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_Sorted_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Sorted.Law.inclusion.bottom |}).
 
 #[export] Instance Multiset_Sorted_intersection_supremum_distributive_lattice
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt},
-      Lattice.Distributive (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
-        (@Multiset.Sorted.supremum K E lt O) :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Lattice.Distributive (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
+        (@Multiset.Sorted.supremum K E R O) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Multiset_Sorted_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
-          @Multiset.Sorted.Law.supremum.left.distributivity.intersection K E lt O |}).
+          @Multiset.Sorted.Law.supremum.left.distributivity.intersection K E R O |}).

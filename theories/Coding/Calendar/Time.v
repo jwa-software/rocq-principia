@@ -103,7 +103,7 @@ Module test. (* Time.test *)
 (* [n] nanoseconds from midnight are still in the day. *)
 (* Time.test.valid *)
 (* [Nat0.Fast -> Bool] *)
-Definition valid := fun (n : Nat0.Fast) . (n \less_than nanoseconds.in'.day).
+Definition valid := fun (n : Nat0.Fast) . (n \precedes nanoseconds.in'.day).
 
 End test. (* Time.test *)
 
@@ -175,10 +175,10 @@ Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat
   let n :=
     (h \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (m \mul (nanoseconds.in'.minute : Nat0.Fast)) \add (s \mul (nanoseconds.in'.second : Nat0.Fast)) \add ns in
   match
-    ((h \less_than hours.in'.day)
-      \and (m \less_than minutes.in'.hour)
-      \and (s \less_than seconds.in'.minute)
-      \and (ns \less_than nanoseconds.in'.second))
+    ((h \precedes hours.in'.day)
+      \and (m \precedes minutes.in'.hour)
+      \and (s \precedes seconds.in'.minute)
+      \and (ns \precedes nanoseconds.in'.second))
   with
   | true  => convert.from.nanoseconds n
   | false => None
@@ -206,31 +206,31 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* Time.hash *)
 
 (* The order of time within the day. *)
-(* Time.less_than *)
+(* Time.precedes *)
 (* [Time -> Time -> Bool] *)
-Definition less_than := fun (x1 : Time) (x2 : Time) .
-  ((convert.into.nanoseconds x1) \less_than (convert.into.nanoseconds x2)).
+Definition precedes := fun (x1 : Time) (x2 : Time) .
+  ((convert.into.nanoseconds x1) \precedes (convert.into.nanoseconds x2)).
 
 
 (* [x1] comes before [x2] in the day. *)
-(* Time.LessThan *)
+(* Time.Precedes *)
 (* [Time -> Time -> \Prop] *)
-Definition LessThan := fun (x1 : Time) (x2 : Time) .
+Definition Precedes := fun (x1 : Time) (x2 : Time) .
   convert.into.nanoseconds x1 < convert.into.nanoseconds x2.
 
-Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
+Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
   : principia_time_scope.
 
-(* Time.LessThanOrEqualTo *)
+(* Time.PrecedesOrEqualTo *)
 (* [Time -> Time -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
-Notation "x1 <= x2" := (LessThanOrEqualTo x1 x2) (only parsing)
+Notation "x1 <= x2" := (PrecedesOrEqualTo x1 x2) (only parsing)
   : principia_time_scope.
 
-Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
+Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
   : principia_time_scope.
-Notation "x1 >= x2" := (LessThanOrEqualTo x2 x1) (only parsing)
+Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
   : principia_time_scope.
 
 Module Law. (* Time.Law *)
@@ -518,10 +518,10 @@ Theorem retraction
 Proof.
   intro x.
   lemma tests
-    : (((hour x) \less_than hours.in'.day)
-        \and ((minute x) \less_than minutes.in'.hour)
-        \and ((second x) \less_than seconds.in'.minute)
-        \and ((nanosecond x) \less_than nanoseconds.in'.second))
+    : (((hour x) \precedes hours.in'.day)
+        \and ((minute x) \precedes minutes.in'.hour)
+        \and ((second x) \precedes seconds.in'.minute)
+        \and ((nanosecond x) \precedes nanoseconds.in'.second))
       = true.
   {
     leibniz
@@ -554,10 +554,10 @@ Proof.
     simpl make in &e.
     extro &e.
     match
-      ((&h \less_than hours.in'.day)
-        \and (&m \less_than minutes.in'.hour)
-        \and (&s \less_than seconds.in'.minute)
-        \and (&ns \less_than nanoseconds.in'.second))
+      ((&h \precedes hours.in'.day)
+        \and (&m \precedes minutes.in'.hour)
+        \and (&s \precedes seconds.in'.minute)
+        \and (&ns \precedes nanoseconds.in'.second))
     with | | end |- tests.
     + intro e.
       match (modus aequans (Bool.Law.and.truth.specification _ _), &tests) with | upper tn end.
@@ -648,22 +648,22 @@ Theorem transitivity
       (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time.
 Proof.
   intros x1 x2 x3 h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Nat0.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
 
 (* Time.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (x : Time), \neg (LessThan x x).
+Theorem irreflexivity : \forall (x : Time), \neg (Precedes x x).
 Proof.
   intro x.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nanoseconds &x)).
 Qed.
 
 (* Time.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (x1 : Time) (x2 : Time), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
+  : \forall (x1 : Time) (x2 : Time), Precedes x1 x2 \Disjunction x1 = x2 \Disjunction Precedes x2 x1.
 Proof.
   intros x1 x2.
   let proof t := Nat0.Fast.Law.order.strict.trichotomy (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
@@ -675,10 +675,10 @@ Proof.
 Qed.
 
 (* Time.Law.order.strict.reflection *)
-Theorem reflection : \forall (x1 : Time) (x2 : Time), less_than x1 x2 = true \Biconditional LessThan x1 x2.
+Theorem reflection : \forall (x1 : Time) (x2 : Time), precedes x1 x2 = true \Biconditional Precedes x1 x2.
 Proof.
   intros x1 x2.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2)).
 Qed.
 
@@ -701,8 +701,8 @@ Instance Time_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Time_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Time.Law.order.strict.reflection
    ; Ordered.irreflexivity := Time.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Time.Law.order.strict.transitivity
@@ -770,31 +770,31 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Time.Unix.hash *)
 
-(* Time.Unix.less_than *)
+(* Time.Unix.precedes *)
 (* [Unix -> Unix -> Bool] *)
-Definition less_than := fun (u1 : Unix) (u2 : Unix) .
-  ((convert.into.nanoseconds u1) \less_than (convert.into.nanoseconds u2)).
+Definition precedes := fun (u1 : Unix) (u2 : Unix) .
+  ((convert.into.nanoseconds u1) \precedes (convert.into.nanoseconds u2)).
 
 
 (* [u1] comes before [u2]. *)
-(* Time.Unix.LessThan *)
+(* Time.Unix.Precedes *)
 (* [Unix -> Unix -> \Prop] *)
-Definition LessThan := fun (u1 : Unix) (u2 : Unix) .
+Definition Precedes := fun (u1 : Unix) (u2 : Unix) .
   (convert.into.nanoseconds u1 < convert.into.nanoseconds u2)%b.
 
-Notation "u1 < u2" := (LessThan u1 u2) (only parsing)
+Notation "u1 < u2" := (Precedes u1 u2) (only parsing)
   : principia_unix_scope.
 
-(* Time.Unix.LessThanOrEqualTo *)
+(* Time.Unix.PrecedesOrEqualTo *)
 (* [Unix -> Unix -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
-Notation "u1 <= u2" := (LessThanOrEqualTo u1 u2) (only parsing)
+Notation "u1 <= u2" := (PrecedesOrEqualTo u1 u2) (only parsing)
   : principia_unix_scope.
 
-Notation "u1 > u2" := (LessThan u2 u1) (only parsing)
+Notation "u1 > u2" := (Precedes u2 u1) (only parsing)
   : principia_unix_scope.
-Notation "u1 >= u2" := (LessThanOrEqualTo u2 u1) (only parsing)
+Notation "u1 >= u2" := (PrecedesOrEqualTo u2 u1) (only parsing)
   : principia_unix_scope.
 
 Module Law1. (* Time.Unix.Law *)
@@ -949,22 +949,22 @@ Theorem transitivity
       (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
 Proof.
   intros u1 u2 u3 h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Bin.Signed.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
 
 (* Time.Unix.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (u : Unix), \neg (LessThan u u).
+Theorem irreflexivity : \forall (u : Unix), \neg (Precedes u u).
 Proof.
   intro u.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Bin.Signed.Law.order.strict.irreflexivity (convert.into.nanoseconds &u)).
 Qed.
 
 (* Time.Unix.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (u1 : Unix) (u2 : Unix), LessThan u1 u2 \Disjunction u1 = u2 \Disjunction LessThan u2 u1.
+  : \forall (u1 : Unix) (u2 : Unix), Precedes u1 u2 \Disjunction u1 = u2 \Disjunction Precedes u2 u1.
 Proof.
   intros u1 u2.
   let proof t := Bin.Signed.Law.order.strict.trichotomy (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
@@ -976,10 +976,10 @@ Proof.
 Qed.
 
 (* Time.Unix.Law.order.strict.reflection *)
-Theorem reflection : \forall (u1 : Unix) (u2 : Unix), less_than u1 u2 = true \Biconditional LessThan u1 u2.
+Theorem reflection : \forall (u1 : Unix) (u2 : Unix), precedes u1 u2 = true \Biconditional Precedes u1 u2.
 Proof.
   intros u1 u2.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
 Qed.
 
@@ -1005,8 +1005,8 @@ Instance Time_Unix_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Time_Unix_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Time.Unix.Law.order.strict.reflection
    ; Ordered.irreflexivity := Time.Unix.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Time.Unix.Law.order.strict.transitivity

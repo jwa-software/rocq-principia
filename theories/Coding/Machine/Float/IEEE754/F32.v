@@ -226,7 +226,7 @@ Instance F32_hash
 
 Instance F32_ordered
   : Ordered totalOrder.LessThan :=
-  {| Ordered.less_than     := totalOrder.less_than
+  {| Ordered.precedes      := totalOrder.less_than
    ; Ordered.reflection    := F32.Law.comparison.totalOrder.reflection
    ; Ordered.irreflexivity := F32.Law.comparison.totalOrder.irreflexivity
    ; Ordered.transitivity  := F32.Law.comparison.totalOrder.transitivity

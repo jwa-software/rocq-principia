@@ -144,7 +144,7 @@ Fixpoint evaluate (g : T) (s : State) : Bool :=
   | Imp.Boolean.Equal a b       =>
       ((Imp.Arithmetic.evaluate a s) == (Imp.Arithmetic.evaluate b s))
   | Imp.Boolean.LessOrEqual a b =>
-      ((Imp.Arithmetic.evaluate a s) \less_than_or_equal_to (Imp.Arithmetic.evaluate b s))
+      ((Imp.Arithmetic.evaluate a s) \precedes_or_equal_to (Imp.Arithmetic.evaluate b s))
   | Imp.Boolean.Negation e      => \not (evaluate e s)
   | Imp.Boolean.Conjunction e f => (evaluate e s) \and (evaluate f s)
   | Imp.Boolean.Disjunction e f => (evaluate e s) \or (evaluate f s)

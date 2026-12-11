@@ -107,15 +107,15 @@ Definition asymmetry_of_strings
 
 ## Ordered
 
-- **The problem.** The order classes are propositions: they state that two values compare, and compute nothing. A program has to decide: `3 \less_than 5` answers `true`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
-- **The class.** `Ordered lt` stands on the type's `Comparable` instance and adds a test for the relation `lt`. It has five fields:
-  - `Ordered.less_than : A -> A -> Bool`, the test;
-  - `Ordered.reflection`: `less_than m n = true <-> lt m n`, the test and the relation agree;
-  - `Ordered.irreflexivity` and `Ordered.transitivity` of `lt`;
-  - `Ordered.trichotomy`: `lt m n \/ m = n \/ lt n m`, so every two values compare.
-- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests built once on `less_than` for every ordered type: `Ordered.less_than_or_equal_to`, `Ordered.greater_than`, `Ordered.greater_than_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `==` and `less_than`; and the `Ordered.min` and the `Ordered.max` of two values.
-- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `(3 \less_than 5) = true <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
-- **Written as operations.** For every ordered type, `m <=> n` is `Ordered.compare m n`; `m \less_than n`, `m \less_than_or_equal_to n`, `m \greater_than n` and `m \greater_than_or_equal_to n` are the four tests, words because `<` and `<=` are the propositions; and `\max l m n` and `\min l m n` take the greatest and the least of two or more values. Each operation by itself is in parentheses, `(<=>)`, `(\less_than)`, `(\max)`. Rocq prints them so, and outside `Ordered.v` they are written only so: `(2 <=> 3)%n0` is `Comparison.Less`, `(\max 4 9 2)%n0` is `9%n0`.
+- **The problem.** The order classes are propositions: they state that two values compare, and compute nothing. A program has to decide: `3 \precedes 5` answers `true`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
+- **The class.** `Ordered R` stands on the type's `Comparable` instance and adds a test for the relation `R`. It has five fields:
+  - `Ordered.precedes : A -> A -> Bool`, the test;
+  - `Ordered.reflection`: `precedes m n = true <-> R m n`, the test and the relation agree;
+  - `Ordered.irreflexivity` and `Ordered.transitivity` of `R`;
+  - `Ordered.trichotomy`: `R m n \/ m = n \/ R n m`, so every two values compare.
+- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive R`; the tests built once on `precedes` for every ordered type: `Ordered.precedes_or_equal_to`, `Ordered.succeeds`, `Ordered.succeeds_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `==` and `precedes`; and the `Ordered.min` and the `Ordered.max` of two values.
+- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `(3 \precedes 5) = true <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `precedes_or_equal_to` and `<=`.
+- **Written as operations.** For every ordered type, `m <=> n` is `Ordered.compare m n`; `m \precedes n`, `m \precedes_or_equal_to n`, `m \succeeds n` and `m \succeeds_or_equal_to n` are the four tests, words because `<` and `<=` are the propositions; and `\max l m n` and `\min l m n` take the greatest and the least of two or more values. Each operation by itself is in parentheses, `(<=>)`, `(\precedes)`, `(\max)`. Rocq prints them so, and outside `Ordered.v` they are written only so: `(2 <=> 3)%n0` is `Comparison.Less`, `(\max 4 9 2)%n0` is `9%n0`.
 - **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and so is `Menge.Ordered`, as the list of its elements; the other sorted containers, such as `Map.Avl`, have no order.
 
 ---
@@ -134,4 +134,4 @@ Definition asymmetry_of_strings
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*

@@ -397,7 +397,7 @@ Definition less_than := fun (m : Integer) (n : Integer) .
   match m with
   | - p =>
       match n with
-      | - q => (q \less_than p)
+      | - q => (q \precedes p)
       | 0   => true
       | + _ => true
       end
@@ -411,7 +411,7 @@ Definition less_than := fun (m : Integer) (n : Integer) .
       match n with
       | - _ => false
       | 0   => false
-      | + q => (p \less_than q)
+      | + q => (p \precedes q)
       end
   end.
 
@@ -2403,7 +2403,7 @@ Instance Integer_hash
 
 Instance Integer_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := order.strict.reflection
    ; Ordered.irreflexivity := order.strict.irreflexivity
    ; Ordered.transitivity  := @order.strict.transitivity
@@ -2547,9 +2547,9 @@ Theorem duality
       \negate (\min x y) = \max (\negate x) (\negate y).
 Proof.
   intros x y.
-  lemma flipped : ((\negate &x) \less_than (\negate &y)) = (&y \less_than &x).
+  lemma flipped : ((\negate &x) \precedes (\negate &y)) = (&y \precedes &x).
   {
-    match (&y \less_than &x) with | true | false end |- c.
+    match (&y \precedes &x) with | true | false end |- c.
     - let proof l := modus aequans (Ordered.reflection &y &x), &c.
       let proof n := modus aequans (order.negation.strict.reversal &y &x), &l.
       ipso (modus aequans (Ordered.reflection (\negate &x) (\negate &y)), &n).
@@ -2559,7 +2559,7 @@ Proof.
   }
   simpl (\min), (\max) in |- *.
   leibniz &flipped in |- *.
-  match (&y \less_than &x) with | true | false end; quod idem est.
+  match (&y \precedes &x) with | true | false end; quod idem est.
 Qed.
 
 End minimum. (* Integer.Law.minimum *)

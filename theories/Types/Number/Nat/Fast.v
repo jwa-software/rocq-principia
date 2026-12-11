@@ -1424,7 +1424,7 @@ Qed.
 (* Nat.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : \forall (a : Fast) (b : Fast),
-      less_than a b = ((convert.into.nat a) \less_than (convert.into.nat b)).
+      less_than a b = ((convert.into.nat a) \precedes (convert.into.nat b)).
 Proof.
   intros a b.
   simpl less_than in |- *.
@@ -1432,7 +1432,7 @@ Proof.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with | Less | Equal | Greater p end; intro h.
   - ipso (modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &h).
-  - match ((convert.into.nat &a) \less_than (convert.into.nat &b)) with
+  - match ((convert.into.nat &a) \precedes (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
@@ -1440,7 +1440,7 @@ Proof.
       := modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &h in &less.
     ex (Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &less) quodlibet.
-  - match ((convert.into.nat &a) \less_than (convert.into.nat &b)) with
+  - match ((convert.into.nat &a) \precedes (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
@@ -2099,7 +2099,7 @@ Instance Nat_Fast_hash
 
 Instance Nat_Fast_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := order.strict.reflection
    ; Ordered.irreflexivity := order.strict.irreflexivity
    ; Ordered.transitivity  := @order.strict.transitivity
@@ -2140,7 +2140,7 @@ Proof.
   - match &b with | Unity | AppendZero b' | AppendOne b' end; quod idem est.
   - simpl (\max) in |- *.
     let proof e
-      : (&b \less_than Unity) = ((convert.into.nat &b) \less_than Nat.One)
+      : (&b \precedes Unity) = ((convert.into.nat &b) \precedes Nat.One)
       := conversion.comparison.strict &b Unity.
     leibniz &e in |- *.
     match (convert.into.nat &b) with | One | Successor n end; quod idem est.

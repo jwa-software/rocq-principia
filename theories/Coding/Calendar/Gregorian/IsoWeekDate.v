@@ -85,7 +85,7 @@ Module test. (* IsoWeekDate.test *)
  *)
 (* IsoWeekDate.test.valid *)
 (* [Year -> Week -> Bool] *)
-Definition valid := fun (y : Year) (w : Week) . ((w : Nat0.Fast) \less_than_or_equal_to (weeks.in'.year y)).
+Definition valid := fun (y : Year) (w : Week) . ((w : Nat0.Fast) \precedes_or_equal_to (weeks.in'.year y)).
 
 End test. (* IsoWeekDate.test *)
 
@@ -1133,15 +1133,15 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* IsoWeekDate.hash *)
 
 (* The order of the dates the two stand for. *)
-(* IsoWeekDate.less_than *)
+(* IsoWeekDate.precedes *)
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Definition less_than := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
-  ((convert.into.date x1) \less_than (convert.into.date x2)).
+Definition precedes := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  ((convert.into.date x1) \precedes (convert.into.date x2)).
 
 
-(* IsoWeekDate.LessThan *)
+(* IsoWeekDate.Precedes *)
 (* [IsoWeekDate -> IsoWeekDate -> \Prop] *)
-Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+Definition Precedes := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   (convert.into.date x1 < convert.into.date x2)%date.
 
 Module Law2. (* IsoWeekDate.Law *)
@@ -1482,25 +1482,25 @@ Module strict. (* IsoWeekDate.Law.order.strict *)
 (* IsoWeekDate.Law.order.strict.transitivity *)
 Theorem transitivity
   : \forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate},
-      LessThan x1 x2 -> LessThan x2 x3 -> LessThan x1 x3.
+      Precedes x1 x2 -> Precedes x2 x3 -> Precedes x1 x3.
 Proof.
   intros x1 x2 x3 h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Date.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
 
 (* IsoWeekDate.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (x : IsoWeekDate), \neg (LessThan x x).
+Theorem irreflexivity : \forall (x : IsoWeekDate), \neg (Precedes x x).
 Proof.
   intro x.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Date.Law.order.strict.irreflexivity (convert.into.date &x)).
 Qed.
 
 (* IsoWeekDate.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), LessThan x1 x2 \Disjunction x1 = x2 \Disjunction LessThan x2 x1.
+  : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), Precedes x1 x2 \Disjunction x1 = x2 \Disjunction Precedes x2 x1.
 Proof.
   intros x1 x2.
   let proof t := Date.Law.order.strict.trichotomy (convert.into.date &x1) (convert.into.date &x2).
@@ -1512,10 +1512,10 @@ Proof.
 Qed.
 
 (* IsoWeekDate.Law.order.strict.reflection *)
-Theorem reflection : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), less_than x1 x2 = true \Biconditional LessThan x1 x2.
+Theorem reflection : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), precedes x1 x2 = true \Biconditional Precedes x1 x2.
 Proof.
   intros x1 x2.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.date &x1) (convert.into.date &x2)).
 Qed.
 
@@ -1541,8 +1541,8 @@ Instance IsoWeekDate_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance IsoWeekDate_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := IsoWeekDate.Law.order.strict.reflection
    ; Ordered.irreflexivity := IsoWeekDate.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @IsoWeekDate.Law.order.strict.transitivity

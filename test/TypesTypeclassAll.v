@@ -24,8 +24,8 @@ Example types_typeclass_all_delivers_bifunctor
   := fun (F : Type -> Type -> Type) (_ : Bifunctor F) . I.
 
 Example types_typeclass_all_delivers_order_classes
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop), Ordered lt -> Verum
-  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (_ : Ordered lt) . I.
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop), Ordered R -> Verum
+  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (_ : Ordered R) . I.
 
 Example types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (E : Comparable A) (m : A) (n : A),

@@ -62,11 +62,11 @@ Definition induction
 (* [-inf] is below every other value and [+inf] above every other value; two
  * finite values are ordered as in [A].
  *)
-(* Extended.less_than *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Extended A -> Extended A -> Bool]
+(* Extended.precedes *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Extended A -> Extended A -> Bool]
  *)
-Definition less_than := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+Definition precedes := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                         (p : Extended A) (q : Extended A) .
   match p, q with
   | -inf, -inf         => false
@@ -74,12 +74,12 @@ Definition less_than := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \
   | _, -inf            => false
   | +inf, _            => false
   | _, +inf            => true
-  | Finite a, Finite b => (a \less_than b)
+  | Finite a, Finite b => (a \precedes b)
   end.
 
-(* Extended.LessThan *)
+(* Extended.Precedes *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Extended A -> Extended A -> \Prop] *)
-Definition LessThan := fun {A : \Universe} (lt : A -> A -> \Prop)
+Definition Precedes := fun {A : \Universe} (R : A -> A -> \Prop)
                       (p : Extended A) (q : Extended A) .
   match p, q with
   | -inf, -inf         => \Falsum
@@ -87,7 +87,7 @@ Definition LessThan := fun {A : \Universe} (lt : A -> A -> \Prop)
   | _, -inf            => \Falsum
   | +inf, _            => \Falsum
   | _, +inf            => \Verum
-  | Finite a, Finite b => lt a b
+  | Finite a, Finite b => R a b
   end.
 
 (* Extended.equal_to *)
@@ -197,11 +197,11 @@ Module strict. (* Extended.Law.order.strict *)
 
 (* Extended.Law.order.strict.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A) (q : Extended A),
-      less_than p q = true \Biconditional LessThan lt p q.
+      precedes p q = true \Biconditional Precedes R p q.
 Proof.
-  intros A E lt O p q.
+  intros A E R O p q.
   divide et impera.
   - intro c.
     match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
@@ -219,11 +219,11 @@ Qed.
 
 (* Extended.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A),
-      \neg (LessThan lt p p).
+      \neg (Precedes R p p).
 Proof.
-  intros A E lt O p h.
+  intros A E R O p h.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
     simpl in &h;
     try? [ex &h quodlibet].
@@ -232,11 +232,11 @@ Qed.
 
 (* Extended.Law.order.strict.transitivity *)
 Theorem transitivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A) (q : Extended A) (r : Extended A),
-      LessThan lt p q -> LessThan lt q r -> LessThan lt p r.
+      Precedes R p q -> Precedes R q r -> Precedes R p r.
 Proof.
-  intros A E lt O p q r h1 h2.
+  intros A E R O p q r h1 h2.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
     match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
     match &r with | NegativeInfinity | Finite c | PositiveInfinity end;
@@ -247,11 +247,11 @@ Qed.
 
 (* Extended.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A) (q : Extended A),
-      LessThan lt p q \Disjunction p = q \Disjunction LessThan lt q p.
+      Precedes R p q \Disjunction p = q \Disjunction Precedes R q p.
 Proof.
-  intros A E lt O p q.
+  intros A E R O p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
     + ipso (_ \disj ((refl -inf) \disj _)).
@@ -280,20 +280,20 @@ End strict. (* Extended.Law.order.strict *)
 (* [Finite] keeps the order of [A] and brings no other. *)
 (* Extended.Law.order.embedding *)
 Theorem embedding
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (a : A) (b : A),
-      LessThan lt (Finite a) (Finite b) \Biconditional lt a b.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (a : A) (b : A),
+      Precedes R (Finite a) (Finite b) \Biconditional R a b.
 Proof.
-  intros A lt a b.
-  simpl LessThan in |- *.
+  intros A R a b.
+  simpl Precedes in |- *.
   divide et impera; intro h; ipso &h.
 Qed.
 
 (* Extended.Law.order.bottom *)
 Theorem bottom
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (e : Extended A),
-      Closure.Reflexive (LessThan lt) -inf e.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (e : Extended A),
+      Closure.Reflexive (Precedes R) -inf e.
 Proof.
-  intros A lt e.
+  intros A R e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj (refl -inf).
   - disj I.
@@ -302,10 +302,10 @@ Qed.
 
 (* Extended.Law.order.top *)
 Theorem top
-  : \forall {A : \Universe} (lt : A -> A -> \Prop) (e : Extended A),
-      Closure.Reflexive (LessThan lt) e +inf.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (e : Extended A),
+      Closure.Reflexive (Precedes R) e +inf.
 Proof.
-  intros A lt e.
+  intros A R e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj I.
   - disj I.
@@ -334,10 +334,10 @@ Instance Extended_hash
 
 (* The order of [A] with [-inf] below it and [+inf] above it. *)
 Instance Extended_ordered
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
-      Ordered (LessThan lt) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Ordered.less_than     := less_than
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Ordered (Precedes R) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Ordered.precedes      := precedes
       ; Ordered.reflection    := Extended.Law1.order.strict.reflection
       ; Ordered.irreflexivity := Extended.Law1.order.strict.irreflexivity
       ; Ordered.transitivity  := Extended.Law1.order.strict.transitivity
@@ -351,21 +351,21 @@ Module left. (* Extended.Law.minimum.left *)
 
 (* Extended.Law.minimum.left.identity *)
 Theorem identity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\min) +inf e = e.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.minimum.left.annihilation *)
 Theorem annihilation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\min) -inf e = -inf.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
@@ -375,21 +375,21 @@ Module right. (* Extended.Law.minimum.right *)
 
 (* Extended.Law.minimum.right.identity *)
 Theorem identity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\min) e +inf = e.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.minimum.right.annihilation *)
 Theorem annihilation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\min) e -inf = -inf.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
@@ -398,11 +398,11 @@ End right. (* Extended.Law.minimum.right *)
 (* [-inf] annihilates under [min], from both sides. *)
 (* Extended.Law.minimum.annihilativity *)
 Theorem annihilativity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\min) -inf e = -inf \Conjunction (\min) e -inf = -inf.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   divide et impera.
   - ipso (minimum.left.annihilation e).
   - ipso (minimum.right.annihilation e).
@@ -416,21 +416,21 @@ Module left. (* Extended.Law.maximum.left *)
 
 (* Extended.Law.maximum.left.identity *)
 Theorem identity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\max) -inf e = e.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.maximum.left.annihilation *)
 Theorem annihilation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\max) +inf e = +inf.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
@@ -440,21 +440,21 @@ Module right. (* Extended.Law.maximum.right *)
 
 (* Extended.Law.maximum.right.identity *)
 Theorem identity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\max) e -inf = e.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.maximum.right.annihilation *)
 Theorem annihilation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\max) e +inf = +inf.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
@@ -463,11 +463,11 @@ End right. (* Extended.Law.maximum.right *)
 (* [+inf] annihilates under [max], from both sides. *)
 (* Extended.Law.maximum.annihilativity *)
 Theorem annihilativity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (e : Extended A),
       (\max) +inf e = +inf \Conjunction (\max) e +inf = +inf.
 Proof.
-  intros A E lt O e.
+  intros A E R O e.
   divide et impera.
   - ipso (maximum.left.annihilation e).
   - ipso (maximum.right.annihilation e).
@@ -482,10 +482,10 @@ Module Law := Law1 <+ Law2. (* Extended.Law *)
 
 (* [+inf] is the identity of [min]. *)
 Instance Extended_min_monoid
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Monoid (Ordered.min (A := Extended A)) +inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.semi_group := Ordered_min_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
@@ -494,10 +494,10 @@ Instance Extended_min_monoid
 
 (* [-inf] is the identity of [max]. *)
 Instance Extended_max_monoid
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Monoid (Ordered.max (A := Extended A)) -inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.semi_group := Ordered_max_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
@@ -506,66 +506,66 @@ Instance Extended_max_monoid
 
 (* [-inf] annihilates under [min]. *)
 Instance Extended_min_annihilative
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Annihilative (Ordered.min (A := Extended A)) -inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Annihilative.annihilativity := Extended.Law.minimum.annihilativity |}).
 
 (* [+inf] annihilates under [max]. *)
 Instance Extended_max_annihilative
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Annihilative (Ordered.max (A := Extended A)) +inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Annihilative.annihilativity := Extended.Law.maximum.annihilativity |}).
 
 Instance Extended_min_abelian_monoid
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Monoid.Abelian (Ordered.min (A := Extended A)) +inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.Abelian.monoid := Extended_min_monoid
       ; Monoid.Abelian.commutativity := Ordered_min_commutative |}).
 
 Instance Extended_max_abelian_monoid
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Monoid.Abelian (Ordered.max (A := Extended A)) -inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.Abelian.monoid := Extended_max_monoid
       ; Monoid.Abelian.commutativity := Ordered_max_commutative |}).
 
 (* Under the [<=] of the order, [-inf] is the bottom of the lattice of [min] and [max]. *)
 Instance Extended_min_max_bounded_below_lattice
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Lattice.Bounded.Below
-        (Closure.Reflexive (LessThan lt))
+        (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) -inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
-      ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom lt |}).
+      ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom R |}).
 
 (* Under the [<=] of the order, [+inf] is the top of the lattice of [min] and [max]. *)
 Instance Extended_min_max_bounded_above_lattice
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Lattice.Bounded.Above
-        (Closure.Reflexive (LessThan lt))
+        (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) +inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
-      ; Lattice.Bounded.Above.top := Extended.Law.order.top lt |}).
+      ; Lattice.Bounded.Above.top := Extended.Law.order.top R |}).
 
 Instance Extended_min_max_bounded_lattice
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
       Lattice.Bounded
-        (Closure.Reflexive (LessThan lt))
+        (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A))
         -inf +inf :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.bounded_below_lattice := Extended_min_max_bounded_below_lattice
       ; Lattice.Bounded.bounded_above_lattice := Extended_min_max_bounded_above_lattice |}).
 

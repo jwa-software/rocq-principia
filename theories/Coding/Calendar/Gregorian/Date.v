@@ -228,7 +228,7 @@ Abbreviation leap := Date.leap.
 (* Date.test.valid *)
 (* [Year -> Month -> Day -> Bool] *)
 Definition valid := fun (y : Year) (m : Month) (d : Day) .
-  (d \less_than_or_equal_to (days.in'.month y m)).
+  (d \precedes_or_equal_to (days.in'.month y m)).
 
 End test. (* Date.test *)
 
@@ -315,7 +315,7 @@ End divide. (* Date.divide *)
 (* Date.calendar *)
 (* [Year -> Days -> Product Month Day] *)
 Definition calendar := fun (y : Year) (days : Days) .
-  let begun := fun (m : Month) . ((days.before.month y m) \less_than_or_equal_to days) in
+  let begun := fun (m : Month) . ((days.before.month y m) \precedes_or_equal_to days) in
   let month :=
     match begun Month.December with
     | true  => Month.December
@@ -467,34 +467,34 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* Date.hash *)
 
 (* The order of time: by year, then by month, then by day. *)
-(* Date.less_than *)
+(* Date.precedes *)
 (* [Date -> Date -> Bool] *)
-Definition less_than := fun (x1 : Date) (x2 : Date) .
-  (((year x1) \product ((month x1) \product (day x1))) \less_than
+Definition precedes := fun (x1 : Date) (x2 : Date) .
+  (((year x1) \product ((month x1) \product (day x1))) \precedes
     ((year x2) \product ((month x2) \product (day x2)))).
 
 
 (* [x1] comes before [x2] in the order of time. *)
-(* Date.LessThan *)
+(* Date.Precedes *)
 (* [Date -> Date -> \Prop] *)
-Definition LessThan := fun (x1 : Date) (x2 : Date) .
-  Product.LessThan Nat.Fast.LessThan (Product.LessThan Month.LessThan Nat.Fast.LessThan)
+Definition Precedes := fun (x1 : Date) (x2 : Date) .
+  Product.Precedes Nat.Fast.LessThan (Product.Precedes Month.Precedes Nat.Fast.LessThan)
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
 
-Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
+Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
   : principia_date_scope.
 
-(* Date.LessThanOrEqualTo *)
+(* Date.PrecedesOrEqualTo *)
 (* [Date -> Date -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
-Notation "x1 <= x2" := (LessThanOrEqualTo x1 x2) (only parsing)
+Notation "x1 <= x2" := (PrecedesOrEqualTo x1 x2) (only parsing)
   : principia_date_scope.
 
-Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
+Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
   : principia_date_scope.
-Notation "x1 >= x2" := (LessThanOrEqualTo x2 x1) (only parsing)
+Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
   : principia_date_scope.
 
 Module Law1. (* Date.Law *)
@@ -580,18 +580,18 @@ Theorem boundedness
   : \forall (y : Year) (m : Month), 28 <= days.in'.month y m \Conjunction days.in'.month y m <= 31.
 Proof.
   intros y m.
-  lemma lower : (28 \less_than_or_equal_to (days.in'.month y m)) = true.
+  lemma lower : (28 \precedes_or_equal_to (days.in'.month y m)) = true.
   {
-    simpl days.in'.month, (\less_than_or_equal_to) in |- *.
+    simpl days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
       end; quod idem est.
   }
-  lemma upper : ((days.in'.month y m) \less_than_or_equal_to 31) = true.
+  lemma upper : ((days.in'.month y m) \precedes_or_equal_to 31) = true.
   {
-    simpl days.in'.month, (\less_than_or_equal_to) in |- *.
+    simpl days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -651,10 +651,10 @@ Theorem boundedness
 Proof.
   intros y m.
   lemma facto
-    : ((days.before.month y m \add (days.in'.month y m : Nat0.Fast)) \less_than_or_equal_to (days.in'.year y : Nat0.Fast))
+    : ((days.before.month y m \add (days.in'.month y m : Nat0.Fast)) \precedes_or_equal_to (days.in'.year y : Nat0.Fast))
       = true.
   {
-    simpl days.before.month, days.in'.month, days.in'.year, (\less_than_or_equal_to)
+    simpl days.before.month, days.in'.month, days.in'.year, (\precedes_or_equal_to)
       in |- *.
     match (test.leap &y) with | | end;
       match &m with
@@ -683,14 +683,14 @@ Proof.
   lemma facto
     : match (m1 <=> m2) with
       | Comparison.Less    =>
-          ((days.before.month y m1 \add (days.in'.month y m1 : Nat0.Fast)) \less_than_or_equal_to (days.before.month y m2))
+          ((days.before.month y m1 \add (days.in'.month y m1 : Nat0.Fast)) \precedes_or_equal_to (days.before.month y m2))
       | Comparison.Equal   => true
       | Comparison.Greater => true
       end
       = true.
   {
     simpl (<=>) in |- *.
-    simpl days.before.month, days.in'.month, (\less_than_or_equal_to)
+    simpl days.before.month, days.in'.month, (\precedes_or_equal_to)
       in |- *.
     match (test.leap &y) with | | end;
       match &m1 with
@@ -718,7 +718,7 @@ Proof.
   intros y m.
   lemma facto : test.valid y m 1 = true.
   {
-    simpl test.valid, days.in'.month, (\less_than_or_equal_to) in |- *.
+    simpl test.valid, days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -734,7 +734,7 @@ Proof.
   intros y m.
   lemma facto : test.valid y m (days.in'.month y m) = true.
   {
-    simpl test.valid, days.in'.month, (\less_than_or_equal_to) in |- *.
+    simpl test.valid, days.in'.month, (\precedes_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -1569,7 +1569,7 @@ Proof.
   intros y days h.
   lemma placed
     : \forall (m : Month),
-        ((days.before.month y m) \less_than_or_equal_to days) = true
+        ((days.before.month y m) \precedes_or_equal_to days) = true
         -> days < days.before.month y m \add (days.in'.month y m : Nat0.Fast)
         -> days.before.month y m <= days \Conjunction days < days.before.month y m \add (days.in'.month y m : Nat0.Fast).
   {
@@ -1578,7 +1578,7 @@ Proof.
       &before.
     ipso facto.
   }
-  lemma below : \forall (x : Nat0.Fast), (x \less_than_or_equal_to days) = false -> days < x.
+  lemma below : \forall (x : Nat0.Fast), (x \precedes_or_equal_to days) = false -> days < x.
   {
     intros x f.
     match (Ordered.trichotomy days x) with | smaller | rest end.
@@ -1593,9 +1593,9 @@ Proof.
       leibniz &f in &t.
       ex &t quodlibet.
   }
-  lemma first : ((days.before.month y Month.January) \less_than_or_equal_to days) = true.
+  lemma first : ((days.before.month y Month.January) \precedes_or_equal_to days) = true.
   {
-    simpl days.before.month, (\less_than_or_equal_to) in |- *.
+    simpl days.before.month, (\precedes_or_equal_to) in |- *.
     match &days with | | p end; quod idem est.
   }
   lemma last : days < days.before.month y Month.December \add (days.in'.month y Month.December : Nat0.Fast).
@@ -1604,47 +1604,47 @@ Proof.
     ipso &h.
   }
   simpl month.after.days, calendar in |- *.
-  match ((days.before.month y Month.December) \less_than_or_equal_to days) with | | end |- december.
+  match ((days.before.month y Month.December) \precedes_or_equal_to days) with | | end |- december.
   {
     ipso (&placed Month.December &december &last).
   }
-  match ((days.before.month y Month.November) \less_than_or_equal_to days) with | | end |- november.
+  match ((days.before.month y Month.November) \precedes_or_equal_to days) with | | end |- november.
   {
     ipso (&placed Month.November &november (&below _ &december)).
   }
-  match ((days.before.month y Month.October) \less_than_or_equal_to days) with | | end |- october.
+  match ((days.before.month y Month.October) \precedes_or_equal_to days) with | | end |- october.
   {
     ipso (&placed Month.October &october (&below _ &november)).
   }
-  match ((days.before.month y Month.September) \less_than_or_equal_to days) with | | end |- september.
+  match ((days.before.month y Month.September) \precedes_or_equal_to days) with | | end |- september.
   {
     ipso (&placed Month.September &september (&below _ &october)).
   }
-  match ((days.before.month y Month.August) \less_than_or_equal_to days) with | | end |- august.
+  match ((days.before.month y Month.August) \precedes_or_equal_to days) with | | end |- august.
   {
     ipso (&placed Month.August &august (&below _ &september)).
   }
-  match ((days.before.month y Month.July) \less_than_or_equal_to days) with | | end |- july.
+  match ((days.before.month y Month.July) \precedes_or_equal_to days) with | | end |- july.
   {
     ipso (&placed Month.July &july (&below _ &august)).
   }
-  match ((days.before.month y Month.June) \less_than_or_equal_to days) with | | end |- june.
+  match ((days.before.month y Month.June) \precedes_or_equal_to days) with | | end |- june.
   {
     ipso (&placed Month.June &june (&below _ &july)).
   }
-  match ((days.before.month y Month.May) \less_than_or_equal_to days) with | | end |- may.
+  match ((days.before.month y Month.May) \precedes_or_equal_to days) with | | end |- may.
   {
     ipso (&placed Month.May &may (&below _ &june)).
   }
-  match ((days.before.month y Month.April) \less_than_or_equal_to days) with | | end |- april.
+  match ((days.before.month y Month.April) \precedes_or_equal_to days) with | | end |- april.
   {
     ipso (&placed Month.April &april (&below _ &may)).
   }
-  match ((days.before.month y Month.March) \less_than_or_equal_to days) with | | end |- march.
+  match ((days.before.month y Month.March) \precedes_or_equal_to days) with | | end |- march.
   {
     ipso (&placed Month.March &march (&below _ &april)).
   }
-  match ((days.before.month y Month.February) \less_than_or_equal_to days) with | | end |- february.
+  match ((days.before.month y Month.February) \precedes_or_equal_to days) with | | end |- february.
   {
     ipso (&placed Month.February &february (&below _ &march)).
   }
@@ -1713,7 +1713,7 @@ Module ordinal. (* Date.Law.calendar.ordinal *)
 (* Date.Law.calendar.ordinal.validity *)
 Theorem validity
   : \forall (y : Year) (d : Day),
-      Assert (d \less_than_or_equal_to (days.in'.year y))
+      Assert (d \precedes_or_equal_to (days.in'.year y))
       -> Assert
           (test.valid y
               (month.after.days y (Nat0.Fast.sub.saturating d 1))
@@ -1982,7 +1982,7 @@ Proof.
     leibniz &inverted in |- *.
     ipso &bounded.
   }
-  match ((3 : Nat0.Fast) \less_than (r \div d)) with | true | false end |- c;
+  match ((3 : Nat0.Fast) \precedes (r \div d)) with | true | false end |- c;
     try? [disj &remainder, _].
   let proof three := modus aequans (Ordered.reflection (3 : Nat0.Fast) (r \div d)), &c.
   lemma four : (3 : Nat0.Fast) \add (1 : Nat0.Fast) <= r \div d.
@@ -2727,8 +2727,8 @@ Definition days := fun (n : Days) .
 (* Date.convert.from.ordinal *)
 (* [Year -> Day -> Option Date] *)
 Definition ordinal := fun (y : Year) (d : Day) .
-  Assert.guard (d \less_than_or_equal_to (days.in'.year y))
-    (fun (a : Assert (d \less_than_or_equal_to (days.in'.year y))) .
+  Assert.guard (d \precedes_or_equal_to (days.in'.year y))
+    (fun (a : Assert (d \precedes_or_equal_to (days.in'.year y))) .
       let days := Nat0.Fast.sub.saturating d 1 in
       Date.introduction y (month.after.days y days) (day.after.days y days)
         (calendar.ordinal.validity y d a)).
@@ -2788,7 +2788,7 @@ Module sub. (* Date.sub *)
 (* Date.sub.days *)
 (* [Date -> Days -> Option Date] *)
 Definition days := fun (x : Date) (k : Days) .
-  match (k \less_than_or_equal_to (day.number x)) with
+  match (k \precedes_or_equal_to (day.number x)) with
   | true  => Some (convert.from.days (Nat0.Fast.sub.saturating (day.number x) k))
   | false => None
   end.
@@ -2891,7 +2891,7 @@ Module strict. (* Date.Law.order.strict *)
 Theorem irreflexivity : \forall (x : Date), \neg (x < x)%date.
 Proof.
   intro x.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
@@ -2901,7 +2901,7 @@ Theorem transitivity
       (x1 < x2)%date -> (x2 < x3)%date -> (x1 < x3)%date.
 Proof.
   intros x1 x2 x3 h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Ordered.transitivity _ _ _ &h1 &h2).
 Qed.
 
@@ -2910,7 +2910,7 @@ Theorem trichotomy
   : \forall (x1 : Date) (x2 : Date), (x1 < x2)%date \Disjunction x1 = x2 \Disjunction (x2 < x1)%date.
 Proof.
   intros x1 x2.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   let proof t
     := Ordered.trichotomy
         ((year &x1) \product ((month &x1) \product (day &x1)))
@@ -2925,10 +2925,10 @@ Proof.
 Qed.
 
 (* Date.Law.order.strict.reflection *)
-Theorem reflection : \forall (x1 : Date) (x2 : Date), less_than x1 x2 = true \Biconditional (x1 < x2)%date.
+Theorem reflection : \forall (x1 : Date) (x2 : Date), precedes x1 x2 = true \Biconditional (x1 < x2)%date.
 Proof.
   intros x1 x2.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 
@@ -3002,7 +3002,7 @@ Proof.
   intro d.
   match &d with | introduction y m d a end.
   let X := introduction y m d a in |- *.
-  lemma within : Assert ((day.of'.year X) \less_than_or_equal_to (days.in'.year y)).
+  lemma within : Assert ((day.of'.year X) \precedes_or_equal_to (days.in'.year y)).
   {
     let proof bounded
       : (day.of'.year X : Nat0.Fast) <= days.in'.year y
@@ -3172,10 +3172,10 @@ Qed.
  *)
 (* Date.Law.number.monotonicity *)
 Theorem monotonicity
-  : \forall (d1 : Date) (d2 : Date), LessThan d1 d2 -> Nat0.Fast.LessThan (day.number d1) (day.number d2).
+  : \forall (d1 : Date) (d2 : Date), Precedes d1 d2 -> Nat0.Fast.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2 h.
-  simpl LessThan in &h.
+  simpl Precedes in &h.
   lemma cancelled
     : \forall (a : Nat0.Fast) (b : Nat0.Fast), a \add (1 : Nat0.Fast) < b \add (1 : Nat0.Fast) -> a < b.
   {
@@ -3205,7 +3205,7 @@ Proof.
   {
     match &d1 with | introduction y1 m1 d1 a1 end.
     match &d2 with | introduction y2 m2 d2 a2 end.
-    simpl Product.LessThan, year, month, day in &h.
+    simpl Product.Precedes, year, month, day in &h.
     simpl \pi_1, \pi_2 in &h.
     match &h : Disjunction with | introduction_left earlier | introduction_right rest end.
     - match &earlier with | k e end.
@@ -3323,7 +3323,7 @@ Qed.
 (* Spec law 9: the order of dates is the order of their day numbers. *)
 (* Date.Law.number.order *)
 Theorem order
-  : \forall (d1 : Date) (d2 : Date), LessThan d1 d2 \Biconditional Nat0.Fast.LessThan (day.number d1) (day.number d2).
+  : \forall (d1 : Date) (d2 : Date), Precedes d1 d2 \Biconditional Nat0.Fast.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2.
   divide et impera.
@@ -4337,7 +4337,7 @@ Proof.
   intros x k.
   simpl sub.days in |- *.
   leibniz (addition.days.specification &x &k) in |- *.
-  lemma below : (k \less_than_or_equal_to (day.number x \add k)) = true.
+  lemma below : (k \precedes_or_equal_to (day.number x \add k)) = true.
   {
     lemma within : k <= day.number x \add k.
     {
@@ -4373,7 +4373,7 @@ Proof.
   divide et impera.
   -
     simpl sub.days in |- *.
-    match (&k \less_than_or_equal_to (day.number &x)) with | | end |- c.
+    match (&k \precedes_or_equal_to (day.number &x)) with | | end |- c.
     +
       intro e.
       let proof same := Option.Law.some.injectivity &e.
@@ -4408,7 +4408,7 @@ Theorem failure : \forall (x : Date) (k : Days), sub.days x k = None \Biconditio
 Proof.
   intros x k.
   simpl sub.days in |- *.
-  match (&k \less_than_or_equal_to (day.number &x)) with | | end |- c.
+  match (&k \precedes_or_equal_to (day.number &x)) with | | end |- c.
   -
     lemma below : k <= day.number x.
     {
@@ -4670,8 +4670,8 @@ Instance Date_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Date_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Date.Law.order.strict.reflection
    ; Ordered.irreflexivity := Date.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Date.Law.order.strict.transitivity

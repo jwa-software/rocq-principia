@@ -227,7 +227,7 @@ Instance F64_hash
 
 Instance F64_ordered
   : Ordered totalOrder.LessThan :=
-  {| Ordered.less_than     := totalOrder.less_than
+  {| Ordered.precedes      := totalOrder.less_than
    ; Ordered.reflection    := F64.Law.comparison.totalOrder.reflection
    ; Ordered.irreflexivity := F64.Law.comparison.totalOrder.irreflexivity
    ; Ordered.transitivity  := F64.Law.comparison.totalOrder.transitivity

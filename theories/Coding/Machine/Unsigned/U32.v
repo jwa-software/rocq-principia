@@ -202,7 +202,7 @@ Instance U32_hash
 
 Instance U32_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := U32.Law.order.strict.reflection
    ; Ordered.irreflexivity := U32.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @U32.Law.order.strict.transitivity

@@ -203,7 +203,7 @@ Instance U64_hash
 
 Instance U64_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := U64.Law.order.strict.reflection
    ; Ordered.irreflexivity := U64.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @U64.Law.order.strict.transitivity

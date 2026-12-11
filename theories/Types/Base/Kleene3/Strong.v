@@ -66,15 +66,15 @@ Instance Kleene3_or
   {| Or.or := or |}.
 
 (* The orders once more, so that one scope writes a whole formula. *)
-Notation "v1 < v2" := (Kleene3.TruthLessThan v1 v2) (only parsing)
+Notation "v1 < v2" := (Kleene3.TruthPrecedes v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
-Notation "v1 <= v2" := (Kleene3.TruthLessThanOrEqualTo v1 v2) (only parsing)
+Notation "v1 <= v2" := (Kleene3.TruthPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
-Notation "v1 > v2" := (Kleene3.TruthLessThan v2 v1) (only parsing)
+Notation "v1 > v2" := (Kleene3.TruthPrecedes v2 v1) (only parsing)
   : principia_kleene3_strong_scope.
-Notation "v1 >= v2" := (Kleene3.TruthLessThanOrEqualTo v2 v1) (only parsing)
+Notation "v1 >= v2" := (Kleene3.TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_strong_scope.
-Notation "v1 [= v2" := (Kleene3.InformationLessThanOrEqualTo v1 v2) (only parsing)
+Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
 
 Local Open Scope principia_kleene3_strong_scope.

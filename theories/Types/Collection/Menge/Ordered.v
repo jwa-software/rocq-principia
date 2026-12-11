@@ -34,10 +34,10 @@ Module Menge. (* Menge *)
 Module Ordered. (* Menge.Ordered *)
 
 (* Menge.Ordered.T *)
-Inductive T (A : \Universe) {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} : \Universe :=
+Inductive T (A : \Universe) {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} : \Universe :=
   | introduction : Tree.Canonical A -> T A.
 
-Arguments introduction {A} {E} {lt} {O} t.
+Arguments introduction {A} {E} {R} {O} t.
 
 (* A goal shows [Menge.Ordered A], which it would otherwise print as [Menge.Ordered.T A]. *)
 Notation "'Menge.Ordered' A" := (T A) (only printing, at level 10, A at level 9).
@@ -49,9 +49,9 @@ Local Open Scope principia_list_scope.
 
 (* The set with no element. *)
 (* Menge.Ordered.empty *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}, Ordered lt -> Menge.Ordered A] *)
-Definition empty := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} .
-  @Menge.Ordered.introduction A E lt O (Tree.Canonical.introduction Tree.Binary.Leaf I).
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Menge.Ordered A] *)
+Definition empty := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+  @Menge.Ordered.introduction A E R O (Tree.Canonical.introduction Tree.Binary.Leaf I).
 
 (* The empty set. *)
 Notation "{}" := Menge.Ordered.empty
@@ -63,22 +63,22 @@ Module into. (* Menge.Ordered.convert.into *)
 
 (* The canonical tree that holds the elements of [s]. *)
 (* Menge.Ordered.convert.into.tree *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Tree.Canonical A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Tree.Canonical A]
  *)
 Definition tree
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   match s with
   | Menge.Ordered.introduction t => t
   end.
 
 (* The elements in order. *)
 (* Menge.Ordered.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> \List[A]]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> \List[A]]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   Tree.Canonical.convert.into.list (convert.into.tree s).
 
 End into. (* Menge.Ordered.convert.into *)
@@ -87,11 +87,11 @@ Module from. (* Menge.Ordered.convert.from *)
 
 (* The set of the elements of [l], which may hold them in any order and with repeats. *)
 (* Menge.Ordered.convert.from.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> \List[A] -> Menge.Ordered A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List[A] -> Menge.Ordered A]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
       (Tree.Canonical.build (List.sorted.deduplicate (List.sort.merge l)))
@@ -114,11 +114,11 @@ Notation "{ x , .. , y }" :=
 
 (* [s] with [a] added; a set that holds [a] is left as it is. *)
 (* Menge.Ordered.insert *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Menge.Ordered A -> Menge.Ordered A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition insert
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -131,11 +131,11 @@ Definition insert
 
 (* [s] without [a]. *)
 (* Menge.Ordered.remove *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Menge.Ordered A -> Menge.Ordered A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition remove
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -148,20 +148,20 @@ Definition remove
 
 (* The number of elements. *)
 (* Menge.Ordered.size *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Nat0.Fast]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Nat0.Fast]
  *)
 Definition size
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   \cardinality (convert.into.tree s).
 
 (* [f] folded over the elements of [s] in increasing order from [z], the accumulator first. *)
 (* Menge.Ordered.fold *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> \forall {B : \Universe}, (B -> A -> B) -> B -> Menge.Ordered A -> B]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \forall {B : \Universe}, (B -> A -> B) -> B -> Menge.Ordered A -> B]
  *)
 Definition fold
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} {B : \Universe}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {B : \Universe}
       (f : B -> A -> B) (z : B) (s : T A) .
   List.fold.left f z (convert.into.list s).
 
@@ -169,21 +169,21 @@ Module test. (* Menge.Ordered.test *)
 
 (* Whether [a] is an element of [s]. *)
 (* Menge.Ordered.test.member *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Menge.Ordered A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Menge.Ordered A -> Bool]
  *)
 Definition member
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Tree.Canonical.test.member a (convert.into.tree s).
 
 (* Whether every element of [s] is in [t]. *)
 (* Menge.Ordered.test.included *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
  *)
 Definition included
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   fold (fun (b : Bool) (a : A) . b \and (test.member a t)) true s.
 
@@ -191,59 +191,59 @@ End test. (* Menge.Ordered.test *)
 
 (* [a] is an element of [s], which [test.member] decides. *)
 (* Menge.Ordered.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Menge.Ordered A -> \Prop]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Menge.Ordered A -> \Prop]
  *)
 Definition Contains
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   test.member a s = true.
 
 (* The smallest element; [None] on the empty set. *)
 (* Menge.Ordered.minimum *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Option A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Option A]
  *)
 Definition minimum
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   Tree.Bst.minimum (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
 (* The greatest element; [None] on the empty set. *)
 (* Menge.Ordered.maximum *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Option A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Option A]
  *)
 Definition maximum
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   Tree.Bst.maximum (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
 (* The greatest element at or below [a]; [None] where every element is above [a]. *)
 (* Menge.Ordered.floor *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Menge.Ordered A -> Option A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Menge.Ordered A -> Option A]
  *)
 Definition floor
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Tree.Bst.floor a (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
 (* The least element at or above [a]; [None] where every element is below [a]. *)
 (* Menge.Ordered.ceiling *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> A -> Menge.Ordered A -> Option A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> Menge.Ordered A -> Option A]
  *)
 Definition ceiling
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Tree.Bst.ceiling a (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
 (* The elements of [s] that pass [p]. *)
 (* Menge.Ordered.filter *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> (A -> Bool) -> Menge.Ordered A -> Menge.Ordered A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> (A -> Bool) -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition filter
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (p : A -> Bool)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> Bool)
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -251,16 +251,16 @@ Definition filter
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
-          (List.Law.sortedness.filtering (\less_than) p _
+          (List.Law.sortedness.filtering (\precedes) p _
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree s)))))).
 
 (* The elements of [s] or of [t]. *)
 (* Menge.Ordered.union *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition union
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -282,11 +282,11 @@ Notation "s \union t" := (Menge.Ordered.union s t)
 
 (* The elements of both [s] and [t]. *)
 (* Menge.Ordered.intersection *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition intersection
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -309,11 +309,11 @@ Notation "s \intersection t" := (Menge.Ordered.intersection s t)
 
 (* The elements of [s] that are not in [t]. *)
 (* Menge.Ordered.difference *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition difference
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -336,55 +336,55 @@ Notation "s \difference t" := (Menge.Ordered.difference s t)
 
 (* Every element of [s] is in [t]. *)
 (* Menge.Ordered.Included *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
  *)
 Definition Included
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   \forall (a : A), test.member a s = true -> test.member a t = true.
 
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.Ordered.equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
  *)
 Definition equal_to
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   (convert.into.tree s) == (convert.into.tree t).
 
 (* [s] comes before [t] when its elements in increasing order come before those of [t]
  * lexicographically.
  *)
-(* Menge.Ordered.LessThan *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
+(* Menge.Ordered.Precedes *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
  *)
-Definition LessThan
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+Definition Precedes
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
-  List.LessThan lt (convert.into.list s) (convert.into.list t).
+  List.Precedes R (convert.into.list s) (convert.into.list t).
 
-(* Menge.Ordered.less_than *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+(* Menge.Ordered.precedes *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
  *)
-Definition less_than
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A)
+Definition precedes
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
-  (convert.into.list s) \less_than (convert.into.list t).
+  (convert.into.list s) \precedes (convert.into.list t).
 
 Module hash. (* Menge.Ordered.hash *)
 
 (* A set is hashed as the canonical tree that holds its elements. *)
 (* Menge.Ordered.hash.absorb *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> \forall {S : \Universe} {Code : \Universe},
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \forall {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Hash A -> Menge.Ordered A -> S -> S]
  *)
 Definition absorb
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (s : T A) .
   Hash.absorb (H := H) (convert.into.tree s).
 
@@ -392,9 +392,9 @@ End hash. (* Menge.Ordered.hash *)
 
 (* Walking a set visits its elements in increasing order. *)
 Instance Menge_Ordered_iterable
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt}, Iterable (T A) A :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Iterable (T A) A :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (s : T A) . convert.into.list s
       ; Iterable.iterator :=
@@ -405,23 +405,23 @@ Module Law. (* Menge.Ordered.Law *)
 (* Listing the set built from [l] gives [l]. *)
 (* Menge.Ordered.Law.construction_listing *)
 Local Lemma construction_listing
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A])
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A])
       (p : Assert (Tree.Canonical.test.canonical (Tree.Canonical.build l))),
       convert.into.list
         (Menge.Ordered.introduction (Tree.Canonical.introduction (Tree.Canonical.build l) p))
       = l.
 Proof.
-  intros A E lt O l p.
+  intros A E R O l p.
   ipso (Tree.Canonical.Law.building.flattening &l).
 Qed.
 
 (* Menge.Ordered.Law.extensionality *)
 Theorem extensionality
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       convert.into.list s = convert.into.list t -> s = t.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   match &s : T with | introduction u end.
   match &t : T with | introduction v end.
   intro e.
@@ -431,11 +431,11 @@ Qed.
 (* Two sets that hold the same elements are the same set. *)
 (* Menge.Ordered.Law.membership_extensionality *)
 Local Lemma membership_extensionality
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       (\forall (a : A), test.member a s = true \Biconditional test.member a t = true) -> s = t.
 Proof.
-  intros A E lt O s t same.
+  intros A E R O s t same.
   lemma listed : \forall (a : &A), a \in convert.into.list &s \Biconditional a \in convert.into.list &t.
   {
     intro a.
@@ -446,7 +446,7 @@ Proof.
         (Biconditional.Law.symmetry &ms) (Biconditional.Law.transitivity (&same &a) &mt)).
   }
   let proof equal
-    := List.Law.sortedness.uniqueness (\less_than)
+    := List.Law.sortedness.uniqueness (\precedes)
         Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
         (convert.into.list &s) (convert.into.list &t)
         (Tree.Canonical.Law.conversion.sortedness (convert.into.tree &s))
@@ -457,10 +457,10 @@ Qed.
 
 (* Menge.Ordered.Law.emptiness *)
 Theorem emptiness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
       test.member a empty = false.
 Proof.
-  intros A E lt O a.
+  intros A E R O a.
   quod idem est.
 Qed.
 
@@ -468,11 +468,11 @@ Module membership. (* Menge.Ordered.Law.membership *)
 
 (* Menge.Ordered.Law.membership.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       test.member a s = true \Biconditional Contains a s.
 Proof.
-  intros A E lt O a s.
+  intros A E R O a s.
   simpl Contains in |- *.
   divide et impera; ut supra.
 Qed.
@@ -483,11 +483,11 @@ Qed.
 (* Two sets on which [test.member] agrees at every element are the same set. *)
 (* Menge.Ordered.Law.membership.extensionality *)
 Theorem extensionality
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       (\forall (a : A), test.member a s = test.member a t) -> s = t.
 Proof.
-  intros A E lt O s t h.
+  intros A E R O s t h.
   lemma same : \forall (a : &A), test.member a &s = true \Biconditional test.member a &t = true.
   {
     intro a.
@@ -503,11 +503,11 @@ Module conversion. (* Menge.Ordered.Law.conversion *)
 
 (* Menge.Ordered.Law.conversion.injectivity *)
 Theorem injectivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       convert.into.tree s = convert.into.tree t -> s = t.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   match &s : T with | introduction u end.
   match &t : T with | introduction v end.
   intro e.
@@ -516,29 +516,29 @@ Qed.
 
 (* Menge.Ordered.Law.conversion.size *)
 Theorem size
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
       \cardinality (convert.into.list s) = size s.
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &s))).
 Qed.
 
 (* Menge.Ordered.Law.conversion.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       test.member a s = true \Biconditional a \in convert.into.list s.
 Proof.
-  intros A E lt O a s.
+  intros A E R O a s.
   ipso (Tree.Canonical.Law.membership.specification &a (convert.into.tree &s)).
 Qed.
 
 (* Menge.Ordered.Law.conversion.sortedness *)
 Theorem sortedness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
-      List.Sorted (\less_than) (convert.into.list s).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
+      List.Sorted (\precedes) (convert.into.list s).
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   ipso (Tree.Canonical.Law.conversion.sortedness (convert.into.tree &s)).
 Qed.
 
@@ -546,20 +546,20 @@ Module list. (* Menge.Ordered.Law.conversion.list *)
 
 (* Menge.Ordered.Law.conversion.list.emptiness *)
 Theorem emptiness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
-      @convert.from.list A E lt O [] = empty.
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      @convert.from.list A E R O [] = empty.
 Proof.
-  intros A E lt O.
+  intros A E R O.
   ipso (extensionality (convert.from.list []) empty (refl ([] : \List[&A]))).
 Qed.
 
 (* Menge.Ordered.Law.conversion.list.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
       test.member a (convert.from.list l) = true \Biconditional a \in l.
 Proof.
-  intros A E lt O a l.
+  intros A E R O a l.
   let proof listed
     : convert.into.list (convert.from.list &l)
       = List.sorted.deduplicate (List.sort.merge &l)
@@ -575,10 +575,10 @@ Qed.
 (* A strictly increasing list is the list of the set built from it. *)
 (* Menge.Ordered.Law.conversion.list.retraction *)
 Theorem retraction
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]),
-      List.Sorted (\less_than) l -> convert.into.list (convert.from.list l) = l.
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
+      List.Sorted (\precedes) l -> convert.into.list (convert.from.list l) = l.
 Proof.
-  intros A E lt O l s.
+  intros A E R O l s.
   lemma same : \forall (a : &A), a \in convert.into.list (convert.from.list &l) \Biconditional a \in &l.
   {
     intro a.
@@ -588,7 +588,7 @@ Proof.
         (conversion.list.membership &a &l)).
   }
   ipso
-    (List.Law.sortedness.uniqueness (\less_than)
+    (List.Law.sortedness.uniqueness (\precedes)
       Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
       (convert.into.list (convert.from.list &l)) &l
       (conversion.sortedness (convert.from.list &l)) &s &same).
@@ -596,10 +596,10 @@ Qed.
 
 (* Menge.Ordered.Law.conversion.list.section *)
 Theorem section
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
       convert.from.list (convert.into.list s) = s.
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   let proof facto
     := conversion.list.retraction (convert.into.list &s) (conversion.sortedness &s).
   ipso (extensionality (convert.from.list (convert.into.list &s)) &s facto).
@@ -608,11 +608,11 @@ Qed.
 (* The set of [l] with [a] appended is the set of [l] with [a] inserted. *)
 (* Menge.Ordered.Law.conversion.list.appending *)
 Theorem appending
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (a : A),
       convert.from.list (List.append l a) = insert a (convert.from.list l).
 Proof.
-  intros A E lt O l a.
+  intros A E R O l a.
   let proof listed
     : convert.into.list (insert &a (convert.from.list &l))
       = List.sorted.insert &a (convert.into.list (convert.from.list &l))
@@ -662,11 +662,11 @@ Module insertion. (* Menge.Ordered.Law.insertion *)
 
 (* Menge.Ordered.Law.insertion.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
       test.member b (insert a s) = true \Biconditional b = a \Disjunction test.member b s = true.
 Proof.
-  intros A E lt O a b s.
+  intros A E R O a b s.
   let proof listed
     : convert.into.list (insert &a &s) = List.sorted.insert &a (convert.into.list &s)
     := construction_listing _ _.
@@ -691,11 +691,11 @@ Qed.
 (* Two insertions give the same set in either order. *)
 (* Menge.Ordered.Law.insertion.commutation *)
 Theorem commutation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
       insert a (insert b s) = insert b (insert a s).
 Proof.
-  intros A E lt O a b s.
+  intros A E R O a b s.
   lemma same
     : \forall (c : &A),
         test.member c (insert &a (insert &b &s)) = true
@@ -734,12 +734,12 @@ Module iteration. (* Menge.Ordered.Law.insertion.iteration *)
  *)
 (* Menge.Ordered.Law.insertion.iteration.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s0 : T A) (k : \List[A]),
       test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
       \Biconditional test.member a s0 = true \Disjunction a \in k.
 Proof.
-  intros A E lt O a s0 k.
+  intros A E R O a s0 k.
   let ins := fun (u : T &A) (b : &A) . insert b u.
   let &ins in |- *.
   extro &s0.
@@ -788,11 +788,11 @@ Module size. (* Menge.Ordered.Law.insertion.size *)
 
 (* Menge.Ordered.Law.insertion.size.growth *)
 Theorem growth
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       test.member a s = false -> size (insert a s) = (\increment (size s)).
 Proof.
-  intros A E lt O a s f.
+  intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
     simpl (\neg _) in |- *.
@@ -810,11 +810,11 @@ Qed.
 
 (* Menge.Ordered.Law.insertion.size.invariance *)
 Theorem invariance
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       test.member a s = true -> size (insert a s) = size s.
 Proof.
-  intros A E lt O a s h.
+  intros A E R O a s h.
   modus aequans (conversion.membership &a &s), &h |- present.
   let proof listed
     : convert.into.list (insert &a &s) = List.sorted.insert &a (convert.into.list &s)
@@ -833,11 +833,11 @@ Module removal. (* Menge.Ordered.Law.removal *)
 
 (* Menge.Ordered.Law.removal.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
       test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction (\neg (b = a)).
 Proof.
-  intros A E lt O a b s.
+  intros A E R O a b s.
   let proof listed
     : convert.into.list (remove &a &s) = List.sorted.remove &a (convert.into.list &s)
     := construction_listing _ _.
@@ -863,11 +863,11 @@ Module size. (* Menge.Ordered.Law.removal.size *)
 
 (* Menge.Ordered.Law.removal.size.shrinkage *)
 Theorem shrinkage
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       test.member a s = true -> (\increment (size (remove a s))) = size s.
 Proof.
-  intros A E lt O a s h.
+  intros A E R O a s h.
   modus aequans (conversion.membership &a &s), &h |- present.
   let proof listed
     : convert.into.list (remove &a &s) = List.sorted.remove &a (convert.into.list &s)
@@ -880,11 +880,11 @@ Qed.
 
 (* Menge.Ordered.Law.removal.size.invariance *)
 Theorem invariance
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       test.member a s = false -> size (remove a s) = size s.
 Proof.
-  intros A E lt O a s f.
+  intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
     simpl (\neg _) in |- *.
@@ -910,10 +910,10 @@ Module absence. (* Menge.Ordered.Law.minimum.absence *)
 
 (* Menge.Ordered.Law.minimum.absence.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
       minimum s = None \Biconditional (\forall (a : A), test.member a s = false).
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup
     := Tree.Bst.Law.minimum.absence.specification
@@ -951,13 +951,13 @@ End absence. (* Menge.Ordered.Law.minimum.absence *)
 
 (* Menge.Ordered.Law.minimum.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       minimum s = Some a
       \Biconditional test.member a s = true
-          \Conjunction (\forall (b : A), test.member b s = true -> Closure.Reflexive lt a b).
+          \Conjunction (\forall (b : A), test.member b s = true -> Closure.Reflexive R a b).
 Proof.
-  intros A E lt O a s.
+  intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup := Tree.Bst.Law.minimum.specification &a _ &o.
   divide et impera.
@@ -967,7 +967,7 @@ Proof.
     let proof found
       : test.member &a &s = true
       := modus aequans (Tree.Bst.Law.search.specification &a _ &o), &c.
-    lemma least' : \forall (b : &A), test.member b &s = true -> Closure.Reflexive &lt &a b.
+    lemma least' : \forall (b : &A), test.member b &s = true -> Closure.Reflexive &R &a b.
     {
       intros b fb.
       let proof cb := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &fb.
@@ -980,7 +980,7 @@ Proof.
     lemma least'
       : \forall (b : &A),
           Tree.Binary.Contains b (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> Closure.Reflexive &lt &a b.
+          -> Closure.Reflexive &R &a b.
     {
       intros b cb.
       let proof fb
@@ -999,10 +999,10 @@ Module absence. (* Menge.Ordered.Law.maximum.absence *)
 
 (* Menge.Ordered.Law.maximum.absence.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
       maximum s = None \Biconditional (\forall (a : A), test.member a s = false).
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup
     := Tree.Bst.Law.maximum.absence.specification
@@ -1040,13 +1040,13 @@ End absence. (* Menge.Ordered.Law.maximum.absence *)
 
 (* Menge.Ordered.Law.maximum.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       maximum s = Some a
       \Biconditional test.member a s = true
-          \Conjunction (\forall (b : A), test.member b s = true -> Closure.Reflexive lt b a).
+          \Conjunction (\forall (b : A), test.member b s = true -> Closure.Reflexive R b a).
 Proof.
-  intros A E lt O a s.
+  intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup := Tree.Bst.Law.maximum.specification &a _ &o.
   divide et impera.
@@ -1056,7 +1056,7 @@ Proof.
     let proof found
       : test.member &a &s = true
       := modus aequans (Tree.Bst.Law.search.specification &a _ &o), &c.
-    lemma greatest' : \forall (b : &A), test.member b &s = true -> Closure.Reflexive &lt b &a.
+    lemma greatest' : \forall (b : &A), test.member b &s = true -> Closure.Reflexive &R b &a.
     {
       intros b fb.
       let proof cb := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &fb.
@@ -1069,7 +1069,7 @@ Proof.
     lemma greatest'
       : \forall (b : &A),
           Tree.Binary.Contains b (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> Closure.Reflexive &lt b &a.
+          -> Closure.Reflexive &R b &a.
     {
       intros b cb.
       let proof fb
@@ -1088,11 +1088,11 @@ Module absence. (* Menge.Ordered.Law.floor.absence *)
 
 (* Menge.Ordered.Law.floor.absence.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      floor a s = None \Biconditional (\forall (b : A), test.member b s = true -> lt a b).
+      floor a s = None \Biconditional (\forall (b : A), test.member b s = true -> R a b).
 Proof.
-  intros A E lt O a s.
+  intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup := Tree.Bst.Law.floor.absence.specification &a _ &o.
   divide et impera.
@@ -1104,7 +1104,7 @@ Proof.
     lemma above'
       : \forall (b : &A),
           Tree.Binary.Contains b (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> &lt &a b.
+          -> &R &a b.
     {
       intros b cb.
       let proof fb
@@ -1119,14 +1119,14 @@ End absence. (* Menge.Ordered.Law.floor.absence *)
 
 (* Menge.Ordered.Law.floor.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
       floor a s = Some b
       \Biconditional test.member b s = true
-          \Conjunction Closure.Reflexive lt b a
-          \Conjunction (\forall (c : A), lt b c -> Closure.Reflexive lt c a -> test.member c s = false).
+          \Conjunction Closure.Reflexive R b a
+          \Conjunction (\forall (c : A), R b c -> Closure.Reflexive R c a -> test.member c s = false).
 Proof.
-  intros A E lt O a b s.
+  intros A E R O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup := Tree.Bst.Law.floor.specification &a &b _ &o.
   divide et impera.
@@ -1138,7 +1138,7 @@ Proof.
       : test.member &b &s = true
       := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &cb.
     lemma absent
-      : \forall (c : &A), &lt &b c -> Closure.Reflexive &lt c &a -> test.member c &s = false.
+      : \forall (c : &A), &R &b c -> Closure.Reflexive &R c &a -> test.member c &s = false.
     {
       intros c g r.
       match (test.member &c &s) with | true | false end |- fc.
@@ -1154,7 +1154,7 @@ Proof.
     lemma between
       : \forall (c : &A),
           Tree.Binary.Contains c (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> &lt &b c -> \neg Closure.Reflexive &lt c &a.
+          -> &R &b c -> \neg Closure.Reflexive &R c &a.
     {
       intros c cc g.
       simpl (\neg _) in |- *.
@@ -1176,11 +1176,11 @@ Module absence. (* Menge.Ordered.Law.ceiling.absence *)
 
 (* Menge.Ordered.Law.ceiling.absence.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      ceiling a s = None \Biconditional (\forall (b : A), test.member b s = true -> lt b a).
+      ceiling a s = None \Biconditional (\forall (b : A), test.member b s = true -> R b a).
 Proof.
-  intros A E lt O a s.
+  intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup := Tree.Bst.Law.ceiling.absence.specification &a _ &o.
   divide et impera.
@@ -1192,7 +1192,7 @@ Proof.
     lemma below'
       : \forall (b : &A),
           Tree.Binary.Contains b (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> &lt b &a.
+          -> &R b &a.
     {
       intros b cb.
       let proof fb
@@ -1207,14 +1207,14 @@ End absence. (* Menge.Ordered.Law.ceiling.absence *)
 
 (* Menge.Ordered.Law.ceiling.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
       ceiling a s = Some b
       \Biconditional test.member b s = true
-          \Conjunction Closure.Reflexive lt a b
-          \Conjunction (\forall (c : A), lt c b -> Closure.Reflexive lt a c -> test.member c s = false).
+          \Conjunction Closure.Reflexive R a b
+          \Conjunction (\forall (c : A), R c b -> Closure.Reflexive R a c -> test.member c s = false).
 Proof.
-  intros A E lt O a b s.
+  intros A E R O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
   let proof lookup := Tree.Bst.Law.ceiling.specification &a &b _ &o.
   divide et impera.
@@ -1226,7 +1226,7 @@ Proof.
       : test.member &b &s = true
       := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &cb.
     lemma absent
-      : \forall (c : &A), &lt c &b -> Closure.Reflexive &lt &a c -> test.member c &s = false.
+      : \forall (c : &A), &R c &b -> Closure.Reflexive &R &a c -> test.member c &s = false.
     {
       intros c g r.
       match (test.member &c &s) with | true | false end |- fc.
@@ -1242,7 +1242,7 @@ Proof.
     lemma between
       : \forall (c : &A),
           Tree.Binary.Contains c (Tree.Canonical.convert.into.tree (convert.into.tree &s))
-          -> &lt c &b -> \neg Closure.Reflexive &lt &a c.
+          -> &R c &b -> \neg Closure.Reflexive &R &a c.
     {
       intros c cc g.
       simpl (\neg _) in |- *.
@@ -1262,11 +1262,11 @@ Module filtering. (* Menge.Ordered.Law.filtering *)
 
 (* Menge.Ordered.Law.filtering.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> Bool) (b : A) (s : T A),
       test.member b (filter p s) = true \Biconditional test.member b s = true \Conjunction p b = true.
 Proof.
-  intros A E lt O p b s.
+  intros A E R O p b s.
   let proof listed
     : convert.into.list (filter &p &s) = List.filter &p (convert.into.list &s)
     := construction_listing _ _.
@@ -1291,11 +1291,11 @@ Module size. (* Menge.Ordered.Law.filtering.size *)
 
 (* Menge.Ordered.Law.filtering.size.bound *)
 Theorem bound
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> Bool) (s : T A),
       size (filter p s) <= size s.
 Proof.
-  intros A E lt O p s.
+  intros A E R O p s.
   let proof listed
     : convert.into.list (filter &p &s) = List.filter &p (convert.into.list &s)
     := construction_listing _ _.
@@ -1309,10 +1309,10 @@ Proof.
     ipso &inside.
   }
   ipso
-    (List.Law.sortedness.length.monotonicity (\less_than)
+    (List.Law.sortedness.length.monotonicity (\precedes)
       Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
       (List.filter &p (convert.into.list &s)) (convert.into.list &s)
-      (List.Law.sortedness.filtering (\less_than) &p _ (conversion.sortedness &s))
+      (List.Law.sortedness.filtering (\precedes) &p _ (conversion.sortedness &s))
       (conversion.sortedness &s) &within).
 Qed.
 
@@ -1324,11 +1324,11 @@ Module union. (* Menge.Ordered.Law.union *)
 
 (* Menge.Ordered.Law.union.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
       test.member b (union s t) = true \Biconditional test.member b s = true \Disjunction test.member b t = true.
 Proof.
-  intros A E lt O b s t.
+  intros A E R O b s t.
   let proof listed
     : convert.into.list (union &s &t)
       = List.sorted.union (convert.into.list &s) (convert.into.list &t)
@@ -1354,11 +1354,11 @@ Qed.
 
 (* Menge.Ordered.Law.union.supremum *)
 Theorem supremum
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
       Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
-  intros A E lt O s t u.
+  intros A E R O s t u.
   simpl Included in |- *.
   divide et impera.
   - intro h.
@@ -1380,11 +1380,11 @@ Module size. (* Menge.Ordered.Law.union.size *)
 
 (* Menge.Ordered.Law.union.size.extensivity *)
 Theorem extensivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       size s <= size (union s t).
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   let proof listed
     : convert.into.list (union &s &t)
       = List.sorted.union (convert.into.list &s) (convert.into.list &t)
@@ -1402,7 +1402,7 @@ Proof.
         (&h \disj _)).
   }
   ipso
-    (List.Law.sortedness.length.monotonicity (\less_than)
+    (List.Law.sortedness.length.monotonicity (\precedes)
       Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
       (convert.into.list &s) (List.sorted.union (convert.into.list &s) (convert.into.list &t))
       (conversion.sortedness &s)
@@ -1418,11 +1418,11 @@ Module intersection. (* Menge.Ordered.Law.intersection *)
 
 (* Menge.Ordered.Law.intersection.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
       test.member b (intersection s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = true.
 Proof.
-  intros A E lt O b s t.
+  intros A E R O b s t.
   let proof listed
     : convert.into.list (intersection &s &t)
       = List.sorted.intersection (convert.into.list &s) (convert.into.list &t)
@@ -1449,11 +1449,11 @@ Qed.
 
 (* Menge.Ordered.Law.intersection.infimum *)
 Theorem infimum
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
       Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
-  intros A E lt O s t u.
+  intros A E R O s t u.
   simpl Included in |- *.
   divide et impera.
   - intro h.
@@ -1480,11 +1480,11 @@ Module over. (* Menge.Ordered.Law.intersection.left.distributivity.over *)
 
 (* Menge.Ordered.Law.intersection.left.distributivity.over.union *)
 Theorem union
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
       intersection s (union t u) = union (intersection s t) (intersection s u).
 Proof.
-  intros A E lt O s t u.
+  intros A E R O s t u.
   lemma same
     : \forall (a : &A),
         test.member a (intersection &s (union &t &u)) = true
@@ -1530,11 +1530,11 @@ Module size. (* Menge.Ordered.Law.intersection.size *)
 
 (* Menge.Ordered.Law.intersection.size.bound *)
 Theorem bound
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       size (intersection s t) <= size s.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   let proof listed
     : convert.into.list (intersection &s &t)
       = List.sorted.intersection (convert.into.list &s) (convert.into.list &t)
@@ -1555,7 +1555,7 @@ Proof.
     ipso &inside.
   }
   ipso
-    (List.Law.sortedness.length.monotonicity (\less_than)
+    (List.Law.sortedness.length.monotonicity (\precedes)
       Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
       (List.sorted.intersection (convert.into.list &s) (convert.into.list &t))
       (convert.into.list &s)
@@ -1572,11 +1572,11 @@ Module difference. (* Menge.Ordered.Law.difference *)
 
 (* Menge.Ordered.Law.difference.membership *)
 Theorem membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
       test.member b (difference s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = false.
 Proof.
-  intros A E lt O b s t.
+  intros A E R O b s t.
   let proof listed
     : convert.into.list (difference &s &t)
       = List.sorted.difference (convert.into.list &s) (convert.into.list &t)
@@ -1619,12 +1619,12 @@ Module inclusion. (* Menge.Ordered.Law.inclusion *)
 
 (* Menge.Ordered.Law.inclusion.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       test.included s t = true
       \Biconditional (\forall (x : A), test.member x s = true -> test.member x t = true).
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   let all := fun (b : Bool) (a : &A) . b \and (test.member a &t).
   lemma general
     : \forall (k : \List[&A]) (b0 : Bool),
@@ -1701,21 +1701,21 @@ Qed.
 
 (* Menge.Ordered.Law.inclusion.reflexivity *)
 Theorem reflexivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
       Included s s.
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   simpl Included in |- *.
   ut supra.
 Qed.
 
 (* Menge.Ordered.Law.inclusion.transitivity *)
 Theorem transitivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
       Included s t -> Included t u -> Included s u.
 Proof.
-  intros A E lt O s t u st tu.
+  intros A E R O s t u st tu.
   simpl Included in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
@@ -1724,11 +1724,11 @@ Qed.
 (* Two sets included in each other are the same set. *)
 (* Menge.Ordered.Law.inclusion.antisymmetry *)
 Theorem antisymmetry
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       Included s t -> Included t s -> s = t.
 Proof.
-  intros A E lt O s t st ts.
+  intros A E R O s t st ts.
   simpl Included in &st, &ts.
   lemma same : \forall (a : &A), test.member a &s = true \Biconditional test.member a &t = true.
   {
@@ -1740,10 +1740,10 @@ Qed.
 
 (* Menge.Ordered.Law.inclusion.bottom *)
 Theorem bottom
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
       Included empty s.
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   simpl Included in |- *.
   intros a c.
   leibniz (emptiness &a) in &c.
@@ -1756,11 +1756,11 @@ Module equality. (* Menge.Ordered.Law.equality *)
 
 (* Menge.Ordered.Law.equality.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       equal_to s t = true \Biconditional s = t.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   lemma forward : equal_to &s &t = true -> &s = &t.
   {
     intro e.
@@ -1787,11 +1787,11 @@ Module strict. (* Menge.Ordered.Law.order.strict *)
 
 (* Menge.Ordered.Law.order.strict.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      less_than s t = true \Biconditional LessThan s t.
+      precedes s t = true \Biconditional Precedes s t.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   ipso (List.Law.order.strict.reflection (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
@@ -1800,30 +1800,30 @@ Qed.
 
 (* Menge.Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
-      \neg (LessThan s s).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
+      \neg (Precedes s s).
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   ipso (List.Law.order.strict.irreflexivity (convert.into.list &s)).
 Qed.
 
 (* Menge.Ordered.Law.order.strict.transitivity *)
 Theorem transitivity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      LessThan s t -> LessThan t u -> LessThan s u.
+      Precedes s t -> Precedes t u -> Precedes s u.
 Proof.
-  intros A E lt O s t u.
+  intros A E R O s t u.
   ipso (List.Law.order.strict.transitivity _ _ _).
 Qed.
 
 (* Menge.Ordered.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      LessThan s t \Disjunction s = t \Disjunction LessThan t s.
+      Precedes s t \Disjunction s = t \Disjunction Precedes t s.
 Proof.
-  intros A E lt O s t.
+  intros A E R O s t.
   let proof cases := List.Law.order.strict.trichotomy (convert.into.list &s) (convert.into.list &t).
   match &cases with | st | rest end.
   - ipso (&st \disj _).
@@ -1840,10 +1840,10 @@ Module iteration. (* Menge.Ordered.Law.iteration *)
 
 (* Menge.Ordered.Law.iteration.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
       List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
 Proof.
-  intros A E lt O s.
+  intros A E R O s.
   ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
 Qed.
 
@@ -1863,46 +1863,46 @@ Existing Instance Menge.Ordered.Menge_Ordered_iterable.
 
 (* Two sets are equal when they hold the same elements, which [==] decides. *)
 Instance Menge_Ordered_comparable
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Comparable (Menge.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Setoid.Decidable.equal_to := @Menge.Ordered.equal_to A E lt O
-      ; Setoid.Decidable.reflection := @Menge.Ordered.Law.equality.reflection A E lt O |}).
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Setoid.Decidable.equal_to := @Menge.Ordered.equal_to A E R O
+      ; Setoid.Decidable.reflection := @Menge.Ordered.Law.equality.reflection A E R O |}).
 
 Instance Menge_Ordered_hash
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} {X : Hash A},
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {X : Hash A},
       Hash (Menge.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) (X : Hash A) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
     ({| Hash.absorb :=
           fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Menge.Ordered.hash.absorb |}).
 
 (* Sets are ordered lexicographically by their elements in increasing order. *)
 Instance Menge_Ordered_ordered
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
-      Ordered (@Menge.Ordered.LessThan A E lt O) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Ordered.less_than     := @Menge.Ordered.less_than A E lt O
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Ordered (@Menge.Ordered.Precedes A E R O) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Ordered.precedes      := @Menge.Ordered.precedes A E R O
       ; Ordered.reflection    := Menge.Ordered.Law.order.strict.reflection
       ; Ordered.irreflexivity := Menge.Ordered.Law.order.strict.irreflexivity
       ; Ordered.transitivity  := Menge.Ordered.Law.order.strict.transitivity
       ; Ordered.trichotomy    := Menge.Ordered.Law.order.strict.trichotomy |}).
 
 Instance Menge_Ordered_container
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt}, Container (Menge.Ordered A) A :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Container.Contains := @Menge.Ordered.Contains A E lt O |}).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Container (Menge.Ordered A) A :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Container.Contains := @Menge.Ordered.Contains A E R O |}).
 
 Instance Menge_Ordered_sized
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
-      {O : Ordered lt}, Sized (Menge.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Sized.cardinality := @Menge.Ordered.size A E lt O |}).
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Sized (Menge.Ordered A) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @Menge.Ordered.size A E R O |}).
 
 Instance Menge_Ordered_included_partial_order
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
-      Order.Partial (@Menge.Ordered.Included A E lt O) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Order.Partial (@Menge.Ordered.Included A E R O) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Ordered.Law.inclusion.reflexivity |}
@@ -1915,10 +1915,10 @@ Instance Menge_Ordered_included_partial_order
  * bound.
  *)
 #[export] Instance Menge_Ordered_intersection_union_lattice
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
-      Lattice (@Menge.Ordered.Included A E lt O) (@Menge.Ordered.intersection A E lt O)
-        (@Menge.Ordered.union A E lt O) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Lattice (@Menge.Ordered.Included A E R O) (@Menge.Ordered.intersection A E R O)
+        (@Menge.Ordered.union A E R O) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Ordered.Law.inclusion.reflexivity |}
@@ -1929,19 +1929,19 @@ Instance Menge_Ordered_included_partial_order
 
 (* The empty set is included in every set. *)
 #[export] Instance Menge_Ordered_intersection_union_bounded_below_lattice
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
-      Lattice.Bounded.Below (@Menge.Ordered.Included A E lt O)
-        (@Menge.Ordered.intersection A E lt O) (@Menge.Ordered.union A E lt O)
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Lattice.Bounded.Below (@Menge.Ordered.Included A E R O)
+        (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O)
         Menge.Ordered.empty :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Menge_Ordered_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Ordered.Law.inclusion.bottom |}).
 
 #[export] Instance Menge_Ordered_intersection_union_distributive_lattice
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt},
-      Lattice.Distributive (@Menge.Ordered.Included A E lt O)
-        (@Menge.Ordered.intersection A E lt O) (@Menge.Ordered.union A E lt O) :=
-  fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Lattice.Distributive (@Menge.Ordered.Included A E R O)
+        (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Menge_Ordered_intersection_union_lattice
       ; Lattice.Distributive.distributivity :=
           fun (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .

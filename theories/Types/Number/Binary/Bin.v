@@ -450,7 +450,7 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* Bin.Signed.hash *)
 
 (* Between two negatives the order reverses, the larger magnitude being the
- * smaller number, so those two arguments reach [\less_than] the other way
+ * smaller number, so those two arguments reach [\precedes] the other way
  * round.
  *)
 (* Bin.Signed.less_than *)
@@ -459,7 +459,7 @@ Definition less_than := fun (x : Signed) (y : Signed) .
   match x with
   | - p =>
       match y with
-      | - q => (q \less_than p)
+      | - q => (q \precedes p)
       | 0   => true
       | + _ => true
       end
@@ -473,7 +473,7 @@ Definition less_than := fun (x : Signed) (y : Signed) .
       match y with
       | - _ => false
       | 0   => false
-      | + q => (p \less_than q)
+      | + q => (p \precedes q)
       end
   end.
 
@@ -551,7 +551,7 @@ Qed.
 (* Bin.Signed.Law.conversion.comparison.strict *)
 Theorem strict
   : \forall (x : Signed) (y : Signed),
-      less_than x y = ((convert.into.integer x) \less_than (convert.into.integer y)).
+      less_than x y = ((convert.into.integer x) \precedes (convert.into.integer y)).
 Proof.
   intros x y.
   let proof r
@@ -1291,7 +1291,7 @@ Instance Bin_Signed_hash
 
 Instance Bin_Signed_ordered
   : Ordered (<)%b :=
-  {| Ordered.less_than     := Bin.Signed.less_than
+  {| Ordered.precedes      := Bin.Signed.less_than
    ; Ordered.reflection    := Bin.Signed.Law.order.strict.reflection
    ; Ordered.irreflexivity := Bin.Signed.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Bin.Signed.Law.order.strict.transitivity

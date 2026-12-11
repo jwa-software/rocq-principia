@@ -161,35 +161,35 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* Interval.Allen.hash *)
 
 (* The order of the constructors, [before] first and [after] last. *)
-(* Interval.Allen.less_than *)
+(* Interval.Allen.precedes *)
 (* [Allen -> Allen -> Bool] *)
-Definition less_than := fun (r : Allen) (s : Allen) .
-  ((index r) \less_than (index s)).
+Definition precedes := fun (r : Allen) (s : Allen) .
+  ((index r) \precedes (index s)).
 
-(* Interval.Allen.LessThan *)
+(* Interval.Allen.Precedes *)
 (* [Allen -> Allen -> \Prop] *)
-Definition LessThan := fun (r : Allen) (s : Allen) .
+Definition Precedes := fun (r : Allen) (s : Allen) .
   (index r < index s)%n0.
 
 (* An interval whose start lies strictly before its finish: the intervals that Allen's
  * relations are defined on.
  *)
 (* Interval.Allen.Proper *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *   Ordered lt -> Interval A -> \Prop]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> Interval A -> \Prop]
  *)
 Definition Proper
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (i : Interval A) .
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
   ((Interval.start i) <=> (Interval.finish i)) = Comparison.Less.
 
 (* The relation [r] such that [i] stands in relation [r] to [j], read off four comparisons
  * of their ends.
  *)
 (* Interval.Allen.relate *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *   Ordered lt -> Interval A -> Interval A -> Allen]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> Interval A -> Interval A -> Allen]
  *)
-Definition relate := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+Definition relate := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                       (i : Interval A) (j : Interval A) .
   match ((Interval.finish i) <=> (Interval.start j)) with
   | Comparison.Less    => Allen.before
@@ -216,10 +216,10 @@ Definition relate := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Pro
 
 (* [i] stands in relation [r] to [j], by Allen's conditions on their ends. *)
 (* Interval.Allen.Holds *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *   Ordered lt -> Allen -> Interval A -> Interval A -> \Prop]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> Allen -> Interval A -> Interval A -> \Prop]
  *)
-Definition Holds := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+Definition Holds := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                     (r : Allen) (i : Interval A) (j : Interval A) .
   match r with
   | Allen.before        =>
@@ -306,36 +306,36 @@ Module order. (* Interval.Allen.Law.order *)
 Module strict. (* Interval.Allen.Law.order.strict *)
 
 (* Interval.Allen.Law.order.strict.reflection *)
-Theorem reflection : \forall (r : Allen) (s : Allen), less_than r s = true \Biconditional LessThan r s.
+Theorem reflection : \forall (r : Allen) (s : Allen), precedes r s = true \Biconditional Precedes r s.
 Proof.
   intros r s.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (index &r) (index &s)).
 Qed.
 
 (* Interval.Allen.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (r : Allen), \neg (LessThan r r).
+Theorem irreflexivity : \forall (r : Allen), \neg (Precedes r r).
 Proof.
   intros r.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Ordered.irreflexivity (index &r)).
 Qed.
 
 (* Interval.Allen.Law.order.strict.transitivity *)
 Theorem transitivity
-  : \forall {r : Allen} {s : Allen} {t : Allen}, LessThan r s -> LessThan s t -> LessThan r t.
+  : \forall {r : Allen} {s : Allen} {t : Allen}, Precedes r s -> Precedes s t -> Precedes r t.
 Proof.
   intros r s t h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Nat0.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
 (* Interval.Allen.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (r : Allen) (s : Allen), LessThan r s \Disjunction r = s \Disjunction LessThan s r.
+  : \forall (r : Allen) (s : Allen), Precedes r s \Disjunction r = s \Disjunction Precedes s r.
 Proof.
   intros r s.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   match (Ordered.trichotomy (index &r) (index &s)) : Disjunction with
   | introduction_left l | introduction_right rest
   end.
@@ -365,8 +365,8 @@ Instance Interval_Allen_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Interval_Allen_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Interval.Allen.Law1.order.strict.reflection
    ; Ordered.irreflexivity := Interval.Allen.Law1.order.strict.irreflexivity
    ; Ordered.transitivity  := @Interval.Allen.Law1.order.strict.transitivity
@@ -775,10 +775,10 @@ Module composition. (* Interval.Allen.composition *)
 
 (* How many of the points [ps] lie strictly below [x]. *)
 (* Interval.Allen.composition.rank *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *   Ordered lt -> Extended A -> \List[Extended A] -> Nat0]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> Extended A -> \List[Extended A] -> Nat0]
  *)
-Local Fixpoint rank {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+Local Fixpoint rank {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
   (x : Extended A)
   (ps : \List[Extended A]) : Nat0 :=
   match ps with
@@ -801,10 +801,10 @@ Local Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[Nat0] :=
 
 (* The six ends of three intervals. *)
 (* Interval.Allen.composition.ends *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *   Ordered lt -> Interval A -> Interval A -> Interval A -> \List[Extended A]]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> Interval A -> Interval A -> Interval A -> \List[Extended A]]
  *)
-Local Definition ends := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+Local Definition ends := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                           (i : Interval A) (j : Interval A) (k : Interval A) .
   Interval.start i :: Interval.finish i :: Interval.start j :: Interval.finish j
   :: Interval.start k :: Interval.finish k :: [].
@@ -817,10 +817,10 @@ Local Definition span := fun (m : Nat0) (n : Nat0) .
 
 (* The interval of [Nat0] closed at the ranks of the ends of [i] among [ps]. *)
 (* Interval.Allen.composition.ranking *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *   Ordered lt -> \List[Extended A] -> Interval A -> Interval Nat0]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> \List[Extended A] -> Interval A -> Interval Nat0]
  *)
-Local Definition ranking := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+Local Definition ranking := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                               (ps : \List[Extended A]) (i : Interval A) .
   composition.span
     (composition.rank (Interval.start i) ps)
@@ -832,7 +832,7 @@ Local Definition ranking := fun {A : \Universe} {E : Comparable A} {lt : A -> A 
 Local Definition spans := fun (l : \List[Nat0]) .
   \bind l
     (fun (m : Nat0) .
-      \map (composition.span m) (List.filter (fun (n : Nat0) . (m \less_than n)) l)).
+      \map (composition.span m) (List.filter (fun (n : Nat0) . (m \precedes n)) l)).
 
 (* Whether [p] holds at every element of [l]. *)
 (* Interval.Allen.composition.every *)
@@ -919,11 +919,11 @@ Local Definition position := fun {A : \Universe} (q0 : Extended A) (q1 : Extende
 
 (* The interval of [A] open at the points [f m] and [f n]. *)
 (* Interval.Allen.composition.lift *)
-(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> (Nat0 -> Extended A) -> Nat0 -> Nat0 -> Interval A]
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> (Nat0 -> Extended A) -> Nat0 -> Nat0 -> Interval A]
  *)
 Local Definition lift
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A)
       (m : Nat0) (n : Nat0) .
   Interval.introduction (Interval.Endpoint.Open (f m)) (Interval.Endpoint.Open (f n)).
@@ -937,12 +937,12 @@ Module Law2. (* Interval.Allen.Law *)
  *)
 (* Interval.Allen.Law.reversal *)
 Local Lemma reversal
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Less
         -> (y <=> x) = Comparison.Greater.
 Proof.
-  intros A E lt O x y h.
+  intros A E R O x y h.
   leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
   simpl Comparison.transpose in |- *.
   quod idem est.
@@ -950,12 +950,12 @@ Qed.
 
 (* Interval.Allen.Law.inversion *)
 Local Lemma inversion
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Greater
         -> (y <=> x) = Comparison.Less.
 Proof.
-  intros A E lt O x y h.
+  intros A E R O x y h.
   leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
   simpl Comparison.transpose in |- *.
   quod idem est.
@@ -963,22 +963,22 @@ Qed.
 
 (* Interval.Allen.Law.coincidence *)
 Local Lemma coincidence
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         x = y -> (x <=> y) = Comparison.Equal.
 Proof.
-  intros A E lt O x y e.
+  intros A E R O x y e.
   let proof s := Ordered.Law.comparison.equality.specification &x &y.
   ipso (modus aequans &s, &e).
 Qed.
 
 (* Interval.Allen.Law.identification *)
 Local Lemma identification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Equal -> x = y.
 Proof.
-  intros A E lt O x y e.
+  intros A E R O x y e.
   let proof s := Ordered.Law.comparison.equality.specification &x &y.
   ipso (modus aequans &s, &e).
 Qed.
@@ -990,11 +990,11 @@ Module relation. (* Interval.Allen.Law.relation *)
  *)
 (* Interval.Allen.Law.relation.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (r : Allen) (i : Interval A) (j : Interval A),
         Proper i -> Proper j -> (Holds r i j \Biconditional relate i j = r).
 Proof.
-  intros A E lt O r i j pi pj.
+  intros A E R O r i j pi pj.
   simpl Proper in &pi, &pj.
   simpl Holds, relate in |- *.
   extros &pi &pj.
@@ -1125,11 +1125,11 @@ Qed.
 
 (* Interval.Allen.Law.relation.converse *)
 Theorem converse
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (i : Interval A) (j : Interval A),
         Proper i -> Proper j -> relate j i = Allen.converse (relate i j).
 Proof.
-  intros A E lt O i j pi pj.
+  intros A E R O i j pi pj.
   let proof h
     := modus aequans (specification (relate &i &j) &i &j &pi &pj), (refl (relate &i &j)).
   lemma facto : Holds (Allen.converse (relate &i &j)) &j &i.
@@ -1200,12 +1200,12 @@ Qed.
 
 (* Interval.Allen.Law.composition.rank_monotonicity *)
 Local Lemma rank_monotonicity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Less
         -> (composition.rank x ps <= composition.rank y ps)%n0.
 Proof.
-  intros A E lt O ps x y h.
+  intros A E R O ps x y h.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - simpl composition.rank in |- *.
     disj (refl 0%n0).
@@ -1228,12 +1228,12 @@ Qed.
 
 (* Interval.Allen.Law.composition.rank_strictness *)
 Local Lemma rank_strictness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Less -> List.Contains x ps
         -> (composition.rank x ps < composition.rank y ps)%n0.
 Proof.
-  intros A E lt O ps x y h.
+  intros A E R O ps x y h.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - quod est absurdum.
   - intro m.
@@ -1263,13 +1263,13 @@ Qed.
 
 (* Interval.Allen.Law.composition.rank_preservation *)
 Local Lemma rank_preservation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
         List.Contains x ps -> List.Contains y ps
         -> ((composition.rank x ps) <=> (composition.rank y ps))
           = (x <=> y).
 Proof.
-  intros A E lt O ps x y mx my.
+  intros A E R O ps x y mx my.
   match (&x <=> &y) with | Less | Equal | Greater end |- c.
   - let proof s
       := Ordered.Law.comparison.strict.specification
@@ -1317,11 +1317,11 @@ Qed.
 
 (* Interval.Allen.Law.composition.rank_boundedness *)
 Local Lemma rank_boundedness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A),
       List.Contains (composition.rank x ps) (composition.ranks ps).
 Proof.
-  intros A E lt O ps x.
+  intros A E R O ps x.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - ipso ((refl 0%n0) \disj _).
   - simpl composition.rank in |- *.
@@ -1336,8 +1336,8 @@ Qed.
 
 (* Interval.Allen.Law.composition.transfer *)
 Local Lemma transfer
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} {B : \Universe}
-      {E2 : Comparable B} {lt2 : B -> B -> \Prop} {O2 : Ordered lt2}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {B : \Universe}
+      {E2 : Comparable B} {R2 : B -> B -> \Prop} {O2 : Ordered R2}
       (i : Interval A) (j : Interval A) (i' : Interval B) (j' : Interval B),
       ((Interval.finish i') <=> (Interval.start j'))
         = ((Interval.finish i) <=> (Interval.start j))
@@ -1349,7 +1349,7 @@ Local Lemma transfer
         = ((Interval.finish i) <=> (Interval.finish j))
       -> relate i' j' = relate i j.
 Proof.
-  intros A E lt O B E2 lt2 O2 i j i' j' h1 h2 h3 h4.
+  intros A E R O B E2 R2 O2 i j i' j' h1 h2 h3 h4.
   simpl relate in |- *.
   leibniz &h1, &h2, &h3, &h4 in |- *.
   quod idem est.
@@ -1357,13 +1357,13 @@ Qed.
 
 (* Interval.Allen.Law.composition.ranking_relation *)
 Local Lemma ranking_relation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (i : Interval A) (j : Interval A),
         List.Contains (Interval.start i) ps -> List.Contains (Interval.finish i) ps
         -> List.Contains (Interval.start j) ps -> List.Contains (Interval.finish j) ps
         -> relate (composition.ranking ps i) (composition.ranking ps j) = relate i j.
 Proof.
-  intros A E lt O ps i j si fi sj fj.
+  intros A E R O ps i j si fi sj fj.
   let proof facto
     := transfer &i &j (composition.ranking &ps &i) (composition.ranking &ps &j)
       (rank_preservation &ps _ _ &fi &sj)
@@ -1381,19 +1381,19 @@ Local Lemma spans_membership
 Proof.
   intros l m n hm hn c.
   let proof below
-    : (&m \less_than &n) = true
+    : (&m \precedes &n) = true
     := modus aequans (Ordered.reflection &m &n),
         (modus aequans (Ordered.Law.comparison.strict.specification &m &n), &c).
   let proof f
-    : List.Contains &n (List.filter (fun (k : Nat0) . (&m \less_than k)) &l)
+    : List.Contains &n (List.filter (fun (k : Nat0) . (&m \precedes k)) &l)
     := List.Law.filtering.backward.specification (&hn \conj &below).
   let proof g
     : List.Contains (composition.span &m &n)
-        (\map (composition.span &m) (List.filter (fun (k : Nat0) . (&m \less_than k)) &l))
+        (\map (composition.span &m) (List.filter (fun (k : Nat0) . (&m \precedes k)) &l))
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
   let proof s
     := List.Law.binding.membership &l
-      (fun (q : Nat0) . \map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
+      (fun (q : Nat0) . \map (composition.span q) (List.filter (fun (k : Nat0) . (q \precedes k)) &l))
       (composition.span &m &n).
   simpl composition.spans in |- *.
   ipso (modus aequans &s, (Exists.introduction &m (&hm \conj &g))).
@@ -1401,12 +1401,12 @@ Qed.
 
 (* Interval.Allen.Law.composition.ranking_membership *)
 Local Lemma ranking_membership
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (i : Interval A),
         Proper i -> List.Contains (Interval.start i) ps -> List.Contains (Interval.finish i) ps
         -> List.Contains (composition.ranking ps i) (composition.spans (composition.ranks ps)).
 Proof.
-  intros A E lt O ps i p si fi.
+  intros A E R O ps i p si fi.
   simpl Proper in &p.
   let proof c := rank_preservation &ps _ _ &si &fi.
   leibniz &p in &c.
@@ -1441,11 +1441,11 @@ Qed.
 (* The ranks of the ends of any three intervals pass [check]. *)
 (* Interval.Allen.Law.composition.checking *)
 Local Lemma checking
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (i : Interval A) (j : Interval A) (k : Interval A),
       composition.check (composition.ranks (composition.ends i j k)) = true.
 Proof.
-  intros A E lt O i j k.
+  intros A E R O i j k.
   quod idem est.
 Qed.
 
@@ -1454,12 +1454,12 @@ Qed.
  *)
 (* Interval.Allen.Law.composition.soundness *)
 Theorem soundness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (i : Interval A) (j : Interval A) (k : Interval A),
         Proper i -> Proper j -> Proper k
         -> relate i k \in compose (relate i j) (relate j k).
 Proof.
-  intros A E lt O i j k pi pj pk.
+  intros A E R O i j k pi pj pk.
   let proof si
     : List.Contains (Interval.start &i) (composition.ends &i &j &k)
     := (refl (Interval.start &i)) \disj _.
@@ -1539,14 +1539,14 @@ Proof.
   let proof s
     := List.Law.binding.membership &l
       (fun (q : Nat0) .
-        \map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
+        \map (composition.span q) (List.filter (fun (k : Nat0) . (q \precedes k)) &l))
       &i.
   modus aequans &s, &h |- w.
   match &w with | m  d end.
   match &d with | dm g end.
   let proof t
     := List.Law.mapping.membership.specification (composition.span &m) &i
-      (List.filter (fun (k : Nat0) . (&m \less_than k)) &l).
+      (List.filter (fun (k : Nat0) . (&m \precedes k)) &l).
   modus aequans &t, &g |- v.
   match &v with | n  f end.
   match &f with | fn e end.
@@ -1564,7 +1564,7 @@ Qed.
  *)
 (* Interval.Allen.Law.composition.lifting_relation *)
 Local Lemma lifting_relation
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A),
       (\forall (m : Nat0) (n : Nat0),
         List.Contains m composition.places -> List.Contains n composition.places
@@ -1575,7 +1575,7 @@ Local Lemma lifting_relation
           -> relate (composition.lift f a b) (composition.lift f c d)
             = relate (composition.span a b) (composition.span c d).
 Proof.
-  intros A E lt O f e a b c d ha hb hc hd.
+  intros A E R O f e a b c d ha hb hc hd.
   let proof facto
     := transfer (composition.span &a &b) (composition.span &c &d)
       (composition.lift &f &a &b) (composition.lift &f &c &d)
@@ -1600,7 +1600,7 @@ Qed.
 
 (* Interval.Allen.Law.composition.lifting_properness *)
 Local Lemma lifting_properness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A),
       (\forall (m : Nat0) (n : Nat0),
         List.Contains m composition.places -> List.Contains n composition.places
@@ -1609,7 +1609,7 @@ Local Lemma lifting_properness
           List.Contains m composition.places -> List.Contains n composition.places
           -> (m <=> n) = Comparison.Less -> Proper (composition.lift f m n).
 Proof.
-  intros A E lt O f e m n hm hn c.
+  intros A E R O f e m n hm hn c.
   ipso (trans (&e &m &n &hm &hn), &c).
 Qed.
 
@@ -1619,7 +1619,7 @@ Qed.
  *)
 (* Interval.Allen.Law.composition.realization *)
 Local Lemma realization
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A)
       (P : Interval A -> \Prop),
       (\forall (m : Nat0) (n : Nat0),
@@ -1633,7 +1633,7 @@ Local Lemma realization
           -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
               P i \Conjunction P j \Conjunction P k \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
-  intros A E lt O f P e p r s t h.
+  intros A E R O f P e p r s t h.
   simpl (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in &h.
   let proof l := modus aequans (Menge.Ordered.Law.conversion.membership &t (compose &r &s)), &h.
   let proof w := every_specification _ _ _ (completing &r &s) &l.
@@ -1719,7 +1719,7 @@ Qed.
 (* [position] keeps the order of six places when its six points stand in a row. *)
 (* Interval.Allen.Law.composition.placement *)
 Local Lemma placement
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (q0 : Extended A) (q1 : Extended A) (q2 : Extended A) (q3 : Extended A)
         (q4 : Extended A) (q5 : Extended A),
         (q0 <=> q1) = Comparison.Less -> (q1 <=> q2) = Comparison.Less
@@ -1731,7 +1731,7 @@ Local Lemma placement
                 (composition.position q0 q1 q2 q3 q4 q5 n))
               = (m <=> n).
 Proof.
-  intros A E lt O q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
+  intros A E R O q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
   let proof l02 := Ordered.Law.comparison.strict.transitivity &q0 &q1 &q2 &l01 &l12.
   let proof l03 := Ordered.Law.comparison.strict.transitivity &q0 &q2 &q3 &l02 &l23.
   let proof l04 := Ordered.Law.comparison.strict.transitivity &q0 &q3 &q4 &l03 &l34.
@@ -1786,7 +1786,7 @@ Qed.
  *)
 (* Interval.Allen.Law.composition.completeness *)
 Theorem completeness
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (q0 : Extended A) (q1 : Extended A) (q2 : Extended A) (q3 : Extended A)
         (q4 : Extended A) (q5 : Extended A),
         (q0 <=> q1) = Comparison.Less -> (q1 <=> q2) = Comparison.Less
@@ -1798,7 +1798,7 @@ Theorem completeness
                 Proper i \Conjunction Proper j \Conjunction Proper k
                 \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
-  intros A E lt O q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
+  intros A E R O q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
   let f := composition.position &q0 &q1 &q2 &q3 &q4 &q5.
   let proof e := placement &q0 &q1 &q2 &q3 &q4 &q5 &l01 &l12 &l23 &l34 &l45.
   ipso (realization &f Proper &e (lifting_properness &f &e)).
@@ -1809,9 +1809,9 @@ Module completeness. (* Interval.Allen.Law.composition.completeness *)
 (* [completeness] with bounded intervals, where six values of [A] stand in a row. *)
 (* Interval.Allen.Law.composition.completeness.bounded *)
 Theorem bounded
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a0 : A) (a1 : A) (a2 : A) (a3 : A) (a4 : A) (a5 : A),
-        lt a0 a1 -> lt a1 a2 -> lt a2 a3 -> lt a3 a4 -> lt a4 a5
+        R a0 a1 -> R a1 a2 -> R a2 a3 -> R a3 a4 -> R a4 a5
         -> \forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
@@ -1819,7 +1819,7 @@ Theorem bounded
                 \Conjunction (Proper k \Conjunction Interval.Bounded k)
                 \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
-  intros A E lt O a0 a1 a2 a3 a4 a5 l01 l12 l23 l34 l45.
+  intros A E R O a0 a1 a2 a3 a4 a5 l01 l12 l23 l34 l45.
   let f := composition.position (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3)
     (Finite &a4) (Finite &a5).
   let proof e
@@ -1867,16 +1867,16 @@ Qed.
  *)
 (* Interval.Allen.Law.composition.completeness.unbounded *)
 Theorem unbounded
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a0 : A) (a1 : A) (a2 : A) (a3 : A),
-        lt a0 a1 -> lt a1 a2 -> lt a2 a3
+        R a0 a1 -> R a1 a2 -> R a2 a3
         -> \forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
                 Proper i \Conjunction Proper j \Conjunction Proper k
                 \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
-  intros A E lt O a0 a1 a2 a3 l01 l12 l23.
+  intros A E R O a0 a1 a2 a3 l01 l12 l23.
   let proof facto
     := composition.completeness -inf (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3) +inf
       (refl Comparison.Less)

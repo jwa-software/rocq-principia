@@ -42,29 +42,29 @@ Module Graph. (* Graph *)
 Module Directed. (* Graph.Directed *)
 
 (* Graph.Directed.T *)
-(* [\forall (K : \Universe) {E : Comparable K} {lt : K -> K -> \Prop}, Ordered lt -> \Universe] *)
-Definition T := fun (K : \Universe) {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} .
+(* [\forall (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop}, Ordered R -> \Universe] *)
+Definition T := fun (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
   Map.Ordered K (Menge.Ordered K).
 
 Abbreviation Directed := T.
 
 (* The graph with no vertex. *)
 (* Graph.Directed.empty *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K]
  *)
-Definition empty := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} .
-  @Map.Ordered.empty K E lt O (Menge.Ordered K) _ _ _.
+Definition empty := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
+  @Map.Ordered.empty K E R O (Menge.Ordered K) _ _ _.
 
 (* The successors of [u], the ends of the edges from it; the empty set where
  * [u] is not a vertex.
  *)
 (* Graph.Directed.successors *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Menge.Ordered K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Menge.Ordered K]
  *)
 Definition successors
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K) .
   Option.unwrap.or {}%menge_ordered (Map.Ordered.find u g).
 
@@ -72,11 +72,11 @@ Module insert. (* Graph.Directed.insert *)
 
 (* [v] as a vertex, with its successors where it is one already. *)
 (* Graph.Directed.insert.vertex *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Directed K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Directed K]
  *)
 Definition vertex
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   Map.Ordered.insert (v \product (successors v g)) g.
 
@@ -84,11 +84,11 @@ Definition vertex
  * successor stays a vertex.
  *)
 (* Graph.Directed.insert.edge *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> K -> Directed K -> Directed K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> K -> Directed K -> Directed K]
  *)
 Definition edge
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   Map.Ordered.insert (u \product (Menge.Ordered.insert v (successors u (vertex v g)))) (vertex v g).
 
@@ -98,11 +98,11 @@ Module remove. (* Graph.Directed.remove *)
 
 (* [v] and every edge from or to it. *)
 (* Graph.Directed.remove.vertex *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Directed K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Directed K]
  *)
 Definition vertex
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   Map.Ordered.map (Menge.Ordered.remove v) (Map.Ordered.remove v g).
 
@@ -110,11 +110,11 @@ Definition vertex
  * is not made one.
  *)
 (* Graph.Directed.remove.edge *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> K -> Directed K -> Directed K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> K -> Directed K -> Directed K]
  *)
 Definition edge
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   match Map.Ordered.find u g with
   | None   => g
@@ -125,22 +125,22 @@ End remove. (* Graph.Directed.remove *)
 
 (* The vertices in increasing order. *)
 (* Graph.Directed.vertices *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \List[K]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \List[K]]
  *)
 Definition vertices
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   Map.Ordered.keys.list g.
 
 (* The edges as pairs, those from a smaller vertex first, and from one vertex in
  * the order of their ends.
  *)
 (* Graph.Directed.edges *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \List[Product K K]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \List[Product K K]]
  *)
 Definition edges
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \bind (vertices g)
     (fun (u : K) .
       \map (Product.introduction u) (Menge.Ordered.convert.into.list (successors u g))).
@@ -149,20 +149,20 @@ Module count. (* Graph.Directed.count *)
 
 (* The number of vertices, called the order of the graph in graph theory. *)
 (* Graph.Directed.count.vertices *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Nat0.Fast]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Nat0.Fast]
  *)
 Definition vertices
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \cardinality g.
 
 (* The number of edges, called the size of the graph in graph theory. *)
 (* Graph.Directed.count.edges *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Nat0.Fast]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Nat0.Fast]
  *)
 Definition edges
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \cardinality (Graph.Directed.edges g).
 
 End count. (* Graph.Directed.count *)
@@ -173,11 +173,11 @@ Module from. (* Graph.Directed.convert.from *)
 
 (* The edges of [l] inserted from the left, with their ends as vertices. *)
 (* Graph.Directed.convert.from.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \List[Product K K] -> Directed K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \List[Product K K] -> Directed K]
  *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (l : \List[Product K K]) .
   List.fold.left
     (fun (g : Directed K) (p : Product K K) .
@@ -190,21 +190,21 @@ End convert. (* Graph.Directed.convert *)
 
 (* The vertices of [g] that [s] does not hold, counted. *)
 (* Graph.Directed.unvisited *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Menge.Ordered K -> Nat0]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Menge.Ordered K -> Nat0]
  *)
 Local Definition unvisited
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (s : Menge.Ordered K) .
   Nat0.Fast.convert.into.nat0
     (List.count (fun (v : K) . \not (Menge.Ordered.test.member v s)) (vertices g)).
 
 (* What every step of the search lowers. *)
 (* Graph.Directed.measure *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Product (\List[K]) (Menge.Ordered K) -> Nat0]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Product (\List[K]) (Menge.Ordered K) -> Nat0]
  *)
-Local Definition measure := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Local Definition measure := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
                               (g : Directed K)
                               (p : Product (\List[K]) (Menge.Ordered K)) .
   (\increment (\increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
@@ -217,13 +217,13 @@ Module measure. (* Graph.Directed.Law.measure *)
 
 (* Graph.Directed.Law.measure.skipping *)
 Local Lemma skipping
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (x : K)
       (rest : \List[K]) (s : Menge.Ordered K),
       Induced (<)%n0 (measure g) (rest \product s)
         ((List.Cons x rest) \product s).
 Proof.
-  intros K E lt O g x rest s.
+  intros K E R O g x rest s.
   lemma less
     : (measure &g (&rest \product &s)
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
@@ -244,8 +244,8 @@ Qed.
  *)
 (* Graph.Directed.Law.measure.visiting *)
 Local Lemma visiting
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (x : K) (rest : \List[K])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
       Menge.Ordered.test.member x s = false ->
       Induced (<)%n0 (measure g)
@@ -253,7 +253,7 @@ Local Lemma visiting
           (Menge.Ordered.insert x s))
         ((List.Cons x rest) \product s).
 Proof.
-  intros K E lt O g x rest s e.
+  intros K E R O g x rest s e.
   lemma increasing
     : \forall (m : Nat0) (n : Nat0), (m < n)%n0 -> ((\increment m) < (\increment n))%n0.
   {
@@ -269,24 +269,24 @@ Proof.
     ipso (Nat0.Law.addition.order.monotonicity _ _ _ &h).
   }
   lemma strict
-    : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (S : Nat0) (R : Nat0),
-        (U' < U)%n0 -> (S < W)%n0 -> (W \mul U' \add (S \add R) < W \mul U \add (\increment R))%n0.
+    : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (S : Nat0) (Q : Nat0),
+        (U' < U)%n0 -> (S < W)%n0 -> (W \mul U' \add (S \add Q) < W \mul U \add (\increment Q))%n0.
   {
-    intros W U U' S R less small.
+    intros W U U' S Q less small.
     let proof a
-      : (&R \add &S < &R \add &W)%n0
-      := Nat0.Law.addition.order.strict.monotonicity &R &S &W &small.
-    leibniz (Nat0.Law.addition.commutativity &R &S), (Nat0.Law.addition.commutativity &R &W) in &a.
+      : (&Q \add &S < &Q \add &W)%n0
+      := Nat0.Law.addition.order.strict.monotonicity &Q &S &W &small.
+    leibniz (Nat0.Law.addition.commutativity &Q &S), (Nat0.Law.addition.commutativity &Q &W) in &a.
     let proof b
-      : (&W \mul &U' \add (&S \add &R) < &W \mul &U' \add (&W \add &R))%n0
+      : (&W \mul &U' \add (&S \add &Q) < &W \mul &U' \add (&W \add &Q))%n0
       := Nat0.Law.addition.order.strict.monotonicity (&W \mul &U') _ _ &a.
-    lemma c : (&W \mul &U' \add (&W \add &R) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R).
+    lemma c : (&W \mul &U' \add (&W \add &Q) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &Q).
     {
       leibniz
         (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)),
         (Nat0.Law.multiplication.right.identity &W)
         in |- *.
-      leibniz (Nat0.Law.addition.associativity (&W \mul &U') &W &R) in |- *.
+      leibniz (Nat0.Law.addition.associativity (&W \mul &U') &W &Q) in |- *.
       quod idem est.
     }
     leibniz &c in &b.
@@ -295,27 +295,27 @@ Proof.
       : (&W \mul (&U' \add (Nat0.Positive Nat.One)) <= &W \mul &U)%n0
       := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &d.
     let proof h
-      : (&W \mul (&U' \add (Nat0.Positive Nat.One)) \add &R <= &W \mul &U \add &R)%n0
-      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
+      : (&W \mul (&U' \add (Nat0.Positive Nat.One)) \add &Q <= &W \mul &U \add &Q)%n0
+      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &Q).
     let proof i
-      : (&W \mul &U \add &R < &W \mul &U \add (\increment &R))%n0
-      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
+      : (&W \mul &U \add &Q < &W \mul &U \add (\increment &Q))%n0
+      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &Q).
     ipso (Nat0.Law.order.strict.transitivity (Closure.Reflexive.Law.right.absorption &b &h) &i).
   }
   lemma weak
-    : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (R : Nat0),
-        (U' <= U)%n0 -> (W \mul U' \add (0 \add R) < W \mul U \add (\increment R))%n0.
+    : \forall (W : Nat0) (U : Nat0) (U' : Nat0) (Q : Nat0),
+        (U' <= U)%n0 -> (W \mul U' \add (0 \add Q) < W \mul U \add (\increment Q))%n0.
   {
-    intros W U U' R le.
-    let proof z := Nat0.Law.addition.left.identity &R.
+    intros W U U' Q le.
+    let proof z := Nat0.Law.addition.left.identity &Q.
     leibniz &z in |- *.
     let proof f := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &le.
     let proof h
-      : (&W \mul &U' \add &R <= &W \mul &U \add &R)%n0
-      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
+      : (&W \mul &U' \add &Q <= &W \mul &U \add &Q)%n0
+      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &Q).
     let proof i
-      : (&W \mul &U \add &R < &W \mul &U \add (\increment &R))%n0
-      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
+      : (&W \mul &U \add &Q < &W \mul &U \add (\increment &Q))%n0
+      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &Q).
     ipso (Closure.Reflexive.Law.left.absorption &h &i).
   }
   lemma monotone
@@ -562,13 +562,13 @@ Import Law1.
 
 (* One step of the depth-first search. *)
 (* Graph.Directed.explore *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \forall (g : Directed K),
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \forall (g : Directed K),
  *   Induction.Step (Induced (<)%n0 (measure g))
  *     (fun (_ : Product (\List[K]) (Menge.Ordered K)) . Menge.Ordered K)]
  *)
 Local Definition explore
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K))
       (recurse
         : \forall (q : Product (\List[K]) (Menge.Ordered K)),
@@ -615,12 +615,12 @@ Local Definition explore
 
 (* The search from a state to its end: the visited vertices then. *)
 (* Graph.Directed.search *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K ->
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K ->
  *   Product (\List[K]) (Menge.Ordered K) -> Menge.Ordered K]
  *)
 Local Definition search
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K)) .
   @WF.recursion (Product (\List[K]) (Menge.Ordered K)) (Induced (<)%n0 (measure g))
     (fun (_ : Product (\List[K]) (Menge.Ordered K)) . Menge.Ordered K)
@@ -631,20 +631,20 @@ Local Definition search
  * search.
  *)
 (* Graph.Directed.reachable *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Menge.Ordered K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Menge.Ordered K]
  *)
 Definition reachable
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Directed K) .
   search g ((List.Cons u List.Nil) \product {}%menge_ordered).
 
 (* Whether a vertex of [l] has an edge to [v]. *)
 (* Graph.Directed.entered *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> K -> \List[K] -> Bool]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> K -> \List[K] -> Bool]
  *)
-Local Fixpoint entered {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Local Fixpoint entered {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (g : Directed K) (v : K)
   (l : \List[K]) : Bool :=
   match l with
@@ -658,10 +658,10 @@ Local Fixpoint entered {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
 
 (* The first vertex of [c] that no vertex of [l] has an edge to. *)
 (* Graph.Directed.source *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \List[K] -> \List[K] -> Option K]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \List[K] -> \List[K] -> Option K]
  *)
-Local Fixpoint source {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Local Fixpoint source {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (g : Directed K)
   (l : \List[K]) (c : \List[K]) : Option K :=
   match c with
@@ -675,11 +675,11 @@ Local Fixpoint source {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} 
 
 (* The vertices of [l] other than [s]. *)
 (* Graph.Directed.others *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> \List[K] -> \List[K]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> \List[K] -> \List[K]]
  *)
 Local Definition others
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (s : K) (l : \List[K]) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (s : K) (l : \List[K]) .
   List.filter (fun (v : K) . \not (v == s)) l.
 
 (* The empty list where [l] is empty, [None] otherwise. *)
@@ -696,11 +696,11 @@ Local Definition finish := fun {K : \Universe} (l : \List[K]) .
  * source, or where [fuel] runs out.
  *)
 (* Graph.Directed.arrange *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Nat0 -> \List[K] -> Option (\List[K])]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Nat0 -> \List[K] -> Option (\List[K])]
  *)
 Local Definition arrange
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (fuel : Nat0)
       (l : \List[K]) .
   match fuel with
@@ -752,11 +752,11 @@ Module sort. (* Graph.Directed.sort *)
  * edge to.
  *)
 (* Graph.Directed.sort.topological *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Option (\List[K])]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Option (\List[K])]
  *)
 Definition topological
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   arrange g (Nat0.Fast.convert.into.nat0 (count.vertices g)) (vertices g).
 
 End sort. (* Graph.Directed.sort *)
@@ -765,11 +765,11 @@ End sort. (* Graph.Directed.sort *)
  * vertex it ends at.
  *)
 (* Graph.Directed.candidates *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \List[\List[K]] -> \List[\List[K]]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \List[\List[K]] -> \List[\List[K]]]
  *)
 Local Definition candidates
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (frontier : \List[\List[K]]) .
   \bind frontier
     (fun (p : \List[K]) .
@@ -784,11 +784,11 @@ Local Definition candidates
  * into [table] and onto [next]; the first walk to reach a vertex is kept.
  *)
 (* Graph.Directed.admit *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \List[\List[K]] -> \List[\List[K]] ->
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \List[\List[K]] -> \List[\List[K]] ->
  *   Map.Avl K (\List[K]) -> Product (\List[\List[K]]) (Map.Avl K (\List[K]))]
  *)
-Local Fixpoint admit {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Local Fixpoint admit {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (g : Directed K) (c : \List[\List[K]]) (next : \List[\List[K]])
   (table : Map.Avl K (\List[K]))
   : Product (\List[\List[K]]) (Map.Avl K (\List[K])) :=
@@ -813,12 +813,12 @@ Local Fixpoint admit {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {
  * layers.
  *)
 (* Graph.Directed.layers *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Nat0 -> \List[\List[K]] ->
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Nat0 -> \List[\List[K]] ->
  *   Map.Avl K (\List[K]) -> Map.Avl K (\List[K])]
  *)
 Local Definition layers
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (fuel : Nat0) (frontier : \List[\List[K]])
       (table : Map.Avl K (\List[K])) .
   match fuel with
@@ -843,11 +843,11 @@ Local Definition layers
  * read backward.
  *)
 (* Graph.Directed.reached *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Map.Avl K (\List[K])]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Map.Avl K (\List[K])]
  *)
 Local Definition reached
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Directed K) .
   match Map.Ordered.test.member u g with
   | false => Map.Avl.empty
@@ -870,11 +870,11 @@ Local Definition stretch := fun {K : \Universe} (p : \List[K]) .
  * found by a breadth-first search, one layer of vertices at a time.
  *)
 (* Graph.Directed.distances *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Map.Avl K Nat0.Fast]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Map.Avl K Nat0.Fast]
  *)
 Definition distances
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Directed K) .
   Map.Avl.map stretch (reached u g).
 
@@ -895,10 +895,10 @@ Local Fixpoint fits {K : \Universe} (a : \List[K]) (b : \List[K]) : Bool :=
  * to [v]; [best] where no such walk is longer.
  *)
 (* Graph.Directed.feeder *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> K -> \List[\List[K]] -> \List[K] -> \List[K]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> K -> \List[\List[K]] -> \List[K] -> \List[K]]
  *)
-Local Fixpoint feeder {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Local Fixpoint feeder {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (g : Directed K) (v : K)
   (done : \List[\List[K]]) (best : \List[K]) : \List[K] :=
   match done with
@@ -922,10 +922,10 @@ Local Fixpoint feeder {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} 
  * backward, put before [done].
  *)
 (* Graph.Directed.chain *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \List[K] -> \List[\List[K]] -> \List[\List[K]]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \List[K] -> \List[\List[K]] -> \List[\List[K]]]
  *)
-Local Fixpoint chain {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Local Fixpoint chain {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (g : Directed K)
   (order : \List[K]) (done : \List[\List[K]]) : \List[\List[K]] :=
   match order with
@@ -953,11 +953,11 @@ Module path. (* Graph.Directed.path *)
  * found by the breadth-first search of [distances].
  *)
 (* Graph.Directed.path.shortest *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> K -> Directed K -> Option (\List[K])]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> K -> Directed K -> Option (\List[K])]
  *)
 Definition shortest
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (v : K) (g : Directed K) .
   \map List.reverse (Map.Avl.find v (reached u g)).
 
@@ -966,11 +966,11 @@ Definition shortest
  * the longest walk to it.
  *)
 (* Graph.Directed.path.longest *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Option (\List[K])]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Option (\List[K])]
  *)
 Definition longest
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   match sort.topological g with
   | None       => None
   | Some order => Some (List.reverse (tallest (chain g order List.Nil) List.Nil))
@@ -982,91 +982,91 @@ Module test. (* Graph.Directed.test *)
 
 (* Whether [v] is a vertex of [g]. *)
 (* Graph.Directed.test.member *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Bool]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Bool]
  *)
 Definition member
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   Map.Ordered.test.member v g.
 
 (* Whether [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.test.edge *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> K -> Directed K -> Bool]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> K -> Directed K -> Bool]
  *)
 Definition edge
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   Menge.Ordered.test.member v (successors u g).
 
 (* Whether [v] is reached from [u], found by a depth-first search. *)
 (* Graph.Directed.test.reachable *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> K -> Directed K -> Bool]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> K -> Directed K -> Bool]
  *)
 Definition reachable
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (v : K) (g : Directed K) .
   Menge.Ordered.test.member v (Graph.Directed.reachable u g).
 
 (* Whether [g] has no cycle, found by its topological sort. *)
 (* Graph.Directed.test.acyclic *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Bool]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Bool]
  *)
 Definition acyclic
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   Option.test.some (sort.topological g).
 
 End test. (* Graph.Directed.test *)
 
 (* [v] is a vertex of [g]. *)
 (* Graph.Directed.Contains *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> \Prop]
  *)
 Definition Contains
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   test.member v g = true.
 
 (* [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.Edge *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> K -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> K -> Directed K -> \Prop]
  *)
 Definition Edge
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   test.edge u v g = true.
 
 (* [v] is reached from [u] by zero or more edges. *)
 (* Graph.Directed.Reachable *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> K -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> K -> Directed K -> \Prop]
  *)
 Definition Reachable
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   Closure.Reflexive (Closure.Transitive (fun (x : K) (y : K) . Edge x y g)) u v.
 
 (* No vertex is reached from itself by one edge or more. *)
 (* Graph.Directed.Acyclic *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \Prop]
  *)
 Definition Acyclic
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \forall (v : K), \neg Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
 
 (* [l] holds every vertex of [g] once, each before its successors. *)
 (* Graph.Directed.Topological *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \List[K] -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \List[K] -> Directed K -> \Prop]
  *)
 Definition Topological
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (l : \List[K])
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (l : \List[K])
       (g : Directed K) .
   (\forall (v : K), v \in l \Biconditional Contains v g)
   \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
@@ -1076,10 +1076,10 @@ Definition Topological
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
 (* Graph.Directed.Walk *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \List[K] -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \List[K] -> Directed K -> \Prop]
  *)
-Fixpoint Walk {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Fixpoint Walk {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (l : \List[K]) (g : Directed K)
   : \Prop :=
   match l with
@@ -1095,10 +1095,10 @@ Fixpoint Walk {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ord
 
 (* [r], read backward, is a walk of [g]. *)
 (* Graph.Directed.Back *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \List[K] -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \List[K] -> Directed K -> \Prop]
  *)
-Local Fixpoint Back {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+Local Fixpoint Back {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (r : \List[K])
   (g : Directed K) : \Prop :=
   match r with
@@ -1127,11 +1127,11 @@ Local Fixpoint bottom {K : \Universe} (r : \List[K]) : Option K :=
 
 (* Every entry of [T] is a walk from [u] to its key, read backward. *)
 (* Graph.Directed.Sound *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Map.Avl K (\List[K]) -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Map.Avl K (\List[K]) -> \Prop]
  *)
 Local Definition Sound
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]),
@@ -1139,11 +1139,11 @@ Local Definition Sound
 
 (* No walk from [u] to a key of [T] is shorter than the entry of the key. *)
 (* Graph.Directed.Least *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Map.Avl K (\List[K]) -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Map.Avl K (\List[K]) -> \Prop]
  *)
 Local Definition Least
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]),
@@ -1156,11 +1156,11 @@ Local Definition Least
  * vertices.
  *)
 (* Graph.Directed.Front *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \List[\List[K]] -> Map.Avl K (\List[K]) -> Nat0 -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \List[\List[K]] -> Map.Avl K (\List[K]) -> Nat0 -> \Prop]
  *)
 Local Definition Front
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (F : \List[\List[K]])
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (k : Nat0) .
   \forall (q : \List[K]),
     q \in F ->
@@ -1170,11 +1170,11 @@ Local Definition Front
  * [T].
  *)
 (* Graph.Directed.Near *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> K -> Directed K -> Map.Avl K (\List[K]) -> Nat0 -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> Map.Avl K (\List[K]) -> Nat0 -> \Prop]
  *)
 Local Definition Near
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K)
       (T : Map.Avl K (\List[K])) (k : Nat0) .
   \forall (r : \List[K]) (v : K),
@@ -1185,11 +1185,11 @@ Local Definition Near
  * walk of [F].
  *)
 (* Graph.Directed.Open *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \List[\List[K]] -> Map.Avl K (\List[K]) -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \List[\List[K]] -> Map.Avl K (\List[K]) -> \Prop]
  *)
 Local Definition Open
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Edge v y g -> Contains y g ->
@@ -1198,11 +1198,11 @@ Local Definition Open
 
 (* A vertex that a key of [T] has an edge to is a key too. *)
 (* Graph.Directed.Closed *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Map.Avl K (\List[K]) -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Map.Avl K (\List[K]) -> \Prop]
  *)
 Local Definition Closed
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Edge v y g -> Contains y g ->
@@ -1210,11 +1210,11 @@ Local Definition Closed
 
 (* The vertices of [g] that are no keys of [T]. *)
 (* Graph.Directed.unreached *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Map.Avl K (\List[K]) -> \List[K]]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Map.Avl K (\List[K]) -> \List[K]]
  *)
 Local Definition unreached
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (T : Map.Avl K (\List[K])) .
   List.filter (fun (v : K) . \not (Map.Avl.test.member v T)) (vertices g).
 
@@ -1222,24 +1222,24 @@ Local Definition unreached
  * hand need not have it.
  *)
 (* Graph.Directed.Valid *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> \Prop]
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \Prop]
  *)
 Definition Valid
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K) .
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \forall (u : K) (v : K), Edge u v g -> Contains v g.
 
 (* The order of graphs as the maps they are: by their pairs of a vertex and its successors,
  * lexicographically.
  *)
-(* Graph.Directed.LessThan *)
-(* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> Directed K -> Directed K -> \Prop]
+(* Graph.Directed.Precedes *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Directed K -> \Prop]
  *)
-Definition LessThan
-  := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g1 : Directed K)
+Definition Precedes
+  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
       (g2 : Directed K) .
-  Map.Ordered.LessThan g1 g2.
+  Map.Ordered.Precedes g1 g2.
 
 Module Law2. (* Graph.Directed.Law *)
 
@@ -1247,11 +1247,11 @@ Module membership. (* Graph.Directed.Law.membership *)
 
 (* Graph.Directed.Law.membership.reflection *)
 Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K),
       Assert (test.member v g) \Biconditional Contains v g.
 Proof.
-  intros K E lt O v g.
+  intros K E R O v g.
   simpl Contains in |- *.
   ipso (Assert.Law.specification (test.member &v &g)).
 Qed.
@@ -1262,11 +1262,11 @@ Module adjacency. (* Graph.Directed.Law.adjacency *)
 
 (* Graph.Directed.Law.adjacency.reflection *)
 Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K),
       Assert (test.edge u v g) \Biconditional Edge u v g.
 Proof.
-  intros K E lt O u v g.
+  intros K E R O u v g.
   simpl Edge in |- *.
   ipso (Assert.Law.specification (test.edge &u &v &g)).
 Qed.
@@ -1277,10 +1277,10 @@ Module emptiness. (* Graph.Directed.Law.emptiness *)
 
 (* Graph.Directed.Law.emptiness.membership *)
 Theorem membership
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (v : K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K),
       test.member v empty = false.
 Proof.
-  intros K E lt O v.
+  intros K E R O v.
   simpl test.member, Map.Ordered.test.member, empty in |- *.
   leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &v) in |- *.
   quod idem est.
@@ -1288,10 +1288,10 @@ Qed.
 
 (* Graph.Directed.Law.emptiness.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K),
       test.edge u v empty = false.
 Proof.
-  intros K E lt O u v.
+  intros K E R O u v.
   simpl test.edge, successors, empty in |- *.
   leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &u) in |- *.
   simpl Option.unwrap.or in |- *.
@@ -1300,9 +1300,9 @@ Qed.
 
 (* Graph.Directed.Law.emptiness.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}, Valid (empty (K := K)).
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}, Valid (empty (K := K)).
 Proof.
-  intros K E lt O u v h.
+  intros K E R O u v h.
   simpl Edge in &h.
   leibniz (emptiness.adjacency &u &v) in &h.
   ex &h quodlibet.
@@ -1316,11 +1316,11 @@ Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 
 (* Graph.Directed.Law.insertion.vertex.membership *)
 Theorem membership
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (v : K) (x : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (v : K) (x : K) (g : Directed K),
       test.member x (insert.vertex v g) = true \Biconditional x = v \Disjunction test.member x g = true.
 Proof.
-  intros K E lt O v x g.
+  intros K E R O v x g.
   simpl test.member, insert.vertex in |- *.
   ipso (Map.Ordered.Law.insertion.membership &x &v (successors &v &g) &g).
 Qed.
@@ -1328,11 +1328,11 @@ Qed.
 (* The successors of every vertex stay as they are. *)
 (* Graph.Directed.Law.insertion.vertex.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (v : K) (x : K) (y : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (insert.vertex v g) = test.edge x y g.
 Proof.
-  intros K E lt O v x y g.
+  intros K E R O v x y g.
   simpl test.edge, insert.vertex in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
@@ -1354,11 +1354,11 @@ Qed.
 
 (* Graph.Directed.Law.insertion.vertex.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (v : K) (g : Directed K),
       Valid g -> Valid (insert.vertex v g).
 Proof.
-  intros K E lt O v g valid x y h.
+  intros K E R O v g valid x y h.
   simpl Edge in &h.
   leibniz (insertion.vertex.adjacency &v &x &y &g) in &h.
   let proof inside
@@ -1374,11 +1374,11 @@ Module edge. (* Graph.Directed.Law.insertion.edge *)
 
 (* Graph.Directed.Law.insertion.edge.membership *)
 Theorem membership
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (x : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
       test.member x (insert.edge u v g) = true \Biconditional x = u \Disjunction x = v \Disjunction test.member x g = true.
 Proof.
-  intros K E lt O u v x g.
+  intros K E R O u v x g.
   simpl test.member, insert.edge in |- *.
   ipso
     (Biconditional.Law.transitivity
@@ -1390,11 +1390,11 @@ Qed.
 
 (* Graph.Directed.Law.insertion.edge.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (insert.edge u v g) = true \Biconditional (x = u \Conjunction y = v) \Disjunction test.edge x y g = true.
 Proof.
-  intros K E lt O u v x y g.
+  intros K E R O u v x y g.
   lemma here
     : \forall (w : &K) (s : Menge.Ordered &K) (m : Directed &K),
         successors w (Map.Ordered.insert (w \product s) m) = s.
@@ -1455,11 +1455,11 @@ Qed.
 
 (* Graph.Directed.Law.insertion.edge.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K),
       Valid g -> Valid (insert.edge u v g).
 Proof.
-  intros K E lt O u v g valid x y h.
+  intros K E R O u v g valid x y h.
   simpl Edge in &h.
   modus aequans (insertion.edge.adjacency &u &v &x &y &g), &h |- d.
   simpl Contains in |- *.
@@ -1482,11 +1482,11 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 
 (* Graph.Directed.Law.removal.vertex.membership *)
 Theorem membership
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (v : K) (x : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (v : K) (x : K) (g : Directed K),
       test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
 Proof.
-  intros K E lt O v x g.
+  intros K E R O v x g.
   simpl test.member, remove.vertex in |- *.
   leibniz (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &g))
     in |- *.
@@ -1495,12 +1495,12 @@ Qed.
 
 (* Graph.Directed.Law.removal.vertex.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (v : K) (x : K) (y : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (remove.vertex v g) = true
       \Biconditional test.edge x y g = true \Conjunction (\neg (x = v)) \Conjunction (\neg (y = v)).
 Proof.
-  intros K E lt O v x y g.
+  intros K E R O v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
   leibniz (Map.Ordered.Law.mapping.search (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &g)) in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
@@ -1540,11 +1540,11 @@ Qed.
 
 (* Graph.Directed.Law.removal.vertex.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (v : K) (g : Directed K),
       Valid g -> Valid (remove.vertex v g).
 Proof.
-  intros K E lt O v g valid x y h.
+  intros K E R O v g valid x y h.
   simpl Edge in &h.
   modus aequans (removal.vertex.adjacency &v &x &y &g), &h |- p.
   match &p with | found rest end.
@@ -1562,11 +1562,11 @@ Module edge. (* Graph.Directed.Law.removal.edge *)
 
 (* Graph.Directed.Law.removal.edge.membership *)
 Theorem membership
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (x : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
       test.member x (remove.edge u v g) = test.member x g.
 Proof.
-  intros K E lt O u v x g.
+  intros K E R O u v x g.
   simpl test.member, remove.edge in |- *.
   match (Map.Ordered.find &u &g) with | | s end |- f.
   - quod idem est.
@@ -1585,11 +1585,11 @@ Qed.
 
 (* Graph.Directed.Law.removal.edge.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (remove.edge u v g) = true \Biconditional test.edge x y g = true \Conjunction (\neg (x = u \Conjunction y = v)).
 Proof.
-  intros K E lt O u v x y g.
+  intros K E R O u v x y g.
   lemma here
     : \forall (w : &K) (s : Menge.Ordered &K) (m : Directed &K),
         successors w (Map.Ordered.insert (w \product s) m) = s.
@@ -1676,11 +1676,11 @@ Qed.
 
 (* Graph.Directed.Law.removal.edge.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K),
       Valid g -> Valid (remove.edge u v g).
 Proof.
-  intros K E lt O u v g valid x y h.
+  intros K E R O u v g valid x y h.
   simpl Edge in &h.
   modus aequans (removal.edge.adjacency &u &v &x &y &g), &h |- p.
   match &p with | found _ end.
@@ -1700,11 +1700,11 @@ Module vertices. (* Graph.Directed.Law.vertices *)
 
 (* Graph.Directed.Law.vertices.membership *)
 Theorem membership
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (v : K) (g : Directed K),
       test.member v g = true \Biconditional v \in vertices g.
 Proof.
-  intros K E lt O v g.
+  intros K E R O v g.
   ipso (Map.Ordered.Law.keys.list.membership &v &g).
 Qed.
 
@@ -1714,11 +1714,11 @@ Module edges. (* Graph.Directed.Law.edges *)
 
 (* Graph.Directed.Law.edges.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K),
       test.edge u v g = true \Biconditional (u \product v) \in edges g.
 Proof.
-  intros K E lt O u v g.
+  intros K E R O u v g.
   simpl edges in |- *.
   let proof b
     := List.Law.binding.membership (vertices &g)
@@ -1766,21 +1766,21 @@ Module vertices. (* Graph.Directed.Law.counting.vertices *)
 
 (* Graph.Directed.Law.counting.vertices.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K),
       count.vertices g = \cardinality (vertices g).
 Proof.
-  intros K E lt O g.
+  intros K E R O g.
   simpl count.vertices, vertices in |- *.
   ipso (symm (Map.Ordered.Law.keys.list.length &g)).
 Qed.
 
 (* Graph.Directed.Law.counting.vertices.emptiness *)
 Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K),
       count.vertices g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
 Proof.
-  intros K E lt O g.
+  intros K E R O g.
   leibniz (counting.vertices.specification &g) in |- *.
   lemma listed : \forall (v : &K), test.member v &g = true \Biconditional v \in vertices &g.
   {
@@ -1827,12 +1827,12 @@ Module list. (* Graph.Directed.Law.conversion.list *)
 
 (* Graph.Directed.Law.conversion.list.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (l : \List[Product K K]) (x : K) (y : K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (l : \List[Product K K]) (x : K) (y : K),
       test.edge x y (convert.from.list l) = true
       \Biconditional (x \product y) \in l.
 Proof.
-  intros K E lt O l x y.
+  intros K E R O l x y.
   lemma folded
     : \forall (l' : \List[Product &K &K]) (g0 : Directed &K),
         test.edge &x &y
@@ -1899,11 +1899,11 @@ Qed.
 
 (* Graph.Directed.Law.conversion.list.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (l : \List[Product K K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (l : \List[Product K K]),
       Valid (convert.from.list l).
 Proof.
-  intros K E lt O l.
+  intros K E R O l.
   lemma folded
     : \forall (l' : \List[Product &K &K]) (g0 : Directed &K),
         Valid g0
@@ -1933,13 +1933,13 @@ End conversion. (* Graph.Directed.Law.conversion *)
 (* Two graphs with the same vertices and the same edges are the same graph. *)
 (* Graph.Directed.Law.extensionality *)
 Theorem extensionality
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g1 : Directed K) (g2 : Directed K),
       (\forall (v : K), test.member v g1 = test.member v g2)
       -> (\forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2)
       -> g1 = g2.
 Proof.
-  intros K E lt O g1 g2 m e.
+  intros K E R O g1 g2 m e.
   lemma facto : \forall (u : &K), Map.Ordered.find u &g1 = Map.Ordered.find u &g2.
   {
     intro u.
@@ -1965,11 +1965,11 @@ Module searching. (* Graph.Directed.Law.searching *)
 
 (* Graph.Directed.Law.searching.extensionality *)
 Local Lemma extensionality
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K),
       Induction.Step.Extensional (explore g).
 Proof.
-  intros K E lt O g p f1 f2 h.
+  intros K E R O g p f1 f2 h.
   match &p with | introduction todo s end.
   match &todo with | | x rest end.
   - quod idem est.
@@ -2009,15 +2009,15 @@ Qed.
 
 (* Graph.Directed.Law.searching.unfolding *)
 Local Lemma unfolding
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K)),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K)),
       search g p
       = explore g p
           (fun (q : Product (\List[K]) (Menge.Ordered K))
               (_ : Induced (<)%n0 (measure g) q p) .
             search g q).
 Proof.
-  intros K E lt O g p.
+  intros K E R O g p.
   ipso
     (WF.Law.recursion.unfolding
       (W := WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
@@ -2026,24 +2026,24 @@ Qed.
 
 (* Graph.Directed.Law.searching.ending *)
 Local Lemma ending
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (s : Menge.Ordered K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (s : Menge.Ordered K),
       search g (List.Nil \product s) = s.
 Proof.
-  intros K E lt O g s.
+  intros K E R O g s.
   leibniz (searching.unfolding &g (List.Nil \product &s)) in |- *.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.searching.skipping *)
 Local Lemma skipping
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (x : K) (rest : \List[K])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
       Menge.Ordered.test.member x s = true ->
       search g ((List.Cons x rest) \product s) = search g (rest \product s).
 Proof.
-  intros K E lt O g x rest s t.
+  intros K E R O g x rest s t.
   leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
   simpl explore in |- *.
   lemma convoy
@@ -2069,8 +2069,8 @@ Qed.
 
 (* Graph.Directed.Law.searching.visiting *)
 Local Lemma visiting
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (x : K) (rest : \List[K])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
       Menge.Ordered.test.member x s = false ->
       search g ((List.Cons x rest) \product s)
@@ -2078,7 +2078,7 @@ Local Lemma visiting
           ((List.concat (Menge.Ordered.convert.into.list (successors x g)) rest) \product
             (Menge.Ordered.insert x s)).
 Proof.
-  intros K E lt O g x rest s f.
+  intros K E R O g x rest s f.
   leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
   simpl explore in |- *.
   lemma convoy
@@ -2107,12 +2107,12 @@ Qed.
 (* A vertex reached from a reached one by an edge is reached. *)
 (* Graph.Directed.Law.searching.extension *)
 Local Lemma extension
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (u : K) (x : K)
       (w : K),
       Reachable u x g -> Edge x w g -> Reachable u w g.
 Proof.
-  intros K E lt O g u x w r e.
+  intros K E R O g u x w r e.
   simpl Reachable in &r |- *.
   match &r with | same | path end.
   - leibniz &same in |- *.
@@ -2127,14 +2127,14 @@ Qed.
  *)
 (* Graph.Directed.Law.searching.soundness *)
 Local Lemma soundness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (u : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (u : K)
       (p : Product (\List[K]) (Menge.Ordered K)),
       (\forall (v : K), Menge.Ordered.test.member v (\pi_2 p) = true -> Reachable u v g) ->
       (\forall (v : K), v \in \pi_1 p -> Reachable u v g) ->
       \forall (v : K), Menge.Ordered.test.member v (search g p) = true -> Reachable u v g.
 Proof.
-  intros K E lt O g u p.
+  intros K E R O g u p.
   lemma step
     : \forall (q : Product (\List[&K]) (Menge.Ordered &K)),
         (\forall (q' : Product (\List[&K]) (Menge.Ordered &K)),
@@ -2209,8 +2209,8 @@ Qed.
  *)
 (* Graph.Directed.Law.searching.completeness *)
 Local Lemma completeness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K)
       (p : Product (\List[K]) (Menge.Ordered K)),
       (\forall (w : K) (y : K),
         Menge.Ordered.test.member w (\pi_2 p) = true -> Edge w y g ->
@@ -2225,7 +2225,7 @@ Local Lemma completeness
                       Menge.Ordered.test.member w (search g p) = true -> Edge w y g ->
                       Menge.Ordered.test.member y (search g p) = true).
 Proof.
-  intros K E lt O g p.
+  intros K E R O g p.
   lemma step
     : \forall (q : Product (\List[&K]) (Menge.Ordered &K)),
         (\forall (q' : Product (\List[&K]) (Menge.Ordered &K)),
@@ -2386,11 +2386,11 @@ Module reachability. (* Graph.Directed.Law.reachability *)
 
 (* Graph.Directed.Law.reachability.reflection *)
 Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K),
       Assert (test.reachable u v g) \Biconditional Reachable u v g.
 Proof.
-  intros K E lt O u v g.
+  intros K E R O u v g.
   lemma nothing
     : \forall (w : &K), Menge.Ordered.test.member w {} = true -> \Falsum.
   {
@@ -2477,11 +2477,11 @@ Module arranging. (* Graph.Directed.Law.arranging *)
 
 (* Graph.Directed.Law.arranging.origin *)
 Local Lemma origin
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K) (v : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K),
       Edge u v g -> Contains u g.
 Proof.
-  intros K E lt O u v g h.
+  intros K E R O u v g h.
   simpl Contains, test.member, Map.Ordered.test.member in |- *.
   simpl Edge, test.edge, successors in &h.
   match (Map.Ordered.find &u &g) with | | s end.
@@ -2495,12 +2495,12 @@ Module entering. (* Graph.Directed.Law.arranging.entering *)
 
 (* Graph.Directed.Law.arranging.entering.absence *)
 Local Lemma absence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (v : K)
       (l : \List[K]),
       entered g v l = false -> \forall (u : K), u \in l -> \neg Edge u v g.
 Proof.
-  intros K E lt O g v l.
+  intros K E R O g v l.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
   - simpl entered in |- *.
@@ -2518,12 +2518,12 @@ Qed.
 
 (* Graph.Directed.Law.arranging.entering.presence *)
 Local Lemma presence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (v : K)
       (l : \List[K]),
       entered g v l = true -> \forsome (u : K), u \in l \Conjunction Edge u v g.
 Proof.
-  intros K E lt O g v l.
+  intros K E R O g v l.
   match &l with | | x l' by IH end per List.induction.
   - simpl entered in |- *.
     quod est absurdum.
@@ -2548,12 +2548,12 @@ End entering. (* Graph.Directed.Law.arranging.entering *)
 
 (* Graph.Directed.Law.arranging.selection *)
 Local Lemma selection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (l : \List[K])
       (c : \List[K]) (s : K),
       source g l c = Some s -> s \in c \Conjunction entered g s l = false.
 Proof.
-  intros K E lt O g l c s.
+  intros K E R O g l c s.
   match &c with | | v c' by IH end per List.induction.
   - simpl source in |- *.
     quod est absurdum.
@@ -2574,12 +2574,12 @@ Qed.
 
 (* Graph.Directed.Law.arranging.exhaustion *)
 Local Lemma exhaustion
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (l : \List[K])
       (c : \List[K]),
       source g l c = None -> \forall (v : K), v \in c -> entered g v l = true.
 Proof.
-  intros K E lt O g l c.
+  intros K E R O g l c.
   match &c with | | w c' by IH end per List.induction.
   - quod est absurdum.
   - simpl source in |- *.
@@ -2594,11 +2594,11 @@ Qed.
 
 (* Graph.Directed.Law.arranging.exclusion *)
 Local Lemma exclusion
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (s : K) (l : \List[K]) (v : K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (s : K) (l : \List[K]) (v : K),
       v \in others s l \Biconditional v \in l \Conjunction (\neg (v = s)).
 Proof.
-  intros K E lt O s l v.
+  intros K E R O s l v.
   simpl others in |- *.
   let proof f
     := List.Law.filtering.specification
@@ -2695,12 +2695,12 @@ Qed.
 (* [x :: l] without one of its vertices is bounded where [l] is. *)
 (* Graph.Directed.Law.arranging.bounding.strictness *)
 Local Lemma strictness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (s : K) (l : \List[K]) (x : K) (fuel : Nat0),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (s : K) (l : \List[K]) (x : K) (fuel : Nat0),
       s \in (x :: l)%list -> Bounded l fuel ->
       Bounded (others s (x :: l)%list) fuel.
 Proof.
-  intros K E lt O s l.
+  intros K E R O s l.
   match &l with | | y l' by IH end per List.induction.
   - intros x fuel c b.
     simpl others, List.filter in |- *.
@@ -2760,11 +2760,11 @@ Module stepping. (* Graph.Directed.Law.arranging.stepping *)
 
 (* Graph.Directed.Law.arranging.stepping.emptiness *)
 Local Lemma emptiness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (fuel : Nat0),
       arrange g fuel (@List.Nil K) = Some List.Nil.
 Proof.
-  intros K E lt O g fuel.
+  intros K E R O g fuel.
   match &fuel with | | p end.
   - quod idem est.
   - match &p with | | p' end.
@@ -2774,7 +2774,7 @@ Qed.
 
 (* Graph.Directed.Law.arranging.stepping.last *)
 Local Lemma last
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (x : K)
       (l : \List[K]),
       arrange g (Nat0.Positive Nat.One) (x :: l)%list
@@ -2787,13 +2787,13 @@ Local Lemma last
             end
         end.
 Proof.
-  intros K E lt O g x l.
+  intros K E R O g x l.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.arranging.stepping.next *)
 Local Lemma next
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (fuel : Nat)
       (x : K) (l : \List[K]),
       arrange g (Nat0.Positive (Nat.Successor fuel)) (x :: l)%list
@@ -2806,7 +2806,7 @@ Local Lemma next
             end
         end.
 Proof.
-  intros K E lt O g fuel x l.
+  intros K E R O g fuel x l.
   quod idem est.
 Qed.
 
@@ -2814,14 +2814,14 @@ End stepping. (* Graph.Directed.Law.arranging.stepping *)
 
 (* Graph.Directed.Law.arranging.emptiness *)
 Local Lemma emptiness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K),
       (\forall (v : K), v \in @List.Nil K \Biconditional v \in @List.Nil K)
       \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
                       @List.Nil K = (l1 ++ v :: l2)%list ->
                       \neg (v \in l2)
                       \Conjunction (\forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)).
 Proof.
-  intros K E lt O g.
+  intros K E R O g.
   divide et impera.
   - intro v.
     divide et impera.
@@ -2839,13 +2839,13 @@ Qed.
 (* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
 (* Graph.Directed.Law.arranging.covering *)
 Local Lemma covering
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (s : K) (rest : \List[K]) (l : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (s : K) (rest : \List[K]) (l : \List[K]),
       s \in l ->
       (\forall (v : K), v \in rest \Biconditional v \in others s l) ->
       \forall (v : K), v \in (s :: rest)%list \Biconditional v \in l.
 Proof.
-  intros K E lt O s rest l inside covered v.
+  intros K E R O s rest l inside covered v.
   divide et impera.
   - intro h.
     match &h with | same | later end.
@@ -2867,8 +2867,8 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.ordering *)
 Local Lemma ordering
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (s : K) (rest : \List[K]) (l : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (s : K) (rest : \List[K]) (l : \List[K]),
       (\forall (u : K), u \in l -> \neg Edge u s g) ->
       (\forall (v : K), v \in rest \Biconditional v \in others s l) ->
       (\forall (v : K), v \in (s :: rest)%list \Biconditional v \in l) ->
@@ -2881,7 +2881,7 @@ Local Lemma ordering
         \neg (v \in l2)
         \Conjunction (\forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g).
 Proof.
-  intros K E lt O g s rest l blocked covered coverage ordered l1 v l2.
+  intros K E R O g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
   - simpl List.concat in |- *.
     intro e.
@@ -2909,8 +2909,8 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.placing *)
 Local Lemma placing
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (l : \List[K]) (s : K) (rest : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (l : \List[K]) (s : K) (rest : \List[K]),
       source g l l = Some s ->
       (\forall (v : K), v \in rest \Biconditional v \in others s l) ->
       (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
@@ -2923,7 +2923,7 @@ Local Lemma placing
                       \neg (v \in l2)
                       \Conjunction (\forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)).
 Proof.
-  intros K E lt O g l s rest choice covered ordered.
+  intros K E R O g l s rest choice covered ordered.
   match (arranging.selection &g &l &l &s &choice) with | inside free end.
   let proof blocked := arranging.entering.absence &g &s &l &free.
   let proof coverage := arranging.covering &s &rest &l &inside &covered.
@@ -2937,8 +2937,8 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.soundness *)
 Local Lemma soundness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (fuel : Nat0) (l : \List[K])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (fuel : Nat0) (l : \List[K])
       (order : \List[K]),
       arrange g fuel l = Some order ->
       (\forall (v : K), v \in order \Biconditional v \in l)
@@ -2947,7 +2947,7 @@ Local Lemma soundness
                       \neg (v \in l2)
                       \Conjunction (\forall (u : K), u \in (v :: l2)%list -> \neg Edge u v g)).
 Proof.
-  intros K E lt O g fuel.
+  intros K E R O g fuel.
   match &fuel with | | p end.
   - intros l order.
     match &l with | | x l' end.
@@ -3024,7 +3024,7 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.cycle *)
 Local Lemma cycle
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (l : \List[K]),
       (\forsome (w : K), w \in l) ->
       (\forall (m : K), m \in l ->
@@ -3032,7 +3032,7 @@ Local Lemma cycle
           u \in l \Conjunction Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
       \forsome (v : K), Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
 Proof.
-  intros K E lt O g l.
+  intros K E R O g l.
   match &l with | | x l' by IH end per List.induction.
   - intros w all.
     match &w with | introduction w' inside end.
@@ -3068,12 +3068,12 @@ Qed.
 (* Where no vertex of [x :: l] is a source of it, [g] has a cycle. *)
 (* Graph.Directed.Law.arranging.stuck *)
 Local Lemma stuck
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (x : K)
       (l : \List[K]),
       Acyclic g -> source g (x :: l)%list (x :: l)%list = None -> \Falsum.
 Proof.
-  intros K E lt O g x l a choice.
+  intros K E R O g x l a choice.
   let proof none := arranging.exhaustion &g (&x :: &l)%list (&x :: &l)%list &choice.
   lemma all
     : \forall (m : &K), m \in (&x :: &l)%list ->
@@ -3100,11 +3100,11 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.completeness *)
 Local Lemma completeness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (fuel : Nat0) (l : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (fuel : Nat0) (l : \List[K]),
       Acyclic g -> Bounded l fuel -> arrange g fuel l = None -> \Falsum.
 Proof.
-  intros K E lt O g fuel.
+  intros K E R O g fuel.
   match &fuel with | | p end.
   - intros l a b e.
     ipso (arranging.finishing.boundedness &l &b &e).
@@ -3155,11 +3155,11 @@ Qed.
 (* A graph with a topological order has no cycle. *)
 (* Graph.Directed.Law.arranging.acyclicity *)
 Local Lemma acyclicity
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (order : \List[K]),
       Topological order g -> Acyclic g.
 Proof.
-  intros K E lt O g order h.
+  intros K E R O g order h.
   match &h with | covered ordered end.
   lemma split
     : \forall (a : &K) (l : \List[&K]),
@@ -3280,11 +3280,11 @@ Module topological. (* Graph.Directed.Law.sorting.topological *)
 
 (* Graph.Directed.Law.sorting.topological.soundness *)
 Theorem soundness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (l : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (l : \List[K]),
       sort.topological g = Some l -> Topological l g.
 Proof.
-  intros K E lt O g l e.
+  intros K E R O g l e.
   match
     (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g) &l &e)
     with | covered ordered end.
@@ -3301,11 +3301,11 @@ Qed.
 
 (* Graph.Directed.Law.sorting.topological.failure *)
 Theorem failure
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K),
       sort.topological g = None \Biconditional \neg Acyclic g.
 Proof.
-  intros K E lt O g.
+  intros K E R O g.
   divide et impera.
   - intro e.
     simpl (\neg _) in |- *.
@@ -3332,11 +3332,11 @@ Module acyclicity. (* Graph.Directed.Law.acyclicity *)
 
 (* Graph.Directed.Law.acyclicity.reflection *)
 Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K),
       Assert (test.acyclic g) \Biconditional Acyclic g.
 Proof.
-  intros K E lt O g.
+  intros K E R O g.
   simpl test.acyclic, Option.test.some in |- *.
   match (sort.topological &g) with | | l end |- e.
   - divide et impera.
@@ -3392,7 +3392,7 @@ Qed.
 
 (* Graph.Directed.Law.walking.extension *)
 Local Lemma extension
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (r : \List[K]) (x : K),
       Back (r ++ x :: [])%list g
       \Biconditional Back r g \Conjunction Contains x g
@@ -3401,7 +3401,7 @@ Local Lemma extension
                         | Some w => Edge x w g
                         end).
 Proof.
-  intros K E lt O g r x.
+  intros K E R O g r x.
   match &r with | | v r' by IH end per List.induction.
   - divide et impera.
     + intro h.
@@ -3440,11 +3440,11 @@ Qed.
 
 (* Graph.Directed.Law.walking.reversal *)
 Local Lemma reversal
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (l : \List[K]),
       Walk l g \Biconditional Back (List.reverse l) g.
 Proof.
-  intros K E lt O g l.
+  intros K E R O g l.
   match &l with | | x l' by IH end per List.induction.
   - divide et impera.
     + intro h.
@@ -3515,14 +3515,14 @@ Qed.
 (* A walk read backward, turned around, is a walk from its bottom to its head. *)
 (* Graph.Directed.Law.walking.forward *)
 Local Lemma forward
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (p : \List[K])
       (u : K) (v : K),
       Back p g -> List.head p = Some v -> bottom p = Some u ->
       Walk (List.reverse p) g \Conjunction List.head (List.reverse p) = Some u
       \Conjunction List.last (List.reverse p) = Some v.
 Proof.
-  intros K E lt O g p u v b hp bp.
+  intros K E R O g p u v b hp bp.
   divide et impera.
   - lemma b' : Back (List.reverse (List.reverse &p)) &g.
     {
@@ -3542,14 +3542,14 @@ Qed.
 (* A walk turned around is a walk read backward, from its last vertex to its first. *)
 (* Graph.Directed.Law.walking.backward *)
 Local Lemma backward
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (l : \List[K])
       (u : K) (v : K),
       Walk l g -> List.head l = Some u -> List.last l = Some v ->
       Back (List.reverse l) g \Conjunction List.head (List.reverse l) = Some v
       \Conjunction bottom (List.reverse l) = Some u.
 Proof.
-  intros K E lt O g l u v w hl ll.
+  intros K E R O g l u v w hl ll.
   divide et impera.
   - ipso (modus aequans (walking.reversal &g &l), &w).
   - divide et impera.
@@ -3796,11 +3796,11 @@ End bounding. (* Graph.Directed.Law.layering.bounding *)
 
 (* Graph.Directed.Law.layering.membership *)
 Local Lemma membership
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe} (k : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} (k : K)
       (m : Map.Avl K V),
       Map.Avl.test.member k m = true \Biconditional \forsome (v : V), Map.Avl.find k m = Some v.
 Proof.
-  intros K E lt O V k m.
+  intros K E R O V k m.
   simpl Map.Avl.test.member in |- *.
   match (Map.Avl.find &k &m) with | | v end |- e.
   - divide et impera.
@@ -3820,8 +3820,8 @@ Module admitting. (* Graph.Directed.Law.layering.admitting *)
 
 (* Graph.Directed.Law.layering.admitting.step *)
 Local Lemma step
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (y : K) (s : \List[K])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (y : K) (s : \List[K])
       (c : \List[\List[K]]) (N : \List[\List[K]]) (T : Map.Avl K (\List[K])),
       admit g ((y :: s) :: c)%list N T
       = match Map.Ordered.test.member y g with
@@ -3833,19 +3833,19 @@ Local Lemma step
         | false => admit g c N T
         end.
 Proof.
-  intros K E lt O g y s c N T.
+  intros K E R O g y s c N T.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.layering.admitting.insertion *)
 Local Lemma insertion
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K)
       (p : \List[K]),
       Map.Avl.test.member y T = false -> Map.Avl.find v T = Some p ->
       Map.Avl.find v (Map.Avl.insert (y \product q) T) = Some p.
 Proof.
-  intros K E lt O T y q v p n e.
+  intros K E R O T y q v p n e.
   match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &v &y), &t.
     leibniz &same in &e.
@@ -3859,12 +3859,12 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.persistence *)
 Local Lemma persistence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v T = Some p -> Map.Avl.find v (\pi_2 (admit g c N T)) = Some p.
 Proof.
-  intros K E lt O g c.
+  intros K E R O g c.
   match &c with | | q c' by IH end per List.induction.
   - ut supra.
   - intros N T v p e.
@@ -3883,13 +3883,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.keeping *)
 Local Lemma keeping
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K),
       Map.Avl.test.member v T = true ->
       Map.Avl.test.member v (\pi_2 (admit g c N T)) = true.
 Proof.
-  intros K E lt O g c N T v h.
+  intros K E R O g c N T v h.
   match (modus aequans (layering.membership &v &T), &h) with | introduction p e end.
   ipso
     (modus aequans (layering.membership &v (\pi_2 (admit &g &c &N &T))),
@@ -3898,15 +3898,15 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.origin *)
 Local Lemma origin
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g c N T)) = Some p ->
       Map.Avl.find v T = Some p
       \Disjunction (p \in c \Conjunction List.head p = Some v \Conjunction Contains v g
                     \Conjunction Map.Avl.test.member v T = false).
 Proof.
-  intros K E lt O g c.
+  intros K E R O g c.
   match &c with | | q c' by IH end per List.induction.
   - intros N T v p e.
     disj &e, _.
@@ -3977,12 +3977,12 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.absence *)
 Local Lemma absence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K),
       Map.Avl.test.member v (Map.Avl.insert (y \product q) T) = false ->
       Map.Avl.test.member v T = false.
 Proof.
-  intros K E lt O T y q v h.
+  intros K E R O T y q v h.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | f end.
   - lemma both : Map.Avl.test.member &v (Map.Avl.insert (&y \product &q) &T) = true.
     {
@@ -3995,8 +3995,8 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.frontier *)
 Local Lemma frontier
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]),
       q \in \pi_1 (admit g c N T) ->
       q \in N
@@ -4006,7 +4006,7 @@ Local Lemma frontier
                                     \Conjunction Map.Avl.find v (\pi_2 (admit g c N T)) = Some q
                                     \Conjunction Map.Avl.test.member v T = false).
 Proof.
-  intros K E lt O g c.
+  intros K E R O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - intros N T q h.
     disj &h, _.
@@ -4063,13 +4063,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.coverage *)
 Local Lemma coverage
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (y : K),
       q \in c -> List.head q = Some y -> Contains y g ->
       Map.Avl.test.member y (\pi_2 (admit g c N T)) = true.
 Proof.
-  intros K E lt O g c.
+  intros K E R O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - quod est absurdum.
   - intros N T q y h hd cy.
@@ -4119,12 +4119,12 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.retention *)
 Local Lemma retention
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]),
       q \in N -> q \in \pi_1 (admit g c N T).
 Proof.
-  intros K E lt O g c.
+  intros K E R O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - ut supra.
   - intros N T q h.
@@ -4143,13 +4143,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.queue *)
 Local Lemma queue
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g c N T)) = Some p ->
       Map.Avl.test.member v T = false -> p \in \pi_1 (admit g c N T).
 Proof.
-  intros K E lt O g c.
+  intros K E R O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - intros N T v p e n.
     let proof mem := modus aequans (layering.membership &v &T), (Exists.introduction &p &e).
@@ -4201,15 +4201,15 @@ End admitting. (* Graph.Directed.Law.layering.admitting *)
 
 (* Graph.Directed.Law.layering.candidacy *)
 Local Lemma candidacy
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (F : \List[\List[K]]) (p : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (F : \List[\List[K]]) (p : \List[K]),
       p \in candidates g F ->
       \forsome (q : \List[K]),
         q \in F
         \Conjunction \forsome (y : K),
                       p = (y :: q)%list \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Edge x y g.
 Proof.
-  intros K E lt O g F p h.
+  intros K E R O g F p h.
   simpl candidates in &h.
   modus aequans
     (List.Law.binding.membership &F
@@ -4246,13 +4246,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.offering *)
 Local Lemma offering
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (F : \List[\List[K]]) (q : \List[K]) (x : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (F : \List[\List[K]]) (q : \List[K]) (x : K)
       (y : K),
       q \in F -> List.head q = Some x -> Edge x y g ->
       (y :: q)%list \in candidates g F.
 Proof.
-  intros K E lt O g F q x y inside hd f.
+  intros K E R O g F q x y inside hd f.
   simpl candidates in |- *.
   match &q with | | x' s end.
   - ex &hd quodlibet.
@@ -4284,8 +4284,8 @@ Qed.
 (* A walk of a new entry is a walk of [F] extended by one vertex. *)
 (* Graph.Directed.Law.layering.novelty *)
 Local Lemma novelty
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g (candidates g F) List.Nil T)) = Some p ->
       Map.Avl.test.member v T = false ->
@@ -4293,7 +4293,7 @@ Local Lemma novelty
         q \in F \Conjunction p = (v :: q)%list
         \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Edge x v g.
 Proof.
-  intros K E lt O g F T v p e n.
+  intros K E R O g F T v p e n.
   match (layering.admitting.origin &g (candidates &g &F) List.Nil &T &v &p &e) with | old | new end.
   - let proof mem := modus aequans (layering.membership &v &T), (Exists.introduction &p &old).
     leibniz &n in &mem.
@@ -4315,13 +4315,13 @@ Module growth. (* Graph.Directed.Law.layering.growth *)
 
 (* Graph.Directed.Law.layering.growth.soundness *)
 Local Lemma soundness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (g : Directed K) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : Nat),
       Sound u g T -> Front F T (Nat0.Positive j) ->
       Sound u g (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
-  intros K E lt O u g F T j s f.
+  intros K E R O u g F T j s f.
   simpl Sound in |- *.
   intros v p e.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | n end.
@@ -4359,13 +4359,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.leastness *)
 Local Lemma leastness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (g : Directed K) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : Nat),
       Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Least u g (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
-  intros K E lt O u g F T j l f near.
+  intros K E R O u g F T j l f near.
   simpl Least in |- *.
   intros v p e r br hr botr n bound.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
@@ -4394,14 +4394,14 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.front *)
 Local Lemma front
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : Nat),
       Front F T (Nat0.Positive j) ->
       Front (\pi_1 (admit g (candidates g F) List.Nil T))
         (\pi_2 (admit g (candidates g F) List.Nil T)) (Nat0.Positive (Nat.Successor j)).
 Proof.
-  intros K E lt O g F T j f.
+  intros K E R O g F T j f.
   simpl Front in |- *.
   intros q h.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &h) with | old | new end.
@@ -4425,14 +4425,14 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.nearness *)
 Local Lemma nearness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (g : Directed K) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : Nat),
       Near u g T (Nat0.Positive j) -> Open g F T ->
       Near u g (\pi_2 (admit g (candidates g F) List.Nil T))
         (Nat0.Positive (Nat.Successor j)).
 Proof.
-  intros K E lt O u g F T j near open.
+  intros K E R O u g F T j near open.
   simpl Near in |- *.
   intros r v br hr botr bound.
   match &r with | | v' r' end.
@@ -4461,14 +4461,14 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.openness *)
 Local Lemma openness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])),
       Open g F T ->
       Open g (\pi_1 (admit g (candidates g F) List.Nil T))
         (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
-  intros K E lt O g F T open.
+  intros K E R O g F T open.
   simpl Open in |- *.
   intros v p y e f cy.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
@@ -4495,14 +4495,14 @@ End growth. (* Graph.Directed.Law.layering.growth *)
 (* A layer that adds a vertex leaves one vertex fewer unreached. *)
 (* Graph.Directed.Law.layering.shrinkage *)
 Local Lemma shrinkage
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (n : Nat0),
       Bounded (unreached g T) (\increment n) ->
       q \in \pi_1 (admit g (candidates g F) List.Nil T) ->
       Bounded (unreached g (\pi_2 (admit g (candidates g F) List.Nil T))) n.
 Proof.
-  intros K E lt O g F T q n b inq.
+  intros K E R O g F T q n b inq.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &inq)
     with | none | new end.
   - ex &none quodlibet.
@@ -4555,11 +4555,11 @@ Module unfolding. (* Graph.Directed.Law.layering.unfolding *)
 
 (* Graph.Directed.Law.layering.unfolding.emptiness *)
 Local Lemma emptiness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (p : Nat) (T : Map.Avl K (\List[K])),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (p : Nat) (T : Map.Avl K (\List[K])),
       layers g (Nat0.Positive p) List.Nil T = T.
 Proof.
-  intros K E lt O g p T.
+  intros K E R O g p T.
   match &p with | | p' end.
   - quod idem est.
   - quod idem est.
@@ -4567,27 +4567,27 @@ Qed.
 
 (* Graph.Directed.Law.layering.unfolding.last *)
 Local Lemma last
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (q : \List[K]) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (q : \List[K]) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])),
       layers g (Nat0.Positive Nat.One) (q :: F)%list T
       = \pi_2 (admit g (candidates g (q :: F)%list) List.Nil T).
 Proof.
-  intros K E lt O g q F T.
+  intros K E R O g q F T.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.layering.unfolding.next *)
 Local Lemma next
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (p : Nat) (q : \List[K])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (p : Nat) (q : \List[K])
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])),
       layers g (Nat0.Positive (Nat.Successor p)) (q :: F)%list T
       = match admit g (candidates g (q :: F)%list) List.Nil T with
         | N \product T' => layers g (Nat0.Positive p) N T'
         end.
 Proof.
-  intros K E lt O g p q F T.
+  intros K E R O g p q F T.
   quod idem est.
 Qed.
 
@@ -4598,8 +4598,8 @@ End unfolding. (* Graph.Directed.Law.layering.unfolding *)
  *)
 (* Graph.Directed.Law.layering.loop *)
 Local Lemma loop
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (g : Directed K) (p : Nat) (F : \List[\List[K]])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (g : Directed K) (p : Nat) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : Nat),
       Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Open g F T ->
@@ -4610,7 +4610,7 @@ Local Lemma loop
                       Map.Avl.test.member v T = true ->
                       Map.Avl.test.member v (layers g (Nat0.Positive p) F T) = true).
 Proof.
-  intros K E lt O u g p.
+  intros K E R O u g p.
   match &p with | | p' by IH end per Nat.induction.
   - intros F T j s l f near open fuel.
     match &F with | | q0 F' end.
@@ -4738,12 +4738,12 @@ Qed.
 
 (* Graph.Directed.Law.layering.beginning *)
 Local Lemma beginning
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (p : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (p : \List[K]),
       Map.Avl.find v (Map.Avl.insert (u \product (u :: [])%list) Map.Avl.empty) = Some p ->
       v = u \Conjunction p = (u :: [])%list.
 Proof.
-  intros K E lt O u v p e.
+  intros K E R O u v p e.
   match (Bool.Law.dichotomy (&v == &u)) with | t | f end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &v &u), &t.
     leibniz &same in &e |- *.
@@ -4760,12 +4760,12 @@ Qed.
 (* What the breadth-first search from [u] ends with. *)
 (* Graph.Directed.Law.layering.result *)
 Local Lemma result
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (g : Directed K),
       Sound u g (reached u g) \Conjunction Least u g (reached u g) \Conjunction Closed g (reached u g)
       \Conjunction (Contains u g -> Map.Avl.test.member u (reached u g) = true).
 Proof.
-  intros K E lt O u g.
+  intros K E R O u g.
   simpl reached in |- *.
   match (Map.Ordered.test.member &u &g) with | | end |- m.
   - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
@@ -4912,14 +4912,14 @@ Qed.
 (* In a closed table holding [u], every walk from [u] ends at a key. *)
 (* Graph.Directed.Law.layering.completeness *)
 Local Lemma completeness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (u : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K)
       (T : Map.Avl K (\List[K])),
       Closed g T -> (Contains u g -> Map.Avl.test.member u T = true) ->
       \forall (r : \List[K]) (v : K),
         Back r g -> List.head r = Some v -> bottom r = Some u -> Map.Avl.test.member v T = true.
 Proof.
-  intros K E lt O u g T closed start r.
+  intros K E R O u g T closed start r.
   match &r with | | x r' by IH end per List.induction.
   - quod est absurdum.
   - intros v b hr br.
@@ -4942,14 +4942,14 @@ Module distances. (* Graph.Directed.Law.distances *)
 
 (* Graph.Directed.Law.distances.soundness *)
 Theorem soundness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (d : Nat0.Fast),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K) (d : Nat0.Fast),
       Map.Avl.find v (distances u g) = Some d ->
       \forsome (l : \List[K]),
         Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v
         \Conjunction \cardinality l = (\increment d).
 Proof.
-  intros K E lt O u v g d e.
+  intros K E R O u v g d e.
   simpl distances in &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound _ end.
@@ -4979,14 +4979,14 @@ Qed.
 
 (* Graph.Directed.Law.distances.minimality *)
 Theorem minimality
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (d : Nat0.Fast)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K) (d : Nat0.Fast)
       (l : \List[K]),
       Map.Avl.find v (distances u g) = Some d ->
       Walk l g -> List.head l = Some u -> List.last l = Some v ->
       (d < \cardinality l)%nat0_fast.
 Proof.
-  intros K E lt O u v g d l e w hl ll.
+  intros K E R O u v g d l e w hl ll.
   simpl distances in &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound rest end.
@@ -5029,12 +5029,12 @@ Qed.
 
 (* Graph.Directed.Law.distances.failure *)
 Theorem failure
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K),
       Map.Avl.find v (distances u g) = None
       \Biconditional \neg (\forsome (l : \List[K]), Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v).
 Proof.
-  intros K E lt O u v g.
+  intros K E R O u v g.
   simpl distances in |- *.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.
   match (layering.result &u &g) with | sound rest end.
@@ -5110,7 +5110,7 @@ End fitting. (* Graph.Directed.Law.lengthening.fitting *)
 
 (* Graph.Directed.Law.lengthening.stepping *)
 Local Lemma stepping
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (v : K) (x : K)
       (s : \List[K]) (done : \List[\List[K]]) (best : \List[K]),
       feeder g v ((x :: s) :: done)%list best
@@ -5123,7 +5123,7 @@ Local Lemma stepping
             end
         end.
 Proof.
-  intros K E lt O g v x s done best.
+  intros K E R O g v x s done best.
   quod idem est.
 Qed.
 
@@ -5132,7 +5132,7 @@ Qed.
  *)
 (* Graph.Directed.Law.lengthening.feeding *)
 Local Lemma feeding
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (v : K)
       (done : \List[\List[K]]) (best : \List[K]),
       (feeder g v done best = best
@@ -5143,7 +5143,7 @@ Local Lemma feeding
                       q \in done -> List.head q = Some x -> Edge x v g ->
                       \forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded q n).
 Proof.
-  intros K E lt O g v done.
+  intros K E R O g v done.
   match &done with | | q0 done' by IH end per List.induction.
   - intro best.
     divide et impera.
@@ -5327,12 +5327,12 @@ Qed.
 (* In a topological order, a vertex with an edge to [b] stands before [b]. *)
 (* Graph.Directed.Law.lengthening.precedence *)
 Local Lemma precedence
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (order : \List[K])
       (a : K) (b : K) (l1 : \List[K]) (l2 : \List[K]),
       Topological order g -> Edge a b g -> order = (l1 ++ b :: l2)%list -> a \in l1.
 Proof.
-  intros K E lt O g order a b l1 l2 h f e.
+  intros K E R O g order a b l1 l2 h f e.
   match &h with | covered ordered end.
   let proof inside := modus aequans (&covered &a), (arranging.origin &a &b &g &f).
   leibniz &e in &inside.
@@ -5349,7 +5349,7 @@ Qed.
  *)
 (* Graph.Directed.Law.lengthening.chaining *)
 Local Lemma chaining
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (order : \List[K])
       (rest : \List[K]) (P : \List[K]) (D : \List[\List[K]]),
       Topological order g -> order = (P ++ rest)%list ->
@@ -5369,7 +5369,7 @@ Local Lemma chaining
                         Back r g -> List.head r = List.head q ->
                         \forall (n : Nat0), Bounded q n -> Bounded r n).
 Proof.
-  intros K E lt O g order rest.
+  intros K E R O g order rest.
   match &rest with | | v rest' by IH end per List.induction.
   - intros P D t e backs entries longest.
     divide et impera.
@@ -5498,12 +5498,12 @@ Module shortest. (* Graph.Directed.Law.paths.shortest *)
 
 (* Graph.Directed.Law.paths.shortest.soundness *)
 Theorem soundness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (l : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K) (l : \List[K]),
       path.shortest u v g = Some l ->
       Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v.
 Proof.
-  intros K E lt O u v g l e.
+  intros K E R O u v g l e.
   simpl path.shortest in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
@@ -5517,14 +5517,14 @@ Qed.
 
 (* Graph.Directed.Law.paths.shortest.minimality *)
 Theorem minimality
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (l : \List[K])
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K) (l : \List[K])
       (l' : \List[K]),
       path.shortest u v g = Some l ->
       Walk l' g -> List.head l' = Some u -> List.last l' = Some v ->
       (\cardinality l <= \cardinality l')%nat0_fast.
 Proof.
-  intros K E lt O u v g l l' e w hl ll.
+  intros K E R O u v g l l' e w hl ll.
   simpl path.shortest in &e.
   match (layering.result &u &g) with | _ rest end.
   match &rest with | least _ end.
@@ -5550,12 +5550,12 @@ Qed.
 
 (* Graph.Directed.Law.paths.shortest.failure *)
 Theorem failure
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (u : K) (v : K) (g : Directed K),
       path.shortest u v g = None
       \Biconditional \neg (\forsome (l : \List[K]), Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v).
 Proof.
-  intros K E lt O u v g.
+  intros K E R O u v g.
   lemma same : path.shortest &u &v &g = None \Biconditional Map.Avl.find &v (distances &u &g) = None.
   {
     simpl path.shortest, distances in |- *.
@@ -5586,7 +5586,7 @@ Module longest. (* Graph.Directed.Law.paths.longest *)
 (* What [chain] answers along a topological order, from no walk at all. *)
 (* Graph.Directed.Law.paths.longest.start *)
 Local Lemma start
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (order : \List[K]),
       Topological order g ->
       (\forall (q : \List[K]), q \in chain g order List.Nil -> Back q g)
@@ -5598,7 +5598,7 @@ Local Lemma start
                         Back r g -> List.head r = List.head q ->
                         \forall (n : Nat0), Bounded q n -> Bounded r n).
 Proof.
-  intros K E lt O g order t.
+  intros K E R O g order t.
   lemma backs : \forall (q : \List[&K]), q \in @List.Nil (\List[&K]) -> Back q &g.
   {
     quod est absurdum.
@@ -5625,11 +5625,11 @@ Qed.
 
 (* Graph.Directed.Law.paths.longest.soundness *)
 Theorem soundness
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (l : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (l : \List[K]),
       path.longest g = Some l -> Walk l g.
 Proof.
-  intros K E lt O g l e.
+  intros K E R O g l e.
   simpl path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
   - let proof e'
@@ -5661,11 +5661,11 @@ Qed.
 
 (* Graph.Directed.Law.paths.longest.maximality *)
 Theorem maximality
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K) (l : \List[K]) (l' : \List[K]),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K) (l : \List[K]) (l' : \List[K]),
       path.longest g = Some l -> Walk l' g -> (\cardinality l' <= \cardinality l)%nat0_fast.
 Proof.
-  intros K E lt O g l l' e w.
+  intros K E R O g l l' e w.
   simpl path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
   - let proof e'
@@ -5744,11 +5744,11 @@ Qed.
 
 (* Graph.Directed.Law.paths.longest.failure *)
 Theorem failure
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R} (g : Directed K),
       path.longest g = None \Biconditional \neg Acyclic g.
 Proof.
-  intros K E lt O g.
+  intros K E R O g.
   lemma same : path.longest &g = None \Biconditional sort.topological &g = None.
   {
     simpl path.longest in |- *.
@@ -5805,26 +5805,26 @@ End Graph. (* Graph *)
 
 (* A graph contains its vertices, and counts them. *)
 Instance Graph_Directed_sized
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt}, Sized (Graph.Directed K) :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
-    ({| Sized.cardinality := @Graph.Directed.count.vertices K E lt O |}).
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Sized (Graph.Directed K) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @Graph.Directed.count.vertices K E R O |}).
 
 Instance Graph_Directed_container
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop}
-      {O : Ordered lt}, Container (Graph.Directed K) K :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
-    ({| Container.Contains := @Graph.Directed.Contains K E lt O |}).
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Container (Graph.Directed K) K :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Container.Contains := @Graph.Directed.Contains K E R O |}).
 
 (* Two graphs are equal when they have the same vertices and the same edges. *)
 Instance Graph_Directed_comparable
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt},
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
       Comparable (Graph.Directed K) :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
-    @Map_Ordered_comparable K E lt O (Menge.Ordered K) _ _ _.
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    @Map_Ordered_comparable K E R O (Menge.Ordered K) _ _ _.
 
 Instance Graph_Directed_ordered
-  : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt},
-      Ordered (@Graph.Directed.LessThan K E lt O) :=
-  fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) .
-    @Map_Ordered_ordered K E lt O (Menge.Ordered K) _ _ _.
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Ordered (@Graph.Directed.Precedes K E R O) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    @Map_Ordered_ordered K E R O (Menge.Ordered K) _ _ _.
