@@ -5,9 +5,14 @@
 From Principia Require Import Coding.Machine.All.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Example coding_machine_all_delivers_bit
@@ -32,9 +37,9 @@ Example coding_machine_all_delivers_bit_or_idempotence
 
 Example coding_machine_all_delivers_bit_words
   : (\not 1 \or 0 \and 1)%bit = 0%bit
-    /\ (1 \bnand 1)%bit = 0%bit /\ (0 \bnor 0)%bit = 1%bit /\ (1 \bxnor 0)%bit = 0%bit
-    /\ (1 \bimplies 0)%bit = 0%bit /\ (1 \bnimplies 0)%bit = 1%bit
-    /\ (0 \bimplies 1 \bimplies 0)%bit = 1%bit
+    /\ (1 \nand 1)%bit = 0%bit /\ (0 \nor 0)%bit = 1%bit /\ (1 \xnor 0)%bit = 0%bit
+    /\ (1 \implies 0)%bit = 0%bit /\ (1 \nimplies 0)%bit = 1%bit
+    /\ (0 \implies 1 \implies 0)%bit = 1%bit
   := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
       \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
       \conj Identity.reflexivity _.
@@ -3566,4 +3571,12 @@ Example coding_machine_all_computes_byte_or
 
 Example coding_machine_all_computes_byte_xor
   : (0xF0 \xor 0x3C)%byte = 0xCC%byte
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_byte_nand
+  : (0xF0 \nand 0x3C)%byte = 0xCF%byte
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w16_implies
+  : (0x00FF \implies 0x0F0F)%w16 = 0xFF0F%w16
   := Identity.reflexivity _.

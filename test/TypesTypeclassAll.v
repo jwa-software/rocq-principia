@@ -6,6 +6,8 @@
  * else, so anything it fails to re-export is a build failure here.
  *)
 From Principia Require Import Types.Typeclass.All.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
@@ -333,3 +335,9 @@ Fail Definition types_typeclass_all_refuses_or_of_unknown_type
 
 Fail Definition types_typeclass_all_refuses_xor_of_unknown_type
   := fun x y . x \xor y.
+
+Fail Definition types_typeclass_all_refuses_nand_of_unknown_type
+  := fun x y . x \nand y.
+
+Fail Definition types_typeclass_all_refuses_implies_of_unknown_type
+  := fun x y . x \implies y.

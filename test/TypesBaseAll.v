@@ -10,9 +10,14 @@ From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.All.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Example types_base_all_delivers_bool
@@ -445,6 +450,14 @@ Example types_base_all_computes_kleene3_weak_or_by_its_scope
 
 Example types_base_all_computes_kleene3_not
   : \not Kleene3.unknown = Kleene3.unknown
+  := Identity.reflexivity _.
+
+Example types_base_all_computes_kleene3_implies_by_the_strong_logic
+  : Kleene3.false \implies Kleene3.unknown = Kleene3.true
+  := Identity.reflexivity _.
+
+Example types_base_all_computes_kleene3_weak_implies_by_its_scope
+  : (Kleene3.false \implies Kleene3.unknown)%k3_weak = Kleene3.unknown
   := Identity.reflexivity _.
 
 Example types_base_all_delivers_commutativity_of_every_and
