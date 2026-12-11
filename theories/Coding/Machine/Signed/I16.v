@@ -253,7 +253,7 @@ Instance I16_hash
 
 Instance I16_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := I16.Law.order.strict.reflection
    ; Ordered.irreflexivity := I16.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @I16.Law.order.strict.transitivity

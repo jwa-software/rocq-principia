@@ -832,7 +832,7 @@ Definition equal_to := fun (x : T) (y : T) .
 (* Signed.Model.less_than *)
 (* [T -> T -> Bool] *)
 Definition less_than := fun (x : T) (y : T) .
-  ((convert.into.bin.signed x) \less_than (convert.into.bin.signed y)).
+  ((convert.into.bin.signed x) \precedes (convert.into.bin.signed y)).
 
 Local Notation "x < y" := (LessThan x y) (only parsing)
   : principia_signed_scope.
@@ -2552,7 +2552,7 @@ Qed.
 (* Signed.Model.Law.conversion.comparison.strict *)
 Theorem strict
   : \forall (x : T) (y : T),
-      less_than x y = ((convert.into.bin.signed x) \less_than (convert.into.bin.signed y)).
+      less_than x y = ((convert.into.bin.signed x) \precedes (convert.into.bin.signed y)).
 Proof.
   intros x y.
   quod idem est.

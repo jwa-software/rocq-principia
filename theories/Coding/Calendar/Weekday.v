@@ -180,15 +180,15 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* Weekday.hash *)
 
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
-(* Weekday.less_than *)
+(* Weekday.precedes *)
 (* [Weekday -> Weekday -> Bool] *)
-Definition less_than := fun (w1 : Weekday) (w2 : Weekday) .
-  ((convert.into.nat.fast w1) \less_than (convert.into.nat.fast w2)).
+Definition precedes := fun (w1 : Weekday) (w2 : Weekday) .
+  ((convert.into.nat.fast w1) \precedes (convert.into.nat.fast w2)).
 
 
-(* Weekday.LessThan *)
+(* Weekday.Precedes *)
 (* [Weekday -> Weekday -> \Prop] *)
-Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
+Definition Precedes := fun (w1 : Weekday) (w2 : Weekday) .
   (convert.into.nat.fast w1 < convert.into.nat.fast w2)%nat_fast.
 
 Module Law. (* Weekday.Law *)
@@ -418,25 +418,25 @@ Module strict. (* Weekday.Law.order.strict *)
 (* Weekday.Law.order.strict.transitivity *)
 Theorem transitivity
   : \forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday},
-      LessThan w1 w2 -> LessThan w2 w3 -> LessThan w1 w3.
+      Precedes w1 w2 -> Precedes w2 w3 -> Precedes w1 w3.
 Proof.
   intros w1 w2 w3 h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
 
 (* Weekday.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (w : Weekday), \neg (LessThan w w).
+Theorem irreflexivity : \forall (w : Weekday), \neg (Precedes w w).
 Proof.
   intro w.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Nat.Fast.Law.order.strict.irreflexivity (convert.into.nat.fast &w)).
 Qed.
 
 (* Weekday.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (w1 : Weekday) (w2 : Weekday), LessThan w1 w2 \Disjunction w1 = w2 \Disjunction LessThan w2 w1.
+  : \forall (w1 : Weekday) (w2 : Weekday), Precedes w1 w2 \Disjunction w1 = w2 \Disjunction Precedes w2 w1.
 Proof.
   intros w1 w2.
   let proof t
@@ -449,10 +449,10 @@ Proof.
 Qed.
 
 (* Weekday.Law.order.strict.reflection *)
-Theorem reflection : \forall (w1 : Weekday) (w2 : Weekday), less_than w1 w2 = true \Biconditional LessThan w1 w2.
+Theorem reflection : \forall (w1 : Weekday) (w2 : Weekday), precedes w1 w2 = true \Biconditional Precedes w1 w2.
 Proof.
   intros w1 w2.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
 Qed.
 
@@ -475,8 +475,8 @@ Instance Weekday_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Weekday_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Weekday.Law.order.strict.reflection
    ; Ordered.irreflexivity := Weekday.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Weekday.Law.order.strict.transitivity

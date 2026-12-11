@@ -202,7 +202,7 @@ Instance U8_hash
 
 Instance U8_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := less_than
    ; Ordered.reflection    := U8.Law.order.strict.reflection
    ; Ordered.irreflexivity := U8.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @U8.Law.order.strict.transitivity

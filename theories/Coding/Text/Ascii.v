@@ -129,28 +129,28 @@ End from. (* Ascii.convert.from *)
 End convert. (* Ascii.convert *)
 
 (* Characters are ordered by their codes. *)
-(* Ascii.LessThan *)
+(* Ascii.Precedes *)
 (* [Ascii -> Ascii -> \Prop] *)
-Definition LessThan := fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
+Definition Precedes := fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
 
-Notation "x < y" := (LessThan x y) (only parsing)
+Notation "x < y" := (Precedes x y) (only parsing)
   : principia_ascii_scope.
 
-(* Ascii.LessThanOrEqualTo *)
+(* Ascii.PrecedesOrEqualTo *)
 (* [Ascii -> Ascii -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : principia_ascii_scope.
-
-Notation "x > y" := (LessThan y x) (only parsing)
-  : principia_ascii_scope.
-Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
+Notation "x <= y" := (PrecedesOrEqualTo x y) (only parsing)
   : principia_ascii_scope.
 
-Notation "'(<)'" := LessThan (only parsing)
+Notation "x > y" := (Precedes y x) (only parsing)
   : principia_ascii_scope.
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
+  : principia_ascii_scope.
+
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_ascii_scope.
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_ascii_scope.
 
 (* Ascii.equal_to *)
@@ -168,10 +168,10 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Ascii.hash *)
 
-(* Ascii.less_than *)
+(* Ascii.precedes *)
 (* [Ascii -> Ascii -> Bool] *)
-Definition less_than := fun (x : Ascii) (y : Ascii) .
-  ((convert.into.u8 x) \less_than (convert.into.u8 y)).
+Definition precedes := fun (x : Ascii) (y : Ascii) .
+  ((convert.into.u8 x) \precedes (convert.into.u8 y)).
 
 
 Module test. (* Ascii.test *)
@@ -180,8 +180,8 @@ Module test. (* Ascii.test *)
 (* Ascii.test.digit *)
 (* [Ascii -> Bool] *)
 Definition digit := fun (c : Ascii) .
-  (\not (less_than c (convert.from.byte 0x30%byte))) \and
-    (\not (less_than (convert.from.byte 0x39%byte) c)).
+  (\not (precedes c (convert.from.byte 0x30%byte))) \and
+    (\not (precedes (convert.from.byte 0x39%byte) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -192,15 +192,15 @@ Module en. (* Ascii.test.en *)
 (* Ascii.test.en.upper *)
 (* [Ascii -> Bool] *)
 Definition upper := fun (c : Ascii) .
-  (\not (less_than c (convert.from.byte 0x41%byte))) \and
-    (\not (less_than (convert.from.byte 0x5a%byte) c)).
+  (\not (precedes c (convert.from.byte 0x41%byte))) \and
+    (\not (precedes (convert.from.byte 0x5a%byte) c)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* Ascii.test.en.lower *)
 (* [Ascii -> Bool] *)
 Definition lower := fun (c : Ascii) .
-  (\not (less_than c (convert.from.byte 0x61%byte))) \and
-    (\not (less_than (convert.from.byte 0x7a%byte) c)).
+  (\not (precedes c (convert.from.byte 0x61%byte))) \and
+    (\not (precedes (convert.from.byte 0x7a%byte) c)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* Ascii.test.en.letter *)
@@ -216,8 +216,8 @@ End en. (* Ascii.test.en *)
 (* [Ascii -> Bool] *)
 Definition whitespace := fun (c : Ascii) .
   (equal_to c (convert.from.byte 0x20%byte)) \or
-    ((\not (less_than c (convert.from.byte 0x09%byte))) \and
-      (\not (less_than (convert.from.byte 0x0d%byte) c))).
+    ((\not (precedes c (convert.from.byte 0x09%byte))) \and
+      (\not (precedes (convert.from.byte 0x0d%byte) c))).
 
 End test. (* Ascii.test *)
 
@@ -359,7 +359,7 @@ Theorem transitivity
   : \forall {x : Ascii} {y : Ascii} {z : Ascii}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (U8.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -368,7 +368,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Ascii), \neg (x < x).
 Proof.
   intro x.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (U8.Law.order.strict.irreflexivity (convert.into.u8 &x)).
 Qed.
 
@@ -385,10 +385,10 @@ Proof.
 Qed.
 
 (* Ascii.Law.order.strict.reflection *)
-Theorem reflection : \forall (x : Ascii) (y : Ascii), less_than x y = true \Biconditional x < y.
+Theorem reflection : \forall (x : Ascii) (y : Ascii), precedes x y = true \Biconditional x < y.
 Proof.
   intros x y.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.u8 &x) (convert.into.u8 &y)).
 Qed.
 
@@ -413,7 +413,7 @@ Instance Ascii_hash
 
 Instance Ascii_ordered
   : Ordered (<) :=
-  {| Ordered.less_than     := less_than
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := order.strict.reflection
    ; Ordered.irreflexivity := order.strict.irreflexivity
    ; Ordered.transitivity  := @order.strict.transitivity
@@ -429,14 +429,14 @@ Module range. (* Ascii.Law.classification.range *)
 (* Ascii.Law.classification.range.specification *)
 Lemma specification
   : \forall (low : Ascii) (high : Ascii) (c : Ascii),
-      (low \less_than_or_equal_to c) \and (c \less_than_or_equal_to high) = true
+      (low \precedes_or_equal_to c) \and (c \precedes_or_equal_to high) = true
       \Biconditional low <= c \Conjunction c <= high.
 Proof.
   intros low high c.
-  let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
+  let proof h := Ordered.Law.order.reflection (R := Precedes) &c &high.
   simpl (\and) in |- *.
-  match (&low \less_than_or_equal_to &c) with | | end |- el.
-  - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
+  match (&low \precedes_or_equal_to &c) with | | end |- el.
+  - let proof l := Ordered.Law.order.reflection (R := Precedes) &low &c.
     divide et impera.
     + intro e.
       divide et impera.
@@ -445,7 +445,7 @@ Proof.
     + intro p.
       match &p with | _ q end.
       ipso (modus aequans &h, &q).
-  - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
+  - let proof l := Ordered.Law.order.reflection (R := Precedes) &low &c.
     divide et impera.
     + quod est absurdum.
     + intro p.
@@ -929,34 +929,34 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Ascii.String.hash *)
 
-(* Ascii.String.less_than *)
+(* Ascii.String.precedes *)
 (* [String -> String -> Bool] *)
-Definition less_than := fun (s : String) (t : String) .
-  ((convert.into.list s) \less_than (convert.into.list t)).
+Definition precedes := fun (s : String) (t : String) .
+  ((convert.into.list s) \precedes (convert.into.list t)).
 
-(* Ascii.String.LessThan *)
+(* Ascii.String.Precedes *)
 (* [String -> String -> \Prop] *)
-Definition LessThan := fun (s : String) (t : String) .
-  List.LessThan Ascii.LessThan (convert.into.list s) (convert.into.list t).
+Definition Precedes := fun (s : String) (t : String) .
+  List.Precedes Ascii.Precedes (convert.into.list s) (convert.into.list t).
 
-Notation "s < t" := (LessThan s t) (only parsing)
+Notation "s < t" := (Precedes s t) (only parsing)
   : principia_ascii_string_scope.
 
-(* Ascii.String.LessThanOrEqualTo *)
+(* Ascii.String.PrecedesOrEqualTo *)
 (* [String -> String -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
-Notation "s <= t" := (LessThanOrEqualTo s t) (only parsing)
-  : principia_ascii_string_scope.
-
-Notation "s > t" := (LessThan t s) (only parsing)
-  : principia_ascii_string_scope.
-Notation "s >= t" := (LessThanOrEqualTo t s) (only parsing)
+Notation "s <= t" := (PrecedesOrEqualTo s t) (only parsing)
   : principia_ascii_string_scope.
 
-Notation "'(<)'" := LessThan (only parsing)
+Notation "s > t" := (Precedes t s) (only parsing)
   : principia_ascii_string_scope.
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
+  : principia_ascii_string_scope.
+
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_ascii_string_scope.
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_ascii_string_scope.
 
 
@@ -1429,26 +1429,26 @@ Theorem transitivity
   : \forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%a.
 Proof.
   intros s t u h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Ordered.transitivity _ _ _ &h1 &h2).
 Qed.
 
 
 (* Ascii.String.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (s : String), \neg (LessThan s s).
+Theorem irreflexivity : \forall (s : String), \neg (Precedes s s).
 Proof.
   intro s.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
 (* Ascii.String.Law.order.strict.trichotomy *)
-Theorem trichotomy : \forall (s : String) (t : String), LessThan s t \Disjunction s = t \Disjunction LessThan t s.
+Theorem trichotomy : \forall (s : String) (t : String), Precedes s t \Disjunction s = t \Disjunction Precedes t s.
 Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl LessThan, convert.into.list in |- *.
+  simpl Precedes, convert.into.list in |- *.
   match (Ordered.trichotomy &l &m) : Disjunction with
   | introduction_left less | introduction_right rest
   end.
@@ -1459,10 +1459,10 @@ Proof.
 Qed.
 
 (* Ascii.String.Law.order.strict.reflection *)
-Theorem reflection : \forall (s : String) (t : String), less_than s t = true \Biconditional LessThan s t.
+Theorem reflection : \forall (s : String) (t : String), precedes s t = true \Biconditional Precedes s t.
 Proof.
   intros s t.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 
@@ -1497,8 +1497,8 @@ Instance Ascii_String_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Ascii_String_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Ascii.String.Law.order.strict.reflection
    ; Ordered.irreflexivity := Ascii.String.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Ascii.String.Law.order.strict.transitivity

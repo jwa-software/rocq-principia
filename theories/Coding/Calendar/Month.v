@@ -215,15 +215,15 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 End hash. (* Month.hash *)
 
 (* The order of the year, read off the months' places. *)
-(* Month.less_than *)
+(* Month.precedes *)
 (* [Month -> Month -> Bool] *)
-Definition less_than := fun (m1 : Month) (m2 : Month) .
-  ((convert.into.nat.fast m1) \less_than (convert.into.nat.fast m2)).
+Definition precedes := fun (m1 : Month) (m2 : Month) .
+  ((convert.into.nat.fast m1) \precedes (convert.into.nat.fast m2)).
 
 
-(* Month.LessThan *)
+(* Month.Precedes *)
 (* [Month -> Month -> \Prop] *)
-Definition LessThan := fun (m1 : Month) (m2 : Month) .
+Definition Precedes := fun (m1 : Month) (m2 : Month) .
   (convert.into.nat.fast m1 < convert.into.nat.fast m2)%nat_fast.
 
 Module Law. (* Month.Law *)
@@ -527,25 +527,25 @@ Module strict. (* Month.Law.order.strict *)
 (* Month.Law.order.strict.transitivity *)
 Theorem transitivity
   : \forall {m1 : Month} {m2 : Month} {m3 : Month},
-      LessThan m1 m2 -> LessThan m2 m3 -> LessThan m1 m3.
+      Precedes m1 m2 -> Precedes m2 m3 -> Precedes m1 m3.
 Proof.
   intros m1 m2 m3 h1 h2.
-  simpl LessThan in &h1, &h2 |- *.
+  simpl Precedes in &h1, &h2 |- *.
   ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
 
 (* Month.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (m : Month), \neg (LessThan m m).
+Theorem irreflexivity : \forall (m : Month), \neg (Precedes m m).
 Proof.
   intro m.
-  simpl LessThan in |- *.
+  simpl Precedes in |- *.
   ipso (Nat.Fast.Law.order.strict.irreflexivity (convert.into.nat.fast &m)).
 Qed.
 
 (* Month.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (m1 : Month) (m2 : Month), LessThan m1 m2 \Disjunction m1 = m2 \Disjunction LessThan m2 m1.
+  : \forall (m1 : Month) (m2 : Month), Precedes m1 m2 \Disjunction m1 = m2 \Disjunction Precedes m2 m1.
 Proof.
   intros m1 m2.
   let proof t
@@ -558,10 +558,10 @@ Proof.
 Qed.
 
 (* Month.Law.order.strict.reflection *)
-Theorem reflection : \forall (m1 : Month) (m2 : Month), less_than m1 m2 = true \Biconditional LessThan m1 m2.
+Theorem reflection : \forall (m1 : Month) (m2 : Month), precedes m1 m2 = true \Biconditional Precedes m1 m2.
 Proof.
   intros m1 m2.
-  simpl less_than, LessThan in |- *.
+  simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
 Qed.
 
@@ -584,8 +584,8 @@ Instance Month_hash
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Month_ordered
-  : Ordered LessThan :=
-  {| Ordered.less_than     := less_than
+  : Ordered Precedes :=
+  {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Month.Law.order.strict.reflection
    ; Ordered.irreflexivity := Month.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Month.Law.order.strict.transitivity
