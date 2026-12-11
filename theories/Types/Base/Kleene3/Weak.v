@@ -14,6 +14,7 @@ From Principia Require Import Types.Base.Kleene3.Strong.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 
@@ -77,6 +78,9 @@ Notation "v1 [= v2" := (Kleene3.InformationLessThanOrEqualTo v1 v2) (only parsin
 (* Kleene3.Weak.implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ((\not v1) \or v2)%k3_weak.
+
+Notation "v1 \implies v2" := (implies v1 v2)
+  : principia_kleene3_weak_scope.
 
 (* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Weak.all *)
@@ -445,7 +449,7 @@ Module implication. (* Kleene3.Weak.Law.implication *)
 
 (* Kleene3.Weak.Law.implication.contraposition *)
 Theorem contraposition
-  : \forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (\not v2) (\not v1).
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \implies v2 = (\not v2) \implies (\not v1))%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -479,7 +483,7 @@ Qed.
 Theorem implication
   : \forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool ((\not b1) \or b2)
-      = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
+      = ((Kleene3.convert.from.bool b1) \implies (Kleene3.convert.from.bool b2))%k3_weak.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; quod idem est.
@@ -561,7 +565,7 @@ Qed.
 (* Kleene3.Weak.Law.information.monotonicity.implication *)
 Theorem implication
   : \forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
-      v1 [= v1' -> v2 [= v2' -> implies v1 v2 [= implies v1' v2'.
+      v1 [= v1' -> v2 [= v2' -> ((v1 \implies v2) [= (v1' \implies v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl implies in |- *.
@@ -598,7 +602,7 @@ Qed.
 
 (* Kleene3.Weak.Law.information.approximation.implication *)
 Theorem implication
-  : \forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 [= Kleene3.Strong.implies v1 v2.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \implies v2)%k3_weak [= (v1 \implies v2).
 Proof.
   intros v1 v2.
   simpl (_ [= _) in |- *.

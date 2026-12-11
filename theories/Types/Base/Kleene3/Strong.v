@@ -14,6 +14,7 @@ From Principia Require Import Types.Base.Kleene3.Logic.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -78,12 +79,16 @@ Notation "v1 [= v2" := (Kleene3.InformationLessThanOrEqualTo v1 v2) (only parsin
 
 Local Open Scope principia_kleene3_strong_scope.
 
-(* Kleene's implication, [(\not v1) \or v2]: [implies unknown unknown] is
+(* Kleene's implication, [(\not v1) \or v2]: [unknown \implies unknown] is
  * [unknown], not [true], since neither side is known.
  *)
 (* Kleene3.Strong.implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . (\not v1) \or v2.
+
+Instance Kleene3_implies
+  : Implies Kleene3 :=
+  {| Implies.implies := implies |}.
 
 (* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Strong.all *)
@@ -583,10 +588,10 @@ Module implication. (* Kleene3.Strong.Law.implication *)
 
 (* Kleene3.Strong.Law.implication.contraposition *)
 Theorem contraposition
-  : \forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (\not v2) (\not v1).
+  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \implies v2 = (\not v2) \implies (\not v1).
 Proof.
   intros v1 v2.
-  simpl implies in |- *.
+  simpl (_ \implies _), Kleene3_implies, implies in |- *.
   match v1 with | true | unknown | false end;
     match v2 with | true | unknown | false end;
     quod idem est.
@@ -620,10 +625,10 @@ Qed.
 Theorem implication
   : \forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool ((\not b1) \or b2)
-      = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
+      = (Kleene3.convert.from.bool b1) \implies (Kleene3.convert.from.bool b2).
 Proof.
   intros b1 b2.
-  simpl implies in |- *.
+  simpl (_ \implies _), Kleene3_implies, implies in |- *.
   match b1 with | true | false end; match b2 with | true | false end; quod idem est.
 Qed.
 
@@ -758,10 +763,10 @@ Qed.
 (* Kleene3.Strong.Law.information.monotonicity.implication *)
 Theorem implication
   : \forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
-      v1 [= v1' -> v2 [= v2' -> implies v1 v2 [= implies v1' v2'.
+      v1 [= v1' -> v2 [= v2' -> (v1 \implies v2) [= (v1' \implies v2').
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  simpl implies in |- *.
+  simpl (_ \implies _), Kleene3_implies, implies in |- *.
   ipso
     (information.monotonicity.or (Kleene3.Law.information.monotonicity.not &h1) &h2).
 Qed.
@@ -1028,6 +1033,7 @@ End Kleene3. (* Kleene3 *)
 
 Existing Instance Kleene3.Strong.Kleene3_and.
 Existing Instance Kleene3.Strong.Kleene3_or.
+Existing Instance Kleene3.Strong.Kleene3_implies.
 
 Export (notations) Kleene3.Strong.
 
