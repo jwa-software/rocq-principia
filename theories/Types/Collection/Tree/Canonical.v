@@ -425,7 +425,9 @@ Proof.
     : \forall (n : Nat0) (h : Nat0), (h = 0 \Disjunction 2 \pow h <= n \add n -> 2 \pow h <= 2 \mul n \add 1)%n0.
   {
     intros n h c.
-    let proof d : (2 \mul n = n \add n)%n0 := Nat0.Law.multiplication.left.doubling &n.
+    let proof d
+      : (2 \mul n = n \add n)%n0
+      := Nat0.Law.multiplication.left.doubling &n.
     leibniz &d in |- *.
     match &c with | e | b end.
     - leibniz &e in |- *.

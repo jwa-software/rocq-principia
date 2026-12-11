@@ -2508,7 +2508,8 @@ Theorem retrieval
 Proof.
   intros K E V R O k v m.
   let proof o
-    : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (convert.into.avl &m)) := Law2.order &m.
+    : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (convert.into.avl &m))
+    := Law2.order &m.
   let proof found := tree.search.specification &k &v (convert.into.avl &m) &o.
   let proof listed
     := Tree.Binary.Law.conversion.membership
@@ -2618,7 +2619,8 @@ Theorem membership
 Proof.
   intros K E V R O k m.
   let proof o
-    : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (convert.into.avl &m)) := Law2.order &m.
+    : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (convert.into.avl &m))
+    := Law2.order &m.
   let proof cs := membership.specification &k &m.
   let proof ks := List.Law.mapping.membership.specification \pi_1 &k (convert.into.list &m).
   simpl keys.list in |- *.

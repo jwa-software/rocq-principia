@@ -307,7 +307,9 @@ Proof.
   - intro h.
     simpl ( _ < _ ) in h.
     match h with | k e end.
-    let proof e' : m \add k = n := positive.injectivity e.
+    let proof e'
+      : m \add k = n
+      := positive.injectivity e.
     simpl ( _ < _ )%n in |- *.
     exists &k.
     ipso &e'.
@@ -4446,7 +4448,9 @@ Proof.
     match (gcd (gcd &a &b) (gcd &a &c)) with | | k end.
     - simpl Divides in &ed1.
       match &ed1 with | w ew end.
-      let proof ew : 0 = gcd &a &b := &ew.
+      let proof ew
+        : 0 = gcd &a &b
+        := &ew.
       leibniz <- &ew in |- *.
       leibniz (lcm.left.annihilation (gcd &a &c)) in |- *.
       ipso (divisibility.top (gcd &a (lcm &b &c))).

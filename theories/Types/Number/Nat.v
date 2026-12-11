@@ -517,7 +517,9 @@ Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
   match h : Exists with | introduction k e end.
-  let proof e' : m \add k = n := successor.injectivity e.
+  let proof e'
+    : m \add k = n
+    := successor.injectivity e.
   simpl ( _ < _ ) in |- *.
   exists &k.
   ipso &e'.
@@ -587,7 +589,9 @@ Proof.
     leibniz (symm IH2) in |- *.
     quod idem est.
   -
-    let proof e : S &m' \add &n = S (&n \add &m') := congru Successor, &IH.
+    let proof e
+      : S &m' \add &n = S (&n \add &m')
+      := congru Successor, &IH.
     leibniz &e in |- *.
     rm e IH.
     match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
@@ -610,7 +614,9 @@ Proof.
     simpl (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k (S n')) in e.
-    let proof e' : n' \add k = n' := successor.injectivity e.
+    let proof e'
+      : n' \add k = n'
+      := successor.injectivity e.
     leibniz (addition.commutativity n' k) in e'.
     simpl (\neg _) in IH.
     ipso (modus ponens IH, e').
@@ -629,7 +635,9 @@ Proof.
   - intro e.
     ipso (successor.injectivity e).
   - intro e.
-    let proof e' : m' \add n = m' \add k := successor.injectivity e.
+    let proof e'
+      : m' \add n = m' \add k
+      := successor.injectivity e.
     ipso (modus ponens IH, e').
 Qed.
 

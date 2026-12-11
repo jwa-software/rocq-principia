@@ -3747,7 +3747,9 @@ Proof.
     simpl divide in &eq.
     leibniz &e in &eq.
     let proof quotient := Option.Law.some.injectivity &eq.
-    let proof er : modulo &x &y = Some &r := &er.
+    let proof er
+      : modulo &x &y = Some &r
+      := &er.
     simpl modulo in &er.
     leibniz &e in &er.
     let proof remainder := Option.Law.some.injectivity &er.
@@ -3806,7 +3808,9 @@ Proof.
     simpl divide in &eq.
     leibniz &e in &eq.
     let proof quotient := Option.Law.some.injectivity &eq.
-    let proof er : modulo &x &y = Some &r := &er.
+    let proof er
+      : modulo &x &y = Some &r
+      := &er.
     simpl modulo in &er.
     leibniz &e in &er.
     let proof remainder := Option.Law.some.injectivity &er.
