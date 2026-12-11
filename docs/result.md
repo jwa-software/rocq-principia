@@ -22,8 +22,8 @@ From Principia Require Import Types.All.
 Definition good : Result Nat0 Bool := Ok true.
 Definition bad : Result Nat0 Bool := Error 3%n0.
 
-Compute \map (\not) good.                            (* Ok false *)
-Compute \map (\not) bad.                             (* Error 3%n0 *)
+Compute (\not) \map good.                            (* Ok false *)
+Compute (\not) \map bad.                             (* Error 3%n0 *)
 Compute Result.map.error (Nat0.add 1%n0) bad.       (* Error 4%n0 *)
 Compute Result.unwrap.or false bad.                 (* false *)
 Compute Result.test.ok good.                        (* true *)
@@ -31,8 +31,8 @@ Compute Result.convert.into.option bad.             (* None *)
 Compute Result.convert.from.option 3%n0 (Some true).  (* Ok true *)
 ```
 
-- **`\map f r`** applies `f` to the value, and an error stays as it is. `Result.map.error g r` does the same to the error.
-- **`\bind r f`** hands the value to `f`, which may fail in turn, so a chain of `\bind` stops at its first error.
+- **`f \map r`** applies `f` to the value, and an error stays as it is. `Result.map.error g r` does the same to the error.
+- **`r \bind f`** hands the value to `f`, which may fail in turn, so a chain of `\bind` stops at its first error.
 - **`Result.unwrap.or d r`** is the value, or `d` when there is an error.
 
 The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the same file.
@@ -49,7 +49,7 @@ The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the sa
 
 ## The classes it is an instance of
 
-- **`Functor` and `Monad`**, for every type `E` of errors. `Result.map` and `Result.bind` are their operations, by the instances `Result_functor` and `Result_monad`; outside `Result.v` they are written `\map f r` and `\bind r f`.
+- **`Functor` and `Monad`**, for every type `E` of errors. `Result.map` and `Result.bind` are their operations, by the instances `Result_functor` and `Result_monad`; outside `Result.v` they are written `f \map r` and `r \bind f`.
 - **`Comparable`.** Where the values and the errors each have a `Comparable` instance, so have the results.
 
 ---
