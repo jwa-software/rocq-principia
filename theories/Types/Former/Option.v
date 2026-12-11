@@ -8,6 +8,7 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -43,6 +44,17 @@ Definition bind := fun {A : \Universe} {B : \Universe} (o : Option A) (f : A -> 
   match o with
   | None   => None
   | Some a => f a
+  end.
+
+(* The function [fs] holds applied to the value [o] holds; [None] on either side gives
+ * [None].
+ *)
+(* Option.ap *)
+(* [\forall {A : \Universe} {B : \Universe}, Option (A -> B) -> Option A -> Option B] *)
+Definition ap := fun {A : \Universe} {B : \Universe} (fs : Option (A -> B)) (o : Option A) .
+  match fs with
+  | None   => None
+  | Some f => map f o
   end.
 
 Module unwrap. (* Option.unwrap *)
@@ -204,7 +216,64 @@ Proof.
   match o with | | a end; quod idem est.
 Qed.
 
+(* Option.Law.binding.application *)
+Theorem application
+  : \forall {A : \Universe} {B : \Universe} (fs : Option (A -> B)) (o : Option A),
+      ap fs o = bind fs (fun (f : A -> B) . bind o (fun (a : A) . Some (f a))).
+Proof.
+  intros A B fs o.
+  match fs with | None | Some f end; match o with | None | Some a end; quod idem est.
+Qed.
+
 End binding. (* Option.Law.binding *)
+
+Module application. (* Option.Law.application *)
+
+(* Option.Law.application.mapping *)
+Theorem mapping
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (o : Option A), map f o = ap (Some f) o.
+Proof.
+  intros A B f o.
+  quod idem est.
+Qed.
+
+(* Option.Law.application.identity *)
+Theorem identity
+  : \forall {A : \Universe} (o : Option A), ap (Some (fun (a : A) . a)) o = o.
+Proof.
+  intros A o.
+  match o with | None | Some a end; quod idem est.
+Qed.
+
+(* Option.Law.application.composition *)
+Theorem composition
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (u : Option (B -> C))
+      (v : Option (A -> B)) (w : Option A),
+      ap (ap (ap (Some (fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v) w = ap u (ap v w).
+Proof.
+  intros A B C u v w.
+  match u with | None | Some g end; match v with | None | Some f end;
+    match w with | None | Some a end; quod idem est.
+Qed.
+
+(* Option.Law.application.homomorphism *)
+Theorem homomorphism
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A), ap (Some f) (Some a) = Some (f a).
+Proof.
+  intros A B f a.
+  quod idem est.
+Qed.
+
+(* Option.Law.application.interchange *)
+Theorem interchange
+  : \forall {A : \Universe} {B : \Universe} (u : Option (A -> B)) (a : A),
+      ap u (Some a) = ap (Some (fun (f : A -> B) . f a)) u.
+Proof.
+  intros A B u a.
+  match u with | None | Some f end; quod idem est.
+Qed.
+
+End application. (* Option.Law.application *)
 
 Module unwrapping. (* Option.Law.unwrapping *)
 
@@ -445,14 +514,26 @@ Instance Option_functor
    ; Functor.identity    := @Option.Law.mapping.identity
    ; Functor.composition := @Option.Law.mapping.composition |}.
 
+Instance Option_applicative
+  : Applicative Option :=
+  {| Applicative.functor      := Option_functor
+   ; Applicative.pure         := fun (A : \Universe) (a : A) . Some a
+   ; Applicative.ap           := fun (A : \Universe) (B : \Universe) . Option.ap
+   ; Applicative.identity     := @Option.Law.application.identity
+   ; Applicative.composition  := @Option.Law.application.composition
+   ; Applicative.homomorphism := @Option.Law.application.homomorphism
+   ; Applicative.interchange  := @Option.Law.application.interchange
+   ; Applicative.mapping      := @Option.Law.application.mapping |}.
+
 Instance Option_monad
   : Monad Option :=
-  {| Monad.unit          := fun (A : \Universe) (a : A) . Some a
+  {| Monad.applicative   := Option_applicative
    ; Monad.bind          := fun (A : \Universe) (B : \Universe) . Option.bind
    ; Monad.identity      :=
       fun (A : \Universe) (B : \Universe) (a : A) (f : A -> Option B) (o : Option A) .
         (Option.Law.binding.left.identity a f) \conj (Option.Law.binding.right.identity o)
-   ; Monad.associativity := @Option.Law.binding.associativity |}.
+   ; Monad.associativity := @Option.Law.binding.associativity
+   ; Monad.application   := @Option.Law.binding.application |}.
 
 (* An associative operation with [None] adjoined is a monoid. *)
 Instance Option_adjoin_monoid

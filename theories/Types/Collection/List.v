@@ -26,6 +26,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
@@ -142,6 +143,17 @@ Fixpoint bind {A : \Universe} {B : \Universe} (l : List A) (f : A -> List B) : L
   match l with
   | []      => []
   | a :: l' => f a ++ bind l' f
+  end.
+
+(* Each function of [fs] applied to every element of [l], the lists it gives joined in the
+ * order of [fs].
+ *)
+(* List.ap *)
+(* [\forall {A : \Universe} {B : \Universe}, List (A -> B) -> List A -> List B] *)
+Fixpoint ap {A : \Universe} {B : \Universe} (fs : List (A -> B)) (l : List A) : List B :=
+  match fs with
+  | []       => []
+  | f :: fs' => map f l ++ ap fs' l
   end.
 
 (* [reverse] moves each element to the end of the reversed rest. Quadratic,
@@ -1571,7 +1583,123 @@ Proof.
         ipso facto.
 Qed.
 
+(* List.Law.binding.application *)
+Theorem application
+  : \forall {A : \Universe} {B : \Universe} (fs : List (A -> B)) (l : List A),
+      ap fs l = bind fs (fun (f : A -> B) . bind l (fun (a : A) . f a :: [])).
+Proof.
+  intros A B fs l.
+  lemma mapped
+    : \forall (f : &A -> &B) (l' : List &A), map f l' = bind l' (fun (a : &A) . f a :: []).
+  {
+    intros f l'.
+    match &l' with | Nil | Cons a (l'' by IH) end per List.induction; try? [quod idem est].
+    simpl.
+    leibniz &IH in |- *.
+    quod idem est.
+  }
+  match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
+  simpl.
+  leibniz &IH, (mapped &f &l) in |- *.
+  quod idem est.
+Qed.
+
 End binding. (* List.Law.binding *)
+
+Module application. (* List.Law.application *)
+
+(* List.Law.application.mapping *)
+Theorem mapping
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : List A), map f l = ap (f :: []) l.
+Proof.
+  intros A B f l.
+  simpl.
+  leibniz (concatenation.right.identity (map &f &l)) in |- *.
+  quod idem est.
+Qed.
+
+Module distributivity. (* List.Law.application.distributivity *)
+
+Module over. (* List.Law.application.distributivity.over *)
+
+(* List.Law.application.distributivity.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} {B : \Universe} (fs : List (A -> B)) (gs : List (A -> B)) (l : List A),
+      ap (fs ++ gs) l = ap fs l ++ ap gs l.
+Proof.
+  intros A B fs gs l.
+  match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
+  simpl.
+  leibniz &IH, (concatenation.associativity (map &f &l) (ap &fs' &l) (ap &gs &l)) in |- *.
+  quod idem est.
+Qed.
+
+End over. (* List.Law.application.distributivity.over *)
+
+End distributivity. (* List.Law.application.distributivity *)
+
+(* List.Law.application.identity *)
+Theorem identity
+  : \forall {A : \Universe} (l : List A), ap ((fun (a : A) . a) :: []) l = l.
+Proof.
+  intros A l.
+  leibniz <- (application.mapping (fun (a : &A) . a) &l) in |- *.
+  ipso (mapping.identity &l).
+Qed.
+
+(* List.Law.application.composition *)
+Theorem composition
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (u : List (B -> C))
+      (v : List (A -> B)) (w : List A),
+      ap (ap (ap ((fun (g : B -> C) (f : A -> B) (a : A) . g (f a)) :: []) u) v) w = ap u (ap v w).
+Proof.
+  intros A B C u v w.
+  leibniz <- (application.mapping (fun (g : &B -> &C) (f : &A -> &B) (a : &A) . g (f a)) &u)
+    in |- *.
+  lemma natural
+    : \forall (g : &B -> &C) (v' : List (&A -> &B)),
+        ap (map (fun (f : &A -> &B) (a : &A) . g (f a)) v') &w = map g (ap v' &w).
+  {
+    intros g v'.
+    match &v' with | Nil | Cons f (v'' by IH) end per List.induction; try? [quod idem est].
+    simpl.
+    leibniz &IH, (mapping.distributivity.over.concatenation &g (map &f &w) (ap &v'' &w)),
+      (mapping.composition &f &g &w) in |- *.
+    quod idem est.
+  }
+  match &u with | Nil | Cons g (u' by IH) end per List.induction; try? [quod idem est].
+  simpl.
+  let proof joined
+    := application.distributivity.over.concatenation
+        (map (fun (f : &A -> &B) (a : &A) . &g (f a)) &v)
+        (ap (map (fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v) &w.
+  leibniz &joined, (natural &g &v), &IH in |- *.
+  quod idem est.
+Qed.
+
+(* List.Law.application.homomorphism *)
+Theorem homomorphism
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A),
+      ap (f :: []) (a :: []) = f a :: [].
+Proof.
+  intros A B f a.
+  quod idem est.
+Qed.
+
+(* List.Law.application.interchange *)
+Theorem interchange
+  : \forall {A : \Universe} {B : \Universe} (u : List (A -> B)) (a : A),
+      ap u (a :: []) = ap ((fun (f : A -> B) . f a) :: []) u.
+Proof.
+  intros A B u a.
+  leibniz <- (application.mapping (fun (f : &A -> &B) . f &a) &u) in |- *.
+  match &u with | Nil | Cons f (u' by IH) end per List.induction; try? [quod idem est].
+  simpl.
+  leibniz &IH in |- *.
+  quod idem est.
+Qed.
+
+End application. (* List.Law.application *)
 
 Module folding. (* List.Law.folding *)
 
@@ -8011,14 +8139,26 @@ Instance List_functor
    ; Functor.identity    := @List.Law.mapping.identity
    ; Functor.composition := @List.Law.mapping.composition |}.
 
+Instance List_applicative
+  : Applicative List :=
+  {| Applicative.functor      := List_functor
+   ; Applicative.pure         := fun (A : \Universe) (a : A) . (a :: [])%list
+   ; Applicative.ap           := fun (A : \Universe) (B : \Universe) . List.ap
+   ; Applicative.identity     := @List.Law.application.identity
+   ; Applicative.composition  := @List.Law.application.composition
+   ; Applicative.homomorphism := @List.Law.application.homomorphism
+   ; Applicative.interchange  := @List.Law.application.interchange
+   ; Applicative.mapping      := @List.Law.application.mapping |}.
+
 Instance List_monad
   : Monad List :=
-  {| Monad.unit          := fun (A : \Universe) (a : A) . (a :: [])%list
+  {| Monad.applicative   := List_applicative
    ; Monad.bind          := fun (A : \Universe) (B : \Universe) . List.bind
    ; Monad.identity      :=
       fun (A : \Universe) (B : \Universe) (a : A) (f : A -> List B) (l : List A) .
         (List.Law.binding.left.identity a f) \conj (List.Law.binding.right.identity l)
-   ; Monad.associativity := @List.Law.binding.associativity |}.
+   ; Monad.associativity := @List.Law.binding.associativity
+   ; Monad.application   := @List.Law.binding.application |}.
 
 Instance List_sized
   : \forall {A : \Universe}, Sized (List A) :=
