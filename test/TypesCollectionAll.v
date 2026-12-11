@@ -4834,13 +4834,13 @@ Example types_collection_all_computes_graph_directed_remove_edge
     = ((1%n0 \product 2%n0) :: (2%n0 \product 3%n0) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_graph_directed_test_equivalent
-  : Graph.Directed.test.equivalent types_collection_all_graph_directed
-      (Graph.Directed.convert.from.list
-        ((1%n0 \product 3%n0) :: (2%n0 \product 3%n0)
-          :: (1%n0 \product 2%n0) :: [])%list)
-    = true
-  := Identity.reflexivity _.
+Example types_collection_all_computes_graph_directed_equality
+  : (types_collection_all_graph_directed
+      == Graph.Directed.convert.from.list
+           ((1%n0 \product 3%n0) :: (2%n0 \product 3%n0)
+             :: (1%n0 \product 2%n0) :: [])%list) = true
+    /\ (types_collection_all_graph_directed == Graph.Directed.empty) = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_graph_directed_sized
   : Sized.test.empty (Graph.Directed.empty : Graph.Directed Nat0) = true
@@ -4853,8 +4853,12 @@ Example types_collection_all_delivers_graph_directed_container
   := fun (v : Nat0) (g : Graph.Directed Nat0) .
       Identity.reflexivity (Graph.Directed.Contains v g).
 
-Example types_collection_all_delivers_graph_directed_equivalence
-  : Equivalence (@Graph.Directed.Equivalent Nat0 _ _ _)
+Example types_collection_all_delivers_graph_directed_comparable
+  : Comparable (Graph.Directed Nat0)
+  := _.
+
+Example types_collection_all_delivers_graph_directed_ordered
+  : Ordered (@Graph.Directed.LessThan Nat0 _ _ _)
   := _.
 
 Example types_collection_all_delivers_graph_directed_adjacency_reflection
@@ -5018,10 +5022,12 @@ Example types_collection_all_delivers_graph_directed_paths_longest_failure
       Graph.Directed.path.longest g = None <-> ~ Graph.Directed.Acyclic g
   := Graph.Directed.Law.paths.longest.failure.
 
-Example types_collection_all_delivers_graph_directed_equivalence_reflection
+Example types_collection_all_delivers_graph_directed_extensionality
   : forall (g1 : Graph.Directed Nat0) (g2 : Graph.Directed Nat0),
-      Graph.Directed.test.equivalent g1 g2 = true <-> Graph.Directed.Equivalent g1 g2
-  := Graph.Directed.Law.equivalence.reflection.
+      (forall (v : Nat0), Graph.Directed.test.member v g1 = Graph.Directed.test.member v g2)
+      -> (forall (u : Nat0) (v : Nat0), Graph.Directed.test.edge u v g1 = Graph.Directed.test.edge u v g2)
+      -> g1 = g2
+  := Graph.Directed.Law.extensionality.
 
 (* Map.Ordered: each guard computes one side and compares it with a literal. *)
 
