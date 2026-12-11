@@ -108,7 +108,7 @@ Definition increment := fun (n : Nat0) .
   end.
 
 Instance Nat0_increment
-  : Increment Nat0 :=
+  : Increment Nat0 Nat0 :=
   {| Increment.increment := increment |}.
 
 (* [n \add 1] as a [Nat], which it always is. *)
@@ -216,13 +216,26 @@ Definition saturating := fun (m : Nat0) (n : Nat0) .
 
 End sub. (* Nat0.sub *)
 
+Module decrement. (* Nat0.decrement *)
+
 (* One less than [n], and [0] when [n] is [0]. *)
-(* Nat0.decrement *)
+(* Nat0.decrement.saturating *)
 (* [Nat0 -> Nat0] *)
-Definition decrement := fun (n : Nat0) . sub.saturating n (+ Nat.One).
+Definition saturating := fun (n : Nat0) . sub.saturating n (+ Nat.One).
+
+End decrement. (* Nat0.decrement *)
+
+(* One less than [n], [None] when [n] is [0]. *)
+(* Nat0.decrement *)
+(* [Nat0 -> Option Nat0] *)
+Definition decrement := fun (n : Nat0) .
+  match n with
+  | 0   => None
+  | + _ => Some (decrement.saturating n)
+  end.
 
 Instance Nat0_decrement
-  : Decrement Nat0 :=
+  : Decrement Nat0 (Option Nat0) :=
   {| Decrement.decrement := decrement |}.
 
 
@@ -375,17 +388,34 @@ End incrementation. (* Nat0.Law.incrementation *)
 Module decrementation. (* Nat0.Law.decrementation *)
 
 (* Nat0.Law.decrementation.retraction *)
-Theorem retraction : \forall (n : Nat0), (\decrement (\increment n)) = n.
+Theorem retraction : \forall (n : Nat0), \decrement (\increment n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; quod idem est.
 Qed.
 
-(* Nat0.Law.decrementation.saturation *)
-Theorem saturation : \decrement 0 = 0.
+(* Nat0.Law.decrementation.truncation *)
+Theorem truncation : \decrement 0 = None.
 Proof.
   quod idem est.
 Qed.
+
+Module saturating. (* Nat0.Law.decrementation.saturating *)
+
+(* Nat0.Law.decrementation.saturating.retraction *)
+Theorem retraction : \forall (n : Nat0), decrement.saturating (\increment n) = n.
+Proof.
+  intro n.
+  match &n with | | p end; quod idem est.
+Qed.
+
+(* Nat0.Law.decrementation.saturating.truncation *)
+Theorem truncation : decrement.saturating 0 = 0.
+Proof.
+  quod idem est.
+Qed.
+
+End saturating. (* Nat0.Law.decrementation.saturating *)
 
 End decrementation. (* Nat0.Law.decrementation *)
 
@@ -1793,7 +1823,7 @@ End and. (* Nat0.and *)
 Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
 
 Instance Nat0_and
-  : And Nat0 :=
+  : And Nat0 Nat0 Nat0 :=
   {| And.and := and |}.
 
 Module or. (* Nat0.or *)
@@ -1814,7 +1844,7 @@ End or. (* Nat0.or *)
 Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
 
 Instance Nat0_or
-  : Or Nat0 :=
+  : Or Nat0 Nat0 Nat0 :=
   {| Or.or := or |}.
 
 Module xor. (* Nat0.xor *)
@@ -1835,7 +1865,7 @@ End xor. (* Nat0.xor *)
 Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
 
 Instance Nat0_xor
-  : Xor Nat0 :=
+  : Xor Nat0 Nat0 Nat0 :=
   {| Xor.xor := xor |}.
 
 (* The pair of Fibonacci numbers [p] and [p \add 1], each step from the one

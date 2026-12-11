@@ -95,7 +95,7 @@ Definition square := fun (n : Nat) . n \mul n.
 Definition increment := fun (n : Nat) . S n.
 
 Instance Nat_increment
-  : Increment Nat :=
+  : Increment Nat Nat :=
   {| Increment.increment := increment |}.
 
 (* Nat.LessThan *)
@@ -199,14 +199,23 @@ Definition saturating := fun (m : Nat) (n : Nat) .
 
 End sub. (* Nat.sub *)
 
-(* One less than [n], and [1] when [n] is [1]. *)
+(* One less than [n], [None] when [n] is [1]. *)
 (* Nat.decrement *)
-(* [Nat -> Nat] *)
-Definition decrement := fun (n : Nat) . sub.saturating n 1.
+(* [Nat -> Option Nat] *)
+Definition decrement := fun (n : Nat) . n \sub 1.
 
 Instance Nat_decrement
-  : Decrement Nat :=
+  : Decrement Nat (Option Nat) :=
   {| Decrement.decrement := decrement |}.
+
+Module decrement. (* Nat.decrement *)
+
+(* One less than [n], and [1] when [n] is [1]. *)
+(* Nat.decrement.saturating *)
+(* [Nat -> Nat] *)
+Definition saturating := fun (n : Nat) . sub.saturating n 1.
+
+End decrement. (* Nat.decrement *)
 
 Local Abbreviation ten := (S (S (S (S (S (S (S (S (S 1))))))))) (only parsing).
 
@@ -523,17 +532,34 @@ End successor. (* Nat.Law.successor *)
 Module decrementation. (* Nat.Law.decrementation *)
 
 (* Nat.Law.decrementation.retraction *)
-Theorem retraction : \forall (n : Nat), (\decrement (\increment n)) = n.
+Theorem retraction : \forall (n : Nat), \decrement (\increment n) = Some n.
 Proof.
   intro n.
   quod idem est.
 Qed.
 
-(* Nat.Law.decrementation.saturation *)
-Theorem saturation : \decrement 1 = 1.
+(* Nat.Law.decrementation.truncation *)
+Theorem truncation : \decrement 1 = None.
 Proof.
   quod idem est.
 Qed.
+
+Module saturating. (* Nat.Law.decrementation.saturating *)
+
+(* Nat.Law.decrementation.saturating.retraction *)
+Theorem retraction : \forall (n : Nat), decrement.saturating (\increment n) = n.
+Proof.
+  intro n.
+  quod idem est.
+Qed.
+
+(* Nat.Law.decrementation.saturating.truncation *)
+Theorem truncation : decrement.saturating 1 = 1.
+Proof.
+  quod idem est.
+Qed.
+
+End saturating. (* Nat.Law.decrementation.saturating *)
 
 End decrementation. (* Nat.Law.decrementation *)
 

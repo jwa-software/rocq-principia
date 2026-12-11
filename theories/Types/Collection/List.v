@@ -6290,7 +6290,7 @@ Module closed. (* List.Law.enumeration.sum.closed *)
 (* List.Law.enumeration.sum.closed.form *)
 Theorem form
   : \forall (p : Nat.Fast),
-      2%nat0_fast_decimal \mul sum (range 0 (\increment p))
+      2%nat0_fast_decimal \mul sum (range 0 (\increment p : Nat.Fast))
       = (p : Nat0.Fast) \mul ((\increment p : Nat.Fast) : Nat0.Fast).
 Proof.
   intros p.
@@ -6378,9 +6378,9 @@ Proof.
   }
   lemma cancellation
     : \forall (s : Nat0.Fast) (q : Nat.Fast),
-        s \add s \add (\increment q : Nat0.Fast)
-          = (\increment q : Nat0.Fast) \mul (\increment q : Nat0.Fast)
-        -> s \add s = (q : Nat0.Fast) \mul (\increment q : Nat0.Fast).
+        s \add s \add ((\increment q : Nat.Fast) : Nat0.Fast)
+          = ((\increment q : Nat.Fast) : Nat0.Fast) \mul ((\increment q : Nat.Fast) : Nat0.Fast)
+        -> s \add s = (q : Nat0.Fast) \mul ((\increment q : Nat.Fast) : Nat0.Fast).
   {
     intros s q h.
     mutatis mutandis in &h |- *.
@@ -6395,17 +6395,17 @@ Proof.
             (Nat0.Law.addition.commutativity ((Nat.One : Nat0) \add &y) (&y \mul ((Nat.One : Nat0) \add &y))) in &h.
     ipso (Nat0.Law.addition.right.cancellation &h).
   }
-  lemma whole : Nat0.Fast.sub.saturating (\increment &p) 0 = (\increment &p).
+  lemma whole : Nat0.Fast.sub.saturating (\increment &p : Nat.Fast) 0 = (\increment &p : Nat.Fast).
   {
     mutatis mutandis in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity _).
   }
   simpl sum, range in |- *.
   leibniz &whole in |- *.
-  let proof g := &gauss (replicate (\increment &p) Unit.introduction) 0.
-  leibniz (replication.length (\increment &p) Unit.introduction) in &g.
+  let proof g := &gauss (replicate (\increment &p : Nat.Fast) Unit.introduction) 0.
+  leibniz (replication.length (\increment &p : Nat.Fast) Unit.introduction) in &g.
   match (Nat0.Fast.Law.addition.identity 0) with | zero _ end.
-  match (Nat0.Fast.Law.addition.identity (\increment &p)) with | left _ end.
+  match (Nat0.Fast.Law.addition.identity (\increment &p : Nat.Fast)) with | left _ end.
   leibniz &zero, &left in &g.
   let proof doubled
     := &twice
@@ -6415,7 +6415,7 @@ Proof.
           | []      => []
           | _ :: l' => n :: go l' (\increment n)
           end)
-          (replicate (\increment &p) Unit.introduction) 0)).
+          (replicate (\increment &p : Nat.Fast) Unit.introduction) 0)).
   ipso (trans &doubled, (&cancellation _ _ &g)).
 Qed.
 

@@ -119,7 +119,7 @@ Definition increment := fun (n : Fast) .
   end.
 
 Instance Nat0_Fast_increment
-  : Increment Fast :=
+  : Increment Fast Fast :=
   {| Increment.increment := increment |}.
 
 (* [n \add 1] as a [Nat.Fast], which it always is. *)
@@ -243,13 +243,26 @@ Definition saturating := fun (m : Fast) (n : Fast) .
 
 End sub. (* Nat0.Fast.sub *)
 
+Module decrement. (* Nat0.Fast.decrement *)
+
 (* One less than [n], and [0] when [n] is [0]. *)
-(* Nat0.Fast.decrement *)
+(* Nat0.Fast.decrement.saturating *)
 (* [Fast -> Fast] *)
-Definition decrement := fun (n : Fast) . sub.saturating n (+ Nat.Fast.Unity).
+Definition saturating := fun (n : Fast) . sub.saturating n (+ Nat.Fast.Unity).
+
+End decrement. (* Nat0.Fast.decrement *)
+
+(* One less than [n], [None] when [n] is [0]. *)
+(* Nat0.Fast.decrement *)
+(* [Fast -> Option Fast] *)
+Definition decrement := fun (n : Fast) .
+  match n with
+  | 0   => None
+  | + _ => Some (decrement.saturating n)
+  end.
 
 Instance Nat0_Fast_decrement
-  : Decrement Fast :=
+  : Decrement Fast (Option Fast) :=
   {| Decrement.decrement := decrement |}.
 
 Module append. (* Nat0.Fast.append *)
@@ -517,7 +530,7 @@ Definition and := fun (m : Fast) (n : Fast) .
   end.
 
 Instance Nat0_Fast_and
-  : And Fast :=
+  : And Fast Fast Fast :=
   {| And.and := and |}.
 
 Module or. (* Nat0.Fast.or *)
@@ -557,7 +570,7 @@ Definition or := fun (m : Fast) (n : Fast) .
   end.
 
 Instance Nat0_Fast_or
-  : Or Fast :=
+  : Or Fast Fast Fast :=
   {| Or.or := or |}.
 
 Module xor. (* Nat0.Fast.xor *)
@@ -597,7 +610,7 @@ Definition xor := fun (m : Fast) (n : Fast) .
   end.
 
 Instance Nat0_Fast_xor
-  : Xor Fast :=
+  : Xor Fast Fast Fast :=
   {| Xor.xor := xor |}.
 
 Module shift. (* Nat0.Fast.shift *)
@@ -1173,12 +1186,27 @@ Qed.
 
 End subtraction. (* Nat0.Fast.Law.conversion.subtraction *)
 
-(* Nat0.Fast.Law.conversion.decrementation *)
-Theorem decrementation
-  : \forall (n : Fast), convert.into.nat0 (\decrement n) = (\decrement (convert.into.nat0 n)).
+Module decrementation. (* Nat0.Fast.Law.conversion.decrementation *)
+
+(* Nat0.Fast.Law.conversion.decrementation.saturating *)
+Theorem saturating
+  : \forall (n : Fast),
+      convert.into.nat0 (decrement.saturating n) = Nat0.decrement.saturating (convert.into.nat0 n).
 Proof.
   intro n.
   ipso (conversion.subtraction.saturating n (+ Nat.Fast.Unity)).
+Qed.
+
+End decrementation. (* Nat0.Fast.Law.conversion.decrementation *)
+
+(* Nat0.Fast.Law.conversion.decrementation *)
+Theorem decrementation
+  : \forall (n : Fast), \map convert.into.nat0 (\decrement n) = \decrement (convert.into.nat0 n).
+Proof.
+  intro n.
+  match &n with | | b end.
+  - quod idem est.
+  - ipso (congru Some, (conversion.decrementation.saturating (+ &b))).
 Qed.
 
 (* Nat0.Fast.Law.conversion.injectivity *)
@@ -2343,6 +2371,7 @@ Qed.
   fun () =>
     constr:(@Nat0.Fast.Law1.conversion.incrementation)
     :: constr:(@Nat0.Fast.Law1.conversion.decrementation)
+    :: constr:(@Nat0.Fast.Law1.conversion.decrementation.saturating)
     :: constr:(@Nat0.Fast.Law1.conversion.successor)
     :: constr:(@Nat0.Fast.Law1.conversion.addition)
     :: constr:(@Nat0.Fast.Law1.conversion.multiplication)
@@ -3276,6 +3305,7 @@ Import Law1.
   fun () =>
     constr:(@Nat0.Fast.Law1.conversion.incrementation)
     :: constr:(@Nat0.Fast.Law1.conversion.decrementation)
+    :: constr:(@Nat0.Fast.Law1.conversion.decrementation.saturating)
     :: constr:(@Nat0.Fast.Law1.conversion.successor)
     :: constr:(@Nat0.Fast.Law1.conversion.addition)
     :: constr:(@Nat0.Fast.Law1.conversion.multiplication)

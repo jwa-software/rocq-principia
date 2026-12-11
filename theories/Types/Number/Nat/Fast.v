@@ -96,7 +96,7 @@ Fixpoint increment (b : Fast) : Fast :=
   end.
 
 Instance Nat_Fast_increment
-  : Increment Fast :=
+  : Increment Fast Fast :=
   {| Increment.increment := increment |}.
 
 (* The number of bits of [b], its leading 1 included. *)
@@ -412,14 +412,23 @@ Definition saturating := fun (a : Fast) (b : Fast) .
 
 End sub. (* Nat.Fast.sub *)
 
-(* One less than [b], and [Unity] when [b] is [Unity]. *)
+(* One less than [b], [None] when [b] is [Unity]. *)
 (* Nat.Fast.decrement *)
-(* [Fast -> Fast] *)
-Definition decrement := fun (b : Fast) . sub.saturating b Unity.
+(* [Fast -> Option Fast] *)
+Definition decrement := fun (b : Fast) . b \sub Unity.
 
 Instance Nat_Fast_decrement
-  : Decrement Fast :=
+  : Decrement Fast (Option Fast) :=
   {| Decrement.decrement := decrement |}.
+
+Module decrement. (* Nat.Fast.decrement *)
+
+(* One less than [b], and [Unity] when [b] is [Unity]. *)
+(* Nat.Fast.decrement.saturating *)
+(* [Fast -> Fast] *)
+Definition saturating := fun (b : Fast) . sub.saturating b Unity.
+
+End decrement. (* Nat.Fast.decrement *)
 
 Module select. (* Nat.Fast.select *)
 
@@ -1521,12 +1530,25 @@ Qed.
 
 End subtraction. (* Nat.Fast.Law.conversion.subtraction *)
 
-(* Nat.Fast.Law.conversion.decrementation *)
-Theorem decrementation
-  : \forall (b : Fast), convert.into.nat (\decrement b) = (\decrement (convert.into.nat b)).
+Module decrementation. (* Nat.Fast.Law.conversion.decrementation *)
+
+(* Nat.Fast.Law.conversion.decrementation.saturating *)
+Theorem saturating
+  : \forall (b : Fast),
+      convert.into.nat (decrement.saturating b) = Nat.decrement.saturating (convert.into.nat b).
 Proof.
   intro b.
   ipso (conversion.subtraction.saturating b Unity).
+Qed.
+
+End decrementation. (* Nat.Fast.Law.conversion.decrementation *)
+
+(* Nat.Fast.Law.conversion.decrementation *)
+Theorem decrementation
+  : \forall (b : Fast), \map convert.into.nat (\decrement b) = \decrement (convert.into.nat b).
+Proof.
+  intro b.
+  ipso (conversion.subtraction b Unity).
 Qed.
 
 (* Nat.Fast.Law.conversion.injectivity *)
@@ -1621,6 +1643,7 @@ End reflexive. (* Nat.Fast.Law.conversion.reflexive *)
   fun () =>
     constr:(@Nat.Fast.Law1.conversion.incrementation)
     :: constr:(@Nat.Fast.Law1.conversion.decrementation)
+    :: constr:(@Nat.Fast.Law1.conversion.decrementation.saturating)
     :: constr:(@Nat.Fast.Law1.conversion.addition)
     :: constr:(@Nat.Fast.Law1.conversion.multiplication)
     :: constr:(@Nat.Fast.Law1.conversion.squaring)
