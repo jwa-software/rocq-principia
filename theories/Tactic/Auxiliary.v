@@ -8,7 +8,7 @@ From Ltac2 Require Array Constr Control Fresh Ident Int List Message Ref Std.
 
 (* The Ltac2 functions that more than one tactic uses. *)
 
-(* The four places a step of this layer acts on, each spelled with [in]:
+(* The four places a step of this layer acts on, as [in] spells them:
  *
  *   in <hypotheses>          hypotheses
  *   in <hypotheses> |- *     hypotheses_and_goal
@@ -17,7 +17,7 @@ From Ltac2 Require Array Constr Control Fresh Ident Int List Message Ref Std.
  *
  * as the [Std.clause] a primitive tactic takes. The notations spell the
  * places out themselves rather than take Ltac2's own [clause]: that would
- * also accept [at <n>] with no [in], and the goal is never left implicit.
+ * also accept [at <n>] with no [in].
  *)
 
 Ltac2 hypotheses (names : ident list) : Std.clause :=
@@ -33,6 +33,43 @@ Ltac2 goal : Std.clause :=
 
 Ltac2 everywhere : Std.clause :=
   { Std.on_hyps := None; Std.on_concl := Std.AllOccurrences }.
+
+(* The body and the type of a name of the context, the body being [None]
+ * for a hypothesis; [None] for a name the context does not hold.
+ *)
+Ltac2 entry (x : ident) : (constr option * constr) option :=
+  match List.find_opt (fun h => match h with (y, _, _) => Ident.equal x y end)
+          (Control.hyps ()) with
+  | Some h => match h with (_, body, type) => Some (body, type) end
+  | None => None
+  end.
+
+Ltac2 same_body (a : constr option) (b : constr option) : bool :=
+  match a with
+  | Some a => match b with Some b => Constr.equal a b | None => false end
+  | None => match b with Some _ => false | None => true end
+  end.
+
+Ltac2 same_entry (a : constr option * constr) (b : constr option * constr) : bool :=
+  match a with
+  | (body_a, type_a) =>
+      match b with
+      | (body_b, type_b) =>
+          if same_body body_a body_b then Constr.equal type_a type_b else false
+      end
+  end.
+
+Ltac2 same_context
+  (a : (ident * constr option * constr) list) (b : (ident * constr option * constr) list) : bool :=
+  List.for_all2
+    (fun x y =>
+      match x with
+      | (_, body_x, type_x) =>
+          match y with
+          | (_, body_y, type_y) => same_entry (body_x, type_x) (body_y, type_y)
+          end
+      end)
+    a b.
 
 
 Ltac2 rec mark (x : ident) (found : bool Ref.ref) (c : constr) :=
