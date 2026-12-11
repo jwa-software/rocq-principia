@@ -152,7 +152,7 @@ Theorem identity
       (n < Nat0.Fast.Positive d)%nat0_fast -> (n \modulo d) = n.
 Proof.
   intros n d h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   ipso (Nat0.Law.modulo.identity _ _ &h).
 Qed.
 
@@ -226,7 +226,7 @@ Proof.
     : \neg (s < Nat0.Fast.Positive d)%nat0_fast -> (s = Nat0.Fast.Positive d \add s \modulo d).
   {
     intro above.
-    mutatis mutandis in &h, &above |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h, &above |- *.
     ipso (&unary _ _ &h &above).
   }
   let proof spec := Ordered.Law.comparison.specification &s (Nat0.Fast.Positive &d).
@@ -365,7 +365,7 @@ Proof.
     lemma facto
       : (x = t \add Nat0.Fast.sub.saturating (x \add Nat0.Fast.Positive d) t \modulo d).
     {
-      mutatis mutandis in &small, &bound, &above |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &small, &bound, &above |- *.
       ipso (&kept _ _ _ &small &bound &above).
     }
     match (Nat0.Fast.Law.addition.identity &x) with | _ right end.
@@ -385,7 +385,7 @@ Proof.
       : (x \add Nat0.Fast.Positive d
           = t \add Nat0.Fast.sub.saturating (x \add Nat0.Fast.Positive d) t \modulo d).
     {
-      mutatis mutandis in &bound, &less |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &bound, &less |- *.
       ipso (&lent _ _ _ &bound &less).
     }
     ipso facto.
@@ -449,10 +449,10 @@ Proof.
     - ipso &split.
   }
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     match (&unary (Nat.Fast.convert.into.nat &d)) with | below _ end.
     ipso &below.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     match (&unary (Nat.Fast.convert.into.nat &d)) with | _ sum end.
     ipso &sum.
 Qed.
@@ -489,7 +489,7 @@ Proof.
       (W.Law.conversion.addition &x (W.add &y &z)),
       (W.Law.conversion.addition &y &z)
       in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
     let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
@@ -538,7 +538,7 @@ Proof.
         &left
         in |- *.
       let proof bound := W.Law.conversion.boundedness &x.
-      mutatis mutandis in &bound |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
       ipso
         (Nat0.Law.modulo.identity
           (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
@@ -670,7 +670,7 @@ Proof.
       (W.Law.conversion.multiplication &x (W.mul &y &z)),
       (W.Law.conversion.multiplication &y &z)
       in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
     let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
@@ -719,7 +719,7 @@ Proof.
         &left
         in |- *.
       let proof bound := W.Law.conversion.boundedness &x.
-      mutatis mutandis in &bound |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
       ipso
         (Nat0.Law.modulo.identity
           (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
@@ -754,7 +754,7 @@ Proof.
         W.Law.conversion.zero,
         &r
         in |- *.
-      mutatis mutandis in &positive |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &positive |- *.
       ipso (Nat0.Law.modulo.identity Nat0.Zero (Nat.Fast.convert.into.nat W.modulus) &positive).
     }
     ipso (W.Law.conversion.injectivity &facto).
@@ -790,7 +790,7 @@ Proof.
       (W.Law.conversion.multiplication &x &y),
       (W.Law.conversion.multiplication &x &z)
       in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
     let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.

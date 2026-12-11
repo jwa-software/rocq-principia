@@ -240,7 +240,7 @@ Proof.
   - simpl in |- *.
     ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
   - simpl in |- *.
-    mutatis mutandis in &IHl, &IHr |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &IHl, &IHr |- *.
     let hl := Nat0.Fast.convert.into.nat0 (height &l) in &IHl |- *.
     let hr := Nat0.Fast.convert.into.nat0 (height &r) in &IHr |- *.
     let sl := Nat0.Fast.convert.into.nat0 (size &l) in &IHl |- *.
@@ -457,7 +457,7 @@ Proof.
     in |- *.
   simpl in |- *.
   leibniz &IHl, &IHr in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
   let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
   leibniz (Nat0.Law.incrementation.specification &sr),

@@ -246,7 +246,7 @@ Local Lemma nat_fast_incrementation_specification
   : \forall (b : Nat.Fast), ((\increment b) = b \add Nat.Fast.Unity).
 Proof.
   intro b.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat.Fast -> Nat) in |- *.
   leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) Nat.One) in |- *.
   quod idem est.
 Qed.
@@ -255,7 +255,7 @@ Qed.
 Local Lemma nat_fast_addition_doubling : \forall (b : Nat.Fast), (b \add b = b :: 0)%nat_fast.
 Proof.
   intro b.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat.Fast -> Nat) in |- *.
   quod idem est.
 Qed.
 
@@ -265,7 +265,7 @@ Local Lemma nat_fast_exponentiation_doubling
       ((Nat.Fast.Unity :: 0) \pow (\increment l) = ((Nat.Fast.Unity :: 0) \pow l) :: 0)%nat_fast.
 Proof.
   intro l.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat.Fast -> Nat) in |- *.
   quod idem est.
 Qed.
 
@@ -274,7 +274,7 @@ Local Lemma nat_fast_exponentiation_order_extensivity
   : \forall (b : Nat.Fast) (r : Nat.Fast), (b <= b \pow r)%nat_fast.
 Proof.
   intros b r.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat.Fast -> Nat) in |- *.
   let proof facto := Nat.Law.exponentiation.order.extensivity
     (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &r).
   ipso facto.
@@ -286,7 +286,7 @@ Local Lemma positive_injectivity
   : \forall (x : Nat.Fast) (y : Nat.Fast), Nat0.Fast.Positive x = Nat0.Fast.Positive y -> x = y.
 Proof.
   intros x y e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
   ipso (Nat0.Law.positive.injectivity &e).
 Qed.
 
@@ -295,7 +295,7 @@ Local Lemma positive_order_positivity
   : \forall (x : Nat.Fast), (0 < Nat0.Fast.Positive x)%nat0_fast.
 Proof.
   intro x.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.positive.order.positivity (Nat.Fast.convert.into.nat &x)).
 Qed.
 
@@ -304,7 +304,7 @@ Local Lemma incrementation_specification
   : \forall (n : Nat0.Fast), ((\increment n) = n \add (Nat0.Fast.Positive Nat.Fast.Unity)).
 Proof.
   intro n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   leibniz
     (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)),
     (Nat0.Law.addition.commutativity (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &n))
@@ -316,7 +316,7 @@ Qed.
 Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), (0 < (\increment n))%nat0_fast.
 Proof.
   intro n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
@@ -325,7 +325,7 @@ Local Lemma addition_right_order_extensivity
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), (n <= m \add n)%nat0_fast.
 Proof.
   intros m n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let proof facto := Nat0.Law.addition.right.order.extensivity
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n).
   ipso facto.
@@ -336,7 +336,7 @@ Local Lemma addition_order_monotonicity
   : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> k \add m <= k \add n)%nat0_fast.
 Proof.
   intros k m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   let proof facto := Nat0.Law.addition.order.monotonicity
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
@@ -348,7 +348,7 @@ Local Lemma addition_order_cancellation
   : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (k \add m <= k \add n -> m <= n)%nat0_fast.
 Proof.
   intros k m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   let proof facto := Nat0.Law.addition.order.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
@@ -361,7 +361,7 @@ Local Lemma addition_order_accumulation
       (a <= c -> b <= d -> a \add b <= c \add d)%nat0_fast.
 Proof.
   intros a b c d h k.
-  mutatis mutandis in &h, &k |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &k |- *.
   let proof facto := Nat0.Law.addition.order.accumulation
     (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
     (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &d) &h &k.
@@ -374,7 +374,7 @@ Local Lemma addition_order_strict_monotonicity
       (a <= c -> b < d -> a \add b < c \add d)%nat0_fast.
 Proof.
   intros a b c d h k.
-  mutatis mutandis in &h, &k |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &k |- *.
   let proof right
     := Nat0.Law.addition.order.strict.monotonicity
         (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
@@ -396,7 +396,7 @@ Qed.
 Local Lemma order_strict_irreflexivity : \forall (n : Nat0.Fast), \neg (n < n)%nat0_fast.
 Proof.
   intro n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.order.strict.irreflexivity (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
@@ -406,7 +406,7 @@ Local Lemma order_succession
       (m < n -> m \add (Nat0.Fast.Positive Nat.Fast.Unity) <= n)%nat0_fast.
 Proof.
   intros m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
   let proof facto := Nat0.Law.order.succession
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n) &h.
   ipso facto.
@@ -418,7 +418,7 @@ Local Lemma subtraction_saturating_specification
       (n <= m)%nat0_fast -> (n \add Nat0.Fast.sub.saturating m n = m).
 Proof.
   intros m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   ipso (Nat0.Law.subtraction.saturating.specification &h).
 Qed.
 
@@ -427,7 +427,7 @@ Local Lemma subtraction_saturating_inversion_addition
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), Nat0.Fast.sub.saturating (m \add n) n = m.
 Proof.
   intros m n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let proof facto := Nat0.Law.subtraction.saturating.inversion.addition
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n).
   ipso facto.
@@ -439,7 +439,7 @@ Local Lemma multiplication_interchange
       ((a \mul b) \mul (c \mul d) = (a \mul c) \mul (b \mul d)).
 Proof.
   intros a b c d.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let proof facto := Nat0.Law.multiplication.interchange
     (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
     (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &d).
@@ -451,7 +451,7 @@ Local Lemma multiplication_left_doubling
   : \forall (n : Nat0.Fast), ((Nat0.Fast.Positive 10%nat_fast) \mul n = n \add n)%nat0_fast.
 Proof.
   intro n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   ipso (Nat0.Law.multiplication.left.doubling (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
@@ -461,7 +461,7 @@ Local Lemma multiplication_left_cancellation
       (0 < k)%nat0_fast -> (k \mul m = k \mul n) -> m = n.
 Proof.
   intros k m n h e.
-  mutatis mutandis in &h, &e |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &e |- *.
   let proof facto := Nat0.Law.multiplication.left.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h &e.
@@ -473,7 +473,7 @@ Local Lemma multiplication_left_order_monotonicity
   : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> k \mul m <= k \mul n)%nat0_fast.
 Proof.
   intros k m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   let proof facto := Nat0.Law.multiplication.left.order.monotonicity
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
@@ -486,7 +486,7 @@ Local Lemma multiplication_left_order_cancellation
       (0 < k -> k \mul m <= k \mul n -> m <= n)%nat0_fast.
 Proof.
   intros k m n h l.
-  mutatis mutandis in &h, &l |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &l |- *.
   let proof facto := Nat0.Law.multiplication.left.order.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h &l.
@@ -500,9 +500,9 @@ Local Lemma multiplication_left_order_strict_monotonicity
 Proof.
   intros k m n h l.
   match &k with | | c end.
-  - mutatis mutandis in &h.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in &h.
     ex (Nat0.Law.order.strict.irreflexivity _ &h) quodlibet.
-  - mutatis mutandis in &l |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in &l |- *.
     let proof facto := Nat0.Law.multiplication.left.order.strict.monotonicity
       (Nat.Fast.convert.into.nat &c) (Nat0.Fast.convert.into.nat0 &m)
       (Nat0.Fast.convert.into.nat0 &n) &l.
@@ -514,7 +514,7 @@ Local Lemma multiplication_left_order_strict_cancellation
   : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (k \mul m < k \mul n -> m < n)%nat0_fast.
 Proof.
   intros k m n l.
-  mutatis mutandis in &l |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &l |- *.
   let proof facto := Nat0.Law.multiplication.left.order.strict.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &l.
@@ -532,9 +532,9 @@ Proof.
     (Nat0.Law.division.specification (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d))
     with | e l end.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &e.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &l.
 Qed.
 
@@ -546,16 +546,16 @@ Local Lemma division_uniqueness
 Proof.
   intros n d m r h.
   match &h with | e l end.
-  mutatis mutandis in &e, &l.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e, &l.
   match
     (Nat0.Law.division.uniqueness
       (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d)
       (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &r) (&e \conj &l))
     with | q s end.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &q.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &s.
 Qed.
 
@@ -567,7 +567,7 @@ Proof.
   intros m n d.
   divide et impera.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     let proof facto := modus aequans
       (Nat0.Law.division.characterization
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
@@ -575,7 +575,7 @@ Proof.
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     let proof facto := modus aequans
       (Nat0.Law.division.characterization
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
@@ -589,7 +589,7 @@ Qed.
 Local Lemma signed_addition_left_identity : \forall (x : Bin.Signed), (0 \add x = x)%b.
 Proof.
   intro x.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   ipso (Integer.Law.addition.left.identity (Bin.Signed.convert.into.integer &x)).
 Qed.
 
@@ -598,7 +598,7 @@ Local Lemma signed_addition_inversion_subtraction
   : \forall (x : Bin.Signed) (y : Bin.Signed), ((x \sub y) \add y = x).
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   let proof facto := Integer.Law.addition.inversion.subtraction
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -609,7 +609,7 @@ Local Lemma signed_addition_order_monotonicity
   : \forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed), (y <= z -> x \add y <= x \add z)%b.
 Proof.
   intros x y z h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
   let proof facto := Integer.Law.addition.order.monotonicity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z) &h.
@@ -621,7 +621,7 @@ Local Lemma signed_subtraction_specification
   : \forall (x : Bin.Signed) (y : Bin.Signed), (x \sub y = x \add (\negate) y).
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   let proof facto := Integer.Law.subtraction.specification
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -632,7 +632,7 @@ Local Lemma signed_subtraction_inversion_addition
   : \forall (x : Bin.Signed) (y : Bin.Signed), ((x \add y) \sub y = x).
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   let proof facto := Integer.Law.subtraction.inversion.addition
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -643,7 +643,7 @@ Local Lemma signed_subtraction_anticommutativity
   : \forall (x : Bin.Signed) (y : Bin.Signed), \negate (x \sub y) = (y \sub x).
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   let proof facto := Integer.Law.subtraction.anticommutativity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -653,7 +653,7 @@ Qed.
 Local Lemma signed_order_strict_irreflexivity : \forall (x : Bin.Signed), \neg (x < x)%b.
 Proof.
   intro x.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   ipso (Integer.Law.order.strict.irreflexivity (Bin.Signed.convert.into.integer &x)).
 Qed.
 
@@ -661,7 +661,7 @@ Qed.
 Local Lemma signed_order_sign_positivity : \forall (p : Nat.Fast), (0 < Bin.Signed.Positive p)%b.
 Proof.
   intro p.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   ipso (Integer.Law.order.sign.positivity (Nat.Fast.convert.into.nat &p)).
 Qed.
 
@@ -669,7 +669,7 @@ Qed.
 Local Lemma signed_order_sign_negativity : \forall (p : Nat.Fast), (Bin.Signed.Negative p < 0)%b.
 Proof.
   intro p.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   ipso (Integer.Law.order.sign.negativity (Nat.Fast.convert.into.nat &p)).
 Qed.
 
@@ -681,14 +681,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.discreteness
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.discreteness
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -704,14 +704,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.incrementation.specification
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.incrementation.specification
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -726,14 +726,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.positivity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.positivity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -748,14 +748,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.nonnegativity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.nonnegativity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -768,7 +768,7 @@ Local Lemma signed_order_subtraction_left_monotonicity
   : \forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed), (y < z -> y \sub x < z \sub x)%b.
 Proof.
   intros x y z h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
   let proof facto := Integer.Law.order.subtraction.left.monotonicity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z) &h.
@@ -784,14 +784,14 @@ Proof.
   intros m n.
   divide et impera.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.embedding.preservation
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.embedding.preservation
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
@@ -805,7 +805,7 @@ Local Lemma signed_comparison_right_translation
       ((x \add z) <=> (y \add z)) = (x <=> y).
 Proof.
   intros x y z.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   let proof facto := Integer.Law.comparison.right.translation
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z).
@@ -910,7 +910,7 @@ Proof.
         = Bin.Signed.ramp (\negate (Bin.Signed.sub.nat0.fast a b)) \add a).
   {
     intros a b.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in |- *.
     let proof facto := Integer.Law.difference.nat0.specification
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b).
     ipso facto.
@@ -920,7 +920,7 @@ Proof.
         (b \pow (i \add j) = b \pow i \mul b \pow j).
   {
     intros b i j.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let proof facto := Nat0.Law.exponentiation.addition.homomorphism
       (Nat0.Fast.convert.into.nat0 &b) (Nat0.Fast.convert.into.nat0 &i)
       (Nat0.Fast.convert.into.nat0 &j).
@@ -983,7 +983,7 @@ Proof.
   intros x y.
   lemma negation : \negate ((x : Bin.Signed) \sub (y : Bin.Signed)) = ((y : Bin.Signed) \sub (x : Bin.Signed)).
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in |- *.
     ipso (Integer.Law.subtraction.anticommutativity _ _).
   }
   let proof a := scaling.addition ((x : Bin.Signed) \sub (y : Bin.Signed)) (Bin.Signed.Positive &y).
@@ -1006,7 +1006,7 @@ Local Lemma negation
 Proof.
   intros j h.
   match &j with | r | | r end.
-  - mutatis mutandis in &h.
+  - mutatis mutandis (Bin.Signed -> Integer) in &h.
     ex
       (Integer.Law.order.strict.irreflexivity _
         (Closure.Reflexive.Law.left.absorption &h (Integer.Law.order.sign.negativity _)))
@@ -1041,7 +1041,7 @@ Proof.
     : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast), (a \mul (b \mul c) = b \mul (a \mul c)).
   {
     intros a b c.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let proof facto := Nat0.Law.multiplication.left.commutativity
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
       (Nat0.Fast.convert.into.nat0 &c).
@@ -1554,7 +1554,7 @@ Proof.
   lemma signed_addition_right_inverse : \forall (x : Bin.Signed), (x \add (\negate) x = 0)%b.
   {
     intro x.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in |- *.
     ipso (Integer.Law.addition.right.inverse (Bin.Signed.convert.into.integer &x)).
   }
   intros u v h.
@@ -3974,7 +3974,7 @@ Proof.
     : \forall (n : Nat0.Fast) (d : Nat.Fast), (n < Nat0.Fast.Positive d -> n \modulo d = n)%nat0_fast.
   {
     intros n d h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     let proof facto := Nat0.Law.modulo.identity
       (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d) &h.
     ipso facto.
@@ -3984,7 +3984,7 @@ Proof.
         (q < b -> r < k -> k \mul q \add r < k \mul b)%nat0_fast.
   {
     intros k q b r h l.
-    mutatis mutandis in &h, &l |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h, &l |- *.
     let proof facto := Nat0.Law.order.positional.boundedness
       (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &q)
       (Nat0.Fast.convert.into.nat0 &b) (Nat0.Fast.convert.into.nat0 &r) &h &l.
@@ -4095,7 +4095,7 @@ Proof.
         (n < (Nat0.Fast.Positive Nat.Fast.Unity))%nat0_fast -> n = Nat0.Fast.Zero.
   {
     intros n h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
     let proof below
       := modus aequans
           (Nat0.Law.order.discreteness (Nat0.Fast.convert.into.nat0 &n) Nat0.Zero), &h.
@@ -5655,7 +5655,7 @@ Proof.
     : \forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed), (y < z -> x \add y < x \add z)%b.
   {
     intros x y z h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
     let proof facto := Integer.Law.addition.order.strict.monotonicity
       (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
       (Bin.Signed.convert.into.integer &z) &h.
@@ -5856,7 +5856,7 @@ Proof.
     : \forall (x : Bin.Signed), (x < x \add (Bin.Signed.Positive Nat.Fast.Unity))%b.
   {
     intro x.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in |- *.
     ipso (Integer.Law.order.incrementation.extensivity (Bin.Signed.convert.into.integer &x)).
   }
   intros s m k p h c.
@@ -5943,7 +5943,7 @@ Proof.
         \negate (x \add y) = ((\negate x) \add (\negate) y).
   {
     intros x y.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in |- *.
     let proof facto := Integer.Law.negation.additivity
       (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
     ipso facto.
@@ -6016,7 +6016,7 @@ Proof.
   lemma signed_addition_left_inverse : \forall (x : Bin.Signed), ((\negate x) \add x = 0)%b.
   {
     intro x.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in |- *.
     ipso (Integer.Law.addition.left.inverse (Bin.Signed.convert.into.integer &x)).
   }
   intros up tie s a d e h.
@@ -7824,7 +7824,7 @@ Proof.
         = (a <=> b).
   {
     intros a b c.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let proof facto := Nat0.Law.comparison.right.scaling
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
       (Nat.Fast.convert.into.nat &c).
@@ -8199,7 +8199,7 @@ Proof.
   lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), (n < (\increment n))%nat0_fast.
   {
     intro n.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &n)).
   }
   intros s n d e z r w hr hw h.
@@ -10435,7 +10435,7 @@ Proof.
         ((a \sub b) \sub c = a \add ((0 \sub b) \sub c))%b.
   {
     intros a b c.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in |- *.
     ipso (&integer_rearrangement _ _ _).
   }
   lemma integer_regrouping
@@ -10465,7 +10465,7 @@ Proof.
         ((a \sub c) \sub d = (a \sub b) \add ((b \sub c) \sub d)).
   {
     intros a b c d.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Bin.Signed -> Integer) in |- *.
     ipso (&integer_regrouping _ _ _ _).
   }
   lemma power
@@ -10473,7 +10473,7 @@ Proof.
         (Nat0.Fast.Positive 10%nat_fast <= Nat0.Fast.Positive (10 \pow r)%nat_fast)%nat0_fast.
   {
     intro r.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let proof w
       := Nat.Law.exponentiation.order.extensivity
           (Nat.append.bit Bool.false Nat.One) (Nat.Fast.convert.into.nat &r).

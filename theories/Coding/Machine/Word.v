@@ -831,7 +831,7 @@ Proof.
             (Nat0.Fast.shift.left v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
   {
     intros v i j.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     ipso
       (Nat0.Law.shifting.left.additivity
         (Nat0.Fast.convert.into.nat0 &v)
@@ -844,7 +844,7 @@ Proof.
           = Nat0.Fast.shift.left y j \modulo W.modulus).
   {
     intros y j.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let u := Nat.Fast.convert.into.nat W.modulus in |- *.
     leibniz
       (Nat0.Law.shifting.left.multiplication
@@ -949,7 +949,7 @@ Proof.
   {
     intros v.
     let proof s := W.Law.modulus.specification.
-    mutatis mutandis in &s |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &s |- *.
     let u := Nat.Fast.convert.into.nat W.modulus in &s |- *.
     let t := Nat0.Positive (Nat.Fast.convert.into.nat W.bits) in &s |- *.
     let w := Nat0.Fast.convert.into.nat0 &v in |- *.
@@ -971,7 +971,7 @@ Proof.
     : \forall (j : Nat0.Fast), (Nat0.Fast.shift.left 0 j \modulo W.modulus = 0)%nat0_fast.
   {
     intros j.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let u := Nat.Fast.convert.into.nat W.modulus in |- *.
     match
       (Nat0.Law.division.uniqueness
@@ -989,7 +989,7 @@ Proof.
     leibniz &unchanged in |- *.
     simpl Nat0.Fast.shift.left in |- *.
     let proof bound := W.Law.conversion.nat0.fast.boundedness &x.
-    mutatis mutandis in &bound |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
     ipso (symm (Nat0.Law.modulo.identity _ _ &bound)).
   - match (&n <=> W.bits) with | Less | Equal | Greater end |- c.
     + lemma reduced
@@ -1053,7 +1053,7 @@ Proof.
             (Nat0.Fast.shift.right v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
   {
     intros v i j.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     ipso
       (Nat0.Law.shifting.right.additivity
         (Nat0.Fast.convert.into.nat0 &v)
@@ -1141,7 +1141,7 @@ Proof.
     leibniz (&placed W.bits &b) in |- *.
     let proof bound := W.Law.conversion.nat0.fast.boundedness &b.
     let proof s := W.Law.modulus.specification.
-    mutatis mutandis in &bound, &s |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &bound, &s |- *.
     let w := Nat0.Fast.convert.into.nat0 (into &b) in &bound |- *.
     let u := Nat.Fast.convert.into.nat W.modulus in &bound, &s.
     let t := Nat.Fast.convert.into.nat W.bits in &s |- *.
@@ -1771,7 +1771,7 @@ Local Lemma remainder_vanishing
   : \forall (m : Nat.Fast), (Nat0.Fast.Positive m \modulo m = 0)%nat0_fast.
 Proof.
   intros m.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let d := Nat.Fast.convert.into.nat &m in |- *.
   ipso
     (modus aequans

@@ -5174,7 +5174,7 @@ Lemma elements
 Proof.
   intros l c r h.
   let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
-  mutatis mutandis in &shorter.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &shorter.
   ipso (Induced.Law.introduction (Nat0.Law.order.doubling _ _ &shorter)).
 Qed.
 
@@ -5186,7 +5186,7 @@ Lemma members
 Proof.
   intros l c r h.
   let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
-  mutatis mutandis in &shorter.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &shorter.
   ipso
     (Induced.Law.introduction
       (Nat0.Law.order.strict.transitivity
@@ -5224,7 +5224,7 @@ Proof.
   let proof shorter
     : (\cardinality &r < \cardinality &l)%nat0_fast
     := List.Law.length.suffix.strictness &l &c &r &h.
-  mutatis mutandis in &shorter.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &shorter.
   let proof double
     := Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
@@ -5256,7 +5256,7 @@ Lemma value
 Proof.
   intros l c r h.
   let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
-  mutatis mutandis in &shorter.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &shorter.
   ipso
     (Induced.Law.introduction
       (Nat0.Law.order.strict.transitivity
@@ -5275,7 +5275,7 @@ Lemma members
 Proof.
   intros l c r h.
   let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
-  mutatis mutandis in &shorter.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &shorter.
   ipso
     (Induced.Law.introduction
       (Nat0.Law.order.strict.transitivity

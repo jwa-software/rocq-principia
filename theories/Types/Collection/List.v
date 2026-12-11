@@ -302,7 +302,7 @@ Proof.
     simpl in &later.
     leibniz <- &later in |- *.
     simpl length in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity _).
   }
   lemma reach
@@ -1222,7 +1222,7 @@ Proof.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
   simpl in |- *.
   leibniz IH in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
   let y := Nat0.Fast.convert.into.nat0 (length &l2) in |- *.
   leibniz (Nat0.Law.incrementation.specification (&x \add &y)),
@@ -1265,7 +1265,7 @@ Proof.
   lemma cons : length (&a :: &r) = (\increment length &r).
   { quod idem est. }
   leibniz &cons in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let x := Nat0.Fast.convert.into.nat0 (length &r) in |- *.
   let y := Nat0.Fast.convert.into.nat0 (length &q) in |- *.
   let proof below := Nat0.Law.incrementation.order.extensivity &x.
@@ -1946,7 +1946,7 @@ Proof.
   leibniz (appending.specification l a) in |- *.
   leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
   simpl in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let x := Nat0.Fast.convert.into.nat0 (length &l) in |- *.
   leibniz (Nat0.Law.incrementation.specification &x) in |- *.
   leibniz (Nat0.Law.addition.commutativity Nat.One &x) in |- *.
@@ -2869,20 +2869,20 @@ Proof.
   - intros l2.
     match l2 with | | b l2' end; try? [quod idem est].
     simpl in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     leibniz (Nat0.Law.minimum.left.annihilation
               (\increment Nat0.Fast.convert.into.nat0 (length l2'))) in |- *.
     quod idem est.
   - intros l2.
     match l2 with | | b l2' end.
     + simpl in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       leibniz (Nat0.Law.minimum.right.annihilation
                 (\increment Nat0.Fast.convert.into.nat0 (length l1'))) in |- *.
       quod idem est.
     + simpl in |- *.
       leibniz (IH l2') in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
       leibniz (Nat0.Law.incrementation.specification (\min &x &y)) in |- *.
@@ -3048,7 +3048,7 @@ Proof.
     match l2 with | | b l2' end; try? [quod idem est].
     simpl in e.
     let proof e' := symm e.
-    mutatis mutandis in &e'.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &e'.
     let y := Nat0.Fast.convert.into.nat0 (length &l2') in &e'.
     leibniz (Nat0.Law.incrementation.specification &y) in e'.
     leibniz (Nat0.Law.addition.commutativity Nat.One &y) in e'.
@@ -3059,7 +3059,7 @@ Proof.
   - intros l2 e.
     match l2 with | | b l2' end.
     + simpl in e.
-      mutatis mutandis in &e.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &e.
       let x := Nat0.Fast.convert.into.nat0 (length &l1') in &e.
       leibniz (Nat0.Law.incrementation.specification &x) in e.
       leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
@@ -3068,7 +3068,7 @@ Proof.
       modus ponens h, e |- f.
       ex f quodlibet.
     + simpl in e.
-      mutatis mutandis in &e.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &e.
       leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (length l1')))
         in e.
       leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (length l2')))
@@ -3128,7 +3128,7 @@ Local Lemma incrementation_order_strict_cancellation
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) < (\increment n) -> m < n.
 Proof.
   intros m n lt.
-  mutatis mutandis in &lt |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &lt |- *.
   leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
           (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &lt.
   ipso (Nat0.Law.addition.order.strict.cancellation Nat.One _ _ &lt).
@@ -3141,7 +3141,7 @@ Local Lemma positive_predecessor
       Nat0.Fast.Positive q = (\increment Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1).
 Proof.
   intro q.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   match (Nat.Fast.convert.into.nat &q) with | | r end; quod idem est.
 Qed.
 
@@ -3166,14 +3166,14 @@ Proof.
   - intros i h.
     match i with | | p end.
     + simpl in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let proof facto
         := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l')).
       ipso facto.
     + lemma lift : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> (\increment m) < (\increment n).
       {
         intros m n lt.
-        mutatis mutandis in &lt |- *.
+        mutatis mutandis (Nat0.Fast -> Nat0) in &lt |- *.
         leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
                 (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in |- *.
         ipso (Nat0.Law.addition.order.strict.monotonicity Nat.One _ _ &lt).
@@ -3198,7 +3198,7 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
     simpl in h.
-    mutatis mutandis in &h.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h.
     simpl ( _ < _ )%n0 in h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
@@ -3238,7 +3238,7 @@ Proof.
   intros A a l i.
   lemma back : Nat0.Fast.sub.saturating (\increment &i) 1 = &i.
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &i)),
             (Nat0.Law.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &i)) in |- *.
     let proof facto
@@ -3265,7 +3265,7 @@ Proof.
   match l1 with | | b l' by IH end per List.induction.
   - intros i h.
     simpl in h.
-    mutatis mutandis in &h.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h.
     simpl ( _ < _ )%n0 in h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
@@ -3295,7 +3295,7 @@ Proof.
   match l1 with | | a l' by IH end per List.induction; try? [quod idem est].
   lemma shift : (\increment length &l') \add &i = (\increment (length &l' \add &i)).
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
     let y := Nat0.Fast.convert.into.nat0 &i in |- *.
     euclid ((\increment &x) \add &y)
@@ -3326,7 +3326,7 @@ Proof.
   - lemma facto : \forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = (\increment j).
     {
       exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       match (Nat.Fast.convert.into.nat &p) with | | r end; quod idem est.
     }
     disj _, facto.
@@ -3342,7 +3342,7 @@ Proof.
   intros A a l n.
   lemma back : Nat0.Fast.sub.saturating (\increment &n) 1 = &n.
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)),
             (Nat0.Law.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &n)) in |- *.
     let proof facto
@@ -3366,14 +3366,14 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - intros n.
     simpl in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     leibniz (Nat0.Law.minimum.right.annihilation (Nat0.Fast.convert.into.nat0 n)) in |- *.
     quod idem est.
   - intros n.
     match (incrementation_exhaustion &n) with | zero | positive end.
     + leibniz &zero in |- *.
       simpl in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       leibniz (Nat0.Law.minimum.left.annihilation
                 (\increment Nat0.Fast.convert.into.nat0 (length l'))) in |- *.
       quod idem est.
@@ -3382,7 +3382,7 @@ Proof.
       leibniz (taking.increment &a &l' &j) in |- *.
       simpl in |- *.
       leibniz (IH &j) in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
       euclid (\increment (\min) &x &y)
@@ -3423,7 +3423,7 @@ Proof.
     intros b m k.
     lemma back : Nat0.Fast.sub.saturating (\increment &k) 1 = &k.
     {
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &k)),
               (Nat0.Law.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &k)) in |- *.
       let proof facto
@@ -3445,7 +3445,7 @@ Proof.
     match (incrementation_exhaustion &n) with | zero | positive end.
     + leibniz &zero in |- *.
       simpl in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       leibniz (Nat0.Law.subtraction.saturating.right.identity
                 (\increment Nat0.Fast.convert.into.nat0 (length l'))) in |- *.
       quod idem est.
@@ -3454,7 +3454,7 @@ Proof.
       leibniz (&past &a &l' &j) in |- *.
       leibniz (IH &j) in |- *.
       simpl in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
@@ -3564,7 +3564,7 @@ Proof.
   {
     intros r q e.
     leibniz (length.additivity.over.concatenation &r &r), &e in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     quod idem est.
   }
   lemma odd
@@ -3575,7 +3575,7 @@ Proof.
     intros r q e.
     simpl in |- *.
     leibniz (length.additivity.over.concatenation &r &r), &e in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     quod idem est.
   }
   match n with | | p end; try? [quod idem est].
@@ -3684,7 +3684,7 @@ Proof.
   simpl in |- *.
   match (&p &a) with | | end.
   - leibniz &IH in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 (count &p &l1') in |- *.
     let y := Nat0.Fast.convert.into.nat0 (count &p &l2) in |- *.
     leibniz (Nat0.Law.incrementation.specification (&x \add &y)),
@@ -3717,7 +3717,7 @@ Proof.
     {
       intros r q e.
       leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       quod idem est.
     }
     lemma odd
@@ -3730,7 +3730,7 @@ Proof.
       leibniz &c in |- *.
       simpl in |- *.
       leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       quod idem est.
     }
     match &n with | | k end; try? [quod idem est].
@@ -3789,7 +3789,7 @@ Proof.
     match (p a) with | | end.
     + divide et impera.
       * intro e.
-        mutatis mutandis in &e.
+        mutatis mutandis (Nat0.Fast -> Nat0) in &e.
         let x := Nat0.Fast.convert.into.nat0 (count &p &l') in &e.
         leibniz (Nat0.Law.incrementation.specification &x) in e.
         leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
@@ -4066,13 +4066,13 @@ Proof.
   lemma bottom : \forall (x : Nat0.Fast), 0 <= x.
   {
     intro x.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.order.bottom _).
   }
   lemma lift : \forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> (\increment x) <= (\increment y).
   {
     intros x y h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &x)),
             (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &y)) in |- *.
     ipso (Nat0.Law.addition.order.monotonicity 1%n0 _ _ &h).
@@ -4082,7 +4082,7 @@ Proof.
     intros x y h.
     lemma g : &y < (\increment &y).
     {
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso (Nat0.Law.incrementation.order.extensivity _).
     }
     ipso (Closure.Reflexive.Law.transitivity _ _ _ &h (Closure.Reflexive.Law.inclusion _ _ &g)).
@@ -4459,7 +4459,7 @@ Proof.
         let proof h := &IH1 (&c :: &l2').
         simpl in &h.
         leibniz &h in |- *.
-        mutatis mutandis in |- *.
+        mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
         let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
         let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
         euclid (\increment (&x \add (\increment &y)))
@@ -4469,7 +4469,7 @@ Proof.
           = ((\increment &x) \add (\increment &y))            per Nat0.Law.incrementation.specification &x.
       * simpl in &IH2 |- *.
         leibniz &IH2 in |- *.
-        mutatis mutandis in |- *.
+        mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
         let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
         let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
         leibniz (Nat0.Law.incrementation.specification ((\increment &x) \add &y)),
@@ -4487,7 +4487,7 @@ Proof.
   lemma left_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), (\increment (x \add y)) = (\increment x) \add y.
   {
     intros x y.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let u := Nat0.Fast.convert.into.nat0 &x in |- *.
     let v := Nat0.Fast.convert.into.nat0 &y in |- *.
     leibniz (Nat0.Law.incrementation.specification (&u \add &v)),
@@ -4498,7 +4498,7 @@ Proof.
   lemma right_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), (\increment (x \add y)) = x \add (\increment y).
   {
     intros x y.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let u := Nat0.Fast.convert.into.nat0 &x in |- *.
     let v := Nat0.Fast.convert.into.nat0 &y in |- *.
     leibniz (Nat0.Law.incrementation.specification (&u \add &v)),
@@ -5143,7 +5143,7 @@ Proof.
   lemma cons : length (&a :: &l') = (\increment length &l').
   { quod idem est. }
   leibniz &one, &cons in |- *.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   let proof facto
     := symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (length &l'))).
   ipso facto.
@@ -6427,13 +6427,13 @@ Proof.
   lemma next : \forall (m : Nat0.Fast), m < (\increment m).
   {
     intros m.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity _).
   }
   lemma shift : \forall (m : Nat0.Fast) (k : Nat0.Fast), (\increment m) \add k = m \add (\increment k).
   {
     intros m k.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 &m in |- *.
     let y := Nat0.Fast.convert.into.nat0 &k in |- *.
     leibniz (Nat0.Law.incrementation.specification &x),
@@ -6444,7 +6444,7 @@ Proof.
   lemma succession : \forall (m : Nat0.Fast) (k : Nat0.Fast), m < k -> (\increment m) <= k.
   {
     intros m k h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     let x := Nat0.Fast.convert.into.nat0 &m in &h |- *.
     leibniz (Nat0.Law.incrementation.specification &x),
             (Nat0.Law.addition.commutativity Nat.One &x) in |- *.
@@ -6468,7 +6468,7 @@ Proof.
       + quod est absurdum.
       + intro c.
         match &c with | low high end.
-        mutatis mutandis in &low, &high.
+        mutatis mutandis (Nat0.Fast -> Nat0) in &low, &high.
         let proof r := Nat0.Law.addition.right.identity (Nat0.Fast.convert.into.nat0 &n).
         leibniz &r in &high.
         let proof loop := Closure.Reflexive.Law.right.absorption &high &low.
@@ -6481,7 +6481,7 @@ Proof.
         * leibniz &e in |- *.
           lemma above : &n < &n \add (\increment List.length &l').
           {
-            mutatis mutandis in |- *.
+            mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
             let x := Nat0.Fast.convert.into.nat0 &n in |- *.
             let k := Nat0.Fast.convert.into.nat0 (List.length &l') in |- *.
             let proof up := Nat0.Law.addition.order.strict.monotonicity
@@ -6518,7 +6518,7 @@ Proof.
       let proof le
         : &start <= &stop
         := &below.
-      mutatis mutandis in &le |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &le |- *.
       ipso (Nat0.Law.subtraction.saturating.specification &le).
     }
     leibniz &reach in &w.
@@ -6528,7 +6528,7 @@ Proof.
       let proof le
         : &stop <= &start
         := &above.
-      mutatis mutandis in &le |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &le |- *.
       ipso (Nat0.Law.subtraction.saturating.truncation &le).
     }
     leibniz &empty in |- *.
@@ -6625,7 +6625,7 @@ Proof.
     - intros n.
       let proof h := &IH (\increment &n).
       simpl in |- *.
-      mutatis mutandis in &h |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
       ipso (&arithmetic _ _ _ &h).
   }
   lemma twice : \forall (s : Nat0.Fast), 2%nat0_fast_decimal \mul s = s \add s.
@@ -6633,7 +6633,7 @@ Proof.
     intros s.
     lemma two : 2%nat0_fast_decimal = 1 \add 1.
     {
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       quod idem est.
     }
     leibniz &two in |- *.
@@ -6650,7 +6650,7 @@ Proof.
         -> s \add s = (q : Nat0.Fast) \mul ((\increment q : Nat.Fast) : Nat0.Fast).
   {
     intros s q h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
     let y := Nat0.Positive (Nat.Fast.convert.into.nat &q) in |- *.
     let proof i
       : (Nat0.Positive (Nat.Successor (Nat.Fast.convert.into.nat &q)) = (Nat.One : Nat0) \add &y)
@@ -6664,7 +6664,7 @@ Proof.
   }
   lemma whole : Nat0.Fast.sub.saturating (\increment &p : Nat.Fast) 0 = (\increment &p : Nat.Fast).
   {
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity _).
   }
   simpl sum, range in |- *.
@@ -6723,7 +6723,7 @@ Proof.
   lemma lower : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < (\increment n) -> m <= n.
   {
     intros m n h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     let x := Nat0.Fast.convert.into.nat0 &n in &h |- *.
     leibniz (Nat0.Law.incrementation.specification &x),
             (Nat0.Law.addition.commutativity Nat.One &x) in &h.
@@ -6734,7 +6734,7 @@ Proof.
   lemma upper : \forall (m : Nat0.Fast) (n : Nat0.Fast), m <= n -> m < (\increment n).
   {
     intros m n h.
-    mutatis mutandis in &h |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
     let x := Nat0.Fast.convert.into.nat0 &n in &h |- *.
     leibniz (Nat0.Law.incrementation.specification &x),
             (Nat0.Law.addition.commutativity Nat.One &x) in |- *.
@@ -7325,7 +7325,7 @@ Theorem sufficiency
       Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None).
 Proof.
   intros S A I B fuel f z s h.
-  mutatis mutandis in &h.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h.
   lemma step
     : \forall (x : &S) (a : &A) (x' : &S),
         Iterator.next x = Some (a \product x') ->

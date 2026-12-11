@@ -796,7 +796,7 @@ Local Lemma incrementation_injectivity
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) = (\increment n) -> m = n.
 Proof.
   intros m n e.
-  mutatis mutandis in &e |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
   ipso (Nat0.Law.incrementation.injectivity &e).
 Qed.
 
@@ -804,7 +804,7 @@ Qed.
 Local Lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), n < (\increment n).
 Proof.
   intros n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.incrementation.order.extensivity _).
 Qed.
 
@@ -812,7 +812,7 @@ Qed.
 Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), 0 < (\increment n).
 Proof.
   intros n.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.incrementation.order.positivity _).
 Qed.
 
@@ -820,7 +820,7 @@ Qed.
 Local Lemma order_strict_distinction : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> \neg (m = n).
 Proof.
   intros m n lt.
-  mutatis mutandis in &lt |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &lt |- *.
   ipso (Nat0.Law.order.strict.distinction &lt).
 Qed.
 
@@ -2776,7 +2776,7 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHl &e) in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       simpl (\cardinality _), Tree_Binary_sized in &x, &y.
@@ -2793,7 +2793,7 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHr &e) in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       simpl (\cardinality _), Tree_Binary_sized in &x, &y.
@@ -3221,7 +3221,7 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- &spec in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l')).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       simpl (\cardinality _), Tree_Binary_sized in &x, &y.
@@ -3300,7 +3300,7 @@ Proof.
     simpl node in |- *.
     simpl in |- *.
     leibniz <- &spec in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
     let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r')).
     simpl (\cardinality _), Tree_Binary_sized in &x, &y.
@@ -3433,7 +3433,7 @@ Local Lemma incrementation_order_discreteness
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < (\increment n) -> m <= n.
 Proof.
   intros m n h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   let n' := Nat0.Fast.convert.into.nat0 &n in *.
   let m' := Nat0.Fast.convert.into.nat0 &m in *.
   leibniz
@@ -4914,7 +4914,7 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHl &e) in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &l))).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       simpl (\cardinality _), Tree_Binary_sized in &x, &y.
@@ -4934,7 +4934,7 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHr &e) in |- *.
-      mutatis mutandis in |- *.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &r))).
       simpl (\cardinality _), Tree_Binary_sized in &x, &y.

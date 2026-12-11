@@ -3505,7 +3505,7 @@ Proof.
       quod idem est.
     }
     leibniz &one, &unit in |- *.
-    mutatis mutandis in |- *.
+    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
     leibniz (Nat0.Law.incrementation.specification &n),
       (Nat0.Law.addition.commutativity &n (\increment Nat0.Zero)) in |- *.

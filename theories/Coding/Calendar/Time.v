@@ -264,7 +264,7 @@ Local Lemma division_reconstruction
   : \forall (n : Nat0.Fast) (d : Nat.Fast), ((n \div d) \mul (d : Nat0.Fast)) \add (n \modulo d) = n.
 Proof.
   intros n d.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.division.dividend.reconstruction _ _).
 Qed.
 
@@ -273,7 +273,7 @@ Local Lemma division_remainder_boundedness
   : \forall (n : Nat0.Fast) (d : Nat.Fast), n \modulo d < d.
 Proof.
   intros n d.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Nat0.Law.division.remainder.boundedness _ _).
 Qed.
 
@@ -283,12 +283,12 @@ Local Lemma division_uniqueness
       (q \mul (d : Nat0.Fast)) \add r = n -> r < d -> (n \div d = q) \Conjunction (n \modulo d = r).
 Proof.
   intros n d q r e h.
-  mutatis mutandis in &e, &h.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &e, &h.
   match (Nat0.Law.division.uniqueness _ _ _ _ (&e \conj &h)) with | quotient remainder end.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &quotient.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &remainder.
 Qed.
 
@@ -298,7 +298,7 @@ Local Lemma division_nesting
       (n \modulo (d \mul k)) \modulo d = n \modulo d.
 Proof.
   intros n d k.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   ipso (Nat0.Law.modulo.nesting _ _ _).
 Qed.
 
@@ -320,7 +320,7 @@ Proof.
         ipso (Closure.Reflexive.Law.reflexivity _).
       - disj _, &greater.
     }
-    mutatis mutandis in &above, &h.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &above, &h.
     let proof fits := modus aequans (Nat0.Law.division.characterization _ _ _), &above.
     leibniz
       (Nat0.Law.multiplication.commutativity
@@ -339,7 +339,7 @@ Local Lemma division_position
       q < k -> r < d -> (q \mul (d : Nat0.Fast)) \add r < ((d \mul k) : Nat.Fast).
 Proof.
   intros q r d k hq hr.
-  mutatis mutandis in &hq, &hr |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &hq, &hr |- *.
   leibniz
     (Nat0.Law.multiplication.commutativity
       (Nat0.Fast.convert.into.nat0 q) (Nat0.Fast.convert.into.nat0 (d : Nat0.Fast)))
@@ -802,7 +802,7 @@ Local Lemma floored_reconstruction
       ((Bin.Signed.divide.floored n d \mul (d : Bin.Signed)) \add (Bin.Signed.modulo.floored n d : Bin.Signed)) = n.
 Proof.
   intros n d.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Bin.Signed -> Integer) in |- *.
   let proof facto
     := Integer.Law.division.floored.dividend.reconstruction
       (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
@@ -818,7 +818,7 @@ Local Lemma floored_remainder_boundedness
   : \forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
 Proof.
   intros n d.
-  mutatis mutandis in |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso (Integer.Law.division.floored.remainder.boundedness _ _).
 Qed.
 
@@ -829,13 +829,13 @@ Local Lemma floored_uniqueness
       -> Bin.Signed.divide.floored n d = q \Conjunction Bin.Signed.modulo.floored n d = r.
 Proof.
   intros n d q r e h.
-  mutatis mutandis in &e, &h.
+  mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in &e, &h.
   leibniz (Bin.Signed.Law.conversion.embedding &r) in &e.
   match (Integer.Law.division.floored.uniqueness _ _ _ _ &e &h) with | quotient remainder end.
   divide et impera.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Bin.Signed -> Integer) in |- *.
     ipso &quotient.
-  - mutatis mutandis in |- *.
+  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso &remainder.
 Qed.
 
