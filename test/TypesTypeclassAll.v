@@ -6,6 +6,9 @@
  * else, so anything it fails to re-export is a build failure here.
  *)
 From Principia Require Import Types.Typeclass.All.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Example types_typeclass_all_delivers_container_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
@@ -321,3 +324,12 @@ Example types_typeclass_all_delivers_and
 
 Fail Definition types_typeclass_all_refuses_and_of_unknown_type
   := fun x y . x \and y.
+
+Fail Definition types_typeclass_all_refuses_not_of_unknown_type
+  := fun x . \not x.
+
+Fail Definition types_typeclass_all_refuses_or_of_unknown_type
+  := fun x y . x \or y.
+
+Fail Definition types_typeclass_all_refuses_xor_of_unknown_type
+  := fun x y . x \xor y.

@@ -11,7 +11,9 @@ From Principia Require Import Core.Tactic.All.
 From Principia Require Import Types.Number.All.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xor.
 
 Import Nat.Fast.Bits.
 
@@ -1327,14 +1329,14 @@ Example types_number_all_delivers_nat0_fast_bitwise_and_computes
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_bitwise_or_computes
-  : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
-    || (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
+  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
+    \or ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
     = (Nat.Fast.Unity :: 1 :: 1 :: 0)%nat_fast
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_bitwise_xor_computes
-  : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
-    ^^ (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
+  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
+    \xor ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
     = (Nat.Fast.Unity :: 1 :: 0)%nat_fast
   := Identity.reflexivity _.
 
@@ -1659,11 +1661,11 @@ Example types_number_all_computes_nat0_and
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_nat0_or
-  : (12 || 10)%n0 = 14%n0 /\ (1 || 12)%n0 = 13%n0 /\ (5 || 0)%n0 = 5%n0
+  : (12 \or 10)%n0 = 14%n0 /\ (1 \or 12)%n0 = 13%n0 /\ (5 \or 0)%n0 = 5%n0
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_nat0_xor
-  : (12 ^^ 10)%n0 = 6%n0 /\ (7 ^^ 7)%n0 = 0%n0 /\ (0 ^^ 5)%n0 = 5%n0
+  : (12 \xor 10)%n0 = 6%n0 /\ (7 \xor 7)%n0 = 0%n0 /\ (0 \xor 5)%n0 = 5%n0
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_nat0_shift_left
@@ -1755,12 +1757,12 @@ Example types_number_all_delivers_nat0_appending_distributivity_over_and
 
 Example types_number_all_delivers_nat0_appending_distributivity_over_or
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      Nat0.append.bit (b \or c) (m || n)%n0 = (Nat0.append.bit b m || Nat0.append.bit c n)%n0
+      Nat0.append.bit (b \or c) (m \or n)%n0 = (Nat0.append.bit b m \or Nat0.append.bit c n)%n0
   := Nat0.Law.appending.distributivity.over.or.
 
 Example types_number_all_delivers_nat0_appending_distributivity_over_xor
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      Nat0.append.bit (b \xor c) (m ^^ n)%n0 = (Nat0.append.bit b m ^^ Nat0.append.bit c n)%n0
+      Nat0.append.bit (b \xor c) (m \xor n)%n0 = (Nat0.append.bit b m \xor Nat0.append.bit c n)%n0
   := Nat0.Law.appending.distributivity.over.xor.
 
 Example types_number_all_delivers_nat0_bitwise_and_annihilation
@@ -1780,39 +1782,39 @@ Example types_number_all_delivers_nat0_bitwise_and_idempotence
   := Nat0.Law.bitwise.and.idempotence.
 
 Example types_number_all_delivers_nat0_bitwise_or_identity
-  : forall (n : Nat0), (0 || n = n)%n0 /\ (n || 0 = n)%n0
+  : forall (n : Nat0), (0 \or n = n)%n0 /\ (n \or 0 = n)%n0
   := Nat0.Law.bitwise.or.identity.
 
 Example types_number_all_delivers_nat0_bitwise_or_commutativity
-  : forall (m : Nat0) (n : Nat0), (m || n)%n0 = (n || m)%n0
+  : forall (m : Nat0) (n : Nat0), (m \or n)%n0 = (n \or m)%n0
   := Nat0.Law.bitwise.or.commutativity.
 
 Example types_number_all_delivers_nat0_bitwise_or_associativity
-  : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m || n) || o)%n0 = (m || (n || o))%n0
+  : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m \or n) \or o)%n0 = (m \or (n \or o))%n0
   := Nat0.Law.bitwise.or.associativity.
 
 Example types_number_all_delivers_nat0_bitwise_or_idempotence
-  : forall (n : Nat0), (n || n)%n0 = n
+  : forall (n : Nat0), (n \or n)%n0 = n
   := Nat0.Law.bitwise.or.idempotence.
 
 Example types_number_all_delivers_nat0_bitwise_xor_identity
-  : forall (n : Nat0), (0 ^^ n = n)%n0 /\ (n ^^ 0 = n)%n0
+  : forall (n : Nat0), (0 \xor n = n)%n0 /\ (n \xor 0 = n)%n0
   := Nat0.Law.bitwise.xor.identity.
 
 Example types_number_all_delivers_nat0_bitwise_xor_commutativity
-  : forall (m : Nat0) (n : Nat0), (m ^^ n)%n0 = (n ^^ m)%n0
+  : forall (m : Nat0) (n : Nat0), (m \xor n)%n0 = (n \xor m)%n0
   := Nat0.Law.bitwise.xor.commutativity.
 
 Example types_number_all_delivers_nat0_bitwise_xor_associativity
-  : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m ^^ n) ^^ o)%n0 = (m ^^ (n ^^ o))%n0
+  : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m \xor n) \xor o)%n0 = (m \xor (n \xor o))%n0
   := Nat0.Law.bitwise.xor.associativity.
 
 Example types_number_all_delivers_nat0_bitwise_xor_irreflexivity
-  : forall (n : Nat0), (n ^^ n)%n0 = 0%n0
+  : forall (n : Nat0), (n \xor n)%n0 = 0%n0
   := Nat0.Law.bitwise.xor.irreflexivity.
 
 Example types_number_all_delivers_nat0_bitwise_xor_inverse
-  : forall (n : Nat0), (n ^^ n = 0)%n0 /\ (n ^^ n = 0)%n0
+  : forall (n : Nat0), (n \xor n = 0)%n0 /\ (n \xor n = 0)%n0
   := Nat0.Law.bitwise.xor.inverse.
 
 Example types_number_all_delivers_nat0_fast_conversion_and
@@ -1823,14 +1825,14 @@ Example types_number_all_delivers_nat0_fast_conversion_and
 
 Example types_number_all_delivers_nat0_fast_conversion_or
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (m || n)%nat0_fast
-      = (Nat0.Fast.convert.into.nat0 m || Nat0.Fast.convert.into.nat0 n)%n0
+      Nat0.Fast.convert.into.nat0 (m \or n)%nat0_fast
+      = (Nat0.Fast.convert.into.nat0 m \or Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.Law.conversion.or.
 
 Example types_number_all_delivers_nat0_fast_conversion_xor
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (m ^^ n)%nat0_fast
-      = (Nat0.Fast.convert.into.nat0 m ^^ Nat0.Fast.convert.into.nat0 n)%n0
+      Nat0.Fast.convert.into.nat0 (m \xor n)%nat0_fast
+      = (Nat0.Fast.convert.into.nat0 m \xor Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.Law.conversion.xor.
 
 Example types_number_all_delivers_nat0_fast_conversion_bit

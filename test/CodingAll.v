@@ -4,9 +4,11 @@
 
 From Principia Require Import Coding.All.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Example coding_all_delivers_bit
-  : forall (b : Bit), (b \bxor b)%bit = 0%bit
+  : forall (b : Bit), (b \xor b)%bit = 0%bit
   := Bit.Law.xor.irreflexivity.
 
 Example coding_all_delivers_cancellative_from_group
@@ -20,7 +22,7 @@ Example coding_all_delivers_bit_and_idempotent
   := Idempotent.idempotence.
 
 Example coding_all_delivers_bit_or_idempotent
-  : forall (b : Bit), b \bor b = b
+  : forall (b : Bit), b \or b = b
   := Idempotent.idempotence.
 
 Example coding_all_delivers_byte_and_idempotent

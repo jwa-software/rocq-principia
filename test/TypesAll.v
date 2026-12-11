@@ -4,6 +4,9 @@
 
 From Principia Require Import Types.All.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Example types_all_delivers_some
   : forall (A : Type) (B : Type) (f : A -> B) (a : A),
@@ -689,7 +692,7 @@ Example types_all_delivers_bool_or_and_distributive
   := Distributive.distributivity.
 
 Example types_all_delivers_bool_and_xor_distributive
-  : Distributive (\and) (\xor)
+  : Distributive (A := Bool) (\and) (\xor)
   := _.
 
 Example types_all_delivers_bool_not_homomorphisms

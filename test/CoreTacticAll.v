@@ -4,6 +4,8 @@
 
 From Principia Require Import Core.Tactic.All.
 From Principia Require Import Types.All.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From principia_test Require Import Refusal.
 
 Ltac2 Notation "lazy_match!" t(tactic(6)) "with" m(constr_matching) "end" : 0 :=
@@ -2312,7 +2314,7 @@ Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_bitwise_operations
   : forall (m : Nat0.Fast) (n : Nat0.Fast) (o : Nat0.Fast),
-      ((m \and n) || o)%nat0_fast = (o || (n \and m))%nat0_fast.
+      ((m \and n) \or o)%nat0_fast = (o \or (n \and m))%nat0_fast.
 Proof.
   intros m n o.
   mutatis mutandis in |- *.
