@@ -309,6 +309,9 @@ Reserved Notation "\neg x"
   (at level 75, right associativity).
 Reserved Notation "x ^ y"
   (at level 30, right associativity).
+(* Each word of the arithmetic stands at the level of its symbol. *)
+Reserved Notation "x \pow y"
+  (at level 30, right associativity).
 (* The words of the gates, from the one that binds tightest: [\not]; [\and] and [\nand];
  * [\xor] and [\xnor]; [\or] and [\nor].
  *)
@@ -336,20 +339,34 @@ Reserved Notation "x \implies y"
   (at level 58, right associativity).
 Reserved Notation "x * y"
   (at level 40, left associativity).
+Reserved Notation "x \mul y"
+  (at level 40, left associativity).
 (* [x % y] is the scope delimiter's own syntax, so the quotient and the
  * remainder both carry a dot.
  *)
 Reserved Notation "x /. y"
   (at level 40, left associativity).
+Reserved Notation "x \div y"
+  (at level 40, left associativity).
 Reserved Notation "x %. y"
   (at level 40, left associativity).
+Reserved Notation "x \modulo y"
+  (at level 40, left associativity).
 Reserved Notation "x + y"
+  (at level 50, left associativity).
+Reserved Notation "x \add y"
   (at level 50, left associativity).
 (* The infix [-] shares its symbol with the prefix [- x] at level 35, which
  * binds tighter than the infix.
  *)
 Reserved Notation "x - y"
   (at level 50, left associativity).
+Reserved Notation "x \sub y"
+  (at level 50, left associativity).
+Reserved Notation "- x"
+  (at level 35, right associativity).
+Reserved Notation "\negate x"
+  (at level 35, right associativity).
 Reserved Notation "x ++ y"
   (at level 60, right associativity).
 (* One more and one less, binding as [\not] does. *)

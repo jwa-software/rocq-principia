@@ -29,11 +29,13 @@ From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
 From Principia Require Export Types.Number.Nat0.Fast.
 
+From Principia Require Export Types.Typeclass.Add.
 From Principia Require Export Types.Typeclass.And.
 From Principia Require Export Types.Typeclass.Bifunctor.
 From Principia Require Export Types.Typeclass.Comparable.
 From Principia Require Export Types.Typeclass.Container.
 From Principia Require Export Types.Typeclass.Decrement.
+From Principia Require Export Types.Typeclass.Div.
 From Principia Require Export Types.Typeclass.Functor.
 From Principia Require Export Types.Typeclass.Hash.
 From Principia Require Export Types.Typeclass.Hasher.
@@ -43,15 +45,20 @@ From Principia Require Export Types.Typeclass.Implies.
 From Principia Require Export Types.Typeclass.Increment.
 From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.
+From Principia Require Export Types.Typeclass.Modulo.
 From Principia Require Export Types.Typeclass.Monad.
+From Principia Require Export Types.Typeclass.Mul.
 From Principia Require Export Types.Typeclass.Nand.
+From Principia Require Export Types.Typeclass.Negate.
 From Principia Require Export Types.Typeclass.Nimplies.
 From Principia Require Export Types.Typeclass.Nor.
 From Principia Require Export Types.Typeclass.Not.
 From Principia Require Export Types.Typeclass.Or.
 From Principia Require Export Types.Typeclass.Ordered.
+From Principia Require Export Types.Typeclass.Pow.
 From Principia Require Export Types.Typeclass.Setoid.
 From Principia Require Export Types.Typeclass.Sized.
+From Principia Require Export Types.Typeclass.Sub.
 From Principia Require Export Types.Typeclass.Xnor.
 From Principia Require Export Types.Typeclass.Xor.
 
