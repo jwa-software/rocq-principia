@@ -420,9 +420,6 @@ Proof.
     ipso facto.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Plus.Law.membership.reflection) :: known ().
-
 End membership. (* List.Plus.Law.membership *)
 
 Module reversal. (* List.Plus.Law.reversal *)

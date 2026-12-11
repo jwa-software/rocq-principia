@@ -317,9 +317,6 @@ End order. (* Extended.Law.order *)
 End Law1. (* Extended.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Extended.Law1.order.strict.reflection) :: known ().
-
 (* Extended values can be told apart when the values of [A] can. *)
 Instance Extended_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Extended A) :=

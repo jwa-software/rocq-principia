@@ -392,9 +392,6 @@ Proof.
   ipso (Ordered.reflection (convert.into.u8 &x) (convert.into.u8 &y)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Ascii.Law1.order.strict.reflection) :: known ().
-
 End strict. (* Ascii.Law.order.strict *)
 
 End order. (* Ascii.order *)
@@ -1175,9 +1172,6 @@ Proof.
   ipso (List.Law.membership.reflection &c (convert.into.list &s)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Ascii.String.Law.membership.reflection) :: known ().
-
 End membership. (* Ascii.String.membership *)
 
 Module concatenation. (* Ascii.String.concatenation *)
@@ -1465,9 +1459,6 @@ Proof.
   simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Ascii.String.Law.order.strict.reflection) :: known ().
 
 End strict. (* Ascii.String.Law.order.strict *)
 

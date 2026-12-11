@@ -210,9 +210,6 @@ End Width. (* I32.Width *)
 
 Include Signed.Model Width.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@I32.Law.order.strict.reflection) :: known ().
-
 Abbreviation I32 := T.
 
 Notation "x < y" := (LessThan x y) (only parsing)

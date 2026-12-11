@@ -2552,9 +2552,6 @@ Existing Instance Rational.Rational_sub.
 Coercion Rational.convert.from.integer : Integer >-> Rational.
 Add Printing Coercion Rational.convert.from.integer.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Rational.Law.order.strict.reflection) :: known ().
-
 Instance Rational_comparable
   : Comparable Rational :=
   {| Setoid.Decidable.equal_to   := Rational.equal_to

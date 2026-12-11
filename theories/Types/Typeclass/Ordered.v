@@ -549,12 +549,6 @@ End order. (* Ordered.Law.order *)
 End Law1. (* Ordered.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Comparable.Law.equality.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Ordered.Law1.order.reflection) :: known ().
-
 (* [R] is a strict total order. Declared ahead of [minimum] and [maximum],
  * whose proofs need them; the [<=] of [R] is then an [Order.Total] by
  * [Closure_Reflexive_total_order].

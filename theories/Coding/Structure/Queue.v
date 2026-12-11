@@ -633,9 +633,6 @@ Proof.
   ipso (List.Law.membership.reflection &a (convert.into.list &d)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Queue.DE.Law.membership.reflection) :: known ().
-
 End membership. (* Queue.DE.Law.membership *)
 
 Module iteration. (* Queue.DE.Law.iteration *)
@@ -830,9 +827,6 @@ Proof.
   simpl test.member, Contains in |- *.
   ipso (List.Law.membership.reflection &a (convert.into.list &q)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Queue.Law.membership.reflection) :: known ().
 
 End membership. (* Queue.Law.membership *)
 

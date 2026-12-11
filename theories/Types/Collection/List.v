@@ -1787,9 +1787,6 @@ Proof.
     ipso facto.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Law.membership.reflection) :: known ().
-
 End membership. (* List.Law.membership *)
 
 Module reversal. (* List.Law.reversal *)
@@ -6868,9 +6865,6 @@ Proof.
               leibniz &d in &t.
               ex &t quodlibet.
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Law.order.strict.reflection) :: known ().
 
 (* List.Law.order.strict.irreflexivity *)
 Theorem irreflexivity

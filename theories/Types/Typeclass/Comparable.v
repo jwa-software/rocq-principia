@@ -21,9 +21,7 @@ Module Law. (* Comparable.Law *)
 
 Module equality. (* Comparable.Law.equality *)
 
-(* [Setoid.Decidable.reflection] with [=] written out, so that [per reflexionem]
- * finds it by the head of its right side.
- *)
+(* [Setoid.Decidable.reflection] with [=] written out: its right side is the equation itself. *)
 (* Comparable.Law.equality.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (b : A),

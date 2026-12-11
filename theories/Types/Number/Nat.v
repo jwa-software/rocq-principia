@@ -1417,9 +1417,6 @@ End subtraction. (* Nat.Law.subtraction *)
 End Law1. (* Nat.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat.Law1.order.strict.reflection) :: known ().
-
 Instance Nat_comparable
   : Comparable Nat :=
   {| Setoid.Decidable.equal_to   := equal_to

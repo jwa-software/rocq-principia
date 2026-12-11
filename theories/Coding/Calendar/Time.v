@@ -682,9 +682,6 @@ Proof.
   ipso (Ordered.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Time.Law.order.strict.reflection) :: known ().
-
 End strict. (* Time.Law.order.strict *)
 
 End order. (* Time.Law.order *)
@@ -982,9 +979,6 @@ Proof.
   simpl precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Time.Unix.Law2.order.strict.reflection) :: known ().
 
 End strict. (* Time.Unix.Law.order.strict *)
 

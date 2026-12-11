@@ -784,9 +784,6 @@ Proof.
   ipso (Tree.Bst.Law.search.specification &a &u &o').
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Canonical.Law.membership.reflection) :: known ().
-
 End membership. (* Tree.Canonical.Law.membership *)
 
 Module equality. (* Tree.Canonical.Law.equality *)

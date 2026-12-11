@@ -134,9 +134,6 @@ Proof.
     ipso facto.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Interval.Endpoint.Law.inferiority.reflection) :: known ().
-
 Module closed. (* Interval.Endpoint.Law.inferiority.closed *)
 
 (* Interval.Endpoint.Law.inferiority.closed.specification *)
@@ -229,9 +226,6 @@ Proof.
           (Ordered.reflection (Finite &x) &e).
     ipso facto.
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Interval.Endpoint.Law.superiority.reflection) :: known ().
 
 Module closed. (* Interval.Endpoint.Law.superiority.closed *)
 

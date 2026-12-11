@@ -399,9 +399,6 @@ Proof.
   ipso (List.Law.membership.reflection &a (convert.into.list &x)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Fixed.Law.membership.reflection) :: known ().
-
 End membership. (* List.Fixed.Law.membership *)
 
 Module mapping. (* List.Fixed.Law.mapping *)

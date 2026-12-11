@@ -218,9 +218,6 @@ Proof.
   ipso (List.Law.membership.reflection &a (convert.into.list &h)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Heap.Law.membership.reflection) :: known ().
-
 End membership. (* Tree.Heap.Law.membership *)
 
 (* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)

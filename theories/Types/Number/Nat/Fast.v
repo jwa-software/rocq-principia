@@ -2093,9 +2093,6 @@ End dec. (* Nat.Fast.Law.dec *)
 End Law1. (* Nat.Fast.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat.Fast.Law1.order.strict.reflection) :: known ().
-
 Instance Nat_Fast_comparable
   : Comparable Fast :=
   {| Setoid.Decidable.equal_to   := equal_to

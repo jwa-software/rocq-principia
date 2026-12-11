@@ -80,9 +80,6 @@ Proof.
       quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Support.Law.testing.reflection) :: known ().
-
 (* Support.Law.testing.refutation *)
 Theorem refutation
   : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A),
