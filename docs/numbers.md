@@ -29,7 +29,7 @@ Compute (2 + 3)%n0.                         (* 5%n0 *)
 Compute 0x1F%n0.                            (* 31%n0 *)
 Compute (3 - 5)%z.                          (* -2 *)
 Compute (2 ^ 10)%n0.                        (* 1024%n0 *)
-Compute Nat0.sub 3 5.                       (* None *)
+Compute (3 - 5)%n0.                         (* None *)
 Compute Integer.convert.into.nat0 (-3)%z.   (* None *)
 Compute Nat0.test.prime 13.                 (* true *)
 Compute (1011 + 1)%nat0_fast.               (* 1100%nat0_fast *)
@@ -41,18 +41,20 @@ Compute (0.5 + 0.25)%q_fast.                (* 0.75%q_fast *)
 ## Writing a number
 
 - **The unary types are written in decimal or hexadecimal**: `3%n`, `0x1F%n0`, `(-5)%z`. `0%n` is refused, since `Nat` has no zero.
-- **The key can go where the type is expected**: `Nat0.add 3 4`.
-- **A numeral with no key is an `Integer`** under `Types.All`, and a bare `a + b` is `Integer.add`.
+- **The key can go where the type is expected**: `Nat0.test.prime 13`.
+- **A numeral with no key is an `Integer`** under `Types.All`: `2 + 3` is the `Integer` 5.
 - **A large unary literal is not built at once.** These types spend one constructor per unit, so a `Nat0` or `Integer` literal of 5000 or more stays a call to its reading function until something computes it.
-- **A goal prints an operation by its name**: `Nat0.add m n` for `(m + n)%n0`.
+- **A goal prints an operation by its symbol**, whatever the type: `m + n`.
 
 ---
 
 ## Arithmetic
 
-- **Each type writes its arithmetic under its key**: `(a + b)%n`, `(p /. q)%n0`, `(x * y)%q`.
-- **Subtraction is written `x - y` where it is total**, on `Integer`, `Rational` and `Bin.Signed`: `(3 - 5)%z` is `-2`. A chain is written grouped, `((1 - 2) - 3)%z`.
-- **Where it is not total, it is `sub` by name and answers an `Option`**: `Nat0.sub 3 5` is `None`, and `Nat0.sub 5 3` is `Some 2`.
+- **Every type shares the symbols**: `+`, `-`, `*`, `/.`, `%.`, `^` and the prefix `- x` stand for the classes `Add`, `Sub`, `Mul`, `Div`, `Modulo`, `Pow` and `Negate`, and the types of the operands choose the operation: `m + n` adds two `Nat0`s when `m` and `n` are `Nat0`s, two `Integer`s when they are `Integer`s. The key only types the numerals: `(2 + 3)%n0`, `(p /. q)%n0`, `(x * y)%q`.
+- **Every operand needs a known type.** An operand of another type is not converted by itself: `m + p` with `m : Nat0` and `p : Nat` is refused, and `m + (p : Nat0)` converts `p` first. `fun m n . m + n`, whose operands have no type, is refused too.
+- **The source of the library writes each operation by its word**, `m \add n`, `m \sub n`, `m \mul n`, `m \div n`, `m \modulo n`, `m \pow n`, `\negate x`, which reads as the symbol and prints as it: see [Style](style.md).
+- **Subtraction answers in the type where it is total**, on `Integer`, `Rational` and `Bin.Signed`: `(3 - 5)%z` is `-2`. A chain is written grouped, `((1 - 2) - 3)%z`.
+- **On the natural numbers it answers an `Option`**, since there may be no answer: `(3 - 5)%n0` is `None`, and `(5 - 3)%n0` is `Some 2`. The subtraction that stops at zero is written by name: `Nat0.sub.saturating 3 5` is `0`.
 - **`m ^ n` is the power** on the types of natural numbers: `(2 ^ 10)%n0` is `1024`.
 - **`\increment n` and `\decrement n` are one more and one less**, whatever the type of natural numbers: `\decrement 0%n0` is `0` and `\decrement 1%n` is `1`, since nothing stands below them.
 - **`/.` and `%.` are the quotient and the remainder.** They carry a dot because `x % y` is the syntax of a key.
@@ -101,7 +103,7 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 - **A fraction on the binary numbers, always in lowest terms.** `Rational.Fast.make n d` takes a `Bin.Signed` numerator and a `Nat.Fast` denominator, never zero by its type, and divides both by their greatest common divisor. Two fractions of one value are therefore one term.
 - **It is written in decimal digits**: `1.5%q_fast`, `(-0.25)%q_fast`, `15e-1%q_fast`. A closed value whose denominator has no prime factor but 2 and 5 prints back as a decimal: `(0.5 + 0.25)%q_fast` prints as `0.75%q_fast`.
-- **Its arithmetic and order are those of `Rational`**, written `-`, `+`, `*`, `<` and `<=` under `%q_fast`, and its laws are `Rational`'s, through `mutatis mutandis`.
+- **Its arithmetic and order are those of `Rational`**, written `-`, `+`, `*`, and `<` and `<=` under `%q_fast`, and its laws are `Rational`'s, through `mutatis mutandis`.
 - **Both are fields.** `Rational.inverse` and `Rational.Fast.inverse` return `None` at zero; `Rational.reciprocal` and `Rational.Fast.reciprocal` send zero to zero, and are the inverses of `Rational_field` and `Rational_Fast_field`. See [Algebra](algebra.md).
 
 ---

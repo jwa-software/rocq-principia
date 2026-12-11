@@ -79,8 +79,8 @@ With these, where `into` is the conversion of the type:
 |:---|:---|:---|
 | `Nat0.Fast.LessThan m n` | `Nat0.LessThan (into m) (into n)` | A relation with a law. |
 | `~ m = 0%nat0_fast` | `~ into m = 0%n0` | An equation below `~`. |
-| `Nat0.Fast.add k m` | `Nat0.add (into k) (into m)` | An operation with a law. |
-| `Bin.Signed.negate y` | `Integer.negate (into y)` | An operation with a law. |
+| `k + m`, with `k` and `m` in `Nat0.Fast` | `into k + into m` | An operation with a law. |
+| `- y`, with `y` in `Bin.Signed` | `- (into y)` | An operation with a law. |
 | `10%nat0_fast` | `Nat0.Positive (Nat.append.bit false 1)` | A literal is made of constructors, so it is computed. `10%nat0_fast` is the number two in binary digits. |
 | `f a`, with `f : Nat0.Fast.T -> Nat0.Fast.T` | `into (f a)` | A term with no law. |
 
@@ -90,7 +90,7 @@ Two of these lines in one state. Before:
   m, n, k : Nat0.Fast.T
   h : Nat0.Fast.LessThan m n
   ============================
-  Nat0.Fast.LessThan (Nat0.Fast.add k m) (Nat0.Fast.add k n)
+  Nat0.Fast.LessThan (k + m) (k + n)
 ```
 
 After `mutatis mutandis in &h |- *.`:
@@ -102,8 +102,8 @@ After `mutatis mutandis in &h |- *.`:
       (Nat0.Fast.convert.into.nat0 n)
   ============================
   Nat0.LessThan
-    (Nat0.add (Nat0.Fast.convert.into.nat0 k) (Nat0.Fast.convert.into.nat0 m))
-    (Nat0.add (Nat0.Fast.convert.into.nat0 k) (Nat0.Fast.convert.into.nat0 n))
+    (Nat0.Fast.convert.into.nat0 k + Nat0.Fast.convert.into.nat0 m)
+    (Nat0.Fast.convert.into.nat0 k + Nat0.Fast.convert.into.nat0 n)
 ```
 
 ---
@@ -284,7 +284,7 @@ In the state `m : Nat0.Fast.T`, `x : Nat0`, `e : x = x`, with the goal `m = m`, 
 | <code>mutatis mutandis in &amp;e &#124;- *.</code> | The goal has something to move, and `e` has nothing | `mutatis mutandis: e has nothing to move` |
 | `mutatis mutandis in &z.` | `z` is not in the context | `mutatis mutandis: z is not in the context` |
 | `mutatis mutandis in &m.` | `m` is a variable, not a statement | `mutatis mutandis: m is not a proposition` |
-| `mutatis mutandis in &y.` | `y := Nat0.add x x : Nat0` is a local definition | `mutatis mutandis: y is a local definition, which mutatis mutandis does not move` |
+| `mutatis mutandis in &y.` | `y := x + x : Nat0` is a local definition | `mutatis mutandis: y is a local definition, which mutatis mutandis does not move` |
 | <code>mutatis mutandis in &#124;- *.</code> | The goal is `Nat0.Fast.convert.into.nat0 m = Nat0.Fast.convert.into.nat0 m`: it has moved already | `mutatis mutandis: the goal has nothing to move` |
 | `mutatis mutandis in *.` | The goal is `x = x` | `mutatis mutandis: nothing moves, neither in the context nor in the goal` |
 | <code>mutatis mutandis in &#124;- *.</code> | `m, n : Nat0.Fast.T`, and the goal is `n = m /\ m = n` | `mutatis mutandis: the goal has nothing to move` |
@@ -307,4 +307,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*
