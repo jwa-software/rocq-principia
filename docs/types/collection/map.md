@@ -132,8 +132,8 @@ With `n` and `m` the numbers of keys of the maps involved:
 | Walks its keys | in the order of its list, the latest insertion first | in increasing order | in increasing order |
 | Laws of `union f`, `intersection f` | up to `Map.Equivalent` | up to `Map.Avl.Equivalent` | up to `=`, and as instances |
 | Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Pre` of `Included` | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Pre` of `Included`; `Monoid.Homomorphism` and `Semi.Group.Homomorphism` of `keys.menge` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container` (of its keys), `Order.Partial` of `Included`; `Monoid`, `Commutative`, `Idempotent` of `union f`; `Semi.Group`, `Commutative`, `Idempotent`, `Annihilative` of `intersection f`; `Monoid.Homomorphism` and `Semi.Group.Homomorphism` of `keys.menge` |
-| Used by | none yet | `Memory.Heap`, `Graph.Directed`, `Multiset.Sorted`, `Json` | none yet |
+| Used by | none yet | `Memory.Heap`, `Multiset.Sorted`, `Json`, the tables of `Graph.Directed`'s searches | `Graph.Directed` |
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*
