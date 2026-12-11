@@ -2426,7 +2426,7 @@ Qed.
 Theorem failure
   : \forall (x : Rational),
       convert.into.nat0 x = None
-      \Biconditional \neg (denominator x = Nat.One) \Disjunction (numerator x < Integer.Zero)%z.
+      \Biconditional (\neg (denominator x = Nat.One)) \Disjunction (numerator x < Integer.Zero)%z.
 Proof.
   intro x.
   simpl convert.into.nat0 in |- *.
@@ -2494,7 +2494,7 @@ Qed.
 Theorem failure
   : \forall (x : Rational),
       convert.into.nat x = None
-      \Biconditional \neg (denominator x = Nat.One) \Disjunction (numerator x <= Integer.Zero)%z.
+      \Biconditional (\neg (denominator x = Nat.One)) \Disjunction (numerator x <= Integer.Zero)%z.
 Proof.
   intro x.
   simpl convert.into.nat in |- *.

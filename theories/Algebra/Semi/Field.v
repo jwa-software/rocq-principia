@@ -59,7 +59,7 @@ End inversion. (* Semi.Field.Law.inversion *)
 Theorem integrality
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {F : Field add zero mul one inverse},
-      (\forall (x : A), x = zero \Disjunction \neg (x = zero))
+      (\forall (x : A), x = zero \Disjunction (\neg (x = zero)))
       -> \forall (x : A) (y : A), mul x y = zero -> x = zero \Disjunction y = zero.
 Proof.
   intros A add zero mul one inverse F decision x y h.

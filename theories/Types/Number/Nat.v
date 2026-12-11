@@ -1174,7 +1174,7 @@ Qed.
 
 (* Nat.Law.equality.decidability *)
 Theorem decidability
-  : \forall (m : Nat) (n : Nat), m = n \Disjunction \neg (m = n).
+  : \forall (m : Nat) (n : Nat), m = n \Disjunction (\neg (m = n)).
 Proof.
   intros m n.
   match (equal_to &m &n) with | true | false end |- e.

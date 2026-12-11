@@ -501,12 +501,12 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.addition.inverse *)
-Theorem inverse : \forall (x : W.T), (- x + x = W.Zero) \Conjunction (x + - x = W.Zero).
+Theorem inverse : \forall (x : W.T), ((- x) + x = W.Zero) \Conjunction (x + (- x) = W.Zero).
 Proof.
   intros x.
   lemma left : - &x + &x = W.Zero.
   {
-    lemma facto : W.convert.into.nat0.fast (- &x + &x) = W.convert.into.nat0.fast W.Zero.
+    lemma facto : W.convert.into.nat0.fast ((- &x) + &x) = W.convert.into.nat0.fast W.Zero.
     {
       leibniz
         (W.Law.conversion.addition (- &x) &x),
@@ -733,7 +733,7 @@ End over. (* Modular.Law.arithmetic.multiplication.left.distributivity.over *)
 
 End distributivity. (* Modular.Law.arithmetic.multiplication.left.distributivity *)
 
-(* [(- x) * y + x * y] is [y * (- x + x)], which is zero, so [(- x) * y] is
+(* [(- x) * y + x * y] is [y * ((- x) + x)], which is zero, so [(- x) * y] is
  * the inverse of [x * y].
  *)
 (* Modular.Law.arithmetic.multiplication.left.negation *)

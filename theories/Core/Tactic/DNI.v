@@ -42,8 +42,8 @@ Ltac2 Notation "dni" h(preterm) "|-" p(intropattern) :=
  *   dni in <hypotheses> |- *      both
  *
  * On the goal the rule runs backward, from the new goal to the old, so the
- * goal loses its two negations and grows stronger: [\neg \neg (A \Disjunction \neg A)] is
- * provable, [A \Disjunction \neg A] is not.
+ * goal loses its two negations and grows stronger: [\neg \neg (A \Disjunction (\neg A))] is
+ * provable, [A \Disjunction (\neg A)] is not.
  *)
 Ltac2 dni_in_hypothesis (h : ident) :=
   let p := Control.hyp h in

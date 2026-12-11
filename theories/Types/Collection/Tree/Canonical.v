@@ -202,13 +202,13 @@ Module Law. (* Tree.Canonical.Law *)
 (* Tree.Canonical.Law.halving_partition *)
 Local Lemma halving_partition
   : \forall (n : Nat0.Fast),
-      \neg (n = 0) -> ++ (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) + Nat0.Fast.halve n) = n.
+      \neg (n = 0) -> (++ (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) + Nat0.Fast.halve n)) = n.
 Proof.
   intros n h.
   mutatis mutandis in &h |- *.
   lemma facto
     : \forall (m : Nat0),
-        \neg (m = 0%n0) -> (++ (Nat0.halve (Nat0.sub.saturating m 1) + Nat0.halve m) = m)%n0.
+        \neg (m = 0%n0) -> ((++ (Nat0.halve (Nat0.sub.saturating m 1) + Nat0.halve m)) = m)%n0.
   {
     intros m z.
     match &m : Nat0 with | Zero | Positive q end.
@@ -229,11 +229,11 @@ Qed.
 (* Tree.Canonical.Law.summand_bounds *)
 Local Lemma summand_bounds
   : \forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (f : Nat0.Fast) (l : Nat0.Fast),
-      ++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l.
+      (++ (k + j)) = n -> n <= (++ f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l.
 Proof.
   lemma facto
     : \forall (k : Nat0) (j : Nat0) (n : Nat0) (f : Nat0) (l : Nat0),
-        (++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
+        ((++ (k + j)) = n -> n <= (++ f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
   {
     intros k j n f l e hf hl.
     let proof below := Nat0.Law.incrementation.order.extensivity (&k + &j)%n0.
@@ -270,11 +270,11 @@ Qed.
 (* Tree.Canonical.Law.remainder_bound *)
 Local Lemma remainder_bound
   : \forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (l : Nat0.Fast) (r : Nat0.Fast),
-      ++ (k + j) = n -> n <= l -> l = k + r -> ++ j <= r.
+      (++ (k + j)) = n -> n <= l -> l = k + r -> (++ j) <= r.
 Proof.
   lemma facto
     : \forall (k : Nat0) (j : Nat0) (n : Nat0) (l : Nat0) (r : Nat0),
-        (++ (k + j) = n -> n <= l -> l = k + r -> ++ j <= r)%n0.
+        ((++ (k + j)) = n -> n <= l -> l = k + r -> (++ j) <= r)%n0.
   {
     intros k j n l r e hl d.
     leibniz <- &e, &d in &hl.
@@ -297,7 +297,7 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_absence *)
-Local Lemma increment_absence : \forall (n : Nat0.Fast), \neg (++ n = 0).
+Local Lemma increment_absence : \forall (n : Nat0.Fast), \neg ((++ n) = 0).
 Proof.
   intro n.
   simpl (\neg _) in |- *.
@@ -309,7 +309,7 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_bottom *)
-Local Lemma increment_bottom : \forall (n : Nat0.Fast), \neg (++ n <= 0).
+Local Lemma increment_bottom : \forall (n : Nat0.Fast), \neg ((++ n) <= 0).
 Proof.
   intro n.
   simpl (\neg _) in |- *.
@@ -321,7 +321,7 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_cancellation *)
-Local Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m <= ++ n -> m <= n.
+Local Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), (++ m) <= (++ n) -> m <= n.
 Proof.
   intros m n h.
   mutatis mutandis in &h |- *.
@@ -460,7 +460,7 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.zero_dichotomy *)
-Local Lemma zero_dichotomy : \forall (n : Nat0.Fast), n = 0 \Disjunction \neg (n = 0).
+Local Lemma zero_dichotomy : \forall (n : Nat0.Fast), n = 0 \Disjunction (\neg (n = 0)).
 Proof.
   intro n.
   match &n : Nat0.Fast with | Zero | Positive p end.

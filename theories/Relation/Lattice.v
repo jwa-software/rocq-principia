@@ -50,7 +50,7 @@ Local Open Scope principia_lattice_scope.
 Definition StrictlyBelow :=
   fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
-    a [= b \Conjunction \neg (b [= a).
+    a [= b \Conjunction (\neg (b [= a)).
 
 Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
   : principia_lattice_scope.

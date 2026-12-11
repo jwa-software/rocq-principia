@@ -908,7 +908,7 @@ Qed.
 Theorem insertion
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       (a : K) (x : Sorted K),
-      size (insert a x) = ++ size x.
+      size (insert a x) = (++ size x).
 Proof.
   intros K E lt O a x.
   (* [insert a x] and the union with [singleton a] differ as maps but

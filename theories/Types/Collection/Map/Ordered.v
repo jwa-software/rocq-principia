@@ -2661,7 +2661,7 @@ Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt}
       {V : \Universe} {EV : Comparable V} {ltV : V -> V -> \Prop} {OV : Ordered ltV}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction \neg (j = k).
+      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction (\neg (j = k)).
 Proof.
   intros K E lt O V EV ltV OV j k m.
   simpl test.member in |- *.
