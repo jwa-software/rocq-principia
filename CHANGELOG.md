@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.36.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.37.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.37.0 -- 2026-12-11
+
+- refactor!: make every shared operation a class chosen by its operands' types (#338)
 
 ## 0.36.0 -- 2026-12-11
 
