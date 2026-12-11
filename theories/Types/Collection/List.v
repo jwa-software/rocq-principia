@@ -542,29 +542,45 @@ Fixpoint count {A : \Universe} (p : A -> Bool) (l : List A) : Nat0.Fast :=
       end
   end.
 
+Module insert. (* List.insert *)
+
 (* Insertion sort, relative to a comparison [le] that answers [true] when
- * its first argument may come first. [insert] walks past every element
- * that may precede [a] and puts [a] in front of the first that may not.
+ * its first argument may come first. [by'] walks past every element that
+ * may precede [a] and puts [a] in front of the first that may not.
  *)
-(* List.insert *)
+(* List.insert.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> A -> List A -> List A] *)
-Fixpoint insert {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A) : List A :=
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A) : List A :=
   match l with
   | []      => a :: []
   | b :: l' =>
       match le a b with
       | true  => a :: b :: l'
-      | false => b :: insert le a l'
+      | false => b :: by' le a l'
       end
   end.
+
+End insert. (* List.insert *)
+
+(* [a] put in front of the first element of [l] above it, by the order of the elements. *)
+(* List.insert *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> A -> List A -> List A]
+ *)
+Definition insert
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (a : A)
+      (l : List A) .
+  insert.by' (\less_than_or_equal_to) a l.
+
+Module merge. (* List.merge *)
 
 (* Of the first elements of [l1] and [l2], the one of [l1] goes first when
  * [le] lets it; the inner [fix] walks [l2] while [l1] stays, so each recursion
  * is on one list.
  *)
-(* List.merge *)
+(* List.merge.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List A -> List A] *)
-Fixpoint merge {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) : List A :=
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) : List A :=
   match l1 with
   | []       => l2
   | a :: l1' =>
@@ -573,54 +589,92 @@ Fixpoint merge {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A)
         | []      => l1
         | b :: m' =>
             match le a b with
-            | true  => a :: merge le l1' m
+            | true  => a :: by' le l1' m
             | false => b :: go m'
             end
         end)
         l2
   end.
 
+End merge. (* List.merge *)
+
+(* [l1] and [l2] merged by the order of the elements, the element of [l1] first of two equal. *)
+(* List.merge *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> List A -> List A -> List A]
+ *)
+Definition merge
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l1 : List A)
+      (l2 : List A) .
+  merge.by' (\less_than_or_equal_to) l1 l2.
+
 Module sort. (* List.sort *)
 
-(* List.sort.insertion *)
+Module insertion. (* List.sort.insertion *)
+
+(* List.sort.insertion.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List A] *)
-Fixpoint insertion {A : \Universe} (le : A -> A -> Bool) (l : List A) : List A :=
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (l : List A) : List A :=
   match l with
   | []      => []
-  | a :: l' => insert le a (insertion le l')
+  | a :: l' => List.insert.by' le a (by' le l')
   end.
 
+End insertion. (* List.sort.insertion *)
+
+(* [l] sorted by insertion, by the order of the elements. *)
+(* List.sort.insertion *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> List A -> List A]
+ *)
+Definition insertion
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A) .
+  sort.insertion.by' (\less_than_or_equal_to) l.
+
 Module merge. (* List.sort.merge *)
+
+Module push. (* List.sort.merge.push *)
 
 (* [l] added to a stack of sorted runs as a carry to a binary number: an
  * empty place takes it, a full one is merged with it, left empty, and the
  * merge passed on to the next place.
  *)
-(* List.sort.merge.push *)
+(* List.sort.merge.push.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List (List A) -> List (List A)] *)
-Fixpoint push {A : \Universe} (le : A -> A -> Bool) (l : List A) (s : List (List A))
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (l : List A) (s : List (List A))
   : List (List A) :=
   match s with
   | []      => l :: []
   | m :: s' =>
       match m with
       | []     => l :: s'
-      | _ :: _ => [] :: push le (List.merge le l m) s'
+      | _ :: _ => [] :: by' le (List.merge.by' le l m) s'
       end
   end.
 
-End merge. (* List.sort.merge *)
+End push. (* List.sort.merge.push *)
 
 (* Bottom-up merge sort: every element is pushed as a run of one, and the
  * runs left on the stack are merged from the last. Each recursion is
  * structural, on the list or on the stack, so no fuel and no well-founded
  * order is needed.
  *)
-(* List.sort.merge *)
+(* List.sort.merge.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> List A] *)
-Definition merge := fun {A : \Universe} (le : A -> A -> Bool) (l : List A) .
-  fold.right (List.merge le) []
-    (fold.right (fun (a : A) (s : List (List A)) . sort.merge.push le (a :: []) s) [] l).
+Definition by' := fun {A : \Universe} (le : A -> A -> Bool) (l : List A) .
+  fold.right (List.merge.by' le) []
+    (fold.right (fun (a : A) (s : List (List A)) . sort.merge.push.by' le (a :: []) s) [] l).
+
+End merge. (* List.sort.merge *)
+
+(* [l] sorted by merging, by the order of the elements. *)
+(* List.sort.merge *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> List A -> List A]
+ *)
+Definition merge
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A) .
+  sort.merge.by' (\less_than_or_equal_to) l.
 
 End sort. (* List.sort *)
 
@@ -803,17 +857,19 @@ Definition range := fun (start : Nat0.Fast) (stop : Nat0.Fast) .
     end)
     (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start.
 
+Module maximum. (* List.maximum *)
+
 (* [le a b] answers whether [a] may precede [b]; it is the comparison
- * [insert] and [sort.insertion] take. The maximum of a list is the later of
- * its head and the maximum of its tail, so the empty list has none.
+ * [insert.by'] and [sort.insertion.by'] take. The maximum of a list is the
+ * later of its head and the maximum of its tail, so the empty list has none.
  *)
-(* List.maximum *)
+(* List.maximum.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> Option A] *)
-Fixpoint maximum {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :=
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :=
   match l with
   | []      => None
   | a :: l' =>
-      match maximum le l' with
+      match by' le l' with
       | None   => Some a
       | Some m =>
           match le a m with
@@ -823,13 +879,26 @@ Fixpoint maximum {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :
       end
   end.
 
-(* List.minimum *)
+End maximum. (* List.maximum *)
+
+(* The greatest element of [l] by the order of the elements, none for the empty list. *)
+(* List.maximum *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> List A -> Option A]
+ *)
+Definition maximum
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A) .
+  maximum.by' (\less_than_or_equal_to) l.
+
+Module minimum. (* List.minimum *)
+
+(* List.minimum.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> List A -> Option A] *)
-Fixpoint minimum {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :=
+Fixpoint by' {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :=
   match l with
   | []      => None
   | a :: l' =>
-      match minimum le l' with
+      match by' le l' with
       | None   => Some a
       | Some m =>
           match le a m with
@@ -838,6 +907,17 @@ Fixpoint minimum {A : \Universe} (le : A -> A -> Bool) (l : List A) : Option A :
           end
       end
   end.
+
+End minimum. (* List.minimum *)
+
+(* The least element of [l] by the order of the elements, none for the empty list. *)
+(* List.minimum *)
+(* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
+ *    Ordered lt -> List A -> Option A]
+ *)
+Definition minimum
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A) .
+  minimum.by' (\less_than_or_equal_to) l.
 
 (* Lexicographic: [ [] ] before any other list, then the heads by their order, the
  * tails only when the heads are equal, so a proper prefix comes first.
@@ -4089,12 +4169,14 @@ End sortedness. (* List.Law.sortedness *)
 
 Module insertion. (* List.Law.insertion *)
 
-Module preservation. (* List.Law.insertion.preservation *)
+Module by'. (* List.Law.insertion.by' *)
 
-(* List.Law.insertion.preservation.all *)
+Module preservation. (* List.Law.insertion.by'.preservation *)
+
+(* List.Law.insertion.by'.preservation.all *)
 Lemma all
   : \forall {A : \Universe} (le : A -> A -> Bool) (P : A -> \Prop) (a : A) (l : List A),
-      P a -> All P l -> All P (insert le a l).
+      P a -> All P l -> All P (insert.by' le a l).
 Proof.
   intros A le P a l pa.
   match l with | | b l' by IH end per List.induction.
@@ -4111,15 +4193,15 @@ Proof.
       ipso (pb \conj (IH all')).
 Qed.
 
-End preservation. (* List.Law.insertion.preservation *)
+End preservation. (* List.Law.insertion.by'.preservation *)
 
-(* List.Law.insertion.sortedness *)
+(* List.Law.insertion.by'.sortedness *)
 Lemma sortedness
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      \forall (a : A) (l : List A), Sorted le l -> Sorted le (insert le a l).
+      \forall (a : A) (l : List A), Sorted le l -> Sorted le (insert.by' le a l).
 Proof.
   intros A le total transitive a l.
   match l with | | b l' by IH end per List.induction.
@@ -4141,7 +4223,7 @@ Proof.
       match t with | ab | ba end.
       * leibniz c in ab.
         ex ab quodlibet.
-      * let proof facto := (insertion.preservation.all
+      * let proof facto := (insertion.by'.preservation.all
               le (fun (x : A) . le b x = true) a l' ba below) \conj
           (IH sorted').
         ipso facto.
@@ -4149,12 +4231,12 @@ Qed.
 
 (* [insert] adds exactly its element to the members. *)
 
-Module forward. (* List.Law.insertion.forward *)
+Module forward. (* List.Law.insertion.by'.forward *)
 
-(* List.Law.insertion.forward.membership *)
+(* List.Law.insertion.by'.forward.membership *)
 Lemma membership
   : \forall {A : \Universe} {le : A -> A -> Bool} {a : A} {b : A} {l : List A},
-      b \in insert le a l -> b = a \Disjunction b \in l.
+      b \in insert.by' le a l -> b = a \Disjunction b \in l.
 Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
@@ -4174,14 +4256,14 @@ Proof.
         { ipso (_ \disj (_ \disj h''')). }
 Qed.
 
-End forward. (* List.Law.insertion.forward *)
+End forward. (* List.Law.insertion.by'.forward *)
 
-Module backward. (* List.Law.insertion.backward *)
+Module backward. (* List.Law.insertion.by'.backward *)
 
-(* List.Law.insertion.backward.membership *)
+(* List.Law.insertion.by'.backward.membership *)
 Lemma membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      b = a \Disjunction b \in l -> b \in insert le a l.
+      b = a \Disjunction b \in l -> b \in insert.by' le a l.
 Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
@@ -4200,23 +4282,23 @@ Proof.
         { ipso (_ \disj (IH (_ \disj h''))). }
 Qed.
 
-End backward. (* List.Law.insertion.backward *)
+End backward. (* List.Law.insertion.by'.backward *)
 
-(* List.Law.insertion.membership *)
+(* List.Law.insertion.by'.membership *)
 Theorem membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      b \in insert le a l \Biconditional b = a \Disjunction b \in l.
+      b \in insert.by' le a l \Biconditional b = a \Disjunction b \in l.
 Proof.
   intros A le a b l.
   divide et impera.
-  - ipso (@insertion.forward.membership  A le a b l).
-  - ipso (insertion.backward.membership le a b l).
+  - ipso (@insertion.by'.forward.membership  A le a b l).
+  - ipso (insertion.by'.backward.membership le a b l).
 Qed.
 
-(* List.Law.insertion.length *)
+(* List.Law.insertion.by'.length *)
 Lemma length
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
-      length (insert le a l) = (\increment length l).
+      length (insert.by' le a l) = (\increment length l).
 Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
@@ -4227,10 +4309,10 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Law.insertion.count *)
+(* List.Law.insertion.by'.count *)
 Lemma count
   : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
-      count p (insert le a l) = count p (a :: l).
+      count p (insert.by' le a l) = count p (a :: l).
 Proof.
   intros A le p a l.
   match &l with | | b l' by IH end per List.induction; try? [quod idem est].
@@ -4242,14 +4324,58 @@ Proof.
   match (&p &a) with | | end; match (&p &b) with | | end; quod idem est.
 Qed.
 
+End by'. (* List.Law.insertion.by' *)
+
+(* List.Law.insertion.membership *)
+Theorem membership
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (a : A) (b : A) (l : List A),
+      b \in insert a l \Biconditional b = a \Disjunction b \in l.
+Proof.
+  intros A E lt O a b l.
+  ipso (insertion.by'.membership (\less_than_or_equal_to) a b l).
+Qed.
+
+(* List.Law.insertion.length *)
+Theorem length
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      length (insert a l) = (\increment length l).
+Proof.
+  intros A E lt O a l.
+  ipso (insertion.by'.length (\less_than_or_equal_to) a l).
+Qed.
+
+(* List.Law.insertion.count *)
+Theorem count
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (p : A -> Bool) (a : A) (l : List A),
+      count p (insert a l) = count p (a :: l).
+Proof.
+  intros A E lt O p a l.
+  ipso (insertion.by'.count (\less_than_or_equal_to) p a l).
+Qed.
+
+(* List.Law.insertion.sortedness *)
+Theorem sortedness
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      Sorted (\less_than_or_equal_to) l -> Sorted (\less_than_or_equal_to) (insert a l).
+Proof.
+  intros A E lt O a l.
+  ipso (insertion.by'.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity a l).
+Qed.
+
 End insertion. (* List.Law.insertion *)
 
 Module merging. (* List.Law.merging *)
 
-(* List.Law.merging.membership *)
+Module by'. (* List.Law.merging.by' *)
+
+(* List.Law.merging.by'.membership *)
 Theorem membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
-      b \in merge le l1 l2
+      b \in merge.by' le l1 l2
       \Biconditional b \in l1 \Disjunction b \in l2.
 Proof.
   intros A le l1.
@@ -4315,10 +4441,10 @@ Proof.
             ** ipso (_ \disj (modus aequans &m, (_ \disj &h2'))).
 Qed.
 
-(* List.Law.merging.length *)
+(* List.Law.merging.by'.length *)
 Theorem length
   : \forall {A : \Universe} (le : A -> A -> Bool) (l1 : List A) (l2 : List A),
-      length (merge le l1 l2) = length l1 \add length l2.
+      length (merge.by' le l1 l2) = length l1 \add length l2.
 Proof.
   intros A le l1.
   match &l1 with | | a l1' by IH1 end per List.induction.
@@ -4355,10 +4481,10 @@ Proof.
         ipso facto.
 Qed.
 
-(* List.Law.merging.count *)
+(* List.Law.merging.by'.count *)
 Theorem count
   : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
-      count p (merge le l1 l2) = count p l1 \add count p l2.
+      count p (merge.by' le l1 l2) = count p l1 \add count p l2.
 Proof.
   intros A le p l1.
   lemma left_incrementation : \forall (x : Nat0.Fast) (y : Nat0.Fast), (\increment (x \add y)) = (\increment x) \add y.
@@ -4403,14 +4529,14 @@ Proof.
           try [quod idem est | ipso (&right_incrementation _ _)].
 Qed.
 
-(* List.Law.merging.sortedness *)
+(* List.Law.merging.by'.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       \forall (l1 : List A) (l2 : List A),
-        Sorted le l1 -> Sorted le l2 -> Sorted le (merge le l1 l2).
+        Sorted le l1 -> Sorted le l2 -> Sorted le (merge.by' le l1 l2).
 Proof.
   intros A le total transitive l1.
   match &l1 with | | a l1' by IH1 end per List.induction.
@@ -4427,10 +4553,10 @@ Proof.
       match (&le &a &c) with | | end |- e.
       * simpl in |- *.
         lemma each
-          : \forall (x : &A), x \in merge &le &l1' (&c :: &l2') -> &le &a x = true.
+          : \forall (x : &A), x \in merge.by' &le &l1' (&c :: &l2') -> &le &a x = true.
         {
           intros x h.
-          match (modus aequans (merging.membership &le &l1' (&c :: &l2') &x), &h)
+          match (modus aequans (merging.by'.membership &le &l1' (&c :: &l2') &x), &h)
             with | k1 | k2 end.
           - ipso (quantification.all.forward.specification &a1 &x &k1).
           - simpl in &k2.
@@ -4453,10 +4579,10 @@ Proof.
           - ipso &ca'.
         }
         lemma each
-          : \forall (x : &A), x \in merge &le (&a :: &l1') &l2' -> &le &c x = true.
+          : \forall (x : &A), x \in merge.by' &le (&a :: &l1') &l2' -> &le &c x = true.
         {
           intros x h.
-          match (modus aequans (merging.membership &le (&a :: &l1') &l2' &x), &h)
+          match (modus aequans (merging.by'.membership &le (&a :: &l1') &l2' &x), &h)
             with | k1 | k2 end.
           - simpl in &k1.
             match &k1 with | k | k' end.
@@ -4472,38 +4598,83 @@ Proof.
         ipso facto.
 Qed.
 
+End by'. (* List.Law.merging.by' *)
+
+(* List.Law.merging.membership *)
+Theorem membership
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l1 : List A) (l2 : List A) (b : A),
+      b \in merge l1 l2 \Biconditional b \in l1 \Disjunction b \in l2.
+Proof.
+  intros A E lt O l1 l2 b.
+  ipso (merging.by'.membership (\less_than_or_equal_to) l1 l2 b).
+Qed.
+
+(* List.Law.merging.length *)
+Theorem length
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l1 : List A) (l2 : List A),
+      length (merge l1 l2) = length l1 \add length l2.
+Proof.
+  intros A E lt O l1 l2.
+  ipso (merging.by'.length (\less_than_or_equal_to) l1 l2).
+Qed.
+
+(* List.Law.merging.count *)
+Theorem count
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (p : A -> Bool) (l1 : List A) (l2 : List A),
+      count p (merge l1 l2) = count p l1 \add count p l2.
+Proof.
+  intros A E lt O p l1 l2.
+  ipso (merging.by'.count (\less_than_or_equal_to) p l1 l2).
+Qed.
+
+(* List.Law.merging.sortedness *)
+Theorem sortedness
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l1 : List A) (l2 : List A),
+      Sorted (\less_than_or_equal_to) l1 -> Sorted (\less_than_or_equal_to) l2
+      -> Sorted (\less_than_or_equal_to) (merge l1 l2).
+Proof.
+  intros A E lt O l1 l2.
+  ipso (merging.by'.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l1 l2).
+Qed.
+
 End merging. (* List.Law.merging *)
 
 Module sorting. (* List.Law.sorting *)
 
 Module insertion. (* List.Law.sorting.insertion *)
 
-(* List.Law.sorting.insertion.sortedness *)
+Module by'. (* List.Law.sorting.insertion.by' *)
+
+(* List.Law.sorting.insertion.by'.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      \forall (l : List A), Sorted le (sort.insertion le l).
+      \forall (l : List A), Sorted le (sort.insertion.by' le l).
 Proof.
   intros A le total transitive l.
   match l with | | a l' by IH end per List.induction.
   - simpl in |- *.
     ipso I.
   - simpl in |- *.
-    let proof facto := insertion.sortedness
-      total transitive a (sort.insertion le l') IH.
+    let proof facto := insertion.by'.sortedness
+      total transitive a (sort.insertion.by' le l') IH.
     ipso facto.
 Qed.
 
-Module forward. (* List.Law.sorting.insertion.forward *)
+Module forward. (* List.Law.sorting.insertion.by'.forward *)
 
-Module preservation. (* List.Law.sorting.insertion.forward.preservation *)
+Module preservation. (* List.Law.sorting.insertion.by'.forward.preservation *)
 
-(* List.Law.sorting.insertion.forward.preservation.membership *)
+(* List.Law.sorting.insertion.by'.forward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {le : A -> A -> Bool} {a : A} {l : List A},
-      a \in sort.insertion le l -> a \in l.
+      a \in sort.insertion.by' le l -> a \in l.
 Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction.
@@ -4511,24 +4682,24 @@ Proof.
     ut supra.
   - simpl in |- *.
     intro h.
-    let proof h' := insertion.forward.membership h.
+    let proof h' := insertion.by'.forward.membership h.
     match h' with | e | h'' end.
     + ipso (e \disj _).
     + ipso (_ \disj (IH h'')).
 Qed.
 
-End preservation. (* List.Law.sorting.insertion.forward.preservation *)
+End preservation. (* List.Law.sorting.insertion.by'.forward.preservation *)
 
-End forward. (* List.Law.sorting.insertion.forward *)
+End forward. (* List.Law.sorting.insertion.by'.forward *)
 
-Module backward. (* List.Law.sorting.insertion.backward *)
+Module backward. (* List.Law.sorting.insertion.by'.backward *)
 
-Module preservation. (* List.Law.sorting.insertion.backward.preservation *)
+Module preservation. (* List.Law.sorting.insertion.by'.backward.preservation *)
 
-(* List.Law.sorting.insertion.backward.preservation.membership *)
+(* List.Law.sorting.insertion.by'.backward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in l -> a \in sort.insertion le l.
+      a \in l -> a \in sort.insertion.by' le l.
 Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction.
@@ -4536,58 +4707,105 @@ Proof.
     ut supra.
   - simpl in |- *.
     intro h.
-    lemma facto : &a = &b \Disjunction &a \in sort.insertion &le &l'.
+    lemma facto : &a = &b \Disjunction &a \in sort.insertion.by' &le &l'.
     {
       match h with | e | h' end.
       + ipso (e \disj _).
       + ipso (_ \disj (IH h')).
     }
-    let proof facto := insertion.backward.membership &le &b &a (sort.insertion &le &l') facto.
+    let proof facto := insertion.by'.backward.membership &le &b &a (sort.insertion.by' &le &l') facto.
     ipso facto.
 Qed.
 
-End preservation. (* List.Law.sorting.insertion.backward.preservation *)
+End preservation. (* List.Law.sorting.insertion.by'.backward.preservation *)
 
-End backward. (* List.Law.sorting.insertion.backward *)
+End backward. (* List.Law.sorting.insertion.by'.backward *)
+
+Module preservation. (* List.Law.sorting.insertion.by'.preservation *)
+
+(* List.Law.sorting.insertion.by'.preservation.membership *)
+Theorem membership
+  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
+      a \in sort.insertion.by' le l \Biconditional a \in l.
+Proof.
+  intros A le a l.
+  divide et impera.
+  - ipso (@sorting.insertion.by'.forward.preservation.membership  A le a l).
+  - ipso (sorting.insertion.by'.backward.preservation.membership le a l).
+Qed.
+
+(* List.Law.sorting.insertion.by'.preservation.length *)
+Theorem length
+  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
+      length (sort.insertion.by' le l) = length l.
+Proof.
+  intros A le l.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (insertion.by'.length le a (sort.insertion.by' le l')) in |- *.
+  leibniz IH in |- *.
+  quod idem est.
+Qed.
+
+(* List.Law.sorting.insertion.by'.preservation.count *)
+Theorem count
+  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+      count p (sort.insertion.by' le l) = count p l.
+Proof.
+  intros A le p l.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (insertion.by'.count &le &p &a (sort.insertion.by' &le &l')) in |- *.
+  simpl in |- *.
+  leibniz &IH in |- *.
+  quod idem est.
+Qed.
+
+End preservation. (* List.Law.sorting.insertion.by'.preservation *)
+
+End by'. (* List.Law.sorting.insertion.by' *)
+
+(* List.Law.sorting.insertion.sortedness *)
+Theorem sortedness
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l : List A),
+      Sorted (\less_than_or_equal_to) (sort.insertion l).
+Proof.
+  intros A E lt O l.
+  ipso
+    (sorting.insertion.by'.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l).
+Qed.
 
 Module preservation. (* List.Law.sorting.insertion.preservation *)
 
 (* List.Law.sorting.insertion.preservation.membership *)
 Theorem membership
-  : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in sort.insertion le l \Biconditional a \in l.
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      a \in sort.insertion l \Biconditional a \in l.
 Proof.
-  intros A le a l.
-  divide et impera.
-  - ipso (@sorting.insertion.forward.preservation.membership  A le a l).
-  - ipso (sorting.insertion.backward.preservation.membership le a l).
+  intros A E lt O a l.
+  ipso (sorting.insertion.by'.preservation.membership (\less_than_or_equal_to) a l).
 Qed.
 
 (* List.Law.sorting.insertion.preservation.length *)
 Theorem length
-  : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
-      length (sort.insertion le l) = length l.
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l : List A),
+      length (sort.insertion l) = length l.
 Proof.
-  intros A le l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
-  leibniz (insertion.length le a (sort.insertion le l')) in |- *.
-  leibniz IH in |- *.
-  quod idem est.
+  intros A E lt O l.
+  ipso (sorting.insertion.by'.preservation.length (\less_than_or_equal_to) l).
 Qed.
 
 (* List.Law.sorting.insertion.preservation.count *)
 Theorem count
-  : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
-      count p (sort.insertion le l) = count p l.
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (p : A -> Bool) (l : List A),
+      count p (sort.insertion l) = count p l.
 Proof.
-  intros A le p l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl in |- *.
-  leibniz (insertion.count &le &p &a (sort.insertion &le &l')) in |- *.
-  simpl in |- *.
-  leibniz &IH in |- *.
-  quod idem est.
+  intros A E lt O p l.
+  ipso (sorting.insertion.by'.preservation.count (\less_than_or_equal_to) p l).
 Qed.
 
 End preservation. (* List.Law.sorting.insertion.preservation *)
@@ -4598,52 +4816,54 @@ Module merge. (* List.Law.sorting.merge *)
 
 Module push. (* List.Law.sorting.merge.push *)
 
+Module by'. (* List.Law.sorting.merge.push.by' *)
+
 (* A slot that holds a list merges it into the list pushed, which moves on to
  * the next slot.
  *)
-(* List.Law.sorting.merge.push.push_unfolding *)
+(* List.Law.sorting.merge.push.by'.push_unfolding *)
 Local Lemma push_unfolding
   : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A) (d : A) (m' : List A)
       (s : List (List A)),
-      fold.right (List.merge le) [] (sort.merge.push le l ((d :: m') :: s))
-      = fold.right (List.merge le) [] (sort.merge.push le (List.merge le l (d :: m')) s).
+      fold.right (List.merge.by' le) [] (sort.merge.push.by' le l ((d :: m') :: s))
+      = fold.right (List.merge.by' le) [] (sort.merge.push.by' le (List.merge.by' le l (d :: m')) s).
 Proof.
   intros A le l d m' s.
   quod idem est.
 Qed.
 
 (* Merging the slots from the right takes the first slot last. *)
-(* List.Law.sorting.merge.push.fold_merging *)
+(* List.Law.sorting.merge.push.by'.fold_merging *)
 Local Lemma fold_merging
   : \forall {A : \Universe} (le : A -> A -> Bool) (m : List A) (s : List (List A)),
-      fold.right (List.merge le) [] (m :: s)
-      = List.merge le m (fold.right (List.merge le) [] s).
+      fold.right (List.merge.by' le) [] (m :: s)
+      = List.merge.by' le m (fold.right (List.merge.by' le) [] s).
 Proof.
   intros A le m s.
   quod idem est.
 Qed.
 
-(* List.Law.sorting.merge.push.membership *)
+(* List.Law.sorting.merge.push.by'.membership *)
 Lemma membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
-      b \in fold.right (List.merge le) [] (sort.merge.push le l s)
-      \Biconditional b \in l \Disjunction b \in fold.right (List.merge le) [] s.
+      b \in fold.right (List.merge.by' le) [] (sort.merge.push.by' le l s)
+      \Biconditional b \in l \Disjunction b \in fold.right (List.merge.by' le) [] s.
 Proof.
   intros A le s.
   match &s with | | m s' by IH end per List.induction.
   - intros l b.
     simpl in |- *.
-    ipso (merging.membership &le &l [] &b).
+    ipso (merging.by'.membership &le &l [] &b).
   - intros l b.
     match &m with | | d m' end.
     + simpl in |- *.
-      let proof facto := merging.membership
-        &le &l (fold.right (List.merge &le) [] &s') &b.
+      let proof facto := merging.by'.membership
+        &le &l (fold.right (List.merge.by' &le) [] &s') &b.
       ipso facto.
-    + let proof p := &IH (List.merge &le &l (&d :: &m')) &b.
-      let proof q := merging.membership &le &l (&d :: &m') &b.
-      let proof r := merging.membership
-                      &le (&d :: &m') (fold.right (List.merge &le) [] &s') &b.
+    + let proof p := &IH (List.merge.by' &le &l (&d :: &m')) &b.
+      let proof q := merging.by'.membership &le &l (&d :: &m') &b.
+      let proof r := merging.by'.membership
+                      &le (&d :: &m') (fold.right (List.merge.by' &le) [] &s') &b.
       divide et impera.
       * intro h.
         match (modus aequans &p, &h) with | k1 | k2 end.
@@ -4665,73 +4885,73 @@ Proof.
           ++ ipso (modus aequans &p, (_ \disj &j2)).
 Qed.
 
-(* List.Law.sorting.merge.push.length *)
+(* List.Law.sorting.merge.push.by'.length *)
 Lemma length
   : \forall {A : \Universe} (le : A -> A -> Bool) (s : List (List A)) (l : List A),
-      length (fold.right (List.merge le) [] (sort.merge.push le l s))
-      = length l \add length (fold.right (List.merge le) [] s).
+      length (fold.right (List.merge.by' le) [] (sort.merge.push.by' le l s))
+      = length l \add length (fold.right (List.merge.by' le) [] s).
 Proof.
   intros A le s.
   match &s with | | m s' by IH end per List.induction.
   - intros l.
     simpl in |- *.
-    leibniz (merging.length &le &l []) in |- *.
+    leibniz (merging.by'.length &le &l []) in |- *.
     quod idem est.
   - intros l.
     match &m with | | d m' end.
     + simpl in |- *.
-      leibniz (merging.length
-                &le &l (fold.right (List.merge &le) [] &s'))
+      leibniz (merging.by'.length
+                &le &l (fold.right (List.merge.by' &le) [] &s'))
         in |- *.
       quod idem est.
-    + leibniz (push_unfolding &le &l &d &m' &s'), (&IH (List.merge &le &l (&d :: &m'))),
+    + leibniz (push_unfolding &le &l &d &m' &s'), (&IH (List.merge.by' &le &l (&d :: &m'))),
         (fold_merging &le (&d :: &m') &s') in |- *.
-      leibniz (merging.length &le &l (&d :: &m')),
-        (merging.length
-          &le (&d :: &m') (fold.right (List.merge &le) [] &s'))
+      leibniz (merging.by'.length &le &l (&d :: &m')),
+        (merging.by'.length
+          &le (&d :: &m') (fold.right (List.merge.by' &le) [] &s'))
         in |- *.
       let proof facto := Nat0.Fast.Law.addition.associativity
         (length &l) (length (&d :: &m'))
-        (length (fold.right (List.merge &le) [] &s')).
+        (length (fold.right (List.merge.by' &le) [] &s')).
       ipso facto.
 Qed.
 
-(* List.Law.sorting.merge.push.count *)
+(* List.Law.sorting.merge.push.by'.count *)
 Lemma count
   : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
-      count p (fold.right (List.merge le) [] (sort.merge.push le l s))
-      = count p l \add count p (fold.right (List.merge le) [] s).
+      count p (fold.right (List.merge.by' le) [] (sort.merge.push.by' le l s))
+      = count p l \add count p (fold.right (List.merge.by' le) [] s).
 Proof.
   intros A le p s.
   match &s with | | m s' by IH end per List.induction.
   - intros l.
     simpl in |- *.
-    leibniz (merging.count &le &p &l []) in |- *.
+    leibniz (merging.by'.count &le &p &l []) in |- *.
     quod idem est.
   - intros l.
     match &m with | | d m' end.
     + simpl in |- *.
-      leibniz (merging.count &le &p &l (fold.right (List.merge &le) [] &s')) in |- *.
+      leibniz (merging.by'.count &le &p &l (fold.right (List.merge.by' &le) [] &s')) in |- *.
       quod idem est.
-    + leibniz (push_unfolding &le &l &d &m' &s'), (&IH (List.merge &le &l (&d :: &m'))),
+    + leibniz (push_unfolding &le &l &d &m' &s'), (&IH (List.merge.by' &le &l (&d :: &m'))),
         (fold_merging &le (&d :: &m') &s') in |- *.
-      leibniz (merging.count &le &p &l (&d :: &m')),
-        (merging.count &le &p (&d :: &m') (fold.right (List.merge &le) [] &s'))
+      leibniz (merging.by'.count &le &p &l (&d :: &m')),
+        (merging.by'.count &le &p (&d :: &m') (fold.right (List.merge.by' &le) [] &s'))
         in |- *.
       let proof facto := Nat0.Fast.Law.addition.associativity
         (count &p &l) (count &p (&d :: &m'))
-        (count &p (fold.right (List.merge &le) [] &s')).
+        (count &p (fold.right (List.merge.by' &le) [] &s')).
       ipso facto.
 Qed.
 
-(* List.Law.sorting.merge.push.sortedness *)
+(* List.Law.sorting.merge.push.by'.sortedness *)
 Lemma sortedness
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       \forall (s : List (List A)) (l : List A),
-        Sorted le l -> All (Sorted le) s -> All (Sorted le) (sort.merge.push le l s).
+        Sorted le l -> All (Sorted le) s -> All (Sorted le) (sort.merge.push.by' le l s).
 Proof.
   intros A le total transitive s.
   match &s with | | m s' by IH end per List.induction.
@@ -4746,27 +4966,31 @@ Proof.
       conj &sl, &rest.
     + simpl in |- *.
       let proof facto := I \conj
-        (&IH (List.merge &le &l (&d :: &m'))
-          (merging.sortedness &total &transitive &l (&d :: &m') &sl &sm)
+        (&IH (List.merge.by' &le &l (&d :: &m'))
+          (merging.by'.sortedness &total &transitive &l (&d :: &m') &sl &sm)
           &rest).
       ipso facto.
 Qed.
 
+End by'. (* List.Law.sorting.merge.push.by' *)
+
 End push. (* List.Law.sorting.merge.push *)
 
-(* List.Law.sorting.merge.sortedness *)
+Module by'. (* List.Law.sorting.merge.by' *)
+
+(* List.Law.sorting.merge.by'.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
-      \forall (l : List A), Sorted le (sort.merge le l).
+      \forall (l : List A), Sorted le (sort.merge.by' le l).
 Proof.
   intros A le total transitive l.
-  simpl sort.merge in |- *.
+  simpl sort.merge.by' in |- *.
   lemma runs
     : All (Sorted &le)
-        (fold.right (fun (a : &A) (s : List (List &A)) . sort.merge.push &le (a :: []) s) [] &l).
+        (fold.right (fun (a : &A) (s : List (List &A)) . sort.merge.push.by' &le (a :: []) s) [] &l).
   {
     match &l with | | a l' by IH end per List.induction.
     - simpl in |- *.
@@ -4777,12 +5001,12 @@ Proof.
         simpl in |- *.
         ipso (I \conj I).
       }
-      let proof facto := sorting.merge.push.sortedness &total &transitive _ (&a :: []) &single &IH.
+      let proof facto := sorting.merge.push.by'.sortedness &total &transitive _ (&a :: []) &single &IH.
       ipso facto.
   }
   lemma collapse
     : \forall (s : List (List &A)),
-        All (Sorted &le) s -> Sorted &le (fold.right (List.merge &le) [] s).
+        All (Sorted &le) s -> Sorted &le (fold.right (List.merge.by' &le) [] s).
   {
     intros s.
     match &s with | | m s' by IH end per List.induction.
@@ -4793,30 +5017,30 @@ Proof.
       let proof all' := simpl &all.
       match &all' with | sm rest end.
       simpl in |- *.
-      ipso (merging.sortedness &total &transitive &m _ &sm (&IH &rest)).
+      ipso (merging.by'.sortedness &total &transitive &m _ &sm (&IH &rest)).
   }
   ipso (&collapse _ &runs).
 Qed.
 
-Module forward. (* List.Law.sorting.merge.forward *)
+Module forward. (* List.Law.sorting.merge.by'.forward *)
 
-Module preservation. (* List.Law.sorting.merge.forward.preservation *)
+Module preservation. (* List.Law.sorting.merge.by'.forward.preservation *)
 
-(* List.Law.sorting.merge.forward.preservation.membership *)
+(* List.Law.sorting.merge.by'.forward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {le : A -> A -> Bool} {a : A} {l : List A},
-      a \in sort.merge le l -> a \in l.
+      a \in sort.merge.by' le l -> a \in l.
 Proof.
   intros A le a l.
-  simpl sort.merge in |- *.
+  simpl sort.merge.by' in |- *.
   match &l with | | b l' by IH end per List.induction.
   - simpl in |- *.
     ut supra.
   - intro h.
     match (modus aequans
-            (sorting.merge.push.membership &le
+            (sorting.merge.push.by'.membership &le
               (fold.right
-                (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
+                (fun (x : &A) (s : List (List &A)) . sort.merge.push.by' &le (x :: []) s) [] &l')
               (&b :: []) &a),
             &h) with | k1 | k2 end.
     + simpl in &k1.
@@ -4827,21 +5051,21 @@ Proof.
       ipso (_ \disj (&IH &k2)).
 Qed.
 
-End preservation. (* List.Law.sorting.merge.forward.preservation *)
+End preservation. (* List.Law.sorting.merge.by'.forward.preservation *)
 
-End forward. (* List.Law.sorting.merge.forward *)
+End forward. (* List.Law.sorting.merge.by'.forward *)
 
-Module backward. (* List.Law.sorting.merge.backward *)
+Module backward. (* List.Law.sorting.merge.by'.backward *)
 
-Module preservation. (* List.Law.sorting.merge.backward.preservation *)
+Module preservation. (* List.Law.sorting.merge.by'.backward.preservation *)
 
-(* List.Law.sorting.merge.backward.preservation.membership *)
+(* List.Law.sorting.merge.by'.backward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in l -> a \in sort.merge le l.
+      a \in l -> a \in sort.merge.by' le l.
 Proof.
   intros A le a l.
-  simpl sort.merge in |- *.
+  simpl sort.merge.by' in |- *.
   match &l with | | b l' by IH end per List.induction.
   - simpl in |- *.
     ut supra.
@@ -4849,9 +5073,9 @@ Proof.
     simpl in &h.
     lemma facto
       : &a \in (&b :: [])
-        \Disjunction &a \in fold.right (List.merge &le) []
+        \Disjunction &a \in fold.right (List.merge.by' &le) []
                       (fold.right
-                        (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l').
+                        (fun (x : &A) (s : List (List &A)) . sort.merge.push.by' &le (x :: []) s) [] &l').
     {
       match &h with | e | h' end.
       + lemma single : &a \in (&b :: []).
@@ -4863,57 +5087,57 @@ Proof.
       + ipso (_ \disj (&IH &h')).
     }
     let proof facto := modus aequans
-      (sorting.merge.push.membership &le
+      (sorting.merge.push.by'.membership &le
         (fold.right
-          (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
+          (fun (x : &A) (s : List (List &A)) . sort.merge.push.by' &le (x :: []) s) [] &l')
         (&b :: []) &a),
       &facto.
     ipso facto.
 Qed.
 
-End preservation. (* List.Law.sorting.merge.backward.preservation *)
+End preservation. (* List.Law.sorting.merge.by'.backward.preservation *)
 
-End backward. (* List.Law.sorting.merge.backward *)
+End backward. (* List.Law.sorting.merge.by'.backward *)
 
-Module preservation. (* List.Law.sorting.merge.preservation *)
+Module preservation. (* List.Law.sorting.merge.by'.preservation *)
 
 (* The first element of the list goes in last, as a list of its own. *)
-(* List.Law.sorting.merge.preservation.sort_unfolding *)
+(* List.Law.sorting.merge.by'.preservation.sort_unfolding *)
 Local Lemma sort_unfolding
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
-      fold.right (List.merge le) []
-        (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push le (x :: []) s) [] (a :: l))
-      = fold.right (List.merge le) []
-          (sort.merge.push le (a :: [])
-            (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push le (x :: []) s) [] l)).
+      fold.right (List.merge.by' le) []
+        (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push.by' le (x :: []) s) [] (a :: l))
+      = fold.right (List.merge.by' le) []
+          (sort.merge.push.by' le (a :: [])
+            (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push.by' le (x :: []) s) [] l)).
 Proof.
   intros A le a l.
   quod idem est.
 Qed.
 
-(* List.Law.sorting.merge.preservation.membership *)
+(* List.Law.sorting.merge.by'.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} (le : A -> A -> Bool) (a : A) (l : List A),
-      a \in sort.merge le l \Biconditional a \in l.
+      a \in sort.merge.by' le l \Biconditional a \in l.
 Proof.
   intros A le a l.
   divide et impera.
-  - ipso (@sorting.merge.forward.preservation.membership  A le a l).
-  - ipso (sorting.merge.backward.preservation.membership le a l).
+  - ipso (@sorting.merge.by'.forward.preservation.membership  A le a l).
+  - ipso (sorting.merge.by'.backward.preservation.membership le a l).
 Qed.
 
-(* List.Law.sorting.merge.preservation.length *)
+(* List.Law.sorting.merge.by'.preservation.length *)
 Theorem length
   : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
-      length (sort.merge le l) = length l.
+      length (sort.merge.by' le l) = length l.
 Proof.
   intros A le l.
-  simpl sort.merge in |- *.
+  simpl sort.merge.by' in |- *.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   leibniz (sort_unfolding &le &a &l') in |- *.
-  leibniz (sorting.merge.push.length &le
+  leibniz (sorting.merge.push.by'.length &le
             (fold.right
-              (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
+              (fun (x : &A) (s : List (List &A)) . sort.merge.push.by' &le (x :: []) s) [] &l')
             (&a :: []))
     in |- *.
   leibniz &IH in |- *.
@@ -4928,22 +5152,68 @@ Proof.
   ipso facto.
 Qed.
 
-(* List.Law.sorting.merge.preservation.count *)
+(* List.Law.sorting.merge.by'.preservation.count *)
 Theorem count
   : \forall {A : \Universe} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
-      count p (sort.merge le l) = count p l.
+      count p (sort.merge.by' le l) = count p l.
 Proof.
   intros A le p l.
-  simpl sort.merge in |- *.
+  simpl sort.merge.by' in |- *.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   leibniz (sort_unfolding &le &a &l') in |- *.
-  leibniz (sorting.merge.push.count &le &p
+  leibniz (sorting.merge.push.by'.count &le &p
             (fold.right
-              (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
+              (fun (x : &A) (s : List (List &A)) . sort.merge.push.by' &le (x :: []) s) [] &l')
             (&a :: []))
     in |- *.
   leibniz &IH in |- *.
   ipso (counting.additivity.over.concatenation &p (&a :: []) &l').
+Qed.
+
+End preservation. (* List.Law.sorting.merge.by'.preservation *)
+
+End by'. (* List.Law.sorting.merge.by' *)
+
+(* List.Law.sorting.merge.sortedness *)
+Theorem sortedness
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l : List A),
+      Sorted (\less_than_or_equal_to) (sort.merge l).
+Proof.
+  intros A E lt O l.
+  ipso (sorting.merge.by'.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l).
+Qed.
+
+Module preservation. (* List.Law.sorting.merge.preservation *)
+
+(* List.Law.sorting.merge.preservation.membership *)
+Theorem membership
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      a \in sort.merge l \Biconditional a \in l.
+Proof.
+  intros A E lt O a l.
+  ipso (sorting.merge.by'.preservation.membership (\less_than_or_equal_to) a l).
+Qed.
+
+(* List.Law.sorting.merge.preservation.length *)
+Theorem length
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l : List A),
+      length (sort.merge l) = length l.
+Proof.
+  intros A E lt O l.
+  ipso (sorting.merge.by'.preservation.length (\less_than_or_equal_to) l).
+Qed.
+
+(* List.Law.sorting.merge.preservation.count *)
+Theorem count
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (p : A -> Bool) (l : List A),
+      count p (sort.merge l) = count p l.
+Proof.
+  intros A E lt O p l.
+  ipso (sorting.merge.by'.preservation.count (\less_than_or_equal_to) p l).
 Qed.
 
 End preservation. (* List.Law.sorting.merge.preservation *)
@@ -6693,43 +6963,45 @@ End order. (* List.Law.order *)
 
 Module maximum. (* List.Law.maximum *)
 
-Module absence. (* List.Law.maximum.absence *)
+Module by'. (* List.Law.maximum.by' *)
 
-(* List.Law.maximum.absence.specification *)
+Module absence. (* List.Law.maximum.by'.absence *)
+
+(* List.Law.maximum.by'.absence.specification *)
 Lemma specification
   : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
-      maximum le l = None \Biconditional l = [].
+      maximum.by' le l = None \Biconditional l = [].
 Proof.
   intros A le l.
   divide et impera.
   - intro e.
     match l with | | a l' end; try? [quod idem est].
     simpl in e.
-    match (maximum le l') with | | m end; try? [quod est absurdum].
+    match (maximum.by' le l') with | | m end; try? [quod est absurdum].
     match (le a m) with end; ex e quodlibet.
   - intro e.
     leibniz e in |- *.
     quod idem est.
 Qed.
 
-End absence. (* List.Law.maximum.absence *)
+End absence. (* List.Law.maximum.by'.absence *)
 
-(* List.Law.maximum.bound *)
+(* List.Law.maximum.by'.bound *)
 Theorem bound
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       \forall {l : List A} {m : A},
-        maximum le l = Some m -> All (fun (a : A) . le a m = true) l.
+        maximum.by' le l = Some m -> All (fun (a : A) . le a m = true) l.
 Proof.
   intros A le total transitive l.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
     simpl in e.
-    match (maximum le l') with | | m' end |- r.
-    + modus aequans (maximum.absence.specification le l'), r |- en.
+    match (maximum.by' le l') with | | m' end |- r.
+    + modus aequans (maximum.by'.absence.specification le l'), r |- en.
       let proof e' := Option.Law.some.injectivity e.
       leibniz en in |- *.
       leibniz <- e' in |- *.
@@ -6757,17 +7029,17 @@ Proof.
           ipso facto.
 Qed.
 
-(* List.Law.maximum.membership *)
+(* List.Law.maximum.by'.membership *)
 Theorem membership
   : \forall {A : \Universe} {le : A -> A -> Bool} {l : List A} {m : A},
-      maximum le l = Some m -> m \in l.
+      maximum.by' le l = Some m -> m \in l.
 Proof.
   intros A le l.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
     simpl in e.
-    match (maximum le l') with | | m' end |- r.
+    match (maximum.by' le l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
       simpl in |- *.
       ipso ((symm e') \disj _).
@@ -6781,47 +7053,85 @@ Proof.
         ipso ((symm e') \disj _).
 Qed.
 
+End by'. (* List.Law.maximum.by' *)
+
+Module absence. (* List.Law.maximum.absence *)
+
+(* List.Law.maximum.absence.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l : List A),
+      maximum l = None \Biconditional l = [].
+Proof.
+  intros A E lt O l.
+  ipso (maximum.by'.absence.specification (\less_than_or_equal_to) l).
+Qed.
+
+End absence. (* List.Law.maximum.absence *)
+
+(* List.Law.maximum.bound *)
+Theorem bound
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      {l : List A} {m : A},
+      maximum l = Some m -> All (fun (a : A) . (a \less_than_or_equal_to m) = true) l.
+Proof.
+  intros A E lt O l m e.
+  ipso (maximum.by'.bound Ordered.Law.order.totality Ordered.Law.order.transitivity &e).
+Qed.
+
+(* List.Law.maximum.membership *)
+Theorem membership
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      {l : List A} {m : A},
+      maximum l = Some m -> m \in l.
+Proof.
+  intros A E lt O l m e.
+  ipso (maximum.by'.membership &e).
+Qed.
+
 End maximum. (* List.Law.maximum *)
 
 Module minimum. (* List.Law.minimum *)
 
-Module absence. (* List.Law.minimum.absence *)
+Module by'. (* List.Law.minimum.by' *)
 
-(* List.Law.minimum.absence.specification *)
+Module absence. (* List.Law.minimum.by'.absence *)
+
+(* List.Law.minimum.by'.absence.specification *)
 Lemma specification
   : \forall {A : \Universe} (le : A -> A -> Bool) (l : List A),
-      minimum le l = None \Biconditional l = [].
+      minimum.by' le l = None \Biconditional l = [].
 Proof.
   intros A le l.
   divide et impera.
   - intro e.
     match l with | | a l' end; try? [quod idem est].
     simpl in e.
-    match (minimum le l') with | | m end; try? [quod est absurdum].
+    match (minimum.by' le l') with | | m end; try? [quod est absurdum].
     match (le a m) with end; ex e quodlibet.
   - intro e.
     leibniz e in |- *.
     quod idem est.
 Qed.
 
-End absence. (* List.Law.minimum.absence *)
+End absence. (* List.Law.minimum.by'.absence *)
 
-(* List.Law.minimum.bound *)
+(* List.Law.minimum.by'.bound *)
 Theorem bound
   : \forall {A : \Universe} {le : A -> A -> Bool},
       (\forall (a : A) (b : A), le a b = true \Disjunction le b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       \forall {l : List A} {m : A},
-        minimum le l = Some m -> All (fun (a : A) . le m a = true) l.
+        minimum.by' le l = Some m -> All (fun (a : A) . le m a = true) l.
 Proof.
   intros A le total transitive l.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
     simpl in e.
-    match (minimum le l') with | | m' end |- r.
-    + modus aequans (minimum.absence.specification le l'), r |- en.
+    match (minimum.by' le l') with | | m' end |- r.
+    + modus aequans (minimum.by'.absence.specification le l'), r |- en.
       let proof e' := Option.Law.some.injectivity e.
       leibniz en in |- *.
       leibniz <- e' in |- *.
@@ -6848,17 +7158,17 @@ Proof.
         -- ipso (IH m' (refl (Some m'))).
 Qed.
 
-(* List.Law.minimum.membership *)
+(* List.Law.minimum.by'.membership *)
 Theorem membership
   : \forall {A : \Universe} {le : A -> A -> Bool} {l : List A} {m : A},
-      minimum le l = Some m -> m \in l.
+      minimum.by' le l = Some m -> m \in l.
 Proof.
   intros A le l.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
     simpl in e.
-    match (minimum le l') with | | m' end |- r.
+    match (minimum.by' le l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
       simpl in |- *.
       ipso ((symm e') \disj _).
@@ -6870,6 +7180,42 @@ Proof.
         leibniz <- e' in |- *.
         simpl in |- *.
         ipso (_ \disj (&IH &m' (refl (Some &m')))).
+Qed.
+
+End by'. (* List.Law.minimum.by' *)
+
+Module absence. (* List.Law.minimum.absence *)
+
+(* List.Law.minimum.absence.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      (l : List A),
+      minimum l = None \Biconditional l = [].
+Proof.
+  intros A E lt O l.
+  ipso (minimum.by'.absence.specification (\less_than_or_equal_to) l).
+Qed.
+
+End absence. (* List.Law.minimum.absence *)
+
+(* List.Law.minimum.bound *)
+Theorem bound
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      {l : List A} {m : A},
+      minimum l = Some m -> All (fun (a : A) . (m \less_than_or_equal_to a) = true) l.
+Proof.
+  intros A E lt O l m e.
+  ipso (minimum.by'.bound Ordered.Law.order.totality Ordered.Law.order.transitivity &e).
+Qed.
+
+(* List.Law.minimum.membership *)
+Theorem membership
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
+      {l : List A} {m : A},
+      minimum l = Some m -> m \in l.
+Proof.
+  intros A E lt O l m e.
+  ipso (minimum.by'.membership &e).
 Qed.
 
 End minimum. (* List.Law.minimum *)

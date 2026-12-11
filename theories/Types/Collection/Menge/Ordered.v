@@ -94,13 +94,12 @@ Definition list
   := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.sorted.deduplicate (List.sort.merge (\less_than_or_equal_to) l)))
+      (Tree.Canonical.build (List.sorted.deduplicate (List.sort.merge l)))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
           (List.Law.sorted.deduplication.sortedness _
-            (List.Law.sorting.merge.sortedness
-              Ordered.Law.order.totality Ordered.Law.order.transitivity l))))).
+            (List.Law.sorting.merge.sortedness l))))).
 
 End from. (* Menge.Ordered.convert.from *)
 
@@ -563,13 +562,13 @@ Proof.
   intros A E lt O a l.
   let proof listed
     : convert.into.list (convert.from.list &l)
-      = List.sorted.deduplicate (List.sort.merge (\less_than_or_equal_to) &l)
+      = List.sorted.deduplicate (List.sort.merge &l)
     := construction_listing _ _.
   let proof m := conversion.membership &a (convert.from.list &l).
   leibniz &listed in &m.
   let proof d
-    := List.Law.sorted.deduplication.membership &a (List.sort.merge (\less_than_or_equal_to) &l).
-  let proof s := List.Law.sorting.merge.preservation.membership (\less_than_or_equal_to) &a &l.
+    := List.Law.sorted.deduplication.membership &a (List.sort.merge &l).
+  let proof s := List.Law.sorting.merge.preservation.membership &a &l.
   ipso (Biconditional.Law.transitivity &m (Biconditional.Law.transitivity &d &s)).
 Qed.
 
