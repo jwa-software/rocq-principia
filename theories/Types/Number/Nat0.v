@@ -11,14 +11,14 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Algebra.Tropical.
 From Principia Require Import Core.All.
-From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
-From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Order.
 From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
@@ -29,7 +29,10 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
 
@@ -307,7 +310,7 @@ Proof.
 Qed.
 
 (* Nat0.Law.incrementation.injectivity *)
-Theorem injectivity : \forall {m : Nat0} {n : Nat0}, (++ m) = ++ n -> m = n.
+Theorem injectivity : \forall {m : Nat0} {n : Nat0}, (++ m) = (++ n) -> m = n.
 Proof.
   intros m n e.
   match &m with | | p end; match &n with | | q end; simpl in &e.
@@ -327,7 +330,7 @@ Qed.
 Module order. (* Nat0.Law.incrementation.order *)
 
 (* Nat0.Law.incrementation.order.extensivity *)
-Theorem extensivity : \forall (n : Nat0), n < ++ n.
+Theorem extensivity : \forall (n : Nat0), n < (++ n).
 Proof.
   intros n.
   simpl ( _ < _ ) in |- *.
@@ -338,7 +341,7 @@ Proof.
 Qed.
 
 (* Nat0.Law.incrementation.order.positivity *)
-Theorem positivity : \forall (n : Nat0), 0 < ++ n.
+Theorem positivity : \forall (n : Nat0), 0 < (++ n).
 Proof.
   intros n.
   simpl ( _ < _ ) in |- *.
@@ -1222,7 +1225,7 @@ Qed.
  * room for the successor of [m + m].
  *)
 (* Nat0.Law.order.doubling *)
-Theorem doubling : \forall (m : Nat0) (n : Nat0), m < n -> ++ (m + m) < n + n.
+Theorem doubling : \forall (m : Nat0) (n : Nat0), m < n -> (++ (m + m)) < n + n.
 Proof.
   intros m n h.
   lemma raised : (++ &m) < &n + (+ Nat.One).
@@ -1814,8 +1817,9 @@ End or. (* Nat0.or *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
 
-Notation "m || n" := (or m n) (only parsing)
-  : principia_nat0_scope.
+Instance Nat0_or
+  : Or Nat0 :=
+  {| Or.or := or |}.
 
 Module xor. (* Nat0.xor *)
 
@@ -1834,8 +1838,9 @@ End xor. (* Nat0.xor *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
 
-Notation "m ^^ n" := (xor m n) (only parsing)
-  : principia_nat0_scope.
+Instance Nat0_xor
+  : Xor Nat0 :=
+  {| Xor.xor := xor |}.
 
 (* The pair of Fibonacci numbers [p] and [p + 1], each step from the one
  * before, so that [p] steps compute both where the recurrence written out
@@ -5331,7 +5336,7 @@ Proof.
       intros q.
       match q with | | q' by IH end per Nat.induction.
       - intro a.
-        lemma shift : a + (+ Nat.One) = ++ a.
+        lemma shift : a + (+ Nat.One) = (++ a).
         {
           leibniz (addition.commutativity a (+ Nat.One)) in |- *.
           leibniz <- (incrementation.specification a) in |- *.
@@ -5410,7 +5415,7 @@ Proof.
     - match q with | | q' by IH end per Nat.induction.
       + leibniz (multiplication.right.identity (++ c)) in |- *.
         ipso (divisibility.reflexivity (fibonacci (++ c))).
-      + lemma index : (++ c) * (+ (Nat.Successor q')) = ++ (((++ c) * (+ q')) + c).
+      + lemma index : (++ c) * (+ (Nat.Successor q')) = (++ (((++ c) * (+ q')) + c)).
         {
           let proof s
             : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
@@ -5494,7 +5499,7 @@ Proof.
           ((a /. q) * (+ q)) + (++ r) = a -> Divides d (fibonacci (++ r)).
       {
         intros r whole.
-        lemma shift : ((a /. q) * (+ q)) + (++ r) = ++ (((a /. q) * (+ q)) + r).
+        lemma shift : ((a /. q) * (+ q)) + (++ r) = (++ (((a /. q) * (+ q)) + r)).
         {
           leibniz (incrementation.specification r) in |- *.
           leibniz (incrementation.specification (((a /. q) * (+ q)) + r)) in |- *.
@@ -5705,13 +5710,13 @@ Proof.
         leibniz &shift in |- *.
         ipso (division.translation (+ &p') two).
       }
-      lemma one_more : (+ &p') + (+ Nat.One) = ++ (+ &p').
+      lemma one_more : (+ &p') + (+ Nat.One) = (++ (+ &p')).
       {
         euclid (+ &p') + (+ Nat.One)
           = (+ Nat.One) + (+ &p') per addition.commutativity (+ &p') (+ Nat.One)
           = ++ (+ &p') per incrementation.specification (+ &p').
       }
-      lemma facto : halve (++ (+ &p')) + halve (++ (++ (+ &p'))) = ++ (+ &p').
+      lemma facto : halve (++ (+ &p')) + halve (++ (++ (+ &p'))) = (++ (+ &p')).
       {
         euclid halve (++ (+ &p')) + halve (++ (++ (+ &p')))
           = halve (++ (+ &p')) + (halve (+ &p') + (+ Nat.One)) per &two_more
@@ -5937,8 +5942,8 @@ Qed.
 End bit. (* Nat0.Law.bit *)
 
 (* What [false] does on each side of the three operations of [Bool]: it
- * absorbs under [\and], where no bit is kept, and is neutral under [||] and
- * [^^], where every bit is.
+ * absorbs under [\and], where no bit is kept, and is neutral under [\or] and
+ * [\xor], where every bit is.
  *)
 (* Nat0.Law.bitwise_and_left *)
 Local Lemma bitwise_and_left : \forall (c : Bool), (false \and c) = (false \and c).
@@ -6269,7 +6274,7 @@ Qed.
 (* Nat0.Law.appending.distributivity.over.or *)
 Theorem or
   : \forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      append.bit (b \or c) (m || n) = append.bit b m || append.bit c n.
+      append.bit (b \or c) (m \or n) = append.bit b m \or append.bit c n.
 Proof.
   let proof facto := appending.distributivity.over.combination.bitwise (\or) true bitwise_or_left.
   ipso facto.
@@ -6278,7 +6283,7 @@ Qed.
 (* Nat0.Law.appending.distributivity.over.xor *)
 Theorem xor
   : \forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      append.bit (b \xor c) (m ^^ n) = append.bit b m ^^ append.bit c n.
+      append.bit (b \xor c) (m \xor n) = append.bit b m \xor append.bit c n.
 Proof.
   let proof facto
     := appending.distributivity.over.combination.bitwise (\xor) true bitwise_xor_left.
@@ -6775,7 +6780,7 @@ Module or. (* Nat0.Law.bitwise.or *)
 
 (* Nat0.Law.bitwise.or.identity *)
 Theorem identity
-  : \forall (n : Nat0), (0 || n = n) \Conjunction (n || 0 = n).
+  : \forall (n : Nat0), (0 \or n = n) \Conjunction (n \or 0 = n).
 Proof.
   intro n.
   let proof facto
@@ -6786,7 +6791,7 @@ Qed.
 
 (* Nat0.Law.bitwise.or.commutativity *)
 Theorem commutativity
-  : \forall (m : Nat0) (n : Nat0), m || n = n || m.
+  : \forall (m : Nat0) (n : Nat0), m \or n = n \or m.
 Proof.
   let proof facto
     := bitwise_commutativity (\or) true bitwise_or_left bitwise_or_right
@@ -6797,7 +6802,7 @@ Qed.
 (* Nat0.Law.bitwise.or.associativity *)
 Theorem associativity
   : \forall (m : Nat0) (n : Nat0) (o : Nat0),
-      (m || n) || o = m || (n || o).
+      (m \or n) \or o = m \or (n \or o).
 Proof.
   let proof facto
     := bitwise_associativity (\or) true bitwise_or_left bitwise_or_right
@@ -6807,7 +6812,7 @@ Qed.
 
 (* Nat0.Law.bitwise.or.idempotence *)
 Theorem idempotence
-  : \forall (n : Nat0), n || n = n.
+  : \forall (n : Nat0), n \or n = n.
 Proof.
   let proof facto := bitwise_idempotence (\or) true bitwise_or_left Bool.Law.or.idempotence.
   ipso facto.
@@ -6819,7 +6824,7 @@ Module xor. (* Nat0.Law.bitwise.xor *)
 
 (* Nat0.Law.bitwise.xor.identity *)
 Theorem identity
-  : \forall (n : Nat0), (0 ^^ n = n) \Conjunction (n ^^ 0 = n).
+  : \forall (n : Nat0), (0 \xor n = n) \Conjunction (n \xor 0 = n).
 Proof.
   intro n.
   let proof facto
@@ -6830,7 +6835,7 @@ Qed.
 
 (* Nat0.Law.bitwise.xor.commutativity *)
 Theorem commutativity
-  : \forall (m : Nat0) (n : Nat0), m ^^ n = n ^^ m.
+  : \forall (m : Nat0) (n : Nat0), m \xor n = n \xor m.
 Proof.
   let proof facto
     := bitwise_commutativity (\xor) true bitwise_xor_left bitwise_xor_right
@@ -6841,7 +6846,7 @@ Qed.
 (* Nat0.Law.bitwise.xor.associativity *)
 Theorem associativity
   : \forall (m : Nat0) (n : Nat0) (o : Nat0),
-      (m ^^ n) ^^ o = m ^^ (n ^^ o).
+      (m \xor n) \xor o = m \xor (n \xor o).
 Proof.
   let proof facto
     := bitwise_associativity (\xor) true bitwise_xor_left bitwise_xor_right
@@ -6851,19 +6856,19 @@ Qed.
 
 (* Nat0.Law.bitwise.xor.irreflexivity *)
 Theorem irreflexivity
-  : \forall (n : Nat0), n ^^ n = 0.
+  : \forall (n : Nat0), n \xor n = 0.
 Proof.
   let proof facto
     := bitwise_nilpotence (\xor) true bitwise_xor_left Bool.Law.xor.irreflexivity.
   ipso facto.
 Qed.
 
-(* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
+(* [Group.inverse] for [\xor], whose inverse is the identity: both of its sides
  * are [irreflexivity], as in [Bool.Law.xor.inverse].
  *)
 (* Nat0.Law.bitwise.xor.inverse *)
 Theorem inverse
-  : \forall (n : Nat0), (n ^^ n = 0) \Conjunction (n ^^ n = 0).
+  : \forall (n : Nat0), (n \xor n = 0) \Conjunction (n \xor n = 0).
 Proof.
   intros n.
   divide et impera; ipso (xor.irreflexivity &n).
@@ -6916,6 +6921,8 @@ Coercion Nat0.Positive : Nat >-> Nat0.
 Add Printing Coercion Nat0.Positive.
 
 Existing Instance Nat0.Nat0_and.
+Existing Instance Nat0.Nat0_or.
+Existing Instance Nat0.Nat0_xor.
 Existing Instance Nat0.Nat0_comparable.
 Existing Instance Nat0.Nat0_hash.
 Existing Instance Nat0.Nat0_ordered.

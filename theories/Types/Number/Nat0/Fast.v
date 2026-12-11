@@ -11,14 +11,14 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Algebra.Tropical.
 From Principia Require Import Core.All.
-From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
-From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Order.
 From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
@@ -32,7 +32,10 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
 
@@ -520,8 +523,9 @@ Definition or := fun (m : Fast) (n : Fast) .
       end
   end.
 
-Notation "m || n" := (or m n) (only parsing)
-  : principia_nat0_fast_scope.
+Instance Nat0_Fast_or
+  : Or Fast :=
+  {| Or.or := or |}.
 
 Module xor. (* Nat0.Fast.xor *)
 
@@ -559,8 +563,9 @@ Definition xor := fun (m : Fast) (n : Fast) .
       end
   end.
 
-Notation "m ^^ n" := (xor m n) (only parsing)
-  : principia_nat0_fast_scope.
+Instance Nat0_Fast_xor
+  : Xor Fast :=
+  {| Xor.xor := xor |}.
 
 Module shift. (* Nat0.Fast.shift *)
 
@@ -2172,26 +2177,26 @@ Qed.
 (* Nat0.Fast.Law.conversion.or *)
 Theorem or
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m || n) = Nat0.or (convert.into.nat0 m) (convert.into.nat0 n).
+      convert.into.nat0 (m \or n) = (convert.into.nat0 m) \or (convert.into.nat0 n).
 Proof.
   lemma right : \forall (b : Bool), (b \or false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
   }
-  lemma former : \forall (n : Fast), convert.into.nat0 (0 || n) = convert.into.nat0 n.
+  lemma former : \forall (n : Fast), convert.into.nat0 (0 \or n) = convert.into.nat0 n.
   {
     intro n.
     quod idem est.
   }
-  lemma latter : \forall (m : Fast), convert.into.nat0 (m || 0) = convert.into.nat0 m.
+  lemma latter : \forall (m : Fast), convert.into.nat0 (m \or 0) = convert.into.nat0 m.
   {
     intro m.
     match &m with | | p end; quod idem est.
   }
   lemma appended
     : \forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b \or c) (m || n) = append.bit b m || append.bit c n.
+        append.bit (b \or c) (m \or n) = append.bit b m \or append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
@@ -2206,26 +2211,26 @@ Qed.
 (* Nat0.Fast.Law.conversion.xor *)
 Theorem xor
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m ^^ n) = Nat0.xor (convert.into.nat0 m) (convert.into.nat0 n).
+      convert.into.nat0 (m \xor n) = (convert.into.nat0 m) \xor (convert.into.nat0 n).
 Proof.
   lemma right : \forall (b : Bool), (b \xor false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
   }
-  lemma former : \forall (n : Fast), convert.into.nat0 (0 ^^ n) = convert.into.nat0 n.
+  lemma former : \forall (n : Fast), convert.into.nat0 (0 \xor n) = convert.into.nat0 n.
   {
     intro n.
     quod idem est.
   }
-  lemma latter : \forall (m : Fast), convert.into.nat0 (m ^^ 0) = convert.into.nat0 m.
+  lemma latter : \forall (m : Fast), convert.into.nat0 (m \xor 0) = convert.into.nat0 m.
   {
     intro m.
     match &m with | | p end; quod idem est.
   }
   lemma appended
     : \forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b \xor c) (m ^^ n) = append.bit b m ^^ append.bit c n.
+        append.bit (b \xor c) (m \xor n) = append.bit b m \xor append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
@@ -3976,7 +3981,7 @@ Module or. (* Nat0.Fast.Law.bitwise.or *)
 
 (* Nat0.Fast.Law.bitwise.or.identity *)
 Theorem identity
-  : \forall (n : Fast), (0 || n = n) \Conjunction (n || 0 = n).
+  : \forall (n : Fast), (0 \or n = n) \Conjunction (n \or 0 = n).
 Proof.
   intro n.
   divide et impera; try? [quod idem est].
@@ -3985,10 +3990,10 @@ Qed.
 
 (* Nat0.Fast.Law.bitwise.or.commutativity *)
 Theorem commutativity
-  : \forall (m : Fast) (n : Fast), m || n = n || m.
+  : \forall (m : Fast) (n : Fast), m \or n = n \or m.
 Proof.
   intros m n.
-  lemma facto : Fast.convert.into.nat0 (m || n) = Fast.convert.into.nat0 (n || m).
+  lemma facto : Fast.convert.into.nat0 (m \or n) = Fast.convert.into.nat0 (n \or m).
   {
     leibniz (conversion.or &m &n), (conversion.or &n &m) in |- *.
     ipso (Nat0.Law.bitwise.or.commutativity _ _).
@@ -3999,15 +4004,15 @@ Qed.
 (* Nat0.Fast.Law.bitwise.or.associativity *)
 Theorem associativity
   : \forall (m : Fast) (n : Fast) (o : Fast),
-      (m || n) || o = m || (n || o).
+      (m \or n) \or o = m \or (n \or o).
 Proof.
   intros m n o.
-  lemma facto : Fast.convert.into.nat0 ((m || n) || o) = Fast.convert.into.nat0 (m || (n || o)).
+  lemma facto : Fast.convert.into.nat0 ((m \or n) \or o) = Fast.convert.into.nat0 (m \or (n \or o)).
   {
     leibniz
-      (conversion.or (&m || &n) &o),
+      (conversion.or (&m \or &n) &o),
       (conversion.or &m &n),
-      (conversion.or &m (&n || &o)),
+      (conversion.or &m (&n \or &o)),
       (conversion.or &n &o)
       in |- *.
     ipso (Nat0.Law.bitwise.or.associativity _ _ _).
@@ -4017,10 +4022,10 @@ Qed.
 
 (* Nat0.Fast.Law.bitwise.or.idempotence *)
 Theorem idempotence
-  : \forall (n : Fast), n || n = n.
+  : \forall (n : Fast), n \or n = n.
 Proof.
   intro n.
-  lemma facto : Fast.convert.into.nat0 (n || n) = Fast.convert.into.nat0 n.
+  lemma facto : Fast.convert.into.nat0 (n \or n) = Fast.convert.into.nat0 n.
   {
     leibniz (conversion.or &n &n) in |- *.
     ipso (Nat0.Law.bitwise.or.idempotence _).
@@ -4034,7 +4039,7 @@ Module xor. (* Nat0.Fast.Law.bitwise.xor *)
 
 (* Nat0.Fast.Law.bitwise.xor.identity *)
 Theorem identity
-  : \forall (n : Fast), (0 ^^ n = n) \Conjunction (n ^^ 0 = n).
+  : \forall (n : Fast), (0 \xor n = n) \Conjunction (n \xor 0 = n).
 Proof.
   intro n.
   divide et impera; try? [quod idem est].
@@ -4043,10 +4048,10 @@ Qed.
 
 (* Nat0.Fast.Law.bitwise.xor.commutativity *)
 Theorem commutativity
-  : \forall (m : Fast) (n : Fast), m ^^ n = n ^^ m.
+  : \forall (m : Fast) (n : Fast), m \xor n = n \xor m.
 Proof.
   intros m n.
-  lemma facto : Fast.convert.into.nat0 (m ^^ n) = Fast.convert.into.nat0 (n ^^ m).
+  lemma facto : Fast.convert.into.nat0 (m \xor n) = Fast.convert.into.nat0 (n \xor m).
   {
     leibniz (conversion.xor &m &n), (conversion.xor &n &m) in |- *.
     ipso (Nat0.Law.bitwise.xor.commutativity _ _).
@@ -4057,15 +4062,15 @@ Qed.
 (* Nat0.Fast.Law.bitwise.xor.associativity *)
 Theorem associativity
   : \forall (m : Fast) (n : Fast) (o : Fast),
-      (m ^^ n) ^^ o = m ^^ (n ^^ o).
+      (m \xor n) \xor o = m \xor (n \xor o).
 Proof.
   intros m n o.
-  lemma facto : Fast.convert.into.nat0 ((m ^^ n) ^^ o) = Fast.convert.into.nat0 (m ^^ (n ^^ o)).
+  lemma facto : Fast.convert.into.nat0 ((m \xor n) \xor o) = Fast.convert.into.nat0 (m \xor (n \xor o)).
   {
     leibniz
-      (conversion.xor (&m ^^ &n) &o),
+      (conversion.xor (&m \xor &n) &o),
       (conversion.xor &m &n),
-      (conversion.xor &m (&n ^^ &o)),
+      (conversion.xor &m (&n \xor &o)),
       (conversion.xor &n &o)
       in |- *.
     ipso (Nat0.Law.bitwise.xor.associativity _ _ _).
@@ -4073,15 +4078,15 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
- * are [n ^^ n = 0], as in [Bool.Law.xor.inverse].
+(* [Group.inverse] for [\xor], whose inverse is the identity: both of its sides
+ * are [n \xor n = 0], as in [Bool.Law.xor.inverse].
  *)
 (* Nat0.Fast.Law.bitwise.xor.inverse *)
 Theorem inverse
-  : \forall (n : Fast), (n ^^ n = 0) \Conjunction (n ^^ n = 0).
+  : \forall (n : Fast), (n \xor n = 0) \Conjunction (n \xor n = 0).
 Proof.
   intros n.
-  lemma facto : Fast.convert.into.nat0 (n ^^ n) = Fast.convert.into.nat0 0.
+  lemma facto : Fast.convert.into.nat0 (n \xor n) = Fast.convert.into.nat0 0.
   {
     leibniz (conversion.xor &n &n) in |- *.
     match (Nat0.Law.bitwise.xor.inverse (Fast.convert.into.nat0 &n)) with | zero _ end.
@@ -4453,6 +4458,8 @@ Coercion Nat0.Fast.Positive : Nat.Fast >-> Nat0.Fast.
 Add Printing Coercion Nat0.Fast.Positive.
 
 Existing Instance Nat0.Fast.Nat0_Fast_and.
+Existing Instance Nat0.Fast.Nat0_Fast_or.
+Existing Instance Nat0.Fast.Nat0_Fast_xor.
 Existing Instance Nat0.Fast.Nat0_Fast_comparable.
 Existing Instance Nat0.Fast.Nat0_Fast_hash.
 Existing Instance Nat0.Fast.Nat0_Fast_ordered.
@@ -4541,13 +4548,13 @@ Instance Nat0_Fast_and_semigroup
   {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.and.associativity |} |}.
 
 Instance Nat0_Fast_or_monoid
-  : Monoid Nat0.Fast.or Nat0.Fast.Zero :=
+  : Monoid (\or) Nat0.Fast.Zero :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.or.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.bitwise.or.identity |}.
 
 Instance Nat0_Fast_xor_monoid
-  : Monoid Nat0.Fast.xor Nat0.Fast.Zero :=
+  : Monoid (\xor) Nat0.Fast.Zero :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.xor.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.bitwise.xor.identity |}.
@@ -4557,7 +4564,7 @@ Instance Nat0_Fast_and_commutative
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.and.commutativity |}.
 
 Instance Nat0_Fast_or_commutative
-  : Commutative Nat0.Fast.or :=
+  : Commutative (A := Nat0.Fast) (\or) :=
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.or.commutativity |}.
 
 Instance Nat0_Fast_and_idempotent
@@ -4565,19 +4572,19 @@ Instance Nat0_Fast_and_idempotent
   {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.and.idempotence |}.
 
 Instance Nat0_Fast_or_idempotent
-  : Idempotent Nat0.Fast.or :=
+  : Idempotent (A := Nat0.Fast) (\or) :=
   {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.or.idempotence |}.
 
 Instance Nat0_Fast_xor_commutative
-  : Commutative Nat0.Fast.xor :=
+  : Commutative (A := Nat0.Fast) (\xor) :=
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.xor.commutativity |}.
 
 Instance Nat0_Fast_xor_group
-  : Group Nat0.Fast.xor Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
+  : Group (\xor) Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.monoid  := Nat0_Fast_xor_monoid
    ; Group.inverse := Nat0.Fast.Law.bitwise.xor.inverse |}.
 
 Instance Nat0_Fast_xor_abelian_group
-  : Group.Abelian Nat0.Fast.xor Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
+  : Group.Abelian (\xor) Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group
    ; Group.Abelian.commutativity := Nat0_Fast_xor_commutative |}.
