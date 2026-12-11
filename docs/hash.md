@@ -48,7 +48,7 @@ Each type reads itself by `X.hash.absorb`, and its instance of `Hash` refers to 
 | `List` | each element after a `1`, then a `0` | `List.v` |
 | `Kleene3` | `00`, `01` or `10` | `Kleene3.v` |
 | `Interval.Allen` | its place among the constructors, as a `Nat0` | `Interval/Allen.v` |
-| `Extended` | `00` for `-inf`, `10` for `+inf`; `01`, then the value | `Extended.v` |
+| `Extended` | `00` for `\ninf`, `10` for `\pinf`; `01`, then the value | `Extended.v` |
 | `Assignment` | the key, then the value | `Assignment.v` |
 | `Literal.DEC.Unsigned`, `Literal.HEX.Unsigned` | each digit as a `1` and four bits, then a `0` | `Literal/DEC.v`, `Literal/HEX.v` |
 | `Literal.DEC.Signed`, `Literal.HEX.Signed` | a bit for the sign, then the digits | `Literal/DEC.v`, `Literal/HEX.v` |
