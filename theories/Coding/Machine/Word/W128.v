@@ -28,6 +28,9 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
 
@@ -196,13 +199,14 @@ Definition modulus := (10 ^ 10000000)%nat_fast.
 (* [W128 -> W128] *)
 Definition not := fun (x : W128) .
   Word.W128.introduction
-    (Byte.not (byte.fifteen x)) (Byte.not (byte.fourteen x)) (Byte.not (byte.thirteen x)) (Byte.not (byte.twelve x))
-    (Byte.not (byte.eleven x)) (Byte.not (byte.ten x)) (Byte.not (byte.nine x)) (Byte.not (byte.eight x))
-    (Byte.not (byte.seven x)) (Byte.not (byte.six x)) (Byte.not (byte.five x)) (Byte.not (byte.four x))
-    (Byte.not (byte.three x)) (Byte.not (byte.two x)) (Byte.not (byte.one x)) (Byte.not (byte.zero x)).
+    (\not (byte.fifteen x)) (\not (byte.fourteen x)) (\not (byte.thirteen x)) (\not (byte.twelve x))
+    (\not (byte.eleven x)) (\not (byte.ten x)) (\not (byte.nine x)) (\not (byte.eight x))
+    (\not (byte.seven x)) (\not (byte.six x)) (\not (byte.five x)) (\not (byte.four x))
+    (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
-Notation "~. x" := (not x) (only parsing)
-  : principia_w128_scope.
+Instance W128_not
+  : Not W128 :=
+  {| Not.not := not |}.
 
 (* Byte by byte. *)
 (* Word.W128.and *)
@@ -226,33 +230,35 @@ Instance W128_and
 (* [W128 -> W128 -> W128] *)
 Definition or := fun (x : W128) (y : W128) .
   Word.W128.introduction
-    (Byte.or (byte.fifteen x) (byte.fifteen y)) (Byte.or (byte.fourteen x) (byte.fourteen y))
-    (Byte.or (byte.thirteen x) (byte.thirteen y)) (Byte.or (byte.twelve x) (byte.twelve y))
-    (Byte.or (byte.eleven x) (byte.eleven y)) (Byte.or (byte.ten x) (byte.ten y))
-    (Byte.or (byte.nine x) (byte.nine y)) (Byte.or (byte.eight x) (byte.eight y))
-    (Byte.or (byte.seven x) (byte.seven y)) (Byte.or (byte.six x) (byte.six y))
-    (Byte.or (byte.five x) (byte.five y)) (Byte.or (byte.four x) (byte.four y))
-    (Byte.or (byte.three x) (byte.three y)) (Byte.or (byte.two x) (byte.two y))
-    (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
+    ((byte.fifteen x) \or (byte.fifteen y)) ((byte.fourteen x) \or (byte.fourteen y))
+    ((byte.thirteen x) \or (byte.thirteen y)) ((byte.twelve x) \or (byte.twelve y))
+    ((byte.eleven x) \or (byte.eleven y)) ((byte.ten x) \or (byte.ten y))
+    ((byte.nine x) \or (byte.nine y)) ((byte.eight x) \or (byte.eight y))
+    ((byte.seven x) \or (byte.seven y)) ((byte.six x) \or (byte.six y))
+    ((byte.five x) \or (byte.five y)) ((byte.four x) \or (byte.four y))
+    ((byte.three x) \or (byte.three y)) ((byte.two x) \or (byte.two y))
+    ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
-Notation "x || y" := (or x y) (only parsing)
-  : principia_w128_scope.
+Instance W128_or
+  : Or W128 :=
+  {| Or.or := or |}.
 
 (* Word.W128.xor *)
 (* [W128 -> W128 -> W128] *)
 Definition xor := fun (x : W128) (y : W128) .
   Word.W128.introduction
-    (Byte.xor (byte.fifteen x) (byte.fifteen y)) (Byte.xor (byte.fourteen x) (byte.fourteen y))
-    (Byte.xor (byte.thirteen x) (byte.thirteen y)) (Byte.xor (byte.twelve x) (byte.twelve y))
-    (Byte.xor (byte.eleven x) (byte.eleven y)) (Byte.xor (byte.ten x) (byte.ten y))
-    (Byte.xor (byte.nine x) (byte.nine y)) (Byte.xor (byte.eight x) (byte.eight y))
-    (Byte.xor (byte.seven x) (byte.seven y)) (Byte.xor (byte.six x) (byte.six y))
-    (Byte.xor (byte.five x) (byte.five y)) (Byte.xor (byte.four x) (byte.four y))
-    (Byte.xor (byte.three x) (byte.three y)) (Byte.xor (byte.two x) (byte.two y))
-    (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
+    ((byte.fifteen x) \xor (byte.fifteen y)) ((byte.fourteen x) \xor (byte.fourteen y))
+    ((byte.thirteen x) \xor (byte.thirteen y)) ((byte.twelve x) \xor (byte.twelve y))
+    ((byte.eleven x) \xor (byte.eleven y)) ((byte.ten x) \xor (byte.ten y))
+    ((byte.nine x) \xor (byte.nine y)) ((byte.eight x) \xor (byte.eight y))
+    ((byte.seven x) \xor (byte.seven y)) ((byte.six x) \xor (byte.six y))
+    ((byte.five x) \xor (byte.five y)) ((byte.four x) \xor (byte.four y))
+    ((byte.three x) \xor (byte.three y)) ((byte.two x) \xor (byte.two y))
+    ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
-Notation "x ^^ y" := (xor x y) (only parsing)
-  : principia_w128_scope.
+Instance W128_xor
+  : Xor W128 :=
+  {| Xor.xor := xor |}.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W128.double *)
@@ -892,7 +898,7 @@ Qed.
 (* Word.W128.Width.Law.conversion.bytes.not *)
 Theorem not
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
+      convert.into.bytes e (not x) = \map (\not) (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -915,7 +921,7 @@ Qed.
 Theorem or
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\or) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -927,7 +933,7 @@ Qed.
 Theorem xor
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\xor) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1604,6 +1610,9 @@ Abbreviation W128 := W128.T.
 End Word. (* Word *)
 
 Existing Instance Word.W128.W128_and.
+Existing Instance Word.W128.W128_not.
+Existing Instance Word.W128.W128_or.
+Existing Instance Word.W128.W128_xor.
 Existing Instance Word.W128.W128_comparable.
 Existing Instance Word.W128.W128_hash.
 
@@ -1620,19 +1629,19 @@ Number Notation Word.W128 Word.W128.convert.from.numeral Word.W128.convert.into.
 Bind Scope principia_w128_scope with Word.W128.
 
 Instance W128_and_monoid
-  : Monoid (\and) (Word.W128.not Word.W128.Zero) :=
+  : Monoid (\and) (\not Word.W128.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.and.associativity |} |}
    ; Monoid.identity := Word.W128.Law.and.identity |}.
 
 Instance W128_or_monoid
-  : Monoid Word.W128.or Word.W128.Zero :=
+  : Monoid (\or) Word.W128.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.or.associativity |} |}
    ; Monoid.identity := Word.W128.Law.or.identity |}.
 
 Instance W128_xor_monoid
-  : Monoid Word.W128.xor Word.W128.Zero :=
+  : Monoid (\xor) Word.W128.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W128.Law.xor.identity |}.
@@ -1642,11 +1651,11 @@ Instance W128_and_commutative
   {| Commutative.commutativity := Word.W128.Law.and.commutativity |}.
 
 Instance W128_or_commutative
-  : Commutative Word.W128.or :=
+  : Commutative (A := Word.W128) (\or) :=
   {| Commutative.commutativity := Word.W128.Law.or.commutativity |}.
 
 Instance W128_xor_commutative
-  : Commutative Word.W128.xor :=
+  : Commutative (A := Word.W128) (\xor) :=
   {| Commutative.commutativity := Word.W128.Law.xor.commutativity |}.
 
 Instance W128_and_idempotent
@@ -1654,23 +1663,23 @@ Instance W128_and_idempotent
   {| Idempotent.idempotence := Word.W128.Law.and.idempotence |}.
 
 Instance W128_or_idempotent
-  : Idempotent Word.W128.or :=
+  : Idempotent (A := Word.W128) (\or) :=
   {| Idempotent.idempotence := Word.W128.Law.or.idempotence |}.
 
 Instance W128_xor_group
-  : Group Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x) :=
+  : Group (\xor) Word.W128.Zero (fun (x : Word.W128) . x) :=
   {| Group.monoid := W128_xor_monoid
    ; Group.inverse := Word.W128.Law.xor.inverse |}.
 
 Instance W128_xor_abelian_group
-  : Group.Abelian Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x) :=
+  : Group.Abelian (\xor) Word.W128.Zero (fun (x : Word.W128) . x) :=
   {| Group.Abelian.group := W128_xor_group
    ; Group.Abelian.commutativity := W128_xor_commutative |}.
 
 Instance W128_ring
   : Ring
-      Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x)
-      (\and) (Word.W128.not Word.W128.Zero) :=
+      (\xor) Word.W128.Zero (fun (x : Word.W128) . x)
+      (\and) (\not Word.W128.Zero) :=
   {| Ring.abelian_group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W128.Law.and.distributivity.over.xor |} |}.

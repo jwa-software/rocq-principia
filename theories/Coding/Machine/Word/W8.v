@@ -16,6 +16,9 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Module Word. (* Word *)
 
@@ -245,7 +248,7 @@ Qed.
 (* Word.W8.Width.Law.conversion.bytes.not *)
 Theorem not
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
+      convert.into.bytes e (not x) = \map (\not) (convert.into.bytes e x).
 Proof.
   intros e x.
   quod idem est.
@@ -265,7 +268,7 @@ Qed.
 Theorem or
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\or) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   quod idem est.
@@ -275,7 +278,7 @@ Qed.
 Theorem xor
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\xor) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   quod idem est.

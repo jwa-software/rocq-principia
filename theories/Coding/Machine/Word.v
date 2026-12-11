@@ -17,7 +17,10 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xor.
 
 (* What a word of any width provides: its operations, its conversions to and
  * from bytes, and facts about them. Each [Parameter] is a field that every
@@ -166,7 +169,7 @@ Parameter zero
 (* Word.Width.Law.conversion.bytes.not *)
 Parameter not
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
+      convert.into.bytes e (not x) = \map (\not) (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.and *)
 Parameter and
@@ -178,13 +181,13 @@ Parameter and
 Parameter or
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\or) (convert.into.bytes e x) (convert.into.bytes e y).
 
 (* Word.Width.Law.conversion.bytes.xor *)
 Parameter xor
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' (\xor) (convert.into.bytes e x) (convert.into.bytes e y).
 
 (* Word.Width.Law.conversion.bytes.equality *)
 Parameter equality
@@ -295,37 +298,43 @@ End Width. (* Word.Width *)
  *)
 Module Model (W : Width). (* Word.Model *)
 
-Local Notation "~. x" := (W.not x) (only parsing)
-  : principia_word_scope.
-Local Notation "x && y" := (W.and x y) (only parsing)
-  : principia_word_scope.
-Local Notation "x || y" := (W.or x y) (only parsing)
-  : principia_word_scope.
-Local Notation "x ^^ y" := (W.xor x y) (only parsing)
-  : principia_word_scope.
-#[local] Bind Scope principia_word_scope with W.T.
-Local Open Scope principia_word_scope.
+(* The gates of [W], for the words; a type's own instance is found before them. *)
+#[local] Instance W_not
+  : Not W.T | 10 :=
+  {| Not.not := W.not |}.
+
+#[local] Instance W_and
+  : And W.T | 10 :=
+  {| And.and := W.and |}.
+
+#[local] Instance W_or
+  : Or W.T | 10 :=
+  {| Or.or := W.or |}.
+
+#[local] Instance W_xor
+  : Xor W.T | 10 :=
+  {| Xor.xor := W.xor |}.
 
 (* The other gates, bit by bit, by their meaning; they take no symbol. *)
 (* Word.Model.nand *)
 (* [W.T -> W.T -> W.T] *)
-Definition nand := fun (x : W.T) (y : W.T) . ~. (x && y).
+Definition nand := fun (x : W.T) (y : W.T) . \not (x \and y).
 
 (* Word.Model.nor *)
 (* [W.T -> W.T -> W.T] *)
-Definition nor := fun (x : W.T) (y : W.T) . ~. (x || y).
+Definition nor := fun (x : W.T) (y : W.T) . \not (x \or y).
 
 (* Word.Model.xnor *)
 (* [W.T -> W.T -> W.T] *)
-Definition xnor := fun (x : W.T) (y : W.T) . ~. (x ^^ y).
+Definition xnor := fun (x : W.T) (y : W.T) . \not (x \xor y).
 
 (* Word.Model.implies *)
 (* [W.T -> W.T -> W.T] *)
-Definition implies := fun (x : W.T) (y : W.T) . ~. x || y.
+Definition implies := fun (x : W.T) (y : W.T) . (\not x) \or y.
 
 (* Word.Model.nimplies *)
 (* [W.T -> W.T -> W.T] *)
-Definition nimplies := fun (x : W.T) (y : W.T) . x && ~. y.
+Definition nimplies := fun (x : W.T) (y : W.T) . x \and (\not y).
 
 Module shift. (* Word.Model.shift *)
 
@@ -563,7 +572,7 @@ Qed.
 (* Word.Model.Law.conversion.bytes.not *)
 Theorem not
   : \forall (e : Endian) (x : W.T),
-      W.convert.into.bytes e (~. x) = \map Byte.not (W.convert.into.bytes e x).
+      W.convert.into.bytes e (\not x) = \map (\not) (W.convert.into.bytes e x).
 Proof.
   intros e x.
   ipso (W.Law.conversion.bytes.not &e &x).
@@ -572,7 +581,7 @@ Qed.
 (* Word.Model.Law.conversion.bytes.and *)
 Theorem and
   : \forall (e : Endian) (x : W.T) (y : W.T),
-      W.convert.into.bytes e (x && y)
+      W.convert.into.bytes e (x \and y)
       = List.zip.with' (\and) (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
@@ -582,8 +591,8 @@ Qed.
 (* Word.Model.Law.conversion.bytes.or *)
 Theorem or
   : \forall (e : Endian) (x : W.T) (y : W.T),
-      W.convert.into.bytes e (x || y)
-      = List.zip.with' Byte.or (W.convert.into.bytes e x) (W.convert.into.bytes e y).
+      W.convert.into.bytes e (x \or y)
+      = List.zip.with' (\or) (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
   ipso (W.Law.conversion.bytes.or &e &x &y).
@@ -592,8 +601,8 @@ Qed.
 (* Word.Model.Law.conversion.bytes.xor *)
 Theorem xor
   : \forall (e : Endian) (x : W.T) (y : W.T),
-      W.convert.into.bytes e (x ^^ y)
-      = List.zip.with' Byte.xor (W.convert.into.bytes e x) (W.convert.into.bytes e y).
+      W.convert.into.bytes e (x \xor y)
+      = List.zip.with' (\xor) (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
   ipso (W.Law.conversion.bytes.xor &e &x &y).
@@ -1163,18 +1172,19 @@ End conversion. (* Word.Model.Law.conversion *)
 Module not. (* Word.Model.Law.not *)
 
 (* Word.Model.Law.not.involution *)
-Theorem involution : \forall (x : W.T), ~. ~. x = x.
+Theorem involution : \forall (x : W.T), \not \not x = x.
 Proof.
   intros x.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (~. ~. &x) = W.convert.into.bytes Endian.Big &x.
+    : W.convert.into.bytes Endian.Big (\not \not &x) = W.convert.into.bytes Endian.Big &x.
   {
+    simpl (\not _), W_not in |- *.
     leibniz
       (W.Law.conversion.bytes.not Endian.Big (W.not &x)),
       (W.Law.conversion.bytes.not Endian.Big &x)
       in |- *.
     ipso
-      (List.Law.mapping.involution Byte.not Byte.Law.not.involution
+      (List.Law.mapping.involution (\not) Byte.Law.not.involution
         (W.convert.into.bytes Endian.Big &x)).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1187,13 +1197,14 @@ Module and. (* Word.Model.Law.and *)
 (* Word.Model.Law.and.associativity *)
 Theorem associativity
   : \forall (x : W.T) (y : W.T) (z : W.T),
-      (x && y) && z = x && (y && z).
+      (x \and y) \and z = x \and (y \and z).
 Proof.
   intros x y z.
   lemma bytes
-    : W.convert.into.bytes Endian.Big ((&x && &y) && &z)
-      = W.convert.into.bytes Endian.Big (&x && (&y && &z)).
+    : W.convert.into.bytes Endian.Big ((&x \and &y) \and &z)
+      = W.convert.into.bytes Endian.Big (&x \and (&y \and &z)).
   {
+    simpl (_ \and _), W_and in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big (W.and &x &y) &z),
       (W.Law.conversion.bytes.and Endian.Big &x &y),
@@ -1207,12 +1218,13 @@ Qed.
 
 (* Word.Model.Law.and.commutativity *)
 Theorem commutativity
-  : \forall (x : W.T) (y : W.T), x && y = y && x.
+  : \forall (x : W.T) (y : W.T), x \and y = y \and x.
 Proof.
   intros x y.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (&x && &y) = W.convert.into.bytes Endian.Big (&y && &x).
+    : W.convert.into.bytes Endian.Big (&x \and &y) = W.convert.into.bytes Endian.Big (&y \and &x).
   {
+    simpl (_ \and _), W_and in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big &x &y),
       (W.Law.conversion.bytes.and Endian.Big &y &x)
@@ -1224,16 +1236,16 @@ Qed.
 
 (* Word.Model.Law.and.identity *)
 Theorem identity
-  : \forall (x : W.T), (~. W.Zero && x = x) \Conjunction (x && ~. W.Zero = x).
+  : \forall (x : W.T), ((\not W.Zero) \and x = x) \Conjunction (x \and (\not W.Zero) = x).
 Proof.
   intros x.
-  lemma on_left : \forall (a : Byte), (Byte.not Byte.Zero) \and a = a.
+  lemma on_left : \forall (a : Byte), (\not Byte.Zero) \and a = a.
   {
     intros a.
     match (Byte.Law.and.identity &a) with | l r end.
     ipso &l.
   }
-  lemma on_right : \forall (a : Byte), a \and (Byte.not Byte.Zero) = a.
+  lemma on_right : \forall (a : Byte), a \and (\not Byte.Zero) = a.
   {
     intros a.
     match (Byte.Law.and.identity &a) with | l r end.
@@ -1241,44 +1253,47 @@ Proof.
   }
   divide et impera.
   - lemma bytes
-      : W.convert.into.bytes Endian.Big (~. W.Zero && &x) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big ((\not W.Zero) \and &x) = W.convert.into.bytes Endian.Big &x.
     {
+      simpl (\not _), (_ \and _), W_not, W_and in |- *.
       leibniz
         (W.Law.conversion.bytes.and Endian.Big (W.not W.Zero) &x),
         (W.Law.conversion.bytes.not Endian.Big W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x),
         (Functor.composition _ _ _
-          (fun (b : Byte) . Byte.Zero) Byte.not (W.convert.into.bytes Endian.Big &x))
+          (fun (b : Byte) . Byte.Zero) (\not) (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.Law.zipping.with'.left.identity (\and) (fun (b : Byte) . Byte.not Byte.Zero) &on_left
+        (List.Law.zipping.with'.left.identity (\and) (fun (b : Byte) . \not Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
   - lemma bytes
-      : W.convert.into.bytes Endian.Big (&x && ~. W.Zero) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big (&x \and (\not W.Zero)) = W.convert.into.bytes Endian.Big &x.
     {
+      simpl (\not _), (_ \and _), W_not, W_and in |- *.
       leibniz
         (W.Law.conversion.bytes.and Endian.Big &x (W.not W.Zero)),
         (W.Law.conversion.bytes.not Endian.Big W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x),
         (Functor.composition _ _ _
-          (fun (b : Byte) . Byte.Zero) Byte.not (W.convert.into.bytes Endian.Big &x))
+          (fun (b : Byte) . Byte.Zero) (\not) (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.Law.zipping.with'.right.identity (\and) (fun (b : Byte) . Byte.not Byte.Zero) &on_right
+        (List.Law.zipping.with'.right.identity (\and) (fun (b : Byte) . \not Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
 (* Word.Model.Law.and.idempotence *)
-Theorem idempotence : \forall (x : W.T), x && x = x.
+Theorem idempotence : \forall (x : W.T), x \and x = x.
 Proof.
   intros x.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (&x && &x) = W.convert.into.bytes Endian.Big &x.
+    : W.convert.into.bytes Endian.Big (&x \and &x) = W.convert.into.bytes Endian.Big &x.
   {
+    simpl (_ \and _), W_and in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big &x &x),
       (List.Law.zipping.with'.diagonal (\and) (fun (b : Byte) . b)
@@ -1298,13 +1313,14 @@ Module over. (* Word.Model.Law.and.left.distributivity.over *)
 (* Word.Model.Law.and.left.distributivity.over.xor *)
 Theorem xor
   : \forall (x : W.T) (y : W.T) (z : W.T),
-      x && (y ^^ z) = (x && y) ^^ (x && z).
+      x \and (y \xor z) = (x \and y) \xor (x \and z).
 Proof.
   intros x y z.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (&x && (&y ^^ &z))
-      = W.convert.into.bytes Endian.Big ((&x && &y) ^^ (&x && &z)).
+    : W.convert.into.bytes Endian.Big (&x \and (&y \xor &z))
+      = W.convert.into.bytes Endian.Big ((&x \and &y) \xor (&x \and &z)).
   {
+    simpl (_ \and _), (_ \xor _), W_and, W_xor in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big &x (W.xor &y &z)),
       (W.Law.conversion.bytes.xor Endian.Big &y &z),
@@ -1313,7 +1329,7 @@ Proof.
       (W.Law.conversion.bytes.and Endian.Big &x &z)
       in |- *.
     ipso
-      (List.Law.zipping.with'.left.distributivity (\and) Byte.xor
+      (List.Law.zipping.with'.left.distributivity (\and) (\xor)
         Byte.Law.and.left.distributivity.over.xor _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1334,13 +1350,14 @@ Module over. (* Word.Model.Law.and.right.distributivity.over *)
 (* Word.Model.Law.and.right.distributivity.over.xor *)
 Theorem xor
   : \forall (x : W.T) (y : W.T) (z : W.T),
-      (y ^^ z) && x = (y && x) ^^ (z && x).
+      (y \xor z) \and x = (y \and x) \xor (z \and x).
 Proof.
   intros x y z.
   lemma bytes
-    : W.convert.into.bytes Endian.Big ((&y ^^ &z) && &x)
-      = W.convert.into.bytes Endian.Big ((&y && &x) ^^ (&z && &x)).
+    : W.convert.into.bytes Endian.Big ((&y \xor &z) \and &x)
+      = W.convert.into.bytes Endian.Big ((&y \and &x) \xor (&z \and &x)).
   {
+    simpl (_ \and _), (_ \xor _), W_and, W_xor in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big (W.xor &y &z) &x),
       (W.Law.conversion.bytes.xor Endian.Big &y &z),
@@ -1349,7 +1366,7 @@ Proof.
       (W.Law.conversion.bytes.and Endian.Big &z &x)
       in |- *.
     ipso
-      (List.Law.zipping.with'.right.distributivity (\and) Byte.xor
+      (List.Law.zipping.with'.right.distributivity (\and) (\xor)
         Byte.Law.and.right.distributivity.over.xor _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1368,8 +1385,8 @@ Module over. (* Word.Model.Law.and.distributivity.over *)
 (* Word.Model.Law.and.distributivity.over.xor *)
 Theorem xor
   : \forall (x : W.T) (y : W.T) (z : W.T),
-      (x && (y ^^ z) = (x && y) ^^ (x && z))
-    \Conjunction ((y ^^ z) && x = (y && x) ^^ (z && x)).
+      (x \and (y \xor z) = (x \and y) \xor (x \and z))
+    \Conjunction ((y \xor z) \and x = (y \and x) \xor (z \and x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1388,53 +1405,55 @@ Module or. (* Word.Model.Law.or *)
 (* Word.Model.Law.or.associativity *)
 Theorem associativity
   : \forall (x : W.T) (y : W.T) (z : W.T),
-      (x || y) || z = x || (y || z).
+      (x \or y) \or z = x \or (y \or z).
 Proof.
   intros x y z.
   lemma bytes
-    : W.convert.into.bytes Endian.Big ((&x || &y) || &z)
-      = W.convert.into.bytes Endian.Big (&x || (&y || &z)).
+    : W.convert.into.bytes Endian.Big ((&x \or &y) \or &z)
+      = W.convert.into.bytes Endian.Big (&x \or (&y \or &z)).
   {
+    simpl (_ \or _), W_or in |- *.
     leibniz
       (W.Law.conversion.bytes.or Endian.Big (W.or &x &y) &z),
       (W.Law.conversion.bytes.or Endian.Big &x &y),
       (W.Law.conversion.bytes.or Endian.Big &x (W.or &y &z)),
       (W.Law.conversion.bytes.or Endian.Big &y &z)
       in |- *.
-    ipso (List.Law.zipping.with'.associativity Byte.or Byte.Law.or.associativity _ _ _).
+    ipso (List.Law.zipping.with'.associativity (\or) Byte.Law.or.associativity _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
 (* Word.Model.Law.or.commutativity *)
 Theorem commutativity
-  : \forall (x : W.T) (y : W.T), x || y = y || x.
+  : \forall (x : W.T) (y : W.T), x \or y = y \or x.
 Proof.
   intros x y.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (&x || &y) = W.convert.into.bytes Endian.Big (&y || &x).
+    : W.convert.into.bytes Endian.Big (&x \or &y) = W.convert.into.bytes Endian.Big (&y \or &x).
   {
+    simpl (_ \or _), W_or in |- *.
     leibniz
       (W.Law.conversion.bytes.or Endian.Big &x &y),
       (W.Law.conversion.bytes.or Endian.Big &y &x)
       in |- *.
-    ipso (List.Law.zipping.with'.commutativity Byte.or Byte.Law.or.commutativity _ _).
+    ipso (List.Law.zipping.with'.commutativity (\or) Byte.Law.or.commutativity _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
 (* Word.Model.Law.or.identity *)
 Theorem identity
-  : \forall (x : W.T), (W.Zero || x = x) \Conjunction (x || W.Zero = x).
+  : \forall (x : W.T), (W.Zero \or x = x) \Conjunction (x \or W.Zero = x).
 Proof.
   intros x.
-  lemma on_left : \forall (a : Byte), Byte.or Byte.Zero a = a.
+  lemma on_left : \forall (a : Byte), Byte.Zero \or a = a.
   {
     intros a.
     match (Byte.Law.or.identity &a) with | l r end.
     ipso &l.
   }
-  lemma on_right : \forall (a : Byte), Byte.or a Byte.Zero = a.
+  lemma on_right : \forall (a : Byte), a \or Byte.Zero = a.
   {
     intros a.
     match (Byte.Law.or.identity &a) with | l r end.
@@ -1442,41 +1461,44 @@ Proof.
   }
   divide et impera.
   - lemma bytes
-      : W.convert.into.bytes Endian.Big (W.Zero || &x) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big (W.Zero \or &x) = W.convert.into.bytes Endian.Big &x.
     {
+      simpl (_ \or _), W_or in |- *.
       leibniz
         (W.Law.conversion.bytes.or Endian.Big W.Zero &x),
         (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.left.identity Byte.or (fun (b : Byte) . Byte.Zero) &on_left
+        (List.Law.zipping.with'.left.identity (\or) (fun (b : Byte) . Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
   - lemma bytes
-      : W.convert.into.bytes Endian.Big (&x || W.Zero) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big (&x \or W.Zero) = W.convert.into.bytes Endian.Big &x.
     {
+      simpl (_ \or _), W_or in |- *.
       leibniz
         (W.Law.conversion.bytes.or Endian.Big &x W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.right.identity Byte.or (fun (b : Byte) . Byte.Zero) &on_right
+        (List.Law.zipping.with'.right.identity (\or) (fun (b : Byte) . Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
 (* Word.Model.Law.or.idempotence *)
-Theorem idempotence : \forall (x : W.T), x || x = x.
+Theorem idempotence : \forall (x : W.T), x \or x = x.
 Proof.
   intros x.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (&x || &x) = W.convert.into.bytes Endian.Big &x.
+    : W.convert.into.bytes Endian.Big (&x \or &x) = W.convert.into.bytes Endian.Big &x.
   {
+    simpl (_ \or _), W_or in |- *.
     leibniz
       (W.Law.conversion.bytes.or Endian.Big &x &x),
-      (List.Law.zipping.with'.diagonal Byte.or (fun (b : Byte) . b)
+      (List.Law.zipping.with'.diagonal (\or) (fun (b : Byte) . b)
         Byte.Law.or.idempotence (W.convert.into.bytes Endian.Big &x))
       in |- *.
     ipso (List.Law.mapping.identity (W.convert.into.bytes Endian.Big &x)).
@@ -1491,53 +1513,55 @@ Module xor. (* Word.Model.Law.xor *)
 (* Word.Model.Law.xor.associativity *)
 Theorem associativity
   : \forall (x : W.T) (y : W.T) (z : W.T),
-      (x ^^ y) ^^ z = x ^^ (y ^^ z).
+      (x \xor y) \xor z = x \xor (y \xor z).
 Proof.
   intros x y z.
   lemma bytes
-    : W.convert.into.bytes Endian.Big ((&x ^^ &y) ^^ &z)
-      = W.convert.into.bytes Endian.Big (&x ^^ (&y ^^ &z)).
+    : W.convert.into.bytes Endian.Big ((&x \xor &y) \xor &z)
+      = W.convert.into.bytes Endian.Big (&x \xor (&y \xor &z)).
   {
+    simpl (_ \xor _), W_xor in |- *.
     leibniz
       (W.Law.conversion.bytes.xor Endian.Big (W.xor &x &y) &z),
       (W.Law.conversion.bytes.xor Endian.Big &x &y),
       (W.Law.conversion.bytes.xor Endian.Big &x (W.xor &y &z)),
       (W.Law.conversion.bytes.xor Endian.Big &y &z)
       in |- *.
-    ipso (List.Law.zipping.with'.associativity Byte.xor Byte.Law.xor.associativity _ _ _).
+    ipso (List.Law.zipping.with'.associativity (\xor) Byte.Law.xor.associativity _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
 (* Word.Model.Law.xor.commutativity *)
 Theorem commutativity
-  : \forall (x : W.T) (y : W.T), x ^^ y = y ^^ x.
+  : \forall (x : W.T) (y : W.T), x \xor y = y \xor x.
 Proof.
   intros x y.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (&x ^^ &y) = W.convert.into.bytes Endian.Big (&y ^^ &x).
+    : W.convert.into.bytes Endian.Big (&x \xor &y) = W.convert.into.bytes Endian.Big (&y \xor &x).
   {
+    simpl (_ \xor _), W_xor in |- *.
     leibniz
       (W.Law.conversion.bytes.xor Endian.Big &x &y),
       (W.Law.conversion.bytes.xor Endian.Big &y &x)
       in |- *.
-    ipso (List.Law.zipping.with'.commutativity Byte.xor Byte.Law.xor.commutativity _ _).
+    ipso (List.Law.zipping.with'.commutativity (\xor) Byte.Law.xor.commutativity _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
 (* Word.Model.Law.xor.identity *)
 Theorem identity
-  : \forall (x : W.T), (W.Zero ^^ x = x) \Conjunction (x ^^ W.Zero = x).
+  : \forall (x : W.T), (W.Zero \xor x = x) \Conjunction (x \xor W.Zero = x).
 Proof.
   intros x.
-  lemma on_left : \forall (a : Byte), Byte.xor Byte.Zero a = a.
+  lemma on_left : \forall (a : Byte), Byte.Zero \xor a = a.
   {
     intros a.
     match (Byte.Law.xor.identity &a) with | l r end.
     ipso &l.
   }
-  lemma on_right : \forall (a : Byte), Byte.xor a Byte.Zero = a.
+  lemma on_right : \forall (a : Byte), a \xor Byte.Zero = a.
   {
     intros a.
     match (Byte.Law.xor.identity &a) with | l r end.
@@ -1545,44 +1569,47 @@ Proof.
   }
   divide et impera.
   - lemma bytes
-      : W.convert.into.bytes Endian.Big (W.Zero ^^ &x) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big (W.Zero \xor &x) = W.convert.into.bytes Endian.Big &x.
     {
+      simpl (_ \xor _), W_xor in |- *.
       leibniz
         (W.Law.conversion.bytes.xor Endian.Big W.Zero &x),
         (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.left.identity Byte.xor (fun (b : Byte) . Byte.Zero) &on_left
+        (List.Law.zipping.with'.left.identity (\xor) (fun (b : Byte) . Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
   - lemma bytes
-      : W.convert.into.bytes Endian.Big (&x ^^ W.Zero) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big (&x \xor W.Zero) = W.convert.into.bytes Endian.Big &x.
     {
+      simpl (_ \xor _), W_xor in |- *.
       leibniz
         (W.Law.conversion.bytes.xor Endian.Big &x W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.right.identity Byte.xor (fun (b : Byte) . Byte.Zero) &on_right
+        (List.Law.zipping.with'.right.identity (\xor) (fun (b : Byte) . Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
 (* Word.Model.Law.xor.irreflexivity *)
-Theorem irreflexivity : \forall (x : W.T), x ^^ x = W.Zero.
+Theorem irreflexivity : \forall (x : W.T), x \xor x = W.Zero.
 Proof.
   intros x.
   lemma bytes
-    : W.convert.into.bytes Endian.Big (&x ^^ &x) = W.convert.into.bytes Endian.Big W.Zero.
+    : W.convert.into.bytes Endian.Big (&x \xor &x) = W.convert.into.bytes Endian.Big W.Zero.
   {
+    simpl (_ \xor _), W_xor in |- *.
     leibniz
       (W.Law.conversion.bytes.xor Endian.Big &x &x),
       (W.Law.conversion.bytes.zero Endian.Big &x)
       in |- *.
     ipso
-      (List.Law.zipping.with'.diagonal Byte.xor (fun (b : Byte) . Byte.Zero)
+      (List.Law.zipping.with'.diagonal (\xor) (fun (b : Byte) . Byte.Zero)
         Byte.Law.xor.irreflexivity (W.convert.into.bytes Endian.Big &x)).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1590,7 +1617,7 @@ Qed.
 
 (* Word.Model.Law.xor.inverse *)
 Theorem inverse
-  : \forall (x : W.T), (x ^^ x = W.Zero) \Conjunction (x ^^ x = W.Zero).
+  : \forall (x : W.T), (x \xor x = W.Zero) \Conjunction (x \xor x = W.Zero).
 Proof.
   intros x.
   divide et impera; ipso (xor.irreflexivity &x).
@@ -1777,7 +1804,7 @@ End rotation. (* Word.Model.Law.rotation *)
 Module nand. (* Word.Model.Law.nand *)
 
 (* Word.Model.Law.nand.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), nand x y = ~. (x && y).
+Theorem specification : \forall (x : W.T) (y : W.T), nand x y = \not (x \and y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nand &x &y)).
@@ -1788,7 +1815,7 @@ End nand. (* Word.Model.Law.nand *)
 Module nor. (* Word.Model.Law.nor *)
 
 (* Word.Model.Law.nor.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), nor x y = ~. (x || y).
+Theorem specification : \forall (x : W.T) (y : W.T), nor x y = \not (x \or y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nor &x &y)).
@@ -1799,7 +1826,7 @@ End nor. (* Word.Model.Law.nor *)
 Module xnor. (* Word.Model.Law.xnor *)
 
 (* Word.Model.Law.xnor.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), xnor x y = ~. (x ^^ y).
+Theorem specification : \forall (x : W.T) (y : W.T), xnor x y = \not (x \xor y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (xnor &x &y)).
@@ -1810,7 +1837,7 @@ End xnor. (* Word.Model.Law.xnor *)
 Module implies. (* Word.Model.Law.implies *)
 
 (* Word.Model.Law.implies.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), implies x y = ~. x || y.
+Theorem specification : \forall (x : W.T) (y : W.T), implies x y = (\not x) \or y.
 Proof.
   intros x y.
   ipso (Identity.reflexivity (implies &x &y)).
@@ -1821,7 +1848,7 @@ End implies. (* Word.Model.Law.implies *)
 Module nimplies. (* Word.Model.Law.nimplies *)
 
 (* Word.Model.Law.nimplies.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), nimplies x y = x && ~. y.
+Theorem specification : \forall (x : W.T) (y : W.T), nimplies x y = x \and (\not y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nimplies &x &y)).

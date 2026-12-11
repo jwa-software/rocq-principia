@@ -19,7 +19,9 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xor.
 
 Import Nat.Fast.Bits.
 
@@ -519,8 +521,8 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
-    (\bnot ((bit.sign x) \bxor (bit.sign y))) \and
-      ((bit.sign (\pi_2 (add.with'.carry 0 x y))) \bxor (bit.sign x)) in
+    (\not ((bit.sign x) \xor (bit.sign y))) \and
+      ((bit.sign (\pi_2 (add.with'.carry 0 x y))) \xor (bit.sign x)) in
   (flag \product \pi_2 (add.with'.carry 0 x y)).
 
 End with'. (* Signed.Model.add.with' *)
@@ -571,8 +573,8 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
-    ((bit.sign x) \bxor (bit.sign y)) \and
-      ((bit.sign (\pi_2 (sub.with'.borrow 0 x y))) \bxor (bit.sign x)) in
+    ((bit.sign x) \xor (bit.sign y)) \and
+      ((bit.sign (\pi_2 (sub.with'.borrow 0 x y))) \xor (bit.sign x)) in
   (flag \product \pi_2 (sub.with'.borrow 0 x y)).
 
 End with'. (* Signed.Model.sub.with' *)
@@ -1419,7 +1421,7 @@ Qed.
 Lemma difference
   : \forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.from.bin.signed (Bin.Signed.sub.nat0.fast a b)
-      = convert.from.nat0.fast a + - convert.from.nat0.fast b.
+      = convert.from.nat0.fast a + (- convert.from.nat0.fast b).
 Proof.
   intros a b.
   lemma balanced
@@ -1440,7 +1442,7 @@ Proof.
   let q :=
     convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.sub.nat0.fast &a &b)))
     in &e |- *.
-  lemma rewritten : &p = (&q + convert.from.nat0.fast &a) + - convert.from.nat0.fast &b.
+  lemma rewritten : &p = (&q + convert.from.nat0.fast &a) + (- convert.from.nat0.fast &b).
   {
     match (addition.inverse (convert.from.nat0.fast &b)) with | _ cancel end.
     match (addition.identity &p) with | _ unit end.
@@ -1459,7 +1461,7 @@ Proof.
     (addition.commutativity &q (convert.from.nat0.fast &a)),
     (addition.associativity (convert.from.nat0.fast &a) &q (- convert.from.nat0.fast &b)),
     (addition.commutativity &q (- convert.from.nat0.fast &b)),
-    (addition.associativity (convert.from.nat0.fast &a) (- convert.from.nat0.fast &b + &q) (- &q)),
+    (addition.associativity (convert.from.nat0.fast &a) ((- convert.from.nat0.fast &b) + &q) (- &q)),
     (addition.associativity (- convert.from.nat0.fast &b) &q (- &q)),
     &cancel,
     &unit
@@ -1533,8 +1535,8 @@ Proof.
     quod idem est.
   }
   lemma flag
-    : (\bnot ((bit.sign &x) \bxor (bit.sign &y))) \and
-        ((bit.sign (&x + &y)%signed) \bxor (bit.sign &x))
+    : (\not ((bit.sign &x) \xor (bit.sign &y))) \and
+        ((bit.sign (&x + &y)%signed) \xor (bit.sign &x))
       = 0%bit.
   {
     leibniz &summed in |- *.
@@ -2585,8 +2587,8 @@ Module addition. (* Signed.Model.Law.flag.addition *)
 Theorem specification
   : \forall (x : T) (y : T),
       (\pi_1 (add.with'.overflow x y))
-      = (\bnot ((bit.sign x) \bxor (bit.sign y))) \and
-          ((bit.sign (add x y)) \bxor (bit.sign x)).
+      = (\not ((bit.sign x) \xor (bit.sign y))) \and
+          ((bit.sign (add x y)) \xor (bit.sign x)).
 Proof.
   intros x y.
   match &x with | introduction a end.
@@ -2602,7 +2604,7 @@ Module subtraction. (* Signed.Model.Law.flag.subtraction *)
 Theorem specification
   : \forall (x : T) (y : T),
       (\pi_1 (sub.with'.overflow x y))
-      = ((bit.sign x) \bxor (bit.sign y)) \and ((bit.sign (sub x y)) \bxor (bit.sign x)).
+      = ((bit.sign x) \xor (bit.sign y)) \and ((bit.sign (sub x y)) \xor (bit.sign x)).
 Proof.
   intros x y.
   match &x with | introduction a end.
@@ -2875,7 +2877,7 @@ Proof.
   ipso (_ \disj (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _) &positive)).
 Qed.
 
-(* [- (- x)] is [- (- x) + (- x + x)], and the first two add up to zero. *)
+(* [- (- x)] is [(- (- x)) + ((- x) + x)], and the first two add up to zero. *)
 (* Signed.Model.Law.involution *)
 Lemma involution : \forall (x : T), (- (- x)) = x.
 Proof.
@@ -3088,14 +3090,14 @@ Theorem additivity
   : \forall (a : Bin.Signed) (b : Bin.Signed), convert.from.bin.signed (a + b)%b = convert.from.bin.signed a + convert.from.bin.signed b.
 Proof.
   intros a b.
-  lemma inverted : \forall (c : T) (d : T), (- (c + d)) = - c + - d.
+  lemma inverted : \forall (c : T) (d : T), (- (c + d)) = (- c) + (- d).
   {
     intros c d.
-    lemma undone : (c + d) + (- c + - d) = Zero.
+    lemma undone : (c + d) + ((- c) + (- d)) = Zero.
     {
       leibniz
         (addition.commutativity (- &c) (- &d)),
-        (addition.associativity &c &d (- &d + - &c)),
+        (addition.associativity &c &d ((- &d) + (- &c))),
         <- (addition.associativity &d (- &d) (- &c))
         in |- *.
       match (addition.inverse &d) with | _ right_d end.
@@ -3106,9 +3108,9 @@ Proof.
     }
     match (addition.identity (- (&c + &d))) with | _ plus_zero end.
     leibniz <- &plus_zero, <- &undone in |- *.
-    leibniz <- (addition.associativity (- (&c + &d)) (&c + &d) (- &c + - &d)) in |- *.
+    leibniz <- (addition.associativity (- (&c + &d)) (&c + &d) ((- &c) + (- &d))) in |- *.
     match (addition.inverse (&c + &d)) with | left_inverse _ end.
-    match (addition.identity (- &c + - &d)) with | left_identity _ end.
+    match (addition.identity ((- &c) + (- &d))) with | left_identity _ end.
     leibniz &left_inverse, &left_identity in |- *.
     quod idem est.
   }
@@ -3531,7 +3533,7 @@ Proof.
     match (addition.identity (convert.from.bin.signed &s)) with | _ right_identity end.
     ipso &right_identity.
   }
-  (* [- (modulus + half) + modulus] regrouped. *)
+  (* [(- (modulus + half)) + modulus] regrouped. *)
   lemma folded
     : (Bin.Signed.negate (Bin.Signed.Positive beyond) + Bin.Signed.Positive modulus = Bin.Signed.Negative half)%b.
   {
@@ -3564,7 +3566,7 @@ Proof.
       in &raised.
     disj _, &raised.
   }
-  (* [- half + (half + half)] regrouped. *)
+  (* [(- half) + (half + half)] regrouped. *)
   lemma unfolded
     : (Bin.Signed.negate (Bin.Signed.Positive half) + Bin.Signed.Positive modulus = Bin.Signed.Positive half)%b.
   {
@@ -4482,14 +4484,14 @@ Module negation. (* Signed.Model.Law.negation *)
  *)
 (* Signed.Model.Law.negation.additivity *)
 Theorem additivity
-  : \forall (x : T) (y : T), (- (x + y)) = - x + - y.
+  : \forall (x : T) (y : T), (- (x + y)) = (- x) + (- y).
 Proof.
   intros x y.
-  lemma undone : (x + y) + (- x + - y) = Zero.
+  lemma undone : (x + y) + ((- x) + (- y)) = Zero.
   {
     leibniz
       (addition.commutativity (- &x) (- &y)),
-      (addition.associativity &x &y (- &y + - &x)),
+      (addition.associativity &x &y ((- &y) + (- &x))),
       <- (addition.associativity &y (- &y) (- &x))
       in |- *.
     match (addition.inverse &y) with | _ right_y end.
@@ -4500,9 +4502,9 @@ Proof.
   }
   match (addition.identity (- (&x + &y))) with | _ plus_zero end.
   leibniz <- &plus_zero, <- &undone in |- *.
-  leibniz <- (addition.associativity (- (&x + &y)) (&x + &y) (- &x + - &y)) in |- *.
+  leibniz <- (addition.associativity (- (&x + &y)) (&x + &y) ((- &x) + (- &y))) in |- *.
   match (addition.inverse (&x + &y)) with | left_inverse _ end.
-  match (addition.identity (- &x + - &y)) with | left_identity _ end.
+  match (addition.identity ((- &x) + (- &y))) with | left_identity _ end.
   leibniz &left_inverse, &left_identity in |- *.
   quod idem est.
 Qed.

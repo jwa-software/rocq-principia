@@ -21,6 +21,9 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
 
@@ -41,13 +44,17 @@ Inductive T : \Universe :=
 
 Abbreviation Bit := T.
 
-(* Bit.bnot *)
+(* Bit.not *)
 (* [Bit -> Bit] *)
-Definition bnot := fun (b : Bit) .
+Definition not := fun (b : Bit) .
   match b with
   | Zero => One
   | One  => Zero
   end.
+
+Instance Bit_not
+  : Not Bit :=
+  {| Not.not := not |}.
 
 (* Bit.and *)
 (* [Bit -> Bit -> Bit] *)
@@ -61,21 +68,29 @@ Instance Bit_and
   : And Bit :=
   {| And.and := and |}.
 
-(* Bit.bor *)
+(* Bit.or *)
 (* [Bit -> Bit -> Bit] *)
-Definition bor := fun (b1 : Bit) (b2 : Bit) .
+Definition or := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => b2
   | One  => One
   end.
 
-(* Bit.bxor *)
+Instance Bit_or
+  : Or Bit :=
+  {| Or.or := or |}.
+
+(* Bit.xor *)
 (* [Bit -> Bit -> Bit] *)
-Definition bxor := fun (b1 : Bit) (b2 : Bit) .
+Definition xor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => b2
-  | One  => bnot b2
+  | One  => not b2
   end.
+
+Instance Bit_xor
+  : Xor Bit :=
+  {| Xor.xor := xor |}.
 
 (* [One] unless both are [One]. *)
 (* Bit.bnand *)
@@ -83,7 +98,7 @@ Definition bxor := fun (b1 : Bit) (b2 : Bit) .
 Definition bnand := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
-  | One  => bnot b2
+  | One  => not b2
   end.
 
 (* [One] when both are [Zero]. *)
@@ -91,7 +106,7 @@ Definition bnand := fun (b1 : Bit) (b2 : Bit) .
 (* [Bit -> Bit -> Bit] *)
 Definition bnor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
-  | Zero => bnot b2
+  | Zero => not b2
   | One  => Zero
   end.
 
@@ -100,7 +115,7 @@ Definition bnor := fun (b1 : Bit) (b2 : Bit) .
 (* [Bit -> Bit -> Bit] *)
 Definition bxnor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
-  | Zero => bnot b2
+  | Zero => not b2
   | One  => b2
   end.
 
@@ -119,25 +134,16 @@ Definition bimplies := fun (b1 : Bit) (b2 : Bit) .
 Definition bnimplies := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => Zero
-  | One  => bnot b2
+  | One  => not b2
   end.
 
-(* The operations written as words, in the global scope, as those of [Bool]
- * are; the [b] keeps them apart from the words of [Bool]. Each takes only
- * [Bit]s and binds as the word of [Bool] does. Outside this file the
- * operations are written only so; [\and] is the class [And]'s.
+(* The other gates, written as words in the global scope as those of [Bool] are, the [b] keeping
+ * them apart from those of [Bool]; each takes only [Bit]s and binds as the word of [Bool] does.
  *)
 
-(* An operation by itself, as a function: [(\bnot)] is [bnot], [(\bor)] is
- * [bor]. Each is declared before its own form, so that [bor a b] prints as
- * [a \bor b].
+(* An operation by itself, as a function: [(\bnand)] is [bnand]. Each is declared before its
+ * own form, so that [bnand a b] prints as [a \bnand b].
  *)
-Notation "( \bnot )" := bnot
-  : principia_type_scope.
-Notation "( \bor )" := bor
-  : principia_type_scope.
-Notation "( \bxor )" := bxor
-  : principia_type_scope.
 Notation "( \bnand )" := bnand
   : principia_type_scope.
 Notation "( \bnor )" := bnor
@@ -149,12 +155,6 @@ Notation "( \bimplies )" := bimplies
 Notation "( \bnimplies )" := bnimplies
   : principia_type_scope.
 
-Notation "\bnot b" := (bnot b)
-  : principia_type_scope.
-Notation "b1 \bor b2" := (bor b1 b2)
-  : principia_type_scope.
-Notation "b1 \bxor b2" := (bxor b1 b2)
-  : principia_type_scope.
 Notation "b1 \bnand b2" := (bnand b1 b2)
   : principia_type_scope.
 Notation "b1 \bnor b2" := (bnor b1 b2)
@@ -236,7 +236,7 @@ Module with'. (* Bit.add.with' *)
 (* Bit.add.with'.carry *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition carry := fun (carried : Bit) (a : Bit) (b : Bit) .
-  ((bor (and a b) (and carried (bxor a b))) \product (bxor (bxor a b) carried)).
+  ((or (and a b) (and carried (xor a b))) \product (xor (xor a b) carried)).
 
 End with'. (* Bit.add.with' *)
 
@@ -252,7 +252,7 @@ Module with'. (* Bit.sub.with' *)
 (* Bit.sub.with'.borrow *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition borrow := fun (borrowed : Bit) (a : Bit) (b : Bit) .
-  ((bor (and (bnot a) b) (and borrowed (bnot (bxor a b)))) \product (bxor (bxor a b) borrowed)).
+  ((or (and (not a) b) (and borrowed (not (xor a b)))) \product (xor (xor a b) borrowed)).
 
 End with'. (* Bit.sub.with' *)
 
@@ -301,7 +301,7 @@ Qed.
 End distinctness. (* Bit.Law.distinctness *)
 
 (* Bit.Law.distinctness *)
-Theorem distinctness : \neg (Zero = One) \Conjunction \neg (One = Zero).
+Theorem distinctness : (\neg (Zero = One)) \Conjunction (\neg (One = Zero)).
 Proof.
   divide et impera.
   - ipso distinctness.forward.
@@ -311,7 +311,7 @@ Qed.
 Module not. (* Bit.Law.not *)
 
 (* Bit.Law.not.involution *)
-Theorem involution : \forall (b : Bit), \bnot \bnot b = b.
+Theorem involution : \forall (b : Bit), \not \not b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -370,7 +370,7 @@ Module over. (* Bit.Law.and.left.distributivity.over *)
 (* Bit.Law.and.left.distributivity.over.xor *)
 Theorem xor
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      b1 \and (b2 \bxor b3) = (b1 \and b2) \bxor (b1 \and b3).
+      b1 \and (b2 \xor b3) = (b1 \and b2) \xor (b1 \and b3).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -394,7 +394,7 @@ Module over. (* Bit.Law.and.right.distributivity.over *)
 (* Bit.Law.and.right.distributivity.over.xor *)
 Theorem xor
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b2 \bxor b3) \and b1 = (b2 \and b1) \bxor (b3 \and b1).
+      (b2 \xor b3) \and b1 = (b2 \and b1) \xor (b3 \and b1).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -416,8 +416,8 @@ Module over. (* Bit.Law.and.distributivity.over *)
 (* Bit.Law.and.distributivity.over.xor *)
 Theorem xor
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b1 \and (b2 \bxor b3) = (b1 \and b2) \bxor (b1 \and b3))
-    \Conjunction ((b2 \bxor b3) \and b1 = (b2 \and b1) \bxor (b3 \and b1)).
+      (b1 \and (b2 \xor b3) = (b1 \and b2) \xor (b1 \and b3))
+    \Conjunction ((b2 \xor b3) \and b1 = (b2 \and b1) \xor (b3 \and b1)).
 Proof.
   intros b1 b2 b3.
   divide et impera.
@@ -436,7 +436,7 @@ Module or. (* Bit.Law.or *)
 (* Bit.Law.or.associativity *)
 Theorem associativity
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b1 \bor b2) \bor b3 = b1 \bor (b2 \bor b3).
+      (b1 \or b2) \or b3 = b1 \or (b2 \or b3).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -447,7 +447,7 @@ Qed.
 
 (* Bit.Law.or.commutativity *)
 Theorem commutativity
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bor b2 = b2 \bor b1.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \or b2 = b2 \or b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -457,7 +457,7 @@ Qed.
 
 (* Bit.Law.or.identity *)
 Theorem identity
-  : \forall (b : Bit), (Zero \bor b = b) \Conjunction (b \bor Zero = b).
+  : \forall (b : Bit), (Zero \or b = b) \Conjunction (b \or Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -467,7 +467,7 @@ Proof.
 Qed.
 
 (* Bit.Law.or.idempotence *)
-Theorem idempotence : \forall (b : Bit), b \bor b = b.
+Theorem idempotence : \forall (b : Bit), b \or b = b.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -480,7 +480,7 @@ Module xor. (* Bit.Law.xor *)
 (* Bit.Law.xor.associativity *)
 Theorem associativity
   : \forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
-      (b1 \bxor b2) \bxor b3 = b1 \bxor (b2 \bxor b3).
+      (b1 \xor b2) \xor b3 = b1 \xor (b2 \xor b3).
 Proof.
   intros b1 b2 b3.
   match b1 with | Zero | One end;
@@ -491,7 +491,7 @@ Qed.
 
 (* Bit.Law.xor.commutativity *)
 Theorem commutativity
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bxor b2 = b2 \bxor b1.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \xor b2 = b2 \xor b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -501,7 +501,7 @@ Qed.
 
 (* Bit.Law.xor.identity *)
 Theorem identity
-  : \forall (b : Bit), (Zero \bxor b = b) \Conjunction (b \bxor Zero = b).
+  : \forall (b : Bit), (Zero \xor b = b) \Conjunction (b \xor Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -511,7 +511,7 @@ Proof.
 Qed.
 
 (* Bit.Law.xor.irreflexivity *)
-Theorem irreflexivity : \forall (b : Bit), b \bxor b = Zero.
+Theorem irreflexivity : \forall (b : Bit), b \xor b = Zero.
 Proof.
   intros b.
   match b with | Zero | One end; quod idem est.
@@ -519,7 +519,7 @@ Qed.
 
 (* Bit.Law.xor.inverse *)
 Theorem inverse
-  : \forall (b : Bit), (b \bxor b = Zero) \Conjunction (b \bxor b = Zero).
+  : \forall (b : Bit), (b \xor b = Zero) \Conjunction (b \xor b = Zero).
 Proof.
   intros b.
   divide et impera; ipso (xor.irreflexivity b).
@@ -529,10 +529,10 @@ End xor. (* Bit.Law.xor *)
 
 Module nand. (* Bit.Law.nand *)
 
-(* [bnand] is [and] followed by [bnot]. *)
+(* [bnand] is [and] followed by [not]. *)
 (* Bit.Law.nand.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \bnot (b1 \and b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \not (b1 \and b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -542,10 +542,10 @@ End nand. (* Bit.Law.nand *)
 
 Module nor. (* Bit.Law.nor *)
 
-(* [bnor] is [bor] followed by [bnot]. *)
+(* [bnor] is [or] followed by [not]. *)
 (* Bit.Law.nor.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \bnot (b1 \bor b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \not (b1 \or b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -555,10 +555,10 @@ End nor. (* Bit.Law.nor *)
 
 Module xnor. (* Bit.Law.xnor *)
 
-(* [bxnor] is [bxor] followed by [bnot]. *)
+(* [bxnor] is [xor] followed by [not]. *)
 (* Bit.Law.xnor.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \bnot (b1 \bxor b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \not (b1 \xor b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -568,10 +568,10 @@ End xnor. (* Bit.Law.xnor *)
 
 Module implies. (* Bit.Law.implies *)
 
-(* [bimplies] is [bor] with its left side negated. *)
+(* [bimplies] is [or] with its left side negated. *)
 (* Bit.Law.implies.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bimplies b2 = \bnot b1 \bor b2.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bimplies b2 = (\not b1) \or b2.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -581,10 +581,10 @@ End implies. (* Bit.Law.implies *)
 
 Module nimplies. (* Bit.Law.nimplies *)
 
-(* [bnimplies] is [bimplies] followed by [bnot]. *)
+(* [bnimplies] is [bimplies] followed by [not]. *)
 (* Bit.Law.nimplies.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \bnot (b1 \bimplies b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \not (b1 \bimplies b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -705,7 +705,7 @@ Qed.
 (* Bit.Law.conversion.binary.carry.conservation *)
 Theorem conservation
   : \forall (carry : Bit) (a : Bit) (b : Bit),
-      and (bnot (bxor a b)) (bxor (\pi_2 (add.with'.carry carry a b)) a) = Zero ->
+      and (not (xor a b)) (xor (\pi_2 (add.with'.carry carry a b)) a) = Zero ->
       (convert.into.nat0.fast a + convert.into.nat0.fast b
         = convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
           + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
@@ -1021,10 +1021,10 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-(* Two bits [equal_to] finds different are a bit and its [bnot]. *)
+(* Two bits [equal_to] finds different are a bit and its [not]. *)
 (* Bit.Law.equality.refutation *)
 Theorem refutation
-  : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \bnot b1.
+  : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \not b1.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1052,6 +1052,9 @@ End Bit. (* Bit *)
 Abbreviation Bit := Bit.T.
 
 Existing Instance Bit.Bit_and.
+Existing Instance Bit.Bit_not.
+Existing Instance Bit.Bit_or.
+Existing Instance Bit.Bit_xor.
 Existing Instance Bit.Bit_comparable.
 Existing Instance Bit.Bit_hash.
 
@@ -1070,13 +1073,13 @@ Instance Bit_and_monoid
    ; Monoid.identity := Bit.Law.and.identity |}.
 
 Instance Bit_or_monoid
-  : Monoid (\bor) 0%bit :=
+  : Monoid (\or) 0%bit :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.or.associativity |} |}
    ; Monoid.identity := Bit.Law.or.identity |}.
 
 Instance Bit_xor_monoid
-  : Monoid (\bxor) 0%bit :=
+  : Monoid (\xor) 0%bit :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.xor.associativity |} |}
    ; Monoid.identity := Bit.Law.xor.identity |}.
@@ -1086,11 +1089,11 @@ Instance Bit_and_commutative
   {| Commutative.commutativity := Bit.Law.and.commutativity |}.
 
 Instance Bit_or_commutative
-  : Commutative (\bor) :=
+  : Commutative (A := Bit) (\or) :=
   {| Commutative.commutativity := Bit.Law.or.commutativity |}.
 
 Instance Bit_xor_commutative
-  : Commutative (\bxor) :=
+  : Commutative (A := Bit) (\xor) :=
   {| Commutative.commutativity := Bit.Law.xor.commutativity |}.
 
 Instance Bit_and_idempotent
@@ -1098,21 +1101,21 @@ Instance Bit_and_idempotent
   {| Idempotent.idempotence := Bit.Law.and.idempotence |}.
 
 Instance Bit_or_idempotent
-  : Idempotent (\bor) :=
+  : Idempotent (A := Bit) (\or) :=
   {| Idempotent.idempotence := Bit.Law.or.idempotence |}.
 
 Instance Bit_xor_group
-  : Group (\bxor) 0%bit (fun (b : Bit) . b) :=
+  : Group (\xor) 0%bit (fun (b : Bit) . b) :=
   {| Group.monoid := Bit_xor_monoid
    ; Group.inverse := Bit.Law.xor.inverse |}.
 
 Instance Bit_xor_abelian_group
-  : Group.Abelian (\bxor) 0%bit (fun (b : Bit) . b) :=
+  : Group.Abelian (\xor) 0%bit (fun (b : Bit) . b) :=
   {| Group.Abelian.group := Bit_xor_group
    ; Group.Abelian.commutativity := Bit_xor_commutative |}.
 
 Instance Bit_ring
-  : Ring (\bxor) 0%bit (fun (b : Bit) . b) (\and) 1%bit :=
+  : Ring (\xor) 0%bit (fun (b : Bit) . b) (\and) 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.and.distributivity.over.xor |} |}.
