@@ -6,14 +6,16 @@ From Principia Require Import Core.All.
 
 Module Decrement. (* Decrement *)
 
-(* An operation [decrement] on the values of [A]. It states no law: each type states its own. *)
+(* An operation [decrement] from a value of [A] to one of [B]. It states no law: each type states
+ * its own.
+ *)
 (* Decrement.T *)
-Class T (A : \Universe) : \Universe :=
-  { decrement : A -> A }.
+Class T (A : \Universe) (B : \Universe) : \Universe :=
+  { decrement : A -> B }.
 
 Arguments decrement : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! - : typeclass_instances.
 
 Abbreviation Decrement := T.
 

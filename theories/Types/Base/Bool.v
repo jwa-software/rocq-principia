@@ -43,7 +43,7 @@ Definition not := fun (b : Bool) .
   end.
 
 Instance Bool_not
-  : Not Bool :=
+  : Not Bool Bool :=
   {| Not.not := not |}.
 
 (* Bool.and *)
@@ -55,7 +55,7 @@ Definition and := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_and
-  : And Bool :=
+  : And Bool Bool Bool :=
   {| And.and := and |}.
 
 (* Bool.or *)
@@ -67,7 +67,7 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_or
-  : Or Bool :=
+  : Or Bool Bool Bool :=
   {| Or.or := or |}.
 
 (* Bool.xor *)
@@ -79,7 +79,7 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_xor
-  : Xor Bool :=
+  : Xor Bool Bool Bool :=
   {| Xor.xor := xor |}.
 
 (* [true] unless both are [true]. *)
@@ -92,7 +92,7 @@ Definition nand := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_nand
-  : Nand Bool :=
+  : Nand Bool Bool Bool :=
   {| Nand.nand := nand |}.
 
 (* [true] when both are [false]. *)
@@ -105,7 +105,7 @@ Definition nor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_nor
-  : Nor Bool :=
+  : Nor Bool Bool Bool :=
   {| Nor.nor := nor |}.
 
 (* [true] when the two are the same. *)
@@ -118,7 +118,7 @@ Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_xnor
-  : Xnor Bool :=
+  : Xnor Bool Bool Bool :=
   {| Xnor.xnor := xnor |}.
 
 (* [false] only when [b1] is [true] and [b2] is [false]. *)
@@ -131,7 +131,7 @@ Definition implies := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_implies
-  : Implies Bool :=
+  : Implies Bool Bool Bool :=
   {| Implies.implies := implies |}.
 
 (* [true] only when [b1] is [true] and [b2] is [false]. *)
@@ -144,7 +144,7 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Instance Bool_nimplies
-  : Nimplies Bool :=
+  : Nimplies Bool Bool Bool :=
   {| Nimplies.nimplies := nimplies |}.
 
 (* Bool.equal_to *)

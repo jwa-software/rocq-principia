@@ -6,16 +6,16 @@ From Principia Require Import Core.All.
 
 Module Or. (* Or *)
 
-(* An operation [or] on the values of [A]. It states no law: the laws of an or are those of
- * the classes of [Algebra] over [(\or)].
+(* An operation [or] from a value of [L] and one of [R] to one of [O]. It states no law: the laws of
+ * an or are those of the classes of [Algebra] over [(\or)].
  *)
 (* Or.T *)
-Class T (A : \Universe) : \Universe :=
-  { or : A -> A -> A }.
+Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
+  { or : L -> R -> O }.
 
 Arguments or : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! ! - : typeclass_instances.
 
 Abbreviation Or := T.
 

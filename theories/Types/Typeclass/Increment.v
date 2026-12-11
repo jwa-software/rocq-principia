@@ -6,14 +6,16 @@ From Principia Require Import Core.All.
 
 Module Increment. (* Increment *)
 
-(* An operation [increment] on the values of [A]. It states no law: each type states its own. *)
+(* An operation [increment] from a value of [A] to one of [B]. It states no law: each type states
+ * its own.
+ *)
 (* Increment.T *)
-Class T (A : \Universe) : \Universe :=
-  { increment : A -> A }.
+Class T (A : \Universe) (B : \Universe) : \Universe :=
+  { increment : A -> B }.
 
 Arguments increment : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! - : typeclass_instances.
 
 Abbreviation Increment := T.
 

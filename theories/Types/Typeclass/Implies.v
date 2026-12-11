@@ -6,14 +6,16 @@ From Principia Require Import Core.All.
 
 Module Implies. (* Implies *)
 
-(* An operation [implies] on the values of [A]. It states no law: each type states its own. *)
+(* An operation [implies] from a value of [L] and one of [R] to one of [O]. It states no law: each
+ * type states its own.
+ *)
 (* Implies.T *)
-Class T (A : \Universe) : \Universe :=
-  { implies : A -> A -> A }.
+Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
+  { implies : L -> R -> O }.
 
 Arguments implies : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! ! - : typeclass_instances.
 
 Abbreviation Implies := T.
 

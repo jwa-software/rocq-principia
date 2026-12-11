@@ -103,7 +103,7 @@ Definition not := fun (x : W16) .
   Word.W16.introduction (\not (byte.one x)) (\not (byte.zero x)).
 
 Instance W16_not
-  : Not W16 :=
+  : Not W16 W16 :=
   {| Not.not := not |}.
 
 (* Byte by byte. *)
@@ -114,7 +114,7 @@ Definition and := fun (x : W16) (y : W16) .
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
 Instance W16_and
-  : And W16 :=
+  : And W16 W16 W16 :=
   {| And.and := and |}.
 
 (* Word.W16.or *)
@@ -124,7 +124,7 @@ Definition or := fun (x : W16) (y : W16) .
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
 Instance W16_or
-  : Or W16 :=
+  : Or W16 W16 W16 :=
   {| Or.or := or |}.
 
 (* Word.W16.xor *)
@@ -134,7 +134,7 @@ Definition xor := fun (x : W16) (y : W16) .
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
 Instance W16_xor
-  : Xor W16 :=
+  : Xor W16 W16 W16 :=
   {| Xor.xor := xor |}.
 
 (* The other gates, bit by bit, by their meaning. *)
@@ -143,7 +143,7 @@ Instance W16_xor
 Definition nand := fun (x : W16) (y : W16) . \not (x \and y).
 
 Instance W16_nand
-  : Nand W16 :=
+  : Nand W16 W16 W16 :=
   {| Nand.nand := nand |}.
 
 (* Word.W16.nor *)
@@ -151,7 +151,7 @@ Instance W16_nand
 Definition nor := fun (x : W16) (y : W16) . \not (x \or y).
 
 Instance W16_nor
-  : Nor W16 :=
+  : Nor W16 W16 W16 :=
   {| Nor.nor := nor |}.
 
 (* Word.W16.xnor *)
@@ -159,7 +159,7 @@ Instance W16_nor
 Definition xnor := fun (x : W16) (y : W16) . \not (x \xor y).
 
 Instance W16_xnor
-  : Xnor W16 :=
+  : Xnor W16 W16 W16 :=
   {| Xnor.xnor := xnor |}.
 
 (* Word.W16.implies *)
@@ -167,7 +167,7 @@ Instance W16_xnor
 Definition implies := fun (x : W16) (y : W16) . (\not x) \or y.
 
 Instance W16_implies
-  : Implies W16 :=
+  : Implies W16 W16 W16 :=
   {| Implies.implies := implies |}.
 
 (* Word.W16.nimplies *)
@@ -175,7 +175,7 @@ Instance W16_implies
 Definition nimplies := fun (x : W16) (y : W16) . x \and (\not y).
 
 Instance W16_nimplies
-  : Nimplies W16 :=
+  : Nimplies W16 W16 W16 :=
   {| Nimplies.nimplies := nimplies |}.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)

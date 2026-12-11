@@ -119,7 +119,7 @@ Definition not := fun (x : W32) .
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
 Instance W32_not
-  : Not W32 :=
+  : Not W32 W32 :=
   {| Not.not := not |}.
 
 (* Byte by byte. *)
@@ -131,7 +131,7 @@ Definition and := fun (x : W32) (y : W32) .
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
 Instance W32_and
-  : And W32 :=
+  : And W32 W32 W32 :=
   {| And.and := and |}.
 
 (* Word.W32.or *)
@@ -142,7 +142,7 @@ Definition or := fun (x : W32) (y : W32) .
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
 Instance W32_or
-  : Or W32 :=
+  : Or W32 W32 W32 :=
   {| Or.or := or |}.
 
 (* Word.W32.xor *)
@@ -153,7 +153,7 @@ Definition xor := fun (x : W32) (y : W32) .
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
 Instance W32_xor
-  : Xor W32 :=
+  : Xor W32 W32 W32 :=
   {| Xor.xor := xor |}.
 
 (* The other gates, bit by bit, by their meaning. *)
@@ -162,7 +162,7 @@ Instance W32_xor
 Definition nand := fun (x : W32) (y : W32) . \not (x \and y).
 
 Instance W32_nand
-  : Nand W32 :=
+  : Nand W32 W32 W32 :=
   {| Nand.nand := nand |}.
 
 (* Word.W32.nor *)
@@ -170,7 +170,7 @@ Instance W32_nand
 Definition nor := fun (x : W32) (y : W32) . \not (x \or y).
 
 Instance W32_nor
-  : Nor W32 :=
+  : Nor W32 W32 W32 :=
   {| Nor.nor := nor |}.
 
 (* Word.W32.xnor *)
@@ -178,7 +178,7 @@ Instance W32_nor
 Definition xnor := fun (x : W32) (y : W32) . \not (x \xor y).
 
 Instance W32_xnor
-  : Xnor W32 :=
+  : Xnor W32 W32 W32 :=
   {| Xnor.xnor := xnor |}.
 
 (* Word.W32.implies *)
@@ -186,7 +186,7 @@ Instance W32_xnor
 Definition implies := fun (x : W32) (y : W32) . (\not x) \or y.
 
 Instance W32_implies
-  : Implies W32 :=
+  : Implies W32 W32 W32 :=
   {| Implies.implies := implies |}.
 
 (* Word.W32.nimplies *)
@@ -194,7 +194,7 @@ Instance W32_implies
 Definition nimplies := fun (x : W32) (y : W32) . x \and (\not y).
 
 Instance W32_nimplies
-  : Nimplies W32 :=
+  : Nimplies W32 W32 W32 :=
   {| Nimplies.nimplies := nimplies |}.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)

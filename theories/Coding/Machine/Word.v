@@ -59,37 +59,37 @@ Parameter Inline Zero : T.
 (* Word.Width.not *)
 Parameter Inline not : T -> T.
 (* Word.Width.Not_instance *)
-Parameter Inline Not_instance : Not T.
+Parameter Inline Not_instance : Not T T.
 #[local] Existing Instance Not_instance.
 (* Word.Width.and *)
 Parameter Inline and : T -> T -> T.
 (* Word.Width.And_instance *)
-Parameter Inline And_instance : And T.
+Parameter Inline And_instance : And T T T.
 #[local] Existing Instance And_instance.
 (* Word.Width.or *)
 Parameter Inline or : T -> T -> T.
 (* Word.Width.Or_instance *)
-Parameter Inline Or_instance : Or T.
+Parameter Inline Or_instance : Or T T T.
 #[local] Existing Instance Or_instance.
 (* Word.Width.xor *)
 Parameter Inline xor : T -> T -> T.
 (* Word.Width.Xor_instance *)
-Parameter Inline Xor_instance : Xor T.
+Parameter Inline Xor_instance : Xor T T T.
 #[local] Existing Instance Xor_instance.
 (* Word.Width.Nand_instance *)
-Parameter Inline Nand_instance : Nand T.
+Parameter Inline Nand_instance : Nand T T T.
 #[local] Existing Instance Nand_instance.
 (* Word.Width.Nor_instance *)
-Parameter Inline Nor_instance : Nor T.
+Parameter Inline Nor_instance : Nor T T T.
 #[local] Existing Instance Nor_instance.
 (* Word.Width.Xnor_instance *)
-Parameter Inline Xnor_instance : Xnor T.
+Parameter Inline Xnor_instance : Xnor T T T.
 #[local] Existing Instance Xnor_instance.
 (* Word.Width.Implies_instance *)
-Parameter Inline Implies_instance : Implies T.
+Parameter Inline Implies_instance : Implies T T T.
 #[local] Existing Instance Implies_instance.
 (* Word.Width.Nimplies_instance *)
-Parameter Inline Nimplies_instance : Nimplies T.
+Parameter Inline Nimplies_instance : Nimplies T T T.
 #[local] Existing Instance Nimplies_instance.
 
 Module bit. (* Word.Width.bit *)

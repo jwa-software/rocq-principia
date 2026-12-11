@@ -38,7 +38,7 @@ Definition not := fun (v : Kleene3) .
   end.
 
 Instance Kleene3_not
-  : Not Kleene3 :=
+  : Not Kleene3 Kleene3 :=
   {| Not.not := not |}.
 
 Local Open Scope principia_kleene3_scope.

@@ -153,7 +153,7 @@ Definition not := fun (x : W64) .
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
 Instance W64_not
-  : Not W64 :=
+  : Not W64 W64 :=
   {| Not.not := not |}.
 
 (* Byte by byte. *)
@@ -167,7 +167,7 @@ Definition and := fun (x : W64) (y : W64) .
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
 Instance W64_and
-  : And W64 :=
+  : And W64 W64 W64 :=
   {| And.and := and |}.
 
 (* Word.W64.or *)
@@ -180,7 +180,7 @@ Definition or := fun (x : W64) (y : W64) .
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
 Instance W64_or
-  : Or W64 :=
+  : Or W64 W64 W64 :=
   {| Or.or := or |}.
 
 (* Word.W64.xor *)
@@ -193,7 +193,7 @@ Definition xor := fun (x : W64) (y : W64) .
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
 Instance W64_xor
-  : Xor W64 :=
+  : Xor W64 W64 W64 :=
   {| Xor.xor := xor |}.
 
 (* The other gates, bit by bit, by their meaning. *)
@@ -202,7 +202,7 @@ Instance W64_xor
 Definition nand := fun (x : W64) (y : W64) . \not (x \and y).
 
 Instance W64_nand
-  : Nand W64 :=
+  : Nand W64 W64 W64 :=
   {| Nand.nand := nand |}.
 
 (* Word.W64.nor *)
@@ -210,7 +210,7 @@ Instance W64_nand
 Definition nor := fun (x : W64) (y : W64) . \not (x \or y).
 
 Instance W64_nor
-  : Nor W64 :=
+  : Nor W64 W64 W64 :=
   {| Nor.nor := nor |}.
 
 (* Word.W64.xnor *)
@@ -218,7 +218,7 @@ Instance W64_nor
 Definition xnor := fun (x : W64) (y : W64) . \not (x \xor y).
 
 Instance W64_xnor
-  : Xnor W64 :=
+  : Xnor W64 W64 W64 :=
   {| Xnor.xnor := xnor |}.
 
 (* Word.W64.implies *)
@@ -226,7 +226,7 @@ Instance W64_xnor
 Definition implies := fun (x : W64) (y : W64) . (\not x) \or y.
 
 Instance W64_implies
-  : Implies W64 :=
+  : Implies W64 W64 W64 :=
   {| Implies.implies := implies |}.
 
 (* Word.W64.nimplies *)
@@ -234,7 +234,7 @@ Instance W64_implies
 Definition nimplies := fun (x : W64) (y : W64) . x \and (\not y).
 
 Instance W64_nimplies
-  : Nimplies W64 :=
+  : Nimplies W64 W64 W64 :=
   {| Nimplies.nimplies := nimplies |}.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)

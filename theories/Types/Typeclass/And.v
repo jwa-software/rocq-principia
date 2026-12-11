@@ -6,16 +6,16 @@ From Principia Require Import Core.All.
 
 Module And. (* And *)
 
-(* An operation [and] on the values of [A]. It states no law: the laws of an and are those of
- * the classes of [Algebra] over [(\and)].
+(* An operation [and] from a value of [L] and one of [R] to one of [O]. It states no law: the laws
+ * of an and are those of the classes of [Algebra] over [(\and)].
  *)
 (* And.T *)
-Class T (A : \Universe) : \Universe :=
-  { and : A -> A -> A }.
+Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
+  { and : L -> R -> O }.
 
 Arguments and : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! ! - : typeclass_instances.
 
 Abbreviation And := T.
 

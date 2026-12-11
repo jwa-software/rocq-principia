@@ -60,7 +60,7 @@ Definition not := fun (b : Bit) .
   end.
 
 Instance Bit_not
-  : Not Bit :=
+  : Not Bit Bit :=
   {| Not.not := not |}.
 
 (* Bit.and *)
@@ -72,7 +72,7 @@ Definition and := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_and
-  : And Bit :=
+  : And Bit Bit Bit :=
   {| And.and := and |}.
 
 (* Bit.or *)
@@ -84,7 +84,7 @@ Definition or := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_or
-  : Or Bit :=
+  : Or Bit Bit Bit :=
   {| Or.or := or |}.
 
 (* Bit.xor *)
@@ -96,7 +96,7 @@ Definition xor := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_xor
-  : Xor Bit :=
+  : Xor Bit Bit Bit :=
   {| Xor.xor := xor |}.
 
 (* [One] unless both are [One]. *)
@@ -109,7 +109,7 @@ Definition nand := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_nand
-  : Nand Bit :=
+  : Nand Bit Bit Bit :=
   {| Nand.nand := nand |}.
 
 (* [One] when both are [Zero]. *)
@@ -122,7 +122,7 @@ Definition nor := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_nor
-  : Nor Bit :=
+  : Nor Bit Bit Bit :=
   {| Nor.nor := nor |}.
 
 (* [One] when the two are the same. *)
@@ -135,7 +135,7 @@ Definition xnor := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_xnor
-  : Xnor Bit :=
+  : Xnor Bit Bit Bit :=
   {| Xnor.xnor := xnor |}.
 
 (* [Zero] only when [b1] is [One] and [b2] is [Zero]. *)
@@ -148,7 +148,7 @@ Definition implies := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_implies
-  : Implies Bit :=
+  : Implies Bit Bit Bit :=
   {| Implies.implies := implies |}.
 
 (* [One] only when [b1] is [One] and [b2] is [Zero]. *)
@@ -161,7 +161,7 @@ Definition nimplies := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Instance Bit_nimplies
-  : Nimplies Bit :=
+  : Nimplies Bit Bit Bit :=
   {| Nimplies.nimplies := nimplies |}.
 
 Module convert. (* Bit.convert *)

@@ -99,7 +99,7 @@ Definition not := fun (x : Byte) .
   end.
 
 Instance Byte_not
-  : Not Byte :=
+  : Not Byte Byte :=
   {| Not.not := not |}.
 
 (* Byte.and *)
@@ -116,7 +116,7 @@ Definition and := fun (x : Byte) (y : Byte) .
   end.
 
 Instance Byte_and
-  : And Byte :=
+  : And Byte Byte Byte :=
   {| And.and := and |}.
 
 (* Byte.or *)
@@ -133,7 +133,7 @@ Definition or := fun (x : Byte) (y : Byte) .
   end.
 
 Instance Byte_or
-  : Or Byte :=
+  : Or Byte Byte Byte :=
   {| Or.or := or |}.
 
 (* Byte.xor *)
@@ -150,7 +150,7 @@ Definition xor := fun (x : Byte) (y : Byte) .
   end.
 
 Instance Byte_xor
-  : Xor Byte :=
+  : Xor Byte Byte Byte :=
   {| Xor.xor := xor |}.
 
 (* The other gates, bit by bit, by their meaning. *)
@@ -159,7 +159,7 @@ Instance Byte_xor
 Definition nand := fun (x : Byte) (y : Byte) . \not (x \and y).
 
 Instance Byte_nand
-  : Nand Byte :=
+  : Nand Byte Byte Byte :=
   {| Nand.nand := nand |}.
 
 (* Byte.nor *)
@@ -167,7 +167,7 @@ Instance Byte_nand
 Definition nor := fun (x : Byte) (y : Byte) . \not (x \or y).
 
 Instance Byte_nor
-  : Nor Byte :=
+  : Nor Byte Byte Byte :=
   {| Nor.nor := nor |}.
 
 (* Byte.xnor *)
@@ -175,7 +175,7 @@ Instance Byte_nor
 Definition xnor := fun (x : Byte) (y : Byte) . \not (x \xor y).
 
 Instance Byte_xnor
-  : Xnor Byte :=
+  : Xnor Byte Byte Byte :=
   {| Xnor.xnor := xnor |}.
 
 (* Byte.implies *)
@@ -183,7 +183,7 @@ Instance Byte_xnor
 Definition implies := fun (x : Byte) (y : Byte) . (\not x) \or y.
 
 Instance Byte_implies
-  : Implies Byte :=
+  : Implies Byte Byte Byte :=
   {| Implies.implies := implies |}.
 
 (* Byte.nimplies *)
@@ -191,7 +191,7 @@ Instance Byte_implies
 Definition nimplies := fun (x : Byte) (y : Byte) . x \and (\not y).
 
 Instance Byte_nimplies
-  : Nimplies Byte :=
+  : Nimplies Byte Byte Byte :=
   {| Nimplies.nimplies := nimplies |}.
 
 Module bit. (* Byte.bit *)

@@ -6,14 +6,16 @@ From Principia Require Import Core.All.
 
 Module Xnor. (* Xnor *)
 
-(* An operation [xnor] on the values of [A]. It states no law: each type states its own. *)
+(* An operation [xnor] from a value of [L] and one of [R] to one of [O]. It states no law: each type
+ * states its own.
+ *)
 (* Xnor.T *)
-Class T (A : \Universe) : \Universe :=
-  { xnor : A -> A -> A }.
+Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
+  { xnor : L -> R -> O }.
 
 Arguments xnor : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! ! - : typeclass_instances.
 
 Abbreviation Xnor := T.
 

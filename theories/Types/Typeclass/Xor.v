@@ -6,16 +6,16 @@ From Principia Require Import Core.All.
 
 Module Xor. (* Xor *)
 
-(* An operation [xor] on the values of [A]. It states no law: the laws of a xor are those of
- * the classes of [Algebra] over [(\xor)].
+(* An operation [xor] from a value of [L] and one of [R] to one of [O]. It states no law: the laws
+ * of a xor are those of the classes of [Algebra] over [(\xor)].
  *)
 (* Xor.T *)
-Class T (A : \Universe) : \Universe :=
-  { xor : A -> A -> A }.
+Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
+  { xor : L -> R -> O }.
 
 Arguments xor : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! ! - : typeclass_instances.
 
 Abbreviation Xor := T.
 

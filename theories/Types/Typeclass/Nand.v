@@ -6,14 +6,16 @@ From Principia Require Import Core.All.
 
 Module Nand. (* Nand *)
 
-(* An operation [nand] on the values of [A]. It states no law: each type states its own. *)
+(* An operation [nand] from a value of [L] and one of [R] to one of [O]. It states no law: each type
+ * states its own.
+ *)
 (* Nand.T *)
-Class T (A : \Universe) : \Universe :=
-  { nand : A -> A -> A }.
+Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
+  { nand : L -> R -> O }.
 
 Arguments nand : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! ! - : typeclass_instances.
 
 Abbreviation Nand := T.
 

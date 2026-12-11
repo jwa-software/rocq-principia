@@ -44,7 +44,7 @@ Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
   end.
 
 Instance Kleene3_and
-  : And Kleene3 :=
+  : And Kleene3 Kleene3 Kleene3 :=
   {| And.and := and |}.
 
 (* Kleene3.Strong.or *)
@@ -62,7 +62,7 @@ Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
   end.
 
 Instance Kleene3_or
-  : Or Kleene3 :=
+  : Or Kleene3 Kleene3 Kleene3 :=
   {| Or.or := or |}.
 
 (* The orders once more, so that one scope writes a whole formula. *)
@@ -87,7 +87,7 @@ Local Open Scope principia_kleene3_strong_scope.
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . (\not v1) \or v2.
 
 Instance Kleene3_implies
-  : Implies Kleene3 :=
+  : Implies Kleene3 Kleene3 Kleene3 :=
   {| Implies.implies := implies |}.
 
 (* The [\and] of the values of a list, [true] for the empty list. *)

@@ -6,14 +6,16 @@ From Principia Require Import Core.All.
 
 Module Nimplies. (* Nimplies *)
 
-(* An operation [nimplies] on the values of [A]. It states no law: each type states its own. *)
+(* An operation [nimplies] from a value of [L] and one of [R] to one of [O]. It states no law: each
+ * type states its own.
+ *)
 (* Nimplies.T *)
-Class T (A : \Universe) : \Universe :=
-  { nimplies : A -> A -> A }.
+Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
+  { nimplies : L -> R -> O }.
 
 Arguments nimplies : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global] Hint Mode T ! ! - : typeclass_instances.
 
 Abbreviation Nimplies := T.
 

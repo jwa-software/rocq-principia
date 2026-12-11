@@ -214,7 +214,7 @@ Definition not := fun (x : W128) .
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
 Instance W128_not
-  : Not W128 :=
+  : Not W128 W128 :=
   {| Not.not := not |}.
 
 (* Byte by byte. *)
@@ -232,7 +232,7 @@ Definition and := fun (x : W128) (y : W128) .
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
 Instance W128_and
-  : And W128 :=
+  : And W128 W128 W128 :=
   {| And.and := and |}.
 
 (* Word.W128.or *)
@@ -249,7 +249,7 @@ Definition or := fun (x : W128) (y : W128) .
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
 Instance W128_or
-  : Or W128 :=
+  : Or W128 W128 W128 :=
   {| Or.or := or |}.
 
 (* Word.W128.xor *)
@@ -266,7 +266,7 @@ Definition xor := fun (x : W128) (y : W128) .
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
 Instance W128_xor
-  : Xor W128 :=
+  : Xor W128 W128 W128 :=
   {| Xor.xor := xor |}.
 
 (* The other gates, bit by bit, by their meaning. *)
@@ -275,7 +275,7 @@ Instance W128_xor
 Definition nand := fun (x : W128) (y : W128) . \not (x \and y).
 
 Instance W128_nand
-  : Nand W128 :=
+  : Nand W128 W128 W128 :=
   {| Nand.nand := nand |}.
 
 (* Word.W128.nor *)
@@ -283,7 +283,7 @@ Instance W128_nand
 Definition nor := fun (x : W128) (y : W128) . \not (x \or y).
 
 Instance W128_nor
-  : Nor W128 :=
+  : Nor W128 W128 W128 :=
   {| Nor.nor := nor |}.
 
 (* Word.W128.xnor *)
@@ -291,7 +291,7 @@ Instance W128_nor
 Definition xnor := fun (x : W128) (y : W128) . \not (x \xor y).
 
 Instance W128_xnor
-  : Xnor W128 :=
+  : Xnor W128 W128 W128 :=
   {| Xnor.xnor := xnor |}.
 
 (* Word.W128.implies *)
@@ -299,7 +299,7 @@ Instance W128_xnor
 Definition implies := fun (x : W128) (y : W128) . (\not x) \or y.
 
 Instance W128_implies
-  : Implies W128 :=
+  : Implies W128 W128 W128 :=
   {| Implies.implies := implies |}.
 
 (* Word.W128.nimplies *)
@@ -307,7 +307,7 @@ Instance W128_implies
 Definition nimplies := fun (x : W128) (y : W128) . x \and (\not y).
 
 Instance W128_nimplies
-  : Nimplies W128 :=
+  : Nimplies W128 W128 W128 :=
   {| Nimplies.nimplies := nimplies |}.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)
