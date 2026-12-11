@@ -229,7 +229,7 @@ Example moving
   : forall (a : Nat0.Fast) (d : Nat.Fast), (a < Nat0.Fast.Positive d -> a %. d = a)%nat0_fast.
 Proof.
   intros a d h.
-  mutatis mutandis in &h |- *.
+  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   ipso (Nat0.Law.modulo.identity _ _ &h).
 Qed.
 ```
@@ -255,4 +255,4 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-11*
