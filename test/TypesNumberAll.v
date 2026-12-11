@@ -2453,3 +2453,81 @@ Example types_number_all_delivers_nat0_fast_bitwise_and_folding
 Example types_number_all_computes_nat0_fast_and
   : (110 \and 11)%nat0_fast = 10%nat0_fast
   := Identity.reflexivity _.
+
+Example types_number_all_computes_nat_arithmetic
+  : (7 + 3)%n = 10%n
+    /\ (7 - 3)%n = Some 4%n
+    /\ (3 - 7)%n = None
+    /\ (7 * 3)%n = 21%n
+    /\ (2 ^ 10)%n = 1024%n
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_nat0_arithmetic
+  : (7 + 3)%n0 = 10%n0
+    /\ (7 - 3)%n0 = Some 4%n0
+    /\ (3 - 7)%n0 = None
+    /\ (7 * 3)%n0 = 21%n0
+    /\ (7 /. 3%n)%n0 = 2%n0
+    /\ (7 %. 3%n)%n0 = 1%n0
+    /\ (2 ^ 10)%n0 = 1024%n0
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_integer_arithmetic
+  : (7 + (-3))%z = 4%z
+    /\ (3 - 7)%z = (-4)%z
+    /\ ((-7) * 3)%z = (-21)%z
+    /\ ((-7) /. 3%n)%z = (-2)%z
+    /\ ((-7) %. 3%n)%z = (-1)%z
+    /\ (- 5)%z = (-5)%z
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_rational_arithmetic
+  : (1 + 2)%q = 3%q
+    /\ (1 - 2)%q = (-1)%q
+    /\ (2 * 3)%q = 6%q
+    /\ (- 2)%q = (-2)%q
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_nat_fast_arithmetic
+  : (7 + 3)%nat_fast_decimal = 10%nat_fast_decimal
+    /\ (7 - 3)%nat_fast_decimal = Some 4%nat_fast_decimal
+    /\ (3 - 7)%nat_fast_decimal = None
+    /\ (7 * 3)%nat_fast_decimal = 21%nat_fast_decimal
+    /\ (2 ^ 10)%nat_fast_decimal = 1024%nat_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_nat0_fast_arithmetic
+  : (7 + 3)%nat0_fast_decimal = 10%nat0_fast_decimal
+    /\ (7 - 3)%nat0_fast_decimal = Some 4%nat0_fast_decimal
+    /\ (3 - 7)%nat0_fast_decimal = None
+    /\ (7 * 3)%nat0_fast_decimal = 21%nat0_fast_decimal
+    /\ (7 /. 3%nat_fast_decimal)%nat0_fast_decimal = 2%nat0_fast_decimal
+    /\ (7 %. 3%nat_fast_decimal)%nat0_fast_decimal = 1%nat0_fast_decimal
+    /\ (2 ^ 10)%nat0_fast_decimal = 1024%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_bin_signed_arithmetic
+  : (101 + 11)%b = 1000%b
+    /\ (11 - 101)%b = (-10)%b
+    /\ (11 * 11)%b = 1001%b
+    /\ ((-111) /. 10%nat_fast)%b = (-11)%b
+    /\ ((-111) %. 10%nat_fast)%b = (-1)%b
+    /\ (- 101)%b = (-101)%b
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_number_all_computes_rational_fast_arithmetic
+  : (0.5 + 0.25)%q_fast = 0.75%q_fast
+    /\ (0.5 - 0.75)%q_fast = (-0.25)%q_fast
+    /\ (0.5 * 0.5)%q_fast = 0.25%q_fast
+    /\ (- 0.5)%q_fast = (-0.5)%q_fast
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).

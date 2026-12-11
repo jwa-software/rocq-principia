@@ -345,3 +345,27 @@ Fail Definition types_typeclass_all_refuses_implies_of_unknown_type
 
 Fail Definition types_typeclass_all_refuses_increment_of_unknown_type
   := fun x . \increment x.
+
+Fail Definition types_typeclass_all_refuses_add_of_unknown_type
+  := fun x y . x \add y.
+
+Fail Definition types_typeclass_all_refuses_sub_of_unknown_type
+  := fun x y . x \sub y.
+
+Fail Definition types_typeclass_all_refuses_mul_of_unknown_type
+  := fun x y . x \mul y.
+
+Fail Definition types_typeclass_all_refuses_div_of_unknown_type
+  := fun x y . x \div y.
+
+Fail Definition types_typeclass_all_refuses_modulo_of_unknown_type
+  := fun x y . x \modulo y.
+
+Fail Definition types_typeclass_all_refuses_pow_of_unknown_type
+  := fun x y . x \pow y.
+
+Fail Definition types_typeclass_all_refuses_negate_of_unknown_type
+  := fun x . \negate x.
+
+Fail Definition types_typeclass_all_refuses_add_of_two_types
+  := fun (m : Nat0) (p : Nat) . m \add p.

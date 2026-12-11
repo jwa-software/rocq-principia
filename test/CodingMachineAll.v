@@ -110,6 +110,14 @@ Example coding_machine_all_delivers_word_nand
   : forall (x : Word.W16) (y : Word.W16), Word.W16.nand x y = (\not (x \and y))%w16
   := Word.W16.Law.nand.specification.
 
+Example coding_machine_all_delivers_w16_and_commutativity_rewriting
+  : forall (x : Word.W16) (y : Word.W16), x \and y = y \and x.
+Proof.
+  intros x y.
+  leibniz (Word.W16.Law.and.commutativity &x &y) in |- *.
+  quod idem est.
+Qed.
+
 Example coding_machine_all_delivers_byte_rotation_inverse
   : forall (x : Byte) (k : Nat0.Fast), Word.W8.rotate.right (Word.W8.rotate.left x k) k = x
   := Word.W8.Law.rotation.left.inverse.
@@ -1452,10 +1460,7 @@ Example coding_machine_all_delivers_u8_incrementation_exactness_rewriting
           = U8.convert.into.nat0.fast x + 1 + 0)%nat0_fast.
 Proof.
   intros x h.
-  let proof e
-    : (U8.convert.into.nat0.fast (x + U8.One)%u8 = U8.convert.into.nat0.fast x + 1)%nat0_fast
-    := U8.Law.incrementation.exactness &x &h.
-  leibniz &e in |- *.
+  leibniz (U8.Law.incrementation.exactness &x &h) in |- *.
   quod idem est.
 Qed.
 
@@ -1607,8 +1612,7 @@ Example coding_machine_all_delivers_i8_negation_additivity_rewriting
   : forall (x : I8) (y : I8), (- (x + y) + y = - x + - y + y)%i8.
 Proof.
   intros x y.
-  let proof e : (- (x + y) = - x + - y)%i8 := I8.Law.negation.additivity &x &y.
-  leibniz &e in |- *.
+  leibniz (I8.Law.negation.additivity &x &y) in |- *.
   quod idem est.
 Qed.
 
@@ -3590,4 +3594,69 @@ Example coding_machine_all_computes_byte_nand
 
 Example coding_machine_all_computes_w16_implies
   : (0x00FF \implies 0x0F0F)%w16 = 0xFF0F%w16
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_u16_arithmetic
+  : (7 + 3)%u16 = 10%u16
+    /\ (3 - 7)%u16 = 65532%u16
+    /\ (7 * 3)%u16 = 21%u16
+    /\ (7 /. 3)%u16 = Some 2%u16
+    /\ (7 %. 3)%u16 = Some 1%u16
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example coding_machine_all_computes_i16_arithmetic
+  : (7 + (-3))%i16 = 4%i16
+    /\ (3 - 7)%i16 = (-4)%i16
+    /\ ((-7) * 3)%i16 = (-21)%i16
+    /\ ((-7) /. 2)%i16 = Some (-3)%i16
+    /\ ((-7) %. 2)%i16 = Some (-1)%i16
+    /\ (- 5)%i16 = (-5)%i16
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example coding_machine_all_computes_u32_arithmetic
+  : (7 + 3)%u32 = 10%u32
+    /\ (3 - 7)%u32 = 4294967292%u32
+    /\ (7 * 3)%u32 = 21%u32
+    /\ (7 /. 3)%u32 = Some 2%u32
+    /\ (7 %. 3)%u32 = Some 1%u32
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example coding_machine_all_computes_i32_arithmetic
+  : (7 + (-3))%i32 = 4%i32
+    /\ (3 - 7)%i32 = (-4)%i32
+    /\ ((-7) * 3)%i32 = (-21)%i32
+    /\ ((-7) /. 2)%i32 = Some (-3)%i32
+    /\ ((-7) %. 2)%i32 = Some (-1)%i32
+    /\ (- 5)%i32 = (-5)%i32
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example coding_machine_all_computes_u64_arithmetic
+  : (7 + 3)%u64 = 10%u64
+    /\ (3 - 7)%u64 = 18446744073709551612%u64
+    /\ (7 * 3)%u64 = 21%u64
+    /\ (7 /. 3)%u64 = Some 2%u64
+    /\ (7 %. 3)%u64 = Some 1%u64
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example coding_machine_all_computes_i64_arithmetic
+  : (7 + (-3))%i64 = 4%i64
+    /\ (3 - 7)%i64 = (-4)%i64
+    /\ ((-7) * 3)%i64 = (-21)%i64
+    /\ ((-7) /. 2)%i64 = Some (-3)%i64
+    /\ ((-7) %. 2)%i64 = Some (-1)%i64
+    /\ (- 5)%i64 = (-5)%i64
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example coding_machine_all_computes_f32_negation
+  : - F32.infinity.positive = F32.infinity.negative
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_f64_negation
+  : - F64.infinity.positive = F64.infinity.negative
   := Identity.reflexivity _.
