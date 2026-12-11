@@ -164,7 +164,7 @@ Module divisor. (* Modular.Law.divisor *)
 Theorem positivity : \forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
-  simpl Nat0.Fast.LessThan in |- *.
+  unfold Nat0.Fast.LessThan in |- *.
   exists &d.
   quod idem est.
 Qed.
@@ -237,7 +237,7 @@ Proof.
     quod idem est.
   - lemma above : \neg (s < Nat0.Fast.Positive d)%nat0_fast.
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -245,7 +245,7 @@ Proof.
     ipso (&wrapped &above).
   - lemma above : \neg (s < Nat0.Fast.Positive d)%nat0_fast.
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -391,7 +391,7 @@ Proof.
     ipso facto.
   - lemma above : \neg (x < t)%nat0_fast.
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -399,7 +399,7 @@ Proof.
     ipso (&returned &above).
   - lemma above : \neg (x < t)%nat0_fast.
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -744,7 +744,7 @@ Proof.
       match (Nat0.Fast.Law.multiplication.annihilativity (W.convert.into.nat0.fast &x)) with | _ r end.
       lemma positive : (0 < Nat0.Fast.Positive W.modulus)%nat0_fast.
       {
-        simpl Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.LessThan in |- *.
         exists W.modulus.
         quod idem est.
       }

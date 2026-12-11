@@ -578,13 +578,13 @@ Proof.
   match &c with
   | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
   end.
-  - simpl convert.into.bytes, convert.from.bytes in |- *.
+  - unfold convert.into.bytes, convert.from.bytes in |- *.
     ipso (Assert.Law.guarding.evaluation (test.bytes.one &x) (Utf8.OneByte &x) &p).
-  - simpl convert.into.bytes, convert.from.bytes in |- *.
+  - unfold convert.into.bytes, convert.from.bytes in |- *.
     ipso (Assert.Law.guarding.evaluation (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &p).
-  - simpl convert.into.bytes, convert.from.bytes in |- *.
+  - unfold convert.into.bytes, convert.from.bytes in |- *.
     ipso (Assert.Law.guarding.evaluation (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p).
-  - simpl convert.into.bytes, convert.from.bytes in |- *.
+  - unfold convert.into.bytes, convert.from.bytes in |- *.
     ipso
       (Assert.Law.guarding.evaluation (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p).
 Qed.
@@ -598,20 +598,20 @@ Proof.
   match &l with | Nil | Cons x l1 end.
   - ex &h quodlibet.
   - match &l1 with | Nil | Cons y l2 end.
-    + simpl convert.from.bytes in &h.
+    + unfold convert.from.bytes in &h.
       let proof k := Assert.Law.guarding.inversion (test.bytes.one &x) (Utf8.OneByte &x) &c &h.
       match &k with | p e end.
       leibniz <- &e in |- *.
       quod idem est.
     + match &l2 with | Nil | Cons z l3 end.
-      * simpl convert.from.bytes in &h.
+      * unfold convert.from.bytes in &h.
         let proof k := Assert.Law.guarding.inversion (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &c &h.
         match &k with | p e end.
         leibniz <- &e in |- *.
         quod idem est.
       * match &l3 with | Nil | Cons w l4 end.
         --
-          simpl convert.from.bytes in &h.
+          unfold convert.from.bytes in &h.
           let proof k
             := Assert.Law.guarding.inversion
               (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
@@ -621,7 +621,7 @@ Proof.
         --
           match &l4 with | Nil | Cons v l5 end.
           ++
-            simpl convert.from.bytes in &h.
+            unfold convert.from.bytes in &h.
             let proof k
               := Assert.Law.guarding.inversion
                 (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
@@ -651,7 +651,7 @@ Module bytes. (* Utf8.Law.conversion.literal.bytes *)
 Theorem section : \forall (c : Utf8), convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
 Proof.
   intros c.
-  simpl convert.from.literal.bytes, convert.into.literal.bytes in |- *.
+  unfold convert.from.literal.bytes, convert.into.literal.bytes in |- *.
   leibniz (Byte.Law.conversion.literal.byte.mapping.section (convert.into.bytes &c)) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
@@ -694,34 +694,34 @@ Proof.
     end.
     - match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end;
-        simpl in &p;
+        simpl &p;
         match &p with end;
         quod idem est.
     - match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
       match &b7 with | Zero | One end;
-        try? [simpl in &p; match &p with end];
+        try? [simpl &p; match &p with end];
         match &b6 with | Zero | One end;
-        try? [simpl in &p; match &p with end];
+        try? [simpl &p; match &p with end];
         match &b5 with | Zero | One end;
-        try? [simpl in &p; match &p with end];
+        try? [simpl &p; match &p with end];
         match &b4 with | Zero | One end;
         match &b3 with | Zero | One end;
         match &b2 with | Zero | One end;
         match &b1 with | Zero | One end;
         match &b0 with | Zero | One end;
-        try? [simpl in &p; match &p with end];
+        try? [simpl &p; match &p with end];
         match &y7 with | Zero | One end;
-        try? [simpl in &p; match &p with end];
+        try? [simpl &p; match &p with end];
         match &y6 with | Zero | One end;
-        simpl in &p;
+        simpl &p;
         match &p with end;
         quod idem est.
     - quod idem est.
     - quod idem est.
   }
   leibniz &h in &agreement.
-  simpl in &agreement.
+  simpl &agreement.
   ipso (Option.Law.some.injectivity &agreement).
 Qed.
 
@@ -778,7 +778,7 @@ Theorem upper
   : \forall (a : Ascii), case.en.upper (convert.from.ascii a) = convert.from.ascii (Ascii.case.en.upper a).
 Proof.
   intros a.
-  simpl case.en.upper in |- *.
+  unfold case.en.upper in |- *.
   leibniz (conversion.ascii.retraction &a) in |- *.
   quod idem est.
 Qed.
@@ -788,7 +788,7 @@ Theorem lower
   : \forall (a : Ascii), case.en.lower (convert.from.ascii a) = convert.from.ascii (Ascii.case.en.lower a).
 Proof.
   intros a.
-  simpl case.en.lower in |- *.
+  unfold case.en.lower in |- *.
   leibniz (conversion.ascii.retraction &a) in |- *.
   quod idem est.
 Qed.
@@ -809,42 +809,42 @@ Module u32. (* Utf8.Law.conversion.u32 *)
 Theorem encoding : \forall (c : Utf8), encode (convert.into.u32 c) = convert.into.bytes c.
 Proof.
   intros c.
-  simpl convert.into.u32 in |- *.
+  unfold convert.into.u32 in |- *.
   match &c with
   | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
   end.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &x7 with | Zero | One end.
-    2: simpl in &p; match &p with end.
+    2: simpl &p; match &p with end.
     quod idem est.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
     match &x7 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x6 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x5 with | Zero | One end.
-    2: simpl in &p; match &p with end.
+    2: simpl &p; match &p with end.
     match &x4 with | Zero | One end;
       match &x3 with | Zero | One end;
       match &x2 with | Zero | One end;
       match &x1 with | Zero | One end;
       match &y7 with | Zero | One end;
       match &y6 with | Zero | One end;
-      simpl in &p;
+      simpl &p;
       match &p with end;
       quod idem est.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
     match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
     match &x7 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x6 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x5 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x4 with | Zero | One end.
-    2: simpl in &p; match &p with end.
+    2: simpl &p; match &p with end.
     match &x3 with | Zero | One end;
       match &x2 with | Zero | One end;
       match &x1 with | Zero | One end;
@@ -852,11 +852,11 @@ Proof.
       match &y7 with | Zero | One end;
       match &y6 with | Zero | One end;
       match &y5 with | Zero | One end;
-      try? [simpl in &p; match &p with end];
+      try? [simpl &p; match &p with end];
       match &z7 with | Zero | One end;
-      try? [simpl in &p; match &p with end];
+      try? [simpl &p; match &p with end];
       match &z6 with | Zero | One end;
-      simpl in &p;
+      simpl &p;
       match &p with end;
       quod idem est.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -864,15 +864,15 @@ Proof.
     match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
     match &w with | introduction w7 w6 w5 w4 w3 w2 w1 w0 end.
     match &x7 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x6 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x5 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x4 with | Zero | One end.
-    1: simpl in &p; match &p with end.
+    1: simpl &p; match &p with end.
     match &x3 with | Zero | One end.
-    2: simpl in &p; match &p with end.
+    2: simpl &p; match &p with end.
     match &x2 with | Zero | One end;
       match &x1 with | Zero | One end;
       match &x0 with | Zero | One end;
@@ -880,15 +880,15 @@ Proof.
       match &y6 with | Zero | One end;
       match &y5 with | Zero | One end;
       match &y4 with | Zero | One end;
-      try? [simpl in &p; match &p with end];
+      try? [simpl &p; match &p with end];
       match &z7 with | Zero | One end;
-      try? [simpl in &p; match &p with end];
+      try? [simpl &p; match &p with end];
       match &z6 with | Zero | One end;
-      try? [simpl in &p; match &p with end];
+      try? [simpl &p; match &p with end];
       match &w7 with | Zero | One end;
-      try? [simpl in &p; match &p with end];
+      try? [simpl &p; match &p with end];
       match &w6 with | Zero | One end;
-      simpl in &p;
+      simpl &p;
       match &p with end;
       quod idem est.
 Qed.
@@ -966,7 +966,7 @@ Proof.
   }
   match (encode &u) with | | v l end.
   - ex (&n (refl [])) quodlibet.
-  - simpl in &all.
+  - simpl &all.
     ipso &all.
 Qed.
 
@@ -975,7 +975,7 @@ Qed.
 Theorem section : \forall (c : Utf8), convert.from.u32 (convert.into.u32 c) = Some c.
 Proof.
   intros c.
-  simpl convert.from.u32 in |- *.
+  unfold convert.from.u32 in |- *.
   leibniz (conversion.u32.encoding &c) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
@@ -986,7 +986,7 @@ Theorem inversion
   : \forall (u : U32) (c : Utf8), convert.from.u32 u = Some c -> convert.into.u32 c = u.
 Proof.
   intros u c h.
-  simpl convert.from.u32 in &h.
+  unfold convert.from.u32 in &h.
   let proof b := conversion.bytes.inversion (encode &u) &c &h.
   lemma n : \neg (encode &u = []).
   {
@@ -994,7 +994,7 @@ Proof.
     leibniz &e in &h.
     ex &h quodlibet.
   }
-  simpl convert.into.u32 in |- *.
+  unfold convert.into.u32 in |- *.
   leibniz &b in |- *.
   ipso (conversion.u32.decoding &u &n).
 Qed.
@@ -1018,7 +1018,7 @@ Module equality. (* Utf8.Law.equality *)
 Theorem reflection : \forall (x : Utf8) (y : Utf8), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r := Setoid.Decidable.reflection (convert.into.u32 &x) (convert.into.u32 &y).
   divide et impera.
   - intro c.
@@ -1038,7 +1038,7 @@ Theorem transitivity
   : \forall {x : Utf8} {y : Utf8} {z : Utf8}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (U32.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -1047,7 +1047,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Utf8), \neg (x < x).
 Proof.
   intro x.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (U32.Law.order.strict.irreflexivity (convert.into.u32 &x)).
 Qed.
 
@@ -1067,7 +1067,7 @@ Qed.
 Theorem reflection : \forall (x : Utf8) (y : Utf8), precedes x y = true \Biconditional x < y.
 Proof.
   intros x y.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.u32 &x) (convert.into.u32 &y)).
 Qed.
 
@@ -1110,7 +1110,7 @@ Lemma specification
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (R := Precedes) &c &high.
-  simpl (\and) in |- *.
+  unfold (\and) in |- *.
   match (&low \precedes_or_equal_to &c) with | | end |- el.
   - let proof l := Ordered.Law.order.reflection (R := Precedes) &low &c.
     divide et impera.
@@ -1141,7 +1141,7 @@ Theorem specification
       test.digit c = true \Biconditional Utf8.OneByte 0x30%byte I <= c \Conjunction c <= Utf8.OneByte 0x39%byte I.
 Proof.
   intros c.
-  simpl test.digit in |- *.
+  unfold test.digit in |- *.
   ipso
     (classification.range.specification
       (Utf8.OneByte 0x30%byte I) (Utf8.OneByte 0x39%byte I) &c).
@@ -1157,7 +1157,7 @@ Theorem specification
       test.en.upper c = true \Biconditional Utf8.OneByte 0x41%byte I <= c \Conjunction c <= Utf8.OneByte 0x5a%byte I.
 Proof.
   intros c.
-  simpl test.en.upper in |- *.
+  unfold test.en.upper in |- *.
   ipso
     (classification.range.specification
       (Utf8.OneByte 0x41%byte I) (Utf8.OneByte 0x5a%byte I) &c).
@@ -1173,7 +1173,7 @@ Theorem specification
       test.en.lower c = true \Biconditional Utf8.OneByte 0x61%byte I <= c \Conjunction c <= Utf8.OneByte 0x7a%byte I.
 Proof.
   intros c.
-  simpl test.en.lower in |- *.
+  unfold test.en.lower in |- *.
   ipso
     (classification.range.specification
       (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x7a%byte I) &c).
@@ -1188,8 +1188,8 @@ Theorem specification
   : \forall (c : Utf8), test.en.letter c = true \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
 Proof.
   intros c.
-  simpl test.en.letter in |- *.
-  simpl (\or) in |- *.
+  unfold test.en.letter in |- *.
+  unfold (\or) in |- *.
   match (test.en.upper &c) with | | end.
   - divide et impera.
     + intro e.
@@ -1220,8 +1220,8 @@ Proof.
   let proof r
     := classification.range.specification
       (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
-  simpl test.whitespace in |- *.
-  simpl (\or) in |- *.
+  unfold test.whitespace in |- *.
+  unfold (\or) in |- *.
   match (equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
   - let proof s
       := equality.reflection &c (Utf8.OneByte 0x20%byte I).
@@ -1285,7 +1285,7 @@ Theorem invariance : \forall (c : Utf8), test.en.lower c = false -> case.en.uppe
 Proof.
   intros c h.
   match (convert.into.ascii &c) with | | a end |- e.
-  - simpl case.en.upper in |- *.
+  - unfold case.en.upper in |- *.
     leibniz &e in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
@@ -1302,7 +1302,7 @@ Proof.
   match (convert.into.ascii &c) with | | a end |- e.
   - lemma u : case.en.upper &c = &c.
     {
-      simpl case.en.upper in |- *.
+      unfold case.en.upper in |- *.
       leibniz &e in |- *.
       quod idem est.
     }
@@ -1329,7 +1329,7 @@ Proof.
   match (convert.into.ascii &c) with | | a end |- e.
   - lemma l : case.en.lower &c = &c.
     {
-      simpl case.en.lower in |- *.
+      unfold case.en.lower in |- *.
       leibniz &e in |- *.
       quod idem est.
     }
@@ -1371,7 +1371,7 @@ Theorem invariance : \forall (c : Utf8), test.en.upper c = false -> case.en.lowe
 Proof.
   intros c h.
   match (convert.into.ascii &c) with | | a end |- e.
-  - simpl case.en.lower in |- *.
+  - unfold case.en.lower in |- *.
     leibniz &e in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
@@ -1388,7 +1388,7 @@ Proof.
   match (convert.into.ascii &c) with | | a end |- e.
   - lemma l : case.en.lower &c = &c.
     {
-      simpl case.en.lower in |- *.
+      unfold case.en.lower in |- *.
       leibniz &e in |- *.
       quod idem est.
     }
@@ -1415,7 +1415,7 @@ Proof.
   match (convert.into.ascii &c) with | | a end |- e.
   - lemma u : case.en.upper &c = &c.
     {
-      simpl case.en.upper in |- *.
+      unfold case.en.upper in |- *.
       leibniz &e in |- *.
       quod idem est.
     }
@@ -1835,7 +1835,7 @@ Proof.
   - let proof one
       : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = Some (Utf8.OneByte &x &p)
       := Assert.Law.guarding.evaluation (Utf8.test.bytes.one &x) (Utf8.OneByte &x) &p.
-    simpl in |- *.
+    simpl.
     leibniz &one in |- *.
     quod idem est.
   (* The first byte, 110xxxxx, reads as no character on its own. *)
@@ -1850,7 +1850,7 @@ Proof.
       : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y)
         = Some (Utf8.TwoBytes &x &y &p)
       := Assert.Law.guarding.evaluation (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &p.
-    simpl in |- *.
+    simpl.
     leibniz &one, &two in |- *.
     quod idem est.
   (* The first byte, 1110xxxx, reads as no character alone or with one more. *)
@@ -1877,7 +1877,7 @@ Proof.
         = Some (Utf8.ThreeBytes &x &y &z &p)
       := Assert.Law.guarding.evaluation
         (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p.
-    simpl in |- *.
+    simpl.
     leibniz &one, &two, &three in |- *.
     quod idem est.
   (* The first byte, 11110xxx, reads as no character alone or with one or two
@@ -1920,7 +1920,7 @@ Proof.
         = Some (Utf8.FourBytes &x &y &z &w &p)
       := Assert.Law.guarding.evaluation
         (Utf8.test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p.
-    simpl in |- *.
+    simpl.
     leibniz &one, &two, &three, &four in |- *.
     quod idem est.
 Qed.
@@ -1958,7 +1958,7 @@ Proof.
         in |- *.
       quod idem est.
   }
-  simpl convert.from.bytes, convert.into.bytes, convert.into.list in |- *.
+  unfold convert.from.bytes, convert.into.bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   quod idem est.
 Qed.
@@ -1983,7 +1983,7 @@ Module bytes. (* Utf8.String.Law.conversion.literal.bytes *)
 Theorem section : \forall (s : String), convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
 Proof.
   intros s.
-  simpl convert.from.literal.bytes, convert.into.literal.bytes in |- *.
+  unfold convert.from.literal.bytes, convert.into.literal.bytes in |- *.
   leibniz (Byte.Law.conversion.literal.byte.mapping.section (convert.into.bytes &s)) in |- *.
   ipso (conversion.bytes.section &s).
 Qed.
@@ -2006,16 +2006,16 @@ Proof.
     : \forall (cs : \List[Ascii]), list.into.ascii (\map Utf8.convert.from.ascii cs) = Some cs.
   {
     intros cs.
-    simpl (\map _ _), List_functor in |- *.
+    unfold (\map _ _), List_functor in |- *.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
     - quod idem est.
-    - simpl in |- *.
+    - simpl.
       leibniz (Utf8.Law.conversion.ascii.retraction &a) in |- *.
-      simpl in |- *.
+      simpl.
       leibniz &IH in |- *.
       quod idem est.
   }
-  simpl convert.into.ascii.string, convert.from.ascii.string, convert.into.list, Ascii.String.convert.into.list in |- *.
+  unfold convert.into.ascii.string, convert.from.ascii.string, convert.into.list, Ascii.String.convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   quod idem est.
 Qed.
@@ -2035,15 +2035,15 @@ Proof.
         list.into.ascii cs = Some bs -> \map Utf8.convert.from.ascii bs = cs.
   {
     intros cs.
-    simpl (\map _ _), List_functor in |- *.
+    unfold (\map _ _), List_functor in |- *.
     match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
     - intros bs k.
-      simpl in &k.
+      simpl &k.
       let proof e := Option.Law.some.injectivity &k.
       leibniz <- &e in |- *.
       quod idem est.
     - intros bs k.
-      simpl in &k.
+      simpl &k.
       match (Utf8.convert.into.ascii &c) with | | a end |- ec.
       + ex &k quodlibet.
       + match (list.into.ascii &cs') with | | bs' end |- ek.
@@ -2051,24 +2051,24 @@ Proof.
         (* The case split wrote [Some bs'] for [list.into.ascii cs'] in [IH]
          * too, so its premise is now met by reflexivity.
          *)
-        * simpl in &k.
+        * simpl &k.
           let proof e := Option.Law.some.injectivity &k.
           leibniz <- &e in |- *.
-          simpl in |- *.
+          simpl.
           leibniz
             (Utf8.Law.conversion.ascii.inversion &c &a &ec),
             (&IH &bs' (refl _))
             in |- *.
           quod idem est.
   }
-  simpl convert.into.ascii.string, convert.into.list in &h.
+  unfold convert.into.ascii.string, convert.into.list in &h.
   match (list.into.ascii &l) with | | bs end |- e.
   - ex &h quodlibet.
-  - simpl in &h.
+  - simpl &h.
     let proof f := Option.Law.some.injectivity &h.
     congru Ascii.String.convert.into.list, &f |- g.
-    simpl Ascii.String.convert.into.list in &g.
-    simpl convert.from.ascii.string, Ascii.String.convert.into.list in |- *.
+    unfold Ascii.String.convert.into.list in &g.
+    unfold convert.from.ascii.string, Ascii.String.convert.into.list in |- *.
     leibniz <- &g, <- (&characters &l &bs &e) in |- *.
     quod idem est.
 Qed.
@@ -2079,7 +2079,7 @@ Module preservation. (* Utf8.String.Law.conversion.ascii.string.preservation *)
 Theorem length : \forall (s : Ascii.String), length (convert.from.ascii.string s) = \cardinality s.
 Proof.
   intros s.
-  simpl length, convert.from.ascii.string, convert.into.list in |- *.
+  unfold length, convert.from.ascii.string, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.convert.from.ascii (Ascii.String.convert.into.list &s)).
 Qed.
 
@@ -2096,22 +2096,22 @@ Local Lemma retraction
   : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
-  simpl conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
+  unfold conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
-  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
+  - simpl. leibniz &IH in |- *. quod idem est.
 Qed.
 
 (* Two numerals written with the same characters have the same digits. *)
@@ -2136,7 +2136,7 @@ Module membership. (* Utf8.String.membership *)
 Theorem reflection : \forall (c : Utf8) (s : String), Assert (test.member c s) \Biconditional Contains c s.
 Proof.
   intros c s.
-  simpl test.member, Contains in |- *.
+  unfold test.member, Contains in |- *.
   ipso (List.Law.membership.reflection &c (convert.into.list &s)).
 Qed.
 
@@ -2152,7 +2152,7 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   match &u with | introduction l3 end.
-  simpl concat, convert.into.list in |- *.
+  unfold concat, convert.into.list in |- *.
   leibniz (List.Law.concatenation.associativity &l1 &l2 &l3) in |- *.
   quod idem est.
 Qed.
@@ -2165,10 +2165,10 @@ Proof.
   match &s with | introduction l end.
   match (List.Law.concatenation.identity &l) with | left right end.
   divide et impera.
-  - simpl concat, convert.into.list, empty in |- *.
+  - unfold concat, convert.into.list, empty in |- *.
     leibniz &left in |- *.
     quod idem est.
-  - simpl concat, convert.into.list, empty in |- *.
+  - unfold concat, convert.into.list, empty in |- *.
     leibniz &right in |- *.
     quod idem est.
 Qed.
@@ -2189,7 +2189,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, concat, convert.into.list in |- *.
+  unfold length, concat, convert.into.list in |- *.
   ipso (List.Law.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
@@ -2212,7 +2212,7 @@ Theorem length : \forall (s : String), length (case.en.upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, case.en.upper, convert.into.list in |- *.
+  unfold length, case.en.upper, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.case.en.upper &l).
 Qed.
 
@@ -2229,7 +2229,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl case.en.upper, concat, convert.into.list in |- *.
+  unfold case.en.upper, concat, convert.into.list in |- *.
   ipso
     (congru Utf8.String.introduction,
       (List.Law.mapping.distributivity.over.concatenation Utf8.case.en.upper &l1 &l2)).
@@ -2250,7 +2250,7 @@ Theorem length : \forall (s : String), length (case.en.lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, case.en.lower, convert.into.list in |- *.
+  unfold length, case.en.lower, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.case.en.lower &l).
 Qed.
 
@@ -2267,7 +2267,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl case.en.lower, concat, convert.into.list in |- *.
+  unfold case.en.lower, concat, convert.into.list in |- *.
   ipso
     (congru Utf8.String.introduction,
       (List.Law.mapping.distributivity.over.concatenation Utf8.case.en.lower &l1 &l2)).
@@ -2292,7 +2292,7 @@ Theorem specification
 Proof.
   intros s i.
   match &s with | introduction l end.
-  simpl get, length, convert.into.list in |- *.
+  unfold get, length, convert.into.list in |- *.
   ipso (List.Law.indexing.specification &l &i).
 Qed.
 
@@ -2306,8 +2306,8 @@ Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, convert.into.list in &h.
-  simpl get, concat, convert.into.list in |- *.
+  unfold length, convert.into.list in &h.
+  unfold get, concat, convert.into.list in |- *.
   ipso (List.Law.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
 
@@ -2323,7 +2323,7 @@ Proof.
   intros s t i.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl get, length, concat, convert.into.list in |- *.
+  unfold get, length, concat, convert.into.list in |- *.
   ipso (List.Law.indexing.right.translation &l1 &l2 &i).
 Qed.
 
@@ -2338,7 +2338,7 @@ Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (length s) =
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -2351,7 +2351,7 @@ Theorem length
 Proof.
   intros s start len.
   match &s with | introduction l end.
-  simpl length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz
     (List.Law.taking.length (List.drop &start &l) &len),
     (List.Law.dropping.length &l &start)
@@ -2369,14 +2369,14 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl equal_to, convert.into.list in |- *.
+  unfold equal_to, convert.into.list in |- *.
   let proof r := Setoid.Decidable.reflection &l &m.
   divide et impera.
   - intro e.
     ipso (congru Utf8.String.introduction, (modus aequans &r, &e)).
   - intro e.
     congru convert.into.list, &e |- e'.
-    simpl in &e'.
+    simpl &e'.
     ipso (modus aequans &r, &e').
 Qed.
 
@@ -2391,7 +2391,7 @@ Theorem transitivity
   : \forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%utf8.
 Proof.
   intros s t u h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Ordered.transitivity _ _ _ &h1 &h2).
 Qed.
 
@@ -2400,7 +2400,7 @@ Qed.
 Theorem irreflexivity : \forall (s : String), \neg (Precedes s s).
 Proof.
   intro s.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
@@ -2410,7 +2410,7 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl Precedes, convert.into.list in |- *.
+  unfold Precedes, convert.into.list in |- *.
   match (Ordered.trichotomy &l &m) : Disjunction with
   | introduction_left less | introduction_right rest
   end.
@@ -2424,7 +2424,7 @@ Qed.
 Theorem reflection : \forall (s : String) (t : String), precedes s t = true \Biconditional Precedes s t.
 Proof.
   intros s t.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 

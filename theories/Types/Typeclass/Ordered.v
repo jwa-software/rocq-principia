@@ -110,7 +110,7 @@ Theorem specification
     (compare m n = Comparison.Less \Biconditional R m n) \Conjunction (compare m n = Comparison.Equal \Biconditional m = n).
 Proof.
   intros A E R O m n.
-  simpl compare in |- *.
+  unfold compare in |- *.
   match (&m == &n) with | | end |- c.
   - let proof same := modus aequans (Setoid.Decidable.reflection &m &n), &c.
     divide et impera; divide et impera.
@@ -325,7 +325,7 @@ Theorem refutation
     Ordered.precedes m n = false \Biconditional Closure.Reflexive R n m.
 Proof.
   intros A E R O m n.
-  simpl Closure.Reflexive in |- *.
+  unfold Closure.Reflexive in |- *.
   divide et impera.
   - intro f.
     match (Ordered.trichotomy &m &n) with | less | rest end.
@@ -356,7 +356,7 @@ Theorem complement
     Ordered.precedes m n = \not (precedes_or_equal_to n m).
 Proof.
   intros A E R O m n.
-  simpl precedes_or_equal_to in |- *.
+  unfold precedes_or_equal_to in |- *.
   match (Ordered.precedes &m &n) with | | end; quod idem est.
 Qed.
 
@@ -370,7 +370,7 @@ Theorem transposition
     succeeds m n = Ordered.precedes n m.
 Proof.
   intros A E R O m n.
-  simpl succeeds in |- *.
+  unfold succeeds in |- *.
   quod idem est.
 Qed.
 
@@ -443,7 +443,7 @@ Theorem reflection
     precedes_or_equal_to m n = true \Biconditional Closure.Reflexive R m n.
 Proof.
   intros A E R O m n.
-  simpl precedes_or_equal_to in |- *.
+  unfold precedes_or_equal_to in |- *.
   let proof r := order.strict.refutation &n &m.
   match (Ordered.precedes &n &m) with | | end.
   - divide et impera.
@@ -468,7 +468,7 @@ Theorem refutation
     precedes_or_equal_to m n = false \Biconditional R n m.
 Proof.
   intros A E R O m n.
-  simpl precedes_or_equal_to in |- *.
+  unfold precedes_or_equal_to in |- *.
   let proof r := Ordered.reflection &n &m.
   match (Ordered.precedes &n &m) with | | end.
   - divide et impera.
@@ -493,7 +493,7 @@ Theorem transposition
     succeeds_or_equal_to m n = precedes_or_equal_to n m.
 Proof.
   intros A E R O m n.
-  simpl succeeds_or_equal_to in |- *.
+  unfold succeeds_or_equal_to in |- *.
   quod idem est.
 Qed.
 
@@ -512,7 +512,7 @@ Proof.
   modus aequans (order.reflection &m &n), &mn |- mn'.
   lemma facto : Closure.Reflexive &R &l &n.
   {
-    simpl Closure.Reflexive in &lm', &mn' |- *.
+    unfold Closure.Reflexive in &lm', &mn' |- *.
     match &lm' with | e | below end.
     - leibniz &e in |- *.
       ipso &mn'.
@@ -591,15 +591,15 @@ Theorem specification
     min m n = m \Biconditional Closure.Reflexive R m n.
 Proof.
   intros A E R O m n.
-  simpl min in |- *.
+  unfold min in |- *.
   match (Ordered.precedes &n &m) with | | end |- c.
   - let proof less := modus aequans (Ordered.reflection &n &m), &c.
     divide et impera.
     + intro e.
-      simpl Closure.Reflexive in |- *.
+      unfold Closure.Reflexive in |- *.
       ipso ((symm &e) \disj _).
     + intro h.
-      simpl Closure.Reflexive in &h.
+      unfold Closure.Reflexive in &h.
       match &h with | same | greater end.
       * ipso (symm &same).
       * ex (Ordered.irreflexivity &n (Ordered.transitivity &n &m &n &less &greater)) quodlibet.
@@ -622,8 +622,8 @@ Lemma projection
     Closure.Reflexive R (min l r) l.
 Proof.
   intros A E R O l r.
-  simpl min in |- *.
-  simpl Closure.Reflexive in |- *.
+  unfold min in |- *.
+  unfold Closure.Reflexive in |- *.
   match (Ordered.precedes &r &l) with | | end |- c.
   - ipso (_ \disj (modus aequans (Ordered.reflection &r &l), &c)).
   - ipso ((refl &l) \disj _).
@@ -643,9 +643,9 @@ Lemma projection
     Closure.Reflexive R (min l r) r.
 Proof.
   intros A E R O l r.
-  simpl min in |- *.
+  unfold min in |- *.
   match (Ordered.precedes &r &l) with | | end |- c.
-  - simpl Closure.Reflexive in |- *.
+  - unfold Closure.Reflexive in |- *.
     ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &r &l), &c).
 Qed.
@@ -662,7 +662,7 @@ Theorem universality
     Closure.Reflexive R k m -> Closure.Reflexive R k n -> Closure.Reflexive R k (min m n).
 Proof.
   intros A E R O k m n h1 h2.
-  simpl min in |- *.
+  unfold min in |- *.
   match (Ordered.precedes &n &m) with | | end; ut supra.
 Qed.
 
@@ -749,7 +749,7 @@ Theorem idempotence
     min n n = n.
 Proof.
   intros A E R O n.
-  simpl min in |- *.
+  unfold min in |- *.
   match (Ordered.precedes &n &n) with | | end; quod idem est.
 Qed.
 
@@ -769,7 +769,7 @@ Theorem embedding
     \forall (m : A) (n : A), f (min m n) = min (f m) (f n).
 Proof.
   intros A EA RA OA B EB RB OB f h m n.
-  simpl min in |- *.
+  unfold min in |- *.
   leibniz (order.strict.embedding &f &h &n &m) in |- *.
   match (Ordered.precedes (&f &n) (&f &m)) with | true | false end; quod idem est.
 Qed.
@@ -788,15 +788,15 @@ Theorem specification
     max m n = m \Biconditional Closure.Reflexive R n m.
 Proof.
   intros A E R O m n.
-  simpl max in |- *.
+  unfold max in |- *.
   match (Ordered.precedes &m &n) with | | end |- c.
   - let proof less := modus aequans (Ordered.reflection &m &n), &c.
     divide et impera.
     + intro e.
-      simpl Closure.Reflexive in |- *.
+      unfold Closure.Reflexive in |- *.
       ipso (&e \disj _).
     + intro h.
-      simpl Closure.Reflexive in &h.
+      unfold Closure.Reflexive in &h.
       match &h with | same | greater end.
       * ipso &same.
       * ex (Ordered.irreflexivity &m (Ordered.transitivity &m &n &m &less &greater)) quodlibet.
@@ -819,9 +819,9 @@ Lemma injection
     Closure.Reflexive R r (max l r).
 Proof.
   intros A E R O l r.
-  simpl max in |- *.
+  unfold max in |- *.
   match (Ordered.precedes &l &r) with | | end |- c.
-  - simpl Closure.Reflexive in |- *.
+  - unfold Closure.Reflexive in |- *.
     ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &l &r), &c).
 Qed.
@@ -839,7 +839,7 @@ Theorem universality
     Closure.Reflexive R m k -> Closure.Reflexive R n k -> Closure.Reflexive R (max m n) k.
 Proof.
   intros A E R O k m n h1 h2.
-  simpl max in |- *.
+  unfold max in |- *.
   match (Ordered.precedes &m &n) with | | end; ut supra.
 Qed.
 
@@ -855,8 +855,8 @@ Lemma injection
     Closure.Reflexive R l (max l r).
 Proof.
   intros A E R O l r.
-  simpl max in |- *.
-  simpl Closure.Reflexive in |- *.
+  unfold max in |- *.
+  unfold Closure.Reflexive in |- *.
   match (Ordered.precedes &l &r) with | | end |- c.
   - ipso (_ \disj (modus aequans (Ordered.reflection &l &r), &c)).
   - ipso ((refl &l) \disj _).
@@ -1015,7 +1015,7 @@ Theorem idempotence
     max n n = n.
 Proof.
   intros A E R O n.
-  simpl max in |- *.
+  unfold max in |- *.
   match (Ordered.precedes &n &n) with | | end; quod idem est.
 Qed.
 
@@ -1035,7 +1035,7 @@ Theorem embedding
     \forall (m : A) (n : A), f (max m n) = max (f m) (f n).
 Proof.
   intros A EA RA OA B EB RB OB f h m n.
-  simpl max in |- *.
+  unfold max in |- *.
   leibniz (order.strict.embedding &f &h &m &n) in |- *.
   match (Ordered.precedes (&f &m) (&f &n)) with | true | false end; quod idem est.
 Qed.

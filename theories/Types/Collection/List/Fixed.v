@@ -12,6 +12,7 @@ From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Base.Unit.
@@ -149,9 +150,9 @@ Proof.
     quod idem est.
   - intro x.
     match &x with | a x' end.
-    simpl in |- *.
+    simpl.
     leibniz (&IH &x') in |- *.
-    simpl in |- *.
+    simpl.
     (* The two pairs differ only in how their second type is written,
      * [Plus k' A] against its unfolding.
      *)
@@ -164,14 +165,14 @@ Theorem length
       \cardinality (convert.into.list x) = Nat.Fast.convert.from.nat k.
 Proof.
   intros A k.
-  simpl (\cardinality _), List_sized in |- *.
+  unfold (\cardinality _), List_sized in |- *.
   match k with | | k' by IH end per Nat.induction.
   - intro x.
     match &x with | a u end.
     quod idem est.
   - intro x.
     match &x with | a x' end.
-    simpl in |- *.
+    simpl.
     leibniz (&IH &x') in |- *.
     quod idem est.
 Qed.
@@ -188,7 +189,7 @@ Proof.
     quod idem est.
   - intro x.
     match &x with | a x' end.
-    simpl in |- *.
+    simpl.
     leibniz (&IH &x') in |- *.
     quod idem est.
 Qed.
@@ -339,12 +340,12 @@ Proof.
   intros n A x.
   match &n with | | k end.
   - match &x with | end.
-    simpl in |- *.
+    simpl.
     (* The two sides differ only in how the type under [Some] is written,
      * [Fixed Nat0.Zero A] against [Unit].
      *)
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     ipso (List.Fixed.Plus.Law.conversion.list.retraction &x).
 Qed.
 
@@ -355,7 +356,7 @@ Theorem length
 Proof.
   intros n A x.
   match &n with | | k end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   ipso (List.Fixed.Plus.Law.conversion.list.length &x).
 Qed.
 
@@ -379,7 +380,7 @@ Theorem naturality
 Proof.
   intros n A B f x.
   match &n with | | k end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   ipso (List.Fixed.Plus.Law.conversion.list.naturality &f &x).
 Qed.
 
@@ -395,7 +396,7 @@ Theorem reflection
       Assert (test.member a x) \Biconditional Contains a x.
 Proof.
   intros n A C a x.
-  simpl test.member, Contains in |- *.
+  unfold test.member, Contains in |- *.
   ipso (List.Law.membership.reflection &a (convert.into.list &x)).
 Qed.
 
@@ -437,7 +438,7 @@ Theorem reflection
       equal_to (==) x y = true \Biconditional x = y.
 Proof.
   intros n A C x y.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof h := List.Law.equality.reflection (convert.into.list &x) (convert.into.list &y).
   divide et impera.
   - intro t.

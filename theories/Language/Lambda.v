@@ -337,7 +337,7 @@ Proof.
   - intros r r' e.
     ipso (congru Lambda.Index, (&e &n)).
   - intros r r' e.
-    simpl in |- *.
+    simpl.
     leibniz (&IHf &r &r' &e), (&IHu &r &r' &e) in |- *.
     quod idem est.
   - intros r r' e.
@@ -364,7 +364,7 @@ Proof.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     per Lambda.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IHf, &IHu in |- *.
     quod idem est.
   - lemma lifted
@@ -375,7 +375,7 @@ Proof.
       - quod idem est.
       - match &p with | | q end; quod idem est.
     }
-    simpl in |- *.
+    simpl.
     leibniz
       (renaming.extensionality
         (Binding.De.Bruijn.lift (fun (m : Nat0) . m)) (fun (m : Nat0) . m) &lifted &b),
@@ -396,7 +396,7 @@ Proof.
   - intros r r'.
     quod idem est.
   - intros r r'.
-    simpl in |- *.
+    simpl.
     leibniz (&IHf &r &r'), (&IHu &r &r') in |- *.
     quod idem est.
   - intros r r'.
@@ -412,7 +412,7 @@ Proof.
         + ipso (renaming_lift_increment &r (&r' Nat0.Zero)).
         + ipso (renaming_lift_increment &r (&r' (Nat0.Positive &q))).
     }
-    simpl in |- *.
+    simpl.
     leibniz
       (&IHb (Binding.De.Bruijn.lift &r) (Binding.De.Bruijn.lift &r')),
       (renaming.extensionality
@@ -440,7 +440,7 @@ Proof.
     - intros r s z e.
       ipso (&e &n).
     - intros r s z e.
-      simpl in |- *.
+      simpl.
       leibniz (&IHf &r &s &z &e), (&IHu &r &s &z &e) in |- *.
       quod idem est.
     - intros r s z e.
@@ -506,7 +506,7 @@ Proof.
   - intros s s' e.
     ipso (&e &n).
   - intros s s' e.
-    simpl in |- *.
+    simpl.
     leibniz (&IHf &s &s' &e), (&IHu &s &s' &e) in |- *.
     quod idem est.
   - intros s s' e.
@@ -529,7 +529,7 @@ Proof.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     per Lambda.induction.
   - quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz &IHf, &IHu in |- *.
     quod idem est.
   - lemma lifted : \forall (n : Nat0), lift Lambda.Index n = Lambda.Index n.
@@ -539,7 +539,7 @@ Proof.
       - quod idem est.
       - match &p with | | q end; quod idem est.
     }
-    simpl in |- *.
+    simpl.
     leibniz
       (substitution.extensionality (lift Lambda.Index) Lambda.Index &lifted &b), &IHb
       in |- *.
@@ -563,7 +563,7 @@ Proof.
     - intros s r z e.
       ipso (&e &n).
     - intros s r z e.
-      simpl in |- *.
+      simpl.
       leibniz (&IHf &s &r &z &e), (&IHu &s &r &z &e) in |- *.
       quod idem est.
     - intros s r z e.
@@ -614,7 +614,7 @@ Proof.
     - intros s s' z e.
       ipso (&e &n).
     - intros s s' z e.
-      simpl in |- *.
+      simpl.
       leibniz (&IHf &s &s' &z &e), (&IHu &s &s' &z &e) in |- *.
       quod idem est.
     - intros s s' z e.
@@ -1411,7 +1411,7 @@ Local Lemma context
       -> \forall (x : Lambda) (y : Lambda), Reduction x y -> Reduction (F x) (F y).
 Proof.
   intros F c x y h.
-  simpl Reduction, Closure.Reflexive in &h |- *.
+  unfold Reduction, Closure.Reflexive in &h |- *.
   match &h with | e | chain end.
   - ipso ((congru &F, &e) \disj _).
   - let proof facto
@@ -1498,7 +1498,7 @@ Proof.
         -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel z w.
   {
     intros x z r.
-    simpl Reduction, Closure.Reflexive in &r.
+    unfold Reduction, Closure.Reflexive in &r.
     match &r with | e | chain end.
     - intros y p.
       exists &y.
@@ -1548,7 +1548,7 @@ Proof.
           &base &more &x &z &chain.
       ipso facto.
   }
-  simpl Reduction, Closure.Reflexive in &h.
+  unfold Reduction, Closure.Reflexive in &h.
   match &h with | e | chain end.
   - exists &v.
     divide et impera.
@@ -2340,7 +2340,7 @@ Theorem reduction
       Typing c t a -> Reduction t u -> Typing c u a.
 Proof.
   intros c t u a h k.
-  simpl Reduction, Closure.Reflexive in &k.
+  unfold Reduction, Closure.Reflexive in &k.
   match &k with | e | chain end.
   - leibniz <- &e in |- *.
     ipso &h.

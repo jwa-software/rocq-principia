@@ -319,7 +319,7 @@ Lemma conversion
       = convert.into.list (DE.introduction [] l).
 Proof.
   intros A k l.
-  simpl in |- *.
+  simpl.
   leibniz
     (List.Law.reversal.fast.specification (List.drop &k &l)),
     (List.Law.reversal.fast.specification (List.take &k &l)),
@@ -342,7 +342,7 @@ Lemma conversion
       = convert.into.list (DE.introduction l []).
 Proof.
   intros A k l.
-  simpl in |- *.
+  simpl.
   let proof z
     : List.reverse.fast (@List.Nil &A) = []
     := Identity.reflexivity _.
@@ -411,13 +411,13 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction &f (&a :: &r))) in |- *.
-  simpl in |- *.
+  simpl.
   leibniz
     (List.Law.reversal.fast.specification (&a :: &r)),
     (List.Law.reversal.fast.specification &r)
     in |- *.
-  simpl in |- *.
-  simpl List.append in |- *.
+  simpl.
+  unfold List.append in |- *.
   leibniz (List.Law.concatenation.associativity &f (List.reverse &r) (&a :: [])) in |- *.
   quod idem est.
 Qed.
@@ -459,7 +459,7 @@ Proof.
         := Identity.reflexivity _.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
-      simpl in |- *.
+      simpl.
       let proof z
         : List.reverse.fast (@List.Nil &A) = []
         := Identity.reflexivity _.
@@ -516,7 +516,7 @@ Proof.
         := Identity.reflexivity _.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
-      simpl in |- *.
+      simpl.
       leibniz (List.Law.reversal.fast.specification &r), (List.Law.reversal.involution &r) in |- *.
       quod idem est.
   - let proof g
@@ -584,7 +584,7 @@ Theorem conversion
 Proof.
   intros A d.
   match &d with | f r end.
-  simpl List.last in |- *.
+  unfold List.last in |- *.
   match &r with | | a r' end.
   - let proof e
       : top.rear (DE.introduction &f []) = List.head (List.reverse.fast &f)
@@ -629,7 +629,7 @@ Theorem reflection
       Assert (test.member a d) \Biconditional Contains a d.
 Proof.
   intros A C a d.
-  simpl test.member, Contains in |- *.
+  unfold test.member, Contains in |- *.
   ipso (List.Law.membership.reflection &a (convert.into.list &d)).
 Qed.
 
@@ -730,9 +730,9 @@ Proof.
   intros A q.
   match &q with | front rear end.
   match &front with | | a front' end.
-  - simpl in |- *.
-    simpl List.reverse.fast at 2 in |- *.
-    simpl in |- *.
+  - simpl.
+    unfold List.reverse.fast at 2 in |- *.
+    simpl.
     leibniz (List.Law.concatenation.right.identity (List.reverse.fast &rear)) in |- *.
     quod idem est.
   - quod idem est.
@@ -755,13 +755,13 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (Queue.introduction &front (&a :: &rear))) in |- *.
-  simpl in |- *.
+  simpl.
   leibniz
     (List.Law.reversal.fast.specification (&a :: &rear)),
     (List.Law.reversal.fast.specification &rear)
     in |- *.
-  simpl in |- *.
-  simpl List.append in |- *.
+  simpl.
+  unfold List.append in |- *.
   leibniz (List.Law.concatenation.associativity &front (List.reverse &rear) (&a :: [])) in |- *.
   quod idem est.
 Qed.
@@ -779,12 +779,12 @@ Proof.
   intros A q.
   match &q with | front rear end.
   match &front with | | a front' end.
-  - simpl in |- *.
+  - simpl.
     match (List.reverse.fast &rear) with | | a front end.
     + quod idem est.
-    + simpl in |- *.
-      simpl List.reverse.fast in |- *.
-      simpl in |- *.
+    + simpl.
+      unfold List.reverse.fast in |- *.
+      simpl.
       leibniz (List.Law.concatenation.right.identity &front) in |- *.
       quod idem est.
   - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
@@ -824,7 +824,7 @@ Theorem reflection
       Assert (test.member a q) \Biconditional Contains a q.
 Proof.
   intros A C a q.
-  simpl test.member, Contains in |- *.
+  unfold test.member, Contains in |- *.
   ipso (List.Law.membership.reflection &a (convert.into.list &q)).
 Qed.
 

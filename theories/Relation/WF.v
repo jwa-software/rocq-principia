@@ -4,6 +4,7 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
@@ -94,7 +95,7 @@ Theorem unfolding
       = step x (fun (y : A) (r : R y x) . recursion step y).
 Proof.
   intros A R P W step extensional x.
-  simpl recursion in |- *.
+  unfold recursion in |- *.
   leibniz (Accessible.Law.recursion.unfolding step x (accessibility x)) in |- *.
   lemma pointwise
     : \forall (y : &A) (r : &R y &x),

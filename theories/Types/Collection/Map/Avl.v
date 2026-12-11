@@ -165,13 +165,13 @@ Theorem projection
 Proof.
   intros K V E R O k v t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
-  - simpl insert in |- *.
+  - unfold insert in |- *.
     leibniz
       (Tree.Avl.Law.mapping.commutation.construction
         \pi_1 Tree.Avl.Leaf (&k \product &v) Tree.Avl.Leaf)
       in |- *.
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
     + leibniz
         (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (insert &k &v &l) &b &r), &IHl
@@ -179,7 +179,7 @@ Proof.
       quod idem est.
     + let proof e
         := modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c.
-      simpl in |- *.
+      simpl.
       leibniz &e in |- *.
       quod idem est.
     + leibniz
@@ -226,8 +226,8 @@ Proof.
   intros K V E R O k v t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intro o.
-    simpl insert, Tree.Avl.node in |- *.
-    simpl in |- *.
+    unfold insert, Tree.Avl.node in |- *.
+    simpl.
     divide et impera.
     + intro d.
       match &d with | f | d' end; try? [quod est absurdum].
@@ -241,21 +241,21 @@ Proof.
   - intro o.
     match &b with | introduction bk bv end.
     let proof o0 := simpl &o.
-    simpl Tree.Avl.Ordered in &o0.
-    simpl in &o0.
+    unfold Tree.Avl.Ordered in &o0.
+    simpl &o0.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
-    simpl in |- *.
+    simpl.
     match (&k <=> &bk) with | Less | Equal | Greater end |- c.
     + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
         := Tree.Avl.Law.balancing.membership (insert &k &v &l) (&bk \product &bv) &r &p.
-      simpl Tree.Avl.node in &bm.
-      simpl in &bm.
+      unfold Tree.Avl.node in &bm.
+      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
@@ -274,7 +274,7 @@ Proof.
             {
               intro e.
               leibniz &eb in &e.
-              simpl in &e.
+              simpl &e.
               leibniz &e in &lk.
               ex (Ordered.irreflexivity &k &lk) quodlibet.
             }
@@ -304,7 +304,7 @@ Proof.
           ++ ipso (modus aequans &bm, (_ \disj &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &below, &above |- *.
-      simpl in |- *.
+      simpl.
       divide et impera.
       * intro x.
         match &x with | cl | x' end.
@@ -349,8 +349,8 @@ Proof.
       let proof ir := &IHr &or.
       let proof bm
         := Tree.Avl.Law.balancing.membership &l (&bk \product &bv) (insert &k &v &r) &p.
-      simpl Tree.Avl.node in &bm.
-      simpl in &bm.
+      unfold Tree.Avl.node in &bm.
+      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
@@ -373,7 +373,7 @@ Proof.
             {
               intro e.
               leibniz &eb in &e.
-              simpl in &e.
+              simpl &e.
               leibniz &e in &gk.
               ex (Ordered.irreflexivity &k &gk) quodlibet.
             }
@@ -415,7 +415,7 @@ Proof.
   intros K V E R O k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end.
   - leibniz
       (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (remove &k &l) &b &r), &IHl
@@ -463,7 +463,7 @@ Proof.
   intros K V E R O k t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intro o.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro w.
@@ -472,21 +472,21 @@ Proof.
   - intro o.
     match &b with | introduction bk bv end.
     let proof o0 := simpl &o.
-    simpl Tree.Avl.Ordered in &o0.
-    simpl in &o0.
+    unfold Tree.Avl.Ordered in &o0.
+    simpl &o0.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
-    simpl in |- *.
+    simpl.
     match (&k <=> &bk) with | Less | Equal | Greater end |- c.
     + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
         := Tree.Avl.Law.balancing.membership (remove &k &l) (&bk \product &bv) &r &p.
-      simpl Tree.Avl.node in &bm.
-      simpl in &bm.
+      unfold Tree.Avl.node in &bm.
+      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
@@ -502,7 +502,7 @@ Proof.
             {
               intro e.
               leibniz &eb in &e.
-              simpl in &e.
+              simpl &e.
               leibniz &e in &lk.
               ex (Ordered.irreflexivity &k &lk) quodlibet.
             }
@@ -567,8 +567,8 @@ Proof.
       let proof ir := &IHr &or.
       let proof bm
         := Tree.Avl.Law.balancing.membership &l (&bk \product &bv) (remove &k &r) &p.
-      simpl Tree.Avl.node in &bm.
-      simpl in &bm.
+      unfold Tree.Avl.node in &bm.
+      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
@@ -591,7 +591,7 @@ Proof.
             {
               intro e.
               leibniz &eb in &e.
-              simpl in &e.
+              simpl &e.
               leibniz &e in &gk.
               ex (Ordered.irreflexivity &k &gk) quodlibet.
             }
@@ -628,7 +628,7 @@ Proof.
   intros K V E R O k v t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intro o.
-    simpl in |- *.
+    simpl.
     divide et impera.
     + quod est absurdum.
     + intro c.
@@ -636,12 +636,12 @@ Proof.
   - intro o.
     match &b with | introduction bk bv end.
     let proof o0 := simpl &o.
-    simpl Tree.Avl.Ordered in &o0.
-    simpl in &o0.
+    unfold Tree.Avl.Ordered in &o0.
+    simpl &o0.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
-    simpl in |- *.
+    simpl.
     match (&k <=> &bk) with | Less | Equal | Greater end |- c.
     + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
       let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
@@ -815,7 +815,7 @@ Proof.
       := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &a &u q &o.
     match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
-    simpl in &comm, &so, &sa, &sm.
+    simpl &comm, &so, &sa, &sm.
     match &so with | o1 o2 end.
     lemma shape
       : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
@@ -831,13 +831,13 @@ Proof.
         := Tree.Avl.Law.splitting.preservation.balance
             (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
-      simpl in &sm', &sb'.
+      simpl &sm', &sb'.
       match &sm' with | m1 m2 end.
       match &sb' with | b1 b2 end.
       conj &m2, &b2.
     }
     match &mid with | None | Some q end.
-    + simpl in |- *.
+    + simpl.
       lemma members
         : \forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s2)
@@ -854,14 +854,14 @@ Proof.
           match &d with | mu g end.
           lemma le : Closure.Reflexive &R &a (\pi_1 &p).
           {
-            simpl Closure.Reflexive in |- *.
+            unfold Closure.Reflexive in |- *.
             disj _, &g.
           }
           ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu inf end.
           modus aequans &closed, &inf |- le.
-          simpl Closure.Reflexive in &le.
+          unfold Closure.Reflexive in &le.
           match &le with | f | g end.
           + let proof none := modus aequans (&sm &p), (&mu \conj (symm &f)).
             ex &none quodlibet.
@@ -869,12 +869,12 @@ Proof.
       }
       ipso (&o2 \conj (&shape \conj &members)).
     + match &q with | introduction kq vq end.
-      simpl in |- *.
+      simpl.
       modus aequans
         (&sm (&kq \product &vq)), (refl (Some (&kq \product &vq)))
         |- dq.
       match &dq with | qu qa end.
-      simpl in &qa.
+      simpl &qa.
       lemma ordered
         : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (insert &kq &vq &s2)).
       {
@@ -918,7 +918,7 @@ Proof.
           + leibniz &ep in |- *.
             lemma le : Closure.Reflexive &R &a &kq.
             {
-              simpl Closure.Reflexive in |- *.
+              unfold Closure.Reflexive in |- *.
               ipso ((symm &qa) \disj _).
             }
             let proof inf
@@ -929,14 +929,14 @@ Proof.
             match &d'' with | mu g end.
             lemma le : Closure.Reflexive &R &a (\pi_1 &p).
             {
-              simpl Closure.Reflexive in |- *.
+              unfold Closure.Reflexive in |- *.
               disj _, &g.
             }
             ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu inf end.
           modus aequans &closed, &inf |- le.
-          simpl Closure.Reflexive in &le.
+          unfold Closure.Reflexive in &le.
           match &le with | f | g end.
           + let proof same := modus aequans (&sm &p), (&mu \conj (symm &f)).
             let proof qp := Option.Law.some.injectivity &same.
@@ -945,7 +945,7 @@ Proof.
           + let proof ms := modus aequans (&sa &p), (&mu \conj &g).
             lemma ne : \neg (\pi_1 &p = &kq).
             {
-              simpl (\neg _) in |- *.
+              unfold (\neg _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
               ex (Ordered.irreflexivity &a &g) quodlibet.
@@ -999,7 +999,7 @@ Proof.
         := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
       match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
-      simpl in &comm, &so, &sa |- *.
+      simpl &comm, &so, &sa |- *.
       match &so with | o1 o2 end.
       lemma shape
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
@@ -1015,7 +1015,7 @@ Proof.
           := Tree.Avl.Law.splitting.preservation.balance
               (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
-        simpl in &sm', &sb'.
+        simpl &sm', &sb'.
         match &sm' with | m1 m2 end.
         match &sb' with | b1 b2 end.
         conj &m2, &b2.
@@ -1120,7 +1120,7 @@ Proof.
       := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &c &u q &o.
     match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
-    simpl in &comm, &so, &sb, &sm.
+    simpl &comm, &so, &sb, &sm.
     match &so with | o1 o2 end.
     lemma shape
       : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
@@ -1136,13 +1136,13 @@ Proof.
         := Tree.Avl.Law.splitting.preservation.balance
             (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
-      simpl in &sm', &sb'.
+      simpl &sm', &sb'.
       match &sm' with | m1 m2 end.
       match &sb' with | b1 b2 end.
       conj &m1, &b1.
     }
     match &mid with | None | Some q end.
-    + simpl in |- *.
+    + simpl.
       lemma members
         : \forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s1)
@@ -1159,14 +1159,14 @@ Proof.
           match &d with | mu g end.
           lemma le : Closure.Reflexive &R (\pi_1 &p) &c.
           {
-            simpl Closure.Reflexive in |- *.
+            unfold Closure.Reflexive in |- *.
             disj _, &g.
           }
           ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu sup end.
           modus aequans &closed, &sup |- le.
-          simpl Closure.Reflexive in &le.
+          unfold Closure.Reflexive in &le.
           match &le with | f | g end.
           + let proof none := modus aequans (&sm &p), (&mu \conj &f).
             ex &none quodlibet.
@@ -1174,12 +1174,12 @@ Proof.
       }
       ipso (&o1 \conj (&shape \conj &members)).
     + match &q with | introduction kq vq end.
-      simpl in |- *.
+      simpl.
       modus aequans
         (&sm (&kq \product &vq)), (refl (Some (&kq \product &vq)))
         |- dq.
       match &dq with | qu qa end.
-      simpl in &qa.
+      simpl &qa.
       lemma ordered
         : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (insert &kq &vq &s1)).
       {
@@ -1223,7 +1223,7 @@ Proof.
           + leibniz &ep in |- *.
             lemma le : Closure.Reflexive &R &kq &c.
             {
-              simpl Closure.Reflexive in |- *.
+              unfold Closure.Reflexive in |- *.
               disj &qa, _.
             }
             let proof sup
@@ -1234,14 +1234,14 @@ Proof.
             match &d'' with | mu g end.
             lemma le : Closure.Reflexive &R (\pi_1 &p) &c.
             {
-              simpl Closure.Reflexive in |- *.
+              unfold Closure.Reflexive in |- *.
               disj _, &g.
             }
             ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu sup end.
           modus aequans &closed, &sup |- le.
-          simpl Closure.Reflexive in &le.
+          unfold Closure.Reflexive in &le.
           match &le with | f | g end.
           + let proof same := modus aequans (&sm &p), (&mu \conj &f).
             let proof qp := Option.Law.some.injectivity &same.
@@ -1250,7 +1250,7 @@ Proof.
           + let proof ms := modus aequans (&sb &p), (&mu \conj &g).
             lemma ne : \neg (\pi_1 &p = &kq).
             {
-              simpl (\neg _) in |- *.
+              unfold (\neg _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
               ex (Ordered.irreflexivity &c &g) quodlibet.
@@ -1303,7 +1303,7 @@ Proof.
         := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
       match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
-      simpl in &comm, &so, &sb |- *.
+      simpl &comm, &so, &sb |- *.
       match &so with | o1 o2 end.
       lemma shape
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
@@ -1319,7 +1319,7 @@ Proof.
           := Tree.Avl.Law.splitting.preservation.balance
               (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
-        simpl in &sm', &sb'.
+        simpl &sm', &sb'.
         match &sm' with | m1 m2 end.
         match &sb' with | b1 b2 end.
         conj &m1, &b1.
@@ -1429,7 +1429,7 @@ Proof.
     ipso (&mt \conj (&inf \conj &sup)).
   - intro d.
     match &d with | mt c end.
-    simpl Interval.Contains in &c.
+    unfold Interval.Contains in &c.
     match &c with | inf sup end.
     let proof ml := modus aequans &m1, (&mt \conj &inf).
     ipso (modus aequans &m2, (&ml \conj &sup)).
@@ -1875,11 +1875,11 @@ Theorem projection
 Proof.
   intros K E R O V k m.
   match &m with | introduction t p end.
-  simpl test.member, find, convert.into.avl in |- *.
+  unfold test.member, find, convert.into.avl in |- *.
   rm &p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end.
   - ipso &IHl.
   - quod idem est.
@@ -1893,7 +1893,7 @@ Theorem specification
       test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K E R O V k m.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   match (find &k &m) with | | w end.
   - divide et impera.
     + quod est absurdum.
@@ -1926,7 +1926,7 @@ Proof.
   let proof o'
     : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert (&k \product &v) (Map.Avl.introduction &t &p)).
-  simpl find, insert, convert.into.avl, Product.first, Product.second in |- *.
+  unfold find, insert, convert.into.avl, Product.first, Product.second in |- *.
   modus aequans
     (tree.insertion.membership &k &v &t (&k \product &v) &o),
     ((Identity.reflexivity _) \disj _) |- ci.
@@ -1949,7 +1949,7 @@ Proof.
   let proof o'
     : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert (&k \product &v) (Map.Avl.introduction &t &p)).
-  simpl find, insert, convert.into.avl, Product.first, Product.second in |- *.
+  unfold find, insert, convert.into.avl, Product.first, Product.second in |- *.
   match (tree.find &j &t) with | | w end |- e.
   - match (tree.find &j (tree.insert &k &v &t)) with | | w end |- e';
       try? [quod idem est].
@@ -1982,7 +1982,7 @@ Proof.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
     leibniz &same in |- *.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (insertion.retrieval &k &v &m) in |- *.
     divide et impera.
     + intro h.
@@ -1990,7 +1990,7 @@ Proof.
     + intro h.
       quod idem est.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (insertion.independence &j &k &v &m &different) in |- *.
     divide et impera.
     + intro h.
@@ -2008,7 +2008,7 @@ Theorem congruence
       Equivalent m1 m2 -> Equivalent (insert (k \product v) m1) (insert (k \product v) m2).
 Proof.
   intros K E V R O k v m1 m2 h.
-  simpl Equivalent in &h |- *.
+  unfold Equivalent in &h |- *.
   intro j.
   match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &t.
@@ -2029,7 +2029,7 @@ Theorem commutation
       \neg (j = k) -> Equivalent (insert (j \product v) (insert (k \product w) m)) (insert (k \product w) (insert (j \product v) m)).
 Proof.
   intros K E V R O j k v w m ne.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro i.
   match (&i == &j) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &i &j), &t.
@@ -2064,8 +2064,8 @@ Proof.
   intros K E V R O k v m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
-  simpl convert.into.avl in &e.
-  simpl size, insert, convert.into.avl, Product.first, Product.second in |- *.
+  unfold convert.into.avl in &e.
+  unfold size, insert, convert.into.avl, Product.first, Product.second in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
@@ -2085,8 +2085,8 @@ Proof.
   intros K E V R O k v m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
-  simpl convert.into.avl in &e.
-  simpl size, insert, convert.into.avl, Product.first, Product.second in |- *.
+  unfold convert.into.avl in &e.
+  unfold size, insert, convert.into.avl, Product.first, Product.second in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
@@ -2123,11 +2123,11 @@ Proof.
     match &q with | introduction j w end.
     lemma ne : \neg (&k = &j).
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
-        simpl in |- *.
+        simpl.
         leibniz &e in |- *.
         ipso ((Identity.reflexivity (&j \product &w)) \disj _).
       }
@@ -2136,11 +2136,11 @@ Proof.
     lemma h' : \forall (v : &V), \neg ((&k \product v) \in &l')%list.
     {
       intro v.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
-        simpl in |- *.
+        simpl.
         disj _, &c.
       }
       ex (&h v &c') quodlibet.
@@ -2176,18 +2176,18 @@ Proof.
   - quod est absurdum.
   - intros m0 s c.
     match &q with | introduction j w end.
-    simpl in &s.
+    simpl &s.
     match &s with | below s' end.
-    simpl in &c.
+    simpl &c.
     match &c with | e | c' end.
     + let proof kj := congru \pi_1, &e.
       let proof vw := congru \pi_2, &e.
-      simpl in &kj, &vw.
+      simpl &kj, &vw.
       leibniz &kj, &vw in |- *.
       lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro cu.
         let proof b
           : (&j \precedes &j) = true
@@ -2216,8 +2216,8 @@ Theorem retrieval
       test.member k m = false -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K E V R O k v m t.
-  simpl test.member in &t.
-  simpl extend, Product.first in |- *.
+  unfold test.member in &t.
+  unfold extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ipso (insertion.retrieval &k &v &m).
   - ex &t quodlibet.
@@ -2231,8 +2231,8 @@ Theorem preservation
       test.member k m = true -> extend (k \product v) m = m.
 Proof.
   intros K E V R O k v m t.
-  simpl test.member in &t.
-  simpl extend, Product.first in |- *.
+  unfold test.member in &t.
+  unfold extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ex &t quodlibet.
   - quod idem est.
@@ -2245,7 +2245,7 @@ Theorem independence
       \neg (j = k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K E V R O j k v m jk.
-  simpl extend, Product.first in |- *.
+  unfold extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ipso (insertion.independence &j &k &v &m &jk).
   - quod idem est.
@@ -2261,8 +2261,8 @@ Theorem growth
 Proof.
   intros K E V R O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
-  simpl test.member in &t.
-  simpl extend, Product.first in |- *.
+  unfold test.member in &t.
+  unfold extend, Product.first in |- *.
   match (find &k &m) with | | w end.
   - ipso &g.
   - ex &t quodlibet.
@@ -2299,7 +2299,7 @@ Proof.
   let proof o'
     : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Avl.introduction &t &p)).
-  simpl find, remove, convert.into.avl in |- *.
+  unfold find, remove, convert.into.avl in |- *.
   match (tree.find &k (tree.remove &k &t)) with | | w end |- e;
     try? [quod idem est].
   modus aequans (tree.search.specification &k &w (tree.remove &k &t) &o'), &e |- ci.
@@ -2322,7 +2322,7 @@ Proof.
   let proof o'
     : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Avl.introduction &t &p)).
-  simpl find, remove, convert.into.avl in |- *.
+  unfold find, remove, convert.into.avl in |- *.
   match (tree.find &j &t) with | | w end |- e.
   - match (tree.find &j (tree.remove &k &t)) with | | w end |- e';
       try? [quod idem est].
@@ -2352,7 +2352,7 @@ Proof.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
     leibniz &same in |- *.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (removal.absence &k &m) in |- *.
     divide et impera.
     + quod est absurdum.
@@ -2360,7 +2360,7 @@ Proof.
       match &h with | _ different end.
       ex (&different (refl &k)) quodlibet.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
-    simpl test.member in |- *.
+    unfold test.member in |- *.
     leibniz (removal.independence &j &k &m &different) in |- *.
     divide et impera.
     + intro h.
@@ -2377,7 +2377,7 @@ Theorem congruence
       Equivalent m1 m2 -> Equivalent (remove k m1) (remove k m2).
 Proof.
   intros K E V R O k m1 m2 h.
-  simpl Equivalent in &h |- *.
+  unfold Equivalent in &h |- *.
   intro j.
   match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &t.
@@ -2400,8 +2400,8 @@ Proof.
   intros K E V R O k m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
-  simpl convert.into.avl in &e.
-  simpl size, remove, convert.into.avl in |- *.
+  unfold convert.into.avl in &e.
+  unfold size, remove, convert.into.avl in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
@@ -2421,8 +2421,8 @@ Proof.
   intros K E V R O k m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
-  simpl convert.into.avl in &e.
-  simpl size, remove, convert.into.avl in |- *.
+  unfold convert.into.avl in &e.
+  unfold size, remove, convert.into.avl in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
@@ -2448,7 +2448,7 @@ Proof.
   intros K E R O V m1 m2.
   match &m1 with | introduction t1 p1 end.
   match &m2 with | introduction t2 p2 end.
-  simpl convert.into.avl in |- *.
+  unfold convert.into.avl in |- *.
   intro e.
   extro &p2.
   match &e with end.
@@ -2483,13 +2483,13 @@ Proof.
   let proof o
     : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 &t)
     := order (Map.Avl.introduction &t &p).
-  simpl Tree.Avl.Ordered in &o.
+  unfold Tree.Avl.Ordered in &o.
   leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t) in &o.
   let proof s
     := Tree.Bst.Law.order.sortedness (\map \pi_1 (Tree.Avl.convert.into.tree &t)) &o.
-  simpl (\map _ _), Tree_Binary_functor in &s.
+  unfold (\map _ _), Tree_Binary_functor in &s.
   leibniz (Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t)) in &s.
-  simpl convert.into.list, convert.into.avl in |- *.
+  unfold convert.into.list, convert.into.avl in |- *.
   let proof facto
     := modus aequans
         (List.Law.sortedness.mapping
@@ -2538,7 +2538,7 @@ Theorem appending
       = insert ((\pi_1 p) \product (\pi_2 p)) (convert.from.list l).
 Proof.
   intros K E V R O l p.
-  simpl convert.from.list in |- *.
+  unfold convert.from.list in |- *.
   leibniz
     (List.Law.appending.specification &l &p),
     (List.Law.folding.left.composition.over.concatenation
@@ -2590,7 +2590,7 @@ Theorem order
       List.Sorted (\precedes) (keys.list m).
 Proof.
   intros K E V R O m.
-  simpl keys.list in |- *.
+  unfold keys.list in |- *.
   let proof facto
     := modus aequans
         (List.Law.sortedness.mapping (\precedes) \pi_1 (convert.into.list &m)),
@@ -2605,7 +2605,7 @@ Theorem length
       \cardinality (keys.list m) = size m.
 Proof.
   intros K E R O V m.
-  simpl keys.list, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
+  unfold keys.list, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2623,7 +2623,7 @@ Proof.
     := Law2.order &m.
   let proof cs := membership.specification &k &m.
   let proof ks := List.Law.mapping.membership.specification \pi_1 &k (convert.into.list &m).
-  simpl keys.list in |- *.
+  unfold keys.list in |- *.
   divide et impera.
   - intro c.
     modus aequans &cs, &c |- x.
@@ -2645,7 +2645,7 @@ Proof.
     match &x with | introduction p w end.
     match &w with | cp e end.
     match &p with | introduction pk pv end.
-    simpl in &e.
+    simpl &e.
     leibniz <- &e in &cp.
     let proof ct
       := modus aequans
@@ -2670,7 +2670,7 @@ Theorem length
       \cardinality (values m) = size m.
 Proof.
   intros K E R O V m.
-  simpl values, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
+  unfold values, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2688,12 +2688,12 @@ Theorem search
 Proof.
   intros K E R O V W f k m.
   match &m with | introduction t p end.
-  simpl find, map, convert.into.avl in |- *.
+  unfold find, map, convert.into.avl in |- *.
   rm &p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   match &b with | introduction bk bv end.
-  simpl in |- *.
+  simpl.
   match (&k <=> &bk) with | Less | Equal | Greater end.
   - ipso &IHl.
   - quod idem est.
@@ -2708,7 +2708,7 @@ Theorem membership
       test.member k (map f m) = test.member k m.
 Proof.
   intros K E R O V W f k m.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   leibniz (mapping.search &f &k &m) in |- *.
   match (find &k &m) with | | w end; quod idem est.
 Qed.
@@ -2722,7 +2722,7 @@ Theorem keys
 Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.
-  simpl keys.list, map, convert.into.list, convert.into.avl in |- *.
+  unfold keys.list, map, convert.into.list, convert.into.avl in |- *.
   euclid \map \pi_1 (Tree.Binary.convert.into.list
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
     = Tree.Binary.convert.into.list (\map \pi_1
@@ -2751,7 +2751,7 @@ Theorem values
 Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.
-  simpl values, map, convert.into.list, convert.into.avl in |- *.
+  unfold values, map, convert.into.list, convert.into.avl in |- *.
   lemma same
     : \forall (q : Product &K &V), \pi_2 (Product.map.second &f q) = &f (\pi_2 q).
   {
@@ -2787,7 +2787,7 @@ Theorem conversion
 Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.
-  simpl map, convert.into.list, convert.into.avl in |- *.
+  unfold map, convert.into.list, convert.into.avl in |- *.
   leibniz
     (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t)),
     (Tree.Binary.Law.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
@@ -2804,7 +2804,7 @@ Theorem size
 Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.
-  simpl size, map, convert.into.avl in |- *.
+  unfold size, map, convert.into.avl in |- *.
   ipso (Tree.Avl.Law.mapping.preservation.size (Product.map.second &f) &t).
 Qed.
 
@@ -2816,7 +2816,7 @@ Theorem congruence
       Equivalent m1 m2 -> Equivalent (map f m1) (map f m2).
 Proof.
   intros K E R O V W f m1 m2 h.
-  simpl Equivalent in &h |- *.
+  unfold Equivalent in &h |- *.
   intro k.
   leibniz (mapping.search &f &k &m1), (mapping.search &f &k &m2), (&h &k) in |- *.
   quod idem est.
@@ -2851,7 +2851,7 @@ Proof.
     intro l.
     match &l with | | q l' by IH end per List.induction.
     - intro acc.
-      simpl in |- *.
+      simpl.
       divide et impera.
       + intro f.
         lemma none : \forall (w : &V), \Falsum -> &p &k w = true.
@@ -2864,7 +2864,7 @@ Proof.
         ipso &f.
     - intro acc.
       match &q with | introduction j u end.
-      simpl in |- *.
+      simpl.
       match (&p &j &u) with | | end |- c.
       + let proof i := &IH &acc.
         divide et impera.
@@ -2978,7 +2978,7 @@ Theorem congruence
       Equivalent m1 m2 -> Equivalent (filter p m1) (filter p m2).
 Proof.
   intros K E V R O p m1 m2 h.
-  simpl Equivalent in &h |- *.
+  unfold Equivalent in &h |- *.
   intro k.
   match (find &k (filter &p &m1)) with | | v end |- f1.
   - match (find &k (filter &p &m2)) with | | w end |- f2; try? [quod idem est].
@@ -3015,7 +3015,7 @@ Proof.
     let proof c := modus aequans (&search &k &v), &found.
     ex (&empty (&k \product &v) &c) quodlibet.
   - intros none b.
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro c.
     match &b with | introduction j w end.
     let proof found
@@ -3242,7 +3242,7 @@ Proof.
     {
       intros b cb g.
       match &b with | introduction j w end.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3334,7 +3334,7 @@ Proof.
     {
       intros b cb g.
       match &b with | introduction j w end.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3378,12 +3378,12 @@ Proof.
       match &q with | introduction j w end.
       lemma ne : \neg (&i = &j).
       {
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro e.
         lemma c
           : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl in |- *.
+          simpl.
           leibniz &e in |- *.
           ipso ((Identity.reflexivity (&j \product &w)) \disj _).
         }
@@ -3392,12 +3392,12 @@ Proof.
       lemma h' : \forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro c.
         lemma c'
           : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl in |- *.
+          simpl.
           disj _, &c.
         }
         ex (&h u &c') quodlibet.
@@ -3428,18 +3428,18 @@ Proof.
     - quod est absurdum.
     - intros acc s c.
       match &q with | introduction j u end.
-      simpl in &s.
+      simpl &s.
       match &s with | below s' end.
-      simpl in &c.
+      simpl &c.
       match &c with | e | c' end.
       + let proof ij := congru \pi_1, &e.
         let proof wu := congru \pi_2, &e.
-        simpl in &ij, &wu.
+        simpl &ij, &wu.
         leibniz &ij, &wu in |- *.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          simpl (\neg _) in |- *.
+          unfold (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \precedes &j) = true
@@ -3465,7 +3465,7 @@ Proof.
       : \forall (w : &V), \neg ((&k \product w) \in convert.into.list &m2)%list.
     {
       intro w.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m2), &c |- e.
       leibniz &found in &e.
@@ -3501,9 +3501,9 @@ Theorem membership
       test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K E V R O f k m1 m2.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
   - divide et impera.
     + quod est absurdum.
     + intro d.
@@ -3533,7 +3533,7 @@ Theorem associativity
       Equivalent (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
 Proof.
   intros K E V R O f S m1 m2 m3.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
@@ -3549,7 +3549,7 @@ Theorem commutativity
       Equivalent (union f m1 m2) (union f m2 m1).
 Proof.
   intros K E V R O f C m1 m2.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
@@ -3563,7 +3563,7 @@ Theorem idempotence
       Equivalent (union f m m) m.
 Proof.
   intros K E V R O f D m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   ipso (Option.Law.adjoining.idempotence _).
@@ -3578,7 +3578,7 @@ Theorem identity
       Equivalent (union f empty m) m.
 Proof.
   intros K E V R O f m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k empty &m) in |- *.
   leibniz (emptiness &V &k) in |- *.
@@ -3596,7 +3596,7 @@ Theorem identity
       Equivalent (union f m empty) m.
 Proof.
   intros K E V R O f m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m empty) in |- *.
   leibniz (emptiness &V &k) in |- *.
@@ -3639,11 +3639,11 @@ Proof.
       match &q with | introduction j w end.
       lemma ne : \neg (&i = &j).
       {
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro e.
         lemma c : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl in |- *.
+          simpl.
           leibniz &e in |- *.
           ipso ((Identity.reflexivity (&j \product &w)) \disj _).
         }
@@ -3652,16 +3652,16 @@ Proof.
       lemma h' : \forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        simpl (\neg _) in |- *.
+        unfold (\neg _) in |- *.
         intro c.
         lemma c' : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl in |- *.
+          simpl.
           disj _, &c.
         }
         ex (&h u &c') quodlibet.
       }
-      simpl in |- *.
+      simpl.
       match (find &j &m2) with | | v2 end.
       + ipso (&IH acc &h').
       + let proof facto
@@ -3695,18 +3695,18 @@ Proof.
     - quod est absurdum.
     - intros acc s c.
       match &q with | introduction j u end.
-      simpl in &s.
+      simpl &s.
       match &s with | below s' end.
-      simpl in &c.
+      simpl &c.
       match &c with | e | c' end.
       + let proof ij := congru \pi_1, &e.
         let proof wu := congru \pi_2, &e.
-        simpl in &ij, &wu.
+        simpl &ij, &wu.
         leibniz &ij, &wu in |- *.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          simpl (\neg _) in |- *.
+          unfold (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \precedes &j) = true
@@ -3714,7 +3714,7 @@ Proof.
           let proof r := modus aequans (Ordered.reflection &j &j), &b.
           ex (Ordered.irreflexivity &j &r) quodlibet.
         }
-        simpl in |- *.
+        simpl.
         match (find &j &m2) with | | v2 end.
         * ipso (&unvisited &j &l' acc &none).
         * let proof facto
@@ -3732,7 +3732,7 @@ Proof.
           leibniz &e in &ji.
           ex (Ordered.irreflexivity &j &ji) quodlibet.
         }
-        simpl in |- *.
+        simpl.
         let proof ih
           := &IH
               (match find &j &m2 with
@@ -3751,7 +3751,7 @@ Proof.
   - lemma h : \forall (w : &V), \neg ((&k \product w) \in convert.into.list &m1)%list.
     {
       intro w.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m1), &c |- e.
       leibniz &found in &e.
@@ -3785,9 +3785,9 @@ Theorem membership
       \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
 Proof.
   intros K E V R O f k m1 m2.
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
   - divide et impera.
     + quod est absurdum.
     + intro c.
@@ -3819,7 +3819,7 @@ Theorem associativity
         (intersection f m1 (intersection f m2 m3)).
 Proof.
   intros K E V R O f S m1 m2 m3.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k (intersection &f &m1 &m2) &m3) in |- *.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
@@ -3828,7 +3828,7 @@ Proof.
   match (find &k &m1) with | | a end; try? [quod idem est].
   match (find &k &m2) with | | b end; try? [quod idem est].
   match (find &k &m3) with | | c end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (Associative.associativity &a &b &c) in |- *.
   quod idem est.
 Qed.
@@ -3840,12 +3840,12 @@ Theorem commutativity
       Equivalent (intersection f m1 m2) (intersection f m2 m1).
 Proof.
   intros K E V R O f C m1 m2.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
   match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (Commutative.commutativity &a &b) in |- *.
   quod idem est.
 Qed.
@@ -3857,11 +3857,11 @@ Theorem idempotence
       Equivalent (intersection f m m) m.
 Proof.
   intros K E V R O f D m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   match (find &k &m) with | | a end; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (Idempotent.idempotence &a) in |- *.
   quod idem est.
 Qed.
@@ -3876,7 +3876,7 @@ Proof.
   intros K E V R O f m.
   lemma left : Equivalent (intersection &f empty &m) empty.
   {
-    simpl Equivalent in |- *.
+    unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k empty &m) in |- *.
     leibniz (emptiness &V &k) in |- *.
@@ -3884,7 +3884,7 @@ Proof.
   }
   lemma right : Equivalent (intersection &f &m empty) empty.
   {
-    simpl Equivalent in |- *.
+    unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k &m empty) in |- *.
     leibniz (emptiness &V &k) in |- *.
@@ -3998,7 +3998,7 @@ Theorem reflexivity
       Included m m.
 Proof.
   intros K E V R O m.
-  simpl Included in |- *.
+  unfold Included in |- *.
   intros k v h.
   ipso &h.
 Qed.
@@ -4010,7 +4010,7 @@ Theorem transitivity
       Included m1 m2 -> Included m2 m3 -> Included m1 m3.
 Proof.
   intros K E V R O m1 m2 m3 h12 h23.
-  simpl Included in &h12, &h23 |- *.
+  unfold Included in &h12, &h23 |- *.
   intros k v h.
   ipso (&h23 &k &v (&h12 &k &v &h)).
 Qed.
@@ -4023,8 +4023,8 @@ Theorem antisymmetry
       Included m1 m2 -> Included m2 m1 -> Equivalent m1 m2.
 Proof.
   intros K E V R O m1 m2 h12 h21.
-  simpl Included in &h12, &h21.
-  simpl Equivalent in |- *.
+  unfold Included in &h12, &h21.
+  unfold Equivalent in |- *.
   intro k.
   match (find &k &m1) with | | v end |- f1.
   - match (find &k &m2) with | | w end |- f2.
@@ -4042,7 +4042,7 @@ Theorem reflection
       test.included m1 m2 = true \Biconditional Included m1 m2.
 Proof.
   intros K E V R O D m1 m2.
-  simpl test.included, Included in |- *.
+  unfold test.included, Included in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
     : \forall (p : Product &K &V),
@@ -4140,7 +4140,7 @@ Theorem reflexivity
       Equivalent m m.
 Proof.
   intros K E R O V m.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro k.
   quod idem est.
 Qed.
@@ -4152,7 +4152,7 @@ Theorem symmetry
       Equivalent m1 m2 -> Equivalent m2 m1.
 Proof.
   intros K E R O V m1 m2 h.
-  simpl Equivalent in &h |- *.
+  unfold Equivalent in &h |- *.
   intro k.
   ipso (&h &k).
 Qed.
@@ -4164,7 +4164,7 @@ Theorem transitivity
       Equivalent m1 m2 -> Equivalent m2 m3 -> Equivalent m1 m3.
 Proof.
   intros K E R O V m1 m2 m3 h12 h23.
-  simpl Equivalent in &h12, &h23 |- *.
+  unfold Equivalent in &h12, &h23 |- *.
   intro k.
   ipso (Identity.transitivity (&h12 &k) (&h23 &k)).
 Qed.
@@ -4181,11 +4181,11 @@ Theorem reflection
       equal_to m1 m2 = true \Biconditional Equivalent m1 m2.
 Proof.
   intros K E V R O D m1 m2.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r := List.Law.equality.reflection (convert.into.list &m1) (convert.into.list &m2).
   lemma lists : convert.into.list &m1 = convert.into.list &m2 \Biconditional Equivalent &m1 &m2.
   {
-    simpl Equivalent in |- *.
+    unfold Equivalent in |- *.
     divide et impera.
     - intros e k.
       match (find &k &m1) with | | v end |- f1.

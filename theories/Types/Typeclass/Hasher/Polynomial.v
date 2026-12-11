@@ -130,7 +130,7 @@ Theorem boundedness
 Proof.
   intros p.
   match p with | h end.
-  simpl hasher.squeeze in |- *.
+  unfold hasher.squeeze in |- *.
   leibniz (R.Law.reduction.specification h) in |- *.
   ipso (Nat0.Fast.Law.division.remainder.boundedness h modulus).
 Qed.

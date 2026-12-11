@@ -160,7 +160,7 @@ Proof.
   let f := fun (cp : Coproduct A B) .
               match cp with | x \coproduct _ => x | _ => a1 end.
   congru f, e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso e'.
 Qed.
 
@@ -177,7 +177,7 @@ Proof.
   let f := fun (cp : Coproduct A B) .
             match cp with | _ \coproduct y => y | _ => b1 end.
   congru f, e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso e'.
 Qed.
 
@@ -315,7 +315,7 @@ Theorem reflection
       equal_to ((==) \product (==)) c1 c2 = true \Biconditional c1 = c2.
 Proof.
   intros A B CA CB c1 c2.
-  match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl in |- *.
+  match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl.
   - let proof r
       : (&a1 == &a2) = true \Biconditional &a1 = &a2
       := Setoid.Decidable.reflection &a1 &a2.

@@ -80,7 +80,7 @@ Theorem surjectivity
 Proof.
   intros A types x.
   match &x with | a x' end.
-  simpl Tuple.first, Tuple.rest in |- *.
+  unfold Tuple.first, Tuple.rest in |- *.
   (* The two pairs differ only in how their second type is written,
    * [Tuple types] against its unfolding.
    *)

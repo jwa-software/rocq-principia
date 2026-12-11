@@ -129,8 +129,8 @@ End De. (* Kleene3.Weak.Law.not.De *)
 Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), ((v1 \and (\not v1)) <= (v2 \or (\not v2)))%k3_weak.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; simpl (_ <= _) in |- *;
-    simpl in |- *; try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
+  match &v1 with | | | end; match &v2 with | | | end; unfold (_ <= _) in |- *;
+    simpl; try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
 End not. (* Kleene3.Weak.Law.not *)
@@ -532,7 +532,7 @@ Theorem and
       v1 [= v1' -> v2 [= v2' -> ((v1 \and v2) [= (v1' \and v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  simpl (_ [= _) in &h1, &h2 |- *.
+  unfold (_ [= _) in &h1, &h2 |- *.
   match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
   - leibniz &a1 in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
@@ -550,7 +550,7 @@ Theorem or
       v1 [= v1' -> v2 [= v2' -> ((v1 \or v2) [= (v1' \or v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  simpl (_ [= _) in &h1, &h2 |- *.
+  unfold (_ [= _) in &h1, &h2 |- *.
   match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
   - leibniz &a1 in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
@@ -568,7 +568,7 @@ Theorem implication
       v1 [= v1' -> v2 [= v2' -> ((v1 \implies v2) [= (v1' \implies v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  simpl implies in |- *.
+  unfold implies in |- *.
   ipso
     (information.monotonicity.or (Kleene3.Law.information.monotonicity.not &h1) &h2).
 Qed.
@@ -585,7 +585,7 @@ Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \and v2)%k3_weak [= (v1 \and v2).
 Proof.
   intros v1 v2.
-  simpl (_ [= _) in |- *.
+  unfold (_ [= _) in |- *.
   match &v1 with | | | end; match &v2 with | | | end;
     try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
@@ -595,7 +595,7 @@ Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \or v2)%k3_weak [= (v1 \or v2).
 Proof.
   intros v1 v2.
-  simpl (_ [= _) in |- *.
+  unfold (_ [= _) in |- *.
   match &v1 with | | | end; match &v2 with | | | end;
     try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
@@ -605,7 +605,7 @@ Theorem implication
   : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \implies v2)%k3_weak [= (v1 \implies v2).
 Proof.
   intros v1 v2.
-  simpl (_ [= _) in |- *.
+  unfold (_ [= _) in |- *.
   match &v1 with | | | end; match &v2 with | | | end;
     try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.

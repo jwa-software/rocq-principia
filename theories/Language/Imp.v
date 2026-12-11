@@ -563,7 +563,7 @@ Proof.
     match &y with | c2 s2 end.
     ipso (Step.sequence &c1 &c2 &d &s1 &s2 &k).
   }
-  simpl Reduction, Closure.Reflexive in &h |- *.
+  unfold Reduction, Closure.Reflexive in &h |- *.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
     leibniz <- &e1, <- &e2 in |- *.
@@ -771,7 +771,7 @@ Theorem execution
       Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
-  simpl Reduction, Closure.Reflexive in &h.
+  unfold Reduction, Closure.Reflexive in &h.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
     leibniz &e1, &e2 in |- *.

@@ -61,7 +61,7 @@ Theorem termination
 Proof.
   intros vs e s h z l.
   match &vs with | Nil | Cons v vs' end;
-    simpl Imp.Pointer.Assertion.LinkedList in &l.
+    unfold Imp.Pointer.Assertion.LinkedList in &l.
   - match &l with | z' m end.
     ipso ((Identity.reflexivity _) \conj &m).
   - match &l with | n _ end.
@@ -83,7 +83,7 @@ Theorem continuation
 Proof.
   intros vs e s h n l.
   match &vs with | Nil | Cons v vs' end;
-    simpl Imp.Pointer.Assertion.LinkedList in &l.
+    unfold Imp.Pointer.Assertion.LinkedList in &l.
   - match &l with | z _ end.
     ex (&n &z) quodlibet.
   - match &l with | _ k end.
@@ -105,11 +105,11 @@ Proof.
   intros vs.
   match &vs with | Nil | Cons v (vs' by IH) end per List.induction;
     intros e s t h l;
-    simpl Imp.Pointer.Assertion.LinkedList in &l |- *.
+    unfold Imp.Pointer.Assertion.LinkedList in &l |- *.
   - ipso &l.
   - match &l with | n k end.
     match &k with | j b end.
-    simpl Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
+    unfold Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
     match &b with | h1 b1 end.
     match &b1 with | h2 b2 end.
     match &b2 with | d b3 end.
@@ -146,14 +146,14 @@ Proof.
   intros vs e s h h' q l.
   let proof q' := Map.Avl.Law.equivalence.symmetry &h &h' &q.
   match &vs with | Nil | Cons v vs' end;
-    simpl Imp.Pointer.Assertion.LinkedList in &l |- *.
+    unfold Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.
-    simpl Imp.Pointer.Assertion.Empty in &m |- *.
+    unfold Imp.Pointer.Assertion.Empty in &m |- *.
     let proof facto := &z \conj (Map.Avl.Law.equivalence.transitivity _ _ _ &q' &m).
     ipso facto.
   - match &l with | n k end.
     match &k with | j b end.
-    simpl Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
+    unfold Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
     match &b with | h1 b1 end.
     match &b1 with | h2 b2 end.
     match &b2 with | d b3 end.
@@ -179,13 +179,13 @@ Proof.
   intros vs.
   match &vs with | Nil | Cons v (vs' by IH) end per List.induction;
     intros e e' s t h q l;
-    simpl Imp.Pointer.Assertion.LinkedList in &l |- *.
+    unfold Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.
     leibniz <- &q in |- *.
     conj &z, &m.
   - match &l with | n k end.
     match &k with | j b end.
-    simpl Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
+    unfold Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
     match &b with | h1 b1 end.
     match &b1 with | h2 b2 end.
     match &b2 with | d b3 end.
@@ -198,7 +198,7 @@ Proof.
     match &c4 with | a' r end.
     let proof r' := &IH (Imp.Arithmetic.Number &j) (Imp.Arithmetic.Number &j) &s &t &h4
         (Identity.reflexivity &j) &r.
-    simpl Imp.Pointer.Assertion.PointsTo in &a, &a' |- *.
+    unfold Imp.Pointer.Assertion.PointsTo in &a, &a' |- *.
     let proof q1
       : Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e (Imp.Arithmetic.Number 1%z)) &s
         = Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e' (Imp.Arithmetic.Number 1%z)) &t
@@ -310,7 +310,7 @@ Local Lemma transformation
       -> (p ** q) s h -> (p' ** q') t h.
 Proof.
   intros p q p' q' s t h f f' g.
-  simpl Imp.Pointer.Assertion.Conjunction.Separating in &g |- *.
+  unfold Imp.Pointer.Assertion.Conjunction.Separating in &g |- *.
   match &g with | h1 g1 end.
   match &g1 with | h2 g2 end.
   match &g2 with | d g3 end.
@@ -335,17 +335,17 @@ Local Lemma entry
           (Assignment.McCarthy.store s [j := 0%z]%assignment) h.
 Proof.
   intros i j vs ij s h l.
-  simpl Imp.Pointer.Separation.reversal.invariant in |- *.
+  unfold Imp.Pointer.Separation.reversal.invariant in |- *.
   exists &vs.
   exists []%list.
   divide et impera.
   - ipso (symm (List.Law.concatenation.right.identity (List.reverse &vs))).
-  - simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+  - unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
     exists &h.
     exists Memory.Heap.empty.
     lemma d : Memory.Heap.Disjoint &h Memory.Heap.empty.
     {
-      simpl Memory.Heap.Disjoint in |- *.
+      unfold Memory.Heap.Disjoint in |- *.
       intro a.
       ipso (_ \disj (Identity.reflexivity _)).
     }
@@ -389,7 +389,7 @@ Local Lemma exit
 Proof.
   intros i j vs s h g.
   match &g with | v b end.
-  simpl Imp.Pointer.Separation.reversal.invariant in &v.
+  unfold Imp.Pointer.Separation.reversal.invariant in &v.
   match &v with | us v1 end.
   match &v1 with | ws v2 end.
   match &v2 with | r x end.
@@ -406,7 +406,7 @@ Proof.
     - ipso (modus aequans (Setoid.Decidable.reflection _ _), &c).
     - ex &b' quodlibet.
   }
-  simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
+  unfold Imp.Pointer.Assertion.Conjunction.Separating in &x.
   match &x with | h1 x1 end.
   match &x1 with | h2 x2 end.
   match &x2 with | d x3 end.
@@ -446,7 +446,7 @@ Local Lemma opening
 Proof.
   intros i j vs s h g.
   match &g with | v b end.
-  simpl Imp.Pointer.Separation.reversal.invariant in &v.
+  unfold Imp.Pointer.Separation.reversal.invariant in &v.
   match &v with | us v1 end.
   match &v1 with | ws v2 end.
   match &v2 with | r x end.
@@ -463,7 +463,7 @@ Proof.
     - ex &b' quodlibet.
     - ipso (modus aequans (Setoid.Decidable.Law.equality.refutation _ _), &c).
   }
-  simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
+  unfold Imp.Pointer.Assertion.Conjunction.Separating in &x.
   match &x with | h1 x1 end.
   match &x1 with | h2 x2 end.
   match &x2 with | d x3 end.
@@ -483,7 +483,7 @@ Proof.
       ** Imp.Pointer.Assertion.LinkedList &ws (Imp.Arithmetic.Number (&s &j)))
       &s &h.
   {
-    simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+    unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
     exists &h1.
     exists &h2.
     let proof facto := &d \conj (&e \conj (&y \conj &l2')).
@@ -623,7 +623,7 @@ Proof.
         : Imp.Arithmetic.evaluate &e1 &s = (&p \add 1)%z
         := congru (fun (y : Integer) . (y \add 1)%z), &si.
       let proof x1 := reversal.exchange _ _ _ &s &h &x.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &x1 |- *.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &x1 |- *.
       match &x1 with | h1 x2 end.
       match &x2 with | h2 x3 end.
       match &x3 with | d x4 end.
@@ -644,7 +644,7 @@ Proof.
           -> s &i = &p \Conjunction s &j = &w \Conjunction s &k = &n \Conjunction (&pn ** (&pa ** (&lu ** &lw))) s h.
     {
       intros s h g.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g.
       match &g with | h1 g1 end.
       match &g1 with | h2 g2 end.
       match &g2 with | d g3 end.
@@ -655,7 +655,7 @@ Proof.
       match &y1 with | sj c end.
       lemma heap : (&pn ** (&pa ** (&lu ** &lw))) &s &h.
       {
-        simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+        unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
         exists &h1.
         exists &h2.
         let proof facto := &d \conj (&e \conj (&b \conj &c)).
@@ -713,7 +713,7 @@ Proof.
       let proof q
         : Imp.Arithmetic.evaluate &e1 &s = (&p \add 1)%z
         := congru (fun (y : Integer) . (y \add 1)%z), &si.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &x |- *.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &x |- *.
       match &x with | h1 x1 end.
       match &x1 with | h2 x2 end.
       match &x2 with | d x3 end.
@@ -745,7 +745,7 @@ Proof.
           -> s &i = &p \Conjunction s &j = &w \Conjunction s &k = &n \Conjunction (&pw ** (&pa ** (&lu ** &lw))) s h.
     {
       intros s h g.
-      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g.
       match &g with | h1 g1 end.
       match &g1 with | h2 g2 end.
       match &g2 with | d g3 end.
@@ -766,7 +766,7 @@ Proof.
       leibniz &q, &sj in &x'.
       lemma heap : (&pw ** (&pa ** (&lu ** &lw))) &s &h.
       {
-        simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+        unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
         exists &h1.
         exists &h2.
         let proof facto := &d \conj (&e \conj (&x' \conj &c)).
@@ -827,7 +827,7 @@ Proof.
         := trans
             (Assignment.McCarthy.Law.preservation &s1 &i (&s1 &k) &j &ji),
             (trans (Assignment.McCarthy.Law.inverse &s &j (&s &i)), &si).
-      simpl Imp.Pointer.Separation.reversal.invariant in |- *.
+      unfold Imp.Pointer.Separation.reversal.invariant in |- *.
       exists &us.
       exists (&a :: &ws)%list.
       divide et impera.
@@ -866,7 +866,7 @@ Proof.
           intros m y.
           let e2 : Imp.Arithmetic
             := Imp.Arithmetic.Addition (Imp.Arithmetic.Location &j) (Imp.Arithmetic.Number 1%z).
-          simpl Imp.Pointer.Assertion.LinkedList in |- *.
+          unfold Imp.Pointer.Assertion.LinkedList in |- *.
           divide et impera.
           - leibniz &tj in |- *.
             ipso &z.

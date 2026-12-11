@@ -306,7 +306,7 @@ Qed.
 Local Lemma increment_absence : \forall (n : Nat0.Fast), \neg ((\increment n) = 0).
 Proof.
   intro n.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro e.
   mutatis mutandis (Nat0.Fast -> Nat0) in &e.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
@@ -318,7 +318,7 @@ Qed.
 Local Lemma increment_bottom : \forall (n : Nat0.Fast), \neg ((\increment n) <= 0).
 Proof.
   intro n.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
@@ -475,7 +475,7 @@ Proof.
   - disj (refl Nat0.Fast.Zero), _.
   - lemma facto : \neg (Nat0.Fast.Positive &p = 0).
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro e.
       ex &e quodlibet.
     }
@@ -517,14 +517,14 @@ Proof.
   intros A fuel.
   match &fuel with | | b (fuel' by IH) end per List.induction.
   - intros n l hf hl.
-    simpl in &hf |- *.
+    simpl &hf |- *.
     let proof zero := bottom_uniqueness &n &hf.
     conj (refl &l), (symm &zero).
   - intros n l hf hl.
-    simpl in &hf.
+    simpl &hf.
     match (zero_dichotomy &n) with | z | z end.
     + leibniz &z in |- *.
-      simpl in |- *.
+      simpl.
       conj (refl &l), (refl Nat0.Fast.Zero).
     + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
       let proof e := halving_partition &n &z.
@@ -536,20 +536,20 @@ Proof.
       match &rest with | jf kl end.
       let proof first := &IH &k &l &kf &kl.
       match (fill &fuel' &k &l) with | t rest end.
-      simpl in &first.
+      simpl &first.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
       leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &tk in &len.
       let proof r := remainder_bound &k &j &n (\cardinality &l) _ &e &hl &len.
       match &rest with | | a rest' end.
-      * simpl in &r.
+      * simpl &r.
         ex (increment_bottom &j &r) quodlibet.
-      * simpl in &r.
+      * simpl &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof second := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
-        simpl in &second |- *.
+        simpl &second |- *.
         match &second with | ur uj end.
         divide et impera.
         --
@@ -557,7 +557,7 @@ Proof.
             (List.Law.concatenation.associativity
               (Tree.Binary.convert.into.list &t) (&a :: Tree.Binary.convert.into.list &u) &rest'')
             in |- *.
-          simpl in |- *.
+          simpl.
           leibniz &ur in |- *.
           ipso &tl.
         --
@@ -576,13 +576,13 @@ Proof.
   intros A fuel.
   match &fuel with | | b (fuel' by IH) end per List.induction.
   - intros n l hf hl.
-    simpl in |- *.
+    simpl.
     disj (refl Nat0.Fast.Zero), _.
   - intros n l hf hl.
-    simpl in &hf.
+    simpl &hf.
     match (zero_dichotomy &n) with | z | z end.
     + leibniz &z in |- *.
-      simpl in |- *.
+      simpl.
       disj (refl Nat0.Fast.Zero), _.
     + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
       let proof e := halving_partition &n &z.
@@ -597,20 +597,20 @@ Proof.
       let proof first := filling.specification &fuel' &k &l &kf &kl.
       let proof low := &IH &k &l &kf &kl.
       match (fill &fuel' &k &l) with | t rest end.
-      simpl in &first, &low.
+      simpl &first, &low.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
       leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &tk in &len.
       let proof r := remainder_bound &k &j &n (\cardinality &l) _ &e &hl &len.
       match &rest with | | a rest' end.
-      * simpl in &r.
+      * simpl &r.
         ex (increment_bottom &j &r) quodlibet.
-      * simpl in &r.
+      * simpl &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof high := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
-        simpl in &high |- *.
+        simpl &high |- *.
         match (maximum_selection (Tree.Binary.height &t) (Tree.Binary.height &u)) with | m | m end.
         --
           leibniz &m in |- *.
@@ -633,9 +633,9 @@ Proof.
     : \cardinality &l <= \cardinality &l
     := Closure.Reflexive.Law.reflexivity (\cardinality &l).
   let proof parts := filling.specification &l (\cardinality &l) &l &whole &whole.
-  simpl build in |- *.
+  unfold build in |- *.
   match (fill &l (\cardinality &l) &l) with | t rest end.
-  simpl in &parts |- *.
+  simpl &parts |- *.
   match &parts with | tl ts end.
   let proof len
     := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
@@ -644,7 +644,7 @@ Proof.
   match &rest with | | a rest' end.
   - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.
     ipso &tl.
-  - simpl in &empty.
+  - simpl &empty.
     ex (increment_absence _ &empty) quodlibet.
 Qed.
 
@@ -665,7 +665,7 @@ Theorem canonicity
       List.Sorted (\precedes) l -> test.canonical (build l) = true.
 Proof.
   intros A E R O l s.
-  simpl test.canonical in |- *.
+  unfold test.canonical in |- *.
   leibniz (building.flattening &l) in |- *.
   modus aequans (Tree.Bst.Law.order.reflection (build &l)), (building.order &l &s) |- o.
   modus aequans (Assert.Law.specification _), &o |- o'.
@@ -686,7 +686,7 @@ Proof.
     : \cardinality &l <= \cardinality &l
     := Closure.Reflexive.Law.reflexivity (\cardinality &l).
   let proof bound := filling.height &l (\cardinality &l) &l &whole &whole.
-  simpl build in |- *.
+  unfold build in |- *.
   ipso (power_bound _ _ &bound).
 Qed.
 
@@ -701,7 +701,7 @@ Theorem order
 Proof.
   intros A E R O t.
   match &t : Canonical with | introduction u p end.
-  simpl test.canonical in &p.
+  unfold test.canonical in &p.
   modus aequans (Assert.Law.conjunction _ _), &p |- parts.
   match &parts with | o _ end.
   ipso (modus aequans (Tree.Bst.Law.order.reflection &u), &o).
@@ -730,7 +730,7 @@ Proof.
         Assert (test.canonical w) -> w = build (Tree.Binary.convert.into.list w).
   {
     intros w c.
-    simpl test.canonical in &c.
+    unfold test.canonical in &c.
     modus aequans (Assert.Law.conjunction _ _), &c |- parts.
     match &parts with | _ same end.
     modus aequans (Assert.Law.specification _), &same |- same'.
@@ -738,7 +738,7 @@ Proof.
   }
   match &s : Canonical with | introduction u p end.
   match &t : Canonical with | introduction v q end.
-  simpl convert.into.list, convert.into.tree in |- *.
+  unfold convert.into.list, convert.into.tree in |- *.
   intro e.
   let proof uv
     : &u = &v
@@ -762,7 +762,7 @@ Theorem specification
 Proof.
   intros A E R O a t.
   match &t : Canonical with | introduction u p end.
-  simpl test.canonical in &p.
+  unfold test.canonical in &p.
   modus aequans (Assert.Law.conjunction _ _), &p |- parts.
   match &parts with | o _ end.
   modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
@@ -779,7 +779,7 @@ Theorem reflection
 Proof.
   intros A E R O a t.
   match &t : Canonical with | introduction u p end.
-  simpl test.canonical in &p.
+  unfold test.canonical in &p.
   modus aequans (Assert.Law.conjunction _ _), &p |- parts.
   match &parts with | o _ end.
   modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
@@ -800,7 +800,7 @@ Proof.
   lemma forward : equal_to &s &t = true -> &s = &t.
   {
     intro e.
-    simpl equal_to in &e.
+    unfold equal_to in &e.
     modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
     let proof listed := congru Tree.Binary.convert.into.list, &same.
     ipso (extensionality &s &t &listed).
@@ -809,7 +809,7 @@ Proof.
   {
     intro e.
     match &e with end.
-    simpl equal_to in |- *.
+    unfold equal_to in |- *.
     ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (convert.into.tree &s))).
   }
   ipso (&forward \iff &backward).

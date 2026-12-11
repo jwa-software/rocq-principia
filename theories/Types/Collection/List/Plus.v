@@ -12,6 +12,7 @@ From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Base.Unit.
@@ -319,7 +320,7 @@ Theorem associativity
 Proof.
   intros A x y z.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -339,10 +340,10 @@ Theorem concatenation
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.
-  - simpl in |- *.
+  - simpl.
     mutatis mutandis (Nat.Fast -> Nat) in |- *.
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     leibniz IH in |- *.
     mutatis mutandis (Nat.Fast -> Nat) in |- *.
     quod idem est.
@@ -367,12 +368,12 @@ Theorem concatenation
 Proof.
   intros A a x y.
   match x with | b | b x' by IH end per Plus.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + ut supra.
     + intro h.
       ipso h.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro h.
       match h with | e | h' end.
@@ -409,11 +410,11 @@ Proof.
       := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
-  simpl (_ \in _), List_Plus_container in |- *.
+  unfold (_ \in _), List_Plus_container in |- *.
   match &x with | b | b x' by IH end per Plus.induction.
-  - simpl test.member, Plus.Contains in |- *.
+  - unfold test.member, Plus.Contains in |- *.
     ipso (&head &b).
-  - simpl test.member, Plus.Contains in |- *.
+  - unfold test.member, Plus.Contains in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head &b) &IH).
@@ -435,7 +436,7 @@ Theorem concatenation
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   ipso (concatenation.associativity (reverse y) (reverse x') [a]).
 Qed.
@@ -450,9 +451,9 @@ Theorem involution
 Proof.
   intros A x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (reversal.antidistributivity.over.concatenation (reverse x') [a]) in |- *.
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -467,7 +468,7 @@ Theorem identity
 Proof.
   intros A x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -480,7 +481,7 @@ Theorem composition
 Proof.
   intros A B C f g x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -494,11 +495,11 @@ Theorem membership
 Proof.
   intros A B f a x.
   match x with | b | b x' by IH end per Plus.induction.
-  - simpl in |- *.
+  - simpl.
     intro e.
     leibniz e in |- *.
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match h with | e | h' end.
     + lemma facto : &f &a = &f &b.
@@ -534,13 +535,13 @@ Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end per Plus.induction.
   - intros a h.
-    simpl in |- *.
-    simpl in h.
+    simpl.
+    simpl h.
     leibniz h in |- *.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
-    simpl in h.
-    simpl in |- *.
+    simpl h.
+    simpl.
     match (ordering b (maximum.by' ordering x')) with end |- s.
     + match h with | e | m end.
       * leibniz e in |- *.
@@ -560,7 +561,7 @@ Theorem membership
 Proof.
   intros A ordering x.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (ordering b (maximum.by' ordering x')) with end |- s.
   - ipso (_ \disj IH).
   - ipso ((refl b) \disj _).
@@ -606,13 +607,13 @@ Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end per Plus.induction.
   - intros a h.
-    simpl in |- *.
-    simpl in h.
+    simpl.
+    simpl h.
     leibniz h in |- *.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
-    simpl in h.
-    simpl in |- *.
+    simpl h.
+    simpl.
     match (ordering b (minimum.by' ordering x')) with end |- s.
     + match h with | e | m end.
       * leibniz e in |- *.
@@ -632,7 +633,7 @@ Theorem membership
 Proof.
   intros A ordering x.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   match (ordering b (minimum.by' ordering x')) with end |- s.
   - ipso ((refl b) \disj _).
   - ipso (_ \disj IH).
@@ -679,7 +680,7 @@ Theorem concatenation
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -694,9 +695,9 @@ Theorem length
       \cardinality (convert.into.list x) = length x.
 Proof.
   intros A x.
-  simpl (\cardinality _), List_sized in |- *.
+  unfold (\cardinality _), List_sized in |- *.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -708,14 +709,14 @@ Theorem membership
 Proof.
   intros A a x.
   match x with | b | b x' by IH end per Plus.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro e.
       ipso (e \disj _).
     + intro h.
       match h with | e | f end; try? [quod est absurdum].
       ipso e.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro h.
       match h with | e | m end.
@@ -742,9 +743,9 @@ Theorem by'
 Proof.
   intros A ordering x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
-  simpl in |- *.
+  simpl.
   match (ordering a (List.Plus.maximum.by' ordering x')) with end |- s; quod idem est.
 Qed.
 
@@ -769,9 +770,9 @@ Theorem by'
 Proof.
   intros A ordering x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz IH in |- *.
-  simpl in |- *.
+  simpl.
   match (ordering a (List.Plus.minimum.by' ordering x')) with end |- s; quod idem est.
 Qed.
 
@@ -802,7 +803,7 @@ Proof.
     match &x with | One a | Cons a (x' by IH) end per Plus.induction.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
-      simpl in &e.
+      simpl &e.
       let proof ra
         : (&a == &b) = true \Biconditional &a = &b
         := Setoid.Decidable.reflection &a &b.
@@ -810,7 +811,7 @@ Proof.
       quod idem est.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
-      simpl in &e.
+      simpl &e.
       modus aequans (Bool.Law.and.truth.specification _ _), &e |- s.
       match &s with | ea er end.
       let proof ra

@@ -848,7 +848,7 @@ Module Law1. (* Signed.Model.Law *)
 Local Lemma half_boundedness
   : (Nat0.Fast.Positive half < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
-  simpl Nat0.Fast.LessThan in |- *.
+  unfold Nat0.Fast.LessThan in |- *.
   exists half.
   ipso (symm (congru Nat0.Fast.Positive, W.Law.modulus.specification)).
 Qed.
@@ -1155,7 +1155,7 @@ Proof.
         (Nat0.Fast.Law.addition.commutativity
           (reinterpret.unsigned &y) (Bit.convert.into.nat0.fast 0))
         in |- *.
-      simpl in |- *.
+      simpl.
       match (Nat0.Fast.Law.addition.identity (reinterpret.unsigned &y)) with | left _ end.
       leibniz
         &left,
@@ -1574,7 +1574,7 @@ Proof.
     ipso (trans (symm &left), &right).
   }
   match (addition.identity &x) with | _ right end.
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz
     (conversion.difference
       (reinterpret.unsigned &x) ((modulus : Nat0.Fast) \mul Bit.convert.into.nat0.fast (bit.sign &x))),
@@ -1753,7 +1753,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz
     (difference_nat0_additivity
       (reinterpret.unsigned &x) ((modulus : Nat0.Fast) \mul Bit.convert.into.nat0.fast (bit.sign &x))
@@ -1883,7 +1883,7 @@ Proof.
           quodlibet.
       + quod idem est.
   }
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz &kept, &number in |- *.
   ipso
     (conversion.shift_halving
@@ -1905,7 +1905,7 @@ Proof.
   intros n.
   lemma nothing : \negate convert.from.nat0.fast Nat0.Fast.Zero = Zero.
   {
-    simpl convert.from.nat0.fast in |- *.
+    unfold convert.from.nat0.fast in |- *.
     match (addition.inverse Zero) with | _ right end.
     match (addition.identity (\negate Zero)) with | left _ end.
     ipso (trans (symm &left), &right).
@@ -1944,7 +1944,7 @@ Theorem positive
   : \forall (x : T) (p : Nat.Fast), convert.into.bin.signed x = Bin.Signed.Positive p -> (p < half)%nat0_fast.
 Proof.
   intros x p e.
-  simpl convert.into.bin.signed in &e.
+  unfold convert.into.bin.signed in &e.
   match (bit.sign &x) with | Zero | One end |- s.
   - lemma scaled : ((modulus : Nat0.Fast) \mul Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
     {
@@ -1954,9 +1954,9 @@ Proof.
     let proof small := reinterpretation.sign.clear &x &s.
     match (reinterpret.unsigned &x) with | Zero | Positive q end |- f.
     + ex &e quodlibet.
-    + simpl Bin.Signed.sub.nat0.fast in &e.
+    + unfold Bin.Signed.sub.nat0.fast in &e.
       let proof g := congru Bin.Signed.ramp, &e.
-      simpl Bin.Signed.ramp in &g.
+      unfold Bin.Signed.ramp in &g.
       leibniz &g in &small.
       ipso &small.
   - lemma whole : ((modulus : Nat0.Fast) \mul Bit.convert.into.nat0.fast 1 = (modulus : Nat0.Fast))%nat0_fast.
@@ -1994,7 +1994,7 @@ Theorem negative
   : \forall (x : T) (p : Nat.Fast), convert.into.bin.signed x = Bin.Signed.Negative p -> (p <= half)%nat0_fast.
 Proof.
   intros x p e.
-  simpl convert.into.bin.signed in &e.
+  unfold convert.into.bin.signed in &e.
   match (bit.sign &x) with | Zero | One end |- s.
   - lemma scaled : ((modulus : Nat0.Fast) \mul Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
     {
@@ -2027,10 +2027,10 @@ Proof.
     leibniz &left in &sp.
     match (Ordered.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
     | below | rest end.
-    + simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+    + unfold Nat0.Fast.LessThanOrEqualTo in |- *.
       disj _, &below.
     + match &rest with | same | above end.
-      * simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+      * unfold Nat0.Fast.LessThanOrEqualTo in |- *.
         disj &same, _.
       * lemma double : ((half : Nat0.Fast) \add (half : Nat0.Fast) = (modulus : Nat0.Fast)).
         {
@@ -2091,7 +2091,7 @@ Proof.
         quodlibet.
   }
   leibniz (conversion.bin.signed.nonnegative &n) in |- *.
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz &value, &sign in |- *.
   match &n with | Zero | Positive p end.
   - quod idem est.
@@ -2120,7 +2120,7 @@ Proof.
   match &below with | k ek end.
   lemma kbelow : (k < modulus)%nat0_fast.
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists &p.
     leibniz (Nat0.Fast.Law.addition.commutativity k p) in |- *.
     ipso &ek.
@@ -2213,7 +2213,7 @@ Proof.
     leibniz (Nat0.Fast.Law.addition.commutativity k p), &ek, &left in |- *.
     quod idem est.
   }
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz &valuek, &sign, &whole, (difference_nat0_invariance _ _ _ _ &swap) in |- *.
   quod idem est.
 Qed.
@@ -2232,12 +2232,12 @@ Proof.
   {
     lemma nothing : (0 < half)%nat0_fast.
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists half.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
-    simpl Bin.Signed.convert.from.nat0.fast in &r.
+    unfold Bin.Signed.convert.from.nat0.fast in &r.
     ipso &r.
   }
   lemma fits
@@ -2265,7 +2265,7 @@ Proof.
           match &r with | same | smaller end.
           - leibniz &same in &b.
             ipso &b.
-          - simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+          - unfold Nat0.Fast.LessThanOrEqualTo in |- *.
             ipso (_ \disj (Closure.Reflexive.Law.left.absorption &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
@@ -2283,9 +2283,9 @@ Proof.
   lemma facto
     : \map convert.into.bin.signed (divide &x &y) = Some ((x : Bin.Signed) \div d).
   {
-    simpl divide in |- *.
+    unfold divide in |- *.
     leibniz &e in |- *.
-    simpl (\map _ _), Option_functor, Option.map in |- *.
+    unfold (\map _ _), Option_functor, Option.map in |- *.
     leibniz &fits in |- *.
     quod idem est.
   }
@@ -2304,12 +2304,12 @@ Proof.
   {
     lemma nothing : (0 < half)%nat0_fast.
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists half.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
-    simpl Bin.Signed.convert.from.nat0.fast in &r.
+    unfold Bin.Signed.convert.from.nat0.fast in &r.
     ipso &r.
   }
   lemma fits
@@ -2323,7 +2323,7 @@ Proof.
         match &r with | same | smaller end.
         - match &d with | Unity | AppendZero d' | AppendOne d' end.
           + let proof g := congru Nat0.Fast.convert.into.nat.fast, &same.
-            simpl Nat0.Fast.convert.into.nat.fast in &g.
+            unfold Nat0.Fast.convert.into.nat.fast in &g.
             let proof k := Option.Law.some.injectivity &g.
             leibniz &k in &h.
             ex
@@ -2403,7 +2403,7 @@ Proof.
       + ipso &origin.
       + lemma bounded : (q <= half)%nat0_fast.
         {
-          simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+          unfold Nat0.Fast.LessThanOrEqualTo in |- *.
           ipso (_ \disj (Closure.Reflexive.Law.left.absorption &b &r)).
         }
         ipso (conversion.retraction.negative &q &bounded).
@@ -2411,9 +2411,9 @@ Proof.
   lemma facto
     : \map convert.into.bin.signed (divide &x &y) = Some (\negate ((x : Bin.Signed) \div d)).
   {
-    simpl divide in |- *.
+    unfold divide in |- *.
     leibniz &e in |- *.
-    simpl (\map _ _), Option_functor, Option.map in |- *.
+    unfold (\map _ _), Option_functor, Option.map in |- *.
     leibniz &fits in |- *.
     quod idem est.
   }
@@ -2436,12 +2436,12 @@ Proof.
   {
     lemma nothing : (0 < half)%nat0_fast.
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists half.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
-    simpl Bin.Signed.convert.from.nat0.fast in &r.
+    unfold Bin.Signed.convert.from.nat0.fast in &r.
     ipso &r.
   }
   lemma under : \forall (n : Nat0.Fast), ((n \modulo &d) < half)%nat0_fast.
@@ -2467,7 +2467,7 @@ Proof.
     + ipso &origin.
     + lemma bounded : (q <= half)%nat0_fast.
       {
-        simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+        unfold Nat0.Fast.LessThanOrEqualTo in |- *.
         disj _, &b.
       }
       ipso (conversion.retraction.negative &q &bounded).
@@ -2484,15 +2484,15 @@ Proof.
   let proof r := conversion.boundedness.positive &y &d &e.
   lemma bounded : (d <= half)%nat0_fast.
   {
-    simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+    unfold Nat0.Fast.LessThanOrEqualTo in |- *.
     disj _, &r.
   }
   lemma facto
     : \map convert.into.bin.signed (modulo &x &y) = Some ((x : Bin.Signed) \modulo d).
   {
-    simpl modulo in |- *.
+    unfold modulo in |- *.
     leibniz &e in |- *.
-    simpl (\map _ _), Option_functor, Option.map in |- *.
+    unfold (\map _ _), Option_functor, Option.map in |- *.
     leibniz (remainder_fitting &x &d &bounded) in |- *.
     quod idem est.
   }
@@ -2508,9 +2508,9 @@ Proof.
   lemma facto
     : \map convert.into.bin.signed (modulo &x &y) = Some ((x : Bin.Signed) \modulo d).
   {
-    simpl modulo in |- *.
+    unfold modulo in |- *.
     leibniz &e in |- *.
-    simpl (\map _ _), Option_functor, Option.map in |- *.
+    unfold (\map _ _), Option_functor, Option.map in |- *.
     leibniz (remainder_fitting &x &d (conversion.boundedness.negative &y &d &e)) in |- *.
     quod idem est.
   }
@@ -2641,7 +2641,7 @@ Qed.
 Theorem irreflexivity : \forall (x : T), \neg (x < x).
 Proof.
   intro x.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro h.
   let proof g := modus aequans (order.strict.specification &x &x), &h.
   ex (Bin.Signed.Law.order.strict.irreflexivity (convert.into.bin.signed &x) &g) quodlibet.
@@ -2775,7 +2775,7 @@ Proof.
       ex (Nat0.Law.order.strict.irreflexivity _ &small) quodlibet.
     - quod idem est.
   }
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz &value, &top, Law1.modulus_unit in |- *.
   ipso
     (conversion.difference_nat0_invariance
@@ -2863,7 +2863,7 @@ Proof.
         (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.right.absorption &below &big))
         quodlibet.
   }
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz &value, &clear in |- *.
   quod idem est.
 Qed.
@@ -2894,7 +2894,7 @@ Proof.
     leibniz <- &sum in &one.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &one.
     ex (Nat0.Law.order.strict.irreflexivity _ &one) quodlibet.
-  - simpl Bin.Signed.LessThan in |- *.
+  - unfold Bin.Signed.LessThan in |- *.
     exists &q.
     quod idem est.
 Qed.
@@ -2918,7 +2918,7 @@ Proof.
         (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.right.absorption &small &big))
         quodlibet.
   }
-  simpl convert.into.bin.signed in |- *.
+  unfold convert.into.bin.signed in |- *.
   leibniz reinterpretation.one, &clear in |- *.
   quod idem est.
 Qed.
@@ -3522,7 +3522,7 @@ Proof.
     ipso (conversion.retraction.negative &p &b).
   - lemma small : (0 < Nat0.Fast.Positive half)%nat0_fast.
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists half.
       quod idem est.
     }
@@ -3744,13 +3744,13 @@ Proof.
   let proof s := conversion.section &y.
   match (convert.into.bin.signed &y) with | Negative d | Zero | Positive d end |- e.
   - let proof eq : divide &x &y = Some &q := &eq.
-    simpl divide in &eq.
+    unfold divide in &eq.
     leibniz &e in &eq.
     let proof quotient := Option.Law.some.injectivity &eq.
     let proof er
       : modulo &x &y = Some &r
       := &er.
-    simpl modulo in &er.
+    unfold modulo in &er.
     leibniz &e in &er.
     let proof remainder := Option.Law.some.injectivity &er.
     lemma whole
@@ -3796,7 +3796,7 @@ Proof.
     {
       lemma facto : divide &x &y = None.
       {
-        simpl divide in |- *.
+        unfold divide in |- *.
         leibniz &e in |- *.
         quod idem est.
       }
@@ -3805,13 +3805,13 @@ Proof.
     leibniz &nothing in &eq.
     ex &eq quodlibet.
   - let proof eq : divide &x &y = Some &q := &eq.
-    simpl divide in &eq.
+    unfold divide in &eq.
     leibniz &e in &eq.
     let proof quotient := Option.Law.some.injectivity &eq.
     let proof er
       : modulo &x &y = Some &r
       := &er.
-    simpl modulo in &er.
+    unfold modulo in &er.
     leibniz &e in &er.
     let proof remainder := Option.Law.some.injectivity &er.
     lemma whole
@@ -3926,7 +3926,7 @@ Proof.
     : \neg ((Bin.Signed.Negative half <= convert.into.bin.signed x \add convert.into.bin.signed y
           \Conjunction convert.into.bin.signed x \add convert.into.bin.signed y <= convert.into.bin.signed Max)%b).
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro r.
     let proof c := modus aequans (overflow.addition.specification &x &y), &r.
     leibniz &f in &c.
@@ -3965,7 +3965,7 @@ Proof.
   }
   lemma modulus_below : (Bin.Signed.Positive modulus < Bin.Signed.Positive beyond)%b.
   {
-    simpl Bin.Signed.LessThan in |- *.
+    unfold Bin.Signed.LessThan in |- *.
     exists half.
     ipso beyond.specification.
   }
@@ -4097,7 +4097,7 @@ Proof.
   leibniz maximum.specification in &max_below.
   lemma modulus_below : (Bin.Signed.Positive modulus < Bin.Signed.Positive beyond)%b.
   {
-    simpl Bin.Signed.LessThan in |- *.
+    unfold Bin.Signed.LessThan in |- *.
     exists half.
     ipso beyond.specification.
   }
@@ -4834,7 +4834,7 @@ Proof.
   let proof g := modus aequans (order.strict.specification &x &y), &h.
   lemma below : \neg (x = Max).
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro e.
     leibniz &e in &g.
     match (bound.range &y) with | _ high end.

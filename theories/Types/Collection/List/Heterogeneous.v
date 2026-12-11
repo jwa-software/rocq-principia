@@ -232,9 +232,9 @@ Proof.
     }
     leibniz &cons in |- *.
     match (Nat0.Fast.convert.into.nat0 (\cardinality &types')) with | | p end.
-    + simpl in |- *.
+    + simpl.
       ipso (&IH &x').
-    + simpl in |- *.
+    + simpl.
       ipso (&IH &x').
 Qed.
 
@@ -255,10 +255,10 @@ Proof.
     quod idem est.
   - intro z.
     match &z with | a z' end.
-    simpl in |- *.
+    simpl.
     let proof h := &IH &z'.
     match (split (types1 := &types1') (types2 := &types2) &z') with | x y end.
-    simpl in &h |- *.
+    simpl &h |- *.
     leibniz &h in |- *.
     (* The two pairs differ only in how their second type is written,
      * [Heterogeneous (types1' ++ types2)] against its unfolding.
@@ -287,7 +287,7 @@ Proof.
     quod idem est.
   - intros x y.
     match &x with | a x' end.
-    simpl in |- *.
+    simpl.
     leibniz (&IH &x' &y) in |- *.
     quod idem est.
 Qed.

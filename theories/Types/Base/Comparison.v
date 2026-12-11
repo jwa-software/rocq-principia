@@ -100,7 +100,7 @@ Theorem reflection
   : \forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true \Biconditional c1 = c2.
 Proof.
   intros c1 c2.
-  match &c1 with | | | end; match &c2 with | | | end; simpl in |- *.
+  match &c1 with | | | end; match &c2 with | | | end; simpl.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.

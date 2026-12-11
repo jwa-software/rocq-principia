@@ -133,7 +133,7 @@ Proof.
   intros x1 x2.
   match &x1 with | introduction y1 w1 d1 a1 end.
   match &x2 with | introduction y2 w2 d2 a2 end.
-  simpl year, week, weekday in |- *.
+  unfold year, week, weekday in |- *.
   intros ey ew ed.
   extro &a2.
   match &ey with | end.
@@ -276,7 +276,7 @@ Proof.
     match (Nat0.Law.division.uniqueness _ _ _ _ (&vanishing \conj &positive)) with | _ facto end.
     ipso &facto.
   }
-  simpl Date.weekday.of'.day.number in |- *.
+  unfold Date.weekday.of'.day.number in |- *.
   leibniz &remainder in |- *.
   quod idem est.
 Qed.
@@ -403,7 +403,7 @@ Proof.
     match (Ordered.Law.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
     ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
-  simpl weeks.in'.year in |- *.
+  unfold weeks.in'.year in |- *.
   leibniz (start.decomposition (&y \add 1)%nat_fast), (start.decomposition &y), &h in |- *.
   let q := Date.day.number (year's.january.fourth y) \div Weekday.days.in'.week in |- *.
   match (Nat0.Fast.Law.multiplication.distributivity.over.addition Weekday.days.in'.week &q &w)
@@ -505,7 +505,7 @@ Proof.
   intro y.
   lemma distinct : \neg ((52 : Nat0.Fast) = 53).
   {
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro e.
     let proof f := Option.Law.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e).
     ex &f quodlibet.
@@ -516,7 +516,7 @@ Proof.
   -
     lemma ordinary : \neg (Date.test.leap y = true).
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro l.
       let proof f := modus aequans (Date.Law.year.length.specification &y), &l.
       leibniz &common in &f.
@@ -807,7 +807,7 @@ Proof.
       lemma short
         : &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (3 : Nat0.Fast) < &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (Weekday.days.in'.week : Nat0.Fast).
       {
-        simpl Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.LessThan in |- *.
         exists Nat.Fast.Unity.
         leibniz
           (Nat0.Fast.Law.addition.associativity (&k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast)) 3 1),
@@ -861,7 +861,7 @@ Proof.
     }
     lemma step : &k < &k \add (1 : Nat0.Fast).
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists Nat.Fast.Unity.
       quod idem est.
     }
@@ -1013,7 +1013,7 @@ Proof.
     }
     lemma step : &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) < &k \mul (Weekday.days.in'.week : Nat0.Fast) \add (3 : Nat0.Fast) \add (1 : Nat0.Fast).
     {
-      simpl Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.LessThan in |- *.
       exists Nat.Fast.Unity.
       quod idem est.
     }
@@ -1047,7 +1047,7 @@ Proof.
   leibniz <- &restored in &upper.
   lemma inner : Nat0.Fast.sub.saturating &k &a < weeks.in'.year &y.
   {
-    simpl Nat0.Fast.LessThan in &upper |- *.
+    unfold Nat0.Fast.LessThan in &upper |- *.
     match &upper with | j e end.
     leibniz (Nat0.Fast.Law.addition.associativity &a (Nat0.Fast.sub.saturating &k &a) (Nat0.Fast.Positive &j)) in &e.
     match (Nat0.Fast.Law.addition.cancellativity
@@ -1066,7 +1066,7 @@ Proof.
       in |- *.
     ipso (Nat0.Law.order.succession _ _ &inner).
   }
-  simpl test.valid in |- *.
+  unfold test.valid in |- *.
   let proof checked
     := modus aequans
       (Ordered.Law.order.reflection
@@ -1190,7 +1190,7 @@ Proof.
       ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
     }
     leibniz &back in |- *.
-    simpl Date.weekday in |- *.
+    unfold Date.weekday in |- *.
     leibniz (Date.Law.weekdays.specification (Date.day.number &d)) in |- *.
     match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             Weekday.days.in'.week &a (Nat0.Fast.sub.saturating &k &a))
@@ -1246,7 +1246,7 @@ Proof.
   lemma within : Nat0.Fast.Positive w <= weeks.in'.year y.
   {
     let proof checked := modus aequans (Assert.Law.specification _), &p.
-    simpl test.valid in &checked.
+    unfold test.valid in &checked.
     let proof facto
       := modus aequans (Ordered.Law.order.reflection (Nat0.Fast.Positive &w) (weeks.in'.year &y)),
         &checked.
@@ -1255,7 +1255,7 @@ Proof.
   lemma restored : Nat0.Fast.sub.saturating w 1 \add (1 : Nat0.Fast) = Nat0.Fast.Positive w.
   {
     let proof r := Date.Law.year.antecedence.restoration w.
-    simpl Date.years.before in &r.
+    unfold Date.years.before in &r.
     ipso &r.
   }
   let X := IsoWeekDate.introduction y w d p in |- *.
@@ -1319,7 +1319,7 @@ Proof.
     : Date.day.number (year's.january.fourth y) \div Weekday.days.in'.week \add Nat0.Fast.sub.saturating w 1
       < Date.day.number (year's.january.fourth y) \div Weekday.days.in'.week \add Nat0.Fast.sub.saturating w 1 \add (1 : Nat0.Fast).
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }
@@ -1399,7 +1399,7 @@ Proof.
         &inverted
         in |- *.
       let proof s := Date.Law.year.antecedence.section w.
-      simpl Date.years.before in &s.
+      unfold Date.years.before in &s.
       ipso &s.
     }
     ipso facto.
@@ -1409,7 +1409,7 @@ Proof.
     lemma facto : Date.weekday.of'.day.number (Date.day.number (convert.into.date X)) = d.
     {
       leibniz &retracted in |- *.
-      simpl Date.weekday.of'.day.number in |- *.
+      unfold Date.weekday.of'.day.number in |- *.
       leibniz &remainder, (Weekday.Law.conversion.nat0.fast.retraction &d) in |- *.
       quod idem est.
     }
@@ -1464,7 +1464,7 @@ Module equality. (* IsoWeekDate.Law.equality *)
 Theorem reflection : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r := Setoid.Decidable.reflection (convert.into.date &x1) (convert.into.date &x2).
   divide et impera.
   - intro c.
@@ -1485,7 +1485,7 @@ Theorem transitivity
       Precedes x1 x2 -> Precedes x2 x3 -> Precedes x1 x3.
 Proof.
   intros x1 x2 x3 h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Date.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -1494,7 +1494,7 @@ Qed.
 Theorem irreflexivity : \forall (x : IsoWeekDate), \neg (Precedes x x).
 Proof.
   intro x.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Date.Law.order.strict.irreflexivity (convert.into.date &x)).
 Qed.
 
@@ -1515,7 +1515,7 @@ Qed.
 Theorem reflection : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), precedes x1 x2 = true \Biconditional Precedes x1 x2.
 Proof.
   intros x1 x2.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.date &x1) (convert.into.date &x2)).
 Qed.
 

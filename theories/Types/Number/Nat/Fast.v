@@ -683,14 +683,14 @@ Theorem incrementation
   : \forall (b : Fast), convert.into.nat (\increment b) = Nat.Successor (convert.into.nat b).
 Proof.
   intro b.
-  simpl (\increment _) in |- *.
-  simpl in |- *.
+  unfold (\increment _) in |- *.
+  simpl.
   match b with
   | Unity
   | AppendZero (b' by IH)
   | AppendOne (b' by IH)
   end per Nat.Fast.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IH in |- *.
   ipso (congru Nat.Successor, (Nat.Law.addition.right.successor (convert.into.nat &b') (convert.into.nat &b'))).
 Qed.
@@ -701,7 +701,7 @@ Theorem retraction
 Proof.
   intro n.
   match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (conversion.incrementation (convert.from.nat &n')) in |- *.
   leibniz &IH in |- *.
   quod idem est.
@@ -714,7 +714,7 @@ Proof.
   intro n.
   match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
   leibniz (Nat.Law.addition.successor &n' &n') in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
@@ -732,12 +732,12 @@ Proof.
   -
     quod idem est.
   -
-    simpl in |- *.
+    simpl.
     leibniz (conversion.doubling (convert.into.nat &b')) in |- *.
     leibniz &IH in |- *.
     quod idem est.
   -
-    simpl in |- *.
+    simpl.
     leibniz (conversion.doubling (convert.into.nat &b')) in |- *.
     leibniz &IH in |- *.
     quod idem est.
@@ -770,19 +770,19 @@ Proof.
       match &carry with | true | false end; quod idem est.
     +
       match &carry with | true | false end; try? [quod idem est].
-      simpl in |- *.
+      simpl.
       leibniz (conversion.incrementation &b') in |- *.
       leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
       quod idem est.
     +
       match &carry with | true | false end.
       *
-        simpl in |- *.
+        simpl.
         leibniz (conversion.incrementation &b') in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
         quod idem est.
       *
-        simpl in |- *.
+        simpl.
         leibniz (conversion.incrementation &b') in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
         quod idem est.
@@ -792,19 +792,19 @@ Proof.
     +
       match &carry with | true | false end.
       *
-        simpl in |- *.
+        simpl.
         leibniz (conversion.incrementation &a') in |- *.
         leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' \add convert.into.nat &a') Nat.One) in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
         quod idem est.
       *
-        simpl in |- *.
+        simpl.
         leibniz (Nat.Law.addition.commutativity (convert.into.nat &a' \add convert.into.nat &a') Nat.One) in |- *.
         quod idem est.
     +
       match &carry with | true | false end.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
@@ -813,7 +813,7 @@ Proof.
           in |- *.
         quod idem est.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
@@ -824,7 +824,7 @@ Proof.
     +
       match &carry with | true | false end.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
@@ -838,7 +838,7 @@ Proof.
           in |- *.
         quod idem est.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
@@ -854,13 +854,13 @@ Proof.
     +
       match &carry with | true | false end.
       *
-        simpl in |- *.
+        simpl.
         leibniz (conversion.incrementation &a') in |- *.
         leibniz (Nat.Law.addition.commutativity (Nat.Successor (convert.into.nat &a' \add convert.into.nat &a')) Nat.One) in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
         quod idem est.
       *
-        simpl in |- *.
+        simpl.
         leibniz (conversion.incrementation &a') in |- *.
         leibniz (Nat.Law.addition.commutativity (Nat.Successor (convert.into.nat &a' \add convert.into.nat &a')) Nat.One) in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
@@ -868,7 +868,7 @@ Proof.
     +
       match &carry with | true | false end.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
@@ -880,7 +880,7 @@ Proof.
           in |- *.
         quod idem est.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
@@ -891,7 +891,7 @@ Proof.
     +
       match &carry with | true | false end.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
@@ -905,7 +905,7 @@ Proof.
           in |- *.
         quod idem est.
       *
-        simpl in |- *.
+        simpl.
         let proof e
           : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
@@ -941,7 +941,7 @@ Proof.
   -
     quod idem est.
   -
-    simpl in |- *.
+    simpl.
     let proof IH
       : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b
       := &IH.
@@ -951,8 +951,8 @@ Proof.
     quod idem est.
   -
     let proof e := conversion.addition &b ((mul &a' &b) :: 0).
-    simpl (_ \mul _) at 1 in |- *.
-    simpl in &e |- *.
+    unfold (_ \mul _) at 1 in |- *.
+    simpl &e |- *.
     leibniz &e in |- *.
     let proof IH
       : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b
@@ -968,7 +968,7 @@ Theorem squaring
   : \forall (b : Fast), convert.into.nat (square b) = Nat.square (convert.into.nat b).
 Proof.
   intro b.
-  simpl square, Nat.square in |- *.
+  unfold square, Nat.square in |- *.
   ipso (conversion.multiplication &b &b).
 Qed.
 
@@ -1004,9 +1004,9 @@ Proof.
   -
     quod idem est.
   -
-    simpl (_ \pow _) at 1 in |- *.
-    simpl in |- *.
-    simpl square in |- *.
+    unfold (_ \pow _) at 1 in |- *.
+    simpl.
+    unfold square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
     let proof IH
       : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n'
@@ -1015,10 +1015,10 @@ Proof.
     leibniz (&split (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
     quod idem est.
   -
-    simpl (_ \pow _) at 1 in |- *.
-    simpl in |- *.
+    unfold (_ \pow _) at 1 in |- *.
+    simpl.
     leibniz (conversion.multiplication &a (square (power &a &n'))) in |- *.
-    simpl square in |- *.
+    unfold square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
     let proof IH
       : convert.into.nat (power &a &n') = convert.into.nat &a \pow convert.into.nat &n'
@@ -1052,8 +1052,8 @@ Proof.
   match d : Difference with | Less | Equal | Greater p end.
   -
     intro h.
-    simpl in |- *.
-    simpl Nat.LessThan in &h |- *.
+    simpl.
+    unfold Nat.LessThan in &h |- *.
     match &h : Exists with
     | introduction k e
     end.
@@ -1063,12 +1063,12 @@ Proof.
     quod idem est.
   -
     intro h.
-    simpl in |- *.
+    simpl.
     leibniz &h in |- *.
     quod idem est.
   -
     intro h.
-    simpl in |- *.
+    simpl.
     leibniz <- &h in |- *.
     leibniz (Nat.Law.addition.interchange &n (convert.into.nat &p) &n (convert.into.nat &p)) in |- *.
     quod idem est.
@@ -1094,8 +1094,8 @@ Proof.
   match d : Difference with | Less | Equal | Greater p end.
   -
     intro h.
-    simpl in |- *.
-    simpl Nat.LessThan in &h |- *.
+    simpl.
+    unfold Nat.LessThan in &h |- *.
     match &h : Exists with | introduction k e end.
     match &k with | One | Successor k' end.
     +
@@ -1115,13 +1115,13 @@ Proof.
         = &n \add &n per &e.
   -
     intro h.
-    simpl in |- *.
+    simpl.
     leibniz &h in |- *.
     leibniz (Nat.Law.addition.commutativity (&n \add &n) Nat.One) in |- *.
     quod idem est.
   -
     intro h.
-    simpl in |- *.
+    simpl.
     leibniz (Nat.Law.addition.right.successor (&n \add &n) (convert.into.nat &p \add convert.into.nat &p)) in |- *.
     leibniz <- &h in |- *.
     leibniz (Nat.Law.addition.interchange &n (convert.into.nat &p) &n (convert.into.nat &p)) in |- *.
@@ -1206,20 +1206,20 @@ Proof.
     end.
     +
       match borrow with | true | false end; try? [quod idem est].
-      simpl in |- *.
-      simpl Nat.LessThan in |- *.
+      simpl.
+      unfold Nat.LessThan in |- *.
       exists Nat.One.
       quod idem est.
     +
       match borrow with | true | false end.
       *
-        simpl in |- *.
-        simpl Nat.LessThan in |- *.
+        simpl.
+        unfold Nat.LessThan in |- *.
         exists (convert.into.nat &b' \add convert.into.nat &b').
         quod idem est.
       *
-        simpl in |- *.
-        simpl Nat.LessThan in |- *.
+        simpl.
+        unfold Nat.LessThan in |- *.
         match (convert.into.nat &b') with | One | Successor k end.
         --
           exists Nat.One.
@@ -1230,13 +1230,13 @@ Proof.
     +
       match borrow with | true | false end.
       *
-        simpl in |- *.
-        simpl Nat.LessThan in |- *.
+        simpl.
+        unfold Nat.LessThan in |- *.
         exists (Nat.Successor (convert.into.nat &b' \add convert.into.nat &b')).
         quod idem est.
       *
-        simpl in |- *.
-        simpl Nat.LessThan in |- *.
+        simpl.
+        unfold Nat.LessThan in |- *.
         exists (convert.into.nat &b' \add convert.into.nat &b').
         quod idem est.
   -
@@ -1398,7 +1398,7 @@ Theorem equality
       equal_to a b = ((convert.into.nat a) == (convert.into.nat b)).
 Proof.
   intros a b.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof h := conversion.difference &a &b.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with | Less | Equal | Greater p end; intro h.
@@ -1421,7 +1421,7 @@ Proof.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
-      simpl Nat.LessThan in |- *.
+      unfold Nat.LessThan in |- *.
       exists (convert.into.nat &p).
       ipso &h.
     }
@@ -1435,7 +1435,7 @@ Theorem strict
       less_than a b = ((convert.into.nat a) \precedes (convert.into.nat b)).
 Proof.
   intros a b.
-  simpl less_than in |- *.
+  unfold less_than in |- *.
   let proof h := conversion.difference &a &b.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with | Less | Equal | Greater p end; intro h.
@@ -1457,7 +1457,7 @@ Proof.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
-      simpl Nat.LessThan in |- *.
+      unfold Nat.LessThan in |- *.
       exists (convert.into.nat &p).
       ipso &h.
     }
@@ -1476,9 +1476,9 @@ Theorem subtraction
       \map convert.into.nat (a \sub b) = ((convert.into.nat a) \sub (convert.into.nat b)).
 Proof.
   intros a b.
-  simpl (_ \sub _) at 1 in |- *.
-  simpl in |- *.
-  simpl sub in |- *.
+  unfold (_ \sub _) at 1 in |- *.
+  simpl.
+  unfold sub in |- *.
   let proof h := conversion.difference &a &b.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with
@@ -1488,21 +1488,21 @@ Proof.
   end.
   -
     intro h.
-    simpl in |- *.
+    simpl.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
       := _ \disj &h.
     ipso (Nat.Law.subtraction.truncation &le).
   -
     intro h.
-    simpl in |- *.
+    simpl.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
       := &h \disj _.
     ipso (Nat.Law.subtraction.truncation &le).
   -
     intro h.
-    simpl in |- *.
+    simpl.
     leibniz <- &h in |- *.
     leibniz
       (Nat.Law.addition.commutativity (convert.into.nat &b) (convert.into.nat &p)) in |- *.
@@ -1517,7 +1517,7 @@ Theorem saturating
       convert.into.nat (sub.saturating a b) = Nat.sub.saturating (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
-  simpl sub.saturating, Nat.sub.saturating in |- *.
+  unfold sub.saturating, Nat.sub.saturating in |- *.
   let proof e := conversion.subtraction &a &b.
   extro &e.
   match (&a \sub &b) with
@@ -1526,12 +1526,12 @@ Proof.
   end.
   -
     intro e.
-    simpl in &e |- *.
+    simpl &e |- *.
     leibniz <- &e in |- *.
     quod idem est.
   -
     intro e.
-    simpl in &e.
+    simpl &e.
     leibniz <- &e in |- *.
     quod idem est.
 Qed.
@@ -1579,22 +1579,22 @@ Proof.
   divide et impera.
   -
     intro h.
-    simpl LessThan in &h.
+    unfold LessThan in &h.
     match &h : Exists with
     | introduction k e
     end.
-    simpl Nat.LessThan in |- *.
+    unfold Nat.LessThan in |- *.
     exists (convert.into.nat &k).
     leibniz <- &e in |- *.
     leibniz (conversion.addition &a &k) in |- *.
     quod idem est.
   -
     intro h.
-    simpl Nat.LessThan in &h.
+    unfold Nat.LessThan in &h.
     match &h : Exists with
     | introduction j e
     end.
-    simpl LessThan in |- *.
+    unfold LessThan in |- *.
     exists (convert.from.nat &j).
     lemma f
       : convert.into.nat (&a \add convert.from.nat &j) = convert.into.nat &b.
@@ -1616,7 +1616,7 @@ Theorem order
       LessThanOrEqualTo a b \Biconditional Nat.LessThanOrEqualTo (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
-  simpl LessThanOrEqualTo, Nat.LessThanOrEqualTo in |- *.
+  unfold LessThanOrEqualTo, Nat.LessThanOrEqualTo in |- *.
   divide et impera.
   -
     intro h.
@@ -1892,7 +1892,7 @@ Proof.
   lemma doubled : \forall (x : Fast) (y : Fast), x < y -> (x :: 0) < (y :: 0).
   {
     intros x y h.
-    simpl LessThan in &h |- *.
+    unfold LessThan in &h |- *.
     match &h : Exists with | introduction k e end.
     exists (&k :: 0).
     leibniz <- &e in |- *.
@@ -1936,7 +1936,7 @@ Proof.
       leibniz &unfolding, (&doubling (length &c')) in |- *.
       lemma step : (&c' :: 1) < ((\increment &c') :: 0).
       {
-        simpl LessThan in |- *.
+        unfold LessThan in |- *.
         exists Unity.
         quod idem est.
       }
@@ -1971,7 +1971,7 @@ Proof.
       {
         lemma inner : (&c' :: 0) < (&c' :: 1).
         {
-          simpl LessThan in |- *.
+          unfold LessThan in |- *.
           exists Unity.
           quod idem est.
         }
@@ -1982,7 +1982,7 @@ Proof.
   }
   lemma below : &b < (\increment &b).
   {
-    simpl LessThan in |- *.
+    unfold LessThan in |- *.
     exists Unity.
     mutatis mutandis (Fast -> Nat) in |- *.
     leibniz (Nat.Law.addition.commutativity (convert.into.nat &b) Nat.One) in |- *.
@@ -2014,9 +2014,9 @@ Proof.
   match &b with
   | Unity | AppendZero (b' by IH) | AppendOne (b' by IH)
   end per Nat.Fast.induction.
-  - simpl in |- *.
+  - simpl.
     ipso I.
-  - simpl in |- *.
+  - simpl.
     match
       (convert.into.dec &b')
       : Literal.DEC.Unsigned
@@ -2035,54 +2035,54 @@ Proof.
     end.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
-    + simpl in |- *.
+    + simpl.
       match (double.dec.with'.carry false &d) : Product with
       | introduction o e
       end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl.
       match (double.dec.with'.carry false &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl.
       match (double.dec.with'.carry false &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl.
       match (double.dec.with'.carry false &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
-  - simpl in |- *.
+  - simpl.
     match (convert.into.dec &b') : Literal.DEC.Unsigned with
     | End | Zero d | One d | Two d | Three d | Four d
     | Five d | Six d | Seven d | Eight d | Nine d
     end.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
-    + simpl in |- *. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl in |- *; ipso I.
-    + simpl in |- *.
+    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+      match &o with | true | false end; simpl; ipso I.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
-    + simpl in |- *.
+    + simpl.
       ipso I.
 Qed.
 
@@ -2143,7 +2143,7 @@ Proof.
   intro b.
   divide et impera.
   - match &b with | Unity | AppendZero b' | AppendOne b' end; quod idem est.
-  - simpl (\max) in |- *.
+  - unfold (\max) in |- *.
     let proof e
       : (&b \precedes Unity) = ((convert.into.nat &b) \precedes Nat.One)
       := conversion.comparison.strict &b Unity.

@@ -272,14 +272,14 @@ Lemma scaling
 Proof.
   intros K E R O times f u x z.
   match &x with | introduction t p end.
-  simpl count, Map.Avl.Annotated.annotation, Map.Avl.Annotated.scale, Map.Avl.find,
+  unfold count, Map.Avl.Annotated.annotation, Map.Avl.Annotated.scale, Map.Avl.find,
     Map.Avl.convert.into.avl in |- *.
   leibniz
     (Map.Avl.Annotated.Law.tree.revaluation.search
       (fun (k0 : &K) (a : Nat0.Fast) . &times (&f k0) a) &u &t)
     in |- *.
   match (Map.Avl.tree.find &u &t) with | | a end.
-  - simpl in |- *.
+  - simpl.
     ipso (&z (&f &u)).
   - quod idem est.
 Qed.
@@ -330,13 +330,13 @@ Proof.
   match (&a == &u) with | true | false end |- c.
   - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
-    simpl Support.iverson in |- *.
+    unfold Support.iverson in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (count &u &x) in |- *.
     leibniz (Nat0.Law.incrementation.specification &n),
             (Nat0.Law.addition.commutativity Nat.One &n) in |- *.
     quod idem est.
-  - simpl Support.iverson in |- *.
+  - unfold Support.iverson in |- *.
     match (Nat0.Fast.Law.addition.identity (count &u &x)) with | _ r end.
     ipso &r.
 Qed.
@@ -349,7 +349,7 @@ Theorem congruence
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (insert a x) (insert a x').
 Proof.
   intros K E R O a x x' h.
-  simpl Map.Avl.Annotated.Coincident in &h |- *.
+  unfold Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (insert &a &x) = count &u (insert &a &x').
   {
@@ -387,7 +387,7 @@ Proof.
   - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     quod idem est.
-  - simpl Support.iverson in |- *.
+  - unfold Support.iverson in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity (Nat0.Fast.convert.into.nat0 (count &u &x))).
 Qed.
@@ -400,7 +400,7 @@ Theorem congruence
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (remove a x) (remove a x').
 Proof.
   intros K E R O a x x' h.
-  simpl Map.Avl.Annotated.Coincident in &h |- *.
+  unfold Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (remove &a &x) = count &u (remove &a &x').
   {
@@ -472,7 +472,7 @@ Theorem congruence
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (intersection x y) (intersection x' y').
 Proof.
   intros K E R O x x' y y' hx hy.
-  simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
+  unfold Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (intersection &x &y) = count &u (intersection &x' &y').
   {
@@ -497,7 +497,7 @@ Theorem infimum
       Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
 Proof.
   intros K E R O x y z.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -546,7 +546,7 @@ Theorem congruence
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (supremum x y) (supremum x' y').
 Proof.
   intros K E R O x x' y y' hx hy.
-  simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
+  unfold Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (supremum &x &y) = count &u (supremum &x' &y').
   {
@@ -571,7 +571,7 @@ Theorem characterization
       Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
 Proof.
   intros K E R O x y z.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -608,7 +608,7 @@ Local Lemma intersection
       \Conjunction Included (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
 Proof.
   intros K E R O x y z.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro u.
     leibniz
@@ -621,7 +621,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
-    simpl Lattice.Equivalent in &d.
+    unfold Lattice.Equivalent in &d.
     match &d with | forth _ end.
     ipso &forth.
   - intro u.
@@ -635,7 +635,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
-    simpl Lattice.Equivalent in &d.
+    unfold Lattice.Equivalent in &d.
     match &d with | _ back end.
     ipso &back.
 Qed.
@@ -675,7 +675,7 @@ Theorem congruence
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference x y) (difference x' y').
 Proof.
   intros K E R O x x' y y' hx hy.
-  simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
+  unfold Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (difference &x &y) = count &u (difference &x' &y').
   {
@@ -711,7 +711,7 @@ Proof.
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
-    simpl Map.Avl.Annotated.Coincident in &k.
+    unfold Map.Avl.Annotated.Coincident in &k.
     let proof e
       : count &a (difference &x &y) = count &a empty
       := &k &a.
@@ -721,7 +721,7 @@ Proof.
   - intro l.
     lemma k : Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty.
     {
-      simpl Map.Avl.Annotated.Coincident in |- *.
+      unfold Map.Avl.Annotated.Coincident in |- *.
       intro a.
       lemma g : count &a (difference &x &y) = count &a empty.
       {
@@ -741,7 +741,7 @@ Theorem reflexivity
       (x : Sorted K), Included x x.
 Proof.
   intros K E R O x.
-  simpl Included in |- *.
+  unfold Included in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
@@ -754,7 +754,7 @@ Theorem transitivity
       Included x y -> Included y z -> Included x z.
 Proof.
   intros K E R O x y z xy yz.
-  simpl Included in &xy, &yz |- *.
+  unfold Included in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
@@ -765,7 +765,7 @@ Theorem bottom
       (x : Sorted K), Included empty x.
 Proof.
   intros K E R O x.
-  simpl Included in |- *.
+  unfold Included in |- *.
   intro a.
   leibniz (emptiness.specification &a) in |- *.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
@@ -852,10 +852,10 @@ Proof.
         &u &x (fun (c : Nat0.Fast) . Identity.reflexivity Nat0.Fast.Zero).
   leibniz &e in |- *.
   match (&p &u) with | | end.
-  - simpl Support.iverson in |- *.
+  - unfold Support.iverson in |- *.
     match (Nat0.Fast.Law.multiplication.identity (count &u &x)) with | _ r end.
     ipso &r.
-  - simpl Support.iverson in |- *.
+  - unfold Support.iverson in |- *.
     match (Nat0.Fast.Law.multiplication.annihilativity (count &u &x)) with | _ r end.
     ipso &r.
 Qed.
@@ -868,7 +868,7 @@ Theorem congruence
       Map.Avl.Annotated.Coincident Nat0.Fast.Zero (filter p x) (filter p x').
 Proof.
   intros K E R O p x x' h.
-  simpl Map.Avl.Annotated.Coincident in &h |- *.
+  unfold Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (filter &p &x) = count &u (filter &p &x').
   {
@@ -917,7 +917,7 @@ Proof.
   lemma k
     : Map.Avl.Annotated.Coincident Nat0.Fast.Zero (insert &a &x) (union (singleton &a) &x).
   {
-    simpl Map.Avl.Annotated.Coincident in |- *.
+    unfold Map.Avl.Annotated.Coincident in |- *.
     intro u.
     lemma g : count &u (insert &a &x) = count &u (union (singleton &a) &x).
     {
@@ -962,7 +962,7 @@ Proof.
   intros K E R O u l.
   match &l with | | a l' by IH end per List.induction.
   - intro x.
-    simpl List.fold.left, List.count in |- *.
+    unfold List.fold.left, List.count in |- *.
     match (Nat0.Fast.Law.addition.identity (count &u &x)) with | _ r end.
     ipso &r.
   - intro x.
@@ -994,7 +994,7 @@ Theorem specification
       count u (convert.from.list l) = List.count (fun (b : K) . (b == u)) l.
 Proof.
   intros K E R O l u.
-  simpl convert.from.list in |- *.
+  unfold convert.from.list in |- *.
   leibniz
     (conversion.from.accumulation &u &l empty), (emptiness.specification &u)
     in |- *.
@@ -1023,7 +1023,7 @@ Proof.
           (Map.Avl.convert.into.list &x)
     := @Map.Avl.Annotated.Law.annotation.expansion &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &u &x.
   leibniz &e in |- *.
-  simpl convert.into.list in |- *.
+  unfold convert.into.list in |- *.
   let ps := Map.Avl.convert.into.list &x in |- *.
   let proof ps := &ps.
   extro &ps.

@@ -246,7 +246,7 @@ Proof.
   intros x1 x2.
   match &x1 with | introduction n1 a1 end.
   match &x2 with | introduction n2 a2 end.
-  simpl convert.into.nanoseconds in |- *.
+  unfold convert.into.nanoseconds in |- *.
   intro e.
   extro &a2.
   match &e with | end.
@@ -357,8 +357,8 @@ Theorem boundedness
 Proof.
   intro x.
   match &x with | introduction n a end.
-  simpl convert.into.nanoseconds in |- *.
-  simpl test.valid in &a.
+  unfold convert.into.nanoseconds in |- *.
+  unfold test.valid in &a.
   let proof facto := modus aequans (Ordered.reflection &n nanoseconds.in'.day),
     (modus aequans (Assert.Law.specification _), &a).
   ipso facto.
@@ -370,7 +370,7 @@ Theorem retraction
 Proof.
   intro x.
   match &x with | introduction n a end.
-  simpl convert.into.nanoseconds, convert.from.nanoseconds in |- *.
+  unfold convert.into.nanoseconds, convert.from.nanoseconds in |- *.
   ipso (Assert.Law.guarding.evaluation (test.valid &n) (Time.introduction &n) &a).
 Qed.
 
@@ -382,7 +382,7 @@ Proof.
   intros n x.
   divide et impera.
   - intro h.
-    simpl convert.from.nanoseconds in &h.
+    unfold convert.from.nanoseconds in &h.
     match (Assert.Law.guarding.inversion _ _ _ &h) with | a e end.
     leibniz <- &e in |- *.
     quod idem est.
@@ -536,7 +536,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  simpl make in |- *.
+  unfold make in |- *.
   leibniz &tests in |- *.
   leibniz <- (conversion.nanoseconds.decomposition &x) in |- *.
   ipso (conversion.nanoseconds.retraction &x).
@@ -551,7 +551,7 @@ Proof.
   intros h m s ns x.
   divide et impera.
   - intro e.
-    simpl make in &e.
+    unfold make in &e.
     extro &e.
     match
       ((&h \precedes hours.in'.day)
@@ -627,7 +627,7 @@ Module equality. (* Time.Law.equality *)
 Theorem reflection : \forall (x1 : Time) (x2 : Time), equal_to x1 x2 = true \Biconditional x1 = x2.
 Proof.
   intros x1 x2.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r := Setoid.Decidable.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
   divide et impera.
   - intro c.
@@ -648,7 +648,7 @@ Theorem transitivity
       (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time.
 Proof.
   intros x1 x2 x3 h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Nat0.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -657,7 +657,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Time), \neg (Precedes x x).
 Proof.
   intro x.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nanoseconds &x)).
 Qed.
 
@@ -678,7 +678,7 @@ Qed.
 Theorem reflection : \forall (x1 : Time) (x2 : Time), precedes x1 x2 = true \Biconditional Precedes x1 x2.
 Proof.
   intros x1 x2.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2)).
 Qed.
 
@@ -848,7 +848,7 @@ Theorem validity
       Assert (test.valid (Bin.Signed.modulo.floored n nanoseconds.in'.day)).
 Proof.
   intro n.
-  simpl test.valid in |- *.
+  unfold test.valid in |- *.
   let proof facto := modus aequans (Assert.Law.specification _),
     (modus aequans
       (Ordered.reflection
@@ -878,7 +878,7 @@ Proof.
   intros u1 u2.
   match &u1 with | introduction n1 end.
   match &u2 with | introduction n2 end.
-  simpl convert.into.nanoseconds in |- *.
+  unfold convert.into.nanoseconds in |- *.
   intro e.
   ipso (congru Unix.introduction, &e).
 Qed.
@@ -925,7 +925,7 @@ Module equality. (* Time.Unix.Law.equality *)
 Theorem reflection : \forall (u1 : Unix) (u2 : Unix), equal_to u1 u2 = true \Biconditional u1 = u2.
 Proof.
   intros u1 u2.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r := Setoid.Decidable.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
   divide et impera.
   - intro c.
@@ -946,7 +946,7 @@ Theorem transitivity
       (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
 Proof.
   intros u1 u2 u3 h1 h2.
-  simpl Precedes in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
   ipso (Bin.Signed.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
@@ -955,7 +955,7 @@ Qed.
 Theorem irreflexivity : \forall (u : Unix), \neg (Precedes u u).
 Proof.
   intro u.
-  simpl Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Bin.Signed.Law.order.strict.irreflexivity (convert.into.nanoseconds &u)).
 Qed.
 
@@ -976,7 +976,7 @@ Qed.
 Theorem reflection : \forall (u1 : Unix) (u2 : Unix), precedes u1 u2 = true \Biconditional Precedes u1 u2.
 Proof.
   intros u1 u2.
-  simpl precedes, Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
 Qed.
 

@@ -90,7 +90,7 @@ Theorem associativity
 Proof.
   intros A min S x y z.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;
-    simpl in |- *.
+    simpl.
   - leibniz (Associative.associativity &a &b &c) in |- *.
     quod idem est.
   - quod idem est.
@@ -108,7 +108,7 @@ Theorem commutativity
       add min x y = add min y x.
 Proof.
   intros A min C x y.
-  match &x with | a | end; match &y with | b | end; simpl in |- *.
+  match &x with | a | end; match &y with | b | end; simpl.
   - leibniz (Commutative.commutativity &a &b) in |- *.
     quod idem est.
   - quod idem est.
@@ -122,7 +122,7 @@ Theorem identity
       add min Infinity x = x \Conjunction add min x Infinity = x.
 Proof.
   intros A min x.
-  match &x with | a | end; simpl in |- *; divide et impera; quod idem est.
+  match &x with | a | end; simpl; divide et impera; quod idem est.
 Qed.
 
 (* Tropical.Semi.Ring.Law.addition.idempotence *)
@@ -131,7 +131,7 @@ Theorem idempotence
       add min x x = x.
 Proof.
   intros A min D x.
-  match &x with | a | end; simpl in |- *.
+  match &x with | a | end; simpl.
   - leibniz (Idempotent.idempotence &a) in |- *.
     quod idem est.
   - quod idem est.
@@ -146,7 +146,7 @@ Theorem conicality
       add min x y = Infinity -> x = Infinity \Conjunction y = Infinity.
 Proof.
   intros A min x y e.
-  match &x with | a | end; match &y with | b | end; simpl in &e.
+  match &x with | a | end; match &y with | b | end; simpl &e.
   - ex &e quodlibet.
   - ex &e quodlibet.
   - ex &e quodlibet.
@@ -165,7 +165,7 @@ Theorem associativity
 Proof.
   intros A plus S x y z.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;
-    simpl in |- *.
+    simpl.
   - leibniz (Associative.associativity &a &b &c) in |- *.
     quod idem est.
   - quod idem est.
@@ -183,7 +183,7 @@ Theorem commutativity
       mul plus x y = mul plus y x.
 Proof.
   intros A plus C x y.
-  match &x with | a | end; match &y with | b | end; simpl in |- *.
+  match &x with | a | end; match &y with | b | end; simpl.
   - leibniz (Commutative.commutativity &a &b) in |- *.
     quod idem est.
   - quod idem est.
@@ -197,7 +197,7 @@ Theorem identity
       mul plus (Finite zero) x = x \Conjunction mul plus x (Finite zero) = x.
 Proof.
   intros A plus zero M x.
-  match &x with | a | end; simpl in |- *.
+  match &x with | a | end; simpl.
   - match (Monoid.identity &a) with | l r end.
     leibniz &l, &r in |- *.
     divide et impera; quod idem est.
@@ -210,7 +210,7 @@ Theorem annihilativity
       mul plus Infinity x = Infinity \Conjunction mul plus x Infinity = Infinity.
 Proof.
   intros A plus x.
-  match &x with | a | end; simpl in |- *; divide et impera; quod idem est.
+  match &x with | a | end; simpl; divide et impera; quod idem est.
 Qed.
 
 (* A product of finite values is finite, so a product is [Infinity] only
@@ -222,7 +222,7 @@ Theorem integrality
       mul plus x y = Infinity -> x = Infinity \Disjunction y = Infinity.
 Proof.
   intros A plus x y e.
-  match &x with | a | end; match &y with | b | end; simpl in &e.
+  match &x with | a | end; match &y with | b | end; simpl &e.
   - ex &e quodlibet.
   - ipso (_ \disj (Identity.reflexivity _)).
   - ipso ((Identity.reflexivity _) \disj _).
@@ -237,7 +237,7 @@ Theorem inversion
       \neg (x = Infinity) -> mul plus x (inverse negate x) = Finite zero.
 Proof.
   intros A plus zero negate G x n.
-  match &x with | a | end; simpl in |- *.
+  match &x with | a | end; simpl.
   - match (Group.inverse (op := &plus) &a) with | _ r end.
     leibniz &r in |- *.
     quod idem est.
@@ -260,7 +260,7 @@ Theorem addition
 Proof.
   intros A min plus D x y z.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;
-    simpl in |- *.
+    simpl.
   - match (Distributive.distributivity &a &b &c) with | l r end.
     leibniz &l, &r in |- *.
     divide et impera; quod idem est.

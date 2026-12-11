@@ -72,7 +72,7 @@ Proof.
       ex (&n (modus aequans &r, (Identity.reflexivity true))) quodlibet.
   - divide et impera.
     + intro e.
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro h.
       let proof t := modus aequans &r, &h.
       ex &t quodlibet.
@@ -149,7 +149,7 @@ Theorem reflection
       not_equal_to a b = true \Biconditional \neg (R a b).
 Proof.
   intros A R S a b.
-  simpl not_equal_to in |- *.
+  unfold not_equal_to in |- *.
   let proof r := Setoid.Decidable.Law.equality.refutation &a &b.
   match (Setoid.Decidable.equal_to &a &b) with | | end.
   - divide et impera.

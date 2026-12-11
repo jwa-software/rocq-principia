@@ -212,7 +212,7 @@ Module truth. (* Kleene3.Law.not.truth *)
 Theorem specification : \forall (v : Kleene3), \not v = true \Biconditional v = false.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl (\not _) in |- *;
+  match v with | true | unknown | false end; unfold (\not _) in |- *;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -224,7 +224,7 @@ Module falsity. (* Kleene3.Law.not.falsity *)
 Theorem specification : \forall (v : Kleene3), \not v = false \Biconditional v = true.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl (\not _) in |- *;
+  match v with | true | unknown | false end; unfold (\not _) in |- *;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -236,7 +236,7 @@ Module unknown. (* Kleene3.Law.not.unknown *)
 Theorem specification : \forall (v : Kleene3), \not v = unknown \Biconditional v = unknown.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl (\not _) in |- *;
+  match v with | true | unknown | false end; unfold (\not _) in |- *;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -258,7 +258,7 @@ Qed.
 Theorem exclusion : \forall (b : Bool), \neg (convert.from.bool b = unknown).
 Proof.
   intros b.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
   intro e.
   match b with | true | false end; ex &e quodlibet.
 Qed.
@@ -277,7 +277,7 @@ Theorem specification : \forall (b : Bool), convert.from.bool b = true \Bicondit
 Proof.
   intros b.
   match b with | true | false end;
-  simpl in |- *;
+  simpl;
   divide et impera;
   intro falso;
   try [ex falso quodlibet | quod idem est].
@@ -292,7 +292,7 @@ Theorem specification : \forall (b : Bool), convert.from.bool b = false \Bicondi
 Proof.
   intros b.
   match b with | true | false end;
-  simpl in |- *;
+  simpl;
   divide et impera;
   intro falso;
   try [ex falso quodlibet | quod idem est].
@@ -318,11 +318,11 @@ Proof.
   divide et impera.
   - intro e.
     match &v with | true | unknown | false end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
   - intro e.
@@ -336,7 +336,7 @@ Module unknown. (* Kleene3.Law.conversion.unknown *)
 Theorem specification : \forall (v : Kleene3), convert.into.bool v = None \Biconditional v = unknown.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl in |- *;
+  match v with | true | unknown | false end; simpl;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -352,7 +352,7 @@ Module truth. (* Kleene3.Law.testing.truth *)
 Theorem specification : \forall (v : Kleene3), test.true v = Bool.true \Biconditional v = true.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl in |- *;
+  match v with | true | unknown | false end; simpl;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -378,7 +378,7 @@ Module falsity. (* Kleene3.Law.testing.falsity *)
 Theorem specification : \forall (v : Kleene3), test.not.false v = Bool.false \Biconditional v = false.
 Proof.
   intros v.
-  match v with | true | unknown | false end; simpl in |- *;
+  match v with | true | unknown | false end; simpl;
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
@@ -430,7 +430,7 @@ Proof.
     + ex &h1 quodlibet.
     + ex &h1 quodlibet.
     + match &v3 with | true | unknown | false end.
-      * simpl in |- *.
+      * simpl.
         ipso I.
       * ex &h2 quodlibet.
       * ex &h2 quodlibet.
@@ -470,12 +470,12 @@ Proof.
   divide et impera; intro h.
   - match &v1 with | true | unknown | false end;
       match &v2 with | true | unknown | false end;
-      simpl precedes in &h;
-      simpl TruthPrecedes in |- *; try [ipso I | ex &h quodlibet].
+      unfold precedes in &h;
+      unfold TruthPrecedes in |- *; try [ipso I | ex &h quodlibet].
   - match &v1 with | true | unknown | false end;
       match &v2 with | true | unknown | false end;
-      simpl TruthPrecedes in &h;
-      simpl precedes in |- *; try [quod idem est | ex &h quodlibet].
+      unfold TruthPrecedes in &h;
+      unfold precedes in |- *; try [quod idem est | ex &h quodlibet].
 Qed.
 
 End strict. (* Kleene3.Law.truth.strict *)
@@ -484,8 +484,8 @@ End strict. (* Kleene3.Law.truth.strict *)
 Theorem bottom : \forall (v : Kleene3), false <= v.
 Proof.
   intros v.
-  simpl TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
-  match &v with | true | unknown | false end; simpl in |- *;
+  unfold TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
+  match &v with | true | unknown | false end; simpl;
     try [ipso (_ \disj I) | ipso ((refl false) \disj _)].
 Qed.
 
@@ -493,8 +493,8 @@ Qed.
 Theorem top : \forall (v : Kleene3), v <= true.
 Proof.
   intros v.
-  simpl TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
-  match &v with | true | unknown | false end; simpl in |- *;
+  unfold TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
+  match &v with | true | unknown | false end; simpl;
     try [ipso (_ \disj I) | ipso ((refl true) \disj _)].
 Qed.
 
@@ -510,7 +510,7 @@ Proof.
   divide et impera; intro h.
   - match &v1 with | true | unknown | false end;
       match &v2 with | true | unknown | false end;
-      simpl equal_to in &h;
+      unfold equal_to in &h;
       try [quod idem est | ex &h quodlibet].
   - leibniz &h in |- *.
     match &v2 with | true | unknown | false end; quod idem est.
@@ -524,7 +524,7 @@ Module information. (* Kleene3.Law.information *)
 Theorem reflexivity : \forall (v : Kleene3), v [= v.
 Proof.
   intros v.
-  simpl (_ [= _) in |- *.
+  unfold (_ [= _) in |- *.
   ipso (_ \disj (refl &v)).
 Qed.
 
@@ -532,7 +532,7 @@ Qed.
 Theorem antisymmetry : \forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> v2 [= v1 -> v1 = v2.
 Proof.
   intros v1 v2 h1 h2.
-  simpl (_ [= _) in &h1, &h2.
+  unfold (_ [= _) in &h1, &h2.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end.
   - match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
     + leibniz &a1, &a2 in |- *.
@@ -546,7 +546,7 @@ Theorem transitivity
   : \forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 [= v2 -> v2 [= v3 -> v1 [= v3.
 Proof.
   intros v1 v2 v3 h1 h2.
-  simpl (_ [= _) in &h1, &h2 |- *.
+  unfold (_ [= _) in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end.
   - disj &a1, _.
   - leibniz &e1 in |- *.
@@ -557,14 +557,14 @@ Qed.
 Theorem bottom : \forall (v : Kleene3), unknown [= v.
 Proof.
   intros v.
-  simpl (_ [= _) in |- *.
+  unfold (_ [= _) in |- *.
   ipso ((refl unknown) \disj _).
 Qed.
 
 (* Kleene3.Law.information.incomparability *)
 Theorem incomparability : (\neg (true [= false)) \Conjunction (\neg (false [= true)).
 Proof.
-  divide et impera; simpl (\neg _) in |- *; intro h; simpl (_ [= _) in &h;
+  divide et impera; unfold (\neg _) in |- *; intro h; unfold (_ [= _) in &h;
     match &h : Disjunction with | introduction_left e | introduction_right e end; ex &e quodlibet.
 Qed.
 
@@ -574,10 +574,10 @@ Module monotonicity. (* Kleene3.Law.information.monotonicity *)
 Theorem not : \forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> \not v1 [= \not v2.
 Proof.
   intros v1 v2 h.
-  simpl (_ [= _) in &h |- *.
+  unfold (_ [= _) in &h |- *.
   match &h : Disjunction with | introduction_left a | introduction_right e end.
   - leibniz &a in |- *.
-    simpl (\not _) in |- *.
+    unfold (\not _) in |- *.
     ipso ((refl unknown) \disj _).
   - leibniz &e in |- *.
     ipso (_ \disj (refl (\not &v2))).

@@ -59,7 +59,7 @@ Theorem symmetry
   : \forall (h1 : Heap) (h2 : Heap), Disjoint h1 h2 -> Disjoint h2 h1.
 Proof.
   intros h1 h2 d.
-  simpl Disjoint in &d |- *.
+  unfold Disjoint in &d |- *.
   intro a.
   ipso (Disjunction.Law.commutativity (&d &a)).
 Qed.
@@ -89,7 +89,7 @@ Theorem commutativity
       Disjoint h1 h2 -> Map.Avl.Equivalent (union h1 h2) (union h2 h1).
 Proof.
   intros h1 h2 d.
-  simpl Map.Avl.Equivalent in |- *.
+  unfold Map.Avl.Equivalent in |- *.
   intro a.
   let proof n := &d &a.
   leibniz (union.retrieval &h1 &h2 &a), (union.retrieval &h2 &h1 &a) in |- *.
@@ -105,7 +105,7 @@ Theorem associativity
       Map.Avl.Equivalent (union (union h1 h2) h3) (union h1 (union h2 h3)).
 Proof.
   intros h1 h2 h3.
-  simpl Map.Avl.Equivalent in |- *.
+  unfold Map.Avl.Equivalent in |- *.
   intro a.
   let proof g
     : Semi.Group (fun (v1 : Integer) (v2 : Integer) . v1)
@@ -137,7 +137,7 @@ Theorem identity
       Map.Avl.Equivalent h empty -> Map.Avl.Equivalent (union h k) k.
 Proof.
   intros h k e.
-  simpl Map.Avl.Equivalent in |- *.
+  unfold Map.Avl.Equivalent in |- *.
   intro a.
   euclid Map.Avl.find &a (union &h &k)
     = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)

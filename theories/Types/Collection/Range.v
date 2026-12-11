@@ -143,12 +143,12 @@ Proof.
     match &p with | c k end.
     match &k with | | q end.
     - ex &e quodlibet.
-    - simpl next in &e.
+    - unfold next in &e.
       let proof same := Option.Law.some.injectivity &e.
       congru \pi_2, &same |- later.
-      simpl in &later.
+      simpl &later.
       leibniz <- &later in |- *.
-      simpl in |- *.
+      simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       match (Ordered.trichotomy
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
@@ -156,7 +156,7 @@ Proof.
         with | below | rest end.
       + let proof whole
           := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
-        simpl Nat0.LessThan in |- *.
+        unfold Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &d).
         ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
       + lemma short
@@ -169,7 +169,7 @@ Proof.
           - disj _, &above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
-        simpl Nat0.LessThan in |- *.
+        unfold Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &q).
         quod idem est.
   }
@@ -322,7 +322,7 @@ Proof.
               (Nat0.Fast.convert.into.nat0 k) &step a.
     {
       intros k a.
-      simpl advance in |- *.
+      unfold advance in |- *.
       let proof facto := congru (fun (f : A -> A) . f a),
         (@Power.Law.nat0.fast.conversion (&A -> &A)
           (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
@@ -346,16 +346,16 @@ Proof.
   lemma nothing : \forall (a : Nat0), \neg (a < 0)%n0.
   {
     intro a.
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro h.
-    simpl Nat0.LessThan in &h.
+    unfold Nat0.LessThan in &h.
     match &h with | t e end.
     match &a with | | q end; ex &e quodlibet.
   }
   lemma positivity : \forall (p : Nat.Fast), (0 < Nat0.Fast.Positive p)%nat0_fast.
   {
     intro p.
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists &p.
     quod idem est.
   }
@@ -366,7 +366,7 @@ Proof.
     - ipso ((refl _) \disj _).
     - lemma below : (Nat0.Positive Nat.One < Nat0.Positive (Nat.Successor u))%n0.
       {
-        simpl Nat0.LessThan in |- *.
+        unfold Nat0.LessThan in |- *.
         exists &u.
         quod idem est.
       }
@@ -385,7 +385,7 @@ Proof.
       with | below | rest end.
     - let proof whole
         := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
-      simpl Nat0.LessThan in |- *.
+      unfold Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &d).
       ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
     - lemma short
@@ -398,7 +398,7 @@ Proof.
         - disj _, &above.
       }
       leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
-      simpl Nat0.LessThan in |- *.
+      unfold Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &p).
       quod idem est.
   }
@@ -509,7 +509,7 @@ Proof.
       let proof ih
         := &recurse (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))
           (&decrease &p &d) (advance &step (Nat0.Fast.Positive &d) &c) &d.
-      simpl List.Contains in |- *.
+      unfold List.Contains in |- *.
       divide et impera.
       + intro h.
         match &h with | same | later end.
@@ -574,7 +574,7 @@ Theorem membership
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  simpl convert.into.list, Contains, inferior, superior, stride in |- *.
+  unfold convert.into.list, Contains, inferior, superior, stride in |- *.
   ipso (conversion.iterator.membership &step &x (&steps &a &b) &a &d).
 Qed.
 
@@ -598,7 +598,7 @@ Proof.
   {
     intro l.
     match &l with | | y l' by IH end per List.induction.
-    - simpl in |- *.
+    - simpl.
       divide et impera.
       + quod est absurdum.
       + intro h.
@@ -609,10 +609,10 @@ Proof.
           := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
-      simpl List.fold.right, List.Contains in |- *.
+      unfold List.fold.right, List.Contains in |- *.
       ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
   }
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   let proof facto := Biconditional.Law.transitivity
     (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
   ipso facto.
@@ -776,7 +776,7 @@ Theorem membership
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  simpl convert.into.list, Contains, inferior, superior, stride in |- *.
+  unfold convert.into.list, Contains, inferior, superior, stride in |- *.
   lemma discrete
     : \forall (j : Nat0.Fast),
         (j \mul Nat0.Fast.Positive &d < &steps &a &b \add 1)%nat0_fast
@@ -833,7 +833,7 @@ Proof.
   {
     intro l.
     match &l with | | y l' by IH end per List.induction.
-    - simpl in |- *.
+    - simpl.
       divide et impera.
       + quod est absurdum.
       + intro h.
@@ -844,10 +844,10 @@ Proof.
           := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
-      simpl List.fold.right, List.Contains in |- *.
+      unfold List.fold.right, List.Contains in |- *.
       ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
   }
-  simpl test.member in |- *.
+  unfold test.member in |- *.
   let proof facto := Biconditional.Law.transitivity
     (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
   ipso facto.

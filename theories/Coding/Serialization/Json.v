@@ -1363,7 +1363,7 @@ Theorem injectivity
 Proof.
   intros b1 b2 e.
   congru boolean, e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso (Option.Law.some.injectivity e').
 Qed.
 
@@ -1376,7 +1376,7 @@ Proof.
   - intro e.
     match &j with | | b' | significand exponent | s | l | l end.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -1401,7 +1401,7 @@ Theorem injectivity
 Proof.
   intros significand1 exponent1 significand2 exponent2 e.
   congru number, e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso (Product.Law.introduction.injectivity (Option.Law.some.injectivity e')).
 Qed.
 
@@ -1416,7 +1416,7 @@ Proof.
     match &j with | | b | significand' exponent' | s | l | l end.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
       | em ex
       end.
@@ -1440,7 +1440,7 @@ Theorem injectivity
 Proof.
   intros s1 s2 e.
   congru string, e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso (Option.Law.some.injectivity e').
 Qed.
 
@@ -1455,7 +1455,7 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -1475,7 +1475,7 @@ Theorem injectivity
 Proof.
   intros l1 l2 e.
   congru array, e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso (Option.Law.some.injectivity e').
 Qed.
 
@@ -1491,7 +1491,7 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -1511,7 +1511,7 @@ Theorem injectivity
 Proof.
   intros l1 l2 e.
   congru object, e |- e'.
-  simpl in e'.
+  simpl e'.
   ipso (Option.Law.some.injectivity e').
 Qed.
 
@@ -1529,7 +1529,7 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
   - intro e.
@@ -1601,12 +1601,12 @@ Proof.
             end.
       {
         match (member &name (Json.Object &k')) with | | v end |- e.
-        + simpl member in &e |- *.
-          simpl in |- *.
+        + unfold member in &e |- *.
+          simpl.
           leibniz &e in |- *.
           quod idem est.
-        + simpl member in &e |- *.
-          simpl in |- *.
+        + unfold member in &e |- *.
+          simpl.
           leibniz &e in |- *.
           quod idem est.
       }
@@ -1626,7 +1626,7 @@ Proof.
               &name (\pi_1 &p) (\pi_2 &p) &m0 &ne).
       + quod idem est.
   }
-  simpl Map.Avl.convert.from.list in |- *.
+  unfold Map.Avl.convert.from.list in |- *.
   let &ins in |- *.
   leibniz
     (&general &l (Map.Avl.empty : Map.Avl Utf8.String Json)),
@@ -1692,7 +1692,7 @@ Proof.
   - intro j.
     quod idem est.
   - intro j.
-    simpl in |- *.
+    simpl.
     match (child &s &j) with | | k end.
     + quod idem est.
     + ipso (&IH &k).
@@ -1707,7 +1707,7 @@ Theorem name
   : \forall (n : Utf8.String) (j : Json), select (Selector.Name n :: []) j = member n j.
 Proof.
   intros n j.
-  simpl select, child in |- *.
+  unfold select, child in |- *.
   match (member &n &j) with | | k end.
   - quod idem est.
   - quod idem est.
@@ -1719,7 +1719,7 @@ Theorem index
       select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
 Proof.
   intros i l.
-  simpl select, child in |- *.
+  unfold select, child in |- *.
   match (List.nth &l &i) with | | k end.
   - quod idem est.
   - quod idem est.
@@ -1738,7 +1738,7 @@ Proof.
   | Null | Boolean b | Number significand exponent | String s | Array l all | Object l all
   end per Json.induction.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
     + divide et impera; intro e; quod idem est.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -1746,7 +1746,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rb := Bool.Law.equality.reflection &b &b'.
       divide et impera.
@@ -1760,7 +1760,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rm
@@ -1770,7 +1770,7 @@ Proof.
         : (&exponent == &exponent') = true \Biconditional &exponent = &exponent'
         := Setoid.Decidable.reflection &exponent &exponent'.
       match (&significand == &significand') with | | end.
-      * simpl (_ \and _) in |- *.
+      * unfold (_ \and _) in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
         --
@@ -1782,7 +1782,7 @@ Proof.
           intro e.
           match (number.injectivity &e) with | _ ee end.
           ipso (modus aequans &rx, &ee).
-      * simpl (_ \and _) in |- *.
+      * unfold (_ \and _) in |- *.
         divide et impera.
         --
           quod est absurdum.
@@ -1795,7 +1795,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -1811,7 +1811,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -1825,7 +1825,7 @@ Proof.
         ipso (modus aequans &r, (array.injectivity &e)).
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -2011,18 +2011,18 @@ Proof.
   intro w.
   match &w with | | x w' by IH end per List.induction.
   - intros l r e.
-    simpl in &e.
+    simpl &e.
     exists [].
-    simpl in |- *.
+    simpl.
     ipso (Result.Law.ok.injectivity &e).
   - intros l r e.
     match &l with | | c l' end.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       match (&c == &x) with | | end.
       * match (&IH &l' &r &e) with | introduction p e' end.
         exists (&c :: &p).
-        simpl in |- *.
+        simpl.
         leibniz <- &e' in |- *.
         quod idem est.
       * ex &e quodlibet.
@@ -2039,7 +2039,7 @@ Proof.
   - intros l r e.
     match &l with | | c l' end.
     + ex (refusal.reason &e) quodlibet.
-    + simpl in &e.
+    + simpl &e.
       match (&c == &x) with | | end.
       * ipso (&IH &l' &r &e).
       * ex (refusal.reason &e) quodlibet.
@@ -2063,18 +2063,18 @@ Proof.
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
-  - simpl in |- *.
+  - simpl.
     ipso &h.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
-  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
 Qed.
 
 (* Json.Law.reading.digits.consumption *)
@@ -2085,15 +2085,15 @@ Proof.
   match &l with | | c l' by IH end per List.induction.
   - exists [].
     quod idem est.
-  - simpl in |- *.
+  - simpl.
     match (Utf8.convert.into.dec &c) with | | digit end.
     + exists [].
       quod idem est.
     + match (read.digits &l') with | d r end.
-      simpl in &IH |- *.
+      simpl &IH |- *.
       match &IH with | introduction p e end.
       exists (&c :: &p).
-      simpl in |- *.
+      simpl.
       leibniz <- &e in |- *.
       quod idem est.
 Qed.
@@ -2117,7 +2117,7 @@ Proof.
   intros A B F z m y r nz e.
   let proof d := reading.digits.consumption &m.
   match (read.digits &m) with | d' r' end.
-  simpl in &d.
+  simpl &d.
   match &d' with | | t | t | t | t | t | t | t | t | t | t end.
   - ex (&nz (&y \product &r) &e) quodlibet.
   - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
@@ -2211,7 +2211,7 @@ Proof.
   intros p l h.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &p) &l &h.
-  simpl read.integer in |- *.
+  unfold read.integer in |- *.
   leibniz &digits in |- *.
   match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
@@ -2235,16 +2235,16 @@ Proof.
   intros l i r e.
   match &l with | | c l' end.
   - ex &e quodlibet.
-  - simpl read.integer in &e.
+  - unfold read.integer in &e.
     match (Utf8.test.code.unit &c 0x30%byte) with | | end.
     + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists (&c :: []).
-      simpl in |- *.
+      simpl.
       leibniz &er in |- *.
       quod idem est.
     + let proof d := reading.digits.consumption (&c :: &l').
       match (read.digits (&c :: &l')) with | d' r' end.
-      simpl in &d.
+      simpl &d.
       match &d' with | | t | t | t | t | t | t | t | t | t | t end.
       * ex &e quodlibet.
       * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
@@ -2287,7 +2287,7 @@ Proof.
   intros l r e.
   match &l with | | c l' end.
   - ex (refusal.reason &e) quodlibet.
-  - simpl read.integer in &e.
+  - unfold read.integer in &e.
     match (Utf8.test.code.unit &c 0x30%byte) with | | end.
     + ex &e quodlibet.
     + match (read.digits (&c :: &l')) with | d' r' end.
@@ -2316,12 +2316,12 @@ Theorem consumption
 Proof.
   intros l f r e.
   match &l with | | c l' end.
-  - simpl in &e.
+  - simpl &e.
     match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists [].
     leibniz <- &er in |- *.
     quod idem est.
-  - simpl read.fraction in &e.
+  - unfold read.fraction in &e.
     match (Utf8.test.code.unit &c 0x2e%byte) with | | end.
     + match
         (reading.digits.nonempty.consumption Some _ &l' _ _
@@ -2330,7 +2330,7 @@ Proof.
       | introduction p ep
       end.
       exists (&c :: &p).
-      simpl in |- *.
+      simpl.
       leibniz <- &ep in |- *.
       quod idem est.
     + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
@@ -2347,7 +2347,7 @@ Proof.
   intros l r e.
   match &l with | | c l' end.
   - ex &e quodlibet.
-  - simpl read.fraction in &e.
+  - unfold read.fraction in &e.
     match (Utf8.test.code.unit &c 0x2e%byte) with | | end.
     + match (read.digits &l') with | d' r' end.
       match &d' with | | t | t | t | t | t | t | t | t | t | t end.
@@ -2383,7 +2383,7 @@ Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
   let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
-  simpl in &value.
+  simpl &value.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
   lemma unfolded
     : read.exponent
@@ -2405,15 +2405,15 @@ Proof.
   match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
 Qed.
 
 (* An exponent [e-] and the digits of a [Nat.Fast] is read as its negation. *)
@@ -2428,7 +2428,7 @@ Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
   let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
-  simpl in &value.
+  simpl &value.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
   lemma unfolded
     : read.exponent
@@ -2449,15 +2449,15 @@ Proof.
   match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
-  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
+  - simpl &value |- *. leibniz &value in |- *. simpl. quod idem est.
 Qed.
 
 (* Json.Law.reading.exponent.consumption *)
@@ -2467,12 +2467,12 @@ Lemma consumption
 Proof.
   intros l x r e.
   match &l with | | c l' end.
-  - simpl in &e.
+  - simpl &e.
     match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists [].
     leibniz <- &er in |- *.
     quod idem est.
-  - simpl read.exponent in &e.
+  - unfold read.exponent in &e.
     match ((Utf8.test.code.unit &c 0x65%byte \or Utf8.test.code.unit &c 0x45%byte)) with | | end.
     + match &l' with | | s l'' end.
       * ex &e quodlibet.
@@ -2485,7 +2485,7 @@ Proof.
           | introduction p ep
           end.
           exists (&c :: &s :: &p).
-          simpl in |- *.
+          simpl.
           leibniz <- &ep in |- *.
           quod idem est.
         --
@@ -2498,7 +2498,7 @@ Proof.
             | introduction p ep
             end.
             exists (&c :: &s :: &p).
-            simpl in |- *.
+            simpl.
             leibniz <- &ep in |- *.
             quod idem est.
           ++
@@ -2509,7 +2509,7 @@ Proof.
             | introduction p ep
             end.
             exists (&c :: &p).
-            simpl in |- *.
+            simpl.
             leibniz <- &ep in |- *.
             quod idem est.
     + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
@@ -2526,7 +2526,7 @@ Proof.
   intros l r e.
   match &l with | | c l' end.
   - ex &e quodlibet.
-  - simpl read.exponent in &e.
+  - unfold read.exponent in &e.
     match ((Utf8.test.code.unit &c 0x65%byte \or Utf8.test.code.unit &c 0x45%byte)) with | | end.
     + match &l' with | | s l'' end.
       * ex (refusal.reason &e) quodlibet.
@@ -2555,14 +2555,14 @@ Proof.
   intros p r x l hd hf he.
   let proof hi := reading.integer.inversion &p &r &hd.
   let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &p).
-  simpl in &value.
-  simpl read.number.unsigned in |- *.
+  simpl &value.
+  unfold read.number.unsigned in |- *.
   leibniz &hi in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &hf in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &he in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &value in |- *.
   quod idem est.
 Qed.
@@ -2590,10 +2590,10 @@ Lemma zero
       read.number.unsigned (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((0%nat0_fast \product x) \product l).
 Proof.
   intros r x l hf he.
-  simpl read.number.unsigned in |- *.
-  simpl in |- *.
+  unfold read.number.unsigned in |- *.
+  simpl.
   leibniz &hf in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &he in |- *.
   quod idem est.
 Qed.
@@ -2837,7 +2837,7 @@ Lemma consumption
       read.number.unsigned l = Result.Ok (n \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l n r e.
-  simpl read.number.unsigned in &e.
+  unfold read.number.unsigned in &e.
   match (read.integer &l) with | q1 | e1 end |- E1.
   - match &q1 with | i l1 end.
     match (read.fraction &l1) with | q2 | e2 end |- E2.
@@ -2870,7 +2870,7 @@ Lemma inexhaustibility
       \neg (read.number.unsigned l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  simpl read.number.unsigned in &e.
+  unfold read.number.unsigned in &e.
   match (read.integer &l) with | q1 | e1 end |- E1.
   - match &q1 with | i l1 end.
     match (read.fraction &l1) with | q2 | e2 end |- E2.
@@ -2896,11 +2896,11 @@ Theorem consumption
       read.number l = Result.Ok (n \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l n r e.
-  simpl read.number in &e.
+  unfold read.number in &e.
   match &l with | | c l' end.
   - match (read.number.unsigned []) with | q | f end |- E.
     + match &q with | z r' end.
-      simpl in &e.
+      simpl &e.
       match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       leibniz <- &er in |- *.
       ipso (reading.number.unsigned.consumption [] &z &r' &E).
@@ -2908,17 +2908,17 @@ Proof.
   - match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
     + match (read.number.unsigned &l') with | q | f end |- E.
       * match &q with | z r' end.
-        simpl in &e.
+        simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.number.unsigned.consumption &l' &z &r' &E) with | introduction p ep end.
         exists (&c :: &p).
-        simpl in |- *.
+        simpl.
         leibniz <- &er, <- &ep in |- *.
         quod idem est.
       * ex &e quodlibet.
     + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
       * match &q with | z r' end.
-        simpl in &e.
+        simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso (reading.number.unsigned.consumption (&c :: &l') &z &r' &E).
@@ -2931,22 +2931,22 @@ Theorem inexhaustibility
       \neg (read.number l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  simpl read.number in &e.
+  unfold read.number in &e.
   match &l with | | c l' end.
   - match (read.number.unsigned []) with | q | f end |- E.
     + ex &e quodlibet.
-    + simpl in &e.
+    + simpl &e.
       leibniz (Result.Law.error.injectivity &e) in &E.
       ipso (reading.number.unsigned.inexhaustibility [] &r &E).
   - match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
     + match (read.number.unsigned &l') with | q | f end |- E.
       * ex &e quodlibet.
-      * simpl in &e.
+      * simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.number.unsigned.inexhaustibility &l' &r &E).
     + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
       * ex &e quodlibet.
-      * simpl in &e.
+      * simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.number.unsigned.inexhaustibility (&c :: &l') &r &E).
 Qed.
@@ -3046,7 +3046,7 @@ Proof.
   intros c m cs r h e.
   match (read.characters &m) with | q | f end |- E.
   - match &q with | cs' r' end.
-    simpl in &e.
+    simpl &e.
     match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso (&h &cs' &r' (Identity.reflexivity _)).
@@ -3088,11 +3088,11 @@ Lemma step
         \forsome (p : \List[Utf8]), c0 :: l0 = p ++ r.
 Proof.
   intros c0 l0 IH cs r e.
-  simpl in &e.
+  simpl &e.
   match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
   - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists (&c0 :: []).
-    simpl in |- *.
+    simpl.
     leibniz &er in |- *.
     quod idem est.
   - match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
@@ -3149,7 +3149,7 @@ Proof.
                   exists
                     (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
                       :: &k3 :: &k2 :: &k1 :: &k0 :: &p).
-                  simpl in |- *.
+                  simpl.
                   leibniz <- &ep in |- *.
                   quod idem est. }
                 ex &e quodlibet. }
@@ -3165,7 +3165,7 @@ Proof.
                 &e)
               with | introduction p ep end.
               exists (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &p).
-              simpl in |- *.
+              simpl.
               leibniz <- &ep in |- *.
               quod idem est.
           ++ ex &e quodlibet.
@@ -3177,7 +3177,7 @@ Proof.
             &e)
           with | introduction p ep end.
           exists (&c0 :: &x :: &p).
-          simpl in |- *.
+          simpl.
           leibniz <- &ep in |- *.
           quod idem est.
     + match (Utf8.test.c0.control &c0) with | | end.
@@ -3189,7 +3189,7 @@ Proof.
             &e)
         with | introduction p ep end.
         exists (&c0 :: &p).
-        simpl in |- *.
+        simpl.
         leibniz <- &ep in |- *.
         quod idem est.
 Qed.
@@ -3214,17 +3214,17 @@ Proof.
     - intros s h cs r e.
       match &h with | introduction q eq end.
       match &q with | | x q' end.
-      + simpl in &eq.
+      + simpl &eq.
         leibniz <- &eq in &e.
         ex &e quodlibet.
       + ex &eq quodlibet.
     - intros s h cs r e.
       match &h with | introduction q eq end.
       match &q with | | x q' end.
-      + simpl in &eq.
+      + simpl &eq.
         leibniz <- &eq in &e |- *.
         ipso (reading.characters.consumption.step &c0 &l0 &IH &cs &r &e).
-      + simpl in &eq.
+      + simpl &eq.
         match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &cs &r &e).
   }
@@ -3245,7 +3245,7 @@ Proof.
   intros c m r h e.
   match (read.characters &m) with | q | f end |- E.
   - ex &e quodlibet.
-  - simpl in &e.
+  - simpl &e.
     ipso (&h &r &e).
 Qed.
 
@@ -3279,7 +3279,7 @@ Lemma step
         \neg (read.characters (c0 :: l0) = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH r e.
-  simpl in &e.
+  simpl &e.
   match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
   - ex &e quodlibet.
   - match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
@@ -3370,17 +3370,17 @@ Proof.
     - intros s h r e.
       match &h with | introduction q eq end.
       match &q with | | x q' end.
-      + simpl in &eq.
+      + simpl &eq.
         leibniz <- &eq in &e.
         ex (refusal.reason &e) quodlibet.
       + ex &eq quodlibet.
     - intros s h r e.
       match &h with | introduction q eq end.
       match &q with | | x q' end.
-      + simpl in &eq.
+      + simpl &eq.
         leibniz <- &eq in &e.
         ipso (reading.characters.inexhaustibility.step &c0 &l0 &IH &r &e).
-      + simpl in &eq.
+      + simpl &eq.
         match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &r &e).
   }
@@ -3433,15 +3433,15 @@ Proof.
   intros l s r e.
   match &l with | | c l' end.
   - ex &e quodlibet.
-  - simpl read.string in &e.
+  - unfold read.string in &e.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.characters &l') with | q | f end |- E.
       * match &q with | cs r' end.
-        simpl in &e.
+        simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.characters.consumption &l' &cs &r' &E) with | introduction p ep end.
         exists (&c :: &p).
-        simpl in |- *.
+        simpl.
         leibniz <- &er, <- &ep in |- *.
         quod idem est.
       * ex &e quodlibet.
@@ -3456,11 +3456,11 @@ Proof.
   intros l r e.
   match &l with | | c l' end.
   - ex (refusal.reason &e) quodlibet.
-  - simpl read.string in &e.
+  - unfold read.string in &e.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.characters &l') with | q | f end |- E.
       * ex &e quodlibet.
-      * simpl in &e.
+      * simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.characters.inexhaustibility &l' &r &E).
     + ex (refusal.reason &e) quodlibet.
@@ -3478,11 +3478,11 @@ Proof.
   intros l v r e.
   match &l with | | c l' end.
   - ex &e quodlibet.
-  - simpl read.primitive in &e.
+  - unfold read.primitive in &e.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.string (&c :: &l')) with | q | f end |- Es.
       * match &q with | s r' end.
-        simpl in &e.
+        simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso (reading.string.consumption (&c :: &l') &s &r' &Es).
@@ -3490,7 +3490,7 @@ Proof.
     + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
       * match (read.literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         --
-          simpl in &e.
+          simpl &e.
           match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
           leibniz <- &er in |- *.
           ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
@@ -3499,7 +3499,7 @@ Proof.
         --
           match (read.literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++
-            simpl in &e.
+            simpl &e.
             match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
             leibniz <- &er in |- *.
             ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
@@ -3509,7 +3509,7 @@ Proof.
           ++
             match (read.literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             **
-              simpl in &e.
+              simpl &e.
               match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
@@ -3550,18 +3550,18 @@ Proof.
   intros l r e.
   match &l with | | c l' end.
   - ex (refusal.reason &e) quodlibet.
-  - simpl read.primitive in &e.
+  - unfold read.primitive in &e.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.string (&c :: &l')) with | q | f end |- Es.
       * ex &e quodlibet.
-      * simpl in &e.
+      * simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &Es.
         ipso (reading.string.inexhaustibility (&c :: &l') &r &Es).
     + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
       * match (read.literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         -- ex &e quodlibet.
         --
-          simpl in &e.
+          simpl &e.
           leibniz (Result.Law.error.injectivity &e) in &E.
           ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
       * match (Utf8.test.code.unit &c 0x74%byte) with | | end.
@@ -3569,7 +3569,7 @@ Proof.
           match (read.literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++ ex &e quodlibet.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz (Result.Law.error.injectivity &e) in &E.
             ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
         --
@@ -3578,7 +3578,7 @@ Proof.
             match (read.literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             ** ex &e quodlibet.
             **
-              simpl in &e.
+              simpl &e.
               leibniz (Result.Law.error.injectivity &e) in &E.
               ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
           ++
@@ -3633,7 +3633,7 @@ Lemma unfolding
         end.
 Proof.
   intros n l.
-  simpl read.elements at 1 in |- *.
+  unfold read.elements at 1 in |- *.
   leibniz (fuel.succession &n) in |- *.
   quod idem est.
 Qed.
@@ -3671,7 +3671,7 @@ Proof.
   intro vs.
   match &vs with | | b vs' by IH end per List.induction.
   - intros all a Pa f l X H.
-    simpl in &H.
+    simpl &H.
     match (List.Law.cons.injectivity &H) with | _ eX end.
     lemma eX' : &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ "]"%utf8c :: &l.
     {
@@ -3695,7 +3695,7 @@ Proof.
     | | c X' end |- H'.
     + ex &H' quodlibet.
     + let proof H0 := &H'.
-      simpl in &H, &H'.
+      simpl &H, &H'.
       match (List.Law.cons.injectivity &H) with | _ eX end.
       match (List.Law.cons.injectivity &H') with | ec e2 end.
       leibniz <- &ec in &H0.
@@ -3771,7 +3771,7 @@ Lemma unfolding
         end.
 Proof.
   intros n l.
-  simpl read.members at 1 in |- *.
+  unfold read.members at 1 in |- *.
   leibniz (fuel.succession &n) in |- *.
   quod idem est.
 Qed.
@@ -3816,7 +3816,7 @@ Proof.
   leibniz
     (reading.string.inversion &n (":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ &R)))
     in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &h in |- *.
   quod idem est.
 Qed.
@@ -3855,7 +3855,7 @@ Proof.
   intro ms.
   match &ms with | | q ms' by IH end per List.induction.
   - intros all n w Pw f l X H.
-    simpl in &H.
+    simpl &H.
     match (List.Law.cons.injectivity &H) with | _ eX end.
     lemma eX'
       : &X
@@ -3901,7 +3901,7 @@ Proof.
     | | c X'' end |- H'.
     + ex &H' quodlibet.
     + let proof H0 := &H'.
-      simpl in &H, &H'.
+      simpl &H, &H'.
       match (List.Law.cons.injectivity &H) with | _ eX end.
       match (List.Law.cons.injectivity &H') with | ec e2 end.
       leibniz <- &ec in &H0.
@@ -4031,7 +4031,7 @@ Lemma unfolding
         end.
 Proof.
   intros n l.
-  simpl read.value at 1 in |- *.
+  unfold read.value at 1 in |- *.
   leibniz (fuel.succession &n) in |- *.
   quod idem est.
 Qed.
@@ -4063,7 +4063,7 @@ Proof.
   {
     divide et impera.
     + intros l v r e.
-      simpl in &e.
+      simpl &e.
       match (List.drop.while test.whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -4098,7 +4098,7 @@ Proof.
     match &IEM with | IE IM end.
     divide et impera.
     + intros l v r e.
-      simpl in &e.
+      simpl &e.
       let proof w := reading.whitespace.consumption &l.
       match (List.drop.while test.whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
@@ -4124,7 +4124,7 @@ Proof.
             **
               match (read.Readers.elements &R &r0) with | q | g end |- E.
               { match &q with | vs r2 end.
-                simpl in &e.
+                simpl &e.
                 match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
                 leibniz <- &er in |- *.
@@ -4151,7 +4151,7 @@ Proof.
                         (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
               match (read.Readers.members &R &r0) with | q | g end |- E.
               { match &q with | ms r2 end.
-                simpl in &e.
+                simpl &e.
                 match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
                 leibniz <- &er in |- *.
@@ -4166,7 +4166,7 @@ Proof.
                 (reading.primitive.consumption (&c :: &r0) &v &r &e)).
     + divide et impera.
       * intros l vs r e.
-        simpl in &e.
+        simpl &e.
         match (read.Readers.value &R &l) with | q | g end |- E.
         { match &q with | v r0 end.
           let proof w := &IV &l &v &r0 &E.
@@ -4180,7 +4180,7 @@ Proof.
           --
             match (read.Readers.elements &R &r1) with | q' | g end |- E'.
             { match &q' with | vs' r2 end.
-              simpl in &e.
+              simpl &e.
               match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso
@@ -4200,7 +4200,7 @@ Proof.
             ++ ex &e quodlibet. }
         ex &e quodlibet.
       * intros l ms r e.
-        simpl in &e.
+        simpl &e.
         let proof w := reading.whitespace.consumption &l.
         match (read.string (List.drop.while test.whitespace &l)) with | q | g end |- Es.
         { match &q with | n r0 end.
@@ -4235,7 +4235,7 @@ Proof.
               ++
                 match (read.Readers.members &R &r3) with | q'' | g end |- Em.
                 { match &q'' with | ms' r4 end.
-                  simpl in &e.
+                  simpl &e.
                   match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
@@ -4316,7 +4316,7 @@ Proof.
     + match &x with | q | | q end; quod idem est.
     + let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
       match &x with | q | | q end;
-        simpl in |- *;
+        simpl;
         match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
       * ex &positive quodlibet.
       * ex &positive quodlibet.
@@ -4390,7 +4390,7 @@ Proof.
       (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Number &m &x)) ++ &l))
       read.exhausted)
   with | introduction R e end.
-  simpl read.value in |- *.
+  unfold read.value in |- *.
   leibniz &e in |- *.
   rm &e.
   match &m with | p | | p end.
@@ -4398,7 +4398,7 @@ Proof.
   - match &x with | q | | q end; quod idem est.
   - let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
     match &x with | q | | q end;
-      simpl in |- *;
+      simpl;
       match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
     + ex &positive quodlibet.
     + ex &positive quodlibet.
@@ -4457,7 +4457,7 @@ Proof.
         (fuel &f (Utf8.String.convert.into.list (generator.utf8.string Json.Null) ++ &l))
         read.exhausted)
     with | introduction R e end.
-    simpl read.value in |- *.
+    unfold read.value in |- *.
     leibniz &e in |- *.
     quod idem est.
   - intros f l hd hf he.
@@ -4466,7 +4466,7 @@ Proof.
         (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Boolean &b)) ++ &l))
         read.exhausted)
     with | introduction R e end.
-    simpl read.value in |- *.
+    unfold read.value in |- *.
     leibniz &e in |- *.
     rm &e.
     match &b with | | end; quod idem est.
@@ -4487,7 +4487,7 @@ Proof.
           (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)) ++ &l))
           read.exhausted)
       with | introduction R e end.
-      simpl read.value in |- *.
+      unfold read.value in |- *.
       leibniz &e in |- *.
       quod idem est.
     }
@@ -4500,7 +4500,7 @@ Proof.
           (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Array [])) ++ &l))
           read.exhausted)
       with | introduction R e end.
-      simpl read.value in |- *.
+      unfold read.value in |- *.
       leibniz &e in |- *.
       quod idem est.
     + match &all with | Pa all' end.
@@ -4508,7 +4508,7 @@ Proof.
       | | c X end |- H.
       * ex &H quodlibet.
       * let proof H0 := &H.
-        simpl in &H.
+        simpl &H.
         match (List.Law.cons.injectivity &H) with | ec eX end.
         leibniz <- &ec in &H0 |- *.
         leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte I) &X) in |- *.
@@ -4532,7 +4532,7 @@ Proof.
           (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Object [])) ++ &l))
           read.exhausted)
       with | introduction R e end.
-      simpl read.value in |- *.
+      unfold read.value in |- *.
       leibniz &e in |- *.
       quod idem est.
     + match &p with | n w end.
@@ -4541,7 +4541,7 @@ Proof.
       with | | c X end |- H.
       * ex &H quodlibet.
       * let proof H0 := &H.
-        simpl in &H.
+        simpl &H.
         match (List.Law.cons.injectivity &H) with | ec eX end.
         leibniz <- &ec in &H0 |- *.
         match &X with | | x X1 end.
@@ -4762,13 +4762,13 @@ Proof.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- &e in |- *.
       divide et impera.
       * intros f g.
         match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
         match (fuel.decomposition (fuel &g []) read.exhausted) with | introduction R' d' end.
-        simpl read.value in |- *.
+        unfold read.value in |- *.
         leibniz &d, &d' in |- *.
         quod idem est.
       * divide et impera.
@@ -4780,7 +4780,7 @@ Proof.
             in |- *.
           match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
           match (fuel.decomposition (fuel &g []) read.exhausted) with | introduction R' d' end.
-          simpl read.value in |- *.
+          unfold read.value in |- *.
           leibniz &d, &d' in |- *.
           quod idem est.
         --
@@ -4794,14 +4794,14 @@ Proof.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- &e in |- *.
       divide et impera.
       * ipso (reading.value.invariance.value &c0 &l0 &IH).
       * divide et impera.
         -- ipso (reading.value.invariance.elements &c0 &l0 &IH).
         -- ipso (reading.value.invariance.members &c0 &l0 &IH).
-    + simpl in &e.
+    + simpl &e.
       match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
@@ -4863,7 +4863,7 @@ Proof.
           with | q | g end |- Ee.
           ++ ex &e quodlibet.
           ++
-            simpl in &e.
+            simpl &e.
             leibniz (Result.Law.error.injectivity &e) in &Ee.
             ipso (&E (fuel &f &q0) &r &Ee).
     + match (Utf8.test.code.unit &c 0x7b%byte) with | | end.
@@ -4877,7 +4877,7 @@ Proof.
             with | q | g end |- Em.
             ** ex &e quodlibet.
             **
-              simpl in &e.
+              simpl &e.
               leibniz (Result.Law.error.injectivity &e) in &Em.
               ipso (&M (fuel &f &q0) &r &Em).
       * ipso (reading.primitive.inexhaustibility (&c :: &r0) &r &e).
@@ -4925,7 +4925,7 @@ Proof.
         with | q' | g end |- Ee.
         -- ex &e quodlibet.
         --
-          simpl in &e.
+          simpl &e.
           leibniz (Result.Law.error.injectivity &e) in &Ee.
           ipso (&E (\increment (fuel &f &q0)) &r &Ee).
       * match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
@@ -5023,7 +5023,7 @@ Proof.
                   &r3)
               with | q'' | g end |- Em.
               --- ex &e quodlibet.
-              --- simpl in &e.
+              --- simpl &e.
                 leibniz (Result.Law.error.injectivity &e) in &Em.
                 ipso
                   (&M
@@ -5062,12 +5062,12 @@ Proof.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- &e in |- *.
       divide et impera.
       * intros f r e'.
         match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
-        simpl read.value in &e'.
+        unfold read.value in &e'.
         leibniz &d in &e'.
         ex (refusal.reason &e') quodlibet.
       * divide et impera.
@@ -5075,7 +5075,7 @@ Proof.
           intros f r e'.
           leibniz (reading.elements.unfolding (fuel &f []) []) in &e'.
           match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
-          simpl read.value in &e'.
+          unfold read.value in &e'.
           leibniz &d in &e'.
           ex (refusal.reason &e') quodlibet.
         --
@@ -5086,14 +5086,14 @@ Proof.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- &e in |- *.
       divide et impera.
       * ipso (reading.value.inexhaustibility.value &c0 &l0 &IH).
       * divide et impera.
         -- ipso (reading.value.inexhaustibility.elements &c0 &l0 &IH).
         -- ipso (reading.value.inexhaustibility.members &c0 &l0 &IH).
-    + simpl in &e.
+    + simpl &e.
       match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
@@ -5110,7 +5110,7 @@ Lemma refusal
       @Suffix A l (Result.Error w).
 Proof.
   intros A l w.
-  simpl Suffix in |- *.
+  unfold Suffix in |- *.
   quod est absurdum.
 Qed.
 
@@ -5120,7 +5120,7 @@ Lemma acceptance
       (\forsome (p : \List[Utf8]), l = p ++ r) -> Suffix l (Result.Ok (v \product r)).
 Proof.
   intros A l v r h.
-  simpl Suffix in |- *.
+  unfold Suffix in |- *.
   intros v' r' e.
   match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
   leibniz <- &er in |- *.
@@ -5134,7 +5134,7 @@ Lemma widening
       (\forsome (p : \List[Utf8]), l = p ++ m) -> Suffix m q -> Suffix l q.
 Proof.
   intros A l m q h s.
-  simpl Suffix in &s |- *.
+  unfold Suffix in &s |- *.
   intros v r e.
   ipso (List.Law.concatenation.suffix.transitivity &l &m &r &h (&s &v &r &e)).
 Qed.
@@ -5147,11 +5147,11 @@ Lemma mapping
       Suffix l (\map (Product.map.first f) q).
 Proof.
   intros A B f l m q h s.
-  simpl Suffix in &s |- *.
+  unfold Suffix in &s |- *.
   intros v r e.
   match &q with | q' | g end.
   - match &q' with | a r0 end.
-    simpl in &e.
+    simpl &e.
     match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso
@@ -5703,8 +5703,8 @@ Proof.
   leibniz (Accessible.Law.recursion.unfolding descend.step ((&c0 :: &l0) \coproduct _) &a) in |- *.
   leibniz (fuel.unfolding &f &c0 &l0) in |- *.
   leibniz (reading.value.unfolding (\increment (fuel &f &l0)) (&c0 :: &l0)) in |- *.
-  simpl descend.step at 1 in |- *.
-  simpl descend.step.value in |- *.
+  unfold descend.step at 1 in |- *.
+  unfold descend.step.value in |- *.
   let w := reading.whitespace.consumption (&c0 :: &l0) in |- *.
   let proof w := &w.
   extro &w.
@@ -5732,7 +5732,7 @@ Proof.
         match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
         -- quod idem est.
         --
-          simpl Sigma.witness at 1 in |- *.
+          unfold Sigma.witness at 1 in |- *.
           leibniz
             (&E (Accessible.descend &a (measure.value.elements (&c0 :: &l0) &c &r &w))
               (fuel &f &q0))
@@ -5751,7 +5751,7 @@ Proof.
           match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
           ++ quod idem est.
           ++
-            simpl Sigma.witness at 1 in |- *.
+            unfold Sigma.witness at 1 in |- *.
             leibniz
               (&M (Accessible.descend &a (measure.value.members (&c0 :: &l0) &c &r &w))
                 (fuel &f &q0))
@@ -5786,8 +5786,8 @@ Proof.
     (Accessible.Law.recursion.unfolding descend.step (_ \coproduct ((&c0 :: &l0) \coproduct _)) &a)
     in |- *.
   leibniz (reading.elements.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
-  simpl descend.step at 1 in |- *.
-  simpl descend.step.elements in |- *.
+  unfold descend.step at 1 in |- *.
+  unfold descend.step.elements in |- *.
   leibniz <- (&V (Accessible.descend &a (measure.elements.value (&c0 :: &l0))) &f) in |- *.
   match
     (Accessible.recursion descend.step ((&c0 :: &l0) \coproduct _)
@@ -5798,9 +5798,9 @@ Proof.
   match &q with | q' | g end.
   - match &q' with | v r end.
     symm in |- *.
-    simpl Sigma.witness at 1 in |- *.
+    unfold Sigma.witness at 1 in |- *.
     symm in |- *.
-    simpl Sigma.witness at 2 in |- *.
+    unfold Sigma.witness at 2 in |- *.
     let w := reading.whitespace.consumption &r in |- *.
     let proof w := &w.
     extro &w.
@@ -5829,7 +5829,7 @@ Proof.
           leibniz <- (fuel.successor (fuel &f &q0) &r') in |- *.
           quod idem est.
         }
-        simpl Sigma.witness at 1 in |- *.
+        unfold Sigma.witness at 1 in |- *.
         leibniz &supply in |- *.
         leibniz
           (&E
@@ -5843,7 +5843,7 @@ Proof.
         -- quod idem est.
         -- quod idem est.
   - symm in |- *.
-    simpl Sigma.witness at 1 in |- *.
+    unfold Sigma.witness at 1 in |- *.
     symm in |- *.
     quod idem est.
 Qed.
@@ -5875,8 +5875,8 @@ Proof.
     (Accessible.Law.recursion.unfolding descend.step (_ \coproduct (_ \coproduct (&c0 :: &l0))) &a)
     in |- *.
   leibniz (reading.members.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
-  simpl descend.step at 1 in |- *.
-  simpl descend.step.members in |- *.
+  unfold descend.step at 1 in |- *.
+  unfold descend.step.members in |- *.
   let w := reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) in |- *.
   let proof w := &w.
   extro &w.
@@ -5926,9 +5926,9 @@ Proof.
         --
           match &s' with | v r'' end.
           symm in |- *.
-          simpl Sigma.witness at 1 in |- *.
+          unfold Sigma.witness at 1 in |- *.
           symm in |- *.
-          simpl Sigma.witness at 2 in |- *.
+          unfold Sigma.witness at 2 in |- *.
           let w2 := reading.whitespace.consumption &r'' in |- *.
           let proof w2 := &w2.
           extro &w2.
@@ -5985,7 +5985,7 @@ Proof.
                   in |- *.
                 quod idem est.
               }
-              simpl Sigma.witness at 1 in |- *.
+              unfold Sigma.witness at 1 in |- *.
               leibniz &supply' in |- *.
               leibniz
                 (&M (Accessible.descend &a (measure.members.members (&c0 :: &l0) &d &r''' &hd))
@@ -5999,7 +5999,7 @@ Proof.
               --- quod idem est.
         --
           symm in |- *.
-          simpl Sigma.witness at 1 in |- *.
+          unfold Sigma.witness at 1 in |- *.
           symm in |- *.
           quod idem est.
       * quod idem est.
@@ -6029,13 +6029,13 @@ Proof.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- &e in |- *.
       divide et impera.
       * intros a f.
         leibniz (Accessible.Law.recursion.unfolding descend.step ([] \coproduct _) &a) in |- *.
         match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
-        simpl read.value in |- *.
+        unfold read.value in |- *.
         leibniz &d in |- *.
         quod idem est.
       * divide et impera.
@@ -6044,15 +6044,15 @@ Proof.
           leibniz
             (Accessible.Law.recursion.unfolding descend.step (_ \coproduct ([] \coproduct _)) &a)
             in |- *.
-          simpl descend.step at 1 in |- *.
-          simpl descend.step.elements in |- *.
+          unfold descend.step at 1 in |- *.
+          unfold descend.step.elements in |- *.
           leibniz
             (Accessible.Law.recursion.unfolding descend.step ([] \coproduct _)
               (Accessible.descend &a (measure.elements.value [])))
             in |- *.
           leibniz (reading.elements.unfolding (fuel &f []) []) in |- *.
           match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
-          simpl read.value in |- *.
+          unfold read.value in |- *.
           leibniz &d in |- *.
           quod idem est.
         --
@@ -6066,14 +6066,14 @@ Proof.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.
-    + simpl in &e.
+    + simpl &e.
       leibniz <- &e in |- *.
       divide et impera.
       * ipso (descent.agreement.value &c0 &l0 &IH).
       * divide et impera.
         -- ipso (descent.agreement.elements &c0 &l0 &IH).
         -- ipso (descent.agreement.members &c0 &l0 &IH).
-    + simpl in &e.
+    + simpl &e.
       match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
@@ -6202,7 +6202,7 @@ Proof.
           ((Utf8.String.convert.into.list &s) \coproduct _))
         1%nat_fast).
   }
-  simpl convert.from.utf8.string, convert.from.utf8.string.fast in |- *.
+  unfold convert.from.utf8.string, convert.from.utf8.string.fast in |- *.
   leibniz &value in |- *.
   quod idem est.
 Qed.

@@ -4,6 +4,7 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Relation.Induction.
 
 Local Unset Elimination Schemes.
@@ -84,14 +85,14 @@ Proof.
   (* [at 2] is the [P] in the conclusion; the one in the premise stays
    * folded.
    *)
-  simpl &P at 2 in recursor.
+  unfold &P at 2 in recursor.
 
   lemma descent : Induction.Step R &P.
   {
     rm a b x.
-    simpl Induction.Step in |- *.
+    unfold Induction.Step in |- *.
     intros x recurse.
-    simpl &P in |- *.
+    unfold &P in |- *.
     intros a b.
     leibniz (recursion.unfolding step x a) in |- *.
     leibniz (recursion.unfolding step x b) in |- *.
@@ -103,11 +104,11 @@ Proof.
     lemma pointwise : \forall (y : A) (r : R y x), f y r = g y r.
     {
       intros y r.
-      simpl &f, &g in |- *.
+      unfold &f, &g in |- *.
       let a' := descend a r in |- *.
       let b' := descend b r in |- *.
       let proof h := recurse y r.
-      simpl &P in h.
+      unfold &P in h.
       ipso (h a' b').
     }
 

@@ -291,7 +291,7 @@ Theorem reflection
       test.member a s = true \Biconditional Contains a s.
 Proof.
   intros A R D a s.
-  simpl Contains in |- *.
+  unfold Contains in |- *.
   divide et impera; ut supra.
 Qed.
 
@@ -415,7 +415,7 @@ Proof.
   lemma respectful : \forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
   {
     intros x y r.
-    simpl (_ =/= _) in |- *.
+    unfold (_ =/= _) in |- *.
     leibniz
       (Setoid.Decidable.Law.equality.symmetry &a &x),
       (Setoid.Decidable.Law.equality.symmetry &a &y) in |- *.
@@ -467,7 +467,7 @@ Theorem supremum
       Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
   intros A R D s t u.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -506,7 +506,7 @@ Theorem infimum
       Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
   intros A R D s t u.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -539,7 +539,7 @@ Local Lemma union
       \Conjunction Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
 Proof.
   intros A R D s t u.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intros a h.
     modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
@@ -674,7 +674,7 @@ Theorem reflexivity
       Included s s.
 Proof.
   intros A R D s.
-  simpl Included in |- *.
+  unfold Included in |- *.
   ut supra.
 Qed.
 
@@ -685,7 +685,7 @@ Theorem transitivity
       Included s t -> Included t u -> Included s u.
 Proof.
   intros A R D s t u st tu.
-  simpl Included in &st, &tu |- *.
+  unfold Included in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
@@ -696,7 +696,7 @@ Theorem bottom
       Included empty s.
 Proof.
   intros A R D s.
-  simpl Included in |- *.
+  unfold Included in |- *.
   intros a c.
   leibniz (emptiness &a) in &c.
   ex &c quodlibet.
@@ -712,7 +712,7 @@ Theorem reflexivity
       Equivalent s s.
 Proof.
   intros A R D s.
-  simpl Equivalent in |- *.
+  unfold Equivalent in |- *.
   intro a.
   quod idem est.
 Qed.
@@ -723,7 +723,7 @@ Theorem symmetry
       Equivalent s t -> Equivalent t s.
 Proof.
   intros A R D s t e.
-  simpl Equivalent in &e |- *.
+  unfold Equivalent in &e |- *.
   intro a.
   ipso (symm (&e &a)).
 Qed.
@@ -735,7 +735,7 @@ Theorem transitivity
       Equivalent s t -> Equivalent t u -> Equivalent s u.
 Proof.
   intros A R D s t u st tu.
-  simpl Equivalent in &st, &tu |- *.
+  unfold Equivalent in &st, &tu |- *.
   intro a.
   ipso (trans (&st &a), (&tu &a)).
 Qed.
@@ -759,21 +759,21 @@ Proof.
     match &parts with | i j end.
     let proof sti := modus aequans &st, &i.
     let proof tsi := modus aequans &ts, &j.
-    simpl Equivalent in |- *.
+    unfold Equivalent in |- *.
     intro a.
     ipso (Bool.Law.truth.extensionality _ _ ((&sti &a) \iff (&tsi &a))).
   - intro e.
-    simpl Equivalent in &e.
+    unfold Equivalent in &e.
     lemma sti : Included &s &t.
     {
-      simpl Included in |- *.
+      unfold Included in |- *.
       intros a c.
       leibniz (&e &a) in &c.
       ipso &c.
     }
     lemma tsi : Included &t &s.
     {
-      simpl Included in |- *.
+      unfold Included in |- *.
       intros a c.
       leibniz <- (&e &a) in &c.
       ipso &c.
@@ -821,7 +821,7 @@ Proof.
   - match &u : Unit with | introduction end.
     match &l' : List with | Nil | Cons u' l'' end.
     + ipso (_ \disj (same _ &p _)).
-    + simpl in &p.
+    + simpl &p.
       ex &p quodlibet.
 Qed.
 

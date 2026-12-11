@@ -50,7 +50,7 @@ Theorem transitivity
       Reflexive R l m -> Reflexive R m n -> Reflexive R l n.
 Proof.
   intros A R Tr l m n h1 h2.
-  simpl T in h1, h2 |- *.
+  unfold T in h1, h2 |- *.
   match &h1 with | e1 | below1 end.
   - leibniz &e1 in |- *.
     ipso &h2.
@@ -71,7 +71,7 @@ Theorem absorption
       Reflexive R l m -> R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
-  simpl T in &h.
+  unfold T in &h.
   match &h with | e | below end.
   - leibniz &e in |- *.
     ipso &k.
@@ -91,7 +91,7 @@ Theorem absorption
       R l m -> Reflexive R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
-  simpl T in &k.
+  unfold T in &k.
   match &k with | e | below end.
   - leibniz &e in &h.
     ipso &h.
@@ -109,7 +109,7 @@ Theorem antisymmetry
       Reflexive R m n -> Reflexive R n m -> m = n.
 Proof.
   intros A R S m n h1 h2.
-  simpl T in h1, h2.
+  unfold T in h1, h2.
   match &h1 with | e1 | below1 end.
   - ipso &e1.
   - match &h2 with | e2 | below2 end.
@@ -123,7 +123,7 @@ Theorem totality
       Reflexive R m n \Disjunction Reflexive R n m.
 Proof.
   intros A R Tc m n.
-  simpl T in |- *.
+  unfold T in |- *.
   match (Trichotomous.trichotomy &m &n) with | below | rest end.
   - ipso ((_ \disj &below) \disj _).
   - match &rest with | e | above end.
@@ -141,7 +141,7 @@ Theorem negation
       \neg R m n \Biconditional Reflexive R n m.
 Proof.
   intros A R S m n.
-  simpl T in |- *.
+  unfold T in |- *.
   divide et impera.
   - intro h.
     match (Trichotomous.trichotomy &m &n) with | below | rest end.
@@ -150,7 +150,7 @@ Proof.
       * ipso ((Identity.symmetry &e) \disj _).
       * disj _, &above.
   - intro h.
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro below.
     match &h with | e | above end.
     + leibniz &e in &below.

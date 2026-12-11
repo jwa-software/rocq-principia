@@ -500,9 +500,9 @@ Theorem monotonicity
       m < n -> S m < S n.
 Proof.
   intros m n h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
   match h : Exists with | introduction k e end.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists k.
   leibniz <- e in |- *.
   quod idem est.
@@ -515,12 +515,12 @@ Lemma inversion
   : \forall {m : Nat} {n : Nat}, S m < S n -> m < n.
 Proof.
   intros m n h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
   match h : Exists with | introduction k e end.
   let proof e'
     : m \add k = n
     := successor.injectivity e.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists &k.
   ipso &e'.
 Qed.
@@ -582,10 +582,10 @@ Proof.
   intros m n.
   match &m with | One | Successor (m' by IH) end per Nat.induction.
   -
-    simpl (_ \add _) in |- *.
-    simpl in |- *.
+    unfold (_ \add _) in |- *.
+    simpl.
     match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
-    simpl in |- *.
+    simpl.
     leibniz (symm IH2) in |- *.
     quod idem est.
   -
@@ -606,19 +606,19 @@ Proof.
   intros k n.
   match &n with | One | Successor (n' by IH) end per Nat.induction.
   -
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k 1) in e.
     ex e quodlibet.
   -
-    simpl (\neg _) in |- *.
+    unfold (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k (S n')) in e.
     let proof e'
       : n' \add k = n'
       := successor.injectivity e.
     leibniz (addition.commutativity n' k) in e'.
-    simpl (\neg _) in IH.
+    unfold (\neg _) in IH.
     ipso (modus ponens IH, e').
 Qed.
 
@@ -728,7 +728,7 @@ Module order. (* Nat.Law.addition.order *)
 Theorem extensivity : \forall (m : Nat) (k : Nat), m < m \add k.
 Proof.
   intros m k.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists k.
   quod idem est.
 Qed.
@@ -738,9 +738,9 @@ Theorem monotonicity
   : \forall (k : Nat) (m : Nat) (n : Nat), m < n -> k \add m < k \add n.
 Proof.
   intros k m n h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
   match h : Exists with | introduction d e end.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists d.
   leibniz (addition.associativity k m d) in |- *.
   leibniz e in |- *.
@@ -758,16 +758,16 @@ Module strict. (* Nat.Law.order.strict *)
 (* Nat.Law.order.strict.irreflexivity *)
 Theorem irreflexivity : \forall (n : Nat), \neg (n < n).
 Proof.
-  simpl (\neg _) in |- *.
+  unfold (\neg _) in |- *.
 
   intros n h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
 
   match &h : Exists with | introduction k e end.
   leibniz (addition.commutativity n k) in e.
 
   let proof i := addition.identity.absence k n.
-  simpl (\neg _) in i.
+  unfold (\neg _) in i.
 
   modus ponens i, e |- falso.
 
@@ -781,13 +781,13 @@ Theorem transitivity
 Proof.
   intros l m n h1 h2.
 
-  simpl ( _ < _ ) in h1, h2.
+  unfold ( _ < _ ) in h1, h2.
 
   match &h1 : Exists with | introduction k1 e1 end.
 
   match &h2 : Exists with | introduction k2 e2 end.
 
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
 
   exists (k1 \add k2).
 
@@ -817,7 +817,7 @@ Proof.
   -
     lemma facto : 1 < Successor &n'.
     {
-      simpl ( _ < _ ) in |- *.
+      unfold ( _ < _ ) in |- *.
       exists n'.
       quod idem est.
     }
@@ -825,7 +825,7 @@ Proof.
   -
     lemma facto : 1 < Successor &m'.
     {
-      simpl ( _ < _ ) in |- *.
+      unfold ( _ < _ ) in |- *.
       exists m'.
       quod idem est.
     }
@@ -854,14 +854,14 @@ Theorem reflection
 Proof.
   intro m.
   match &m with | One | Successor (m' by IH) end per Nat.induction;
-  intro n; match &n with | One | Successor n' end; simpl less_than in |- *.
+  intro n; match &n with | One | Successor n' end; unfold less_than in |- *.
   - divide et impera.
     + quod est absurdum.
     + intro h.
       ex (order.strict.irreflexivity 1 &h) quodlibet.
   - divide et impera.
     + intro e.
-      simpl ( _ < _ ) in |- *.
+      unfold ( _ < _ ) in |- *.
       exists &n'.
       quod idem est.
     + intro h.
@@ -869,7 +869,7 @@ Proof.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      simpl ( _ < _ ) in &h.
+      unfold ( _ < _ ) in &h.
       match &h : Exists with | introduction k e end.
       ex &e quodlibet.
   - divide et impera.
@@ -889,29 +889,29 @@ Proof.
   intros m n.
   divide et impera.
   - intro h.
-    simpl ( _ < _ ) in h.
+    unfold ( _ < _ ) in h.
     match h : Exists with | introduction k e end.
-    simpl ( _ <= _ ) in |- *.
+    unfold ( _ <= _ ) in |- *.
     match k with | One | Successor k' end.
     + leibniz (addition.commutativity m 1) in e.
       ipso ((successor.injectivity e) \disj _).
     + leibniz (addition.right.successor m k') in e.
       lemma below : m < n.
       {
-        simpl ( _ < _ ) in |- *.
+        unfold ( _ < _ ) in |- *.
         exists k'.
         ipso (successor.injectivity e).
       }
       disj _, &below.
   - intro h.
-    simpl ( _ <= _ ) in h.
-    simpl ( _ < _ ) in |- *.
+    unfold ( _ <= _ ) in h.
+    unfold ( _ < _ ) in |- *.
     match h : Disjunction with | introduction_left e | introduction_right lt end.
     + exists 1.
       leibniz e in |- *.
       leibniz (addition.commutativity n 1) in |- *.
       quod idem est.
-    + simpl ( _ < _ ) in lt.
+    + unfold ( _ < _ ) in lt.
       match &lt : Exists with | introduction k e end.
       exists (S k).
       leibniz (addition.right.successor m k) in |- *.
@@ -1011,9 +1011,9 @@ Theorem monotonicity
       m < n -> k \mul m < k \mul n.
 Proof.
   intros k m n h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
   match h : Exists with | introduction d e end.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   exists (k \mul d).
   let proof dist := symm
                 (multiplication.left.distributivity.over.addition k m d).
@@ -1035,7 +1035,7 @@ Proof.
       := multiplication.left.order.monotonicity m n k &lt.
     let proof i
       := order.strict.irreflexivity (m \mul k).
-    simpl (\neg _) in i.
+    unfold (\neg _) in i.
     leibniz e in lt'.
     modus ponens i, lt' |- falso.
     ex falso quodlibet.
@@ -1044,7 +1044,7 @@ Proof.
     + let proof gt' := multiplication.left.order.monotonicity m k n &gt.
       leibniz e in gt'.
       let proof i := order.strict.irreflexivity (m \mul k).
-      simpl (\neg _) in i.
+      unfold (\neg _) in i.
       modus ponens i, gt' |- falso.
       ex falso quodlibet.
 Qed.
@@ -1199,7 +1199,7 @@ Proof.
       ipso (Closure.Reflexive.Law.reflexivity &x).
     - lemma above : Nat.One < Nat.Successor &y'.
       {
-        simpl LessThan in |- *.
+        unfold LessThan in |- *.
         exists &y'.
         quod idem est.
       }
@@ -1224,7 +1224,7 @@ Theorem reflection
 Proof.
   intro m.
   match &m with | One | Successor (m' by IH) end per Nat.induction;
-  intro n; match &n with | One | Successor n' end; simpl equal_to in |- *.
+  intro n; match &n with | One | Successor n' end; unfold equal_to in |- *.
   - divide et impera; intro e; quod idem est.
   - divide et impera; quod est absurdum.
   - divide et impera; quod est absurdum.
@@ -1245,7 +1245,7 @@ Proof.
   - ipso ((modus aequans (equality.reflection &m &n), &e) \disj _).
   - lemma facto : \neg (&m = &n).
     {
-      simpl (\neg _) in |- *.
+      unfold (\neg _) in |- *.
       intro h.
       let proof b := modus aequans (equality.reflection &m &n), &h.
       leibniz &e in &b.
@@ -1271,7 +1271,7 @@ Theorem truncation
   : \forall {m : Nat} {n : Nat}, m <= n -> m \sub n = None.
 Proof.
   intros m n h.
-  simpl ( _ <= _ ) in h.
+  unfold ( _ <= _ ) in h.
   match h : Disjunction with | introduction_left e | introduction_right lt end.
   -
     leibniz e in |- *.
@@ -1281,7 +1281,7 @@ Proof.
     + quod idem est.
     + ipso IH.
   -
-    simpl ( _ < _ ) in lt.
+    unfold ( _ < _ ) in lt.
     match &lt : Exists with | introduction k e end.
     let proof e' := symm e.
     leibniz e' in |- *.
@@ -1378,7 +1378,7 @@ Theorem truncation
   : \forall {m : Nat} {n : Nat}, m <= n -> sub.saturating m n = 1.
 Proof.
   intros m n h.
-  simpl sub.saturating in |- *.
+  unfold sub.saturating in |- *.
   leibniz (subtraction.truncation h) in |- *.
   quod idem est.
 Qed.
@@ -1390,7 +1390,7 @@ Theorem addition
   : \forall (m : Nat) (n : Nat), sub.saturating (m \add n) n = m.
 Proof.
   intros m n.
-  simpl sub.saturating in |- *.
+  unfold sub.saturating in |- *.
   leibniz (subtraction.inversion.addition m n) in |- *.
   quod idem est.
 Qed.
@@ -1402,11 +1402,11 @@ Theorem specification
   : \forall {m : Nat} {n : Nat}, n < m -> n \add sub.saturating m n = m.
 Proof.
   intros m n h.
-  simpl ( _ < _ ) in h.
+  unfold ( _ < _ ) in h.
   match &h : Exists with | introduction k e end.
-  simpl sub.saturating in |- *.
+  unfold sub.saturating in |- *.
   leibniz (subtraction.backward.specification e) in |- *.
-  simpl in |- *.
+  simpl.
   ipso e.
 Qed.
 
@@ -1485,7 +1485,7 @@ Proof.
     - let proof e' : &k' \add &y = &n := Nat.Law.successor.injectivity &e.
       lemma smaller : &y < &n.
       {
-        simpl ( _ < _ ) in |- *.
+        unfold ( _ < _ ) in |- *.
         exists &k'.
         leibniz (Nat.Law.addition.commutativity &y &k') in |- *.
         ipso &e'.

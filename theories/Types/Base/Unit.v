@@ -62,7 +62,7 @@ Theorem reflection
   : \forall (u1 : Unit) (u2 : Unit), equal_to u1 u2 = true \Biconditional u1 = u2.
 Proof.
   intros u1 u2.
-  match &u1 with | end; match &u2 with | end; simpl equal_to in |- *.
+  match &u1 with | end; match &u2 with | end; unfold equal_to in |- *.
   divide et impera; intro e; quod idem est.
 Qed.
 

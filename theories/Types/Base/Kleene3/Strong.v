@@ -144,8 +144,8 @@ Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
     match &v2 with | true | unknown | false end;
-    simpl (_ <= _) in |- *;
-    simpl (\not _), (_ \or _), (_ \and _) in |- *;
+    unfold (_ <= _) in |- *;
+    unfold (\not _), (_ \or _), (_ \and _) in |- *;
     try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
@@ -290,14 +290,14 @@ Theorem specification
 Proof.
   intros v1 v2.
   match v1 with | true | unknown | false end.
-  - simpl (_ \and _) in |- *.
+  - unfold (_ \and _) in |- *.
     divide et impera.
     + intro e.
       ipso ((refl Kleene3.true) \conj &e).
     + intro h.
       match &h : Conjunction with | introduction _ e end.
       ipso &e.
-  - match v2 with | true | unknown | false end; simpl (_ \and _) in |- *; divide et impera.
+  - match v2 with | true | unknown | false end; unfold (_ \and _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
       match h : Conjunction with | introduction e _ end.
@@ -310,7 +310,7 @@ Proof.
     + intro h.
       match h : Conjunction with | introduction e _ end.
       ex e quodlibet.
-  - simpl (_ \and _) in |- *.
+  - unfold (_ \and _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -329,7 +329,7 @@ Theorem specification
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end.
-  - simpl (_ \and _) in |- *.
+  - unfold (_ \and _) in |- *.
     divide et impera.
     + intro e.
       disj _, &e.
@@ -337,7 +337,7 @@ Proof.
       match &h : Disjunction with | introduction_left e | introduction_right e end.
       * ex &e quodlibet.
       * ipso &e.
-  - match &v2 with | true | unknown | false end; simpl (_ \and _) in |- *; divide et impera.
+  - match &v2 with | true | unknown | false end; unfold (_ \and _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
       match &h : Disjunction with | introduction_left e | introduction_right e end;
@@ -350,7 +350,7 @@ Proof.
       ipso (_ \disj (refl Kleene3.false)).
     + intro h.
       quod idem est.
-  - simpl (_ \and _) in |- *.
+  - unfold (_ \and _) in |- *.
     divide et impera.
     + intro e.
       ipso ((refl Kleene3.false) \disj _).
@@ -501,13 +501,13 @@ Theorem specification
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end.
-  - simpl (_ \or _) in |- *.
+  - unfold (_ \or _) in |- *.
     divide et impera.
     + intro e.
       ipso ((refl Kleene3.true) \disj _).
     + intro h.
       quod idem est.
-  - match &v2 with | true | unknown | false end; simpl (_ \or _) in |- *; divide et impera.
+  - match &v2 with | true | unknown | false end; unfold (_ \or _) in |- *; divide et impera.
     + intro e.
       ipso (_ \disj (refl Kleene3.true)).
     + intro h.
@@ -520,7 +520,7 @@ Proof.
     + intro h.
       match &h : Disjunction with | introduction_left e | introduction_right e end;
         ex &e quodlibet.
-  - simpl (_ \or _) in |- *.
+  - unfold (_ \or _) in |- *.
     divide et impera.
     + intro e.
       disj _, &e.
@@ -541,13 +541,13 @@ Theorem specification
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end.
-  - simpl (_ \or _) in |- *.
+  - unfold (_ \or _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
       match &h : Conjunction with | introduction e _ end.
       ex &e quodlibet.
-  - match &v2 with | true | unknown | false end; simpl (_ \or _) in |- *; divide et impera.
+  - match &v2 with | true | unknown | false end; unfold (_ \or _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
       match &h : Conjunction with | introduction e _ end.
@@ -560,7 +560,7 @@ Proof.
     + intro h.
       match &h : Conjunction with | introduction e _ end.
       ex &e quodlibet.
-  - simpl (_ \or _) in |- *.
+  - unfold (_ \or _) in |- *.
     divide et impera.
     + intro e.
       ipso ((refl Kleene3.false) \conj &e).
@@ -700,27 +700,27 @@ Theorem and
       v1 [= v1' -> v2 [= v2' -> (v1 \and v2) [= (v1' \and v2').
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  simpl (_ [= _) in &h1, &h2 |- *.
+  unfold (_ [= _) in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
     match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz &a1, &a2 in |- *.
-    simpl (_ \and _) in |- *.
+    unfold (_ \and _) in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a1, &e2 in |- *.
     match &v2' with | true | unknown | false end.
-    + simpl (_ \and _) in |- *.
+    + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl (_ \and _) in |- *.
+    + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + match &v1' with | true | unknown | false end; simpl (_ \and _) in |- *;
+    + match &v1' with | true | unknown | false end; unfold (_ \and _) in |- *;
         ipso (_ \disj (refl Kleene3.false)).
   - leibniz &e1, &a2 in |- *.
     match &v1' with | true | unknown | false end.
-    + simpl (_ \and _) in |- *.
+    + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl (_ \and _) in |- *.
+    + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl (_ \and _) in |- *.
+    + unfold (_ \and _) in |- *.
       ipso (_ \disj (refl Kleene3.false)).
   - leibniz &e1, &e2 in |- *.
     ipso (_ \disj (refl (&v1' \and &v2'))).
@@ -732,27 +732,27 @@ Theorem or
       v1 [= v1' -> v2 [= v2' -> (v1 \or v2) [= (v1' \or v2').
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  simpl (_ [= _) in &h1, &h2 |- *.
+  unfold (_ [= _) in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
     match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz &a1, &a2 in |- *.
-    simpl (_ \or _) in |- *.
+    unfold (_ \or _) in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a1, &e2 in |- *.
     match &v2' with | true | unknown | false end.
-    + match &v1' with | true | unknown | false end; simpl (_ \or _) in |- *;
+    + match &v1' with | true | unknown | false end; unfold (_ \or _) in |- *;
         ipso (_ \disj (refl Kleene3.true)).
-    + simpl (_ \or _) in |- *.
+    + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl (_ \or _) in |- *.
+    + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &a2 in |- *.
     match &v1' with | true | unknown | false end.
-    + simpl (_ \or _) in |- *.
+    + unfold (_ \or _) in |- *.
       ipso (_ \disj (refl Kleene3.true)).
-    + simpl (_ \or _) in |- *.
+    + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + simpl (_ \or _) in |- *.
+    + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &e2 in |- *.
     ipso (_ \disj (refl (&v1' \or &v2'))).

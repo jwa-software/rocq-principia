@@ -54,7 +54,7 @@ Theorem membership
       Contains b (union s t) \Biconditional Contains b s \Disjunction Contains b t.
 Proof.
   intros A b s t.
-  simpl union in |- *.
+  unfold union in |- *.
   ipso (Biconditional.Law.reflexivity (Contains &b &s \Disjunction Contains &b &t)).
 Qed.
 
@@ -64,7 +64,7 @@ Theorem supremum
       Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
 Proof.
   intros A s t u.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -91,7 +91,7 @@ Theorem membership
       Contains b (intersection s t) \Biconditional Contains b s \Conjunction Contains b t.
 Proof.
   intros A b s t.
-  simpl intersection in |- *.
+  unfold intersection in |- *.
   ipso (Biconditional.Law.reflexivity (Contains &b &s \Conjunction Contains &b &t)).
 Qed.
 
@@ -101,7 +101,7 @@ Theorem infimum
       Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
 Proof.
   intros A s t u.
-  simpl Included in |- *.
+  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -127,7 +127,7 @@ Module inclusion. (* Menge.Predicate.Law.inclusion *)
 Theorem reflexivity : \forall {A : \Universe} (s : Predicate A), Included s s.
 Proof.
   intros A s.
-  simpl Included in |- *.
+  unfold Included in |- *.
   ut supra.
 Qed.
 
@@ -137,7 +137,7 @@ Theorem transitivity
       Included s t -> Included t u -> Included s u.
 Proof.
   intros A s t u st tu.
-  simpl Included in &st, &tu |- *.
+  unfold Included in &st, &tu |- *.
   intros a m.
   ipso (&tu &a (&st &a &m)).
 Qed.

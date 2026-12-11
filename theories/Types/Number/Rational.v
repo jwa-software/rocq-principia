@@ -12,6 +12,7 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
@@ -282,7 +283,7 @@ Proof.
   intros x y.
   match x with | n1 d1 h1 end.
   match y with | n2 d2 h2 end.
-  simpl numerator, denominator in |- *.
+  unfold numerator, denominator in |- *.
   intros e1 e2.
   match e1 with end.
   match e2 with end.
@@ -299,7 +300,7 @@ Theorem irreducibility
 Proof.
   intro x.
   match x with | n d h end.
-  simpl numerator, denominator in |- *.
+  unfold numerator, denominator in |- *.
   ipso h.
 Qed.
 
@@ -312,7 +313,7 @@ Theorem retraction
 Proof.
   intro x.
   match x with | n d h end.
-  simpl numerator, denominator in |- *.
+  unfold numerator, denominator in |- *.
 
   lemma whole : (n \div Nat.One) = n.
   {
@@ -346,15 +347,15 @@ Proof.
 
   lemma top : numerator (make &n &d) = numerator (Rational.introduction &n &d &h).
   {
-    simpl make      in |- *.
-    simpl numerator in |- *.
+    unfold make      in |- *.
+    unfold numerator in |- *.
     leibniz h in |- *.
     ipso whole.
   }
   lemma bottom : denominator (make &n &d) = denominator (Rational.introduction &n &d &h).
   {
-    simpl make        in |- *.
-    simpl denominator in |- *.
+    unfold make        in |- *.
+    unfold denominator in |- *.
     let proof c := Nat0.Law.quotient.nat.exact.congruence
                   d (Nat0.gcd.nat (Integer.abs n) d)
                   (Nat0.Law.gcd.nat.right.divisibility (Integer.abs n) d)
@@ -395,7 +396,7 @@ Proof.
     ipso gd.
   }
 
-  simpl make in |- *.
+  unfold make in |- *.
 
   lemma top : ((k : Integer) \mul n \div Nat0.gcd.nat
                 (Integer.abs ((k : Integer) \mul n))
@@ -454,8 +455,8 @@ Theorem proportionality
       = (a \mul (denominator (make a b) : Integer)).
 Proof.
   intros a b.
-  simpl make in |- *.
-  simpl numerator, denominator in |- *.
+  unfold make in |- *.
+  unfold numerator, denominator in |- *.
 
   lemma bottom : (Nat0.quotient.nat.exact
                 b (Nat0.gcd.nat (Integer.abs a) b)
@@ -548,7 +549,7 @@ Proof.
    *)
   match (make a b) with | p q I1 end |- E1.
   match (make c d) with | r s I2 end |- E2.
-  simpl numerator, denominator in P1, P2.
+  unfold numerator, denominator in P1, P2.
 
   lemma nzq : \neg (Integer.Positive q = Integer.Zero).
   {
@@ -565,8 +566,8 @@ Proof.
   - intro e.
     congru numerator,   e |- hp.
     congru denominator, e |- hq.
-    simpl numerator   in hp.
-    simpl denominator in hq.
+    unfold numerator   in hp.
+    unfold denominator in hq.
     leibniz hp in P1.
     leibniz hq in P1.
 
@@ -756,7 +757,7 @@ Proof.
 
   match (make a b) with | p q I1 end |- E1.
   match (make c d) with | r s I2 end |- E2.
-  simpl numerator, denominator in P1, P2.
+  unfold numerator, denominator in P1, P2.
 
   let b' : Integer := b in *.
   let d' : Integer := d in *.
@@ -828,7 +829,7 @@ Proof.
 
   match (make a b) with | p q I1 end |- E1.
   match (make c d) with | r s I2 end |- E2.
-  simpl numerator, denominator in P1, P2.
+  unfold numerator, denominator in P1, P2.
 
   lemma cross : (p \mul r \mul ((b \mul d : Nat) : Integer))
           = (a \mul c \mul ((q \mul s : Nat) : Integer)).
@@ -869,7 +870,7 @@ Proof.
   let proof P1 := making.proportionality a b.
 
   match (make a b) with | p q I1 end |- E1.
-  simpl numerator, denominator in P1.
+  unfold numerator, denominator in P1.
 
   lemma cross : ((\negate p) \mul (b : Integer))
           = ((\negate a) \mul (q : Integer)).
@@ -901,7 +902,7 @@ Proof.
   intros a b c d.
   let proof P1 := making.proportionality a b.
   let proof P2 := making.proportionality c d.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   let p := numerator   (make &a &b) in *.
   let q := denominator (make &a &b) in *.
   let r := numerator   (make &c &d) in *.
@@ -1098,9 +1099,9 @@ Theorem commutativity
   : \forall (x : Rational) (y : Rational), x \add y = y \add x.
 Proof.
   intros x y.
-  simpl (_ \add _) in |- *.
-  simpl in |- *.
-  simpl add in |- *.
+  unfold (_ \add _) in |- *.
+  simpl.
+  unfold add in |- *.
   leibniz (Integer.Law.addition.commutativity
             (numerator x \mul (denominator y : Integer))
             (numerator y \mul (denominator x : Integer))) in |- *.
@@ -1165,7 +1166,7 @@ Proof.
   leibniz (addition.left.identity n) in an.
 
   congru (fun (t : Rational) . add (\negate k) t), e |- h.
-  simpl in h.
+  simpl h.
 
   symm in an.
   ipso (trans am, (trans h, an)).
@@ -1232,7 +1233,7 @@ Proof.
   leibniz (addition.right.identity n) in an.
 
   congru (fun (t : Rational) . t \add (\negate k)), e |- h.
-  simpl in h.
+  simpl h.
 
   symm in am.
   ipso (trans am, (trans h, an)).
@@ -1303,11 +1304,11 @@ Proof.
   match &z with | e f hz end.
   match &x with | a b hx end.
   match &y with | c d hy end.
-  simpl ( _ < _ ), numerator, denominator in &h.
+  unfold ( _ < _ ), numerator, denominator in &h.
   let proof rz := making.retraction (Rational.introduction &e &f &hz).
   let proof rx := making.retraction (Rational.introduction &a &b &hx).
   let proof ry := making.retraction (Rational.introduction &c &d &hy).
-  simpl numerator, denominator in &rz, &rx, &ry.
+  unfold numerator, denominator in &rz, &rx, &ry.
   leibniz <- &rz, <- &rx, <- &ry in |- *.
   leibniz (making.addition.homomorphism &e &f &a &b),
           (making.addition.homomorphism &e &f &c &d) in |- *.
@@ -1451,9 +1452,9 @@ Theorem commutativity
   : \forall (x : Rational) (y : Rational), x \mul y = y \mul x.
 Proof.
   intros x y.
-  simpl (_ \mul _) in |- *.
-  simpl in |- *.
-  simpl mul in |- *.
+  unfold (_ \mul _) in |- *.
+  simpl.
+  unfold mul in |- *.
   leibniz (Integer.Law.multiplication.commutativity (numerator   x) (numerator   y)) in |- *.
   leibniz (Nat.Law.multiplication.commutativity (denominator x) (denominator y)) in |- *.
   quod idem est.
@@ -1626,8 +1627,8 @@ Proof.
   match &z with | e f hz end.
   match &x with | a b hx end.
   match &y with | c d hy end.
-  simpl ( _ < _ ), numerator, denominator in &positive, &h.
-  simpl Zero in &positive.
+  unfold ( _ < _ ), numerator, denominator in &positive, &h.
+  unfold Zero in &positive.
   let proof positive
     : Integer.LessThan Integer.Zero (e \mul (Nat.One : Integer))
     := &positive.
@@ -1639,7 +1640,7 @@ Proof.
   - let proof rz := making.retraction (Rational.introduction k &f &hz).
     let proof rx := making.retraction (Rational.introduction &a &b &hx).
     let proof ry := making.retraction (Rational.introduction &c &d &hy).
-    simpl numerator, denominator in &rz, &rx, &ry.
+    unfold numerator, denominator in &rz, &rx, &ry.
     leibniz <- &rz, <- &rx, <- &ry in |- *.
     leibniz (making.multiplication.homomorphism k &f &a &b),
             (making.multiplication.homomorphism k &f &c &d) in |- *.
@@ -1782,7 +1783,7 @@ Proof.
   }
 
   let proof r := making.retraction x.
-  simpl inverse in e.
+  unfold inverse in e.
   match (numerator x) with | p | | p end |- E.
 
   - let proof hy := Option.Law.some.injectivity e.
@@ -1870,7 +1871,7 @@ Proof.
   intros x.
   divide et impera.
   - intros e.
-    simpl inverse in e.
+    unfold inverse in e.
     match (numerator x) with | p | | p end |- E.
     + ex e quodlibet.
     + let proof r := making.retraction x.
@@ -1892,7 +1893,7 @@ Theorem inversion
   : \forall (x : Rational), \neg (x = Zero) -> x \mul reciprocal x = One.
 Proof.
   intros x n.
-  simpl reciprocal in |- *.
+  unfold reciprocal in |- *.
   match (inverse x) with | | y end |- e.
   - modus aequans (inverse.definedness x), e |- z.
     ex (n z) quodlibet.
@@ -1920,7 +1921,7 @@ Theorem transitivity
       x < y -> y < z -> x < z.
 Proof.
   intros x y z H1 H2.
-  simpl ( _ < _ ) in H1, H2 |- *.
+  unfold ( _ < _ ) in H1, H2 |- *.
 
   let a := numerator   x in *.
   let b := denominator x in *.
@@ -2016,7 +2017,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Rational), \neg (x < x).
 Proof.
   intro x.
-  simpl ( _ < _ ) in |- *.
+  unfold ( _ < _ ) in |- *.
   ipso (Integer.Law.order.strict.irreflexivity (numerator &x \mul (denominator &x : Integer))).
 Qed.
 
@@ -2025,7 +2026,7 @@ Theorem reflection
   : \forall (x : Rational) (y : Rational), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
-  simpl less_than, ( _ < _ ) in |- *.
+  unfold less_than, ( _ < _ ) in |- *.
   ipso (Ordered.reflection (numerator &x \mul (denominator &y : Integer)) (numerator &y \mul (denominator &x : Integer))).
 Qed.
 
@@ -2144,7 +2145,7 @@ Theorem reflection
   : \forall (x : Rational) (y : Rational), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
-  simpl equal_to in |- *.
+  unfold equal_to in |- *.
   let proof r
     := Setoid.Decidable.reflection (numerator &x \mul (denominator &y : Integer)) (numerator &y \mul (denominator &x : Integer)).
   divide et impera.
@@ -2163,7 +2164,7 @@ Module magnitude. (* Rational.Law.magnitude *)
 Theorem identity : \forall (c : Rational), Zero <= c -> abs c = c.
 Proof.
   intros c h.
-  simpl abs in |- *.
+  unfold abs in |- *.
   match (less_than &c Zero) with | true | false end |- k; try? [quod idem est].
   let proof l := modus aequans (order.strict.reflection &c Zero), &k.
   lemma loop : &c < &c.
@@ -2180,7 +2181,7 @@ Qed.
 Theorem nonnegativity : \forall (w : Rational), Zero <= abs w.
 Proof.
   intro w.
-  simpl abs in |- *.
+  unfold abs in |- *.
   match (less_than &w Zero) with | true | false end |- k.
   - let proof l := modus aequans (order.strict.reflection &w Zero), &k.
     let proof up := modus aequans (order.subtraction.positivity &w Zero), &l.
@@ -2230,7 +2231,7 @@ Proof.
   - let proof up := order.negation.strict.reversal &w Zero &l.
     leibniz &zero in &up.
     leibniz (magnitude.identity (\negate &w) (Closure.Reflexive.Law.inclusion _ _ &up)) in |- *.
-    simpl abs in |- *.
+    unfold abs in |- *.
     leibniz (modus aequans (order.strict.reflection &w Zero), &l) in |- *.
     quod idem est.
   - match &rest : Disjunction with | introduction_left same | introduction_right above end.
@@ -2239,7 +2240,7 @@ Proof.
     + let proof down := order.negation.strict.reversal Zero &w &above.
       leibniz &zero in &down.
       leibniz (magnitude.identity &w (Closure.Reflexive.Law.inclusion _ _ &above)) in |- *.
-      simpl abs in |- *.
+      unfold abs in |- *.
       leibniz (modus aequans (order.strict.reflection (\negate &w) Zero), &down) in |- *.
       ipso &involution.
 Qed.
@@ -2254,7 +2255,7 @@ Theorem injectivity
       convert.from.integer m = convert.from.integer n -> m = n.
 Proof.
   intros m n e.
-  simpl convert.from.integer in e.
+  unfold convert.from.integer in e.
   modus aequans (making.characterisation m Nat.One n Nat.One), e |- cross.
   let proof cross
     : (m \mul (Nat.One : Integer)) = (n \mul (Nat.One : Integer))
@@ -2271,7 +2272,7 @@ Theorem addition
     = (convert.from.integer m) \add (convert.from.integer n).
 Proof.
   intros m n.
-  simpl convert.from.integer in |- *.
+  unfold convert.from.integer in |- *.
   leibniz (making.addition.homomorphism m Nat.One n Nat.One) in |- *.
   lemma facto
     : make (&m \add &n) Nat.One
@@ -2296,7 +2297,7 @@ Theorem multiplication
     = (convert.from.integer m) \mul (convert.from.integer n).
 Proof.
   intros m n.
-  simpl convert.from.integer in |- *.
+  unfold convert.from.integer in |- *.
   leibniz (making.multiplication.homomorphism m Nat.One n Nat.One) in |- *.
   lemma facto : make (&m \mul &n) Nat.One = make (&m \mul &n) Nat.One.
   {
@@ -2312,7 +2313,7 @@ Theorem order
       \Biconditional LessThan (convert.from.integer m) (convert.from.integer n).
 Proof.
   intros m n.
-  simpl convert.from.integer in |- *.
+  unfold convert.from.integer in |- *.
   let proof c := making.order.strict.characterisation &m Nat.One &n Nat.One.
   leibniz (Integer.Law.multiplication.right.identity &m),
           (Integer.Law.multiplication.right.identity &n) in &c.
@@ -2330,7 +2331,7 @@ Lemma introduction
           (Nat0.Law.gcd.nat.right.annihilation (Integer.abs n)).
 Proof.
   intro n.
-  simpl convert.from.integer in |- *.
+  unfold convert.from.integer in |- *.
   let proof facto := making.retraction
     (Rational.introduction n Nat.One
       (Nat0.Law.gcd.nat.right.annihilation (Integer.abs n))).
@@ -2361,10 +2362,10 @@ Proof.
   divide et impera.
   - intro e.
     match x with | m d h end.
-    simpl convert.into.integer in e.
-    simpl denominator in e.
+    unfold convert.into.integer in e.
+    unfold denominator in e.
     match d with | One | Successor d' end; try? [quod est absurdum].
-    simpl in e.
+    simpl e.
     let proof f := Option.Law.some.injectivity e.
     leibniz (embedding.introduction n) in |- *.
     let proof facto := extensionality
@@ -2384,8 +2385,8 @@ Theorem failure
 Proof.
   intro x.
   match x with | m d h end.
-  simpl convert.into.integer in |- *.
-  simpl denominator in |- *.
+  unfold convert.into.integer in |- *.
+  unfold denominator in |- *.
   divide et impera.
   - match d with | One | Successor d' end; quod est absurdum.
   - intro ne.
@@ -2402,9 +2403,9 @@ Theorem retraction
   : \forall (n : Nat0), convert.into.nat0 (convert.from.integer n) = Some n.
 Proof.
   intro n.
-  simpl convert.into.nat0 in |- *.
+  unfold convert.into.nat0 in |- *.
   leibniz (narrowing.integer.retraction n) in |- *.
-  simpl in |- *.
+  simpl.
   ipso (Integer.Law.narrowing.nat0.retraction n).
 Qed.
 
@@ -2416,7 +2417,7 @@ Proof.
   intros x n.
   divide et impera.
   - intro e.
-    simpl convert.into.nat0 in e.
+    unfold convert.into.nat0 in e.
     match (convert.into.integer x) with | None | Some z end |- t; try? [quod est absurdum].
     modus aequans (narrowing.integer.specification x z), t |- ex.
     modus aequans (Integer.Law.narrowing.nat0.specification z n), e |- ez.
@@ -2434,7 +2435,7 @@ Theorem failure
       \Biconditional (\neg (denominator x = Nat.One)) \Disjunction (numerator x < Integer.Zero)%z.
 Proof.
   intro x.
-  simpl convert.into.nat0 in |- *.
+  unfold convert.into.nat0 in |- *.
   divide et impera.
   - intro e.
     match (convert.into.integer x) with | None | Some z end |- t.
@@ -2443,7 +2444,7 @@ Proof.
     + modus aequans (Integer.Law.narrowing.nat0.failure z), e |- neg.
       modus aequans (narrowing.integer.specification x z), t |- ex.
       leibniz ex, (embedding.introduction z) in |- *.
-      simpl numerator in |- *.
+      unfold numerator in |- *.
       ipso (_ \disj neg).
   - intro d.
     match d with | nd | neg end.
@@ -2453,7 +2454,7 @@ Proof.
     + match (convert.into.integer x) with | None | Some z end |- t; try? [quod idem est].
       modus aequans (narrowing.integer.specification x z), t |- ex.
       leibniz ex, (embedding.introduction z) in neg.
-      simpl numerator in neg.
+      unfold numerator in neg.
       modus aequans (Integer.Law.narrowing.nat0.failure z), neg |- f.
       ipso f.
 Qed.
@@ -2467,9 +2468,9 @@ Theorem retraction
   : \forall (p : Nat), convert.into.nat (convert.from.integer p) = Some p.
 Proof.
   intro p.
-  simpl convert.into.nat in |- *.
+  unfold convert.into.nat in |- *.
   leibniz (narrowing.integer.retraction p) in |- *.
-  simpl in |- *.
+  simpl.
   ipso (Integer.Law.narrowing.nat.retraction p).
 Qed.
 
@@ -2481,7 +2482,7 @@ Proof.
   intros x p.
   divide et impera.
   - intro e.
-    simpl convert.into.nat in e.
+    unfold convert.into.nat in e.
     match (convert.into.integer x) with
     | None
     | Some z
@@ -2502,7 +2503,7 @@ Theorem failure
       \Biconditional (\neg (denominator x = Nat.One)) \Disjunction (numerator x <= Integer.Zero)%z.
 Proof.
   intro x.
-  simpl convert.into.nat in |- *.
+  unfold convert.into.nat in |- *.
   divide et impera.
   - intro e.
     match (convert.into.integer x) with
@@ -2514,7 +2515,7 @@ Proof.
     + modus aequans (Integer.Law.narrowing.nat.failure z), e |- nonpositive.
       modus aequans (narrowing.integer.specification x z), t |- ex.
       leibniz ex, (embedding.introduction z) in |- *.
-      simpl numerator in |- *.
+      unfold numerator in |- *.
       ipso (_ \disj nonpositive).
   - intro d.
     match d with | nd | nonpositive end.
@@ -2524,7 +2525,7 @@ Proof.
     + match (convert.into.integer x) with | None | Some z end |- t; try? [quod idem est].
       modus aequans (narrowing.integer.specification x z), t |- ex.
       leibniz ex, (embedding.introduction z) in nonpositive.
-      simpl numerator in nonpositive.
+      unfold numerator in nonpositive.
       modus aequans (Integer.Law.narrowing.nat.failure z), nonpositive |- f.
       ipso f.
 Qed.

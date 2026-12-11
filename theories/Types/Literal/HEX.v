@@ -181,7 +181,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * quod idem est.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -203,7 +203,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * leibniz (&IH &d2' &e) in |- *.
         quod idem est.
@@ -226,7 +226,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * leibniz (&IH &d2' &e) in |- *.
@@ -249,7 +249,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -272,7 +272,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -295,7 +295,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -318,7 +318,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -341,7 +341,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -364,7 +364,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -387,7 +387,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -410,7 +410,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -433,7 +433,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -456,7 +456,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -479,7 +479,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -502,7 +502,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -525,7 +525,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -548,7 +548,7 @@ Proof.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl in &e.
+      end; simpl &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -574,7 +574,7 @@ Proof.
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH
-    end per Unsigned.induction; simpl in |- *.
+    end per Unsigned.induction; simpl.
     + quod idem est.
     + ipso &IH.
     + ipso &IH.
@@ -656,7 +656,7 @@ Proof.
   intros s1 s2.
   divide et impera.
   - intro e.
-    match &s1 with | d1 | d1 end; match &s2 with | d2 | d2 end; simpl in &e.
+    match &s1 with | d1 | d1 end; match &s2 with | d2 | d2 end; simpl &e.
     + leibniz (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -666,7 +666,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &s1 with | d1 | d1 end; simpl in |- *.
+    match &s1 with | d1 | d1 end; simpl.
     + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
 Qed.
@@ -740,7 +740,7 @@ Proof.
   divide et impera.
   - intro e.
     match &f1 with | s1 d1 | s1 d1 x1 end; match &f2 with | s2 d2 | s2 d2 x2 end;
-      simpl in &e.
+      simpl &e.
     + modus aequans (Bool.Law.and.truth.specification _ _), &e |- c.
       match &c with | es ed end.
       leibniz
@@ -763,7 +763,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &f1 with | s1 d1 | s1 d1 x1 end; simpl in |- *.
+    match &f1 with | s1 d1 | s1 d1 x1 end; simpl.
     + leibniz
         (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
         (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1))

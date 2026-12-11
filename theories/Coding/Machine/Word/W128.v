@@ -1133,7 +1133,7 @@ Proof.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma unity : (0 < 1)%nat0_fast.
   {
-    simpl Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }
@@ -1217,7 +1217,7 @@ Proof.
     intros u v e.
     match &u with | introduction u15 u14 u13 u12 u11 u10 u9 u8 u7 u6 u5 u4 u3 u2 u1 u0 end.
     match &v with | introduction v15 v14 v13 v12 v11 v10 v9 v8 v7 v6 v5 v4 v3 v2 v1 v0 end.
-    simpl convert.into.nat0.fast, Word.W128.convert.into.nat0.fast in &e.
+    unfold convert.into.nat0.fast, Word.W128.convert.into.nat0.fast in &e.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
@@ -1296,7 +1296,7 @@ Proof.
           (Byte.append.bit (Byte.bit.highest &x0) &x1)
           (Byte.append.bit Bit.Zero &x0).
   {
-    simpl &whole in |- *.
+    unfold &whole in |- *.
     match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
     match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
     match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
@@ -1435,7 +1435,7 @@ Proof.
           (Byte.prepend.bit (Byte.bit.lowest &x2) &x1)
           (Byte.prepend.bit (Byte.bit.lowest &x1) &x0).
   {
-    simpl &whole in |- *.
+    unfold &whole in |- *.
     match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
     match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
     match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
@@ -1605,7 +1605,7 @@ Proof.
           (Byte.prepend.bit (Byte.bit.highest &x15) &x15)
           &y14 &y13 &y12 &y11 &y10 &y9 &y8 &y7 &y6 &y5 &y4 &y3 &y2 &y1 &y0.
   {
-    simpl &whole in |- *.
+    unfold &whole in |- *.
     match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
     match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
     match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
@@ -1630,7 +1630,7 @@ Proof.
           (Byte.prepend.bit Bit.Zero &x15)
           &y14 &y13 &y12 &y11 &y10 &y9 &y8 &y7 &y6 &y5 &y4 &y3 &y2 &y1 &y0.
   {
-    simpl &whole in |- *.
+    unfold &whole in |- *.
     match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
     match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
     match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
@@ -1674,7 +1674,7 @@ Proof.
   let proof s2 := &carried _ _ &y2 _ &s3.
   let proof s1 := &carried _ _ &y1 _ &s2.
   let proof s0 := &carried _ _ &y0 _ &s1.
-  simpl &whole in |- *.
+  unfold &whole in |- *.
   match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
   match &a7 with | | end; ipso &s0.
 Qed.

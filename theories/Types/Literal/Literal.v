@@ -69,7 +69,7 @@ Proof.
   intros u1 u2.
   divide et impera.
   - intro e.
-    match &u1 with | d1 | h1 end; match &u2 with | d2 | h2 end; simpl in &e.
+    match &u1 with | d1 | h1 end; match &u2 with | d2 | h2 end; simpl &e.
     + leibniz (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -79,7 +79,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &u1 with | d1 | h1 end; simpl in |- *.
+    match &u1 with | d1 | h1 end; simpl.
     + ipso
         (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso
@@ -149,7 +149,7 @@ Proof.
   intros s1 s2.
   divide et impera.
   - intro e.
-    match &s1 with | d1 | h1 end; match &s2 with | d2 | h2 end; simpl in &e.
+    match &s1 with | d1 | h1 end; match &s2 with | d2 | h2 end; simpl &e.
     + leibniz (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -159,7 +159,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &s1 with | d1 | h1 end; simpl in |- *.
+    match &s1 with | d1 | h1 end; simpl.
     + ipso
         (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso
@@ -227,7 +227,7 @@ Proof.
   intros f1 f2.
   divide et impera.
   - intro e.
-    match &f1 with | d1 | h1 end; match &f2 with | d2 | h2 end; simpl in &e.
+    match &f1 with | d1 | h1 end; match &f2 with | d2 | h2 end; simpl &e.
     + leibniz (modus aequans (Literal.DEC.Fractional.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -237,7 +237,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &f1 with | d1 | h1 end; simpl in |- *.
+    match &f1 with | d1 | h1 end; simpl.
     + ipso
         (modus aequans (Literal.DEC.Fractional.Law.equality.reflection &d1 &d1),
           (Identity.reflexivity &d1)).
@@ -1217,7 +1217,7 @@ Proof.
   intros b1 b2.
   divide et impera.
   - intro e.
-    simpl equal_to in &e.
+    unfold equal_to in &e.
     let proof same
       := modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b2)), &e.
     congru convert.from.hex, &same |- f.
@@ -1225,7 +1225,7 @@ Proof.
     ipso (Option.Law.some.injectivity &f).
   - intro e.
     leibniz <- &e in |- *.
-    simpl equal_to in |- *.
+    unfold equal_to in |- *.
     ipso
       (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b1)),
         (Identity.reflexivity (convert.into.hex &b1))).

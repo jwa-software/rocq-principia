@@ -237,9 +237,9 @@ Theorem bound
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
-  - simpl in |- *.
+  - simpl.
     mutatis mutandis (Nat0.Fast -> Nat0) in &IHl, &IHr |- *.
     let hl := Nat0.Fast.convert.into.nat0 (height &l) in &IHl |- *.
     let hr := Nat0.Fast.convert.into.nat0 (height &r) in &IHr |- *.
@@ -281,7 +281,7 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   quod idem est.
 Qed.
@@ -295,7 +295,7 @@ Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   quod idem est.
 Qed.
@@ -310,7 +310,7 @@ Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   quod idem est.
 Qed.
@@ -323,7 +323,7 @@ Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   quod idem est.
 Qed.
@@ -338,9 +338,9 @@ Theorem membership
 Proof.
   intros A B f a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     ut supra.
-  - simpl in |- *.
+  - simpl.
     intro h.
     match &h with | m | h' end.
     + modus ponens &IHl, &m |- m'.
@@ -369,7 +369,7 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   quod idem est.
 Qed.
@@ -383,7 +383,7 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   leibniz (Nat0.Fast.Law.addition.commutativity (size &r) (size &l)) in |- *.
   quod idem est.
@@ -396,7 +396,7 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   leibniz (Ordered.Law.maximum.commutativity (height &r) (height &l)) in |- *.
   quod idem est.
@@ -409,9 +409,9 @@ Theorem membership
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera; intro h; ipso &h.
-  - simpl in |- *.
+  - simpl.
     divide et impera.
     + intro h.
       match &h with | m | h' end.
@@ -449,13 +449,13 @@ Theorem size
   : \forall {A : \Universe} (t : Binary A), \cardinality (convert.into.list t) = size t.
 Proof.
   intros A t.
-  simpl (\cardinality _), List_sized in |- *.
+  unfold (\cardinality _), List_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz (List.Law.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
@@ -474,7 +474,7 @@ Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   leibniz (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
@@ -489,12 +489,12 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
-  simpl in |- *.
+  simpl.
   leibniz &IHl, &IHr in |- *.
   leibniz (List.Law.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
-  simpl in |- *.
-  simpl List.append in |- *.
+  simpl.
+  unfold List.append in |- *.
   leibniz
     (List.Law.concatenation.associativity
       (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
@@ -509,9 +509,9 @@ Theorem membership
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera; intro h; ipso &h.
-  - simpl in |- *.
+  - simpl.
     let proof split
       : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
         \Biconditional List.Contains &a (convert.into.list &l) \Disjunction &a = &b \Disjunction List.Contains &a (convert.into.list &r)
@@ -549,9 +549,9 @@ Theorem all
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera; intro h; ipso &h.
-  - simpl in |- *.
+  - simpl.
     let proof split
       : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
         \Biconditional List.All &P (convert.into.list &l) \Conjunction &P &a \Conjunction List.All &P (convert.into.list &r)
@@ -580,9 +580,9 @@ Theorem any
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera; intro h; ipso &h.
-  - simpl in |- *.
+  - simpl.
     let proof split
       : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
         \Biconditional List.Any &P (convert.into.list &l) \Disjunction &P &a \Disjunction List.Any &P (convert.into.list &r)
@@ -671,7 +671,7 @@ Theorem reflection
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     ipso (Biconditional.Law.reflexivity _).
   - let proof c1 := Assert.Law.conjunction (all &p &l) ((&p &a) \and (all &p &r)).
     let proof c2 := Assert.Law.conjunction (&p &a) (all &p &r).
@@ -747,9 +747,9 @@ Proof.
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
+  - simpl.
     divide et impera; intro h; ex &h quodlibet.
-  - simpl test.member, Contains in |- *.
+  - unfold test.member, Contains in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &IHl
@@ -776,7 +776,7 @@ Proof.
       quod idem est.
     + intros u e.
       match &u with | | l2 a2 r2 end; try? [quod est absurdum].
-      simpl in &e.
+      simpl &e.
       modus aequans (Bool.Law.and.truth.specification _ _), &e |- s1.
       match &s1 with | el rest end.
       modus aequans (Bool.Law.and.truth.specification _ _), &rest |- s2.

@@ -204,8 +204,8 @@ Theorem injectivity
       ((a1 \product b1) = (a2 \product b2)) -> (a1 = a2) \Conjunction (b1 = b2).
 Proof.
   intros A B a1 b1 a2 b2 e.
-  congru first,  e |- a. simpl in a.
-  congru second, e |- b. simpl in b.
+  congru first,  e |- a. simpl a.
+  congru second, e |- b. simpl b.
   ipso (a \conj b).
 Qed.
 
@@ -377,7 +377,7 @@ Proof.
   match p1 with | a1 b1 end.
   match p2 with | a2 b2 end.
   match p3 with | a3 b3 end.
-  simpl in |- *.
+  simpl.
   leibniz (Associative.associativity a1 a2 a3) in |- *.
   leibniz (Associative.associativity b1 b2 b3) in |- *.
   quod idem est.
@@ -396,7 +396,7 @@ Lemma identity
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   match p with | a b end.
-  simpl in |- *.
+  simpl.
   match (Monoid.identity a) with | la _ end.
   match (Monoid.identity b) with | lb _ end.
   leibniz la in |- *.
@@ -419,7 +419,7 @@ Lemma identity
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   match p with | a b end.
-  simpl in |- *.
+  simpl.
   match (Monoid.identity a) with | _ ra end.
   match (Monoid.identity b) with | _ rb end.
   leibniz ra in |- *.
@@ -456,7 +456,7 @@ Proof.
   intros A B f1 f2 CA CB p1 p2.
   match p1 with | a1 b1 end.
   match p2 with | a2 b2 end.
-  simpl in |- *.
+  simpl.
   leibniz (Commutative.commutativity a1 a2) in |- *.
   leibniz (Commutative.commutativity b1 b2) in |- *.
   quod idem est.
@@ -480,15 +480,15 @@ Proof.
   intros A B tester p.
   match &tester with | first_tester second_tester end.
   match &p with | a1 b1 end.
-  simpl in |- *.
+  simpl.
   intros ha hb q.
   match &q with | a2 b2 end.
-  simpl equal_to in |- *.
-  simpl in |- *.
+  unfold equal_to in |- *.
+  simpl.
   let proof ra := &ha &a2.
   let proof rb := &hb &b2.
   match (first_tester &a1 &a2) with | | end.
-  - simpl (_ \and _) in |- *.
+  - unfold (_ \and _) in |- *.
     let proof ea := modus aequans &ra, (Identity.reflexivity true).
     divide et impera.
     + intro e.
@@ -498,7 +498,7 @@ Proof.
     + intro e.
       match (introduction.injectivity &e) with | _ eb end.
       ipso (modus aequans &rb, &eb).
-  - simpl (_ \and _) in |- *.
+  - unfold (_ \and _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro e.
@@ -540,8 +540,8 @@ Proof.
   intros A B EA RA OA EB RB OB p q.
   match &p : Product with | introduction a1 b1 end.
   match &q : Product with | introduction a2 b2 end.
-  simpl precedes, Precedes in |- *.
-  simpl first, second in |- *.
+  unfold precedes, Precedes in |- *.
+  unfold first, second in |- *.
   match (&a1 \precedes &a2) with | true | false end |- c.
   - divide et impera.
     + intro t.
@@ -586,7 +586,7 @@ Theorem irreflexivity
       \neg (Precedes RA RB p p).
 Proof.
   intros A B EA RA OA EB RB OB p h.
-  simpl Precedes in &h.
+  unfold Precedes in &h.
   match &h : Disjunction with | introduction_left l | introduction_right r end.
   - ex (Ordered.irreflexivity (first &p) &l) quodlibet.
   - match &r : Conjunction with | introduction _ s end.
@@ -605,8 +605,8 @@ Proof.
   match &p : Product with | introduction a1 b1 end.
   match &q : Product with | introduction a2 b2 end.
   match &r : Product with | introduction a3 b3 end.
-  simpl Precedes in &h1, &h2 |- *.
-  simpl first, second in &h1, &h2 |- *.
+  unfold Precedes in &h1, &h2 |- *.
+  unfold first, second in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
     match &h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
   - disj (Ordered.transitivity &a1 &a2 &a3 &l1 &l2), _.
@@ -632,8 +632,8 @@ Proof.
   intros A B EA RA OA EB RB OB p q.
   match &p : Product with | introduction a1 b1 end.
   match &q : Product with | introduction a2 b2 end.
-  simpl Precedes in |- *.
-  simpl first, second in |- *.
+  unfold Precedes in |- *.
+  unfold first, second in |- *.
   match (Ordered.trichotomy &a1 &a2) : Disjunction with
   | introduction_left l | introduction_right rest
   end.
@@ -664,7 +664,7 @@ Proof.
   intros A B EA RA OA EB RB OB p q.
   match &p with | introduction a x end.
   match &q with | introduction b y end.
-  simpl in |- *.
+  simpl.
   intro h.
   leibniz &h in |- *.
   quod idem est.

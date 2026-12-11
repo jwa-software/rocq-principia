@@ -187,10 +187,10 @@ Local Theorem constancy
       Hedberg.decided decide x y p = Hedberg.decided decide x y q.
 Proof.
   intros A decide x y p q.
-  simpl Hedberg.decided in |- *.
+  unfold Hedberg.decided in |- *.
   match (decide x y) with | r | n end.
   - quod idem est.
-  - simpl (\neg _) in n.
+  - unfold (\neg _) in n.
     let proof falso := n p.
     ex falso quodlibet.
 Qed.
