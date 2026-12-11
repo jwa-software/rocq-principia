@@ -92,7 +92,7 @@ Instance Bit_or
 Definition xor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => b2
-  | One  => not b2
+  | One  => \not b2
   end.
 
 Instance Bit_xor
@@ -105,7 +105,7 @@ Instance Bit_xor
 Definition nand := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
-  | One  => not b2
+  | One  => \not b2
   end.
 
 Instance Bit_nand
@@ -117,7 +117,7 @@ Instance Bit_nand
 (* [Bit -> Bit -> Bit] *)
 Definition nor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
-  | Zero => not b2
+  | Zero => \not b2
   | One  => Zero
   end.
 
@@ -130,7 +130,7 @@ Instance Bit_nor
 (* [Bit -> Bit -> Bit] *)
 Definition xnor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
-  | Zero => not b2
+  | Zero => \not b2
   | One  => b2
   end.
 
@@ -157,7 +157,7 @@ Instance Bit_implies
 Definition nimplies := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => Zero
-  | One  => not b2
+  | One  => \not b2
   end.
 
 Instance Bit_nimplies
@@ -234,7 +234,7 @@ Module with'. (* Bit.add.with' *)
 (* Bit.add.with'.carry *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition carry := fun (carried : Bit) (a : Bit) (b : Bit) .
-  ((or (and a b) (and carried (xor a b))) \product (xor (xor a b) carried)).
+  (((a \and b) \or (carried \and (a \xor b))) \product ((a \xor b) \xor carried)).
 
 End with'. (* Bit.add.with' *)
 
@@ -250,7 +250,7 @@ Module with'. (* Bit.sub.with' *)
 (* Bit.sub.with'.borrow *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition borrow := fun (borrowed : Bit) (a : Bit) (b : Bit) .
-  ((or (and (not a) b) (and borrowed (not (xor a b)))) \product (xor (xor a b) borrowed)).
+  ((((\not a) \and b) \or (borrowed \and (\not (a \xor b)))) \product ((a \xor b) \xor borrowed)).
 
 End with'. (* Bit.sub.with' *)
 
@@ -657,7 +657,7 @@ Theorem propagation
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
       (convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b)) \add x \add y
-        = m \mul o \add s)%nat0_fast ->
+        = m \mul o \add s) ->
       (convert.into.nat0.fast carry \add (10 \mul x \add convert.into.nat0.fast a) \add (10 \mul y \add convert.into.nat0.fast b)
         = (10 \mul m) \mul o
           \add (10 \mul s \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))))%nat0_fast.
@@ -670,21 +670,21 @@ Proof.
     : \forall (c : Nat0) (p : Nat0) (q : Nat0) (c' : Nat0) (r : Nat0)
         (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
         (c \add p \add q = 2 \mul c' \add r)%n0 ->
-        (c' \add x \add y = m \mul o \add s)%n0 ->
+        (c' \add x \add y = m \mul o \add s) ->
         (c \add (2 \mul x \add p) \add (2 \mul y \add q) = (2 \mul m) \mul o \add (2 \mul s \add r))%n0.
   {
     intros c p q c' r x y m o s e h.
     leibniz
       (Nat0.Law.addition.left.commutativity &c (2 \mul &x)%n0 &p),
-      (Nat0.Law.addition.interchange (2 \mul &x)%n0 (&c \add &p)%n0 (2 \mul &y)%n0 &q),
+      (Nat0.Law.addition.interchange (2 \mul &x)%n0 (&c \add &p) (2 \mul &y)%n0 &q),
       &e,
       <- (Nat0.Law.addition.associativity (2 \mul &x \add 2 \mul &y)%n0 (2 \mul &c')%n0 &r),
       <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x &y),
-      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&x \add &y)%n0 &c'),
-      (Nat0.Law.addition.commutativity (&x \add &y)%n0 &c'),
+      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&x \add &y) &c'),
+      (Nat0.Law.addition.commutativity (&x \add &y) &c'),
       <- (Nat0.Law.addition.associativity &c' &x &y),
       &h,
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&m \mul &o)%n0 &s),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&m \mul &o) &s),
       (Nat0.Law.addition.associativity (2 \mul (&m \mul &o))%n0 (2 \mul &s)%n0 &r),
       <- (Nat0.Law.multiplication.associativity 2%n0 &m &o)
       in |- *.
@@ -703,10 +703,10 @@ Qed.
 (* Bit.Law.conversion.binary.carry.conservation *)
 Theorem conservation
   : \forall (carry : Bit) (a : Bit) (b : Bit),
-      and (not (xor a b)) (xor (\pi_2 (add.with'.carry carry a b)) a) = Zero ->
+      (\not (a \xor b)) \and ((\pi_2 (add.with'.carry carry a b)) \xor a) = Zero ->
       (convert.into.nat0.fast a \add convert.into.nat0.fast b
         = convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
-          \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
+          \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))).
 Proof.
   intros carry a b h.
   mutatis mutandis in |- *.
@@ -754,7 +754,7 @@ Theorem propagation
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
       (x \add m \mul o
-        = y \add convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b)) \add s)%nat0_fast ->
+        = y \add convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b)) \add s) ->
       (10 \mul x \add convert.into.nat0.fast a \add (10 \mul m) \mul o
         = 10 \mul y \add convert.into.nat0.fast b \add convert.into.nat0.fast borrow
           \add (10 \mul s
@@ -768,7 +768,7 @@ Proof.
     : \forall (p : Nat0) (q : Nat0) (w : Nat0) (v : Nat0) (r : Nat0)
         (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
         (p \add 2 \mul v = q \add w \add r)%n0 ->
-        (x \add m \mul o = y \add v \add s)%n0 ->
+        (x \add m \mul o = y \add v \add s) ->
         (2 \mul x \add p \add (2 \mul m) \mul o = 2 \mul y \add q \add w \add (2 \mul s \add r))%n0.
   {
     intros p q w v r x y m o s e h.
@@ -777,9 +777,9 @@ Proof.
       (Nat0.Law.addition.associativity (2 \mul &x)%n0 &p (2 \mul (&m \mul &o))%n0),
       (Nat0.Law.addition.commutativity &p (2 \mul (&m \mul &o))%n0),
       <- (Nat0.Law.addition.associativity (2 \mul &x)%n0 (2 \mul (&m \mul &o))%n0 &p),
-      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x (&m \mul &o)%n0),
+      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x (&m \mul &o)),
       &h,
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&y \add &v)%n0 &s),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&y \add &v) &s),
       (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &y &v),
       (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &v)%n0 (2 \mul &s)%n0),
       (Nat0.Law.addition.commutativity (2 \mul &v)%n0 (2 \mul &s)%n0),
@@ -787,7 +787,7 @@ Proof.
       (Nat0.Law.addition.associativity (2 \mul &y \add 2 \mul &s)%n0 (2 \mul &v)%n0 &p),
       (Nat0.Law.addition.commutativity (2 \mul &v)%n0 &p),
       &e,
-      (Nat0.Law.addition.interchange (2 \mul &y)%n0 (2 \mul &s)%n0 (&q \add &w)%n0 &r),
+      (Nat0.Law.addition.interchange (2 \mul &y)%n0 (2 \mul &s)%n0 (&q \add &w) &r),
       <- (Nat0.Law.addition.associativity (2 \mul &y)%n0 &q &w)
       in |- *.
     quod idem est.
@@ -844,7 +844,7 @@ Proof.
       - match &k with | One | Successor k' end.
         + exists Nat.One.
           quod idem est.
-        + exists (&k' \add Nat.Successor &k')%n.
+        + exists (&k' \add Nat.Successor &k').
           quod idem est.
     }
     leibniz
@@ -980,12 +980,12 @@ Module appending. (* Bit.Law.conversion.binary.appending *)
 (* Bit.Law.conversion.binary.appending.propagation *)
 Theorem propagation
   : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (a : Bit),
-      v = (c \mul p \add t)%nat0_fast ->
+      v = (c \mul p \add t) ->
       (10 \mul v \add convert.into.nat0.fast a = c \mul (10 \mul p) \add (10 \mul t \add convert.into.nat0.fast a))%nat0_fast.
 Proof.
   intros v c p t a e.
   match (Nat0.Fast.Law.multiplication.distributivity.over.addition
-          10%nat0_fast (&c \mul &p)%nat0_fast &t)
+          10%nat0_fast (&c \mul &p) &t)
   with | spread _ end.
   leibniz
     &e,

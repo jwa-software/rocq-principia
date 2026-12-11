@@ -137,6 +137,47 @@ Instance W16_xor
   : Xor W16 :=
   {| Xor.xor := xor |}.
 
+(* The other gates, bit by bit, by their meaning. *)
+(* Word.W16.nand *)
+(* [W16 -> W16 -> W16] *)
+Definition nand := fun (x : W16) (y : W16) . \not (x \and y).
+
+Instance W16_nand
+  : Nand W16 :=
+  {| Nand.nand := nand |}.
+
+(* Word.W16.nor *)
+(* [W16 -> W16 -> W16] *)
+Definition nor := fun (x : W16) (y : W16) . \not (x \or y).
+
+Instance W16_nor
+  : Nor W16 :=
+  {| Nor.nor := nor |}.
+
+(* Word.W16.xnor *)
+(* [W16 -> W16 -> W16] *)
+Definition xnor := fun (x : W16) (y : W16) . \not (x \xor y).
+
+Instance W16_xnor
+  : Xnor W16 :=
+  {| Xnor.xnor := xnor |}.
+
+(* Word.W16.implies *)
+(* [W16 -> W16 -> W16] *)
+Definition implies := fun (x : W16) (y : W16) . (\not x) \or y.
+
+Instance W16_implies
+  : Implies W16 :=
+  {| Implies.implies := implies |}.
+
+(* Word.W16.nimplies *)
+(* [W16 -> W16 -> W16] *)
+Definition nimplies := fun (x : W16) (y : W16) . x \and (\not y).
+
+Instance W16_nimplies
+  : Nimplies W16 :=
+  {| Nimplies.nimplies := nimplies |}.
+
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W16.double *)
 (* [W16 -> W16] *)
@@ -371,12 +412,30 @@ Definition modulus := modulus.
 Definition Zero := Zero.
 (* Word.W16.Width.not *)
 Definition not := not.
+(* Word.W16.Width.Not_instance *)
+Definition Not_instance := W16_not.
 (* Word.W16.Width.and *)
 Definition and := and.
+(* Word.W16.Width.And_instance *)
+Definition And_instance := W16_and.
 (* Word.W16.Width.or *)
 Definition or := or.
+(* Word.W16.Width.Or_instance *)
+Definition Or_instance := W16_or.
 (* Word.W16.Width.xor *)
 Definition xor := xor.
+(* Word.W16.Width.Xor_instance *)
+Definition Xor_instance := W16_xor.
+(* Word.W16.Width.Nand_instance *)
+Definition Nand_instance := W16_nand.
+(* Word.W16.Width.Nor_instance *)
+Definition Nor_instance := W16_nor.
+(* Word.W16.Width.Xnor_instance *)
+Definition Xnor_instance := W16_xnor.
+(* Word.W16.Width.Implies_instance *)
+Definition Implies_instance := W16_implies.
+(* Word.W16.Width.Nimplies_instance *)
+Definition Nimplies_instance := W16_nimplies.
 
 Module bit. (* Word.W16.Width.bit *)
 
@@ -472,6 +531,105 @@ End convert. (* Word.W16.Width.convert *)
 Definition equal_to := equal_to.
 
 Module Law. (* Word.W16.Width.Law *)
+
+Module not. (* Word.W16.Width.Law.not *)
+
+(* Word.W16.Width.Law.not.specification *)
+Theorem specification : \forall (x : T), \not x = not x.
+Proof.
+  intros x.
+  quod idem est.
+Qed.
+
+End not. (* Word.W16.Width.Law.not *)
+
+Module and. (* Word.W16.Width.Law.and *)
+
+(* Word.W16.Width.Law.and.specification *)
+Theorem specification : \forall (x : T) (y : T), x \and y = and x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End and. (* Word.W16.Width.Law.and *)
+
+Module or. (* Word.W16.Width.Law.or *)
+
+(* Word.W16.Width.Law.or.specification *)
+Theorem specification : \forall (x : T) (y : T), x \or y = or x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End or. (* Word.W16.Width.Law.or *)
+
+Module xor. (* Word.W16.Width.Law.xor *)
+
+(* Word.W16.Width.Law.xor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \xor y = xor x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End xor. (* Word.W16.Width.Law.xor *)
+
+Module nand. (* Word.W16.Width.Law.nand *)
+
+(* Word.W16.Width.Law.nand.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nand y = \not (x \and y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nand. (* Word.W16.Width.Law.nand *)
+
+Module nor. (* Word.W16.Width.Law.nor *)
+
+(* Word.W16.Width.Law.nor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nor y = \not (x \or y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nor. (* Word.W16.Width.Law.nor *)
+
+Module xnor. (* Word.W16.Width.Law.xnor *)
+
+(* Word.W16.Width.Law.xnor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \xnor y = \not (x \xor y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End xnor. (* Word.W16.Width.Law.xnor *)
+
+Module implies. (* Word.W16.Width.Law.implies *)
+
+(* Word.W16.Width.Law.implies.specification *)
+Theorem specification : \forall (x : T) (y : T), x \implies y = (\not x) \or y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End implies. (* Word.W16.Width.Law.implies *)
+
+Module nimplies. (* Word.W16.Width.Law.nimplies *)
+
+(* Word.W16.Width.Law.nimplies.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nimplies y = x \and (\not y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nimplies. (* Word.W16.Width.Law.nimplies *)
 
 Module modulus. (* Word.W16.Width.Law.modulus *)
 
@@ -590,14 +748,14 @@ Qed.
 (* Word.W16.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
   lemma step
     : \forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
-        t = ((\pi_2 (Byte.split.nat0.fast m)) \modulo k)%nat0_fast ->
+        t = ((\pi_2 (Byte.split.nat0.fast m)) \modulo k) ->
         Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
-        = (m \modulo (k \mul Byte.modulus)%nat_fast)%nat0_fast.
+        = (m \modulo (k \mul Byte.modulus))%nat0_fast.
   {
     intros m k t e.
     leibniz &e in |- *.
@@ -672,15 +830,15 @@ Proof.
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity)%nat0_fast.
+  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
     mutatis mutandis in |- *.
     let w := Nat0.Fast.convert.into.nat0 &n in |- *.
-    lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w)%n0.
+    lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {
       leibniz
-        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
         (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
@@ -693,7 +851,7 @@ Proof.
   }
   leibniz &same, (&twice (convert.into.nat0.fast (Word.W16.introduction &x1 &x0))) in |- *.
   let k0 := Nat.Fast.Unity.
-  let k1 := (&k0 \mul Byte.modulus)%nat_fast.
+  let k1 := (&k0 \mul Byte.modulus).
   let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x1.
   ipso
     (Byte.Law.conversion.nat0.fast.doubling.propagation &a1 &x0 Bit.Zero _ &k1
@@ -764,7 +922,7 @@ Theorem signed
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           \add Bit.convert.into.nat0.fast (bit.highest x)
-            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
 Proof.
   intro x.
   leibniz <- (halving &x) in |- *.
@@ -850,26 +1008,6 @@ End Law. (* Word.W16.Width.Law *)
 End Width. (* Word.W16.Width *)
 
 Include Word.Model Width.
-
-Instance W16_nand
-  : Nand W16 :=
-  {| Nand.nand := nand |}.
-
-Instance W16_nor
-  : Nor W16 :=
-  {| Nor.nor := nor |}.
-
-Instance W16_xnor
-  : Xnor W16 :=
-  {| Xnor.xnor := xnor |}.
-
-Instance W16_implies
-  : Implies W16 :=
-  {| Implies.implies := implies |}.
-
-Instance W16_nimplies
-  : Nimplies W16 :=
-  {| Nimplies.nimplies := nimplies |}.
 
 Instance W16_comparable
   : Comparable T :=

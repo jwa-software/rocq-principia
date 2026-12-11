@@ -117,7 +117,7 @@ Qed.
 (* U64.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -135,7 +135,7 @@ Module shifting. (* U64.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -163,30 +163,6 @@ Include Unsigned.Model Width.
   fun () => constr:(@U64.Law.order.strict.reflection) :: known ().
 
 Abbreviation U64 := T.
-
-Instance U64_add
-  : Add U64 U64 U64 :=
-  {| Add.add := add |}.
-
-Instance U64_sub
-  : Sub U64 U64 U64 :=
-  {| Sub.sub := sub |}.
-
-Instance U64_negate
-  : Negate U64 U64 :=
-  {| Negate.negate := negate |}.
-
-Instance U64_mul
-  : Mul U64 U64 U64 :=
-  {| Mul.mul := mul |}.
-
-Instance U64_div
-  : Div U64 U64 (Option U64) :=
-  {| Div.div := divide |}.
-
-Instance U64_modulo
-  : Modulo U64 U64 (Option U64) :=
-  {| Modulo.modulo := modulo |}.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u64_scope.
@@ -253,12 +229,12 @@ Bind Scope principia_u64_scope with U64.
 Coercion U64.convert.into.nat0.fast : U64 >-> Nat0.Fast.
 Add Printing Coercion U64.convert.into.nat0.fast.
 
-Existing Instance U64.U64_add.
-Existing Instance U64.U64_div.
-Existing Instance U64.U64_modulo.
-Existing Instance U64.U64_mul.
-Existing Instance U64.U64_negate.
-Existing Instance U64.U64_sub.
+Existing Instance U64.T_add.
+Existing Instance U64.T_div.
+Existing Instance U64.T_modulo.
+Existing Instance U64.T_mul.
+Existing Instance U64.T_negate.
+Existing Instance U64.T_sub.
 Existing Instance U64.U64_comparable.
 Existing Instance U64.U64_hash.
 Existing Instance U64.U64_ordered.

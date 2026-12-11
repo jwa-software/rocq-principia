@@ -137,7 +137,7 @@ End exponent. (* F64.Format.Law.exponent *)
 Module precision. (* F64.Format.Law.precision *)
 
 (* F64.Format.Law.precision.specification *)
-Theorem specification : precision = (\increment width.significand.trailing)%nat_fast.
+Theorem specification : precision = (\increment width.significand.trailing).
 Proof.
   quod idem est.
 Qed.
@@ -177,7 +177,7 @@ Qed.
 (* F64.Format.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso U64.Law.conversion.reduction.
 Qed.
@@ -216,10 +216,6 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* F64.hash *)
 
-Instance F64_negate
-  : Negate F64 F64 :=
-  {| Negate.negate := negate |}.
-
 Instance F64_comparable
   : Comparable F64 :=
   {| Setoid.Decidable.equal_to   := equal_to
@@ -241,7 +237,7 @@ End F64. (* F64 *)
 
 Abbreviation F64 := F64.T.
 
-Existing Instance F64.F64_negate.
+Existing Instance F64.T_negate.
 Existing Instance F64.F64_comparable.
 Existing Instance F64.F64_hash.
 Existing Instance F64.F64_ordered.

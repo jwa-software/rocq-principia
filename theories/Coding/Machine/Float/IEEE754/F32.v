@@ -136,7 +136,7 @@ End exponent. (* F32.Format.Law.exponent *)
 Module precision. (* F32.Format.Law.precision *)
 
 (* F32.Format.Law.precision.specification *)
-Theorem specification : precision = (\increment width.significand.trailing)%nat_fast.
+Theorem specification : precision = (\increment width.significand.trailing).
 Proof.
   quod idem est.
 Qed.
@@ -176,7 +176,7 @@ Qed.
 (* F32.Format.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso U32.Law.conversion.reduction.
 Qed.
@@ -215,10 +215,6 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* F32.hash *)
 
-Instance F32_negate
-  : Negate F32 F32 :=
-  {| Negate.negate := negate |}.
-
 Instance F32_comparable
   : Comparable F32 :=
   {| Setoid.Decidable.equal_to   := equal_to
@@ -240,7 +236,7 @@ End F32. (* F32 *)
 
 Abbreviation F32 := F32.T.
 
-Existing Instance F32.F32_negate.
+Existing Instance F32.T_negate.
 Existing Instance F32.F32_comparable.
 Existing Instance F32.F32_hash.
 Existing Instance F32.F32_ordered.

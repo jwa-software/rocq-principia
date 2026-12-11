@@ -116,7 +116,7 @@ Qed.
 (* U32.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -134,7 +134,7 @@ Module shifting. (* U32.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -162,30 +162,6 @@ Include Unsigned.Model Width.
   fun () => constr:(@U32.Law.order.strict.reflection) :: known ().
 
 Abbreviation U32 := T.
-
-Instance U32_add
-  : Add U32 U32 U32 :=
-  {| Add.add := add |}.
-
-Instance U32_sub
-  : Sub U32 U32 U32 :=
-  {| Sub.sub := sub |}.
-
-Instance U32_negate
-  : Negate U32 U32 :=
-  {| Negate.negate := negate |}.
-
-Instance U32_mul
-  : Mul U32 U32 U32 :=
-  {| Mul.mul := mul |}.
-
-Instance U32_div
-  : Div U32 U32 (Option U32) :=
-  {| Div.div := divide |}.
-
-Instance U32_modulo
-  : Modulo U32 U32 (Option U32) :=
-  {| Modulo.modulo := modulo |}.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u32_scope.
@@ -252,12 +228,12 @@ Bind Scope principia_u32_scope with U32.
 Coercion U32.convert.into.nat0.fast : U32 >-> Nat0.Fast.
 Add Printing Coercion U32.convert.into.nat0.fast.
 
-Existing Instance U32.U32_add.
-Existing Instance U32.U32_div.
-Existing Instance U32.U32_modulo.
-Existing Instance U32.U32_mul.
-Existing Instance U32.U32_negate.
-Existing Instance U32.U32_sub.
+Existing Instance U32.T_add.
+Existing Instance U32.T_div.
+Existing Instance U32.T_modulo.
+Existing Instance U32.T_mul.
+Existing Instance U32.T_negate.
+Existing Instance U32.T_sub.
 Existing Instance U32.U32_comparable.
 Existing Instance U32.U32_hash.
 Existing Instance U32.U32_ordered.

@@ -49,7 +49,7 @@ Proof.
       := &e.
     leibniz
       (Nat0.Law.multiplication.left.identity
-        (Nat0.Positive (Nat.Successor Nat.One \pow &q)%n))
+        (Nat0.Positive (Nat.Successor Nat.One \pow &q)))
       in &e.
     leibniz &e in |- *.
     lemma next : (Nat.One < Nat.Successor Nat.One)%n.
@@ -66,7 +66,7 @@ Proof.
     }
     let proof facto
       := modus aequans
-          (Nat0.Law.positive.order.embedding Nat.One (Nat.Successor Nat.One \pow &q)%n), &wide.
+          (Nat0.Law.positive.order.embedding Nat.One (Nat.Successor Nat.One \pow &q)), &wide.
     ipso facto.
   }
   mutatis mutandis in &s |- *.
@@ -144,7 +144,7 @@ Parameter boundedness
 (* Unsigned.Width.Law.conversion.reduction *)
 Parameter reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 
 (* Unsigned.Width.Law.conversion.section *)
 Parameter section
@@ -156,7 +156,7 @@ Module shifting. (* Unsigned.Width.Law.conversion.shifting *)
 Parameter left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
 
 (* Unsigned.Width.Law.conversion.shifting.right *)
 Parameter right
@@ -251,7 +251,7 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
   | Model.introduction a, Model.introduction b =>
       let sum :=
         (Bit.convert.into.nat0.fast carried
-          \add W.convert.into.nat0.fast a \add W.convert.into.nat0.fast b)%nat0_fast in
+          \add W.convert.into.nat0.fast a \add W.convert.into.nat0.fast b) in
       (match (sum <=> (Nat0.Fast.Positive modulus)) with
        | Comparison.Less    => 0%bit
        | Comparison.Equal   => 1%bit
@@ -271,8 +271,12 @@ Definition add := fun (x : T) (y : T) .
   | Model.introduction a, Model.introduction b =>
       Model.introduction
         (W.convert.from.nat0.fast
-          (W.convert.into.nat0.fast a \add W.convert.into.nat0.fast b)%nat0_fast)
+          (W.convert.into.nat0.fast a \add W.convert.into.nat0.fast b))
   end.
+
+Instance T_add
+  : Add T T T :=
+  {| Add.add := add |}.
 
 Module sub. (* Unsigned.Model.sub *)
 
@@ -288,7 +292,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
       let taken :=
-        (Bit.convert.into.nat0.fast borrowed \add W.convert.into.nat0.fast b)%nat0_fast in
+        (Bit.convert.into.nat0.fast borrowed \add W.convert.into.nat0.fast b) in
       (match ((W.convert.into.nat0.fast a) <=> taken) with
        | Comparison.Less    => 1%bit
        | Comparison.Equal   => 0%bit
@@ -297,7 +301,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
         (Model.introduction
           (W.convert.from.nat0.fast
             (Nat0.Fast.sub.saturating
-              (W.convert.into.nat0.fast a \add Nat0.Fast.Positive modulus)%nat0_fast taken))))
+              (W.convert.into.nat0.fast a \add Nat0.Fast.Positive modulus) taken))))
   end.
 
 End with'. (* Unsigned.Model.sub.with' *)
@@ -312,14 +316,22 @@ Definition sub := fun (x : T) (y : T) .
       Model.introduction
         (W.convert.from.nat0.fast
           (Nat0.Fast.sub.saturating
-            (W.convert.into.nat0.fast a \add Nat0.Fast.Positive modulus)%nat0_fast
+            (W.convert.into.nat0.fast a \add Nat0.Fast.Positive modulus)
             (W.convert.into.nat0.fast b)))
   end.
+
+Instance T_sub
+  : Sub T T T :=
+  {| Sub.sub := sub |}.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
 (* Unsigned.Model.negate *)
 (* [T -> T] *)
-Definition negate := fun (x : T) . sub Zero x.
+Definition negate := fun (x : T) . Zero \sub x.
+
+Instance T_negate
+  : Negate T T :=
+  {| Negate.negate := negate |}.
 
 (* Unsigned.Model.mul *)
 (* [T -> T -> T] *)
@@ -328,8 +340,12 @@ Definition mul := fun (x : T) (y : T) .
   | Model.introduction a, Model.introduction b =>
       Model.introduction
         (W.convert.from.nat0.fast
-          (W.convert.into.nat0.fast a \mul W.convert.into.nat0.fast b)%nat0_fast)
+          (W.convert.into.nat0.fast a \mul W.convert.into.nat0.fast b))
   end.
+
+Instance T_mul
+  : Mul T T T :=
+  {| Mul.mul := mul |}.
 
 Module convert. (* Unsigned.Model.convert *)
 
@@ -409,7 +425,7 @@ Module bin. (* Unsigned.Model.convert.from.bin *)
 (* [Bin.Signed -> T] *)
 Definition signed := fun (z : Bin.Signed) .
   match z with
-  | Bin.Signed.Negative p => negate (convert.from.nat.fast p)
+  | Bin.Signed.Negative p => \negate (convert.from.nat.fast p)
   | Bin.Signed.Zero       => Zero
   | Bin.Signed.Positive p => convert.from.nat.fast p
   end.
@@ -454,13 +470,13 @@ Module with'. (* Unsigned.Model.mul.with' *)
 (* Unsigned.Model.mul.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
-  (match ((convert.into.nat0.fast x \mul convert.into.nat0.fast y)%nat0_fast <=>
+  (match ((convert.into.nat0.fast x \mul convert.into.nat0.fast y) <=>
           (Nat0.Fast.Positive modulus)) with
    | Comparison.Less    => 0%bit
    | Comparison.Equal   => 1%bit
    | Comparison.Greater => 1%bit
    end \product
-    (mul x y)).
+    (x \mul y)).
 
 End with'. (* Unsigned.Model.mul.with' *)
 
@@ -474,8 +490,12 @@ End mul. (* Unsigned.Model.mul *)
 Definition divide := fun (x : T) (y : T) .
   match convert.into.nat0.fast y with
   | Nat0.Fast.Zero       => None
-  | Nat0.Fast.Positive d => Some (convert.from.nat0.fast ((x : Nat0.Fast) \div d)%nat0_fast)
+  | Nat0.Fast.Positive d => Some (convert.from.nat0.fast ((x : Nat0.Fast) \div d))
   end.
+
+Instance T_div
+  : Div T T (Option T) :=
+  {| Div.div := divide |}.
 
 (* The remainder through [Nat0.Fast], [None] when [y] is zero. *)
 (* Unsigned.Model.modulo *)
@@ -483,8 +503,12 @@ Definition divide := fun (x : T) (y : T) .
 Definition modulo := fun (x : T) (y : T) .
   match convert.into.nat0.fast y with
   | Nat0.Fast.Zero       => None
-  | Nat0.Fast.Positive d => Some (convert.from.nat0.fast ((x : Nat0.Fast) \modulo d)%nat0_fast)
+  | Nat0.Fast.Positive d => Some (convert.from.nat0.fast ((x : Nat0.Fast) \modulo d))
   end.
+
+Instance T_modulo
+  : Modulo T T (Option T) :=
+  {| Modulo.modulo := modulo |}.
 
 (* Unsigned.Model.LessThan *)
 (* [T -> T -> \Prop] *)
@@ -504,31 +528,6 @@ Definition equal_to := fun (x : T) (y : T) .
 (* [T -> T -> Bool] *)
 Definition less_than := fun (x : T) (y : T) .
   ((convert.into.nat0.fast x) \less_than (convert.into.nat0.fast y)).
-
-(* The arithmetic of [T], for the widths; a width's own instance is found before it. *)
-#[local] Instance T_add
-  : Add T T T | 10 :=
-  {| Add.add := add |}.
-
-#[local] Instance T_sub
-  : Sub T T T | 10 :=
-  {| Sub.sub := sub |}.
-
-#[local] Instance T_negate
-  : Negate T T | 10 :=
-  {| Negate.negate := negate |}.
-
-#[local] Instance T_mul
-  : Mul T T T | 10 :=
-  {| Mul.mul := mul |}.
-
-#[local] Instance T_div
-  : Div T T (Option T) | 10 :=
-  {| Div.div := divide |}.
-
-#[local] Instance T_modulo
-  : Modulo T T (Option T) | 10 :=
-  {| Modulo.modulo := modulo |}.
 
 Local Notation "x < y" := (LessThan x y) (only parsing)
   : principia_unsigned_scope.
@@ -552,7 +551,7 @@ Qed.
 (* Unsigned.Model.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   intros n.
   match &n with | Zero | Positive p end.
@@ -607,7 +606,7 @@ Theorem carry
   : \forall (carry : Bit) (x : T) (y : T),
       (Bit.convert.into.nat0.fast carry \add (x : Nat0.Fast) \add (y : Nat0.Fast)
         = (modulus : Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry carry x y))
-          \add (\pi_2 (add.with'.carry carry x y) : Nat0.Fast))%nat0_fast.
+          \add (\pi_2 (add.with'.carry carry x y) : Nat0.Fast)).
 Proof.
   intros carry x y.
   match &x with | introduction a end.
@@ -623,9 +622,9 @@ Proof.
           (c \add m <= k)%n0 -> (n < k)%n0 -> (c \add m \add n < k \add k)%n0.
     {
       intros c m n k le less.
-      let proof first := Nat0.Law.addition.order.strict.monotonicity (&c \add &m)%n0 &n &k &less.
-      let proof second := Nat0.Law.addition.order.monotonicity &k (&c \add &m)%n0 &k &le.
-      leibniz (Nat0.Law.addition.commutativity &k (&c \add &m)%n0) in &second.
+      let proof first := Nat0.Law.addition.order.strict.monotonicity (&c \add &m) &n &k &less.
+      let proof second := Nat0.Law.addition.order.monotonicity &k (&c \add &m) &k &le.
+      leibniz (Nat0.Law.addition.commutativity &k (&c \add &m)) in &second.
       ipso (Closure.Reflexive.Law.right.absorption &first &second).
     }
     let proof left := W.Law.conversion.boundedness &a.
@@ -653,7 +652,7 @@ Proof.
     ipso (&unary _ _ _ _ &least &right).
   }
   let proof wrapped
-    := Modular.Law.sum.wrapping (Bit.convert.into.nat0.fast &carry \add &u \add &v)%nat0_fast modulus &below.
+    := Modular.Law.sum.wrapping (Bit.convert.into.nat0.fast &carry \add &u \add &v) modulus &below.
   leibniz
     (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive modulus)
@@ -663,12 +662,12 @@ Proof.
     in |- *.
   lemma read
     : \forall (n : Nat0.Fast),
-        W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+        W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n \modulo modulus).
   {
     intro n.
     ipso (W.Law.conversion.reduction &n).
   }
-  leibniz <- (&read (Bit.convert.into.nat0.fast &carry \add &u \add &v)%nat0_fast) in &wrapped.
+  leibniz <- (&read (Bit.convert.into.nat0.fast &carry \add &u \add &v)) in &wrapped.
   ipso &wrapped.
 Qed.
 
@@ -677,7 +676,7 @@ Theorem borrow
   : \forall (borrow : Bit) (x : T) (y : T),
       ((x : Nat0.Fast) \add (modulus : Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow x y))
         = (y : Nat0.Fast) \add Bit.convert.into.nat0.fast borrow
-          \add (\pi_2 (sub.with'.borrow borrow x y) : Nat0.Fast))%nat0_fast.
+          \add (\pi_2 (sub.with'.borrow borrow x y) : Nat0.Fast)).
 Proof.
   intros borrow x y.
   match &x with | introduction a end.
@@ -707,7 +706,7 @@ Proof.
   }
   let proof wrapped
     := Modular.Law.difference.wrapping
-        &u (Bit.convert.into.nat0.fast &borrow \add &v)%nat0_fast modulus &left &least.
+        &u (Bit.convert.into.nat0.fast &borrow \add &v) modulus &left &least.
   leibniz
     (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive modulus)
@@ -719,7 +718,7 @@ Proof.
     in |- *.
   lemma read
     : \forall (n : Nat0.Fast),
-        W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+        W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n \modulo modulus).
   {
     intro n.
     ipso (W.Law.conversion.reduction &n).
@@ -727,8 +726,8 @@ Proof.
   leibniz
     <- (&read
         (Nat0.Fast.sub.saturating
-          (&u \add Nat0.Fast.Positive modulus)%nat0_fast
-          (Bit.convert.into.nat0.fast &borrow \add &v)%nat0_fast))
+          (&u \add Nat0.Fast.Positive modulus)
+          (Bit.convert.into.nat0.fast &borrow \add &v)))
     in &wrapped.
   ipso &wrapped.
 Qed.
@@ -736,23 +735,23 @@ Qed.
 (* Unsigned.Model.Law.conversion.addition *)
 Theorem addition
   : \forall (x : T) (y : T),
-      (convert.into.nat0.fast (x \add y)%unsigned = ((x : Nat0.Fast) \add (y : Nat0.Fast)) \modulo modulus)%nat0_fast.
+      (convert.into.nat0.fast (x \add y) = ((x : Nat0.Fast) \add (y : Nat0.Fast)) \modulo modulus)%nat0_fast.
 Proof.
   intros x y.
   match &x with | introduction a end.
   match &y with | introduction b end.
   ipso
     (W.Law.conversion.reduction
-      (W.convert.into.nat0.fast &a \add W.convert.into.nat0.fast &b)%nat0_fast).
+      (W.convert.into.nat0.fast &a \add W.convert.into.nat0.fast &b)).
 Qed.
 
 (* Unsigned.Model.Law.conversion.subtraction *)
 Theorem subtraction
   : \forall (x : T) (y : T),
-      (((sub x y : Nat0.Fast) \add (y : Nat0.Fast)) \modulo modulus = (x : Nat0.Fast))%nat0_fast.
+      ((((x \sub y : T) : Nat0.Fast) \add (y : Nat0.Fast)) \modulo modulus = (x : Nat0.Fast)).
 Proof.
   intros x y.
-  lemma difference : sub &x &y = (\pi_2 (sub.with'.borrow 0 &x &y)).
+  lemma difference : &x \sub &y = (\pi_2 (sub.with'.borrow 0 &x &y)).
   {
     match &x with | introduction a end.
     match &y with | introduction b end.
@@ -761,7 +760,7 @@ Proof.
   lemma witness
     : (Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)) \mul (modulus : Nat0.Fast)
         \add convert.into.nat0.fast &x
-        = convert.into.nat0.fast (sub &x &y) \add convert.into.nat0.fast &y
+        = convert.into.nat0.fast (&x \sub &y) \add convert.into.nat0.fast &y
       \Conjunction convert.into.nat0.fast &x < modulus)%nat0_fast.
   {
     divide et impera.
@@ -798,7 +797,7 @@ Qed.
 (* Unsigned.Model.Law.conversion.negation *)
 Theorem negation
   : \forall (x : T),
-      (((((\negate x)%unsigned : T) : Nat0.Fast) \add (x : Nat0.Fast)) \modulo modulus = 0)%nat0_fast.
+      (((((\negate x) : T) : Nat0.Fast) \add (x : Nat0.Fast)) \modulo modulus = 0)%nat0_fast.
 Proof.
   intros x.
   let proof facto := conversion.subtraction Zero &x.
@@ -842,7 +841,7 @@ Module shifting. (* Unsigned.Model.Law.conversion.shifting *)
 (* Unsigned.Model.Law.conversion.shifting.left *)
 Theorem left
   : \forall (x : T) (k : Nat0.Fast),
-      (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift.left x k \modulo modulus)%nat0_fast.
+      (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift.left x k \modulo modulus).
 Proof.
   intros x k.
   match &x with | introduction a end.
@@ -864,21 +863,21 @@ End shifting. (* Unsigned.Model.Law.conversion.shifting *)
 (* Unsigned.Model.Law.conversion.multiplication *)
 Theorem multiplication
   : \forall (x : T) (y : T),
-      (convert.into.nat0.fast (x \mul y)%unsigned = ((x : Nat0.Fast) \mul (y : Nat0.Fast)) \modulo modulus)%nat0_fast.
+      (convert.into.nat0.fast (x \mul y) = ((x : Nat0.Fast) \mul (y : Nat0.Fast)) \modulo modulus)%nat0_fast.
 Proof.
   intros x y.
   match &x with | introduction a end.
   match &y with | introduction b end.
   ipso
     (W.Law.conversion.reduction
-      (W.convert.into.nat0.fast &a \mul W.convert.into.nat0.fast &b)%nat0_fast).
+      (W.convert.into.nat0.fast &a \mul W.convert.into.nat0.fast &b)).
 Qed.
 
 (* Unsigned.Model.Law.conversion.division *)
 Theorem division
   : \forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> \map convert.into.nat0.fast (x \div y)%unsigned = Some ((x : Nat0.Fast) \div d)%nat0_fast.
+      -> \map convert.into.nat0.fast (x \div y) = Some ((x : Nat0.Fast) \div d).
 Proof.
   intros x y d e.
   lemma below : (((x : Nat0.Fast) \div &d) < modulus)%nat0_fast.
@@ -893,14 +892,14 @@ Proof.
     - ipso (Nat0.Law.order.strict.transitivity &smaller &bound).
   }
   lemma facto
-    : \map convert.into.nat0.fast (divide &x &y) = Some ((x : Nat0.Fast) \div &d)%nat0_fast.
+    : \map convert.into.nat0.fast (divide &x &y) = Some ((x : Nat0.Fast) \div &d).
   {
     simpl divide in |- *.
     leibniz &e in |- *.
     simpl (\map _ _), Option_functor, Option.map in |- *.
     leibniz
-      (conversion.reduction ((x : Nat0.Fast) \div &d)%nat0_fast),
-      (Modular.Law.remainder.identity ((x : Nat0.Fast) \div &d)%nat0_fast modulus &below)
+      (conversion.reduction ((x : Nat0.Fast) \div &d)),
+      (Modular.Law.remainder.identity ((x : Nat0.Fast) \div &d) modulus &below)
       in |- *.
     quod idem est.
   }
@@ -911,7 +910,7 @@ Qed.
 Theorem modulo
   : \forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> \map convert.into.nat0.fast (x \modulo y)%unsigned = Some ((x : Nat0.Fast) \modulo d)%nat0_fast.
+      -> \map convert.into.nat0.fast (x \modulo y) = Some ((x : Nat0.Fast) \modulo d).
 Proof.
   intros x y d e.
   lemma below : (((x : Nat0.Fast) \modulo &d) < modulus)%nat0_fast.
@@ -925,14 +924,14 @@ Proof.
     ipso (Nat0.Law.order.strict.transitivity &smaller &bound).
   }
   lemma facto
-    : \map convert.into.nat0.fast (modulo &x &y) = Some ((x : Nat0.Fast) \modulo &d)%nat0_fast.
+    : \map convert.into.nat0.fast (modulo &x &y) = Some ((x : Nat0.Fast) \modulo &d).
   {
     simpl modulo in |- *.
     leibniz &e in |- *.
     simpl (\map _ _), Option_functor, Option.map in |- *.
     leibniz
-      (conversion.reduction ((x : Nat0.Fast) \modulo &d)%nat0_fast),
-      (Modular.Law.remainder.identity ((x : Nat0.Fast) \modulo &d)%nat0_fast modulus &below)
+      (conversion.reduction ((x : Nat0.Fast) \modulo &d)),
+      (Modular.Law.remainder.identity ((x : Nat0.Fast) \modulo &d) modulus &below)
       in |- *.
     quod idem est.
   }
@@ -1040,16 +1039,68 @@ End convert. (* Unsigned.Model.Residue.convert *)
 
 (* Unsigned.Model.Residue.add *)
 Definition add := add.
+(* Unsigned.Model.Residue.Add_instance *)
+Definition Add_instance := T_add.
 (* Unsigned.Model.Residue.sub *)
 Definition sub := sub.
+(* Unsigned.Model.Residue.Sub_instance *)
+Definition Sub_instance := T_sub.
 (* Unsigned.Model.Residue.negate *)
 Definition negate := negate.
+(* Unsigned.Model.Residue.Negate_instance *)
+Definition Negate_instance := T_negate.
 (* Unsigned.Model.Residue.mul *)
 Definition mul := mul.
+(* Unsigned.Model.Residue.Mul_instance *)
+Definition Mul_instance := T_mul.
 (* Unsigned.Model.Residue.modulus *)
 Definition modulus := modulus.
 
 Module Law. (* Unsigned.Model.Residue.Law *)
+
+Module addition. (* Unsigned.Model.Residue.Law.addition *)
+
+(* Unsigned.Model.Residue.Law.addition.specification *)
+Theorem specification : \forall (x : T) (y : T), x \add y = add x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End addition. (* Unsigned.Model.Residue.Law.addition *)
+
+Module subtraction. (* Unsigned.Model.Residue.Law.subtraction *)
+
+(* Unsigned.Model.Residue.Law.subtraction.specification *)
+Theorem specification : \forall (x : T) (y : T), x \sub y = sub x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End subtraction. (* Unsigned.Model.Residue.Law.subtraction *)
+
+Module negation. (* Unsigned.Model.Residue.Law.negation *)
+
+(* Unsigned.Model.Residue.Law.negation.specification *)
+Theorem specification : \forall (x : T), \negate x = negate x.
+Proof.
+  intros x.
+  quod idem est.
+Qed.
+
+End negation. (* Unsigned.Model.Residue.Law.negation *)
+
+Module multiplication. (* Unsigned.Model.Residue.Law.multiplication *)
+
+(* Unsigned.Model.Residue.Law.multiplication.specification *)
+Theorem specification : \forall (x : T) (y : T), x \mul y = mul x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End multiplication. (* Unsigned.Model.Residue.Law.multiplication *)
 
 Module conversion. (* Unsigned.Model.Residue.Law.conversion *)
 
@@ -1085,7 +1136,7 @@ Qed.
 Theorem addition
   : \forall (x : T) (y : T),
       (convert.into.nat0.fast (add x y)
-        = (convert.into.nat0.fast x \add convert.into.nat0.fast y) \modulo modulus)%nat0_fast.
+        = (convert.into.nat0.fast x \add convert.into.nat0.fast y) \modulo modulus).
 Proof.
   ipso Model.Law1.conversion.addition.
 Qed.
@@ -1094,7 +1145,7 @@ Qed.
 Theorem subtraction
   : \forall (x : T) (y : T),
       ((convert.into.nat0.fast (sub x y) \add convert.into.nat0.fast y) \modulo modulus
-        = convert.into.nat0.fast x)%nat0_fast.
+        = convert.into.nat0.fast x).
 Proof.
   ipso Model.Law1.conversion.subtraction.
 Qed.
@@ -1111,7 +1162,7 @@ Qed.
 Theorem multiplication
   : \forall (x : T) (y : T),
       (convert.into.nat0.fast (mul x y)
-        = (convert.into.nat0.fast x \mul convert.into.nat0.fast y) \modulo modulus)%nat0_fast.
+        = (convert.into.nat0.fast x \mul convert.into.nat0.fast y) \modulo modulus).
 Proof.
   ipso Model.Law1.conversion.multiplication.
 Qed.
@@ -1232,7 +1283,7 @@ Theorem specification
       (convert.into.nat0.fast x \add convert.into.nat0.fast y
         = Nat0.Fast.Positive modulus
           \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 x y))
-          \add convert.into.nat0.fast (add x y))%nat0_fast.
+          \add convert.into.nat0.fast (x \add y))%nat0_fast.
 Proof.
   intros x y.
   let proof carried := conversion.carry 0 &x &y.
@@ -1251,10 +1302,10 @@ Theorem specification
       (convert.into.nat0.fast x
         \add Nat0.Fast.Positive modulus
             \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 x y))
-        = convert.into.nat0.fast y \add convert.into.nat0.fast (sub x y))%nat0_fast.
+        = convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y))%nat0_fast.
 Proof.
   intros x y.
-  lemma difference : sub &x &y = (\pi_2 (sub.with'.borrow 0 &x &y)).
+  lemma difference : &x \sub &y = (\pi_2 (sub.with'.borrow 0 &x &y)).
   {
     match &x with | introduction a end.
     match &y with | introduction b end.
@@ -1281,13 +1332,13 @@ Module multiplication. (* Unsigned.Model.Law.flag.multiplication *)
 Theorem specification
   : \forall (x : T) (y : T),
       mul.with'.overflow x y
-      = (match ((convert.into.nat0.fast x \mul convert.into.nat0.fast y)%nat0_fast <=>
+      = (match ((convert.into.nat0.fast x \mul convert.into.nat0.fast y) <=>
                 (Nat0.Fast.Positive modulus)) with
          | Comparison.Less    => 0%bit
          | Comparison.Equal   => 1%bit
          | Comparison.Greater => 1%bit
          end \product
-        (mul x y)).
+        (x \mul y)).
 Proof.
   intros x y.
   quod idem est.
@@ -1433,7 +1484,7 @@ Proof.
   let proof s := flag.addition.specification &x &y.
   match ((\pi_1 (add.with'.carry 0 &x &y))) with | Zero | One end |- f.
   - let proof t
-      : (convert.into.nat0.fast x \add convert.into.nat0.fast y = convert.into.nat0.fast (x \add y))%nat0_fast
+      : (convert.into.nat0.fast x \add convert.into.nat0.fast y = convert.into.nat0.fast (x \add y))
       := &s.
     divide et impera.
     + intro e.
@@ -1444,7 +1495,7 @@ Proof.
   - let proof t
       : (convert.into.nat0.fast x \add convert.into.nat0.fast y
         = Nat0.Fast.Positive modulus \mul Nat0.Fast.Positive Nat.Fast.Unity
-          \add convert.into.nat0.fast (x \add y))%nat0_fast
+          \add convert.into.nat0.fast (x \add y))
       := &s.
     match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ r end.
     leibniz &r in &t.
@@ -1471,13 +1522,13 @@ Qed.
 Theorem exactness
   : \forall (x : T) (y : T),
       (\pi_1 (add.with'.carry 0 x y)) = 0%bit
-      -> (convert.into.nat0.fast (x \add y) = convert.into.nat0.fast x \add convert.into.nat0.fast y)%nat0_fast.
+      -> (convert.into.nat0.fast (x \add y) = convert.into.nat0.fast x \add convert.into.nat0.fast y).
 Proof.
   intros x y f.
   let proof s := flag.addition.specification &x &y.
   leibniz &f in &s.
   let proof t
-    : (convert.into.nat0.fast x \add convert.into.nat0.fast y = convert.into.nat0.fast (x \add y))%nat0_fast
+    : (convert.into.nat0.fast x \add convert.into.nat0.fast y = convert.into.nat0.fast (x \add y))
     := &s.
   ipso &t.
 Qed.
@@ -1552,7 +1603,7 @@ Proof.
       quod idem est.
   - let proof t
       : (convert.into.nat0.fast x \add Nat0.Fast.Positive modulus \mul Nat0.Fast.Positive Nat.Fast.Unity
-        = convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y))%nat0_fast
+        = convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y))
       := &s.
     match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ r end.
     leibniz &r in &t.
@@ -1575,14 +1626,14 @@ Proof.
         ipso (Closure.Reflexive.Law.right.absorption &first &second).
       }
       leibniz <- &t in &g.
-      ex (Nat0.Law.order.strict.irreflexivity (&a \add &m)%n0 &g) quodlibet.
+      ex (Nat0.Law.order.strict.irreflexivity (&a \add &m) &g) quodlibet.
 Qed.
 
 (* Unsigned.Model.Law.overflow.subtraction.exactness *)
 Theorem exactness
   : \forall (x : T) (y : T),
       (\pi_1 (sub.with'.borrow 0 x y)) = 0%bit
-      -> (convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y) = convert.into.nat0.fast x)%nat0_fast.
+      -> (convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y) = convert.into.nat0.fast x).
 Proof.
   intros x y f.
   let proof s := flag.subtraction.specification &x &y.
@@ -1613,10 +1664,10 @@ Proof.
   leibniz (flag.multiplication.specification &x &y) in |- *.
   let proof s
     := Ordered.Law.comparison.specification
-      (convert.into.nat0.fast &x \mul convert.into.nat0.fast &y)%nat0_fast
+      (convert.into.nat0.fast &x \mul convert.into.nat0.fast &y)
       (Nat0.Fast.Positive modulus).
   match &s with | strict _ end.
-  match ((convert.into.nat0.fast &x \mul convert.into.nat0.fast &y)%nat0_fast <=>
+  match ((convert.into.nat0.fast &x \mul convert.into.nat0.fast &y) <=>
           (Nat0.Fast.Positive modulus))
     with | Less | Equal | Greater end |- c.
   - divide et impera.
@@ -1644,7 +1695,7 @@ Theorem exactness
   : \forall (x : T) (y : T),
       (\pi_1 (mul.with'.overflow x y)) = 0%bit
       -> (convert.into.nat0.fast (x \mul y)
-          = convert.into.nat0.fast x \mul convert.into.nat0.fast y)%nat0_fast.
+          = convert.into.nat0.fast x \mul convert.into.nat0.fast y).
 Proof.
   intros x y f.
   let proof h := modus aequans (overflow.multiplication.specification &x &y), &f.
@@ -1652,7 +1703,7 @@ Proof.
   mutatis mutandis in &h |- *.
   let proof facto := Nat0.Law.modulo.identity
     (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x)
-      \mul Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &y))%n0
+      \mul Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &y))
     (Nat.Fast.convert.into.nat modulus) &h.
   ipso facto.
 Qed.
@@ -1860,11 +1911,11 @@ Module dividend. (* Unsigned.Model.Law.division.dividend *)
 (* Unsigned.Model.Law.division.dividend.reconstruction *)
 Theorem reconstruction
   : \forall (x : T) (y : T) (q : T) (r : T),
-      (x \div y)%unsigned = Some q -> (x \modulo y)%unsigned = Some r -> ((q \mul y) \add r)%unsigned = x.
+      (x \div y) = Some q -> (x \modulo y) = Some r -> ((q \mul y) \add r) = x.
 Proof.
   intros x y q r eq er.
   match (convert.into.nat0.fast &y) with | Zero | Positive d end |- e.
-  - lemma nothing : (x \div y)%unsigned = None.
+  - lemma nothing : (x \div y) = None.
     {
       lemma facto : divide &x &y = None.
       {
@@ -1886,7 +1937,7 @@ Proof.
     let proof remainder := Option.Law.some.injectivity &dr.
     lemma absorbed
       : \forall (a : Nat0.Fast) (b : Nat0.Fast) (m : Nat.Fast),
-          (((a \modulo m) \add b) \modulo m = (a \add b) \modulo m)%nat0_fast.
+          (((a \modulo m) \add b) \modulo m = (a \add b) \modulo m).
     {
       intros a b m.
       mutatis mutandis in |- *.
@@ -1894,29 +1945,29 @@ Proof.
     }
     lemma whole
       : \forall (n : Nat0.Fast) (m : Nat.Fast),
-          (((n \div m) \mul Nat0.Fast.Positive m) \add (n \modulo m) = n)%nat0_fast.
+          (((n \div m) \mul Nat0.Fast.Positive m) \add (n \modulo m) = n).
     {
       intros n m.
       mutatis mutandis in |- *.
       ipso (Nat0.Law.division.dividend.reconstruction _ _).
     }
-    lemma facto : convert.into.nat0.fast ((q \mul y) \add r)%unsigned = convert.into.nat0.fast x.
+    lemma facto : convert.into.nat0.fast ((q \mul y) \add r) = convert.into.nat0.fast x.
     {
-      euclid convert.into.nat0.fast ((&q \mul &y) \add &r)%unsigned
-        = ((convert.into.nat0.fast (&q \mul &y)%unsigned \add convert.into.nat0.fast &r) \modulo modulus)%nat0_fast
-            per conversion.addition (&q \mul &y)%unsigned &r
+      euclid convert.into.nat0.fast ((&q \mul &y) \add &r)
+        = ((convert.into.nat0.fast (&q \mul &y) \add convert.into.nat0.fast &r) \modulo modulus)%nat0_fast
+            per conversion.addition (&q \mul &y) &r
         = ((((convert.into.nat0.fast &q \mul convert.into.nat0.fast &y) \modulo modulus)
               \add convert.into.nat0.fast &r)
-            \modulo modulus)%nat0_fast
+            \modulo modulus)
             per conversion.multiplication &q &y
         = (((convert.into.nat0.fast &q \mul convert.into.nat0.fast &y) \add convert.into.nat0.fast &r)
-            \modulo modulus)%nat0_fast
+            \modulo modulus)
             per &absorbed
-                  (convert.into.nat0.fast &q \mul convert.into.nat0.fast &y)%nat0_fast
+                  (convert.into.nat0.fast &q \mul convert.into.nat0.fast &y)
                   (convert.into.nat0.fast &r) modulus
-        = (((((x : Nat0.Fast) \div &d) \mul Nat0.Fast.Positive &d) \add ((x : Nat0.Fast) \modulo &d)) \modulo modulus)%nat0_fast
+        = (((((x : Nat0.Fast) \div &d) \mul Nat0.Fast.Positive &d) \add ((x : Nat0.Fast) \modulo &d)) \modulo modulus)
             per &quotient, &e, &remainder
-        = (convert.into.nat0.fast &x \modulo modulus)%nat0_fast
+        = (convert.into.nat0.fast &x \modulo modulus)
             per &whole (convert.into.nat0.fast &x) &d
         = convert.into.nat0.fast &x
             per Modular.Law.remainder.identity (convert.into.nat0.fast &x) modulus

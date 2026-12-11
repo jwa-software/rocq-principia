@@ -116,7 +116,7 @@ Qed.
 (* U8.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W8.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -134,7 +134,7 @@ Module shifting. (* U8.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
 Proof.
   ipso Word.W8.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -162,30 +162,6 @@ Include Unsigned.Model Width.
   fun () => constr:(@U8.Law.order.strict.reflection) :: known ().
 
 Abbreviation U8 := T.
-
-Instance U8_add
-  : Add U8 U8 U8 :=
-  {| Add.add := add |}.
-
-Instance U8_sub
-  : Sub U8 U8 U8 :=
-  {| Sub.sub := sub |}.
-
-Instance U8_negate
-  : Negate U8 U8 :=
-  {| Negate.negate := negate |}.
-
-Instance U8_mul
-  : Mul U8 U8 U8 :=
-  {| Mul.mul := mul |}.
-
-Instance U8_div
-  : Div U8 U8 (Option U8) :=
-  {| Div.div := divide |}.
-
-Instance U8_modulo
-  : Modulo U8 U8 (Option U8) :=
-  {| Modulo.modulo := modulo |}.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u8_scope.
@@ -252,12 +228,12 @@ Bind Scope principia_u8_scope with U8.
 Coercion U8.convert.into.nat0.fast : U8 >-> Nat0.Fast.
 Add Printing Coercion U8.convert.into.nat0.fast.
 
-Existing Instance U8.U8_add.
-Existing Instance U8.U8_div.
-Existing Instance U8.U8_modulo.
-Existing Instance U8.U8_mul.
-Existing Instance U8.U8_negate.
-Existing Instance U8.U8_sub.
+Existing Instance U8.T_add.
+Existing Instance U8.T_div.
+Existing Instance U8.T_modulo.
+Existing Instance U8.T_mul.
+Existing Instance U8.T_negate.
+Existing Instance U8.T_sub.
 Existing Instance U8.U8_comparable.
 Existing Instance U8.U8_hash.
 Existing Instance U8.U8_ordered.

@@ -156,7 +156,7 @@ Instance Byte_xor
 (* The other gates, bit by bit, by their meaning. *)
 (* Byte.nand *)
 (* [Byte -> Byte -> Byte] *)
-Definition nand := fun (x : Byte) (y : Byte) . not (and x y).
+Definition nand := fun (x : Byte) (y : Byte) . \not (x \and y).
 
 Instance Byte_nand
   : Nand Byte :=
@@ -164,7 +164,7 @@ Instance Byte_nand
 
 (* Byte.nor *)
 (* [Byte -> Byte -> Byte] *)
-Definition nor := fun (x : Byte) (y : Byte) . not (or x y).
+Definition nor := fun (x : Byte) (y : Byte) . \not (x \or y).
 
 Instance Byte_nor
   : Nor Byte :=
@@ -172,7 +172,7 @@ Instance Byte_nor
 
 (* Byte.xnor *)
 (* [Byte -> Byte -> Byte] *)
-Definition xnor := fun (x : Byte) (y : Byte) . not (xor x y).
+Definition xnor := fun (x : Byte) (y : Byte) . \not (x \xor y).
 
 Instance Byte_xnor
   : Xnor Byte :=
@@ -180,7 +180,7 @@ Instance Byte_xnor
 
 (* Byte.implies *)
 (* [Byte -> Byte -> Byte] *)
-Definition implies := fun (x : Byte) (y : Byte) . or (not x) y.
+Definition implies := fun (x : Byte) (y : Byte) . (\not x) \or y.
 
 Instance Byte_implies
   : Implies Byte :=
@@ -188,7 +188,7 @@ Instance Byte_implies
 
 (* Byte.nimplies *)
 (* [Byte -> Byte -> Byte] *)
-Definition nimplies := fun (x : Byte) (y : Byte) . and x (not y).
+Definition nimplies := fun (x : Byte) (y : Byte) . x \and (\not y).
 
 Instance Byte_nimplies
   : Nimplies Byte :=
@@ -1495,7 +1495,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.appending *)
 Theorem appending
   : \forall (n : Nat0.Fast) (x : Byte),
-      append.nat0.fast n x = (n \mul (modulus : Nat0.Fast) \add convert.into.nat0.fast x)%nat0_fast.
+      append.nat0.fast n x = (n \mul (modulus : Nat0.Fast) \add convert.into.nat0.fast x).
 Proof.
   intros n x.
   leibniz (Nat0.Fast.Law.multiplication.commutativity &n (Nat0.Fast.Positive modulus)) in |- *.
@@ -1531,8 +1531,8 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.split_division *)
 Local Lemma split_division
   : \forall (n : Nat0.Fast),
-      ((n \div modulus) = \pi_2 (split.nat0.fast n))%nat0_fast
-      \Conjunction ((n \modulo modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
+      ((n \div modulus) = \pi_2 (split.nat0.fast n))
+      \Conjunction ((n \modulo modulus) = convert.into.nat0.fast (convert.from.nat0.fast n)).
 Proof.
   intro n.
   lemma witness
@@ -1560,7 +1560,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
   match (split_division &n) with | _ remainder end.
@@ -1570,7 +1570,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.splitting *)
 Theorem splitting
   : \forall (n : Nat0.Fast),
-      split.nat0.fast n = ((convert.from.nat0.fast n) \product (n \div modulus)%nat0_fast).
+      split.nat0.fast n = ((convert.from.nat0.fast n) \product (n \div modulus)).
 Proof.
   intro n.
   match (split_division &n) with | quotient _ end.
@@ -1664,8 +1664,8 @@ Proof.
     (Nat0.Law.multiplication.commutativity &u &k'),
     (Nat0.Law.multiplication.commutativity &u &m')
     in &scaled.
-  let proof wide := Nat0.Law.addition.right.order.extensivity &i (&m' \mul &u)%n0.
-  leibniz (Nat0.Law.addition.commutativity &i (&m' \mul &u)%n0) in &wide.
+  let proof wide := Nat0.Law.addition.right.order.extensivity &i (&m' \mul &u).
+  leibniz (Nat0.Law.addition.commutativity &i (&m' \mul &u)) in &wide.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &wide).
 Qed.
 
@@ -1746,22 +1746,22 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.appending_decomposition *)
 Local Lemma appending_decomposition
   : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
-      v = (c \mul p \add t)%nat0_fast ->
-      append.nat0.fast v x = (c \mul (p \mul (modulus : Nat0.Fast)) \add append.nat0.fast t x)%nat0_fast.
+      v = (c \mul p \add t) ->
+      append.nat0.fast v x = (c \mul (p \mul (modulus : Nat0.Fast)) \add append.nat0.fast t x).
 Proof.
   intros v c p t x e.
   match
     (Nat0.Fast.Law.multiplication.distributivity.over.addition
-      (Nat0.Fast.Positive modulus) (&c \mul &p)%nat0_fast &t)
+      (Nat0.Fast.Positive modulus) (&c \mul &p) &t)
     with | _ spread end.
   leibniz
     &e,
-    (appending (&c \mul &p \add &t)%nat0_fast &x),
+    (appending (&c \mul &p \add &t) &x),
     (appending &t &x),
     &spread,
     (Nat0.Fast.Law.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
     (Nat0.Fast.Law.addition.associativity
-      (&c \mul (&p \mul (modulus : Nat0.Fast)))%nat0_fast (&t \mul (modulus : Nat0.Fast))%nat0_fast (convert.into.nat0.fast &x))
+      (&c \mul (&p \mul (modulus : Nat0.Fast))) (&t \mul (modulus : Nat0.Fast)) (convert.into.nat0.fast &x))
     in |- *.
   quod idem est.
 Qed.
@@ -1791,27 +1791,27 @@ Qed.
 Theorem reduction
   : \forall (r : Nat0.Fast) (k : Nat.Fast) (x : Byte),
       (append.nat0.fast (r \modulo k) x
-        = append.nat0.fast r x \modulo (k \mul modulus)%nat_fast)%nat0_fast.
+        = append.nat0.fast r x \modulo (k \mul modulus))%nat0_fast.
 Proof.
   intros r k x.
-  lemma decomposed : &r = ((&r \div &k) \mul Nat0.Fast.Positive &k \add (&r \modulo &k))%nat0_fast.
+  lemma decomposed : &r = ((&r \div &k) \mul Nat0.Fast.Positive &k \add (&r \modulo &k)).
   {
     mutatis mutandis in |- *.
     ipso (Nat0.Law.division.dividend.reconstruction _ _).
   }
   let proof spread
     := appending_decomposition
-      &r (&r \div &k)%nat0_fast (Nat0.Fast.Positive &k) (&r \modulo &k)%nat0_fast &x &decomposed.
+      &r (&r \div &k) (Nat0.Fast.Positive &k) (&r \modulo &k) &x &decomposed.
   lemma remainder : (&r \modulo &k < Nat0.Fast.Positive &k)%nat0_fast.
   {
     mutatis mutandis in |- *.
     ipso (Nat0.Law.division.remainder.boundedness _ _).
   }
   lemma witness
-    : ((&r \div &k) \mul Nat0.Fast.Positive (&k \mul modulus)%nat_fast
+    : ((&r \div &k) \mul Nat0.Fast.Positive (&k \mul modulus)
         \add append.nat0.fast (&r \modulo &k) &x = append.nat0.fast &r &x
       \Conjunction append.nat0.fast (&r \modulo &k) &x
-                    < Nat0.Fast.Positive (&k \mul modulus)%nat_fast)%nat0_fast.
+                    < Nat0.Fast.Positive (&k \mul modulus))%nat0_fast.
   {
     divide et impera.
     - ipso &spread.
@@ -1871,11 +1871,11 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.appending.additivity *)
 Theorem additivity
   : \forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
-      (append.nat0.fast (n \add c) x = append.nat0.fast n x \add c \mul (modulus : Nat0.Fast))%nat0_fast.
+      (append.nat0.fast (n \add c) x = append.nat0.fast n x \add c \mul (modulus : Nat0.Fast)).
 Proof.
   intros n c x.
   leibniz
-    (conversion.nat0.fast.appending (&n \add &c)%nat0_fast &x),
+    (conversion.nat0.fast.appending (&n \add &c) &x),
     (conversion.nat0.fast.appending &n &x)
     in |- *.
   mutatis mutandis in |- *.
@@ -1885,9 +1885,9 @@ Proof.
   let u := Nat0.Fast.convert.into.nat0 (modulus : Nat0.Fast) in |- *.
   leibniz
     (Nat0.Law.multiplication.right.distributivity.over.addition &u &n' &c'),
-    (Nat0.Law.addition.associativity (&n' \mul &u)%n0 (&c' \mul &u)%n0 &i),
-    (Nat0.Law.addition.commutativity (&c' \mul &u)%n0 &i),
-    <- (Nat0.Law.addition.associativity (&n' \mul &u)%n0 &i (&c' \mul &u)%n0)
+    (Nat0.Law.addition.associativity (&n' \mul &u) (&c' \mul &u) &i),
+    (Nat0.Law.addition.commutativity (&c' \mul &u) &i),
+    <- (Nat0.Law.addition.associativity (&n' \mul &u) &i (&c' \mul &u))
     in |- *.
   quod idem est.
 Qed.
@@ -1900,8 +1900,8 @@ Module additivity. (* Byte.Law.conversion.nat0.fast.appending.additivity *)
 (* Byte.Law.conversion.nat0.fast.appending.additivity.propagation *)
 Theorem propagation
   : \forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
-      t = (n \add c)%nat0_fast ->
-      (append.nat0.fast t x = append.nat0.fast n x \add c \mul (modulus : Nat0.Fast))%nat0_fast.
+      t = (n \add c) ->
+      (append.nat0.fast t x = append.nat0.fast n x \add c \mul (modulus : Nat0.Fast)).
 Proof.
   intros n c x t e.
   leibniz &e in |- *.
@@ -1918,7 +1918,7 @@ Module reduction. (* Byte.Law.conversion.nat0.fast.reduction *)
 Theorem propagation
   : \forall (n : Nat0.Fast) (k : Nat.Fast),
       (append.nat0.fast ((\pi_2 (split.nat0.fast n)) \modulo k) (\pi_1 (split.nat0.fast n))
-        = n \modulo (k \mul modulus)%nat_fast)%nat0_fast.
+        = n \modulo (k \mul modulus))%nat0_fast.
 Proof.
   intros n k.
   let proof facto
@@ -1940,10 +1940,10 @@ Module doubling. (* Byte.Law.conversion.nat0.fast.doubling *)
 (* Byte.Law.conversion.nat0.fast.doubling.propagation *)
 Theorem propagation
   : \forall (n : Nat0.Fast) (x : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
-      t = (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n \modulo k)%nat0_fast ->
+      t = (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n \modulo k) ->
       append.nat0.fast t (append.bit c x)
       = (Nat0.Fast.append.bit (Bit.convert.into.bool c) (append.nat0.fast n x)
-          \modulo (k \mul modulus)%nat_fast)%nat0_fast.
+          \modulo (k \mul modulus))%nat0_fast.
 Proof.
   intros n x c t k e.
   leibniz &e, (appending.doubling &n &x &c) in |- *.

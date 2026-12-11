@@ -17,10 +17,15 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Module Word. (* Word *)
@@ -125,12 +130,30 @@ Definition modulus := modulus.
 Definition Zero := Zero.
 (* Word.W8.Width.not *)
 Definition not := not.
+(* Word.W8.Width.Not_instance *)
+Definition Not_instance := Byte.Byte_not.
 (* Word.W8.Width.and *)
 Definition and := and.
+(* Word.W8.Width.And_instance *)
+Definition And_instance := Byte.Byte_and.
 (* Word.W8.Width.or *)
 Definition or := or.
+(* Word.W8.Width.Or_instance *)
+Definition Or_instance := Byte.Byte_or.
 (* Word.W8.Width.xor *)
 Definition xor := xor.
+(* Word.W8.Width.Xor_instance *)
+Definition Xor_instance := Byte.Byte_xor.
+(* Word.W8.Width.Nand_instance *)
+Definition Nand_instance := Byte.Byte_nand.
+(* Word.W8.Width.Nor_instance *)
+Definition Nor_instance := Byte.Byte_nor.
+(* Word.W8.Width.Xnor_instance *)
+Definition Xnor_instance := Byte.Byte_xnor.
+(* Word.W8.Width.Implies_instance *)
+Definition Implies_instance := Byte.Byte_implies.
+(* Word.W8.Width.Nimplies_instance *)
+Definition Nimplies_instance := Byte.Byte_nimplies.
 
 Module bit. (* Word.W8.Width.bit *)
 
@@ -215,6 +238,105 @@ End convert. (* Word.W8.Width.convert *)
 Definition equal_to := equal_to.
 
 Module Law. (* Word.W8.Width.Law *)
+
+Module not. (* Word.W8.Width.Law.not *)
+
+(* Word.W8.Width.Law.not.specification *)
+Theorem specification : \forall (x : T), \not x = not x.
+Proof.
+  intros x.
+  quod idem est.
+Qed.
+
+End not. (* Word.W8.Width.Law.not *)
+
+Module and. (* Word.W8.Width.Law.and *)
+
+(* Word.W8.Width.Law.and.specification *)
+Theorem specification : \forall (x : T) (y : T), x \and y = and x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End and. (* Word.W8.Width.Law.and *)
+
+Module or. (* Word.W8.Width.Law.or *)
+
+(* Word.W8.Width.Law.or.specification *)
+Theorem specification : \forall (x : T) (y : T), x \or y = or x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End or. (* Word.W8.Width.Law.or *)
+
+Module xor. (* Word.W8.Width.Law.xor *)
+
+(* Word.W8.Width.Law.xor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \xor y = xor x y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End xor. (* Word.W8.Width.Law.xor *)
+
+Module nand. (* Word.W8.Width.Law.nand *)
+
+(* Word.W8.Width.Law.nand.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nand y = \not (x \and y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nand. (* Word.W8.Width.Law.nand *)
+
+Module nor. (* Word.W8.Width.Law.nor *)
+
+(* Word.W8.Width.Law.nor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nor y = \not (x \or y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nor. (* Word.W8.Width.Law.nor *)
+
+Module xnor. (* Word.W8.Width.Law.xnor *)
+
+(* Word.W8.Width.Law.xnor.specification *)
+Theorem specification : \forall (x : T) (y : T), x \xnor y = \not (x \xor y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End xnor. (* Word.W8.Width.Law.xnor *)
+
+Module implies. (* Word.W8.Width.Law.implies *)
+
+(* Word.W8.Width.Law.implies.specification *)
+Theorem specification : \forall (x : T) (y : T), x \implies y = (\not x) \or y.
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End implies. (* Word.W8.Width.Law.implies *)
+
+Module nimplies. (* Word.W8.Width.Law.nimplies *)
+
+(* Word.W8.Width.Law.nimplies.specification *)
+Theorem specification : \forall (x : T) (y : T), x \nimplies y = x \and (\not y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End nimplies. (* Word.W8.Width.Law.nimplies *)
 
 Module modulus. (* Word.W8.Width.Law.modulus *)
 
@@ -316,7 +438,7 @@ Qed.
 (* Word.W8.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
   ipso (Byte.Law.conversion.nat0.fast.reduction &n).
@@ -348,15 +470,15 @@ Proof.
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity)%nat0_fast.
+  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
     mutatis mutandis in |- *.
     let w := Nat0.Fast.convert.into.nat0 &n in |- *.
-    lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w)%n0.
+    lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {
       leibniz
-        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
         (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
@@ -416,7 +538,7 @@ Theorem signed
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           \add Bit.convert.into.nat0.fast (bit.highest x)
-            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
 Proof.
   intro x.
   leibniz <- (halving &x) in |- *.

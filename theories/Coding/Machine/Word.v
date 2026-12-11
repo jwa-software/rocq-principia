@@ -34,7 +34,8 @@ From Principia Require Import Types.Typeclass.Xor.
 (* What a word of any width provides: its operations, its conversions to and
  * from bytes, and facts about them. Each [Parameter] is a field that every
  * width fills, not an axiom; they are [Inline], so the laws a width includes
- * are stated with its own operations, such as [Word.W32.and].
+ * are stated with its own operations and instances, such as [Word.W32.and]
+ * and [Word.W32.W32_and].
  *
  * Most facts say what an operation does to the bytes: [and x y] is [Byte.and]
  * byte by byte, and so on. A width proves them by computation, and [Model]
@@ -57,12 +58,39 @@ Parameter Inline modulus : Nat.Fast.
 Parameter Inline Zero : T.
 (* Word.Width.not *)
 Parameter Inline not : T -> T.
+(* Word.Width.Not_instance *)
+Parameter Inline Not_instance : Not T.
+#[local] Existing Instance Not_instance.
 (* Word.Width.and *)
 Parameter Inline and : T -> T -> T.
+(* Word.Width.And_instance *)
+Parameter Inline And_instance : And T.
+#[local] Existing Instance And_instance.
 (* Word.Width.or *)
 Parameter Inline or : T -> T -> T.
+(* Word.Width.Or_instance *)
+Parameter Inline Or_instance : Or T.
+#[local] Existing Instance Or_instance.
 (* Word.Width.xor *)
 Parameter Inline xor : T -> T -> T.
+(* Word.Width.Xor_instance *)
+Parameter Inline Xor_instance : Xor T.
+#[local] Existing Instance Xor_instance.
+(* Word.Width.Nand_instance *)
+Parameter Inline Nand_instance : Nand T.
+#[local] Existing Instance Nand_instance.
+(* Word.Width.Nor_instance *)
+Parameter Inline Nor_instance : Nor T.
+#[local] Existing Instance Nor_instance.
+(* Word.Width.Xnor_instance *)
+Parameter Inline Xnor_instance : Xnor T.
+#[local] Existing Instance Xnor_instance.
+(* Word.Width.Implies_instance *)
+Parameter Inline Implies_instance : Implies T.
+#[local] Existing Instance Implies_instance.
+(* Word.Width.Nimplies_instance *)
+Parameter Inline Nimplies_instance : Nimplies T.
+#[local] Existing Instance Nimplies_instance.
 
 Module bit. (* Word.Width.bit *)
 
@@ -151,6 +179,70 @@ Parameter Inline equal_to : T -> T -> Bool.
 
 Module Law. (* Word.Width.Law *)
 
+(* What each gate's word is, by the width's operations. *)
+Module not. (* Word.Width.Law.not *)
+
+(* Word.Width.Law.not.specification *)
+Parameter specification : \forall (x : T), \not x = not x.
+
+End not. (* Word.Width.Law.not *)
+
+Module and. (* Word.Width.Law.and *)
+
+(* Word.Width.Law.and.specification *)
+Parameter specification : \forall (x : T) (y : T), x \and y = and x y.
+
+End and. (* Word.Width.Law.and *)
+
+Module or. (* Word.Width.Law.or *)
+
+(* Word.Width.Law.or.specification *)
+Parameter specification : \forall (x : T) (y : T), x \or y = or x y.
+
+End or. (* Word.Width.Law.or *)
+
+Module xor. (* Word.Width.Law.xor *)
+
+(* Word.Width.Law.xor.specification *)
+Parameter specification : \forall (x : T) (y : T), x \xor y = xor x y.
+
+End xor. (* Word.Width.Law.xor *)
+
+Module nand. (* Word.Width.Law.nand *)
+
+(* Word.Width.Law.nand.specification *)
+Parameter specification : \forall (x : T) (y : T), x \nand y = \not (x \and y).
+
+End nand. (* Word.Width.Law.nand *)
+
+Module nor. (* Word.Width.Law.nor *)
+
+(* Word.Width.Law.nor.specification *)
+Parameter specification : \forall (x : T) (y : T), x \nor y = \not (x \or y).
+
+End nor. (* Word.Width.Law.nor *)
+
+Module xnor. (* Word.Width.Law.xnor *)
+
+(* Word.Width.Law.xnor.specification *)
+Parameter specification : \forall (x : T) (y : T), x \xnor y = \not (x \xor y).
+
+End xnor. (* Word.Width.Law.xnor *)
+
+Module implies. (* Word.Width.Law.implies *)
+
+(* Word.Width.Law.implies.specification *)
+Parameter specification : \forall (x : T) (y : T), x \implies y = (\not x) \or y.
+
+End implies. (* Word.Width.Law.implies *)
+
+Module nimplies. (* Word.Width.Law.nimplies *)
+
+(* Word.Width.Law.nimplies.specification *)
+Parameter specification : \forall (x : T) (y : T), x \nimplies y = x \and (\not y).
+
+End nimplies. (* Word.Width.Law.nimplies *)
+
 Module modulus. (* Word.Width.Law.modulus *)
 
 (* Word.Width.Law.modulus.specification *)
@@ -218,7 +310,7 @@ Parameter boundedness
 (* Word.Width.Law.conversion.nat0.fast.reduction *)
 Parameter reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 
 (* Word.Width.Law.conversion.nat0.fast.section *)
 Parameter section
@@ -262,7 +354,7 @@ Parameter signed
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           \add Bit.convert.into.nat0.fast (bit.highest x)
-            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
 
 End halving. (* Word.Width.Law.conversion.nat0.fast.halving *)
 
@@ -307,63 +399,16 @@ End Width. (* Word.Width *)
  *)
 Module Model (W : Width). (* Word.Model *)
 
-(* The gates of [W], for the words; a type's own instance is found before them. *)
-#[local] Instance W_not
-  : Not W.T | 10 :=
-  {| Not.not := W.not |}.
-
-#[local] Instance W_and
-  : And W.T | 10 :=
-  {| And.and := W.and |}.
-
-#[local] Instance W_or
-  : Or W.T | 10 :=
-  {| Or.or := W.or |}.
-
-#[local] Instance W_xor
-  : Xor W.T | 10 :=
-  {| Xor.xor := W.xor |}.
-
-(* The other gates, bit by bit, by their meaning. *)
-(* Word.Model.nand *)
-(* [W.T -> W.T -> W.T] *)
-Definition nand := fun (x : W.T) (y : W.T) . \not (x \and y).
-
-#[local] Instance W_nand
-  : Nand W.T | 10 :=
-  {| Nand.nand := nand |}.
-
-(* Word.Model.nor *)
-(* [W.T -> W.T -> W.T] *)
-Definition nor := fun (x : W.T) (y : W.T) . \not (x \or y).
-
-#[local] Instance W_nor
-  : Nor W.T | 10 :=
-  {| Nor.nor := nor |}.
-
-(* Word.Model.xnor *)
-(* [W.T -> W.T -> W.T] *)
-Definition xnor := fun (x : W.T) (y : W.T) . \not (x \xor y).
-
-#[local] Instance W_xnor
-  : Xnor W.T | 10 :=
-  {| Xnor.xnor := xnor |}.
-
-(* Word.Model.implies *)
-(* [W.T -> W.T -> W.T] *)
-Definition implies := fun (x : W.T) (y : W.T) . (\not x) \or y.
-
-#[local] Instance W_implies
-  : Implies W.T | 10 :=
-  {| Implies.implies := implies |}.
-
-(* Word.Model.nimplies *)
-(* [W.T -> W.T -> W.T] *)
-Definition nimplies := fun (x : W.T) (y : W.T) . x \and (\not y).
-
-#[local] Instance W_nimplies
-  : Nimplies W.T | 10 :=
-  {| Nimplies.nimplies := nimplies |}.
+(* The gates that [W] gives, for the words. *)
+#[local] Existing Instance W.Not_instance.
+#[local] Existing Instance W.And_instance.
+#[local] Existing Instance W.Or_instance.
+#[local] Existing Instance W.Xor_instance.
+#[local] Existing Instance W.Nand_instance.
+#[local] Existing Instance W.Nor_instance.
+#[local] Existing Instance W.Xnor_instance.
+#[local] Existing Instance W.Implies_instance.
+#[local] Existing Instance W.Nimplies_instance.
 
 Module shift. (* Word.Model.shift *)
 
@@ -528,7 +573,7 @@ End right. (* Word.Model.rotate.right *)
 (* Word.Model.rotate.left *)
 (* [W.T -> Nat0.Fast -> W.T] *)
 Definition left := fun (x : W.T) (k : Nat0.Fast) .
-  match (k \modulo W.bits)%nat0_fast with
+  match (k \modulo W.bits) with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n => left.nat.fast x n
   end.
@@ -537,7 +582,7 @@ Definition left := fun (x : W.T) (k : Nat0.Fast) .
 (* Word.Model.rotate.right *)
 (* [W.T -> Nat0.Fast -> W.T] *)
 Definition right := fun (x : W.T) (k : Nat0.Fast) .
-  match (k \modulo W.bits)%nat0_fast with
+  match (k \modulo W.bits) with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n => right.nat.fast x n
   end.
@@ -604,6 +649,7 @@ Theorem not
       W.convert.into.bytes e (\not x) = \map (\not) (W.convert.into.bytes e x).
 Proof.
   intros e x.
+  leibniz (W.Law.not.specification &x) in |- *.
   ipso (W.Law.conversion.bytes.not &e &x).
 Qed.
 
@@ -614,6 +660,7 @@ Theorem and
       = List.zip.with' (\and) (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
+  leibniz (W.Law.and.specification &x &y) in |- *.
   ipso (W.Law.conversion.bytes.and &e &x &y).
 Qed.
 
@@ -624,6 +671,7 @@ Theorem or
       = List.zip.with' (\or) (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
+  leibniz (W.Law.or.specification &x &y) in |- *.
   ipso (W.Law.conversion.bytes.or &e &x &y).
 Qed.
 
@@ -634,6 +682,7 @@ Theorem xor
       = List.zip.with' (\xor) (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
+  leibniz (W.Law.xor.specification &x &y) in |- *.
   ipso (W.Law.conversion.bytes.xor &e &x &y).
 Qed.
 
@@ -670,7 +719,7 @@ Qed.
 (* Word.Model.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n \modulo W.modulus)%nat0_fast.
+      W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n \modulo W.modulus).
 Proof.
   intro n.
   ipso (W.Law.conversion.nat0.fast.reduction &n).
@@ -755,7 +804,7 @@ Theorem signed
       (W.convert.into.nat0.fast (W.halve.signed x)
         = Nat0.Fast.halve (W.convert.into.nat0.fast x)
           \add Bit.convert.into.nat0.fast (W.bit.highest x)
-            \mul Nat0.Fast.halve (Nat0.Fast.Positive W.modulus))%nat0_fast.
+            \mul Nat0.Fast.halve (Nat0.Fast.Positive W.modulus)).
 Proof.
   intro x.
   ipso (W.Law.conversion.nat0.fast.halving.signed &x).
@@ -773,11 +822,11 @@ Local Abbreviation into := W.convert.into.nat0.fast (only parsing).
 (* Word.Model.Law.conversion.nat0.fast.shifting.left *)
 Theorem left
   : \forall (x : W.T) (k : Nat0.Fast),
-      (into (shift.left x k) = Nat0.Fast.shift.left (into x) k \modulo W.modulus)%nat0_fast.
+      (into (shift.left x k) = Nat0.Fast.shift.left (into x) k \modulo W.modulus).
 Proof.
   lemma additivity
     : \forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
-        Nat0.Fast.shift.left v (Nat0.Fast.Positive (i \add j)%nat_fast)
+        Nat0.Fast.shift.left v (Nat0.Fast.Positive (i \add j))
         = Nat0.Fast.shift.left
             (Nat0.Fast.shift.left v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
   {
@@ -792,14 +841,14 @@ Proof.
   lemma absorbed
     : \forall (y : Nat0.Fast) (j : Nat0.Fast),
         (Nat0.Fast.shift.left (y \modulo W.modulus) j \modulo W.modulus
-          = Nat0.Fast.shift.left y j \modulo W.modulus)%nat0_fast.
+          = Nat0.Fast.shift.left y j \modulo W.modulus).
   {
     intros y j.
     mutatis mutandis in |- *.
     let u := Nat.Fast.convert.into.nat W.modulus in |- *.
     leibniz
       (Nat0.Law.shifting.left.multiplication
-        (Nat0.Fast.convert.into.nat0 &y \modulo &u)%n0 (Nat0.Fast.convert.into.nat0 &j)),
+        (Nat0.Fast.convert.into.nat0 &y \modulo &u) (Nat0.Fast.convert.into.nat0 &j)),
       (Nat0.Law.modulo.product.left.absorption
         (Nat0.Fast.convert.into.nat0 &y)
         (Nat0.shift.left (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &j)) &u),
@@ -829,7 +878,7 @@ Proof.
   lemma placed
     : \forall (n : Nat.Fast) (b : W.T),
         (into (shift.left.nat.fast b n)
-          = Nat0.Fast.shift.left (into b) (Nat0.Fast.Positive n) \modulo W.modulus)%nat0_fast.
+          = Nat0.Fast.shift.left (into b) (Nat0.Fast.Positive n) \modulo W.modulus).
   {
     intro n.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
@@ -906,8 +955,8 @@ Proof.
     let w := Nat0.Fast.convert.into.nat0 &v in |- *.
     leibniz (Nat0.Law.shifting.left.multiplication &w &t), <- &s in |- *.
     match
-      (Nat0.Law.division.uniqueness (&w \mul Nat0.Positive &u)%n0 &u &w Nat0.Zero
-        ((Nat0.Law.addition.right.identity (&w \mul Nat0.Positive &u)%n0) \conj
+      (Nat0.Law.division.uniqueness (&w \mul Nat0.Positive &u) &u &w Nat0.Zero
+        ((Nat0.Law.addition.right.identity (&w \mul Nat0.Positive &u)) \conj
           (Nat0.Law.positive.order.positivity &u)))
       with | _ rest end.
     ipso &rest.
@@ -999,7 +1048,7 @@ Theorem right
 Proof.
   lemma additivity
     : \forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
-        Nat0.Fast.shift.right v (Nat0.Fast.Positive (i \add j)%nat_fast)
+        Nat0.Fast.shift.right v (Nat0.Fast.Positive (i \add j))
         = Nat0.Fast.shift.right
             (Nat0.Fast.shift.right v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
   {
@@ -1210,7 +1259,7 @@ Proof.
   lemma bytes
     : W.convert.into.bytes Endian.Big (\not \not &x) = W.convert.into.bytes Endian.Big &x.
   {
-    simpl (\not _), W_not in |- *.
+    leibniz (W.Law.not.specification &x), (W.Law.not.specification (W.not &x)) in |- *.
     leibniz
       (W.Law.conversion.bytes.not Endian.Big (W.not &x)),
       (W.Law.conversion.bytes.not Endian.Big &x)
@@ -1236,7 +1285,12 @@ Proof.
     : W.convert.into.bytes Endian.Big ((&x \and &y) \and &z)
       = W.convert.into.bytes Endian.Big (&x \and (&y \and &z)).
   {
-    simpl (_ \and _), W_and in |- *.
+    leibniz
+      (W.Law.and.specification &x &y),
+      (W.Law.and.specification (W.and &x &y) &z),
+      (W.Law.and.specification &y &z),
+      (W.Law.and.specification &x (W.and &y &z))
+      in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big (W.and &x &y) &z),
       (W.Law.conversion.bytes.and Endian.Big &x &y),
@@ -1256,7 +1310,7 @@ Proof.
   lemma bytes
     : W.convert.into.bytes Endian.Big (&x \and &y) = W.convert.into.bytes Endian.Big (&y \and &x).
   {
-    simpl (_ \and _), W_and in |- *.
+    leibniz (W.Law.and.specification &x &y), (W.Law.and.specification &y &x) in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big &x &y),
       (W.Law.conversion.bytes.and Endian.Big &y &x)
@@ -1287,7 +1341,7 @@ Proof.
   - lemma bytes
       : W.convert.into.bytes Endian.Big ((\not W.Zero) \and &x) = W.convert.into.bytes Endian.Big &x.
     {
-      simpl (\not _), (_ \and _), W_not, W_and in |- *.
+      leibniz (W.Law.not.specification W.Zero), (W.Law.and.specification (W.not W.Zero) &x) in |- *.
       leibniz
         (W.Law.conversion.bytes.and Endian.Big (W.not W.Zero) &x),
         (W.Law.conversion.bytes.not Endian.Big W.Zero),
@@ -1303,7 +1357,7 @@ Proof.
   - lemma bytes
       : W.convert.into.bytes Endian.Big (&x \and (\not W.Zero)) = W.convert.into.bytes Endian.Big &x.
     {
-      simpl (\not _), (_ \and _), W_not, W_and in |- *.
+      leibniz (W.Law.not.specification W.Zero), (W.Law.and.specification &x (W.not W.Zero)) in |- *.
       leibniz
         (W.Law.conversion.bytes.and Endian.Big &x (W.not W.Zero)),
         (W.Law.conversion.bytes.not Endian.Big W.Zero),
@@ -1325,7 +1379,7 @@ Proof.
   lemma bytes
     : W.convert.into.bytes Endian.Big (&x \and &x) = W.convert.into.bytes Endian.Big &x.
   {
-    simpl (_ \and _), W_and in |- *.
+    leibniz (W.Law.and.specification &x &x) in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big &x &x),
       (List.Law.zipping.with'.diagonal (\and) (fun (b : Byte) . b)
@@ -1352,7 +1406,13 @@ Proof.
     : W.convert.into.bytes Endian.Big (&x \and (&y \xor &z))
       = W.convert.into.bytes Endian.Big ((&x \and &y) \xor (&x \and &z)).
   {
-    simpl (_ \and _), (_ \xor _), W_and, W_xor in |- *.
+    leibniz
+      (W.Law.xor.specification &y &z),
+      (W.Law.and.specification &x (W.xor &y &z)),
+      (W.Law.and.specification &x &y),
+      (W.Law.and.specification &x &z),
+      (W.Law.xor.specification (W.and &x &y) (W.and &x &z))
+      in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big &x (W.xor &y &z)),
       (W.Law.conversion.bytes.xor Endian.Big &y &z),
@@ -1389,7 +1449,13 @@ Proof.
     : W.convert.into.bytes Endian.Big ((&y \xor &z) \and &x)
       = W.convert.into.bytes Endian.Big ((&y \and &x) \xor (&z \and &x)).
   {
-    simpl (_ \and _), (_ \xor _), W_and, W_xor in |- *.
+    leibniz
+      (W.Law.xor.specification &y &z),
+      (W.Law.and.specification (W.xor &y &z) &x),
+      (W.Law.and.specification &y &x),
+      (W.Law.and.specification &z &x),
+      (W.Law.xor.specification (W.and &y &x) (W.and &z &x))
+      in |- *.
     leibniz
       (W.Law.conversion.bytes.and Endian.Big (W.xor &y &z) &x),
       (W.Law.conversion.bytes.xor Endian.Big &y &z),
@@ -1444,7 +1510,12 @@ Proof.
     : W.convert.into.bytes Endian.Big ((&x \or &y) \or &z)
       = W.convert.into.bytes Endian.Big (&x \or (&y \or &z)).
   {
-    simpl (_ \or _), W_or in |- *.
+    leibniz
+      (W.Law.or.specification &x &y),
+      (W.Law.or.specification (W.or &x &y) &z),
+      (W.Law.or.specification &y &z),
+      (W.Law.or.specification &x (W.or &y &z))
+      in |- *.
     leibniz
       (W.Law.conversion.bytes.or Endian.Big (W.or &x &y) &z),
       (W.Law.conversion.bytes.or Endian.Big &x &y),
@@ -1464,7 +1535,7 @@ Proof.
   lemma bytes
     : W.convert.into.bytes Endian.Big (&x \or &y) = W.convert.into.bytes Endian.Big (&y \or &x).
   {
-    simpl (_ \or _), W_or in |- *.
+    leibniz (W.Law.or.specification &x &y), (W.Law.or.specification &y &x) in |- *.
     leibniz
       (W.Law.conversion.bytes.or Endian.Big &x &y),
       (W.Law.conversion.bytes.or Endian.Big &y &x)
@@ -1495,7 +1566,7 @@ Proof.
   - lemma bytes
       : W.convert.into.bytes Endian.Big (W.Zero \or &x) = W.convert.into.bytes Endian.Big &x.
     {
-      simpl (_ \or _), W_or in |- *.
+      leibniz (W.Law.or.specification W.Zero &x) in |- *.
       leibniz
         (W.Law.conversion.bytes.or Endian.Big W.Zero &x),
         (W.Law.conversion.bytes.zero Endian.Big &x)
@@ -1508,7 +1579,7 @@ Proof.
   - lemma bytes
       : W.convert.into.bytes Endian.Big (&x \or W.Zero) = W.convert.into.bytes Endian.Big &x.
     {
-      simpl (_ \or _), W_or in |- *.
+      leibniz (W.Law.or.specification &x W.Zero) in |- *.
       leibniz
         (W.Law.conversion.bytes.or Endian.Big &x W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x)
@@ -1527,7 +1598,7 @@ Proof.
   lemma bytes
     : W.convert.into.bytes Endian.Big (&x \or &x) = W.convert.into.bytes Endian.Big &x.
   {
-    simpl (_ \or _), W_or in |- *.
+    leibniz (W.Law.or.specification &x &x) in |- *.
     leibniz
       (W.Law.conversion.bytes.or Endian.Big &x &x),
       (List.Law.zipping.with'.diagonal (\or) (fun (b : Byte) . b)
@@ -1552,7 +1623,12 @@ Proof.
     : W.convert.into.bytes Endian.Big ((&x \xor &y) \xor &z)
       = W.convert.into.bytes Endian.Big (&x \xor (&y \xor &z)).
   {
-    simpl (_ \xor _), W_xor in |- *.
+    leibniz
+      (W.Law.xor.specification &x &y),
+      (W.Law.xor.specification (W.xor &x &y) &z),
+      (W.Law.xor.specification &y &z),
+      (W.Law.xor.specification &x (W.xor &y &z))
+      in |- *.
     leibniz
       (W.Law.conversion.bytes.xor Endian.Big (W.xor &x &y) &z),
       (W.Law.conversion.bytes.xor Endian.Big &x &y),
@@ -1572,7 +1648,7 @@ Proof.
   lemma bytes
     : W.convert.into.bytes Endian.Big (&x \xor &y) = W.convert.into.bytes Endian.Big (&y \xor &x).
   {
-    simpl (_ \xor _), W_xor in |- *.
+    leibniz (W.Law.xor.specification &x &y), (W.Law.xor.specification &y &x) in |- *.
     leibniz
       (W.Law.conversion.bytes.xor Endian.Big &x &y),
       (W.Law.conversion.bytes.xor Endian.Big &y &x)
@@ -1603,7 +1679,7 @@ Proof.
   - lemma bytes
       : W.convert.into.bytes Endian.Big (W.Zero \xor &x) = W.convert.into.bytes Endian.Big &x.
     {
-      simpl (_ \xor _), W_xor in |- *.
+      leibniz (W.Law.xor.specification W.Zero &x) in |- *.
       leibniz
         (W.Law.conversion.bytes.xor Endian.Big W.Zero &x),
         (W.Law.conversion.bytes.zero Endian.Big &x)
@@ -1616,7 +1692,7 @@ Proof.
   - lemma bytes
       : W.convert.into.bytes Endian.Big (&x \xor W.Zero) = W.convert.into.bytes Endian.Big &x.
     {
-      simpl (_ \xor _), W_xor in |- *.
+      leibniz (W.Law.xor.specification &x W.Zero) in |- *.
       leibniz
         (W.Law.conversion.bytes.xor Endian.Big &x W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x)
@@ -1635,7 +1711,7 @@ Proof.
   lemma bytes
     : W.convert.into.bytes Endian.Big (&x \xor &x) = W.convert.into.bytes Endian.Big W.Zero.
   {
-    simpl (_ \xor _), W_xor in |- *.
+    leibniz (W.Law.xor.specification &x &x) in |- *.
     leibniz
       (W.Law.conversion.bytes.xor Endian.Big &x &x),
       (W.Law.conversion.bytes.zero Endian.Big &x)
@@ -1760,7 +1836,7 @@ Proof.
   }
   intros x k.
   simpl rotate.left, rotate.right in |- *.
-  match ((&k \modulo W.bits)%nat0_fast) with | Zero | Positive n end.
+  match ((&k \modulo W.bits)) with | Zero | Positive n end.
   - quod idem est.
   - ipso (&undone &n &x).
 Qed.
@@ -1824,7 +1900,7 @@ Proof.
   }
   intros x k.
   simpl rotate.left, rotate.right in |- *.
-  match ((&k \modulo W.bits)%nat0_fast) with | Zero | Positive n end.
+  match ((&k \modulo W.bits)) with | Zero | Positive n end.
   - quod idem est.
   - ipso (&undone &n &x).
 Qed.
@@ -1839,7 +1915,7 @@ Module nand. (* Word.Model.Law.nand *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \nand y = \not (x \and y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (nand &x &y)).
+  ipso (W.Law.nand.specification &x &y).
 Qed.
 
 End nand. (* Word.Model.Law.nand *)
@@ -1850,7 +1926,7 @@ Module nor. (* Word.Model.Law.nor *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \nor y = \not (x \or y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (nor &x &y)).
+  ipso (W.Law.nor.specification &x &y).
 Qed.
 
 End nor. (* Word.Model.Law.nor *)
@@ -1861,7 +1937,7 @@ Module xnor. (* Word.Model.Law.xnor *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \xnor y = \not (x \xor y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (xnor &x &y)).
+  ipso (W.Law.xnor.specification &x &y).
 Qed.
 
 End xnor. (* Word.Model.Law.xnor *)
@@ -1872,7 +1948,7 @@ Module implies. (* Word.Model.Law.implies *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \implies y = (\not x) \or y.
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (implies &x &y)).
+  ipso (W.Law.implies.specification &x &y).
 Qed.
 
 End implies. (* Word.Model.Law.implies *)
@@ -1883,7 +1959,7 @@ Module nimplies. (* Word.Model.Law.nimplies *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \nimplies y = x \and (\not y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (nimplies &x &y)).
+  ipso (W.Law.nimplies.specification &x &y).
 Qed.
 
 End nimplies. (* Word.Model.Law.nimplies *)

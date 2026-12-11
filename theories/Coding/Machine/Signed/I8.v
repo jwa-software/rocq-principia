@@ -119,7 +119,7 @@ End half. (* I8.Width.Law.half *)
 Module modulus. (* I8.Width.Law.modulus *)
 
 (* I8.Width.Law.modulus.specification *)
-Theorem specification : modulus = (half \add half)%nat_fast.
+Theorem specification : modulus = (half \add half).
 Proof.
   quod idem est.
 Qed.
@@ -129,7 +129,7 @@ End modulus. (* I8.Width.Law.modulus *)
 Module beyond. (* I8.Width.Law.beyond *)
 
 (* I8.Width.Law.beyond.specification *)
-Theorem specification : beyond = (modulus \add half)%nat_fast.
+Theorem specification : beyond = (modulus \add half).
 Proof.
   quod idem est.
 Qed.
@@ -148,7 +148,7 @@ Qed.
 (* I8.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W8.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -213,30 +213,6 @@ Include Signed.Model Width.
   fun () => constr:(@I8.Law.order.strict.reflection) :: known ().
 
 Abbreviation I8 := T.
-
-Instance I8_add
-  : Add I8 I8 I8 :=
-  {| Add.add := add |}.
-
-Instance I8_sub
-  : Sub I8 I8 I8 :=
-  {| Sub.sub := sub |}.
-
-Instance I8_negate
-  : Negate I8 I8 :=
-  {| Negate.negate := negate |}.
-
-Instance I8_mul
-  : Mul I8 I8 I8 :=
-  {| Mul.mul := mul |}.
-
-Instance I8_div
-  : Div I8 I8 (Option I8) :=
-  {| Div.div := divide |}.
-
-Instance I8_modulo
-  : Modulo I8 I8 (Option I8) :=
-  {| Modulo.modulo := modulo |}.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i8_scope.
@@ -304,12 +280,12 @@ Bind Scope principia_i8_scope with I8.
 Coercion I8.convert.into.bin.signed : I8 >-> Bin.Signed.
 Add Printing Coercion I8.convert.into.bin.signed.
 
-Existing Instance I8.I8_add.
-Existing Instance I8.I8_div.
-Existing Instance I8.I8_modulo.
-Existing Instance I8.I8_mul.
-Existing Instance I8.I8_negate.
-Existing Instance I8.I8_sub.
+Existing Instance I8.T_add.
+Existing Instance I8.T_div.
+Existing Instance I8.T_modulo.
+Existing Instance I8.T_mul.
+Existing Instance I8.T_negate.
+Existing Instance I8.T_sub.
 Existing Instance I8.I8_comparable.
 Existing Instance I8.I8_hash.
 Existing Instance I8.I8_ordered.

@@ -120,7 +120,7 @@ End half. (* I32.Width.Law.half *)
 Module modulus. (* I32.Width.Law.modulus *)
 
 (* I32.Width.Law.modulus.specification *)
-Theorem specification : modulus = (half \add half)%nat_fast.
+Theorem specification : modulus = (half \add half).
 Proof.
   quod idem est.
 Qed.
@@ -130,7 +130,7 @@ End modulus. (* I32.Width.Law.modulus *)
 Module beyond. (* I32.Width.Law.beyond *)
 
 (* I32.Width.Law.beyond.specification *)
-Theorem specification : beyond = (modulus \add half)%nat_fast.
+Theorem specification : beyond = (modulus \add half).
 Proof.
   quod idem est.
 Qed.
@@ -149,7 +149,7 @@ Qed.
 (* I32.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W32.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -214,30 +214,6 @@ Include Signed.Model Width.
   fun () => constr:(@I32.Law.order.strict.reflection) :: known ().
 
 Abbreviation I32 := T.
-
-Instance I32_add
-  : Add I32 I32 I32 :=
-  {| Add.add := add |}.
-
-Instance I32_sub
-  : Sub I32 I32 I32 :=
-  {| Sub.sub := sub |}.
-
-Instance I32_negate
-  : Negate I32 I32 :=
-  {| Negate.negate := negate |}.
-
-Instance I32_mul
-  : Mul I32 I32 I32 :=
-  {| Mul.mul := mul |}.
-
-Instance I32_div
-  : Div I32 I32 (Option I32) :=
-  {| Div.div := divide |}.
-
-Instance I32_modulo
-  : Modulo I32 I32 (Option I32) :=
-  {| Modulo.modulo := modulo |}.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i32_scope.
@@ -305,12 +281,12 @@ Bind Scope principia_i32_scope with I32.
 Coercion I32.convert.into.bin.signed : I32 >-> Bin.Signed.
 Add Printing Coercion I32.convert.into.bin.signed.
 
-Existing Instance I32.I32_add.
-Existing Instance I32.I32_div.
-Existing Instance I32.I32_modulo.
-Existing Instance I32.I32_mul.
-Existing Instance I32.I32_negate.
-Existing Instance I32.I32_sub.
+Existing Instance I32.T_add.
+Existing Instance I32.T_div.
+Existing Instance I32.T_modulo.
+Existing Instance I32.T_mul.
+Existing Instance I32.T_negate.
+Existing Instance I32.T_sub.
 Existing Instance I32.I32_comparable.
 Existing Instance I32.I32_hash.
 Existing Instance I32.I32_ordered.

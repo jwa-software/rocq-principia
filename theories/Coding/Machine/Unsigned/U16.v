@@ -116,7 +116,7 @@ Qed.
 (* U16.Width.Law.conversion.reduction *)
 Theorem reduction
   : \forall (n : Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus)%nat0_fast.
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W16.Law.conversion.nat0.fast.reduction.
 Qed.
@@ -134,7 +134,7 @@ Module shifting. (* U16.Width.Law.conversion.shifting *)
 Theorem left
   : \forall (x : Bits) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus)%nat0_fast.
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
 Proof.
   ipso Word.W16.Law.conversion.nat0.fast.shifting.left.
 Qed.
@@ -162,30 +162,6 @@ Include Unsigned.Model Width.
   fun () => constr:(@U16.Law.order.strict.reflection) :: known ().
 
 Abbreviation U16 := T.
-
-Instance U16_add
-  : Add U16 U16 U16 :=
-  {| Add.add := add |}.
-
-Instance U16_sub
-  : Sub U16 U16 U16 :=
-  {| Sub.sub := sub |}.
-
-Instance U16_negate
-  : Negate U16 U16 :=
-  {| Negate.negate := negate |}.
-
-Instance U16_mul
-  : Mul U16 U16 U16 :=
-  {| Mul.mul := mul |}.
-
-Instance U16_div
-  : Div U16 U16 (Option U16) :=
-  {| Div.div := divide |}.
-
-Instance U16_modulo
-  : Modulo U16 U16 (Option U16) :=
-  {| Modulo.modulo := modulo |}.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u16_scope.
@@ -252,12 +228,12 @@ Bind Scope principia_u16_scope with U16.
 Coercion U16.convert.into.nat0.fast : U16 >-> Nat0.Fast.
 Add Printing Coercion U16.convert.into.nat0.fast.
 
-Existing Instance U16.U16_add.
-Existing Instance U16.U16_div.
-Existing Instance U16.U16_modulo.
-Existing Instance U16.U16_mul.
-Existing Instance U16.U16_negate.
-Existing Instance U16.U16_sub.
+Existing Instance U16.T_add.
+Existing Instance U16.T_div.
+Existing Instance U16.T_modulo.
+Existing Instance U16.T_mul.
+Existing Instance U16.T_negate.
+Existing Instance U16.T_sub.
 Existing Instance U16.U16_comparable.
 Existing Instance U16.U16_hash.
 Existing Instance U16.U16_ordered.
