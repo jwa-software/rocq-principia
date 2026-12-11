@@ -193,7 +193,7 @@ Example types_all_delivers_result_functor
 Example types_all_delivers_result_monad
   : Result Nat0 Bool
   := Monad.bind (F := Result Nat0) (Ok true)
-      (fun (b : Bool) . Monad.unit (\not b)).
+      (fun (b : Bool) . Applicative.pure (\not b)).
 
 Example types_all_computes_result_map
   : Result.map (\not) (@Ok Nat0 Bool true) = Ok false
@@ -365,10 +365,10 @@ Example types_all_delivers_functor
 
 Example types_all_delivers_monad
   : Option Bool
-  := Monad.bind (Some true) (fun (b : Bool) . Monad.unit (\not b)).
+  := Monad.bind (Some true) (fun (b : Bool) . Applicative.pure (\not b)).
 
 Example types_all_computes_monad
-  : Monad.bind (Some true) (fun (b : Bool) . Monad.unit (\not b)) = Some false
+  : Monad.bind (Some true) (fun (b : Bool) . Applicative.pure (\not b)) = Some false
   := Identity.reflexivity _.
 
 Example types_all_delivers_bool_operations
@@ -1279,7 +1279,7 @@ Example types_all_delivers_bifunctor_composition
 Example types_all_delivers_monad_identity
   : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (a : A) (f : A -> F B)
       (m : F A),
-      Monad.bind (Monad.unit a) f = f a /\ Monad.bind m (fun (x : A) . Monad.unit x) = m
+      Monad.bind (Applicative.pure a) f = f a /\ Monad.bind m (fun (x : A) . Applicative.pure x) = m
   := fun (F : Type -> Type) (t : Monad F) . Monad.identity.
 
 Example types_all_delivers_monad_associativity
@@ -1287,6 +1287,43 @@ Example types_all_delivers_monad_associativity
       (A : Type) (B : Type) (C : Type) (m : F A) (f : A -> F B) (g : B -> F C),
       Monad.bind (Monad.bind m f) g = Monad.bind m (fun (a : A) . Monad.bind (f a) g)
   := fun (F : Type -> Type) (t : Monad F) . Monad.associativity.
+
+Example types_all_delivers_monad_application
+  : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (fs : F (A -> B)) (xs : F A),
+      Applicative.ap fs xs
+      = Monad.bind fs (fun (f : A -> B) . Monad.bind xs (fun (x : A) . Applicative.pure (f x)))
+  := fun (F : Type -> Type) (t : Monad F) . Monad.application.
+
+Example types_all_delivers_applicative_identity
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (x : F A),
+      Applicative.ap (Applicative.pure (fun (a : A) . a)) x = x
+  := fun (F : Type -> Type) (t : Applicative F) . Applicative.identity.
+
+Example types_all_delivers_applicative_composition
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (C : Type)
+      (u : F (B -> C)) (v : F (A -> B)) (w : F A),
+      Applicative.ap
+        (Applicative.ap
+          (Applicative.ap (Applicative.pure (fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v)
+        w
+      = Applicative.ap u (Applicative.ap v w)
+  := fun (F : Type -> Type) (t : Applicative F) . Applicative.composition.
+
+Example types_all_delivers_applicative_homomorphism
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (f : A -> B) (a : A),
+      Applicative.ap (Applicative.pure f) (Applicative.pure a) = Applicative.pure (F := F) (f a)
+  := fun (F : Type -> Type) (t : Applicative F) . Applicative.homomorphism.
+
+Example types_all_delivers_applicative_interchange
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (u : F (A -> B)) (a : A),
+      Applicative.ap u (Applicative.pure a)
+      = Applicative.ap (Applicative.pure (fun (f : A -> B) . f a)) u
+  := fun (F : Type -> Type) (t : Applicative F) . Applicative.interchange.
+
+Example types_all_delivers_applicative_mapping
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (f : A -> B) (x : F A),
+      Functor.map f x = Applicative.ap (Applicative.pure f) x
+  := fun (F : Type -> Type) (t : Applicative F) . Applicative.mapping.
 
 Example types_all_delivers_ordered_transitivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : A) (m : A) (n : A),
