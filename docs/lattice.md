@@ -141,7 +141,7 @@ Definition rule
   := fun (s : Menge.Predicate Nat0) .
       Menge.Predicate.union
         (fun (n : Nat0) . n = 0%n0)
-        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (++ m)%n0).
+        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (\increment m)%n0).
 ```
 
 1. **Prove `Lattice.Monotone rule`.** If `s` is included in `t`, a successor of a member of `s` is a successor of a member of `t`.
@@ -150,4 +150,4 @@ Definition rule
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-11*

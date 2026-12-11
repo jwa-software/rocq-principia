@@ -54,6 +54,7 @@ Compute (0.5 + 0.25)%q_fast.                (* 0.75%q_fast *)
 - **Subtraction is written `x - y` where it is total**, on `Integer`, `Rational` and `Bin.Signed`: `(3 - 5)%z` is `-2`. A chain is written grouped, `((1 - 2) - 3)%z`.
 - **Where it is not total, it is `sub` by name and answers an `Option`**: `Nat0.sub 3 5` is `None`, and `Nat0.sub 5 3` is `Some 2`.
 - **`m ^ n` is the power** on the types of natural numbers: `(2 ^ 10)%n0` is `1024`.
+- **`\increment n` and `\decrement n` are one more and one less**, whatever the type of natural numbers: `\decrement 0%n0` is `0` and `\decrement 1%n` is `1`, since nothing stands below them.
 - **`/.` and `%.` are the quotient and the remainder.** They carry a dot because `x % y` is the syntax of a key.
 - **On the numbers with a sign, `/.` rounds toward zero, and `%.` takes the sign of the dividend**: `((-7) /. 3%n)%z` is `-2` and `((-7) %. 3%n)%z` is `-1`. The division that rounds down is written by name, and its remainder is never negative: `Integer.divide.floored (-7)%z 3%n` is `-3` and `Integer.modulo.floored (-7)%z 3%n` is `2`. `Bin.Signed` has the same operations under the same names.
 

@@ -20,7 +20,7 @@ Local Open Scope principia_nat0_scope.
 
 Definition l : \List[Nat0] := 3 :: 1 :: 2 :: [].
 
-Compute \map Nat0.increment l.                               (* 4 :: 2 :: 3 :: [] *)
+Compute \map (\increment) l.                               (* 4 :: 2 :: 3 :: [] *)
 Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
 Compute List.sort.merge (\less_than_or_equal_to) l.          (* 1 :: 2 :: 3 :: [] *)
@@ -205,7 +205,7 @@ A class lets one name serve every collection that has an instance of it:
 | `Sized C` | The number of elements, with the notation `\cardinality` | `\cardinality l` is three, for a list as for a set |
 | `Container C A` | Membership, with the notation `\in` | `3 \in l` |
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
-| `Functor F` | One change applied to every element, with the notation `\map` | `\map Nat0.increment (Some 1)` is `Some 2` |
+| `Functor F` | One change applied to every element, with the notation `\map` | `\map (\increment) (Some 1)` is `Some 2` |
 | `Bifunctor F` | Two changes, one applied to each side | `Bifunctor.map f g (a \product b)` is `(f a) \product (g b)` |
 | `Monad F` | Steps chained, each of which may fail, with the notation `\bind` | `\bind m f`, `Monad.unit` |
 
@@ -217,4 +217,4 @@ A class lets one name serve every collection that has an instance of it:
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*
