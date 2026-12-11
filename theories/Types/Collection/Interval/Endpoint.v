@@ -15,7 +15,7 @@ Local Unset Elimination Schemes.
 Module Interval. (* Interval *)
 
 (* An end of an interval: [Closed a] holds the value [a], and [Open e] stops short of
- * the point [e], which may be [-inf] or [+inf]. The field that holds an end gives its
+ * the point [e], which may be [\ninf] or [\pinf]. The field that holds an end gives its
  * side.
  *)
 Module Endpoint. (* Interval.Endpoint *)
@@ -180,7 +180,7 @@ Module negative. (* Interval.Endpoint.Law.inferiority.negative *)
 (* Interval.Endpoint.Law.inferiority.negative.universality *)
 Theorem universality
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      Inferior R (Endpoint.Open -inf) x.
+      Inferior R (Endpoint.Open \ninf) x.
 Proof.
   intros A R x.
   unfold Inferior, Extended.Precedes in |- *.
@@ -194,7 +194,7 @@ Module positive. (* Interval.Endpoint.Law.inferiority.positive *)
 (* Interval.Endpoint.Law.inferiority.positive.exclusion *)
 Theorem exclusion
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      \neg Inferior R (Endpoint.Open +inf) x.
+      \neg Inferior R (Endpoint.Open \pinf) x.
 Proof.
   intros A R x.
   unfold Inferior, Extended.Precedes, (\neg _) in |- *.
@@ -265,7 +265,7 @@ Module positive. (* Interval.Endpoint.Law.superiority.positive *)
 (* Interval.Endpoint.Law.superiority.positive.universality *)
 Theorem universality
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      Superior R (Endpoint.Open +inf) x.
+      Superior R (Endpoint.Open \pinf) x.
 Proof.
   intros A R x.
   unfold Superior, Extended.Precedes in |- *.
@@ -279,7 +279,7 @@ Module negative. (* Interval.Endpoint.Law.superiority.negative *)
 (* Interval.Endpoint.Law.superiority.negative.exclusion *)
 Theorem exclusion
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      \neg Superior R (Endpoint.Open -inf) x.
+      \neg Superior R (Endpoint.Open \ninf) x.
 Proof.
   intros A R x.
   unfold Superior, Extended.Precedes, (\neg _) in |- *.
