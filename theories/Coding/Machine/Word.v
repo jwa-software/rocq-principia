@@ -17,9 +17,14 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 (* What a word of any width provides: its operations, its conversions to and
@@ -315,26 +320,46 @@ Module Model (W : Width). (* Word.Model *)
   : Xor W.T | 10 :=
   {| Xor.xor := W.xor |}.
 
-(* The other gates, bit by bit, by their meaning; they take no symbol. *)
+(* The other gates, bit by bit, by their meaning. *)
 (* Word.Model.nand *)
 (* [W.T -> W.T -> W.T] *)
 Definition nand := fun (x : W.T) (y : W.T) . \not (x \and y).
+
+#[local] Instance W_nand
+  : Nand W.T | 10 :=
+  {| Nand.nand := nand |}.
 
 (* Word.Model.nor *)
 (* [W.T -> W.T -> W.T] *)
 Definition nor := fun (x : W.T) (y : W.T) . \not (x \or y).
 
+#[local] Instance W_nor
+  : Nor W.T | 10 :=
+  {| Nor.nor := nor |}.
+
 (* Word.Model.xnor *)
 (* [W.T -> W.T -> W.T] *)
 Definition xnor := fun (x : W.T) (y : W.T) . \not (x \xor y).
+
+#[local] Instance W_xnor
+  : Xnor W.T | 10 :=
+  {| Xnor.xnor := xnor |}.
 
 (* Word.Model.implies *)
 (* [W.T -> W.T -> W.T] *)
 Definition implies := fun (x : W.T) (y : W.T) . (\not x) \or y.
 
+#[local] Instance W_implies
+  : Implies W.T | 10 :=
+  {| Implies.implies := implies |}.
+
 (* Word.Model.nimplies *)
 (* [W.T -> W.T -> W.T] *)
 Definition nimplies := fun (x : W.T) (y : W.T) . x \and (\not y).
+
+#[local] Instance W_nimplies
+  : Nimplies W.T | 10 :=
+  {| Nimplies.nimplies := nimplies |}.
 
 Module shift. (* Word.Model.shift *)
 
@@ -1804,7 +1829,7 @@ End rotation. (* Word.Model.Law.rotation *)
 Module nand. (* Word.Model.Law.nand *)
 
 (* Word.Model.Law.nand.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), nand x y = \not (x \and y).
+Theorem specification : \forall (x : W.T) (y : W.T), x \nand y = \not (x \and y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nand &x &y)).
@@ -1815,7 +1840,7 @@ End nand. (* Word.Model.Law.nand *)
 Module nor. (* Word.Model.Law.nor *)
 
 (* Word.Model.Law.nor.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), nor x y = \not (x \or y).
+Theorem specification : \forall (x : W.T) (y : W.T), x \nor y = \not (x \or y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nor &x &y)).
@@ -1826,7 +1851,7 @@ End nor. (* Word.Model.Law.nor *)
 Module xnor. (* Word.Model.Law.xnor *)
 
 (* Word.Model.Law.xnor.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), xnor x y = \not (x \xor y).
+Theorem specification : \forall (x : W.T) (y : W.T), x \xnor y = \not (x \xor y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (xnor &x &y)).
@@ -1837,7 +1862,7 @@ End xnor. (* Word.Model.Law.xnor *)
 Module implies. (* Word.Model.Law.implies *)
 
 (* Word.Model.Law.implies.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), implies x y = (\not x) \or y.
+Theorem specification : \forall (x : W.T) (y : W.T), x \implies y = (\not x) \or y.
 Proof.
   intros x y.
   ipso (Identity.reflexivity (implies &x &y)).
@@ -1848,7 +1873,7 @@ End implies. (* Word.Model.Law.implies *)
 Module nimplies. (* Word.Model.Law.nimplies *)
 
 (* Word.Model.Law.nimplies.specification *)
-Theorem specification : \forall (x : W.T) (y : W.T), nimplies x y = x \and (\not y).
+Theorem specification : \forall (x : W.T) (y : W.T), x \nimplies y = x \and (\not y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nimplies &x &y)).

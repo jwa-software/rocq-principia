@@ -28,8 +28,13 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
@@ -953,6 +958,26 @@ End Width. (* Word.W32.Width *)
 
 Include Word.Model Width.
 
+Instance W32_nand
+  : Nand W32 :=
+  {| Nand.nand := nand |}.
+
+Instance W32_nor
+  : Nor W32 :=
+  {| Nor.nor := nor |}.
+
+Instance W32_xnor
+  : Xnor W32 :=
+  {| Xnor.xnor := xnor |}.
+
+Instance W32_implies
+  : Implies W32 :=
+  {| Implies.implies := implies |}.
+
+Instance W32_nimplies
+  : Nimplies W32 :=
+  {| Nimplies.nimplies := nimplies |}.
+
 Instance W32_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
@@ -972,6 +997,11 @@ Existing Instance Word.W32.W32_and.
 Existing Instance Word.W32.W32_not.
 Existing Instance Word.W32.W32_or.
 Existing Instance Word.W32.W32_xor.
+Existing Instance Word.W32.W32_implies.
+Existing Instance Word.W32.W32_nand.
+Existing Instance Word.W32.W32_nimplies.
+Existing Instance Word.W32.W32_nor.
+Existing Instance Word.W32.W32_xnor.
 Existing Instance Word.W32.W32_comparable.
 Existing Instance Word.W32.W32_hash.
 

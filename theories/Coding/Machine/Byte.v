@@ -25,9 +25,14 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
@@ -144,26 +149,46 @@ Instance Byte_xor
   : Xor Byte :=
   {| Xor.xor := xor |}.
 
-(* The other gates, bit by bit, by their meaning; they take no symbol. *)
+(* The other gates, bit by bit, by their meaning. *)
 (* Byte.nand *)
 (* [Byte -> Byte -> Byte] *)
 Definition nand := fun (x : Byte) (y : Byte) . not (and x y).
+
+Instance Byte_nand
+  : Nand Byte :=
+  {| Nand.nand := nand |}.
 
 (* Byte.nor *)
 (* [Byte -> Byte -> Byte] *)
 Definition nor := fun (x : Byte) (y : Byte) . not (or x y).
 
+Instance Byte_nor
+  : Nor Byte :=
+  {| Nor.nor := nor |}.
+
 (* Byte.xnor *)
 (* [Byte -> Byte -> Byte] *)
 Definition xnor := fun (x : Byte) (y : Byte) . not (xor x y).
+
+Instance Byte_xnor
+  : Xnor Byte :=
+  {| Xnor.xnor := xnor |}.
 
 (* Byte.implies *)
 (* [Byte -> Byte -> Byte] *)
 Definition implies := fun (x : Byte) (y : Byte) . or (not x) y.
 
+Instance Byte_implies
+  : Implies Byte :=
+  {| Implies.implies := implies |}.
+
 (* Byte.nimplies *)
 (* [Byte -> Byte -> Byte] *)
 Definition nimplies := fun (x : Byte) (y : Byte) . and x (not y).
+
+Instance Byte_nimplies
+  : Nimplies Byte :=
+  {| Nimplies.nimplies := nimplies |}.
 
 Module bit. (* Byte.bit *)
 
@@ -1303,7 +1328,7 @@ End xor. (* Byte.Law.xor *)
 Module nand. (* Byte.Law.nand *)
 
 (* Byte.Law.nand.specification *)
-Theorem specification : \forall (x : Byte) (y : Byte), nand x y = \not (x \and y).
+Theorem specification : \forall (x : Byte) (y : Byte), x \nand y = \not (x \and y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nand &x &y)).
@@ -1314,7 +1339,7 @@ End nand. (* Byte.Law.nand *)
 Module nor. (* Byte.Law.nor *)
 
 (* Byte.Law.nor.specification *)
-Theorem specification : \forall (x : Byte) (y : Byte), nor x y = \not (x \or y).
+Theorem specification : \forall (x : Byte) (y : Byte), x \nor y = \not (x \or y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nor &x &y)).
@@ -1325,7 +1350,7 @@ End nor. (* Byte.Law.nor *)
 Module xnor. (* Byte.Law.xnor *)
 
 (* Byte.Law.xnor.specification *)
-Theorem specification : \forall (x : Byte) (y : Byte), xnor x y = \not (x \xor y).
+Theorem specification : \forall (x : Byte) (y : Byte), x \xnor y = \not (x \xor y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (xnor &x &y)).
@@ -1336,7 +1361,7 @@ End xnor. (* Byte.Law.xnor *)
 Module implies. (* Byte.Law.implies *)
 
 (* Byte.Law.implies.specification *)
-Theorem specification : \forall (x : Byte) (y : Byte), implies x y = (\not x) \or y.
+Theorem specification : \forall (x : Byte) (y : Byte), x \implies y = (\not x) \or y.
 Proof.
   intros x y.
   ipso (Identity.reflexivity (implies &x &y)).
@@ -1347,7 +1372,7 @@ End implies. (* Byte.Law.implies *)
 Module nimplies. (* Byte.Law.nimplies *)
 
 (* Byte.Law.nimplies.specification *)
-Theorem specification : \forall (x : Byte) (y : Byte), nimplies x y = x \and (\not y).
+Theorem specification : \forall (x : Byte) (y : Byte), x \nimplies y = x \and (\not y).
 Proof.
   intros x y.
   ipso (Identity.reflexivity (nimplies &x &y)).
@@ -2032,6 +2057,11 @@ Existing Instance Byte.Byte_and.
 Existing Instance Byte.Byte_not.
 Existing Instance Byte.Byte_or.
 Existing Instance Byte.Byte_xor.
+Existing Instance Byte.Byte_implies.
+Existing Instance Byte.Byte_nand.
+Existing Instance Byte.Byte_nimplies.
+Existing Instance Byte.Byte_nor.
+Existing Instance Byte.Byte_xnor.
 Existing Instance Byte.Byte_comparable.
 Existing Instance Byte.Byte_hash.
 

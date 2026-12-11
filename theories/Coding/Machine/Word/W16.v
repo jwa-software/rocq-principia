@@ -28,8 +28,13 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
@@ -843,6 +848,26 @@ End Width. (* Word.W16.Width *)
 
 Include Word.Model Width.
 
+Instance W16_nand
+  : Nand W16 :=
+  {| Nand.nand := nand |}.
+
+Instance W16_nor
+  : Nor W16 :=
+  {| Nor.nor := nor |}.
+
+Instance W16_xnor
+  : Xnor W16 :=
+  {| Xnor.xnor := xnor |}.
+
+Instance W16_implies
+  : Implies W16 :=
+  {| Implies.implies := implies |}.
+
+Instance W16_nimplies
+  : Nimplies W16 :=
+  {| Nimplies.nimplies := nimplies |}.
+
 Instance W16_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
@@ -862,6 +887,11 @@ Existing Instance Word.W16.W16_and.
 Existing Instance Word.W16.W16_not.
 Existing Instance Word.W16.W16_or.
 Existing Instance Word.W16.W16_xor.
+Existing Instance Word.W16.W16_implies.
+Existing Instance Word.W16.W16_nand.
+Existing Instance Word.W16.W16_nimplies.
+Existing Instance Word.W16.W16_nor.
+Existing Instance Word.W16.W16_xnor.
 Existing Instance Word.W16.W16_comparable.
 Existing Instance Word.W16.W16_hash.
 

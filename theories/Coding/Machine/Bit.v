@@ -21,8 +21,13 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
@@ -93,78 +98,69 @@ Instance Bit_xor
   {| Xor.xor := xor |}.
 
 (* [One] unless both are [One]. *)
-(* Bit.bnand *)
+(* Bit.nand *)
 (* [Bit -> Bit -> Bit] *)
-Definition bnand := fun (b1 : Bit) (b2 : Bit) .
+Definition nand := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
   | One  => not b2
   end.
 
+Instance Bit_nand
+  : Nand Bit :=
+  {| Nand.nand := nand |}.
+
 (* [One] when both are [Zero]. *)
-(* Bit.bnor *)
+(* Bit.nor *)
 (* [Bit -> Bit -> Bit] *)
-Definition bnor := fun (b1 : Bit) (b2 : Bit) .
+Definition nor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => not b2
   | One  => Zero
   end.
 
+Instance Bit_nor
+  : Nor Bit :=
+  {| Nor.nor := nor |}.
+
 (* [One] when the two are the same. *)
-(* Bit.bxnor *)
+(* Bit.xnor *)
 (* [Bit -> Bit -> Bit] *)
-Definition bxnor := fun (b1 : Bit) (b2 : Bit) .
+Definition xnor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => not b2
   | One  => b2
   end.
 
+Instance Bit_xnor
+  : Xnor Bit :=
+  {| Xnor.xnor := xnor |}.
+
 (* [Zero] only when [b1] is [One] and [b2] is [Zero]. *)
-(* Bit.bimplies *)
+(* Bit.implies *)
 (* [Bit -> Bit -> Bit] *)
-Definition bimplies := fun (b1 : Bit) (b2 : Bit) .
+Definition implies := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
   | One  => b2
   end.
 
+Instance Bit_implies
+  : Implies Bit :=
+  {| Implies.implies := implies |}.
+
 (* [One] only when [b1] is [One] and [b2] is [Zero]. *)
-(* Bit.bnimplies *)
+(* Bit.nimplies *)
 (* [Bit -> Bit -> Bit] *)
-Definition bnimplies := fun (b1 : Bit) (b2 : Bit) .
+Definition nimplies := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => Zero
   | One  => not b2
   end.
 
-(* The other gates, written as words in the global scope as those of [Bool] are, the [b] keeping
- * them apart from those of [Bool]; each takes only [Bit]s and binds as the word of [Bool] does.
- *)
-
-(* An operation by itself, as a function: [(\bnand)] is [bnand]. Each is declared before its
- * own form, so that [bnand a b] prints as [a \bnand b].
- *)
-Notation "( \bnand )" := bnand
-  : principia_type_scope.
-Notation "( \bnor )" := bnor
-  : principia_type_scope.
-Notation "( \bxnor )" := bxnor
-  : principia_type_scope.
-Notation "( \bimplies )" := bimplies
-  : principia_type_scope.
-Notation "( \bnimplies )" := bnimplies
-  : principia_type_scope.
-
-Notation "b1 \bnand b2" := (bnand b1 b2)
-  : principia_type_scope.
-Notation "b1 \bnor b2" := (bnor b1 b2)
-  : principia_type_scope.
-Notation "b1 \bxnor b2" := (bxnor b1 b2)
-  : principia_type_scope.
-Notation "b1 \bimplies b2" := (bimplies b1 b2)
-  : principia_type_scope.
-Notation "b1 \bnimplies b2" := (bnimplies b1 b2)
-  : principia_type_scope.
+Instance Bit_nimplies
+  : Nimplies Bit :=
+  {| Nimplies.nimplies := nimplies |}.
 
 Module convert. (* Bit.convert *)
 
@@ -529,10 +525,10 @@ End xor. (* Bit.Law.xor *)
 
 Module nand. (* Bit.Law.nand *)
 
-(* [bnand] is [and] followed by [not]. *)
+(* [nand] is [and] followed by [not]. *)
 (* Bit.Law.nand.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \not (b1 \and b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \nand b2 = \not (b1 \and b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -542,10 +538,10 @@ End nand. (* Bit.Law.nand *)
 
 Module nor. (* Bit.Law.nor *)
 
-(* [bnor] is [or] followed by [not]. *)
+(* [nor] is [or] followed by [not]. *)
 (* Bit.Law.nor.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \not (b1 \or b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \nor b2 = \not (b1 \or b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -555,10 +551,10 @@ End nor. (* Bit.Law.nor *)
 
 Module xnor. (* Bit.Law.xnor *)
 
-(* [bxnor] is [xor] followed by [not]. *)
+(* [xnor] is [xor] followed by [not]. *)
 (* Bit.Law.xnor.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \not (b1 \xor b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \xnor b2 = \not (b1 \xor b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -568,10 +564,10 @@ End xnor. (* Bit.Law.xnor *)
 
 Module implies. (* Bit.Law.implies *)
 
-(* [bimplies] is [or] with its left side negated. *)
+(* [implies] is [or] with its left side negated. *)
 (* Bit.Law.implies.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bimplies b2 = (\not b1) \or b2.
+  : \forall (b1 : Bit) (b2 : Bit), b1 \implies b2 = (\not b1) \or b2.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -581,10 +577,10 @@ End implies. (* Bit.Law.implies *)
 
 Module nimplies. (* Bit.Law.nimplies *)
 
-(* [bnimplies] is [bimplies] followed by [not]. *)
+(* [nimplies] is [implies] followed by [not]. *)
 (* Bit.Law.nimplies.specification *)
 Theorem specification
-  : \forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \not (b1 \bimplies b2).
+  : \forall (b1 : Bit) (b2 : Bit), b1 \nimplies b2 = \not (b1 \implies b2).
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end; match b2 with | Zero | One end; quod idem est.
@@ -1055,6 +1051,11 @@ Existing Instance Bit.Bit_and.
 Existing Instance Bit.Bit_not.
 Existing Instance Bit.Bit_or.
 Existing Instance Bit.Bit_xor.
+Existing Instance Bit.Bit_implies.
+Existing Instance Bit.Bit_nand.
+Existing Instance Bit.Bit_nimplies.
+Existing Instance Bit.Bit_nor.
+Existing Instance Bit.Bit_xnor.
 Existing Instance Bit.Bit_comparable.
 Existing Instance Bit.Bit_hash.
 

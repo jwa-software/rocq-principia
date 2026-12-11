@@ -28,8 +28,13 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Nand.
+From Principia Require Import Types.Typeclass.Nimplies.
+From Principia Require Import Types.Typeclass.Nor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
+From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
 Local Unset Elimination Schemes.
@@ -1594,6 +1599,26 @@ End Width. (* Word.W128.Width *)
 
 Include Word.Model Width.
 
+Instance W128_nand
+  : Nand W128 :=
+  {| Nand.nand := nand |}.
+
+Instance W128_nor
+  : Nor W128 :=
+  {| Nor.nor := nor |}.
+
+Instance W128_xnor
+  : Xnor W128 :=
+  {| Xnor.xnor := xnor |}.
+
+Instance W128_implies
+  : Implies W128 :=
+  {| Implies.implies := implies |}.
+
+Instance W128_nimplies
+  : Nimplies W128 :=
+  {| Nimplies.nimplies := nimplies |}.
+
 Instance W128_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
@@ -1613,6 +1638,11 @@ Existing Instance Word.W128.W128_and.
 Existing Instance Word.W128.W128_not.
 Existing Instance Word.W128.W128_or.
 Existing Instance Word.W128.W128_xor.
+Existing Instance Word.W128.W128_implies.
+Existing Instance Word.W128.W128_nand.
+Existing Instance Word.W128.W128_nimplies.
+Existing Instance Word.W128.W128_nor.
+Existing Instance Word.W128.W128_xnor.
 Existing Instance Word.W128.W128_comparable.
 Existing Instance Word.W128.W128_hash.
 
