@@ -17,6 +17,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -47,6 +48,9 @@ Abbreviation Avl := T.
 #[global]
 Notation "'Menge.Avl' A" := (T A) (only printing, at level 10, A at level 9).
 
+#[global]
+Bind Scope principia_menge_avl_scope with Menge.Avl.T.
+
 #[local]
 Open Scope principia_list_scope.
 
@@ -56,7 +60,19 @@ Open Scope principia_list_scope.
  *   Ordered R -> Menge.Avl A]
  *)
 Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
-  @Menge.Avl.introduction A E R O Map.Avl.empty.
+  @Menge.Avl.introduction A E R O \empty.
+
+(* The empty set. *)
+#[global]
+Notation "{}" := (@Emptiable.empty (T _) _)
+  : principia_menge_avl_scope.
+
+#[export]
+Instance Menge_Avl_emptiable
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Emptiable (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Emptiable.empty := @Menge.Avl.empty A E R O |}).
 
 (* [s] with [a] added. *)
 (* Menge.Avl.insert *)
@@ -122,11 +138,19 @@ Module from. (* Menge.Avl.convert.from *)
  *)
 Definition list
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (\fun (s : Avl A) (a : A) . insert a s) empty l.
+  List.fold.left (\fun (s : Avl A) (a : A) . insert a s) \empty l.
 
 End from. (* Menge.Avl.convert.from *)
 
 End convert. (* Menge.Avl.convert *)
+
+(* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] holds [1] and
+ * [3].
+ *)
+#[global]
+Notation "{ x , .. , y }" :=
+  (Menge.Avl.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_menge_avl_scope.
 
 (* The number of elements. *)
 (* Menge.Avl.size *)
@@ -226,6 +250,16 @@ Definition union
       Menge.Avl.introduction (Map.Avl.union (\fun (u : \Unit) (_ : \Unit) . u) m1 m2)
   end.
 
+#[global]
+Notation "s ++ t" := (Menge.Avl.union s t)
+  : principia_menge_avl_scope.
+
+(* The same union under a word, read but never printed. *)
+#[global]
+Notation "s \union t" := (Menge.Avl.union s t)
+  (at level 60, right associativity, only parsing)
+  : principia_menge_avl_scope.
+
 (* The elements of both [s] and [t]. *)
 (* Menge.Avl.intersection *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -239,6 +273,17 @@ Definition intersection
       Menge.Avl.introduction (Map.Avl.intersection (\fun (u : \Unit) (_ : \Unit) . u) m1 m2)
   end.
 
+#[global]
+Notation "s ** t" := (Menge.Avl.intersection s t)
+  (at level 40, left associativity)
+  : principia_menge_avl_scope.
+
+(* The same intersection under a word, read but never printed. *)
+#[global]
+Notation "s \intersection t" := (Menge.Avl.intersection s t)
+  (at level 40, left associativity, only parsing)
+  : principia_menge_avl_scope.
+
 (* The elements of [s] that are not in [t]. *)
 (* Menge.Avl.difference *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -248,6 +293,17 @@ Definition difference
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
       (t : Avl A) .
   filter (\fun (a : A) . \not (test.member a t)) s.
+
+#[global]
+Notation "s -- t" := (Menge.Avl.difference s t)
+  (at level 50, left associativity)
+  : principia_menge_avl_scope.
+
+(* The same difference under a word, read but never printed. *)
+#[global]
+Notation "s \difference t" := (Menge.Avl.difference s t)
+  (at level 50, left associativity, only parsing)
+  : principia_menge_avl_scope.
 
 (* The smallest element; [None] on the empty set. *)
 (* Menge.Avl.minimum *)
@@ -375,11 +431,11 @@ Qed.
 (* Menge.Avl.Law.emptiness *)
 Theorem emptiness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
-      a \notin empty.
+      a \notin (\empty : T _).
 Proof.
   intros A E R O a.
   intro c.
-  let proof f := modus aequans (membership_retrieval &a Map.Avl.empty), &c.
+  let proof f := modus aequans (membership_retrieval &a \empty), &c.
   leibniz (Map.Avl.Law.emptiness \Unit &a) in &f.
   ex &f quodlibet.
 Qed.
@@ -899,7 +955,7 @@ Theorem membership
       a \in convert.from.list l \Biconditional a \in l.
 Proof.
   intros A E R O a l.
-  let proof i := insertion.iteration.membership &a empty &l.
+  let proof i := insertion.iteration.membership &a \empty &l.
   divide et impera.
   - intro c.
     modus aequans &i, &c |- d.
@@ -993,7 +1049,7 @@ Qed.
 (* Menge.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      Included empty s.
+      Included \empty s.
 Proof.
   intros A E R O s.
   unfold Included in |- *.
@@ -1126,6 +1182,9 @@ Existing Instance Menge.Avl.Menge_Avl_sized.
 Existing Instance Menge.Avl.Menge_Avl_container.
 
 #[export]
+Existing Instance Menge.Avl.Menge_Avl_emptiable.
+
+#[export]
 Instance Menge_Avl_Equivalent_equivalence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Equivalence (@Menge.Avl.Equivalent A E R O) :=
@@ -1177,7 +1236,7 @@ Instance Menge_Avl_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Bounded.Below (@Menge.Avl.Included A E R O)
         (@Menge.Avl.intersection A E R O) (@Menge.Avl.union A E R O)
-        Menge.Avl.empty :=
+        \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Menge_Avl_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Avl.Law.inclusion.bottom |}).

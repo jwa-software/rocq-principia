@@ -27,6 +27,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -139,6 +140,11 @@ Notation "( )" := (Nil I)
 #[global]
 Notation "a :: x" := (Cons a x) (only parsing)
   : principia_list_heterogeneous_scope.
+
+#[export]
+Instance List_Heterogeneous_emptiable
+  : Emptiable \List.Heterogeneous[] :=
+  ({| Emptiable.empty := List.Heterogeneous.Nil (types := []) I |}).
 
 (* The type at place [i], counted from [Nat0.Zero]; past the end it is [Unit],
  * a place where [get] answers [None].
@@ -764,6 +770,9 @@ Abbreviation Heterogeneous := Heterogeneous.T.
 End List. (* List *)
 
 Export (notations) List.Heterogeneous.
+
+#[export]
+Existing Instance List.Heterogeneous.List_Heterogeneous_emptiable.
 
 (* An empty heterogeneous list has one value. *)
 #[export]

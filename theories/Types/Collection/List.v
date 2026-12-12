@@ -30,6 +30,7 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -80,6 +81,11 @@ Notation "[]" := Nil
 #[global]
 Notation "a :: l" := (Cons a l)
   : principia_list_scope.
+
+#[export]
+Instance List_emptiable
+  : \forall {A : \Universe}, Emptiable \List[A] :=
+  \fun (A : \Universe) . ({| Emptiable.empty := @List.Nil A |}).
 
 #[local]
 Open Scope principia_list_scope.
@@ -8517,6 +8523,9 @@ Existing Instance List.List_applicative.
 
 #[export]
 Existing Instance List.List_monad.
+
+#[export]
+Existing Instance List.List_emptiable.
 
 (* Only the notations are exported, not the constructors: [ [] ] and [::] are
  * the spellings a file that imports this one wants, while [Nil] and [Cons]

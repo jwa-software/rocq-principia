@@ -28,6 +28,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -62,6 +63,9 @@ Abbreviation Avl := T.
 (* A goal shows [Map.Avl K V], which it would otherwise print as [Map.Avl.T K V]. *)
 #[global]
 Notation "'Map.Avl' K V" := (T K V) (only printing, at level 10, K at level 9, V at level 9).
+
+#[global]
+Bind Scope principia_map_avl_scope with Map.Avl.T.
 
 (* The AVL tree that holds a map's pairs. *)
 Module tree. (* Map.Avl.tree *)
@@ -1470,8 +1474,15 @@ Definition empty
 
 (* The empty map. *)
 #[global]
-Notation "{}" := Map.Avl.empty
+Notation "{}" := (@Emptiable.empty (T _ _) _)
   : principia_map_avl_scope.
+
+#[export]
+Instance Map_Avl_emptiable
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe}, Emptiable (Avl K V) :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
+    ({| Emptiable.empty := @Map.Avl.empty K E R O V |}).
 
 (* [m] with the pair [p], which replaces any value at its key. *)
 (* Map.Avl.insert *)
@@ -1540,7 +1551,7 @@ Definition list
       (l : \List[K \Product V]) .
   List.fold.left
     (\fun (m : Avl K V) (p : K \Product V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
-    empty l.
+    \empty l.
 
 End from. (* Map.Avl.convert.from *)
 
@@ -1805,7 +1816,7 @@ Definition intersection
       | None    => acc
       | Some v2 => insert (k \product (f v1 v2)) acc
       end)
-    empty m1.
+    \empty m1.
 
 (* The pairs of [m] whose key lies in [i]. *)
 (* Map.Avl.restrict *)
@@ -1886,7 +1897,7 @@ Qed.
 (* Map.Avl.Law.emptiness *)
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (V : \Universe) (k : K),
-      find k (@empty K E R O V) = None.
+      find k (\empty : T K V) = None.
 Proof.
   intros K E R O V k.
   quod idem est.
@@ -2571,7 +2582,7 @@ Module list. (* Map.Avl.Law.conversion.list *)
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} (V : \Universe) {R : K -> K -> \Prop}
       {O : Ordered R},
-      @convert.from.list K E R O V []%list = empty.
+      @convert.from.list K E R O V []%list = \empty.
 Proof.
   intros K E V R O.
   quod idem est.
@@ -2592,7 +2603,7 @@ Proof.
     -> (List.Law.folding.left.composition.over.concatenation
       (\fun (m : Avl &K &V) (q : &K \Product &V) .
         insert ((\pi_1 q) \product (\pi_2 q)) m)
-      (empty) &l (&p :: [])%list)
+      (\empty) &l (&p :: [])%list)
     in |- *.
   quod idem est.
 Qed.
@@ -3635,12 +3646,12 @@ Module left. (* Map.Avl.Law.union.left *)
 Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      Equivalent (union f empty m) m.
+      Equivalent (union f \empty m) m.
 Proof.
   intros K E V R O f m.
   unfold Equivalent in |- *.
   intro k.
-  leibniz (retrieval &f &k empty &m) in |- *.
+  leibniz (retrieval &f &k \empty &m) in |- *.
   leibniz (emptiness &V &k) in |- *.
   ipso (Option.Law.adjoining.left.identity &f _).
 Qed.
@@ -3653,12 +3664,12 @@ Module right. (* Map.Avl.Law.union.right *)
 Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      Equivalent (union f m empty) m.
+      Equivalent (union f m \empty) m.
 Proof.
   intros K E V R O f m.
   unfold Equivalent in |- *.
   intro k.
-  leibniz (retrieval &f &k &m empty) in |- *.
+  leibniz (retrieval &f &k &m \empty) in |- *.
   leibniz (emptiness &V &k) in |- *.
   ipso (Option.Law.adjoining.right.identity &f _).
 Qed.
@@ -3820,7 +3831,7 @@ Proof.
       leibniz &found in &e.
       ex &e quodlibet.
     }
-    ipso (&unvisited &k (convert.into.list &m1) empty &h).
+    ipso (&unvisited &k (convert.into.list &m1) \empty &h).
   - modus aequans (conversion.retrieval &k &v1 &m1), &found |- c.
     lemma unfolded
       : intersection &f &m1 &m2
@@ -3830,12 +3841,12 @@ Proof.
               | None    => a
               | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
               end)
-            empty (convert.into.list &m1).
+            \empty (convert.into.list &m1).
     {
       quod idem est.
     }
     leibniz &unfolded in |- *.
-    let proof facto := &visited &k &v1 (convert.into.list &m1) empty (conversion.order &m1) &c.
+    let proof facto := &visited &k &v1 (convert.into.list &m1) \empty (conversion.order &m1) &c.
     leibniz &facto in |- *.
     match (find &k &m2) with | | v2 end; quod idem est.
 Qed.
@@ -3937,22 +3948,22 @@ Qed.
 Theorem annihilativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      Equivalent (intersection f empty m) empty \Conjunction Equivalent (intersection f m empty) empty.
+      Equivalent (intersection f \empty m) \empty \Conjunction Equivalent (intersection f m \empty) \empty.
 Proof.
   intros K E V R O f m.
-  lemma left : Equivalent (intersection &f empty &m) empty.
+  lemma left : Equivalent (intersection &f \empty &m) \empty.
   {
     unfold Equivalent in |- *.
     intro k.
-    leibniz (retrieval &f &k empty &m) in |- *.
+    leibniz (retrieval &f &k \empty &m) in |- *.
     leibniz (emptiness &V &k) in |- *.
     quod idem est.
   }
-  lemma right : Equivalent (intersection &f &m empty) empty.
+  lemma right : Equivalent (intersection &f &m \empty) \empty.
   {
     unfold Equivalent in |- *.
     intro k.
-    leibniz (retrieval &f &k &m empty) in |- *.
+    leibniz (retrieval &f &k &m \empty) in |- *.
     leibniz (emptiness &V &k) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
@@ -3982,16 +3993,16 @@ Qed.
 (* Map.Avl.Law.keys.menge.emptiness *)
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (V : \Universe),
-      keys.menge (@empty K E R O V) = Menge.Ordered.empty.
+      keys.menge (\empty : T K V) = \empty.
 Proof.
   intros K E R O V.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (@empty &K &E &R &O &V))
-        = Menge.Ordered.test.member a Menge.Ordered.empty.
+        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
+        = Menge.Ordered.test.member a \empty.
   {
     intro a.
-    leibniz (membership &a (@empty &K &E &R &O &V)) in |- *.
+    leibniz (membership &a (\empty : T &K &V)) in |- *.
     leibniz (Menge.Ordered.Law.emptiness &a) in |- *.
     quod idem est.
   }
@@ -4342,6 +4353,9 @@ Existing Instance Map.Avl.Map_Avl_iterable.
 #[export]
 Existing Instance Map.Avl.Map_Avl_sized.
 
+#[export]
+Existing Instance Map.Avl.Map_Avl_emptiable.
+
 (* A map contains its keys. *)
 #[export]
 Instance Map_Avl_container
@@ -4391,8 +4405,8 @@ Instance Map_Avl_included_pre_order
 Instance Map_Avl_keys_menge_union_monoid_homomorphism
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {f : V -> V -> V},
-      Monoid.Homomorphism (@Map.Avl.union K E R O V f) Map.Avl.empty
-        (@Menge.Ordered.union K E R O) Menge.Ordered.empty Map.Avl.keys.menge :=
+      Monoid.Homomorphism (@Map.Avl.union K E R O V f) \empty
+        (@Menge.Ordered.union K E R O) \empty Map.Avl.keys.menge :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
     (f : V -> V -> V) .
     ({| Monoid.Homomorphism.semi_group_homomorphism :=

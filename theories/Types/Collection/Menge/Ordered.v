@@ -18,6 +18,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
@@ -61,8 +62,15 @@ Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop
 
 (* The empty set. *)
 #[global]
-Notation "{}" := Menge.Ordered.empty
+Notation "{}" := (@Emptiable.empty (T _) _)
   : principia_menge_ordered_scope.
+
+#[export]
+Instance Menge_Ordered_emptiable
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Emptiable (T A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Emptiable.empty := @Menge.Ordered.empty A E R O |}).
 
 Module convert. (* Menge.Ordered.convert *)
 
@@ -482,7 +490,7 @@ Qed.
 (* Menge.Ordered.Law.emptiness *)
 Theorem emptiness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
-      test.member a empty = false.
+      test.member a \empty = false.
 Proof.
   intros A E R O a.
   quod idem est.
@@ -568,10 +576,10 @@ Module list. (* Menge.Ordered.Law.conversion.list *)
 (* Menge.Ordered.Law.conversion.list.emptiness *)
 Theorem emptiness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      @convert.from.list A E R O [] = empty.
+      @convert.from.list A E R O [] = \empty.
 Proof.
   intros A E R O.
-  ipso (extensionality (convert.from.list []) empty (refl ([] : \List[&A]))).
+  ipso (extensionality (convert.from.list []) \empty (refl ([] : \List[&A]))).
 Qed.
 
 (* Menge.Ordered.Law.conversion.list.membership *)
@@ -1790,7 +1798,7 @@ Qed.
 (* Menge.Ordered.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      Included empty s.
+      Included \empty s.
 Proof.
   intros A E R O s.
   unfold Included in |- *.
@@ -1912,6 +1920,9 @@ Existing Instance Menge.Ordered.Menge_Ordered_iterable.
 #[export]
 Existing Instance Menge.Ordered.Menge_Ordered_sized.
 
+#[export]
+Existing Instance Menge.Ordered.Menge_Ordered_emptiable.
+
 (* Two sets are equal when they hold the same elements, which [==] decides. *)
 #[export]
 Instance Menge_Ordered_comparable
@@ -1984,7 +1995,7 @@ Instance Menge_Ordered_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Bounded.Below (@Menge.Ordered.Included A E R O)
         (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O)
-        Menge.Ordered.empty :=
+        \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Menge_Ordered_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Ordered.Law.inclusion.bottom |}).

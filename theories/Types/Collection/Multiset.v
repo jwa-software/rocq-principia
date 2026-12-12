@@ -23,6 +23,7 @@ From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Monad.
@@ -56,6 +57,9 @@ Arguments introduction {A} {R} {D} l p.
 #[export]
 Abbreviation Multiset := T.
 
+#[global]
+Bind Scope principia_multiset_scope with Multiset.T.
+
 #[local]
 Open Scope principia_nat0_fast_scope.
 #[local]
@@ -66,6 +70,17 @@ Open Scope principia_list_scope.
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Multiset A] *)
 Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} .
   @Multiset.introduction A R D [] I.
+
+(* The empty multiset. *)
+#[global]
+Notation "{}" := (@Emptiable.empty (T _) _)
+  : principia_multiset_scope.
+
+#[export]
+Instance Multiset_emptiable
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Emptiable (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Emptiable.empty := @Multiset.empty A R D |}).
 
 (* How many times [a] occurs in [x]. *)
 (* Multiset.count *)
@@ -185,7 +200,7 @@ Definition tabulate
  *)
 Definition intersection
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
-  tabulate (\fun (k : A) . \min (count k x) (count k y)) empty x.
+  tabulate (\fun (k : A) . \min (count k x) (count k y)) \empty x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
 (* Multiset.supremum *)
@@ -203,7 +218,7 @@ Definition supremum
  *)
 Definition difference
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
-  tabulate (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) empty x.
+  tabulate (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) \empty x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
 (* Multiset.Included *)
@@ -274,7 +289,7 @@ Definition distinct
   tabulate
     (\fun (k : A) .
       Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member k x))
-    empty x.
+    \empty x.
 
 (* The occurrences of the elements [p] accepts. *)
 (* Multiset.filter *)
@@ -283,7 +298,7 @@ Definition distinct
  *)
 Definition filter
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool) (x : T A) .
-  tabulate (\fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) empty x.
+  tabulate (\fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) \empty x.
 
 Module convert. (* Multiset.convert *)
 
@@ -308,11 +323,19 @@ Module from. (* Multiset.convert.from *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> \List[A] -> Multiset A] *)
 Definition list
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A]) .
-  List.fold.left (\fun (x : T A) (a : A) . insert a x) empty l.
+  List.fold.left (\fun (x : T A) (a : A) . insert a x) \empty l.
 
 End from. (* Multiset.convert.from *)
 
 End convert. (* Multiset.convert *)
+
+(* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
+ * [1] twice.
+ *)
+#[global]
+Notation "{ x , .. , y }" :=
+  (Multiset.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_multiset_scope.
 
 (* Walking a multiset visits each element as many times as it occurs. *)
 #[export]
@@ -554,7 +577,7 @@ Module emptiness. (* Multiset.Law.emptiness *)
 (* Multiset.Law.emptiness.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A),
-      count u empty = Nat0.Fast.Zero.
+      count u \empty = Nat0.Fast.Zero.
 Proof.
   intros A R D u.
   quod idem est.
@@ -770,7 +793,7 @@ Proof.
   }
   unfold intersection in |- *.
   leibniz
-    (counting.tabulation (\fun (k : &A) . \min (count k &x) (count k &y)) empty &x &u &respect)
+    (counting.tabulation (\fun (k : &A) . \min (count k &x) (count k &y)) \empty &x &u &respect)
     in |- *.
   match (test.member &u &x) with | | end |- m.
   - quod idem est.
@@ -1000,7 +1023,7 @@ Proof.
   unfold difference in |- *.
   leibniz
     (counting.tabulation
-      (\fun (k : &A) . Nat0.Fast.sub.saturating (count k &x) (count k &y)) empty &x &u &respect)
+      (\fun (k : &A) . Nat0.Fast.sub.saturating (count k &x) (count k &y)) \empty &x &u &respect)
     in |- *.
   match (test.member &u &x) with | | end |- m.
   - quod idem est.
@@ -1092,7 +1115,7 @@ Qed.
 (* Multiset.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      Included empty x.
+      Included \empty x.
 Proof.
   intros A R D x.
   unfold Included in |- *.
@@ -1238,7 +1261,7 @@ Proof.
     (counting.tabulation
       (\fun (k : &A) .
         Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member k &x))
-      empty &x &u &respect)
+      \empty &x &u &respect)
     in |- *.
   ipso (&idempotence (test.member &u &x)).
 Qed.
@@ -1290,7 +1313,7 @@ Proof.
   unfold filter in |- *.
   leibniz
     (counting.tabulation
-      (\fun (k : &A) . Support.iverson Nat0.Fast.Zero (count k &x) (&p k)) empty &x &u &respect)
+      (\fun (k : &A) . Support.iverson Nat0.Fast.Zero (count k &x) (&p k)) \empty &x &u &respect)
     in |- *.
   match (test.member &u &x) with | | end |- m.
   - quod idem est.
@@ -1324,7 +1347,7 @@ Module size. (* Multiset.Law.size *)
 (* Multiset.Law.size.emptiness *)
 Theorem emptiness
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      \cardinality (empty (A := A)) = Nat0.Fast.Zero.
+      \cardinality ((\empty : T A)) = Nat0.Fast.Zero.
 Proof.
   intros A R D.
   quod idem est.
@@ -1676,7 +1699,7 @@ Proof.
   intros A R D l u.
   unfold convert.from.list in |- *.
   leibniz
-    -> (conversion.from.accumulation &u &l empty),
+    -> (conversion.from.accumulation &u &l \empty),
     -> (emptiness.specification &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l))
@@ -1757,11 +1780,16 @@ End Multiset. (* Multiset *)
 #[export]
 Abbreviation Multiset := Multiset.T.
 
+Export (notations) Multiset.
+
 #[export]
 Existing Instance Multiset.Multiset_iterable.
 
 #[export]
 Existing Instance Multiset.Multiset_sized.
+
+#[export]
+Existing Instance Multiset.Multiset_emptiable.
 
 #[export]
 Instance Multiset_Equivalent_equivalence
@@ -1815,7 +1843,7 @@ Instance Multiset_intersection_supremum_lattice
 Instance Multiset_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Lattice.Bounded.Below (@Multiset.Included A R D) (@Multiset.intersection A R D)
-        (@Multiset.supremum A R D) Multiset.empty :=
+        (@Multiset.supremum A R D) \empty :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Law.inclusion.bottom |}).

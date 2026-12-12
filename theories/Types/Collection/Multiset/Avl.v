@@ -25,6 +25,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -60,6 +61,9 @@ Abbreviation Avl := T.
 #[global]
 Notation "'Multiset.Avl' A" := (T A) (only printing, at level 10, A at level 9).
 
+#[global]
+Bind Scope principia_multiset_avl_scope with Multiset.Avl.T.
+
 #[local]
 Open Scope principia_nat0_fast_scope.
 #[local]
@@ -71,7 +75,19 @@ Open Scope principia_list_scope.
  *   Ordered R -> Multiset.Avl A]
  *)
 Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
-  @Multiset.Avl.introduction A E R O Map.Avl.empty.
+  @Multiset.Avl.introduction A E R O \empty.
+
+(* The empty multiset. *)
+#[global]
+Notation "{}" := (@Emptiable.empty (T _) _)
+  : principia_multiset_avl_scope.
+
+#[export]
+Instance Multiset_Avl_emptiable
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Emptiable (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Emptiable.empty := @Multiset.Avl.empty A E R O |}).
 
 (* How many times [a] occurs in [x]. *)
 (* Multiset.Avl.count *)
@@ -96,7 +112,7 @@ Definition count
  *)
 Definition singleton
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) .
-  Multiset.Avl.introduction (Map.Avl.insert (a \product Nat.Fast.Unity) Map.Avl.empty).
+  Multiset.Avl.introduction (Map.Avl.insert (a \product Nat.Fast.Unity) \empty).
 
 (* One occurrence more of [a]. *)
 (* Multiset.Avl.insert *)
@@ -202,7 +218,7 @@ Definition difference
             | Nat0.Fast.Zero       => acc
             | Nat0.Fast.Positive d => Map.Avl.insert (k \product d) acc
             end)
-          Map.Avl.empty m)
+          \empty m)
   end.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
@@ -267,7 +283,7 @@ Definition member
 Definition included
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
-  equal_to (difference x y) empty.
+  equal_to (difference x y) \empty.
 
 End test. (* Multiset.Avl.test *)
 
@@ -324,11 +340,19 @@ Module from. (* Multiset.Avl.convert.from *)
  *)
 Definition list
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (\fun (x : Avl A) (a : A) . insert a x) empty l.
+  List.fold.left (\fun (x : Avl A) (a : A) . insert a x) \empty l.
 
 End from. (* Multiset.Avl.convert.from *)
 
 End convert. (* Multiset.Avl.convert *)
+
+(* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
+ * [1] twice.
+ *)
+#[global]
+Notation "{ x , .. , y }" :=
+  (Multiset.Avl.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_multiset_avl_scope.
 
 (* A multiset walks as the list of its elements, each as many times as it occurs. *)
 #[export]
@@ -513,7 +537,7 @@ Module emptiness. (* Multiset.Avl.Law.emptiness *)
 (* Multiset.Avl.Law.emptiness.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (u : A), count u empty = 0.
+      (u : A), count u \empty = 0.
 Proof.
   intros A E R O u.
   quod idem est.
@@ -531,7 +555,7 @@ Theorem specification
 Proof.
   intros A E R O a u.
   unfold singleton in |- *.
-  leibniz (count_insertion &a Nat.Fast.Unity Map.Avl.empty &u) in |- *.
+  leibniz (count_insertion &a Nat.Fast.Unity \empty &u) in |- *.
   quod idem est.
 Qed.
 
@@ -990,26 +1014,26 @@ Proof.
     let proof z
       := Identity.transitivity
           (count_retrieval _ _ &u
-            (fold_absence &step &u (Map.Avl.convert.into.list &m) Map.Avl.empty &elsewhere
+            (fold_absence &step &u (Map.Avl.convert.into.list &m) \empty &elsewhere
               &absent))
           (emptiness.specification &u).
     ipso (Identity.transitivity &z (Identity.symmetry (&floor (count &u &y)))).
   - let proof cv := modus aequans (Map.Avl.Law.conversion.retrieval &u &v &m), &g.
     lemma facto
-      : count &u (Multiset.Avl.introduction (&step Map.Avl.empty &u &v))
+      : count &u (Multiset.Avl.introduction (&step \empty &u &v))
         = Nat0.Fast.sub.saturating v (count &u &y).
     {
       unfold &step in |- *.
       match (Nat0.Fast.sub.saturating v (count &u &y)) with | | d end.
       - quod idem est.
       - unfold count in |- *.
-        leibniz (Map.Avl.Law.insertion.retrieval &u &d Map.Avl.empty) in |- *.
+        leibniz (Map.Avl.Law.insertion.retrieval &u &d \empty) in |- *.
         quod idem est.
     }
     ipso
       (Identity.transitivity
         (count_retrieval _ _ &u
-          (fold_presence &step &u &v (Map.Avl.convert.into.list &m) Map.Avl.empty &elsewhere
+          (fold_presence &step &u &v (Map.Avl.convert.into.list &m) \empty &elsewhere
             &here (Map.Avl.Law.conversion.order &m) &cv))
         facto).
 Qed.
@@ -1127,14 +1151,14 @@ Theorem reflection
 Proof.
   intros A E R O x y.
   let proof r
-    : test.included &x &y = true \Biconditional Equivalent (difference &x &y) empty
-    := equality.reflection (difference &x &y) empty.
+    : test.included &x &y = true \Biconditional Equivalent (difference &x &y) \empty
+    := equality.reflection (difference &x &y) \empty.
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
     unfold Equivalent in &k.
     let proof e
-      : count &a (difference &x &y) = count &a empty
+      : count &a (difference &x &y) = count &a \empty
       := &k &a.
     leibniz
       -> (difference.specification &x &y &a),
@@ -1143,7 +1167,7 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
-    lemma k : Equivalent (difference &x &y) empty.
+    lemma k : Equivalent (difference &x &y) \empty.
     {
       unfold Equivalent in |- *.
       intro a.
@@ -1184,7 +1208,7 @@ Qed.
 (* Multiset.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), Included empty x.
+      (x : Avl A), Included \empty x.
 Proof.
   intros A E R O x.
   unfold Included in |- *.
@@ -1336,7 +1360,7 @@ Qed.
 (* Multiset.Avl.Law.size.emptiness *)
 Theorem emptiness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, \cardinality (empty (A := A)) = 0.
+      {O : Ordered R}, \cardinality ((\empty : T A)) = 0.
 Proof.
   intros A E R O.
   quod idem est.
@@ -1467,7 +1491,7 @@ Proof.
   intros A E R O l u.
   unfold convert.from.list in |- *.
   leibniz
-    -> (conversion.from.accumulation &u &l empty),
+    -> (conversion.from.accumulation &u &l \empty),
     -> (emptiness.specification &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) with
@@ -1562,6 +1586,9 @@ Existing Instance Multiset.Avl.Multiset_Avl_iterable.
 #[export]
 Existing Instance Multiset.Avl.Multiset_Avl_sized.
 
+#[export]
+Existing Instance Multiset.Avl.Multiset_Avl_emptiable.
+
 (* A multiset contains the elements that occur in it at least once. *)
 #[export]
 Instance Multiset_Avl_container
@@ -1616,7 +1643,7 @@ Instance Multiset_Avl_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Bounded.Below (@Multiset.Avl.Included A E R O)
         (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O)
-        Multiset.Avl.empty :=
+        \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_Avl_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Avl.Law.inclusion.bottom |}).

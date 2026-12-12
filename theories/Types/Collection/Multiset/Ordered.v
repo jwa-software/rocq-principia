@@ -22,6 +22,7 @@ From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Decrement.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -56,6 +57,9 @@ Arguments introduction {A} {E} {R} {O} m.
 #[global]
 Notation "'Multiset.Ordered' A" := (T A) (only printing, at level 10, A at level 9).
 
+#[global]
+Bind Scope principia_multiset_ordered_scope with Multiset.Ordered.T.
+
 #[local]
 Open Scope principia_nat0_fast_scope.
 #[local]
@@ -67,7 +71,19 @@ Open Scope principia_list_scope.
  *    Ordered R -> Multiset.Ordered A]
  *)
 Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
-  @Multiset.Ordered.introduction A E R O Map.Ordered.empty.
+  @Multiset.Ordered.introduction A E R O \empty.
+
+(* The empty multiset. *)
+#[global]
+Notation "{}" := (@Emptiable.empty (T _) _)
+  : principia_multiset_ordered_scope.
+
+#[export]
+Instance Multiset_Ordered_emptiable
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Emptiable (T A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Emptiable.empty := @Multiset.Ordered.empty A E R O |}).
 
 (* How many times [a] occurs in [x]. *)
 (* Multiset.Ordered.count *)
@@ -92,7 +108,7 @@ Definition count
  *)
 Definition singleton
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) .
-  Multiset.Ordered.introduction (Map.Ordered.insert (a \product Nat.Fast.Unity) Map.Ordered.empty).
+  Multiset.Ordered.introduction (Map.Ordered.insert (a \product Nat.Fast.Unity) \empty).
 
 (* One occurrence more of [a]. *)
 (* Multiset.Ordered.insert *)
@@ -266,7 +282,7 @@ Definition member
 Definition included
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
-  equal_to (difference x y) empty.
+  equal_to (difference x y) \empty.
 
 End test. (* Multiset.Ordered.test *)
 
@@ -323,11 +339,19 @@ Module from. (* Multiset.Ordered.convert.from *)
  *)
 Definition list
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (\fun (x : T A) (a : A) . insert a x) empty l.
+  List.fold.left (\fun (x : T A) (a : A) . insert a x) \empty l.
 
 End from. (* Multiset.Ordered.convert.from *)
 
 End convert. (* Multiset.Ordered.convert *)
+
+(* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
+ * [1] twice.
+ *)
+#[global]
+Notation "{ x , .. , y }" :=
+  (Multiset.Ordered.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_multiset_ordered_scope.
 
 (* A multiset walks as the list of its elements, each as many times as it occurs. *)
 #[export]
@@ -711,7 +735,7 @@ Module emptiness. (* Multiset.Ordered.Law.emptiness *)
 (* Multiset.Ordered.Law.emptiness.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (u : A), count u empty = Nat0.Fast.Zero.
+      (u : A), count u \empty = Nat0.Fast.Zero.
 Proof.
   intros A E R O u.
   quod idem est.
@@ -733,7 +757,7 @@ Proof.
   match (&a == &u) with | true | false end |- c.
   - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
-    leibniz (Map.Ordered.Law.insertion.retrieval &u Nat.Fast.Unity Map.Ordered.empty) in |- *.
+    leibniz (Map.Ordered.Law.insertion.retrieval &u Nat.Fast.Unity \empty) in |- *.
     quod idem est.
   - modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c |- d.
     lemma n : \neg (&u = &a).
@@ -741,7 +765,7 @@ Proof.
       ipso &d.
     }
     leibniz
-      (Map.Ordered.Law.insertion.independence &u &a Nat.Fast.Unity Map.Ordered.empty &n)
+      (Map.Ordered.Law.insertion.independence &u &a Nat.Fast.Unity \empty &n)
       in |- *.
     quod idem est.
 Qed.
@@ -1052,13 +1076,13 @@ Theorem reflection
 Proof.
   intros A E R O x y.
   let proof r
-    : test.included &x &y = true \Biconditional difference &x &y = empty
-    := equality.reflection (difference &x &y) empty.
+    : test.included &x &y = true \Biconditional difference &x &y = \empty
+    := equality.reflection (difference &x &y) \empty.
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
     let proof e
-      : count &a (difference &x &y) = count &a empty
+      : count &a (difference &x &y) = count &a \empty
       := congru (count &a), &k.
     leibniz
       -> (difference.specification &x &y &a),
@@ -1067,7 +1091,7 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
-    lemma same : \forall (a : &A), count a (difference &x &y) = count a empty.
+    lemma same : \forall (a : &A), count a (difference &x &y) = count a \empty.
     {
       intro a.
       leibniz
@@ -1124,7 +1148,7 @@ Qed.
 (* Multiset.Ordered.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : T A), Included empty x.
+      (x : T A), Included \empty x.
 Proof.
   intros A E R O x.
   unfold Included in |- *.
@@ -1213,7 +1237,7 @@ Module size. (* Multiset.Ordered.Law.size *)
 (* Multiset.Ordered.Law.size.emptiness *)
 Theorem emptiness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, \cardinality (empty (A := A)) = Nat0.Fast.Zero.
+      {O : Ordered R}, \cardinality ((\empty : T A)) = Nat0.Fast.Zero.
 Proof.
   intros A E R O.
   quod idem est.
@@ -1327,7 +1351,7 @@ Proof.
   intros A E R O l u.
   unfold convert.from.list in |- *.
   leibniz
-    -> (conversion.from.accumulation &u &l empty),
+    -> (conversion.from.accumulation &u &l \empty),
     -> (emptiness.specification &u)
     in |- *.
   match
@@ -1485,6 +1509,9 @@ Existing Instance Multiset.Ordered.Multiset_Ordered_iterable.
 #[export]
 Existing Instance Multiset.Ordered.Multiset_Ordered_sized.
 
+#[export]
+Existing Instance Multiset.Ordered.Multiset_Ordered_emptiable.
+
 (* Two multisets are equal when they hold every element equally often, which [==] decides. *)
 #[export]
 Instance Multiset_Ordered_comparable
@@ -1561,7 +1588,7 @@ Instance Multiset_Ordered_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Bounded.Below (@Multiset.Ordered.Included A E R O)
         (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O)
-        Multiset.Ordered.empty :=
+        \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_Ordered_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Ordered.Law.inclusion.bottom |}).

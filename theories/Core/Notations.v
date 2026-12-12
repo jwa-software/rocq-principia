@@ -53,6 +53,11 @@ Declare Scope principia_menge_scope.
 #[global]
 Delimit Scope principia_menge_scope with menge.
 
+(* The notations of [Menge.Avl], delimited but not opened: [({ a, b } ++ s)%menge_avl]. *)
+Declare Scope principia_menge_avl_scope.
+#[global]
+Delimit Scope principia_menge_avl_scope with menge_avl.
+
 (* The notations of [Menge.Ordered], delimited but not opened: [({ a, b } ++ s)%menge_ordered]. *)
 Declare Scope principia_menge_ordered_scope.
 #[global]
@@ -74,6 +79,23 @@ Delimit Scope principia_map_avl_scope with map_avl.
 Declare Scope principia_map_ordered_scope.
 #[global]
 Delimit Scope principia_map_ordered_scope with map_ordered.
+
+(* The notations of [Multiset], delimited but not opened: [{ a, a, b }%multiset]. *)
+Declare Scope principia_multiset_scope.
+#[global]
+Delimit Scope principia_multiset_scope with multiset.
+
+(* The notations of [Multiset.Avl], delimited but not opened: [{ a, a, b }%multiset_avl]. *)
+Declare Scope principia_multiset_avl_scope.
+#[global]
+Delimit Scope principia_multiset_avl_scope with multiset_avl.
+
+(* The notations of [Multiset.Ordered], delimited but not opened:
+ * [{ a, a, b }%multiset_ordered].
+ *)
+Declare Scope principia_multiset_ordered_scope.
+#[global]
+Delimit Scope principia_multiset_ordered_scope with multiset_ordered.
 
 (* The orders of [Kleene3], delimited but not opened: a [Kleene3] is a truth value too, with
  * one more value between.

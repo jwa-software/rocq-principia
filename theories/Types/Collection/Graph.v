@@ -25,6 +25,7 @@ From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -63,7 +64,14 @@ Abbreviation Directed := T.
  *   Ordered R -> Directed K]
  *)
 Definition empty := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
-  @Graph.Directed.introduction K E R O (@Map.Ordered.empty K E R O (Menge.Ordered K) _ _ _).
+  @Graph.Directed.introduction K E R O (\empty : Map.Ordered K (Menge.Ordered K)).
+
+#[export]
+Instance Graph_Directed_emptiable
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Emptiable (Directed K) :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Emptiable.empty := @Graph.Directed.empty K E R O |}).
 
 (* The successors of [u], the ends of the edges from it; the empty set where
  * [u] is not a vertex.
@@ -220,7 +228,7 @@ Definition list
   List.fold.left
     (\fun (g : Directed K) (p : K \Product K) .
       insert.edge (\pi_1 p) (\pi_2 p) g)
-    empty l.
+    \empty l.
 
 End from. (* Graph.Directed.convert.from *)
 
@@ -987,11 +995,11 @@ Definition reached
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Directed K) .
   match test.member u g with
-  | false => Map.Avl.empty
+  | false => \empty
   | true  =>
       layers g (Nat0.Fast.convert.into.nat0 (\cardinality g))
         (List.Cons (List.Cons u List.Nil) List.Nil)
-        (Map.Avl.insert (u \product (List.Cons u List.Nil)) Map.Avl.empty)
+        (Map.Avl.insert (u \product (List.Cons u List.Nil)) \empty)
   end.
 
 (* The number of edges of a walk with the vertices of [p]. *)
@@ -1426,10 +1434,10 @@ Module emptiness. (* Graph.Directed.Law.emptiness *)
 (* Graph.Directed.Law.emptiness.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K),
-      test.member v empty = false.
+      test.member v \empty = false.
 Proof.
   intros K E R O v.
-  unfold test.member, Map.Ordered.test.member, empty in |- *.
+  unfold test.member, Map.Ordered.test.member, (\empty), Graph_Directed_emptiable, empty in |- *.
   leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &v) in |- *.
   quod idem est.
 Qed.
@@ -1437,10 +1445,10 @@ Qed.
 (* Graph.Directed.Law.emptiness.adjacency *)
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K),
-      test.edge u v empty = false.
+      test.edge u v \empty = false.
 Proof.
   intros K E R O u v.
-  unfold test.edge, successors, empty in |- *.
+  unfold test.edge, successors, (\empty), Graph_Directed_emptiable, empty in |- *.
   leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &u) in |- *.
   unfold Option.unwrap.or in |- *.
   ipso (Menge.Ordered.Law.emptiness &v).
@@ -1448,7 +1456,7 @@ Qed.
 
 (* Graph.Directed.Law.emptiness.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}, Valid (empty (K := K)).
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}, Valid ((\empty : T K)).
 Proof.
   intros K E R O u v h.
   unfold Edge in &h.
@@ -2119,7 +2127,7 @@ Proof.
         * ipso (modus aequans &step, (_ \disj (modus aequans &added, (_ \disj &old)))).
   }
   unfold convert.from.list in |- *.
-  let proof f := &folded &l empty.
+  let proof f := &folded &l \empty.
   leibniz (emptiness.adjacency &x &y) in &f.
   divide et impera.
   - intro h.
@@ -2157,7 +2165,7 @@ Proof.
           (insertion.edge.validity (\pi_1 &p) (\pi_2 &p) &g0 &valid)).
   }
   unfold convert.from.list in |- *.
-  ipso (&folded &l empty (emptiness.validity)).
+  ipso (&folded &l \empty (emptiness.validity)).
 Qed.
 
 End list. (* Graph.Directed.Law.conversion.list *)
@@ -5094,18 +5102,18 @@ Qed.
 Lemma beginning
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (p : \List[K]),
-      Map.Avl.find v (Map.Avl.insert (u \product (u :: [])%list) Map.Avl.empty) = Some p ->
+      Map.Avl.find v (Map.Avl.insert (u \product (u :: [])%list) \empty) = Some p ->
       v = u \Conjunction p = (u :: [])%list.
 Proof.
   intros K E R O u v p e.
   match (Bool.Law.dichotomy (&v == &u)) with | t | f end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &v &u), &t.
     leibniz &same in &e |- *.
-    leibniz (Map.Avl.Law.insertion.retrieval &u (&u :: [])%list Map.Avl.empty) in &e.
+    leibniz (Map.Avl.Law.insertion.retrieval &u (&u :: [])%list \empty) in &e.
     ipso ((refl &u) \conj (symm (Option.Law.some.injectivity &e))).
   - let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &u), &f.
     leibniz
-      -> (Map.Avl.Law.insertion.independence &v &u (&u :: [])%list Map.Avl.empty &other),
+      -> (Map.Avl.Law.insertion.independence &v &u (&u :: [])%list \empty &other),
       -> (Map.Avl.Law.emptiness (\List[&K]) &v)
       in &e.
     ex &e quodlibet.
@@ -5134,7 +5142,7 @@ Proof.
     }
     match (Nat0.Fast.convert.into.nat0 (\cardinality &g)) with | | p end |- ev.
     + ex (layering.bounding.emptiness (vertices &g) &u &start &inu) quodlibet.
-    + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
+    + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty).
       {
         unfold Sound in |- *.
         intros v p0 e.
@@ -5145,7 +5153,7 @@ Proof.
           in |- *.
         ipso ((refl _) \conj ((&m \conj (I \conj I)) \conj (refl _))).
       }
-      lemma l0 : Least &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
+      lemma l0 : Least &u &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty).
       {
         unfold Least in |- *.
         intros v p0 e r br hr botr n b.
@@ -5159,7 +5167,7 @@ Proof.
       }
       lemma f0
         : Front ((&u :: []) :: [])%list
-            (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
+            (Map.Avl.insert (&u \product (&u :: [])%list) \empty)
             (Nat0.Positive Nat.One).
       {
         unfold Front in |- *.
@@ -5170,12 +5178,12 @@ Proof.
           + exists &u.
             ipso
               ((refl _) \conj
-                (Map.Avl.Law.insertion.retrieval &u (&u :: [])%list Map.Avl.empty)).
+                (Map.Avl.Law.insertion.retrieval &u (&u :: [])%list \empty)).
           + ipso I.
         - ex &none quodlibet.
       }
       lemma n0
-        : Near &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
+        : Near &u &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty)
             (Nat0.Positive Nat.One).
       {
         unfold Near in |- *.
@@ -5189,13 +5197,13 @@ Proof.
             leibniz &xu in |- *.
             ipso
               (modus aequans
-                (Map.Avl.Law.insertion.membership &u &u (&u :: [])%list Map.Avl.empty),
+                (Map.Avl.Law.insertion.membership &u &u (&u :: [])%list \empty),
                 ((refl &u) \disj _)).
           + ex &b quodlibet.
       }
       lemma o0
         : Open &g ((&u :: []) :: [])%list
-            (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
+            (Map.Avl.insert (&u \product (&u :: [])%list) \empty).
       {
         unfold Open in |- *.
         intros v p0 y e e' cy.
@@ -5209,7 +5217,7 @@ Proof.
         : \forall (q : \List[&K]),
             q \in ((&u :: []) :: [])%list ->
             Bounded
-              (unreached &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty))
+              (unreached &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty))
               (Nat0.Positive &p).
       {
         intros q inq.
@@ -5217,23 +5225,23 @@ Proof.
           (arranging.bounding.filtering
             (\fun (x : &K) .
               \not (Map.Avl.test.member x
-                  (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)))
+                  (Map.Avl.insert (&u \product (&u :: [])%list) \empty)))
             (vertices &g) (Nat0.Positive &p) &start).
       }
       match (layering.loop &u &g &p ((&u :: []) :: [])%list
-              (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty) Nat.One
+              (Map.Avl.insert (&u \product (&u :: [])%list) \empty) Nat.One
               &s0 &l0 &f0 &n0 &o0 &fuel0)
         with | s rest end.
       match &rest with | l rest' end.
       match &rest' with | closed keep end.
       lemma inside
         : Map.Avl.test.member &u
-            (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)
+            (Map.Avl.insert (&u \product (&u :: [])%list) \empty)
           = true.
       {
         ipso
           (modus aequans
-            (Map.Avl.Law.insertion.membership &u &u (&u :: [])%list Map.Avl.empty),
+            (Map.Avl.Law.insertion.membership &u &u (&u :: [])%list \empty),
             ((refl &u) \disj _)).
       }
       ipso
@@ -5241,7 +5249,7 @@ Proof.
           (&l \conj (&closed \conj (\fun (_ : Contains &u &g) . &keep &u &inside)))).
   - lemma nothing
       : \forall (v : &K) (p : \List[&K]),
-          Map.Avl.find v Map.Avl.empty = Some p -> \Falsum.
+          Map.Avl.find v \empty = Some p -> \Falsum.
     {
       intros v p e.
       leibniz (Map.Avl.Law.emptiness (\List[&K]) v) in &e.
@@ -6223,6 +6231,9 @@ End Graph. (* Graph *)
 
 #[export]
 Existing Instance Graph.Directed.Graph_Directed_sized.
+
+#[export]
+Existing Instance Graph.Directed.Graph_Directed_emptiable.
 
 (* A graph contains its vertices. *)
 #[export]
