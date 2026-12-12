@@ -5980,3 +5980,138 @@ Example types_collection_all_delivers_menge_avl_intersection_union_distributive_
         (@Menge.Avl.union A E R O)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       _.
+
+Example types_collection_all_computes_list_emptiable
+  : (\empty : List Nat0) = List.Nil
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_fixed_emptiable
+  : (\empty : List.Fixed 0 Nat0) = List.Fixed.Nil (n := Nat0.Zero) I
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_heterogeneous_emptiable
+  : (\empty : \List.Heterogeneous[]) = List.Heterogeneous.Nil (types := List.Nil) I
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_emptiable
+  : (\empty : Menge Nat0) = Menge.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_emptiable
+  : (\empty : Menge.Avl Nat0) = Menge.Avl.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_ordered_emptiable
+  : (\empty : Menge.Ordered Nat0) = Menge.Ordered.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_emptiable
+  : (\empty : Map Nat0 Bool) = Map.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_avl_emptiable
+  : (\empty : Map.Avl Nat0 Bool) = Map.Avl.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_ordered_emptiable
+  : (\empty : Map.Ordered Nat0 Nat0) = Map.Ordered.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_emptiable
+  : (\empty : Multiset Nat0) = Multiset.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_avl_emptiable
+  : (\empty : Multiset.Avl Nat0) = Multiset.Avl.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_emptiable
+  : (\empty : Multiset.Ordered Nat0) = Multiset.Ordered.empty
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_graph_directed_emptiable
+  : (\empty : Graph.Directed Nat0) = Graph.Directed.empty
+  := Identity.reflexivity _.
+
+Fail Definition types_collection_all_refuses_emptiable_unknown_type := \empty.
+
+Fail Definition types_collection_all_refuses_emptiable_list_fixed_two
+  : List.Fixed 2 Nat0
+  := \empty.
+
+Example types_collection_all_computes_menge_avl_empty_notation
+  : (Menge.Avl.empty : Menge.Avl Nat0) = ({})%menge_avl
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_literal
+  : Menge.Avl.convert.into.list { 3%n0, 1%n0, 3%n0 }%menge_avl = (1%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_operation_notations
+  : Menge.Avl.convert.into.list ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })%menge_avl
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ Menge.Avl.convert.into.list ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })%menge_avl
+        = (2%n0 :: [])%list
+    /\ Menge.Avl.convert.into.list ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })%menge_avl
+        = (1%n0 :: [])%list
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
+
+Example types_collection_all_computes_menge_avl_operation_words
+  : Menge.Avl.union { 1%n0, 2%n0 }%menge_avl { 2%n0, 3%n0 }%menge_avl
+    = ({ 1%n0, 2%n0 } \union { 2%n0, 3%n0 })%menge_avl
+    /\ Menge.Avl.intersection { 1%n0, 2%n0 }%menge_avl { 2%n0, 3%n0 }%menge_avl
+        = ({ 1%n0, 2%n0 } \intersection { 2%n0, 3%n0 })%menge_avl
+    /\ Menge.Avl.difference { 1%n0, 2%n0 }%menge_avl { 2%n0, 3%n0 }%menge_avl
+        = ({ 1%n0, 2%n0 } \difference { 2%n0, 3%n0 })%menge_avl
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
+
+Example types_collection_all_computes_multiset_literal
+  : (Multiset.empty : Multiset Nat0) = ({})%multiset
+    /\ Multiset.count 1%n0 { 1%n0, 1%n0, 2%n0 }%multiset = 2%nat0_fast_decimal
+    /\ Multiset.count 2%n0 { 1%n0, 1%n0, 2%n0 }%multiset = 1%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
+
+Example types_collection_all_computes_multiset_avl_literal
+  : (Multiset.Avl.empty : Multiset.Avl Nat0) = ({})%multiset_avl
+    /\ Multiset.Avl.count 1%n0 { 1%n0, 1%n0, 2%n0 }%multiset_avl = 2%nat0_fast_decimal
+    /\ Multiset.Avl.count 2%n0 { 1%n0, 1%n0, 2%n0 }%multiset_avl = 1%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
+
+Example types_collection_all_computes_multiset_ordered_literal
+  : (Multiset.Ordered.empty : Multiset.Ordered Nat0) = ({})%multiset_ordered
+    /\ Multiset.Ordered.count 1%n0 { 1%n0, 1%n0, 2%n0 }%multiset_ordered = 2%nat0_fast_decimal
+    /\ Multiset.Ordered.count 2%n0 { 1%n0, 1%n0, 2%n0 }%multiset_ordered = 1%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
+
+Example types_collection_all_reads_menge_avl_braces_by_type
+  : Menge.Avl Nat0
+  := {}.
+
+Example types_collection_all_reads_map_braces_by_type
+  : Map Nat0 Bool
+  := {}.
+
+Example types_collection_all_reads_map_avl_braces_by_type
+  : Map.Avl Nat0 Bool
+  := {}.
+
+Example types_collection_all_reads_map_ordered_braces_by_type
+  : Map.Ordered Nat0 Nat0
+  := {}.
+
+Example types_collection_all_reads_multiset_braces_by_type
+  : Multiset Nat0
+  := { 1%n0, 1%n0 }.
+
+Example types_collection_all_reads_multiset_avl_braces_by_type
+  : Multiset.Avl Nat0
+  := {}.
+
+Example types_collection_all_reads_multiset_ordered_braces_by_type
+  : Multiset.Ordered Nat0
+  := {}.

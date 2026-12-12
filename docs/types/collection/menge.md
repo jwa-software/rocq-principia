@@ -10,7 +10,7 @@ A set holds each element once, in no order of its own: the vertices a search has
 Back to [Collections](../../collections.md).
 
 - **The problem.** A list that stands for a set has to be kept free of repeats by every operation, and it is searched from its head; a search tree finds an element faster, but needs an order and takes a shape that depends on the order of the insertions.
-- **The sets.** `Menge A` holds a list, for elements that can only be told equal or not. `Menge.Avl A` holds an AVL tree, for ordered elements, and is the fastest to change. `Menge.Ordered A` holds the canonical tree of its elements, so that one set is one value and the sets are ordered themselves. The three have the operations `empty`, `insert`, `remove`, `filter`, `union`, `intersection`, `difference`, `size`, `fold`, `test.member`, `test.included` and the two conversions with lists, under their own prefix, and the laws of `Menge` with the same names. The table at the end of this page sets them side by side.
+- **The sets.** `Menge A` holds a list, for elements that can only be told equal or not. `Menge.Avl A` holds an AVL tree, for ordered elements, and is the fastest to change. `Menge.Ordered A` holds the canonical tree of its elements, so that one set is one value and the sets are ordered themselves. The three have the operations `empty`, `insert`, `remove`, `filter`, `union`, `intersection`, `difference`, `size`, `fold`, `test.member`, `test.included` and the two conversions with lists, under their own prefix, and the laws of `Menge` with the same names. The table at the end of this page sets them side by side. `\empty` is the empty set of the type the context expects.
 
 ```
 From Principia Require Import Coding.All.
@@ -43,7 +43,7 @@ Compute (s == Menge.Avl.convert.from.list (2 :: 1 :: 3 :: [])%list).
 - **The type.** `Menge.Avl A`, in `theories/Types/Collection/Menge/Avl.v`, holds a `Map.Avl A Unit`: an AVL tree of its elements, each given the one value of `Unit`. The elements need an `Ordered` instance.
 - **The operations.** `Menge.Avl.test.member a s`, `Menge.Avl.insert a s` and `Menge.Avl.remove a s` follow one path of the tree, in time logarithmic in its size. `Menge.Avl.union` and `Menge.Avl.intersection` put the elements of one set into the other, or keep those the other holds; `Menge.Avl.difference` keeps the elements of the first set that the second does not hold. `Menge.Avl.minimum`, `maximum`, `floor` and `ceiling` follow one path, as for `Menge.Ordered`. `Menge.Avl.convert.into.list` gives the elements in increasing order.
 - **Comparing sets.** `s == t` compares the elements in increasing order, not the trees, and decides `Menge.Avl.Equivalent s t`: the same elements in both (`Menge.Avl.Law.equality.reflection`). `Hash` reads the elements in increasing order, so two equivalent sets have one hash. The inclusion, the intersection, the union and the empty set make a distributive lattice bounded below.
-- **What it does not say.** That two sets with the same elements are `=`. An AVL tree takes its shape from the order of the insertions, so one set can sit in two trees; the laws of each operation hold up to `Menge.Avl.Equivalent`, as its `congruence` laws state. It has no notations of its own, and no order on the sets.
+- **What it does not say.** That two sets with the same elements are `=`. An AVL tree takes its shape from the order of the insertions, so one set can sit in two trees; the laws of each operation hold up to `Menge.Avl.Equivalent`, as its `congruence` laws state. It has no order on the sets. The scope `%menge_avl` gives the notations of `%menge_ordered`: `{}`, `{ 3, 1, 3 }`, `s ++ t`, `s ** t`, `s -- t`, and the words `\union`, `\intersection` and `\difference`.
 
 ---
 
@@ -71,7 +71,7 @@ Compute (s == Menge.Avl.convert.from.list (2 :: 1 :: 3 :: [])%list).
 | `==` decides | `Menge.Equivalent` | `Menge.Avl.Equivalent` | `=` |
 | Ordered itself | no | no | yes, as the lists of the elements |
 | `Hash` | no | yes, on the elements in increasing order | yes |
-| Notations | `%menge` | none | `%menge_ordered` |
+| Notations | `%menge` | `%menge_avl` | `%menge_ordered` |
 | Laws of the operations | up to `Menge.Equivalent` | up to `Menge.Avl.Equivalent` | up to `=` |
 | Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container`, and the lattices of `intersection` and `union` | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container`, `Hash`, and the lattices of `intersection` and `union` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container`, `Order.Partial` of `Included`, and the lattices of `intersection` and `union` |
 

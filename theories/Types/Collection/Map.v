@@ -23,6 +23,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -80,6 +81,9 @@ Arguments introduction {K} {R} {D} {V} l p.
 
 #[export]
 Abbreviation Map := T.
+
+#[global]
+Bind Scope principia_map_scope with Map.T.
 
 #[local]
 Open Scope principia_list_scope.
@@ -412,8 +416,15 @@ Definition empty
 
 (* The empty map. *)
 #[global]
-Notation "{}" := Map.empty
+Notation "{}" := (@Emptiable.empty (T _ _) _)
   : principia_map_scope.
+
+#[export]
+Instance Map_emptiable
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      Emptiable (T K V) :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Emptiable.empty := @Map.empty K R D V |}).
 
 (* The value at the key of [m] related to [k], or [None] for a key the map does not hold. *)
 (* Map.find *)
@@ -501,7 +512,7 @@ Module from. (* Map.convert.from *)
 Definition list
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) .
-  List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) empty l.
+  List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) \empty l.
 
 End from. (* Map.convert.from *)
 
@@ -592,7 +603,7 @@ Definition intersection
                     | Some v2 => f (\pi_2 q) v2
                     end))
         acc)
-    empty
+    \empty
     (List.filter
       (\fun (q : K \Product V) .
         match find (\pi_1 q) m2 with
@@ -919,7 +930,7 @@ End search. (* Map.Law.search *)
 (* Map.Law.emptiness *)
 Theorem emptiness
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe) (k : K),
-      find k (@empty K R D V) = None.
+      find k (\empty : T K V) = None.
 Proof.
   intros K R D V k.
   quod idem est.
@@ -1640,12 +1651,12 @@ Module left. (* Map.Law.union.left *)
 Theorem identity
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m : T K V),
-      Equivalent (union f empty m) m.
+      Equivalent (union f \empty m) m.
 Proof.
   intros K R D V f m.
   unfold Equivalent in |- *.
   intro k.
-  leibniz (retrieval &f &k empty &m) in |- *.
+  leibniz (retrieval &f &k \empty &m) in |- *.
   leibniz (emptiness &V &k) in |- *.
   ipso (Option.Law.adjoining.left.identity &f _).
 Qed.
@@ -1658,12 +1669,12 @@ Module right. (* Map.Law.union.right *)
 Theorem identity
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m : T K V),
-      Equivalent (union f m empty) m.
+      Equivalent (union f m \empty) m.
 Proof.
   intros K R D V f m.
   unfold Equivalent in |- *.
   intro k.
-  leibniz (retrieval &f &k &m empty) in |- *.
+  leibniz (retrieval &f &k &m \empty) in |- *.
   leibniz (emptiness &V &k) in |- *.
   ipso (Option.Law.adjoining.right.identity &f _).
 Qed.
@@ -1702,14 +1713,14 @@ Proof.
       ipso (unrelated &k _ (conversion1.distinctness &m1) &found q &inside).
     }
     let proof facto
-      : find &k (intersection &f &m1 &m2) = find &k empty
+      : find &k (intersection &f &m1 &m2) = find &k \empty
       := untraversed
           (\fun (x : &K \Product &V) .
             match find (\pi_1 x) &m2 with
             | None    => \pi_2 x
             | Some v2 => &f (\pi_2 x) v2
             end)
-          &k empty _ &h.
+          &k \empty _ &h.
     ipso (trans &facto, (emptiness &V &k)).
   - match (Law1.list.search.provenance &k &a _ &found) with | introduction k' parts end.
     match &parts with | r c end.
@@ -1740,14 +1751,14 @@ Proof.
         ex &t quodlibet.
       }
       let proof facto
-        : find &k (intersection &f &m1 &m2) = find &k empty
+        : find &k (intersection &f &m1 &m2) = find &k \empty
         := untraversed
             (\fun (x : &K \Product &V) .
               match find (\pi_1 x) &m2 with
               | None    => \pi_2 x
               | Some v2 => &f (\pi_2 x) v2
               end)
-            &k empty _ &h.
+            &k \empty _ &h.
       ipso (trans &facto, (emptiness &V &k)).
     + lemma t
         : (\fun (x : &K \Product &V) .
@@ -1786,7 +1797,7 @@ Proof.
               | None    => \pi_2 x
               | Some v2 => &f (\pi_2 x) v2
               end)
-            &k &k' &a empty _ &d &c' &r.
+            &k &k' &a \empty _ &d &c' &r.
       leibniz &facto in |- *.
       leibniz &e in |- *.
       quod idem est.
@@ -1888,22 +1899,22 @@ Qed.
 Theorem annihilativity
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (m : T K V),
-      Equivalent (intersection f empty m) empty \Conjunction Equivalent (intersection f m empty) empty.
+      Equivalent (intersection f \empty m) \empty \Conjunction Equivalent (intersection f m \empty) \empty.
 Proof.
   intros K R D V f m.
-  lemma left : Equivalent (intersection &f empty &m) empty.
+  lemma left : Equivalent (intersection &f \empty &m) \empty.
   {
     unfold Equivalent in |- *.
     intro k.
-    leibniz (retrieval &f &k empty &m) in |- *.
+    leibniz (retrieval &f &k \empty &m) in |- *.
     leibniz (emptiness &V &k) in |- *.
     quod idem est.
   }
-  lemma right : Equivalent (intersection &f &m empty) empty.
+  lemma right : Equivalent (intersection &f &m \empty) \empty.
   {
     unfold Equivalent in |- *.
     intro k.
-    leibniz (retrieval &f &k &m empty) in |- *.
+    leibniz (retrieval &f &k &m \empty) in |- *.
     leibniz (emptiness &V &k) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
@@ -2138,7 +2149,7 @@ Theorem membership
       Menge.test.member k (keys.menge m) = test.member k m.
 Proof.
   intros K R D V k m.
-  let proof i := Menge.Law.insertion.iteration.membership &k Menge.empty (keys.list &m).
+  let proof i := Menge.Law.insertion.iteration.membership &k \empty (keys.list &m).
   let proof s := keys.list.membership &k &m.
   let proof a := List.Law.quantification.any.reflection (\fun (x : &K) . &k == x) (keys.list &m).
   let proof b
@@ -2175,12 +2186,12 @@ Qed.
 (* Map.Law.keys.menge.emptiness *)
 Theorem emptiness
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
-      Menge.Equivalent (keys.menge (@empty K R D V)) Menge.empty.
+      Menge.Equivalent (keys.menge (\empty : T K V)) \empty.
 Proof.
   intros K R D V.
   unfold Menge.Equivalent in |- *.
   intro a.
-  leibniz (membership &a (@empty &K &R &D &V)) in |- *.
+  leibniz (membership &a (\empty : T &K &V)) in |- *.
   leibniz (Menge.Law.emptiness &a) in |- *.
   quod idem est.
 Qed.
@@ -2253,7 +2264,7 @@ Module list. (* Map.Law.conversion.list *)
 (* Map.Law.conversion.list.emptiness *)
 Theorem emptiness
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
-      @convert.from.list K R D V []%list = empty.
+      @convert.from.list K R D V []%list = \empty.
 Proof.
   intros K R D V.
   quod idem est.
@@ -2271,7 +2282,7 @@ Proof.
     -> (List.Law.appending.specification &l &p),
     -> (List.Law.folding.left.composition.over.concatenation
       (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
-      (empty) &l (&p :: [])%list)
+      (\empty) &l (&p :: [])%list)
     in |- *.
   quod idem est.
 Qed.
@@ -2529,6 +2540,9 @@ Existing Instance Map.Map_iterable.
 
 #[export]
 Existing Instance Map.Map_sized.
+
+#[export]
+Existing Instance Map.Map_emptiable.
 
 (* A map contains its keys. *)
 #[export]

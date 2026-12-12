@@ -26,6 +26,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -65,6 +66,9 @@ Arguments introduction {K} {E} {R} {O} {V} {EV} {RV} {OV} t p.
 (* A goal shows [Map.Ordered K V], which it would otherwise print as [Map.Ordered.T K V]. *)
 #[global]
 Notation "'Map.Ordered' K V" := (T K V) (only printing, at level 10, K at level 9, V at level 9).
+
+#[global]
+Bind Scope principia_map_ordered_scope with Map.Ordered.T.
 
 #[local]
 Open Scope principia_list_scope.
@@ -1422,8 +1426,17 @@ Definition empty
 
 (* The empty map. *)
 #[global]
-Notation "{}" := Map.Ordered.empty
+Notation "{}" := (@Emptiable.empty (T _ _) _)
   : principia_map_ordered_scope.
+
+#[export]
+Instance Map_Ordered_emptiable
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
+      Emptiable (T K V) :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+    (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
+    ({| Emptiable.empty := @Map.Ordered.empty K E R O V EV RV OV |}).
 
 (* The value at [k], or [None] when [m] does not hold [k]. *)
 (* Map.Ordered.find *)
@@ -2166,7 +2179,7 @@ Qed.
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV} (k : K),
-      find k (@empty K E R O V EV RV OV) = None.
+      find k (\empty : T K V) = None.
 Proof.
   intros K E R O V EV RV OV k.
   quod idem est.
@@ -2913,13 +2926,13 @@ Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (f : V -> V -> V) (m : T K V),
-      union f empty m = m.
+      union f \empty m = m.
 Proof.
   intros K E R O V EV RV OV f m.
-  lemma same : \forall (k : &K), find k (union &f empty &m) = find k &m.
+  lemma same : \forall (k : &K), find k (union &f \empty &m) = find k &m.
   {
     intro k.
-    leibniz (retrieval &f &k empty &m) in |- *.
+    leibniz (retrieval &f &k \empty &m) in |- *.
     leibniz (Law2.emptiness (V := &V) &k) in |- *.
     ipso (Option.Law.adjoining.left.identity &f _).
   }
@@ -2935,13 +2948,13 @@ Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (f : V -> V -> V) (m : T K V),
-      union f m empty = m.
+      union f m \empty = m.
 Proof.
   intros K E R O V EV RV OV f m.
-  lemma same : \forall (k : &K), find k (union &f &m empty) = find k &m.
+  lemma same : \forall (k : &K), find k (union &f &m \empty) = find k &m.
   {
     intro k.
-    leibniz (retrieval &f &k &m empty) in |- *.
+    leibniz (retrieval &f &k &m \empty) in |- *.
     leibniz (Law2.emptiness (V := &V) &k) in |- *.
     ipso (Option.Law.adjoining.right.identity &f _).
   }
@@ -3096,19 +3109,19 @@ Theorem annihilativity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (f : V -> V -> V) (m : T K V),
-      intersection f empty m = empty \Conjunction intersection f m empty = empty.
+      intersection f \empty m = \empty \Conjunction intersection f m \empty = \empty.
 Proof.
   intros K E R O V EV RV OV f m.
-  lemma left : \forall (k : &K), find k (intersection &f empty &m) = find k empty.
+  lemma left : \forall (k : &K), find k (intersection &f \empty &m) = find k \empty.
   {
     intro k.
-    leibniz (retrieval &f &k empty &m) in |- *.
+    leibniz (retrieval &f &k \empty &m) in |- *.
     quod idem est.
   }
-  lemma right : \forall (k : &K), find k (intersection &f &m empty) = find k empty.
+  lemma right : \forall (k : &K), find k (intersection &f &m \empty) = find k \empty.
   {
     intro k.
-    leibniz (retrieval &f &k &m empty) in |- *.
+    leibniz (retrieval &f &k &m \empty) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
   ipso ((Law2.extensionality _ _ &left) \conj (Law2.extensionality _ _ &right)).
@@ -3402,16 +3415,16 @@ Qed.
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (V : \Universe) {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      keys.menge (@empty K E R O V EV RV OV) = Menge.Ordered.empty.
+      keys.menge (\empty : T K V) = \empty.
 Proof.
   intros K E R O V EV RV OV.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (@empty &K &E &R &O &V &EV &RV &OV))
-        = Menge.Ordered.test.member a Menge.Ordered.empty.
+        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
+        = Menge.Ordered.test.member a \empty.
   {
     intro a.
-    leibniz (membership &a (empty (V := &V))) in |- *.
+    leibniz (membership &a ((\empty : T _ &V))) in |- *.
     leibniz (Menge.Ordered.Law.emptiness &a) in |- *.
     quod idem est.
   }
@@ -3554,10 +3567,10 @@ Module list. (* Map.Ordered.Law.conversion.list *)
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (V : \Universe) {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      @convert.from.list K E R O V EV RV OV []%list = empty.
+      @convert.from.list K E R O V EV RV OV []%list = \empty.
 Proof.
   intros K E R O V EV RV OV.
-  lemma same : \forall (k : &K), find k (@convert.from.list &K &E &R &O &V &EV &RV &OV []%list) = find k empty.
+  lemma same : \forall (k : &K), find k (@convert.from.list &K &E &R &O &V &EV &RV &OV []%list) = find k \empty.
   {
     intro k.
     quod idem est.
@@ -4909,6 +4922,9 @@ Existing Instance Map.Ordered.Map_Ordered_iterable.
 #[export]
 Existing Instance Map.Ordered.Map_Ordered_sized.
 
+#[export]
+Existing Instance Map.Ordered.Map_Ordered_emptiable.
+
 (* Two maps are equal exactly when they hold the same pairs, which [==] decides. *)
 #[export]
 Instance Map_Ordered_comparable
@@ -4978,7 +4994,7 @@ Instance Map_Ordered_union_monoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {f : V -> V -> V} {S : Semi.Group f},
-      Monoid (@Map.Ordered.union K E R O V EV RV OV f) Map.Ordered.empty :=
+      Monoid (@Map.Ordered.union K E R O V EV RV OV f) \empty :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV)
     (f : V -> V -> V) (S : Semi.Group f) .
@@ -5006,7 +5022,7 @@ Instance Map_Ordered_union_abelian_monoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {f : V -> V -> V} {S : Semi.Group f} {C : Commutative f},
-      Monoid.Abelian (@Map.Ordered.union K E R O V EV RV OV f) Map.Ordered.empty :=
+      Monoid.Abelian (@Map.Ordered.union K E R O V EV RV OV f) \empty :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV)
     (f : V -> V -> V) (S : Semi.Group f) (C : Commutative f) .
@@ -5067,7 +5083,7 @@ Instance Map_Ordered_intersection_annihilative
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {f : V -> V -> V},
-      Annihilative (@Map.Ordered.intersection K E R O V EV RV OV f) Map.Ordered.empty :=
+      Annihilative (@Map.Ordered.intersection K E R O V EV RV OV f) \empty :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV)
     (f : V -> V -> V) .
@@ -5079,8 +5095,8 @@ Instance Map_Ordered_keys_menge_union_monoid_homomorphism
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {f : V -> V -> V},
-      Monoid.Homomorphism (@Map.Ordered.union K E R O V EV RV OV f) Map.Ordered.empty
-        (@Menge.Ordered.union K E R O) Menge.Ordered.empty Map.Ordered.keys.menge :=
+      Monoid.Homomorphism (@Map.Ordered.union K E R O V EV RV OV f) \empty
+        (@Menge.Ordered.union K E R O) \empty Map.Ordered.keys.menge :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV)
     (f : V -> V -> V) .

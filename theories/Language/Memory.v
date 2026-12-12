@@ -11,6 +11,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Typeclass.Add.
+From Principia Require Import Types.Typeclass.Emptiable.
 
 (* The memory of a program, where its pointers point. *)
 Module Memory. (* Memory *)
@@ -20,7 +21,7 @@ Module Heap. (* Memory.Heap *)
 
 (* Memory.Heap.T *)
 (* [\Universe] *)
-Definition T := Map.Avl \Integer Integer.
+Definition T := Map.Avl \Integer \Integer.
 
 #[export]
 Abbreviation Heap := T.
@@ -28,7 +29,7 @@ Abbreviation Heap := T.
 (* The heap of no cell. *)
 (* Memory.Heap.empty *)
 (* [Heap] *)
-Definition empty : Heap := Map.Avl.empty.
+Definition empty : Heap := \empty.
 
 (* No address is a cell of both heaps. *)
 (* Memory.Heap.Disjoint *)

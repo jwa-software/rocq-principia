@@ -28,6 +28,7 @@ From Principia Require Export Types.Typeclass.Ordered.
  *)
 From Principia Require Export Types.Typeclass.Applicative.
 From Principia Require Export Types.Typeclass.Container.
+From Principia Require Export Types.Typeclass.Emptiable.
 From Principia Require Export Types.Typeclass.Functor.
 From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.

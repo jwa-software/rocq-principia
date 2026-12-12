@@ -86,11 +86,11 @@ Parameter Inline Bits : \Universe.
 
 (* The number of bits. *)
 (* Unsigned.Width.bits *)
-Parameter Inline bits : Nat.Fast.
+Parameter Inline bits : \Nat.Fast.
 
 (* The number of values, two to the power of [bits]. *)
 (* Unsigned.Width.Law.modulus *)
-Parameter Inline modulus : Nat.Fast.
+Parameter Inline modulus : \Nat.Fast.
 
 Module convert. (* Unsigned.Width.convert *)
 
@@ -99,7 +99,7 @@ Module into. (* Unsigned.Width.convert.into *)
 Module nat0. (* Unsigned.Width.convert.into.nat0 *)
 
 (* Unsigned.Width.convert.into.nat0.fast *)
-Parameter Inline fast : Bits -> Nat0.Fast.
+Parameter Inline fast : Bits -> \Nat0.Fast.
 
 End nat0. (* Unsigned.Width.convert.into.nat0 *)
 

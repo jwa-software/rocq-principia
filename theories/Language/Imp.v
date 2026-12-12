@@ -34,7 +34,7 @@ Module Imp. (* Imp *)
 (* A state gives each location, named by a number, an integer. *)
 (* Imp.State *)
 (* [\Universe] *)
-Definition State := \Nat0 -> Integer.
+Definition State := \Nat0 -> \Integer.
 
 Module Arithmetic. (* Imp.Arithmetic *)
 

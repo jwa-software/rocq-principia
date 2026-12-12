@@ -28,6 +28,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -106,6 +107,11 @@ Notation "( x , )" := (Cons I x (Nil I))
 Notation "( )" := (Nil I)
   (only parsing)
   : principia_list_fixed_scope.
+
+#[export]
+Instance List_Fixed_emptiable
+  : \forall {A : \Universe}, Emptiable \List.Fixed[0, A] :=
+  \fun (A : \Universe) . ({| Emptiable.empty := List.Fixed.Nil (n := Nat0.Zero) I |}).
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.Fixed.induction *)
@@ -712,6 +718,9 @@ Existing Instance List.Fixed.List_Fixed_iterable.
 
 #[export]
 Existing Instance List.Fixed.List_Fixed_ordered.
+
+#[export]
+Existing Instance List.Fixed.List_Fixed_emptiable.
 
 
 #[export]

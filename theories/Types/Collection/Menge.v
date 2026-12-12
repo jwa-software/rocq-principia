@@ -12,6 +12,7 @@ From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
@@ -52,8 +53,14 @@ Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Deci
 
 (* The empty set. *)
 #[global]
-Notation "{}" := Menge.empty
+Notation "{}" := (@Emptiable.empty (T _) _)
   : principia_menge_scope.
+
+#[export]
+Instance Menge_emptiable
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Emptiable (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Emptiable.empty := @Menge.empty A R D |}).
 
 (* [s] with [a] added; a set that holds an element related to [a] is left as it is. *)
 (* Menge.insert *)
@@ -123,15 +130,15 @@ Module from. (* Menge.convert.from *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> \List[A] -> Menge A] *)
 Definition list
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A]) .
-  List.fold.left (\fun (s : T A) (a : A) . insert a s) empty l.
+  List.fold.left (\fun (s : T A) (a : A) . insert a s) \empty l.
 
 (* The set of the one value of [Unit] for [true], the empty set for [false]. *)
 (* Menge.convert.from.bool *)
 (* [\Bool -> Menge \Unit] *)
 Definition bool := \fun (b : \Bool) .
   match b return T \Unit with
-  | true  => insert Unit.introduction empty
-  | false => empty
+  | true  => insert Unit.introduction \empty
+  | false => \empty
   end.
 
 End from. (* Menge.convert.from *)
@@ -297,7 +304,7 @@ Module Law. (* Menge.Law *)
 (* Menge.Law.emptiness *)
 Theorem emptiness
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A),
-      test.member a empty = false.
+      test.member a \empty = false.
 Proof.
   intros A R D a.
   quod idem est.
@@ -716,7 +723,7 @@ Qed.
 (* Menge.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      Included empty s.
+      Included \empty s.
 Proof.
   intros A R D s.
   unfold Included in |- *.
@@ -827,7 +834,7 @@ Module bool. (* Menge.Law.conversion.bool *)
 (* Menge.Law.conversion.bool.exhaustion *)
 #[local]
 Lemma exhaustion
-  : \forall (s : T \Unit), s = empty \Disjunction s = convert.from.bool true.
+  : \forall (s : T \Unit), s = \empty \Disjunction s = convert.from.bool true.
 Proof.
   intro s.
   lemma same
@@ -936,6 +943,9 @@ Existing Instance Menge.Menge_iterable.
 Existing Instance Menge.Menge_sized.
 
 #[export]
+Existing Instance Menge.Menge_emptiable.
+
+#[export]
 Instance Menge_Equivalent_equivalence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Equivalence (@Menge.Equivalent A R D) :=
@@ -983,7 +993,7 @@ Instance Menge_intersection_union_lattice
 Instance Menge_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Lattice.Bounded.Below (@Menge.Included A R D) (@Menge.intersection A R D)
-        (@Menge.union A R D) Menge.empty :=
+        (@Menge.union A R D) \empty :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Law.inclusion.bottom |}).

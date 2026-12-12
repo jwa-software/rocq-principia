@@ -28,6 +28,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -1645,7 +1646,7 @@ Proof.
   unfold Map.Avl.convert.from.list in |- *.
   let &ins in |- *.
   leibniz
-    -> (&general &l (Map.Avl.empty : Map.Avl Utf8.String Json)),
+    -> (&general &l (\empty : Map.Avl Utf8.String Json)),
     -> (Map.Avl.Law.emptiness Json &name)
     in |- *.
   match (member &name (Json.Object &l)) with | | v end.

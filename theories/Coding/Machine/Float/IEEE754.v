@@ -97,12 +97,12 @@ Parameter Inline Bits : \Universe.
 Module width. (* IEEE754.Format.width *)
 
 (* IEEE754.Format.width.exponent *)
-Parameter Inline exponent : Nat.Fast.
+Parameter Inline exponent : \Nat.Fast.
 
 Module significand. (* IEEE754.Format.width.significand *)
 
 (* IEEE754.Format.width.significand.trailing *)
-Parameter Inline trailing : Nat.Fast.
+Parameter Inline trailing : \Nat.Fast.
 
 End significand. (* IEEE754.Format.width.significand *)
 
@@ -110,10 +110,10 @@ End width. (* IEEE754.Format.width *)
 
 (* The number of significand bits, the leading one included. *)
 (* IEEE754.Format.precision *)
-Parameter Inline precision : Nat.Fast.
+Parameter Inline precision : \Nat.Fast.
 
 (* IEEE754.Format.bias *)
-Parameter Inline bias : Nat.Fast.
+Parameter Inline bias : \Nat.Fast.
 
 Module exponent. (* IEEE754.Format.exponent *)
 
@@ -132,7 +132,7 @@ Module into. (* IEEE754.Format.convert.into *)
 Module nat0. (* IEEE754.Format.convert.into.nat0 *)
 
 (* IEEE754.Format.convert.into.nat0.fast *)
-Parameter Inline fast : Bits -> Nat0.Fast.
+Parameter Inline fast : Bits -> \Nat0.Fast.
 
 End nat0. (* IEEE754.Format.convert.into.nat0 *)
 
@@ -153,7 +153,7 @@ End convert. (* IEEE754.Format.convert *)
 
 (* The number of bit patterns. *)
 (* IEEE754.Format.modulus *)
-Parameter Inline modulus : Nat.Fast.
+Parameter Inline modulus : \Nat.Fast.
 
 Module Law. (* IEEE754.Format.Law *)
 

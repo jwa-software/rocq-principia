@@ -48,11 +48,11 @@ Parameter Inline T : \Universe.
 
 (* The number of bits, after which a rotation comes back. *)
 (* Word.Width.bits *)
-Parameter Inline bits : Nat.Fast.
+Parameter Inline bits : \Nat.Fast.
 
 (* The number of values, two to the power of [bits]. *)
 (* Word.Width.modulus *)
-Parameter Inline modulus : Nat.Fast.
+Parameter Inline modulus : \Nat.Fast.
 
 (* Word.Width.Zero *)
 Parameter Inline Zero : T.
@@ -160,7 +160,7 @@ Module nat0. (* Word.Width.convert.into.nat0 *)
 
 (* The bits read as a number in base two, the most significant first. *)
 (* Word.Width.convert.into.nat0.fast *)
-Parameter Inline fast : T -> Nat0.Fast.
+Parameter Inline fast : T -> \Nat0.Fast.
 
 End nat0. (* Word.Width.convert.into.nat0 *)
 
@@ -184,7 +184,7 @@ End from. (* Word.Width.convert.from *)
 End convert. (* Word.Width.convert *)
 
 (* Word.Width.equal_to *)
-Parameter Inline equal_to : T -> T -> Bool.
+Parameter Inline equal_to : T -> T -> \Bool.
 
 Module Law. (* Word.Width.Law *)
 

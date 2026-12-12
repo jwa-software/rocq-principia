@@ -22,6 +22,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -66,7 +67,7 @@ Definition Coincident
 Definition singleton
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe} (k : K)
       (a : A) .
-  Map.Avl.insert (k \product a) Map.Avl.empty.
+  Map.Avl.insert (k \product a) \empty.
 
 (* [g] applied to every annotation; the laws ask that [g] send [zero] to [zero]. *)
 (* Map.Avl.Annotated.map *)
@@ -226,7 +227,7 @@ Definition forward
       (plus : A -> A -> A) (zero : A)
       {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop} {O' : Ordered R'} (h : K -> K')
       (m : Map.Avl K A) .
-  accumulate plus zero h (\fun (_ : K) (a : A) . a) m Map.Avl.empty.
+  accumulate plus zero h (\fun (_ : K) (a : A) . a) m \empty.
 
 End push. (* Map.Avl.Annotated.push *)
 
@@ -251,7 +252,7 @@ Definition convolve
   Map.Avl.fold
     (\fun (acc : Map.Avl K' A) (k1 : K1) (a : A) .
       accumulate plus zero (h k1) (\fun (_ : K2) (b : A) . times a b) m2 acc)
-    Map.Avl.empty m1.
+    \empty m1.
 
 (* The pairs of [m] whose value is not [zero]; two coinciding maps have one normal form. *)
 (* Map.Avl.Annotated.normalize *)
@@ -291,7 +292,7 @@ Module annotation. (* Map.Avl.Annotated.Law.annotation *)
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A) (k : K),
-      annotation zero k Map.Avl.empty = zero.
+      annotation zero k \empty = zero.
 Proof.
   intros K E R O A zero k.
   unfold annotation in |- *.
@@ -389,7 +390,7 @@ Theorem specification
 Proof.
   intros K E R O A zero k a u.
   unfold singleton in |- *.
-  leibniz (annotation.insertion &zero &k &a &u Map.Avl.empty) in |- *.
+  leibniz (annotation.insertion &zero &k &a &u \empty) in |- *.
   leibniz (annotation.emptiness &zero &u) in |- *.
   quod idem est.
 Qed.
@@ -1474,7 +1475,7 @@ Qed.
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (plus : A -> A -> A) (zero : A),
-      sum plus zero (Map.Avl.empty (K := K)) = zero.
+      sum plus zero ((\empty : Map.Avl K _)) = zero.
 Proof.
   intros K E R O A plus zero.
   quod idem est.
@@ -1891,7 +1892,7 @@ Proof.
   unfold push.forward in |- *.
   leibniz
     (sum.weighting (plus := &plus) (\fun (_ : &K') . &one) &h (\fun (_ : &K) (a : &A) . a) &m
-      Map.Avl.empty)
+      \empty)
     in |- *.
   match
     (Monoid.identity (op := &plus)
@@ -1997,7 +1998,7 @@ Proof.
             (\fun (p : &K1 \Product &A) . &times (\pi_2 p) (sum &plus &zero &m2))
             (Map.Avl.convert.into.list &m1)).
   {
-    let proof facto := &general (Map.Avl.convert.into.list &m1) Map.Avl.empty.
+    let proof facto := &general (Map.Avl.convert.into.list &m1) \empty.
     ipso facto.
   }
   leibniz &whole in |- *.
@@ -2088,7 +2089,7 @@ Proof.
                 (Map.Avl.convert.into.list &m2))
             (Map.Avl.convert.into.list &m1)).
   {
-    let proof facto := &general (Map.Avl.convert.into.list &m1) Map.Avl.empty.
+    let proof facto := &general (Map.Avl.convert.into.list &m1) \empty.
     ipso facto.
   }
   leibniz &whole in |- *.
@@ -2319,7 +2320,7 @@ Proof.
     unfold push.forward in |- *.
     leibniz
       (accumulation.specification (plus := &plus) &h (\fun (_ : &K) (a : &A) . a) &m
-        Map.Avl.empty &u)
+        \empty &u)
       in |- *.
     leibniz (annotation.emptiness &zero &u) in |- *.
     match
@@ -2361,7 +2362,7 @@ Proof.
   intros K E R O A K' E' R' O' plus zero M h m1 m2 c.
   let proof facto
     := accumulation.congruence &zero &h (\fun (_ : &K) (a : &A) . a) &m1 &m2
-        Map.Avl.empty (\fun (k : &K) . Identity.reflexivity &zero) &c.
+        \empty (\fun (k : &K) . Identity.reflexivity &zero) &c.
   ipso facto.
 Qed.
 
@@ -2388,7 +2389,7 @@ Proof.
   leibniz
     (sum.weighting (plus := &plus)
       (\fun (k1 : &K1) . Support.iverson &zero &one ((&h2 k1) == &w)) &h1
-      (\fun (_ : &K) (a : &A) . a) &m Map.Avl.empty)
+      (\fun (_ : &K) (a : &A) . a) &m \empty)
     in |- *.
   match
     (Monoid.identity (op := &plus)
@@ -2711,7 +2712,7 @@ Proof.
               (Map.Avl.convert.into.list &m2))
           (Map.Avl.convert.into.list &m1).
   {
-    let proof g := &general (Map.Avl.convert.into.list &m1) Map.Avl.empty.
+    let proof g := &general (Map.Avl.convert.into.list &m1) \empty.
     leibniz (annotation.emptiness &zero &u) in &g.
     match
       (Monoid.identity (op := &plus)
@@ -3010,7 +3011,7 @@ Proof.
         ((Identity.reflexivity (annotation &zero &k &m)) \conj &t).
   let proof facto
     := Map.Avl.Law.insertion.iteration.presence
-        &k (annotation &zero &k &m) Map.Avl.empty
+        &k (annotation &zero &k &m) \empty
         (List.filter (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
           (Map.Avl.convert.into.list &m))
         &s &c.
@@ -3044,7 +3045,7 @@ Proof.
   }
   let proof facto
     := Identity.transitivity
-        (Map.Avl.Law.insertion.iteration.absence &k Map.Avl.empty
+        (Map.Avl.Law.insertion.iteration.absence &k \empty
           (List.filter (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
             (Map.Avl.convert.into.list &m))
           &none)

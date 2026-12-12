@@ -38,7 +38,7 @@ Module into. (* Modular.Width.convert.into *)
 Module nat0. (* Modular.Width.convert.into.nat0 *)
 
 (* Modular.Width.convert.into.nat0.fast *)
-Parameter Inline fast : T -> Nat0.Fast.
+Parameter Inline fast : T -> \Nat0.Fast.
 
 End nat0. (* Modular.Width.convert.into.nat0 *)
 
@@ -71,7 +71,7 @@ Parameter Inline Mul_instance : Mul T T T.
 #[local]
 Existing Instance Mul_instance.
 (* Modular.Width.modulus *)
-Parameter Inline modulus : Nat.Fast.
+Parameter Inline modulus : \Nat.Fast.
 
 Module Law. (* Modular.Width.Law *)
 

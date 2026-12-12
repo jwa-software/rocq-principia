@@ -269,17 +269,17 @@ Parameter Inline Bits : \Universe.
 
 (* The number of values. *)
 (* Signed.Width.modulus *)
-Parameter Inline modulus : Nat.Fast.
+Parameter Inline modulus : \Nat.Fast.
 
 (* Half the number of values: the values run from its negative to one below
  * it.
  *)
 (* Signed.Width.half *)
-Parameter Inline half : Nat.Fast.
+Parameter Inline half : \Nat.Fast.
 
 (* The number of values and a half more. *)
 (* Signed.Width.beyond *)
-Parameter Inline beyond : Nat.Fast.
+Parameter Inline beyond : \Nat.Fast.
 
 Module bit. (* Signed.Width.bit *)
 
@@ -295,7 +295,7 @@ Module into. (* Signed.Width.convert.into *)
 Module nat0. (* Signed.Width.convert.into.nat0 *)
 
 (* Signed.Width.convert.into.nat0.fast *)
-Parameter Inline fast : Bits -> Nat0.Fast.
+Parameter Inline fast : Bits -> \Nat0.Fast.
 
 End nat0. (* Signed.Width.convert.into.nat0 *)
 
