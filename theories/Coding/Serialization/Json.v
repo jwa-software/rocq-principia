@@ -2897,6 +2897,7 @@ Proof.
   match &l with | | c l' end.
   - match (read.number.unsigned []) with | q | f end |- E.
     + match &q with | z r' end.
+      unfold (_ \map _) in &e.
       simpl &e.
       match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       leibniz <- &er in |- *.
@@ -2905,6 +2906,7 @@ Proof.
   - match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
     + match (read.number.unsigned &l') with | q | f end |- E.
       * match &q with | z r' end.
+        unfold (_ \map _) in &e.
         simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.number.unsigned.consumption &l' &z &r' &E) with | introduction p ep end.
@@ -2915,6 +2917,7 @@ Proof.
       * ex &e quodlibet.
     + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
       * match &q with | z r' end.
+        unfold (_ \map _) in &e.
         simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
@@ -2932,18 +2935,24 @@ Proof.
   match &l with | | c l' end.
   - match (read.number.unsigned []) with | q | f end |- E.
     + ex &e quodlibet.
-    + simpl &e.
+    +
+      unfold (_ \map _) in &e.
+      simpl &e.
       leibniz (Result.Law.error.injectivity &e) in &E.
       ipso (reading.number.unsigned.inexhaustibility [] &r &E).
   - match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
     + match (read.number.unsigned &l') with | q | f end |- E.
       * ex &e quodlibet.
-      * simpl &e.
+      *
+        unfold (_ \map _) in &e.
+        simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.number.unsigned.inexhaustibility &l' &r &E).
     + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
       * ex &e quodlibet.
-      * simpl &e.
+      *
+        unfold (_ \map _) in &e.
+        simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.number.unsigned.inexhaustibility (&c :: &l') &r &E).
 Qed.
@@ -3043,6 +3052,7 @@ Proof.
   intros c m cs r h e.
   match (read.characters &m) with | q | f end |- E.
   - match &q with | cs' r' end.
+    unfold (_ \map _) in &e.
     simpl &e.
     match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
@@ -3242,7 +3252,9 @@ Proof.
   intros c m r h e.
   match (read.characters &m) with | q | f end |- E.
   - ex &e quodlibet.
-  - simpl &e.
+  -
+    unfold (_ \map _) in &e.
+    simpl &e.
     ipso (&h &r &e).
 Qed.
 
@@ -3434,6 +3446,7 @@ Proof.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.characters &l') with | q | f end |- E.
       * match &q with | cs r' end.
+        unfold (_ \map _) in &e.
         simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.characters.consumption &l' &cs &r' &E) with | introduction p ep end.
@@ -3457,7 +3470,9 @@ Proof.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.characters &l') with | q | f end |- E.
       * ex &e quodlibet.
-      * simpl &e.
+      *
+        unfold (_ \map _) in &e.
+        simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.characters.inexhaustibility &l' &r &E).
     + ex (refusal.reason &e) quodlibet.
@@ -3479,6 +3494,7 @@ Proof.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.string (&c :: &l')) with | q | f end |- Es.
       * match &q with | s r' end.
+        unfold (_ \map _) in &e.
         simpl &e.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
@@ -3487,6 +3503,7 @@ Proof.
     + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
       * match (read.literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         --
+          unfold (_ \map _) in &e.
           simpl &e.
           match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
           leibniz <- &er in |- *.
@@ -3496,6 +3513,7 @@ Proof.
         --
           match (read.literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++
+            unfold (_ \map _) in &e.
             simpl &e.
             match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
             leibniz <- &er in |- *.
@@ -3506,6 +3524,7 @@ Proof.
           ++
             match (read.literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             **
+              unfold (_ \map _) in &e.
               simpl &e.
               match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
@@ -3551,13 +3570,16 @@ Proof.
     match (Utf8.test.code.unit &c 0x22%byte) with | | end.
     + match (read.string (&c :: &l')) with | q | f end |- Es.
       * ex &e quodlibet.
-      * simpl &e.
+      *
+        unfold (_ \map _) in &e.
+        simpl &e.
         leibniz (Result.Law.error.injectivity &e) in &Es.
         ipso (reading.string.inexhaustibility (&c :: &l') &r &Es).
     + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
       * match (read.literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         -- ex &e quodlibet.
         --
+          unfold (_ \map _) in &e.
           simpl &e.
           leibniz (Result.Law.error.injectivity &e) in &E.
           ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
@@ -3566,6 +3588,7 @@ Proof.
           match (read.literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++ ex &e quodlibet.
           ++
+            unfold (_ \map _) in &e.
             simpl &e.
             leibniz (Result.Law.error.injectivity &e) in &E.
             ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
@@ -3575,6 +3598,7 @@ Proof.
             match (read.literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             ** ex &e quodlibet.
             **
+              unfold (_ \map _) in &e.
               simpl &e.
               leibniz (Result.Law.error.injectivity &e) in &E.
               ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
@@ -4119,6 +4143,7 @@ Proof.
             **
               match (read.Readers.elements &R &r0) with | q | g end |- E.
               { match &q with | vs r2 end.
+                unfold (_ \map _) in &e.
                 simpl &e.
                 match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
@@ -4146,6 +4171,7 @@ Proof.
                         (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
               match (read.Readers.members &R &r0) with | q | g end |- E.
               { match &q with | ms r2 end.
+                unfold (_ \map _) in &e.
                 simpl &e.
                 match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
@@ -4175,6 +4201,7 @@ Proof.
           --
             match (read.Readers.elements &R &r1) with | q' | g end |- E'.
             { match &q' with | vs' r2 end.
+              unfold (_ \map _) in &e.
               simpl &e.
               match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
@@ -4230,6 +4257,7 @@ Proof.
               ++
                 match (read.Readers.members &R &r3) with | q'' | g end |- Em.
                 { match &q'' with | ms' r4 end.
+                  unfold (_ \map _) in &e.
                   simpl &e.
                   match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
@@ -4858,6 +4886,7 @@ Proof.
           with | q | g end |- Ee.
           ++ ex &e quodlibet.
           ++
+            unfold (_ \map _) in &e.
             simpl &e.
             leibniz (Result.Law.error.injectivity &e) in &Ee.
             ipso (&E (fuel &f &q0) &r &Ee).
@@ -4872,6 +4901,7 @@ Proof.
             with | q | g end |- Em.
             ** ex &e quodlibet.
             **
+              unfold (_ \map _) in &e.
               simpl &e.
               leibniz (Result.Law.error.injectivity &e) in &Em.
               ipso (&M (fuel &f &q0) &r &Em).
@@ -4920,6 +4950,7 @@ Proof.
         with | q' | g end |- Ee.
         -- ex &e quodlibet.
         --
+          unfold (_ \map _) in &e.
           simpl &e.
           leibniz (Result.Law.error.injectivity &e) in &Ee.
           ipso (&E (\increment (fuel &f &q0)) &r &Ee).
@@ -5018,7 +5049,9 @@ Proof.
                   &r3)
               with | q'' | g end |- Em.
               --- ex &e quodlibet.
-              --- simpl &e.
+              ---
+                unfold (_ \map _) in &e.
+                simpl &e.
                 leibniz (Result.Law.error.injectivity &e) in &Em.
                 ipso
                   (&M
@@ -5146,6 +5179,7 @@ Proof.
   intros v r e.
   match &q with | q' | g end.
   - match &q' with | a r0 end.
+    unfold (_ \map _) in &e.
     simpl &e.
     match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.

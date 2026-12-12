@@ -1046,6 +1046,7 @@ Theorem subtraction
       = ((convert.into.nat0 m) \sub (convert.into.nat0 n)).
 Proof.
   intros m n.
+  unfold (_ \map _) in |- *.
   match m with | | p end; match n with | | q end.
   -
     simpl.

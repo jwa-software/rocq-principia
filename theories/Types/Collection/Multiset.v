@@ -102,6 +102,12 @@ Definition size
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
   Map.Avl.Annotated.sum (\add) Nat0.Fast.Zero x.
 
+Instance Multiset_Sorted_sized
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Sized (Sorted K) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @size K E R O |}).
+
 (* Each element as often as in [x] and [y] together. *)
 (* Multiset.Sorted.union *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -888,7 +894,7 @@ Module size. (* Multiset.Sorted.Law.size *)
 (* Multiset.Sorted.Law.size.emptiness *)
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, size (empty (K := K)) = Nat0.Fast.Zero.
+      {O : Ordered R}, \cardinality (empty (K := K)) = Nat0.Fast.Zero.
 Proof.
   intros K E R O.
   ipso (Map.Avl.Annotated.Law.sum.emptiness (\add) Nat0.Fast.Zero).
@@ -898,7 +904,7 @@ Qed.
 Theorem additivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K),
-      size (union x y) = size x \add size y.
+      \cardinality (union x y) = \cardinality x \add \cardinality y.
 Proof.
   intros K E R O x y.
   ipso (@Map.Avl.Annotated.Law.sum.additivity &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y).
@@ -908,7 +914,7 @@ Qed.
 Theorem insertion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (a : K) (x : Sorted K),
-      size (insert a x) = (\increment size x).
+      \cardinality (insert a x) = (\increment \cardinality x).
 Proof.
   intros K E R O a x.
   (* [insert a x] and the union with [singleton a] differ as maps but
@@ -931,10 +937,11 @@ Proof.
     ipso &g.
   }
   let proof s
-    : size (insert &a &x) = size (union (singleton &a) &x)
+    : \cardinality (insert &a &x) = \cardinality (union (singleton &a) &x)
     := @Map.Avl.Annotated.Law.sum.congruence
         &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &a) &x) in |- *.
+  unfold (\cardinality _), Multiset_Sorted_sized in |- *.
   let proof o
     : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
     := Identity.reflexivity _.
@@ -1088,13 +1095,9 @@ End Multiset. (* Multiset *)
 
 Existing Instance Multiset.Sorted.Multiset_Sorted_iterable.
 
-(* The count is [Multiset.Sorted.size], every element counted as often as it occurs. *)
-Instance Multiset_Sorted_sized
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Sized (Multiset.Sorted K) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Sized.cardinality := @Multiset.Sorted.size K E R O |}).
+Existing Instance Multiset.Sorted.Multiset_Sorted_sized.
 
+(* The count is [Multiset.Sorted.size], every element counted as often as it occurs. *)
 Instance Multiset_Sorted_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Container (Multiset.Sorted K) K :=

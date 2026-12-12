@@ -31,6 +31,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -1664,6 +1665,12 @@ Definition size
       (m : Avl K V) .
   \cardinality (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
+Instance Map_Avl_sized
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe}, Sized (Avl K V) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
+    ({| Sized.cardinality := @size K E R O V |}).
+
 Module keys. (* Map.Avl.keys *)
 
 (* The keys in increasing order, as a list. *)
@@ -2059,12 +2066,13 @@ Module size. (* Map.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (insert (k \product v) m) = (\increment (size m)).
+      test.member k m = false -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
   unfold convert.into.avl in &e.
+  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, insert, convert.into.avl, Product.first, Product.second in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
@@ -2080,12 +2088,13 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> size (insert (k \product v) m) = size m.
+      test.member k m = true -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K E V R O k v m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
   unfold convert.into.avl in &e.
+  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, insert, convert.into.avl, Product.first, Product.second in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
@@ -2257,7 +2266,7 @@ Module size. (* Map.Avl.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> size (extend (k \product v) m) = (\increment (size m)).
+      test.member k m = false -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -2272,7 +2281,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> size (extend (k \product v) m) = size m.
+      test.member k m = true -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K E V R O k v m t.
   leibniz (preservation &k &v &m &t) in |- *.
@@ -2395,12 +2404,13 @@ Module size. (* Map.Avl.Law.removal.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      test.member k m = true -> (\increment (size (remove k m))) = size m.
+      test.member k m = true -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K E V R O k m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
   unfold convert.into.avl in &e.
+  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, remove, convert.into.avl in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
@@ -2416,12 +2426,13 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      test.member k m = false -> size (remove k m) = size m.
+      test.member k m = false -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K E V R O k m e.
   leibniz (membership.projection &k &m) in &e.
   match &m with | introduction t p end.
   unfold convert.into.avl in &e.
+  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, remove, convert.into.avl in |- *.
   leibniz
     <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
@@ -2461,7 +2472,7 @@ Qed.
 Theorem size
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V),
-      \cardinality (convert.into.list m) = size m.
+      \cardinality (convert.into.list m) = \cardinality m.
 Proof.
   intros K E R O V m.
   match &m with | introduction t p end.
@@ -2487,7 +2498,6 @@ Proof.
   leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t) in &o.
   let proof s
     := Tree.Bst.Law.order.sortedness (\pi_1 \map (Tree.Avl.convert.into.tree &t)) &o.
-  unfold (_ \map _), Tree_Binary_functor in &s.
   leibniz (Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t)) in &s.
   unfold convert.into.list, convert.into.avl in |- *.
   let proof facto
@@ -2602,10 +2612,10 @@ Qed.
 Theorem length
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V),
-      \cardinality (keys.list m) = size m.
+      \cardinality (keys.list m) = \cardinality m.
 Proof.
   intros K E R O V m.
-  unfold keys.list, (_ \map _), List_functor, (\cardinality _), List_sized in |- *.
+  unfold keys.list in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2667,10 +2677,10 @@ Module values. (* Map.Avl.Law.values *)
 Theorem length
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V),
-      \cardinality (values m) = size m.
+      \cardinality (values m) = \cardinality m.
 Proof.
   intros K E R O V m.
-  unfold values, (_ \map _), List_functor, (\cardinality _), List_sized in |- *.
+  unfold values in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2763,12 +2773,12 @@ Proof.
     <- (Tree.Binary.Law.conversion.mapping
         \pi_2 (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
     <- (Tree.Binary.Law.conversion.mapping \pi_2 (Tree.Avl.convert.into.tree &t)),
-    <- (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree
-        \pi_2 (Tree.Avl.map (Product.map.second &f) &t))),
-    <- (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_2 &t)),
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree
+        \pi_2 (Tree.Avl.map (Product.map.second &f) &t)),
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_2 &t),
     <- (Tree.Binary.Law.conversion.mapping
         &f (Tree.Avl.convert.into.tree (Tree.Avl.map \pi_2 &t))),
-    <- (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map \pi_2 &t))),
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map \pi_2 &t)),
     (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_2 &t),
     (Tree.Avl.Law.mapping.composition \pi_2 &f &t),
     (Tree.Avl.Law.mapping.extensionality
@@ -2789,7 +2799,7 @@ Proof.
   match &m with | introduction t p end.
   unfold map, convert.into.list, convert.into.avl in |- *.
   leibniz
-    (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t)),
+    (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t),
     (Tree.Binary.Law.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
     in |- *.
   quod idem est.
@@ -2800,10 +2810,11 @@ Theorem size
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
       (f : V -> W) (m : Avl K V),
-      size (map f m) = size m.
+      \cardinality (map f m) = \cardinality m.
 Proof.
   intros K E R O V W f m.
   match &m with | introduction t p end.
+  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, map, convert.into.avl in |- *.
   ipso (Tree.Avl.Law.mapping.preservation.size (Product.map.second &f) &t).
 Qed.
@@ -3614,7 +3625,7 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
       find k (intersection f m1 m2)
-      = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
+      = (find k m1) \bind (fun (a : V) . (f a) \map (find k m2)).
 Proof.
   intros K E V R O f k m1 m2.
   (* A key with no pair in [l] keeps the value it had in [acc]. *)
@@ -3828,6 +3839,7 @@ Proof.
   match (find &k &m1) with | | a end; try? [quod idem est].
   match (find &k &m2) with | | b end; try? [quod idem est].
   match (find &k &m3) with | | c end; try? [quod idem est].
+  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
   simpl.
   leibniz (Associative.associativity &a &b &c) in |- *.
   quod idem est.
@@ -3845,6 +3857,7 @@ Proof.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
   match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
+  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
   simpl.
   leibniz (Commutative.commutativity &a &b) in |- *.
   quod idem est.
@@ -3861,6 +3874,7 @@ Proof.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   match (find &k &m) with | | a end; try? [quod idem est].
+  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
   simpl.
   leibniz (Idempotent.idempotence &a) in |- *.
   quod idem est.
@@ -4265,11 +4279,7 @@ Export (notations) Map.Avl.
 
 Existing Instance Map.Avl.Map_Avl_iterable.
 
-Instance Map_Avl_sized
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe}, Sized (Map.Avl K V) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
-    ({| Sized.cardinality := @Map.Avl.size K E R O V |}).
+Existing Instance Map.Avl.Map_Avl_sized.
 
 (* A map contains its keys. *)
 Instance Map_Avl_container

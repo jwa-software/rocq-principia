@@ -152,6 +152,7 @@ Proof.
     match &x with | a x' end.
     simpl.
     leibniz (&IH &x') in |- *.
+    unfold (_ \map _) in |- *.
     simpl.
     (* The two pairs differ only in how their second type is written,
      * [Plus k' A] against its unfolding.
@@ -165,7 +166,7 @@ Theorem length
       \cardinality (convert.into.list x) = Nat.Fast.convert.from.nat k.
 Proof.
   intros A k.
-  unfold (\cardinality _), List_sized in |- *.
+  unfold (\cardinality _), List.List_sized in |- *.
   match k with | | k' by IH end per Nat.induction.
   - intro x.
     match &x with | a u end.

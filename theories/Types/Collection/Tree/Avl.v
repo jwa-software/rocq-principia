@@ -943,7 +943,6 @@ Theorem size
       \cardinality (convert.into.tree (rotate.right l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
   leibniz
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (rotate.right &l &a &r))),
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (node &l &a &r)))
@@ -1390,7 +1389,6 @@ Theorem size
       \cardinality (convert.into.tree (rotate.left l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
   leibniz
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (rotate.left &l &a &r))),
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (node &l &a &r)))
@@ -2762,7 +2760,7 @@ Theorem growth
       \cardinality (convert.into.tree (insert a t)) = (\increment (\cardinality (convert.into.tree t))).
 Proof.
   intros A E R O a t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
+  unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     quod idem est.
@@ -2771,7 +2769,7 @@ Proof.
     simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + let proof s := balancing.size (insert &a &l) &b &r.
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -2779,7 +2777,7 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
-      unfold (\cardinality _), Tree_Binary_sized in &x, &y.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
@@ -2788,7 +2786,7 @@ Proof.
       quod idem est.
     + ex &e quodlibet.
     + let proof s := balancing.size &l &b (insert &a &r).
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -2796,7 +2794,7 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
-      unfold (\cardinality _), Tree_Binary_sized in &x, &y.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
@@ -2813,7 +2811,7 @@ Theorem invariance
       \cardinality (convert.into.tree (insert a t)) = \cardinality (convert.into.tree t).
 Proof.
   intros A E R O a t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
+  unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
@@ -2821,7 +2819,7 @@ Proof.
     simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + let proof s := balancing.size (insert &a &l) &b &r.
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -2829,7 +2827,7 @@ Proof.
       quod idem est.
     + quod idem est.
     + let proof s := balancing.size &l &b (insert &a &r).
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -3199,7 +3197,7 @@ Theorem size
       (\increment (\cardinality (convert.into.tree rest))) = \cardinality (convert.into.tree t).
 Proof.
   intros A t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
+  unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest.
@@ -3216,7 +3214,7 @@ Proof.
       let proof spec
         := &IHl &m' &l' (refl (Some (&m' \product &l'))).
       let proof s := balancing.size &l' &a &r.
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz <- &nr, &s in |- *.
       unfold node in |- *.
       simpl.
@@ -3224,7 +3222,7 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l')).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
-      unfold (\cardinality _), Tree_Binary_sized in &x, &y.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
@@ -3288,22 +3286,24 @@ Proof.
   match (pop.minimum &r) with | None | Some p end |- found.
   - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
+    unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
     simpl.
     match (Nat0.Fast.Law.addition.identity (\cardinality (convert.into.tree &l))) with | _ ri end.
-    unfold (\cardinality _), Tree_Binary_sized in &ri.
+    unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &ri.
     leibniz &ri in |- *.
     quod idem est.
   - match &p with | m r' end.
     let proof spec := popping.minimum.size &r &m &r' &found.
-    unfold (\cardinality _), Tree_Binary_sized in &spec.
+    unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &spec.
     leibniz (balancing.size &l &m &r') in |- *.
     unfold node in |- *.
+    unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
     simpl.
     leibniz <- &spec in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
     let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r')).
-    unfold (\cardinality _), Tree_Binary_sized in &x, &y.
+    unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
     let &x in |- *.
     let &y in |- *.
     leibniz (Nat0.Law.incrementation.specification &y),
@@ -4901,7 +4901,7 @@ Theorem shrinkage
       (\increment (\cardinality (convert.into.tree (remove a t)))) = \cardinality (convert.into.tree t).
 Proof.
   intros A E R O a t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
+  unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
@@ -4909,7 +4909,7 @@ Proof.
     simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + let proof s := balancing.size (remove &a &l) &b &r.
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -4917,7 +4917,7 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &l))).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
-      unfold (\cardinality _), Tree_Binary_sized in &x, &y.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
@@ -4925,11 +4925,11 @@ Proof.
               <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
       quod idem est.
     + let proof j := joining.size &l &r.
-      unfold (\cardinality _), Tree_Binary_sized in &j.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &j.
       leibniz &j in |- *.
       quod idem est.
     + let proof s := balancing.size &l &b (remove &a &r).
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -4937,7 +4937,7 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &r))).
-      unfold (\cardinality _), Tree_Binary_sized in &x, &y.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
@@ -4954,7 +4954,7 @@ Theorem invariance
       \cardinality (convert.into.tree (remove a t)) = \cardinality (convert.into.tree t).
 Proof.
   intros A E R O a t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
+  unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     quod idem est.
@@ -4963,7 +4963,7 @@ Proof.
     simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + let proof s := balancing.size (remove &a &l) &b &r.
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -4971,7 +4971,7 @@ Proof.
       quod idem est.
     + ex &e quodlibet.
     + let proof s := balancing.size &l &b (remove &a &r).
-      unfold (\cardinality _), Tree_Binary_sized in &s.
+      unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
@@ -5128,6 +5128,7 @@ Proof.
   leibniz &IHl in |- *.
   match (pop.minimum &l) with | | p end; try? [quod idem est].
   match &p with | introduction m l' end.
+  unfold (_ \map _) in |- *.
   simpl.
   leibniz (mapping.commutation.balancing &f &l' &a &r) in |- *.
   quod idem est.

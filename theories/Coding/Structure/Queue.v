@@ -776,7 +776,9 @@ Proof.
   intros A q.
   match &q with | front rear end.
   match &front with | | a front' end.
-  - simpl.
+  -
+    unfold (_ \map _) in |- *.
+    simpl.
     match (List.reverse.fast &rear) with | | a front end.
     + quod idem est.
     + simpl.

@@ -1446,7 +1446,7 @@ Theorem section
       convert.from.literal.byte \map (convert.into.literal.byte \map l) = l.
 Proof.
   intros l.
-  unfold (_ \map _), List_functor in |- *.
+  unfold (_ \map _), List.List_functor in |- *.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - quod idem est.
   - simpl.

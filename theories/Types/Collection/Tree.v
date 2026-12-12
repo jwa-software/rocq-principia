@@ -77,6 +77,10 @@ Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
   | Node l _ r => \increment (size l \add size r)
   end.
 
+Instance Tree_Binary_sized
+  : \forall {A : \Universe}, Sized (Binary A) :=
+  fun (A : \Universe) . ({| Sized.cardinality := @size A |}).
+
 (* The height of a leaf is zero, so a tree of one element has height one. *)
 (* Tree.Binary.height *)
 (* [\forall {A : \Universe}, Binary A -> Nat0.Fast] *)
@@ -224,7 +228,7 @@ Instance Tree_Binary_iterable
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module Law. (* Tree.Binary.Law *)
+Module Law1. (* Tree.Binary.Law *)
 
 Module height. (* Tree.Binary.Law.height *)
 
@@ -233,9 +237,10 @@ Module height. (* Tree.Binary.Law.height *)
  *)
 (* Tree.Binary.Law.height.bound *)
 Theorem bound
-  : \forall {A : \Universe} (t : Binary A), height t <= size t.
+  : \forall {A : \Universe} (t : Binary A), height t <= \cardinality t.
 Proof.
   intros A t.
+  unfold (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl.
     ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
@@ -272,7 +277,7 @@ Qed.
 
 End height. (* Tree.Binary.Law.height *)
 
-Module mapping. (* Tree.Binary.Law.mapping *)
+Module mapping1. (* Tree.Binary.Law.mapping *)
 
 (* Tree.Binary.Law.mapping.identity *)
 Theorem identity
@@ -313,14 +318,31 @@ Proof.
   quod idem est.
 Qed.
 
+End mapping1. (* Tree.Binary.Law.mapping *)
+
+End Law1. (* Tree.Binary.Law *)
+Import Law1.
+
+Instance Tree_Binary_functor
+  : Functor Binary :=
+  {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
+   ; Functor.identity       := mapping1.identity
+   ; Functor.composition    := mapping1.composition
+   ; Functor.extensionality := mapping1.extensionality |}.
+
+Module Law2. (* Tree.Binary.Law *)
+
+Module mapping2. (* Tree.Binary.Law.mapping *)
+
 Module preservation. (* Tree.Binary.Law.mapping.preservation *)
 
 (* Tree.Binary.Law.mapping.preservation.size *)
 Theorem size
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A),
-      size (map f t) = size t.
+      \cardinality (f \map t) = \cardinality t.
 Proof.
   intros A B f t.
+  unfold (\cardinality _), Tree_Binary_sized, (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
@@ -331,9 +353,10 @@ Qed.
 (* Tree.Binary.Law.mapping.preservation.height *)
 Theorem height
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A),
-      height (map f t) = height t.
+      height (f \map t) = height t.
 Proof.
   intros A B f t.
+  unfold (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
@@ -342,14 +365,15 @@ Proof.
 Qed.
 
 (* One direction only: where [f] sends two elements to one, [f a] is a
- * member of [map f t] through either of them.
+ * member of [f \map t] through either of them.
  *)
 (* Tree.Binary.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (t : Binary A),
-      Contains a t -> Contains (f a) (map f t).
+      Contains a t -> Contains (f a) (f \map t).
 Proof.
   intros A B f a t.
+  unfold (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - simpl.
     ut supra.
@@ -371,7 +395,9 @@ Qed.
 
 End preservation. (* Tree.Binary.Law.mapping.preservation *)
 
-End mapping. (* Tree.Binary.Law.mapping *)
+End mapping2. (* Tree.Binary.Law.mapping *)
+
+Module mapping := mapping1 <+ mapping2. (* Tree.Binary.Law.mapping *)
 
 Module mirroring. (* Tree.Binary.Law.mirroring *)
 
@@ -391,9 +417,10 @@ Module preservation. (* Tree.Binary.Law.mirroring.preservation *)
 
 (* Tree.Binary.Law.mirroring.preservation.size *)
 Theorem size
-  : \forall {A : \Universe} (t : Binary A), size (mirror t) = size t.
+  : \forall {A : \Universe} (t : Binary A), \cardinality (mirror t) = \cardinality t.
 Proof.
   intros A t.
+  unfold (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
@@ -459,15 +486,18 @@ Module conversion. (* Tree.Binary.Law.conversion *)
 
 (* Tree.Binary.Law.conversion.size *)
 Theorem size
-  : \forall {A : \Universe} (t : Binary A), \cardinality (convert.into.list t) = size t.
+  : \forall {A : \Universe} (t : Binary A), \cardinality (convert.into.list t) = \cardinality t.
 Proof.
   intros A t.
-  unfold (\cardinality _), List_sized in |- *.
+  unfold (\cardinality _), List.List_sized, Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz (List.Law.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
-    in |- *.
+  let proof c
+    := List.Law.length.additivity.over.concatenation
+        (convert.into.list &l) (&a :: convert.into.list &r).
+  unfold (\cardinality _), List.List_sized in &c.
+  leibniz &c in |- *.
   simpl.
   leibniz &IHl, &IHr in |- *.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
@@ -482,9 +512,10 @@ Qed.
 (* Tree.Binary.Law.conversion.mapping *)
 Theorem mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A),
-      convert.into.list (map f t) = f \map (convert.into.list t).
+      convert.into.list (f \map t) = f \map (convert.into.list t).
 Proof.
   intros A B f t.
+  unfold (_ \map _), Tree_Binary_functor, List.List_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
@@ -837,7 +868,10 @@ Qed.
 
 End iteration. (* Tree.Binary.Law.iteration *)
 
-End Law. (* Tree.Binary.Law *)
+End Law2. (* Tree.Binary.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Tree.Binary.Law *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance Binary_comparable
@@ -863,16 +897,9 @@ Existing Instance Tree.Binary.Binary_hash.
 
 Existing Instance Tree.Binary.Tree_Binary_iterable.
 
-Instance Tree_Binary_functor
-  : Functor Tree.Binary :=
-  {| Functor.map := fun (A : \Universe) (B : \Universe) . Tree.Binary.map
-   ; Functor.identity := Tree.Binary.Law.mapping.identity
-   ; Functor.composition := Tree.Binary.Law.mapping.composition
-   ; Functor.extensionality := Tree.Binary.Law.mapping.extensionality |}.
+Existing Instance Tree.Binary.Tree_Binary_sized.
 
-Instance Tree_Binary_sized
-  : \forall {A : \Universe}, Sized (Tree.Binary A) :=
-  fun (A : \Universe) . ({| Sized.cardinality := @Tree.Binary.size A |}).
+Existing Instance Tree.Binary.Tree_Binary_functor.
 
 Instance Tree_Binary_container
   : \forall {A : \Universe}, Container (Tree.Binary A) A :=

@@ -27,6 +27,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Setoid.
@@ -642,6 +643,12 @@ Definition size
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
   \cardinality (convert.into.list m).
 
+Instance Map_sized
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
+      Sized (T K V) :=
+  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
+    ({| Sized.cardinality := @size K R D V |}).
+
 Module test. (* Map.test *)
 
 (* Whether [m] holds a key related to [k]. *)
@@ -757,9 +764,10 @@ Local Lemma dropped
       (k : K) (w : V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = Some w
-      -> (\increment (List.length (Map.list.remove k l))) = List.length l.
+      -> (\increment (\cardinality (Map.list.remove k l))) = \cardinality l.
 Proof.
   intros K R D V k w l.
+  unfold (\cardinality _), List.List_sized in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intros d h.
     ex &h quodlibet.
@@ -867,7 +875,7 @@ Qed.
 (* Map.Law.conversion.size *)
 Theorem size
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
-      \cardinality (convert.into.list m) = Map.size m.
+      \cardinality (convert.into.list m) = \cardinality m.
 Proof.
   intros K R D V m.
   quod idem est.
@@ -1058,7 +1066,7 @@ Module size. (* Map.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> size (insert (k \product v) m) = (\increment (size m)).
+      test.member k m = false -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
   unfold test.member in &t.
@@ -1075,7 +1083,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = true -> size (insert (k \product v) m) = size m.
+      test.member k m = true -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
   unfold test.member in &t.
@@ -1246,7 +1254,7 @@ Module size. (* Map.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> size (extend (k \product v) m) = (\increment (size m)).
+      test.member k m = false -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -1261,7 +1269,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = true -> size (extend (k \product v) m) = size m.
+      test.member k m = true -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
   leibniz (preservation &k &v &m &t) in |- *.
@@ -1344,7 +1352,7 @@ Module size. (* Map.Law.removal.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = true -> (\increment (size (remove k m))) = size m.
+      test.member k m = true -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K R D V k m t.
   unfold test.member in &t.
@@ -1360,7 +1368,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = false -> size (remove k m) = size m.
+      test.member k m = false -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K R D V k m t.
   unfold test.member in &t.
@@ -1637,7 +1645,7 @@ Theorem retrieval
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
       find k (intersection f m1 m2)
-      = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
+      = (find k m1) \bind (fun (a : V) . (f a) \map (find k m2)).
 Proof.
   intros K R D V f k m1 m2.
   leibniz (conversion1.search &k &m1) in |- *.
@@ -1797,6 +1805,7 @@ Proof.
   match (find &k &m1) with | | a end; try? [quod idem est].
   match (find &k &m2) with | | b end; try? [quod idem est].
   match (find &k &m3) with | | c end; try? [quod idem est].
+  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
   simpl.
   leibniz (Associative.associativity &a &b &c) in |- *.
   quod idem est.
@@ -1814,6 +1823,7 @@ Proof.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
   match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
+  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
   simpl.
   leibniz (Commutative.commutativity &a &b) in |- *.
   quod idem est.
@@ -1830,6 +1840,7 @@ Proof.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   match (find &k &m) with | | a end; try? [quod idem est].
+  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
   simpl.
   leibniz (Idempotent.idempotence &a) in |- *.
   quod idem est.
@@ -2016,7 +2027,7 @@ Qed.
 Theorem size
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (m : T K V),
-      size (map f m) = size m.
+      \cardinality (map f m) = \cardinality m.
 Proof.
   intros K R D V W f m.
   leibniz <- (conversion1.size (map &f &m)), <- (conversion1.size &m) in |- *.
@@ -2070,7 +2081,7 @@ Qed.
 (* Map.Law.keys.list.length *)
 Theorem length
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
-      \cardinality (keys.list m) = size m.
+      \cardinality (keys.list m) = \cardinality m.
 Proof.
   intros K R D V m.
   ipso (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)).
@@ -2180,7 +2191,7 @@ Module values. (* Map.Law.values *)
 (* Map.Law.values.length *)
 Theorem length
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V),
-      \cardinality (values m) = size m.
+      \cardinality (values m) = \cardinality m.
 Proof.
   intros K R D V m.
   ipso (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)).
@@ -2467,11 +2478,7 @@ Abbreviation Map := Map.T.
 
 Existing Instance Map.Map_iterable.
 
-Instance Map_sized
-  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
-      Sized (Map K V) :=
-  fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
-    ({| Sized.cardinality := @Map.size K R D V |}).
+Existing Instance Map.Map_sized.
 
 (* A map contains its keys. *)
 Instance Map_container

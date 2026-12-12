@@ -1477,6 +1477,7 @@ Theorem subtraction
 Proof.
   intros a b.
   unfold (_ \sub _) at 1 in |- *.
+  unfold (_ \map _) in |- *.
   simpl.
   unfold sub in |- *.
   let proof h := conversion.difference &a &b.
@@ -1526,11 +1527,13 @@ Proof.
   end.
   -
     intro e.
+    unfold (_ \map _) in &e.
     simpl &e |- *.
     leibniz <- &e in |- *.
     quod idem est.
   -
     intro e.
+    unfold (_ \map _) in &e.
     simpl &e.
     leibniz <- &e in |- *.
     quod idem est.

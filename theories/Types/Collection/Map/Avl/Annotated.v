@@ -632,8 +632,8 @@ Proof.
   match &m with | introduction t p end.
   unfold Map.Avl.convert.into.list, scale, Map.Avl.convert.into.avl in |- *.
   leibniz
-    (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree
-      (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t)),
+    (Tree.Avl.Law.mapping.commutation.conversion.tree
+      (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t),
     (Tree.Binary.Law.conversion.mapping
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Tree.Avl.convert.into.tree &t))
     in |- *.
@@ -2215,7 +2215,6 @@ Proof.
     in |- *.
   unfold map in |- *.
   leibniz (Map.Avl.Law.mapping.values &f &m) in |- *.
-  unfold (_ \map _), List_functor in |- *.
   leibniz (List.Law.summation.mapping &plus' &zero' (fun (b : &B) . b) &f (Map.Avl.values &m)) in |- *.
   let proof facto
     := Identity.symmetry

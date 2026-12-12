@@ -188,6 +188,12 @@ Definition size
       (t : Canonical A) .
   \cardinality (convert.into.tree t).
 
+Instance Tree_Canonical_sized
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Sized (Canonical A) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @size A E R O |}).
+
 Module hash. (* Tree.Canonical.hash *)
 
 (* A value is read as its tree. *)
@@ -515,6 +521,7 @@ Theorem specification
         \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
+  unfold (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized in |- *.
   match &fuel with | | b (fuel' by IH) end per List.induction.
   - intros n l hf hl.
     simpl &hf |- *.
@@ -531,7 +538,7 @@ Proof.
       let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e |- *.
       let j := Nat0.Fast.halve &n in &e |- *.
       let proof bounds
-        := summand_bounds &k &j &n _ (\cardinality &l) &e &hf &hl.
+        := summand_bounds &k &j &n _ _ &e &hf &hl.
       match &bounds with | kf rest end.
       match &rest with | jf kl end.
       let proof first := &IH &k &l &kf &kl.
@@ -540,8 +547,11 @@ Proof.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-      leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &tk in &len.
-      let proof r := remainder_bound &k &j &n (\cardinality &l) _ &e &hl &len.
+      let proof count := Tree.Binary.Law.conversion.size &t.
+      unfold (\cardinality _), List.List_sized in &len.
+      unfold (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized in &count.
+      leibniz &tl, &count, &tk in &len.
+      let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
       * simpl &r.
         ex (increment_bottom &j &r) quodlibet.
@@ -574,6 +584,7 @@ Local Lemma height
         \Disjunction 2%nat0_fast_decimal \pow Tree.Binary.height (\pi_1 (fill fuel n l)) <= n \add n.
 Proof.
   intros A fuel.
+  unfold (\cardinality _), List.List_sized in |- *.
   match &fuel with | | b (fuel' by IH) end per List.induction.
   - intros n l hf hl.
     simpl.
@@ -591,7 +602,7 @@ Proof.
       let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e, &kn |- *.
       let j := Nat0.Fast.halve &n in &e, &jn |- *.
       let proof bounds
-        := summand_bounds &k &j &n _ (\cardinality &l) &e &hf &hl.
+        := summand_bounds &k &j &n _ _ &e &hf &hl.
       match &bounds with | kf rest end.
       match &rest with | jf kl end.
       let proof first := filling.specification &fuel' &k &l &kf &kl.
@@ -601,12 +612,16 @@ Proof.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-      leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &tk in &len.
-      let proof r := remainder_bound &k &j &n (\cardinality &l) _ &e &hl &len.
+      leibniz &tl, (Tree.Binary.Law.conversion.size &t), &tk in &len.
+      let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
-      * simpl &r.
+      *
+        unfold (\cardinality _), List.List_sized in &r.
+        simpl &r.
         ex (increment_bottom &j &r) quodlibet.
-      * simpl &r.
+      *
+        unfold (\cardinality _), List.List_sized in &r.
+        simpl &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof high := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
@@ -639,12 +654,14 @@ Proof.
   match &parts with | tl ts end.
   let proof len
     := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-  leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &ts in &len.
+  leibniz &tl, (Tree.Binary.Law.conversion.size &t), &ts in &len.
   let proof empty := addition_vanishing _ _ &len.
   match &rest with | | a rest' end.
   - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.
     ipso &tl.
-  - simpl &empty.
+  -
+    unfold (\cardinality _), List.List_sized in &empty.
+    simpl &empty.
     ex (increment_absence _ &empty) quodlibet.
 Qed.
 
@@ -825,6 +842,8 @@ Abbreviation Canonical := Canonical.T.
 
 End Tree. (* Tree *)
 
+Existing Instance Tree.Canonical.Tree_Canonical_sized.
+
 (* Two values are equal exactly when they hold the same elements. *)
 Instance Tree_Canonical_comparable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
@@ -838,12 +857,6 @@ Instance Tree_Canonical_container
       {O : Ordered R}, Container (Tree.Canonical A) A :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Tree.Canonical.Contains A E R O |}).
-
-Instance Tree_Canonical_sized
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Sized (Tree.Canonical A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Sized.cardinality := @Tree.Canonical.size A E R O |}).
 
 (* A canonical tree walks as the list of its elements in order. *)
 Instance Tree_Canonical_iterable

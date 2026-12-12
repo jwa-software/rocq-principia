@@ -127,6 +127,10 @@ Fixpoint length {A : \Universe} (l : List A) : Nat0.Fast :=
   | _ :: l' => \increment length l'
   end.
 
+Instance List_sized
+  : \forall {A : \Universe}, Sized (List A) :=
+  fun (A : \Universe) . ({| Sized.cardinality := @length A |}).
+
 (* [map] applies [f] to every element and keeps the shape. *)
 (* List.map *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> List A -> List B] *)
@@ -1089,7 +1093,7 @@ Instance List_iterable
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : List A) . pop l ; Iterator.wf := wf |} |}).
 
-Module Law. (* List.Law *)
+Module Law1. (* List.Law *)
 
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
@@ -1229,9 +1233,10 @@ Module over. (* List.Law.length.additivity.over *)
 (* List.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (l1 : List A) (l2 : List A),
-      length (l1 ++ l2) = length l1 \add length l2.
+      \cardinality (l1 ++ l2) = \cardinality l1 \add \cardinality l2.
 Proof.
   intros A l1 l2.
+  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz IH in |- *.
@@ -1251,12 +1256,13 @@ End additivity. (* List.Law.length.additivity *)
 (* List.Law.length.catamorphism *)
 Theorem catamorphism
   : \forall {A : \Universe} (l : List A),
-      length l
+      \cardinality l
       = fold.right (fun (_ : A) (n : Nat0.Fast) . (\increment n))
                   Nat0.Fast.Zero
                   l.
 Proof.
   intros A l.
+  unfold (\cardinality _), List_sized in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz IH in |- *.
@@ -1269,12 +1275,13 @@ Module suffix. (* List.Law.length.suffix *)
 (* List.Law.length.suffix.strictness *)
 Theorem strictness
   : \forall {A : \Universe} (l : List A) (a : A) (r : List A),
-      (\forsome (q : List A), l = q ++ a :: r) -> length r < length l.
+      (\forsome (q : List A), l = q ++ a :: r) -> \cardinality r < \cardinality l.
 Proof.
   intros A l a r h.
   match &h with | introduction q e end.
   leibniz &e in |- *.
   leibniz (length.additivity.over.concatenation &q (&a :: &r)) in |- *.
+  unfold (\cardinality _), List_sized in |- *.
   lemma cons : length (&a :: &r) = (\increment length &r).
   { quod idem est. }
   leibniz &cons in |- *.
@@ -1294,7 +1301,7 @@ End suffix. (* List.Law.length.suffix *)
 
 End length. (* List.Law.length *)
 
-Module mapping. (* List.Law.mapping *)
+Module mapping1. (* List.Law.mapping *)
 
 (* List.Law.mapping.identity *)
 Theorem identity
@@ -1332,20 +1339,6 @@ Proof.
   quod idem est.
 Qed.
 
-(* A function that undoes itself, mapped twice, gives the list back. *)
-(* List.Law.mapping.involution *)
-Theorem involution
-  : \forall {A : \Universe} (f : A -> A),
-      (\forall (a : A), f (f a) = a) ->
-      \forall (l : List A), map f (map f l) = l.
-Proof.
-  intros A f h l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz (&h &a), IH in |- *.
-  quod idem est.
-Qed.
-
 Module distributivity. (* List.Law.mapping.distributivity *)
 
 Module over. (* List.Law.mapping.distributivity.over *)
@@ -1366,15 +1359,47 @@ End over. (* List.Law.mapping.distributivity.over *)
 
 End distributivity. (* List.Law.mapping.distributivity *)
 
+End mapping1. (* List.Law.mapping *)
+
+End Law1. (* List.Law *)
+Import Law1.
+
+Instance List_functor
+  : Functor List :=
+  {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
+   ; Functor.identity       := @mapping1.identity
+   ; Functor.composition    := @mapping1.composition
+   ; Functor.extensionality := @mapping1.extensionality |}.
+
+Module Law2. (* List.Law *)
+
+Module mapping2. (* List.Law.mapping *)
+
+(* A function that undoes itself, mapped twice, gives the list back. *)
+(* List.Law.mapping.involution *)
+Theorem involution
+  : \forall {A : \Universe} (f : A -> A),
+      (\forall (a : A), f (f a) = a) ->
+      \forall (l : List A), f \map (f \map l) = l.
+Proof.
+  intros A f h l.
+  unfold (_ \map _), List_functor in |- *.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl.
+  leibniz (&h &a), IH in |- *.
+  quod idem est.
+Qed.
+
 (* List.Law.mapping.catamorphism *)
 Theorem catamorphism
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : List A),
-      map f l
+      f \map l
       = fold.right (fun (a : A) (mapped : List B) . f a :: mapped)
                   []
                   l.
 Proof.
   intros A B f l.
+  unfold (_ \map _), List_functor in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz IH in |- *.
@@ -1383,15 +1408,16 @@ Qed.
 
 Module preservation. (* List.Law.mapping.preservation *)
 
-(* [map] carries membership along: an element of [l] has its image in
- * [map f l].
+(* [\map] carries membership along: an element of [l] has its image in
+ * [f \map l].
  *)
 (* List.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (l : List A),
-      a \in l -> f a \in map f l.
+      a \in l -> f a \in f \map l.
 Proof.
   intros A B f a l.
+  unfold (_ \map _), List_functor in |- *.
   match l with | | b l' by IH end per List.induction.
   - simpl.
     ut supra.
@@ -1410,9 +1436,10 @@ Qed.
 (* List.Law.mapping.preservation.length *)
 Theorem length
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : List A),
-      length (map f l) = length l.
+      \cardinality (f \map l) = \cardinality l.
 Proof.
   intros A B f l.
+  unfold (\cardinality _), List_sized, (_ \map _), List_functor in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz IH in |- *.
@@ -1423,16 +1450,17 @@ End preservation. (* List.Law.mapping.preservation *)
 
 Module membership. (* List.Law.mapping.membership *)
 
-(* An element of [map f l] is the image of an element of [l]. The forward
+(* An element of [f \map l] is the image of an element of [l]. The forward
  * half of [preservation.membership] is the other direction.
  *)
 (* List.Law.mapping.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (b : B) (l : List A),
-      b \in map f l
+      b \in f \map l
       \Biconditional \forsome (a : A), a \in l \Conjunction b = f a.
 Proof.
   intros A B f b l.
+  unfold (_ \map _), List_functor in |- *.
   divide et impera.
   - match l with | | a l' by IH end per List.induction.
     + simpl.
@@ -1451,14 +1479,16 @@ Proof.
     match w with | a c end.
     match c with | m e end.
     leibniz e in |- *.
-    ipso (mapping.preservation.membership f a l m).
+    ipso (mapping2.preservation.membership f a l m).
 Qed.
 
 End membership. (* List.Law.mapping.membership *)
 
-End mapping. (* List.Law.mapping *)
+End mapping2. (* List.Law.mapping *)
 
-Module binding. (* List.Law.binding *)
+Module mapping := mapping1 <+ mapping2. (* List.Law.mapping *)
+
+Module binding1. (* List.Law.binding *)
 
 Module left. (* List.Law.binding.left *)
 
@@ -1519,80 +1549,9 @@ Proof.
   intros A B C l f g.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
-  leibniz (binding.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
+  leibniz (binding1.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
   leibniz IH in |- *.
   quod idem est.
-Qed.
-
-(* List.Law.binding.membership *)
-Theorem membership
-  : \forall {A : \Universe} {B : \Universe} (l : List A) (f : A -> List B) (b : B),
-      b \in bind l f
-      \Biconditional \forsome (a : A), a \in l \Conjunction b \in f a.
-Proof.
-  intros A B l f b.
-  match &l with | | a l' by IH end per List.induction.
-  - simpl.
-    divide et impera.
-    + quod est absurdum.
-    + intro w.
-      match &w with | a c end.
-      match &c with | m _ end.
-      ex &m quodlibet.
-  - unfold bind in |- *.
-    lemma joined
-      : \forall (l1 : List &B) (l2 : List &B),
-          &b \in l1 ++ l2 \Biconditional &b \in l1 \Disjunction &b \in l2.
-    {
-      intros l1 l2.
-      unfold (_ \in _), List_container in |- *.
-      match &l1 with | | c l1' by IHc end per List.induction.
-      - simpl.
-        divide et impera.
-        + intro h.
-          disj _, &h.
-        + intro h.
-          match &h with | z | h' end; try? [quod est absurdum].
-          ipso &h'.
-      - simpl.
-        divide et impera.
-        + intro h.
-          match &h with | e | h' end.
-          * ipso ((&e \disj _) \disj _).
-          * modus aequans &IHc, &h' |- d.
-            match &d with | x | y end.
-            -- ipso ((_ \disj &x) \disj _).
-            -- disj _, &y.
-        + intro h.
-          match &h with | x | y end.
-          * match &x with | e | x' end.
-            -- disj &e, _.
-            -- ipso (_ \disj (modus aequans &IHc, (&x' \disj _))).
-          * ipso (_ \disj (modus aequans &IHc, (_ \disj &y))).
-    }
-    let proof split := &joined (&f &a) (bind &l' &f).
-    divide et impera.
-    + intro h.
-      modus aequans &split, &h |- d.
-      match &d with | here | later end.
-      * exists &a.
-        ipso (((refl &a) \disj _) \conj &here).
-      * modus aequans &IH, &later |- w.
-        match &w with | a' c end.
-        match &c with | m n end.
-        exists &a'.
-        ipso ((_ \disj &m) \conj &n).
-    + intro w.
-      match &w with | a' c end.
-      match &c with | m n end.
-      unfold (_ \in _), List_container, Contains in &m.
-      match &m with | e | m' end.
-      * leibniz &e in &n.
-        ipso (modus aequans &split, (&n \disj _)).
-      * let proof facto
-          := modus aequans &split,
-              (_ \disj (modus aequans &IH, (Exists.introduction &a' (&m' \conj &n)))).
-        ipso facto.
 Qed.
 
 (* List.Law.binding.application *)
@@ -1616,7 +1575,7 @@ Proof.
   quod idem est.
 Qed.
 
-End binding. (* List.Law.binding *)
+End binding1. (* List.Law.binding *)
 
 Module application. (* List.Law.application *)
 
@@ -1712,6 +1671,110 @@ Proof.
 Qed.
 
 End application. (* List.Law.application *)
+
+End Law2. (* List.Law *)
+Import Law2.
+
+Instance List_applicative
+  : Applicative List :=
+  {| Applicative.functor      := List_functor
+   ; Applicative.pure         := fun (A : \Universe) (a : A) . a :: []
+   ; Applicative.ap           := fun (A : \Universe) (B : \Universe) . ap
+   ; Applicative.identity     := @application.identity
+   ; Applicative.composition  := @application.composition
+   ; Applicative.homomorphism := @application.homomorphism
+   ; Applicative.interchange  := @application.interchange
+   ; Applicative.mapping      := @application.mapping |}.
+
+Instance List_monad
+  : Monad List :=
+  {| Monad.applicative   := List_applicative
+   ; Monad.bind          := fun (A : \Universe) (B : \Universe) . bind
+   ; Monad.identity      :=
+      fun (A : \Universe) (B : \Universe) (a : A) (f : A -> List B) (l : List A) .
+        (binding1.left.identity a f) \conj (binding1.right.identity l)
+   ; Monad.associativity := @binding1.associativity
+   ; Monad.application   := @binding1.application |}.
+
+Module Law3. (* List.Law *)
+
+Module binding2. (* List.Law.binding *)
+
+(* List.Law.binding.membership *)
+Theorem membership
+  : \forall {A : \Universe} {B : \Universe} (l : List A) (f : A -> List B) (b : B),
+      b \in l \bind f
+      \Biconditional \forsome (a : A), a \in l \Conjunction b \in f a.
+Proof.
+  intros A B l f b.
+  unfold (_ \bind _), List_monad in |- *.
+  match &l with | | a l' by IH end per List.induction.
+  - simpl.
+    divide et impera.
+    + quod est absurdum.
+    + intro w.
+      match &w with | a c end.
+      match &c with | m _ end.
+      ex &m quodlibet.
+  - unfold bind in |- *.
+    lemma joined
+      : \forall (l1 : List &B) (l2 : List &B),
+          &b \in l1 ++ l2 \Biconditional &b \in l1 \Disjunction &b \in l2.
+    {
+      intros l1 l2.
+      unfold (_ \in _), List_container in |- *.
+      match &l1 with | | c l1' by IHc end per List.induction.
+      - simpl.
+        divide et impera.
+        + intro h.
+          disj _, &h.
+        + intro h.
+          match &h with | z | h' end; try? [quod est absurdum].
+          ipso &h'.
+      - simpl.
+        divide et impera.
+        + intro h.
+          match &h with | e | h' end.
+          * ipso ((&e \disj _) \disj _).
+          * modus aequans &IHc, &h' |- d.
+            match &d with | x | y end.
+            -- ipso ((_ \disj &x) \disj _).
+            -- disj _, &y.
+        + intro h.
+          match &h with | x | y end.
+          * match &x with | e | x' end.
+            -- disj &e, _.
+            -- ipso (_ \disj (modus aequans &IHc, (&x' \disj _))).
+          * ipso (_ \disj (modus aequans &IHc, (_ \disj &y))).
+    }
+    let proof split := &joined (&f &a) (bind &l' &f).
+    divide et impera.
+    + intro h.
+      modus aequans &split, &h |- d.
+      match &d with | here | later end.
+      * exists &a.
+        ipso (((refl &a) \disj _) \conj &here).
+      * modus aequans &IH, &later |- w.
+        match &w with | a' c end.
+        match &c with | m n end.
+        exists &a'.
+        ipso ((_ \disj &m) \conj &n).
+    + intro w.
+      match &w with | a' c end.
+      match &c with | m n end.
+      unfold (_ \in _), List_container, Contains in &m.
+      match &m with | e | m' end.
+      * leibniz &e in &n.
+        ipso (modus aequans &split, (&n \disj _)).
+      * let proof facto
+          := modus aequans &split,
+              (_ \disj (modus aequans &IH, (Exists.introduction &a' (&m' \conj &n)))).
+        ipso facto.
+Qed.
+
+End binding2. (* List.Law.binding *)
+
+Module binding := binding1 <+ binding2. (* List.Law.binding *)
 
 Module folding. (* List.Law.folding *)
 
@@ -2081,11 +2144,12 @@ Qed.
 
 (* List.Law.appending.length *)
 Theorem length
-  : \forall {A : \Universe} (l : List A) (a : A), length (append l a) = (\increment length l).
+  : \forall {A : \Universe} (l : List A) (a : A), \cardinality (append l a) = (\increment \cardinality l).
 Proof.
   intros A l a.
   leibniz (appending.specification l a) in |- *.
   leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
+  unfold (\cardinality _), List_sized in |- *.
   simpl.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let x := Nat0.Fast.convert.into.nat0 (length &l) in |- *.
@@ -2842,6 +2906,7 @@ Proof.
   intros A l l'.
   unfold initial in |- *.
   leibniz (reversal.fast.specification &l) in |- *.
+  unfold (_ \map _) in |- *.
   match (reverse l) with | | b r end |- er.
   - simpl.
     quod est absurdum.
@@ -2873,6 +2938,7 @@ Proof.
   leibniz (reversal.fast.specification &l) in |- *.
   leibniz e in |- *.
   leibniz (appending.reversal &l' &a) in |- *.
+  unfold (_ \map _) in |- *.
   simpl.
   leibniz (reversal.fast.specification (reverse &l')) in |- *.
   leibniz (reversal.involution &l') in |- *.
@@ -3003,9 +3069,10 @@ End inversion. (* List.Law.zipping.inversion *)
 (* List.Law.zipping.length *)
 Theorem length
   : \forall {A : \Universe} {B : \Universe} (l1 : List A) (l2 : List B),
-      length (zip l1 l2) = \min (length l1) (length l2).
+      \cardinality (zip l1 l2) = \min (\cardinality l1) (\cardinality l2).
 Proof.
   intros A B l1.
+  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2.
     match l2 with | | b l2' end; try? [quod idem est].
@@ -3080,9 +3147,10 @@ Qed.
 Theorem diagonal
   : \forall {A : \Universe} {B : \Universe} (f : A -> A -> B) (g : A -> B),
       (\forall (a : A), f a a = g a) ->
-      \forall (l : List A), zip.with' f l l = map g l.
+      \forall (l : List A), zip.with' f l l = g \map l.
 Proof.
   intros A B f g h l.
+  unfold (_ \map _), List_functor in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz (&h &a), IH in |- *.
@@ -3098,9 +3166,10 @@ Module left. (* List.Law.zipping.with'.left *)
 Theorem identity
   : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A),
       (\forall (a : A), f (g a) a = a) ->
-      \forall (l : List A), zip.with' f (map g l) l = l.
+      \forall (l : List A), zip.with' f (g \map l) l = l.
 Proof.
   intros A f g h l.
+  unfold (_ \map _), List_functor in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz (&h &a), IH in |- *.
@@ -3134,9 +3203,10 @@ Module right. (* List.Law.zipping.with'.right *)
 Theorem identity
   : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A),
       (\forall (a : A), f a (g a) = a) ->
-      \forall (l : List A), zip.with' f l (map g l) = l.
+      \forall (l : List A), zip.with' f l (g \map l) = l.
 Proof.
   intros A f g h l.
+  unfold (_ \map _), List_functor in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz (&h &a), IH in |- *.
@@ -3181,9 +3251,10 @@ Module inversion. (* List.Law.unzipping.inversion *)
 (* List.Law.unzipping.inversion.zipping *)
 Theorem zipping
   : \forall {A : \Universe} {B : \Universe} {l1 : List A} {l2 : List B},
-      length l1 = length l2 -> unzip (zip l1 l2) = (l1 \product l2).
+      \cardinality l1 = \cardinality l2 -> unzip (zip l1 l2) = (l1 \product l2).
 Proof.
   intros A B l1.
+  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2 e.
     match l2 with | | b l2' end; try? [quod idem est].
@@ -3297,9 +3368,10 @@ Module forward. (* List.Law.indexing.forward *)
 (* List.Law.indexing.forward.specification *)
 Lemma specification
   : \forall {A : \Universe} {l : List A} {i : Nat0.Fast},
-      (\forsome (a : A), nth l i = Some a) -> i < length l.
+      (\forsome (a : A), nth l i = Some a) -> i < \cardinality l.
 Proof.
   intros A l.
+  unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
     match h with | a e end.
@@ -3333,9 +3405,10 @@ Module backward. (* List.Law.indexing.backward *)
 (* List.Law.indexing.backward.specification *)
 Lemma specification
   : \forall {A : \Universe} {l : List A} {i : Nat0.Fast},
-      i < length l -> \forsome (a : A), nth l i = Some a.
+      i < \cardinality l -> \forsome (a : A), nth l i = Some a.
 Proof.
   intros A l.
+  unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
     simpl h.
@@ -3363,7 +3436,7 @@ End backward. (* List.Law.indexing.backward *)
 (* List.Law.indexing.specification *)
 Theorem specification
   : \forall {A : \Universe} (l : List A) (i : Nat0.Fast),
-      (\forsome (a : A), nth l i = Some a) \Biconditional i < length l.
+      (\forsome (a : A), nth l i = Some a) \Biconditional i < \cardinality l.
 Proof.
   intros A l i.
   divide et impera.
@@ -3400,9 +3473,10 @@ Module left. (* List.Law.indexing.left *)
 (* List.Law.indexing.left.invariance *)
 Theorem invariance
   : \forall {A : \Universe} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
-      i < length l1 -> nth (l1 ++ l2) i = nth l1 i.
+      i < \cardinality l1 -> nth (l1 ++ l2) i = nth l1 i.
 Proof.
   intros A l1 l2.
+  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | b l' by IH end per List.induction.
   - intros i h.
     simpl h.
@@ -3430,9 +3504,10 @@ Module right. (* List.Law.indexing.right *)
 (* List.Law.indexing.right.translation *)
 Theorem translation
   : \forall {A : \Universe} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
-      nth (l1 ++ l2) (length l1 \add i) = nth l2 i.
+      nth (l1 ++ l2) (\cardinality l1 \add i) = nth l2 i.
 Proof.
   intros A l1 l2 i.
+  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | a l' by IH end per List.induction; try? [quod idem est].
   lemma shift : (\increment length &l') \add &i = (\increment (length &l' \add &i)).
   {
@@ -3501,9 +3576,10 @@ Qed.
 (* List.Law.taking.length *)
 Theorem length
   : \forall {A : \Universe} (l : List A) (n : Nat0.Fast),
-      length (take n l) = \min n (length l).
+      \cardinality (take n l) = \min n (\cardinality l).
 Proof.
   intros A l.
+  unfold (\cardinality _), List_sized in |- *.
   match l with | | a l' by IH end per List.induction.
   - intros n.
     simpl.
@@ -3537,9 +3613,10 @@ Qed.
 
 (* Taking as many as there are keeps them all. *)
 (* List.Law.taking.identity *)
-Theorem identity : \forall {A : \Universe} (l : List A), take (List.length l) l = l.
+Theorem identity : \forall {A : \Universe} (l : List A), take (\cardinality l) l = l.
 Proof.
   intros A l.
+  unfold (\cardinality _), List_sized in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   lemma facto : take (\increment List.length &l') (&a :: &l') = &a :: &l'.
   {
@@ -3556,9 +3633,10 @@ Module dropping. (* List.Law.dropping *)
 (* List.Law.dropping.length *)
 Theorem length
   : \forall {A : \Universe} (l : List A) (n : Nat0.Fast),
-      length (drop n l) = Nat0.Fast.sub.saturating (length l) n.
+      \cardinality (drop n l) = Nat0.Fast.sub.saturating (\cardinality l) n.
 Proof.
   intros A l.
+  unfold (\cardinality _), List_sized in |- *.
   lemma past : \forall (b : A) (m : List A) (k : Nat0.Fast), drop (\increment k) (b :: m) = drop k m.
   {
     intros b m k.
@@ -3695,16 +3773,19 @@ Qed.
  *)
 (* List.Law.replication.length *)
 Theorem length
-  : \forall {A : \Universe} (n : Nat0.Fast) (a : A), length (replicate n a) = n.
+  : \forall {A : \Universe} (n : Nat0.Fast) (a : A), \cardinality (replicate n a) = n.
 Proof.
   intros A n a.
+  unfold (\cardinality _), List_sized in |- *.
   lemma even
     : \forall (r : List A) (q : Nat.Fast),
         length r = Nat0.Fast.Positive q
         -> length (r ++ r) = Nat0.Fast.Positive (Nat.Fast.AppendZero q).
   {
     intros r q e.
-    leibniz (length.additivity.over.concatenation &r &r), &e in |- *.
+    let proof c := length.additivity.over.concatenation &r &r.
+    unfold (\cardinality _), List_sized in &c.
+    leibniz &c, &e in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     quod idem est.
   }
@@ -3715,7 +3796,9 @@ Proof.
   {
     intros r q e.
     simpl.
-    leibniz (length.additivity.over.concatenation &r &r), &e in |- *.
+    let proof c := length.additivity.over.concatenation &r &r.
+    unfold (\cardinality _), List_sized in &c.
+    leibniz &c, &e in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     quod idem est.
   }
@@ -3799,9 +3882,10 @@ Module counting. (* List.Law.counting *)
 
 (* List.Law.counting.specification *)
 Theorem specification
-  : \forall {A : \Universe} (p : A -> Bool) (l : List A), count p l = length (filter p l).
+  : \forall {A : \Universe} (p : A -> Bool) (l : List A), count p l = \cardinality (filter p l).
 Proof.
   intros A p l.
+  unfold (\cardinality _), List_sized in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   match (p a) with | | end.
@@ -4030,9 +4114,10 @@ Qed.
 (* List.Law.sortedness.mapping *)
 Theorem mapping
   : \forall {A : \Universe} {B : \Universe} (ordering : B -> B -> Bool) (f : A -> B) (l : List A),
-      Sorted ordering (map f l) \Biconditional Sorted (fun (a : A) (b : A) . ordering (f a) (f b)) l.
+      Sorted ordering (f \map l) \Biconditional Sorted (fun (a : A) (b : A) . ordering (f a) (f b)) l.
 Proof.
   intros A B ordering f l.
+  unfold (_ \map _), List_functor in |- *.
   lemma under
     : \forall (P : &B -> \Prop) (k : List &A),
         All P (map &f k) \Biconditional All (fun (a : &A) . P (&f a)) k.
@@ -4201,9 +4286,10 @@ Theorem monotonicity
       (\forall (a : A), ordering a a = false) ->
       (\forall (a : A) (b : A) (c : A), ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (l : List A) (m : List A),
-        Sorted ordering l -> Sorted ordering m -> (\forall (a : A), a \in l -> a \in m) -> length l <= length m.
+        Sorted ordering l -> Sorted ordering m -> (\forall (a : A), a \in l -> a \in m) -> \cardinality l <= \cardinality m.
 Proof.
   intros A ordering irreflexive transitive l m.
+  unfold (\cardinality _), List_sized in |- *.
   lemma bottom : \forall (x : Nat0.Fast), 0 <= x.
   {
     intro x.
@@ -4436,9 +4522,10 @@ Qed.
 (* List.Law.insertion.by'.length *)
 Lemma length
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (a : A) (l : List A),
-      length (insert.by' ordering a l) = (\increment length l).
+      \cardinality (insert.by' ordering a l) = (\increment \cardinality l).
 Proof.
   intros A ordering a l.
+  unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
   simpl.
   match (ordering a b) with | | end; try? [quod idem est].
@@ -4478,7 +4565,7 @@ Qed.
 Theorem length
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : List A),
-      length (insert a l) = (\increment length l).
+      \cardinality (insert a l) = (\increment \cardinality l).
 Proof.
   intros A E R O a l.
   ipso (insertion.by'.length (\precedes_or_equal_to) a l).
@@ -4582,9 +4669,10 @@ Qed.
 (* List.Law.merging.by'.length *)
 Theorem length
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (l1 : List A) (l2 : List A),
-      length (merge.by' ordering l1 l2) = length l1 \add length l2.
+      \cardinality (merge.by' ordering l1 l2) = \cardinality l1 \add \cardinality l2.
 Proof.
   intros A ordering l1.
+  unfold (\cardinality _), List_sized in |- *.
   match &l1 with | | a l1' by IH1 end per List.induction.
   - intros l2.
     quod idem est.
@@ -4752,7 +4840,7 @@ Qed.
 Theorem length
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l1 : List A) (l2 : List A),
-      length (merge l1 l2) = length l1 \add length l2.
+      \cardinality (merge l1 l2) = \cardinality l1 \add \cardinality l2.
 Proof.
   intros A E R O l1 l2.
   ipso (merging.by'.length (\precedes_or_equal_to) l1 l2).
@@ -4875,7 +4963,7 @@ Qed.
 (* List.Law.sorting.insertion.by'.preservation.length *)
 Theorem length
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (l : List A),
-      length (sort.insertion.by' ordering l) = length l.
+      \cardinality (sort.insertion.by' ordering l) = \cardinality l.
 Proof.
   intros A ordering l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -4930,7 +5018,7 @@ Qed.
 Theorem length
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : List A),
-      length (sort.insertion l) = length l.
+      \cardinality (sort.insertion l) = \cardinality l.
 Proof.
   intros A E R O l.
   ipso (sorting.insertion.by'.preservation.length (\precedes_or_equal_to) l).
@@ -5026,8 +5114,8 @@ Qed.
 (* List.Law.sorting.merge.push.by'.length *)
 Lemma length
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (s : List (List A)) (l : List A),
-      length (fold.right (List.merge.by' ordering) [] (sort.merge.push.by' ordering l s))
-      = length l \add length (fold.right (List.merge.by' ordering) [] s).
+      \cardinality (fold.right (List.merge.by' ordering) [] (sort.merge.push.by' ordering l s))
+      = \cardinality l \add \cardinality (fold.right (List.merge.by' ordering) [] s).
 Proof.
   intros A ordering s.
   match &s with | | m s' by IH end per List.induction.
@@ -5267,7 +5355,7 @@ Qed.
 (* List.Law.sorting.merge.by'.preservation.length *)
 Theorem length
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (l : List A),
-      length (sort.merge.by' ordering l) = length l.
+      \cardinality (sort.merge.by' ordering l) = \cardinality l.
 Proof.
   intros A ordering l.
   unfold sort.merge.by' in |- *.
@@ -5279,6 +5367,7 @@ Proof.
             (&a :: []))
     in |- *.
   leibniz &IH in |- *.
+  unfold (\cardinality _), List_sized in |- *.
   lemma one : length (&a :: []) = 1.
   { quod idem est. }
   lemma cons : length (&a :: &l') = (\increment length &l').
@@ -5338,7 +5427,7 @@ Qed.
 Theorem length
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : List A),
-      length (sort.merge l) = length l.
+      \cardinality (sort.merge l) = \cardinality l.
 Proof.
   intros A E R O l.
   ipso (sorting.merge.by'.preservation.length (\precedes_or_equal_to) l).
@@ -5452,9 +5541,10 @@ Module length. (* List.Law.sorted.insertion.length *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : List A),
-      \neg (a \in l) -> length (sorted.insert a l) = (\increment length l).
+      \neg (a \in l) -> \cardinality (sorted.insert a l) = (\increment \cardinality l).
 Proof.
   intros A E R O a l.
+  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intro n.
     quod idem est.
@@ -5489,9 +5579,10 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : List A),
-      Sorted (\precedes) l -> a \in l -> length (sorted.insert a l) = length l.
+      Sorted (\precedes) l -> a \in l -> \cardinality (sorted.insert a l) = \cardinality l.
 Proof.
   intros A E R O a l.
+  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intros s h.
     ex &h quodlibet.
@@ -5650,9 +5741,10 @@ Module length. (* List.Law.sorted.removal.length *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : List A),
-      Sorted (\precedes) l -> a \in l -> (\increment length (sorted.remove a l)) = length l.
+      Sorted (\precedes) l -> a \in l -> (\increment \cardinality (sorted.remove a l)) = \cardinality l.
 Proof.
   intros A E R O a l.
+  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intros s h.
     ex &h quodlibet.
@@ -5685,9 +5777,10 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : List A),
-      \neg (a \in l) -> length (sorted.remove a l) = length l.
+      \neg (a \in l) -> \cardinality (sorted.remove a l) = \cardinality l.
 Proof.
   intros A E R O a l.
+  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intro n.
     quod idem est.
@@ -6524,9 +6617,10 @@ Module enumeration. (* List.Law.enumeration *)
 (* List.Law.enumeration.length *)
 Theorem length
   : \forall (start : Nat0.Fast) (stop : Nat0.Fast),
-      length (range start stop) = Nat0.Fast.sub.saturating stop start.
+      \cardinality (range start stop) = Nat0.Fast.sub.saturating stop start.
 Proof.
   intros start stop.
+  unfold (\cardinality _), List_sized in |- *.
   lemma walk
     : \forall (l : List Unit) (n : Nat0.Fast),
         length
@@ -6652,7 +6746,9 @@ Proof.
   unfold range in |- *.
   let proof w
     := &walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start &i.
-  leibniz (replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) in &w.
+  let proof count := replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction.
+  unfold (\cardinality _), List_sized in &count.
+  leibniz &count in &w.
   match (Closure.Reflexive.Law.totality &start &stop) with | below | above end.
   - lemma reach : &start \add Nat0.Fast.sub.saturating &stop &start = &stop.
     {
@@ -6811,7 +6907,9 @@ Proof.
   unfold sum, range in |- *.
   leibniz &whole in |- *.
   let proof g := &gauss (replicate (\increment &p : Nat.Fast) Unit.introduction) 0.
-  leibniz (replication.length (\increment &p : Nat.Fast) Unit.introduction) in &g.
+  let proof count := replication.length (\increment &p : Nat.Fast) Unit.introduction.
+  unfold (\cardinality _), List_sized in &count.
+  leibniz &count in &g.
   match (Nat0.Fast.Law.addition.identity 0) with | zero _ end.
   match (Nat0.Fast.Law.addition.identity (\increment &p : Nat.Fast)) with | left _ end.
   leibniz &zero, &left in &g.
@@ -6845,7 +6943,7 @@ Qed.
 (* List.Law.enumeration.inclusive.length *)
 Theorem length
   : \forall (start : Nat0.Fast) (stop : Nat0.Fast),
-      List.length (range.inclusive start stop)
+      \cardinality (range.inclusive start stop)
       = Nat0.Fast.sub.saturating (\increment stop) start.
 Proof.
   intros start stop.
@@ -7462,10 +7560,11 @@ Module fuel. (* List.Law.conversion.iterator.fuel *)
 Theorem sufficiency
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
-      length (convert.from.iterator s) < fuel ->
+      \cardinality (convert.from.iterator s) < fuel ->
       Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None).
 Proof.
   intros S A I B fuel f z s h.
+  unfold (\cardinality _), List_sized in &h.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h.
   lemma step
     : \forall (x : &S) (a : &A) (x' : &S),
@@ -7945,9 +8044,10 @@ Qed.
 Theorem mapping
   : \forall {X : \Universe} {Y : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : Y -> A)
       (phi : X -> Y) (l : List X),
-      summation plus zero g (map phi l) = summation plus zero (fun (x : X) . g (phi x)) l.
+      summation plus zero g (phi \map l) = summation plus zero (fun (x : X) . g (phi x)) l.
 Proof.
   intros X Y A plus zero g phi l.
+  unfold (_ \map _), List_functor in |- *.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
   simpl.
   leibniz &IH in |- *.
@@ -8076,7 +8176,10 @@ End specialization. (* List.Law.summation.specialization *)
 
 End summation. (* List.Law.summation *)
 
-End Law. (* List.Law *)
+End Law3. (* List.Law *)
+Import Law3.
+
+Module Law := Law1 <+ Law2 <+ Law3. (* List.Law *)
 
 (* A list tells its values apart when its elements do. *)
 Instance List_comparable
@@ -8115,6 +8218,14 @@ Existing Instance List.List_container.
 
 Existing Instance List.List_iterable.
 
+Existing Instance List.List_sized.
+
+Existing Instance List.List_functor.
+
+Existing Instance List.List_applicative.
+
+Existing Instance List.List_monad.
+
 (* Only the notations are exported, not the constructors: [ [] ] and [::] are
  * the spellings a file that imports this one wants, while [Nil] and [Cons]
  * are the names a second container would collide with.
@@ -8144,35 +8255,3 @@ Instance List_length_homomorphism
                @List.Law.length.additivity.over.concatenation A |}
       ; Monoid.Homomorphism.unitality :=
           Identity.reflexivity Nat0.Fast.Zero : List.length (@List.Nil A) = Nat0.Fast.Zero |}).
-
-Instance List_functor
-  : Functor List :=
-  {| Functor.map            := fun (A : \Universe) (B : \Universe) . List.map
-   ; Functor.identity       := @List.Law.mapping.identity
-   ; Functor.composition    := @List.Law.mapping.composition
-   ; Functor.extensionality := @List.Law.mapping.extensionality |}.
-
-Instance List_applicative
-  : Applicative List :=
-  {| Applicative.functor      := List_functor
-   ; Applicative.pure         := fun (A : \Universe) (a : A) . (a :: [])%list
-   ; Applicative.ap           := fun (A : \Universe) (B : \Universe) . List.ap
-   ; Applicative.identity     := @List.Law.application.identity
-   ; Applicative.composition  := @List.Law.application.composition
-   ; Applicative.homomorphism := @List.Law.application.homomorphism
-   ; Applicative.interchange  := @List.Law.application.interchange
-   ; Applicative.mapping      := @List.Law.application.mapping |}.
-
-Instance List_monad
-  : Monad List :=
-  {| Monad.applicative   := List_applicative
-   ; Monad.bind          := fun (A : \Universe) (B : \Universe) . List.bind
-   ; Monad.identity      :=
-      fun (A : \Universe) (B : \Universe) (a : A) (f : A -> List B) (l : List A) .
-        (List.Law.binding.left.identity a f) \conj (List.Law.binding.right.identity l)
-   ; Monad.associativity := @List.Law.binding.associativity
-   ; Monad.application   := @List.Law.binding.application |}.
-
-Instance List_sized
-  : \forall {A : \Universe}, Sized (List A) :=
-  fun (A : \Universe) . ({| Sized.cardinality := @List.length A |}).

@@ -167,6 +167,13 @@ Definition edges
 
 End count. (* Graph.Directed.count *)
 
+(* A graph counts its vertices. *)
+Instance Graph_Directed_sized
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Sized (Directed K) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @count.vertices K E R O |}).
+
 Module convert. (* Graph.Directed.convert *)
 
 Module from. (* Graph.Directed.convert.from *)
@@ -522,7 +529,6 @@ Proof.
             (fun (w : &K) .
               (Product.introduction w) \map (Menge.Ordered.convert.into.list (successors w &g)))
             &x &inside.
-      unfold (_ \map _), List_functor, (\cardinality _), List_sized in &within.
       leibniz
         (List.Law.mapping.preservation.length (Product.introduction &x)
           (Menge.Ordered.convert.into.list (successors &x &g)))
@@ -757,7 +763,7 @@ Module sort. (* Graph.Directed.sort *)
  *)
 Definition topological
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  arrange g (Nat0.Fast.convert.into.nat0 (count.vertices g)) (vertices g).
+  arrange g (Nat0.Fast.convert.into.nat0 (\cardinality g)) (vertices g).
 
 End sort. (* Graph.Directed.sort *)
 
@@ -852,7 +858,7 @@ Local Definition reached
   match Map.Ordered.test.member u g with
   | false => Map.Avl.empty
   | true  =>
-      layers g (Nat0.Fast.convert.into.nat0 (count.vertices g))
+      layers g (Nat0.Fast.convert.into.nat0 (\cardinality g))
         (List.Cons (List.Cons u List.Nil) List.Nil)
         (Map.Avl.insert (u \product (List.Cons u List.Nil)) Map.Avl.empty)
   end.
@@ -1767,9 +1773,10 @@ Module vertices. (* Graph.Directed.Law.counting.vertices *)
 (* Graph.Directed.Law.counting.vertices.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K),
-      count.vertices g = \cardinality (vertices g).
+      \cardinality g = \cardinality (vertices g).
 Proof.
   intros K E R O g.
+  unfold (\cardinality _), Graph_Directed_sized in |- *.
   unfold count.vertices, vertices in |- *.
   ipso (symm (Map.Ordered.Law.keys.list.length &g)).
 Qed.
@@ -1778,7 +1785,7 @@ Qed.
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K),
-      count.vertices g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
+      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
 Proof.
   intros K E R O g.
   leibniz (counting.vertices.specification &g) in |- *.
@@ -3286,7 +3293,7 @@ Theorem soundness
 Proof.
   intros K E R O g l e.
   match
-    (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g) &l &e)
+    (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (\cardinality &g)) (vertices &g) &l &e)
     with | covered ordered end.
   unfold Topological in |- *.
   divide et impera.
@@ -3310,13 +3317,13 @@ Proof.
   - intro e.
     unfold (\neg _) in |- *.
     intro a.
-    lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
+    lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
     {
       leibniz (counting.vertices.specification &g) in |- *.
       ipso (arranging.bounding.length (vertices &g)).
     }
     ipso
-      (arranging.completeness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g)
+      (arranging.completeness &g (Nat0.Fast.convert.into.nat0 (\cardinality &g)) (vertices &g)
         &a &start &e).
   - intro n.
     match (sort.topological &g) with | | l end |- e.
@@ -4768,7 +4775,7 @@ Proof.
   intros K E R O u g.
   unfold reached in |- *.
   match (Map.Ordered.test.member &u &g) with | | end |- m.
-  - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
+  - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
     {
       leibniz (counting.vertices.specification &g) in |- *.
       ipso (arranging.bounding.length (vertices &g)).
@@ -4777,7 +4784,7 @@ Proof.
     {
       ipso (modus aequans (vertices.membership &u &g), &m).
     }
-    match (Nat0.Fast.convert.into.nat0 (count.vertices &g)) with | | p end |- ev.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &g)) with | | p end |- ev.
     + ex (layering.bounding.emptiness (vertices &g) &u &start &inu) quodlibet.
     + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
@@ -5788,16 +5795,12 @@ Abbreviation Directed := Directed.T.
 
 End Graph. (* Graph *)
 
+Existing Instance Graph.Directed.Graph_Directed_sized.
+
 (* A graph finds the instances of a graph, not those of the map it is. *)
 #[export] Typeclasses Opaque Graph.Directed.
 
-(* A graph contains its vertices, and counts them. *)
-Instance Graph_Directed_sized
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Sized (Graph.Directed K) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Sized.cardinality := @Graph.Directed.count.vertices K E R O |}).
-
+(* A graph contains its vertices. *)
 Instance Graph_Directed_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Container (Graph.Directed K) K :=
