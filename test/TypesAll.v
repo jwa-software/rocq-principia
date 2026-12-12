@@ -284,8 +284,8 @@ Example types_all_delivers_unit
   := Unit.Law.surjectivity.
 
 Example types_all_delivers_empty
-  : Empty -> Bool
-  := Empty.elimination Bool.
+  : Void -> Bool
+  := Void.elimination Bool.
 
 Example types_all_delivers_nat
   : Nat
@@ -1604,9 +1604,9 @@ Example types_all_delivers_unit_comparable
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_empty_comparable
-  : forall (a : Empty) (b : Empty),
+  : forall (a : Void) (b : Void),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
-  := fun (a : Empty) (b : Empty) .
+  := fun (a : Void) (b : Void) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_nat_comparable
@@ -2125,7 +2125,7 @@ Example types_all_computes_tree_binary_hash
 Example types_all_delivers_the_type_words
   : (\Nat = Nat) /\ (\Nat0 = Nat0) /\ (\Nat.Fast = Nat.Fast) /\ (\Nat0.Fast = Nat0.Fast)
     /\ (\Integer = Integer) /\ (\Rational = Rational) /\ (\Rational.Fast = Rational.Fast)
-    /\ (\Empty = Empty) /\ (\Unit = Unit) /\ (\Bool = Bool)
+    /\ (\Void = Void) /\ (\Unit = Unit) /\ (\Bool = Bool)
     /\ (forall (A : Type) (R : A -> A -> Prop), \Setoid.Decidable R = Setoid.Decidable R)
     /\ (Nat0 \Assignment Bool = Assignment Nat0 Bool)
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)

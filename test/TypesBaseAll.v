@@ -429,8 +429,8 @@ Example types_base_all_delivers_unit
   := Unit.introduction.
 
 Example types_base_all_delivers_empty
-  : forall (A : Type), Empty -> A
-  := fun (A : Type) . Empty.elimination A.
+  : forall (A : Type), Void -> A
+  := fun (A : Type) . Void.elimination A.
 
 Example types_base_all_computes_kleene3_and_by_the_strong_logic
   : Kleene3.unknown \and Kleene3.false = Kleene3.false

@@ -20,7 +20,7 @@ From Ltac2 Require Constr Control Ind Int Message Std.
  *
  * The type of <H> is computed first, a definition standing for what it is
  * defined as, and the context is left as it was. It is then either an
- * inductive with no constructor -- [Falsum] for a proposition, [Empty] for
+ * inductive with no constructor -- [Falsum] for a proposition, [Void] for
  * a type, the same principle at two sorts; this layer sits below both and
  * names neither -- or an equation [<a> = <b>] whose sides compute to terms
  * that two different constructors build, at the head or at any depth below
