@@ -779,7 +779,10 @@ Proof.
     unfold convert.into.nat0.fast, Word.W16.convert.into.nat0.fast in &e.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | _ q1 end.
-    leibniz &q0, &q1 in |- *.
+    leibniz
+      -> &q0,
+      -> &q1
+      in |- *.
     quod idem est.
   }
   lemma small
@@ -794,8 +797,8 @@ Proof.
       = convert.into.nat0.fast &x.
   {
     leibniz
-      (reduction (convert.into.nat0.fast &x)),
-      (&small (convert.into.nat0.fast &x) (boundedness &x))
+      -> (reduction (convert.into.nat0.fast &x)),
+      -> (&small (convert.into.nat0.fast &x) (boundedness &x))
       in |- *.
     quod idem est.
   }
@@ -838,8 +841,8 @@ Proof.
     lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {
       leibniz
-        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
-        (Nat0.Law.multiplication.right.identity &w)
+        -> (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
+        -> (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
     }
@@ -849,7 +852,10 @@ Proof.
       with | _ rest end.
     ipso &rest.
   }
-  leibniz &same, (&twice (convert.into.nat0.fast (Word.W16.introduction &x1 &x0))) in |- *.
+  leibniz
+    -> &same,
+    -> (&twice (convert.into.nat0.fast (Word.W16.introduction &x1 &x0)))
+    in |- *.
   let k0 := Nat.Fast.Unity.
   let k1 := (&k0 \mul Byte.modulus).
   let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x1.
@@ -925,7 +931,7 @@ Theorem signed
             \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
 Proof.
   intro x.
-  leibniz <- (halving &x) in |- *.
+  leibniz (symm (halving &x)) in |- *.
   match &x with | introduction x1 x0 end.
   lemma same
     : halve.signed (Word.W16.introduction &x1 &x0)
@@ -946,7 +952,10 @@ Proof.
     match &x0 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
     quod idem est.
   }
-  leibniz &same, &halved in |- *.
+  leibniz
+    -> &same,
+    -> &halved
+    in |- *.
   let proof s1 := Byte.Law.conversion.nat0.fast.prepending (Byte.bit.highest &x1) &x1.
   let proof s0
     := Byte.Law.conversion.nat0.fast.appending.additivity.propagation

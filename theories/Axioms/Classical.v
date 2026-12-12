@@ -362,7 +362,7 @@ Proof.
       + intros zc a member.
         unfold Nat0.Divides in &zc.
         match &zc with | k e end.
-        leibniz <- &e in |- *.
+        leibniz (symm &e) in |- *.
         ipso (Nat0.Law.divisibility.top &a).
       + intro h.
         match &c with | | q end.

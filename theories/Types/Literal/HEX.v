@@ -568,7 +568,7 @@ Proof.
       * leibniz (&IH &d2' &e) in |- *.
         quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &d1 with
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
@@ -664,7 +664,7 @@ Proof.
     + leibniz (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &s1 with | d1 | d1 end; simpl.
     + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
@@ -744,8 +744,8 @@ Proof.
     + modus aequans (Bool.Law.and.truth.specification _ _), &e |- c.
       match &c with | es ed end.
       leibniz
-        (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
-        (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &ed)
+        -> (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
+        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &ed)
         in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -755,24 +755,24 @@ Proof.
       modus aequans (Bool.Law.and.truth.specification _ _), &rest |- c'.
       match &c' with | ed ex end.
       leibniz
-        (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
-        (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &ed),
-        (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x2), &ex)
+        -> (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
+        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &ed),
+        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x2), &ex)
         in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &f1 with | s1 d1 | s1 d1 x1 end; simpl.
     + leibniz
-        (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
-        (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1))
+        -> (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
+        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1))
         in |- *.
       quod idem est.
     + leibniz
-        (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
-        (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)),
-        (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x1), (Identity.reflexivity &x1))
+        -> (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
+        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)),
+        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x1), (Identity.reflexivity &x1))
         in |- *.
       quod idem est.
 Qed.

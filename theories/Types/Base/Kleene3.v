@@ -319,11 +319,11 @@ Proof.
   - intro e.
     match &v with | true | unknown | false end.
     + simpl &e.
-      leibniz <- (Option.Law.some.injectivity &e) in |- *.
+      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + simpl &e.
-      leibniz <- (Option.Law.some.injectivity &e) in |- *.
+      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
       quod idem est.
   - intro e.
     leibniz &e in |- *.
@@ -535,7 +535,10 @@ Proof.
   unfold (_ [= _) in &h1, &h2.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end.
   - match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
-    + leibniz &a1, &a2 in |- *.
+    + leibniz
+        -> &a1,
+        -> &a2
+        in |- *.
       quod idem est.
     + ipso &e2.
   - ipso &e1.

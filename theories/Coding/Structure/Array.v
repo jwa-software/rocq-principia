@@ -152,8 +152,12 @@ Proof.
     {
       quod idem est.
     }
-    leibniz &made, &count, (List.Law.replication.specification (Nat.Fast.convert.from.nat &k) &a),
-            (Nat.Fast.Law.conversion.retraction &k) in |- *.
+    leibniz
+      -> &made,
+      -> &count,
+      -> (List.Law.replication.specification (Nat.Fast.convert.from.nat &k) &a),
+      -> (Nat.Fast.Law.conversion.retraction &k)
+      in |- *.
     ipso (making.nat.conversion &k &a).
 Qed.
 
@@ -227,7 +231,10 @@ Proof.
         intro e.
         lemma same : Nat0.Fast.Positive &p = Nat0.Fast.Positive &q.
         {
-          leibniz (&step &p), (&step &q) in |- *.
+          leibniz
+            -> (&step &p),
+            -> (&step &q)
+            in |- *.
           ipso (congru (\increment), &e).
         }
         ipso (&ne &same).

@@ -517,7 +517,7 @@ Proof.
     - leibniz &e in |- *.
       ipso &mn'.
     - match &mn' with | e | above end.
-      + leibniz <- &e in |- *.
+      + leibniz (symm &e) in |- *.
         disj _, &below.
       + disj _, (Ordered.transitivity &l &m &n &below &above).
   }

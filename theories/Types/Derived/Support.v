@@ -158,7 +158,10 @@ Proof.
         let proof zy := modus aequans (testing.refutation &zero &y), &cy.
         lemma z : &add &x &y = &zero.
         {
-          leibniz &zx, &zy in |- *.
+          leibniz
+            -> &zx,
+            -> &zy
+            in |- *.
           match (Monoid.identity (op := &add) &zero) with | l _ end.
           ipso &l.
         }

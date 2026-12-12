@@ -478,8 +478,8 @@ Proof.
     lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {
       leibniz
-        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
-        (Nat0.Law.multiplication.right.identity &w)
+        -> (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
+        -> (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
     }
@@ -541,7 +541,7 @@ Theorem signed
             \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
 Proof.
   intro x.
-  leibniz <- (halving &x) in |- *.
+  leibniz (symm (halving &x)) in |- *.
   ipso (Byte.Law.conversion.nat0.fast.prepending (Byte.bit.highest &x) &x).
 Qed.
 

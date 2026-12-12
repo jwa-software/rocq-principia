@@ -57,7 +57,10 @@ Theorem triviality
 Proof.
   intros A add zero negate mul one R x h.
   match (Monoid.identity (op := &mul) &x) with | l _ end.
-  leibniz <- &l, &h in |- *.
+  leibniz?
+    &l,
+    &h
+    in |- *.
   match (annihilativity &x) with | a _ end.
   ipso &a.
 Qed.
@@ -133,9 +136,15 @@ Proof.
   intros A add zero negate mul one R x y z.
   match (Distributive.distributivity &x &y (&negate &z)) with | l r end.
   divide et impera.
-  - leibniz &l, (multiplication.right.negation &x &z) in |- *.
+  - leibniz
+      -> &l,
+      -> (multiplication.right.negation &x &z)
+      in |- *.
     quod idem est.
-  - leibniz &r, (multiplication.left.negation &z &x) in |- *.
+  - leibniz
+      -> &r,
+      -> (multiplication.left.negation &z &x)
+      in |- *.
     quod idem est.
 Qed.
 
@@ -279,9 +288,12 @@ Proof.
   match &d with | s z end.
   lemma sum : &add' (&f (&negate &x)) (&f &x) = &zero'.
   {
-    leibniz <- (&s (&negate &x) &x) in |- *.
+    leibniz (symm (&s (&negate &x) &x)) in |- *.
     match (Group.inverse (op := &add) &x) with | l _ end.
-    leibniz &l, &z in |- *.
+    leibniz
+      -> &l,
+      -> &z
+      in |- *.
     quod idem est.
   }
   ipso (Group.Law.inversion.uniqueness.left &sum).

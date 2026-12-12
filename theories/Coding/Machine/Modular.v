@@ -300,9 +300,9 @@ Proof.
         : (&b \add Nat0.sub.saturating (&a \add Nat0.Positive &k) &b < &b \add Nat0.Positive &k)%n0.
       {
         leibniz
-          &split,
-          (Nat0.Law.addition.commutativity &a (Nat0.Positive &k)),
-          (Nat0.Law.addition.commutativity &b (Nat0.Positive &k))
+          -> &split,
+          -> (Nat0.Law.addition.commutativity &a (Nat0.Positive &k)),
+          -> (Nat0.Law.addition.commutativity &b (Nat0.Positive &k))
           in |- *.
         ipso (Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive &k) &a &b &less).
       }
@@ -337,10 +337,10 @@ Proof.
       : (&b \add Nat0.sub.saturating (&a \add Nat0.Positive &k) &b
           = &b \add (Nat0.Positive &k \add Nat0.sub.saturating &a &b)).
     {
-      leibniz
+      leibniz?
         &far,
         (Nat0.Law.addition.commutativity (Nat0.Positive &k) (Nat0.sub.saturating &a &b)),
-        <- (Nat0.Law.addition.associativity &b (Nat0.sub.saturating &a &b) (Nat0.Positive &k)),
+        (Nat0.Law.addition.associativity &b (Nat0.sub.saturating &a &b) (Nat0.Positive &k)),
         &near
         in |- *.
       quod idem est.
@@ -480,14 +480,14 @@ Proof.
   lemma facto : W.convert.into.nat0.fast ((&x \add &y) \add &z) = W.convert.into.nat0.fast (&x \add (&y \add &z)).
   {
     leibniz
-      (W.Law.addition.specification &x &y),
-      (W.Law.addition.specification (W.add &x &y) &z),
-      (W.Law.addition.specification &y &z),
-      (W.Law.addition.specification &x (W.add &y &z)),
-      (W.Law.conversion.addition (W.add &x &y) &z),
-      (W.Law.conversion.addition &x &y),
-      (W.Law.conversion.addition &x (W.add &y &z)),
-      (W.Law.conversion.addition &y &z)
+      -> (W.Law.addition.specification &x &y),
+      -> (W.Law.addition.specification (W.add &x &y) &z),
+      -> (W.Law.addition.specification &y &z),
+      -> (W.Law.addition.specification &x (W.add &y &z)),
+      -> (W.Law.conversion.addition (W.add &x &y) &z),
+      -> (W.Law.conversion.addition &x &y),
+      -> (W.Law.conversion.addition &x (W.add &y &z)),
+      -> (W.Law.conversion.addition &y &z)
       in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
@@ -495,9 +495,9 @@ Proof.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
     let d := Nat.Fast.convert.into.nat W.modulus in |- *.
     leibniz
-      (Nat0.Law.modulo.sum.left.absorption (&a \add &b) &c &d),
-      (Nat0.Law.modulo.sum.right.absorption &a (&b \add &c) &d),
-      (Nat0.Law.addition.associativity &a &b &c)
+      -> (Nat0.Law.modulo.sum.left.absorption (&a \add &b) &c &d),
+      -> (Nat0.Law.modulo.sum.right.absorption &a (&b \add &c) &d),
+      -> (Nat0.Law.addition.associativity &a &b &c)
       in |- *.
     quod idem est.
   }
@@ -511,11 +511,11 @@ Proof.
   lemma facto : W.convert.into.nat0.fast (&x \add &y) = W.convert.into.nat0.fast (&y \add &x).
   {
     leibniz
-      (W.Law.addition.specification &x &y),
-      (W.Law.addition.specification &y &x),
-      (W.Law.conversion.addition &x &y),
-      (W.Law.conversion.addition &y &x),
-      (Nat0.Fast.Law.addition.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
+      -> (W.Law.addition.specification &x &y),
+      -> (W.Law.addition.specification &y &x),
+      -> (W.Law.conversion.addition &x &y),
+      -> (W.Law.conversion.addition &y &x),
+      -> (Nat0.Fast.Law.addition.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
       in |- *.
     quod idem est.
   }
@@ -532,10 +532,10 @@ Proof.
     {
       match (Nat0.Fast.Law.addition.identity (W.convert.into.nat0.fast &x)) with | left _ end.
       leibniz
-        (W.Law.addition.specification W.Zero &x),
-        (W.Law.conversion.addition W.Zero &x),
-        W.Law.conversion.zero,
-        &left
+        -> (W.Law.addition.specification W.Zero &x),
+        -> (W.Law.conversion.addition W.Zero &x),
+        -> W.Law.conversion.zero,
+        -> &left
         in |- *.
       let proof bound := W.Law.conversion.boundedness &x.
       mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
@@ -561,10 +561,10 @@ Proof.
     lemma facto : W.convert.into.nat0.fast ((\negate &x) \add &x) = W.convert.into.nat0.fast W.Zero.
     {
       leibniz
-        (W.Law.negation.specification &x),
-        (W.Law.addition.specification (W.negate &x) &x),
-        (W.Law.conversion.addition (W.negate &x) &x),
-        W.Law.conversion.zero
+        -> (W.Law.negation.specification &x),
+        -> (W.Law.addition.specification (W.negate &x) &x),
+        -> (W.Law.conversion.addition (W.negate &x) &x),
+        -> W.Law.conversion.zero
         in |- *.
       ipso (W.Law.conversion.negation &x).
     }
@@ -588,9 +588,9 @@ Proof.
   lemma facto : W.convert.into.nat0.fast ((&x \sub &y) \add &y) = W.convert.into.nat0.fast &x.
   {
     leibniz
-      (W.Law.subtraction.specification &x &y),
-      (W.Law.addition.specification (W.sub &x &y) &y),
-      (W.Law.conversion.addition (W.sub &x &y) &y)
+      -> (W.Law.subtraction.specification &x &y),
+      -> (W.Law.addition.specification (W.sub &x &y) &y),
+      -> (W.Law.conversion.addition (W.sub &x &y) &y)
       in |- *.
     ipso (W.Law.conversion.subtraction &x &y).
   }
@@ -613,7 +613,11 @@ Proof.
     := congru (fun (z : W.T) . z \add (\negate &y)), (addition.inversion.subtraction &x &y).
   match (addition.inverse &y) with | _ r end.
   match (addition.identity (&x \sub &y)) with | _ i end.
-  leibniz (addition.associativity (&x \sub &y) &y (\negate &y)), &r, &i in &shifted.
+  leibniz
+    -> (addition.associativity (&x \sub &y) &y (\negate &y)),
+    -> &r,
+    -> &i
+    in &shifted.
   ipso &shifted.
 Qed.
 
@@ -626,10 +630,10 @@ Proof.
   match (addition.inverse &y) with | _ r end.
   match (addition.identity &x) with | _ i end.
   leibniz
-    (subtraction.specification (&x \add &y) &y),
-    (addition.associativity &x &y (\negate &y)),
-    &r,
-    &i
+    -> (subtraction.specification (&x \add &y) &y),
+    -> (addition.associativity &x &y (\negate &y)),
+    -> &r,
+    -> &i
     in |- *.
   quod idem est.
 Qed.
@@ -643,7 +647,7 @@ Theorem identity : \forall (x : W.T), x \sub W.Zero = x.
 Proof.
   intros x.
   match (addition.identity (&x \sub W.Zero)) with | _ i end.
-  leibniz <- &i in |- *.
+  leibniz (symm &i) in |- *.
   ipso (addition.inversion.subtraction &x W.Zero).
 Qed.
 
@@ -661,14 +665,14 @@ Proof.
   lemma facto : W.convert.into.nat0.fast ((&x \mul &y) \mul &z) = W.convert.into.nat0.fast (&x \mul (&y \mul &z)).
   {
     leibniz
-      (W.Law.multiplication.specification &x &y),
-      (W.Law.multiplication.specification (W.mul &x &y) &z),
-      (W.Law.multiplication.specification &y &z),
-      (W.Law.multiplication.specification &x (W.mul &y &z)),
-      (W.Law.conversion.multiplication (W.mul &x &y) &z),
-      (W.Law.conversion.multiplication &x &y),
-      (W.Law.conversion.multiplication &x (W.mul &y &z)),
-      (W.Law.conversion.multiplication &y &z)
+      -> (W.Law.multiplication.specification &x &y),
+      -> (W.Law.multiplication.specification (W.mul &x &y) &z),
+      -> (W.Law.multiplication.specification &y &z),
+      -> (W.Law.multiplication.specification &x (W.mul &y &z)),
+      -> (W.Law.conversion.multiplication (W.mul &x &y) &z),
+      -> (W.Law.conversion.multiplication &x &y),
+      -> (W.Law.conversion.multiplication &x (W.mul &y &z)),
+      -> (W.Law.conversion.multiplication &y &z)
       in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
@@ -676,9 +680,9 @@ Proof.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
     let d := Nat.Fast.convert.into.nat W.modulus in |- *.
     leibniz
-      (Nat0.Law.modulo.product.left.absorption (&a \mul &b) &c &d),
-      (Nat0.Law.modulo.product.right.absorption &a (&b \mul &c) &d),
-      (Nat0.Law.multiplication.associativity &a &b &c)
+      -> (Nat0.Law.modulo.product.left.absorption (&a \mul &b) &c &d),
+      -> (Nat0.Law.modulo.product.right.absorption &a (&b \mul &c) &d),
+      -> (Nat0.Law.multiplication.associativity &a &b &c)
       in |- *.
     quod idem est.
   }
@@ -692,11 +696,11 @@ Proof.
   lemma facto : W.convert.into.nat0.fast (&x \mul &y) = W.convert.into.nat0.fast (&y \mul &x).
   {
     leibniz
-      (W.Law.multiplication.specification &x &y),
-      (W.Law.multiplication.specification &y &x),
-      (W.Law.conversion.multiplication &x &y),
-      (W.Law.conversion.multiplication &y &x),
-      (Nat0.Fast.Law.multiplication.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
+      -> (W.Law.multiplication.specification &x &y),
+      -> (W.Law.multiplication.specification &y &x),
+      -> (W.Law.conversion.multiplication &x &y),
+      -> (W.Law.conversion.multiplication &y &x),
+      -> (Nat0.Fast.Law.multiplication.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
       in |- *.
     quod idem est.
   }
@@ -713,10 +717,10 @@ Proof.
     {
       match (Nat0.Fast.Law.multiplication.identity (W.convert.into.nat0.fast &x)) with | left _ end.
       leibniz
-        (W.Law.multiplication.specification W.One &x),
-        (W.Law.conversion.multiplication W.One &x),
-        W.Law.conversion.one,
-        &left
+        -> (W.Law.multiplication.specification W.One &x),
+        -> (W.Law.conversion.multiplication W.One &x),
+        -> W.Law.conversion.one,
+        -> &left
         in |- *.
       let proof bound := W.Law.conversion.boundedness &x.
       mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
@@ -749,10 +753,10 @@ Proof.
         quod idem est.
       }
       leibniz
-        (W.Law.multiplication.specification &x W.Zero),
-        (W.Law.conversion.multiplication &x W.Zero),
-        W.Law.conversion.zero,
-        &r
+        -> (W.Law.multiplication.specification &x W.Zero),
+        -> (W.Law.conversion.multiplication &x W.Zero),
+        -> W.Law.conversion.zero,
+        -> &r
         in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0) in &positive |- *.
       ipso (Nat0.Law.modulo.identity Nat0.Zero (Nat.Fast.convert.into.nat W.modulus) &positive).
@@ -779,16 +783,16 @@ Proof.
   lemma facto : W.convert.into.nat0.fast (&x \mul (&y \add &z)) = W.convert.into.nat0.fast ((&x \mul &y) \add (&x \mul &z)).
   {
     leibniz
-      (W.Law.addition.specification &y &z),
-      (W.Law.multiplication.specification &x (W.add &y &z)),
-      (W.Law.multiplication.specification &x &y),
-      (W.Law.multiplication.specification &x &z),
-      (W.Law.addition.specification (W.mul &x &y) (W.mul &x &z)),
-      (W.Law.conversion.multiplication &x (W.add &y &z)),
-      (W.Law.conversion.addition &y &z),
-      (W.Law.conversion.addition (W.mul &x &y) (W.mul &x &z)),
-      (W.Law.conversion.multiplication &x &y),
-      (W.Law.conversion.multiplication &x &z)
+      -> (W.Law.addition.specification &y &z),
+      -> (W.Law.multiplication.specification &x (W.add &y &z)),
+      -> (W.Law.multiplication.specification &x &y),
+      -> (W.Law.multiplication.specification &x &z),
+      -> (W.Law.addition.specification (W.mul &x &y) (W.mul &x &z)),
+      -> (W.Law.conversion.multiplication &x (W.add &y &z)),
+      -> (W.Law.conversion.addition &y &z),
+      -> (W.Law.conversion.addition (W.mul &x &y) (W.mul &x &z)),
+      -> (W.Law.conversion.multiplication &x &y),
+      -> (W.Law.conversion.multiplication &x &z)
       in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
@@ -797,10 +801,10 @@ Proof.
     let d := Nat.Fast.convert.into.nat W.modulus in |- *.
     match (Nat0.Law.multiplication.distributivity.over.addition &a &b &c) with | spread _ end.
     leibniz
-      (Nat0.Law.modulo.product.right.absorption &a (&b \add &c) &d),
-      &spread,
-      (Nat0.Law.modulo.sum.left.absorption (&a \mul &b) ((&a \mul &c) \modulo &d) &d),
-      (Nat0.Law.modulo.sum.right.absorption (&a \mul &b) (&a \mul &c) &d)
+      -> (Nat0.Law.modulo.product.right.absorption &a (&b \add &c) &d),
+      -> &spread,
+      -> (Nat0.Law.modulo.sum.left.absorption (&a \mul &b) ((&a \mul &c) \modulo &d) &d),
+      -> (Nat0.Law.modulo.sum.right.absorption (&a \mul &b) (&a \mul &c) &d)
       in |- *.
     quod idem est.
   }
@@ -820,10 +824,10 @@ Proof.
   intros x y.
   lemma sum : (\negate &x) \mul &y \add &x \mul &y = W.Zero.
   {
-    leibniz
+    leibniz?
       (multiplication.commutativity (\negate &x) &y),
       (multiplication.commutativity &x &y),
-      <- (multiplication.left.distributivity.over.addition &y (\negate &x) &x)
+      (multiplication.left.distributivity.over.addition &y (\negate &x) &x)
       in |- *.
     match (addition.inverse &x) with | l _ end.
     leibniz &l in |- *.
@@ -831,10 +835,13 @@ Proof.
     ipso &r.
   }
   match (addition.identity ((\negate &x) \mul &y)) with | _ i end.
-  leibniz <- &i in |- *.
+  leibniz (symm &i) in |- *.
   match (addition.inverse (&x \mul &y)) with | _ r end.
-  leibniz <- &r in |- *.
-  leibniz <- (addition.associativity ((\negate &x) \mul &y) (&x \mul &y) (\negate (&x \mul &y))), &sum in |- *.
+  leibniz (symm &r) in |- *.
+  leibniz?
+    (addition.associativity ((\negate &x) \mul &y) (&x \mul &y) (\negate (&x \mul &y))),
+    &sum
+    in |- *.
   match (addition.identity (\negate (&x \mul &y))) with | l _ end.
   ipso &l.
 Qed.
@@ -853,9 +860,9 @@ Theorem addition
 Proof.
   intros x y z.
   leibniz
-    (multiplication.commutativity (&y \add &z) &x),
-    (multiplication.commutativity &y &x),
-    (multiplication.commutativity &z &x)
+    -> (multiplication.commutativity (&y \add &z) &x),
+    -> (multiplication.commutativity &y &x),
+    -> (multiplication.commutativity &z &x)
     in |- *.
   ipso (multiplication.left.distributivity.over.addition &x &y &z).
 Qed.
@@ -869,9 +876,9 @@ Theorem negation : \forall (x : W.T) (y : W.T), x \mul (\negate y) = \negate (x 
 Proof.
   intros x y.
   leibniz
-    (multiplication.commutativity &x (\negate &y)),
-    (multiplication.left.negation &y &x),
-    (multiplication.commutativity &y &x)
+    -> (multiplication.commutativity &x (\negate &y)),
+    -> (multiplication.left.negation &y &x),
+    -> (multiplication.commutativity &y &x)
     in |- *.
   quod idem est.
 Qed.

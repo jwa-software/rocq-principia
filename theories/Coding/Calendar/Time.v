@@ -384,10 +384,10 @@ Proof.
   - intro h.
     unfold convert.from.nanoseconds in &h.
     match (Assert.Law.guarding.inversion _ _ _ &h) with | a e end.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     ipso (retraction &x).
 Qed.
 
@@ -525,20 +525,20 @@ Proof.
       = true.
   {
     leibniz
-      (modus aequans (Ordered.reflection (hour &x) hours.in'.day),
+      -> (modus aequans (Ordered.reflection (hour &x) hours.in'.day),
         (hour.boundedness &x)),
-      (modus aequans (Ordered.reflection (minute &x) minutes.in'.hour),
+      -> (modus aequans (Ordered.reflection (minute &x) minutes.in'.hour),
         (minute.boundedness &x)),
-      (modus aequans (Ordered.reflection (second &x) seconds.in'.minute),
+      -> (modus aequans (Ordered.reflection (second &x) seconds.in'.minute),
         (second.boundedness &x)),
-      (modus aequans (Ordered.reflection (nanosecond &x) nanoseconds.in'.second),
+      -> (modus aequans (Ordered.reflection (nanosecond &x) nanoseconds.in'.second),
         (nanosecond.boundedness &x))
       in |- *.
     quod idem est.
   }
   unfold make in |- *.
   leibniz &tests in |- *.
-  leibniz <- (conversion.nanoseconds.decomposition &x) in |- *.
+  leibniz (symm (conversion.nanoseconds.decomposition &x)) in |- *.
   ipso (conversion.nanoseconds.retraction &x).
 Qed.
 
@@ -569,10 +569,10 @@ Proof.
         := modus aequans (Ordered.reflection &ns nanoseconds.in'.second), &tn.
       let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
       leibniz
-        (Nat0.Fast.Law.addition.associativity
+        -> (Nat0.Fast.Law.addition.associativity
           ((h \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (m \mul (nanoseconds.in'.minute : Nat0.Fast)))
           (s \mul (nanoseconds.in'.second : Nat0.Fast)) ns),
-        (Nat0.Fast.Law.addition.associativity
+        -> (Nat0.Fast.Law.addition.associativity
           (h \mul (nanoseconds.in'.hour : Nat0.Fast)) (m \mul (nanoseconds.in'.minute : Nat0.Fast))
           ((s \mul (nanoseconds.in'.second : Nat0.Fast)) \add ns))
         in &c.
@@ -615,7 +615,12 @@ Proof.
     match &c with | eh rest end.
     match &rest with | em parts end.
     match &parts with | es ens end.
-    leibniz <- &eh, <- &em, <- &es, <- &ens in |- *.
+    leibniz
+      <- &eh,
+      <- &em,
+      <- &es,
+      <- &ens
+      in |- *.
     ipso (retraction &x).
 Qed.
 
@@ -901,7 +906,7 @@ Proof.
   intros d t u.
   divide et impera.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     match
       (Law1.floored_uniqueness
         ((&d \mul (nanoseconds.in'.day : Bin.Signed)) \add (Time.convert.into.nanoseconds &t : Bin.Signed))
@@ -913,7 +918,10 @@ Proof.
     + ipso (Time.Law.extensionality (time (make &d &t)) &t &remainder).
   - intro c.
     match &c with | ed et end.
-    leibniz <- &ed, <- &et in |- *.
+    leibniz
+      <- &ed,
+      <- &et
+      in |- *.
     ipso (retraction &u).
 Qed.
 

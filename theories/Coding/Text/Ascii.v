@@ -289,11 +289,14 @@ Proof.
   unfold convert.into.u8 in &e.
   congru U8.convert.into.bits, &e |- f.
   leibniz
-    (U8.Law.conversion.bits.retraction (convert.into.byte &x)),
-    (U8.Law.conversion.bits.retraction (convert.into.byte &y))
+    -> (U8.Law.conversion.bits.retraction (convert.into.byte &x)),
+    -> (U8.Law.conversion.bits.retraction (convert.into.byte &y))
     in &f.
   congru convert.from.byte, &f |- g.
-  leibniz (conversion.byte.section &x), (conversion.byte.section &y) in &g.
+  leibniz
+    -> (conversion.byte.section &x),
+    -> (conversion.byte.section &y)
+    in &g.
   ipso &g.
 Qed.
 
@@ -319,9 +322,9 @@ Proof.
     quod idem est.
   - unfold convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
-      (Byte.Law.conversion.literal.byte.section
+      -> (Byte.Law.conversion.literal.byte.section
         (Byte.introduction 1 1 0 0 0 0 1 &b6)),
-      (Byte.Law.conversion.literal.byte.section
+      -> (Byte.Law.conversion.literal.byte.section
         (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     quod idem est.
@@ -1074,7 +1077,10 @@ Proof.
     let proof x1 := &x1.
     let proof x2 := &x2.
     simpl.
-    leibniz &hx1, &hx2 in |- *.
+    leibniz
+      -> &hx1,
+      -> &hx2
+      in |- *.
     quod idem est.
 Qed.
 
@@ -1107,12 +1113,12 @@ Proof.
         quod idem est.
       }
       leibniz
-        &unfolding,
-        (conversion.literal.bytes.prefix &c
+        -> &unfolding,
+        -> (conversion.literal.bytes.prefix &c
           (List.fold.right
             (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] &cs')),
-        &IH
+        -> &IH
         in |- *.
       quod idem est.
   }
@@ -1158,7 +1164,10 @@ Theorem injectivity
 Proof.
   intros d1 d2 e.
   congru conversion.dec.digits, &e |- f.
-  leibniz (conversion.dec.retraction &d1), (conversion.dec.retraction &d2) in &f.
+  leibniz
+    -> (conversion.dec.retraction &d1),
+    -> (conversion.dec.retraction &d2)
+    in &f.
   ipso &f.
 Qed.
 
@@ -1381,7 +1390,10 @@ Proof.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
   unfold substring, length, convert.into.list in |- *.
-  leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
+  leibniz
+    -> (List.Law.dropping.identity &l),
+    -> (List.Law.taking.identity &l)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1396,8 +1408,8 @@ Proof.
   match &s with | introduction l end.
   unfold length, substring, convert.into.list in |- *.
   leibniz
-    (List.Law.taking.length (List.drop &start &l) &len),
-    (List.Law.dropping.length &l &start)
+    -> (List.Law.taking.length (List.drop &start &l) &len),
+    -> (List.Law.dropping.length &l &start)
     in |- *.
   quod idem est.
 Qed.

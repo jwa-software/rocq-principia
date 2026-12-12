@@ -29,9 +29,9 @@ Theorem reassociation
       op (op w x) (op y z) = op w (op (op x y) z).
 Proof.
   intros A op S w x y z.
-  leibniz
+  leibniz?
     (Associative.associativity &w &x (&op &y &z)),
-    <- (Associative.associativity &x &y &z)
+    (Associative.associativity &x &y &z)
     in |- *.
   quod idem est.
 Qed.
@@ -78,7 +78,10 @@ Proof.
     : \forall (x : &A) (y : &A), &g (&f (&op x y)) = &op'' (&g (&f x)) (&g (&f y)).
   {
     intros x y.
-    leibniz (&fp &x &y), (&gp (&f &x) (&f &y)) in |- *.
+    leibniz
+      -> (&fp &x &y),
+      -> (&gp (&f &x) (&f &y))
+      in |- *.
     quod idem est.
   }
   ipso {| preservation := &product |}.

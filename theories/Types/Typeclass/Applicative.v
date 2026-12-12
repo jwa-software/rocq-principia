@@ -68,8 +68,10 @@ Theorem interchange
       ap u (pure a) = (fun (f : A -> B) . f a) \map u.
 Proof.
   intros F T A B u a.
-  leibniz (Applicative.interchange &A &B &u &a),
-    (Applicative.mapping (&A -> &B) &B (fun (f : &A -> &B) . f &a) &u) in |- *.
+  leibniz
+    -> (Applicative.interchange &A &B &u &a),
+    -> (Applicative.mapping (&A -> &B) &B (fun (f : &A -> &B) . f &a) &u)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -88,11 +90,11 @@ Theorem naturality
 Proof.
   intros F T A B C g u v.
   leibniz (Applicative.mapping &B &C &g (ap &u &v)) in |- *.
-  leibniz <- (Applicative.composition &A &B &C (pure (F := &F) &g) &u &v) in |- *.
+  leibniz (symm (Applicative.composition &A &B &C (pure (F := &F) &g) &u &v)) in |- *.
   leibniz
-    (Applicative.homomorphism (F := &F) (&B -> &C) ((&A -> &B) -> &A -> &C)
+    -> (Applicative.homomorphism (F := &F) (&B -> &C) ((&A -> &B) -> &A -> &C)
       (fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g),
-    (Applicative.mapping (&A -> &B) (&A -> &C) (fun (f : &A -> &B) (a : &A) . &g (f a)) &u)
+    -> (Applicative.mapping (&A -> &B) (&A -> &C) (fun (f : &A -> &B) (a : &A) . &g (f a)) &u)
     in |- *.
   quod idem est.
 Qed.

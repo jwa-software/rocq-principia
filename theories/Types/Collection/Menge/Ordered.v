@@ -807,7 +807,11 @@ Proof.
   let proof listed
     : convert.into.list (insert &a &s) = List.sorted.insert &a (convert.into.list &s)
     := construction_listing _ _.
-  leibniz <- (conversion.size (insert &a &s)), <- (conversion.size &s), &listed in |- *.
+  leibniz?
+    (conversion.size (insert &a &s)),
+    (conversion.size &s),
+    &listed
+    in |- *.
   ipso (List.Law.sorted.insertion.length.growth &a (convert.into.list &s) &absent).
 Qed.
 
@@ -822,7 +826,11 @@ Proof.
   let proof listed
     : convert.into.list (insert &a &s) = List.sorted.insert &a (convert.into.list &s)
     := construction_listing _ _.
-  leibniz <- (conversion.size (insert &a &s)), <- (conversion.size &s), &listed in |- *.
+  leibniz?
+    (conversion.size (insert &a &s)),
+    (conversion.size &s),
+    &listed
+    in |- *.
   ipso
     (List.Law.sorted.insertion.length.invariance
       &a (convert.into.list &s) (conversion.sortedness &s) &present).
@@ -875,7 +883,11 @@ Proof.
   let proof listed
     : convert.into.list (remove &a &s) = List.sorted.remove &a (convert.into.list &s)
     := construction_listing _ _.
-  leibniz <- (conversion.size (remove &a &s)), <- (conversion.size &s), &listed in |- *.
+  leibniz?
+    (conversion.size (remove &a &s)),
+    (conversion.size &s),
+    &listed
+    in |- *.
   ipso
     (List.Law.sorted.removal.length.shrinkage
       &a (convert.into.list &s) (conversion.sortedness &s) &present).
@@ -899,7 +911,11 @@ Proof.
   let proof listed
     : convert.into.list (remove &a &s) = List.sorted.remove &a (convert.into.list &s)
     := construction_listing _ _.
-  leibniz <- (conversion.size (remove &a &s)), <- (conversion.size &s), &listed in |- *.
+  leibniz?
+    (conversion.size (remove &a &s)),
+    (conversion.size &s),
+    &listed
+    in |- *.
   ipso (List.Law.sorted.removal.length.invariance &a (convert.into.list &s) &absent).
 Qed.
 
@@ -1302,7 +1318,11 @@ Proof.
   let proof listed
     : convert.into.list (filter &p &s) = List.filter &p (convert.into.list &s)
     := construction_listing _ _.
-  leibniz <- (conversion.size (filter &p &s)), <- (conversion.size &s), &listed in |- *.
+  leibniz?
+    (conversion.size (filter &p &s)),
+    (conversion.size &s),
+    &listed
+    in |- *.
   lemma within
     : \forall (a : &A), a \in List.filter &p (convert.into.list &s) -> a \in convert.into.list &s.
   {
@@ -1392,7 +1412,11 @@ Proof.
     : convert.into.list (union &s &t)
       = List.sorted.union (convert.into.list &s) (convert.into.list &t)
     := construction_listing _ _.
-  leibniz <- (conversion.size &s), <- (conversion.size (union &s &t)), &listed in |- *.
+  leibniz?
+    (conversion.size &s),
+    (conversion.size (union &s &t)),
+    &listed
+    in |- *.
   lemma within
     : \forall (a : &A),
         a \in convert.into.list &s
@@ -1542,7 +1566,11 @@ Proof.
     : convert.into.list (intersection &s &t)
       = List.sorted.intersection (convert.into.list &s) (convert.into.list &t)
     := construction_listing _ _.
-  leibniz <- (conversion.size (intersection &s &t)), <- (conversion.size &s), &listed in |- *.
+  leibniz?
+    (conversion.size (intersection &s &t)),
+    (conversion.size &s),
+    &listed
+    in |- *.
   lemma within
     : \forall (a : &A),
         a \in List.sorted.intersection (convert.into.list &s) (convert.into.list &t)

@@ -425,7 +425,7 @@ Proof.
   let proof h := conversion.list.naturality &g (map &f &x).
   leibniz (conversion.list.naturality &f &x) in &h.
   leibniz (Functor.composition _ _ _ &f &g (convert.into.list &x)) in &h.
-  leibniz <- (conversion.list.naturality (fun (a : A) . &g (&f a)) &x) in &h.
+  leibniz (symm (conversion.list.naturality (fun (a : A) . &g (&f a)) &x)) in &h.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
@@ -437,7 +437,7 @@ Proof.
   intros n A B f g x e.
   let proof h := conversion.list.naturality &f &x.
   leibniz (Functor.extensionality _ _ &f &g (convert.into.list &x) &e) in &h.
-  leibniz <- (conversion.list.naturality &g &x) in &h.
+  leibniz (symm (conversion.list.naturality &g &x)) in &h.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
 

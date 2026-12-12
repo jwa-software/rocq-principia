@@ -239,7 +239,10 @@ Proof.
     let proof one
       : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
       := Identity.reflexivity _.
-    leibniz &one, (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)) in |- *.
+    leibniz
+      -> &one,
+      -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest))
+      in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity _)).
   }
   ipso (Induced.Law.introduction &less).
@@ -265,14 +268,20 @@ Proof.
     : \forall (m : Nat0) (n : Nat0), (m < n)%n0 -> ((\increment m) < (\increment n))%n0.
   {
     intros m n h.
-    leibniz (Nat0.Law.incrementation.specification &m), (Nat0.Law.incrementation.specification &n) in |- *.
+    leibniz
+      -> (Nat0.Law.incrementation.specification &m),
+      -> (Nat0.Law.incrementation.specification &n)
+      in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &h).
   }
   lemma weakly
     : \forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> ((\increment m) <= (\increment n))%n0.
   {
     intros m n h.
-    leibniz (Nat0.Law.incrementation.specification &m), (Nat0.Law.incrementation.specification &n) in |- *.
+    leibniz
+      -> (Nat0.Law.incrementation.specification &m),
+      -> (Nat0.Law.incrementation.specification &n)
+      in |- *.
     ipso (Nat0.Law.addition.order.monotonicity _ _ _ &h).
   }
   lemma strict
@@ -283,15 +292,18 @@ Proof.
     let proof a
       : (&Q \add &S < &Q \add &W)%n0
       := Nat0.Law.addition.order.strict.monotonicity &Q &S &W &small.
-    leibniz (Nat0.Law.addition.commutativity &Q &S), (Nat0.Law.addition.commutativity &Q &W) in &a.
+    leibniz
+      -> (Nat0.Law.addition.commutativity &Q &S),
+      -> (Nat0.Law.addition.commutativity &Q &W)
+      in &a.
     let proof b
       : (&W \mul &U' \add (&S \add &Q) < &W \mul &U' \add (&W \add &Q))%n0
       := Nat0.Law.addition.order.strict.monotonicity (&W \mul &U') _ _ &a.
     lemma c : (&W \mul &U' \add (&W \add &Q) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &Q).
     {
       leibniz
-        (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)),
-        (Nat0.Law.multiplication.right.identity &W)
+        -> (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)),
+        -> (Nat0.Law.multiplication.right.identity &W)
         in |- *.
       leibniz (Nat0.Law.addition.associativity (&W \mul &U') &W &Q) in |- *.
       quod idem est.
@@ -348,13 +360,19 @@ Proof.
             | false => List.count &p' &l'
             end
         := Identity.reflexivity _.
-      leibniz &cp, &cq in |- *.
+      leibniz
+        -> &cp,
+        -> &cq
+        in |- *.
       let proof up := Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
-      leibniz <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l')) in &up.
+      leibniz (symm (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))) in &up.
       match (Bool.Law.dichotomy (&p' &a)) with | t' | f' end.
       + let proof t := &imp &a &t'.
-        leibniz &t', &t in |- *.
+        leibniz
+          -> &t',
+          -> &t
+          in |- *.
         let proof q := &weakly _ _ &IH.
         leibniz
           <- (Nat0.Fast.Law.conversion.incrementation (List.count &p' &l')),
@@ -362,9 +380,15 @@ Proof.
           in &q.
         ipso &q.
       + match (Bool.Law.dichotomy (&p &a)) with | t | f end.
-        * leibniz &f', &t in |- *.
+        * leibniz
+            -> &f',
+            -> &t
+            in |- *.
           ipso (Closure.Reflexive.Law.inclusion _ _ (Closure.Reflexive.Law.left.absorption &IH &up)).
-        * leibniz &f', &f in |- *.
+        * leibniz
+            -> &f',
+            -> &f
+            in |- *.
           ipso &IH.
   }
   lemma strictly
@@ -392,20 +416,29 @@ Proof.
             | false => List.count &p' &l'
             end
         := Identity.reflexivity _.
-      leibniz &cp, &cq in |- *.
+      leibniz
+        -> &cp,
+        -> &cq
+        in |- *.
       let proof up := Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
-      leibniz <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l')) in &up.
+      leibniz (symm (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))) in &up.
       unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
-      + leibniz <- &same in |- *.
-        leibniz &pw, &pw' in |- *.
+      + leibniz (symm &same) in |- *.
+        leibniz
+          -> &pw,
+          -> &pw'
+          in |- *.
         let proof m := &monotone &p &p' &l' &imp.
         ipso (Closure.Reflexive.Law.left.absorption &m &up).
       + let proof less := &IH &c' &pw &pw'.
         match (Bool.Law.dichotomy (&p' &a)) with | t' | f' end.
         * let proof t := &imp &a &t'.
-          leibniz &t', &t in |- *.
+          leibniz
+            -> &t',
+            -> &t
+            in |- *.
           let proof q := &increasing _ _ &less.
           leibniz
             <- (Nat0.Fast.Law.conversion.incrementation (List.count &p' &l')),
@@ -414,10 +447,16 @@ Proof.
           ipso &q.
         * match (Bool.Law.dichotomy (&p &a)) with | t | f end.
           --
-            leibniz &f', &t in |- *.
+            leibniz
+              -> &f',
+              -> &t
+              in |- *.
             ipso (Nat0.Law.order.strict.transitivity &less &up).
           --
-            leibniz &f', &f in |- *.
+            leibniz
+              -> &f',
+              -> &f
+              in |- *.
             ipso &less.
   }
   lemma included
@@ -438,9 +477,9 @@ Proof.
           = ((\cardinality (&f &a)) \add (\cardinality (&l' \bind &f)))
         := List.Law.length.additivity.over.concatenation (&f &a) (&l' \bind &f).
       leibniz
-        &bd,
-        &additivity,
-        (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (&l' \bind &f)))
+        -> &bd,
+        -> &additivity,
+        -> (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (&l' \bind &f)))
         in |- *.
       unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
@@ -492,10 +531,10 @@ Proof.
       := List.Law.length.additivity.over.concatenation
           (Menge.Ordered.convert.into.list (successors &x &g)) &rest.
     leibniz
-      &one,
-      (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
-      &additivity,
-      (Nat0.Fast.Law.conversion.addition
+      -> &one,
+      -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
+      -> &additivity,
+      -> (Nat0.Fast.Law.conversion.addition
         (\cardinality (Menge.Ordered.convert.into.list (successors &x &g))) (\cardinality &rest))
       in |- *.
     match (Bool.Law.dichotomy (Map.Ordered.test.member &x &g)) with | t | f end.
@@ -1580,7 +1619,10 @@ Proof.
     + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
       unfold Map.Ordered.test.member in |- *.
-      leibniz (Map.Ordered.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &g), &f in |- *.
+      leibniz
+        -> (Map.Ordered.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &g),
+        -> &f
+        in |- *.
       quod idem est.
     + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
       unfold Map.Ordered.test.member in |- *.
@@ -1760,7 +1802,10 @@ Proof.
     match &z with | z' d end.
     match &d with | inside e end.
     match (Product.Law.introduction.injectivity &e) with | uw vz end.
-    leibniz &uw, &vz in |- *.
+    leibniz
+      -> &uw,
+      -> &vz
+      in |- *.
     ipso (modus aequans (Menge.Ordered.Law.conversion.membership &z' (successors &w' &g)), &inside).
 Qed.
 
@@ -1877,7 +1922,10 @@ Proof.
           match &d' with | both | old end.
           --
             match &both with | xa yc end.
-            leibniz &xa, &yc in |- *.
+            leibniz
+              -> &xa,
+              -> &yc
+              in |- *.
             ipso (((refl _) \disj _) \disj _).
           -- disj _, &old.
       + intro h.
@@ -2471,7 +2519,7 @@ Proof.
     }
     unfold Reachable in &r.
     match &r with | same | path end.
-    + leibniz <- &same in |- *.
+    + leibniz (symm &same) in |- *.
       ipso (modus aequans (Assert.Law.specification (test.reachable &u &u &g)), &start).
     + ipso
         (modus aequans (Assert.Law.specification (test.reachable &u &v &g)),
@@ -2573,7 +2621,7 @@ Proof.
       * ipso &free.
     + intro e.
       let proof same := Option.Law.some.injectivity &e.
-      leibniz <- &same in |- *.
+      leibniz (symm &same) in |- *.
       divide et impera.
       * ipso ((refl &v) \disj _).
       * ipso &n.
@@ -2893,8 +2941,8 @@ Proof.
   - unfold List.concat in |- *.
     intro e.
     match (List.Law.cons.injectivity &e) with | sv rl end.
-    leibniz <- &sv in |- *.
-    leibniz <- &rl in |- *.
+    leibniz (symm &sv) in |- *.
+    leibniz (symm &rl) in |- *.
     divide et impera.
     + unfold (\neg _) in |- *.
       intro c.
@@ -2962,7 +3010,7 @@ Proof.
       let proof e'
         : Some (@List.Nil &K) = Some &order
         := &e.
-      leibniz <- (Option.Law.some.injectivity &e') in |- *.
+      leibniz (symm (Option.Law.some.injectivity &e')) in |- *.
       ipso (arranging.emptiness &g).
     + intro e.
       let proof e'
@@ -2974,7 +3022,7 @@ Proof.
       match &l with | | x l' end.
       * intro e.
         leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in &e.
-        leibniz <- (Option.Law.some.injectivity &e) in |- *.
+        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         ipso (arranging.emptiness &g).
       * leibniz (arranging.stepping.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
@@ -2986,7 +3034,7 @@ Proof.
             quod est absurdum.
           ++
             intro e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             match (arranging.finishing.emptiness (others &s (&x :: &l')%list) &rest &r)
               with | none empty end.
             leibniz &empty in |- *.
@@ -3008,7 +3056,7 @@ Proof.
       match &l with | | x l' end.
       * intro e.
         leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in &e.
-        leibniz <- (Option.Law.some.injectivity &e) in |- *.
+        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         ipso (arranging.emptiness &g).
       * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
@@ -3021,7 +3069,7 @@ Proof.
             quod est absurdum.
           ++
             intro e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             match (&IH (others &s (&x :: &l')%list) &rest &r) with | covered ordered end.
             ipso (arranging.placing &g (&x :: &l')%list &s &rest &choice &covered &ordered).
 Qed.
@@ -3219,7 +3267,10 @@ Proof.
     match &h' with | introduction r e' end.
     lemma whole : &order = (&q ++ &b :: (&r ++ &c :: &l2))%list.
     {
-      leibniz &e, &e' in |- *.
+      leibniz
+        -> &e,
+        -> &e'
+        in |- *.
       ipso (&regroup &q &b &r &c &l2).
     }
     let proof ina := &before &a &b &f &q (&r ++ &c :: &l2)%list &whole.
@@ -3268,7 +3319,10 @@ Proof.
   match &h2 with | introduction r e' end.
   lemma whole : &order = (&q ++ &v :: (&r ++ &v :: &l2))%list.
   {
-    leibniz &e, &e' in |- *.
+    leibniz
+      -> &e,
+      -> &e'
+      in |- *.
     ipso (&regroup &q &v &r &v &l2).
   }
   match (&ordered &q &v (&r ++ &v :: &l2)%list &whole) with | once _ end.
@@ -3501,7 +3555,10 @@ Proof.
       : \cardinality (List.reverse &l' ++ &x :: [])%list
         = ((\cardinality (List.reverse &l')) \add (\cardinality (&x :: [])%list))%nat0_fast
       := List.Law.length.additivity.over.concatenation (List.reverse &l') (&x :: [])%list.
-    leibniz &additivity, &IH in |- *.
+    leibniz
+      -> &additivity,
+      -> &IH
+      in |- *.
     lemma one
       : \cardinality (&x :: &l')%list = (\increment (\cardinality &l')).
     {
@@ -3511,11 +3568,16 @@ Proof.
     {
       quod idem est.
     }
-    leibniz &one, &unit in |- *.
+    leibniz
+      -> &one,
+      -> &unit
+      in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
-    leibniz (Nat0.Law.incrementation.specification &n),
-      (Nat0.Law.addition.commutativity &n (\increment Nat0.Zero)) in |- *.
+    leibniz
+      -> (Nat0.Law.incrementation.specification &n),
+      -> (Nat0.Law.addition.commutativity &n (\increment Nat0.Zero))
+      in |- *.
     quod idem est.
 Qed.
 
@@ -3540,9 +3602,12 @@ Proof.
   - divide et impera.
     + let proof h := walking.head (List.reverse &p).
       leibniz (List.Law.reversal.involution &p) in &h.
-      leibniz <- &h in |- *.
+      leibniz (symm &h) in |- *.
       ipso &bp.
-    + leibniz (walking.last (List.reverse &p)), (List.Law.reversal.involution &p) in |- *.
+    + leibniz
+        -> (walking.last (List.reverse &p)),
+        -> (List.Law.reversal.involution &p)
+        in |- *.
       ipso &hp.
 Qed.
 
@@ -3560,7 +3625,7 @@ Proof.
   divide et impera.
   - ipso (modus aequans (walking.reversal &g &l), &w).
   - divide et impera.
-    + leibniz <- (walking.last &l) in |- *.
+    + leibniz (symm (walking.last &l)) in |- *.
       ipso &ll.
     + leibniz (walking.head &l) in |- *.
       ipso &hl.
@@ -3790,7 +3855,9 @@ Proof.
         : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
       {
         intros a b ab.
-        leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
+        leibniz
+          -> (Nat0.Law.incrementation.specification &a),
+          -> (Nat0.Law.incrementation.specification &b)
           in |- *.
         ipso (Nat0.Law.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &ab).
       }
@@ -3949,7 +4016,7 @@ Proof.
               leibniz &same in &old |- *.
               leibniz (Map.Avl.Law.insertion.retrieval &y (&y :: &s)%list &T) in &old.
               let proof pe := Option.Law.some.injectivity &old.
-              leibniz <- &pe in |- *.
+              leibniz (symm &pe) in |- *.
               ipso
                 (_ \disj
                   (((refl _) \disj _) \conj
@@ -4180,7 +4247,7 @@ Proof.
                   (Map.Avl.Law.insertion.retrieval &y (&y :: &s)%list &T).
             leibniz &found in &e.
             let proof pe := Option.Law.some.injectivity &e.
-            leibniz <- &pe in |- *.
+            leibniz (symm &pe) in |- *.
             ipso
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
                 (Map.Avl.insert (&y \product (&y :: &s)%list) &T) (&y :: &s)%list ((refl _) \disj _)).
@@ -4337,7 +4404,7 @@ Proof.
       := layering.admitting.persistence &g (candidates &g &F) List.Nil &T &v &p' &e'.
     leibniz &kept in &e.
     let proof pe := Option.Law.some.injectivity &e.
-    leibniz <- &pe in |- *.
+    leibniz (symm &pe) in |- *.
     ipso (&s &v &p' &e').
   - match (layering.admitting.origin &g (candidates &g &F) List.Nil &T &v &p &e)
       with | old | new end.
@@ -4359,7 +4426,7 @@ Proof.
       match &q with | | x0 q' end.
       * ex &hq quodlibet.
       * let proof xx := Option.Law.some.injectivity &hq.
-        leibniz <- &xx in &exv.
+        leibniz (symm &xx) in &exv.
         ipso
           ((Identity.reflexivity _) \conj ((&cv \conj (&exv \conj &bq)) \conj &botq)).
 Qed.
@@ -4381,7 +4448,7 @@ Proof.
       := layering.admitting.persistence &g (candidates &g &F) List.Nil &T &v &p' &e'.
     leibniz &kept in &e.
     let proof pe := Option.Law.some.injectivity &e.
-    leibniz <- &pe in |- *.
+    leibniz (symm &pe) in |- *.
     ipso (&l &v &p' &e' &r &br &hr &botr &n &bound).
   - match (layering.novelty &g &F &T &v &p &e &nv) with | introduction q h end.
     match &h with | inq h' end.
@@ -4758,8 +4825,8 @@ Proof.
     ipso ((refl &u) \conj (symm (Option.Law.some.injectivity &e))).
   - let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &u), &f.
     leibniz
-      (Map.Avl.Law.insertion.independence &v &u (&u :: [])%list Map.Avl.empty &other),
-      (Map.Avl.Law.emptiness (\List[&K]) &v)
+      -> (Map.Avl.Law.insertion.independence &v &u (&u :: [])%list Map.Avl.empty &other),
+      -> (Map.Avl.Law.emptiness (\List[&K]) &v)
       in &e.
     ex &e quodlibet.
 Qed.
@@ -4791,7 +4858,10 @@ Proof.
         unfold Sound in |- *.
         intros v p0 e.
         match (layering.beginning &u &v &p0 &e) with | vu pu end.
-        leibniz &vu, &pu in |- *.
+        leibniz
+          -> &vu,
+          -> &pu
+          in |- *.
         ipso ((refl _) \conj ((&m \conj (I \conj I)) \conj (refl _))).
       }
       lemma l0 : Least &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
@@ -4834,7 +4904,7 @@ Proof.
         - match &r' with | | w r'' end.
           + let proof xv := Option.Law.some.injectivity &hr.
             let proof xu := Option.Law.some.injectivity &botr.
-            leibniz <- &xv in |- *.
+            leibniz (symm &xv) in |- *.
             leibniz &xu in |- *.
             ipso
               (modus aequans
@@ -4931,7 +5001,7 @@ Proof.
   - quod est absurdum.
   - intros v b hr br.
     let proof xv := Option.Law.some.injectivity &hr.
-    leibniz <- &xv in |- *.
+    leibniz (symm &xv) in |- *.
     match &b with | cx rest end.
     match &rest with | e b' end.
     match &r' with | | w r'' end.
@@ -4980,7 +5050,7 @@ Proof.
           match &p with | | x p' end.
           ++ ex &hp quodlibet.
           ++
-            leibniz <- &dp in |- *.
+            leibniz (symm &dp) in |- *.
             quod idem est.
 Qed.
 
@@ -5018,7 +5088,7 @@ Proof.
         : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &p')%list)
           = \increment (Nat0.Fast.convert.into.nat0 &d).
       {
-        leibniz <- &dp in |- *.
+        leibniz (symm &dp) in |- *.
         ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &p')).
       }
       leibniz &step in &order.
@@ -5027,7 +5097,7 @@ Proof.
       {
         let proof up := Nat0.Law.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &d).
         match &order with | same | smaller end.
-        - leibniz <- &same in |- *.
+        - leibniz (symm &same) in |- *.
           ipso &up.
         - ipso (Nat0.Law.order.strict.transitivity &up &smaller).
       }
@@ -5383,7 +5453,10 @@ Proof.
     + ipso &backs.
     + divide et impera.
       * intros x inx.
-        leibniz &e, (List.Law.concatenation.right.identity &P) in &inx.
+        leibniz
+          -> &e,
+          -> (List.Law.concatenation.right.identity &P)
+          in &inx.
         ipso (&entries &x &inx).
       * ipso &longest.
   - intros P D t e backs entries longest.
@@ -5516,7 +5589,7 @@ Proof.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
   - unfold (_ \map _), Option_functor, Option.map in &e.
-    leibniz <- (Option.Law.some.injectivity &e) in |- *.
+    leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
     ipso (walking.forward &g &p &u &v &bp &hp &botp).
@@ -5538,7 +5611,7 @@ Proof.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
   - unfold (_ \map _), Option_functor, Option.map in &e.
-    leibniz <- (Option.Law.some.injectivity &e) in |- *.
+    leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
     match (walking.backward &g &l' &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
     let proof bound
@@ -5646,7 +5719,7 @@ Proof.
   - let proof e'
       : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = Some &l
       := &e.
-    leibniz <- (Option.Law.some.injectivity &e') in |- *.
+    leibniz (symm (Option.Law.some.injectivity &e')) in |- *.
     let proof t := sorting.topological.soundness &g &order &s.
     match (paths.longest.start &g &order &t) with | backs _ end.
     match (lengthening.tallness (chain &g &order List.Nil) List.Nil) with | first _ end.
@@ -5682,7 +5755,7 @@ Proof.
   - let proof e'
       : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = Some &l
       := &e.
-    leibniz <- (Option.Law.some.injectivity &e') in |- *.
+    leibniz (symm (Option.Law.some.injectivity &e')) in |- *.
     leibniz (walking.length (tallest (chain &g &order List.Nil) List.Nil)) in |- *.
     let proof t := sorting.topological.soundness &g &order &s.
     let proof t' := &t.

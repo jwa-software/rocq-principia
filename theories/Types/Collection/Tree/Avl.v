@@ -588,7 +588,11 @@ Proof.
     modus ponens &IHl, &ml |- el.
     modus ponens &IHr, &mr |- er.
     simpl.
-    leibniz &e, &el, &er in |- *.
+    leibniz
+      -> &e,
+      -> &el,
+      -> &er
+      in |- *.
     quod idem est.
 Qed.
 
@@ -1066,17 +1070,17 @@ Proof.
     unfold rotate.right in |- *.
     match &rel with | e | rel' end.
     (* The subtrees of [l] are equally high: a single rotation. *)
-    + leibniz <- &e in &mx.
+    + leibniz (symm &e) in &mx.
       leibniz (Ordered.Law.maximum.idempotence (height &ll)) in &mx.
       match ((height &lr) == (\increment (height &ll))) with | | end |- t.
       * modus aequans
           (Setoid.Decidable.reflection (height &lr) (\increment (height &ll))), &t
           |- e'.
-        leibniz <- &e in &e'.
+        leibniz (symm &e) in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
       * unfold node in |- *.
         simpl.
-        leibniz <- &e in |- *.
+        leibniz (symm &e) in |- *.
         leibniz &mx in |- *.
         leibniz (maximum_incrementation_left (height &r)) in |- *.
         ipso
@@ -1132,9 +1136,9 @@ Proof.
             simpl.
             match &rel2 with | e3 | rel3 end.
             **
-              leibniz <- &e3 in &mx3.
+              leibniz (symm &e3) in &mx3.
               leibniz (Ordered.Law.maximum.idempotence (height &lrl)) in &mx3.
-              leibniz <- &e3 in |- *.
+              leibniz (symm &e3) in |- *.
               leibniz &mx3 in |- *.
               leibniz &mx2 in |- *.
               leibniz (Ordered.Law.maximum.idempotence (height &r)) in |- *.
@@ -1211,18 +1215,18 @@ Proof.
     let proof mx := incrementation_injectivity _ _ &h.
     unfold rotate.right in |- *.
     match &rel with | e | rel' end.
-    + leibniz <- &e in &mx.
+    + leibniz (symm &e) in &mx.
       leibniz (Ordered.Law.maximum.idempotence (height &ll)) in &mx.
       match ((height &lr) == (\increment (height &ll))) with | | end |- t.
       * modus aequans
           (Setoid.Decidable.reflection (height &lr) (\increment (height &ll))), &t
           |- e'.
-        leibniz <- &e in &e'.
+        leibniz (symm &e) in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
       * unfold node in |- *.
         leibniz &hm in |- *.
         simpl.
-        leibniz <- &e in |- *.
+        leibniz (symm &e) in |- *.
         leibniz &mx in |- *.
         leibniz (maximum_incrementation_left (height &r)) in |- *.
         leibniz (Ordered.Law.maximum.idempotence (\increment (height &r))) in |- *.
@@ -1278,9 +1282,9 @@ Proof.
             let proof mx3 := incrementation_injectivity _ _ &e.
             match &rel2 with | e3 | rel3 end.
             **
-              leibniz <- &e3 in &mx3.
+              leibniz (symm &e3) in &mx3.
               leibniz (Ordered.Law.maximum.idempotence (height &lrl)) in &mx3.
-              leibniz <- &e3 in |- *.
+              leibniz (symm &e3) in |- *.
               leibniz &mx3 in |- *.
               leibniz &mx2 in |- *.
               leibniz (Ordered.Law.maximum.idempotence (height &r)) in |- *.
@@ -1548,9 +1552,9 @@ Proof.
             simpl.
             match &rel2 with | e3 | rel3 end.
             **
-              leibniz <- &e3 in &mx3.
+              leibniz (symm &e3) in &mx3.
               leibniz (Ordered.Law.maximum.idempotence (height &rll)) in &mx3.
-              leibniz <- &e3 in |- *.
+              leibniz (symm &e3) in |- *.
               leibniz &mx3 in |- *.
               leibniz &mx2 in |- *.
               leibniz (Ordered.Law.maximum.idempotence (height &l)) in |- *.
@@ -1691,9 +1695,9 @@ Proof.
             let proof mx3 := incrementation_injectivity _ _ &e.
             match &rel2 with | e3 | rel3 end.
             **
-              leibniz <- &e3 in &mx3.
+              leibniz (symm &e3) in &mx3.
               leibniz (Ordered.Law.maximum.idempotence (height &rll)) in &mx3.
-              leibniz <- &e3 in |- *.
+              leibniz (symm &e3) in |- *.
               leibniz &mx3 in |- *.
               leibniz &mx2 in |- *.
               leibniz (Ordered.Law.maximum.idempotence (height &l)) in |- *.
@@ -1909,7 +1913,10 @@ Proof.
       |- e1.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
-      * leibniz &k, &q in &e1.
+      * leibniz
+          -> &k,
+          -> &q
+          in &e1.
         ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1) quodlibet.
       * trans (symm &q), (symm &k) |- rx.
         leibniz &rx in &e1.
@@ -1917,7 +1924,10 @@ Proof.
     + match &rel' with | q | q end.
       * match &g with | k | k end.
         --
-          leibniz &k, &q in &e1.
+          leibniz
+            -> &k,
+            -> &q
+            in &e1.
           let proof e1' := incrementation_injectivity _ _ &e1.
           ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1') quodlibet.
         --
@@ -1926,7 +1936,10 @@ Proof.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1) quodlibet.
       * match &g with | k | k end.
         --
-          leibniz &k, &q in &e1.
+          leibniz
+            -> &k,
+            -> &q
+            in &e1.
           ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e1) quodlibet.
         --
           leibniz (symm &k) in &q.
@@ -1945,7 +1958,10 @@ Proof.
       match &rel with | q | rel' end.
       * match &g with | k | k end.
         --
-          leibniz &k, &q in &e2.
+          leibniz
+            -> &k,
+            -> &q
+            in &e2.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e2) quodlibet.
         --
           trans (symm &q), (symm &k) |- rx.
@@ -1956,7 +1972,10 @@ Proof.
         --
           match &g with | k | k end.
           ++
-            leibniz &k, &q in &e2.
+            leibniz
+              -> &k,
+              -> &q
+              in &e2.
             ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e2) quodlibet.
           ++
             let proof xr := incrementation_injectivity _ _ (trans &k, &q).
@@ -1965,7 +1984,10 @@ Proof.
         --
           match &g with | k | k end.
           ++
-            leibniz &k, &q in &e2.
+            leibniz
+              -> &k,
+              -> &q
+              in &e2.
             let proof e2' := incrementation_injectivity _ _ &e2.
             ex
               (order_strict_distinction _ _ (incrementation_order_extensivity _) &e2')
@@ -2003,7 +2025,10 @@ Proof.
             ipso ((refl _) \disj _).
           ++
             let proof xr := incrementation_injectivity _ _ (trans &k, &q).
-            leibniz &xr, &q in |- *.
+            leibniz
+              -> &xr,
+              -> &q
+              in |- *.
             leibniz (Ordered.Law.maximum.idempotence (height &r)) in |- *.
             leibniz (maximum_incrementation_left (height &r)) in |- *.
             ipso (_ \disj (refl _)).
@@ -2041,7 +2066,7 @@ Proof.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
       * leibniz &k in &e1.
-        leibniz <- &q in &e1.
+        leibniz (symm &q) in &e1.
         ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1) quodlibet.
       * trans &q, (symm &k) |- ly.
         leibniz &ly in &e1.
@@ -2050,7 +2075,10 @@ Proof.
     + match &rel' with | q | q end.
       * match &g with | k | k end.
         --
-          leibniz &k, &q in &e1.
+          leibniz
+            -> &k,
+            -> &q
+            in &e1.
           let proof e1' := incrementation_injectivity _ _ &e1.
           ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1') quodlibet.
         (* The left subtree is now two above the right: a rotation. *)
@@ -2064,7 +2092,10 @@ Proof.
           ++ disj &u, _.
       * match &g with | k | k end.
         --
-          leibniz &k, &q in &e1.
+          leibniz
+            -> &k,
+            -> &q
+            in &e1.
           ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e1) quodlibet.
         --
           let proof yl := incrementation_injectivity _ _ (trans &k, &q).
@@ -2078,7 +2109,7 @@ Proof.
       * match &g with | k | k end.
         --
           leibniz &k in &e2.
-          leibniz <- &q in &e2.
+          leibniz (symm &q) in &e2.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e2) quodlibet.
         --
           trans &q, (symm &k) |- ly.
@@ -2088,7 +2119,10 @@ Proof.
         --
           match &g with | k | k end.
           ++
-            leibniz &k, &q in &e2.
+            leibniz
+              -> &k,
+              -> &q
+              in &e2.
             ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e2) quodlibet.
           ++
             leibniz (symm &k) in &q.
@@ -2101,7 +2135,10 @@ Proof.
         --
           match &g with | k | k end.
           ++
-            leibniz &k, &q in &e2.
+            leibniz
+              -> &k,
+              -> &q
+              in &e2.
             let proof e2' := incrementation_injectivity _ _ &e2.
             ex
               (order_strict_distinction _ _ (incrementation_order_extensivity _) &e2')
@@ -2428,7 +2465,7 @@ Proof.
             * leibniz &q in &k.
               ipso (_ \disj (_ \disj (_ \disj (&k \disj _)))).
           + match &g with | k | k end.
-            * leibniz <- &k in &q.
+            * leibniz (symm &k) in &q.
               ipso (_ \disj (_ \disj (&q \disj _))).
             * ipso ((trans &k, (symm &q)) \disj _).
       }
@@ -2448,7 +2485,10 @@ Proof.
           ++
             match &g with | k | k end.
             **
-              leibniz &k, &q in &e1.
+              leibniz
+                -> &k,
+                -> &q
+                in &e1.
               ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1) quodlibet.
             **
               leibniz &k in &e1.
@@ -2460,19 +2500,25 @@ Proof.
             match &rel' with | q | q end.
             **
               match &g with | k | k end.
-              --- leibniz &k, &q in &e1.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e1.
                   let proof e1' := incrementation_injectivity _ _ &e1.
                   ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1')
                     quodlibet.
               --- leibniz &q in |- *.
                   leibniz (maximum_incrementation_left (height &r)) in |- *.
-                  leibniz <- &e1 in |- *.
+                  leibniz (symm &e1) in |- *.
                   let proof facto
                     := rotation.right.growth (insert &a &l) &b &r &ml' &bl' &e1.
                   ipso facto.
             **
               match &g with | k | k end.
-              --- leibniz &k, &q in &e1.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e1.
                   ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e1) quodlibet.
               --- leibniz &k in &e1.
                   let proof e1' := incrementation_injectivity _ _ &e1.
@@ -2489,14 +2535,23 @@ Proof.
             match &rel with | q | rel' end.
             **
               match &g with | k | k end.
-              --- leibniz &k, &q in &e2.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e2.
                   ex (order_strict_distinction _ _ (incrementation_order_twice _) &e2) quodlibet.
-              --- leibniz &k, &q in &e2.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e2.
                   ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e2) quodlibet.
             **
               match &rel' with | q | q end.
               --- match &g with | k | k end.
-                  +++ leibniz &k, &q in &e2.
+                  +++ leibniz
+                        -> &k,
+                        -> &q
+                        in &e2.
                       ex
                         (order_strict_distinction _ _ (incrementation_order_thrice _) &e2)
                         quodlibet.
@@ -2509,13 +2564,19 @@ Proof.
                       leibniz &t in &t1.
                       ex &t1 quodlibet.
               --- match &g with | k | k end.
-                  +++ leibniz &k, &q in &e2.
+                  +++ leibniz
+                        -> &k,
+                        -> &q
+                        in &e2.
                       let proof e2' := incrementation_injectivity _ _ &e2.
                       ex
                         (order_strict_distinction _ _
                           (incrementation_order_extensivity _) &e2')
                         quodlibet.
-                  +++ leibniz &k, &q in &e2.
+                  +++ leibniz
+                        -> &k,
+                        -> &q
+                        in &e2.
                       let proof e2' := incrementation_injectivity _ _ &e2.
                       ex
                         (order_strict_distinction _ _ (incrementation_order_twice _) &e2')
@@ -2575,11 +2636,11 @@ Proof.
         match &rel with | q | rel' end.
         - match &g with | k | k end.
           + ipso ((trans &q, (symm &k)) \disj _).
-          + leibniz <- &q in &k.
+          + leibniz (symm &q) in &k.
             ipso (_ \disj (_ \disj (&k \disj _))).
         - match &rel' with | q | q end.
           + match &g with | k | k end.
-            * leibniz <- &k in &q.
+            * leibniz (symm &k) in &q.
               ipso (_ \disj (&q \disj _)).
             * ipso ((trans &q, (symm &k)) \disj _).
           + match &g with | k | k end.
@@ -2604,28 +2665,40 @@ Proof.
             match &g with | k | k end.
             **
               leibniz &k in &e1.
-              leibniz <- &q in &e1.
+              leibniz (symm &q) in &e1.
               ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1) quodlibet.
             **
               leibniz &k in &e1.
-              leibniz <- &q in &e1.
+              leibniz (symm &q) in &e1.
               ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e1) quodlibet.
           ++
             match &rel' with | q | q end.
             **
               match &g with | k | k end.
-              --- leibniz &k, &q in &e1.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e1.
                   let proof e1' := incrementation_injectivity _ _ &e1.
                   ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1')
                     quodlibet.
-              --- leibniz &k, &q in &e1.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e1.
                   let proof e1' := incrementation_injectivity _ _ &e1.
                   ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1') quodlibet.
             **
               match &g with | k | k end.
-              --- leibniz &k, &q in &e1.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e1.
                   ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e1) quodlibet.
-              --- leibniz &k, &q in &e1.
+              --- leibniz
+                    -> &k,
+                    -> &q
+                    in &e1.
                   ex
                     (order_strict_distinction _ _
                       (Nat0.Fast.Law.order.strict.transitivity
@@ -2645,11 +2718,11 @@ Proof.
             **
               match &g with | k | k end.
               --- leibniz &k in &e2.
-                  leibniz <- &q in &e2.
+                  leibniz (symm &q) in &e2.
                   ex (order_strict_distinction _ _ (incrementation_order_twice _) &e2) quodlibet.
               --- leibniz &k in &e2.
                   let proof e2' := incrementation_injectivity _ _ &e2.
-                  leibniz <- &q in &e2'.
+                  leibniz (symm &q) in &e2'.
                   ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e2')
                     quodlibet.
             **
@@ -2679,7 +2752,7 @@ Proof.
                         (Ordered.Law.maximum.commutativity (height &l) (\increment (height &l)))
                         in |- *.
                       leibniz (maximum_incrementation_left (height &l)) in |- *.
-                      leibniz <- &e2 in |- *.
+                      leibniz (symm &e2) in |- *.
                       let proof facto
                         := rotation.left.growth &l &b (insert &a &r) &mr' &br' &e2.
                       ipso facto.
@@ -2780,9 +2853,11 @@ Proof.
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
-      leibniz (Nat0.Law.incrementation.specification &x),
-              (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
+      leibniz?
+        (Nat0.Law.incrementation.specification &x),
+        (Nat0.Law.addition.associativity 1%n0 &x &y),
+        (Nat0.Law.incrementation.specification (&x \add &y))
+        in |- *.
       quod idem est.
     + ex &e quodlibet.
     + let proof s := balancing.size &l &b (insert &a &r).
@@ -2797,9 +2872,11 @@ Proof.
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
-      leibniz (Nat0.Law.incrementation.specification &y),
-              (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
+      leibniz?
+        (Nat0.Law.incrementation.specification &y),
+        (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
+        (Nat0.Law.incrementation.specification (&x \add &y))
+        in |- *.
       quod idem est.
 Qed.
 
@@ -2886,7 +2963,10 @@ Proof.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
       leibniz &empty in |- *.
-      leibniz <- &am, <- &rr in |- *.
+      leibniz
+        <- &am,
+        <- &rr
+        in |- *.
       simpl.
       divide et impera.
       * intro h.
@@ -2897,7 +2977,10 @@ Proof.
     + match &p with | m' l' end.
       intros e b.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
-      leibniz <- &mm, <- &nr in |- *.
+      leibniz
+        <- &mm,
+        <- &nr
+        in |- *.
       let proof bm := balancing.membership &l' &a &r &b.
       unfold node in &bm.
       simpl &bm.
@@ -2954,7 +3037,10 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
-      leibniz <- &am, <- &rr in |- *.
+      leibniz
+        <- &am,
+        <- &rr
+        in |- *.
       ipso &above.
     (* The element taken out is in the left subtree, so it is below [a],
      * and through [a] below all of the right subtree.
@@ -2962,7 +3048,10 @@ Proof.
     + match &p with | m' l' end.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
-      leibniz <- &mm, <- &nr in |- *.
+      leibniz
+        <- &mm,
+        <- &nr
+        in |- *.
       let proof smaller
         := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       lemma inside : Tree.Binary.Contains &m' (convert.into.tree &l).
@@ -3035,12 +3124,12 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
-      leibniz <- &rr in |- *.
+      leibniz (symm &rr) in |- *.
       ipso &upper.
     + match &p with | m' l' end.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
-      leibniz <- &nr in |- *.
+      leibniz (symm &nr) in |- *.
       let proof kept
         := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
@@ -3083,12 +3172,12 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
-      leibniz <- &rr in |- *.
+      leibniz (symm &rr) in |- *.
       ipso &mr.
     + match &p with | m'' l' end.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
-      leibniz <- &nr in |- *.
+      leibniz (symm &nr) in |- *.
       let proof ml'
         := &IHl &m'' &l' &ml (refl (Some (&m'' \product &l'))).
       ipso (balancing.measurement &l' &a &r &ml' &mr).
@@ -3119,7 +3208,7 @@ Proof.
     + intro e'.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with | am rr end.
-      leibniz <- &rr in |- *.
+      leibniz (symm &rr) in |- *.
       divide et impera.
       * ipso &br.
       * leibniz &e in |- *.
@@ -3134,7 +3223,7 @@ Proof.
     + match &p with | m'' l' end.
       intro e'.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with | mm nr end.
-      leibniz <- &nr in |- *.
+      leibniz (symm &nr) in |- *.
       let proof ml' := popping.minimum.preservation.measurement &l &m'' &l' &ml &found.
       let proof ih
         := &IHl &m'' &l' &ml &bl (refl (Some (&m'' \product &l'))).
@@ -3155,7 +3244,7 @@ Proof.
             * ipso (_ \disj ((trans &k, &q) \disj _)).
             * ipso ((incrementation_injectivity _ _ (trans &k, &q)) \disj _).
           + match &g with | k | k end.
-            * leibniz <- &k in &q.
+            * leibniz (symm &k) in &q.
               ipso (_ \disj (_ \disj (&q \disj _))).
             * leibniz (symm &k) in &q.
               ipso (_ \disj (_ \disj (_ \disj (_ \disj &q)))).
@@ -3206,7 +3295,10 @@ Proof.
     + intro e.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
-      leibniz &empty, <- &rr in |- *.
+      leibniz?
+        &empty,
+        &rr
+        in |- *.
       quod idem est.
     + match &p with | m' l' end.
       intro e.
@@ -3215,19 +3307,24 @@ Proof.
         := &IHl &m' &l' (refl (Some (&m' \product &l'))).
       let proof s := balancing.size &l' &a &r.
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
-      leibniz <- &nr, &s in |- *.
+      leibniz?
+        &nr,
+        &s
+        in |- *.
       unfold node in |- *.
       simpl.
-      leibniz <- &spec in |- *.
+      leibniz (symm &spec) in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l')).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
-      leibniz (Nat0.Law.incrementation.specification &x),
-              (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
+      leibniz?
+        (Nat0.Law.incrementation.specification &x),
+        (Nat0.Law.addition.associativity 1%n0 &x &y),
+        (Nat0.Law.incrementation.specification (&x \add &y))
+        in |- *.
       quod idem est.
 Qed.
 
@@ -3299,16 +3396,18 @@ Proof.
     unfold node in |- *.
     unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
     simpl.
-    leibniz <- &spec in |- *.
+    leibniz (symm &spec) in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
     let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r')).
     unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
     let &x in |- *.
     let &y in |- *.
-    leibniz (Nat0.Law.incrementation.specification &y),
-            (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-            <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
+    leibniz?
+      (Nat0.Law.incrementation.specification &y),
+      (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
+      (Nat0.Law.incrementation.specification (&x \add &y))
+      in |- *.
     quod idem est.
 Qed.
 
@@ -3410,7 +3509,7 @@ Proof.
         + ipso (_ \disj ((trans &q, (symm &k)) \disj _)).
       - match &rel' with | q | q end.
         + match &g with | k | k end.
-          * leibniz <- &k in &q.
+          * leibniz (symm &k) in &q.
             ipso (_ \disj (&q \disj _)).
           * leibniz (symm &k) in &q.
             ipso (_ \disj (_ \disj (_ \disj (&q \disj _)))).
@@ -3437,8 +3536,8 @@ Proof.
   let n' := Nat0.Fast.convert.into.nat0 &n in *.
   let m' := Nat0.Fast.convert.into.nat0 &m in *.
   leibniz
-    (Nat0.Law.incrementation.specification &n'),
-    (Nat0.Law.addition.commutativity (Nat0.Positive Nat.One) &n')
+    -> (Nat0.Law.incrementation.specification &n'),
+    -> (Nat0.Law.addition.commutativity (Nat0.Positive Nat.One) &n')
     in &h.
   ipso (modus aequans (Nat0.Law.order.discreteness &m' &n'), &h).
 Qed.
@@ -3508,14 +3607,17 @@ Proof.
   {
     unfold (_ <= _), Closure.Reflexive in &g'.
     match &g' with | e | s end.
-    - leibniz <- &e in |- *.
+    - leibniz (symm &e) in |- *.
       ipso (incrementation_order_extensivity &z).
     - let proof zz := incrementation_order_extensivity &z.
       ipso (Ordered.transitivity &z (\increment &z) (\max &x &y) &zz &s).
   }
   unfold (_ <= _), Closure.Reflexive in |- *.
   match &rel with | e | rel' end.
-  - leibniz &e, (Ordered.Law.maximum.idempotence &y) in &zm.
+  - leibniz
+      -> &e,
+      -> (Ordered.Law.maximum.idempotence &y)
+      in &zm.
     disj _, &zm.
   - match &rel' with | e | e end.
     + leibniz &e in &zm.
@@ -3527,7 +3629,7 @@ Proof.
       let proof m1 := maximum_incrementation_left &x.
       let proof m2 := maximum_incrementation_right &x.
       leibniz &m2 in &zm.
-      leibniz <- &e in &zm.
+      leibniz (symm &e) in &zm.
       disj _, &zm.
 Qed.
 
@@ -3603,9 +3705,9 @@ Proof.
       := modus aequans
           (Setoid.Decidable.reflection (height &p) (\increment (\increment (height &q)))), &t1.
     let proof pq := incrementation_order_twice (height &q).
-    leibniz <- &e1 in &pq.
+    leibniz (symm &e1) in &pq.
     let proof qp := incrementation_order_twice (height &p).
-    leibniz <- &e in &qp.
+    leibniz (symm &e) in &qp.
     ex (Order.Partial.Strict.Law.asymmetry (height &q) (height &p) &pq &qp) quodlibet.
   - match ((height &q) == (\increment (\increment (height &p)))) with | | end |- t2;
       try? [quod idem est].
@@ -3656,14 +3758,19 @@ Proof.
       lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max (height &p) &y)).
       {
         leibniz
-          (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q), &f
+          -> (balance_as_node &p &b &q (&rel \disj _)),
+          -> (node_height &p &b &q),
+          -> &f
           in |- *.
         quod idem est.
       }
       ipso (&bal \conj (&hb \disj _)).
     + lemma rel : height &q = (\increment (height &p)).
       {
-        leibniz &f, <- &e in |- *.
+        leibniz?
+          &f,
+          &e
+          in |- *.
         quod idem est.
       }
       let proof bal
@@ -3671,9 +3778,15 @@ Proof.
       lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\increment (\max (height &p) &y))).
       {
         leibniz
-          (balance_as_node &p &b &q (_ \disj (_ \disj &rel))), (node_height &p &b &q)
+          -> (balance_as_node &p &b &q (_ \disj (_ \disj &rel))),
+          -> (node_height &p &b &q)
           in |- *.
-        leibniz &rel, <- &e, &m2, (Ordered.Law.maximum.idempotence (height &p)) in |- *.
+        leibniz &rel in |- *.
+        leibniz (symm &e) in |- *.
+        leibniz
+          -> &m2,
+          -> (Ordered.Law.maximum.idempotence (height &p))
+          in |- *.
         quod idem est.
       }
       ipso (&bal \conj (_ \disj &hb)).
@@ -3681,14 +3794,18 @@ Proof.
     + match &rq with | f | f end.
       * lemma rel : height &p = (\increment (height &q)).
         {
-          leibniz &e, &f in |- *.
+          leibniz
+            -> &e,
+            -> &f
+            in |- *.
           quod idem est.
         }
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (&rel \disj _)).
         lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max (height &p) &y)).
         {
           leibniz
-            (balance_as_node &p &b &q (_ \disj (&rel \disj _))), (node_height &p &b &q)
+            -> (balance_as_node &p &b &q (_ \disj (&rel \disj _))),
+            -> (node_height &p &b &q)
             in |- *.
           leibniz &f in |- *.
           quod idem est.
@@ -3700,8 +3817,15 @@ Proof.
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (&rel \disj _).
         lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max (height &p) &y)).
         {
-          leibniz (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q) in |- *.
-          leibniz &e, &f, (Ordered.Law.maximum.idempotence (\increment &y)) in |- *.
+          leibniz
+            -> (balance_as_node &p &b &q (&rel \disj _)),
+            -> (node_height &p &b &q)
+            in |- *.
+          leibniz
+            -> &e,
+            -> &f,
+            -> (Ordered.Law.maximum.idempotence (\increment &y))
+            in |- *.
           let proof n1 := maximum_incrementation_left &y.
           let proof n2 := maximum_incrementation_right &y.
           leibniz &n1 in |- *.
@@ -3717,9 +3841,13 @@ Proof.
         lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max (height &p) &y)).
         {
           leibniz
-            (balance_as_node &p &b &q (_ \disj (_ \disj &rel))), (node_height &p &b &q)
+            -> (balance_as_node &p &b &q (_ \disj (_ \disj &rel))),
+            -> (node_height &p &b &q)
             in |- *.
-          leibniz &rel, &e in |- *.
+          leibniz
+            -> &rel,
+            -> &e
+            in |- *.
           quod idem est.
         }
         ipso (&bal \conj (&hb \disj _)).
@@ -3730,7 +3858,11 @@ Proof.
           := balancing.balance
               &p &b &q &mp &mq &bp &bq (_ \disj (_ \disj (_ \disj (_ \disj &gap)))).
         let proof growth := rotation.left.growth &p &b &q &mq &bq &gap.
-        leibniz (balance_as_rotation_left &p &b &q &gap), &e, &m2 in |- *.
+        leibniz
+          -> (balance_as_rotation_left &p &b &q &gap),
+          -> &e,
+          -> &m2
+          in |- *.
         leibniz (balance_as_rotation_left &p &b &q &gap) in &bal.
         leibniz &gap in &growth.
         conj &bal, &growth.
@@ -3761,23 +3893,34 @@ Proof.
       lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max &y (height &q))).
       {
         leibniz
-          (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q), &f
+          -> (balance_as_node &p &b &q (&rel \disj _)),
+          -> (node_height &p &b &q),
+          -> &f
           in |- *.
         quod idem est.
       }
       ipso (&bal \conj (&hb \disj _)).
     + lemma rel : height &p = (\increment (height &q)).
       {
-        leibniz &f, &e in |- *.
+        leibniz
+          -> &f,
+          -> &e
+          in |- *.
         quod idem est.
       }
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (&rel \disj _)).
       lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\increment (\max &y (height &q)))).
       {
         leibniz
-          (balance_as_node &p &b &q (_ \disj (&rel \disj _))), (node_height &p &b &q)
+          -> (balance_as_node &p &b &q (_ \disj (&rel \disj _))),
+          -> (node_height &p &b &q)
           in |- *.
-        leibniz &rel, &e, &m1, (Ordered.Law.maximum.idempotence (height &q)) in |- *.
+        leibniz
+          -> &rel,
+          -> &e,
+          -> &m1,
+          -> (Ordered.Law.maximum.idempotence (height &q))
+          in |- *.
         quod idem est.
       }
       ipso (&bal \conj (_ \disj &hb)).
@@ -3790,7 +3933,8 @@ Proof.
         lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max &y (height &q))).
         {
           leibniz
-            (balance_as_node &p &b &q (_ \disj (&rel \disj _))), (node_height &p &b &q)
+            -> (balance_as_node &p &b &q (_ \disj (&rel \disj _))),
+            -> (node_height &p &b &q)
             in |- *.
           leibniz &f in |- *.
           quod idem est.
@@ -3803,14 +3947,21 @@ Proof.
           := balancing.balance
               &p &b &q &mp &mq &bp &bq (_ \disj (_ \disj (_ \disj (&gap \disj _)))).
         let proof growth := rotation.right.growth &p &b &q &mp &bp &gap.
-        leibniz (balance_as_rotation_right &p &b &q &gap), &e, &m1 in |- *.
+        leibniz
+          -> (balance_as_rotation_right &p &b &q &gap),
+          -> &e,
+          -> &m1
+          in |- *.
         leibniz (balance_as_rotation_right &p &b &q &gap) in &bal.
         leibniz &gap in &growth.
         conj &bal, &growth.
     + match &rp with | f | f end.
       * lemma rel : height &q = (\increment (height &p)).
         {
-          leibniz &e, &f in |- *.
+          leibniz
+            -> &e,
+            -> &f
+            in |- *.
           quod idem est.
         }
         let proof bal
@@ -3818,7 +3969,8 @@ Proof.
         lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max &y (height &q))).
         {
           leibniz
-            (balance_as_node &p &b &q (_ \disj (_ \disj &rel))), (node_height &p &b &q)
+            -> (balance_as_node &p &b &q (_ \disj (_ \disj &rel))),
+            -> (node_height &p &b &q)
             in |- *.
           leibniz &f in |- *.
           quod idem est.
@@ -3830,8 +3982,15 @@ Proof.
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (&rel \disj _).
         lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\max &y (height &q))).
         {
-          leibniz (balance_as_node &p &b &q (&rel \disj _)), (node_height &p &b &q) in |- *.
-          leibniz &f, &e, (Ordered.Law.maximum.idempotence (\increment &y)) in |- *.
+          leibniz
+            -> (balance_as_node &p &b &q (&rel \disj _)),
+            -> (node_height &p &b &q)
+            in |- *.
+          leibniz
+            -> &f,
+            -> &e,
+            -> (Ordered.Law.maximum.idempotence (\increment &y))
+            in |- *.
           let proof n1 := maximum_incrementation_left &y.
           let proof n2 := maximum_incrementation_right &y.
           leibniz &n2 in |- *.
@@ -3920,7 +4079,10 @@ Proof.
   lemma hn : height (node &l &a &r) = (\increment (height &l)).
   {
     let proof m := modus aequans (Ordered.Law.maximum.specification (height &l) (height &r)), &le.
-    leibniz (node_height &l &a &r), &m in |- *.
+    leibniz
+      -> (node_height &l &a &r),
+      -> &m
+      in |- *.
     quod idem est.
   }
   ipso ((&rel3 \conj (&bl \conj &br)) \conj (_ \disj &hn)).
@@ -3945,7 +4107,9 @@ Proof.
   {
     let proof m := modus aequans (Ordered.Law.maximum.specification (height &r) (height &l)), &le.
     leibniz
-      (node_height &l &a &r), (Ordered.Law.maximum.commutativity (height &l) (height &r)), &m
+      -> (node_height &l &a &r),
+      -> (Ordered.Law.maximum.commutativity (height &l) (height &r)),
+      -> &m
       in |- *.
     quod idem est.
   }
@@ -4255,7 +4419,10 @@ Proof.
       match &rest with | mrl mrr end.
       match &br with | rel rest' end.
       match &rest' with | brl brr end.
-      leibniz &mh, (Ordered.Law.maximum.commutativity (height &rl) (height &rr)) in &g.
+      leibniz
+        -> &mh,
+        -> (Ordered.Law.maximum.commutativity (height &rl) (height &rr))
+        in &g.
       lemma flipped
         : height &rr = height &rl \Disjunction height &rr = (\increment (height &rl)) \Disjunction height &rl = (\increment (height &rr)).
       {
@@ -4360,7 +4527,10 @@ Proof.
       disj _, &g.
     }
     let proof m := modus aequans (Ordered.Law.maximum.specification (height &r) (height &l)), &le.
-    leibniz (Ordered.Law.maximum.commutativity (height &l) (height &r)), &m in |- *.
+    leibniz
+      -> (Ordered.Law.maximum.commutativity (height &l) (height &r)),
+      -> &m
+      in |- *.
     ipso (linking.left.invariance &l &a &r &ml &mr &bl &br &le).
   - let proof e
       := modus aequans (Ordered.Law.comparison.equality.specification (height &l) (height &r)), &c.
@@ -4518,7 +4688,7 @@ Proof.
               {
                 unfold (\neg _) in |- *.
                 intro ba.
-                leibniz <- &ba in &ac.
+                leibniz (symm &ba) in &ac.
                 leibniz &e in &ac.
                 ex (Ordered.irreflexivity &c &ac) quodlibet.
               }
@@ -4619,7 +4789,7 @@ Proof.
               {
                 unfold (\neg _) in |- *.
                 intro ba.
-                leibniz <- &ba in &ca.
+                leibniz (symm &ba) in &ca.
                 leibniz &e in &ca.
                 ex (Ordered.irreflexivity &c &ca) quodlibet.
               }
@@ -4794,7 +4964,7 @@ Proof.
             * ipso (_ \disj ((trans &k', &q) \disj _)).
             * ipso ((incrementation_injectivity _ _ (trans &k', &q)) \disj _).
           + match &g with | k' | k' end.
-            * leibniz <- &k' in &q.
+            * leibniz (symm &k') in &q.
               ipso (_ \disj (_ \disj (&q \disj _))).
             * leibniz (symm &k') in &q.
               ipso (_ \disj (_ \disj (_ \disj (_ \disj &q)))).
@@ -4846,7 +5016,7 @@ Proof.
           + ipso (_ \disj ((trans &q, (symm &k')) \disj _)).
         - match &rel' with | q | q end.
           + match &g with | k' | k' end.
-            * leibniz <- &k' in &q.
+            * leibniz (symm &k') in &q.
               ipso (_ \disj (&q \disj _)).
             * leibniz (symm &k') in &q.
               ipso (_ \disj (_ \disj (_ \disj (&q \disj _)))).
@@ -4913,16 +5083,18 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
-      leibniz <- (&IHl &e) in |- *.
+      leibniz (symm (&IHl &e)) in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &l))).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
-      leibniz (Nat0.Law.incrementation.specification &x),
-              (Nat0.Law.addition.associativity 1%n0 &x &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
+      leibniz?
+        (Nat0.Law.incrementation.specification &x),
+        (Nat0.Law.addition.associativity 1%n0 &x &y),
+        (Nat0.Law.incrementation.specification (&x \add &y))
+        in |- *.
       quod idem est.
     + let proof j := joining.size &l &r.
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &j.
@@ -4933,16 +5105,18 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
-      leibniz <- (&IHr &e) in |- *.
+      leibniz (symm (&IHr &e)) in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &r))).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
       let &x in |- *.
       let &y in |- *.
-      leibniz (Nat0.Law.incrementation.specification &y),
-              (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
-              <- (Nat0.Law.incrementation.specification (&x \add &y)) in |- *.
+      leibniz?
+        (Nat0.Law.incrementation.specification &y),
+        (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
+        (Nat0.Law.incrementation.specification (&x \add &y))
+        in |- *.
       quod idem est.
 Qed.
 
@@ -5011,7 +5185,10 @@ Proof.
   intros A B f l a r.
   unfold node in |- *.
   simpl.
-  leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+  leibniz
+    -> (mapping.invariance.height &f &l),
+    -> (mapping.invariance.height &f &r)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -5031,7 +5208,10 @@ Proof.
     leibniz (mapping.invariance.height &f &r) in |- *.
     quod idem est.
   - simpl.
-    leibniz (mapping.invariance.height &f &lr), (mapping.invariance.height &f &ll) in |- *.
+    leibniz
+      -> (mapping.invariance.height &f &lr),
+      -> (mapping.invariance.height &f &ll)
+      in |- *.
     match ((height &lr) == (\increment (height &ll))) with | | end.
     + match &lr with | Leaf | Node lrl c lrr hlr end.
       * simpl.
@@ -5043,16 +5223,19 @@ Proof.
         unfold node in |- *.
         simpl.
         leibniz
-          (mapping.invariance.height &f &ll), (mapping.invariance.height &f &lrl),
-          (mapping.invariance.height &f &lrr), (mapping.invariance.height &f &r)
+          -> (mapping.invariance.height &f &ll),
+          -> (mapping.invariance.height &f &lrl),
+          -> (mapping.invariance.height &f &lrr),
+          -> (mapping.invariance.height &f &r)
           in |- *.
         quod idem est.
     + simpl.
       unfold node in |- *.
       simpl.
       leibniz
-        (mapping.invariance.height &f &ll), (mapping.invariance.height &f &lr),
-        (mapping.invariance.height &f &r)
+        -> (mapping.invariance.height &f &ll),
+        -> (mapping.invariance.height &f &lr),
+        -> (mapping.invariance.height &f &r)
         in |- *.
       quod idem est.
 Qed.
@@ -5071,7 +5254,10 @@ Proof.
     leibniz (mapping.invariance.height &f &l) in |- *.
     quod idem est.
   - simpl.
-    leibniz (mapping.invariance.height &f &rl), (mapping.invariance.height &f &rr) in |- *.
+    leibniz
+      -> (mapping.invariance.height &f &rl),
+      -> (mapping.invariance.height &f &rr)
+      in |- *.
     match ((height &rl) == (\increment (height &rr))) with | | end.
     + match &rl with | Leaf | Node rll c rlr hrl end.
       * simpl.
@@ -5083,16 +5269,19 @@ Proof.
         unfold node in |- *.
         simpl.
         leibniz
-          (mapping.invariance.height &f &l), (mapping.invariance.height &f &rll),
-          (mapping.invariance.height &f &rlr), (mapping.invariance.height &f &rr)
+          -> (mapping.invariance.height &f &l),
+          -> (mapping.invariance.height &f &rll),
+          -> (mapping.invariance.height &f &rlr),
+          -> (mapping.invariance.height &f &rr)
           in |- *.
         quod idem est.
     + simpl.
       unfold node in |- *.
       simpl.
       leibniz
-        (mapping.invariance.height &f &l), (mapping.invariance.height &f &rl),
-        (mapping.invariance.height &f &rr)
+        -> (mapping.invariance.height &f &l),
+        -> (mapping.invariance.height &f &rl),
+        -> (mapping.invariance.height &f &rr)
         in |- *.
       quod idem est.
 Qed.
@@ -5106,7 +5295,10 @@ Theorem balancing
 Proof.
   intros A B f l a r.
   unfold balance in |- *.
-  leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+  leibniz
+    -> (mapping.invariance.height &f &l),
+    -> (mapping.invariance.height &f &r)
+    in |- *.
   match ((height &l) == (\increment (\increment (height &r)))) with | | end.
   - ipso (mapping.commutation.rotation.right &f &l &a &r).
   - match ((height &r) == (\increment (\increment (height &l)))) with | | end.
@@ -5168,9 +5360,9 @@ Proof.
         ipso &n.
       }
       leibniz
-        (link_right_stop Tree.Avl.Leaf &a &r &n),
-        (link_right_stop (map &f Tree.Avl.Leaf) (&f &a) (map &f &r) &n'),
-        (mapping.commutation.construction &f Tree.Avl.Leaf &a &r)
+        -> (link_right_stop Tree.Avl.Leaf &a &r &n),
+        -> (link_right_stop (map &f Tree.Avl.Leaf) (&f &a) (map &f &r) &n'),
+        -> (mapping.commutation.construction &f Tree.Avl.Leaf &a &r)
         in |- *.
       quod idem est.
   - lemma shape
@@ -5186,10 +5378,10 @@ Proof.
         ipso &g.
       }
       leibniz
-        (link_right_descent &ll &b &lr &h &a &r &g),
-        (link_right_descent (map &f &ll) (&f &b) (map &f &lr) &h (&f &a) (map &f &r) &g'),
-        (mapping.commutation.balancing &f &ll &b (link.right &lr &a &r)),
-        &IHlr
+        -> (link_right_descent &ll &b &lr &h &a &r &g),
+        -> (link_right_descent (map &f &ll) (&f &b) (map &f &lr) &h (&f &a) (map &f &r) &g'),
+        -> (mapping.commutation.balancing &f &ll &b (link.right &lr &a &r)),
+        -> &IHlr
         in |- *.
       quod idem est.
     + lemma n'
@@ -5200,11 +5392,11 @@ Proof.
         ipso &n.
       }
       leibniz
-        (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n),
-        (link_right_stop
+        -> (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n),
+        -> (link_right_stop
           (Tree.Avl.Node (map &f &ll) (&f &b) (map &f &lr) &h) (&f &a) (map &f &r) &n'),
-        (mapping.commutation.construction &f (Tree.Avl.Node &ll &b &lr &h) &a &r),
-        &shape
+        -> (mapping.commutation.construction &f (Tree.Avl.Node &ll &b &lr &h) &a &r),
+        -> &shape
         in |- *.
       quod idem est.
 Qed.
@@ -5224,9 +5416,9 @@ Proof.
         ipso &n.
       }
       leibniz
-        (link_left_stop &l &a Tree.Avl.Leaf &n),
-        (link_left_stop (map &f &l) (&f &a) (map &f Tree.Avl.Leaf) &n'),
-        (mapping.commutation.construction &f &l &a Tree.Avl.Leaf)
+        -> (link_left_stop &l &a Tree.Avl.Leaf &n),
+        -> (link_left_stop (map &f &l) (&f &a) (map &f Tree.Avl.Leaf) &n'),
+        -> (mapping.commutation.construction &f &l &a Tree.Avl.Leaf)
         in |- *.
       quod idem est.
   - lemma shape
@@ -5242,10 +5434,10 @@ Proof.
         ipso &g.
       }
       leibniz
-        (link_left_descent &l &a &rl &b &rr &h &g),
-        (link_left_descent (map &f &l) (&f &a) (map &f &rl) (&f &b) (map &f &rr) &h &g'),
-        (mapping.commutation.balancing &f (link.left &l &a &rl) &b &rr),
-        &IHrl
+        -> (link_left_descent &l &a &rl &b &rr &h &g),
+        -> (link_left_descent (map &f &l) (&f &a) (map &f &rl) (&f &b) (map &f &rr) &h &g'),
+        -> (mapping.commutation.balancing &f (link.left &l &a &rl) &b &rr),
+        -> &IHrl
         in |- *.
       quod idem est.
     + lemma n'
@@ -5256,11 +5448,11 @@ Proof.
         ipso &n.
       }
       leibniz
-        (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n),
-        (link_left_stop
+        -> (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n),
+        -> (link_left_stop
           (map &f &l) (&f &a) (Tree.Avl.Node (map &f &rl) (&f &b) (map &f &rr) &h) &n'),
-        (mapping.commutation.construction &f &l &a (Tree.Avl.Node &rl &b &rr &h)),
-        &shape
+        -> (mapping.commutation.construction &f &l &a (Tree.Avl.Node &rl &b &rr &h)),
+        -> &shape
         in |- *.
       quod idem est.
 Qed.
@@ -5272,7 +5464,10 @@ Theorem linking
 Proof.
   intros A B f l a r.
   unfold link in |- *.
-  leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+  leibniz
+    -> (mapping.invariance.height &f &l),
+    -> (mapping.invariance.height &f &r)
+    in |- *.
   match ((height &l) <=> (height &r)) with | Less | Equal | Greater end.
   - ipso (link_left_mapping &f &l &a &r).
   - ipso (link_right_mapping &f &l &a &r).
@@ -5321,7 +5516,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -5345,7 +5543,10 @@ Proof.
     match &m0 with | e m' end.
     match &m' with | ml mr end.
     simpl.
-    leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+    leibniz
+      -> (mapping.invariance.height &f &l),
+      -> (mapping.invariance.height &f &r)
+      in |- *.
     ipso (&e \conj ((&IHl &ml) \conj (&IHr &mr))).
 Qed.
 
@@ -5363,7 +5564,10 @@ Proof.
     match &b0 with | e b' end.
     match &b' with | bl br end.
     simpl.
-    leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+    leibniz
+      -> (mapping.invariance.height &f &l),
+      -> (mapping.invariance.height &f &r)
+      in |- *.
     ipso (&e \conj ((&IHl &bl) \conj (&IHr &br))).
 Qed.
 
@@ -5402,7 +5606,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -5415,7 +5622,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -5428,7 +5638,11 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr, (&e &a) in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr,
+    -> (&e &a)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -5464,11 +5678,14 @@ Proof.
         : (&h == &h2) = true \Biconditional &h = &h2
         := Setoid.Decidable.reflection &h &h2.
       leibniz
-        (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er), (modus aequans &rh, &eh)
+        -> (&IHl &l2 &el),
+        -> (modus aequans &ra, &ea),
+        -> (&IHr &r2 &er),
+        -> (modus aequans &rh, &eh)
         in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
       try? [quod idem est].
@@ -5627,7 +5844,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma least
           : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
@@ -5661,7 +5878,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof ya := Option.Law.some.injectivity &e.
-        leibniz <- &ya in |- *.
+        leibniz (symm &ya) in |- *.
         lemma least
           : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
@@ -5764,7 +5981,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma greatest
           : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
@@ -5798,7 +6015,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof ya := Option.Law.some.injectivity &e.
-        leibniz <- &ya in |- *.
+        leibniz (symm &ya) in |- *.
         lemma greatest
           : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
@@ -5899,7 +6116,7 @@ Proof.
       * quod est absurdum.
       * intro every.
         let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        leibniz <- &kx in &g.
+        leibniz (symm &kx) in &g.
         ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
@@ -5993,14 +6210,14 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma beyond
           : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
               -> &R (&key &x) (&key b) -> \neg Closure.Reflexive &R (&key b) &k.
         {
           intros b m g.
-          leibniz <- &kx in &g.
+          leibniz (symm &kx) in &g.
           ipso (closure_exclusion &k (&key &b) &g).
         }
         ipso ((_ \disj ((refl &x) \disj _)) \conj (&xk \conj &beyond)).
@@ -6024,7 +6241,7 @@ Proof.
         --
           intro e.
           let proof xa := Option.Law.some.injectivity &e.
-          leibniz <- &xa in |- *.
+          leibniz (symm &xa) in |- *.
           modus aequans (floor.absence.specification &key &k &r &or), &found |- higher.
           lemma beyond
             : \forall (b : &A),
@@ -6140,7 +6357,7 @@ Proof.
       * quod est absurdum.
       * intro every.
         let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        leibniz <- &kx in &g.
+        leibniz (symm &kx) in &g.
         ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
@@ -6202,7 +6419,7 @@ Proof.
         --
           intro e.
           let proof xa := Option.Law.some.injectivity &e.
-          leibniz <- &xa in |- *.
+          leibniz (symm &xa) in |- *.
           modus aequans (ceiling.absence.specification &key &k &l &ol), &found |- lower.
           lemma beyond
             : \forall (b : &A),
@@ -6286,14 +6503,14 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma beyond
           : \forall (b : &A),
               Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
               -> &R (&key b) (&key &x) -> \neg Closure.Reflexive &R &k (&key b).
         {
           intros b m g.
-          leibniz <- &kx in &g.
+          leibniz (symm &kx) in &g.
           ipso (closure_exclusion (&key &b) &k &g).
         }
         ipso ((_ \disj ((refl &x) \disj _)) \conj (&kx' \conj &beyond)).
@@ -6438,7 +6655,7 @@ Proof.
       divide et impera.
       * intro ml.
         let proof cx := &below &c &ml.
-        leibniz <- &kx in &cx.
+        leibniz (symm &kx) in &cx.
         ipso ((&ml \disj _) \conj &cx).
       * intro d.
         match &d with | m g end.
@@ -6447,7 +6664,10 @@ Proof.
         --
           match &m' with | e | mr end.
           ++
-            leibniz &e, &kx in &g.
+            leibniz
+              -> &e,
+              -> &kx
+              in &g.
             ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
           ++
             leibniz &kx in &g.
@@ -6541,14 +6761,17 @@ Proof.
       divide et impera.
       * intro e.
         let proof xb := Option.Law.some.injectivity &e.
-        leibniz <- &xb in |- *.
+        leibniz (symm &xb) in |- *.
         ipso ((_ \disj ((refl &x) \disj _)) \conj (symm &kx)).
       * intro d.
         match &d with | m f end.
         match &m with | ml | m' end.
         --
           let proof bx := &below &b &ml.
-          leibniz &f, &kx in &bx.
+          leibniz
+            -> &f,
+            -> &kx
+            in &bx.
           ex (Ordered.irreflexivity (&key &x) &bx) quodlibet.
         --
           match &m' with | e | mr end.
@@ -6557,7 +6780,10 @@ Proof.
             quod idem est.
           ++
             let proof xb := &above &b &mr.
-            leibniz &f, &kx in &xb.
+            leibniz
+              -> &f,
+              -> &kx
+              in &xb.
             ex (Ordered.irreflexivity (&key &x) &xb) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
@@ -6651,7 +6877,7 @@ Proof.
       divide et impera.
       * intro mr.
         let proof xc := &above &c &mr.
-        leibniz <- &kx in &xc.
+        leibniz (symm &kx) in &xc.
         ipso ((_ \disj (_ \disj &mr)) \conj &xc).
       * intro d.
         match &d with | m g end.
@@ -6662,7 +6888,10 @@ Proof.
         --
           match &m' with | e | mr end.
           ++
-            leibniz &e, &kx in &g.
+            leibniz
+              -> &e,
+              -> &kx
+              in &g.
             ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
           ++ ipso &mr.
     + let proof xk

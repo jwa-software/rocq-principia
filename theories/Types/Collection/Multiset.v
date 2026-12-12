@@ -339,8 +339,10 @@ Proof.
     unfold Support.iverson in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (count &u &x) in |- *.
-    leibniz (Nat0.Law.incrementation.specification &n),
-            (Nat0.Law.addition.commutativity Nat.One &n) in |- *.
+    leibniz
+      -> (Nat0.Law.incrementation.specification &n),
+      -> (Nat0.Law.addition.commutativity Nat.One &n)
+      in |- *.
     quod idem est.
   - unfold Support.iverson in |- *.
     match (Nat0.Fast.Law.addition.identity (count &u &x)) with | _ r end.
@@ -362,7 +364,11 @@ Proof.
     let proof e
       : count &u &x = count &u &x'
       := &h &u.
-    leibniz (insertion.specification &a &x &u), (insertion.specification &a &x' &u), &e in |- *.
+    leibniz
+      -> (insertion.specification &a &x &u),
+      -> (insertion.specification &a &x' &u),
+      -> &e
+      in |- *.
     quod idem est.
   }
   ipso &g.
@@ -413,7 +419,11 @@ Proof.
     let proof e
       : count &u &x = count &u &x'
       := &h &u.
-    leibniz (removal.specification &a &x &u), (removal.specification &a &x' &u), &e in |- *.
+    leibniz
+      -> (removal.specification &a &x &u),
+      -> (removal.specification &a &x' &u),
+      -> &e
+      in |- *.
     quod idem est.
   }
   ipso &g.
@@ -489,7 +499,10 @@ Proof.
       : count &u &y = count &u &y'
       := &hy &u.
     leibniz
-      (intersection.specification &x &y &u), (intersection.specification &x' &y' &u), &ex, &ey
+      -> (intersection.specification &x &y &u),
+      -> (intersection.specification &x' &y' &u),
+      -> &ex,
+      -> &ey
       in |- *.
     quod idem est.
   }
@@ -563,7 +576,10 @@ Proof.
       : count &u &y = count &u &y'
       := &hy &u.
     leibniz
-      (supremum.specification &x &y &u), (supremum.specification &x' &y' &u), &ex, &ey
+      -> (supremum.specification &x &y &u),
+      -> (supremum.specification &x' &y' &u),
+      -> &ex,
+      -> &ey
       in |- *.
     quod idem est.
   }
@@ -618,11 +634,11 @@ Proof.
   divide et impera.
   - intro u.
     leibniz
-      (intersection.specification &x (supremum &y &z) &u),
-      (supremum.specification &y &z &u),
-      (supremum.specification (intersection &x &y) (intersection &x &z) &u),
-      (intersection.specification &x &y &u),
-      (intersection.specification &x &z &u)
+      -> (intersection.specification &x (supremum &y &z) &u),
+      -> (supremum.specification &y &z &u),
+      -> (supremum.specification (intersection &x &y) (intersection &x &z) &u),
+      -> (intersection.specification &x &y &u),
+      -> (intersection.specification &x &z &u)
       in |- *.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
@@ -632,11 +648,11 @@ Proof.
     ipso &forth.
   - intro u.
     leibniz
-      (intersection.specification &x (supremum &y &z) &u),
-      (supremum.specification &y &z &u),
-      (supremum.specification (intersection &x &y) (intersection &x &z) &u),
-      (intersection.specification &x &y &u),
-      (intersection.specification &x &z &u)
+      -> (intersection.specification &x (supremum &y &z) &u),
+      -> (supremum.specification &y &z &u),
+      -> (supremum.specification (intersection &x &y) (intersection &x &z) &u),
+      -> (intersection.specification &x &y &u),
+      -> (intersection.specification &x &z &u)
       in |- *.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
@@ -692,7 +708,10 @@ Proof.
       : count &u &y = count &u &y'
       := &hy &u.
     leibniz
-      (difference.specification &x &y &u), (difference.specification &x' &y' &u), &ex, &ey
+      -> (difference.specification &x &y &u),
+      -> (difference.specification &x' &y' &u),
+      -> &ex,
+      -> &ey
       in |- *.
     quod idem est.
   }
@@ -721,7 +740,10 @@ Proof.
     let proof e
       : count &a (difference &x &y) = count &a empty
       := &k &a.
-    leibniz (difference.specification &x &y &a), (emptiness.specification &a) in &e.
+    leibniz
+      -> (difference.specification &x &y &a),
+      -> (emptiness.specification &a)
+      in &e.
     mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
@@ -731,7 +753,10 @@ Proof.
       intro a.
       lemma g : count &a (difference &x &y) = count &a empty.
       {
-        leibniz (difference.specification &x &y &a), (emptiness.specification &a) in |- *.
+        leibniz
+          -> (difference.specification &x &y &a),
+          -> (emptiness.specification &a)
+          in |- *.
         let proof h := &l &a.
         mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
         ipso (Nat0.Law.subtraction.saturating.truncation &h).
@@ -881,7 +906,11 @@ Proof.
     let proof e
       : count &u &x = count &u &x'
       := &h &u.
-    leibniz (filtering.specification &p &x &u), (filtering.specification &p &x' &u), &e in |- *.
+    leibniz
+      -> (filtering.specification &p &x &u),
+      -> (filtering.specification &p &x' &u),
+      -> &e
+      in |- *.
     quod idem est.
   }
   ipso &g.
@@ -928,9 +957,9 @@ Proof.
     lemma g : count &u (insert &a &x) = count &u (union (singleton &a) &x).
     {
       leibniz
-        (insertion.specification &a &x &u),
-        (union.specification (singleton &a) &x &u),
-        (singleton.specification &a &u)
+        -> (insertion.specification &a &x &u),
+        -> (union.specification (singleton &a) &x &u),
+        -> (singleton.specification &a &u)
         in |- *.
       ipso (Nat0.Fast.Law.addition.commutativity _ _).
     }
@@ -940,7 +969,10 @@ Proof.
     : \cardinality (insert &a &x) = \cardinality (union (singleton &a) &x)
     := @Map.Avl.Annotated.Law.sum.congruence
         &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ _ _ &k.
-  leibniz &s, (size.additivity (singleton &a) &x) in |- *.
+  leibniz
+    -> &s,
+    -> (size.additivity (singleton &a) &x)
+    in |- *.
   unfold (\cardinality _), Multiset_Sorted_sized in |- *.
   let proof o
     : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
@@ -986,7 +1018,13 @@ Proof.
       : List.count (fun (b : &K) . (b == &u)) (&a :: [])
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u)
       := List.Law.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
-    leibniz &f, (&IH (insert &a &x)), (insertion.specification &a &x &u), &e, &s in |- *.
+    leibniz
+      -> &f,
+      -> (&IH (insert &a &x)),
+      -> (insertion.specification &a &x &u),
+      -> &e,
+      -> &s
+      in |- *.
     ipso
       (Nat0.Fast.Law.addition.associativity
         (count &u &x)
@@ -1003,7 +1041,8 @@ Proof.
   intros K E R O l u.
   unfold convert.from.list in |- *.
   leibniz
-    (conversion.from.accumulation &u &l empty), (emptiness.specification &u)
+    -> (conversion.from.accumulation &u &l empty),
+    -> (emptiness.specification &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &K) . (b == &u)) &l))
     with | z _ end.

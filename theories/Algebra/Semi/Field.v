@@ -72,7 +72,11 @@ Proof.
     lemma w : &y = &zero.
     {
       match (Monoid.identity (op := &mul) &y) with | l _ end.
-      leibniz <- &l, <- &u, (Associative.associativity (op := &mul) (&inverse &x) &x &y), &h
+      leibniz?
+        &l,
+        &u,
+        (Associative.associativity (op := &mul) (&inverse &x) &x &y),
+        &h
         in |- *.
       match (Annihilative.annihilativity (op := &mul) (&inverse &x)) with | _ r end.
       ipso &r.

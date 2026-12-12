@@ -162,7 +162,10 @@ Proof.
   congru (fun (k : &B -> &B) . k &z),
     (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl &u.
-  leibniz &u, &e in |- *.
+  leibniz
+    -> &u,
+    -> &e
+    in |- *.
   quod idem est.
 Qed.
 
@@ -177,7 +180,10 @@ Proof.
   congru (fun (k : &B -> &B) . k &z),
     (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl &u.
-  leibniz &u, &e in |- *.
+  leibniz
+    -> &u,
+    -> &e
+    in |- *.
   quod idem est.
 Qed.
 

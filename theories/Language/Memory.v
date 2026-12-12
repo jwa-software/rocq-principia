@@ -92,7 +92,10 @@ Proof.
   unfold Map.Avl.Equivalent in |- *.
   intro a.
   let proof n := &d &a.
-  leibniz (union.retrieval &h1 &h2 &a), (union.retrieval &h2 &h1 &a) in |- *.
+  leibniz
+    -> (union.retrieval &h1 &h2 &a),
+    -> (union.retrieval &h2 &h1 &a)
+    in |- *.
   match (Map.Avl.find &a &h1) with | | v1 end; match (Map.Avl.find &a &h2) with | | v2 end;
     try? [quod idem est].
   (* Both heaps hold [a], which [n] excludes. *)

@@ -594,7 +594,11 @@ Proof.
   intros K E R O A plus zero times one S f m1 m2 h.
   unfold Coincident in &h |- *.
   intro k.
-  leibniz (scaling.specification &f &k &m1), (scaling.specification &f &k &m2), (&h &k) in |- *.
+  leibniz
+    -> (scaling.specification &f &k &m1),
+    -> (scaling.specification &f &k &m2),
+    -> (&h &k)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -609,13 +613,20 @@ Proof.
   intros K E R O A plus zero times one S f g m h.
   unfold Coincident in |- *.
   intro k.
-  leibniz (scaling.specification &f &k &m), (scaling.specification &g &k &m) in |- *.
+  leibniz
+    -> (scaling.specification &f &k &m),
+    -> (scaling.specification &g &k &m)
+    in |- *.
   match (&h &k) with | e | z end.
   - leibniz &e in |- *.
     quod idem est.
   - match (Annihilative.annihilativity (&f &k)) with | _ zf end.
     match (Annihilative.annihilativity (&g &k)) with | _ zg end.
-    leibniz &z, &zf, &zg in |- *.
+    leibniz
+      -> &z,
+      -> &zf,
+      -> &zg
+      in |- *.
     quod idem est.
 Qed.
 
@@ -632,9 +643,9 @@ Proof.
   match &m with | introduction t p end.
   unfold Map.Avl.convert.into.list, scale, Map.Avl.convert.into.avl in |- *.
   leibniz
-    (Tree.Avl.Law.mapping.commutation.conversion.tree
+    -> (Tree.Avl.Law.mapping.commutation.conversion.tree
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t),
-    (Tree.Binary.Law.conversion.mapping
+    -> (Tree.Binary.Law.conversion.mapping
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Tree.Avl.convert.into.tree &t))
     in |- *.
   quod idem est.
@@ -758,7 +769,7 @@ Proof.
   unfold (\neg _) in |- *.
   intro c.
   match &c with | same | later end.
-  - leibniz <- &same in &below.
+  - leibniz (symm &same) in &below.
     ex (Ordered.irreflexivity &k &below) quodlibet.
   - let proof above := accumulation.ordering &p &l (&k \product &w) &s &later.
     ex
@@ -781,7 +792,10 @@ Proof.
   {
     quod idem est.
   }
-  leibniz &step, &e in |- *.
+  leibniz
+    -> &step,
+    -> &e
+    in |- *.
   match (Monoid.identity (List.summation &plus &zero &f &l)) with | left _ end.
   ipso &left.
 Qed.
@@ -959,9 +973,9 @@ Proof.
           := &IH1 ((&k2 \product &v2) :: &l2')%list &z &s1' &s2 &h1' &h2' &h3'.
         ipso facto.
       * let proof same := modus aequans (Ordered.Law.comparison.equality.specification &k1 &k2), &c.
-        leibniz <- &same in &s2, &h1, &h2, &h3 |- *.
+        leibniz (symm &same) in &s2, &h1, &h2, &h3 |- *.
         let proof vv := &h1 &k1 &v1 &v2 ((refl _) \disj _) ((refl _) \disj _).
-        leibniz <- &vv in &s2, &h1, &h2, &h3 |- *.
+        leibniz (symm &vv) in &s2, &h1, &h2, &h3 |- *.
         lemma step1
           : List.summation &plus &zero &f ((&k1 \product &v1) :: &l1')%list
             = &plus (&f (&k1 \product &v1)) (List.summation &plus &zero &f &l1').
@@ -974,7 +988,10 @@ Proof.
         {
           quod idem est.
         }
-        leibniz &step1, &step2 in |- *.
+        leibniz
+          -> &step1,
+          -> &step2
+          in |- *.
         lemma h1'
           : \forall (k : &K) (a : &V) (b : &V),
               ((k \product a) \in &l1')%list ->
@@ -1174,7 +1191,10 @@ Proof.
         ((k \product b) \in Map.Avl.convert.into.list &m2)%list -> a = b.
   {
     intros k a b ca cb.
-    leibniz <- (&value &m1 k a &ca), <- (&value &m2 k b &cb) in |- *.
+    leibniz
+      <- (&value &m1 k a &ca),
+      <- (&value &m2 k b &cb)
+      in |- *.
     ipso (&e k).
   }
   lemma h2
@@ -1185,7 +1205,10 @@ Proof.
         v = &zeroV.
   {
     intros k v ca n.
-    leibniz <- (&value &m1 k v &ca), (&e k) in |- *.
+    leibniz?
+      (&value &m1 k v &ca),
+      (&e k)
+      in |- *.
     ipso (&vacancy &m2 k &n).
   }
   lemma h3
@@ -1196,7 +1219,10 @@ Proof.
         v = &zeroV.
   {
     intros k v cb n.
-    leibniz <- (&value &m2 k v &cb), <- (&e k) in |- *.
+    leibniz
+      <- (&value &m2 k v &cb),
+      <- (&e k)
+      in |- *.
     ipso (&vacancy &m1 k &n).
   }
   let proof facto
@@ -1224,7 +1250,8 @@ Proof.
   unfold Coincident in |- *.
   intro u.
   leibniz
-    (accumulation.specification &h &g &m1 &init &u), (accumulation.specification &h &g &m2 &init &u)
+    -> (accumulation.specification &h &g &m1 &init &u),
+    -> (accumulation.specification &h &g &m2 &init &u)
     in |- *.
   lemma z'
     : \forall (k : &K),
@@ -1285,7 +1312,10 @@ Proof.
   unfold Coincident in &h1, &h2 |- *.
   intro k.
   leibniz
-    (addition.specification &m1 &m2 &k), (addition.specification &m1' &m2' &k), (&h1 &k), (&h2 &k)
+    -> (addition.specification &m1 &m2 &k),
+    -> (addition.specification &m1' &m2' &k),
+    -> (&h1 &k),
+    -> (&h2 &k)
     in |- *.
   quod idem est.
 Qed.
@@ -1367,7 +1397,10 @@ Proof.
     match &d with | introduction j h end.
     match &h with | _ e end.
     match (Product.Law.introduction.injectivity &e) with | kj bj end.
-    leibniz &bj, <- &kj in |- *.
+    leibniz?
+      &bj,
+      &kj
+      in |- *.
     quod idem est.
   }
   lemma h1
@@ -1480,7 +1513,10 @@ Theorem congruence
       Coincident zero m1 m2 -> sum plus zero m1 = sum plus zero m2.
 Proof.
   intros K E R O A plus zero M m1 m2 h.
-  leibniz (sum.expansion &m1), (sum.expansion &m2) in |- *.
+  leibniz
+    -> (sum.expansion &m1),
+    -> (sum.expansion &m2)
+    in |- *.
   let proof facto
     := accumulation.coincidence &zero \pi_2 &m1 &m2
         (fun (k : &K) . Identity.reflexivity &zero) &h.
@@ -1516,8 +1552,8 @@ Proof.
     ipso (addition.specification &m1 &m2 k).
   }
   leibniz
-    (sum.representation &m1 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in1),
-    (sum.representation &m2 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in2)
+    -> (sum.representation &m1 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in1),
+    -> (sum.representation &m2 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in2)
     in |- *.
   let proof facto
     := Identity.transitivity
@@ -1576,20 +1612,26 @@ Proof.
       simpl.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
-      leibniz &o, &z in |- *.
+      leibniz
+        -> &o,
+        -> &z
+        in |- *.
       match (Monoid.identity (op := &plus) (\pi_2 q)) with | _ r end.
       ipso &r.
     - unfold (\not _) in |- *.
       simpl.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
-      leibniz &o, &z in |- *.
+      leibniz
+        -> &o,
+        -> &z
+        in |- *.
       match (Monoid.identity (op := &plus) (\pi_2 q)) with | l0 _ end.
       ipso &l0.
   }
   leibniz
-    (sum.scaling (plus := &plus) &times (fun (k : &K) . Support.iverson &zero &one (&p k)) &m),
-    (sum.scaling (plus := &plus) &times
+    -> (sum.scaling (plus := &plus) &times (fun (k : &K) . Support.iverson &zero &one (&p k)) &m),
+    -> (sum.scaling (plus := &plus) &times
       (fun (k : &K) . Support.iverson &zero &one (\not (&p k))) &m)
     in |- *.
   let proof facto
@@ -1681,9 +1723,9 @@ Proof.
   {
     intros k _.
     leibniz
-      (scaling.specification (plus := &plus) &f k
+      -> (scaling.specification (plus := &plus) &f k
         (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)),
-      (scaling.specification (plus := &plus) &f k &acc)
+      -> (scaling.specification (plus := &plus) &f k &acc)
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
     match (&u == k) with | true | false end |- c.
@@ -1725,7 +1767,7 @@ Proof.
       (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
       &sL &inacc)
     in |- *.
-  leibniz <- &sel in |- *.
+  leibniz (symm &sel) in |- *.
   let proof facto
     := Identity.transitivity
         (sum.representation
@@ -1959,7 +2001,7 @@ Proof.
     (List.Law.summation.homogeneity.right (sum &plus &zero &m2) \pi_2
       (Map.Avl.convert.into.list &m1))
     in |- *.
-  leibniz <- (sum.expansion (plus := &plus) &m1) in |- *.
+  leibniz (symm (sum.expansion (plus := &plus) &m1)) in |- *.
   quod idem est.
 Qed.
 
@@ -2090,8 +2132,8 @@ Proof.
       ipso facto.
   }
   leibniz
-    (sum.representation &m1 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in1),
-    (sum.representation &m2 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in2)
+    -> (sum.representation &m1 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in1),
+    -> (sum.representation &m2 (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &sL &in2)
     in |- *.
   ipso (&pointwise (Map.Avl.keys.list (add &plus &zero &m1 &m2))).
 Qed.
@@ -2122,7 +2164,7 @@ Proof.
       unfold (_ \in _), List.List_container, List.Contains in &c.
       unfold List.summation in |- *.
       match &c with | e | c' end.
-      + leibniz <- &e in |- *.
+      + leibniz (symm &e) in |- *.
         let proof s := &step (annotation &zero &k &m) &zero (annotation &zero &k &m)
                         (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')
                         (&reflexive (annotation &zero &k &m))
@@ -2211,7 +2253,8 @@ Proof.
   match &H with | ha _ end.
   match &ha with | sums end.
   leibniz
-    (sum.values (plus := &plus') (map &f &m)), (sum.values (plus := &plus) &m)
+    -> (sum.values (plus := &plus') (map &f &m)),
+    -> (sum.values (plus := &plus) &m)
     in |- *.
   unfold map in |- *.
   leibniz (Map.Avl.Law.mapping.values &f &m) in |- *.
@@ -2327,8 +2370,8 @@ Proof.
   unfold Coincident in |- *.
   intro w.
   leibniz
-    (pushing.forward.specification (times := &times) &h2 (push.forward &plus &zero &h1 &m) &w),
-    (pushing.forward.specification (times := &times) (fun (k : &K) . &h2 (&h1 k)) &m &w)
+    -> (pushing.forward.specification (times := &times) &h2 (push.forward &plus &zero &h1 &m) &w),
+    -> (pushing.forward.specification (times := &times) (fun (k : &K) . &h2 (&h1 k)) &m &w)
     in |- *.
   unfold push.forward in |- *.
   leibniz
@@ -2379,8 +2422,8 @@ Proof.
     - disj _, &z.
   }
   leibniz
-    (pushing.forward.specification (times := &times) &h1 &m &u),
-    (pushing.forward.specification (times := &times) &h2 &m &u)
+    -> (pushing.forward.specification (times := &times) &h1 &m &u),
+    -> (pushing.forward.specification (times := &times) &h2 &m &u)
     in |- *.
   let proof facto
     := sum.congruence _ _
@@ -2422,9 +2465,9 @@ Proof.
   {
     intro k.
     leibniz
-      (scaling.specification
+      -> (scaling.specification
         (fun (j : &K) . Support.iverson &zero &one ((&h j) == &u)) &k &m1),
-      (scaling.specification
+      -> (scaling.specification
         (fun (j : &K) . Support.iverson &zero &one ((&h j) == &u)) &k &m2)
       in |- *.
     simpl.
@@ -2432,17 +2475,23 @@ Proof.
     - unfold Support.iverson in |- *.
       match (Monoid.identity (op := &times) (annotation &zero &k &m1)) with | o1 _ end.
       match (Monoid.identity (op := &times) (annotation &zero &k &m2)) with | o2 _ end.
-      leibniz &o1, &o2 in |- *.
+      leibniz
+        -> &o1,
+        -> &o2
+        in |- *.
       ipso (&below &k).
     - unfold Support.iverson in |- *.
       match (Annihilative.annihilativity (annotation &zero &k &m1)) with | z1 _ end.
       match (Annihilative.annihilativity (annotation &zero &k &m2)) with | z2 _ end.
-      leibniz &z1, &z2 in |- *.
+      leibniz
+        -> &z1,
+        -> &z2
+        in |- *.
       ipso &base.
   }
   leibniz
-    (pushing.forward.specification (times := &times) &h &m1 &u),
-    (pushing.forward.specification (times := &times) &h &m2 &u)
+    -> (pushing.forward.specification (times := &times) &h &m1 &u),
+    -> (pushing.forward.specification (times := &times) &h &m2 &u)
     in |- *.
   ipso (sum.monotonicity &Q _ _ &base &step &weighted).
 Qed.
@@ -2542,22 +2591,20 @@ Proof.
           (annotation &zero (&g &u) &m).
   {
     leibniz
-      (sum.scaling (plus := &plus) &times
+      -> (sum.scaling (plus := &plus) &times
         (fun (k : &K) .
           Support.iverson &zero
             (Support.iverson &zero &one ((&h (&g &u)) == &u))
             (k == (&g &u)))
         &m),
-      (annotation.expansion (plus := &plus) (&g &u) &m)
+      -> (annotation.expansion (plus := &plus) (&g &u) &m)
       in |- *.
-    leibniz
-      <- (List.Law.summation.homogeneity.left
+    leibniz (symm (List.Law.summation.homogeneity.left
           (Support.iverson &zero &one ((&h (&g &u)) == &u))
           (fun (p : Product &K &A) .
             Support.iverson &zero (\pi_2 p)
               ((\pi_1 p) == (&g &u)))
-          (Map.Avl.convert.into.list &m))
-      in |- *.
+          (Map.Avl.convert.into.list &m))) in |- *.
     let proof facto
       := List.Law.summation.extensionality &plus &zero
           (fun (p : Product &K &A) .
@@ -2573,7 +2620,11 @@ Proof.
           (Map.Avl.convert.into.list &m) &point.
     ipso facto.
   }
-  leibniz (pushing.forward.specification (times := &times) &h &m &u), &moved, &selection in |- *.
+  leibniz
+    -> (pushing.forward.specification (times := &times) &h &m &u),
+    -> &moved,
+    -> &selection
+    in |- *.
   match ((&h (&g &u)) == &u) with | true | false end.
   - match (Monoid.identity (op := &times) (annotation &zero (&g &u) &m)) with | o _ end.
     ipso &o.
@@ -2714,15 +2765,13 @@ Proof.
   {
     intros p2 _.
     leibniz (&inner (\pi_1 p2)) in |- *.
-    leibniz
-      <- (List.Law.summation.homogeneity.right (\pi_2 p2)
+    leibniz (symm (List.Law.summation.homogeneity.right (\pi_2 p2)
           (fun (p1 : Product &K1 &A) .
             &times
               (Support.iverson &zero &one
                 ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
               (\pi_2 p1))
-          (Map.Avl.convert.into.list &m1))
-      in |- *.
+          (Map.Avl.convert.into.list &m1))) in |- *.
     lemma each
       : \forall (p1 : Product &K1 &A), (p1 \in Map.Avl.convert.into.list &m1)%list ->
           &times
@@ -2803,8 +2852,8 @@ Proof.
   unfold Coincident in |- *.
   intro u.
   leibniz
-    (convolution.specification (one := &one) &h &m1 &m2 &u),
-    (convolution.specification (one := &one) &h &m1' &m2' &u)
+    -> (convolution.specification (one := &one) &h &m1 &m2 &u),
+    -> (convolution.specification (one := &one) &h &m1' &m2' &u)
     in |- *.
   lemma same
     : \forall (p : Product &K2 &A), (p \in Map.Avl.convert.into.list &m2')%list ->
@@ -2908,7 +2957,7 @@ Proof.
     + let proof z
         : &zero = &v
         := &a.
-      leibniz <- &z in &t.
+      leibniz (symm &z) in &t.
       leibniz
         (modus aequans (Support.Law.testing.refutation &zero &zero), (Identity.reflexivity &zero))
         in &t.
@@ -2976,7 +3025,10 @@ Proof.
     unfold (\neg _) in |- *.
     intro c.
     match (modus aequans (normalization.membership &zero &m &k v), &c) with | a tv end.
-    leibniz &a, &tv in &t.
+    leibniz
+      -> &a,
+      -> &tv
+      in &t.
     ex &t quodlibet.
   }
   let proof facto
@@ -3055,7 +3107,7 @@ Proof.
       ipso (modus aequans &r2, (&a \conj &t)).
     - intro c.
       match (modus aequans &r2, &c) with | a t end.
-      leibniz <- (&h &k) in &a.
+      leibniz (symm (&h &k)) in &a.
       ipso (modus aequans &r1, (&a \conj &t)).
   }
   let proof lists

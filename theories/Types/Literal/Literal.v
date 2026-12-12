@@ -77,7 +77,7 @@ Proof.
     + leibniz (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection &h1 &h2), &e) in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &u1 with | d1 | h1 end; simpl.
     + ipso
@@ -157,7 +157,7 @@ Proof.
     + leibniz (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h2), &e) in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &s1 with | d1 | h1 end; simpl.
     + ipso
@@ -235,7 +235,7 @@ Proof.
     + leibniz (modus aequans (Literal.HEX.Fractional.Law.equality.reflection &h1 &h2), &e) in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &f1 with | d1 | h1 end; simpl.
     + ipso
@@ -1221,10 +1221,13 @@ Proof.
     let proof same
       := modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b2)), &e.
     congru convert.from.hex, &same |- f.
-    leibniz (conversion.hex.section &b1), (conversion.hex.section &b2) in &f.
+    leibniz
+      -> (conversion.hex.section &b1),
+      -> (conversion.hex.section &b2)
+      in &f.
     ipso (Option.Law.some.injectivity &f).
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     unfold equal_to in |- *.
     ipso
       (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b1)),

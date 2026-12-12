@@ -940,7 +940,10 @@ Local Lemma reversal
         -> (y <=> x) = Comparison.Greater.
 Proof.
   intros A E R O x y h.
-  leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
+  leibniz
+    -> (Ordered.Law.comparison.antisymmetry &y &x),
+    -> &h
+    in |- *.
   unfold Comparison.transpose in |- *.
   quod idem est.
 Qed.
@@ -953,7 +956,10 @@ Local Lemma inversion
         -> (y <=> x) = Comparison.Less.
 Proof.
   intros A E R O x y h.
-  leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
+  leibniz
+    -> (Ordered.Law.comparison.antisymmetry &y &x),
+    -> &h
+    in |- *.
   unfold Comparison.transpose in |- *.
   quod idem est.
 Qed.
@@ -1023,82 +1029,135 @@ Proof.
       let proof c1 := reversal &sb &fa &h2.
       let proof c2
         := reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &sb &fb &h1 &pj).
-      leibniz &c1, &c2, &h1, &h3 in |- *.
+      leibniz
+        -> &c1,
+        -> &c2,
+        -> &h1,
+        -> &h3
+        in |- *.
       ipso (refl Allen.overlaps).
     + match &h with | e h2 end.
       let proof sbfa := &pi.
       leibniz &e in &sbfa.
       let proof safb := &pj.
-      leibniz <- &e in &safb.
-      leibniz (reversal &sb &fa &sbfa), (reversal &sa &fb &safb) in |- *.
-      leibniz (coincidence &sa &sb &e), &h2 in |- *.
+      leibniz (symm &e) in &safb.
+      leibniz
+        -> (reversal &sb &fa &sbfa),
+        -> (reversal &sa &fb &safb)
+        in |- *.
+      leibniz
+        -> (coincidence &sa &sb &e),
+        -> &h2
+        in |- *.
       ipso (refl Allen.starts).
     + match &h with | h1 h2 end.
       let proof c1
         := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
       let proof c2
         := reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &fa &fb &pi &h2).
-      leibniz &c1, &c2, (reversal &sb &sa &h1), &h2 in |- *.
+      leibniz
+        -> &c1,
+        -> &c2,
+        -> (reversal &sb &sa &h1),
+        -> &h2
+        in |- *.
       ipso (refl Allen.during).
     + match &h with | h1 e end.
       let proof c1
         := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
       let proof safb := &pi.
       leibniz &e in &safb.
-      leibniz &c1, (reversal &sa &fb &safb), (reversal &sb &sa &h1) in |- *.
+      leibniz
+        -> &c1,
+        -> (reversal &sa &fb &safb),
+        -> (reversal &sb &sa &h1)
+        in |- *.
       leibniz (coincidence &fa &fb &e) in |- *.
       ipso (refl Allen.finishes).
     + match &h with | e1 e2 end.
       let proof sbfa := &pi.
       leibniz &e1 in &sbfa.
       let proof safb := &pj.
-      leibniz <- &e1 in &safb.
-      leibniz (reversal &sb &fa &sbfa), (reversal &sa &fb &safb) in |- *.
-      leibniz (coincidence &sa &sb &e1), (coincidence &fa &fb &e2) in |- *.
+      leibniz (symm &e1) in &safb.
+      leibniz
+        -> (reversal &sb &fa &sbfa),
+        -> (reversal &sa &fb &safb)
+        in |- *.
+      leibniz
+        -> (coincidence &sa &sb &e1),
+        -> (coincidence &fa &fb &e2)
+        in |- *.
       ipso (refl Allen.equals).
     + match &h with | h1 e end.
       let proof sbfa := &pj.
-      leibniz <- &e in &sbfa.
+      leibniz (symm &e) in &sbfa.
       let proof safb := &pi.
       leibniz &e in &safb.
-      leibniz (reversal &sb &fa &sbfa), (reversal &sa &fb &safb) in |- *.
-      leibniz &h1, (coincidence &fa &fb &e) in |- *.
+      leibniz
+        -> (reversal &sb &fa &sbfa),
+        -> (reversal &sa &fb &safb)
+        in |- *.
+      leibniz
+        -> &h1,
+        -> (coincidence &fa &fb &e)
+        in |- *.
       ipso (refl Allen.finished_by).
     + match &h with | h1 h2 end.
       let proof c1
         := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &fb &fa &pj &h2).
       let proof c2
         := reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &sb &fb &h1 &pj).
-      leibniz &c1, &c2, &h1, (reversal &fb &fa &h2) in |- *.
+      leibniz
+        -> &c1,
+        -> &c2,
+        -> &h1,
+        -> (reversal &fb &fa &h2)
+        in |- *.
       ipso (refl Allen.contains).
     + match &h with | e h2 end.
       let proof sbfa := &pi.
       leibniz &e in &sbfa.
       let proof safb := &pj.
-      leibniz <- &e in &safb.
-      leibniz (reversal &sb &fa &sbfa), (reversal &sa &fb &safb) in |- *.
-      leibniz (coincidence &sa &sb &e), (reversal &fb &fa &h2) in |- *.
+      leibniz (symm &e) in &safb.
+      leibniz
+        -> (reversal &sb &fa &sbfa),
+        -> (reversal &sa &fb &safb)
+        in |- *.
+      leibniz
+        -> (coincidence &sa &sb &e),
+        -> (reversal &fb &fa &h2)
+        in |- *.
       ipso (refl Allen.started_by).
     + match &h with | h1 h23 end.
       match &h23 with | h2 h3 end.
       let proof c1
         := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
-      leibniz &c1, (reversal &sa &fb &h2), (reversal &sb &sa &h1) in |- *.
+      leibniz
+        -> &c1,
+        -> (reversal &sa &fb &h2),
+        -> (reversal &sb &sa &h1)
+        in |- *.
       leibniz (reversal &fb &fa &h3) in |- *.
       ipso (refl Allen.overlapped_by).
     + let proof sbsa := &pj.
       leibniz &h in &sbsa.
       let proof c1
         := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &sbsa &pi).
-      leibniz &c1, (coincidence &fb &sa &h) in |- *.
+      leibniz
+        -> &c1,
+        -> (coincidence &fb &sa &h)
+        in |- *.
       ipso (refl Allen.met_by).
     + let proof sbsa := Ordered.Law.comparison.strict.transitivity &sb &fb &sa &pj &h.
       let proof c1
         := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &sbsa &pi).
-      leibniz &c1, &h in |- *.
+      leibniz
+        -> &c1,
+        -> &h
+        in |- *.
       ipso (refl Allen.after).
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     match (&fa <=> &sb) with | Less | Equal | Greater end |- c1.
     + quod idem est.
     + ipso (identification &fa &sb &c1).
@@ -1167,7 +1226,9 @@ Local Lemma increment_order
   : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
 Proof.
   intros a b h.
-  leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
+  leibniz
+    -> (Nat0.Law.incrementation.specification &a),
+    -> (Nat0.Law.incrementation.specification &b)
     in |- *.
   ipso (Nat0.Law.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &h).
 Qed.
@@ -1177,7 +1238,9 @@ Local Lemma increment_strict
   : \forall (a : Nat0) (b : Nat0), (a < b)%n0 -> ((\increment a) < (\increment b))%n0.
 Proof.
   intros a b h.
-  leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
+  leibniz
+    -> (Nat0.Law.incrementation.specification &a),
+    -> (Nat0.Law.incrementation.specification &b)
     in |- *.
   ipso (Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive Nat.One) &a &b &h).
 Qed.
@@ -1237,8 +1300,11 @@ Proof.
     unfold List.Contains in &m.
     unfold composition.rank in |- *.
     match &m with | e | m' end.
-    + leibniz <- &e in |- *.
-      leibniz (coincidence &x &x (refl &x)), &h in |- *.
+    + leibniz (symm &e) in |- *.
+      leibniz
+        -> (coincidence &x &x (refl &x)),
+        -> &h
+        in |- *.
       ipso (increment_lift _ _ (rank_monotonicity &ps' &x &y &h)).
     + let proof l := IH &m'.
       let proof s := Nat0.Law.incrementation.order.extensivity (composition.rank &y &ps').
@@ -1348,7 +1414,12 @@ Local Lemma transfer
 Proof.
   intros A E R O B E2 R2 O2 i j i' j' h1 h2 h3 h4.
   unfold relate in |- *.
-  leibniz &h1, &h2, &h3, &h4 in |- *.
+  leibniz
+    -> &h1,
+    -> &h2,
+    -> &h3,
+    -> &h4
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1660,9 +1731,18 @@ Proof.
   match &xh with | hg xi end.
   match &xi with | hg' xj end.
   match &xj with | gg ek end.
-  leibniz &ei, &ej in &rr.
-  leibniz &ej, &ek in &rs.
-  leibniz &ei, &ek in &rt.
+  leibniz
+    -> &ei,
+    -> &ej
+    in &rr.
+  leibniz
+    -> &ej,
+    -> &ek
+    in &rs.
+  leibniz
+    -> &ei,
+    -> &ek
+    in &rt.
   exists (composition.lift &f &a &b), (composition.lift &f &c &d),
     (composition.lift &f &g &g').
   conj

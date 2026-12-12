@@ -181,7 +181,7 @@ Proof.
     intros e e' s t h q l;
     unfold Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.
-    leibniz <- &q in |- *.
+    leibniz (symm &q) in |- *.
     conj &z, &m.
   - match &l with | n k end.
     match &k with | j b end.
@@ -203,7 +203,10 @@ Proof.
       : Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e (Imp.Arithmetic.Number 1%z)) &s
         = Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e' (Imp.Arithmetic.Number 1%z)) &t
       := congru (fun (x : Integer) . (x \add 1)%z), &q.
-    leibniz <- &q1, <- &q in |- *.
+    leibniz
+      <- &q1,
+      <- &q
+      in |- *.
     divide et impera.
     + ipso &n.
     + exists &j.
@@ -763,7 +766,10 @@ Proof.
       {
         ipso &x.
       }
-      leibniz &q, &sj in &x'.
+      leibniz
+        -> &q,
+        -> &sj
+        in &x'.
       lemma heap : (&pw ** (&pa ** (&lu ** &lw))) &s &h.
       {
         unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.

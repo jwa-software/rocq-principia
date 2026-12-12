@@ -51,7 +51,7 @@ Theorem left
 Proof.
   intros A op e M e' h.
   match (identity &e') with | _ r end.
-  leibniz <- &r in |- *.
+  leibniz (symm &r) in |- *.
   ipso (&h &e).
 Qed.
 
@@ -62,7 +62,7 @@ Theorem right
 Proof.
   intros A op e M e' h.
   match (identity &e') with | l _ end.
-  leibniz <- &l in |- *.
+  leibniz (symm &l) in |- *.
   ipso (&h &e).
 Qed.
 
@@ -129,7 +129,12 @@ Theorem agreement
 Proof.
   intros A op e M x y z l r.
   match (identity &y) with | _ i end.
-  leibniz <- &i, <- &r, <- (Associative.associativity &y &x &z), &l in |- *.
+  leibniz?
+    &i,
+    &r,
+    (Associative.associativity &y &x &z),
+    &l
+    in |- *.
   match (identity &z) with | k _ end.
   ipso &k.
 Qed.
@@ -181,7 +186,10 @@ Proof.
   match &G with | gh gu end.
   lemma unit : &g (&f &e) = &e''.
   {
-    leibniz &fu, &gu in |- *.
+    leibniz
+      -> &fu,
+      -> &gu
+      in |- *.
     quod idem est.
   }
   ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.composition &fh &gh

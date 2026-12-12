@@ -395,7 +395,10 @@ Local Lemma union_absence
 Proof.
   intros h h1 h0 a e n.
   let proof m := &e &a.
-  leibniz &n, (Memory.Heap.Law.union.retrieval &h1 &h0 &a) in &m.
+  leibniz
+    -> &n,
+    -> (Memory.Heap.Law.union.retrieval &h1 &h0 &a)
+    in &m.
   match (Map.Avl.find &a &h1) with | | v1 end; match (Map.Avl.find &a &h0) with | | v0 end;
     try [ipso ((Identity.reflexivity None) \conj (Identity.reflexivity None))
         | quod est absurdum].
@@ -412,7 +415,10 @@ Local Lemma union_presence
 Proof.
   intros h h1 h0 a v e f.
   let proof m := &e &a.
-  leibniz (Memory.Heap.Law.union.retrieval &h1 &h0 &a), &f in &m.
+  leibniz
+    -> (Memory.Heap.Law.union.retrieval &h1 &h0 &a),
+    -> &f
+    in &m.
   match (Map.Avl.find &a &h0) with | | w end; ipso &m.
 Qed.
 
@@ -443,7 +449,7 @@ Proof.
   intros h h' k e d.
   unfold Memory.Heap.Disjoint in &d |- *.
   intro a.
-  leibniz <- (&e &a) in |- *.
+  leibniz (symm (&e &a)) in |- *.
   ipso (&d &a).
 Qed.
 
@@ -480,7 +486,10 @@ Proof.
     match (&d1 &a) with | n1 | n end.
     + match (&d2 &a) with | n2 | n end.
       * let proof m := Memory.Heap.Law.union.retrieval &h1 &h2 &a.
-        leibniz &n1, &n2 in &m.
+        leibniz
+          -> &n1,
+          -> &n2
+          in &m.
         disj &m, _.
       * disj _, &n.
     + disj _, &n.
@@ -587,9 +596,15 @@ Proof.
     + let proof q
         := modus aequans
             (Setoid.Decidable.reflection &b &a), &t.
-      leibniz &q, (Map.Avl.Law.removal.absence &a &h) in |- *.
+      leibniz
+        -> &q,
+        -> (Map.Avl.Law.removal.absence &a &h)
+        in |- *.
       let proof m := Memory.Heap.Law.union.retrieval (Map.Avl.remove &a &h1) &h0 &a.
-      leibniz (Map.Avl.Law.removal.absence &a &h1), &n in &m.
+      leibniz
+        -> (Map.Avl.Law.removal.absence &a &h1),
+        -> &n
+        in &m.
       ipso (symm &m).
     + let proof q
         := modus aequans
@@ -1261,14 +1276,14 @@ Proof.
     - quod est absurdum.
     - quod est absurdum.
     - let proof q := Option.Law.some.injectivity &f.
-      leibniz <- &q in &n.
+      leibniz (symm &q) in &n.
       ipso (_ \disj (&n \conj (refl _))).
     - let proof q := Option.Law.some.injectivity &f.
-      leibniz <- &q in &n.
+      leibniz (symm &q) in &n.
       ipso (_ \disj (&n \conj (refl _))).
     - quod est absurdum.
     - let proof q := Option.Law.some.injectivity &f.
-      leibniz <- &q in &n.
+      leibniz (symm &q) in &n.
       ipso (_ \disj (&n \conj (refl _))).
     - quod est absurdum.
     - quod est absurdum.
@@ -1546,7 +1561,10 @@ Proof.
           (fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s [&x := &a]%assignment))
           &vs),
         (List.Plus.Law.mapping.identity _ &vs).
-  leibniz &l, &m in |- *.
+  leibniz
+    -> &l,
+    -> &m
+    in |- *.
   ipso (Memory.Heap.Law.union.left.identity &h (Memory.Heap.block &a &vs) &e).
 Qed.
 
@@ -1975,7 +1993,10 @@ Proof.
         : Imp.Pointer.Outcome.Normal &t &k = Imp.Pointer.Outcome.Normal &s &h
         := Law1.execution_inversion Imp.Pointer.Skip &s &h _ &f.
       exue &i |- et ek.
-      leibniz &et, &ek in |- *.
+      leibniz
+        -> &et,
+        -> &ek
+        in |- *.
       ipso &g.
   }
   lemma at_assignment
@@ -2001,7 +2022,10 @@ Proof.
               (Assignment.McCarthy.store &s [&x := Imp.Arithmetic.evaluate &a &s]%assignment) &h
         := Law1.execution_inversion (Imp.Pointer.Assignment &x &a) &s &h _ &f.
       exue &i |- et ek.
-      leibniz &et, &ek in |- *.
+      leibniz
+        -> &et,
+        -> &ek
+        in |- *.
       ipso &g.
   }
   lemma at_lookup
@@ -2018,7 +2042,7 @@ Proof.
     intros x e a v s h g.
     match &g with | ea pt end.
     let proof m := Law1.points_to_retrieval &h &a &v &pt.
-    leibniz <- &ea in &m.
+    leibniz (symm &ea) in &m.
     divide et impera.
     - intro f.
       let proof i := Law1.execution_inversion (Imp.Pointer.Lookup &x &e) &s &h _ &f.
@@ -2037,8 +2061,11 @@ Proof.
         exue &e1 |- et ek.
         leibniz &m in &m'.
         let proof vw := Option.Law.some.injectivity &m'.
-        leibniz <- &vw in &et.
-        leibniz &et, &ek in |- *.
+        leibniz (symm &vw) in &et.
+        leibniz
+          -> &et,
+          -> &ek
+          in |- *.
         ipso ((Assignment.McCarthy.Law.inverse &s &x &v) \conj &pt).
       + match &i2 with | n e1 end.
         ex &e1 quodlibet.
@@ -2071,7 +2098,10 @@ Proof.
       + match &i1 with | w i3 end.
         match &i3 with | m' e1 end.
         exue &e1 |- et ek.
-        leibniz &et, &ek in |- *.
+        leibniz
+          -> &et,
+          -> &ek
+          in |- *.
         ipso (Law1.insertion_overwriting &h Memory.Heap.empty (Imp.Arithmetic.evaluate &e &s) &v
                 (Imp.Arithmetic.evaluate &e' &s) &pt).
       + match &i2 with | n e1 end.
@@ -2100,7 +2130,10 @@ Proof.
       match &i1 with | j e1 end.
       exue &e1 |- et ek.
       leibniz &ev in &ek.
-      leibniz &et, &ek in |- *.
+      leibniz
+        -> &et,
+        -> &ek
+        in |- *.
       ipso (Law2.points_to_allocation &h &s &x &a &vs &em).
   }
   lemma at_deallocation
@@ -2130,7 +2163,10 @@ Proof.
       + match &i1 with | w i3 end.
         match &i3 with | m' e1 end.
         exue &e1 |- et ek.
-        leibniz &et, &ek in |- *.
+        leibniz
+          -> &et,
+          -> &ek
+          in |- *.
         ipso (Law1.removal_emptiness &h (Imp.Arithmetic.evaluate &e &s) &v &pt).
       + match &i2 with | n e1 end.
         ex &e1 quodlibet.
