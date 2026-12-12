@@ -16,11 +16,11 @@ A base type is built from no other type: every constructor takes no argument, so
 
 ---
 
-## Empty
+## Void
 
 - **The problem.** A function sometimes has a case that cannot happen, and its type has to say so. A proposition has `Falsum` for this, and a type needs the same thing.
-- **The type.** `Empty` has no constructor, so no value of it can be written. It is to types what `Falsum` is to propositions.
-- **From nothing, anything.** `Empty.elimination A e` is a value of any type `A`, from an `e : Empty`.
+- **The type.** `Void` has no constructor, so no value of it can be written. It is to types what `Falsum` is to propositions.
+- **From nothing, anything.** `Void.elimination A e` is a value of any type `A`, from an `e : Void`.
 
 ---
 

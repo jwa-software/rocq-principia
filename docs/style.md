@@ -60,7 +60,7 @@ Check (\forall (A : \Prop) (B : \Prop), A \Conjunction B -> B \Conjunction A).
 | `Integer` | ℤ | U+2124 |
 | `Rational` | ℚ | U+211A |
 | `List` | ℒ | U+2112 |
-| `Empty` | 𝟘 | U+1D7D8 |
+| `Void` | 𝟘 | U+1D7D8 |
 | `Unit` | 𝟙 | U+1D7D9 |
 
 - **Do not replace the words in the source.** The library declares no notation for ⋀, ∀ or Σ, so a file whose words were replaced by their symbols no longer compiles.

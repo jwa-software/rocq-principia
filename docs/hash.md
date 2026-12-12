@@ -35,7 +35,7 @@ Each type reads itself by `X.hash.absorb`, and its instance of `Hash` refers to 
 |:---|:---|:---|
 | `Bool` | the bit itself | `Hash.v` |
 | `Unit` | none | `Unit.v` |
-| `Empty` | none: there is no value | `Empty.v` |
+| `Void` | none: there is no value | `Void.v` |
 | `Comparison` | `00`, `01` or `10` | `Comparison.v` |
 | `Nat` | a `1` for each `Successor`, then a `0` | `Nat.v` |
 | `Nat0` | `0` for zero; `1`, then the `Nat` | `Nat0.v` |
@@ -128,4 +128,4 @@ Compute Hash.digest Hasher.Polynomial.Octet true.    (* 1000006 *)
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*
