@@ -102,7 +102,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 ## Sets
 
 - **The problem.** A set holds each element once, in no order of its own. A list that stands for one has to be kept free of repeats and is searched from its head.
-- **The sets.** `Menge A` holds a list, for elements that can only be told equal or not. `Menge.Avl A` holds an AVL tree, for ordered elements. `Menge.Ordered A` holds the canonical tree of its elements, so that one set is one value and the sets are ordered themselves. `Menge.Predicate A` is a set given by a proposition.
+- **The sets.** `Menge A` holds a list, for elements that can only be told equal or not. `Menge.Avl A` holds an AVL tree, for ordered elements. `Menge.Ordered A` holds the canonical tree of its elements, so that one set is one value and the sets are ordered themselves.
 - **Where they are explained.** [Sets](types/collection/menge.md) describes each set, what its operations cost and what its `==` means, and sets them side by side in one table.
 
 ---

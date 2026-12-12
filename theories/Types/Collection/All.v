@@ -53,7 +53,6 @@ From Principia Require Export Types.Collection.Map.Ordered.
 From Principia Require Export Types.Collection.Menge.
 From Principia Require Export Types.Collection.Menge.Avl.
 From Principia Require Export Types.Collection.Menge.Ordered.
-From Principia Require Export Types.Collection.Menge.Predicate.
 From Principia Require Export Types.Collection.Multiset.
 From Principia Require Export Types.Collection.Multiset.Avl.
 From Principia Require Export Types.Collection.Multiset.Ordered.
