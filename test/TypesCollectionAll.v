@@ -143,6 +143,14 @@ Example types_collection_all_computes_list_heterogeneous_cardinality
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
+Example types_collection_all_delivers_list_heterogeneous_brackets
+  : (forall (types : List Type), \List.Heterogeneous[types] = List.Heterogeneous types)
+    /\ \List.Heterogeneous[Nat0, Bool] = List.Heterogeneous (Nat0 :: Bool :: [])%list
+    /\ \List.Heterogeneous[Nat0,] = List.Heterogeneous (Nat0 :: [])%list
+    /\ \List.Heterogeneous[] = List.Heterogeneous []%list
+  := (fun (types : List Type) . Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
 Example types_collection_all_delivers_list_heterogeneous_nested
   : List.Heterogeneous (List.Heterogeneous (Nat0 :: [])%list :: Bool :: [])%list
   := ((Nat0.Zero, )%list_heterogeneous, Bool.true)%list_heterogeneous.
