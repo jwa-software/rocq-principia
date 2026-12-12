@@ -149,6 +149,25 @@ Instance List_sized
   : \forall {A : \Universe}, Sized \List[A] :=
   \fun (A : \Universe) . ({| Sized.cardinality := @length A |}).
 
+(* [l] has at most [n] elements. *)
+(* List.Bounded *)
+(* [\forall {A : \Universe}, \List[A] -> \Nat0 -> \Prop] *)
+Fixpoint Bounded {A : \Universe} (l : \List[A]) (n : \Nat0) : \Prop :=
+  match l with
+  | []      => \Verum
+  | _ :: l' =>
+      match n with
+      | Nat0.Zero       => \Falsum
+      | Nat0.Positive p =>
+          Bounded
+            l'
+            match p with
+            | Nat.One          => Nat0.Zero
+            | Nat.Successor n' => Nat0.Positive n'
+            end
+      end
+  end.
+
 (* [map] applies [f] to every element and keeps the shape. *)
 (* List.map *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> \List[A] -> \List[B]] *)
@@ -1396,6 +1415,104 @@ End suffix. (* List.Law.length.suffix *)
 
 End length. (* List.Law.length *)
 
+Module bounding. (* List.Law.bounding *)
+
+(* List.Law.bounding.length *)
+Theorem length
+  : \forall {A : \Universe} (l : \List[A]), Bounded l (Nat0.Fast.convert.into.nat0 (\cardinality l)).
+Proof.
+  intros A l.
+  match &l with | | x l' by IH end per List.induction.
+  - ipso I.
+  - lemma step
+      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
+        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
+    {
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
+    }
+    leibniz &step in |- *.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &l')) with | | p end |- e.
+    + ipso &IH.
+    + ipso &IH.
+Qed.
+
+(* List.Law.bounding.extension *)
+Theorem extension
+  : \forall {A : \Universe} (l : \List[A]) (n : \Nat0), Bounded l n -> Bounded l (\increment n).
+Proof.
+  intros A l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros n h.
+    ipso I.
+  - intros n h.
+    match &n with | | p end.
+    + ex &h quodlibet.
+    + match &p with | | p' end.
+      * ipso (&IH Nat0.Zero &h).
+      * ipso (&IH (Nat0.Positive &p') &h).
+Qed.
+
+(* List.Law.bounding.filtering *)
+Theorem filtering
+  : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]) (n : \Nat0),
+      Bounded l n -> Bounded (filter p l) n.
+Proof.
+  intros A p l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros n h.
+    ipso I.
+  - intros n h.
+    match &n with | | q end.
+    + ex &h quodlibet.
+    + unfold filter in |- *.
+      match (&p &x) with | | end |- e.
+      * match &q with | | q' end.
+        -- ipso (&IH Nat0.Zero &h).
+        -- ipso (&IH (Nat0.Positive &q') &h).
+      * match &q with | | q' end.
+        -- ipso (bounding.extension (filter &p &l') Nat0.Zero (&IH Nat0.Zero &h)).
+        --
+          ipso
+          (bounding.extension (filter &p &l') (Nat0.Positive &q')
+            (&IH (Nat0.Positive &q') &h)).
+Qed.
+
+(* List.Law.bounding.order *)
+Theorem order
+  : \forall {A : \Universe} (l : \List[A]) (n : \Nat0),
+      Bounded l n -> (Nat0.Fast.convert.into.nat0 (\cardinality l) <= n)%n0.
+Proof.
+  intros A l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros n h.
+    ipso (Nat0.Law.order.bottom &n).
+  - intros n h.
+    lemma step
+      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
+        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
+    {
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
+    }
+    leibniz &step in |- *.
+    match &n with | | m end.
+    + ex &h quodlibet.
+    + lemma climb
+        : \forall (a : \Nat0) (b : \Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
+      {
+        intros a b ab.
+        leibniz
+          -> (Nat0.Law.incrementation.specification &a),
+          -> (Nat0.Law.incrementation.specification &b)
+          in |- *.
+        ipso (Nat0.Law.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &ab).
+      }
+      match &m with | | m' end.
+      * ipso (&climb _ Nat0.Zero (&IH Nat0.Zero &h)).
+      * ipso (&climb _ (Nat0.Positive &m') (&IH (Nat0.Positive &m') &h)).
+Qed.
+
+End bounding. (* List.Law.bounding *)
+
 Module mapping1. (* List.Law.mapping *)
 
 (* List.Law.mapping.identity *)
@@ -2222,6 +2339,36 @@ Proof.
   - ipso (@reversal.backward.preservation.membership A a l).
 Qed.
 
+(* List.Law.reversal.preservation.length *)
+Theorem length
+  : \forall {A : \Universe} (l : \List[A]), \cardinality (reverse l) = \cardinality l.
+Proof.
+  intros A l.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  lemma e : reverse (&a :: &l') = reverse &l' ++ &a :: [].
+  { quod idem est. }
+  leibniz
+    -> &e,
+    -> (length.additivity.over.concatenation (reverse &l') (&a :: [])),
+    -> &IH
+    in |- *.
+  lemma one : \cardinality (&a :: &l') = (\increment (\cardinality &l')).
+  { quod idem est. }
+  lemma single : \cardinality (&a :: []) = (\increment Nat0.Fast.Zero).
+  { quod idem est. }
+  leibniz
+    -> &one,
+    -> &single
+    in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+  let n := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
+  leibniz
+    -> (Nat0.Law.incrementation.specification &n),
+    -> (Nat0.Law.addition.commutativity &n (\increment Nat0.Zero))
+    in |- *.
+  quod idem est.
+Qed.
+
 End preservation. (* List.Law.reversal.preservation *)
 
 Module fast. (* List.Law.reversal.fast *)
@@ -3006,6 +3153,35 @@ Proof.
   divide et impera.
   - ipso (@last.forward.specification  A a l).
   - ipso (@last.backward.specification A a l).
+Qed.
+
+(* List.Law.last.reversal *)
+Theorem reversal
+  : \forall {A : \Universe} (l : \List[A]), last l = head (reverse l).
+Proof.
+  intros A l.
+  unfold last in |- *.
+  leibniz (reversal.fast.specification &l) in |- *.
+  quod idem est.
+Qed.
+
+(* Putting an element before a list that is not empty leaves its last element. *)
+(* List.Law.last.invariance *)
+Theorem invariance
+  : \forall {A : \Universe} (a : A) (b : A) (l : \List[A]), last (a :: b :: l) = last (b :: l).
+Proof.
+  intros A a b l.
+  lemma long : reverse (&a :: &b :: &l) = (reverse &l ++ &b :: []) ++ &a :: [].
+  { quod idem est. }
+  lemma short : reverse (&b :: &l) = reverse &l ++ &b :: [].
+  { quod idem est. }
+  leibniz
+    -> (last.reversal (&a :: &b :: &l)),
+    -> (last.reversal (&b :: &l)),
+    -> &long,
+    -> &short
+    in |- *.
+  match (reverse &l) with | | z t end; quod idem est.
 Qed.
 
 End last. (* List.Law.last *)
