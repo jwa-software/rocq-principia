@@ -2,7 +2,7 @@
 (using rocq 0.11)
 
 (name rocq-principia)
-(version 0.45.2)
+(version 0.46.0)
 (generate_opam_files true)
 (opam_file_location inside_opam_directory)
 (formatting (enabled_for dune ocaml))
