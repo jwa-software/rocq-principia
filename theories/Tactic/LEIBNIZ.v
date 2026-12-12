@@ -84,41 +84,41 @@ Ltac2 sides (e : constr) : constr * constr * constr :=
   | _ => refuse_with (says ", which is not an equation")
   end.
 
-(* <c>, <depth> binders below the top of a motive, with every <from> put
- * for the motive's own bound variable. <from> is closed, so no occurrence
+(* <c>, <depth> binders below the top of a motive, with every <replaced> put
+ * for the motive's own bound variable. <replaced> is closed, so no occurrence
  * of it mentions a variable bound inside <c>.
  *)
-Ltac2 rec bind_occurrences (from : constr) (depth : int) (c : constr) : constr :=
-  if Constr.equal c from
+Ltac2 rec bind_occurrences (replaced : constr) (depth : int) (c : constr) : constr :=
+  if Constr.equal c replaced
   then Constr.Unsafe.make (Constr.Unsafe.Rel (Int.add depth 1))
   else
     Constr.Unsafe.map_with_binders
-      (fun d _ => Int.add d 1) (fun d c => bind_occurrences from d c) depth c.
+      (fun d _ => Int.add d 1) (fun d c => bind_occurrences replaced d c) depth c.
 
 Ltac2 is_proposition (t : constr) : bool :=
   Constr.equal (Constr.type t) 'Prop.
 
 (* One rewriting, of the statement <t>: the motive [fun z : <ty> . ...],
- * with [z] for every <from>, and <t> with <to> put there instead; [None]
- * when <from> does not occur in <t>. [Std.eval_pattern] raises an error no
+ * with [z] for every <replaced>, and <t> with <replacement> put there instead; [None]
+ * when <replaced> does not occur in <t>. [Std.eval_pattern] raises an error no
  * handler catches when the motive is not well typed, so the motive is
  * built by hand and checked by [well_typed].
  *)
-Ltac2 rewritten (ty : constr) (from : constr) (to : constr) (t : constr)
+Ltac2 rewritten (ty : constr) (replaced : constr) (replacement : constr) (t : constr)
   : (constr * constr) option :=
-  let body := bind_occurrences from 0 t in
+  let body := bind_occurrences replaced 0 t in
   if Constr.Unsafe.noccurn 1 body
   then None
   else
     Some (Constr.Unsafe.make (Constr.Unsafe.Lambda (Constr.Binder.make (Some @z) ty) body),
-          Constr.Unsafe.substnl [to] 0 body).
+          Constr.Unsafe.substnl [replacement] 0 body).
 
-(* A statement where some <from> cannot be told apart from the rest, such
+(* A statement where some <replaced> cannot be told apart from the rest, such
  * as one a type depends on, gives a motive that is not well typed.
  *)
-Ltac2 ill_typed (from : constr) (to : constr) (place : message) :=
-  Local.refuse [says "leibniz: putting "; Message.of_constr to; says " for ";
-                Message.of_constr from; says " in "; place;
+Ltac2 ill_typed (replaced : constr) (replacement : constr) (place : message) :=
+  Local.refuse [says "leibniz: putting "; Message.of_constr replacement; says " for ";
+                Message.of_constr replaced; says " in "; place;
                 says " does not give a well-typed statement"].
 
 Ltac2 well_typed (motive : constr) : bool :=
@@ -127,7 +127,7 @@ Ltac2 well_typed (motive : constr) : bool :=
   | Err _ => false
   end.
 
-(* A proof of <after> from a proof <p> of the statement <motive> <from>.
+(* A proof of <after> from a proof <p> of the statement <motive> <replaced>.
  * [->] applies the law directly; [<-] applies it to the motive
  * [fun z . motive z -> after], whose instance at <a> is the identity.
  *)
@@ -142,20 +142,20 @@ Ltac2 carry
                     (fun w : $after => w) $p
                   : $after).
 
-(* The step as it applies to one hypothesis; [false] when <from> does not
+(* The step as it applies to one hypothesis; [false] when <replaced> does not
  * occur in it.
  *)
 Ltac2 in_hypothesis
   (forward : bool) (ty : constr) (a : constr) (b : constr) (e : constr) (h : ident) : bool :=
-  let from := if forward then a else b in
-  let to := if forward then b else a in
+  let replaced := if forward then a else b in
+  let replacement := if forward then b else a in
   let p := Control.hyp h in
   let t := Constr.type p in
-  match rewritten ty from to t with
+  match rewritten ty replaced replacement t with
   | Some (motive, after) =>
       if well_typed motive
       then (Auxiliary.replace_hypothesis h (carry forward ty a b e motive after p); true)
-      else ill_typed from to (Message.of_ident h)
+      else ill_typed replaced replacement (Message.of_ident h)
   | None => false
   end.
 
@@ -163,10 +163,10 @@ Ltac2 in_hypothesis
  * old goal is proved from it by the law read the other way.
  *)
 Ltac2 in_goal (forward : bool) (ty : constr) (a : constr) (b : constr) (e : constr) : bool :=
-  let from := if forward then a else b in
-  let to := if forward then b else a in
+  let replaced := if forward then a else b in
+  let replacement := if forward then b else a in
   let goal := Control.goal () in
-  match rewritten ty from to goal with
+  match rewritten ty replaced replacement goal with
   | Some (motive, after) =>
       if well_typed motive
       then
@@ -174,12 +174,12 @@ Ltac2 in_goal (forward : bool) (ty : constr) (a : constr) (b : constr) (e : cons
           let hole := open_constr:(_ : $after) in
           carry (Bool.neg forward) ty a b e motive goal hole);
           true)
-      else ill_typed from to (says "the goal")
+      else ill_typed replaced replacement (says "the goal")
   | None => false
   end.
 
-Ltac2 does_not_occur (from : constr) (place : message) :=
-  Local.refuse [says "leibniz: "; Message.of_constr from; says " does not occur in "; place].
+Ltac2 does_not_occur (replaced : constr) (place : message) :=
+  Local.refuse [says "leibniz: "; Message.of_constr replaced; says " does not occur in "; place].
 
 Ltac2 check_hypothesis (h : ident) :=
   match List.find_opt (fun x => match x with (y, _, _) => Ident.equal h y end)
@@ -203,13 +203,13 @@ Ltac2 leibniz_named
     let forward := match orientation with Some Std.RTL => false | _ => true end in
     match sides e with
     | (ty, a, b) =>
-        let from := if forward then a else b in
+        let replaced := if forward then a else b in
         (List.iter
           (fun h =>
             check_hypothesis h;
             if in_hypothesis forward ty a b e h
             then ()
-            else does_not_occur from (Message.of_ident h))
+            else does_not_occur replaced (Message.of_ident h))
           hypotheses;
           if goal
           then
@@ -217,7 +217,7 @@ Ltac2 leibniz_named
             then
               if in_goal forward ty a b e
               then ()
-              else does_not_occur from (says "the goal")
+              else does_not_occur replaced (says "the goal")
             else Local.refuse [says "leibniz: the goal is not a proposition"]
           else ())
     end).
@@ -232,7 +232,7 @@ Ltac2 leibniz_everywhere (orientation : Std.orientation option) (e : preterm) :=
     let forward := match orientation with Some Std.RTL => false | _ => true end in
     match sides e with
     | (ty, a, b) =>
-        let from := if forward then a else b in
+        let replaced := if forward then a else b in
         let is_e h := match Constr.Unsafe.kind e with
                       | Constr.Unsafe.Var x => Ident.equal x h
                       | _ => false
@@ -253,7 +253,7 @@ Ltac2 leibniz_everywhere (orientation : Std.orientation option) (e : preterm) :=
           if is_proposition (Control.goal ()) then in_goal forward ty a b e else false in
         if changed then () else if goal_changed then ()
         else
-          Local.refuse [says "leibniz: "; Message.of_constr from;
+          Local.refuse [says "leibniz: "; Message.of_constr replaced;
                         says " occurs nowhere, neither in the context nor in the goal"]
     end).
 
