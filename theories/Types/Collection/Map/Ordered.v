@@ -2373,10 +2373,15 @@ Theorem independence
       \neg (j = k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K E R O V EV RV OV j k v m jk.
-  leibniz (Law2.conversion1.search &j (insert (&k \product &v) &m)) in |- *.
-  leibniz (Law2.conversion1.search &j &m) in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
-  ipso (Law1.list.insertion.independence &j &k &v _ &jk).
+  euclid find &j (insert (&k \product &v) &m)
+    = Map.Ordered.list.find &j (convert.into.list (insert (&k \product &v) &m))
+      per Law2.conversion1.search &j (insert (&k \product &v) &m)
+    = Map.Ordered.list.find &j (Map.Ordered.list.insert (&k \product &v) (convert.into.list &m))
+      per conversion (&k \product &v) &m
+    = Map.Ordered.list.find &j (convert.into.list &m)
+      per Law1.list.insertion.independence &j &k &v (convert.into.list &m) &jk
+    = find &j &m
+      per Law2.conversion1.search &j &m.
 Qed.
 
 (* Map.Ordered.Law.insertion.membership *)
@@ -2732,10 +2737,15 @@ Theorem independence
       \neg (j = k) -> find j (remove k m) = find j m.
 Proof.
   intros K E R O V EV RV OV j k m jk.
-  leibniz (Law2.conversion1.search &j (remove &k &m)) in |- *.
-  leibniz (Law2.conversion1.search &j &m) in |- *.
-  leibniz (conversion &k &m) in |- *.
-  ipso (Law1.list.removal.independence &j &k _ (Law2.conversion1.order &m) &jk).
+  euclid find &j (remove &k &m)
+    = Map.Ordered.list.find &j (convert.into.list (remove &k &m))
+      per Law2.conversion1.search &j (remove &k &m)
+    = Map.Ordered.list.find &j (Map.Ordered.list.remove &k (convert.into.list &m))
+      per conversion &k &m
+    = Map.Ordered.list.find &j (convert.into.list &m)
+      per Law1.list.removal.independence &j &k _ (Law2.conversion1.order &m) &jk
+    = find &j &m
+      per Law2.conversion1.search &j &m.
 Qed.
 
 (* Map.Ordered.Law.removal.membership *)
@@ -2890,11 +2900,17 @@ Proof.
         find k (union &f (union &f &m1 &m2) &m3) = find k (union &f &m1 (union &f &m2 &m3)).
   {
     intro k.
-    leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    leibniz (retrieval &f &k &m1 (union &f &m2 &m3)) in |- *.
-    leibniz (retrieval &f &k &m2 &m3) in |- *.
-    ipso (Option.Law.adjoining.associativity _ _ _).
+    euclid find &k (union &f (union &f &m1 &m2) &m3)
+      = Option.adjoin &f (find &k (union &f &m1 &m2)) (find &k &m3)
+        per retrieval &f &k (union &f &m1 &m2) &m3
+      = Option.adjoin &f (Option.adjoin &f (find &k &m1) (find &k &m2)) (find &k &m3)
+        per retrieval &f &k &m1 &m2
+      = Option.adjoin &f (find &k &m1) (Option.adjoin &f (find &k &m2) (find &k &m3))
+        per Option.Law.adjoining.associativity (op := &f) (find &k &m1) (find &k &m2) (find &k &m3)
+      = Option.adjoin &f (find &k &m1) (find &k (union &f &m2 &m3))
+        per retrieval &f &k &m2 &m3
+      = find &k (union &f &m1 (union &f &m2 &m3))
+        per retrieval &f &k &m1 (union &f &m2 &m3).
   }
   ipso (Law2.extensionality _ _ &same).
 Qed.

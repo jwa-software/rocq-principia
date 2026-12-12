@@ -2090,10 +2090,13 @@ Proof.
   match (&i == &j) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &i &j), &t.
     leibniz &e in |- *.
-    leibniz (insertion.retrieval &j &v (insert (&k \product &w) &m)) in |- *.
-    leibniz (insertion.independence &j &k &w (insert (&j \product &v) &m) &ne) in |- *.
-    leibniz (insertion.retrieval &j &v &m) in |- *.
-    quod idem est.
+    euclid find &j (insert (&j \product &v) (insert (&k \product &w) &m))
+      = Some &v
+        per insertion.retrieval &j &v (insert (&k \product &w) &m)
+      = find &j (insert (&j \product &v) &m)
+        per insertion.retrieval &j &v &m
+      = find &j (insert (&k \product &w) (insert (&j \product &v) &m))
+        per insertion.independence &j &k &w (insert (&j \product &v) &m) &ne.
   - let proof nij := modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &t.
     match (&i == &k) with | true | false end |- s.
     + let proof e := modus aequans (Setoid.Decidable.reflection &i &k), &s.
@@ -2105,11 +2108,15 @@ Proof.
         in |- *.
       quod idem est.
     + let proof nik := modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &s.
-      leibniz (insertion.independence &i &j &v (insert (&k \product &w) &m) &nij) in |- *.
-      leibniz (insertion.independence &i &k &w &m &nik) in |- *.
-      leibniz (insertion.independence &i &k &w (insert (&j \product &v) &m) &nik) in |- *.
-      leibniz (insertion.independence &i &j &v &m &nij) in |- *.
-      quod idem est.
+      euclid find &i (insert (&j \product &v) (insert (&k \product &w) &m))
+        = find &i (insert (&k \product &w) &m)
+          per insertion.independence &i &j &v (insert (&k \product &w) &m) &nij
+        = find &i &m
+          per insertion.independence &i &k &w &m &nik
+        = find &i (insert (&j \product &v) &m)
+          per insertion.independence &i &j &v &m &nij
+        = find &i (insert (&k \product &w) (insert (&j \product &v) &m))
+          per insertion.independence &i &k &w (insert (&j \product &v) &m) &nik.
 Qed.
 
 Module size. (* Map.Avl.Law.insertion.size *)
@@ -3612,11 +3619,17 @@ Proof.
   intros K E V R O f S m1 m2 m3.
   unfold Equivalent in |- *.
   intro k.
-  leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  leibniz (retrieval &f &k &m1 (union &f &m2 &m3)) in |- *.
-  leibniz (retrieval &f &k &m2 &m3) in |- *.
-  ipso (Option.Law.adjoining.associativity _ _ _).
+  euclid find &k (union &f (union &f &m1 &m2) &m3)
+    = Option.adjoin &f (find &k (union &f &m1 &m2)) (find &k &m3)
+      per retrieval &f &k (union &f &m1 &m2) &m3
+    = Option.adjoin &f (Option.adjoin &f (find &k &m1) (find &k &m2)) (find &k &m3)
+      per retrieval &f &k &m1 &m2
+    = Option.adjoin &f (find &k &m1) (Option.adjoin &f (find &k &m2) (find &k &m3))
+      per Option.Law.adjoining.associativity (op := &f) (find &k &m1) (find &k &m2) (find &k &m3)
+    = Option.adjoin &f (find &k &m1) (find &k (union &f &m2 &m3))
+      per retrieval &f &k &m2 &m3
+    = find &k (union &f &m1 (union &f &m2 &m3))
+      per retrieval &f &k &m1 (union &f &m2 &m3).
 Qed.
 
 (* Map.Avl.Law.union.commutativity *)

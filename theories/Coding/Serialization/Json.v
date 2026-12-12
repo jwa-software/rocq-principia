@@ -6239,10 +6239,13 @@ Proof.
             -> (fuel.unfolding &f &c0 &l0),
             -> &e0
             in |- *.
-          leibniz (fuel.concatenation &f &q0 &r') in |- *.
-          leibniz (symm (fuel.successor (fuel &f &q0) &r')) in |- *.
-          leibniz (symm (fuel.successor (\increment (fuel &f &q0)) &r')) in |- *.
-          quod idem est.
+          euclid \increment (\increment (fuel &f (&q0 ++ &r')))
+            = \increment (\increment (fuel (fuel &f &q0) &r'))
+              per fuel.concatenation &f &q0 &r'
+            = \increment (fuel (\increment (fuel &f &q0)) &r')
+              per symm (fuel.successor (fuel &f &q0) &r')
+            = fuel (\increment (\increment (fuel &f &q0))) &r'
+              per symm (fuel.successor (\increment (fuel &f &q0)) &r').
         }
         leibniz &supply in |- *.
         leibniz (symm (&V (Accessible.descend &a (measure.members.value (&c0 :: &l0) &c &r' &hc))

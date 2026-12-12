@@ -328,10 +328,13 @@ Proof.
       {
         intros x y r.
         unfold Setoid.Decidable.not_equal_to in |- *.
-        leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 x)) in |- *.
-        leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 y)) in |- *.
-        leibniz (Setoid.Decidable.Law.equality.respect (\pi_1 x) (\pi_1 y) (\pi_1 &p) &r) in |- *.
-        quod idem est.
+        euclid \not (\pi_1 &p == \pi_1 x)
+          = \not (\pi_1 x == \pi_1 &p)
+            per Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 x)
+          = \not (\pi_1 y == \pi_1 &p)
+            per Setoid.Decidable.Law.equality.respect (\pi_1 x) (\pi_1 y) (\pi_1 &p) &r
+          = \not (\pi_1 &p == \pi_1 y)
+            per Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 y).
       }
       let proof m
         := @List.Law.distinct.filtering.membership _ _ (@keyed &K &R &D &V)
@@ -1089,10 +1092,15 @@ Proof.
     }
     leibniz (search.respect &i &j (insert (&j \product &v) (insert (&k \product &w) &m)) &ij)
       in |- *.
-    leibniz (retrieval &j &v (insert (&k \product &w) &m)) in |- *.
-    leibniz (independence &i &k &w (insert (&j \product &v) &m) &ik) in |- *.
-    leibniz (search.respect &i &j (insert (&j \product &v) &m) &ij) in |- *.
-    ipso (symm (retrieval &j &v &m)).
+    euclid find &j (insert (&j \product &v) (insert (&k \product &w) &m))
+      = Some &v
+        per retrieval &j &v (insert (&k \product &w) &m)
+      = find &j (insert (&j \product &v) &m)
+        per symm (retrieval &j &v &m)
+      = find &i (insert (&j \product &v) &m)
+        per search.respect &i &j (insert (&j \product &v) &m) &ij
+      = find &i (insert (&k \product &w) (insert (&j \product &v) &m))
+        per independence &i &k &w (insert (&j \product &v) &m) &ik.
   - modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &c |- ij.
     leibniz (independence &i &j &v (insert (&k \product &w) &m) &ij) in |- *.
     match (&i == &k) with | | end |- d.
@@ -1369,10 +1377,15 @@ Theorem independence
       \neg (R j k) -> find j (remove k m) = find j m.
 Proof.
   intros K R D V j k m jk.
-  leibniz (conversion1.search &j (remove &k &m)) in |- *.
-  leibniz (conversion1.search &j &m) in |- *.
-  leibniz (conversion &k &m) in |- *.
-  ipso (Law1.list.removal.independence &j &k _ &jk).
+  euclid find &j (remove &k &m)
+    = Map.list.find &j (convert.into.list (remove &k &m))
+      per conversion1.search &j (remove &k &m)
+    = Map.list.find &j (Map.list.remove &k (convert.into.list &m))
+      per conversion &k &m
+    = Map.list.find &j (convert.into.list &m)
+      per Law1.list.removal.independence &j &k (convert.into.list &m) &jk
+    = find &j &m
+      per conversion1.search &j &m.
 Qed.
 
 (* Map.Law.removal.membership *)
@@ -1635,11 +1648,17 @@ Proof.
   intros K R D V f S m1 m2 m3.
   unfold Equivalent in |- *.
   intro k.
-  leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  leibniz (retrieval &f &k &m1 (union &f &m2 &m3)) in |- *.
-  leibniz (retrieval &f &k &m2 &m3) in |- *.
-  ipso (Option.Law.adjoining.associativity _ _ _).
+  euclid find &k (union &f (union &f &m1 &m2) &m3)
+    = Option.adjoin &f (find &k (union &f &m1 &m2)) (find &k &m3)
+      per retrieval &f &k (union &f &m1 &m2) &m3
+    = Option.adjoin &f (Option.adjoin &f (find &k &m1) (find &k &m2)) (find &k &m3)
+      per retrieval &f &k &m1 &m2
+    = Option.adjoin &f (find &k &m1) (Option.adjoin &f (find &k &m2) (find &k &m3))
+      per Option.Law.adjoining.associativity (op := &f) (find &k &m1) (find &k &m2) (find &k &m3)
+    = Option.adjoin &f (find &k &m1) (find &k (union &f &m2 &m3))
+      per retrieval &f &k &m2 &m3
+    = find &k (union &f &m1 (union &f &m2 &m3))
+      per retrieval &f &k &m1 (union &f &m2 &m3).
 Qed.
 
 (* Map.Law.union.commutativity *)

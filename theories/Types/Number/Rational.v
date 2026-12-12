@@ -788,23 +788,23 @@ Proof.
   lemma first : (p \mul s' \mul (b' \mul d'))
           = (a \mul d' \mul (q' \mul s')).
   {
-    leibniz (Integer.Law.multiplication.interchange p s' b' d') in |- *.
-    leibniz P1 in |- *.
-    leibniz (Integer.Law.multiplication.commutativity s' d') in |- *.
-    leibniz (Integer.Law.multiplication.interchange a q' d' s') in |- *.
-    quod idem est.
+    euclid (p \mul s') \mul (b' \mul d')
+      = (p \mul b') \mul (s' \mul d') per Integer.Law.multiplication.interchange p s' b' d'
+      = (a \mul q') \mul (s' \mul d') per P1
+      = (a \mul q') \mul (d' \mul s') per Integer.Law.multiplication.commutativity s' d'
+      = (a \mul d') \mul (q' \mul s') per Integer.Law.multiplication.interchange a q' d' s'.
   }
 
   lemma second : (r \mul q' \mul (b' \mul d'))
           = (c \mul b' \mul (q' \mul s')).
   {
-    leibniz (Integer.Law.multiplication.commutativity b' d') in |- *.
-    leibniz (Integer.Law.multiplication.interchange r q' d' b') in |- *.
-    leibniz P2 in |- *.
-    leibniz (Integer.Law.multiplication.commutativity q' b') in |- *.
-    leibniz (Integer.Law.multiplication.interchange c s' b' q') in |- *.
-    leibniz (Integer.Law.multiplication.commutativity s' q') in |- *.
-    quod idem est.
+    euclid (r \mul q') \mul (b' \mul d')
+      = (r \mul q') \mul (d' \mul b') per Integer.Law.multiplication.commutativity b' d'
+      = (r \mul d') \mul (q' \mul b') per Integer.Law.multiplication.interchange r q' d' b'
+      = (c \mul s') \mul (q' \mul b') per P2
+      = (c \mul s') \mul (b' \mul q') per Integer.Law.multiplication.commutativity q' b'
+      = (c \mul b') \mul (s' \mul q') per Integer.Law.multiplication.interchange c s' b' q'
+      = (c \mul b') \mul (q' \mul s') per Integer.Law.multiplication.commutativity s' q'.
   }
 
   lemma cross : ((p \mul s' \add r \mul q') \mul ((b \mul d : \Nat) : \Integer))
@@ -896,10 +896,10 @@ Proof.
   lemma cross : ((\negate p) \mul (b : \Integer))
           = ((\negate a) \mul (q : \Integer)).
   {
-    leibniz (Integer.Law.multiplication.left.negation p b) in |- *.
-    leibniz (Integer.Law.multiplication.left.negation a q) in |- *.
-    leibniz P1 in |- *.
-    quod idem est.
+    euclid (\negate p) \mul (b : \Integer)
+      = \negate (p \mul (b : \Integer)) per Integer.Law.multiplication.left.negation p b
+      = \negate (a \mul (q : \Integer)) per P1
+      = (\negate a) \mul (q : \Integer) per Integer.Law.multiplication.left.negation a q.
   }
 
   let proof criterion := making.characterisation
@@ -1096,21 +1096,28 @@ Proof.
       lemma tops : ((a \mul d' \add c \mul b') \mul (f') \add (e) \mul (b' \mul d'))
               = ((a) \mul (d' \mul f') \add (c \mul f' \add e \mul d') \mul (b')).
       {
-        leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-                  f' (a \mul d') (c \mul b')) in |- *.
-        leibniz (Integer.Law.multiplication.right.distributivity.over.addition
-                  b' (c \mul f') (e \mul d')) in |- *.
-        leibniz (Integer.Law.addition.associativity
-                  (a \mul d' \mul f')
-                  (c \mul b' \mul f')
-                  (e \mul (b' \mul d'))) in |- *.
-        leibniz (Integer.Law.multiplication.associativity a d' f') in |- *.
-        leibniz (Integer.Law.multiplication.associativity c b' f') in |- *.
-        leibniz (Integer.Law.multiplication.associativity c f' b') in |- *.
-        leibniz (Integer.Law.multiplication.associativity e d' b') in |- *.
-        leibniz (Integer.Law.multiplication.commutativity b' f') in |- *.
-        leibniz (Integer.Law.multiplication.commutativity b' d') in |- *.
-        quod idem est.
+        euclid (((a \mul d') \add (c \mul b')) \mul f') \add (e \mul (b' \mul d'))
+          = (((a \mul d') \mul f') \add ((c \mul b') \mul f')) \add (e \mul (b' \mul d'))
+              per Integer.Law.multiplication.right.distributivity.over.addition
+                f' (a \mul d') (c \mul b')
+          = ((a \mul d') \mul f') \add (((c \mul b') \mul f') \add (e \mul (b' \mul d')))
+              per Integer.Law.addition.associativity
+                (a \mul d' \mul f') (c \mul b' \mul f') (e \mul (b' \mul d'))
+          = (a \mul (d' \mul f')) \add (((c \mul b') \mul f') \add (e \mul (b' \mul d')))
+              per Integer.Law.multiplication.associativity a d' f'
+          = (a \mul (d' \mul f')) \add ((c \mul (b' \mul f')) \add (e \mul (b' \mul d')))
+              per Integer.Law.multiplication.associativity c b' f'
+          = (a \mul (d' \mul f')) \add ((c \mul (f' \mul b')) \add (e \mul (b' \mul d')))
+              per Integer.Law.multiplication.commutativity b' f'
+          = (a \mul (d' \mul f')) \add ((c \mul (f' \mul b')) \add (e \mul (d' \mul b')))
+              per Integer.Law.multiplication.commutativity b' d'
+          = (a \mul (d' \mul f')) \add ((c \mul (f' \mul b')) \add ((e \mul d') \mul b'))
+              per Integer.Law.multiplication.associativity e d' b'
+          = (a \mul (d' \mul f')) \add (((c \mul f') \mul b') \add ((e \mul d') \mul b'))
+              per Integer.Law.multiplication.associativity c f' b'
+          = (a \mul (d' \mul f')) \add (((c \mul f') \add (e \mul d')) \mul b')
+              per Integer.Law.multiplication.right.distributivity.over.addition
+                b' (c \mul f') (e \mul d').
       }
 
       leibniz tops in |- *.
@@ -1175,11 +1182,15 @@ Proof.
   lemma general : \forall (a : \Integer) (b : \Nat), (\negate (make a b)) \add (make a b) = Zero.
   {
     intros a b.
-    leibniz (making.negation.homomorphism a b) in |- *.
-    leibniz (making.addition.homomorphism (\negate a) b a b) in |- *.
-    leibniz (Integer.Law.multiplication.left.negation (a) b) in |- *.
-    leibniz (Integer.Law.addition.left.inverse (a \mul (b : \Integer))) in |- *.
-    ipso (making.annihilation (b \mul b)).
+    euclid (\negate (make a b)) \add (make a b)
+      = (make (\negate a) b) \add (make a b) per making.negation.homomorphism a b
+      = make (((\negate a) \mul (b : \Integer)) \add (a \mul (b : \Integer))) (b \mul b)
+          per making.addition.homomorphism (\negate a) b a b
+      = make ((\negate (a \mul (b : \Integer))) \add (a \mul (b : \Integer))) (b \mul b)
+          per Integer.Law.multiplication.left.negation (a) b
+      = make Integer.Zero (b \mul b)
+          per Integer.Law.addition.left.inverse (a \mul (b : \Integer))
+      = Zero per making.annihilation (b \mul b).
   }
 
   let proof g := general (numerator x) (denominator x).
@@ -1321,10 +1332,11 @@ Proof.
   let proof s
     : &x \sub &y = &x \add (\negate &y)
     := refl _.
-  leibniz &s in |- *.
-  leibniz (addition.associativity &x (\negate &y) &y) in |- *.
-  leibniz (addition.left.inverse &y) in |- *.
-  ipso (addition.right.identity &x).
+  euclid (&x \sub &y) \add &y
+    = (&x \add (\negate &y)) \add &y per &s
+    = &x \add ((\negate &y) \add &y) per addition.associativity &x (\negate &y) &y
+    = &x \add Zero                   per addition.left.inverse &y
+    = &x                             per addition.right.identity &x.
 Qed.
 
 End inversion. (* Rational.Law.addition.inversion *)
@@ -1450,10 +1462,11 @@ Theorem addition
   : \forall (x : \Rational) (y : \Rational), (x \add y) \sub y = x.
 Proof.
   intros x y.
-  leibniz (subtraction.specification (&x \add &y) &y) in |- *.
-  leibniz (addition.associativity &x &y (\negate &y)) in |- *.
-  leibniz (addition.right.inverse &y) in |- *.
-  ipso (addition.right.identity &x).
+  euclid (&x \add &y) \sub &y
+    = (&x \add &y) \add (\negate &y) per subtraction.specification (&x \add &y) &y
+    = &x \add (&y \add (\negate &y)) per addition.associativity &x &y (\negate &y)
+    = &x \add Zero                   per addition.right.inverse &y
+    = &x                             per addition.right.identity &x.
 Qed.
 
 End inversion. (* Rational.Law.subtraction.inversion *)
@@ -1639,11 +1652,11 @@ Proof.
       lemma bots : (b \mul d \mul (b \mul f))
               = ((b) \mul (b \mul (d \mul f))).
       {
-        leibniz (Nat.Law.multiplication.associativity b d (b \mul f)) in |- *.
-        leibniz (Nat.Law.multiplication.commutativity d (b \mul f)) in |- *.
-        leibniz (Nat.Law.multiplication.associativity b f d) in |- *.
-        leibniz (Nat.Law.multiplication.commutativity f d) in |- *.
-        quod idem est.
+        euclid (b \mul d) \mul (b \mul f)
+          = b \mul (d \mul (b \mul f)) per Nat.Law.multiplication.associativity b d (b \mul f)
+          = b \mul ((b \mul f) \mul d) per Nat.Law.multiplication.commutativity d (b \mul f)
+          = b \mul (b \mul (f \mul d)) per Nat.Law.multiplication.associativity b f d
+          = b \mul (b \mul (d \mul f)) per Nat.Law.multiplication.commutativity f d.
       }
 
       leibniz tops in |- *.
@@ -1790,11 +1803,11 @@ Theorem addition
       (y \add z) \mul x = (y \mul x) \add (z \mul x).
 Proof.
   intros x y z.
-  leibniz (multiplication.commutativity (y \add z) x) in |- *.
-  leibniz (multiplication.left.distributivity.over.addition x y z) in |- *.
-  leibniz (multiplication.commutativity x y) in |- *.
-  leibniz (multiplication.commutativity x z) in |- *.
-  quod idem est.
+  euclid (y \add z) \mul x
+    = x \mul (y \add z)          per multiplication.commutativity (y \add z) x
+    = (x \mul y) \add (x \mul z) per multiplication.left.distributivity.over.addition x y z
+    = (y \mul x) \add (x \mul z) per multiplication.commutativity x y
+    = (y \mul x) \add (z \mul x) per multiplication.commutativity x z.
 Qed.
 
 End over. (* Rational.Law.multiplication.right.distributivity.over *)

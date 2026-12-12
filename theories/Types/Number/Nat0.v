@@ -523,10 +523,10 @@ Lemma commutativity
       l \add (m \add n) = m \add (l \add n).
 Proof.
   intros l m n.
-  leibniz (addition.commutativity l (m \add n)) in |- *.
-  leibniz (addition.associativity m n l)     in |- *.
-  leibniz (addition.commutativity n l)       in |- *.
-  quod idem est.
+  euclid l \add (m \add n)
+    = (m \add n) \add l per addition.commutativity l (m \add n)
+    = m \add (n \add l) per addition.associativity m n l
+    = m \add (l \add n) per addition.commutativity n l.
 Qed.
 
 End left. (* Nat0.Law.addition.left *)
@@ -628,10 +628,10 @@ Theorem interchange
       (a \add b) \add (c \add d) = (a \add c) \add (b \add d).
 Proof.
   intros a b c d.
-  leibniz (addition.associativity a b (c \add d)) in |- *.
-  leibniz (addition.left.commutativity b c d)  in |- *.
-  leibniz (addition.associativity a c (b \add d)) in |- *.
-  quod idem est.
+  euclid (a \add b) \add (c \add d)
+    = a \add (b \add (c \add d)) per addition.associativity a b (c \add d)
+    = a \add (c \add (b \add d)) per addition.left.commutativity b c d
+    = (a \add c) \add (b \add d) per addition.associativity a c (b \add d).
 Qed.
 
 (* Nat0.Law.addition.conicality *)
@@ -997,11 +997,11 @@ Theorem addition
       (m \add n) \mul l = (m \mul l) \add (n \mul l).
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (m \add n) l) in |- *.
-  leibniz (multiplication.left.distributivity.over.addition l m n) in |- *.
-  leibniz (multiplication.commutativity l m) in |- *.
-  leibniz (multiplication.commutativity l n) in |- *.
-  quod idem est.
+  euclid (m \add n) \mul l
+    = l \mul (m \add n)          per multiplication.commutativity (m \add n) l
+    = (l \mul m) \add (l \mul n) per multiplication.left.distributivity.over.addition l m n
+    = (m \mul l) \add (l \mul n) per multiplication.commutativity l m
+    = (m \mul l) \add (n \mul l) per multiplication.commutativity l n.
 Qed.
 
 End over. (* Nat0.Law.multiplication.right.distributivity.over *)
@@ -1270,10 +1270,10 @@ Proof.
       lemma facto
       : &m \add ((+ Nat.One) \add (+ &k)) = &n \add (+ Nat.One).
       {
-        leibniz (addition.commutativity (+ Nat.One) (+ k)) in |- *.
-        leibniz (symm (addition.associativity m (+ k) (+ Nat.One))) in |- *.
-        leibniz e in |- *.
-        quod idem est.
+        euclid &m \add ((+ Nat.One) \add (+ &k))
+          = &m \add ((+ &k) \add (+ Nat.One)) per addition.commutativity (+ Nat.One) (+ k)
+          = (&m \add (+ &k)) \add (+ Nat.One) per addition.associativity m (+ k) (+ Nat.One)
+          = &n \add (+ Nat.One)               per e.
       }
       ipso facto.
 Qed.
@@ -2240,11 +2240,11 @@ Proof.
   -
     unfold ( _ < _ ) in lt.
     match &lt with | k e end.
-    leibniz (symm e) in |- *.
-    leibniz (addition.commutativity n (+ k)) in |- *.
-    leibniz (subtraction.saturating.inversion.addition (+ k) n) in |- *.
-    leibniz (addition.commutativity n (+ k)) in |- *.
-    quod idem est.
+    euclid n \add sub.saturating m n
+      = n \add sub.saturating (n \add (+ k)) n per e
+      = n \add sub.saturating ((+ k) \add n) n per addition.commutativity n (+ k)
+      = n \add (+ k)                           per subtraction.saturating.inversion.addition (+ k) n
+      = m                                      per e.
 Qed.
 
 Module right. (* Nat0.Law.subtraction.saturating.right *)
@@ -3564,10 +3564,11 @@ Proof.
   match h2 with | k2 e2 end.
   unfold Divides in |- *.
   exists (k1 \add k2).
-  leibniz (multiplication.left.distributivity.over.addition d k1 k2) in |- *.
-  leibniz e1 in |- *.
-  leibniz e2 in |- *.
-  quod idem est.
+  euclid d \mul (k1 \add k2)
+    = (d \mul k1) \add (d \mul k2)
+        per multiplication.left.distributivity.over.addition d k1 k2
+    = m \add (d \mul k2) per e1
+    = m \add n           per e2.
 Qed.
 
 (* The quotients are what the subtraction happens on, so the witness is
@@ -4428,14 +4429,21 @@ Proof.
         : ((&b \div &g) \mul (+ &g)) \mul (&a \div &g)
             = ((&a \div &g) \mul (+ &g)) \mul (&b \div &g).
       {
-        leibniz (multiplication.associativity (&b \div &g) (+ &g) (&a \div &g)) in |- *.
-        leibniz (multiplication.associativity (&a \div &g) (+ &g) (&b \div &g)) in |- *.
-        leibniz (multiplication.commutativity (+ &g) (&a \div &g)) in |- *.
-        leibniz (multiplication.commutativity (+ &g) (&b \div &g)) in |- *.
-        leibniz (symm (multiplication.associativity (&b \div &g) (&a \div &g) (+ &g))) in |- *.
-        leibniz (symm (multiplication.associativity (&a \div &g) (&b \div &g) (+ &g))) in |- *.
-        leibniz (multiplication.commutativity (&b \div &g) (&a \div &g)) in |- *.
-        quod idem est.
+        euclid ((&b \div &g) \mul (+ &g)) \mul (&a \div &g)
+          = (&b \div &g) \mul ((+ &g) \mul (&a \div &g))
+              per multiplication.associativity (&b \div &g) (+ &g) (&a \div &g)
+          = (&b \div &g) \mul ((&a \div &g) \mul (+ &g))
+              per multiplication.commutativity (+ &g) (&a \div &g)
+          = ((&b \div &g) \mul (&a \div &g)) \mul (+ &g)
+              per multiplication.associativity (&b \div &g) (&a \div &g) (+ &g)
+          = ((&a \div &g) \mul (&b \div &g)) \mul (+ &g)
+              per multiplication.commutativity (&b \div &g) (&a \div &g)
+          = (&a \div &g) \mul ((&b \div &g) \mul (+ &g))
+              per multiplication.associativity (&a \div &g) (&b \div &g) (+ &g)
+          = (&a \div &g) \mul ((+ &g) \mul (&b \div &g))
+              per multiplication.commutativity (+ &g) (&b \div &g)
+          = ((&a \div &g) \mul (+ &g)) \mul (&b \div &g)
+              per multiplication.associativity (&a \div &g) (+ &g) (&b \div &g).
       }
       leibniz
         -> &eb,
@@ -4465,12 +4473,16 @@ Proof.
     let proof eb := division.exactness &b &g &gb.
     lemma facto : (+ &g) \mul (&a \mul (&b \div &g)) = &a \mul &b.
     {
-      leibniz (symm (multiplication.associativity (+ &g) &a (&b \div &g))) in |- *.
-      leibniz (multiplication.commutativity (+ &g) &a) in |- *.
-      leibniz (multiplication.associativity &a (+ &g) (&b \div &g)) in |- *.
-      leibniz (multiplication.commutativity (+ &g) (&b \div &g)) in |- *.
-      leibniz &eb in |- *.
-      quod idem est.
+      euclid (+ &g) \mul (&a \mul (&b \div &g))
+        = ((+ &g) \mul &a) \mul (&b \div &g)
+            per multiplication.associativity (+ &g) &a (&b \div &g)
+        = (&a \mul (+ &g)) \mul (&b \div &g)
+            per multiplication.commutativity (+ &g) &a
+        = &a \mul ((+ &g) \mul (&b \div &g))
+            per multiplication.associativity &a (+ &g) (&b \div &g)
+        = &a \mul ((&b \div &g) \mul (+ &g))
+            per multiplication.commutativity (+ &g) (&b \div &g)
+        = &a \mul &b per &eb.
     }
     ipso facto.
 Qed.
@@ -4507,20 +4519,20 @@ Proof.
       {
         unfold Divides in |- *.
         exists &t.
-        leibniz (symm &et) in |- *.
-        leibniz (multiplication.associativity &a &b &t) in |- *.
-        leibniz (multiplication.commutativity (&b \mul &t) &a) in |- *.
-        quod idem est.
+        euclid (&a \mul &b) \mul &t
+          = &a \mul (&b \mul &t) per multiplication.associativity &a &b &t
+          = (&b \mul &t) \mul &a per multiplication.commutativity (&b \mul &t) &a
+          = (+ &k) \mul &a       per &et.
       }
       lemma kb : Divides (&a \mul &b) ((+ &k) \mul &b).
       {
         unfold Divides in |- *.
         exists &s.
-        leibniz (symm &es) in |- *.
-        leibniz (multiplication.associativity &a &b &s) in |- *.
-        leibniz (multiplication.associativity &a &s &b) in |- *.
-        leibniz (multiplication.commutativity &s &b) in |- *.
-        quod idem est.
+        euclid (&a \mul &b) \mul &s
+          = &a \mul (&b \mul &s) per multiplication.associativity &a &b &s
+          = &a \mul (&s \mul &b) per multiplication.commutativity &s &b
+          = (&a \mul &s) \mul &b per multiplication.associativity &a &s &b
+          = (+ &k) \mul &b       per &es.
       }
       let proof u := gcd.universality ((+ &k) \mul &a) ((+ &k) \mul &b) (&a \mul &b) &ka &kb.
       leibniz (symm (gcd.left.distributivity.multiplication &k &b &a)) in &u.
@@ -5551,11 +5563,11 @@ Proof.
           let proof s
             : (+ (Nat.Successor q')) = (+ Nat.One) \add (+ q')
             := incrementation.specification (+ q').
-          leibniz s in |- *.
-          leibniz (symm (addition.associativity a (+ Nat.One) (+ q'))) in |- *.
-          leibniz (addition.commutativity a (+ Nat.One)) in |- *.
-          leibniz (symm (incrementation.specification a)) in |- *.
-          quod idem est.
+          euclid a \add (+ (Nat.Successor q'))
+            = a \add ((+ Nat.One) \add (+ q')) per s
+            = (a \add (+ Nat.One)) \add (+ q') per addition.associativity a (+ Nat.One) (+ q')
+            = ((+ Nat.One) \add a) \add (+ q') per addition.commutativity a (+ Nat.One)
+            = (\increment a) \add (+ q')       per incrementation.specification a.
         }
         leibniz &shift in |- *.
         leibniz (IH (\increment a)) in |- *.
@@ -5701,10 +5713,13 @@ Proof.
         lemma shift : ((a \div q) \mul (+ q)) \add (\increment r)
           = (\increment (((a \div q) \mul (+ q)) \add r)).
         {
-          leibniz (incrementation.specification r) in |- *.
-          leibniz (incrementation.specification (((a \div q) \mul (+ q)) \add r)) in |- *.
-          leibniz (addition.left.commutativity ((a \div q) \mul (+ q)) (+ Nat.One) r) in |- *.
-          quod idem est.
+          euclid ((a \div q) \mul (+ q)) \add (\increment r)
+            = ((a \div q) \mul (+ q)) \add ((+ Nat.One) \add r)
+                per incrementation.specification r
+            = (+ Nat.One) \add (((a \div q) \mul (+ q)) \add r)
+                per addition.left.commutativity ((a \div q) \mul (+ q)) (+ Nat.One) r
+            = \increment (((a \div q) \mul (+ q)) \add r)
+                per incrementation.specification (((a \div q) \mul (+ q)) \add r).
         }
         leibniz &shift in whole.
         leibniz (symm whole) in da.

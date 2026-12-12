@@ -358,10 +358,13 @@ Proof.
     -> &z,
     -> (List.Law.concatenation.right.identity &l)
     in |- *.
-  leibniz (List.Law.reversal.fast.specification (List.drop &k &l)) in |- *.
-  leibniz (List.Law.reversal.fast.specification (List.reverse (List.drop &k &l))) in |- *.
-  leibniz (List.Law.reversal.involution (List.drop &k &l)) in |- *.
-  ipso (List.Law.splitting.decomposition &l &k).
+  euclid List.take &k &l ++ List.reverse.fast (List.reverse.fast (List.drop &k &l))
+    = List.take &k &l ++ List.reverse.fast (List.reverse (List.drop &k &l))
+      per List.Law.reversal.fast.specification (List.drop &k &l)
+    = List.take &k &l ++ List.reverse (List.reverse (List.drop &k &l))
+      per List.Law.reversal.fast.specification (List.reverse (List.drop &k &l))
+    = List.take &k &l ++ List.drop &k &l per List.Law.reversal.involution (List.drop &k &l)
+    = &l                                 per List.Law.splitting.decomposition &l &k.
 Qed.
 
 End front. (* Queue.DE.Law.balancing.front *)

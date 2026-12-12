@@ -668,10 +668,10 @@ Lemma commutativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), l \add (m \add n) = m \add (l \add n).
 Proof.
   intros l m n.
-  leibniz (addition.commutativity l (m \add n)) in |- *.
-  leibniz (addition.associativity m n l)     in |- *.
-  leibniz (addition.commutativity n l)       in |- *.
-  quod idem est.
+  euclid l \add (m \add n)
+    = (m \add n) \add l per addition.commutativity l (m \add n)
+    = m \add (n \add l) per addition.associativity m n l
+    = m \add (l \add n) per addition.commutativity n l.
 Qed.
 
 End left. (* Nat.Law.addition.left *)
@@ -693,10 +693,10 @@ Lemma commutativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \add m) \add n = (l \add n) \add m.
 Proof.
   intros l m n.
-  leibniz (addition.associativity l m n) in |- *.
-  leibniz (addition.associativity l n m) in |- *.
-  leibniz (addition.commutativity m n)   in |- *.
-  quod idem est.
+  euclid (l \add m) \add n
+    = l \add (m \add n) per addition.associativity l m n
+    = l \add (n \add m) per addition.commutativity m n
+    = (l \add n) \add m per addition.associativity l n m.
 Qed.
 
 (* A successor on the right comes out, as one on the left does by the
@@ -727,10 +727,10 @@ Theorem interchange
       (a \add b) \add (c \add d) = (a \add c) \add (b \add d).
 Proof.
   intros a b c d.
-  leibniz (addition.associativity a b (c \add d))    in |- *.
-  leibniz (addition.left.commutativity b c d)     in |- *.
-  leibniz (symm (addition.associativity a c (b \add d))) in |- *.
-  quod idem est.
+  euclid (a \add b) \add (c \add d)
+    = a \add (b \add (c \add d)) per addition.associativity a b (c \add d)
+    = a \add (c \add (b \add d)) per addition.left.commutativity b c d
+    = (a \add c) \add (b \add d) per addition.associativity a c (b \add d).
 Qed.
 
 (* Nat.Law.addition.cancellativity *)
@@ -1100,11 +1100,11 @@ Theorem addition
       (m \add n) \mul l = (m \mul l) \add (n \mul l).
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (m \add n) l)                 in |- *.
-  leibniz (multiplication.left.distributivity.over.addition l m n) in |- *.
-  leibniz (multiplication.commutativity l m)                       in |- *.
-  leibniz (multiplication.commutativity l n)                       in |- *.
-  quod idem est.
+  euclid (m \add n) \mul l
+    = l \mul (m \add n)          per multiplication.commutativity (m \add n) l
+    = (l \mul m) \add (l \mul n) per multiplication.left.distributivity.over.addition l m n
+    = (m \mul l) \add (l \mul n) per multiplication.commutativity l m
+    = (m \mul l) \add (n \mul l) per multiplication.commutativity l n.
 Qed.
 
 End over. (* Nat.Law.multiplication.right.distributivity.over *)
@@ -1126,12 +1126,12 @@ Lemma commutativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \mul m) \mul n = (l \mul n) \mul m.
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (l \mul m) n)  in |- *.
-  leibniz (multiplication.commutativity (l \mul n) m)  in |- *.
-  leibniz (multiplication.left.commutativity n l m) in |- *.
-  leibniz (multiplication.left.commutativity m l n) in |- *.
-  leibniz (multiplication.commutativity n m)        in |- *.
-  quod idem est.
+  euclid (l \mul m) \mul n
+    = n \mul (l \mul m) per multiplication.commutativity (l \mul m) n
+    = l \mul (n \mul m) per multiplication.left.commutativity n l m
+    = l \mul (m \mul n) per multiplication.commutativity n m
+    = m \mul (l \mul n) per multiplication.left.commutativity m l n
+    = (l \mul n) \mul m per multiplication.commutativity (l \mul n) m.
 Qed.
 
 End right. (* Nat.Law.multiplication.right *)
@@ -1188,10 +1188,13 @@ Theorem addition
       (a \add b) \mul (c \add d) = ((a \mul c) \add (a \mul d)) \add ((b \mul c) \add (b \mul d)).
 Proof.
   intros a b c d.
-  leibniz (multiplication.right.distributivity.over.addition (c \add d) a b) in |- *.
-  leibniz (multiplication.left.distributivity.over.addition a c d)        in |- *.
-  leibniz (multiplication.left.distributivity.over.addition b c d)        in |- *.
-  quod idem est.
+  euclid (a \add b) \mul (c \add d)
+    = (a \mul (c \add d)) \add (b \mul (c \add d))
+      per multiplication.right.distributivity.over.addition (c \add d) a b
+    = ((a \mul c) \add (a \mul d)) \add (b \mul (c \add d))
+      per multiplication.left.distributivity.over.addition a c d
+    = ((a \mul c) \add (a \mul d)) \add ((b \mul c) \add (b \mul d))
+      per multiplication.left.distributivity.over.addition b c d.
 Qed.
 
 End over. (* Nat.Law.multiplication.distributivity.over *)

@@ -967,10 +967,11 @@ Proof.
     leibniz (difference.nat0.reflexivity c) in |- *.
     quod idem est.
   - leibniz (Nat0.Law.addition.left.identity d) in h.
-    leibniz h in |- *.
-    leibniz (Nat0.Law.addition.commutativity c q) in |- *.
-    leibniz (difference.nat0.right.inversion.addition q c) in |- *.
-    quod idem est.
+    euclid sub.nat0 Nat0.Zero (Nat0.Positive q)
+      = - q                                   per definitionem
+      = sub.nat0 c ((Nat0.Positive q) \add c) per difference.nat0.right.inversion.addition q c
+      = sub.nat0 c (c \add (Nat0.Positive q)) per Nat0.Law.addition.commutativity c q
+      = sub.nat0 c d                          per h.
   - leibniz (Nat0.Law.addition.commutativity c Nat0.Zero) in h.
     let proof h
       : ((p : \Nat0) \add d) = c
@@ -1202,10 +1203,10 @@ Lemma commutativity
   : \forall (l : \Integer) (m : \Integer) (n : \Integer), l \add (m \add n) = m \add (l \add n).
 Proof.
   intros l m n.
-  leibniz (addition.commutativity l (m \add n)) in |- *.
-  leibniz (addition.associativity m n l)     in |- *.
-  leibniz (addition.commutativity n l)       in |- *.
-  quod idem est.
+  euclid l \add (m \add n)
+    = (m \add n) \add l per addition.commutativity l (m \add n)
+    = m \add (n \add l) per addition.associativity m n l
+    = m \add (l \add n) per addition.commutativity n l.
 Qed.
 
 (* Integer.Law.addition.left.inverse *)
@@ -1270,10 +1271,10 @@ Theorem interchange
       (a \add b) \add (c \add d) = (a \add c) \add (b \add d).
 Proof.
   intros a b c d.
-  leibniz (addition.associativity a b (c \add d)) in |- *.
-  leibniz (addition.left.commutativity b c d)  in |- *.
-  leibniz (addition.associativity a c (b \add d)) in |- *.
-  quod idem est.
+  euclid (a \add b) \add (c \add d)
+    = a \add (b \add (c \add d)) per addition.associativity a b (c \add d)
+    = a \add (c \add (b \add d)) per addition.left.commutativity b c d
+    = (a \add c) \add (b \add d) per addition.associativity a c (b \add d).
 Qed.
 
 (* Integer.Law.addition.identity *)
@@ -1317,10 +1318,11 @@ Proof.
   let proof s
     : &m \sub &n = &m \add (\negate &n)
     := refl _.
-  leibniz &s in |- *.
-  leibniz (addition.associativity &m (\negate &n) &n) in |- *.
-  leibniz (addition.left.inverse &n) in |- *.
-  ipso (addition.right.identity &m).
+  euclid (&m \sub &n) \add &n
+    = (&m \add (\negate &n)) \add &n per &s
+    = &m \add ((\negate &n) \add &n) per addition.associativity &m (\negate &n) &n
+    = &m \add 0                      per addition.left.inverse &n
+    = &m                             per addition.right.identity &m.
 Qed.
 
 End inversion. (* Integer.Law.addition.inversion *)
@@ -2160,12 +2162,17 @@ Proof.
       : (\negate (+ &p)) \mul (&m \add &n)
         = ((\negate (+ &p)) \mul &m) \add ((\negate (+ &p)) \mul &n).
     {
-      leibniz (multiplication.left.negation (+ p) (m \add n)) in |- *.
-      leibniz (multiplication.left.negation (+ p) m) in |- *.
-      leibniz (multiplication.left.negation (+ p) n) in |- *.
-      leibniz (symm (negation.additivity ((+ p) \mul m) ((+ p) \mul n))) in |- *.
-      leibniz (multiplication.left.positive.distributivity.over.addition p m n) in |- *.
-      quod idem est.
+      euclid (\negate (+ &p)) \mul (&m \add &n)
+        = \negate ((+ &p) \mul (&m \add &n))
+            per multiplication.left.negation (+ p) (m \add n)
+        = \negate (((+ &p) \mul &m) \add ((+ &p) \mul &n))
+            per multiplication.left.positive.distributivity.over.addition p m n
+        = (\negate ((+ &p) \mul &m)) \add (\negate ((+ &p) \mul &n))
+            per negation.additivity ((+ p) \mul m) ((+ p) \mul n)
+        = ((\negate (+ &p)) \mul &m) \add (\negate ((+ &p) \mul &n))
+            per multiplication.left.negation (+ p) m
+        = ((\negate (+ &p)) \mul &m) \add ((\negate (+ &p)) \mul &n)
+            per multiplication.left.negation (+ p) n.
     }
     ipso facto.
   - quod idem est.
@@ -2268,10 +2275,10 @@ Theorem negation
   : \forall (m : \Integer) (n : \Integer), m \mul (\negate n) = \negate (m \mul n).
 Proof.
   intros m n.
-  leibniz (multiplication.commutativity m (\negate n)) in |- *.
-  leibniz (multiplication.left.negation n m) in |- *.
-  leibniz (multiplication.commutativity n m) in |- *.
-  quod idem est.
+  euclid m \mul (\negate n)
+    = (\negate n) \mul m per multiplication.commutativity m (\negate n)
+    = \negate (n \mul m) per multiplication.left.negation n m
+    = \negate (m \mul n) per multiplication.commutativity n m.
 Qed.
 
 Module distributivity. (* Integer.Law.multiplication.right.distributivity *)
@@ -2284,11 +2291,11 @@ Theorem addition
       (m \add n) \mul l = (m \mul l) \add (n \mul l).
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (m \add n) l) in |- *.
-  leibniz (multiplication.left.distributivity.over.addition l m n) in |- *.
-  leibniz (multiplication.commutativity l m) in |- *.
-  leibniz (multiplication.commutativity l n) in |- *.
-  quod idem est.
+  euclid (m \add n) \mul l
+    = l \mul (m \add n)          per multiplication.commutativity (m \add n) l
+    = (l \mul m) \add (l \mul n) per multiplication.left.distributivity.over.addition l m n
+    = (m \mul l) \add (l \mul n) per multiplication.commutativity l m
+    = (m \mul l) \add (n \mul l) per multiplication.commutativity l n.
 Qed.
 
 End over. (* Integer.Law.multiplication.right.distributivity.over *)
@@ -3090,10 +3097,11 @@ Proof.
   match h2 with | k2 e2 end.
   unfold Divides in |- *.
   exists (k1 \add k2).
-  leibniz (multiplication.left.distributivity.over.addition d k1 k2) in |- *.
-  leibniz e1 in |- *.
-  leibniz e2 in |- *.
-  quod idem est.
+  euclid d \mul (k1 \add k2)
+    = (d \mul k1) \add (d \mul k2)
+        per multiplication.left.distributivity.over.addition d k1 k2
+    = m \add (d \mul k2) per e1
+    = m \add n           per e2.
 Qed.
 
 End addition. (* Integer.Law.divisibility.addition *)
@@ -3139,11 +3147,15 @@ Proof.
         := multiplication.left.negation (+ p) (n \div p).
       unfold Divides in |- *.
       exists (\negate (n \div p)).
-      leibniz (multiplication.right.negation (- p) (n \div p)) in |- *.
-      leibniz flip in |- *.
-      leibniz (negation.involution ((+ p) \mul (n \div p))) in |- *.
-      leibniz (multiplication.commutativity (+ p) (n \div p)) in |- *.
-      ipso x.
+      euclid (- p) \mul (\negate (n \div p))
+        = \negate ((- p) \mul (n \div p))
+            per multiplication.right.negation (- p) (n \div p)
+        = \negate (\negate ((+ p) \mul (n \div p))) per flip
+        = (+ p) \mul (n \div p)
+            per negation.involution ((+ p) \mul (n \div p))
+        = (n \div p) \mul (+ p)
+            per multiplication.commutativity (+ p) (n \div p)
+        = n per x.
     + unfold Nat0.Divides in h.
       match h with | k hk end.
       match n with | q | | q end.

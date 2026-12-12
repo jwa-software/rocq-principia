@@ -3152,10 +3152,11 @@ Proof.
   intro h.
   match h with | l' e end.
   unfold last in |- *.
-  leibniz (reversal.fast.specification &l) in |- *.
-  leibniz e in |- *.
-  leibniz (appending.reversal &l' &a) in |- *.
-  quod idem est.
+  euclid head (reverse.fast &l)
+    = head (reverse &l)              per reversal.fast.specification &l
+    = head (reverse (append &l' &a)) per e
+    = head (&a :: reverse &l')       per appending.reversal &l' &a
+    = Some &a                        per definitionem.
 Qed.
 
 End backward. (* List.Law.last.backward *)
@@ -3401,11 +3402,15 @@ Proof.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
-      leibniz (Nat0.Law.incrementation.specification (\min &x &y)) in |- *.
-      leibniz (Nat0.Law.minimum.left.distributivity.addition Nat.One &x &y) in |- *.
-      leibniz (Nat0.Law.incrementation.specification &x) in |- *.
-      leibniz (Nat0.Law.incrementation.specification &y) in |- *.
-      quod idem est.
+      euclid \increment (\min &x &y)
+        = (Nat.One : \Nat0) \add (\min &x &y)
+          per Nat0.Law.incrementation.specification (\min &x &y)
+        = \min ((Nat.One : \Nat0) \add &x) ((Nat.One : \Nat0) \add &y)
+          per Nat0.Law.minimum.left.distributivity.addition Nat.One &x &y
+        = \min ((Nat.One : \Nat0) \add &x) (\increment &y)
+          per Nat0.Law.incrementation.specification &y
+        = \min (\increment &x) (\increment &y)
+          per Nat0.Law.incrementation.specification &x.
 Qed.
 
 (* The laws of [zip.with']: each lifts a law of [f] to lists, element by
