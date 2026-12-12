@@ -5774,3 +5774,209 @@ Example types_collection_all_delivers_list_fixed_order_strict_trichotomy
       (x : List.Fixed n A) (y : List.Fixed n A),
       List.Fixed.Precedes R x y \/ x = y \/ List.Fixed.Precedes R y x
   := @List.Fixed.Law.order.strict.trichotomy.
+
+Example types_collection_all_computes_menge_avl_empty
+  : Menge.Avl.convert.into.list (Menge.Avl.empty : Menge.Avl Nat0) = []%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_insert
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.insert 2%n0 (Menge.Avl.insert 1%n0 (Menge.Avl.insert 2%n0 Menge.Avl.empty)))
+    = (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_remove
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.remove 2%n0 (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list))
+    = (1%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_filter
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.filter Nat0.test.even
+        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list))
+    = (2%n0 :: 4%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_convert_into_list
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.insert 1%n0 (Menge.Avl.insert 3%n0 (Menge.Avl.insert 2%n0 Menge.Avl.empty)))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_convert_from_list
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_size
+  : Menge.Avl.size (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+    = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_fold
+  : Menge.Avl.fold (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list
+      (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 2%n0 :: [])%list)
+    = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_test_member
+  : Menge.Avl.test.member 2%n0 (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list) = true
+    /\ Menge.Avl.test.member 3%n0 (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_avl_test_included
+  : Menge.Avl.test.included
+      (Menge.Avl.convert.from.list (2%n0 :: [])%list)
+      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+    = true
+    /\ Menge.Avl.test.included
+        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+        (Menge.Avl.convert.from.list (2%n0 :: [])%list)
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_menge_avl_contains
+  : Menge.Avl.Contains 2%n0 (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_menge_avl_included
+  : Menge.Avl.Included
+      (Menge.Avl.convert.from.list (2%n0 :: [])%list)
+      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list).
+Proof.
+  per reflexionem Menge.Avl.Law.inclusion.reflection.
+Qed.
+
+Example types_collection_all_computes_menge_avl_union
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.union
+        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+        (Menge.Avl.convert.from.list (2%n0 :: 3%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_intersection
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.intersection
+        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+        (Menge.Avl.convert.from.list (2%n0 :: 3%n0 :: [])%list))
+    = (2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_difference
+  : Menge.Avl.convert.into.list
+      (Menge.Avl.difference
+        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+        (Menge.Avl.convert.from.list (2%n0 :: 3%n0 :: [])%list))
+    = (1%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_minimum
+  : Menge.Avl.minimum (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    = Some 1%n0
+    /\ Menge.Avl.minimum (Menge.Avl.empty : Menge.Avl Nat0) = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_avl_maximum
+  : Menge.Avl.maximum (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    = Some 5%n0
+    /\ Menge.Avl.maximum (Menge.Avl.empty : Menge.Avl Nat0) = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_avl_floor
+  : Menge.Avl.floor 4%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    = Some 3%n0
+    /\ Menge.Avl.floor 0%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+        = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_avl_ceiling
+  : Menge.Avl.ceiling 4%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    = Some 5%n0
+    /\ Menge.Avl.ceiling 6%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+        = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_menge_avl_equivalent
+  : Menge.Avl.Equivalent
+      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+      (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list).
+Proof.
+  per reflexionem Menge.Avl.Law.equality.reflection.
+Qed.
+
+Example types_collection_all_computes_menge_avl_equal_to
+  : Menge.Avl.equal_to
+      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+      (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    = true
+    /\ Menge.Avl.equal_to
+        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+        (Menge.Avl.convert.from.list (1%n0 :: 3%n0 :: [])%list)
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_avl_hash_absorb
+  : let s : Menge.Avl Nat0 := Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 2%n0 :: [])%list in
+    Menge.Avl.hash.absorb s (Hasher.initial (S := Hasher.Polynomial))
+    = Hash.absorb (Menge.Avl.convert.into.list s) (Hasher.initial (S := Hasher.Polynomial))
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_sized
+  : Sized.cardinality (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: [])%list)
+    = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_iterable
+  : List.convert.from.iterator
+      (Iterable.seed (Menge.Avl.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_menge_avl_container
+  : 2%n0 \in Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list.
+Proof.
+  per reflexionem Menge.Avl.Law.membership.reflection.
+Qed.
+
+Example types_collection_all_delivers_menge_avl_equivalent_equivalence
+  : Equivalence (@Menge.Avl.Equivalent Nat0 _ _ _)
+  := _.
+
+Example types_collection_all_computes_menge_avl_equivalent_setoid_decidable
+  : (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list
+      == Menge.Avl.convert.from.list (2%n0 :: 1%n0 :: [])%list)
+    = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_avl_hash
+  : Hash.digest Hasher.Polynomial
+      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+    = Hash.digest Hasher.Polynomial
+        (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list)
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_menge_avl_intersection_union_lattice
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (s : Menge.Avl A) (t : Menge.Avl A) (u : Menge.Avl A),
+      Menge.Avl.Included u (Menge.Avl.intersection s t)
+      <-> (Menge.Avl.Included u s /\ Menge.Avl.Included u t)
+  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
+      Lattice.infimum.
+
+Example types_collection_all_delivers_menge_avl_intersection_union_bounded_below_lattice
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
+      Lattice.Bounded.Below (@Menge.Avl.Included A E R O) (@Menge.Avl.intersection A E R O)
+        (@Menge.Avl.union A E R O) (Menge.Avl.empty)
+  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
+      _.
+
+Example types_collection_all_delivers_menge_avl_intersection_union_distributive_lattice
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
+      Lattice.Distributive (@Menge.Avl.Included A E R O) (@Menge.Avl.intersection A E R O)
+        (@Menge.Avl.union A E R O)
+  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
+      _.
