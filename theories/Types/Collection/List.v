@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Cancellative.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
@@ -1155,6 +1156,20 @@ Proof.
   quod idem est.
 Qed.
 
+(* List.Law.concatenation.left.cancellation *)
+Theorem cancellation
+  : \forall {A : \Universe} (l : \List[A]) (l1 : \List[A]) (l2 : \List[A]),
+      l ++ l1 = l ++ l2 -> l1 = l2.
+Proof.
+  intros A l.
+  match l with | | a l' by IH end per List.induction.
+  - intros l1 l2 e.
+    ipso &e.
+  - intros l1 l2 e.
+    exue &e |- ea el.
+    ipso (&IH &l1 &l2 &el).
+Qed.
+
 End left. (* List.Law.concatenation.left *)
 
 Module right. (* List.Law.concatenation.right *)
@@ -1169,6 +1184,48 @@ Proof.
   quod idem est.
 Qed.
 
+(* No list is itself with one element or more in front of it. *)
+#[local]
+Lemma proper_extension
+  : \forall {A : \Universe} (l : \List[A]) (a : A) (p : \List[A]), \neg (l = a :: (p ++ l)).
+Proof.
+  intros A l.
+  match l with | | b l' by IH end per List.induction.
+  - intros a p e.
+    ex &e quodlibet.
+  - intros a p e.
+    exue &e |- eb el.
+    match &p with | | c p' end.
+    + ipso (&IH &b [] &el).
+    + lemma h
+        : &l' = &c :: ((&p' ++ (&b :: [])) ++ &l').
+      {
+        leibniz (concatenation.associativity &p' (&b :: []) &l') in |- *.
+        ipso &el.
+      }
+      ipso (&IH &c (&p' ++ (&b :: [])) &h).
+Qed.
+
+(* List.Law.concatenation.right.cancellation *)
+Theorem cancellation
+  : \forall {A : \Universe} (l : \List[A]) (l1 : \List[A]) (l2 : \List[A]),
+      l1 ++ l = l2 ++ l -> l1 = l2.
+Proof.
+  intros A l l1.
+  match l1 with | | a l1' by IH end per List.induction.
+  - intros l2 e.
+    match &l2 with | | b l2' end.
+    + quod idem est.
+    + ex (concatenation.right.proper_extension &l &b &l2' &e) quodlibet.
+  - intros l2 e.
+    match &l2 with | | b l2' end.
+    + ex (concatenation.right.proper_extension &l &a &l1' (symm &e)) quodlibet.
+    + exue &e |- ea el.
+      leibniz &ea in |- *.
+      leibniz (&IH &l2' &el) in |- *.
+      quod idem est.
+Qed.
+
 End right. (* List.Law.concatenation.right *)
 
 (* List.Law.concatenation.identity *)
@@ -1179,6 +1236,17 @@ Proof.
   divide et impera.
   - ipso (concatenation.left.identity  l).
   - ipso (concatenation.right.identity l).
+Qed.
+
+(* List.Law.concatenation.cancellativity *)
+Theorem cancellativity
+  : \forall {A : \Universe} (x : \List[A]) (y : \List[A]) (z : \List[A]),
+      (x ++ y = x ++ z -> y = z) \Conjunction (x ++ y = z ++ y -> x = z).
+Proof.
+  intros A x y z.
+  divide et impera.
+  - ipso (concatenation.left.cancellation &x &y &z).
+  - ipso (concatenation.right.cancellation &y &x &z).
 Qed.
 
 (* List.Law.concatenation.catamorphism *)
@@ -8470,6 +8538,13 @@ Instance List_concat_monoid
     ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
+
+(* Concatenation cancels a list on either side. *)
+#[export]
+Instance List_concat_cancellative
+  : \forall {A : \Universe}, Cancellative (@List.concat A) :=
+  \fun (A : \Universe) .
+    ({| Cancellative.cancellativity := @List.Law.concatenation.cancellativity A |}).
 
 (* [length] carries concatenation to addition and the empty list to [0]. *)
 #[export]
