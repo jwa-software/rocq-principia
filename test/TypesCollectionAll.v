@@ -2798,6 +2798,10 @@ Example types_collection_all_computes_multiset_avl_cardinality
   : Sized.cardinality (Multiset.Avl.insert 1%n0 (Multiset.Avl.singleton 1%n0)) = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
+Fail Example types_collection_all_refuses_multiset_avl_as_map
+  : Map.Avl Nat0 Nat.Fast
+  := Multiset.Avl.singleton 1%n0.
+
 Example types_collection_all_computes_multiset_ordered_cardinality
   : Sized.cardinality (Multiset.Ordered.insert 1%n0 (Multiset.Ordered.singleton 1%n0)) = 2%nat0_fast_decimal
   := Identity.reflexivity _.
@@ -4971,6 +4975,21 @@ Example types_collection_all_computes_graph_directed_sized
   : Sized.test.empty (Graph.Directed.empty : Graph.Directed Nat0) = true
     /\ Sized.cardinality types_collection_all_graph_directed = 3%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_graph_directed_cardinality
+  : \cardinality
+      (Graph.Directed.insert.edge 1%n0 2%n0
+        (Graph.Directed.insert.edge 2%n0 3%n0 Graph.Directed.empty))
+    = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_graph_directed_insert_edge
+  : Graph.Directed Nat0
+  := Graph.Directed.insert.edge 1%n0 2%n0 Graph.Directed.empty.
+
+Fail Example types_collection_all_refuses_graph_directed_as_map
+  : Map.Ordered Nat0 (Menge.Ordered Nat0)
+  := Graph.Directed.insert.edge 1%n0 2%n0 Graph.Directed.empty.
 
 Example types_collection_all_delivers_graph_directed_container
   : forall (v : Nat0) (g : Graph.Directed Nat0),
