@@ -26,7 +26,7 @@ Abbreviation Endian := T.
 
 (* Endian.equal_to *)
 (* [Endian -> Endian -> Bool] *)
-Definition equal_to := fun (e1 : Endian) (e2 : Endian) .
+Definition equal_to := \fun (e1 : Endian) (e2 : Endian) .
   match e1, e2 with
   | Little, Little => true
   | Big,    Big    => true
@@ -38,7 +38,7 @@ Module hash. (* Endian.hash *)
 (* [e] read into a hasher as one bit: [Little] as [false], [Big] as [true]. *)
 (* Endian.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Endian -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Endian) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Endian) (s : S) .
   match e with
   | Little => Hasher.absorb false s
   | Big    => Hasher.absorb true s
@@ -75,7 +75,7 @@ Instance Endian_comparable
 #[export]
 Instance Endian_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Endian. (* Endian *)
 

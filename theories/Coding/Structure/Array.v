@@ -58,7 +58,7 @@ End make. (* Array.make *)
 (* [\forall (n : Nat0) {A : \Universe}, A -> Array n A] *)
 Definition make
   : \forall (n : Nat0) {A : \Universe}, A -> Array n A
-  := fun (n : Nat0) {A : \Universe} (a : A) .
+  := \fun (n : Nat0) {A : \Universe} (a : A) .
       match n return Array n A with
       | Nat0.Zero       => Unit.introduction
       | Nat0.Positive k => make.nat k a
@@ -73,7 +73,7 @@ Fixpoint plus {A : \Universe} {k : Nat}
   : List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A :=
   match k return List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A with
   | Nat.One          =>
-      fun (x : Product A Unit) (i : Nat0.Fast) (b : A) .
+      \fun (x : Product A Unit) (i : Nat0.Fast) (b : A) .
         match x with
         | a \product u =>
             match i with
@@ -82,7 +82,7 @@ Fixpoint plus {A : \Universe} {k : Nat}
             end
         end
   | Nat.Successor k' =>
-      fun (x : Product A (List.Fixed.Plus k' A)) (i : Nat0.Fast) (b : A) .
+      \fun (x : Product A (List.Fixed.Plus k' A)) (i : Nat0.Fast) (b : A) .
         match x with
         | a \product x' =>
             match i with
@@ -100,9 +100,9 @@ End set. (* Array.set *)
 (* [\forall {n : Nat0} {A : \Universe}, Array n A -> Nat0.Fast -> A -> Array n A] *)
 Definition set
   : \forall {n : Nat0} {A : \Universe}, Array n A -> Nat0.Fast -> A -> Array n A
-  := fun {n : Nat0} {A : \Universe} .
+  := \fun {n : Nat0} {A : \Universe} .
       match n return Array n A -> Nat0.Fast -> A -> Array n A with
-      | Nat0.Zero       => fun (x : Unit) (_ : Nat0.Fast) (_ : A) . x
+      | Nat0.Zero       => \fun (x : Unit) (_ : Nat0.Fast) (_ : A) . x
       | Nat0.Positive k => set.plus (k := k)
       end.
 
@@ -176,7 +176,7 @@ Module plus. (* Array.Law.setting.plus *)
 Lemma retrieval
   : \forall {A : \Universe} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (b : A),
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) i
-      = (fun (_ : A) . b) \map (List.nth (List.Fixed.Plus.convert.into.list x) i).
+      = (\fun (_ : A) . b) \map (List.nth (List.Fixed.Plus.convert.into.list x) i).
 Proof.
   intros A k.
   match k with | | k' by IH end per Nat.induction.
@@ -254,7 +254,7 @@ End plus. (* Array.Law.setting.plus *)
 (* Array.Law.setting.retrieval *)
 Theorem retrieval
   : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (b : A),
-      get (set x i b) i = (fun (_ : A) . b) \map (get x i).
+      get (set x i b) i = (\fun (_ : A) . b) \map (get x i).
 Proof.
   intros n A x i b.
   match &n with | | k end.

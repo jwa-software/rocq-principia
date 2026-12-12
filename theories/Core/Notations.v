@@ -678,6 +678,11 @@ Reserved Notation "\forsome x .. y , p"
 Notation "'fun' x .. y '.' body" := (fun x => .. (fun y => body) ..)
   (at level 10, x binder, y binder, body at level 200).
 
+(* The lambda spelled as a word, [\fun x . body]; a goal still shows [fun x . body]. *)
+#[global]
+Notation "\fun x .. y . body" := (fun x => .. (fun y => body) ..)
+  (at level 10, x binder, y binder, body at level 200, only parsing).
+
 (* [forall], [Type] and [Prop] spelled as words; a goal still shows the kernel's forms. *)
 #[global]
 Notation "\forall x .. y , p" := (forall x, .. (forall y, p) ..) (only parsing)

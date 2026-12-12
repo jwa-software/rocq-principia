@@ -32,7 +32,7 @@ Abbreviation WF := T.
  *    Induction.Step R P -> (\forall (x : A), P x)]
  *)
 Definition recursion :=
-  fun {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe} {W : WF R}
+  \fun {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe} {W : WF R}
     (step : Induction.Step R P) (x : A) .
     (Accessible.recursion step x (accessibility x)).
 
@@ -54,11 +54,11 @@ Proof.
   intros A B R f b a.
   lemma descent
     : Induction.Step &R
-        (fun (c : &B) . \forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
+        (\fun (c : &B) . \forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
   {
     intros c recurse x r.
     let proof facto := Accessible.introduction
-      (fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.Law.elimination s)).
+      (\fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.Law.elimination s)).
     ipso facto.
   }
   ipso (Accessible.recursion &descent &b &a).
@@ -74,9 +74,9 @@ Theorem preservation
 Proof.
   intros A B R f W.
   ipso {| WF.accessibility :=
-            fun (x : A) .
+            \fun (x : A) .
               Accessible.introduction
-                (fun (y : A) (s : Induced R f y x) .
+                (\fun (y : A) (s : Induced R f y x) .
                     induced.accessibility (WF.accessibility (f x)) y
                                           (Induced.Law.elimination s)) |}.
 Defined.
@@ -94,7 +94,7 @@ Theorem unfolding
       Induction.Step.Extensional step ->
       \forall (x : A),
         recursion step x
-      = step x (fun (y : A) (r : R y x) . recursion step y).
+      = step x (\fun (y : A) (r : R y x) . recursion step y).
 Proof.
   intros A R P W step extensional x.
   unfold recursion in |- *.

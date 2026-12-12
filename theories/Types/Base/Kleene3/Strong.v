@@ -33,7 +33,7 @@ Module Strong <: Kleene3.Logic. (* Kleene3.Strong *)
 
 (* Kleene3.Strong.and *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition and := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
   | Kleene3.true    => v2
   | Kleene3.unknown =>
@@ -52,7 +52,7 @@ Instance Kleene3_and
 
 (* Kleene3.Strong.or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition or := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
   | Kleene3.true    => Kleene3.true
   | Kleene3.unknown =>
@@ -94,7 +94,7 @@ Open Scope principia_kleene3_strong_scope.
  *)
 (* Kleene3.Strong.implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . (\not v1) \or v2.
+Definition implies := \fun (v1 : Kleene3) (v2 : Kleene3) . (\not v1) \or v2.
 
 #[export]
 Instance Kleene3_implies
@@ -104,14 +104,14 @@ Instance Kleene3_implies
 (* The [\and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Strong.all *)
 (* [\List[Kleene3] -> Kleene3] *)
-Definition all := fun (l : \List[Kleene3]) .
-  List.summation (\and) Kleene3.true (fun (v : Kleene3) . v) l.
+Definition all := \fun (l : \List[Kleene3]) .
+  List.summation (\and) Kleene3.true (\fun (v : Kleene3) . v) l.
 
 (* The [\or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Strong.any *)
 (* [\List[Kleene3] -> Kleene3] *)
-Definition any := fun (l : \List[Kleene3]) .
-  List.summation (\or) Kleene3.false (fun (v : Kleene3) . v) l.
+Definition any := \fun (l : \List[Kleene3]) .
+  List.summation (\or) Kleene3.false (\fun (v : Kleene3) . v) l.
 
 Module Law. (* Kleene3.Strong.Law *)
 
@@ -814,7 +814,7 @@ Module truth. (* Kleene3.Strong.Law.all.truth *)
 (* Kleene3.Strong.Law.all.truth.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.true \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.true) l.
+      all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -839,7 +839,7 @@ Module falsity. (* Kleene3.Strong.Law.all.falsity *)
 (* Kleene3.Strong.Law.all.falsity.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.false \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.false) l.
+      all l = Kleene3.false \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -875,7 +875,7 @@ Proof.
     : Monoid and Kleene3.true
     := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
      ; Monoid.identity  := and.identity |}.
-  ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.all.distributivity.over *)
@@ -900,14 +900,14 @@ End De. (* Kleene3.Strong.Law.all.De *)
 (* Kleene3.Strong.Law.all.conversion *)
 Theorem conversion
   : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\and) Bool.true (\fun (b : Bool) . b) l)
       = all (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.and &b (List.summation (\and) Bool.true (fun (b : Bool) . b) &l').
+      := conversion.and &b (List.summation (\and) Bool.true (\fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -917,7 +917,7 @@ Module information. (* Kleene3.Strong.Law.all.information *)
 (* Kleene3.Strong.Law.all.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
+      List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 Proof.
   intros X f g l.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
@@ -940,7 +940,7 @@ Module truth. (* Kleene3.Strong.Law.any.truth *)
 (* Kleene3.Strong.Law.any.truth.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.true \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.true) l.
+      any l = Kleene3.true \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -968,7 +968,7 @@ Module falsity. (* Kleene3.Strong.Law.any.falsity *)
 (* Kleene3.Strong.Law.any.falsity.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.false \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.false) l.
+      any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -1000,7 +1000,7 @@ Proof.
     : Monoid or Kleene3.false
     := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
      ; Monoid.identity  := or.identity |}.
-  ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.any.distributivity.over *)
@@ -1025,14 +1025,14 @@ End De. (* Kleene3.Strong.Law.any.De *)
 (* Kleene3.Strong.Law.any.conversion *)
 Theorem conversion
   : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\or) Bool.false (\fun (b : Bool) . b) l)
       = any (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.or &b (List.summation (\or) Bool.false (fun (b : Bool) . b) &l').
+      := conversion.or &b (List.summation (\or) Bool.false (\fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -1042,7 +1042,7 @@ Module information. (* Kleene3.Strong.Law.any.information *)
 (* Kleene3.Strong.Law.any.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
+      List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 Proof.
   intros X f g l.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.

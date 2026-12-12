@@ -135,11 +135,11 @@ Proof.
     match ab with | a | b end.
     + let proof nb
         : \neg B
-        := fun (b : B) . nab (a \conj b).
+        := \fun (b : B) . nab (a \conj b).
       ipso (a \sej nb).
     + let proof na
         : \neg A
-        := fun (a : A) . nab (a \conj b).
+        := \fun (a : A) . nab (a \conj b).
       ipso (na \sej b).
 Qed.
 
@@ -157,20 +157,20 @@ Proof.
   - match h with | a1 nb1 | na1 b1 end.
     + let proof nb2
         : \neg B2
-        := fun (b2 : B2) . nb1 (b21 b2).
+        := \fun (b2 : B2) . nb1 (b21 b2).
       ipso ((a12 a1) \sej nb2).
     + let proof na2
         : \neg A2
-        := fun (a2 : A2) . na1 (a21 a2).
+        := \fun (a2 : A2) . na1 (a21 a2).
       ipso (na2 \sej (b12 b1)).
   - match h with | a2 nb2 | na2 b2 end.
     + let proof nb1
         : \neg B1
-        := fun (b1 : B1) . nb2 (b12 b1).
+        := \fun (b1 : B1) . nb2 (b12 b1).
       ipso ((a21 a2) \sej nb1).
     + let proof na1
         : \neg A1
-        := fun (a1 : A1) . na2 (a12 a1).
+        := \fun (a1 : A1) . na2 (a12 a1).
       ipso (na1 \sej (b21 b2)).
 Qed.
 

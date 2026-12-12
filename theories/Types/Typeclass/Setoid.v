@@ -46,7 +46,7 @@ Abbreviation Decidable := T.
 (* Setoid.Decidable.not_equal_to *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Decidable R -> A -> A -> Bool] *)
 Definition not_equal_to
-  := fun {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A) .
   \not (equal_to a b).
 
 Module Law. (* Setoid.Decidable.Law *)

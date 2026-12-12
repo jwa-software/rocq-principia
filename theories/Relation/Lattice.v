@@ -35,7 +35,7 @@ Abbreviation Lattice := T.
  *    Lattice le meet join -> A -> A -> \Prop]
  *)
 Definition Below :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
     le a b.
 
@@ -52,7 +52,7 @@ Open Scope principia_lattice_scope.
  *    Lattice le meet join -> A -> A -> \Prop]
  *)
 Definition StrictlyBelow :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
     a [= b \Conjunction (\neg (b [= a)).
 
@@ -84,7 +84,7 @@ Notation "r [[ b 'per' t" := (EUCLID.step r (EUCLID.Related StrictlyBelow) b t)
  *    Lattice le meet join -> A -> A -> \Prop]
  *)
 Definition Equivalent :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
     a [= b \Conjunction b [= a.
 
@@ -96,7 +96,7 @@ Definition Equivalent :=
  *    Lattice le meet join -> (A -> \Prop) -> A -> \Prop]
  *)
 Definition Infimum :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (S : A -> \Prop) (m : A) .
     \forall (c : A), c [= m \Biconditional (\forall (a : A), S a -> c [= a).
 
@@ -108,7 +108,7 @@ Definition Infimum :=
  *    Lattice le meet join -> (A -> \Prop) -> A -> \Prop]
  *)
 Definition Supremum :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (S : A -> \Prop) (m : A) .
     \forall (c : A), m [= c \Biconditional (\forall (a : A), S a -> a [= c).
 
@@ -118,7 +118,7 @@ Definition Supremum :=
  *    Lattice le meet join -> (A -> A) -> \Prop]
  *)
 Definition Monotone :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (f : A -> A) .
     \forall (a : A) (b : A), a [= b -> f a [= f b.
 
@@ -128,7 +128,7 @@ Definition Monotone :=
  *    Lattice le meet join -> (A -> A) -> A -> \Prop]
  *)
 Definition Fixed :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (f : A -> A) (x : A) .
     Equivalent (f x) x.
 
@@ -420,19 +420,19 @@ End meeting. (* Lattice.Law.meeting *)
 (* Lattice.Law.duality *)
 Theorem duality
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
-      Lattice le meet join -> Lattice (fun (a : A) (b : A) . le b a) join meet.
+      Lattice le meet join -> Lattice (\fun (a : A) (b : A) . le b a) join meet.
 Proof.
   intros A le meet join L.
   ipso
     {| Lattice.pre_order :=
         {| Order.Pre.reflexivity :=
-            {| Reflexive.reflexivity := fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
+            {| Reflexive.reflexivity := \fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
          ; Order.Pre.transitivity :=
             {| Transitive.transitivity :=
-                fun (a : &A) (b : &A) (c : &A) (ba : &le b a) (cb : &le c b) .
+                \fun (a : &A) (b : &A) (c : &A) (ba : &le b a) (cb : &le c b) .
                   Transitive.transitivity (R := &le) c b a cb ba |} |}
-     ; Lattice.infimum := fun (a : &A) (b : &A) (c : &A) . Lattice.supremum (T := &L) a b c
-     ; Lattice.supremum := fun (a : &A) (b : &A) (c : &A) . Lattice.infimum (T := &L) a b c |}.
+     ; Lattice.infimum := \fun (a : &A) (b : &A) (c : &A) . Lattice.supremum (T := &L) a b c
+     ; Lattice.supremum := \fun (a : &A) (b : &A) (c : &A) . Lattice.infimum (T := &L) a b c |}.
 Qed.
 
 Module joining. (* Lattice.Law.joining *)
@@ -851,15 +851,15 @@ Module Law. (* Lattice.Complete.Law *)
 (* Lattice.Complete.Law.duality *)
 Theorem duality
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
-      Complete le meet join -> Complete (fun (a : A) (b : A) . le b a) join meet.
+      Complete le meet join -> Complete (\fun (a : A) (b : A) . le b a) join meet.
 Proof.
   intros A le meet join C.
   ipso
     {| Lattice.Complete.lattice := Lattice.Law.duality (Lattice.Complete.lattice (T := &C))
      ; Lattice.Complete.infimum :=
-        fun (S : &A -> \Prop) . Lattice.Complete.supremum (T := &C) S
+        \fun (S : &A -> \Prop) . Lattice.Complete.supremum (T := &C) S
      ; Lattice.Complete.supremum :=
-        fun (S : &A -> \Prop) . Lattice.Complete.infimum (T := &C) S |}.
+        \fun (S : &A -> \Prop) . Lattice.Complete.infimum (T := &C) S |}.
 Qed.
 
 Module Knaster. (* Lattice.Complete.Law.Knaster *)
@@ -876,7 +876,7 @@ Theorem minimum
       Monotone f -> \forsome (x : A), Fixed f x \Conjunction (\forall (y : A), Fixed f y -> x [= y).
 Proof.
   intros A le meet join C f monotone.
-  match (Lattice.Complete.infimum (fun (a : &A) . &f a [= a)) with | m h end.
+  match (Lattice.Complete.infimum (\fun (a : &A) . &f a [= a)) with | m h end.
   unfold Infimum in &h.
   lemma lower : \forall (a : &A), &f a [= a -> &m [= a.
   {
@@ -973,7 +973,7 @@ Instance Lattice_strictly_below_transitive
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join},
       Transitive (@Lattice.StrictlyBelow A le meet join L) :=
-  fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
+  \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} .
     ({| Transitive.transitivity := Lattice.Law.order.strict.transitivity |}).
 
@@ -1002,7 +1002,7 @@ Instance Lattice_meet_semi_group
   : Semi.Group meet :=
   {| Semi.Group.associativity :=
       {| Associative.associativity :=
-          fun (a : A) (b : A) (c : A) .
+          \fun (a : A) (b : A) (c : A) .
             Lattice.Law.equivalence.antisymmetry (meet (meet a b) c) (meet a (meet b c))
               (Lattice.Law.meeting.associativity a b c) |} |}.
 
@@ -1010,7 +1010,7 @@ Instance Lattice_meet_semi_group
 Instance Lattice_meet_commutative
   : Commutative meet :=
   {| Commutative.commutativity :=
-      fun (a : A) (b : A) .
+      \fun (a : A) (b : A) .
         Lattice.Law.equivalence.antisymmetry (meet a b) (meet b a)
           (Lattice.Law.meeting.commutativity a b) |}.
 
@@ -1018,7 +1018,7 @@ Instance Lattice_meet_commutative
 Instance Lattice_meet_idempotent
   : Idempotent meet :=
   {| Idempotent.idempotence :=
-      fun (a : A) .
+      \fun (a : A) .
         Lattice.Law.equivalence.antisymmetry (meet a a) a (Lattice.Law.meeting.idempotence a) |}.
 
 #[export]
@@ -1026,7 +1026,7 @@ Instance Lattice_join_semi_group
   : Semi.Group join :=
   {| Semi.Group.associativity :=
       {| Associative.associativity :=
-          fun (a : A) (b : A) (c : A) .
+          \fun (a : A) (b : A) (c : A) .
             Lattice.Law.equivalence.antisymmetry (join (join a b) c) (join a (join b c))
               (Lattice.Law.joining.associativity a b c) |} |}.
 
@@ -1034,7 +1034,7 @@ Instance Lattice_join_semi_group
 Instance Lattice_join_commutative
   : Commutative join :=
   {| Commutative.commutativity :=
-      fun (a : A) (b : A) .
+      \fun (a : A) (b : A) .
         Lattice.Law.equivalence.antisymmetry (join a b) (join b a)
           (Lattice.Law.joining.commutativity a b) |}.
 
@@ -1042,14 +1042,14 @@ Instance Lattice_join_commutative
 Instance Lattice_join_idempotent
   : Idempotent join :=
   {| Idempotent.idempotence :=
-      fun (a : A) .
+      \fun (a : A) .
         Lattice.Law.equivalence.antisymmetry (join a a) a (Lattice.Law.joining.idempotence a) |}.
 
 #[export]
 Instance Lattice_meet_join_absorptive
   : Absorptive meet join :=
   {| Absorptive.absorptivity :=
-      fun (a : A) (b : A) .
+      \fun (a : A) (b : A) .
         (Lattice.Law.equivalence.antisymmetry (meet a (join a b)) a
              (Lattice.Law.meeting.absorption a b)) \conj
           (Lattice.Law.equivalence.antisymmetry (join a (meet a b)) a

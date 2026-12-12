@@ -65,56 +65,56 @@ Module byte. (* Word.W64.byte *)
  *)
 (* Word.W64.byte.seven *)
 (* [W64 -> Byte] *)
-Definition seven := fun (x : W64) .
+Definition seven := \fun (x : W64) .
   match x with
   | Word.W64.introduction b7 _ _ _ _ _ _ _ => b7
   end.
 
 (* Word.W64.byte.six *)
 (* [W64 -> Byte] *)
-Definition six := fun (x : W64) .
+Definition six := \fun (x : W64) .
   match x with
   | Word.W64.introduction _ b6 _ _ _ _ _ _ => b6
   end.
 
 (* Word.W64.byte.five *)
 (* [W64 -> Byte] *)
-Definition five := fun (x : W64) .
+Definition five := \fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ b5 _ _ _ _ _ => b5
   end.
 
 (* Word.W64.byte.four *)
 (* [W64 -> Byte] *)
-Definition four := fun (x : W64) .
+Definition four := \fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ b4 _ _ _ _ => b4
   end.
 
 (* Word.W64.byte.three *)
 (* [W64 -> Byte] *)
-Definition three := fun (x : W64) .
+Definition three := \fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ b3 _ _ _ => b3
   end.
 
 (* Word.W64.byte.two *)
 (* [W64 -> Byte] *)
-Definition two := fun (x : W64) .
+Definition two := \fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ b2 _ _ => b2
   end.
 
 (* Word.W64.byte.one *)
 (* [W64 -> Byte] *)
-Definition one := fun (x : W64) .
+Definition one := \fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ _ b1 _ => b1
   end.
 
 (* Word.W64.byte.zero *)
 (* [W64 -> Byte] *)
-Definition zero := fun (x : W64) .
+Definition zero := \fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ _ _ b0 => b0
   end.
@@ -126,7 +126,7 @@ Module bit. (* Word.W64.bit *)
 (* The most significant bit. *)
 (* Word.W64.bit.highest *)
 (* [W64 -> Bit] *)
-Definition highest := fun (x : W64) .
+Definition highest := \fun (x : W64) .
   match x with
   | Word.W64.introduction x7 _ _ _ _ _ _ _ => Byte.bit.highest x7
   end.
@@ -149,7 +149,7 @@ Definition modulus :=
 
 (* Word.W64.not *)
 (* [W64 -> W64] *)
-Definition not := fun (x : W64) .
+Definition not := \fun (x : W64) .
   Word.W64.introduction
     (\not (byte.seven x)) (\not (byte.six x)) (\not (byte.five x)) (\not (byte.four x))
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
@@ -162,7 +162,7 @@ Instance W64_not
 (* Byte by byte. *)
 (* Word.W64.and *)
 (* [W64 -> W64 -> W64] *)
-Definition and := fun (x : W64) (y : W64) .
+Definition and := \fun (x : W64) (y : W64) .
   Word.W64.introduction
     ((byte.seven x) \and (byte.seven y)) ((byte.six x) \and (byte.six y))
     ((byte.five x) \and (byte.five y)) ((byte.four x) \and (byte.four y))
@@ -176,7 +176,7 @@ Instance W64_and
 
 (* Word.W64.or *)
 (* [W64 -> W64 -> W64] *)
-Definition or := fun (x : W64) (y : W64) .
+Definition or := \fun (x : W64) (y : W64) .
   Word.W64.introduction
     ((byte.seven x) \or (byte.seven y)) ((byte.six x) \or (byte.six y))
     ((byte.five x) \or (byte.five y)) ((byte.four x) \or (byte.four y))
@@ -190,7 +190,7 @@ Instance W64_or
 
 (* Word.W64.xor *)
 (* [W64 -> W64 -> W64] *)
-Definition xor := fun (x : W64) (y : W64) .
+Definition xor := \fun (x : W64) (y : W64) .
   Word.W64.introduction
     ((byte.seven x) \xor (byte.seven y)) ((byte.six x) \xor (byte.six y))
     ((byte.five x) \xor (byte.five y)) ((byte.four x) \xor (byte.four y))
@@ -205,7 +205,7 @@ Instance W64_xor
 (* The other gates, bit by bit, by their meaning. *)
 (* Word.W64.nand *)
 (* [W64 -> W64 -> W64] *)
-Definition nand := fun (x : W64) (y : W64) . \not (x \and y).
+Definition nand := \fun (x : W64) (y : W64) . \not (x \and y).
 
 #[export]
 Instance W64_nand
@@ -214,7 +214,7 @@ Instance W64_nand
 
 (* Word.W64.nor *)
 (* [W64 -> W64 -> W64] *)
-Definition nor := fun (x : W64) (y : W64) . \not (x \or y).
+Definition nor := \fun (x : W64) (y : W64) . \not (x \or y).
 
 #[export]
 Instance W64_nor
@@ -223,7 +223,7 @@ Instance W64_nor
 
 (* Word.W64.xnor *)
 (* [W64 -> W64 -> W64] *)
-Definition xnor := fun (x : W64) (y : W64) . \not (x \xor y).
+Definition xnor := \fun (x : W64) (y : W64) . \not (x \xor y).
 
 #[export]
 Instance W64_xnor
@@ -232,7 +232,7 @@ Instance W64_xnor
 
 (* Word.W64.implies *)
 (* [W64 -> W64 -> W64] *)
-Definition implies := fun (x : W64) (y : W64) . (\not x) \or y.
+Definition implies := \fun (x : W64) (y : W64) . (\not x) \or y.
 
 #[export]
 Instance W64_implies
@@ -241,7 +241,7 @@ Instance W64_implies
 
 (* Word.W64.nimplies *)
 (* [W64 -> W64 -> W64] *)
-Definition nimplies := fun (x : W64) (y : W64) . x \and (\not y).
+Definition nimplies := \fun (x : W64) (y : W64) . x \and (\not y).
 
 #[export]
 Instance W64_nimplies
@@ -251,7 +251,7 @@ Instance W64_nimplies
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W64.double *)
 (* [W64 -> W64] *)
-Definition double := fun (x : W64) .
+Definition double := \fun (x : W64) .
   match x with
   | Word.W64.introduction
       (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
@@ -276,7 +276,7 @@ Definition double := fun (x : W64) .
 (* One place toward the least significant end, a [0] coming in at the other. *)
 (* Word.W64.halve *)
 (* [W64 -> W64] *)
-Definition halve := fun (x : W64) .
+Definition halve := \fun (x : W64) .
   match x with
   | Word.W64.introduction
       (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
@@ -305,7 +305,7 @@ Module halve. (* Word.W64.halve *)
  *)
 (* Word.W64.halve.signed *)
 (* [W64 -> W64] *)
-Definition signed := fun (x : W64) .
+Definition signed := \fun (x : W64) .
   match x with
   | Word.W64.introduction
       (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
@@ -337,7 +337,7 @@ Module append. (* Word.W64.append *)
  *)
 (* Word.W64.append.digit *)
 (* [Option W64 -> Bit -> Bit -> Bit -> Bit -> Option W64] *)
-Definition digit := fun (x : Option W64) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := \fun (x : Option W64) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
       (Word.W64.introduction
@@ -375,7 +375,7 @@ Module nat0. (* Word.W64.convert.into.nat0 *)
  *)
 (* Word.W64.convert.into.nat0.fast *)
 (* [W64 -> Nat0.Fast] *)
-Definition fast := fun (x : W64) .
+Definition fast := \fun (x : W64) .
   match x with
   | Word.W64.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Byte.append.nat0.fast (Byte.append.nat0.fast (Byte.append.nat0.fast
@@ -391,7 +391,7 @@ End nat0. (* Word.W64.convert.into.nat0 *)
  *)
 (* Word.W64.convert.into.bytes *)
 (* [Endian -> W64 -> \List[Byte]] *)
-Definition bytes := fun (e : Endian) (x : W64) .
+Definition bytes := \fun (e : Endian) (x : W64) .
   match e, x with
   | Endian.Little, Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 =>
       List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
@@ -406,7 +406,7 @@ Definition bytes := fun (e : Endian) (x : W64) .
  *)
 (* Word.W64.convert.into.numeral *)
 (* [W64 -> Literal.Unsigned] *)
-Definition numeral := fun (x : W64) .
+Definition numeral := \fun (x : W64) .
   match x with
   | Word.W64.introduction
       (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
@@ -446,7 +446,7 @@ Module nat0. (* Word.W64.convert.from.nat0 *)
 (* The lowest sixty-four bits of [n]. *)
 (* Word.W64.convert.from.nat0.fast *)
 (* [Nat0.Fast -> W64] *)
-Definition fast := fun (n : Nat0.Fast) .
+Definition fast := \fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
   let s1 := Byte.split.nat0.fast (\pi_2 s0) in
   let s2 := Byte.split.nat0.fast (\pi_2 s1) in
@@ -465,7 +465,7 @@ End nat0. (* Word.W64.convert.from.nat0 *)
  *)
 (* Word.W64.convert.from.bytes *)
 (* [Endian -> \List[Byte] -> Option W64] *)
-Definition bytes := fun (e : Endian) (l : \List[Byte]) .
+Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little,
       List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
@@ -525,7 +525,7 @@ Fixpoint hex (x : Option W64) (h : Literal.HEX.Unsigned) : Option W64 :=
  *)
 (* Word.W64.convert.from.numeral *)
 (* [Literal.Unsigned -> Option W64] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
@@ -538,7 +538,7 @@ End convert. (* Word.W64.convert *)
 (* The same bytes in the same places. *)
 (* Word.W64.equal_to *)
 (* [W64 -> W64 -> Bool] *)
-Definition equal_to := fun (x : W64) (y : W64) .
+Definition equal_to := \fun (x : W64) (y : W64) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 Module hash. (* Word.W64.hash *)
@@ -549,8 +549,8 @@ Module hash. (* Word.W64.hash *)
  *)
 (* Word.W64.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W64 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W64) (s : S) .
-  List.fold.left (fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W64) (s : S) .
+  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
 
 End hash. (* Word.W64.hash *)
 
@@ -616,7 +616,7 @@ Module left. (* Word.W64.Width.rotate.left *)
  *)
 (* Word.W64.Width.rotate.left.once *)
 (* [W64 -> W64] *)
-Definition once := fun (x : W64) .
+Definition once := \fun (x : W64) .
   match x with
   | Word.W64.introduction
       (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
@@ -644,7 +644,7 @@ Module right. (* Word.W64.Width.rotate.right *)
 
 (* Word.W64.Width.rotate.right.once *)
 (* [W64 -> W64] *)
-Definition once := fun (x : W64) .
+Definition once := \fun (x : W64) .
   match x with
   | Word.W64.introduction
       (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
@@ -845,7 +845,7 @@ Qed.
 (* Word.W64.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
+      convert.into.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1358,7 +1358,7 @@ Instance W64_comparable
 #[export]
 Instance W64_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W64. (* Word.W64 *)
 
@@ -1451,20 +1451,20 @@ Instance W64_or_idempotent
 
 #[export]
 Instance W64_xor_group
-  : Group (\xor) Word.W64.Zero (fun (x : Word.W64) . x) :=
+  : Group (\xor) Word.W64.Zero (\fun (x : Word.W64) . x) :=
   {| Group.monoid := W64_xor_monoid
    ; Group.inverse := Word.W64.Law.xor.inverse |}.
 
 #[export]
 Instance W64_xor_abelian_group
-  : Group.Abelian (\xor) Word.W64.Zero (fun (x : Word.W64) . x) :=
+  : Group.Abelian (\xor) Word.W64.Zero (\fun (x : Word.W64) . x) :=
   {| Group.Abelian.group := W64_xor_group
    ; Group.Abelian.commutativity := W64_xor_commutative |}.
 
 #[export]
 Instance W64_ring
   : Ring
-      (\xor) Word.W64.Zero (fun (x : Word.W64) . x)
+      (\xor) Word.W64.Zero (\fun (x : Word.W64) . x)
       (\and) (\not Word.W64.Zero) :=
   {| Ring.abelian_group := W64_xor_abelian_group
    ; Ring.monoid := W64_and_monoid

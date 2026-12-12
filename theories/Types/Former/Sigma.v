@@ -31,7 +31,7 @@ Definition induction
   : \forall (A : \Universe) (B : A -> \Universe) (P : Sigma A B -> \Prop),
       (\forall (a : A) (b : B a), P (Sigma.introduction a b)) ->
       \forall (s : Sigma A B), P s
-  := fun (A : \Universe) (B : A -> \Universe) (P : Sigma A B -> \Prop)
+  := \fun (A : \Universe) (B : A -> \Universe) (P : Sigma A B -> \Prop)
       (step : \forall (a : A) (b : B a), P (Sigma.introduction a b))
       (s : Sigma A B) .
       match s with
@@ -40,14 +40,14 @@ Definition induction
 
 (* Sigma.witness *)
 (* [\forall {A : \Universe} {B : A -> \Universe}, Sigma A B -> A] *)
-Definition witness := fun {A : \Universe} {B : A -> \Universe} (s : Sigma A B) .
+Definition witness := \fun {A : \Universe} {B : A -> \Universe} (s : Sigma A B) .
   match s return A with
   | Sigma.introduction a _ => a
   end.
 
 (* Sigma.evidence *)
 (* [\forall {A : \Universe} {B : A -> \Universe} (s : Sigma A B), B (witness s)] *)
-Definition evidence := fun {A : \Universe} {B : A -> \Universe} (s : Sigma A B) .
+Definition evidence := \fun {A : \Universe} {B : A -> \Universe} (s : Sigma A B) .
   match s return B (witness s) with
   | Sigma.introduction _ b => b
   end.

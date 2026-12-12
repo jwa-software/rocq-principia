@@ -123,7 +123,7 @@ Fixpoint find {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> 
  *   Ordered R -> Interval K -> Tree.Avl (Product K V) -> Tree.Avl (Product K V)]
  *)
 Definition restrict
-  := fun {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (i : Interval K) (t : Tree.Avl (Product K V)) .
   let above :=
     match Interval.inferior i with
@@ -751,7 +751,7 @@ Proof.
   leibniz (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_1 &t) in |- *.
   let proof facto
     := Tree.Avl.Law.mapping.extensionality
-        (fun (p : Product &K &V) . \pi_1 (Product.map.second &f p)) \pi_1 &t
+        (\fun (p : Product &K &V) . \pi_1 (Product.map.second &f p)) \pi_1 &t
         &same.
   ipso facto.
 Qed.
@@ -808,21 +808,21 @@ Proof.
   leibniz &e in |- *.
   match &b with | Closed a | Open z end.
   - lemma comm
-      : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
+      : Tree.Avl.split (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
         = Product.map (Tree.Avl.map \pi_1)
             (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &a &u).
     {
       let proof facto
         := Tree.Avl.Law.mapping.commutation.splitting
-            (fun (j : &K) . j) \pi_1 &a &u.
+            (\fun (j : &K) . j) \pi_1 &a &u.
       ipso facto.
     }
     let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
     let proof sa
-      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
+      := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
     let proof sm
-      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &a &u q &o.
+      := \fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &a &u q &o.
     match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl &comm, &so, &sa, &sm.
@@ -836,10 +836,10 @@ Proof.
       intros mu bu.
       let proof sm'
         := Tree.Avl.Law.splitting.preservation.measurement
-            (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
+            (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
       let proof sb'
         := Tree.Avl.Law.splitting.preservation.balance
-            (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
+            (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl &sm', &sb'.
       match &sm' with | m1 m2 end.
@@ -997,19 +997,19 @@ Proof.
       }
       ipso (&o \conj (&shape \conj &members)).
       + lemma comm
-        : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
+        : Tree.Avl.split (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
           = Product.map (Tree.Avl.map \pi_1)
               (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &a &u).
       {
         let proof facto
           := Tree.Avl.Law.mapping.commutation.splitting
-              (fun (j : &K) . j) \pi_1 &a &u.
+              (\fun (j : &K) . j) \pi_1 &a &u.
         ipso facto.
       }
       let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
       let proof sa
-        := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
+        := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
       match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
       simpl &comm, &so, &sa |- *.
@@ -1023,10 +1023,10 @@ Proof.
         intros mu bu.
         let proof sm'
           := Tree.Avl.Law.splitting.preservation.measurement
-              (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
+              (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
         let proof sb'
           := Tree.Avl.Law.splitting.preservation.balance
-              (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
+              (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
         simpl &sm', &sb'.
         match &sm' with | m1 m2 end.
@@ -1117,21 +1117,21 @@ Proof.
   leibniz &e in |- *.
   match &b with | Closed c | Open z end.
   - lemma comm
-      : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
+      : Tree.Avl.split (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
         = Product.map (Tree.Avl.map \pi_1)
             (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &c &u).
     {
       let proof facto
         := Tree.Avl.Law.mapping.commutation.splitting
-            (fun (j : &K) . j) \pi_1 &c &u.
+            (\fun (j : &K) . j) \pi_1 &c &u.
       ipso facto.
     }
     let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
     let proof sb
-      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
+      := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
     let proof sm
-      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &c &u q &o.
+      := \fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &c &u q &o.
     match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl &comm, &so, &sb, &sm.
@@ -1145,10 +1145,10 @@ Proof.
       intros mu bu.
       let proof sm'
         := Tree.Avl.Law.splitting.preservation.measurement
-            (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
+            (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
       let proof sb'
         := Tree.Avl.Law.splitting.preservation.balance
-            (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
+            (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl &sm', &sb'.
       match &sm' with | m1 m2 end.
@@ -1305,19 +1305,19 @@ Proof.
       }
       ipso (I \conj (&shape \conj &members)).
       + lemma comm
-        : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
+        : Tree.Avl.split (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
           = Product.map (Tree.Avl.map \pi_1)
               (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &c &u).
       {
         let proof facto
           := Tree.Avl.Law.mapping.commutation.splitting
-              (fun (j : &K) . j) \pi_1 &c &u.
+              (\fun (j : &K) . j) \pi_1 &c &u.
         ipso facto.
       }
       let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
       let proof sb
-        := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
+        := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
       match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
       simpl &comm, &so, &sb |- *.
@@ -1331,10 +1331,10 @@ Proof.
         intros mu bu.
         let proof sm'
           := Tree.Avl.Law.splitting.preservation.measurement
-              (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
+              (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
         let proof sb'
           := Tree.Avl.Law.splitting.preservation.balance
-              (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
+              (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
         simpl &sm', &sb'.
         match &sm' with | m1 m2 end.
@@ -1465,7 +1465,7 @@ Import Law1.
  *   Ordered R -> \forall {V : \Universe}, Avl K V]
  *)
 Definition empty
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
   @Map.Avl.introduction K E R O V Tree.Avl.Leaf I.
 
 (* The empty map. *)
@@ -1479,7 +1479,7 @@ Notation "{}" := Map.Avl.empty
  *   Ordered R -> \forall {V : \Universe}, K \Product V -> Avl K V -> Avl K V]
  *)
 Definition insert
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K \Product V) (m : Avl K V) .
   match m with
   | Map.Avl.introduction t q =>
@@ -1493,7 +1493,7 @@ Definition insert
  *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Avl K V]
  *)
 Definition remove
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (m : Avl K V) .
   match m with
   | Map.Avl.introduction t p =>
@@ -1510,7 +1510,7 @@ Module into. (* Map.Avl.convert.into *)
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Tree.Avl (Product K V)]
  *)
 Definition avl
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
   match m with
   | Map.Avl.introduction t _ => t
@@ -1522,7 +1522,7 @@ Definition avl
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> \List[Product K V]]
  *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
   Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
@@ -1536,10 +1536,10 @@ Module from. (* Map.Avl.convert.from *)
  *   Ordered R -> \forall {V : \Universe}, \List[Product K V] -> Avl K V]
  *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : \List[Product K V]) .
   List.fold.left
-    (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
+    (\fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
     empty l.
 
 End from. (* Map.Avl.convert.from *)
@@ -1563,7 +1563,7 @@ Notation "{ x , .. , y }" :=
  *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Option V]
  *)
 Definition find
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K)
                     (m : Avl K V) .
   tree.find k (convert.into.avl m).
@@ -1574,7 +1574,7 @@ Definition find
  *   Ordered R -> \forall {V : \Universe}, K \Product V -> Avl K V -> Avl K V]
  *)
 Definition extend
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K \Product V) (m : Avl K V) .
   match find (\pi_1 p) m with
   | None   => insert p m
@@ -1587,7 +1587,7 @@ Definition extend
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (Product K V)]
  *)
 Definition minimum
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}
                       (m : Avl K V) .
   Tree.Avl.minimum (convert.into.avl m).
@@ -1598,7 +1598,7 @@ Definition minimum
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (Product K V)]
  *)
 Definition maximum
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}
                       (m : Avl K V) .
   Tree.Avl.maximum (convert.into.avl m).
@@ -1611,7 +1611,7 @@ Definition maximum
  *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Option (Product K V)]
  *)
 Definition floor
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K)
                     (m : Avl K V) .
   Tree.Avl.floor \pi_1 k (convert.into.avl m).
@@ -1624,7 +1624,7 @@ Definition floor
  *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Option (Product K V)]
  *)
 Definition ceiling
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K)
                       (m : Avl K V) .
   Tree.Avl.ceiling \pi_1 k (convert.into.avl m).
@@ -1637,7 +1637,7 @@ Module test. (* Map.Avl.test *)
  *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Bool]
  *)
 Definition member
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K)
                       (m : Avl K V) .
   match find k m with
@@ -1651,10 +1651,10 @@ Definition member
  *   Ordered R -> \forall {V : \Universe}, Comparable V -> Avl K V -> Avl K V -> Bool]
  *)
 Definition included
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V) .
   List.test.all
-    (fun (p : Product K V) .
+    (\fun (p : Product K V) .
       match find (\pi_1 p) m2 with
       | None   => false
       | Some w => (\pi_2 p) == w
@@ -1669,7 +1669,7 @@ End test. (* Map.Avl.test *)
  *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> \Prop]
  *)
 Definition Contains
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K)
                         (m : Avl K V) .
   test.member k m = true.
@@ -1680,7 +1680,7 @@ Definition Contains
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Nat0.Fast]
  *)
 Definition size
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
   \cardinality (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
@@ -1688,7 +1688,7 @@ Definition size
 Instance Map_Avl_sized
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}, Sized (Avl K V) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Sized.cardinality := @size K E R O V |}).
 
 Module keys. (* Map.Avl.keys *)
@@ -1699,7 +1699,7 @@ Module keys. (* Map.Avl.keys *)
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> \List[K]]
  *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
   \pi_1 \map (convert.into.list m).
 
@@ -1709,7 +1709,7 @@ Definition list
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Menge.Ordered K]
  *)
 Definition menge
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
   Menge.Ordered.convert.from.list (list m).
 
@@ -1721,7 +1721,7 @@ End keys. (* Map.Avl.keys *)
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> \List[V]]
  *)
 Definition values
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V) .
   \pi_2 \map (convert.into.list m).
 
@@ -1732,11 +1732,11 @@ Definition values
  *   (B -> K -> V -> B) -> B -> Avl K V -> B]
  *)
 Definition fold
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {B : \Universe}
                     (f : B -> K -> V -> B) (z : B) (m : Avl K V) .
   List.fold.left
-    (fun (acc : B) (p : Product K V) . f acc (\pi_1 p) (\pi_2 p))
+    (\fun (acc : B) (p : Product K V) . f acc (\pi_1 p) (\pi_2 p))
     z (convert.into.list m).
 
 (* [f] applied to every value, the keys left as they are. *)
@@ -1746,7 +1746,7 @@ Definition fold
  *   (V -> W) -> Avl K V -> Avl K W]
  *)
 Definition map
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
                     (f : V -> W) (m : Avl K V) .
   match m with
@@ -1760,10 +1760,10 @@ Definition map
  *   Ordered R -> \forall {V : \Universe}, (K -> V -> Bool) -> Avl K V -> Avl K V]
  *)
 Definition filter
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K -> V -> Bool) (m : Avl K V) .
   fold
-    (fun (acc : Avl K V) (k : K) (v : V) .
+    (\fun (acc : Avl K V) (k : K) (v : V) .
       match p k v with
       | true  => acc
       | false => remove k acc
@@ -1779,10 +1779,10 @@ Definition filter
  *   -> Avl K V]
  *)
 Definition union
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (m1 : Avl K V) (m2 : Avl K V) .
   fold
-    (fun (acc : Avl K V) (k : K) (v2 : V) .
+    (\fun (acc : Avl K V) (k : K) (v2 : V) .
       insert (k \product (match find k m1 with
          | None    => v2
          | Some v1 => f v1 v2
@@ -1797,10 +1797,10 @@ Definition union
  *   -> Avl K V]
  *)
 Definition intersection
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (m1 : Avl K V) (m2 : Avl K V) .
   fold
-    (fun (acc : Avl K V) (k : K) (v1 : V) .
+    (\fun (acc : Avl K V) (k : K) (v1 : V) .
       match find k m2 with
       | None    => acc
       | Some v2 => insert (k \product (f v1 v2)) acc
@@ -1813,7 +1813,7 @@ Definition intersection
  *   Ordered R -> \forall {V : \Universe}, Interval K -> Avl K V -> Avl K V]
  *)
 Definition restrict
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (i : Interval K) (m : Avl K V) .
   match m with
   | Map.Avl.introduction t p =>
@@ -1826,7 +1826,7 @@ Definition restrict
  *   Ordered R -> \forall {V : \Universe}, Comparable V -> Avl K V -> Avl K V -> Bool]
  *)
 Definition equal_to
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V) .
   List.equal_to (Product.equal_to ((==) \product (==)))
     (convert.into.list m1) (convert.into.list m2).
@@ -1837,7 +1837,7 @@ Definition equal_to
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Avl K V -> \Prop]
  *)
 Definition Equivalent
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}
                           (m1 : Avl K V) (m2 : Avl K V) .
   \forall (k : K), find k m1 = find k m2.
@@ -1848,7 +1848,7 @@ Definition Equivalent
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Avl K V -> \Prop]
  *)
 Definition Included
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m1 : Avl K V) (m2 : Avl K V) .
   \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
@@ -1857,11 +1857,11 @@ Definition Included
 Instance Map_Avl_iterable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
       Iterable (Avl K V) (Product K V) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Iterable.State := \List[Product K V]
-      ; Iterable.seed := fun (m : Avl K V) . convert.into.list m
+      ; Iterable.seed := \fun (m : Avl K V) . convert.into.list m
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[Product K V]) . List.pop l
+          {| Iterator.next := \fun (l : \List[Product K V]) . List.pop l
            ; Iterator.wf := List.wf |} |}).
 
 Module Law2. (* Map.Avl.Law *)
@@ -2148,7 +2148,7 @@ Theorem absence
       (\forall (v : V), \neg ((k \product v) \in l)%list) ->
       find k
         (List.fold.left
-          (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
+          (\fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = find k m0.
 Proof.
@@ -2198,13 +2198,13 @@ Theorem presence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m0 : Avl K V) (l : \List[Product K V]),
       List.Sorted
-        (fun (p : Product K V) (q : Product K V) .
+        (\fun (p : Product K V) (q : Product K V) .
           ((\pi_1 p) \precedes (\pi_1 q)))
         l ->
       ((k \product v) \in l)%list ->
       find k
         (List.fold.left
-          (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
+          (\fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = Some v.
 Proof.
@@ -2523,7 +2523,7 @@ Theorem order
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
       List.Sorted
-        (fun (p : Product K V) (q : Product K V) .
+        (\fun (p : Product K V) (q : Product K V) .
           ((\pi_1 p) \precedes (\pi_1 q)))
         (convert.into.list m).
 Proof.
@@ -2590,7 +2590,7 @@ Proof.
   leibniz
     -> (List.Law.appending.specification &l &p),
     -> (List.Law.folding.left.composition.over.concatenation
-      (fun (m : Avl &K &V) (q : Product &K &V) .
+      (\fun (m : Avl &K &V) (q : Product &K &V) .
         insert ((\pi_1 q) \product (\pi_2 q)) m)
       (empty) &l (&p :: [])%list)
     in |- *.
@@ -2820,8 +2820,8 @@ Proof.
     (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_2 &t),
     (Tree.Avl.Law.mapping.composition \pi_2 &f &t),
     (Tree.Avl.Law.mapping.extensionality
-      (fun (q : Product &K &V) . \pi_2 (Product.map.second &f q))
-      (fun (q : Product &K &V) . &f (\pi_2 q)) &t &same)
+      (\fun (q : Product &K &V) . \pi_2 (Product.map.second &f q))
+      (\fun (q : Product &K &V) . &f (\pi_2 q)) &t &same)
     in |- *.
   quod idem est.
 Qed.
@@ -2890,7 +2890,7 @@ Proof.
     : \forall (l : \List[Product &K &V]) (acc : Avl &K &V),
         find &k
           (List.fold.left
-            (fun (a : Avl &K &V) (q : Product &K &V) .
+            (\fun (a : Avl &K &V) (q : Product &K &V) .
               match &p (\pi_1 q) (\pi_2 q) with
               | true  => a
               | false => remove (\pi_1 q) a
@@ -3065,7 +3065,7 @@ Proof.
   intros K E V R O m.
   let proof o := Law2.order &m.
   let proof search
-    := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
+    := \fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   divide et impera.
   - intros empty k.
     match (find &k &m) with | None | Some v end |- found; try? [quod idem est].
@@ -3116,7 +3116,7 @@ Proof.
   intros K E V R O k v m.
   let proof o := Law2.order &m.
   let proof search
-    := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
+    := \fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.minimum.specification
         \pi_1 (&k \product &v) (convert.into.avl &m) &o.
@@ -3185,7 +3185,7 @@ Proof.
   intros K E V R O k v m.
   let proof o := Law2.order &m.
   let proof search
-    := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
+    := \fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.maximum.specification
         \pi_1 (&k \product &v) (convert.into.avl &m) &o.
@@ -3233,7 +3233,7 @@ Proof.
   intros K E V R O k m.
   let proof o := Law2.order &m.
   let proof search
-    := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
+    := \fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.floor.absence.specification \pi_1 &k (convert.into.avl &m) &o.
   divide et impera.
@@ -3269,7 +3269,7 @@ Proof.
   intros K E V R O k k' v m.
   let proof o := Law2.order &m.
   let proof search
-    := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
+    := \fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.floor.specification
         \pi_1 &k (&k' \product &v) (convert.into.avl &m) &o.
@@ -3325,7 +3325,7 @@ Proof.
   intros K E V R O k m.
   let proof o := Law2.order &m.
   let proof search
-    := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
+    := \fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.ceiling.absence.specification \pi_1 &k (convert.into.avl &m) &o.
   divide et impera.
@@ -3361,7 +3361,7 @@ Proof.
   intros K E V R O k k' v m.
   let proof o := Law2.order &m.
   let proof search
-    := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
+    := \fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.ceiling.specification
         \pi_1 &k (&k' \product &v) (convert.into.avl &m) &o.
@@ -3422,7 +3422,7 @@ Proof.
         (\forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
-              (fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : Product &K &V) .
                 insert ((\pi_1 p) \product (g (\pi_1 p) (\pi_2 p))) a)
               acc l)
           = find i acc.
@@ -3469,13 +3469,13 @@ Proof.
     : \forall (g : &K -> &V -> &V) (i : &K) (w : &V) (l : \List[Product &K &V])
         (acc : Avl &K &V),
         List.Sorted
-          (fun (p : Product &K &V) (q : Product &K &V) .
+          (\fun (p : Product &K &V) (q : Product &K &V) .
             ((\pi_1 p) \precedes (\pi_1 q)))
           l
         -> ((i \product w) \in l)%list
         -> find i
             (List.fold.left
-              (fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : Product &K &V) .
                 insert ((\pi_1 p) \product (g (\pi_1 p) (\pi_2 p))) a)
               acc l)
           = Some (g i w).
@@ -3515,7 +3515,7 @@ Proof.
       + ipso (&IH (insert (&j \product (&g &j &u)) acc) &s' &c').
   }
   let g : &K -> &V -> &V
-    := fun (j : &K) (v2 : &V) .
+    := \fun (j : &K) (v2 : &V) .
         match find j &m1 with
         | None    => v2
         | Some v1 => &f v1 v2
@@ -3674,7 +3674,7 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
       find k (intersection f m1 m2)
-      = (find k m1) \bind (fun (a : V) . (f a) \map (find k m2)).
+      = (find k m1) \bind (\fun (a : V) . (f a) \map (find k m2)).
 Proof.
   intros K E V R O f k m1 m2.
   (* A key with no pair in [l] keeps the value it had in [acc]. *)
@@ -3683,7 +3683,7 @@ Proof.
         (\forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
-              (fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : Product &K &V) .
                 match find (\pi_1 p) &m2 with
                 | None    => a
                 | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
@@ -3734,12 +3734,12 @@ Proof.
   lemma visited
     : \forall (i : &K) (w : &V) (l : \List[Product &K &V]) (acc : Avl &K &V),
         List.Sorted
-          (fun (p : Product &K &V) (q : Product &K &V) . ((\pi_1 p) \precedes (\pi_1 q)))
+          (\fun (p : Product &K &V) (q : Product &K &V) . ((\pi_1 p) \precedes (\pi_1 q)))
           l
         -> ((i \product w) \in l)%list
         -> find i
             (List.fold.left
-              (fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : Product &K &V) .
                 match find (\pi_1 p) &m2 with
                 | None    => a
                 | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
@@ -3825,7 +3825,7 @@ Proof.
     lemma unfolded
       : intersection &f &m1 &m2
         = List.fold.left
-            (fun (a : Avl &K &V) (p : Product &K &V) .
+            (\fun (a : Avl &K &V) (p : Product &K &V) .
               match find (\pi_1 p) &m2 with
               | None    => a
               | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
@@ -4142,7 +4142,7 @@ Proof.
   }
   let proof all
     := List.Law.quantification.all.reflection
-        (fun (p : Product &K &V) .
+        (\fun (p : Product &K &V) .
           match find (\pi_1 p) &m2 with
           | None   => false
           | Some w => (\pi_2 p) == w
@@ -4292,10 +4292,10 @@ Proof.
       }
       let proof facto
         := List.Law.sortedness.uniqueness
-            (fun (p : Product &K &V) (q : Product &K &V) .
+            (\fun (p : Product &K &V) (q : Product &K &V) .
               ((\pi_1 p) \precedes (\pi_1 q)))
-            (fun (p : Product &K &V) . Ordered.Law.order.strict.irreflexivity (\pi_1 p))
-            (fun (p : Product &K &V) (q : Product &K &V) (s : Product &K &V) .
+            (\fun (p : Product &K &V) . Ordered.Law.order.strict.irreflexivity (\pi_1 p))
+            (\fun (p : Product &K &V) (q : Product &K &V) (s : Product &K &V) .
               Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 s))
             (convert.into.list &m1) (convert.into.list &m2)
             (conversion.order &m1) (conversion.order &m2)
@@ -4347,14 +4347,14 @@ Existing Instance Map.Avl.Map_Avl_sized.
 Instance Map_Avl_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}, Container (Map.Avl K V) K :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Container.Contains := @Map.Avl.Contains K E R O V |}).
 
 #[export]
 Instance Map_Avl_Equivalent_equivalence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
       Equivalence (@Map.Avl.Equivalent K E R O V) :=
-  fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
+  \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
@@ -4368,7 +4368,7 @@ Instance Map_Avl_Equivalent_setoid_decidable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V},
       Setoid.Decidable (@Map.Avl.Equivalent K E R O V) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
     (D : Comparable V) .
     ({| Setoid.Decidable.equal_to := @Map.Avl.equal_to K E R O V D
       ; Setoid.Decidable.reflection := @Map.Avl.Law.equality.reflection K E V R O D |}).
@@ -4380,7 +4380,7 @@ Instance Map_Avl_Equivalent_setoid_decidable
 Instance Map_Avl_included_pre_order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
       Order.Pre (@Map.Avl.Included K E R O V) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Law.inclusion.reflexivity |}
       ; Order.Pre.transitivity :=
@@ -4393,7 +4393,7 @@ Instance Map_Avl_keys_menge_union_monoid_homomorphism
       {f : V -> V -> V},
       Monoid.Homomorphism (@Map.Avl.union K E R O V f) Map.Avl.empty
         (@Menge.Ordered.union K E R O) Menge.Ordered.empty Map.Avl.keys.menge :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
     (f : V -> V -> V) .
     ({| Monoid.Homomorphism.semi_group_homomorphism :=
           {| Semi.Group.Homomorphism.preservation := Map.Avl.Law.keys.menge.union f |}
@@ -4408,6 +4408,6 @@ Instance Map_Avl_keys_menge_intersection_semi_group_homomorphism
       {f : V -> V -> V},
       Semi.Group.Homomorphism (@Map.Avl.intersection K E R O V f)
         (@Menge.Ordered.intersection K E R O) Map.Avl.keys.menge :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
     (f : V -> V -> V) .
     ({| Semi.Group.Homomorphism.preservation := Map.Avl.Law.keys.menge.intersection f |}).

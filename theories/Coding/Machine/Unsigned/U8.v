@@ -190,7 +190,7 @@ Module hash. (* U8.hash *)
 (* [x] read into a hasher as the bits of its word, by [Byte.hash.absorb]. *)
 (* U8.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> U8 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : U8) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : U8) (s : S) .
   match x with
   | introduction w => Byte.hash.absorb w s
   end.
@@ -206,7 +206,7 @@ Instance U8_comparable
 #[export]
 Instance U8_hash
   : Hash U8 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance U8_ordered

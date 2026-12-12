@@ -53,7 +53,7 @@ Module into. (* Ascii.convert.into *)
 
 (* Ascii.convert.into.byte *)
 (* [Ascii -> Byte] *)
-Definition byte := fun (c : Ascii) .
+Definition byte := \fun (c : Ascii) .
   match c with
   | Ascii.introduction b => b
   end.
@@ -65,7 +65,7 @@ Module literal. (* Ascii.convert.into.literal *)
  *)
 (* Ascii.convert.into.literal.bytes *)
 (* [Ascii -> \List[Literal.Byte]] *)
-Definition bytes := fun (c : Ascii) .
+Definition bytes := \fun (c : Ascii) .
   match c with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
       Byte.convert.into.literal.byte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) :: []
@@ -81,7 +81,7 @@ End literal. (* Ascii.convert.into.literal *)
 (* The character's code, from 0 to 255, as an unsigned byte. *)
 (* Ascii.convert.into.u8 *)
 (* [Ascii -> U8] *)
-Definition u8 := fun (c : Ascii) . U8.convert.from.bits (convert.into.byte c).
+Definition u8 := \fun (c : Ascii) . U8.convert.from.bits (convert.into.byte c).
 
 End into. (* Ascii.convert.into *)
 
@@ -89,7 +89,7 @@ Module from. (* Ascii.convert.from *)
 
 (* Ascii.convert.from.byte *)
 (* [Byte -> Ascii] *)
-Definition byte := fun (b : Byte) . Ascii.introduction b.
+Definition byte := \fun (b : Byte) . Ascii.introduction b.
 
 Module literal. (* Ascii.convert.from.literal *)
 
@@ -107,7 +107,7 @@ Module literal. (* Ascii.convert.from.literal *)
  *)
 (* Ascii.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option Ascii] *)
-Definition bytes := fun (l : \List[Literal.Byte]) .
+Definition bytes := \fun (l : \List[Literal.Byte]) .
   match l with
   | s :: [] =>
       match Byte.convert.from.literal.byte s with
@@ -134,7 +134,7 @@ End convert. (* Ascii.convert *)
 (* Characters are ordered by their codes. *)
 (* Ascii.Precedes *)
 (* [Ascii -> Ascii -> \Prop] *)
-Definition Precedes := fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
+Definition Precedes := \fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
 
 #[global]
 Notation "x < y" := (Precedes x y) (only parsing)
@@ -164,7 +164,7 @@ Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
 
 (* Ascii.equal_to *)
 (* [Ascii -> Ascii -> Bool] *)
-Definition equal_to := fun (x : Ascii) (y : Ascii) .
+Definition equal_to := \fun (x : Ascii) (y : Ascii) .
   ((convert.into.u8 x) == (convert.into.u8 y)).
 
 Module hash. (* Ascii.hash *)
@@ -172,14 +172,14 @@ Module hash. (* Ascii.hash *)
 (* [x] read into a hasher as its code, by [U8.hash.absorb]. *)
 (* Ascii.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Ascii -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
   U8.hash.absorb (convert.into.u8 x) s.
 
 End hash. (* Ascii.hash *)
 
 (* Ascii.precedes *)
 (* [Ascii -> Ascii -> Bool] *)
-Definition precedes := fun (x : Ascii) (y : Ascii) .
+Definition precedes := \fun (x : Ascii) (y : Ascii) .
   ((convert.into.u8 x) \precedes (convert.into.u8 y)).
 
 
@@ -188,7 +188,7 @@ Module test. (* Ascii.test *)
 (* The digits [0] to [9], codes 0x30 to 0x39. *)
 (* Ascii.test.digit *)
 (* [Ascii -> Bool] *)
-Definition digit := fun (c : Ascii) .
+Definition digit := \fun (c : Ascii) .
   (\not (precedes c (convert.from.byte 0x30%byte))) \and
     (\not (precedes (convert.from.byte 0x39%byte) c)).
 
@@ -200,21 +200,21 @@ Module en. (* Ascii.test.en *)
 (* The upper case letters [A] to [Z], codes 0x41 to 0x5a. *)
 (* Ascii.test.en.upper *)
 (* [Ascii -> Bool] *)
-Definition upper := fun (c : Ascii) .
+Definition upper := \fun (c : Ascii) .
   (\not (precedes c (convert.from.byte 0x41%byte))) \and
     (\not (precedes (convert.from.byte 0x5a%byte) c)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* Ascii.test.en.lower *)
 (* [Ascii -> Bool] *)
-Definition lower := fun (c : Ascii) .
+Definition lower := \fun (c : Ascii) .
   (\not (precedes c (convert.from.byte 0x61%byte))) \and
     (\not (precedes (convert.from.byte 0x7a%byte) c)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* Ascii.test.en.letter *)
 (* [Ascii -> Bool] *)
-Definition letter := fun (c : Ascii) . (test.en.upper c) \or (test.en.lower c).
+Definition letter := \fun (c : Ascii) . (test.en.upper c) \or (test.en.lower c).
 
 End en. (* Ascii.test.en *)
 
@@ -223,7 +223,7 @@ End en. (* Ascii.test.en *)
  *)
 (* Ascii.test.whitespace *)
 (* [Ascii -> Bool] *)
-Definition whitespace := fun (c : Ascii) .
+Definition whitespace := \fun (c : Ascii) .
   (equal_to c (convert.from.byte 0x20%byte)) \or
     ((\not (precedes c (convert.from.byte 0x09%byte))) \and
       (\not (precedes (convert.from.byte 0x0d%byte) c))).
@@ -240,7 +240,7 @@ Module en. (* Ascii.case.en *)
  *)
 (* Ascii.case.en.upper *)
 (* [Ascii -> Ascii] *)
-Definition upper := fun (c : Ascii) .
+Definition upper := \fun (c : Ascii) .
   match test.en.lower c with
   | true  => convert.from.byte ((convert.into.byte c) \and 0xdf%byte)
   | false => c
@@ -251,7 +251,7 @@ Definition upper := fun (c : Ascii) .
  *)
 (* Ascii.case.en.lower *)
 (* [Ascii -> Ascii] *)
-Definition lower := fun (c : Ascii) .
+Definition lower := \fun (c : Ascii) .
   match test.en.upper c with
   | true  => convert.from.byte ((convert.into.byte c) \or 0x20%byte)
   | false => c
@@ -421,7 +421,7 @@ Instance Ascii_comparable
 #[export]
 Instance Ascii_hash
   : Hash Ascii :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Ascii_ordered
@@ -799,7 +799,7 @@ Module into. (* Ascii.String.convert.into *)
 
 (* Ascii.String.convert.into.list *)
 (* [String -> \List[Ascii]] *)
-Definition list := fun (s : String) .
+Definition list := \fun (s : String) .
   match s with
   | Ascii.String.introduction l => l
   end.
@@ -811,9 +811,9 @@ Module literal. (* Ascii.String.convert.into.literal *)
  *)
 (* Ascii.String.convert.into.literal.bytes *)
 (* [String -> \List[Literal.Byte]] *)
-Definition bytes := fun (s : String) .
+Definition bytes := \fun (s : String) .
   List.fold.right
-    (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+    (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
     []
     (convert.into.list s).
 
@@ -825,13 +825,13 @@ Module from. (* Ascii.String.convert.from *)
 
 (* Ascii.String.convert.from.list *)
 (* [\List[Ascii] -> String] *)
-Definition list := fun (l : \List[Ascii]) . Ascii.String.introduction l.
+Definition list := \fun (l : \List[Ascii]) . Ascii.String.introduction l.
 
 Module literal. (* Ascii.String.convert.from.literal *)
 
 (* Ascii.String.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option String] *)
-Definition bytes := fun (l : \List[Literal.Byte]) .
+Definition bytes := \fun (l : \List[Literal.Byte]) .
   Ascii.String.introduction \map (list.from.literal.bytes l).
 
 End literal. (* Ascii.String.convert.from.literal *)
@@ -839,7 +839,7 @@ End literal. (* Ascii.String.convert.from.literal *)
 (* The digits as the characters [0] to [9], the most significant first. *)
 (* Ascii.String.convert.from.dec *)
 (* [Literal.DEC.Unsigned -> String] *)
-Definition dec := fun (d : Literal.DEC.Unsigned) .
+Definition dec := \fun (d : Literal.DEC.Unsigned) .
   Ascii.String.introduction
     ((fix go (d : Literal.DEC.Unsigned) : \List[Ascii] :=
         match d with
@@ -866,7 +866,7 @@ Definition empty := Ascii.String.introduction [].
 
 (* Ascii.String.concat *)
 (* [String -> String -> String] *)
-Definition concat := fun (s : String) (t : String) .
+Definition concat := \fun (s : String) (t : String) .
   Ascii.String.introduction (convert.into.list s ++ convert.into.list t).
 
 #[global]
@@ -875,7 +875,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 
 (* Ascii.String.length *)
 (* [String -> Nat0.Fast] *)
-Definition length := fun (s : String) . \cardinality (convert.into.list s).
+Definition length := \fun (s : String) . \cardinality (convert.into.list s).
 
 #[export]
 Instance Ascii_String_sized
@@ -885,14 +885,14 @@ Instance Ascii_String_sized
 (* [c] is a character of [s]. *)
 (* Ascii.String.Contains *)
 (* [Ascii -> String -> \Prop] *)
-Definition Contains := fun (c : Ascii) (s : String) . List.Contains c (convert.into.list s).
+Definition Contains := \fun (c : Ascii) (s : String) . List.Contains c (convert.into.list s).
 
 Module test. (* Ascii.String.test *)
 
 (* Whether [c] is a character of [s]. *)
 (* Ascii.String.test.member *)
 (* [Ascii -> String -> Bool] *)
-Definition member := fun (c : Ascii) (s : String) . List.test.member c (convert.into.list s).
+Definition member := \fun (c : Ascii) (s : String) . List.test.member c (convert.into.list s).
 
 End test. (* Ascii.String.test *)
 
@@ -903,13 +903,13 @@ Module en. (* Ascii.String.case.en *)
 (* Every character of [s] by [Ascii.case.en.upper]. *)
 (* Ascii.String.case.en.upper *)
 (* [String -> String] *)
-Definition upper := fun (s : String) .
+Definition upper := \fun (s : String) .
   Ascii.String.introduction (Ascii.case.en.upper \map (convert.into.list s)).
 
 (* Every character of [s] by [Ascii.case.en.lower]. *)
 (* Ascii.String.case.en.lower *)
 (* [String -> String] *)
-Definition lower := fun (s : String) .
+Definition lower := \fun (s : String) .
   Ascii.String.introduction (Ascii.case.en.lower \map (convert.into.list s)).
 
 End en. (* Ascii.String.case.en *)
@@ -921,14 +921,14 @@ End case. (* Ascii.String.case *)
  *)
 (* Ascii.String.get *)
 (* [String -> Nat0.Fast -> Option Ascii] *)
-Definition get := fun (s : String) (i : Nat0.Fast) . List.nth (convert.into.list s) i.
+Definition get := \fun (s : String) (i : Nat0.Fast) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
  *)
 (* Ascii.String.substring *)
 (* [String -> Nat0.Fast -> Nat0.Fast -> String] *)
-Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
+Definition substring := \fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
   Ascii.String.introduction (List.take len (List.drop start (convert.into.list s))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
@@ -936,7 +936,7 @@ Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
  *)
 (* Ascii.String.equal_to *)
 (* [String -> String -> Bool] *)
-Definition equal_to := fun (s : String) (t : String) .
+Definition equal_to := \fun (s : String) (t : String) .
   ((convert.into.list s) == (convert.into.list t)).
 
 Module hash. (* Ascii.String.hash *)
@@ -946,19 +946,19 @@ Module hash. (* Ascii.String.hash *)
  *)
 (* Ascii.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
   List.hash.absorb Ascii.hash.absorb (convert.into.list t) s.
 
 End hash. (* Ascii.String.hash *)
 
 (* Ascii.String.precedes *)
 (* [String -> String -> Bool] *)
-Definition precedes := fun (s : String) (t : String) .
+Definition precedes := \fun (s : String) (t : String) .
   ((convert.into.list s) \precedes (convert.into.list t)).
 
 (* Ascii.String.Precedes *)
 (* [String -> String -> \Prop] *)
-Definition Precedes := fun (s : String) (t : String) .
+Definition Precedes := \fun (s : String) (t : String) .
   List.Precedes Ascii.Precedes (convert.into.list s) (convert.into.list t).
 
 #[global]
@@ -998,9 +998,9 @@ Module dec. (* Ascii.String.conversion.dec *)
 (* Ascii.String.conversion.dec.digits *)
 (* [String -> Literal.DEC.Unsigned] *)
 #[local]
-Definition digits := fun (s : String) .
+Definition digits := \fun (s : String) .
   List.fold.right
-    (fun (c : Ascii) (rest : Literal.DEC.Unsigned) .
+    (\fun (c : Ascii) (rest : Literal.DEC.Unsigned) .
       match c with
       | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 0) => Literal.DEC.Unsigned.Zero rest
       | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 1) => Literal.DEC.Unsigned.One rest
@@ -1026,9 +1026,9 @@ End conversion. (* Ascii.String.conversion *)
 Instance Ascii_String_iterable
   : Iterable String Ascii :=
   {| Iterable.State := \List[Ascii]
-   ; Iterable.seed := fun (s : String) . convert.into.list s
+   ; Iterable.seed := \fun (s : String) . convert.into.list s
    ; Iterable.iterator :=
-      {| Iterator.next := fun (l : \List[Ascii]) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.next := \fun (l : \List[Ascii]) . List.pop l ; Iterator.wf := List.wf |} |}.
 
 Module Law. (* Ascii.String.Law *)
 
@@ -1120,7 +1120,7 @@ Proof.
     : \forall (cs : \List[Ascii]),
         list.from.literal.bytes
           (List.fold.right
-            (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] cs)
         = Some cs.
   {
@@ -1129,11 +1129,11 @@ Proof.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
-            (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] (&c :: &cs')
           = Ascii.convert.into.literal.bytes &c
             ++ List.fold.right
-                (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+                (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
                 [] &cs'.
       {
         quod idem est.
@@ -1142,7 +1142,7 @@ Proof.
         -> &unfolding,
         -> (conversion.literal.bytes.prefix &c
           (List.fold.right
-            (fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] &cs')),
         -> &IH
         in |- *.
@@ -1537,7 +1537,7 @@ Instance Ascii_String_comparable
 #[export]
 Instance Ascii_String_hash
   : Hash String :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Ascii_String_ordered

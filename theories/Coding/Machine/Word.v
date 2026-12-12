@@ -274,7 +274,7 @@ Parameter section
 (* Word.Width.Law.conversion.bytes.zero *)
 Parameter zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
+      convert.into.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.not *)
 Parameter not
@@ -491,7 +491,7 @@ End signed. (* Word.Model.shift.right.signed *)
  *)
 (* Word.Model.shift.right.signed *)
 (* [W.T -> Nat0.Fast -> W.T] *)
-Definition signed := fun (x : W.T) (k : Nat0.Fast) .
+Definition signed := \fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
@@ -508,7 +508,7 @@ End right. (* Word.Model.shift.right *)
  *)
 (* Word.Model.shift.left *)
 (* [W.T -> Nat0.Fast -> W.T] *)
-Definition left := fun (x : W.T) (k : Nat0.Fast) .
+Definition left := \fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
@@ -521,7 +521,7 @@ Definition left := fun (x : W.T) (k : Nat0.Fast) .
 (* [x] moved [k] places to the right. *)
 (* Word.Model.shift.right *)
 (* [W.T -> Nat0.Fast -> W.T] *)
-Definition right := fun (x : W.T) (k : Nat0.Fast) .
+Definition right := \fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
@@ -590,7 +590,7 @@ End right. (* Word.Model.rotate.right *)
  *)
 (* Word.Model.rotate.left *)
 (* [W.T -> Nat0.Fast -> W.T] *)
-Definition left := fun (x : W.T) (k : Nat0.Fast) .
+Definition left := \fun (x : W.T) (k : Nat0.Fast) .
   match (k \modulo W.bits) with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n => left.nat.fast x n
@@ -599,7 +599,7 @@ Definition left := fun (x : W.T) (k : Nat0.Fast) .
 (* As [rotate.left], [k] taken modulo [W.bits] first. *)
 (* Word.Model.rotate.right *)
 (* [W.T -> Nat0.Fast -> W.T] *)
-Definition right := fun (x : W.T) (k : Nat0.Fast) .
+Definition right := \fun (x : W.T) (k : Nat0.Fast) .
   match (k \modulo W.bits) with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n => right.nat.fast x n
@@ -655,7 +655,7 @@ Qed.
 Theorem zero
   : \forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
-      = (fun (b : Byte) . Byte.Zero) \map (W.convert.into.bytes e x).
+      = (\fun (b : Byte) . Byte.Zero) \map (W.convert.into.bytes e x).
 Proof.
   intros e x.
   ipso (W.Law.conversion.bytes.zero &e &x).
@@ -1406,10 +1406,10 @@ Proof.
         -> (W.Law.conversion.bytes.not Endian.Big W.Zero),
         -> (W.Law.conversion.bytes.zero Endian.Big &x),
         -> (Functor.composition _ _ _
-          (fun (b : Byte) . Byte.Zero) (\not) (W.convert.into.bytes Endian.Big &x))
+          (\fun (b : Byte) . Byte.Zero) (\not) (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.Law.zipping.with'.left.identity (\and) (fun (b : Byte) . \not Byte.Zero) &on_left
+        (List.Law.zipping.with'.left.identity (\and) (\fun (b : Byte) . \not Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1425,10 +1425,10 @@ Proof.
         -> (W.Law.conversion.bytes.not Endian.Big W.Zero),
         -> (W.Law.conversion.bytes.zero Endian.Big &x),
         -> (Functor.composition _ _ _
-          (fun (b : Byte) . Byte.Zero) (\not) (W.convert.into.bytes Endian.Big &x))
+          (\fun (b : Byte) . Byte.Zero) (\not) (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.Law.zipping.with'.right.identity (\and) (fun (b : Byte) . \not Byte.Zero) &on_right
+        (List.Law.zipping.with'.right.identity (\and) (\fun (b : Byte) . \not Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1444,7 +1444,7 @@ Proof.
     leibniz (W.Law.and.specification &x &x) in |- *.
     leibniz
       -> (W.Law.conversion.bytes.and Endian.Big &x &x),
-      -> (List.Law.zipping.with'.diagonal (\and) (fun (b : Byte) . b)
+      -> (List.Law.zipping.with'.diagonal (\and) (\fun (b : Byte) . b)
         Byte.Law.and.idempotence (W.convert.into.bytes Endian.Big &x))
       in |- *.
     ipso (List.Law.mapping.identity (W.convert.into.bytes Endian.Big &x)).
@@ -1637,7 +1637,7 @@ Proof.
         -> (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.left.identity (\or) (fun (b : Byte) . Byte.Zero) &on_left
+        (List.Law.zipping.with'.left.identity (\or) (\fun (b : Byte) . Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1650,7 +1650,7 @@ Proof.
         -> (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.right.identity (\or) (fun (b : Byte) . Byte.Zero) &on_right
+        (List.Law.zipping.with'.right.identity (\or) (\fun (b : Byte) . Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1666,7 +1666,7 @@ Proof.
     leibniz (W.Law.or.specification &x &x) in |- *.
     leibniz
       -> (W.Law.conversion.bytes.or Endian.Big &x &x),
-      -> (List.Law.zipping.with'.diagonal (\or) (fun (b : Byte) . b)
+      -> (List.Law.zipping.with'.diagonal (\or) (\fun (b : Byte) . b)
         Byte.Law.or.idempotence (W.convert.into.bytes Endian.Big &x))
       in |- *.
     ipso (List.Law.mapping.identity (W.convert.into.bytes Endian.Big &x)).
@@ -1753,7 +1753,7 @@ Proof.
         -> (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.left.identity (\xor) (fun (b : Byte) . Byte.Zero) &on_left
+        (List.Law.zipping.with'.left.identity (\xor) (\fun (b : Byte) . Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1766,7 +1766,7 @@ Proof.
         -> (W.Law.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.Law.zipping.with'.right.identity (\xor) (fun (b : Byte) . Byte.Zero) &on_right
+        (List.Law.zipping.with'.right.identity (\xor) (\fun (b : Byte) . Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -1785,7 +1785,7 @@ Proof.
       -> (W.Law.conversion.bytes.zero Endian.Big &x)
       in |- *.
     ipso
-      (List.Law.zipping.with'.diagonal (\xor) (fun (b : Byte) . Byte.Zero)
+      (List.Law.zipping.with'.diagonal (\xor) (\fun (b : Byte) . Byte.Zero)
         Byte.Law.xor.irreflexivity (W.convert.into.bytes Endian.Big &x)).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).

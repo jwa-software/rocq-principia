@@ -48,7 +48,7 @@ Definition induction
       (\forall (a : A), P (a \coproduct _)) ->
       (\forall (b : B), P (_ \coproduct b)) ->
       \forall (cp : Coproduct A B), P cp
-  := fun (A : \Universe) (B : \Universe) (P : Coproduct A B -> \Prop)
+  := \fun (A : \Universe) (B : \Universe) (P : Coproduct A B -> \Prop)
       (left  : \forall (a : A), P (a \coproduct _))
       (right : \forall (b : B), P (_ \coproduct b))
       (cp : Coproduct A B) .
@@ -59,7 +59,7 @@ Definition induction
 
 (* Coproduct.copair *)
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> C) -> (B -> C) -> Coproduct A B -> C] *)
-Definition copair := fun {A : \Universe} {B : \Universe} {C : \Universe}
+Definition copair := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
   match cp return C with
   | a \coproduct _ => f a
@@ -68,7 +68,7 @@ Definition copair := fun {A : \Universe} {B : \Universe} {C : \Universe}
 
 (* Coproduct.swap *)
 (* [\forall {A : \Universe} {B : \Universe}, Coproduct A B -> Coproduct B A] *)
-Definition swap := fun {A : \Universe} {B : \Universe} (cp : Coproduct A B) .
+Definition swap := \fun {A : \Universe} {B : \Universe} (cp : Coproduct A B) .
   match cp return Coproduct B A with
   | a \coproduct _ => (_ \coproduct a)
   | _ \coproduct b => (b \coproduct _)
@@ -78,7 +78,7 @@ Definition swap := fun {A : \Universe} {B : \Universe} (cp : Coproduct A B) .
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe},
  *    (A -> C) -> (B -> D) -> Coproduct A B -> Coproduct C D]
  *)
-Definition map := fun {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
+Definition map := \fun {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
                     (f : A -> C) (g : B -> D) (cp : Coproduct A B) .
   match cp return Coproduct C D with
   | a \coproduct _ => ((f a) \coproduct _)
@@ -89,7 +89,7 @@ Module map. (* Coproduct.map *)
 
 (* Coproduct.map.left *)
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> C) -> Coproduct A B -> Coproduct C B] *)
-Definition left := fun {A : \Universe} {B : \Universe} {C : \Universe}
+Definition left := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                     (f : A -> C) (cp : Coproduct A B) .
   match cp return Coproduct C B with
   | a \coproduct _ => ((f a) \coproduct _)
@@ -98,7 +98,7 @@ Definition left := fun {A : \Universe} {B : \Universe} {C : \Universe}
 
 (* Coproduct.map.right *)
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (B -> C) -> Coproduct A B -> Coproduct A C] *)
-Definition right := fun {A : \Universe} {B : \Universe} {C : \Universe}
+Definition right := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : B -> C) (cp : Coproduct A B) .
   match cp return Coproduct A C with
   | a \coproduct _ => (a \coproduct _)
@@ -114,7 +114,7 @@ End map. (* Coproduct.map *)
 (* [\forall {A : \Universe} {B : \Universe},
  *    (A -> A -> Bool) \Product (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)
-Definition equal_to := fun {A : \Universe} {B : \Universe}
+Definition equal_to := \fun {A : \Universe} {B : \Universe}
                     (tester : (A -> A -> Bool) \Product (B -> B -> Bool))
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
@@ -132,7 +132,7 @@ Module hash. (* Coproduct.hash *)
 (* [\forall {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) \Product (B -> S -> S) -> Coproduct A B -> S -> S]
  *)
-Definition absorb := fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb := \fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : (A -> S -> S) \Product (B -> S -> S))
                     (c : Coproduct A B) (s : S) .
   match c with
@@ -163,7 +163,7 @@ Theorem injectivity
       (@Coproduct.introduction_left A B a1 = @Coproduct.introduction_left A B a2) -> (a1 = a2).
 Proof.
   intros A B a1 a2 e.
-  let f := fun (cp : Coproduct A B) .
+  let f := \fun (cp : Coproduct A B) .
               match cp with | x \coproduct _ => x | _ => a1 end.
   congru f, e |- e'.
   simpl e'.
@@ -180,7 +180,7 @@ Theorem injectivity
       @Coproduct.introduction_right A B b1 = @Coproduct.introduction_right A B b2 -> b1 = b2.
 Proof.
   intros A B b1 b2 e.
-  let f := fun (cp : Coproduct A B) .
+  let f := \fun (cp : Coproduct A B) .
             match cp with | _ \coproduct y => y | _ => b1 end.
   congru f, e |- e'.
   simpl e'.
@@ -207,7 +207,7 @@ Module left. (* Coproduct.Law.mapping.left *)
 
 (* Coproduct.Law.mapping.left.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B), map.left (fun (a : A) . a) cp = cp.
+  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B), map.left (\fun (a : A) . a) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -217,7 +217,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
       (f : A -> C) (g : C -> D) (cp : Coproduct A B),
-      map.left g (map.left f cp) = map.left (fun (a : A) . g (f a)) cp.
+      map.left g (map.left f cp) = map.left (\fun (a : A) . g (f a)) cp.
 Proof.
   intros A B C D f g cp.
   match cp with | a | b end; quod idem est.
@@ -229,7 +229,7 @@ Module right. (* Coproduct.Law.mapping.right *)
 
 (* Coproduct.Law.mapping.right.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B), map.right (fun (b : B) . b) cp = cp.
+  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B), map.right (\fun (b : B) . b) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -239,7 +239,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
       (f : B -> C) (g : C -> D) (cp : Coproduct A B),
-      map.right g (map.right f cp) = map.right (fun (b : B) . g (f b)) cp.
+      map.right g (map.right f cp) = map.right (\fun (b : B) . g (f b)) cp.
 Proof.
   intros A B C D f g cp.
   match cp with | a | b end; quod idem est.
@@ -260,7 +260,7 @@ Qed.
 (* Coproduct.Law.mapping.identity *)
 Theorem identity
   : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B),
-      map (fun (a : A) . a) (fun (b : B) . b) cp = cp.
+      map (\fun (a : A) . a) (\fun (b : B) . b) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -271,7 +271,7 @@ Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe} {F : \Universe}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (cp : Coproduct A B),
       map g1 g2 (map f1 f2 cp)
-      = map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) cp.
+      = map (\fun (a : A) . g1 (f1 a)) (\fun (b : B) . g2 (f2 b)) cp.
 Proof.
   intros A B C D E F f1 f2 g1 g2 cp.
   match cp with | a | b end; quod idem est.
@@ -304,7 +304,7 @@ Qed.
 Theorem naturality
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
       (f : A -> C) (g : B -> C) (h : C -> D) (cp : Coproduct A B),
-      h (copair f g cp) = copair (fun (a : A) . h (f a)) (fun (b : B) . h (g b)) cp.
+      h (copair f g cp) = copair (\fun (a : A) . h (f a)) (\fun (b : B) . h (g b)) cp.
 Proof.
   intros A B C D f g h cp.
   match cp with | a | b end; quod idem est.
@@ -353,15 +353,15 @@ End Law. (* Coproduct.Law *)
 Instance Coproduct_comparable
   : \forall {A : \Universe} {B : \Universe} {CA : Comparable A} {CB : Comparable B},
       Comparable (Coproduct A B) :=
-  fun (A : \Universe) (B : \Universe) (CA : Comparable A) (CB : Comparable B) .
+  \fun (A : \Universe) (B : \Universe) (CA : Comparable A) (CB : Comparable B) .
     ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
       ; Setoid.Decidable.reflection := Coproduct.Law.equality.reflection |}).
 
 #[export]
 Instance Coproduct_hash
   : \forall {A : \Universe} {B : \Universe} {XA : Hash A} {XB : Hash B}, Hash (Coproduct A B) :=
-  fun (A : \Universe) (B : \Universe) (XA : Hash A) (XB : Hash B) .
-    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+  \fun (A : \Universe) (B : \Universe) (XA : Hash A) (XB : Hash B) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
           hash.absorb (Hash.absorb \product Hash.absorb) |}).
 
 End Coproduct. (* Coproduct *)

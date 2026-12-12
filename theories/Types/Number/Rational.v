@@ -54,7 +54,7 @@ Abbreviation Rational := T.
 
 (* Rational.make *)
 (* [Integer -> Nat -> Rational] *)
-Definition make := fun (n : Integer) (d : Nat) .
+Definition make := \fun (n : Integer) (d : Nat) .
   let n' := Integer.abs n
   in
   let g  := Nat0.gcd.nat n' d
@@ -67,14 +67,14 @@ Definition make := fun (n : Integer) (d : Nat) .
 
 (* Rational.numerator *)
 (* [Rational -> Integer] *)
-Definition numerator := fun (x : Rational) .
+Definition numerator := \fun (x : Rational) .
 match x with
 | Rational.introduction n _ _ => n
 end.
 
 (* Rational.denominator *)
 (* [Rational -> Nat] *)
-Definition denominator := fun (x : Rational) .
+Definition denominator := \fun (x : Rational) .
 match x with
 | Rational.introduction _ d _ => d
 end.
@@ -101,7 +101,7 @@ Definition One :=
 
 (* Rational.negate *)
 (* [Rational -> Rational] *)
-Definition negate := fun (x : Rational) .
+Definition negate := \fun (x : Rational) .
   let n := \negate (numerator x) in
   let d := denominator x in
   make n d.
@@ -113,7 +113,7 @@ Instance Rational_negate
 
 (* Rational.add *)
 (* [Rational -> Rational -> Rational] *)
-Definition add := fun (x : Rational) (y : Rational) .
+Definition add := \fun (x : Rational) (y : Rational) .
   let nx := numerator x in
   let ny := numerator y in
   let dx := denominator x in
@@ -131,7 +131,7 @@ Instance Rational_add
 
 (* Rational.sub *)
 (* [Rational -> Rational -> Rational] *)
-Definition sub := fun (x : Rational) (y : Rational) . let y := \negate y in x \add y.
+Definition sub := \fun (x : Rational) (y : Rational) . let y := \negate y in x \add y.
 
 #[export]
 Instance Rational_sub
@@ -140,7 +140,7 @@ Instance Rational_sub
 
 (* Rational.mul *)
 (* [Rational -> Rational -> Rational] *)
-Definition mul := fun (x : Rational) (y : Rational) .
+Definition mul := \fun (x : Rational) (y : Rational) .
   let n := (numerator x \mul numerator y)
   in
   let d := (denominator x \mul  denominator y)
@@ -155,7 +155,7 @@ Instance Rational_mul
 (* x/y -> y/x *)
 (* Rational.inverse *)
 (* [Rational -> Option Rational] *)
-Definition inverse := fun (x : Rational) .
+Definition inverse := \fun (x : Rational) .
   let n := numerator   x in
   let d := denominator x in
   match n with
@@ -169,7 +169,7 @@ Definition inverse := fun (x : Rational) .
  *)
 (* Rational.reciprocal *)
 (* [Rational -> Rational] *)
-Definition reciprocal := fun (x : Rational) .
+Definition reciprocal := \fun (x : Rational) .
   match inverse x with
   | Some y => y
   | None   => Zero
@@ -177,7 +177,7 @@ Definition reciprocal := fun (x : Rational) .
 
 (* Rational.LessThan *)
 (* [Rational -> Rational -> \Prop] *)
-Definition LessThan := fun (x : Rational) (y : Rational) .
+Definition LessThan := \fun (x : Rational) (y : Rational) .
   (numerator x \mul (denominator y : Integer)
     < numerator y \mul (denominator x : Integer))%z.
 
@@ -208,7 +208,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* Rational.equal_to *)
 (* [Rational -> Rational -> Bool] *)
-Definition equal_to := fun (x : Rational) (y : Rational) .
+Definition equal_to := \fun (x : Rational) (y : Rational) .
   ((numerator x \mul (denominator y : Integer)) == (numerator y \mul (denominator x : Integer))).
 
 Module hash. (* Rational.hash *)
@@ -218,20 +218,20 @@ Module hash. (* Rational.hash *)
  *)
 (* Rational.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Rational -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Rational) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Rational) (s : S) .
   Nat.hash.absorb (denominator x) (Integer.hash.absorb (numerator x) s).
 
 End hash. (* Rational.hash *)
 
 (* Rational.less_than *)
 (* [Rational -> Rational -> Bool] *)
-Definition less_than := fun (x : Rational) (y : Rational) .
+Definition less_than := \fun (x : Rational) (y : Rational) .
   ((numerator x \mul (denominator y : Integer)) \precedes (numerator y \mul (denominator x : Integer))).
 
 (* [\negate z] below zero, [z] otherwise. *)
 (* Rational.abs *)
 (* [Rational -> Rational] *)
-Definition abs := fun (z : Rational) .
+Definition abs := \fun (z : Rational) .
   match less_than z Zero with
   | true  => \negate z
   | false => z
@@ -247,7 +247,7 @@ Module into. (* Rational.convert.into *)
  *)
 (* Rational.convert.into.integer *)
 (* [Rational -> Option Integer] *)
-Definition integer := fun (x : Rational) .
+Definition integer := \fun (x : Rational) .
   match denominator x with
   | Nat.One         => Some (numerator x)
   | Nat.Successor _ => None
@@ -255,7 +255,7 @@ Definition integer := fun (x : Rational) .
 
 (* Rational.convert.into.nat0 *)
 (* [Rational -> Option Nat0] *)
-Definition nat0 := fun (x : Rational) .
+Definition nat0 := \fun (x : Rational) .
   match convert.into.integer x with
   | None   => None
   | Some z => Integer.convert.into.nat0 z
@@ -263,7 +263,7 @@ Definition nat0 := fun (x : Rational) .
 
 (* Rational.convert.into.nat *)
 (* [Rational -> Option Nat] *)
-Definition nat := fun (x : Rational) .
+Definition nat := \fun (x : Rational) .
   match convert.into.integer x with
   | None   => None
   | Some z => Integer.convert.into.nat z
@@ -275,7 +275,7 @@ Module from. (* Rational.convert.from *)
 
 (* Rational.convert.from.integer *)
 (* [Integer -> Rational] *)
-Definition integer := fun (n : Integer) . make n Nat.One.
+Definition integer := \fun (n : Integer) . make n Nat.One.
 
 End from. (* Rational.convert.from *)
 
@@ -1192,7 +1192,7 @@ Proof.
   leibniz (addition.left.inverse k)  in an.
   leibniz (addition.left.identity n) in an.
 
-  congru (fun (t : Rational) . add (\negate k) t), e |- h.
+  congru (\fun (t : Rational) . add (\negate k) t), e |- h.
   simpl h.
 
   symm in an.
@@ -1259,7 +1259,7 @@ Proof.
   leibniz (addition.right.inverse k)  in an.
   leibniz (addition.right.identity n) in an.
 
-  congru (fun (t : Rational) . t \add (\negate k)), e |- h.
+  congru (\fun (t : Rational) . t \add (\negate k)), e |- h.
   simpl h.
 
   symm in am.
@@ -2660,7 +2660,7 @@ Instance Rational_comparable
 #[export]
 Instance Rational_hash
   : Hash Rational :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.hash.absorb |}.
 
 #[export]
 Instance Rational_ordered

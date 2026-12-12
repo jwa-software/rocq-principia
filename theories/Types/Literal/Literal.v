@@ -40,7 +40,7 @@ Abbreviation Unsigned := T.
 (* The same base and the same digits. *)
 (* Literal.Unsigned.equal_to *)
 (* [Unsigned -> Unsigned -> Bool] *)
-Definition equal_to := fun (u1 : Unsigned) (u2 : Unsigned) .
+Definition equal_to := \fun (u1 : Unsigned) (u2 : Unsigned) .
   match u1, u2 with
   | Unsigned.DEC d1,     Unsigned.DEC d2     => Literal.DEC.Unsigned.equal_to d1 d2
   | Unsigned.HEX h1, Unsigned.HEX h2 => Literal.HEX.Unsigned.equal_to h1 h2
@@ -52,7 +52,7 @@ Module hash. (* Literal.Unsigned.hash *)
 (* [u] read into a hasher: [0] for [DEC] or [1] for [HEX], then the digits. *)
 (* Literal.Unsigned.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unsigned -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unsigned) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unsigned) (s : S) .
   match u with
   | Unsigned.DEC d => Literal.DEC.Unsigned.hash.absorb d (Hasher.absorb false s)
   | Unsigned.HEX h => Literal.HEX.Unsigned.hash.absorb h (Hasher.absorb true s)
@@ -102,7 +102,7 @@ Instance Unsigned_comparable
 #[export]
 Instance Unsigned_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unsigned. (* Literal.Unsigned *)
 
@@ -122,7 +122,7 @@ Abbreviation Signed := T.
 (* The same base and the same signed digits. *)
 (* Literal.Signed.equal_to *)
 (* [Signed -> Signed -> Bool] *)
-Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
+Definition equal_to := \fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
   | Signed.DEC d1,     Signed.DEC d2     => Literal.DEC.Signed.equal_to d1 d2
   | Signed.HEX h1, Signed.HEX h2 => Literal.HEX.Signed.equal_to h1 h2
@@ -136,7 +136,7 @@ Module hash. (* Literal.Signed.hash *)
  *)
 (* Literal.Signed.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
   match z with
   | Signed.DEC d => Literal.DEC.Signed.hash.absorb d (Hasher.absorb false s)
   | Signed.HEX h => Literal.HEX.Signed.hash.absorb h (Hasher.absorb true s)
@@ -186,7 +186,7 @@ Instance Signed_comparable
 #[export]
 Instance Signed_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Signed. (* Literal.Signed *)
 
@@ -206,7 +206,7 @@ Abbreviation Fractional := T.
 (* The same base and the same fractional parts. *)
 (* Literal.Fractional.equal_to *)
 (* [Fractional -> Fractional -> Bool] *)
-Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
+Definition equal_to := \fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.DEC d1,     Fractional.DEC d2     => Literal.DEC.Fractional.equal_to d1 d2
   | Fractional.HEX h1, Fractional.HEX h2 => Literal.HEX.Fractional.equal_to h1 h2
@@ -218,7 +218,7 @@ Module hash. (* Literal.Fractional.hash *)
 (* [f] read into a hasher: [0] for [DEC] or [1] for [HEX], then its parts. *)
 (* Literal.Fractional.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fractional -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
   match f with
   | Fractional.DEC d => Literal.DEC.Fractional.hash.absorb d (Hasher.absorb false s)
   | Fractional.HEX h => Literal.HEX.Fractional.hash.absorb h (Hasher.absorb true s)
@@ -269,7 +269,7 @@ Instance Fractional_comparable
 #[export]
 Instance Fractional_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Fractional. (* Literal.Fractional *)
 
@@ -552,7 +552,7 @@ Module into. (* Literal.Byte.convert.into *)
 (* The two hexadecimal digits of [b], the most significant first. *)
 (* Literal.Byte.convert.into.hex *)
 (* [Byte -> Literal.HEX.Unsigned] *)
-Definition hex := fun (b : Byte) .
+Definition hex := \fun (b : Byte) .
   match b with
   | x00 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
   | x01 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
@@ -815,7 +815,7 @@ Definition hex := fun (b : Byte) .
 (* [b] as the literal it is written as. *)
 (* Literal.Byte.convert.into.numeral *)
 (* [Byte -> Literal.Unsigned] *)
-Definition numeral := fun (b : Byte) . Literal.Unsigned.HEX (hex b).
+Definition numeral := \fun (b : Byte) . Literal.Unsigned.HEX (hex b).
 
 End into. (* Literal.Byte.convert.into *)
 
@@ -835,7 +835,7 @@ Fixpoint significant (d : Literal.HEX.Unsigned) : Literal.HEX.Unsigned :=
  *)
 (* Literal.Byte.convert.from.hex *)
 (* [Literal.HEX.Unsigned -> Option Byte] *)
-Definition hex := fun (d : Literal.HEX.Unsigned) .
+Definition hex := \fun (d : Literal.HEX.Unsigned) .
   match significant d with
   | Literal.HEX.Unsigned.End => Some x00
   | Literal.HEX.Unsigned.One r =>
@@ -1161,7 +1161,7 @@ Definition hex := fun (d : Literal.HEX.Unsigned) .
  *)
 (* Literal.Byte.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Byte] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _ => None
   | Literal.Unsigned.HEX d => hex d
@@ -1174,7 +1174,7 @@ End convert. (* Literal.Byte.convert *)
 (* The same byte. *)
 (* Literal.Byte.equal_to *)
 (* [Byte -> Byte -> Bool] *)
-Definition equal_to := fun (b1 : Byte) (b2 : Byte) .
+Definition equal_to := \fun (b1 : Byte) (b2 : Byte) .
   Literal.HEX.Unsigned.equal_to (convert.into.hex b1) (convert.into.hex b2).
 
 Module hash. (* Literal.Byte.hash *)
@@ -1182,7 +1182,7 @@ Module hash. (* Literal.Byte.hash *)
 (* [b] read into a hasher as its two hexadecimal digits. *)
 (* Literal.Byte.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Byte) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Byte) (s : S) .
   Literal.HEX.Unsigned.hash.absorb (convert.into.hex b) s.
 
 End hash. (* Literal.Byte.hash *)
@@ -1261,7 +1261,7 @@ Instance Literal_Byte_comparable
 #[export]
 Instance Literal_Byte_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Byte. (* Literal.Byte *)
 

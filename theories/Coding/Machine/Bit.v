@@ -55,7 +55,7 @@ Abbreviation Bit := T.
 
 (* Bit.not *)
 (* [Bit -> Bit] *)
-Definition not := fun (b : Bit) .
+Definition not := \fun (b : Bit) .
   match b with
   | Zero => One
   | One  => Zero
@@ -68,7 +68,7 @@ Instance Bit_not
 
 (* Bit.and *)
 (* [Bit -> Bit -> Bit] *)
-Definition and := fun (b1 : Bit) (b2 : Bit) .
+Definition and := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => Zero
   | One  => b2
@@ -81,7 +81,7 @@ Instance Bit_and
 
 (* Bit.or *)
 (* [Bit -> Bit -> Bit] *)
-Definition or := fun (b1 : Bit) (b2 : Bit) .
+Definition or := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => b2
   | One  => One
@@ -94,7 +94,7 @@ Instance Bit_or
 
 (* Bit.xor *)
 (* [Bit -> Bit -> Bit] *)
-Definition xor := fun (b1 : Bit) (b2 : Bit) .
+Definition xor := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => b2
   | One  => \not b2
@@ -108,7 +108,7 @@ Instance Bit_xor
 (* [One] unless both are [One]. *)
 (* Bit.nand *)
 (* [Bit -> Bit -> Bit] *)
-Definition nand := fun (b1 : Bit) (b2 : Bit) .
+Definition nand := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
   | One  => \not b2
@@ -122,7 +122,7 @@ Instance Bit_nand
 (* [One] when both are [Zero]. *)
 (* Bit.nor *)
 (* [Bit -> Bit -> Bit] *)
-Definition nor := fun (b1 : Bit) (b2 : Bit) .
+Definition nor := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => \not b2
   | One  => Zero
@@ -136,7 +136,7 @@ Instance Bit_nor
 (* [One] when the two are the same. *)
 (* Bit.xnor *)
 (* [Bit -> Bit -> Bit] *)
-Definition xnor := fun (b1 : Bit) (b2 : Bit) .
+Definition xnor := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => \not b2
   | One  => b2
@@ -150,7 +150,7 @@ Instance Bit_xnor
 (* [Zero] only when [b1] is [One] and [b2] is [Zero]. *)
 (* Bit.implies *)
 (* [Bit -> Bit -> Bit] *)
-Definition implies := fun (b1 : Bit) (b2 : Bit) .
+Definition implies := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => One
   | One  => b2
@@ -164,7 +164,7 @@ Instance Bit_implies
 (* [One] only when [b1] is [One] and [b2] is [Zero]. *)
 (* Bit.nimplies *)
 (* [Bit -> Bit -> Bit] *)
-Definition nimplies := fun (b1 : Bit) (b2 : Bit) .
+Definition nimplies := \fun (b1 : Bit) (b2 : Bit) .
   match b1 with
   | Zero => Zero
   | One  => \not b2
@@ -181,7 +181,7 @@ Module into. (* Bit.convert.into *)
 
 (* Bit.convert.into.bool *)
 (* [Bit -> Bool] *)
-Definition bool := fun (b : Bit) .
+Definition bool := \fun (b : Bit) .
   match b with
   | Zero => false
   | One  => true
@@ -191,7 +191,7 @@ Module nat0. (* Bit.convert.into.nat0 *)
 
 (* Bit.convert.into.nat0.fast *)
 (* [Bit -> Nat0.Fast] *)
-Definition fast := fun (b : Bit) .
+Definition fast := \fun (b : Bit) .
   match b with
   | Zero => 0%nat0_fast
   | One  => 1%nat0_fast
@@ -201,7 +201,7 @@ End nat0. (* Bit.convert.into.nat0 *)
 
 (* Bit.convert.into.numeral *)
 (* [Bit -> Literal.Unsigned] *)
-Definition numeral := fun (b : Bit) .
+Definition numeral := \fun (b : Bit) .
   match b with
   | Zero => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
   | One  => Literal.Unsigned.DEC (Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End)
@@ -213,7 +213,7 @@ Module from. (* Bit.convert.from *)
 
 (* Bit.convert.from.bool *)
 (* [Bool -> Bit] *)
-Definition bool := fun (b : Bool) .
+Definition bool := \fun (b : Bool) .
   match b with
   | true  => One
   | false => Zero
@@ -222,7 +222,7 @@ Definition bool := fun (b : Bool) .
 (* The literals [0] and [1], one decimal digit each; any other is refused. *)
 (* Bit.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Bit] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End) =>
       Some Zero
@@ -244,7 +244,7 @@ Module with'. (* Bit.add.with' *)
  *)
 (* Bit.add.with'.carry *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
-Definition carry := fun (carried : Bit) (a : Bit) (b : Bit) .
+Definition carry := \fun (carried : Bit) (a : Bit) (b : Bit) .
   (((a \and b) \or (carried \and (a \xor b))) \product ((a \xor b) \xor carried)).
 
 End with'. (* Bit.add.with' *)
@@ -260,7 +260,7 @@ Module with'. (* Bit.sub.with' *)
  *)
 (* Bit.sub.with'.borrow *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
-Definition borrow := fun (borrowed : Bit) (a : Bit) (b : Bit) .
+Definition borrow := \fun (borrowed : Bit) (a : Bit) (b : Bit) .
   ((((\not a) \and b) \or (borrowed \and (\not (a \xor b)))) \product ((a \xor b) \xor borrowed)).
 
 End with'. (* Bit.sub.with' *)
@@ -269,7 +269,7 @@ End sub. (* Bit.sub *)
 
 (* Bit.equal_to *)
 (* [Bit -> Bit -> Bool] *)
-Definition equal_to := fun (b1 : Bit) (b2 : Bit) .
+Definition equal_to := \fun (b1 : Bit) (b2 : Bit) .
   match b1, b2 with
   | Zero, Zero => true
   | One,  One  => true
@@ -281,7 +281,7 @@ Module hash. (* Bit.hash *)
 (* [b] read into a hasher as one bit: [Zero] as [false], [One] as [true]. *)
 (* Bit.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Bit -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Bit) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Bit) (s : S) .
   match b with
   | Zero => Hasher.absorb false s
   | One  => Hasher.absorb true s
@@ -1061,7 +1061,7 @@ Instance Bit_comparable
 #[export]
 Instance Bit_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Bit. (* Bit *)
 
@@ -1149,19 +1149,19 @@ Instance Bit_or_idempotent
 
 #[export]
 Instance Bit_xor_group
-  : Group (\xor) 0%bit (fun (b : Bit) . b) :=
+  : Group (\xor) 0%bit (\fun (b : Bit) . b) :=
   {| Group.monoid := Bit_xor_monoid
    ; Group.inverse := Bit.Law.xor.inverse |}.
 
 #[export]
 Instance Bit_xor_abelian_group
-  : Group.Abelian (\xor) 0%bit (fun (b : Bit) . b) :=
+  : Group.Abelian (\xor) 0%bit (\fun (b : Bit) . b) :=
   {| Group.Abelian.group := Bit_xor_group
    ; Group.Abelian.commutativity := Bit_xor_commutative |}.
 
 #[export]
 Instance Bit_ring
-  : Ring (\xor) 0%bit (fun (b : Bit) . b) (\and) 1%bit :=
+  : Ring (\xor) 0%bit (\fun (b : Bit) . b) (\and) 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.and.distributivity.over.xor |} |}.

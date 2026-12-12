@@ -618,7 +618,7 @@ Proof.
   intros x y.
   let proof shifted
     : ((&x \sub &y) \add &y) \add (\negate &y) = &x \add (\negate &y)
-    := congru (fun (z : W.T) . z \add (\negate &y)), (addition.inversion.subtraction &x &y).
+    := congru (\fun (z : W.T) . z \add (\negate &y)), (addition.inversion.subtraction &x &y).
   match (addition.inverse &y) with | _ r end.
   match (addition.identity (&x \sub &y)) with | _ i end.
   leibniz

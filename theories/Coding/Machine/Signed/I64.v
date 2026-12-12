@@ -245,7 +245,7 @@ Module hash. (* I64.hash *)
 (* [x] read into a hasher as the bits of its word, by [Word.W64.hash.absorb]. *)
 (* I64.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> I64 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : I64) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : I64) (s : S) .
   match x with
   | introduction w => Word.W64.hash.absorb w s
   end.
@@ -261,7 +261,7 @@ Instance I64_comparable
 #[export]
 Instance I64_hash
   : Hash I64 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance I64_ordered

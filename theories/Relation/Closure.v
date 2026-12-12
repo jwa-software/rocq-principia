@@ -17,7 +17,7 @@ Module Reflexive. (* Closure.Reflexive *)
 (* Closure.Reflexive.T *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> A -> A -> \Prop] *)
 Definition T :=
-  fun {A : \Universe} (R : A -> A -> \Prop) (x : A) (y : A) .
+  \fun {A : \Universe} (R : A -> A -> \Prop) (x : A) (y : A) .
     (x = y \Disjunction R x y).
 
 (* Inside [Module Closure] the name [Reflexive] is the closure; no law here
@@ -186,7 +186,7 @@ Definition induction
       (\forall (x : A) (y : A), R x y -> P x y) ->
       (\forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) ->
       \forall (x : A) (y : A), T R x y -> P x y
-  := fun (A : \Universe) (R : A -> A -> \Prop) (P : A -> A -> \Prop)
+  := \fun (A : \Universe) (R : A -> A -> \Prop) (P : A -> A -> \Prop)
       (base : \forall (x : A) (y : A), R x y -> P x y)
       (more : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) .
       fix go (x : A) (y : A) (t : T R x y) {struct t} : P x y :=
@@ -214,10 +214,10 @@ Proof.
   intros A R x y z h1 h2.
   ipso
     (Closure.Transitive.induction &A &R
-      (fun (a : &A) (b : &A) . \forall (c : &A), Transitive &R b c -> Transitive &R a c)
-      (fun (a : &A) (b : &A) (r : &R a b) (c : &A) (k : Transitive &R b c) .
+      (\fun (a : &A) (b : &A) . \forall (c : &A), Transitive &R b c -> Transitive &R a c)
+      (\fun (a : &A) (b : &A) (r : &R a b) (c : &A) (k : Transitive &R b c) .
         extension &R a b c r k)
-      (fun (a : &A) (b : &A) (d : &A) (r : &R a b) (u : Transitive &R b d)
+      (\fun (a : &A) (b : &A) (d : &A) (r : &R a b) (u : Transitive &R b d)
           (IH : \forall (c : &A), Transitive &R d c -> Transitive &R b c) (c : &A)
           (k : Transitive &R d c) .
         extension &R a b c r (IH c k))
@@ -241,7 +241,7 @@ End Closure. (* Closure *)
 Instance Closure_Reflexive_partial_order
   : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R},
       Order.Partial (Closure.Reflexive R) :=
-  fun {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R} .
+  \fun {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R} .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Closure.Reflexive.Law.reflexivity |}
@@ -254,7 +254,7 @@ Instance Closure_Reflexive_partial_order
 Instance Closure_Reflexive_total_order
   : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Total.Strict R},
       Order.Total (Closure.Reflexive R) :=
-  fun {A : \Universe} {R : A -> A -> \Prop} {S : Order.Total.Strict R} .
+  \fun {A : \Universe} {R : A -> A -> \Prop} {S : Order.Total.Strict R} .
     ({| Order.Total.partial_order := Closure_Reflexive_partial_order
       ; Order.Total.totality :=
           {| Total.totality := Closure.Reflexive.Law.totality |} |}).
@@ -262,7 +262,7 @@ Instance Closure_Reflexive_total_order
 #[export]
 Instance Closure_Transitive_transitive
   : \forall {A : \Universe} {R : A -> A -> \Prop}, Transitive (Closure.Transitive R) :=
-  fun {A : \Universe} {R : A -> A -> \Prop} .
+  \fun {A : \Universe} {R : A -> A -> \Prop} .
     ({| Transitive.transitivity := Closure.Transitive.Law.transitivity |}).
 
 (* What [euclid] reads a step of an order by, and the laws it joins two such

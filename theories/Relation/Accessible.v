@@ -30,7 +30,7 @@ Abbreviation Accessible := T.
  *    Accessible R x -> R y x -> Accessible R y]
  *)
 Definition descend :=
-  fun {A : \Universe} {R : A -> A -> \Prop} {x : A} {y : A}
+  \fun {A : \Universe} {R : A -> A -> \Prop} {x : A} {y : A}
     (a : Accessible R x) (r : R y x) .
     match a with
     | Accessible.introduction step => step y r
@@ -48,7 +48,7 @@ Fixpoint recursion
   (a : Accessible R x)
   {struct a}
   : P x :=
-  step x (fun (y : A) (r : R y x) . recursion step y (descend a r)).
+  step x (\fun (y : A) (r : R y x) . recursion step y (descend a r)).
 
 Module Law. (* Accessible.Law *)
 
@@ -62,7 +62,7 @@ Theorem unfolding
       (x : A)
       (a : Accessible R x),
       recursion step x a
-    = step x (fun (y : A) (r : R y x) . recursion step y (descend a r)).
+    = step x (\fun (y : A) (r : R y x) . recursion step y (descend a r)).
 Proof.
   intros A R P step x a.
   match a with | f end.
@@ -80,7 +80,7 @@ Theorem independence
       recursion step x a = recursion step x b.
 Proof.
   intros A R _P step extensional x a b.
-  let P := fun (x : A) .
+  let P := \fun (x : A) .
             \forall (a : Accessible R x) (b : Accessible R x),
               recursion step x a = recursion step x b.
   let proof recursor := recursion (R := R) (P := P).
@@ -99,8 +99,8 @@ Proof.
     intros a b.
     leibniz (recursion.unfolding step x a) in |- *.
     leibniz (recursion.unfolding step x b) in |- *.
-    let f := fun (y : A) (r : R y x) . recursion step y (descend a r) in |- *.
-    let g := fun (y : A) (r : R y x) . recursion step y (descend b r) in |- *.
+    let f := \fun (y : A) (r : R y x) . recursion step y (descend a r) in |- *.
+    let g := \fun (y : A) (r : R y x) . recursion step y (descend b r) in |- *.
     let proof H := extensional x.
     let proof H' := H f g.
 

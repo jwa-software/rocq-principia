@@ -62,7 +62,7 @@ Abbreviation Directed := T.
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> Directed K]
  *)
-Definition empty := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
+Definition empty := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
   @Graph.Directed.introduction K E R O (@Map.Ordered.empty K E R O (Menge.Ordered K) _ _ _).
 
 (* The successors of [u], the ends of the edges from it; the empty set where
@@ -73,7 +73,7 @@ Definition empty := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
  *   Ordered R -> K -> Directed K -> Menge.Ordered K]
  *)
 Definition successors
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K) .
   match g with
   | Graph.Directed.introduction m => Option.unwrap.or {}%menge_ordered (Map.Ordered.find u m)
@@ -87,7 +87,7 @@ Module insert. (* Graph.Directed.insert *)
  *   Ordered R -> K -> Directed K -> Directed K]
  *)
 Definition vertex
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   match g with
   | Graph.Directed.introduction m =>
@@ -102,7 +102,7 @@ Definition vertex
  *   Ordered R -> K -> K -> Directed K -> Directed K]
  *)
 Definition edge
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   match vertex v g with
   | Graph.Directed.introduction m =>
@@ -120,7 +120,7 @@ Module remove. (* Graph.Directed.remove *)
  *   Ordered R -> K -> Directed K -> Directed K]
  *)
 Definition vertex
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   match g with
   | Graph.Directed.introduction m =>
@@ -136,7 +136,7 @@ Definition vertex
  *   Ordered R -> K -> K -> Directed K -> Directed K]
  *)
 Definition edge
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   match g with
   | Graph.Directed.introduction m =>
@@ -155,7 +155,7 @@ End remove. (* Graph.Directed.remove *)
  *   Ordered R -> Directed K -> \List[K]]
  *)
 Definition vertices
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   match g with
   | Graph.Directed.introduction m => Map.Ordered.keys.list m
   end.
@@ -168,9 +168,9 @@ Definition vertices
  *   Ordered R -> Directed K -> \List[Product K K]]
  *)
 Definition edges
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   (vertices g)
-    \bind (fun (u : K) .
+    \bind (\fun (u : K) .
       (Product.introduction u) \map (Menge.Ordered.convert.into.list (successors u g))).
 
 Module count. (* Graph.Directed.count *)
@@ -181,7 +181,7 @@ Module count. (* Graph.Directed.count *)
  *   Ordered R -> Directed K -> Nat0.Fast]
  *)
 Definition vertices
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   match g with
   | Graph.Directed.introduction m => \cardinality m
   end.
@@ -192,7 +192,7 @@ Definition vertices
  *   Ordered R -> Directed K -> Nat0.Fast]
  *)
 Definition edges
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \cardinality (Graph.Directed.edges g).
 
 End count. (* Graph.Directed.count *)
@@ -202,7 +202,7 @@ End count. (* Graph.Directed.count *)
 Instance Graph_Directed_sized
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Sized (Directed K) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Sized.cardinality := @count.vertices K E R O |}).
 
 Module convert. (* Graph.Directed.convert *)
@@ -215,10 +215,10 @@ Module from. (* Graph.Directed.convert.from *)
  *   Ordered R -> \List[Product K K] -> Directed K]
  *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (l : \List[Product K K]) .
   List.fold.left
-    (fun (g : Directed K) (p : Product K K) .
+    (\fun (g : Directed K) (p : Product K K) .
       insert.edge (\pi_1 p) (\pi_2 p) g)
     empty l.
 
@@ -233,10 +233,10 @@ End convert. (* Graph.Directed.convert *)
  *)
 #[local]
 Definition unvisited
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (s : Menge.Ordered K) .
   Nat0.Fast.convert.into.nat0
-    (List.count (fun (v : K) . \not (Menge.Ordered.test.member v s)) (vertices g)).
+    (List.count (\fun (v : K) . \not (Menge.Ordered.test.member v s)) (vertices g)).
 
 (* What every step of the search lowers. *)
 (* Graph.Directed.measure *)
@@ -244,7 +244,7 @@ Definition unvisited
  *   Ordered R -> Directed K -> Product (\List[K]) (Menge.Ordered K) -> Nat0]
  *)
 #[local]
-Definition measure := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+Definition measure := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
                               (g : Directed K)
                               (p : Product (\List[K]) (Menge.Ordered K)) .
   (\increment (\increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
@@ -598,8 +598,8 @@ Proof.
       }
       let proof fewer
         := &strictly
-            (fun (v : &K) . \not (Menge.Ordered.test.member v &s))
-            (fun (v : &K) . \not (Menge.Ordered.test.member v (Menge.Ordered.insert &x &s)))
+            (\fun (v : &K) . \not (Menge.Ordered.test.member v &s))
+            (\fun (v : &K) . \not (Menge.Ordered.test.member v (Menge.Ordered.insert &x &s)))
             (vertices &g) &x &kept &inside &px &px'.
       let proof within
         : (Nat0.Fast.convert.into.nat0
@@ -608,7 +608,7 @@ Proof.
                 \map (Menge.Ordered.convert.into.list (successors &x &g))))
           <= Nat0.Fast.convert.into.nat0 (count.edges &g))%n0
         := &included (vertices &g)
-            (fun (w : &K) .
+            (\fun (w : &K) .
               (Product.introduction w) \map (Menge.Ordered.convert.into.list (successors w &g)))
             &x &inside.
       leibniz
@@ -626,8 +626,8 @@ Proof.
     - leibniz &none in |- *.
       let proof fewer
         := &monotone
-            (fun (v : &K) . \not (Menge.Ordered.test.member v &s))
-            (fun (v : &K) . \not (Menge.Ordered.test.member v (Menge.Ordered.insert &x &s)))
+            (\fun (v : &K) . \not (Menge.Ordered.test.member v &s))
+            (\fun (v : &K) . \not (Menge.Ordered.test.member v (Menge.Ordered.insert &x &s)))
             (vertices &g) &kept.
       ipso (&weak _ _ _ _ &fewer).
   }
@@ -649,7 +649,7 @@ Import Law1.
  *)
 #[local]
 Definition explore
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K))
       (recurse
         : \forall (q : Product (\List[K]) (Menge.Ordered K)),
@@ -668,13 +668,13 @@ Definition explore
           -> Menge.Ordered K
       with
       | List.Nil =>
-          fun (_
+          \fun (_
             : \forall (q : Product (\List[K]) (Menge.Ordered K)),
                 Induced (<)%n0 (measure g) q (List.Nil \product s)
                 -> Menge.Ordered K) .
             s
       | List.Cons x rest =>
-          fun (recurse'
+          \fun (recurse'
             : \forall (q : Product (\List[K]) (Menge.Ordered K)),
                 Induced (<)%n0 (measure g) q ((List.Cons x rest) \product s)
                 -> Menge.Ordered K) .
@@ -682,10 +682,10 @@ Definition explore
               return Menge.Ordered.test.member x s = b -> Menge.Ordered K
             with
             | true  =>
-                fun (_ : Menge.Ordered.test.member x s = true) .
+                \fun (_ : Menge.Ordered.test.member x s = true) .
                   recurse' (rest \product s) (Law1.measure.skipping g x rest s)
             | false =>
-                fun (e : Menge.Ordered.test.member x s = false) .
+                \fun (e : Menge.Ordered.test.member x s = false) .
                   recurse'
                     ((List.concat (Menge.Ordered.convert.into.list (successors x g)) rest) \product
                       (Menge.Ordered.insert x s))
@@ -702,10 +702,10 @@ Definition explore
  *)
 #[local]
 Definition search
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K)) .
   @WF.recursion (Product (\List[K]) (Menge.Ordered K)) (Induced (<)%n0 (measure g))
-    (fun (_ : Product (\List[K]) (Menge.Ordered K)) . Menge.Ordered K)
+    (\fun (_ : Product (\List[K]) (Menge.Ordered K)) . Menge.Ordered K)
     (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
     (explore g) p.
 
@@ -717,7 +717,7 @@ Definition search
  *   Ordered R -> K -> Directed K -> Menge.Ordered K]
  *)
 Definition reachable
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Directed K) .
   search g ((List.Cons u List.Nil) \product {}%menge_ordered).
 
@@ -764,14 +764,14 @@ Fixpoint source {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Or
  *)
 #[local]
 Definition others
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (s : K) (l : \List[K]) .
-  List.filter (fun (v : K) . \not (v == s)) l.
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (s : K) (l : \List[K]) .
+  List.filter (\fun (v : K) . \not (v == s)) l.
 
 (* The empty list where [l] is empty, [None] otherwise. *)
 (* Graph.Directed.finish *)
 (* [\forall {K : \Universe}, \List[K] -> Option (\List[K])] *)
 #[local]
-Definition finish := fun {K : \Universe} (l : \List[K]) .
+Definition finish := \fun {K : \Universe} (l : \List[K]) .
   match l with
   | List.Nil      => Some (@List.Nil K)
   | List.Cons _ _ => None
@@ -787,7 +787,7 @@ Definition finish := fun {K : \Universe} (l : \List[K]) .
  *)
 #[local]
 Definition arrange
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (fuel : Nat0)
       (l : \List[K]) .
   match fuel with
@@ -844,7 +844,7 @@ Module sort. (* Graph.Directed.sort *)
  *   Ordered R -> Directed K -> Option (\List[K])]
  *)
 Definition topological
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   arrange g (Nat0.Fast.convert.into.nat0 (\cardinality g)) (vertices g).
 
 End sort. (* Graph.Directed.sort *)
@@ -857,7 +857,7 @@ Module test. (* Graph.Directed.test *)
  *   Ordered R -> K -> Directed K -> Bool]
  *)
 Definition member
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   match g with
   | Graph.Directed.introduction m => Map.Ordered.test.member v m
@@ -869,7 +869,7 @@ Definition member
  *   Ordered R -> K -> K -> Directed K -> Bool]
  *)
 Definition edge
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   Menge.Ordered.test.member v (successors u g).
 
@@ -879,7 +879,7 @@ Definition edge
  *   Ordered R -> K -> K -> Directed K -> Bool]
  *)
 Definition reachable
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (v : K) (g : Directed K) .
   Menge.Ordered.test.member v (Graph.Directed.reachable u g).
 
@@ -889,7 +889,7 @@ Definition reachable
  *   Ordered R -> Directed K -> Bool]
  *)
 Definition acyclic
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   Option.test.some (sort.topological g).
 
 End test. (* Graph.Directed.test *)
@@ -903,14 +903,14 @@ End test. (* Graph.Directed.test *)
  *)
 #[local]
 Definition candidates
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (frontier : \List[\List[K]]) .
   frontier
-    \bind (fun (p : \List[K]) .
+    \bind (\fun (p : \List[K]) .
       match p with
       | List.Nil      => List.Nil
       | List.Cons x _ =>
-          (fun (y : K) . List.Cons y p)
+          (\fun (y : K) . List.Cons y p)
             \map (Menge.Ordered.convert.into.list (successors x g))
       end).
 
@@ -954,7 +954,7 @@ Fixpoint admit {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ord
  *)
 #[local]
 Definition layers
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K) (fuel : Nat0) (frontier : \List[\List[K]])
       (table : Map.Avl K (\List[K])) .
   match fuel with
@@ -984,7 +984,7 @@ Definition layers
  *)
 #[local]
 Definition reached
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Directed K) .
   match test.member u g with
   | false => Map.Avl.empty
@@ -998,7 +998,7 @@ Definition reached
 (* Graph.Directed.stretch *)
 (* [\forall {K : \Universe}, \List[K] -> Nat0.Fast] *)
 #[local]
-Definition stretch := fun {K : \Universe} (p : \List[K]) .
+Definition stretch := \fun {K : \Universe} (p : \List[K]) .
   match p with
   | List.Nil       => Nat0.Fast.Zero
   | List.Cons _ p' => \cardinality p'
@@ -1012,7 +1012,7 @@ Definition stretch := fun {K : \Universe} (p : \List[K]) .
  *   Ordered R -> K -> Directed K -> Map.Avl K Nat0.Fast]
  *)
 Definition distances
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Directed K) .
   Map.Avl.map stretch (reached u g).
 
@@ -1099,7 +1099,7 @@ Module path. (* Graph.Directed.path *)
  *   Ordered R -> K -> K -> Directed K -> Option (\List[K])]
  *)
 Definition shortest
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (v : K) (g : Directed K) .
   List.reverse \map (Map.Avl.find v (reached u g)).
 
@@ -1112,7 +1112,7 @@ Definition shortest
  *   Ordered R -> Directed K -> Option (\List[K])]
  *)
 Definition longest
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   match sort.topological g with
   | None       => None
   | Some order => Some (List.reverse (tallest (chain g order List.Nil) List.Nil))
@@ -1126,7 +1126,7 @@ End path. (* Graph.Directed.path *)
  *   Ordered R -> K -> Directed K -> \Prop]
  *)
 Definition Contains
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   test.member v g = true.
 
@@ -1136,7 +1136,7 @@ Definition Contains
  *   Ordered R -> K -> K -> Directed K -> \Prop]
  *)
 Definition Edge
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
   test.edge u v g = true.
 
@@ -1146,9 +1146,9 @@ Definition Edge
  *   Ordered R -> K -> K -> Directed K -> \Prop]
  *)
 Definition Reachable
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
-  Closure.Reflexive (Closure.Transitive (fun (x : K) (y : K) . Edge x y g)) u v.
+  Closure.Reflexive (Closure.Transitive (\fun (x : K) (y : K) . Edge x y g)) u v.
 
 (* No vertex is reached from itself by one edge or more. *)
 (* Graph.Directed.Acyclic *)
@@ -1156,8 +1156,8 @@ Definition Reachable
  *   Ordered R -> Directed K -> \Prop]
  *)
 Definition Acyclic
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  \forall (v : K), \neg Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  \forall (v : K), \neg Closure.Transitive (\fun (x : K) (y : K) . Edge x y g) v v.
 
 (* [l] holds every vertex of [g] once, each before its successors. *)
 (* Graph.Directed.Topological *)
@@ -1165,7 +1165,7 @@ Definition Acyclic
  *   Ordered R -> \List[K] -> Directed K -> \Prop]
  *)
 Definition Topological
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (l : \List[K])
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (l : \List[K])
       (g : Directed K) .
   (\forall (v : K), v \in l \Biconditional Contains v g)
   \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
@@ -1233,7 +1233,7 @@ Fixpoint bottom {K : \Universe} (r : \List[K]) : Option K :=
  *)
 #[local]
 Definition Sound
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]),
@@ -1246,7 +1246,7 @@ Definition Sound
  *)
 #[local]
 Definition Least
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]),
@@ -1264,7 +1264,7 @@ Definition Least
  *)
 #[local]
 Definition Front
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (F : \List[\List[K]])
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (k : Nat0) .
   \forall (q : \List[K]),
     q \in F ->
@@ -1279,7 +1279,7 @@ Definition Front
  *)
 #[local]
 Definition Near
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Directed K)
       (T : Map.Avl K (\List[K])) (k : Nat0) .
   \forall (r : \List[K]) (v : K),
@@ -1295,7 +1295,7 @@ Definition Near
  *)
 #[local]
 Definition Open
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Edge v y g -> Contains y g ->
@@ -1309,7 +1309,7 @@ Definition Open
  *)
 #[local]
 Definition Closed
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Edge v y g -> Contains y g ->
@@ -1322,9 +1322,9 @@ Definition Closed
  *)
 #[local]
 Definition unreached
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (T : Map.Avl K (\List[K])) .
-  List.filter (fun (v : K) . \not (Map.Avl.test.member v T)) (vertices g).
+  List.filter (\fun (v : K) . \not (Map.Avl.test.member v T)) (vertices g).
 
 (* Every successor is a vertex: the operations keep it, but a map written by
  * hand need not have it.
@@ -1334,7 +1334,7 @@ Definition unreached
  *   Ordered R -> Directed K -> \Prop]
  *)
 Definition Valid
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \forall (u : K) (v : K), Edge u v g -> Contains v g.
 
 (* Whether [g1] and [g2] have the same vertices and the same edges. *)
@@ -1343,7 +1343,7 @@ Definition Valid
  *   Ordered R -> Directed K -> Directed K -> Bool]
  *)
 Definition equal_to
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
       (g2 : Directed K) .
   match g1, g2 with
   | Graph.Directed.introduction m1, Graph.Directed.introduction m2 => m1 == m2
@@ -1355,7 +1355,7 @@ Definition equal_to
  *   Ordered R -> Directed K -> Directed K -> \Prop]
  *)
 Definition Precedes
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
       (g2 : Directed K) .
   match g1, g2 with
   | Graph.Directed.introduction m1, Graph.Directed.introduction m2 => Map.Ordered.Precedes m1 m2
@@ -1366,7 +1366,7 @@ Definition Precedes
  *   Ordered R -> Directed K -> Directed K -> Bool]
  *)
 Definition precedes
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
       (g2 : Directed K) .
   match g1, g2 with
   | Graph.Directed.introduction m1, Graph.Directed.introduction m2 => m1 \precedes m2
@@ -1381,7 +1381,7 @@ Module hash. (* Graph.Directed.hash *)
  *   Hasher S Code -> Hash K -> Directed K -> S -> S]
  *)
 Definition absorb
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash K} (g : Directed K) .
   match g with
   | Graph.Directed.introduction m => Hash.absorb (H := H) m
@@ -1946,7 +1946,7 @@ Proof.
   unfold edges in |- *.
   let proof b
     := List.Law.binding.membership (vertices &g)
-        (fun (w : &K) .
+        (\fun (w : &K) .
           (Product.introduction w) \map (Menge.Ordered.convert.into.list (successors w &g)))
         (&u \product &v).
   divide et impera.
@@ -2068,7 +2068,7 @@ Proof.
     : \forall (l' : \List[Product &K &K]) (g0 : Directed &K),
         test.edge &x &y
           (List.fold.left
-            (fun (g : Directed &K) (p : Product &K &K) .
+            (\fun (g : Directed &K) (p : Product &K &K) .
               insert.edge (\pi_1 p) (\pi_2 p) g)
             g0 l')
         = true
@@ -2143,7 +2143,7 @@ Proof.
         Valid g0
         -> Valid
             (List.fold.left
-              (fun (g : Directed &K) (p : Product &K &K) .
+              (\fun (g : Directed &K) (p : Product &K &K) .
                 insert.edge (\pi_1 p) (\pi_2 p) g)
               g0 l').
   {
@@ -2239,10 +2239,10 @@ Proof.
       : \forall (b : Bool) (q : Menge.Ordered.test.member &x &s = b),
           match b as b' return Menge.Ordered.test.member &x &s = b' -> Menge.Ordered &K with
           | true  =>
-              fun (_ : Menge.Ordered.test.member &x &s = true) .
+              \fun (_ : Menge.Ordered.test.member &x &s = true) .
                 &f1 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
           | false =>
-              fun (e : Menge.Ordered.test.member &x &s = false) .
+              \fun (e : Menge.Ordered.test.member &x &s = false) .
                 &f1
                   ((List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest) \product
                     (Menge.Ordered.insert &x &s))
@@ -2250,10 +2250,10 @@ Proof.
           end q
           = match b as b' return Menge.Ordered.test.member &x &s = b' -> Menge.Ordered &K with
             | true  =>
-                fun (_ : Menge.Ordered.test.member &x &s = true) .
+                \fun (_ : Menge.Ordered.test.member &x &s = true) .
                   &f2 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
             | false =>
-                fun (e : Menge.Ordered.test.member &x &s = false) .
+                \fun (e : Menge.Ordered.test.member &x &s = false) .
                   &f2
                     ((List.concat (Menge.Ordered.convert.into.list
                       (successors &x &g)) &rest) \product (Menge.Ordered.insert &x &s))
@@ -2275,7 +2275,7 @@ Lemma unfolding
       {O : Ordered R} (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K)),
       search g p
       = explore g p
-          (fun (q : Product (\List[K]) (Menge.Ordered K))
+          (\fun (q : Product (\List[K]) (Menge.Ordered K))
               (_ : Induced (<)%n0 (measure g) q p) .
             search g q).
 Proof.
@@ -2314,9 +2314,9 @@ Proof.
     : \forall (b : Bool) (q : Menge.Ordered.test.member &x &s = b),
         b = true ->
         match b as b' return Menge.Ordered.test.member &x &s = b' -> Menge.Ordered &K with
-        | true  => fun (_ : Menge.Ordered.test.member &x &s = true) .
+        | true  => \fun (_ : Menge.Ordered.test.member &x &s = true) .
             search &g (&rest \product &s)
-        | false => fun (_ : Menge.Ordered.test.member &x &s = false) .
+        | false => \fun (_ : Menge.Ordered.test.member &x &s = false) .
             search &g
               ((List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest) \product
                 (Menge.Ordered.insert &x &s))
@@ -2350,9 +2350,9 @@ Proof.
     : \forall (b : Bool) (q : Menge.Ordered.test.member &x &s = b),
         b = false ->
         match b as b' return Menge.Ordered.test.member &x &s = b' -> Menge.Ordered &K with
-        | true  => fun (_ : Menge.Ordered.test.member &x &s = true) .
+        | true  => \fun (_ : Menge.Ordered.test.member &x &s = true) .
             search &g (&rest \product &s)
-        | false => fun (_ : Menge.Ordered.test.member &x &s = false) .
+        | false => \fun (_ : Menge.Ordered.test.member &x &s = false) .
             search &g
               ((List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest) \product
                 (Menge.Ordered.insert &x &s))
@@ -2461,7 +2461,7 @@ Proof.
   }
   ipso
     (@WF.recursion (Product (\List[&K]) (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
-      (fun (q : Product (\List[&K]) (Menge.Ordered &K)) .
+      (\fun (q : Product (\List[&K]) (Menge.Ordered &K)) .
         (\forall (v : &K),
           Menge.Ordered.test.member v (\pi_2 q) = true -> Reachable &u v &g) ->
         (\forall (v : &K), v \in \pi_1 q -> Reachable &u v &g) ->
@@ -2630,7 +2630,7 @@ Proof.
   }
   ipso
     (@WF.recursion (Product (\List[&K]) (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
-      (fun (q : Product (\List[&K]) (Menge.Ordered &K)) .
+      (\fun (q : Product (\List[&K]) (Menge.Ordered &K)) .
         (\forall (w : &K) (y : &K),
           Menge.Ordered.test.member w (\pi_2 q) = true -> Edge w y &g ->
           Menge.Ordered.test.member y (\pi_2 q) = true
@@ -2711,20 +2711,20 @@ Proof.
     }
     lemma along
       : \forall (a : &K) (b : &K),
-          Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) a b ->
+          Closure.Transitive (\fun (x : &K) (y : &K) . Edge x y &g) a b ->
           Menge.Ordered.test.member a (reachable &u &g) = true ->
           Menge.Ordered.test.member b (reachable &u &g) = true.
     {
       ipso
-        (Closure.Transitive.induction &K (fun (x : &K) (y : &K) . Edge x y &g)
-          (fun (a : &K) (b : &K) .
+        (Closure.Transitive.induction &K (\fun (x : &K) (y : &K) . Edge x y &g)
+          (\fun (a : &K) (b : &K) .
             Menge.Ordered.test.member a (reachable &u &g) = true ->
             Menge.Ordered.test.member b (reachable &u &g) = true)
-          (fun (a : &K) (b : &K) (f : Edge a b &g)
+          (\fun (a : &K) (b : &K) (f : Edge a b &g)
               (z : Menge.Ordered.test.member a (reachable &u &g) = true) .
             &closure a b z f)
-          (fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
-              (t : Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) b c)
+          (\fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
+              (t : Closure.Transitive (\fun (x : &K) (y : &K) . Edge x y &g) b c)
               (IH : Menge.Ordered.test.member b (reachable &u &g) = true ->
                 Menge.Ordered.test.member c (reachable &u &g) = true)
               (z : Menge.Ordered.test.member a (reachable &u &g) = true) .
@@ -2877,7 +2877,7 @@ Proof.
   unfold others in |- *.
   let proof f
     := List.Law.filtering.specification
-        (fun (w : &K) . \not (w == &s)) &v &l.
+        (\fun (w : &K) . \not (w == &s)) &v &l.
   divide et impera.
   - intro h.
     modus aequans &f, &h |- d.
@@ -2994,7 +2994,7 @@ Proof.
     match (&x == &s) with | true | false end |- q.
     + ipso
         (arranging.bounding.filtering
-          (fun (v : &K) . \not (v == &s)) (&y :: &l')%list &fuel
+          (\fun (v : &K) . \not (v == &s)) (&y :: &l')%list &fuel
           &b).
     + match &c with | same | later end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
@@ -3319,8 +3319,8 @@ Lemma cycle
       (\forsome (w : K), w \in l) ->
       (\forall (m : K), m \in l ->
         \forsome (u : K),
-          u \in l \Conjunction Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
-      \forsome (v : K), Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
+          u \in l \Conjunction Closure.Transitive (\fun (x : K) (y : K) . Edge x y g) u m) ->
+      \forsome (v : K), Closure.Transitive (\fun (x : K) (y : K) . Edge x y g) v v.
 Proof.
   intros K E R O g l.
   match &l with | | x l' by IH end per List.induction.
@@ -3338,7 +3338,7 @@ Proof.
         : \forall (m : &K), m \in &l' ->
             \forsome (p : &K),
               p \in &l'
-              \Conjunction Closure.Transitive (fun (a : &K) (b : &K) . Edge a b &g) p m.
+              \Conjunction Closure.Transitive (\fun (a : &K) (b : &K) . Edge a b &g) p m.
       {
         intros m c.
         match (&all m (_ \disj &c)) with | introduction p hp end.
@@ -3370,7 +3370,7 @@ Proof.
     : \forall (m : &K), m \in (&x :: &l)%list ->
         \forsome (u : &K),
           u \in (&x :: &l)%list
-          \Conjunction Closure.Transitive (fun (p : &K) (q : &K) . Edge p q &g) u m.
+          \Conjunction Closure.Transitive (\fun (p : &K) (q : &K) . Edge p q &g) u m.
   {
     intros m c.
     match (arranging.entering.presence &g m (&x :: &l)%list (&none m &c))
@@ -3519,17 +3519,17 @@ Proof.
   }
   lemma earlier
     : \forall (a : &K) (b : &K),
-        Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) a b ->
+        Closure.Transitive (\fun (x : &K) (y : &K) . Edge x y &g) a b ->
         \forall (l1 : \List[&K]) (l2 : \List[&K]), &order = (l1 ++ b :: l2)%list -> a \in l1.
   {
     ipso
-      (Closure.Transitive.induction &K (fun (x : &K) (y : &K) . Edge x y &g)
-        (fun (a : &K) (b : &K) .
+      (Closure.Transitive.induction &K (\fun (x : &K) (y : &K) . Edge x y &g)
+        (\fun (a : &K) (b : &K) .
           \forall (l1 : \List[&K]) (l2 : \List[&K]),
             &order = (l1 ++ b :: l2)%list -> a \in l1)
         &before
-        (fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
-            (_ : Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) b c)
+        (\fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
+            (_ : Closure.Transitive (\fun (x : &K) (y : &K) . Edge x y &g) b c)
             (IH : \forall (l1 : \List[&K]) (l2 : \List[&K]),
               &order = (l1 ++ c :: l2)%list -> b \in l1) .
           &beyond a b c f IH)).
@@ -3541,11 +3541,11 @@ Proof.
   lemma vertex : Contains &v &g.
   {
     ipso
-      (Closure.Transitive.induction &K (fun (x : &K) (y : &K) . Edge x y &g)
-        (fun (a : &K) (_ : &K) . Contains a &g)
-        (fun (a : &K) (b : &K) (f : Edge a b &g) . arranging.origin a b &g f)
-        (fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
-            (_ : Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) b c)
+      (Closure.Transitive.induction &K (\fun (x : &K) (y : &K) . Edge x y &g)
+        (\fun (a : &K) (_ : &K) . Contains a &g)
+        (\fun (a : &K) (b : &K) (f : Edge a b &g) . arranging.origin a b &g f)
+        (\fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
+            (_ : Closure.Transitive (\fun (x : &K) (y : &K) . Edge x y &g) b c)
             (_ : Contains b &g) .
           arranging.origin a b &g f)
         &v &v &t).
@@ -4554,11 +4554,11 @@ Proof.
   unfold candidates in &h.
   modus aequans
     (List.Law.binding.membership &F
-      (fun (q : \List[&K]) .
+      (\fun (q : \List[&K]) .
         match q with
         | List.Nil      => List.Nil
         | List.Cons x _ =>
-            (fun (y : &K) . List.Cons y q)
+            (\fun (y : &K) . List.Cons y q)
               \map (Menge.Ordered.convert.into.list (successors x &g))
         end)
       &p), &h |- d.
@@ -4567,7 +4567,7 @@ Proof.
   match &q with | | x s end.
   - ex &m quodlibet.
   - modus aequans
-      (List.Law.mapping.membership.specification (fun (y : &K) . List.Cons y (&x :: &s)%list) &p
+      (List.Law.mapping.membership.specification (\fun (y : &K) . List.Cons y (&x :: &s)%list) &p
         (Menge.Ordered.convert.into.list (successors &x &g))), &m |- d'.
     match &d' with | introduction y h'' end.
     match &h'' with | iny e end.
@@ -4605,18 +4605,18 @@ Proof.
       := modus aequans (Menge.Ordered.Law.conversion.membership &y (successors &x &g)), &f.
     let proof mapped
       : (&y :: &x :: &s)%list
-          \in (fun (z : &K) . List.Cons z (&x :: &s)%list)
+          \in (\fun (z : &K) . List.Cons z (&x :: &s)%list)
             \map (Menge.Ordered.convert.into.list (successors &x &g))
-      := List.Law.mapping.preservation.membership (fun (z : &K) . List.Cons z (&x :: &s)%list) &y
+      := List.Law.mapping.preservation.membership (\fun (z : &K) . List.Cons z (&x :: &s)%list) &y
           (Menge.Ordered.convert.into.list (successors &x &g)) &listed.
     ipso
       (modus aequans
         (List.Law.binding.membership &F
-          (fun (q : \List[&K]) .
+          (\fun (q : \List[&K]) .
             match q with
             | List.Nil      => List.Nil
             | List.Cons x _ =>
-                (fun (y : &K) . List.Cons y q)
+                (\fun (y : &K) . List.Cons y q)
                   \map (Menge.Ordered.convert.into.list (successors x &g))
             end)
           (&y :: &x :: &s)%list),
@@ -4894,8 +4894,8 @@ Proof.
       quod idem est.
     }
     ipso
-      (layering.bounding.shrinking (fun (x : &K) . \not (Map.Avl.test.member x &T))
-        (fun (x : &K) .
+      (layering.bounding.shrinking (\fun (x : &K) . \not (Map.Avl.test.member x &T))
+        (\fun (x : &K) .
           \not (Map.Avl.test.member x (\pi_2 (admit &g (candidates &g &F) List.Nil &T))))
         (vertices &g) &w &n &sub &inw &qw &q'w &b).
 Qed.
@@ -4981,7 +4981,7 @@ Proof.
       ipso
         (&s \conj
           (&l \conj
-            (&closed \conj (fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
+            (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
     + leibniz (layering.unfolding.last &g &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
@@ -5019,7 +5019,7 @@ Proof.
               ipso
                 (modus aequans
                   (List.Law.filtering.specification
-                    (fun (x : &K) .
+                    (\fun (x : &K) .
                       \not (Map.Avl.test.member x
                           (\pi_2
                             (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
@@ -5037,7 +5037,7 @@ Proof.
         (&s' \conj
           (&l' \conj
             (&closed \conj
-              (fun (v : &K) (h : Map.Avl.test.member v &T = true) .
+              (\fun (v : &K) (h : Map.Avl.test.member v &T = true) .
                 layering.admitting.keeping &g (candidates &g (&q0 :: &F')%list) List.Nil &T v
                   &h)))).
   - intros F T j s l f near open fuel.
@@ -5056,7 +5056,7 @@ Proof.
       ipso
         (&s \conj
           (&l \conj
-            (&closed \conj (fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
+            (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
     + leibniz (layering.unfolding.next &g &p' &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
@@ -5086,7 +5086,7 @@ Proof.
         (&s'' \conj
           (&l'' \conj
             (&closed \conj
-              (fun (v : &K) (h : Map.Avl.test.member v &T = true) . &keep' v (&keep v &h))))).
+              (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . &keep' v (&keep v &h))))).
 Qed.
 
 (* Graph.Directed.Law.layering.beginning *)
@@ -5215,7 +5215,7 @@ Proof.
         intros q inq.
         ipso
           (arranging.bounding.filtering
-            (fun (x : &K) .
+            (\fun (x : &K) .
               \not (Map.Avl.test.member x
                   (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty)))
             (vertices &g) (Nat0.Positive &p) &start).
@@ -5238,7 +5238,7 @@ Proof.
       }
       ipso
         (&s \conj
-          (&l \conj (&closed \conj (fun (_ : Contains &u &g) . &keep &u &inside)))).
+          (&l \conj (&closed \conj (\fun (_ : Contains &u &g) . &keep &u &inside)))).
   - lemma nothing
       : \forall (v : &K) (p : \List[&K]),
           Map.Avl.find v Map.Avl.empty = Some p -> \Falsum.
@@ -6229,7 +6229,7 @@ Existing Instance Graph.Directed.Graph_Directed_sized.
 Instance Graph_Directed_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Container (Graph.Directed K) K :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Graph.Directed.Contains K E R O |}).
 
 (* Two graphs are equal when they have the same vertices and the same edges. *)
@@ -6237,7 +6237,7 @@ Instance Graph_Directed_container
 Instance Graph_Directed_comparable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
       Comparable (Graph.Directed K) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Graph.Directed.equal_to K E R O
       ; Setoid.Decidable.reflection := @Graph.Directed.Law.equality.reflection K E R O |}).
 
@@ -6245,9 +6245,9 @@ Instance Graph_Directed_comparable
 Instance Graph_Directed_hash
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {X : Hash K},
       Hash (Graph.Directed K) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (X : Hash K) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (X : Hash K) .
     ({| Hash.absorb :=
-          fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+          \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
             Graph.Directed.hash.absorb |}).
 
 (* Graphs are ordered by their pairs of a vertex and its successors, lexicographically. *)
@@ -6255,7 +6255,7 @@ Instance Graph_Directed_hash
 Instance Graph_Directed_ordered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
       Ordered (@Graph.Directed.Precedes K E R O) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := @Graph.Directed.precedes K E R O
       ; Ordered.reflection    := Graph.Directed.Law.order.strict.reflection
       ; Ordered.irreflexivity := Graph.Directed.Law.order.strict.irreflexivity

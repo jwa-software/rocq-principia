@@ -57,7 +57,7 @@ Definition initial := introduction 1%nat0_fast 1%nat0_fast.
  *)
 (* Hasher.Polynomial.Octet.Model.hasher.absorb *)
 (* [Bool -> T -> T] *)
-Definition absorb := fun (b : Bool) (p : T) .
+Definition absorb := \fun (b : Bool) (p : T) .
   match p with
   | introduction h buffer =>
       match Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast with
@@ -74,7 +74,7 @@ Definition absorb := fun (b : Bool) (p : T) .
  *)
 (* Hasher.Polynomial.Octet.Model.hasher.squeeze *)
 (* [T -> Nat0.Fast] *)
-Definition squeeze := fun (p : T) .
+Definition squeeze := \fun (p : T) .
   match p with
   | introduction h buffer => R.reduce (h \mul radix \add buffer)
   end.

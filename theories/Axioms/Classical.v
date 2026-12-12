@@ -87,7 +87,7 @@ Proof.
   - lemma all : \forall (x : &A), &P x.
     {
       intro x.
-      ipso (negation.double.elimination (fun (np : \neg &P &x) . &n (Exists.introduction &x np))).
+      ipso (negation.double.elimination (\fun (np : \neg &P &x) . &n (Exists.introduction &x np))).
     }
     ex (&h &all) quodlibet.
 Qed.
@@ -207,7 +207,7 @@ Proof.
         (\forsome (g : Nat0), &P g \Conjunction (\forall (h : Nat0), &P h -> \neg Nat0.LessThan h g)))
     with | found | none end.
     - ipso &found.
-    - lemma descent : Induction.Step Nat0.LessThan (fun (k : Nat0) . \neg &P k).
+    - lemma descent : Induction.Step Nat0.LessThan (\fun (k : Nat0) . \neg &P k).
       {
         intros k below.
         unfold (\neg _) in |- *.
@@ -216,7 +216,7 @@ Proof.
           (&none
             (Exists.introduction &k
               (&pk \conj
-                (fun (h : Nat0) (ph : &P h) (lt : Nat0.LessThan h &k) . &below h lt ph)))).
+                (\fun (h : Nat0) (ph : &P h) (lt : Nat0.LessThan h &k) . &below h lt ph)))).
       }
       ex (Accessible.recursion &descent &n (Nat0.order.strict.wellfoundedness &n) &pn) quodlibet.
   }
@@ -248,11 +248,11 @@ Proof.
       match &h0 with | member0 positive0 end.
       let proof lower0
         : \forall (c : Nat0), (\forall (a : Nat0), &S a -> Nat0.Divides c a) -> Nat0.Divides c &a0
-        := fun (c : Nat0) (common : \forall (a : Nat0), &S a -> Nat0.Divides c a) .
+        := \fun (c : Nat0) (common : \forall (a : Nat0), &S a -> Nat0.Divides c a) .
           common &a0 &member0.
       match
         (&least
-          (fun (g : Nat0) .
+          (\fun (g : Nat0) .
             \neg (g = Nat0.Zero)
             \Conjunction (\forall (c : Nat0),
                             (\forall (a : Nat0), &S a -> Nat0.Divides c a) -> Nat0.Divides c g))
@@ -319,7 +319,7 @@ Proof.
       match &h0 with | upper0 positive0 end.
       match
         (&least
-          (fun (g : Nat0) . (\neg (g = Nat0.Zero)) \Conjunction (\forall (a : Nat0), &S a -> Nat0.Divides a g))
+          (\fun (g : Nat0) . (\neg (g = Nat0.Zero)) \Conjunction (\forall (a : Nat0), &S a -> Nat0.Divides a g))
           &u0 (&positive0 \conj &upper0))
       with | g hg end.
       match &hg with | pg minimal end.

@@ -63,7 +63,7 @@ Module byte. (* Word.W16.byte *)
 (* The most significant byte. *)
 (* Word.W16.byte.one *)
 (* [W16 -> Byte] *)
-Definition one := fun (x : W16) .
+Definition one := \fun (x : W16) .
   match x with
   | Word.W16.introduction h _ => h
   end.
@@ -71,7 +71,7 @@ Definition one := fun (x : W16) .
 (* The least significant byte. *)
 (* Word.W16.byte.zero *)
 (* [W16 -> Byte] *)
-Definition zero := fun (x : W16) .
+Definition zero := \fun (x : W16) .
   match x with
   | Word.W16.introduction _ l => l
   end.
@@ -83,7 +83,7 @@ Module bit. (* Word.W16.bit *)
 (* The most significant bit. *)
 (* Word.W16.bit.highest *)
 (* [W16 -> Bit] *)
-Definition highest := fun (x : W16) .
+Definition highest := \fun (x : W16) .
   match x with
   | Word.W16.introduction x1 _ => Byte.bit.highest x1
   end.
@@ -101,7 +101,7 @@ Definition modulus := 10000000000000000%nat_fast.
 
 (* Word.W16.not *)
 (* [W16 -> W16] *)
-Definition not := fun (x : W16) .
+Definition not := \fun (x : W16) .
   Word.W16.introduction (\not (byte.one x)) (\not (byte.zero x)).
 
 #[export]
@@ -112,7 +112,7 @@ Instance W16_not
 (* Byte by byte. *)
 (* Word.W16.and *)
 (* [W16 -> W16 -> W16] *)
-Definition and := fun (x : W16) (y : W16) .
+Definition and := \fun (x : W16) (y : W16) .
   Word.W16.introduction
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
@@ -123,7 +123,7 @@ Instance W16_and
 
 (* Word.W16.or *)
 (* [W16 -> W16 -> W16] *)
-Definition or := fun (x : W16) (y : W16) .
+Definition or := \fun (x : W16) (y : W16) .
   Word.W16.introduction
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
@@ -134,7 +134,7 @@ Instance W16_or
 
 (* Word.W16.xor *)
 (* [W16 -> W16 -> W16] *)
-Definition xor := fun (x : W16) (y : W16) .
+Definition xor := \fun (x : W16) (y : W16) .
   Word.W16.introduction
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
@@ -146,7 +146,7 @@ Instance W16_xor
 (* The other gates, bit by bit, by their meaning. *)
 (* Word.W16.nand *)
 (* [W16 -> W16 -> W16] *)
-Definition nand := fun (x : W16) (y : W16) . \not (x \and y).
+Definition nand := \fun (x : W16) (y : W16) . \not (x \and y).
 
 #[export]
 Instance W16_nand
@@ -155,7 +155,7 @@ Instance W16_nand
 
 (* Word.W16.nor *)
 (* [W16 -> W16 -> W16] *)
-Definition nor := fun (x : W16) (y : W16) . \not (x \or y).
+Definition nor := \fun (x : W16) (y : W16) . \not (x \or y).
 
 #[export]
 Instance W16_nor
@@ -164,7 +164,7 @@ Instance W16_nor
 
 (* Word.W16.xnor *)
 (* [W16 -> W16 -> W16] *)
-Definition xnor := fun (x : W16) (y : W16) . \not (x \xor y).
+Definition xnor := \fun (x : W16) (y : W16) . \not (x \xor y).
 
 #[export]
 Instance W16_xnor
@@ -173,7 +173,7 @@ Instance W16_xnor
 
 (* Word.W16.implies *)
 (* [W16 -> W16 -> W16] *)
-Definition implies := fun (x : W16) (y : W16) . (\not x) \or y.
+Definition implies := \fun (x : W16) (y : W16) . (\not x) \or y.
 
 #[export]
 Instance W16_implies
@@ -182,7 +182,7 @@ Instance W16_implies
 
 (* Word.W16.nimplies *)
 (* [W16 -> W16 -> W16] *)
-Definition nimplies := fun (x : W16) (y : W16) . x \and (\not y).
+Definition nimplies := \fun (x : W16) (y : W16) . x \and (\not y).
 
 #[export]
 Instance W16_nimplies
@@ -192,7 +192,7 @@ Instance W16_nimplies
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W16.double *)
 (* [W16 -> W16] *)
-Definition double := fun (x : W16) .
+Definition double := \fun (x : W16) .
   match x with
   | Word.W16.introduction
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
@@ -205,7 +205,7 @@ Definition double := fun (x : W16) .
 (* One place toward the least significant end, a [0] coming in at the other. *)
 (* Word.W16.halve *)
 (* [W16 -> W16] *)
-Definition halve := fun (x : W16) .
+Definition halve := \fun (x : W16) .
   match x with
   | Word.W16.introduction
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
@@ -222,7 +222,7 @@ Module halve. (* Word.W16.halve *)
  *)
 (* Word.W16.halve.signed *)
 (* [W16 -> W16] *)
-Definition signed := fun (x : W16) .
+Definition signed := \fun (x : W16) .
   match x with
   | Word.W16.introduction
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
@@ -242,7 +242,7 @@ Module append. (* Word.W16.append *)
  *)
 (* Word.W16.append.digit *)
 (* [Option W16 -> Bit -> Bit -> Bit -> Bit -> Option W16] *)
-Definition digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := \fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
       (Word.W16.introduction
@@ -268,7 +268,7 @@ Module nat0. (* Word.W16.convert.into.nat0 *)
  *)
 (* Word.W16.convert.into.nat0.fast *)
 (* [W16 -> Nat0.Fast] *)
-Definition fast := fun (x : W16) .
+Definition fast := \fun (x : W16) .
   match x with
   | Word.W16.introduction x1 x0 =>
       Byte.append.nat0.fast (Byte.append.nat0.fast Nat0.Fast.Zero x1) x0
@@ -281,7 +281,7 @@ End nat0. (* Word.W16.convert.into.nat0 *)
  *)
 (* Word.W16.convert.into.bytes *)
 (* [Endian -> W16 -> \List[Byte]] *)
-Definition bytes := fun (e : Endian) (x : W16) .
+Definition bytes := \fun (e : Endian) (x : W16) .
   match e with
   | Endian.Little => List.Cons (byte.zero x) (List.Cons (byte.one x) List.Nil)
   | Endian.Big    => List.Cons (byte.one x) (List.Cons (byte.zero x) List.Nil)
@@ -290,7 +290,7 @@ Definition bytes := fun (e : Endian) (x : W16) .
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
 (* Word.W16.convert.into.numeral *)
 (* [W16 -> Literal.Unsigned] *)
-Definition numeral := fun (x : W16) .
+Definition numeral := \fun (x : W16) .
   match x with
   | Word.W16.introduction
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
@@ -311,7 +311,7 @@ Module nat0. (* Word.W16.convert.from.nat0 *)
 (* The lowest sixteen bits of [n]. *)
 (* Word.W16.convert.from.nat0.fast *)
 (* [Nat0.Fast -> W16] *)
-Definition fast := fun (n : Nat0.Fast) .
+Definition fast := \fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
   let s1 := Byte.split.nat0.fast (\pi_2 s0) in
   Word.W16.introduction (\pi_1 s1) (\pi_1 s0)).
@@ -323,7 +323,7 @@ End nat0. (* Word.W16.convert.from.nat0 *)
  *)
 (* Word.W16.convert.from.bytes *)
 (* [Endian -> \List[Byte] -> Option W16] *)
-Definition bytes := fun (e : Endian) (l : \List[Byte]) .
+Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little, List.Cons l0 (List.Cons h0 List.Nil) => Some (Word.W16.introduction h0 l0)
   | Endian.Big,    List.Cons h0 (List.Cons l0 List.Nil) => Some (Word.W16.introduction h0 l0)
@@ -376,7 +376,7 @@ Fixpoint hex (x : Option W16) (h : Literal.HEX.Unsigned) : Option W16 :=
  *)
 (* Word.W16.convert.from.numeral *)
 (* [Literal.Unsigned -> Option W16] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
@@ -389,7 +389,7 @@ End convert. (* Word.W16.convert *)
 (* The same bytes in the same places. *)
 (* Word.W16.equal_to *)
 (* [W16 -> W16 -> Bool] *)
-Definition equal_to := fun (x : W16) (y : W16) .
+Definition equal_to := \fun (x : W16) (y : W16) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 Module hash. (* Word.W16.hash *)
@@ -400,8 +400,8 @@ Module hash. (* Word.W16.hash *)
  *)
 (* Word.W16.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W16 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W16) (s : S) .
-  List.fold.left (fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W16) (s : S) .
+  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
 
 End hash. (* Word.W16.hash *)
 
@@ -465,7 +465,7 @@ Module left. (* Word.W16.Width.rotate.left *)
  *)
 (* Word.W16.Width.rotate.left.once *)
 (* [W16 -> W16] *)
-Definition once := fun (x : W16) .
+Definition once := \fun (x : W16) .
   match x with
   | Word.W16.introduction
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
@@ -481,7 +481,7 @@ Module right. (* Word.W16.Width.rotate.right *)
 
 (* Word.W16.Width.rotate.right.once *)
 (* [W16 -> W16] *)
-Definition once := fun (x : W16) .
+Definition once := \fun (x : W16) .
   match x with
   | Word.W16.introduction
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
@@ -670,7 +670,7 @@ Qed.
 (* Word.W16.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
+      convert.into.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x1 x0 end.
@@ -1039,7 +1039,7 @@ Instance W16_comparable
 #[export]
 Instance W16_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W16. (* Word.W16 *)
 
@@ -1132,20 +1132,20 @@ Instance W16_or_idempotent
 
 #[export]
 Instance W16_xor_group
-  : Group (\xor) Word.W16.Zero (fun (x : Word.W16) . x) :=
+  : Group (\xor) Word.W16.Zero (\fun (x : Word.W16) . x) :=
   {| Group.monoid := W16_xor_monoid
    ; Group.inverse := Word.W16.Law.xor.inverse |}.
 
 #[export]
 Instance W16_xor_abelian_group
-  : Group.Abelian (\xor) Word.W16.Zero (fun (x : Word.W16) . x) :=
+  : Group.Abelian (\xor) Word.W16.Zero (\fun (x : Word.W16) . x) :=
   {| Group.Abelian.group := W16_xor_group
    ; Group.Abelian.commutativity := W16_xor_commutative |}.
 
 #[export]
 Instance W16_ring
   : Ring
-      (\xor) Word.W16.Zero (fun (x : Word.W16) . x)
+      (\xor) Word.W16.Zero (\fun (x : Word.W16) . x)
       (\and) (\not Word.W16.Zero) :=
   {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid

@@ -39,7 +39,7 @@ Abbreviation Ring := T.
 (* [min] on two finite values; [Infinity] changes nothing. *)
 (* Tropical.Semi.Ring.add *)
 (* [(A -> A -> A) -> Ring A -> Ring A -> Ring A] *)
-Definition add := fun {A : \Universe} (min : A -> A -> A) (x : Ring A) (y : Ring A) .
+Definition add := \fun {A : \Universe} (min : A -> A -> A) (x : Ring A) (y : Ring A) .
   match x with
   | Finite a =>
       match y with
@@ -52,7 +52,7 @@ Definition add := fun {A : \Universe} (min : A -> A -> A) (x : Ring A) (y : Ring
 (* [plus] on two finite values; [Infinity] when either is. *)
 (* Tropical.Semi.Ring.mul *)
 (* [(A -> A -> A) -> Ring A -> Ring A -> Ring A] *)
-Definition mul := fun {A : \Universe} (plus : A -> A -> A) (x : Ring A) (y : Ring A) .
+Definition mul := \fun {A : \Universe} (plus : A -> A -> A) (x : Ring A) (y : Ring A) .
   match x with
   | Finite a =>
       match y with
@@ -67,7 +67,7 @@ Definition mul := fun {A : \Universe} (plus : A -> A -> A) (x : Ring A) (y : Rin
  *)
 (* Tropical.Semi.Ring.inverse *)
 (* [(A -> A) -> Ring A -> Ring A] *)
-Definition inverse := fun {A : \Universe} (negate : A -> A) (x : Ring A) .
+Definition inverse := \fun {A : \Universe} (negate : A -> A) (x : Ring A) .
   match x with
   | Finite a => Finite (negate a)
   | Infinity => Infinity
@@ -308,7 +308,7 @@ End Tropical. (* Tropical *)
 Instance Tropical_Semi_Ring_add_monoid
   : \forall {A : \Universe} {min : A -> A -> A},
       Semi.Group min -> Monoid (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity :=
-  fun {A : \Universe} {min : A -> A -> A} (S : Semi.Group min) .
+  \fun {A : \Universe} {min : A -> A -> A} (S : Semi.Group min) .
     ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := Tropical.Semi.Ring.Law.addition.associativity |} |}
       ; Monoid.identity := Tropical.Semi.Ring.Law.addition.identity |}).
@@ -317,7 +317,7 @@ Instance Tropical_Semi_Ring_add_monoid
 Instance Tropical_Semi_Ring_add_commutative
   : \forall {A : \Universe} {min : A -> A -> A},
       Commutative min -> Commutative (Tropical.Semi.Ring.add min) :=
-  fun {A : \Universe} {min : A -> A -> A} (C : Commutative min) .
+  \fun {A : \Universe} {min : A -> A -> A} (C : Commutative min) .
     ({| Commutative.commutativity := Tropical.Semi.Ring.Law.addition.commutativity |}).
 
 #[export]
@@ -325,7 +325,7 @@ Instance Tropical_Semi_Ring_add_abelian_monoid
   : \forall {A : \Universe} {min : A -> A -> A},
       Semi.Group min -> Commutative min
       -> Monoid.Abelian (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity :=
-  fun {A : \Universe} {min : A -> A -> A} (S : Semi.Group min) (C : Commutative min) .
+  \fun {A : \Universe} {min : A -> A -> A} (S : Semi.Group min) (C : Commutative min) .
     ({| Monoid.Abelian.monoid      := Tropical_Semi_Ring_add_monoid S
       ; Monoid.Abelian.commutativity := Tropical_Semi_Ring_add_commutative C |}).
 
@@ -333,14 +333,14 @@ Instance Tropical_Semi_Ring_add_abelian_monoid
 Instance Tropical_Semi_Ring_add_idempotent
   : \forall {A : \Universe} {min : A -> A -> A},
       Idempotent min -> Idempotent (Tropical.Semi.Ring.add min) :=
-  fun {A : \Universe} {min : A -> A -> A} (D : Idempotent min) .
+  \fun {A : \Universe} {min : A -> A -> A} (D : Idempotent min) .
     ({| Idempotent.idempotence := Tropical.Semi.Ring.Law.addition.idempotence |}).
 
 #[export]
 Instance Tropical_Semi_Ring_mul_monoid
   : \forall {A : \Universe} {plus : A -> A -> A} {zero : A},
       Monoid plus zero -> Monoid (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
-  fun {A : \Universe} {plus : A -> A -> A} {zero : A} (M : Monoid plus zero) .
+  \fun {A : \Universe} {plus : A -> A -> A} {zero : A} (M : Monoid plus zero) .
     ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := Tropical.Semi.Ring.Law.multiplication.associativity |} |}
       ; Monoid.identity := Tropical.Semi.Ring.Law.multiplication.identity |}).
@@ -353,7 +353,7 @@ Instance Tropical_Semi_Ring_semiring
       {D : Distributive plus min},
       Semi.Ring (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
         (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
-  fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
+  \fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     {D : Distributive plus min} .
     ({| Semi.Ring.abelian_monoid := Tropical_Semi_Ring_add_abelian_monoid S C
@@ -371,7 +371,7 @@ Instance Tropical_Semi_Ring_idempotent_semiring
       {M : Monoid.Abelian plus zero} {D : Distributive plus min},
       Semi.Ring.Idempotent (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
         (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
-  fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
+  \fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {I : Idempotent min}
     {M : Monoid.Abelian plus zero} {D : Distributive plus min} .
     ({| Semi.Ring.Idempotent.semi_ring   := Tropical_Semi_Ring_semiring
@@ -384,7 +384,7 @@ Instance Tropical_Semi_Ring_conical_semiring
       {D : Distributive plus min},
       Semi.Ring.Conical (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
         (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
-  fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
+  \fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     {D : Distributive plus min} .
     ({| Semi.Ring.Conical.semi_ring   := Tropical_Semi_Ring_semiring
@@ -397,7 +397,7 @@ Instance Tropical_Semi_Ring_integral_semiring
       {D : Distributive plus min},
       Semi.Ring.Integral (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
         (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
-  fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
+  \fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     {D : Distributive plus min} .
     ({| Semi.Ring.Integral.semi_ring    := Tropical_Semi_Ring_semiring
@@ -407,7 +407,7 @@ Instance Tropical_Semi_Ring_integral_semiring
 Instance Tropical_Semi_Ring_mul_commutative
   : \forall {A : \Universe} {plus : A -> A -> A},
       Commutative plus -> Commutative (Tropical.Semi.Ring.mul plus) :=
-  fun {A : \Universe} {plus : A -> A -> A} (C : Commutative plus) .
+  \fun {A : \Universe} {plus : A -> A -> A} (C : Commutative plus) .
     ({| Commutative.commutativity := Tropical.Semi.Ring.Law.multiplication.commutativity |}).
 
 (* When [plus] is a group, every finite value has an inverse under [mul]. *)
@@ -419,7 +419,7 @@ Instance Tropical_Semi_Ring_semifield
       Semi.Field (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
         (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
         (Tropical.Semi.Ring.inverse negate) :=
-  fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A} {negate : A -> A}
+  \fun {A : \Universe} {min : A -> A -> A} {plus : A -> A -> A} {zero : A} {negate : A -> A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     {D : Distributive plus min} {G : Group plus zero negate} .
     ({| Semi.Field.semi_ring      := Tropical_Semi_Ring_semiring

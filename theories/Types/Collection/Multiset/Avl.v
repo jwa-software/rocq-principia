@@ -70,7 +70,7 @@ Open Scope principia_list_scope.
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Multiset.Avl A]
  *)
-Definition empty := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
   @Multiset.Avl.introduction A E R O Map.Avl.empty.
 
 (* How many times [a] occurs in [x]. *)
@@ -79,7 +79,7 @@ Definition empty := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
  *   Ordered R -> A -> Multiset.Avl A -> Nat0.Fast]
  *)
 Definition count
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
@@ -95,7 +95,7 @@ Definition count
  *   Ordered R -> A -> Multiset.Avl A]
  *)
 Definition singleton
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) .
   Multiset.Avl.introduction (Map.Avl.insert (a \product Nat.Fast.Unity) Map.Avl.empty).
 
 (* One occurrence more of [a]. *)
@@ -104,7 +104,7 @@ Definition singleton
  *   Ordered R -> A -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition insert
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
@@ -117,7 +117,7 @@ Definition insert
  *   Ordered R -> A -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition remove
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
@@ -133,7 +133,7 @@ Definition remove
  *   Ordered R -> Multiset.Avl A -> Nat0.Fast]
  *)
 Definition size
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
       Map.Avl.Annotated.sum (\add) 0 (Map.Avl.map Nat0.Fast.Positive m)
@@ -143,7 +143,7 @@ Definition size
 Instance Multiset_Avl_sized
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Sized (Avl A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Sized.cardinality := @size A E R O |}).
 
 (* Each element as often as in [x] and [y] together. *)
@@ -152,7 +152,7 @@ Instance Multiset_Avl_sized
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition union
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   match x, y with
   | Multiset.Avl.introduction m1, Multiset.Avl.introduction m2 =>
@@ -165,7 +165,7 @@ Definition union
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition intersection
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   match x, y with
   | Multiset.Avl.introduction m1, Multiset.Avl.introduction m2 =>
@@ -178,7 +178,7 @@ Definition intersection
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition supremum
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   match x, y with
   | Multiset.Avl.introduction m1, Multiset.Avl.introduction m2 =>
@@ -191,13 +191,13 @@ Definition supremum
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition difference
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
       Multiset.Avl.introduction
         (Map.Avl.fold
-          (fun (acc : Map.Avl A Multiplicity) (k : A) (n : Multiplicity) .
+          (\fun (acc : Map.Avl A Multiplicity) (k : A) (n : Multiplicity) .
             match Nat0.Fast.sub.saturating n (count k y) with
             | Nat0.Fast.Zero       => acc
             | Nat0.Fast.Positive d => Map.Avl.insert (k \product d) acc
@@ -211,7 +211,7 @@ Definition difference
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Prop]
  *)
 Definition Included
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   \forall (a : A), count a x <= count a y.
 
@@ -221,7 +221,7 @@ Definition Included
  *   Ordered R -> A -> Multiset.Avl A -> \Prop]
  *)
 Definition Contains
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : Avl A) .
   \neg (count a x = 0).
 
@@ -231,7 +231,7 @@ Definition Contains
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Prop]
  *)
 Definition Equivalent
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   \forall (a : A), count a x = count a y.
 
@@ -241,7 +241,7 @@ Definition Equivalent
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Bool]
  *)
 Definition equal_to
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   match x, y with
   | Multiset.Avl.introduction m1, Multiset.Avl.introduction m2 => Map.Avl.equal_to m1 m2
@@ -255,7 +255,7 @@ Module test. (* Multiset.Avl.test *)
  *   Ordered R -> A -> Multiset.Avl A -> Bool]
  *)
 Definition member
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : Avl A) .
   Support.test 0 (count a x).
 
@@ -265,7 +265,7 @@ Definition member
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Bool]
  *)
 Definition included
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   equal_to (difference x y) empty.
 
@@ -277,10 +277,10 @@ End test. (* Multiset.Avl.test *)
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition distinct
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
-      Multiset.Avl.introduction (Map.Avl.map (fun (_ : Multiplicity) . Nat.Fast.Unity) m)
+      Multiset.Avl.introduction (Map.Avl.map (\fun (_ : Multiplicity) . Nat.Fast.Unity) m)
   end.
 
 (* The occurrences of the elements [p] accepts. *)
@@ -289,11 +289,11 @@ Definition distinct
  *   Ordered R -> (A -> Bool) -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition filter
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> Bool) (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
-      Multiset.Avl.introduction (Map.Avl.filter (fun (k : A) (_ : Multiplicity) . p k) m)
+      Multiset.Avl.introduction (Map.Avl.filter (\fun (k : A) (_ : Multiplicity) . p k) m)
   end.
 
 Module convert. (* Multiset.Avl.convert *)
@@ -306,11 +306,11 @@ Module into. (* Multiset.Avl.convert.into *)
  *   Ordered R -> Multiset.Avl A -> \List[A]]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
       (Map.Avl.convert.into.list m)
-        \bind (fun (p : Product A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+        \bind (\fun (p : Product A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
   end.
 
 End into. (* Multiset.Avl.convert.into *)
@@ -323,8 +323,8 @@ Module from. (* Multiset.Avl.convert.from *)
  *   Ordered R -> \List[A] -> Multiset.Avl A]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (fun (x : Avl A) (a : A) . insert a x) empty l.
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
+  List.fold.left (\fun (x : Avl A) (a : A) . insert a x) empty l.
 
 End from. (* Multiset.Avl.convert.from *)
 
@@ -335,11 +335,11 @@ End convert. (* Multiset.Avl.convert *)
 Instance Multiset_Avl_iterable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Iterable (Avl A) A :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (x : Avl A) . convert.into.list x
+      ; Iterable.seed := \fun (x : Avl A) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Multiset.Avl.Law *)
 
@@ -375,7 +375,7 @@ Proof.
   - let proof d := modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c.
     leibniz
       (Map.Avl.Law.insertion.independence &u &a &n &m
-        (fun (e : &u = &a) . &d (Identity.symmetry e)))
+        (\fun (e : &u = &a) . &d (Identity.symmetry e)))
       in |- *.
     quod idem est.
 Qed.
@@ -398,7 +398,7 @@ Proof.
   - let proof d := modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c.
     leibniz
       (Map.Avl.Law.removal.independence &u &a &m
-        (fun (e : &u = &a) . &d (Identity.symmetry e)))
+        (\fun (e : &u = &a) . &d (Identity.symmetry e)))
       in |- *.
     quod idem est.
 Qed.
@@ -430,7 +430,7 @@ Lemma fold_absence
         \neg (k = u) -> Map.Avl.find u (f b k v) = Map.Avl.find u b) ->
       (\forall (p : Product A V), p \in l -> \neg (\pi_1 p = u)) ->
       Map.Avl.find u
-        (List.fold.left (fun (b : Map.Avl A W) (p : Product A V) . f b (\pi_1 p) (\pi_2 p)) acc l)
+        (List.fold.left (\fun (b : Map.Avl A W) (p : Product A V) . f b (\pi_1 p) (\pi_2 p)) acc l)
       = Map.Avl.find u acc.
 Proof.
   intros A E R O V W f u l.
@@ -468,10 +468,10 @@ Lemma fold_presence
       (\forall (b : Map.Avl A W) (b' : Map.Avl A W) (w : V),
         Map.Avl.find u b = Map.Avl.find u b' ->
         Map.Avl.find u (f b u w) = Map.Avl.find u (f b' u w)) ->
-      List.Sorted (fun (p : Product A V) (q : Product A V) . ((\pi_1 p) \precedes (\pi_1 q))) l ->
+      List.Sorted (\fun (p : Product A V) (q : Product A V) . ((\pi_1 p) \precedes (\pi_1 q))) l ->
       (u \product v) \in l ->
       Map.Avl.find u
-        (List.fold.left (fun (b : Map.Avl A W) (p : Product A V) . f b (\pi_1 p) (\pi_2 p)) acc l)
+        (List.fold.left (\fun (b : Map.Avl A W) (p : Product A V) . f b (\pi_1 p) (\pi_2 p)) acc l)
       = Map.Avl.find u (f acc u v).
 Proof.
   intros A E R O V W f u v l.
@@ -930,7 +930,7 @@ Proof.
   }
   unfold difference in |- *.
   let step
-    := fun (acc : Map.Avl &A Multiplicity) (k : &A) (n : Multiplicity) .
+    := \fun (acc : Map.Avl &A Multiplicity) (k : &A) (n : Multiplicity) .
         match Nat0.Fast.sub.saturating n (count k &y) with
         | Nat0.Fast.Zero       => acc
         | Nat0.Fast.Positive d => Map.Avl.insert (k \product d) acc
@@ -945,7 +945,7 @@ Proof.
     match (Nat0.Fast.sub.saturating n (count &k &y)) with | | c end; try? [quod idem est].
     ipso
       (Map.Avl.Law.insertion.independence &u &k &c &acc
-        (fun (e : &u = &k) . &d (Identity.symmetry e))).
+        (\fun (e : &u = &k) . &d (Identity.symmetry e))).
   }
   lemma here
     : \forall (acc : Map.Avl &A Multiplicity) (acc' : Map.Avl &A Multiplicity) (n : Multiplicity),
@@ -1233,7 +1233,7 @@ Proof.
   intros A E R O x u.
   match &x with | introduction m end.
   unfold distinct, test.member, count in |- *.
-  leibniz (Map.Avl.Law.mapping.search (fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
+  leibniz (Map.Avl.Law.mapping.search (\fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Avl.find &u &m) with | | n end; quod idem est.
 Qed.
 
@@ -1268,8 +1268,8 @@ Proof.
   intros A E R O p x u.
   match &x with | introduction m end.
   unfold filter, count in |- *.
-  let proof r := Map.Avl.Law.filtering.retrieval (fun (k : &A) (_ : Multiplicity) . &p k) &u.
-  match (Map.Avl.find &u (Map.Avl.filter (fun (k : &A) (_ : Multiplicity) . &p k) &m)) with
+  let proof r := Map.Avl.Law.filtering.retrieval (\fun (k : &A) (_ : Multiplicity) . &p k) &u.
+  match (Map.Avl.find &u (Map.Avl.filter (\fun (k : &A) (_ : Multiplicity) . &p k) &m)) with
   | | v
   end |- f.
   - match (Map.Avl.find &u &m) with | | n end |- g.
@@ -1422,8 +1422,8 @@ Module from. (* Multiset.Avl.Law.conversion.from *)
 Lemma accumulation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : Avl A),
-      count u (List.fold.left (fun (y : Avl A) (a : A) . insert a y) x l)
-      = count u x \add List.count (fun (b : A) . (b == u)) l.
+      count u (List.fold.left (\fun (y : Avl A) (a : A) . insert a y) x l)
+      = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
   match &l with | | a l' by IH end per List.induction.
@@ -1433,16 +1433,16 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (fun (y : Avl &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (fun (y : Avl &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\fun (y : Avl &A) (b : &A) . insert b y) &x (&a :: &l')
+        = List.fold.left (\fun (y : Avl &A) (b : &A) . insert b y) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
-      : List.count (fun (b : &A) . (b == &u)) (&a :: &l')
-        = List.count (fun (b : &A) . (b == &u)) (&a :: [])
-          \add List.count (fun (b : &A) . (b == &u)) &l'
+      : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')
+        = List.count (\fun (b : &A) . (b == &u)) (&a :: [])
+          \add List.count (\fun (b : &A) . (b == &u)) &l'
       := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
-      : List.count (fun (b : &A) . (b == &u)) (&a :: [])
+      : List.count (\fun (b : &A) . (b == &u)) (&a :: [])
         = Support.iverson 0 1 (&a == &u)
       := List.Law.counting.replication _ 1 &a.
     leibniz
@@ -1455,14 +1455,14 @@ Proof.
     ipso
       (Nat0.Fast.Law.addition.associativity
         (count &u &x) (Support.iverson 0 1 (&a == &u))
-        (List.count (fun (b : &A) . (b == &u)) &l')).
+        (List.count (\fun (b : &A) . (b == &u)) &l')).
 Qed.
 
 (* Multiset.Avl.Law.conversion.from.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (u : A),
-      count u (convert.from.list l) = List.count (fun (b : A) . (b == u)) l.
+      count u (convert.from.list l) = List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O l u.
   unfold convert.from.list in |- *.
@@ -1470,7 +1470,7 @@ Proof.
     -> (conversion.from.accumulation &u &l empty),
     -> (emptiness.specification &u)
     in |- *.
-  match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &A) . (b == &u)) &l)) with
+  match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) with
   | z _
   end.
   ipso &z.
@@ -1484,7 +1484,7 @@ Module into. (* Multiset.Avl.Law.conversion.into *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (u : A),
-      List.count (fun (b : A) . (b == u)) (convert.into.list x) = count u x.
+      List.count (\fun (b : A) . (b == u)) (convert.into.list x) = count u x.
 Proof.
   intros A E R O x u.
   match &x with | introduction m end.
@@ -1494,7 +1494,7 @@ Proof.
         (Map.Avl.map Nat0.Fast.Positive &m).
   let proof s
     := List.Law.summation.mapping (\add) 0
-        (fun (p : Product &A Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
+        (\fun (p : Product &A Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
         (Product.map.second Nat0.Fast.Positive) (Map.Avl.convert.into.list &m).
   leibniz
     -> &e,
@@ -1511,19 +1511,19 @@ Proof.
   - match &q with | introduction k n end.
     let proof b
       : ((&k \product &n) :: &ps')
-          \bind (fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+          \bind (\fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
         = List.replicate n &k
-          ++ (&ps' \bind (fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
+          ++ (&ps' \bind (\fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
-        (fun (b : &A) . (b == &u))
+        (\fun (b : &A) . (b == &u))
         (List.replicate n &k)
-        (&ps' \bind (fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
+        (&ps' \bind (\fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
-    leibniz (List.Law.counting.replication (fun (b : &A) . (b == &u)) n &k) in |- *.
+    leibniz (List.Law.counting.replication (\fun (b : &A) . (b == &u)) n &k) in |- *.
     quod idem est.
 Qed.
 
@@ -1567,14 +1567,14 @@ Existing Instance Multiset.Avl.Multiset_Avl_sized.
 Instance Multiset_Avl_container
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Container (Multiset.Avl A) A :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Multiset.Avl.Contains A E R O |}).
 
 #[export]
 Instance Multiset_Avl_Equivalent_equivalence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Equivalence (@Multiset.Avl.Equivalent A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Avl.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
@@ -1589,7 +1589,7 @@ Instance Multiset_Avl_Equivalent_equivalence
 Instance Multiset_Avl_Equivalent_setoid_decidable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Setoid.Decidable (@Multiset.Avl.Equivalent A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Multiset.Avl.equal_to A E R O
       ; Setoid.Decidable.reflection := @Multiset.Avl.Law.equality.reflection A E R O |}).
 
@@ -1601,7 +1601,7 @@ Instance Multiset_Avl_intersection_supremum_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice (@Multiset.Avl.Included A E R O) (@Multiset.Avl.intersection A E R O)
         (@Multiset.Avl.supremum A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Avl.Law.inclusion.reflexivity |}
@@ -1617,7 +1617,7 @@ Instance Multiset_Avl_intersection_supremum_bounded_below_lattice
       Lattice.Bounded.Below (@Multiset.Avl.Included A E R O)
         (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O)
         Multiset.Avl.empty :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_Avl_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Avl.Law.inclusion.bottom |}).
 
@@ -1626,7 +1626,7 @@ Instance Multiset_Avl_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Distributive (@Multiset.Avl.Included A E R O)
         (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Multiset_Avl_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
           @Multiset.Avl.Law.supremum.left.distributivity.intersection A E R O |}).

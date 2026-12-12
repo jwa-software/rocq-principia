@@ -433,7 +433,7 @@ Module reinterpret. (* Signed.Model.reinterpret *)
  *)
 (* Signed.Model.reinterpret.unsigned *)
 (* [T -> Nat0.Fast] *)
-Definition unsigned := fun (x : T) .
+Definition unsigned := \fun (x : T) .
   match x with
   | Model.introduction a => W.convert.into.nat0.fast a
   end.
@@ -445,7 +445,7 @@ Module bit. (* Signed.Model.bit *)
 (* The top bit, [1] for a negative value. *)
 (* Signed.Model.bit.sign *)
 (* [T -> Bit] *)
-Definition sign := fun (x : T) .
+Definition sign := \fun (x : T) .
   match x with
   | Model.introduction a => W.bit.highest a
   end.
@@ -477,7 +477,7 @@ Module shift. (* Signed.Model.shift *)
 
 (* Signed.Model.shift.left *)
 (* [T -> Nat0.Fast -> T] *)
-Definition left := fun (x : T) (k : Nat0.Fast) .
+Definition left := \fun (x : T) (k : Nat0.Fast) .
   match x with
   | Model.introduction a => Model.introduction (W.shift.left a k)
   end.
@@ -487,7 +487,7 @@ Definition left := fun (x : T) (k : Nat0.Fast) .
  *)
 (* Signed.Model.shift.right *)
 (* [T -> Nat0.Fast -> T] *)
-Definition right := fun (x : T) (k : Nat0.Fast) .
+Definition right := \fun (x : T) (k : Nat0.Fast) .
   match x with
   | Model.introduction a => Model.introduction (W.shift.right a k)
   end.
@@ -501,7 +501,7 @@ Module append. (* Signed.Model.append *)
  *)
 (* Signed.Model.append.bit *)
 (* [Bit -> T -> T] *)
-Definition bit := fun (b : Bit) (x : T) .
+Definition bit := \fun (b : Bit) (x : T) .
   match x with
   | Model.introduction a =>
       Model.introduction
@@ -520,7 +520,7 @@ Module with'. (* Signed.Model.add.with' *)
  *)
 (* Signed.Model.add.with'.carry *)
 (* [Bit -> T -> T -> Product Bit T] *)
-Definition carry := fun (carried : Bit) (x : T) (y : T) .
+Definition carry := \fun (carried : Bit) (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
       let sum :=
@@ -539,7 +539,7 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
  *)
 (* Signed.Model.add.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
-Definition overflow := fun (x : T) (y : T) .
+Definition overflow := \fun (x : T) (y : T) .
   let flag :=
     (\not ((bit.sign x) \xor (bit.sign y))) \and
       ((bit.sign (\pi_2 (add.with'.carry 0 x y))) \xor (bit.sign x)) in
@@ -551,7 +551,7 @@ End add. (* Signed.Model.add *)
 
 (* Signed.Model.add *)
 (* [T -> T -> T] *)
-Definition add := fun (x : T) (y : T) .
+Definition add := \fun (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
       Model.introduction
@@ -574,7 +574,7 @@ Module with'. (* Signed.Model.sub.with' *)
  *)
 (* Signed.Model.sub.with'.borrow *)
 (* [Bit -> T -> T -> Product Bit T] *)
-Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
+Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
       let taken :=
@@ -596,7 +596,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
  *)
 (* Signed.Model.sub.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
-Definition overflow := fun (x : T) (y : T) .
+Definition overflow := \fun (x : T) (y : T) .
   let flag :=
     ((bit.sign x) \xor (bit.sign y)) \and
       ((bit.sign (\pi_2 (sub.with'.borrow 0 x y))) \xor (bit.sign x)) in
@@ -608,7 +608,7 @@ End sub. (* Signed.Model.sub *)
 
 (* Signed.Model.sub *)
 (* [T -> T -> T] *)
-Definition sub := fun (x : T) (y : T) .
+Definition sub := \fun (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
       Model.introduction
@@ -626,7 +626,7 @@ Instance T_sub
 (* The two's complement: [x] taken from [Zero], wrapping. *)
 (* Signed.Model.negate *)
 (* [T -> T] *)
-Definition negate := fun (x : T) . Zero \sub x.
+Definition negate := \fun (x : T) . Zero \sub x.
 
 #[export]
 Instance T_negate
@@ -635,7 +635,7 @@ Instance T_negate
 
 (* Signed.Model.mul *)
 (* [T -> T -> T] *)
-Definition mul := fun (x : T) (y : T) .
+Definition mul := \fun (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
       Model.introduction
@@ -654,7 +654,7 @@ Module into. (* Signed.Model.convert.into *)
 
 (* Signed.Model.convert.into.bits *)
 (* [T -> W.Bits] *)
-Definition bits := fun (x : T) .
+Definition bits := \fun (x : T) .
   match x with
   | Model.introduction a => a
   end.
@@ -666,7 +666,7 @@ Module bin. (* Signed.Model.convert.into.bin *)
  *)
 (* Signed.Model.convert.into.bin.signed *)
 (* [T -> Bin.Signed] *)
-Definition signed := fun (x : T) .
+Definition signed := \fun (x : T) .
   Bin.Signed.sub.nat0.fast
     (reinterpret.unsigned x)
     (Nat0.Fast.Positive modulus \mul Bit.convert.into.nat0.fast (bit.sign x)).
@@ -676,7 +676,7 @@ End bin. (* Signed.Model.convert.into.bin *)
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
 (* Signed.Model.convert.into.numeral *)
 (* [T -> Literal.Signed] *)
-Definition numeral := fun (x : T) .
+Definition numeral := \fun (x : T) .
   match convert.into.bin.signed x with
   | Bin.Signed.Negative p =>
       Literal.Signed.DEC
@@ -696,14 +696,14 @@ Module from. (* Signed.Model.convert.from *)
 
 (* Signed.Model.convert.from.bits *)
 (* [W.Bits -> T] *)
-Definition bits := fun (a : W.Bits) . Model.introduction a.
+Definition bits := \fun (a : W.Bits) . Model.introduction a.
 
 Module nat. (* Signed.Model.convert.from.nat *)
 
 (* [p] modulo the modulus, read back in two's complement. *)
 (* Signed.Model.convert.from.nat.fast *)
 (* [Nat.Fast -> T] *)
-Definition fast := fun (p : Nat.Fast) .
+Definition fast := \fun (p : Nat.Fast) .
   Model.introduction (W.convert.from.nat0.fast (Nat0.Fast.Positive p)).
 
 End nat. (* Signed.Model.convert.from.nat *)
@@ -715,7 +715,7 @@ Module nat0. (* Signed.Model.convert.from.nat0 *)
  *)
 (* Signed.Model.convert.from.nat0.fast *)
 (* [Nat0.Fast -> T] *)
-Definition fast := fun (n : Nat0.Fast) .
+Definition fast := \fun (n : Nat0.Fast) .
   match n with
   | Nat0.Fast.Zero       => Zero
   | Nat0.Fast.Positive p => convert.from.nat.fast p
@@ -730,7 +730,7 @@ Module bin. (* Signed.Model.convert.from.bin *)
  *)
 (* Signed.Model.convert.from.bin.signed *)
 (* [Bin.Signed -> T] *)
-Definition signed := fun (z : Bin.Signed) .
+Definition signed := \fun (z : Bin.Signed) .
   (convert.from.nat0.fast (Bin.Signed.ramp z))
   \add (\negate (convert.from.nat0.fast (Bin.Signed.ramp (\negate z)))).
 
@@ -741,14 +741,14 @@ End bin. (* Signed.Model.convert.from.bin *)
  *)
 (* Signed.Model.convert.from.numeral *)
 (* [Literal.Signed -> Option T] *)
-Definition numeral := fun (s : Literal.Signed) .
-  let positive := fun (v : Nat0.Fast) .
+Definition numeral := \fun (s : Literal.Signed) .
+  let positive := \fun (v : Nat0.Fast) .
     match (v <=> (Nat0.Fast.Positive half)) with
     | Comparison.Less    => Some (convert.from.nat0.fast v)
     | Comparison.Equal   => None
     | Comparison.Greater => None
     end in
-  let negative := fun (v : Nat0.Fast) .
+  let negative := \fun (v : Nat0.Fast) .
     match (v <=> (Nat0.Fast.Positive half)) with
     | Comparison.Less    => Some (\negate (convert.from.nat0.fast v))
     | Comparison.Equal   => Some (\negate (convert.from.nat0.fast v))
@@ -786,7 +786,7 @@ Module with'. (* Signed.Model.mul.with' *)
  *)
 (* Signed.Model.mul.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
-Definition overflow := fun (x : T) (y : T) .
+Definition overflow := \fun (x : T) (y : T) .
   (match ((convert.into.bin.signed x \mul convert.into.bin.signed y) <=> (convert.into.bin.signed Min)) with
    | Comparison.Less    => 1%bit
    | Comparison.Equal   => 0%bit
@@ -809,7 +809,7 @@ End mul. (* Signed.Model.mul *)
  *)
 (* Signed.Model.divide *)
 (* [T -> T -> Option T] *)
-Definition divide := fun (x : T) (y : T) .
+Definition divide := \fun (x : T) (y : T) .
   match convert.into.bin.signed y with
   | Bin.Signed.Negative d => Some (convert.from.bin.signed (\negate ((x : Bin.Signed) \div d)))
   | Bin.Signed.Zero       => None
@@ -826,7 +826,7 @@ Instance T_div
  *)
 (* Signed.Model.modulo *)
 (* [T -> T -> Option T] *)
-Definition modulo := fun (x : T) (y : T) .
+Definition modulo := \fun (x : T) (y : T) .
   match convert.into.bin.signed y with
   | Bin.Signed.Negative d => Some (convert.from.bin.signed ((x : Bin.Signed) \modulo d))
   | Bin.Signed.Zero       => None
@@ -840,7 +840,7 @@ Instance T_modulo
 
 (* Signed.Model.LessThan *)
 (* [T -> T -> \Prop] *)
-Definition LessThan := fun (x : T) (y : T) .
+Definition LessThan := \fun (x : T) (y : T) .
   (convert.into.bin.signed x < convert.into.bin.signed y)%b.
 
 (* Signed.Model.LessThanOrEqualTo *)
@@ -849,12 +849,12 @@ Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 (* Signed.Model.equal_to *)
 (* [T -> T -> Bool] *)
-Definition equal_to := fun (x : T) (y : T) .
+Definition equal_to := \fun (x : T) (y : T) .
   ((convert.into.bin.signed x) == (convert.into.bin.signed y)).
 
 (* Signed.Model.less_than *)
 (* [T -> T -> Bool] *)
-Definition less_than := fun (x : T) (y : T) .
+Definition less_than := \fun (x : T) (y : T) .
   ((convert.into.bin.signed x) \precedes (convert.into.bin.signed y)).
 
 #[local]
@@ -3151,7 +3151,7 @@ Proof.
     + match &b with | same | smaller end.
       * lemma facto : half = p.
         {
-          let proof facto := congru (fun (n : Nat0.Fast) .
+          let proof facto := congru (\fun (n : Nat0.Fast) .
             match n with
             | Nat0.Fast.Zero       => &p
             | Nat0.Fast.Positive q => q
@@ -3648,7 +3648,7 @@ Proof.
       match &low with | same | smaller end.
       + lemma facto : half = p.
         {
-          let proof facto := congru (fun (v : Bin.Signed) .
+          let proof facto := congru (\fun (v : Bin.Signed) .
             match v with
             | Bin.Signed.Negative q => q
             | Bin.Signed.Zero       => &p

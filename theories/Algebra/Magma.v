@@ -30,4 +30,4 @@ Abbreviation Magma := Magma.T.
 #[global]
 Instance Operation_magma
   : \forall {A : \Universe} (op : A -> A -> A), Magma op :=
-  fun (A : \Universe) (op : A -> A -> A) . @Magma.introduction A op.
+  \fun (A : \Universe) (op : A -> A -> A) . @Magma.introduction A op.

@@ -55,7 +55,7 @@ Module january. (* IsoWeekDate.year's.january *)
 (* January 4 of [y]: every month has a day 4, so its proof is [I]. *)
 (* IsoWeekDate.year's.january.fourth *)
 (* [Year -> Date] *)
-Definition fourth := fun (y : Year) . Date.introduction y Month.January 4 I.
+Definition fourth := \fun (y : Year) . Date.introduction y Month.January 4 I.
 
 End january. (* IsoWeekDate.year's.january *)
 
@@ -64,7 +64,7 @@ End january. (* IsoWeekDate.year's.january *)
  *)
 (* IsoWeekDate.year's.start *)
 (* [Year -> Days] *)
-Definition start := fun (y : Year) .
+Definition start := \fun (y : Year) .
   let n := Date.day.number (year's.january.fourth y) in
   Nat0.Fast.sub.saturating n (Weekday.convert.into.nat0.fast (Date.weekday.of'.day.number n)).
 
@@ -77,7 +77,7 @@ Module in'. (* IsoWeekDate.weeks.in' *)
 (* The weeks from the start of week 1 of [y] to that of [y \add 1]. *)
 (* IsoWeekDate.weeks.in'.year *)
 (* [Year -> Nat0.Fast] *)
-Definition year := fun (y : Year) .
+Definition year := \fun (y : Year) .
   Nat0.Fast.sub.saturating (year's.start (y \add 1)%nat_fast) (year's.start y) \div Weekday.days.in'.week.
 
 End in'. (* IsoWeekDate.weeks.in' *)
@@ -91,7 +91,7 @@ Module test. (* IsoWeekDate.test *)
  *)
 (* IsoWeekDate.test.valid *)
 (* [Year -> Week -> Bool] *)
-Definition valid := fun (y : Year) (w : Week) . ((w : Nat0.Fast) \precedes_or_equal_to (weeks.in'.year y)).
+Definition valid := \fun (y : Year) (w : Week) . ((w : Nat0.Fast) \precedes_or_equal_to (weeks.in'.year y)).
 
 End test. (* IsoWeekDate.test *)
 
@@ -108,21 +108,21 @@ Abbreviation IsoWeekDate := T.
 
 (* IsoWeekDate.year *)
 (* [IsoWeekDate -> Year] *)
-Definition year := fun (x : IsoWeekDate) .
+Definition year := \fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction y _ _ _ => y
   end.
 
 (* IsoWeekDate.week *)
 (* [IsoWeekDate -> Week] *)
-Definition week := fun (x : IsoWeekDate) .
+Definition week := \fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction _ w _ _ => w
   end.
 
 (* IsoWeekDate.weekday *)
 (* [IsoWeekDate -> Weekday] *)
-Definition weekday := fun (x : IsoWeekDate) .
+Definition weekday := \fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction _ _ d _ => d
   end.
@@ -1119,7 +1119,7 @@ Module into. (* IsoWeekDate.convert.into *)
  *)
 (* IsoWeekDate.convert.into.date *)
 (* [IsoWeekDate -> Date] *)
-Definition date := fun (x : IsoWeekDate) .
+Definition date := \fun (x : IsoWeekDate) .
   Date.convert.from.days
     (year's.start (year x) \add Nat0.Fast.sub.saturating (week x) 1 \mul (Weekday.days.in'.week : Nat0.Fast)
       \add Weekday.convert.into.nat0.fast (weekday x)).
@@ -1135,7 +1135,7 @@ Module from. (* IsoWeekDate.convert.from *)
  *)
 (* IsoWeekDate.convert.from.date *)
 (* [Date -> IsoWeekDate] *)
-Definition date := fun (d : Date) .
+Definition date := \fun (d : Date) .
   let k := Date.day.number d \div Weekday.days.in'.week in
   let y :=
     Date.year (Date.convert.from.days (k \mul (Weekday.days.in'.week : Nat0.Fast) \add Weekday.convert.into.nat0.fast Weekday.Thursday)) in
@@ -1149,7 +1149,7 @@ End convert. (* IsoWeekDate.convert *)
 
 (* IsoWeekDate.equal_to *)
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Definition equal_to := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+Definition equal_to := \fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   ((convert.into.date x1) == (convert.into.date x2)).
 
 Module hash. (* IsoWeekDate.hash *)
@@ -1157,7 +1157,7 @@ Module hash. (* IsoWeekDate.hash *)
 (* [x] read into a hasher as the date it stands for, by [Date.hash.absorb]. *)
 (* IsoWeekDate.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> IsoWeekDate -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : IsoWeekDate) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : IsoWeekDate) (s : S) .
   Date.hash.absorb (convert.into.date x) s.
 
 End hash. (* IsoWeekDate.hash *)
@@ -1165,13 +1165,13 @@ End hash. (* IsoWeekDate.hash *)
 (* The order of the dates the two stand for. *)
 (* IsoWeekDate.precedes *)
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Definition precedes := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+Definition precedes := \fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   ((convert.into.date x1) \precedes (convert.into.date x2)).
 
 
 (* IsoWeekDate.Precedes *)
 (* [IsoWeekDate -> IsoWeekDate -> \Prop] *)
-Definition Precedes := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+Definition Precedes := \fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   (convert.into.date x1 < convert.into.date x2)%date.
 
 Module Law2. (* IsoWeekDate.Law *)
@@ -1580,7 +1580,7 @@ Instance IsoWeekDate_comparable
 #[export]
 Instance IsoWeekDate_hash
   : Hash IsoWeekDate :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance IsoWeekDate_ordered

@@ -29,26 +29,26 @@ Abbreviation Empty := T.
 (* [\forall (P : Empty -> \Prop) (e : Empty), P e] *)
 Definition induction
   : \forall (P : Empty -> \Prop) (e : Empty), P e
-  := fun (P : Empty -> \Prop) (e : Empty) .
+  := \fun (P : Empty -> \Prop) (e : Empty) .
       match e with | end.
 
 (* From nothing, anything: [Falsum.Law.elimination] for [\Universe]. *)
 (* Empty.elimination *)
 (* [\forall (A : \Universe), Empty -> A] *)
-Definition elimination := fun (A : \Universe) (e : Empty) .
+Definition elimination := \fun (A : \Universe) (e : Empty) .
   match e return A with | end.
 
 (* There is no element to compare, so no answer is ever given. *)
 (* Empty.equal_to *)
 (* [Empty -> Empty -> Bool] *)
-Definition equal_to := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
+Definition equal_to := \fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
 
 Module hash. (* Empty.hash *)
 
 (* There is no element to read. *)
 (* Empty.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Empty -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Empty) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Empty) (s : S) .
   elimination S e.
 
 End hash. (* Empty.hash *)
@@ -77,7 +77,7 @@ Instance Empty_comparable
 #[export]
 Instance Empty_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Empty. (* Empty *)
 

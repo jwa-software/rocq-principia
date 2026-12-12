@@ -32,6 +32,7 @@ Check (\forall (A : \Prop) (B : \Prop), A \Conjunction B -> B \Conjunction A).
 | `\neg`, `\Negation` | `~ A` | ¬ | U+00AC |
 | `\forall` | `forall x, p` | ∀ | U+2200 |
 | `\forsome` | `forsome x, p` | ∃ | U+2203 |
+| `\fun` | `fun x . body` | λ | U+03BB |
 | `\Sigma` | `Sigma A B`, written `\Sigma (a : A), B a` | Σ | U+03A3 |
 | `\List[A]` | `List A` | ℒ, the brackets kept | U+2112 |
 | `\List.Plus[A]` | `List.Plus A`, `List+ A` | ℒ⁺, the brackets kept | U+2112, U+207A |
@@ -68,4 +69,4 @@ Check (\forall (A : \Prop) (B : \Prop), A \Conjunction B -> B \Conjunction A).
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-12*

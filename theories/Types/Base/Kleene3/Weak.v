@@ -32,7 +32,7 @@ Module Weak <: Kleene3.Logic. (* Kleene3.Weak *)
 
 (* Kleene3.Weak.and *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition and := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
   | Kleene3.true    => v2
   | Kleene3.unknown => Kleene3.unknown
@@ -50,7 +50,7 @@ Notation "v1 \and v2" := (and v1 v2)
 
 (* Kleene3.Weak.or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition or := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
   | Kleene3.true    =>
       match v2 with
@@ -86,7 +86,7 @@ Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsin
 (* The implication [(\not v1) \or v2] of this logic. *)
 (* Kleene3.Weak.implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ((\not v1) \or v2)%k3_weak.
+Definition implies := \fun (v1 : Kleene3) (v2 : Kleene3) . ((\not v1) \or v2)%k3_weak.
 
 #[global]
 Notation "v1 \implies v2" := (implies v1 v2)
@@ -95,14 +95,14 @@ Notation "v1 \implies v2" := (implies v1 v2)
 (* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Weak.all *)
 (* [\List[Kleene3] -> Kleene3] *)
-Definition all := fun (l : \List[Kleene3]) .
-  List.summation and Kleene3.true (fun (v : Kleene3) . v) l.
+Definition all := \fun (l : \List[Kleene3]) .
+  List.summation and Kleene3.true (\fun (v : Kleene3) . v) l.
 
 (* The [or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Weak.any *)
 (* [\List[Kleene3] -> Kleene3] *)
-Definition any := fun (l : \List[Kleene3]) .
-  List.summation or Kleene3.false (fun (v : Kleene3) . v) l.
+Definition any := \fun (l : \List[Kleene3]) .
+  List.summation or Kleene3.false (\fun (v : Kleene3) . v) l.
 
 Module Law. (* Kleene3.Weak.Law *)
 
@@ -643,7 +643,7 @@ Module truth. (* Kleene3.Weak.Law.all.truth *)
 (* Kleene3.Weak.Law.all.truth.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.true \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.true) l.
+      all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -668,7 +668,7 @@ Module unknown. (* Kleene3.Weak.Law.all.unknown *)
 (* Kleene3.Weak.Law.all.unknown.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.unknown \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l.
+      all l = Kleene3.unknown \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -702,7 +702,7 @@ Proof.
     : Monoid and Kleene3.true
     := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
      ; Monoid.identity  := and.identity |}.
-  ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.all.distributivity.over *)
@@ -727,14 +727,14 @@ End De. (* Kleene3.Weak.Law.all.De *)
 (* Kleene3.Weak.Law.all.conversion *)
 Theorem conversion
   : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\and) Bool.true (\fun (b : Bool) . b) l)
       = all (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.and &b (List.summation (\and) Bool.true (fun (b : Bool) . b) &l').
+      := conversion.and &b (List.summation (\and) Bool.true (\fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -744,7 +744,7 @@ Module information. (* Kleene3.Weak.Law.all.information *)
 (* Kleene3.Weak.Law.all.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
+      List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 Proof.
   intros X f g l.
   match &l with | | x l' by IH end per List.induction.
@@ -766,7 +766,7 @@ Module falsity. (* Kleene3.Weak.Law.any.falsity *)
 (* Kleene3.Weak.Law.any.falsity.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.false \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.false) l.
+      any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -791,7 +791,7 @@ Module unknown. (* Kleene3.Weak.Law.any.unknown *)
 (* Kleene3.Weak.Law.any.unknown.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.unknown \Biconditional List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l.
+      any l = Kleene3.unknown \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -825,7 +825,7 @@ Proof.
     : Monoid or Kleene3.false
     := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
      ; Monoid.identity  := or.identity |}.
-  ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.any.distributivity.over *)
@@ -850,14 +850,14 @@ End De. (* Kleene3.Weak.Law.any.De *)
 (* Kleene3.Weak.Law.any.conversion *)
 Theorem conversion
   : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\or) Bool.false (\fun (b : Bool) . b) l)
       = any (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.or &b (List.summation (\or) Bool.false (fun (b : Bool) . b) &l').
+      := conversion.or &b (List.summation (\or) Bool.false (\fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -867,7 +867,7 @@ Module information. (* Kleene3.Weak.Law.any.information *)
 (* Kleene3.Weak.Law.any.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
+      List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 Proof.
   intros X f g l.
   match &l with | | x l' by IH end per List.induction.

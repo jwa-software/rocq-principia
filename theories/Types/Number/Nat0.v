@@ -73,7 +73,7 @@ Abbreviation two := (Nat.Successor Nat.One) (only parsing).
 
 (* Nat0.add *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition add := fun (m : Nat0) (n : Nat0) .
+Definition add := \fun (m : Nat0) (n : Nat0) .
   match m with
   | 0   => n
   | + p =>
@@ -90,7 +90,7 @@ Instance Nat0_add
 
 (* Nat0.mul *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition mul := fun (m : Nat0) (n : Nat0) .
+Definition mul := \fun (m : Nat0) (n : Nat0) .
   match m with
   | 0   => 0
   | + p =>
@@ -110,7 +110,7 @@ Open Scope principia_nat0_scope.
 
 (* Nat0.increment *)
 (* [Nat0 -> Nat0] *)
-Definition increment := fun (n : Nat0) .
+Definition increment := \fun (n : Nat0) .
   match n with
   | 0   => + Nat.One
   | + p => + (Nat.Successor p)
@@ -124,7 +124,7 @@ Instance Nat0_increment
 (* [n \add 1] as a [Nat], which it always is. *)
 (* Nat0.successor *)
 (* [Nat0 -> Nat] *)
-Definition successor := fun (n : Nat0) .
+Definition successor := \fun (n : Nat0) .
   match n with
   | 0   => Nat.One
   | + p => Nat.Successor p
@@ -132,7 +132,7 @@ Definition successor := fun (n : Nat0) .
 
 (* Nat0.power *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition power := fun (m : Nat0) (n : Nat0) .
+Definition power := \fun (m : Nat0) (n : Nat0) .
   match n with
   | 0   => + Nat.One
   | + q =>
@@ -149,7 +149,7 @@ Instance Nat0_pow
 
 (* Nat0.LessThan *)
 (* [Nat0 -> Nat0 -> \Prop] *)
-Definition LessThan := fun (m : Nat0) (n : Nat0) .
+Definition LessThan := \fun (m : Nat0) (n : Nat0) .
   \forsome (k : Nat), m \add (+ k) = n.
 
 #[global]
@@ -183,7 +183,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* Nat0.equal_to *)
 (* [Nat0 -> Nat0 -> Bool] *)
-Definition equal_to := fun (m : Nat0) (n : Nat0) .
+Definition equal_to := \fun (m : Nat0) (n : Nat0) .
   match m, n with
   | 0,   0   => true
   | + p, + q => (p == q)
@@ -195,7 +195,7 @@ Module hash. (* Nat0.hash *)
 (* A bit for the constructor, then the [Nat] by [Nat.hash.absorb]. *)
 (* Nat0.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Nat0 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (n : Nat0) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (n : Nat0) (s : S) .
   match n with
   | 0   => Hasher.absorb false s
   | + p => Nat.hash.absorb p (Hasher.absorb true s)
@@ -205,7 +205,7 @@ End hash. (* Nat0.hash *)
 
 (* Nat0.less_than *)
 (* [Nat0 -> Nat0 -> Bool] *)
-Definition less_than := fun (m : Nat0) (n : Nat0) .
+Definition less_than := \fun (m : Nat0) (n : Nat0) .
   match m, n with
   | 0,   + _ => true
   | + p, + q => (p \precedes q)
@@ -217,7 +217,7 @@ Module sub. (* Nat0.sub *)
 
 (* Nat0.sub.saturating *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition saturating := fun (m : Nat0) (n : Nat0) .
+Definition saturating := \fun (m : Nat0) (n : Nat0) .
   match m with
   | 0   => 0
   | + p =>
@@ -238,14 +238,14 @@ Module decrement. (* Nat0.decrement *)
 (* One less than [n], and [0] when [n] is [0]. *)
 (* Nat0.decrement.saturating *)
 (* [Nat0 -> Nat0] *)
-Definition saturating := fun (n : Nat0) . sub.saturating n (+ Nat.One).
+Definition saturating := \fun (n : Nat0) . sub.saturating n (+ Nat.One).
 
 End decrement. (* Nat0.decrement *)
 
 (* One less than [n], [None] when [n] is [0]. *)
 (* Nat0.decrement *)
 (* [Nat0 -> Option Nat0] *)
-Definition decrement := fun (n : Nat0) .
+Definition decrement := \fun (n : Nat0) .
   match n with
   | 0   => None
   | + _ => Some (decrement.saturating n)
@@ -264,7 +264,7 @@ Module into. (* Nat0.convert.into *)
 (* The conversion down to [Nat], which has no zero: [None] at [0]. *)
 (* Nat0.convert.into.nat *)
 (* [Nat0 -> Option Nat] *)
-Definition nat := fun (n : Nat0) .
+Definition nat := \fun (n : Nat0) .
   match n with
   | 0   => None
   | + p => Some p
@@ -273,7 +273,7 @@ Definition nat := fun (n : Nat0) .
 (* [n] as a literal, in decimal. *)
 (* Nat0.convert.into.numeral *)
 (* [Nat0 -> Literal.Unsigned] *)
-Definition numeral := fun (n : Nat0) .
+Definition numeral := \fun (n : Nat0) .
   match n with
   | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
   | + p => Nat.convert.into.numeral p
@@ -288,7 +288,7 @@ Module from. (* Nat0.convert.from *)
  *)
 (* Nat0.convert.from.numeral *)
 (* [Literal.Unsigned -> Nat0] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match Nat.convert.from.numeral u with
   | Some p => + p
   | None   => 0
@@ -308,7 +308,7 @@ Theorem injectivity
   : \forall {m : Nat} {n : Nat}, (+ m) = + n -> m = n.
 Proof.
   intros m n e.
-  congru (fun (x : Nat0) . match x with | 0 => m | + y => y end), e |- e'.
+  congru (\fun (x : Nat0) . match x with | 0 => m | + y => y end), e |- e'.
   simpl e'.
   ipso e'.
 Qed.
@@ -1491,19 +1491,19 @@ Proof.
     - intros y h.
       let proof facto
         := Accessible.introduction
-            (fun (z : Nat0) (s : z < &y) .
+            (\fun (z : Nat0) (s : z < &y) .
               match &empty z &y s &h return Accessible (<) z with end).
       ipso facto.
     - intros y h.
       let proof facto
         := Accessible.introduction
-            (fun (z : Nat0) (s : z < &y) . &IH z (&narrowing z &y &p' s &h)).
+            (\fun (z : Nat0) (s : z < &y) . &IH z (&narrowing z &y &p' s &h)).
       ipso facto.
   }
   intros n.
   match &n with | | p end.
   - ipso order.strict.zero.accessibility.
-  - let proof facto := Accessible.introduction (fun (z : Nat0) (s : z < (+ &p)) . &below &p z s).
+  - let proof facto := Accessible.introduction (\fun (z : Nat0) (s : z < (+ &p)) . &below &p z s).
     ipso facto.
 Defined.
 
@@ -1520,7 +1520,7 @@ Instance Nat0_comparable
 #[export]
 Instance Nat0_hash
   : Hash Nat0 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Nat0_ordered
@@ -1533,7 +1533,7 @@ Instance Nat0_ordered
 
 (* Nat0.sub *)
 (* [Nat0 -> Nat0 -> Option Nat0] *)
-Definition sub := fun (m : Nat0) (n : Nat0) .
+Definition sub := \fun (m : Nat0) (n : Nat0) .
   match (n \precedes_or_equal_to m) with
   | true  => Some (sub.saturating m n)
   | false => None
@@ -1580,7 +1580,7 @@ End euclidean. (* Nat0.divide.euclidean *)
  *)
 (* Nat0.divide.euclidean *)
 (* [Nat0 -> Nat -> Product Nat0 Nat0] *)
-Definition euclidean := fun (n : Nat0) (divisor : Nat) .
+Definition euclidean := \fun (n : Nat0) (divisor : Nat) .
   match n with
   | 0          => (0 \product 0)
   | + dividend => divide.euclidean.nat dividend divisor
@@ -1590,7 +1590,7 @@ End divide. (* Nat0.divide *)
 
 (* Nat0.divide *)
 (* [Nat0 -> Nat -> Nat0] *)
-Definition divide := fun (n : Nat0) (divisor : Nat) . \pi_1 (divide.euclidean n divisor).
+Definition divide := \fun (n : Nat0) (divisor : Nat) . \pi_1 (divide.euclidean n divisor).
 
 #[export]
 Instance Nat0_div
@@ -1599,7 +1599,7 @@ Instance Nat0_div
 
 (* Nat0.modulo *)
 (* [Nat0 -> Nat -> Nat0] *)
-Definition modulo := fun (n : Nat0) (divisor : Nat) . \pi_2 (divide.euclidean n divisor).
+Definition modulo := \fun (n : Nat0) (divisor : Nat) . \pi_2 (divide.euclidean n divisor).
 
 #[export]
 Instance Nat0_modulo
@@ -1613,7 +1613,7 @@ Module append. (* Nat0.append *)
  *)
 (* Nat0.append.bit *)
 (* [Bool -> Nat0 -> Nat0] *)
-Definition bit := fun (bit : Bool) (n : Nat0) .
+Definition bit := \fun (bit : Bool) (n : Nat0) .
   match bit with
   | true  => \increment (n \add n)
   | false => n \add n
@@ -1624,19 +1624,19 @@ End append. (* Nat0.append *)
 (* [n] with its lowest bit dropped. *)
 (* Nat0.halve *)
 (* [Nat0 -> Nat0] *)
-Definition halve := fun (n : Nat0) . n \div two.
+Definition halve := \fun (n : Nat0) . n \div two.
 
 Module shift. (* Nat0.shift *)
 
 (* [n] with [k] 0s appended, [n \mul 2 \pow k]. *)
 (* Nat0.shift.left *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition left := fun (n : Nat0) (k : Nat0) . n \mul (+ two) \pow k.
+Definition left := \fun (n : Nat0) (k : Nat0) . n \mul (+ two) \pow k.
 
 (* [n] with its [k] lowest bits dropped. *)
 (* Nat0.shift.right *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition right := fun (n : Nat0) (k : Nat0) .
+Definition right := \fun (n : Nat0) (k : Nat0) .
   match k with
   | 0    => n
   | + k' => n \div (two \pow k')
@@ -1650,16 +1650,16 @@ End shift. (* Nat0.shift *)
  *)
 (* Nat0.Divides *)
 (* [Nat0 -> Nat0 -> \Prop] *)
-Definition Divides := fun (d : Nat0) (n : Nat0) .
+Definition Divides := \fun (d : Nat0) (n : Nat0) .
   \forsome (k : Nat0), d \mul k = n.
 
 (* Nat0.Even *)
 (* [Nat0 -> \Prop] *)
-Definition Even := fun (n : Nat0) . Divides (+ two) n.
+Definition Even := \fun (n : Nat0) . Divides (+ two) n.
 
 (* Nat0.Odd *)
 (* [Nat0 -> \Prop] *)
-Definition Odd := fun (n : Nat0) .
+Definition Odd := \fun (n : Nat0) .
   \forsome (k : Nat0), ((+ two) \mul k) \add (+ Nat.One) = n.
 
 (* [divides d n] decides [Divides d n]: zero divides zero alone, and a
@@ -1667,7 +1667,7 @@ Definition Odd := fun (n : Nat0) .
  *)
 (* Nat0.divides *)
 (* [Nat0 -> Nat0 -> Bool] *)
-Definition divides := fun (d : Nat0) (n : Nat0) .
+Definition divides := \fun (d : Nat0) (n : Nat0) .
   match d with
   | 0   => (n == 0)
   | + p => ((n \modulo p) == 0)
@@ -1700,7 +1700,7 @@ End Euclid. (* Nat0.Euclid *)
 (* Greatest Common Divisor, [b]'s own magnitude serving as the fuel. *)
 (* Nat0.gcd *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition gcd := fun (a : Nat0) (b : Nat0) .
+Definition gcd := \fun (a : Nat0) (b : Nat0) .
   match b with
   | 0   => a
   | + q => Euclid.with'.fuel q a (+ q)
@@ -1709,7 +1709,7 @@ Definition gcd := fun (a : Nat0) (b : Nat0) .
 (* Least Common Multiple, [a] times [b] divided by their [gcd], and [0] when both are [0]. *)
 (* Nat0.lcm *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition lcm := fun (a : Nat0) (b : Nat0) .
+Definition lcm := \fun (a : Nat0) (b : Nat0) .
   match gcd a b with
   | 0   => 0
   | + g => a \mul (b \div g)
@@ -1718,16 +1718,16 @@ Definition lcm := fun (a : Nat0) (b : Nat0) .
 (* [a] and [b] share no divisor but one. *)
 (* Nat0.Coprime *)
 (* [Nat0 -> Nat0 -> \Prop] *)
-Definition Coprime := fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
+Definition Coprime := \fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
 
 (* Nat0.coprime *)
 (* [Nat0 -> Nat0 -> Bool] *)
-Definition coprime := fun (a : Nat0) (b : Nat0) . ((gcd a b) == (+ Nat.One)).
+Definition coprime := \fun (a : Nat0) (b : Nat0) . ((gcd a b) == (+ Nat.One)).
 
 (* [p] is above one and divisible by one and itself alone. *)
 (* Nat0.Prime *)
 (* [Nat0 -> \Prop] *)
-Definition Prime := fun (p : Nat0) .
+Definition Prime := \fun (p : Nat0) .
   (+ Nat.One) < p \Conjunction \forall (d : Nat0), Divides d p -> d = + Nat.One \Disjunction d = p.
 
 (* Trial division: whether one of the divisors [2] to [d \add 1] divides [n]. *)
@@ -1742,28 +1742,28 @@ Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
 (* [n] has a divisor strictly between one and itself, which it names. *)
 (* Nat0.Composite *)
 (* [Nat0 -> \Prop] *)
-Definition Composite := fun (n : Nat0) .
+Definition Composite := \fun (n : Nat0) .
   \forsome (d : Nat0), (+ Nat.One) < d \Conjunction d < n \Conjunction Divides d n.
 
 Module test. (* Nat0.test *)
 
 (* Nat0.test.even *)
 (* [Nat0 -> Bool] *)
-Definition even := fun (n : Nat0) . divides (+ two) n.
+Definition even := \fun (n : Nat0) . divides (+ two) n.
 
 (* Nat0.test.odd *)
 (* [Nat0 -> Bool] *)
-Definition odd := fun (n : Nat0) . ((n \modulo two) == (+ Nat.One)).
+Definition odd := \fun (n : Nat0) . ((n \modulo two) == (+ Nat.One)).
 
 (* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
 (* Nat0.test.bit *)
 (* [Nat0 -> Nat0 -> Bool] *)
-Definition bit := fun (n : Nat0) (i : Nat0) . test.odd (shift.right n i).
+Definition bit := \fun (n : Nat0) (i : Nat0) . test.odd (shift.right n i).
 
 (* [d \add 2] is prime when none of [2] to [d \add 1] divides it. *)
 (* Nat0.test.prime *)
 (* [Nat0 -> Bool] *)
-Definition prime := fun (n : Nat0) .
+Definition prime := \fun (n : Nat0) .
   match n with
   | 0                                   => false
   | + Nat.One                           => false
@@ -1773,7 +1773,7 @@ Definition prime := fun (n : Nat0) .
 
 (* Nat0.test.composite *)
 (* [Nat0 -> Bool] *)
-Definition composite := fun (n : Nat0) .
+Definition composite := \fun (n : Nat0) .
   match n with
   | 0                                   => false
   | + Nat.One                           => false
@@ -1793,7 +1793,7 @@ Module bitwise. (* Nat0.combine.bitwise *)
  *)
 (* Nat0.combine.bitwise.rest *)
 (* [Bool -> Nat0 -> Nat0] *)
-Definition rest := fun (keep : Bool) (n : Nat0) .
+Definition rest := \fun (keep : Bool) (n : Nat0) .
   match keep with
   | true  => n
   | false => 0
@@ -1830,7 +1830,7 @@ End bitwise. (* Nat0.combine.bitwise *)
 (* Nat0.combine.bitwise *)
 (* [(Bool -> Bool -> Bool) -> Bool -> Nat0 -> Nat0 -> Nat0] *)
 Definition bitwise
-  := fun (op : Bool -> Bool -> Bool) (keep : Bool) (m : Nat0) (n : Nat0) .
+  := \fun (op : Bool -> Bool -> Bool) (keep : Bool) (m : Nat0) (n : Nat0) .
   combine.bitwise.with_fuel op keep (successor m) m n.
 
 End combine. (* Nat0.combine *)
@@ -1853,7 +1853,7 @@ End and. (* Nat0.and *)
 (* [m] and [n] bit by bit, [m \add 1] serving as the fuel. *)
 (* Nat0.and *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
+Definition and := \fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
 
 #[export]
 Instance Nat0_and
@@ -1875,7 +1875,7 @@ End or. (* Nat0.or *)
 
 (* Nat0.or *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
+Definition or := \fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
 
 #[export]
 Instance Nat0_or
@@ -1897,7 +1897,7 @@ End xor. (* Nat0.xor *)
 
 (* Nat0.xor *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
+Definition xor := \fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
 
 #[export]
 Instance Nat0_xor
@@ -1921,7 +1921,7 @@ Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
 (* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
 (* Nat0.fibonacci *)
 (* [Nat0 -> Nat0] *)
-Definition fibonacci := fun (n : Nat0) .
+Definition fibonacci := \fun (n : Nat0) .
   match n with
   | 0   => 0
   | + p => \pi_1 (fibonacci_pair p)
@@ -1935,7 +1935,7 @@ Module gcd. (* Nat0.gcd *)
  *)
 (* [Nat0 -> Nat -> Nat] *)
 (* Nat0.gcd.nat *)
-Definition nat := fun (a : Nat0) (q : Nat) .
+Definition nat := \fun (a : Nat0) (q : Nat) .
   match gcd a (+ q) with
   | 0   => Nat.One
   | + g => g
@@ -3091,11 +3091,11 @@ Module nat. (* Nat0.quotient.nat *)
 (* [\forall (d : Nat) (g : Nat), Divides (+ g) (+ d) -> Nat] *)
 (* Nat0.quotient.nat.exact *)
 Definition exact :=
-  fun (d : Nat) (g : Nat) (h : Divides (+ g) (+ d)) .
+  \fun (d : Nat) (g : Nat) (h : Divides (+ g) (+ d)) .
     match (+ d) \div g as q
     with (* the Zero branch is never reachable *)
-    | 0    => fun (n : \neg (0 = 0)) . match n (refl 0) return Nat with end
-    | + q' => fun (_ : \neg ((+ q') = 0)) . q'
+    | 0    => \fun (n : \neg (0 = 0)) . match n (refl 0) return Nat with end
+    | + q' => \fun (_ : \neg ((+ q') = 0)) . q'
     end (division.nat.quotient.positivity d g h).
 
 End nat. (* Nat0.quotient.nat *)
@@ -3900,7 +3900,7 @@ Proof.
   lemma descent
   : Induction.Step
       (<)
-      (fun (c : Nat0) . \forall (a : Nat0), Divides (gcd a c) a \Conjunction Divides (gcd a c) c).
+      (\fun (c : Nat0) . \forall (a : Nat0), Divides (gcd a c) a \Conjunction Divides (gcd a c) c).
   {
     intros c recurse a.
     match &c with | | q end.
@@ -3958,7 +3958,7 @@ Proof.
   lemma descent
     : Induction.Step
         (<)
-        (fun (c : Nat0) . \forall (a : Nat0), (+ &k) \mul gcd a c = gcd ((+ &k) \mul a) ((+ &k) \mul c)).
+        (\fun (c : Nat0) . \forall (a : Nat0), (+ &k) \mul gcd a c = gcd ((+ &k) \mul a) ((+ &k) \mul c)).
   {
     intros c recurse a.
     match &c with | | q end.
@@ -4014,7 +4014,7 @@ Proof.
   lemma descent
     : Induction.Step
         (<)
-        (fun (c : Nat0) . \forall (a : Nat0) (d : Nat0), Divides d a -> Divides d c -> Divides d (gcd a c)).
+        (\fun (c : Nat0) . \forall (a : Nat0) (d : Nat0), Divides d a -> Divides d c -> Divides d (gcd a c)).
   {
     intros c recurse a d h1 h2.
     match &c with | | q end.
@@ -4165,7 +4165,7 @@ Proof.
   lemma descent
   : Induction.Step
     (<)%n
-    (fun (c : Nat) . \forall (a : Nat0), gcd a (+ c) = + (gcd.nat a c)).
+    (\fun (c : Nat) . \forall (a : Nat0), gcd a (+ c) = + (gcd.nat a c)).
   {
     intros c recurse a.
     leibniz (gcd.recurrence a c) in |- *.
@@ -5603,7 +5603,7 @@ Proof.
   lemma descent
   : Induction.Step
       (<)
-      (fun (c : Nat0) .
+      (\fun (c : Nat0) .
         \forall (a : Nat0) (d : Nat0),
           Divides d (fibonacci a)
           -> Divides d (fibonacci c)

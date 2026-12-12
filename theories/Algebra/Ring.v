@@ -248,7 +248,7 @@ Module Law. (* Ring.Homomorphism.Law *)
 Theorem identity
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A},
-      Homomorphism add zero negate mul one add zero negate mul one (fun (x : A) . x).
+      Homomorphism add zero negate mul one add zero negate mul one (\fun (x : A) . x).
 Proof.
   intros A add zero negate mul one.
   ipso {| semi_ring_homomorphism :=Semi.Ring.Homomorphism.Law.identity |}.
@@ -264,7 +264,7 @@ Theorem composition
       Homomorphism add zero negate mul one add' zero' negate' mul' one' f
       -> Homomorphism add' zero' negate' mul' one' add'' zero'' negate'' mul'' one'' g
       -> Homomorphism add zero negate mul one add'' zero'' negate'' mul'' one''
-           (fun (x : A) . g (f x)).
+           (\fun (x : A) . g (f x)).
 Proof.
   intros A B C add zero negate mul one add' zero' negate' mul' one'
     add'' zero'' negate'' mul'' one'' f g F G.
@@ -329,7 +329,7 @@ Instance Ring_semiring
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A},
       Ring add zero negate mul one -> Semi.Ring add zero mul one :=
-  fun {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  \fun {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
     {mul : A -> A -> A} {one : A} (R : Ring add zero negate mul one) .
     ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
       ; Semi.Ring.monoid         := Ring.monoid

@@ -52,7 +52,7 @@ Instance Field_semifield
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {inverse : A -> A},
       Field add zero negate mul one inverse -> Semi.Field add zero mul one inverse :=
-  fun {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
+  \fun {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
     {mul : A -> A -> A} {one : A} {inverse : A -> A} (F : Field add zero negate mul one inverse) .
     ({| Semi.Field.semi_ring      := Ring_semiring Field.ring
       ; Semi.Field.commutativity := Field.commutativity

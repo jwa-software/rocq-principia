@@ -224,7 +224,7 @@ End Format. (* IEEE754.Format *)
 (* IEEE754.scale *)
 (* [Bin.Signed -> Nat.Fast] *)
 #[local]
-Definition scale := fun (u : Bin.Signed) .
+Definition scale := \fun (u : Bin.Signed) .
   match u with
   | Bin.Signed.Positive r => (10 \pow r)%nat_fast
   | _                     => Nat.Fast.Unity
@@ -235,7 +235,7 @@ Definition scale := fun (u : Bin.Signed) .
  *)
 (* IEEE754.value *)
 (* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> Rational] *)
-Definition value := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+Definition value := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   let magnitude :=
     Rational.make
       (Nat0.Fast.convert.into.nat0 ((scale e : Nat0.Fast) \mul n))
@@ -882,7 +882,7 @@ Proof.
   }
   let proof facto
     : (x \precedes y) = ((x \add z) \precedes (y \add z))
-    := Ordered.Law.order.strict.embedding (fun (w : Bin.Signed) . (w \add z)) &shift &x &y.
+    := Ordered.Law.order.strict.embedding (\fun (w : Bin.Signed) . (w \add z)) &shift &x &y.
   ipso (symm facto).
 Qed.
 
@@ -3253,7 +3253,7 @@ Module bounds. (* IEEE754.Model.Representation.bounds *)
 (* A payload is not zero and has at most [t] bits. *)
 (* IEEE754.Model.Representation.bounds.payload *)
 (* [Nat0.Fast -> Bool] *)
-Definition payload := fun (n : Nat0.Fast) .
+Definition payload := \fun (n : Nat0.Fast) .
   ((0%nat0_fast \precedes n)
     \and (n \precedes ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))).
 
@@ -3262,7 +3262,7 @@ Definition payload := fun (n : Nat0.Fast) .
  *)
 (* IEEE754.Model.Representation.bounds.normal *)
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
-Definition normal := fun (m : Nat0.Fast) (e : Bin.Signed) .
+Definition normal := \fun (m : Nat0.Fast) (e : Bin.Signed) .
   (((((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes_or_equal_to m)
     \and (m \precedes ((10 \pow F.precision)%nat_fast : Nat.Fast))
     \and ((F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)) \precedes_or_equal_to e)
@@ -3271,7 +3271,7 @@ Definition normal := fun (m : Nat0.Fast) (e : Bin.Signed) .
 (* [m] is positive with fewer than [p] bits and [e] is [emin \sub (p \sub 1)]. *)
 (* IEEE754.Model.Representation.bounds.subnormal *)
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
-Definition subnormal := fun (m : Nat0.Fast) (e : Bin.Signed) .
+Definition subnormal := \fun (m : Nat0.Fast) (e : Bin.Signed) .
   ((0%nat0_fast \precedes m)
     \and (m \precedes ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))
     \and (e == (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))).
@@ -3301,7 +3301,7 @@ Module bounds := bounds. (* IEEE754.Model.Representation.test.bounds *)
  *)
 (* IEEE754.Model.Representation.test.quiet *)
 (* [Nat0.Fast -> Bool] *)
-Definition quiet := fun (n : Nat0.Fast) .
+Definition quiet := \fun (n : Nat0.Fast) .
   ((((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes_or_equal_to (10 \mul n)%nat0_fast).
 
 End test. (* IEEE754.Model.Representation.test *)
@@ -3317,7 +3317,7 @@ Module field. (* IEEE754.Model.field *)
 (* IEEE754.Model.field.sign *)
 (* [F.Bits -> Bit] *)
 #[local]
-Definition sign := fun (x : F.Bits) .
+Definition sign := \fun (x : F.Bits) .
   match ((F.convert.into.nat0.fast x \div (10 \pow F.width.significand.trailing)%nat_fast)
           \div (10 \pow F.width.exponent)%nat_fast)%nat0_fast with
   | Nat0.Fast.Zero       => 0%bit
@@ -3328,7 +3328,7 @@ Definition sign := fun (x : F.Bits) .
 (* IEEE754.Model.field.exponent *)
 (* [F.Bits -> Nat0.Fast] *)
 #[local]
-Definition exponent := fun (x : F.Bits) .
+Definition exponent := \fun (x : F.Bits) .
   ((F.convert.into.nat0.fast x \div (10 \pow F.width.significand.trailing)%nat_fast)
     \modulo (10 \pow F.width.exponent)%nat_fast)%nat0_fast.
 
@@ -3338,7 +3338,7 @@ Module significand. (* IEEE754.Model.field.significand *)
 (* IEEE754.Model.field.significand.trailing *)
 (* [F.Bits -> Nat0.Fast] *)
 #[local]
-Definition trailing := fun (x : F.Bits) .
+Definition trailing := \fun (x : F.Bits) .
   (F.convert.into.nat0.fast x \modulo (10 \pow F.width.significand.trailing)%nat_fast)%nat0_fast.
 
 End significand. (* IEEE754.Model.field.significand *)
@@ -3351,7 +3351,7 @@ End field. (* IEEE754.Model.field *)
 (* IEEE754.Model.assemble *)
 (* [Bit -> Nat0.Fast -> Nat0.Fast -> F.Bits] *)
 #[local]
-Definition assemble := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
+Definition assemble := \fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
   F.convert.from.nat0.fast
     ((Bit.convert.into.nat0.fast s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add exponent)
       \mul (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
@@ -3365,7 +3365,7 @@ Definition assemble := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fas
 (* IEEE754.Model.decode *)
 (* [Bit -> Nat0.Fast -> Nat0.Fast -> Representation] *)
 #[local]
-Definition decode := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
+Definition decode := \fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
   match exponent with
   | Nat0.Fast.Zero =>
       match trailing with
@@ -3420,14 +3420,14 @@ Module into. (* IEEE754.Model.convert.into *)
 
 (* IEEE754.Model.convert.into.bits *)
 (* [T -> F.Bits] *)
-Definition bits := fun (x : T) .
+Definition bits := \fun (x : T) .
   match x with
   | Model.introduction b => b
   end.
 
 (* IEEE754.Model.convert.into.representation *)
 (* [T -> Representation] *)
-Definition representation := fun (x : T) .
+Definition representation := \fun (x : T) .
   decode
     (field.sign (convert.into.bits x))
     (field.exponent (convert.into.bits x))
@@ -3438,7 +3438,7 @@ Definition representation := fun (x : T) .
  *)
 (* IEEE754.Model.convert.into.rational *)
 (* [T -> Option Rational] *)
-Definition rational := fun (x : T) .
+Definition rational := \fun (x : T) .
   match convert.into.representation x with
   | Representation.Zero _         => Some Rational.Zero
   | Representation.Infinity _     => None
@@ -3467,14 +3467,14 @@ Module from. (* IEEE754.Model.convert.from *)
 
 (* IEEE754.Model.convert.from.bits *)
 (* [F.Bits -> T] *)
-Definition bits := fun (b : F.Bits) . Model.introduction b.
+Definition bits := \fun (b : F.Bits) . Model.introduction b.
 
 (* A normal value keeps [m] less its leading bit and its biased exponent
  * [e \add t \add bias]; a subnormal one keeps [m] over an exponent field of 0.
  *)
 (* IEEE754.Model.convert.from.representation *)
 (* [Representation -> T] *)
-Definition representation := fun (r : Representation) .
+Definition representation := \fun (r : Representation) .
   match r with
   | Representation.Zero s => convert.from.bits (assemble s 0%nat0_fast 0%nat0_fast)
   | Representation.Infinity s =>
@@ -3500,7 +3500,7 @@ End convert. (* IEEE754.Model.convert *)
 
 (* IEEE754.Model.classify *)
 (* [T -> Classification] *)
-Definition classify := fun (x : T) .
+Definition classify := \fun (x : T) .
   match convert.into.representation x with
   | Representation.Zero s =>
       match s with
@@ -3530,7 +3530,7 @@ Module test. (* IEEE754.Model.test *)
 
 (* IEEE754.Model.test.zero *)
 (* [T -> Bool] *)
-Definition zero := fun (x : T) .
+Definition zero := \fun (x : T) .
   match classify x with
   | Classification.PositiveZero => true
   | Classification.NegativeZero => true
@@ -3539,7 +3539,7 @@ Definition zero := fun (x : T) .
 
 (* IEEE754.Model.test.subnormal *)
 (* [T -> Bool] *)
-Definition subnormal := fun (x : T) .
+Definition subnormal := \fun (x : T) .
   match classify x with
   | Classification.PositiveSubnormal => true
   | Classification.NegativeSubnormal => true
@@ -3548,7 +3548,7 @@ Definition subnormal := fun (x : T) .
 
 (* IEEE754.Model.test.normal *)
 (* [T -> Bool] *)
-Definition normal := fun (x : T) .
+Definition normal := \fun (x : T) .
   match classify x with
   | Classification.PositiveNormal => true
   | Classification.NegativeNormal => true
@@ -3558,7 +3558,7 @@ Definition normal := fun (x : T) .
 (* Zero, subnormal or normal. *)
 (* IEEE754.Model.test.finite *)
 (* [T -> Bool] *)
-Definition finite := fun (x : T) .
+Definition finite := \fun (x : T) .
   match classify x with
   | Classification.PositiveZero      => true
   | Classification.NegativeZero      => true
@@ -3571,7 +3571,7 @@ Definition finite := fun (x : T) .
 
 (* IEEE754.Model.test.infinite *)
 (* [T -> Bool] *)
-Definition infinite := fun (x : T) .
+Definition infinite := \fun (x : T) .
   match classify x with
   | Classification.PositiveInfinity => true
   | Classification.NegativeInfinity => true
@@ -3580,7 +3580,7 @@ Definition infinite := fun (x : T) .
 
 (* IEEE754.Model.test.nan *)
 (* [T -> Bool] *)
-Definition nan := fun (x : T) .
+Definition nan := \fun (x : T) .
   match classify x with
   | Classification.SignalingNaN => true
   | Classification.QuietNaN     => true
@@ -3591,7 +3591,7 @@ Module nan. (* IEEE754.Model.test.nan *)
 
 (* IEEE754.Model.test.nan.signaling *)
 (* [T -> Bool] *)
-Definition signaling := fun (x : T) .
+Definition signaling := \fun (x : T) .
   match classify x with
   | Classification.SignalingNaN => true
   | _                           => false
@@ -3599,7 +3599,7 @@ Definition signaling := fun (x : T) .
 
 (* IEEE754.Model.test.nan.quiet *)
 (* [T -> Bool] *)
-Definition quiet := fun (x : T) .
+Definition quiet := \fun (x : T) .
   match classify x with
   | Classification.QuietNaN => true
   | _                       => false
@@ -3612,7 +3612,7 @@ Module sign. (* IEEE754.Model.test.sign *)
 (* The sign bit is 1, a NaN's included, as IEEE 754's isSignMinus reads it. *)
 (* IEEE754.Model.test.sign.minus *)
 (* [T -> Bool] *)
-Definition minus := fun (x : T) .
+Definition minus := \fun (x : T) .
   match convert.into.representation x with
   | Representation.Zero s         => Bit.convert.into.bool s
   | Representation.Infinity s     => Bit.convert.into.bool s
@@ -3665,7 +3665,7 @@ End nan. (* IEEE754.Model.nan *)
  *)
 (* IEEE754.Model.equal_to *)
 (* [T -> T -> Bool] *)
-Definition equal_to := fun (x : T) (y : T) .
+Definition equal_to := \fun (x : T) (y : T) .
   let a := convert.into.bits x in
   let b := convert.into.bits y in
   match field.sign a, field.sign b with
@@ -3690,7 +3690,7 @@ Module totalOrder. (* IEEE754.Model.totalOrder *)
  *)
 (* IEEE754.Model.totalOrder.LessThan *)
 (* [T -> T -> \Prop] *)
-Definition LessThan := fun (x : T) (y : T) .
+Definition LessThan := \fun (x : T) (y : T) .
   let a := convert.into.bits x in
   let b := convert.into.bits y in
   match field.sign a, field.sign b with
@@ -3708,7 +3708,7 @@ Definition LessThan := fun (x : T) (y : T) .
 
 (* IEEE754.Model.totalOrder.less_than *)
 (* [T -> T -> Bool] *)
-Definition less_than := fun (x : T) (y : T) .
+Definition less_than := \fun (x : T) (y : T) .
   let a := convert.into.bits x in
   let b := convert.into.bits y in
   match field.sign a, field.sign b with
@@ -3733,7 +3733,7 @@ Module numeric. (* IEEE754.Model.numeric *)
  *)
 (* IEEE754.Model.numeric.compare *)
 (* [T -> T -> Option Comparison] *)
-Definition compare := fun (x : T) (y : T) .
+Definition compare := \fun (x : T) (y : T) .
   match (test.nan x \or test.nan y) with
   | true  => None
   | false =>
@@ -3775,7 +3775,7 @@ Module round. (* IEEE754.Model.round *)
 (* IEEE754.Model.round.exponent *)
 (* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 #[local]
-Definition exponent := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+Definition exponent := \fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   match
     ((((10 \pow Nat.Fast.length d \mul a)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes
       (((10 \pow Nat.Fast.length a \mul d)%nat_fast : Nat.Fast) : Nat0.Fast))
@@ -3790,7 +3790,7 @@ Definition exponent := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
 (* IEEE754.Model.round.quantum *)
 (* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 #[local]
-Definition quantum := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+Definition quantum := \fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   \max (round.exponent a d e \sub (F.width.significand.trailing : Bin.Signed))
     (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)).
 
@@ -3800,7 +3800,7 @@ Definition quantum := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
 (* IEEE754.Model.round.division *)
 (* [(Nat0.Fast -> Bool) -> Nat.Fast -> Nat.Fast -> Nat0.Fast] *)
 #[local]
-Definition division := fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) .
+Definition division := \fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) .
   match (((x : Nat0.Fast) \modulo y \add (x : Nat0.Fast) \modulo y) <=> (y : Nat0.Fast)) with
   | Comparison.Less    => ((x : Nat0.Fast) \div y)
   | Comparison.Equal   =>
@@ -3818,7 +3818,7 @@ Definition division := fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast
 (* [(Nat0.Fast -> Bool) -> Nat.Fast -> Nat.Fast -> Bin.Signed -> Nat0.Fast] *)
 #[local]
 Definition quotient :=
-  fun (up : Nat0.Fast -> Bool) (a : Nat.Fast) (d : Nat.Fast) (t : Bin.Signed) .
+  \fun (up : Nat0.Fast -> Bool) (a : Nat.Fast) (d : Nat.Fast) (t : Bin.Signed) .
   round.division up (scale t \mul a) (scale (\negate t) \mul d).
 
 (* The representation of [m \mul 2^k] with the sign [s], for [m] at most [2^p]:
@@ -3828,7 +3828,7 @@ Definition quotient :=
 (* IEEE754.Model.round.representation *)
 (* [Bit -> Nat0.Fast -> Bin.Signed -> Representation] *)
 #[local]
-Definition representation := fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) .
+Definition representation := \fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) .
   let significand :=
     match (m \precedes ((10 \pow F.precision)%nat_fast : Nat.Fast)) with
     | true  => m
@@ -3862,7 +3862,7 @@ Definition representation := fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) .
 (* [(Nat0.Fast -> Bool) -> Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> Representation] *)
 #[local]
 Definition nearest :=
-  fun (up : Nat0.Fast -> Bool) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+  \fun (up : Nat0.Fast -> Bool) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   match n with
   | Nat0.Fast.Zero       => Representation.Zero 0%bit
   | Nat0.Fast.Positive a =>
@@ -3875,10 +3875,10 @@ Module ties. (* IEEE754.Model.round.ties *)
 (* A tie goes up exactly when the integer below is odd. *)
 (* IEEE754.Model.round.ties.even *)
 (* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
-Definition even := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+Definition even := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   convert.from.representation
     (round.nearest
-      (fun (q : Nat0.Fast) .
+      (\fun (q : Nat0.Fast) .
         match q with
         | Nat0.Fast.Zero                             => false
         | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -3890,8 +3890,8 @@ Definition even := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed)
 (* A tie always goes up, away from zero. *)
 (* IEEE754.Model.round.ties.away *)
 (* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
-Definition away := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
-  convert.from.representation (round.nearest (fun (_ : Nat0.Fast) . true) s n d e).
+Definition away := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+  convert.from.representation (round.nearest (\fun (_ : Nat0.Fast) . true) s n d e).
 
 End ties. (* IEEE754.Model.round.ties *)
 
@@ -3899,7 +3899,7 @@ End round. (* IEEE754.Model.round *)
 
 (* IEEE754.Model.round *)
 (* [Rounding -> Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
-Definition round := fun (m : Rounding) .
+Definition round := \fun (m : Rounding) .
   match m with
   | Rounding.TiesToEven => round.ties.even
   | Rounding.TiesToAway => round.ties.away
@@ -3908,7 +3908,7 @@ Definition round := fun (m : Rounding) .
 (* The sign bit flipped, a NaN's included. *)
 (* IEEE754.Model.negate *)
 (* [T -> T] *)
-Definition negate := fun (x : T) .
+Definition negate := \fun (x : T) .
   convert.from.representation
     (match convert.into.representation x with
      | Representation.Zero s         => Representation.Zero (\not s)%bit
@@ -3925,7 +3925,7 @@ Instance T_negate
 (* The sign bit cleared, a NaN's included. *)
 (* IEEE754.Model.abs *)
 (* [T -> T] *)
-Definition abs := fun (x : T) .
+Definition abs := \fun (x : T) .
   convert.from.representation
     (match convert.into.representation x with
      | Representation.Zero _         => Representation.Zero 0%bit
@@ -3944,7 +3944,7 @@ Module add. (* IEEE754.Model.add *)
 (* [Rounding -> Bit -> Nat0.Fast -> Bin.Signed -> Bit -> Nat0.Fast -> Bin.Signed -> T] *)
 #[local]
 Definition finite :=
-  fun (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+  \fun (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
     (ey : Bin.Signed) .
   let e  := \min ex ey in
   let ax := (Nat0.Fast.Positive (scale (ex \sub e)) \mul mx)%nat0_fast in
@@ -3967,7 +3967,7 @@ End add. (* IEEE754.Model.add *)
  *)
 (* IEEE754.Model.add *)
 (* [Rounding -> T -> T -> T] *)
-Definition add := fun (m : Rounding) (x : T) (y : T) .
+Definition add := \fun (m : Rounding) (x : T) (y : T) .
   match convert.into.representation x, convert.into.representation y with
   | Representation.NaN _ _ _, _ => nan.quiet
   | _, Representation.NaN _ _ _ => nan.quiet
@@ -3988,7 +3988,7 @@ Definition add := fun (m : Rounding) (x : T) (y : T) .
 
 (* IEEE754.Model.sub *)
 (* [Rounding -> T -> T -> T] *)
-Definition sub := fun (m : Rounding) (x : T) (y : T) . add m x (\negate y).
+Definition sub := \fun (m : Rounding) (x : T) (y : T) . add m x (\negate y).
 
 (* A NaN operand, zero by infinity and infinity by zero give [nan.quiet];
  * otherwise the sign is the xor of the signs, and an infinity or a zero
@@ -3996,7 +3996,7 @@ Definition sub := fun (m : Rounding) (x : T) (y : T) . add m x (\negate y).
  *)
 (* IEEE754.Model.mul *)
 (* [Rounding -> T -> T -> T] *)
-Definition mul := fun (m : Rounding) (x : T) (y : T) .
+Definition mul := \fun (m : Rounding) (x : T) (y : T) .
   match convert.into.representation x, convert.into.representation y with
   | Representation.NaN _ _ _, _ => nan.quiet
   | _, Representation.NaN _ _ _ => nan.quiet
@@ -4025,7 +4025,7 @@ Definition mul := fun (m : Rounding) (x : T) (y : T) .
  *)
 (* IEEE754.Model.div *)
 (* [Rounding -> T -> T -> T] *)
-Definition div := fun (m : Rounding) (x : T) (y : T) .
+Definition div := \fun (m : Rounding) (x : T) (y : T) .
   match convert.into.representation x, convert.into.representation y with
   | Representation.NaN _ _ _, _ => nan.quiet
   | _, Representation.NaN _ _ _ => nan.quiet
@@ -4062,7 +4062,7 @@ Module root. (* IEEE754.Model.root *)
  *)
 (* IEEE754.Model.root.square *)
 (* [Rounding -> T -> T] *)
-Definition square := fun (m : Rounding) (x : T) .
+Definition square := \fun (m : Rounding) (x : T) .
   match convert.into.representation x with
   | Representation.Zero _              => x
   | Representation.Infinity Bit.Zero   => x
@@ -6606,7 +6606,7 @@ Qed.
 Lemma oddness
   : \forall (q : Nat0.Fast),
       (\increment q) = Nat0.Fast.Positive (10 \pow F.precision)%nat_fast
-      -> (fun (q : Nat0.Fast) .
+      -> (\fun (q : Nat0.Fast) .
             match q with
             | Nat0.Fast.Zero                             => false
             | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -7084,10 +7084,10 @@ Proof.
     }
     match (&up &Q) with | | end |- u.
     + ipso
-        (_ \disj ((refl _) \conj (&ge \conj (fun (_ : &R = Nat0.Fast.Positive &r') . refl
+        (_ \disj ((refl _) \conj (&ge \conj (\fun (_ : &R = Nat0.Fast.Positive &r') . refl
             true)))).
     + ipso
-        (((refl _) \conj (&le \conj (fun (_ : &R = Nat0.Fast.Positive &r') . refl false))) \disj
+        (((refl _) \conj (&le \conj (\fun (_ : &R = Nat0.Fast.Positive &r') . refl false))) \disj
             _).
   - let proof l
       := modus aequans
@@ -7635,8 +7635,8 @@ Proof.
     + ipso
         (congru convert.from.representation,
           (rounding.saturation
-            (fun (_ : Nat0.Fast) . true)
-            (fun (q : Nat0.Fast)
+            (\fun (_ : Nat0.Fast) . true)
+            (\fun (q : Nat0.Fast)
                 (_ : (\increment q) = Nat0.Fast.Positive (10 \pow F.precision)%nat_fast) .
               refl true)
             &s &a &d &e &t)).
@@ -7821,7 +7821,7 @@ Qed.
 Lemma balance
   : \forall (q : Nat0.Fast) (m : Nat0.Fast),
       (m = q
-        \Conjunction (fun (q : Nat0.Fast) .
+        \Conjunction (\fun (q : Nat0.Fast) .
                         match q with
                         | Nat0.Fast.Zero                             => false
                         | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -7830,7 +7830,7 @@ Lemma balance
                         end) q
                       = false)
       \Disjunction (m = (\increment q)
-                    \Conjunction (fun (q : Nat0.Fast) .
+                    \Conjunction (\fun (q : Nat0.Fast) .
                                     match q with
                                     | Nat0.Fast.Zero                             => false
                                     | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -8124,7 +8124,7 @@ Proof.
         : (((Nat0.Fast.Positive &x \div &y) \mul Nat0.Fast.Positive &y \add (Nat0.Fast.Positive &x \modulo &y))
             \add Nat0.Fast.Positive &r'
           = Nat0.Fast.Positive &x \add Nat0.Fast.Positive &r')
-        := congru (fun (n : Nat0.Fast) . (n \add Nat0.Fast.Positive &r')), &whole.
+        := congru (\fun (n : Nat0.Fast) . (n \add Nat0.Fast.Positive &r')), &whole.
       leibniz
         -> (Nat0.Fast.Law.addition.associativity
           ((Nat0.Fast.Positive &x \div &y) \mul Nat0.Fast.Positive &y)
@@ -8207,7 +8207,7 @@ Proof.
     : (((Nat0.Fast.Positive &x1 \div &y1) \mul Nat0.Fast.Positive &y1 \add (Nat0.Fast.Positive &x1 \modulo &y1))
         \mul Nat0.Fast.Positive &y2
       = Nat0.Fast.Positive &x1 \mul Nat0.Fast.Positive &y2)
-    := congru (fun (n : Nat0.Fast) . (n \mul Nat0.Fast.Positive &y2)), &w1.
+    := congru (\fun (n : Nat0.Fast) . (n \mul Nat0.Fast.Positive &y2)), &w1.
   match
     (Nat0.Fast.Law.multiplication.distributivity.over.addition
       (Nat0.Fast.Positive &y2)
@@ -8223,7 +8223,7 @@ Proof.
     : (((Nat0.Fast.Positive &x2 \div &y2) \mul Nat0.Fast.Positive &y2 \add (Nat0.Fast.Positive &x2 \modulo &y2))
         \mul Nat0.Fast.Positive &y1
       = Nat0.Fast.Positive &x2 \mul Nat0.Fast.Positive &y1)
-    := congru (fun (n : Nat0.Fast) . (n \mul Nat0.Fast.Positive &y1)), &w2.
+    := congru (\fun (n : Nat0.Fast) . (n \mul Nat0.Fast.Positive &y1)), &w2.
   match
     (Nat0.Fast.Law.multiplication.distributivity.over.addition
       (Nat0.Fast.Positive &y1)
@@ -10764,18 +10764,18 @@ Proof.
     intros s1 m1 e1 a1 s2 m2 e2 a2 h.
     divide et impera.
     - congru
-        (fun (r : Representation) .
+        (\fun (r : Representation) .
           match r with | Representation.Finite s _ _ _ => s | _ => &s1 end),
         &h |- f.
       ipso &f.
     - divide et impera.
       + congru
-          (fun (r : Representation) .
+          (\fun (r : Representation) .
             match r with | Representation.Finite _ m _ _ => m | _ => &m1 end),
           &h |- f.
         ipso &f.
       + congru
-          (fun (r : Representation) .
+          (\fun (r : Representation) .
             match r with | Representation.Finite _ _ e _ => e | _ => &e1 end),
           &h |- f.
         ipso &f.
@@ -10840,11 +10840,11 @@ Proof.
     intros s1 n1 a1 s2 n2 a2 h.
     divide et impera.
     - congru
-        (fun (r : Representation) . match r with | Representation.NaN s _ _ => s | _ => &s1 end),
+        (\fun (r : Representation) . match r with | Representation.NaN s _ _ => s | _ => &s1 end),
         &h |- f.
       ipso &f.
     - congru
-        (fun (r : Representation) . match r with | Representation.NaN _ n _ => n | _ => &n1 end),
+        (\fun (r : Representation) . match r with | Representation.NaN _ n _ => n | _ => &n1 end),
         &h |- f.
       ipso &f.
   }

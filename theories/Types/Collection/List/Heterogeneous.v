@@ -48,8 +48,8 @@ Module Heterogeneous. (* List.Heterogeneous *)
  * [Unit].
  *)
 (* List.Heterogeneous.T *)
-(* [List \Universe -> \Universe] *)
-Fixpoint T (types : List \Universe) : \Universe :=
+(* [\List[\Universe] -> \Universe] *)
+Fixpoint T (types : \List[\Universe]) : \Universe :=
   match types with
   | []          => Unit
   | A :: types' => Product A (T types')
@@ -73,8 +73,8 @@ Notation "a :: x" := (a \product x) (only parsing)
  * a place where [get] answers [None].
  *)
 (* List.Heterogeneous.Element *)
-(* [List \Universe -> Nat0 -> \Universe] *)
-Fixpoint Element (types : List \Universe) (i : Nat0) : \Universe :=
+(* [\List[\Universe] -> Nat0 -> \Universe] *)
+Fixpoint Element (types : \List[\Universe]) (i : Nat0) : \Universe :=
   match types with
   | []          => Unit
   | A :: types' =>
@@ -89,15 +89,15 @@ Fixpoint Element (types : List \Universe) (i : Nat0) : \Universe :=
  * [List.nth] peels it.
  *)
 (* List.Heterogeneous.get *)
-(* [\forall {types : List \Universe},
+(* [\forall {types : \List[\Universe]},
  *    Heterogeneous types -> \forall (i : Nat0), Option (Element types i)]
  *)
-Fixpoint get {types : List \Universe}
+Fixpoint get {types : \List[\Universe]}
   : Heterogeneous types -> \forall (i : Nat0), Option (Element types i) :=
   match types return Heterogeneous types -> \forall (i : Nat0), Option (Element types i) with
-  | []          => fun (_ : Unit) (i : Nat0) . None
+  | []          => \fun (_ : Unit) (i : Nat0) . None
   | A :: types' =>
-      fun (x : Product A (Heterogeneous types')) (i : Nat0) .
+      \fun (x : Product A (Heterogeneous types')) (i : Nat0) .
         match x with
         | a \product x' =>
             match i return Option (Element (A :: types') i) with
@@ -109,16 +109,16 @@ Fixpoint get {types : List \Universe}
   end.
 
 (* List.Heterogeneous.concat *)
-(* [\forall {types1 : List \Universe} {types2 : List \Universe},
+(* [\forall {types1 : \List[\Universe]} {types2 : \List[\Universe]},
  *    Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2)]
  *)
-Fixpoint concat {types1 : List \Universe} {types2 : List \Universe}
+Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
   : Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) :=
   match types1 return
     Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) with
-  | []           => fun (_ : Unit) (y : Heterogeneous types2) . y
+  | []           => \fun (_ : Unit) (y : Heterogeneous types2) . y
   | A :: types1' =>
-      fun (x : Product A (Heterogeneous types1')) (y : Heterogeneous types2) .
+      \fun (x : Product A (Heterogeneous types1')) (y : Heterogeneous types2) .
         match x with
         | a \product x' => (a \product (concat x' y))
         end
@@ -126,16 +126,16 @@ Fixpoint concat {types1 : List \Universe} {types2 : List \Universe}
 
 (* The inverse of [concat]: the first [\cardinality types1] places, and the rest. *)
 (* List.Heterogeneous.split *)
-(* [\forall {types1 : List \Universe} {types2 : List \Universe},
+(* [\forall {types1 : \List[\Universe]} {types2 : \List[\Universe]},
  *    Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2)]
  *)
-Fixpoint split {types1 : List \Universe} {types2 : List \Universe}
+Fixpoint split {types1 : \List[\Universe]} {types2 : \List[\Universe]}
   : Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) :=
   match types1 return
     Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) with
-  | []           => fun (z : Heterogeneous types2) . (Unit.introduction \product z)
+  | []           => \fun (z : Heterogeneous types2) . (Unit.introduction \product z)
   | A :: types1' =>
-      fun (z : Product A (Heterogeneous (types1' ++ types2))) .
+      \fun (z : Product A (Heterogeneous (types1' ++ types2))) .
         match z with
         | a \product z' =>
             match split (types1 := types1') (types2 := types2) z' with
@@ -152,7 +152,7 @@ Module into. (* List.Heterogeneous.convert.into *)
 (* [\forall {A : \Universe} {B : \Universe}, Heterogeneous (A :: B :: []) -> Product A B] *)
 Definition product
   : \forall {A : \Universe} {B : \Universe}, Heterogeneous (A :: B :: []) -> Product A B
-  := fun {A : \Universe} {B : \Universe} (x : Heterogeneous (A :: B :: [])) .
+  := \fun {A : \Universe} {B : \Universe} (x : Heterogeneous (A :: B :: [])) .
       match x with
       | a \product (b \product _) => (a \product b)
       end.
@@ -165,7 +165,7 @@ Module from. (* List.Heterogeneous.convert.from *)
 (* [\forall {A : \Universe} {B : \Universe}, Product A B -> Heterogeneous (A :: B :: [])] *)
 Definition product
   : \forall {A : \Universe} {B : \Universe}, Product A B -> Heterogeneous (A :: B :: [])
-  := fun {A : \Universe} {B : \Universe} (p : Product A B) .
+  := \fun {A : \Universe} {B : \Universe} (p : Product A B) .
       match p with
       | a \product b =>
           (a \product (b \product Unit.introduction))
@@ -211,7 +211,7 @@ Module retrieval. (* List.Heterogeneous.Law.retrieval *)
 
 (* List.Heterogeneous.Law.retrieval.first *)
 Theorem first
-  : \forall {A : \Universe} {types : List \Universe} (a : A) (x : Heterogeneous types),
+  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : Heterogeneous types),
       get (types := A :: types) (a \product x) Nat0.Zero = Some a.
 Proof.
   intros A types a x.
@@ -220,7 +220,7 @@ Qed.
 
 (* List.Heterogeneous.Law.retrieval.boundary *)
 Theorem boundary
-  : \forall {types : List \Universe} (x : Heterogeneous types),
+  : \forall {types : \List[\Universe]} (x : Heterogeneous types),
       get x (Nat0.Fast.convert.into.nat0 (\cardinality types)) = None.
 Proof.
   intro types.
@@ -251,7 +251,7 @@ Module inversion. (* List.Heterogeneous.Law.concatenation.inversion *)
 
 (* List.Heterogeneous.Law.concatenation.inversion.splitting *)
 Theorem splitting
-  : \forall {types1 : List \Universe} {types2 : List \Universe} (z : Heterogeneous (types1 ++ types2)),
+  : \forall {types1 : \List[\Universe]} {types2 : \List[\Universe]} (z : Heterogeneous (types1 ++ types2)),
       concat (\pi_1 (split z)) (\pi_2 (split z)) = z.
 Proof.
   intros types1 types2.
@@ -281,7 +281,7 @@ Module inversion. (* List.Heterogeneous.Law.splitting.inversion *)
 
 (* List.Heterogeneous.Law.splitting.inversion.concatenation *)
 Theorem concatenation
-  : \forall {types1 : List \Universe} {types2 : List \Universe}
+  : \forall {types1 : \List[\Universe]} {types2 : \List[\Universe]}
       (x : Heterogeneous types1) (y : Heterogeneous types2),
       split (concat x y) = (x \product y).
 Proof.

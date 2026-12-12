@@ -41,7 +41,7 @@ Fixpoint nat {A : \Universe} (op : A -> A -> A) (k : Nat) (x : A) : A :=
 (* [op y y], a function so that [y] is computed once. *)
 (* Power.square *)
 (* [\forall {A : \Universe}, (A -> A -> A) -> A -> A] *)
-Definition square := fun {A : \Universe} (op : A -> A -> A) (y : A) . op y y.
+Definition square := \fun {A : \Universe} (op : A -> A -> A) (y : A) . op y y.
 
 Module nat. (* Power.nat *)
 
@@ -64,7 +64,7 @@ End nat. (* Power.nat *)
  *)
 (* Power.nat0 *)
 (* [\forall {A : \Universe}, (A -> A -> A) -> A -> Nat0 -> A -> A] *)
-Definition nat0 := fun {A : \Universe} (op : A -> A -> A) (e : A) (k : Nat0) (x : A) .
+Definition nat0 := \fun {A : \Universe} (op : A -> A -> A) (e : A) (k : Nat0) (x : A) .
   match k with
   | Nat0.Zero       => e
   | Nat0.Positive p => nat op p x
@@ -75,7 +75,7 @@ Module nat0. (* Power.nat0 *)
 (* As [nat0], with the count in binary. *)
 (* Power.nat0.fast *)
 (* [\forall {A : \Universe}, (A -> A -> A) -> A -> Nat0.Fast -> A -> A] *)
-Definition fast := fun {A : \Universe} (op : A -> A -> A) (e : A) (k : Nat0.Fast) (x : A) .
+Definition fast := \fun {A : \Universe} (op : A -> A -> A) (e : A) (k : Nat0.Fast) (x : A) .
   match k with
   | Nat0.Fast.Zero       => e
   | Nat0.Fast.Positive p => nat.fast op p x

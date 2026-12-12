@@ -39,7 +39,7 @@ Definition induction
       (\forall (inferior : Interval.Endpoint A) (superior : Interval.Endpoint A),
         P (Interval.introduction inferior superior)) ->
       \forall (i : Interval A), P i
-  := fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R)
+  := \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R)
       (P : Interval A -> \Prop)
       (step :
         \forall (inferior : Interval.Endpoint A) (superior : Interval.Endpoint A),
@@ -54,7 +54,7 @@ Definition induction
  *    Ordered R -> Interval A -> Interval.Endpoint A]
  *)
 Definition inferior
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
   match i with
   | Interval.introduction b _ => b
   end.
@@ -64,7 +64,7 @@ Definition inferior
  *    Ordered R -> Interval A -> Interval.Endpoint A]
  *)
 Definition superior
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
   match i with
   | Interval.introduction _ b => b
   end.
@@ -75,7 +75,7 @@ Definition superior
  *    Ordered R -> Interval A -> Extended A]
  *)
 Definition start
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
   match inferior i with
   | Interval.Endpoint.Closed a => Finite a
   | Interval.Endpoint.Open   e => e
@@ -87,7 +87,7 @@ Definition start
  *    Ordered R -> Interval A -> Extended A]
  *)
 Definition finish
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
   match superior i with
   | Interval.Endpoint.Closed c => Finite c
   | Interval.Endpoint.Open   e => e
@@ -97,7 +97,7 @@ Definition finish
 (* Interval.Bounded *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Interval A -> \Prop] *)
 Definition Bounded
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
   \forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
@@ -106,7 +106,7 @@ Definition Bounded
  *    Ordered R -> A -> Interval A -> \Prop]
  *)
 Definition Contains
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A) .
   Interval.Endpoint.Inferior R (inferior i) x
   \Conjunction Interval.Endpoint.Superior R (superior i) x.
@@ -119,7 +119,7 @@ Module test. (* Interval.test *)
  *    Ordered R -> A -> Interval A -> Bool]
  *)
 Definition member
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A) .
   Interval.Endpoint.test.inferior (inferior i) x
   \and Interval.Endpoint.test.superior (superior i) x.
@@ -161,5 +161,5 @@ Abbreviation Interval := Interval.T.
 Instance Interval_container
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Container (Interval A) A :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Interval.Contains A E R O |}).

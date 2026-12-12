@@ -33,7 +33,7 @@ Module Falsum. (* Falsum *)
 (* [\forall (P : \Falsum -> \Prop) (f : \Falsum), P f] *)
 Definition induction
   : \forall (P : \Falsum -> \Prop) (f : \Falsum), P f
-  := fun (P : \Falsum -> \Prop) (f : \Falsum) .
+  := \fun (P : \Falsum -> \Prop) (f : \Falsum) .
       match f with end.
 
 Module Law. (* Falsum.Law *)

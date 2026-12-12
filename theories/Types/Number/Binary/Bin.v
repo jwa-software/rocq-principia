@@ -70,7 +70,7 @@ Definition induction
       P Zero ->
       (\forall (p : Nat.Fast), P (Positive p)) ->
       (\forall (x : Signed), P x)
-  := fun (P : Signed -> \Prop)
+  := \fun (P : Signed -> \Prop)
       (negative : \forall (p : Nat.Fast), P (Negative p))
       (zero : P Zero)
       (positive : \forall (p : Nat.Fast), P (Positive p))
@@ -93,7 +93,7 @@ Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
 
 (* Bin.Signed.negate *)
 (* [Signed -> Signed] *)
-Definition negate := fun (x : Signed) .
+Definition negate := \fun (x : Signed) .
   match x with
   | - p => + p
   | 0   => 0
@@ -107,7 +107,7 @@ Instance Bin_Signed_negate
 
 (* Bin.Signed.abs *)
 (* [Signed -> Nat0.Fast] *)
-Definition abs := fun (x : Signed) .
+Definition abs := \fun (x : Signed) .
   match x with
   | - p => Nat0.Fast.Positive p
   | 0   => Nat0.Fast.Zero
@@ -117,7 +117,7 @@ Definition abs := fun (x : Signed) .
 (* The positive part, zero below it; [add] is written from it. *)
 (* Bin.Signed.ramp *)
 (* [Signed -> Nat0.Fast] *)
-Definition ramp := fun (x : Signed) .
+Definition ramp := \fun (x : Signed) .
   match x with
   | - _ => Nat0.Fast.Zero
   | 0   => Nat0.Fast.Zero
@@ -135,7 +135,7 @@ Module nat0. (* Bin.Signed.convert.into.nat0 *)
  *)
 (* Bin.Signed.convert.into.nat0.fast *)
 (* [Signed -> Option Nat0.Fast] *)
-Definition fast := fun (x : Signed) .
+Definition fast := \fun (x : Signed) .
   match x with
   | - _ => None
   | 0   => Some Nat0.Fast.Zero
@@ -148,7 +148,7 @@ Module nat. (* Bin.Signed.convert.into.nat *)
 
 (* Bin.Signed.convert.into.nat.fast *)
 (* [Signed -> Option Nat.Fast] *)
-Definition fast := fun (x : Signed) .
+Definition fast := \fun (x : Signed) .
   match x with
   | - _ => None
   | 0   => None
@@ -162,7 +162,7 @@ End nat. (* Bin.Signed.convert.into.nat *)
  *)
 (* Bin.Signed.convert.into.integer *)
 (* [Signed -> Integer] *)
-Definition integer := fun (x : Signed) .
+Definition integer := \fun (x : Signed) .
   match x with
   | - p => Integer.Negative (Nat.Fast.convert.into.nat p)
   | 0   => Integer.Zero
@@ -174,7 +174,7 @@ Definition integer := fun (x : Signed) .
  *)
 (* Bin.Signed.convert.into.numeral *)
 (* [Signed -> Literal.Signed] *)
-Definition numeral := fun (x : Signed) .
+Definition numeral := \fun (x : Signed) .
   match x with
   | - p =>
       Literal.Signed.DEC
@@ -198,7 +198,7 @@ Module nat. (* Bin.Signed.convert.from.nat *)
 
 (* Bin.Signed.convert.from.nat.fast *)
 (* [Nat.Fast -> Signed] *)
-Definition fast := fun (p : Nat.Fast) . (+ p).
+Definition fast := \fun (p : Nat.Fast) . (+ p).
 
 End nat. (* Bin.Signed.convert.from.nat *)
 
@@ -206,7 +206,7 @@ Module nat0. (* Bin.Signed.convert.from.nat0 *)
 
 (* Bin.Signed.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Signed] *)
-Definition fast := fun (n : Nat0.Fast) .
+Definition fast := \fun (n : Nat0.Fast) .
   match n return Signed with
   | Nat0.Fast.Zero       => 0
   | Nat0.Fast.Positive p => + p
@@ -220,12 +220,12 @@ End nat0. (* Bin.Signed.convert.from.nat0 *)
  *)
 (* Bin.Signed.convert.from.numeral *)
 (* [Literal.Signed -> Option Signed] *)
-Definition numeral := fun (s : Literal.Signed) .
+Definition numeral := \fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
       convert.from.nat0.fast \map (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      (fun (n : Nat0.Fast) . \negate (convert.from.nat0.fast n))
+      (\fun (n : Nat0.Fast) . \negate (convert.from.nat0.fast n))
         \map (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.HEX _ => None
   end.
@@ -247,7 +247,7 @@ Module nat. (* Bin.Signed.sub.nat *)
  *)
 (* Bin.Signed.sub.nat.fast *)
 (* [Nat.Fast -> Nat.Fast -> Signed] *)
-Definition fast := fun (p : Nat.Fast) (q : Nat.Fast) .
+Definition fast := \fun (p : Nat.Fast) (q : Nat.Fast) .
   match Nat.Fast.difference p q, Nat.Fast.difference q p with
   | Nat.Fast.Difference.Greater d, _ => + d
   | _, Nat.Fast.Difference.Greater d => - d
@@ -260,7 +260,7 @@ Module nat0. (* Bin.Signed.sub.nat0 *)
 
 (* Bin.Signed.sub.nat0.fast *)
 (* [Nat0.Fast -> Nat0.Fast -> Signed] *)
-Definition fast := fun (a : Nat0.Fast) (b : Nat0.Fast) .
+Definition fast := \fun (a : Nat0.Fast) (b : Nat0.Fast) .
   match a, b with
   | Nat0.Fast.Zero, Nat0.Fast.Zero             => 0
   | Nat0.Fast.Zero, Nat0.Fast.Positive q       => - q
@@ -278,7 +278,7 @@ End sub. (* Bin.Signed.sub *)
  *)
 (* Bin.Signed.add *)
 (* [Signed -> Signed -> Signed] *)
-Definition add := fun (x : Signed) (y : Signed) .
+Definition add := \fun (x : Signed) (y : Signed) .
   sub.nat0.fast (ramp x \add ramp y)
                           (ramp (\negate x) \add ramp (\negate y)).
 
@@ -292,7 +292,7 @@ Open Scope principia_bin_signed_scope.
 
 (* Bin.Signed.sub *)
 (* [Signed -> Signed -> Signed] *)
-Definition sub := fun (x : Signed) (y : Signed) . x \add (\negate y).
+Definition sub := \fun (x : Signed) (y : Signed) . x \add (\negate y).
 
 #[export]
 Instance Bin_Signed_sub
@@ -304,7 +304,7 @@ Instance Bin_Signed_sub
  *)
 (* Bin.Signed.mul *)
 (* [Signed -> Signed -> Signed] *)
-Definition mul := fun (x : Signed) (y : Signed) .
+Definition mul := \fun (x : Signed) (y : Signed) .
   match x with
   | - p =>
       match y with
@@ -331,7 +331,7 @@ Instance Bin_Signed_mul
  *)
 (* Bin.Signed.divide *)
 (* [Signed -> Nat.Fast -> Signed] *)
-Definition divide := fun (x : Signed) (d : Nat.Fast) .
+Definition divide := \fun (x : Signed) (d : Nat.Fast) .
   match x with
   | - p => \negate (convert.from.nat0.fast ((p : Nat0.Fast) \div d))
   | 0   => 0
@@ -348,7 +348,7 @@ Instance Bin_Signed_div
  *)
 (* Bin.Signed.modulo *)
 (* [Signed -> Nat.Fast -> Signed] *)
-Definition modulo := fun (x : Signed) (d : Nat.Fast) .
+Definition modulo := \fun (x : Signed) (d : Nat.Fast) .
   match x with
   | - p => \negate (convert.from.nat0.fast ((p : Nat0.Fast) \modulo d))
   | 0   => 0
@@ -368,7 +368,7 @@ Module divide. (* Bin.Signed.divide *)
 
 (* Bin.Signed.divide.floored *)
 (* [Signed -> Nat.Fast -> Signed] *)
-Definition floored := fun (x : Signed) (d : Nat.Fast) .
+Definition floored := \fun (x : Signed) (d : Nat.Fast) .
   sub.nat0.fast
     ((ramp x
         \add (ramp (\negate x)
@@ -383,7 +383,7 @@ Module modulo. (* Bin.Signed.modulo *)
 
 (* Bin.Signed.modulo.floored *)
 (* [Signed -> Nat.Fast -> Nat0.Fast] *)
-Definition floored := fun (x : Signed) (d : Nat.Fast) .
+Definition floored := \fun (x : Signed) (d : Nat.Fast) .
   ((ramp x
       \add (ramp (\negate x)
           \mul Nat0.Fast.sub.saturating
@@ -396,7 +396,7 @@ End modulo. (* Bin.Signed.modulo *)
  *)
 (* Bin.Signed.LessThan *)
 (* [Signed -> Signed -> \Prop] *)
-Definition LessThan := fun (x : Signed) (y : Signed) .
+Definition LessThan := \fun (x : Signed) (y : Signed) .
   \forsome (k : Nat.Fast), x \add (+ k) = y.
 
 #[global]
@@ -430,7 +430,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* Bin.Signed.equal_to *)
 (* [Signed -> Signed -> Bool] *)
-Definition equal_to := fun (x : Signed) (y : Signed) .
+Definition equal_to := \fun (x : Signed) (y : Signed) .
   match x with
   | - p =>
       match y with
@@ -459,7 +459,7 @@ Module hash. (* Bin.Signed.hash *)
  *)
 (* Bin.Signed.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Signed) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Signed) (s : S) .
   match x with
   | - p => Nat.Fast.hash.absorb p (Hasher.absorb true (Hasher.absorb true s))
   | 0   => Hasher.absorb false s
@@ -474,7 +474,7 @@ End hash. (* Bin.Signed.hash *)
  *)
 (* Bin.Signed.less_than *)
 (* [Signed -> Signed -> Bool] *)
-Definition less_than := fun (x : Signed) (y : Signed) .
+Definition less_than := \fun (x : Signed) (y : Signed) .
   match x with
   | - p =>
       match y with
@@ -1333,7 +1333,7 @@ Instance Bin_Signed_comparable
 #[export]
 Instance Bin_Signed_hash
   : Hash Bin.Signed :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
 
 #[export]
 Instance Bin_Signed_ordered

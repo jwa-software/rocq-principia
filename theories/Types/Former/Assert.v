@@ -18,7 +18,7 @@ From Principia Require Import Types.Typeclass.Xor.
  *)
 (* Assert *)
 (* [Bool -> \Prop] *)
-Definition Assert := fun (b : Bool) .
+Definition Assert := \fun (b : Bool) .
   match b with
   | true  => \Verum
   | false => \Falsum
@@ -35,10 +35,10 @@ Module Assert. (* Assert *)
  *)
 (* Assert.guard *)
 (* [\forall {X : \Universe} (b : Bool), (Assert b -> X) -> Option X] *)
-Definition guard := fun {X : \Universe} (b : Bool) (f : Assert b -> X) .
+Definition guard := \fun {X : \Universe} (b : Bool) (f : Assert b -> X) .
   match b as r return (Assert r -> X) -> Option X with
-  | true => fun (g : Assert true -> X) . Some (g I)
-  | false => fun (_ : Assert false -> X) . None
+  | true => \fun (g : Assert true -> X) . Some (g I)
+  | false => \fun (_ : Assert false -> X) . None
   end f.
 
 Module Law. (* Assert.Law *)
@@ -89,9 +89,9 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
   - ex h quodlibet.
   - match h with | t nt | nt t end; ipso (modus ponens nt, t).
-  - ipso (I \sej (fun (f : \Falsum) . f)).
+  - ipso (I \sej (\fun (f : \Falsum) . f)).
   - ipso I.
-  - ipso ((fun (f : \Falsum) . f) \sej I).
+  - ipso ((\fun (f : \Falsum) . f) \sej I).
   - ipso I.
   - ex h quodlibet.
   - match h with | f _ | _ f end; ipso f.
