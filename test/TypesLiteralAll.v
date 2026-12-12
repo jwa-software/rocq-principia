@@ -9,7 +9,7 @@ From Principia Require Import Types.Literal.All.
 
 Example types_literal_all_delivers_numerals
   : Literal.Unsigned -> Literal.Signed -> Verum
-  := fun (_ : Literal.Unsigned) (_ : Literal.Signed) . I.
+  := fun (_ : Literal.Unsigned) (_ : Literal.Signed) . \verum.
 
 Example types_literal_all_delivers_digits
   : Literal.DEC.Unsigned

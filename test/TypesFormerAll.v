@@ -14,11 +14,11 @@ Example types_former_all_delivers_types
       Option A -> Product A B -> Coproduct A B -> Result B A -> Sigma A (fun (_ : A) . B)
       -> Verum
   := fun (A : Type) (B : Type) (_ : Option A) (_ : Product A B) (_ : Coproduct A B)
-      (_ : Result B A) (_ : Sigma A (fun (_ : A) . B)) . I.
+      (_ : Result B A) (_ : Sigma A (fun (_ : A) . B)) . \verum.
 
 Example types_former_all_delivers_assert
   : Assert true
-  := I.
+  := \verum.
 
 Example types_former_all_computes_option_map
   : Option.map (\not) (Some true) = Some false
@@ -97,7 +97,7 @@ Example types_former_all_computes_result_bind
   := Identity.reflexivity _.
 
 Example types_former_all_computes_sigma_witness
-  : Sigma.witness (Sigma.introduction true I : Sigma Bool (fun (b : Bool) . Assert b)) = true
+  : Sigma.witness (Sigma.introduction true \verum : Sigma Bool (fun (b : Bool) . Assert b)) = true
   := Identity.reflexivity _.
 
 Example types_former_all_delivers_option_functor

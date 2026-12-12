@@ -16,11 +16,11 @@ Example relation_all_delivers
       (_ : Reflexive R) (_ : Irreflexive R) (_ : Symmetric R)
       (_ : Antisymmetric R) (_ : Transitive R) (_ : Total R) (_ : Trichotomous R)
       (_ : Equivalence R) (_ : Order.Pre R) (_ : Order.Partial.Strict R)
-      (_ : Order.Total.Strict R) (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . I.
+      (_ : Order.Total.Strict R) (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . \verum.
 
 Example relation_all_delivers_well_founded
   : forall (A : Type) (R : A -> A -> Prop), WF R -> Verum
-  := fun (A : Type) (R : A -> A -> Prop) (_ : WF R) . I.
+  := fun (A : Type) (R : A -> A -> Prop) (_ : WF R) . \verum.
 
 Example relation_all_delivers_accessibility
   : forall (A : Type) (R : A -> A -> Prop) (w : WF R) (x : A),
@@ -36,7 +36,7 @@ Example relation_all_delivers_accessible_descend
 Example relation_all_delivers_well_founded_recursion
   : forall (A : Type) (R : A -> A -> Prop) (w : WF R) (x : A), Verum
   := fun (A : Type) (R : A -> A -> Prop) (w : WF R) .
-      WF.recursion (fun (x : A) (_ : forall (y : A), R y x -> Verum) . I).
+      WF.recursion (fun (x : A) (_ : forall (y : A), R y x -> Verum) . \verum).
 
 Example relation_all_delivers_well_founded_induced_preservation
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
@@ -54,7 +54,7 @@ Example relation_all_delivers_extensional
   : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P),
       Induction.Step.Extensional step -> Verum
   := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P)
-      (_ : Induction.Step.Extensional step) . I.
+      (_ : Induction.Step.Extensional step) . \verum.
 
 Example relation_all_delivers_accessible_recursion_independence
   : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P),

@@ -460,35 +460,35 @@ Fail Example coding_text_all_refuses_utf8_literal_long
 
 Fail Example coding_text_all_refuses_utf8_overlong_value
   : Utf8
-  := Utf8.TwoBytes 0xc0%byte 0x80%byte I.
+  := Utf8.TwoBytes 0xc0%byte 0x80%byte \verum.
 
 Example coding_text_all_decodes_utf8_two_bytes
   : Utf8.convert.from.bytes (0xc3%byte :: 0xa9%byte :: [])%list
-    = Some (Utf8.TwoBytes 0xc3%byte 0xa9%byte I)
+    = Some (Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum)
   := Identity.reflexivity _.
 
 Example coding_text_all_decodes_utf8_three_bytes
   : Utf8.convert.from.bytes (0xe2%byte :: 0x82%byte :: 0xac%byte :: [])%list
-    = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
+    = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum)
   := Identity.reflexivity _.
 
 Example coding_text_all_decodes_utf8_four_bytes
   : Utf8.convert.from.bytes (0xf0%byte :: 0x9f%byte :: 0x98%byte :: 0x80%byte :: [])%list
-    = Some (Utf8.FourBytes 0xf0%byte 0x9f%byte 0x98%byte 0x80%byte I)
+    = Some (Utf8.FourBytes 0xf0%byte 0x9f%byte 0x98%byte 0x80%byte \verum)
   := Identity.reflexivity _.
 
 Example coding_text_all_decodes_utf8_last
   : Utf8.convert.from.bytes (0xf4%byte :: 0x8f%byte :: 0xbf%byte :: 0xbf%byte :: [])%list
-    = Some (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte I)
+    = Some (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte \verum)
   := Identity.reflexivity _.
 
 Example coding_text_all_decodes_utf8_literal_bytes
   : Utf8.convert.from.literal.bytes (Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
-    = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
+    = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum)
   := Identity.reflexivity _.
 
 Example coding_text_all_encodes_utf8_literal_bytes
-  : Utf8.convert.into.literal.bytes (Utf8.TwoBytes 0xc3%byte 0xa9%byte I)
+  : Utf8.convert.into.literal.bytes (Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum)
     = (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
   := Identity.reflexivity _.
 
@@ -628,9 +628,9 @@ Example coding_text_all_decodes_utf8_string
     = Some
         (Utf8.String.convert.from.list
           ("h"%utf8c
-            :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I
-            :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I
-            :: Utf8.FourBytes 0xf0%byte 0x9f%byte 0x98%byte 0x80%byte I
+            :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum
+            :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum
+            :: Utf8.FourBytes 0xf0%byte 0x9f%byte 0x98%byte 0x80%byte \verum
             :: [])%list)
   := Identity.reflexivity _.
 
@@ -643,11 +643,11 @@ Example coding_text_all_computes_utf8_string_length
 
 Example coding_text_all_decodes_utf8_string_literal_bytes
   : Utf8.String.convert.from.literal.bytes (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
-    = Some (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
+    = Some (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list)
   := Identity.reflexivity _.
 
 Example coding_text_all_encodes_utf8_string
-  : Utf8.String.convert.into.bytes (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
+  : Utf8.String.convert.into.bytes (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list)
     = (0x68%byte :: 0xc3%byte :: 0xa9%byte :: [])%list
   := Identity.reflexivity _.
 
@@ -673,17 +673,17 @@ Example coding_text_all_delivers_utf8_ascii_inversion
 
 Example coding_text_all_computes_utf8_convert_from_ascii
   : Utf8.convert.from.ascii "A"%ac = "A"%utf8c
-    /\ Utf8.convert.from.ascii (Ascii.convert.from.byte 0xe9%byte) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
+    /\ Utf8.convert.from.ascii (Ascii.convert.from.byte 0xe9%byte) = Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_convert_into_ascii
   : Utf8.convert.into.ascii "A"%utf8c = Some "A"%ac
-    /\ Utf8.convert.into.ascii (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Some (Ascii.convert.from.byte 0xe9%byte)
+    /\ Utf8.convert.into.ascii (Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum) = Some (Ascii.convert.from.byte 0xe9%byte)
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_refuses_utf8_convert_into_ascii_beyond_latin1
-  : Utf8.convert.into.ascii (Utf8.TwoBytes 0xc4%byte 0x80%byte I) = None
-    /\ Utf8.convert.into.ascii (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = None
+  : Utf8.convert.into.ascii (Utf8.TwoBytes 0xc4%byte 0x80%byte \verum) = None
+    /\ Utf8.convert.into.ascii (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum) = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_ascii_string_retraction
@@ -703,18 +703,18 @@ Example coding_text_all_computes_utf8_string_convert_from_ascii_string
   : Utf8.String.convert.from.ascii.string "ab"%a = "ab"%utf8
     /\ Utf8.String.convert.from.ascii.string (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
         = Utf8.String.convert.from.list
-            ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
+            ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_string_convert_into_ascii_string
   : Utf8.String.convert.into.ascii.string
-      (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
+      (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list)
     = Some (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
   := Identity.reflexivity _.
 
 Example coding_text_all_refuses_utf8_string_convert_into_ascii_string_beyond_latin1
   : Utf8.String.convert.into.ascii.string
-      (Utf8.String.convert.from.list ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
+      (Utf8.String.convert.from.list ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum :: [])%list)
     = None
   := Identity.reflexivity _.
 
@@ -740,16 +740,16 @@ Example coding_text_all_delivers_utf8_conversion_u32_injectivity
 
 Example coding_text_all_computes_utf8_convert_into_u32
   : Utf8.convert.into.u32 "A"%utf8c = 0x41%u32
-    /\ Utf8.convert.into.u32 (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = 0x20ac%u32
+    /\ Utf8.convert.into.u32 (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum) = 0x20ac%u32
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_convert_into_u32_last
-  : Utf8.convert.into.u32 (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte I) = 0x10ffff%u32
+  : Utf8.convert.into.u32 (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte \verum) = 0x10ffff%u32
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_utf8_convert_from_u32
   : Utf8.convert.from.u32 0x41%u32 = Some "A"%utf8c
-    /\ Utf8.convert.from.u32 0x20ac%u32 = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
+    /\ Utf8.convert.from.u32 0x20ac%u32 = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum)
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_u32_round_trip_last
@@ -783,7 +783,7 @@ Example coding_text_all_delivers_utf8_ordered
 Example coding_text_all_computes_utf8_compare
   : (<=>) "A"%utf8c "a"%utf8c = Comparison.Less
     /\ (<=>) "a"%utf8c "a"%utf8c = Comparison.Equal
-    /\ (<=>) (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
+    /\ (<=>) (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum) "a"%utf8c = Comparison.Greater
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_min
@@ -793,19 +793,19 @@ Example coding_text_all_computes_utf8_min
 Example coding_text_all_delivers_utf8_digit_specification
   : forall (c : Utf8),
       Utf8.test.digit c = true
-      <-> (Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I)%utf8c
+      <-> (Utf8.OneByte 0x30%byte \verum <= c /\ c <= Utf8.OneByte 0x39%byte \verum)%utf8c
   := Utf8.Law.classification.digit.specification.
 
 Example coding_text_all_delivers_utf8_upper_specification
   : forall (c : Utf8),
       Utf8.test.en.upper c = true
-      <-> (Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I)%utf8c
+      <-> (Utf8.OneByte 0x41%byte \verum <= c /\ c <= Utf8.OneByte 0x5a%byte \verum)%utf8c
   := Utf8.Law.classification.upper.specification.
 
 Example coding_text_all_delivers_utf8_lower_specification
   : forall (c : Utf8),
       Utf8.test.en.lower c = true
-      <-> (Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I)%utf8c
+      <-> (Utf8.OneByte 0x61%byte \verum <= c /\ c <= Utf8.OneByte 0x7a%byte \verum)%utf8c
   := Utf8.Law.classification.lower.specification.
 
 Example coding_text_all_delivers_utf8_letter_specification
@@ -816,8 +816,8 @@ Example coding_text_all_delivers_utf8_letter_specification
 Example coding_text_all_delivers_utf8_whitespace_specification
   : forall (c : Utf8),
       Utf8.test.whitespace c = true
-      <-> c = Utf8.OneByte 0x20%byte I
-        \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I)%utf8c
+      <-> c = Utf8.OneByte 0x20%byte \verum
+        \/ (Utf8.OneByte 0x09%byte \verum <= c /\ c <= Utf8.OneByte 0x0d%byte \verum)%utf8c
   := Utf8.Law.classification.whitespace.specification.
 
 Example coding_text_all_delivers_utf8_exclusion
@@ -876,7 +876,7 @@ Example coding_text_all_computes_utf8_classes
   : Utf8.test.digit "7"%utf8c = true
     /\ Utf8.test.digit "a"%utf8c = false
     /\ Utf8.test.whitespace " "%utf8c = true
-    /\ Utf8.test.en.letter (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = false
+    /\ Utf8.test.en.letter (Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum) = false
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
@@ -888,9 +888,9 @@ Example coding_text_all_computes_utf8_case
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_case_beyond_ascii
-  : Utf8.case.en.upper (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
-    /\ Utf8.case.en.lower (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
-        = Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I
+  : Utf8.case.en.upper (Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum) = Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum
+    /\ Utf8.case.en.lower (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum)
+        = Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_casing_en_upper_length
@@ -918,8 +918,8 @@ Example coding_text_all_computes_utf8_string_case
 
 Example coding_text_all_computes_utf8_string_case_beyond_ascii
   : Utf8.String.case.en.upper
-      (Utf8.String.convert.from.list ("a"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
-    = Utf8.String.convert.from.list ("A"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
+      (Utf8.String.convert.from.list ("a"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list)
+    = Utf8.String.convert.from.list ("A"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list
   := Identity.reflexivity _.
 
 Example coding_text_all_delivers_utf8_string_indexing_specification
@@ -950,7 +950,7 @@ Example coding_text_all_delivers_utf8_string_substring_length
 Example coding_text_all_computes_utf8_string_get
   : Utf8.String.get
       (Utf8.String.convert.from.list
-        ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: "b"%utf8c :: [])%list)
+        ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum :: "b"%utf8c :: [])%list)
       2%nat0_fast_decimal
     = Some "b"%utf8c
     /\ Utf8.String.get "abc"%utf8 3%nat0_fast_decimal = None
@@ -960,9 +960,9 @@ Example coding_text_all_computes_utf8_string_substring
   : Utf8.String.substring "Hello, World"%utf8 7%nat0_fast_decimal 5%nat0_fast_decimal = "World"%utf8
     /\ Utf8.String.substring
         (Utf8.String.convert.from.list
-          ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: "b"%utf8c :: [])%list)
+          ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum :: "b"%utf8c :: [])%list)
         1%nat0_fast_decimal 1%nat0_fast_decimal
-        = Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list
+        = Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_order_transitivity
@@ -986,7 +986,7 @@ Example coding_text_all_computes_utf8_string_compare
     /\ (<=>) "app"%utf8 "apple"%utf8 = Comparison.Less
     /\ (<=>) "apple"%utf8 "apple"%utf8 = Comparison.Equal
     /\ (<=>)
-        (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
+        (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum :: [])%list)
         "z"%utf8
         = Comparison.Greater
   := (Identity.reflexivity _) \conj

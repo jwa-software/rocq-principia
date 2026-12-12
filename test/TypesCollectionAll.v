@@ -165,7 +165,7 @@ Fail Example types_collection_all_refuses_list_fixed_as_product
 
 Example types_collection_all_delivers_list_fixed
   : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0
-  := List.Fixed.Cons I Nat0.Zero (List.Fixed.Cons I Nat0.Zero (List.Fixed.Nil I)).
+  := List.Fixed.Cons \verum Nat0.Zero (List.Fixed.Cons \verum Nat0.Zero (List.Fixed.Nil \verum)).
 
 Example types_collection_all_computes_list_fixed_tuple
   : List.Fixed.convert.into.list ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0)
@@ -3709,21 +3709,21 @@ Example types_collection_all_computes_tree_canonical_test_canonical_refusal
 Example types_collection_all_computes_tree_canonical_test_member
   : let t : Tree.Canonical Nat0 :=
       Tree.Canonical.introduction
-        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) I in
+        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) \verum in
     Tree.Canonical.test.member 4%n0 t = true /\ Tree.Canonical.test.member 6%n0 t = false
   := Identity.reflexivity _ \conj Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_canonical_convert_into_list
   : let t : Tree.Canonical Nat0 :=
       Tree.Canonical.introduction
-        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) I in
+        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) \verum in
     Tree.Canonical.convert.into.list t = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_canonical_instances
   : let t : Tree.Canonical Nat0 :=
       Tree.Canonical.introduction
-        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) I in
+        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) \verum in
     Sized.cardinality t = 5%nat0_fast_decimal /\ (t == t) = true
     /\ Hash.digest Hasher.Polynomial t
        = Hash.digest Hasher.Polynomial (Tree.Canonical.convert.into.tree t)
@@ -5716,9 +5716,9 @@ Example types_collection_all_delivers_list_fixed_replication_conversion
 Example types_collection_all_computes_list_fixed_ap
   : List.Fixed.convert.into.list
       (List.Fixed.ap
-        (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) I (fun (a : Nat0) . a)
-          (List.Fixed.Cons I (fun (_ : Nat0) . 5%n0) (List.Fixed.Nil I)))
-        (List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 2%n0 (List.Fixed.Nil I))))
+        (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum (fun (a : Nat0) . a)
+          (List.Fixed.Cons \verum (fun (_ : Nat0) . 5%n0) (List.Fixed.Nil \verum)))
+        (List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 2%n0 (List.Fixed.Nil \verum))))
     = (1%n0 :: 5%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -5750,9 +5750,9 @@ Example types_collection_all_delivers_list_fixed_precedes
 
 Example types_collection_all_computes_list_fixed_precedes
   : List.Fixed.precedes
-      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) I 1%n0
-        (List.Fixed.Cons I 2%n0 (List.Fixed.Nil I)))
-      (List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 3%n0 (List.Fixed.Nil I)))
+      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum 1%n0
+        (List.Fixed.Cons \verum 2%n0 (List.Fixed.Nil \verum)))
+      (List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 3%n0 (List.Fixed.Nil \verum)))
     = true
   := Identity.reflexivity _.
 
@@ -5763,9 +5763,9 @@ Example types_collection_all_delivers_list_fixed_ordered
 
 Example types_collection_all_computes_list_fixed_order
   : let x : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0 :=
-      List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 2%n0 (List.Fixed.Nil I)) in
+      List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 2%n0 (List.Fixed.Nil \verum)) in
     let y : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0 :=
-      List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 3%n0 (List.Fixed.Nil I)) in
+      List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 3%n0 (List.Fixed.Nil \verum)) in
     (x \precedes y) = true /\ (y \precedes x) = false /\ (x \precedes x) = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -5986,11 +5986,11 @@ Example types_collection_all_computes_list_emptiable
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_fixed_emptiable
-  : (\empty : List.Fixed 0 Nat0) = List.Fixed.Nil (n := Nat0.Zero) I
+  : (\empty : List.Fixed 0 Nat0) = List.Fixed.Nil (n := Nat0.Zero) \verum
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_heterogeneous_emptiable
-  : (\empty : \List.Heterogeneous[]) = List.Heterogeneous.Nil (types := List.Nil) I
+  : (\empty : \List.Heterogeneous[]) = List.Heterogeneous.Nil (types := List.Nil) \verum
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_emptiable

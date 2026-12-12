@@ -10,7 +10,7 @@ Example algebra_all_delivers
       -> Cancellative op -> ~ Falsum -> Verum
   := fun (A : Type) (op : A -> A -> A) (e : A)
       (_ : Semi.Group op) (_ : Monoid op e) (_ : Commutative op) (_ : Monoid.Abelian op e)
-      (_ : Cancellative op) (_ : ~ Falsum) . I.
+      (_ : Cancellative op) (_ : ~ Falsum) . \verum.
 
 Example algebra_all_delivers_magma
   : forall (A : Type) (op : A -> A -> A), Magma op
@@ -37,7 +37,7 @@ Example algebra_all_delivers_groups_and_rings
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A)
       (_ : Group add zero negate) (_ : Group.Abelian add zero negate)
-      (_ : Semi.Ring add zero mul one) (_ : Ring add zero negate mul one) . I.
+      (_ : Semi.Ring add zero mul one) (_ : Ring add zero negate mul one) . \verum.
 
 Example algebra_all_delivers_ring_projection
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)

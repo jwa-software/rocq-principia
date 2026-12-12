@@ -1054,7 +1054,7 @@ Example language_all_delivers_lambda_simple_typing_self_application_untypability
 
 Example language_all_delivers_lambda_neutral
   : Lambda.Neutral (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 1%n0))
-  := I.
+  := \verum.
 
 Example language_all_delivers_lambda_step_renaming
   : forall (r : Nat0 -> Nat0) (t : Lambda) (u : Lambda),

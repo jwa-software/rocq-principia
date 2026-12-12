@@ -13,7 +13,7 @@ Example core_deduction_all_delivers
       (_ : A /\ B) (_ : B \/ A) (_ : A _\/_ B)
       (_ : ~ A) (_ : A <-> B) (_ : A -/> B)
       (_ : forsome t, Q t)
-      (_ : Falsum) . I.
+      (_ : Falsum) . \verum.
 
 Example core_deduction_all_delivers_junction_names
   : forall (A : Prop) (B : Prop),

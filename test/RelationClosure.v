@@ -16,7 +16,7 @@ Example relation_closure_delivers_order_classes
       -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
       (_ : Order.Partial.Strict R) (_ : Order.Total.Strict R) (_ : Order.Partial R)
-      (_ : Order.Total R) . I.
+      (_ : Order.Total R) . \verum.
 
 Example relation_closure_delivers_reflexivity
   : forall (A : Type) (R : A -> A -> Prop) (x : A), Closure.Reflexive R x x

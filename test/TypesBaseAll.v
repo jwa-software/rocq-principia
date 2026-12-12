@@ -168,7 +168,7 @@ Example types_base_all_delivers_kleene3_compare
 
 Example types_base_all_delivers_kleene3_truth_order
   : (Kleene3.false < Kleene3.true)%k3
-  := I.
+  := \verum.
 
 Example types_base_all_delivers_kleene3_truth_strict_transitivity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),

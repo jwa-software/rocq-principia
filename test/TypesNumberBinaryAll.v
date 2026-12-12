@@ -20,7 +20,7 @@ Import Nat.Fast.Bits.
 
 Example types_number_binary_all_delivers_types
   : Nat.Fast -> Nat0.Fast -> Bin.Signed -> Verum
-  := fun (_ : Nat.Fast) (_ : Nat0.Fast) (_ : Bin.Signed) . I.
+  := fun (_ : Nat.Fast) (_ : Nat0.Fast) (_ : Bin.Signed) . \verum.
 
 Example types_number_binary_all_delivers_bin_signed_notation
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),

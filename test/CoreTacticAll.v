@@ -443,7 +443,7 @@ Proof.
     | [ _ := _ |- _ ] => ()
     end.
     lazy_match! goal with
-    | [ _ : k = k |- _ ] => ipso I
+    | [ _ : k = k |- _ ] => ipso \verum
     end.
 Qed.
 
@@ -1164,7 +1164,7 @@ Example core_tactic_all_delivers_quod_idem_est_refusing_what_is_no_equation
   : Verum.
 Proof.
   refuses "quod idem est: the goal is not an identity" quod idem est.
-  ipso I.
+  ipso \verum.
 Qed.
 
 Example core_tactic_all_delivers_divide_et_impera
@@ -1305,7 +1305,7 @@ Example core_tactic_all_delivers_exue_on_a_term
   : forall (a : Nat) (b : Nat), (Verum -> Some a = Some b) -> a = b.
 Proof.
   intros a b f.
-  exue (&f I) |- facto.
+  exue (&f \verum) |- facto.
   ipso facto.
 Qed.
 
@@ -1338,7 +1338,7 @@ Example core_tactic_all_delivers_exue_refusing_a_constructor_without_an_argument
 Proof.
   intros e.
   refuses "exue: the constructor takes no argument" exue &e |- k.
-  ipso I.
+  ipso \verum.
 Qed.
 
 Example core_tactic_all_delivers_exue_refusing_a_wrong_number_of_names
@@ -1368,7 +1368,7 @@ Example core_tactic_all_delivers_exue_refusing_an_argument_of_a_dependent_type
 Proof.
   intros a b p q e.
   refuses "exue: the type of an argument depends on another argument" exue &e |- witness evidence.
-  ipso I.
+  ipso \verum.
 Qed.
 
 Example core_tactic_all_delivers_ut_supra

@@ -28,7 +28,7 @@ Import Nat.Fast.Bits.
 
 Example types_number_all_delivers
   : Nat -> Nat0 -> Integer -> ~ Falsum -> Verum
-  := fun (_ : Nat) (_ : Nat0) (_ : Integer) (_ : ~ Falsum) . I.
+  := fun (_ : Nat) (_ : Nat0) (_ : Integer) (_ : ~ Falsum) . \verum.
 
 Example types_number_all_delivers_operations
   : Integer
@@ -1426,7 +1426,7 @@ Qed.
 
 Example types_number_all_delivers_nat_fast
   : Bin.Signed -> Verum
-  := fun (_ : Bin.Signed) . I.
+  := fun (_ : Bin.Signed) . \verum.
 
 Example types_number_all_delivers_bin_signed_addition
   : forall (x : Bin.Signed) (y : Bin.Signed),
