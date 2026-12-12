@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Language.Imp.
 From Principia Require Import Language.Memory.
@@ -442,7 +443,7 @@ Proof.
   apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find &a (Memory.Heap.union &h &k)
-    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+    = Option.adjoin (\left)
         (Map.Avl.find &a &h') (Map.Avl.find &a &k')
       per Memory.Heap.Law.union.retrieval &h &k &a, &e &a, &f &a
     = Map.Avl.find &a (Memory.Heap.union &h' &k')
@@ -564,7 +565,7 @@ Proof.
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       euclid Map.Avl.find &b (Map.Avl.insert (&a \product &v) &h)
-        = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+        = Option.adjoin (\left)
             (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
           per Map.Avl.Law.insertion.independence &b &a &v &h &q, &e &b,
               Memory.Heap.Law.union.retrieval &h1 &h0 &b
@@ -630,7 +631,7 @@ Proof.
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       euclid Map.Avl.find &b (Map.Avl.remove &a &h)
-        = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+        = Option.adjoin (\left)
             (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
           per Map.Avl.Law.removal.independence &b &a &h &q, &e &b,
               Memory.Heap.Law.union.retrieval &h1 &h0 &b

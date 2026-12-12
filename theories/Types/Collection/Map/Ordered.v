@@ -7,6 +7,7 @@ From Principia Require Import Algebra.Associative.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Order.
@@ -183,7 +184,7 @@ Fixpoint push {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Orde
   match s with
   | []             => Some r :: []
   | None :: s'     => Some r :: s'
-  | Some q :: s'   => None :: push (merge (\fun (_ : V) (b : V) . b) q r) s'
+  | Some q :: s'   => None :: push (merge (\right) q r) s'
   end.
 
 (* The runs of [s] merged into one; at a key of two runs, the run nearer the head stands. *)
@@ -198,7 +199,7 @@ Fixpoint flush {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ord
   match s with
   | []           => []
   | None :: s'   => flush s'
-  | Some r :: s' => merge (\fun (_ : V) (b : V) . b) (flush s') r
+  | Some r :: s' => merge (\right) (flush s') r
   end.
 
 (* The value of the pair of [l] whose key is [k]. *)
@@ -1023,7 +1024,7 @@ Proof.
     match &a with | po as' end.
     match &o with | | q end.
     + conj &kr, &as'.
-    + ipso (\verum \conj (&IH (merge (\fun (_ : &V) (b : &V) . b) &q &r)
+    + ipso (\verum \conj (&IH (merge (\right) &q &r)
                       (merging.order _ &q &r &po &kr) &as')).
 Qed.
 
@@ -1095,15 +1096,15 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (r : \List[K \Product V]) (s : \List[Option (\List[K \Product V])]),
       find k (flush (push r s))
-      = Option.adjoin (\fun (_ : V) (b : V) . b) (find k (flush s)) (find k r).
+      = Option.adjoin (\right) (find k (flush s)) (find k r).
 Proof.
   intros K E R O V k r s.
   lemma assoc
     : \forall (a : Option &V) (b : Option &V) (c : Option &V),
-        Option.adjoin (\fun (_ : &V) (y : &V) . y) (Option.adjoin (\fun (_ : &V) (y : &V) . y) a b)
+        Option.adjoin (\right) (Option.adjoin (\right) a b)
           c
-        = Option.adjoin (\fun (_ : &V) (y : &V) . y) a
-          (Option.adjoin (\fun (_ : &V) (y : &V) . y) b c).
+        = Option.adjoin (\right) a
+          (Option.adjoin (\right) b c).
   {
     intros a b c.
     match &a with | | x end; match &b with | | y end; match &c with | | z end; quod idem est.
@@ -1114,10 +1115,10 @@ Proof.
     quod idem est.
   - intro r.
     match &o with | | q end.
-    + ipso (merging.retrieval (\fun (_ : &V) (b : &V) . b) &k (flush &s') &r).
-    + let proof ih := &IH (merge (\fun (_ : &V) (b : &V) . b) &q &r).
-      let proof m1 := merging.retrieval (\fun (_ : &V) (b : &V) . b) &k &q &r.
-      let proof m2 := merging.retrieval (\fun (_ : &V) (b : &V) . b) &k (flush &s') &q.
+    + ipso (merging.retrieval (\right) &k (flush &s') &r).
+    + let proof ih := &IH (merge (\right) &q &r).
+      let proof m1 := merging.retrieval (\right) &k &q &r.
+      let proof m2 := merging.retrieval (\right) &k (flush &s') &q.
       leibniz &m1 in &ih.
       leibniz (symm (&assoc (find &k (flush &s')) (find &k &q) (find &k &r))) in &ih.
       leibniz (symm &m2) in &ih.

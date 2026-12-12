@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -216,7 +217,7 @@ Definition add
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) .
-  accumulate plus zero (\fun (k : K) . k) (\fun (_ : K) (a : A) . a) m2 m1.
+  accumulate plus zero (\fun (k : K) . k) (\right) m2 m1.
 
 Module push. (* Map.Avl.Annotated.push *)
 
@@ -234,7 +235,7 @@ Definition forward
       (plus : A -> A -> A) (zero : A)
       {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop} {O' : Ordered R'} (h : K -> K')
       (m : Map.Avl K A) .
-  accumulate plus zero h (\fun (_ : K) (a : A) . a) m \empty.
+  accumulate plus zero h (\right) m \empty.
 
 End push. (* Map.Avl.Annotated.push *)
 
@@ -552,7 +553,7 @@ Proof.
   intros K E R O A plus zero m1 m2 k h.
   match &h with | c1 | c2 end.
   - let proof facto
-      := membership.accumulation &plus &zero (\fun (j : &K) . j) (\fun (_ : &K) (a : &A) . a)
+      := membership.accumulation &plus &zero (\fun (j : &K) . j) (\right)
           &m2 &m1 &k (&c1 \disj _).
     ipso facto.
   - unfold Map.Avl.test.member in &c2.
@@ -567,7 +568,7 @@ Proof.
       ipso (&cp \conj (Identity.reflexivity &k)).
     }
     let proof facto
-      := membership.accumulation &plus &zero (\fun (j : &K) . j) (\fun (_ : &K) (a : &A) . a)
+      := membership.accumulation &plus &zero (\fun (j : &K) . j) (\right)
           &m2 &m1 &k (_ \disj &w).
     ipso facto.
 Qed.
@@ -1310,7 +1311,7 @@ Proof.
   leibniz (annotation.expansion (plus := &plus) &u &m2) in |- *.
   let proof facto
     := accumulation.specification (plus := &plus)
-        (\fun (k : &K) . k) (\fun (_ : &K) (a : &A) . a) &m2 &m1 &u.
+        (\fun (k : &K) . k) (\right) &m2 &m1 &u.
   ipso facto.
 Qed.
 
@@ -1910,7 +1911,7 @@ Proof.
     in |- *.
   unfold push.forward in |- *.
   leibniz
-    (sum.weighting (plus := &plus) (\fun (_ : &K') . &one) &h (\fun (_ : &K) (a : &A) . a) &m
+    (sum.weighting (plus := &plus) (\fun (_ : &K') . &one) &h (\right) &m
       \empty)
     in |- *.
   match
@@ -2343,7 +2344,7 @@ Proof.
   {
     unfold push.forward in |- *.
     leibniz
-      (accumulation.specification (plus := &plus) &h (\fun (_ : &K) (a : &A) . a) &m
+      (accumulation.specification (plus := &plus) &h (\right) &m
         \empty &u)
       in |- *.
     leibniz (annotation.emptiness &zero &u) in |- *.
@@ -2385,7 +2386,7 @@ Theorem congruence
 Proof.
   intros K E R O A K' E' R' O' plus zero M h m1 m2 c.
   let proof facto
-    := accumulation.congruence &zero &h (\fun (_ : &K) (a : &A) . a) &m1 &m2
+    := accumulation.congruence &zero &h (\right) &m1 &m2
         \empty (\fun (k : &K) . Identity.reflexivity &zero) &c.
   ipso facto.
 Qed.
@@ -2413,7 +2414,7 @@ Proof.
   leibniz
     (sum.weighting (plus := &plus)
       (\fun (k1 : &K1) . Support.iverson &zero &one ((&h2 k1) == &w)) &h1
-      (\fun (_ : &K) (a : &A) . a) &m \empty)
+      (\right) &m \empty)
     in |- *.
   match
     (Monoid.identity (op := &plus)
