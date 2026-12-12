@@ -143,21 +143,36 @@ Module hash. (* Literal.HEX.Unsigned.hash *)
 Fixpoint absorb {S : \Universe} {Code : \Universe} {H : Hasher S Code} (d : Unsigned) (s : S) : S :=
   match d with
   | Unsigned.End         => Hasher.absorb false s
-  | Unsigned.Zero d'     => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false false false false s)
-  | Unsigned.One d'      => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false false false true s)
-  | Unsigned.Two d'      => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false false true false s)
-  | Unsigned.Three d'    => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false false true true s)
-  | Unsigned.Four d'     => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false true false false s)
-  | Unsigned.Five d'     => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false true false true s)
-  | Unsigned.Six d'      => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false true true false s)
-  | Unsigned.Seven d'    => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit false true true true s)
-  | Unsigned.Eight d'    => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true false false false s)
-  | Unsigned.Nine d'     => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true false false true s)
-  | Unsigned.Ten d'      => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true false true false s)
-  | Unsigned.Eleven d'   => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true false true true s)
-  | Unsigned.Twelve d'   => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true true false false s)
-  | Unsigned.Thirteen d' => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true true false true s)
-  | Unsigned.Fourteen d' => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true true true false s)
+  | Unsigned.Zero d'     => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false false false false s)
+  | Unsigned.One d'      => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false false false true s)
+  | Unsigned.Two d'      => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false false true false s)
+  | Unsigned.Three d'    => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false false true true s)
+  | Unsigned.Four d'     => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false true false false s)
+  | Unsigned.Five d'     => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false true false true s)
+  | Unsigned.Six d'      => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false true true false s)
+  | Unsigned.Seven d'    => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit false true true true s)
+  | Unsigned.Eight d'    => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit true false false false s)
+  | Unsigned.Nine d'     => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit true false false true s)
+  | Unsigned.Ten d'      => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit true false true false s)
+  | Unsigned.Eleven d'   => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit true false true true s)
+  | Unsigned.Twelve d'   => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit true true false false s)
+  | Unsigned.Thirteen d' => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit true true false true s)
+  | Unsigned.Fourteen d' => absorb d'
+    (Literal.DEC.Unsigned.hash.absorb.digit true true true false s)
   | Unsigned.Fifteen d'  => absorb d' (Literal.DEC.Unsigned.hash.absorb.digit true true true true s)
   end.
 
@@ -643,7 +658,8 @@ Module hash. (* Literal.HEX.Signed.hash *)
  *)
 (* Literal.HEX.Signed.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
   match z with
   | Signed.Positive d => Unsigned.hash.absorb d (Hasher.absorb false s)
   | Signed.Negative d => Unsigned.hash.absorb d (Hasher.absorb true s)
@@ -727,7 +743,8 @@ Module hash. (* Literal.HEX.Fractional.hash *)
  *)
 (* Literal.HEX.Fractional.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fractional -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
   match f with
   | Fractional.Point z d =>
       Unsigned.hash.absorb d (Signed.hash.absorb z (Hasher.absorb false s))
@@ -782,7 +799,8 @@ Proof.
     + leibniz
         -> (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
         -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)),
-        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x1), (Identity.reflexivity &x1))
+        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x1),
+          (Identity.reflexivity &x1))
         in |- *.
       quod idem est.
 Qed.

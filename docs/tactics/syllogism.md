@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example joined : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
+Example joined : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g.
 ```
@@ -45,7 +45,7 @@ Proof.
 | Syllogism | First premise | Second premise | Conclusion |
 |:---|:---|:---|:---|
 | `hs` | `A -> B` | `B -> C` | `A -> C` |
-| `barbara` | `forall x, M x -> P x` | `forall x, S x -> M x` | `forall x, S x -> P x` |
+| `barbara` | `\forall x, M x -> P x` | `\forall x, S x -> M x` | `\forall x, S x -> P x` |
 
 - **`hypothetical syllogism` is the long name of `hs`.**
 - **The premises have a fixed order.** For `hs`, the first premise ends with the middle term and the second premise starts with it. For `barbara`, the premise with `M x -> P x` is first, as in traditional logic.
@@ -114,7 +114,7 @@ In the state `A, B, C : Prop`, `f : A -> B`, `g : B -> C`, with the goal `A -> C
 
 **Barbara** is a name from a verse in Latin that students of logic learned in the Middle Ages. The verse is in a textbook of logic from the thirteenth century. Each name in the verse stands for one form of syllogism. The vowels of the name give the kind of each of its three statements, and the vowel `a` stands for a statement of the form "all S are P". B**a**rb**a**r**a** has three: two premises and a conclusion of that form. An example: all humans are mortal, all Greeks are humans, so all Greeks are mortal.
 
-In the tactic, "all M are P" is written `forall x, M x -> P x`.
+In the tactic, "all M are P" is written `\forall x, M x -> P x`.
 
 ---
 
@@ -124,4 +124,4 @@ The headers of [`HS.v`](../../theories/Core/Tactic/Syllogism/HS.v) and [`BARBARA
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

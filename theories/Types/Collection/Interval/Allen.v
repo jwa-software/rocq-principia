@@ -160,7 +160,8 @@ Module hash. (* Interval.Allen.hash *)
  *)
 (* Interval.Allen.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Allen -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (r : Allen) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (r : Allen) (s : S) .
   Nat0.hash.absorb (index r) s.
 
 End hash. (* Interval.Allen.hash *)
@@ -184,7 +185,8 @@ Definition Precedes := \fun (r : Allen) (s : Allen) .
  *   Ordered R -> Interval A -> \Prop]
  *)
 Definition Proper
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (i : Interval A) .
   ((Interval.start i) <=> (Interval.finish i)) = Comparison.Less.
 
 (* The relation [r] such that [i] stands in relation [r] to [j], read off four comparisons
@@ -312,7 +314,8 @@ Module order. (* Interval.Allen.Law.order *)
 Module strict. (* Interval.Allen.Law.order.strict *)
 
 (* Interval.Allen.Law.order.strict.reflection *)
-Theorem reflection : \forall (r : Allen) (s : Allen), precedes r s = true \Biconditional Precedes r s.
+Theorem reflection : \forall (r : Allen) (s : Allen),
+  precedes r s = true \Biconditional Precedes r s.
 Proof.
   intros r s.
   unfold precedes, Precedes in |- *.
@@ -1395,7 +1398,8 @@ Proof.
   - intros n h.
     let proof h'
       : &n = 0%n0
-        \Disjunction List.Contains &n ((\fun (m : \Nat0) . (\increment m)) \map (composition.ranks &l'))
+        \Disjunction List.Contains &n
+                      ((\fun (m : \Nat0) . (\increment m)) \map (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
     + ipso (&e \disj _).
@@ -1499,7 +1503,8 @@ Proof.
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
   let proof s
     := List.Law.binding.membership &l
-      (\fun (q : \Nat0) . (composition.span q) \map (List.filter (\fun (k : \Nat0) . (q \precedes k)) &l))
+      (\fun (q : \Nat0) .
+        (composition.span q) \map (List.filter (\fun (k : \Nat0) . (q \precedes k)) &l))
       (composition.span &m &n).
   unfold composition.spans in |- *.
   ipso (modus aequans &s, (Exists.introduction &m (&hm \conj &g))).
@@ -1746,7 +1751,12 @@ Lemma realization
       -> \forall (r : Allen) (s : Allen) (t : Allen),
           t \in compose r s
           -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
-              P i \Conjunction P j \Conjunction P k \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
+              P i
+                \Conjunction P j
+                \Conjunction P k
+                \Conjunction relate i j = r
+                \Conjunction relate j k = s
+                \Conjunction relate i k = t.
 Proof.
   intros A E R O f P e p r s t h.
   unfold (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in &h.
@@ -1811,7 +1821,7 @@ Proof.
   intros P p0 p1 p2 p3 p4 p5 n h.
   let proof a
     : List.All &P composition.places
-    := &p0 \conj (&p1 \conj (&p2 \conj (&p3 \conj (&p4 \conj (&p5 \conj I))))).
+    := &p0 \conj (&p1 \conj (&p2 \conj (&p3 \conj (&p4 \conj (&p5 \conj \verum))))).
   ipso (List.Law.quantification.all.forward.specification &a &n &h).
 Qed.
 
@@ -1942,7 +1952,8 @@ Theorem bounded
         -> \forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
-                (Proper i \Conjunction Interval.Bounded i) \Conjunction (Proper j \Conjunction Interval.Bounded j)
+                (Proper i \Conjunction Interval.Bounded i)
+                  \Conjunction (Proper j \Conjunction Interval.Bounded j)
                 \Conjunction (Proper k \Conjunction Interval.Bounded k)
                 \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.

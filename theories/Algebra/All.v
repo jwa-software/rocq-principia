@@ -19,6 +19,7 @@ From Principia Require Export Algebra.Idempotent.
 From Principia Require Export Algebra.Magma.
 From Principia Require Export Algebra.Monoid.
 From Principia Require Export Algebra.Multiplicative.
+From Principia Require Export Algebra.Projection.
 From Principia Require Export Algebra.Ring.
 From Principia Require Export Algebra.Semi.Field.
 From Principia Require Export Algebra.Semi.Group.

@@ -64,19 +64,25 @@ Definition compare
   end.
 
 (* Ordered.precedes_or_equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> \Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A ->
+ *   \Bool]
+ *)
 Definition precedes_or_equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   \not (Ordered.precedes n m).
 
 (* Ordered.succeeds *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> \Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A ->
+ *   \Bool]
+ *)
 Definition succeeds
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   Ordered.precedes n m.
 
 (* Ordered.succeeds_or_equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> \Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A ->
+ *   \Bool]
+ *)
 Definition succeeds_or_equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   precedes_or_equal_to n m.
@@ -110,7 +116,8 @@ Theorem specification
       {R : A -> A -> \Prop}
       {O : Ordered R}
       (m : A) (n : A),
-    (compare m n = Comparison.Less \Biconditional R m n) \Conjunction (compare m n = Comparison.Equal \Biconditional m = n).
+    (compare m n = Comparison.Less \Biconditional R m n)
+      \Conjunction (compare m n = Comparison.Equal \Biconditional m = n).
 Proof.
   intros A E R O m n.
   unfold compare in |- *.
@@ -230,7 +237,8 @@ Proof.
   intros A E R O l m n lm mn.
   let proof lm' := modus aequans (comparison.strict.specification &l &m), &lm.
   let proof mn' := modus aequans (comparison.strict.specification &m &n), &mn.
-  ipso (modus aequans (comparison.strict.specification &l &n), (Ordered.transitivity &l &m &n &lm' &mn')).
+  ipso (modus aequans (comparison.strict.specification &l &n),
+    (Ordered.transitivity &l &m &n &lm' &mn')).
 Qed.
 
 Module transposition. (* Ordered.Law.comparison.strict.transposition *)
@@ -1137,12 +1145,14 @@ Instance Ordered_max_idempotent
 #[export]
 Instance Ordered_min_semigroup
   : Semi.Group (A := A) Ordered.min :=
-  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
+  {| Semi.Group.associativity
+    := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export]
 Instance Ordered_max_semigroup
   : Semi.Group (A := A) Ordered.max :=
-  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}.
+  {| Semi.Group.associativity
+    := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}.
 
 #[export]
 Instance Ordered_min_commutative

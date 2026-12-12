@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Collection.List.
@@ -41,7 +42,7 @@ Definition Disjoint := \fun (h1 : Heap) (h2 : Heap) .
 (* Memory.Heap.union *)
 (* [Heap -> Heap -> Heap] *)
 Definition union := \fun (h1 : Heap) (h2 : Heap) .
-  Map.Avl.union (\fun (v1 : \Integer) (v2 : \Integer) . v1) h1 h2.
+  Map.Avl.union (\left) h1 h2.
 
 (* The cells [a], [a \add 1], ..., which hold the values of [vs] in order. *)
 (* Memory.Heap.block *)
@@ -61,7 +62,8 @@ Theorem symmetry
   : \forall (h1 : Heap) (h2 : Heap), Disjoint h1 h2 -> Disjoint h2 h1.
 Proof.
   intros h1 h2 d.
-  unfold Disjoint in &d |- *.
+  apply \delta-reduction Disjoint to &d |- *.
+  apply \beta-reduction to &d |- *.
   intro a.
   ipso (Disjunction.Law.commutativity (&d &a)).
 Qed.
@@ -75,11 +77,11 @@ Module union. (* Memory.Heap.Law.union *)
 Theorem retrieval
   : \forall (h1 : Heap) (h2 : Heap) (a : \Integer),
       Map.Avl.find a (union h1 h2)
-      = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+      = Option.adjoin (\left)
           (Map.Avl.find a h1) (Map.Avl.find a h2).
 Proof.
   intros h1 h2 a.
-  ipso (Map.Avl.Law.union.retrieval (\fun (v1 : \Integer) (v2 : \Integer) . v1) &a &h1 &h2).
+  ipso (Map.Avl.Law.union.retrieval (\left) &a &h1 &h2).
 Qed.
 
 (* At an address of only one heap the value is that heap's, so the order of
@@ -91,7 +93,8 @@ Theorem commutativity
       Disjoint h1 h2 -> Map.Avl.Equivalent (union h1 h2) (union h2 h1).
 Proof.
   intros h1 h2 d.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
   let proof n := &d &a.
   leibniz
@@ -110,24 +113,20 @@ Theorem associativity
       Map.Avl.Equivalent (union (union h1 h2) h3) (union h1 (union h2 h3)).
 Proof.
   intros h1 h2 h3.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
-  let proof g
-    : Semi.Group (\fun (v1 : \Integer) (v2 : \Integer) . v1)
-    := {| Semi.Group.associativity
-        := {| Associative.associativity
-                := \fun (x : \Integer) (y : \Integer) (z : \Integer) . Identity.reflexivity x |} |}.
   euclid Map.Avl.find &a (union (union &h1 &h2) &h3)
-    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
-        (Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+    = Option.adjoin (\left)
+        (Option.adjoin (\left)
           (Map.Avl.find &a &h1) (Map.Avl.find &a &h2))
         (Map.Avl.find &a &h3)
       per union.retrieval (union &h1 &h2) &h3 &a, union.retrieval &h1 &h2 &a
-    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+    = Option.adjoin (\left)
         (Map.Avl.find &a &h1)
-        (Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+        (Option.adjoin (\left)
           (Map.Avl.find &a &h2) (Map.Avl.find &a &h3))
-      per Option.Law.adjoining.associativity (S := &g)
+      per Option.Law.adjoining.associativity (S := Projection.Law.left.semi.group)
             (Map.Avl.find &a &h1) (Map.Avl.find &a &h2) (Map.Avl.find &a &h3)
     = Map.Avl.find &a (union &h1 (union &h2 &h3))
       per union.retrieval &h2 &h3 &a, union.retrieval &h1 (union &h2 &h3) &a.
@@ -142,10 +141,11 @@ Theorem identity
       Map.Avl.Equivalent h empty -> Map.Avl.Equivalent (union h k) k.
 Proof.
   intros h k e.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find &a (union &h &k)
-    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+    = Option.adjoin (\left)
         (Map.Avl.find &a empty) (Map.Avl.find &a &k)
       per union.retrieval &h &k &a, &e &a
     = Map.Avl.find &a &k per definitionem.

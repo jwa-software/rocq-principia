@@ -10,7 +10,7 @@ Example algebra_all_delivers
       -> Cancellative op -> ~ Falsum -> Verum
   := fun (A : Type) (op : A -> A -> A) (e : A)
       (_ : Semi.Group op) (_ : Monoid op e) (_ : Commutative op) (_ : Monoid.Abelian op e)
-      (_ : Cancellative op) (_ : ~ Falsum) . I.
+      (_ : Cancellative op) (_ : ~ Falsum) . \verum.
 
 Example algebra_all_delivers_magma
   : forall (A : Type) (op : A -> A -> A), Magma op
@@ -37,7 +37,7 @@ Example algebra_all_delivers_groups_and_rings
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A)
       (_ : Group add zero negate) (_ : Group.Abelian add zero negate)
-      (_ : Semi.Ring add zero mul one) (_ : Ring add zero negate mul one) . I.
+      (_ : Semi.Ring add zero mul one) (_ : Ring add zero negate mul one) . \verum.
 
 Example algebra_all_delivers_ring_projection
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -71,13 +71,15 @@ Example algebra_all_delivers_semi_ring_annihilative
       (s : Semi.Ring add zero mul one) . Semi.Ring.annihilativity.
 
 Example algebra_all_delivers_ring_annihilative
-  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A) (one : A),
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A)
+        (one : A),
       Ring add zero negate mul one -> Annihilative mul zero
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A) (one : A)
       (r : Ring add zero negate mul one) . _.
 
 Example algebra_all_delivers_ring_distributive
-  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A) (one : A),
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A)
+        (one : A),
       Ring add zero negate mul one -> Distributive mul add
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A) (one : A)
       (r : Ring add zero negate mul one) . Ring.distributivity.
@@ -606,3 +608,17 @@ Example algebra_all_delivers_tropical_multiplication_integrality
       Tropical.Semi.Ring.mul plus x y = Tropical.Semi.Ring.Infinity
       -> x = Tropical.Semi.Ring.Infinity \/ y = Tropical.Semi.Ring.Infinity
   := fun (A : Type) (plus : A -> A -> A) . Tropical.Semi.Ring.Law.multiplication.integrality.
+
+Example algebra_all_computes_projection_left_and_right
+  : forall (A : Type) (a : A) (b : A), a \left b = a /\ a \right b = b
+  := fun (A : Type) (a : A) (b : A) .
+       Conjunction.introduction (Identity.reflexivity a) (Identity.reflexivity b).
+
+Example algebra_all_delivers_projection_semi_groups
+  : forall (A : Type), Semi.Group (@Projection.left A A) /\ Semi.Group (@Projection.right A A)
+  := fun (A : Type) .
+       Conjunction.introduction Projection.Law.left.semi.group Projection.Law.right.semi.group.
+
+Example algebra_all_delivers_projection_left_idempotence
+  : forall (A : Type) (a : A), a \left a = a
+  := fun (A : Type) (a : A) . Projection.Law.left.idempotence a.

@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example first : forall (A : Prop) (B : Prop), A -> B -> A.
+Example first : \forall (A : \Prop) (B : \Prop), A -> B -> A.
 Proof.
   intro A.
   intro B.
@@ -44,7 +44,7 @@ On the same goal, `intros A B a b.` gives:
 
 - **The new name takes no `&`.** `intro a.` creates `a`. Later lines write `&a`.
 - **State every name.** Without names, Rocq selects them: `intros.` on the goal above gives `H : A` and `H0 : B`. A later line such as `ipso &H.` then depends on Rocq's selection.
-- **`intros` accepts Rocq's patterns.** On `forall (A : Prop) (B : Prop), A /\ B -> A`, `intros A B [a b].` gives `a : A` and `b : B`. The proofs of this library name the hypothesis and split it with [`match`](match.md) instead.
+- **`intros` accepts Rocq's patterns.** On `\forall (A : \Prop) (B : \Prop), A \Conjunction B -> A`, `intros A B [a b].` gives `a : A` and `b : B`. The proofs of this library name the hypothesis and split it with [`match`](match.md) instead.
 
 ---
 
@@ -71,4 +71,4 @@ The headers of [`theories/Tactic/INTRO.v`](../../theories/Tactic/INTRO.v) and [`
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

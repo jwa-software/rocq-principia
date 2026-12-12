@@ -630,12 +630,10 @@ Proof.
   intros k n.
   match &n with | One | Successor (n' by IH) end per Nat.induction.
   -
-    unfold (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k 1) in e.
     ex e quodlibet.
   -
-    unfold (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k (S n')) in e.
     let proof e'
@@ -670,10 +668,10 @@ Lemma commutativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), l \add (m \add n) = m \add (l \add n).
 Proof.
   intros l m n.
-  leibniz (addition.commutativity l (m \add n)) in |- *.
-  leibniz (addition.associativity m n l)     in |- *.
-  leibniz (addition.commutativity n l)       in |- *.
-  quod idem est.
+  euclid l \add (m \add n)
+    = (m \add n) \add l per addition.commutativity l (m \add n)
+    = m \add (n \add l) per addition.associativity m n l
+    = m \add (l \add n) per addition.commutativity n l.
 Qed.
 
 End left. (* Nat.Law.addition.left *)
@@ -695,10 +693,10 @@ Lemma commutativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \add m) \add n = (l \add n) \add m.
 Proof.
   intros l m n.
-  leibniz (addition.associativity l m n) in |- *.
-  leibniz (addition.associativity l n m) in |- *.
-  leibniz (addition.commutativity m n)   in |- *.
-  quod idem est.
+  euclid (l \add m) \add n
+    = l \add (m \add n) per addition.associativity l m n
+    = l \add (n \add m) per addition.commutativity m n
+    = (l \add n) \add m per addition.associativity l n m.
 Qed.
 
 (* A successor on the right comes out, as one on the left does by the
@@ -729,10 +727,10 @@ Theorem interchange
       (a \add b) \add (c \add d) = (a \add c) \add (b \add d).
 Proof.
   intros a b c d.
-  leibniz (addition.associativity a b (c \add d))    in |- *.
-  leibniz (addition.left.commutativity b c d)     in |- *.
-  leibniz (symm (addition.associativity a c (b \add d))) in |- *.
-  quod idem est.
+  euclid (a \add b) \add (c \add d)
+    = a \add (b \add (c \add d)) per addition.associativity a b (c \add d)
+    = a \add (c \add (b \add d)) per addition.left.commutativity b c d
+    = (a \add c) \add (b \add d) per addition.associativity a c (b \add d).
 Qed.
 
 (* Nat.Law.addition.cancellativity *)
@@ -1007,9 +1005,12 @@ Proof.
   euclid S l' \mul (m \add n)
     = (m \add n) \add (l' \mul (m \add n))           per definitionem
     = (m \add n) \add ((l' \mul m) \add (l' \mul n)) per IH
-    = m \add (n \add ((l' \mul m) \add (l' \mul n))) per addition.associativity m n ((l' \mul m) \add (l' \mul n))
-    = m \add ((l' \mul m) \add (n \add (l' \mul n))) per addition.left.commutativity n (l' \mul m) (l' \mul n)
-    = (m \add (l' \mul m)) \add (n \add (l' \mul n)) per addition.associativity m (l' \mul m) (n \add (l' \mul n))
+    = m \add (n \add ((l' \mul m) \add (l' \mul n)))
+      per addition.associativity m n ((l' \mul m) \add (l' \mul n))
+    = m \add ((l' \mul m) \add (n \add (l' \mul n)))
+      per addition.left.commutativity n (l' \mul m) (l' \mul n)
+    = (m \add (l' \mul m)) \add (n \add (l' \mul n))
+      per addition.associativity m (l' \mul m) (n \add (l' \mul n))
     = (S l' \mul m) \add (S l' \mul n)               per definitionem.
 Qed.
 
@@ -1026,7 +1027,8 @@ Proof.
   euclid S l' \mul (m \mul n)
     = (m \mul n) \add (l' \mul (m \mul n)) per definitionem
     = (m \mul n) \add (m \mul (l' \mul n)) per IH
-    = m \mul (n \add (l' \mul n))          per multiplication.left.distributivity.over.addition m n (l' \mul n)
+    = m \mul (n \add (l' \mul n))          per multiplication.left.distributivity.over.addition
+      m n (l' \mul n)
     = m \mul (S l' \mul n)                 per definitionem.
 Qed.
 
@@ -1098,11 +1100,11 @@ Theorem addition
       (m \add n) \mul l = (m \mul l) \add (n \mul l).
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (m \add n) l)                 in |- *.
-  leibniz (multiplication.left.distributivity.over.addition l m n) in |- *.
-  leibniz (multiplication.commutativity l m)                       in |- *.
-  leibniz (multiplication.commutativity l n)                       in |- *.
-  quod idem est.
+  euclid (m \add n) \mul l
+    = l \mul (m \add n)          per multiplication.commutativity (m \add n) l
+    = (l \mul m) \add (l \mul n) per multiplication.left.distributivity.over.addition l m n
+    = (m \mul l) \add (l \mul n) per multiplication.commutativity l m
+    = (m \mul l) \add (n \mul l) per multiplication.commutativity l n.
 Qed.
 
 End over. (* Nat.Law.multiplication.right.distributivity.over *)
@@ -1124,12 +1126,12 @@ Lemma commutativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \mul m) \mul n = (l \mul n) \mul m.
 Proof.
   intros l m n.
-  leibniz (multiplication.commutativity (l \mul m) n)  in |- *.
-  leibniz (multiplication.commutativity (l \mul n) m)  in |- *.
-  leibniz (multiplication.left.commutativity n l m) in |- *.
-  leibniz (multiplication.left.commutativity m l n) in |- *.
-  leibniz (multiplication.commutativity n m)        in |- *.
-  quod idem est.
+  euclid (l \mul m) \mul n
+    = n \mul (l \mul m) per multiplication.commutativity (l \mul m) n
+    = l \mul (n \mul m) per multiplication.left.commutativity n l m
+    = l \mul (m \mul n) per multiplication.commutativity n m
+    = m \mul (l \mul n) per multiplication.left.commutativity m l n
+    = (l \mul n) \mul m per multiplication.commutativity (l \mul n) m.
 Qed.
 
 End right. (* Nat.Law.multiplication.right *)
@@ -1143,7 +1145,8 @@ Proof.
   match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
   euclid (S l' \mul m) \mul n
     = (m \add (l' \mul m)) \mul n          per definitionem
-    = (m \mul n) \add ((l' \mul m) \mul n) per multiplication.right.distributivity.over.addition n m (l' \mul m)
+    = (m \mul n) \add ((l' \mul m) \mul n)
+      per multiplication.right.distributivity.over.addition n m (l' \mul m)
     = (m \mul n) \add (l' \mul (m \mul n)) per IH
     = S l' \mul (m \mul n)                 per definitionem.
 Qed.
@@ -1185,10 +1188,13 @@ Theorem addition
       (a \add b) \mul (c \add d) = ((a \mul c) \add (a \mul d)) \add ((b \mul c) \add (b \mul d)).
 Proof.
   intros a b c d.
-  leibniz (multiplication.right.distributivity.over.addition (c \add d) a b) in |- *.
-  leibniz (multiplication.left.distributivity.over.addition a c d)        in |- *.
-  leibniz (multiplication.left.distributivity.over.addition b c d)        in |- *.
-  quod idem est.
+  euclid (a \add b) \mul (c \add d)
+    = (a \mul (c \add d)) \add (b \mul (c \add d))
+      per multiplication.right.distributivity.over.addition (c \add d) a b
+    = ((a \mul c) \add (a \mul d)) \add (b \mul (c \add d))
+      per multiplication.left.distributivity.over.addition a c d
+    = ((a \mul c) \add (a \mul d)) \add ((b \mul c) \add (b \mul d))
+      per multiplication.left.distributivity.over.addition b c d.
 Qed.
 
 End over. (* Nat.Law.multiplication.distributivity.over *)
@@ -1272,7 +1278,6 @@ Proof.
   - ipso ((modus aequans (equality.reflection &m &n), &e) \disj _).
   - lemma facto : \neg (&m = &n).
     {
-      unfold (\neg _) in |- *.
       intro h.
       let proof b := modus aequans (equality.reflection &m &n), &h.
       leibniz &e in &b.
@@ -1588,7 +1593,8 @@ Existing Instance Nat.Nat_ordered.
 #[export]
 Instance Nat_add_semigroup
   : Semi.Group (A := \Nat) (\add) :=
-  {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.addition.associativity |} |}.
+  {| Semi.Group.associativity
+    := {| Associative.associativity := Nat.Law.addition.associativity |} |}.
 
 #[export]
 Instance Nat_add_cancellative
@@ -1604,7 +1610,8 @@ Instance Nat_mul_cancellative
 Instance Nat_mul_monoid
   : Monoid (\mul) Nat.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Law.multiplication.identity |}.
 
 #[export]
@@ -1620,13 +1627,15 @@ Instance Nat_mul_commutative
 #[export]
 Instance Nat_min_semigroup
   : Semi.Group (A := \Nat) (\min) :=
-  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
+  {| Semi.Group.associativity
+    := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export]
 Instance Nat_max_monoid
   : Monoid (\max) Nat.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Law.maximum.identity |}.
 
 #[export]

@@ -172,7 +172,8 @@ Module hash. (* Ascii.hash *)
 (* [x] read into a hasher as its code, by [U8.hash.absorb]. *)
 (* Ascii.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Ascii -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
   U8.hash.absorb (convert.into.u8 x) s.
 
 End hash. (* Ascii.hash *)
@@ -293,7 +294,8 @@ End byte. (* Ascii.Law.conversion.byte *)
 Module u8. (* Ascii.Law.conversion.u8 *)
 
 (* Ascii.Law.conversion.u8.injectivity *)
-Theorem injectivity : \forall {x : Ascii} {y : Ascii}, convert.into.u8 x = convert.into.u8 y -> x = y.
+Theorem injectivity : \forall {x : Ascii} {y : Ascii},
+  convert.into.u8 x = convert.into.u8 y -> x = y.
 Proof.
   intros x y e.
   unfold convert.into.u8 in &e.
@@ -318,7 +320,8 @@ Module bytes. (* Ascii.Law.conversion.literal.bytes *)
 
 (* Every character prints as a literal that reads back. *)
 (* Ascii.Law.conversion.literal.bytes.section *)
-Theorem section : \forall (c : Ascii), convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
+Theorem section : \forall (c : Ascii),
+  convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -475,11 +478,15 @@ Module digit. (* Ascii.Law.classification.digit *)
 (* Ascii.Law.classification.digit.specification *)
 Theorem specification
   : \forall (c : Ascii),
-      test.digit c = true \Biconditional convert.from.byte 0x30%byte <= c \Conjunction c <= convert.from.byte 0x39%byte.
+      test.digit c = true
+        \Biconditional convert.from.byte 0x30%byte <= c
+          \Conjunction c <= convert.from.byte 0x39%byte.
 Proof.
   intros c.
   unfold test.digit in |- *.
-  ipso (classification.range.specification (convert.from.byte 0x30%byte) (convert.from.byte 0x39%byte) &c).
+  ipso
+    (classification.range.specification (convert.from.byte 0x30%byte) (convert.from.byte 0x39%byte)
+      &c).
 Qed.
 
 End digit. (* Ascii.Law.classification.digit *)
@@ -489,11 +496,15 @@ Module upper. (* Ascii.Law.classification.upper *)
 (* Ascii.Law.classification.upper.specification *)
 Theorem specification
   : \forall (c : Ascii),
-      test.en.upper c = true \Biconditional convert.from.byte 0x41%byte <= c \Conjunction c <= convert.from.byte 0x5a%byte.
+      test.en.upper c = true
+        \Biconditional convert.from.byte 0x41%byte <= c
+          \Conjunction c <= convert.from.byte 0x5a%byte.
 Proof.
   intros c.
   unfold test.en.upper in |- *.
-  ipso (classification.range.specification (convert.from.byte 0x41%byte) (convert.from.byte 0x5a%byte) &c).
+  ipso
+    (classification.range.specification (convert.from.byte 0x41%byte) (convert.from.byte 0x5a%byte)
+      &c).
 Qed.
 
 End upper. (* Ascii.Law.classification.upper *)
@@ -503,11 +514,15 @@ Module lower. (* Ascii.Law.classification.lower *)
 (* Ascii.Law.classification.lower.specification *)
 Theorem specification
   : \forall (c : Ascii),
-      test.en.lower c = true \Biconditional convert.from.byte 0x61%byte <= c \Conjunction c <= convert.from.byte 0x7a%byte.
+      test.en.lower c = true
+        \Biconditional convert.from.byte 0x61%byte <= c
+          \Conjunction c <= convert.from.byte 0x7a%byte.
 Proof.
   intros c.
   unfold test.en.lower in |- *.
-  ipso (classification.range.specification (convert.from.byte 0x61%byte) (convert.from.byte 0x7a%byte) &c).
+  ipso
+    (classification.range.specification (convert.from.byte 0x61%byte) (convert.from.byte 0x7a%byte)
+      &c).
 Qed.
 
 End lower. (* Ascii.Law.classification.lower *)
@@ -516,7 +531,9 @@ Module letter. (* Ascii.Law.classification.letter *)
 
 (* Ascii.Law.classification.letter.specification *)
 Theorem specification
-  : \forall (c : Ascii), test.en.letter c = true \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
+  : \forall (c : Ascii),
+        test.en.letter c = true
+          \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
 Proof.
   intros c.
   unfold test.en.letter in |- *.
@@ -544,11 +561,14 @@ Module whitespace. (* Ascii.Law.classification.whitespace *)
 Theorem specification
   : \forall (c : Ascii),
       test.whitespace c = true
-      \Biconditional c = convert.from.byte 0x20%byte \Disjunction (convert.from.byte 0x09%byte <= c \Conjunction c <= convert.from.byte 0x0d%byte).
+      \Biconditional c = convert.from.byte 0x20%byte
+        \Disjunction (convert.from.byte 0x09%byte <= c
+                      \Conjunction c <= convert.from.byte 0x0d%byte).
 Proof.
   intros c.
   let proof r
-    := classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
+    := classification.range.specification (convert.from.byte 0x09%byte)
+      (convert.from.byte 0x0d%byte) &c.
   unfold test.whitespace in |- *.
   unfold (\or) in |- *.
   match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
@@ -946,7 +966,8 @@ Module hash. (* Ascii.String.hash *)
  *)
 (* Ascii.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
   List.hash.absorb Ascii.hash.absorb (convert.into.list t) s.
 
 End hash. (* Ascii.String.hash *)
@@ -1112,7 +1133,8 @@ Qed.
 
 (* Every string prints as a literal that reads back. *)
 (* Ascii.String.Law.conversion.literal.bytes.section *)
-Theorem section : \forall (s : String), convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
+Theorem section : \forall (s : String),
+  convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1120,7 +1142,8 @@ Proof.
     : \forall (cs : \List[Ascii]),
         list.from.literal.bytes
           (List.fold.right
-            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) .
+              Ascii.convert.into.literal.bytes c ++ bytes)
             [] cs)
         = Some cs.
   {
@@ -1129,11 +1152,13 @@ Proof.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
-            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) .
+              Ascii.convert.into.literal.bytes c ++ bytes)
             [] (&c :: &cs')
           = Ascii.convert.into.literal.bytes &c
             ++ List.fold.right
-                (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+                (\fun (c : Ascii) (bytes : \List[Literal.Byte]) .
+                  Ascii.convert.into.literal.bytes c ++ bytes)
                 [] &cs'.
       {
         quod idem est.
@@ -1142,7 +1167,8 @@ Proof.
         -> &unfolding,
         -> (conversion.literal.bytes.prefix &c
           (List.fold.right
-            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
+            (\fun (c : Ascii) (bytes : \List[Literal.Byte]) .
+              Ascii.convert.into.literal.bytes c ++ bytes)
             [] &cs')),
         -> &IH
         in |- *.
@@ -1205,7 +1231,8 @@ End conversion. (* Ascii.String.conversion *)
 Module membership. (* Ascii.String.membership *)
 
 (* Ascii.String.Law.membership.reflection *)
-Theorem reflection : \forall (c : Ascii) (s : String), Assert (test.member c s) \Biconditional Contains c s.
+Theorem reflection : \forall (c : Ascii) (s : String),
+  Assert (test.member c s) \Biconditional Contains c s.
 Proof.
   intros c s.
   unfold test.member, Contains in |- *.
@@ -1298,7 +1325,8 @@ Module over. (* Ascii.String.Law.casing.en.upper.distributivity.over *)
 
 (* Ascii.String.Law.casing.en.upper.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (s : String) (t : String), (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%a.
+  : \forall (s : String) (t : String),
+        (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -1337,7 +1365,8 @@ Module over. (* Ascii.String.Law.casing.en.lower.distributivity.over *)
 
 (* Ascii.String.Law.casing.en.lower.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (s : String) (t : String), (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%a.
+  : \forall (s : String) (t : String),
+        (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -1487,7 +1516,8 @@ Proof.
 Qed.
 
 (* Ascii.String.Law.order.strict.trichotomy *)
-Theorem trichotomy : \forall (s : String) (t : String), Precedes s t \Disjunction s = t \Disjunction Precedes t s.
+Theorem trichotomy : \forall (s : String) (t : String),
+  Precedes s t \Disjunction s = t \Disjunction Precedes t s.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -1503,7 +1533,8 @@ Proof.
 Qed.
 
 (* Ascii.String.Law.order.strict.reflection *)
-Theorem reflection : \forall (s : String) (t : String), precedes s t = true \Biconditional Precedes s t.
+Theorem reflection : \forall (s : String) (t : String),
+  precedes s t = true \Biconditional Precedes s t.
 Proof.
   intros s t.
   unfold precedes, Precedes in |- *.
@@ -1584,7 +1615,8 @@ Export (notations) Ascii.String.
  * closed one prints back so.
  *)
 #[global]
-String Notation Ascii.String Ascii.String.convert.from.literal.bytes Ascii.String.convert.into.literal.bytes
+String Notation Ascii.String Ascii.String.convert.from.literal.bytes
+  Ascii.String.convert.into.literal.bytes
   : principia_ascii_string_scope.
 
 #[global]
@@ -1606,7 +1638,8 @@ Existing Instance Ascii.String.Ascii_String_sized.
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 
 #[export]

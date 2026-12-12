@@ -19,7 +19,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition m : Map.Avl Nat0 Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
+Definition m : Map.Avl \Nat0 \Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
 Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
@@ -36,7 +36,7 @@ Compute (m == Map.Avl.insert (1 \product true) (Map.Avl.insert (2 \product false
 - **Related keys.** `Map.find k m` answers the value at the key of `m` related to `k`, so two related keys find the same value (`Map.Law.search.respect`). `Map.insert p m` puts `p` at the front of the list and removes the pair at a key related to that of `p`, its key with it. `Map.extend p m` puts `p` in only where no related key is held.
 - **The operations.** `Map.remove`, `Map.keys.list`, `Map.values`, `Map.map`, `Map.filter`, `Map.fold`, `Map.union f` and `Map.intersection f` stand in the same file, with the meaning they have in `Map.Avl`. A test given to `Map.filter` must give related keys one answer for `Map.Law.filtering.retrieval` to hold. There is no `floor`, `minimum` or `restrict`, since the keys have no order.
 - **The keys.** `Map.keys.list m` gives the keys of `m` as a list, `Map.keys.menge m` as a `Menge K`. The keys of a union are those of either map and the keys of an intersection those of both, up to `Menge.Equivalent` (`Map.Law.keys.menge.union`, `Map.Law.keys.menge.intersection`).
-- **Equality.** `m1 == m2` tests that each map is a submap of the other. It needs a `Comparable` instance of the values, and it decides `Map.Equivalent m1 m2`, which states `forall k, find k m1 = find k m2`.
+- **Equality.** `m1 == m2` tests that each map is a submap of the other. It needs a `Comparable` instance of the values, and it decides `Map.Equivalent m1 m2`, which states `\forall k, find k m1 = find k m2`.
 - **What it does not say.** That two maps with the same pairs are equal by `=`: the list keeps the order of the insertions, so one mapping can sit in two lists. Like `Map.Avl`, `Map` is a `Setoid.Decidable Map.Equivalent` and not `Comparable`, and the laws of `union f` and `intersection f` hold up to `Map.Equivalent`. And it is not fast: every lookup walks the list.
 
 ```
@@ -44,7 +44,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition u : Map Nat0 Nat0 :=
+Definition u : Map \Nat0 \Nat0 :=
   Map.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
 Compute Map.find 3 u.                                     (* Some 33 *)
 Compute Map.convert.into.list u.                          (* (3 \product 33) :: (1 \product 10) :: [] *)
@@ -63,7 +63,7 @@ Compute (u == Map.insert (1 \product 10) (Map.insert (3 \product 33) Map.empty))
 - **Submaps.** `Map.Avl.Included m1 m2` states that every pair of `m1` is a pair of `m2`, and `Map.Avl.test.included` decides it. It is a preorder: two submaps of each other are only `Map.Avl.Equivalent`.
 - **The keys.** `Map.Avl.keys.list m` gives the keys of `m` in increasing order, `Map.Avl.keys.menge m` as a `Menge.Ordered K`. `keys.menge` carries a union of maps to the union of their keys and an intersection to the intersection, by `=`, whatever `f` merges: an instance of `Monoid.Homomorphism` for `union f` and of `Semi.Group.Homomorphism` for `intersection f`.
 - **Restriction.** `Map.Avl.restrict i m` holds the pairs whose key lies in the `Interval` `i`: with `i` the interval `Interval.introduction (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open \pinf)`, it keeps the pairs from the key `2` up. It splits the tree at each finite end of `i`.
-- **Equality.** `m1 == m2` compares the pairs in the order of their keys, not the trees: two maps with the same keys and the same value at each are `==`, whatever order their keys came in, while a key held by one map only, or a different value at one key, makes them differ. It needs a `Comparable` instance of the values, and it decides `Map.Avl.Equivalent m1 m2`, which states `forall k, find k m1 = find k m2`; `Map.Avl.Law.equality.reflection` links the two.
+- **Equality.** `m1 == m2` compares the pairs in the order of their keys, not the trees: two maps with the same keys and the same value at each are `==`, whatever order their keys came in, while a key held by one map only, or a different value at one key, makes them differ. It needs a `Comparable` instance of the values, and it decides `Map.Avl.Equivalent m1 m2`, which states `\forall k, find k m1 = find k m2`; `Map.Avl.Law.equality.reflection` links the two.
 - **What it does not say.** That two maps with the same pairs are equal by `=`. An AVL tree takes its shape from the order of the insertions, so one mapping can sit in two trees, which are two values: `Map.Avl` is a decidable setoid, `Setoid.Decidable Map.Avl.Equivalent`, and not `Comparable`. A proof cannot put one such map in place of the other where only `Map.Avl.Equivalent` holds.
 
 ---
@@ -93,7 +93,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition o : Map.Ordered Nat0 Nat0 :=
+Definition o : Map.Ordered \Nat0 \Nat0 :=
   Map.Ordered.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
 Compute Map.Ordered.convert.into.list o.                  (* (1 \product 10) :: (3 \product 33) :: [] *)
 Compute Map.Ordered.floor 2 o.                            (* Some (1 \product 10) *)

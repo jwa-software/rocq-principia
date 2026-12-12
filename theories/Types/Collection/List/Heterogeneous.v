@@ -123,17 +123,17 @@ Notation "\List.Heterogeneous[ types ]" := (T (types)%list)
  * in front of the heterogeneous list [x].
  *)
 #[global]
-Notation "( x , y , .. , z )" := (Cons x (Cons y .. (Cons z (Nil I)) ..))
+Notation "( x , y , .. , z )" := (Cons x (Cons y .. (Cons z (Nil \verum)) ..))
   (only parsing)
   : principia_list_heterogeneous_scope.
 
 #[global]
-Notation "( x , )" := (Cons x (Nil I))
+Notation "( x , )" := (Cons x (Nil \verum))
   (only parsing)
   : principia_list_heterogeneous_scope.
 
 #[global]
-Notation "( )" := (Nil I)
+Notation "( )" := (Nil \verum)
   (only parsing)
   : principia_list_heterogeneous_scope.
 
@@ -144,7 +144,7 @@ Notation "a :: x" := (Cons a x) (only parsing)
 #[export]
 Instance List_Heterogeneous_emptiable
   : Emptiable \List.Heterogeneous[] :=
-  ({| Emptiable.empty := List.Heterogeneous.Nil (types := []) I |}).
+  ({| Emptiable.empty := List.Heterogeneous.Nil (types := []) \verum |}).
 
 (* The type at place [i], counted from [Nat0.Zero]; past the end it is [Unit],
  * a place where [get] answers [None].
@@ -171,7 +171,8 @@ Fixpoint Element (types : \List[\Universe]) (i : \Nat0) : \Universe :=
  *)
 Fixpoint get {types : \List[\Universe]}
   : \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i) :=
-  match types return \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i) with
+  match types return \List.Heterogeneous[types] -> \forall (i : \Nat0),
+    Option (Element types i) with
   | []          => \fun (_ : \List.Heterogeneous[]) (i : \Nat0) . None
   | A :: types' =>
       \fun (x : \List.Heterogeneous[A :: types']) (i : \Nat0) .
@@ -188,12 +189,17 @@ Fixpoint get {types : \List[\Universe]}
 
 (* List.Heterogeneous.concat *)
 (* [\forall {types1 : \List[\Universe]} {types2 : \List[\Universe]},
- *    \List.Heterogeneous[types1] -> \List.Heterogeneous[types2] -> \List.Heterogeneous[types1 ++ types2]]
+ *    \List.Heterogeneous[types1] -> \List.Heterogeneous[types2] -> \List.Heterogeneous[types1 ++
+ *    types2]]
  *)
 Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
-  : \List.Heterogeneous[types1] -> \List.Heterogeneous[types2] -> \List.Heterogeneous[types1 ++ types2] :=
+  : \List.Heterogeneous[types1]
+    -> \List.Heterogeneous[types2]
+    -> \List.Heterogeneous[types1 ++ types2] :=
   match types1 return
-    \List.Heterogeneous[types1] -> \List.Heterogeneous[types2] -> \List.Heterogeneous[types1 ++ types2] with
+    \List.Heterogeneous[types1]
+      -> \List.Heterogeneous[types2]
+      -> \List.Heterogeneous[types1 ++ types2] with
   | []           => \fun (_ : \List.Heterogeneous[]) (y : \List.Heterogeneous[types2]) . y
   | A :: types1' =>
       \fun (x : \List.Heterogeneous[A :: types1']) (y : \List.Heterogeneous[types2]) .
@@ -206,13 +212,16 @@ Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
 (* The inverse of [concat]: the first [\cardinality types1] places, and the rest. *)
 (* List.Heterogeneous.split *)
 (* [\forall {types1 : \List[\Universe]} {types2 : \List[\Universe]},
- *    \List.Heterogeneous[types1 ++ types2] -> (\List.Heterogeneous[types1]) \Product (\List.Heterogeneous[types2])]
+ *    \List.Heterogeneous[types1 ++ types2] -> (\List.Heterogeneous[types1]) \Product
+ *    (\List.Heterogeneous[types2])]
  *)
 Fixpoint split {types1 : \List[\Universe]} {types2 : \List[\Universe]}
-  : \List.Heterogeneous[types1 ++ types2] -> (\List.Heterogeneous[types1]) \Product (\List.Heterogeneous[types2]) :=
+  : \List.Heterogeneous[types1 ++ types2]
+    -> (\List.Heterogeneous[types1]) \Product (\List.Heterogeneous[types2]) :=
   match types1 return
-    \List.Heterogeneous[types1 ++ types2] -> (\List.Heterogeneous[types1]) \Product (\List.Heterogeneous[types2]) with
-  | []           => \fun (z : \List.Heterogeneous[types2]) . ((Nil (types := []) I) \product z)
+    \List.Heterogeneous[types1 ++ types2]
+      -> (\List.Heterogeneous[types1]) \Product (\List.Heterogeneous[types2]) with
+  | []           => \fun (z : \List.Heterogeneous[types2]) . ((Nil (types := []) \verum) \product z)
   | A :: types1' =>
       \fun (z : \List.Heterogeneous[A :: (types1' ++ types2)]) .
         match z with
@@ -234,7 +243,8 @@ Fixpoint split {types1 : \List[\Universe]} {types2 : \List[\Universe]}
  *)
 Definition equal_to := \fun {A : \Universe} {types : \List[\Universe]} (first : A -> A -> \Bool)
                         (rest : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Bool)
-                        (x : \List.Heterogeneous[A :: types]) (y : \List.Heterogeneous[A :: types]) .
+                        (x : \List.Heterogeneous[A :: types])
+                          (y : \List.Heterogeneous[A :: types]) .
   match x return \Bool with
   | Nil e     => match e with end
   | Cons a x' =>
@@ -276,8 +286,10 @@ End hash. (* List.Heterogeneous.hash *)
 Definition precedes := \fun {A : \Universe} {types : \List[\Universe]}
                         {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
                         {ET : Comparable (\List.Heterogeneous[types])}
-                        {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop} {OT : Ordered RT}
-                        (x : \List.Heterogeneous[A :: types]) (y : \List.Heterogeneous[A :: types]) .
+                        {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop}
+                          {OT : Ordered RT}
+                        (x : \List.Heterogeneous[A :: types])
+                          (y : \List.Heterogeneous[A :: types]) .
   match x return \Bool with
   | Nil e     => match e with end
   | Cons a x' =>
@@ -417,10 +429,8 @@ Proof.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
     }
     leibniz &cons in |- *.
-    match (Nat0.Fast.convert.into.nat0 (\cardinality &types')) with | | p end.
-    + simpl.
-      ipso (&IH &x').
-    + simpl.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &types')) with | | p end;
+      simpl;
       ipso (&IH &x').
 Qed.
 
@@ -432,7 +442,8 @@ Module inversion. (* List.Heterogeneous.Law.concatenation.inversion *)
 
 (* List.Heterogeneous.Law.concatenation.inversion.splitting *)
 Theorem splitting
-  : \forall {types1 : \List[\Universe]} {types2 : \List[\Universe]} (z : \List.Heterogeneous[types1 ++ types2]),
+  : \forall {types1 : \List[\Universe]} {types2 : \List[\Universe]}
+    (z : \List.Heterogeneous[types1 ++ types2]),
       concat (\pi_1 (split z)) (\pi_2 (split z)) = z.
 Proof.
   intros types1 types2.
@@ -530,18 +541,15 @@ Module empty. (* List.Heterogeneous.Law.equality.empty *)
 
 (* List.Heterogeneous.Law.equality.empty.reflection *)
 Theorem reflection
-  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]), true = true \Biconditional x = y.
+  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]),
+      true = true \Biconditional x = y.
 Proof.
   intros x y.
   match &x with | e | a x' end.
   - match &y with | e' | b y' end.
     + match &e with | end.
       match &e' with | end.
-      divide et impera.
-      * intro t.
-        quod idem est.
-      * intro t.
-        quod idem est.
+      divide et impera; intro t; quod idem est.
     + match &b with end.
   - match &a with end.
 Qed.
@@ -718,7 +726,8 @@ Module strict. (* List.Heterogeneous.Law.order.empty.strict *)
 
 (* List.Heterogeneous.Law.order.empty.strict.reflection *)
 Theorem reflection
-  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]), false = true \Biconditional \Falsum.
+  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]),
+      false = true \Biconditional \Falsum.
 Proof.
   intros x y.
   divide et impera; quod est absurdum.
@@ -749,7 +758,7 @@ Proof.
   - match &y with | e' | b y' end.
     + match &e with | end.
       match &e' with | end.
-      ipso (_ \disj ((refl (Nil (types := []) I)) \disj _)).
+      ipso (_ \disj ((refl (Nil (types := []) \verum)) \disj _)).
     + match &b with end.
   - match &a with end.
 Qed.
@@ -786,7 +795,8 @@ Instance List_Heterogeneous_empty_comparable
 #[export]
 Instance List_Heterogeneous_comparable
   : \forall {A : \Universe} {types : \List[\Universe]} {CA : Comparable A}
-      {CT : Comparable (\List.Heterogeneous[types])}, Comparable (\List.Heterogeneous[A :: types]) :=
+      {CT : Comparable (\List.Heterogeneous[types])}, Comparable
+        (\List.Heterogeneous[A :: types]) :=
   \fun (A : \Universe) (types : \List[\Universe]) (CA : Comparable A)
     (CT : Comparable (\List.Heterogeneous[types])) .
     ({| Setoid.Decidable.equal_to := List.Heterogeneous.equal_to (==) (==)

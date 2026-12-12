@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example injective : forall (a : Nat) (b : Nat), Nat.Successor a = Nat.Successor b -> a = b.
+Example injective : \forall (a : \Nat) (b : \Nat), Nat.Successor a = Nat.Successor b -> a = b.
 Proof.
   intros a b e.
 ```
@@ -145,7 +145,7 @@ After `exue &e |- facto.`:
 | Line | The proof | Reason |
 |:---|:---|:---|
 | <code>exue &amp;e &#124;- k.</code> | `e : Nat.Successor a = Nat.Successor b` | A hypothesis. |
-| <code>exue (&amp;f I) &#124;- k.</code> | `f : Verum -> Nat.Successor a = Nat.Successor b` | `f I` proves the equation. A proof that is an application stands in parentheses. |
+| <code>exue (&amp;f \verum) &#124;- k.</code> | `f : Verum -> Nat.Successor a = Nat.Successor b` | `f \verum` proves the equation. A proof that is an application stands in parentheses. |
 
 ---
 
@@ -184,4 +184,4 @@ The header of [`theories/Core/Tactic/EXUE.v`](../../theories/Core/Tactic/EXUE.v)
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

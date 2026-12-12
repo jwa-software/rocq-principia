@@ -265,14 +265,16 @@ Existing Instance U8.U8_ordered.
 Instance U8_add_monoid
   : Monoid (\add) U8.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := U8.Law.addition.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := U8.Law.addition.associativity |} |}
    ; Monoid.identity := U8.Law.addition.identity |}.
 
 #[export]
 Instance U8_mul_monoid
   : Monoid (\mul) U8.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := U8.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := U8.Law.multiplication.associativity |} |}
    ; Monoid.identity := U8.Law.multiplication.identity |}.
 
 #[export]
@@ -302,4 +304,5 @@ Instance U8_ring
   : Ring (\add) U8.Zero (\negate) (\mul) U8.One :=
   {| Ring.abelian_group := U8_add_abelian_group
    ; Ring.monoid := U8_mul_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := U8.Law.multiplication.distributivity.over.addition |} |}.
+   ; Ring.distributivity
+      := {| Distributive.distributivity := U8.Law.multiplication.distributivity.over.addition |} |}.

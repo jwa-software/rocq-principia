@@ -172,7 +172,8 @@ Qed.
 
 (* Extended.Law.mapping.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (e : Extended A),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
+    (e : Extended A),
       map g (map f e) = map (\fun (a : A) . g (f a)) e.
 Proof.
   intros A B C f g e.
@@ -234,7 +235,7 @@ Proof.
     match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
       match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
       simpl &c |- *;
-      try? [ipso I | ex &c quodlibet].
+      try? [ipso \verum | ex &c quodlibet].
     ipso (modus aequans (Ordered.reflection &a &b), &c).
   - intro h.
     match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
@@ -268,7 +269,7 @@ Proof.
     match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
     match &r with | NegativeInfinity | Finite c | PositiveInfinity end;
     simpl &h1, &h2 |- *;
-    try? [ipso I | quod est absurdum].
+    try? [ipso \verum | quod est absurdum].
   ipso (Ordered.transitivity &a &b &c &h1 &h2).
 Qed.
 
@@ -282,10 +283,10 @@ Proof.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
     + ipso (_ \disj ((refl \ninf) \disj _)).
-    + disj I, _.
-    + disj I, _.
+    + disj \verum, _.
+    + disj \verum, _.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
-    + ipso (_ \disj (_ \disj I)).
+    + ipso (_ \disj (_ \disj \verum)).
     + match (Ordered.trichotomy &a &b) : Disjunction with
       | introduction_left l | introduction_right rest
       end.
@@ -295,10 +296,10 @@ Proof.
           leibniz &e in |- *.
           ipso (_ \disj ((refl (Finite &b)) \disj _)).
         -- ipso (_ \disj (_ \disj &g)).
-    + disj I, _.
+    + disj \verum, _.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
-    + ipso (_ \disj (_ \disj I)).
-    + ipso (_ \disj (_ \disj I)).
+    + ipso (_ \disj (_ \disj \verum)).
+    + ipso (_ \disj (_ \disj \verum)).
     + ipso (_ \disj ((refl \pinf) \disj _)).
 Qed.
 
@@ -323,8 +324,8 @@ Proof.
   intros A R e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj (refl \ninf).
-  - disj I.
-  - disj I.
+  - disj \verum.
+  - disj \verum.
 Qed.
 
 (* Extended.Law.order.top *)
@@ -334,8 +335,8 @@ Theorem top
 Proof.
   intros A R e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
-  - disj I.
-  - disj I.
+  - disj \verum.
+  - disj \verum.
   - disj (refl \pinf).
 Qed.
 
@@ -356,7 +357,8 @@ Instance Extended_comparable
 Instance Extended_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Extended A) :=
   \fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb
+      Hash.absorb |}).
 
 (* The order of [A] with [\ninf] below it and [\pinf] above it. *)
 #[export]

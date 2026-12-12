@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example hypothesis : forall (A : Prop) (B : Prop), A -> B -> A.
+Example hypothesis : \forall (A : \Prop) (B : \Prop), A -> B -> A.
 Proof.
   intros A B a b.
 ```
@@ -86,4 +86,4 @@ The header of [`theories/Tactic/IPSO.v`](../../theories/Tactic/IPSO.v).
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

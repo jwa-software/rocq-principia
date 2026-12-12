@@ -492,7 +492,8 @@ Lemma fold_presence
       (\forall (b : Map.Avl A W) (b' : Map.Avl A W) (w : V),
         Map.Avl.find u b = Map.Avl.find u b' ->
         Map.Avl.find u (f b u w) = Map.Avl.find u (f b' u w)) ->
-      List.Sorted (\fun (p : A \Product V) (q : A \Product V) . ((\pi_1 p) \precedes (\pi_1 q))) l ->
+      List.Sorted
+        (\fun (p : A \Product V) (q : A \Product V) . ((\pi_1 p) \precedes (\pi_1 q))) l ->
       (u \product v) \in l ->
       Map.Avl.find u
         (List.fold.left (\fun (b : Map.Avl A W) (p : A \Product V) . f b (\pi_1 p) (\pi_2 p)) acc l)

@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example next : forall (m : Nat), Nat.add 1 m = Nat.Successor m.
+Example next : \forall (m : \Nat), (1 \add m)%n = Nat.Successor m.
 Proof.
   intros m.
 ```
@@ -67,7 +67,7 @@ Several hypotheses are separated by commas: `simpl &h1, &h2.`
 | `Nat.add 3 m = m` | `Nat.Successor (Nat.Successor (Nat.Successor m)) = m` | `simpl` does all three steps of `Nat.add` in one line. |
 | `Nat.add (Nat.add 1 1) (Nat.add 1 m) = m` | `Nat.Successor (Nat.Successor (Nat.Successor m)) = m` | `simpl` also computes a call inside a call. |
 | `Nat.add m 1 = Nat.add m 1` | Error | The first argument is the variable `m`. |
-| `double m = Nat.add m m` | Error | `simpl` does not unfold `double`, with `Definition double (n : Nat) : Nat := Nat.add n n.` Write [`unfold double in`](unfold.md). |
+| `double m = Nat.add m m` | Error | `simpl` does not unfold `double`, with `Definition double (n : \Nat) : \Nat := n \add n.` Write [`unfold double in`](unfold.md). |
 
 ---
 
@@ -124,4 +124,4 @@ The header of [`theories/Tactic/SIMPL.v`](../../theories/Tactic/SIMPL.v).
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

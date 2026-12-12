@@ -49,7 +49,7 @@ Open Scope principia_list_scope.
 (* Menge.empty *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Menge A] *)
 Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} .
-  @Menge.introduction A R D [] I.
+  @Menge.introduction A R D [] \verum.
 
 (* The empty set. *)
 #[global]
@@ -64,7 +64,9 @@ Instance Menge_emptiable
 
 (* [s] with [a] added; a set that holds an element related to [a] is left as it is. *)
 (* Menge.insert *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Menge A -> Menge A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Menge A -> Menge
+ *   A]
+ *)
 Definition insert
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A) .
   match s with
@@ -82,7 +84,8 @@ Definition insert
  *    \Setoid.Decidable R -> (A -> \Bool) -> Menge A -> Menge A]
  *)
 Definition filter
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool) (s : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool)
+    (s : T A) .
   match s with
   | Menge.introduction l q =>
       Menge.introduction (List.filter p l)
@@ -94,7 +97,9 @@ Definition filter
 
 (* [s] without the elements related to [a]. *)
 (* Menge.remove *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Menge A -> Menge A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Menge A -> Menge
+ *   A]
+ *)
 Definition remove
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A) .
   filter (\fun (b : A) . a =/= b) s.
@@ -325,7 +330,8 @@ Qed.
 (* Related values are in the same sets. *)
 (* Menge.Law.membership.respect *)
 Theorem respect
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A) (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
+    (s : T A),
       R a b -> test.member a s = test.member b s.
 Proof.
   intros A R D a b s r.
@@ -338,7 +344,8 @@ Module insertion. (* Menge.Law.insertion *)
 
 (* Menge.Law.insertion.membership *)
 Theorem membership
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A) (s : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
+    (s : T A),
       test.member b (insert a s) = true \Biconditional R b a \Disjunction test.member b s = true.
 Proof.
   intros A R D a b s.
@@ -356,7 +363,8 @@ Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s0 : T A)
       (k : \List[A]),
       test.member a (List.fold.left (\fun (u : T A) (b : A) . insert b u) s0 k) = true
-      \Biconditional test.member a s0 = true \Disjunction List.test.any (\fun (x : A) . a == x) k = true.
+      \Biconditional test.member a s0 = true
+        \Disjunction List.test.any (\fun (x : A) . a == x) k = true.
 Proof.
   intros A R D a s0 k.
   let ins := \fun (u : T &A) (b : &A) . insert b u.
@@ -422,7 +430,8 @@ Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool) (b : A)
       (s : T A),
       (\forall (x : A) (y : A), R x y -> p x = p y) ->
-      test.member b (filter p s) = true \Biconditional test.member b s = true \Conjunction p b = true.
+      test.member b (filter p s) = true
+      \Biconditional test.member b s = true \Conjunction p b = true.
 Proof.
   intros A R D p b s respectful.
   match &s : T with | introduction l q end.
@@ -435,8 +444,10 @@ Module removal. (* Menge.Law.removal *)
 
 (* Menge.Law.removal.membership *)
 Theorem membership
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A) (s : T A),
-      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction (\neg (R b a)).
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
+    (s : T A),
+      test.member b (remove a s) = true
+      \Biconditional test.member b s = true \Conjunction (\neg (R b a)).
 Proof.
   intros A R D a b s.
   lemma respectful : \forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
@@ -463,7 +474,7 @@ Proof.
       let proof falso := &nr (Symmetric.symmetry &b &a &rba).
       ex &falso quodlibet.
     }
-    ipso (&c \conj &nba).
+    conj &c, &nba.
   - intro h.
     match &h with | c nba end.
     lemma nab : \neg (&R &a &b).
@@ -481,8 +492,10 @@ Module union. (* Menge.Law.union *)
 
 (* Menge.Law.union.membership *)
 Theorem membership
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A) (t : T A),
-      test.member b (union s t) = true \Biconditional test.member b s = true \Disjunction test.member b t = true.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A)
+    (t : T A),
+      test.member b (union s t) = true
+      \Biconditional test.member b s = true \Disjunction test.member b t = true.
 Proof.
   intros A R D b s t.
   ipso (insertion.iteration.membership &b &s (convert.into.list &t)).
@@ -518,8 +531,10 @@ Module intersection. (* Menge.Law.intersection *)
 
 (* Menge.Law.intersection.membership *)
 Theorem membership
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A) (t : T A),
-      test.member b (intersection s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = true.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A)
+    (t : T A),
+      test.member b (intersection s t) = true
+      \Biconditional test.member b s = true \Conjunction test.member b t = true.
 Proof.
   intros A R D b s t.
   let proof respectful
@@ -565,7 +580,8 @@ Lemma union
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
-      \Conjunction Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
+      \Conjunction Included (union (intersection s t) (intersection s u))
+        (intersection s (union t u)).
 Proof.
   intros A R D s t u.
   unfold Included in |- *.
@@ -608,8 +624,10 @@ Module difference. (* Menge.Law.difference *)
 
 (* Menge.Law.difference.membership *)
 Theorem membership
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A) (t : T A),
-      test.member b (difference s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = false.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A)
+    (t : T A),
+      test.member b (difference s t) = true
+      \Biconditional test.member b s = true \Conjunction test.member b t = false.
 Proof.
   intros A R D b s t.
   let proof respectful
@@ -634,9 +652,11 @@ Module inclusion. (* Menge.Law.inclusion *)
 (* Menge.Law.inclusion.listing *)
 #[local]
 Lemma listing
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A]) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A])
+    (t : T A),
       List.test.all (\fun (a : A) . test.member a t) l = true
-      \Biconditional (\forall (a : A), List.test.any (\fun (x : A) . a == x) l = true -> test.member a t = true).
+      \Biconditional (\forall (a : A), List.test.any (\fun (x : A) . a == x) l = true
+        -> test.member a t = true).
 Proof.
   intros A R D l t.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
@@ -968,7 +988,9 @@ Instance Menge_Equivalent_setoid_decidable
 
 #[export]
 Instance Menge_container
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Container (Menge A) A :=
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
+      Container (Menge A)
+        A :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Container.Contains := @Menge.Contains A R D |}).
 

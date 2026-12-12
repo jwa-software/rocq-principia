@@ -22,7 +22,8 @@ Example coding_calendar_all_delivers_month_conversion_nat_fast_retraction
   := Month.Law.conversion.nat.fast.retraction.
 
 Example coding_calendar_all_delivers_month_conversion_nat_fast_specification
-  : forall (n : Nat.Fast) (m : Month), Month.convert.from.nat.fast n = Some m <-> Month.convert.into.nat.fast m = n
+  : forall (n : Nat.Fast) (m : Month), Month.convert.from.nat.fast n = Some m
+    <-> Month.convert.into.nat.fast m = n
   := Month.Law.conversion.nat.fast.specification.
 
 Example coding_calendar_all_delivers_month_conversion_nat0_fast_retraction
@@ -30,7 +31,8 @@ Example coding_calendar_all_delivers_month_conversion_nat0_fast_retraction
   := Month.Law.conversion.nat0.fast.retraction.
 
 Example coding_calendar_all_delivers_month_conversion_nat0_fast_specification
-  : forall (k : Nat0.Fast) (m : Month), Month.convert.from.nat0.fast k = Some m <-> Month.convert.into.nat0.fast m = k
+  : forall (k : Nat0.Fast) (m : Month), Month.convert.from.nat0.fast k = Some m
+    <-> Month.convert.into.nat0.fast m = k
   := Month.Law.conversion.nat0.fast.specification.
 
 Example coding_calendar_all_delivers_month_succession_forward_inverse
@@ -90,7 +92,8 @@ Example coding_calendar_all_delivers_weekday_conversion_nat_fast_retraction
   := Weekday.Law.conversion.nat.fast.retraction.
 
 Example coding_calendar_all_delivers_weekday_conversion_nat_fast_specification
-  : forall (n : Nat.Fast) (w : Weekday), Weekday.convert.from.nat.fast n = Some w <-> Weekday.convert.into.nat.fast w = n
+  : forall (n : Nat.Fast) (w : Weekday), Weekday.convert.from.nat.fast n = Some w
+    <-> Weekday.convert.into.nat.fast w = n
   := Weekday.Law.conversion.nat.fast.specification.
 
 Example coding_calendar_all_delivers_weekday_conversion_nat0_fast_retraction
@@ -98,7 +101,8 @@ Example coding_calendar_all_delivers_weekday_conversion_nat0_fast_retraction
   := Weekday.Law.conversion.nat0.fast.retraction.
 
 Example coding_calendar_all_delivers_weekday_conversion_nat0_fast_specification
-  : forall (k : Nat0.Fast) (w : Weekday), Weekday.convert.from.nat0.fast k = Some w <-> Weekday.convert.into.nat0.fast w = k
+  : forall (k : Nat0.Fast) (w : Weekday), Weekday.convert.from.nat0.fast k = Some w
+    <-> Weekday.convert.into.nat0.fast w = k
   := Weekday.Law.conversion.nat0.fast.specification.
 
 Example coding_calendar_all_delivers_weekday_succession_forward_inverse
@@ -135,7 +139,7 @@ Example coding_calendar_all_computes_weekday_prev
 
 Example coding_calendar_all_delivers_date
   : Date
-  := Date.introduction 2024 Month.February 29 I.
+  := Date.introduction 2024 Month.February 29 \verum.
 
 Example coding_calendar_all_computes_date_leap_1900
   : Date.test.leap 1900 = false
@@ -170,35 +174,35 @@ Example coding_calendar_all_computes_date_days_in_quadricentennium
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_0001_01_01
-  : Date.day.number (Date.introduction 1 Month.January 1 I) = 0%nat0_fast_decimal
+  : Date.day.number (Date.introduction 1 Month.January 1 \verum) = 0%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_0004_12_31
-  : Date.day.number (Date.introduction 4 Month.December 31 I) = 1460%nat0_fast_decimal
+  : Date.day.number (Date.introduction 4 Month.December 31 \verum) = 1460%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_0100_12_31
-  : Date.day.number (Date.introduction 100 Month.December 31 I) = 36523%nat0_fast_decimal
+  : Date.day.number (Date.introduction 100 Month.December 31 \verum) = 36523%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_0400_12_31
-  : Date.day.number (Date.introduction 400 Month.December 31 I) = 146096%nat0_fast_decimal
+  : Date.day.number (Date.introduction 400 Month.December 31 \verum) = 146096%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_1970_01_01
-  : Date.day.number (Date.introduction 1970 Month.January 1 I) = 719162%nat0_fast_decimal
+  : Date.day.number (Date.introduction 1970 Month.January 1 \verum) = 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_2000_01_01
-  : Date.day.number (Date.introduction 2000 Month.January 1 I) = 730119%nat0_fast_decimal
+  : Date.day.number (Date.introduction 2000 Month.January 1 \verum) = 730119%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_2024_02_29
-  : Date.day.number (Date.introduction 2024 Month.February 29 I) = 738944%nat0_fast_decimal
+  : Date.day.number (Date.introduction 2024 Month.February 29 \verum) = 738944%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_number_9999_12_31
-  : Date.day.number (Date.introduction 9999 Month.December 31 I) = 3652058%nat0_fast_decimal
+  : Date.day.number (Date.introduction 9999 Month.December 31 \verum) = 3652058%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_days_before_year_2001
@@ -210,11 +214,11 @@ Example coding_calendar_all_computes_date_days_before_year_10000
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_day_of_year_2024_12_31
-  : Date.day.of'.year (Date.introduction 2024 Month.December 31 I) = 366
+  : Date.day.of'.year (Date.introduction 2024 Month.December 31 \verum) = 366
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_make
-  : Date.make 2024 Month.February 29 = Some (Date.introduction 2024 Month.February 29 I)
+  : Date.make 2024 Month.February 29 = Some (Date.introduction 2024 Month.February 29 \verum)
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_make_refusal_2023_02_29
@@ -230,7 +234,8 @@ Example coding_calendar_all_computes_date_make_refusal_2024_04_31
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_compare
-  : ((Date.introduction 1970 Month.January 1 I) <=> (Date.introduction 2000 Month.January 1 I))
+  : ((Date.introduction 1970 Month.January 1 \verum) <=>
+    (Date.introduction 2000 Month.January 1 \verum))
     = Comparison.Less
   := Identity.reflexivity _.
 
@@ -259,7 +264,8 @@ Example coding_calendar_all_delivers_date_months_completion
 
 Example coding_calendar_all_delivers_date_months_boundedness
   : forall (y : Nat.Fast) (m : Month),
-      (Date.days.before.month y m + (Date.days.in'.month y m : Nat0.Fast) <= Date.days.in'.year y)%nat0_fast
+      (Date.days.before.month y m + (Date.days.in'.month y m : Nat0.Fast)
+        <= Date.days.in'.year y)%nat0_fast
   := Date.Law.months.boundedness.
 
 Example coding_calendar_all_delivers_date_year_length_dichotomy
@@ -292,7 +298,8 @@ Example coding_calendar_all_delivers_date_year_periodicity
   := Date.Law.year.periodicity.
 
 Example coding_calendar_all_delivers_date_year_antecedence_restoration
-  : forall (y : Nat.Fast), (Date.years.before y + (1%nat_fast_decimal : Nat0.Fast))%nat0_fast = (y : Nat0.Fast)
+  : forall (y : Nat.Fast), (Date.years.before y + (1%nat_fast_decimal : Nat0.Fast))%nat0_fast
+    = (y : Nat0.Fast)
   := Date.Law.year.antecedence.restoration.
 
 Example coding_calendar_all_delivers_date_year_succession
@@ -418,7 +425,8 @@ Example coding_calendar_all_delivers_date_number_section
   := Date.Law.number.section.
 
 Example coding_calendar_all_delivers_date_weekdays_totality
-  : forall (n : Nat0.Fast), ~ (Weekday.convert.from.nat0.fast (Nat0.Fast.modulo n Weekday.days.in'.week) = None)
+  : forall (n : Nat0.Fast),
+    ~ (Weekday.convert.from.nat0.fast (Nat0.Fast.modulo n Weekday.days.in'.week) = None)
   := Date.Law.weekdays.totality.
 
 Example coding_calendar_all_delivers_date_weekdays_succession
@@ -429,7 +437,8 @@ Example coding_calendar_all_delivers_date_weekdays_succession
 
 Example coding_calendar_all_delivers_date_weekdays_periodicity
   : forall (n : Nat0.Fast),
-      Date.weekday.of'.day.number (n + (Weekday.days.in'.week : Nat0.Fast))%nat0_fast = Date.weekday.of'.day.number n
+      Date.weekday.of'.day.number (n + (Weekday.days.in'.week : Nat0.Fast))%nat0_fast
+        = Date.weekday.of'.day.number n
   := Date.Law.weekdays.periodicity.
 
 Example coding_calendar_all_delivers_date_weekdays_quadricentennium_periodicity
@@ -439,37 +448,43 @@ Example coding_calendar_all_delivers_date_weekdays_quadricentennium_periodicity
   := Date.Law.weekdays.quadricentennium.periodicity.
 
 Example coding_calendar_all_computes_date_convert_from_days_0
-  : ((Date.convert.from.days 0%nat0_fast_decimal) <=> (Date.introduction 1 Month.January 1 I))
+  : ((Date.convert.from.days 0%nat0_fast_decimal) <=> (Date.introduction 1 Month.January 1 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_days_1460
-  : ((Date.convert.from.days 1460%nat0_fast_decimal) <=> (Date.introduction 4 Month.December 31 I))
+  : ((Date.convert.from.days 1460%nat0_fast_decimal) <=>
+    (Date.introduction 4 Month.December 31 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_days_36523
-  : ((Date.convert.from.days 36523%nat0_fast_decimal) <=> (Date.introduction 100 Month.December 31 I))
+  : ((Date.convert.from.days 36523%nat0_fast_decimal) <=>
+    (Date.introduction 100 Month.December 31 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_days_146096
-  : ((Date.convert.from.days 146096%nat0_fast_decimal) <=> (Date.introduction 400 Month.December 31 I))
+  : ((Date.convert.from.days 146096%nat0_fast_decimal) <=>
+    (Date.introduction 400 Month.December 31 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_days_738944
-  : ((Date.convert.from.days 738944%nat0_fast_decimal) <=> (Date.introduction 2024 Month.February 29 I))
+  : ((Date.convert.from.days 738944%nat0_fast_decimal) <=>
+    (Date.introduction 2024 Month.February 29 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_days_739940
-  : ((Date.convert.from.days 739940%nat0_fast_decimal) <=> (Date.introduction 2026 Month.November 21 I))
+  : ((Date.convert.from.days 739940%nat0_fast_decimal) <=>
+    (Date.introduction 2026 Month.November 21 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_days_3652058
-  : ((Date.convert.from.days 3652058%nat0_fast_decimal) <=> (Date.introduction 9999 Month.December 31 I))
+  : ((Date.convert.from.days 3652058%nat0_fast_decimal) <=>
+    (Date.introduction 9999 Month.December 31 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
@@ -486,23 +501,23 @@ Example coding_calendar_all_computes_date_convert_from_ordinal_refusal_2023_366
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_weekday_0001_01_01
-  : Date.weekday (Date.introduction 1 Month.January 1 I) = Weekday.Monday
+  : Date.weekday (Date.introduction 1 Month.January 1 \verum) = Weekday.Monday
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_weekday_0400_12_31
-  : Date.weekday (Date.introduction 400 Month.December 31 I) = Weekday.Sunday
+  : Date.weekday (Date.introduction 400 Month.December 31 \verum) = Weekday.Sunday
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_weekday_1970_01_01
-  : Date.weekday (Date.introduction 1970 Month.January 1 I) = Weekday.Thursday
+  : Date.weekday (Date.introduction 1970 Month.January 1 \verum) = Weekday.Thursday
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_weekday_2000_01_01
-  : Date.weekday (Date.introduction 2000 Month.January 1 I) = Weekday.Saturday
+  : Date.weekday (Date.introduction 2000 Month.January 1 \verum) = Weekday.Saturday
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_weekday_2026_11_21
-  : Date.weekday (Date.introduction 2026 Month.November 21 I) = Weekday.Saturday
+  : Date.weekday (Date.introduction 2026 Month.November 21 \verum) = Weekday.Saturday
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_date_extensionality
@@ -529,7 +544,8 @@ Example coding_calendar_all_delivers_date_months_validity_clamping
   := Date.Law.months.validity.clamping.
 
 Example coding_calendar_all_delivers_date_months_totality
-  : forall (n : Nat0.Fast), ~ (Month.convert.from.nat0.fast (n %. Month.months.in'.year)%nat0_fast = None)
+  : forall (n : Nat0.Fast),
+    ~ (Month.convert.from.nat0.fast (n %. Month.months.in'.year)%nat0_fast = None)
   := Date.Law.months.totality.
 
 Example coding_calendar_all_delivers_date_first_month_specification
@@ -542,7 +558,8 @@ Example coding_calendar_all_delivers_date_first_month_specification
 Example coding_calendar_all_delivers_date_first_month_decomposition
   : forall (d : Date),
       Date.day.number (Date.month's.first.day d)
-      = (Date.days.before.year (Date.year d) + Date.days.before.month (Date.year d) (Date.month d))%nat0_fast
+      = (Date.days.before.year (Date.year d)
+        + Date.days.before.month (Date.year d) (Date.month d))%nat0_fast
   := Date.Law.first.month.decomposition.
 
 Example coding_calendar_all_delivers_date_first_month_order
@@ -557,7 +574,8 @@ Example coding_calendar_all_delivers_date_first_year_specification
   := Date.Law.first.year.specification.
 
 Example coding_calendar_all_delivers_date_first_year_decomposition
-  : forall (d : Date), Date.day.number (Date.year's.first.day d) = Date.days.before.year (Date.year d)
+  : forall (d : Date), Date.day.number (Date.year's.first.day d)
+    = Date.days.before.year (Date.year d)
   := Date.Law.first.year.decomposition.
 
 Example coding_calendar_all_delivers_date_first_year_order
@@ -593,7 +611,8 @@ Example coding_calendar_all_delivers_date_last_year_specification
 Example coding_calendar_all_delivers_date_last_year_decomposition
   : forall (d : Date),
       (Date.day.number (Date.year's.last.day d) + 1
-        = Date.days.before.year (Date.year d) + (Date.days.in'.year (Date.year d) : Nat0.Fast))%nat0_fast
+        = Date.days.before.year (Date.year d)
+          + (Date.days.in'.year (Date.year d) : Nat0.Fast))%nat0_fast
   := Date.Law.last.year.decomposition.
 
 Example coding_calendar_all_delivers_date_last_year_order
@@ -619,7 +638,8 @@ Example coding_calendar_all_delivers_date_addition_months_specification
       Date.month.number (Date.add.months d k) = (Date.month.number d + k)%nat0_fast
       /\ Date.day (Date.add.months d k)
           = \min (Date.day d)
-              (Date.days.in'.month (Date.year (Date.add.months d k)) (Date.month (Date.add.months d k)))
+              (Date.days.in'.month (Date.year (Date.add.months d k))
+                (Date.month (Date.add.months d k)))
   := Date.Law.addition.months.specification.
 
 Example coding_calendar_all_delivers_date_addition_months_preservation
@@ -690,7 +710,8 @@ Example coding_calendar_all_delivers_date_difference_specification
 
 Example coding_calendar_all_delivers_date_unix_addition
   : forall (d : Date) (k : Nat0.Fast),
-      Date.convert.into.unix.day (Date.add.days d k) = (Date.convert.into.unix.day d + (k : Bin.Signed))%b
+      Date.convert.into.unix.day (Date.add.days d k)
+        = (Date.convert.into.unix.day d + (k : Bin.Signed))%b
   := Date.Law.unix.addition.
 
 Example coding_calendar_all_delivers_date_unix_section
@@ -698,122 +719,127 @@ Example coding_calendar_all_delivers_date_unix_section
   := Date.Law.unix.section.
 
 Example coding_calendar_all_delivers_date_unix_specification
-  : forall (u : Bin.Signed) (d : Date), Date.convert.from.unix.day u = Some d <-> Date.convert.into.unix.day d = u
+  : forall (u : Bin.Signed) (d : Date), Date.convert.from.unix.day u = Some d
+    <-> Date.convert.into.unix.day d = u
   := Date.Law.unix.specification.
 
 Example coding_calendar_all_computes_date_precedes_or_equal_to
-  : ((Date.introduction 1970 Month.January 1 I) \precedes_or_equal_to (Date.introduction 2000 Month.January 1 I))
+  : ((Date.introduction 1970 Month.January 1 \verum)
+    \precedes_or_equal_to (Date.introduction 2000 Month.January 1 \verum))
     = true
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_next_day_2023_12_31
-  : ((Date.next.day (Date.introduction 2023 Month.December 31 I)) <=>
-      (Date.introduction 2024 Month.January 1 I))
+  : ((Date.next.day (Date.introduction 2023 Month.December 31 \verum)) <=>
+      (Date.introduction 2024 Month.January 1 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_days_2024_02_28
-  : ((Date.add.days (Date.introduction 2024 Month.February 28 I) 1%nat0_fast_decimal) <=>
-      (Date.introduction 2024 Month.February 29 I))
+  : ((Date.add.days (Date.introduction 2024 Month.February 28 \verum) 1%nat0_fast_decimal) <=>
+      (Date.introduction 2024 Month.February 29 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_sub_days_2024_03_01
   : Option.map Date.day.number
-      (Date.sub.days (Date.introduction 2024 Month.March 1 I) 1%nat0_fast_decimal)
+      (Date.sub.days (Date.introduction 2024 Month.March 1 \verum) 1%nat0_fast_decimal)
     = Some 738944%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_previous_day_refusal_0001_01_01
-  : Date.previous.day (Date.introduction 1 Month.January 1 I) = None
+  : Date.previous.day (Date.introduction 1 Month.January 1 \verum) = None
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_between_days_2000_01_01_2024_02_29
   : Date.between.days
-      (Date.introduction 2000 Month.January 1 I) (Date.introduction 2024 Month.February 29 I)
+      (Date.introduction 2000 Month.January 1 \verum)
+        (Date.introduction 2024 Month.February 29 \verum)
     = 8825%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_between_days_2024_02_29_2000_01_01
   : Date.between.days
-      (Date.introduction 2024 Month.February 29 I) (Date.introduction 2000 Month.January 1 I)
+      (Date.introduction 2024 Month.February 29 \verum)
+        (Date.introduction 2000 Month.January 1 \verum)
     = (- (8825%nat0_fast_decimal : Bin.Signed))%b
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_months_first_day_2024_07_15
-  : ((Date.month's.first.day (Date.introduction 2024 Month.July 15 I)) <=>
-      (Date.introduction 2024 Month.July 1 I))
+  : ((Date.month's.first.day (Date.introduction 2024 Month.July 15 \verum)) <=>
+      (Date.introduction 2024 Month.July 1 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_months_last_day_2024_02_10
-  : ((Date.month's.last.day (Date.introduction 2024 Month.February 10 I)) <=>
-      (Date.introduction 2024 Month.February 29 I))
+  : ((Date.month's.last.day (Date.introduction 2024 Month.February 10 \verum)) <=>
+      (Date.introduction 2024 Month.February 29 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_months_last_day_2023_02_10
-  : ((Date.month's.last.day (Date.introduction 2023 Month.February 10 I)) <=>
-      (Date.introduction 2023 Month.February 28 I))
+  : ((Date.month's.last.day (Date.introduction 2023 Month.February 10 \verum)) <=>
+      (Date.introduction 2023 Month.February 28 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_years_first_day_2024_07_15
-  : ((Date.year's.first.day (Date.introduction 2024 Month.July 15 I)) <=>
-      (Date.introduction 2024 Month.January 1 I))
+  : ((Date.year's.first.day (Date.introduction 2024 Month.July 15 \verum)) <=>
+      (Date.introduction 2024 Month.January 1 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_years_last_day_2024_07_15
-  : ((Date.year's.last.day (Date.introduction 2024 Month.July 15 I)) <=>
-      (Date.introduction 2024 Month.December 31 I))
+  : ((Date.year's.last.day (Date.introduction 2024 Month.July 15 \verum)) <=>
+      (Date.introduction 2024 Month.December 31 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_month_number_2024_03_15
-  : Date.month.number (Date.introduction 2024 Month.March 15 I) = 24278%nat0_fast_decimal
+  : Date.month.number (Date.introduction 2024 Month.March 15 \verum) = 24278%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_months_2024_01_31
-  : ((Date.add.months (Date.introduction 2024 Month.January 31 I) 1%nat0_fast_decimal) <=>
-      (Date.introduction 2024 Month.February 29 I))
+  : ((Date.add.months (Date.introduction 2024 Month.January 31 \verum) 1%nat0_fast_decimal) <=>
+      (Date.introduction 2024 Month.February 29 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_months_2023_01_31
-  : ((Date.add.months (Date.introduction 2023 Month.January 31 I) 1%nat0_fast_decimal) <=>
-      (Date.introduction 2023 Month.February 28 I))
+  : ((Date.add.months (Date.introduction 2023 Month.January 31 \verum) 1%nat0_fast_decimal) <=>
+      (Date.introduction 2023 Month.February 28 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_months_2024_03_15
-  : ((Date.add.months (Date.introduction 2024 Month.March 15 I) 11%nat0_fast_decimal) <=>
-      (Date.introduction 2025 Month.February 15 I))
+  : ((Date.add.months (Date.introduction 2024 Month.March 15 \verum) 11%nat0_fast_decimal) <=>
+      (Date.introduction 2025 Month.February 15 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_months_stepwise_2024_01_31
   : ((Date.add.months
-        (Date.add.months (Date.introduction 2024 Month.January 31 I) 1%nat0_fast_decimal) 1%nat0_fast_decimal) <=>
-      (Date.introduction 2024 Month.March 29 I))
+        (Date.add.months (Date.introduction 2024 Month.January 31 \verum) 1%nat0_fast_decimal)
+          1%nat0_fast_decimal) <=>
+      (Date.introduction 2024 Month.March 29 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_months_whole_2024_01_31
-  : ((Date.add.months (Date.introduction 2024 Month.January 31 I) 2%nat0_fast_decimal) <=>
-      (Date.introduction 2024 Month.March 31 I))
+  : ((Date.add.months (Date.introduction 2024 Month.January 31 \verum) 2%nat0_fast_decimal) <=>
+      (Date.introduction 2024 Month.March 31 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_years_2024_02_29
-  : ((Date.add.years (Date.introduction 2024 Month.February 29 I) 1%nat0_fast_decimal) <=>
-      (Date.introduction 2025 Month.February 28 I))
+  : ((Date.add.years (Date.introduction 2024 Month.February 29 \verum) 1%nat0_fast_decimal) <=>
+      (Date.introduction 2025 Month.February 28 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_add_years_2024_02_29_by_4
-  : ((Date.add.years (Date.introduction 2024 Month.February 29 I) 4%nat0_fast_decimal) <=>
-      (Date.introduction 2028 Month.February 29 I))
+  : ((Date.add.years (Date.introduction 2024 Month.February 29 \verum) 4%nat0_fast_decimal) <=>
+      (Date.introduction 2028 Month.February 29 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
@@ -822,15 +848,17 @@ Example coding_calendar_all_computes_date_epoch_unix
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_into_unix_day_1970_01_01
-  : Date.convert.into.unix.day (Date.introduction 1970 Month.January 1 I) = 0%b
+  : Date.convert.into.unix.day (Date.introduction 1970 Month.January 1 \verum) = 0%b
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_into_unix_day_2000_01_01
-  : Date.convert.into.unix.day (Date.introduction 2000 Month.January 1 I) = 10957%nat0_fast_decimal
+  : Date.convert.into.unix.day (Date.introduction 2000 Month.January 1 \verum)
+    = 10957%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_into_unix_day_0001_01_01
-  : Date.convert.into.unix.day (Date.introduction 1 Month.January 1 I) = (- (719162%nat0_fast_decimal : Bin.Signed))%b
+  : Date.convert.into.unix.day (Date.introduction 1 Month.January 1 \verum)
+    = (- (719162%nat0_fast_decimal : Bin.Signed))%b
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_date_convert_from_unix_day_0
@@ -843,7 +871,8 @@ Example coding_calendar_all_computes_date_convert_from_unix_day_refusal
 
 Example coding_calendar_all_delivers_date_weekdays_specification
   : forall (n : Nat0.Fast),
-      Weekday.convert.into.nat0.fast (Date.weekday.of'.day.number n) = (n %. Weekday.days.in'.week)%nat0_fast
+      Weekday.convert.into.nat0.fast (Date.weekday.of'.day.number n)
+        = (n %. Weekday.days.in'.week)%nat0_fast
   := Date.Law.weekdays.specification.
 
 Example coding_calendar_all_delivers_date_number_boundedness
@@ -854,24 +883,28 @@ Example coding_calendar_all_delivers_date_number_boundedness
 
 Example coding_calendar_all_delivers_date_year_uniqueness
   : forall (y1 : Nat.Fast) (y2 : Nat.Fast) (n : Nat0.Fast),
-      (Date.days.before.year y1 <= n)%nat0_fast -> (n < Date.days.before.year (y1 + 1)%nat_fast)%nat0_fast
-      -> (Date.days.before.year y2 <= n)%nat0_fast -> (n < Date.days.before.year (y2 + 1)%nat_fast)%nat0_fast
+      (Date.days.before.year y1 <= n)%nat0_fast
+        -> (n < Date.days.before.year (y1 + 1)%nat_fast)%nat0_fast
+      -> (Date.days.before.year y2 <= n)%nat0_fast
+        -> (n < Date.days.before.year (y2 + 1)%nat_fast)%nat0_fast
       -> y1 = y2
   := @Date.Law.year.uniqueness.
 
 Example coding_calendar_all_delivers_iso_week_date
   : IsoWeekDate
-  := IsoWeekDate.introduction 2025 1 Weekday.Monday I.
+  := IsoWeekDate.introduction 2025 1 Weekday.Monday \verum.
 
 Example coding_calendar_all_delivers_iso_week_date_january_decomposition
   : forall (y : Nat.Fast),
-      Date.day.number (IsoWeekDate.year's.january.fourth y) = (Date.days.before.year y + 3%nat0_fast_decimal)%nat0_fast
+      Date.day.number (IsoWeekDate.year's.january.fourth y)
+        = (Date.days.before.year y + 3%nat0_fast_decimal)%nat0_fast
   := IsoWeekDate.Law.january.decomposition.
 
 Example coding_calendar_all_delivers_iso_week_date_january_succession
   : forall (y : Nat.Fast),
       Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast)
-      = (Date.day.number (IsoWeekDate.year's.january.fourth y) + (Date.days.in'.year y : Nat0.Fast))%nat0_fast
+      = (Date.day.number (IsoWeekDate.year's.january.fourth y)
+        + (Date.days.in'.year y : Nat0.Fast))%nat0_fast
   := IsoWeekDate.Law.january.succession.
 
 Example coding_calendar_all_delivers_iso_week_date_january_weekday
@@ -902,7 +935,8 @@ Example coding_calendar_all_delivers_iso_week_date_start_boundedness
 
 Example coding_calendar_all_delivers_iso_week_date_year_length_dichotomy
   : forall (y : Nat.Fast),
-      IsoWeekDate.weeks.in'.year y = 52%nat0_fast_decimal \/ IsoWeekDate.weeks.in'.year y = 53%nat0_fast_decimal
+      IsoWeekDate.weeks.in'.year y = 52%nat0_fast_decimal
+        \/ IsoWeekDate.weeks.in'.year y = 53%nat0_fast_decimal
   := IsoWeekDate.Law.year.length.dichotomy.
 
 Example coding_calendar_all_delivers_iso_week_date_year_length_specification
@@ -923,7 +957,8 @@ Example coding_calendar_all_delivers_iso_week_date_year_length_carry
 Example coding_calendar_all_delivers_iso_week_date_year_succession
   : forall (y : Nat.Fast),
       IsoWeekDate.year's.start (y + 1)%nat_fast
-      = (IsoWeekDate.year's.start y + IsoWeekDate.weeks.in'.year y * (Weekday.days.in'.week : Nat0.Fast))%nat0_fast
+      = (IsoWeekDate.year's.start y + IsoWeekDate.weeks.in'.year y
+        * (Weekday.days.in'.week : Nat0.Fast))%nat0_fast
   := IsoWeekDate.Law.year.succession.
 
 Example coding_calendar_all_delivers_iso_week_date_extensionality
@@ -939,17 +974,25 @@ Example coding_calendar_all_delivers_iso_week_date_week_boundedness
       let y :=
         Date.year
           (Date.convert.from.days
-            (k * (Weekday.days.in'.week : Nat0.Fast) + Weekday.convert.into.nat0.fast Weekday.Thursday)%nat0_fast) in
+            (k * (Weekday.days.in'.week : Nat0.Fast)
+              + Weekday.convert.into.nat0.fast Weekday.Thursday)%nat0_fast) in
       (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week <= k
-        /\ k < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week)%nat0_fast
+        /\ k
+          < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast)
+            /. Weekday.days.in'.week)%nat0_fast
   := IsoWeekDate.Law.week.boundedness.
 
 Example coding_calendar_all_delivers_iso_week_date_week_location
   : forall (y : Nat.Fast) (k : Nat0.Fast),
       (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week <= k
-        -> k < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
-        -> Date.days.before.year y <= k * (Weekday.days.in'.week : Nat0.Fast) + Weekday.convert.into.nat0.fast Weekday.Thursday
-          /\ k * (Weekday.days.in'.week : Nat0.Fast) + Weekday.convert.into.nat0.fast Weekday.Thursday
+        -> k
+          < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast)
+            /. Weekday.days.in'.week
+        -> Date.days.before.year y
+          <= k * (Weekday.days.in'.week : Nat0.Fast)
+            + Weekday.convert.into.nat0.fast Weekday.Thursday
+          /\ k * (Weekday.days.in'.week : Nat0.Fast)
+            + Weekday.convert.into.nat0.fast Weekday.Thursday
               < Date.days.before.year (y + 1)%nat_fast)%nat0_fast
   := IsoWeekDate.Law.week.location.
 
@@ -971,7 +1014,7 @@ Example coding_calendar_all_delivers_iso_week_date_weekday_agreement_backward
 
 Example coding_calendar_all_computes_iso_week_date_years_start_2025
   : IsoWeekDate.year's.start 2025
-    = Date.day.number (Date.introduction 2024 Month.December 30 I)
+    = Date.day.number (Date.introduction 2024 Month.December 30 \verum)
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_iso_week_date_weeks_in_year_2015
@@ -995,32 +1038,32 @@ Example coding_calendar_all_computes_iso_week_date_test_valid_refusal_2024_53
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_iso_week_date_convert_from_date_2024_12_30
-  : IsoWeekDate.convert.from.date (Date.introduction 2024 Month.December 30 I)
-    = IsoWeekDate.introduction 2025 1 Weekday.Monday I
+  : IsoWeekDate.convert.from.date (Date.introduction 2024 Month.December 30 \verum)
+    = IsoWeekDate.introduction 2025 1 Weekday.Monday \verum
   := IsoWeekDate.Law.extensionality
-      (IsoWeekDate.convert.from.date (Date.introduction 2024 Month.December 30 I))
-      (IsoWeekDate.introduction 2025 1 Weekday.Monday I)
+      (IsoWeekDate.convert.from.date (Date.introduction 2024 Month.December 30 \verum))
+      (IsoWeekDate.introduction 2025 1 Weekday.Monday \verum)
       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Example coding_calendar_all_computes_iso_week_date_convert_from_date_2021_01_03
-  : IsoWeekDate.convert.from.date (Date.introduction 2021 Month.January 3 I)
-    = IsoWeekDate.introduction 2020 53 Weekday.Sunday I
+  : IsoWeekDate.convert.from.date (Date.introduction 2021 Month.January 3 \verum)
+    = IsoWeekDate.introduction 2020 53 Weekday.Sunday \verum
   := IsoWeekDate.Law.extensionality
-      (IsoWeekDate.convert.from.date (Date.introduction 2021 Month.January 3 I))
-      (IsoWeekDate.introduction 2020 53 Weekday.Sunday I)
+      (IsoWeekDate.convert.from.date (Date.introduction 2021 Month.January 3 \verum))
+      (IsoWeekDate.introduction 2020 53 Weekday.Sunday \verum)
       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Example coding_calendar_all_computes_iso_week_date_convert_from_date_2026_11_21
-  : IsoWeekDate.convert.from.date (Date.introduction 2026 Month.November 21 I)
-    = IsoWeekDate.introduction 2026 47 Weekday.Saturday I
+  : IsoWeekDate.convert.from.date (Date.introduction 2026 Month.November 21 \verum)
+    = IsoWeekDate.introduction 2026 47 Weekday.Saturday \verum
   := IsoWeekDate.Law.extensionality
-      (IsoWeekDate.convert.from.date (Date.introduction 2026 Month.November 21 I))
-      (IsoWeekDate.introduction 2026 47 Weekday.Saturday I)
+      (IsoWeekDate.convert.from.date (Date.introduction 2026 Month.November 21 \verum))
+      (IsoWeekDate.introduction 2026 47 Weekday.Saturday \verum)
       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Example coding_calendar_all_computes_iso_week_date_convert_into_date_2020_53_7
-  : ((IsoWeekDate.convert.into.date (IsoWeekDate.introduction 2020 53 Weekday.Sunday I)) <=>
-      (Date.introduction 2021 Month.January 3 I))
+  : ((IsoWeekDate.convert.into.date (IsoWeekDate.introduction 2020 53 Weekday.Sunday \verum)) <=>
+      (Date.introduction 2021 Month.January 3 \verum))
     = Comparison.Equal
   := Identity.reflexivity _.
 
@@ -1064,7 +1107,8 @@ Example coding_calendar_all_delivers_iso_week_date_order_strict_transitivity
   := @IsoWeekDate.Law.order.strict.transitivity.
 
 Example coding_calendar_all_delivers_iso_week_date_order_strict_reflection
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), IsoWeekDate.precedes x1 x2 = true <-> IsoWeekDate.Precedes x1 x2
+  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), IsoWeekDate.precedes x1 x2 = true
+    <-> IsoWeekDate.Precedes x1 x2
   := IsoWeekDate.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_iso_week_date_equality_reflection
@@ -1072,14 +1116,14 @@ Example coding_calendar_all_delivers_iso_week_date_equality_reflection
   := IsoWeekDate.Law.equality.reflection.
 
 Example coding_calendar_all_computes_iso_week_date_compare_across_a_year
-  : ((IsoWeekDate.introduction 2020 53 Weekday.Sunday I) <=>
-      (IsoWeekDate.introduction 2021 1 Weekday.Monday I))
+  : ((IsoWeekDate.introduction 2020 53 Weekday.Sunday \verum) <=>
+      (IsoWeekDate.introduction 2021 1 Weekday.Monday \verum))
     = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_time
   : Time
-  := Time.introduction 49530000000005 I.
+  := Time.introduction 49530000000005 \verum.
 
 Example coding_calendar_all_computes_time_nanoseconds_in_day
   : Time.nanoseconds.in'.day = 86400000000000
@@ -1123,7 +1167,7 @@ Example coding_calendar_all_computes_time_convert_from_nanoseconds_a_day
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_time_compare
-  : (Time.midnight <=> (Time.introduction 49530000000005 I)) = Comparison.Less
+  : (Time.midnight <=> (Time.introduction 49530000000005 \verum)) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_time_extensionality
@@ -1217,7 +1261,7 @@ Example coding_calendar_all_computes_time_unix_day_at_the_epoch
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_time_unix_make
-  : Time.Unix.make (-1)%b (Time.introduction 86399999999999 I) = Time.Unix.introduction (-1)%b
+  : Time.Unix.make (-1)%b (Time.introduction 86399999999999 \verum) = Time.Unix.introduction (-1)%b
   := Identity.reflexivity _.
 
 Example coding_calendar_all_computes_time_unix_compare

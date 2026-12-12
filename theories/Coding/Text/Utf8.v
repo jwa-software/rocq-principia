@@ -151,7 +151,8 @@ Inductive T : \Universe :=
   | OneByte    : \forall (x : Byte), Assert (bytes.one x) -> T
   | TwoBytes   : \forall (x : Byte) (y : Byte), Assert (bytes.two x y) -> T
   | ThreeBytes : \forall (x : Byte) (y : Byte) (z : Byte), Assert (bytes.three x y z) -> T
-  | FourBytes  : \forall (x : Byte) (y : Byte) (z : Byte) (w : Byte), Assert (bytes.four x y z w) -> T.
+  | FourBytes : \forall (x : Byte) (y : Byte) (z : Byte) (w : Byte),
+    Assert (bytes.four x y z w) -> T.
 
 #[export]
 Abbreviation Utf8 := T.
@@ -389,12 +390,12 @@ End literal. (* Utf8.convert.from.literal *)
 Definition ascii := \fun (a : Ascii) .
   match a with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
-      Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) I
+      Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) \verum
   | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
       Utf8.TwoBytes
         (Byte.introduction 1 1 0 0 0 0 1 b6)
         (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
-        I
+        \verum
   end.
 
 (* [Some c] for the code of a character [c], and [None] for a surrogate,
@@ -450,7 +451,8 @@ Module hash. (* Utf8.hash *)
 (* [x] read into a hasher as its code point, by [U32.hash.absorb]. *)
 (* Utf8.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Utf8 -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Utf8) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Utf8) (s : S) .
   U32.hash.absorb (convert.into.u32 x) s.
 
 End hash. (* Utf8.hash *)
@@ -469,8 +471,8 @@ Module bytes := bytes. (* Utf8.test.bytes *)
 (* Utf8.test.digit *)
 (* [Utf8 -> \Bool] *)
 Definition digit := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x30%byte I))) \and
-    (\not (precedes (Utf8.OneByte 0x39%byte I) c)).
+  (\not (precedes c (Utf8.OneByte 0x30%byte \verum))) \and
+    (\not (precedes (Utf8.OneByte 0x39%byte \verum) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -481,15 +483,15 @@ Module en. (* Utf8.test.en *)
 (* Utf8.test.en.upper *)
 (* [Utf8 -> \Bool] *)
 Definition upper := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x41%byte I))) \and
-    (\not (precedes (Utf8.OneByte 0x5a%byte I) c)).
+  (\not (precedes c (Utf8.OneByte 0x41%byte \verum))) \and
+    (\not (precedes (Utf8.OneByte 0x5a%byte \verum) c)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* Utf8.test.en.lower *)
 (* [Utf8 -> \Bool] *)
 Definition lower := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x61%byte I))) \and
-    (\not (precedes (Utf8.OneByte 0x7a%byte I) c)).
+  (\not (precedes c (Utf8.OneByte 0x61%byte \verum))) \and
+    (\not (precedes (Utf8.OneByte 0x7a%byte \verum) c)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* Utf8.test.en.letter *)
@@ -504,9 +506,9 @@ End en. (* Utf8.test.en *)
 (* Utf8.test.whitespace *)
 (* [Utf8 -> \Bool] *)
 Definition whitespace := \fun (c : Utf8) .
-  (equal_to c (Utf8.OneByte 0x20%byte I)) \or
-    ((\not (precedes c (Utf8.OneByte 0x09%byte I))) \and
-      (\not (precedes (Utf8.OneByte 0x0d%byte I) c))).
+  (equal_to c (Utf8.OneByte 0x20%byte \verum)) \or
+    ((\not (precedes c (Utf8.OneByte 0x09%byte \verum))) \and
+      (\not (precedes (Utf8.OneByte 0x0d%byte \verum) c))).
 
 Module c0. (* Utf8.test.c0 *)
 
@@ -596,7 +598,8 @@ Proof.
     ipso (Assert.Law.guarding.evaluation (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p).
   - unfold convert.into.bytes, convert.from.bytes in |- *.
     ipso
-      (Assert.Law.guarding.evaluation (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p).
+      (Assert.Law.guarding.evaluation (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w)
+        &p).
 Qed.
 
 (* The only bytes that read as a character are its own. *)
@@ -615,7 +618,8 @@ Proof.
       quod idem est.
     + match &l2 with | Nil | Cons z l3 end.
       * unfold convert.from.bytes in &h.
-        let proof k := Assert.Law.guarding.inversion (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &c &h.
+        let proof k :=
+          Assert.Law.guarding.inversion (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &c &h.
         match &k with | p e end.
         leibniz (symm &e) in |- *.
         quod idem est.
@@ -642,7 +646,8 @@ Proof.
 Qed.
 
 (* Utf8.Law.conversion.bytes.injectivity *)
-Theorem injectivity : \forall {c : Utf8} {d : Utf8}, convert.into.bytes c = convert.into.bytes d -> c = d.
+Theorem injectivity : \forall {c : Utf8} {d : Utf8},
+  convert.into.bytes c = convert.into.bytes d -> c = d.
 Proof.
   intros c d e.
   congru convert.from.bytes, &e |- f.
@@ -661,7 +666,8 @@ Module bytes. (* Utf8.Law.conversion.literal.bytes *)
 
 (* Every character prints as a literal that reads back. *)
 (* Utf8.Law.conversion.literal.bytes.section *)
-Theorem section : \forall (c : Utf8), convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
+Theorem section : \forall (c : Utf8),
+  convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
 Proof.
   intros c.
   unfold convert.from.literal.bytes, convert.into.literal.bytes in |- *.
@@ -682,9 +688,7 @@ Proof.
   intros a.
   match &a with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &b7 with | Zero | One end.
-  - quod idem est.
-  - quod idem est.
+  match &b7 with | Zero | One end; quod idem est.
 Qed.
 
 (* The [Utf8] characters that read as [Ascii] are those [convert.from.ascii]
@@ -700,7 +704,8 @@ Proof.
    * proof in [c] read.
    *)
   lemma agreement
-    : convert.from.ascii \map (convert.into.ascii &c) = (\fun (_ : Ascii) . &c) \map (convert.into.ascii &c).
+    : convert.from.ascii \map (convert.into.ascii &c)
+      = (\fun (_ : Ascii) . &c) \map (convert.into.ascii &c).
   {
     match &c with
     | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
@@ -789,7 +794,8 @@ Module en. (* Utf8.Law.conversion.ascii.casing.en *)
 
 (* Utf8.Law.conversion.ascii.casing.en.upper *)
 Theorem upper
-  : \forall (a : Ascii), case.en.upper (convert.from.ascii a) = convert.from.ascii (Ascii.case.en.upper a).
+  : \forall (a : Ascii),
+        case.en.upper (convert.from.ascii a) = convert.from.ascii (Ascii.case.en.upper a).
 Proof.
   intros a.
   unfold case.en.upper in |- *.
@@ -799,7 +805,8 @@ Qed.
 
 (* Utf8.Law.conversion.ascii.casing.en.lower *)
 Theorem lower
-  : \forall (a : Ascii), case.en.lower (convert.from.ascii a) = convert.from.ascii (Ascii.case.en.lower a).
+  : \forall (a : Ascii),
+        case.en.lower (convert.from.ascii a) = convert.from.ascii (Ascii.case.en.lower a).
 Proof.
   intros a.
   unfold case.en.lower in |- *.
@@ -1014,7 +1021,8 @@ Proof.
 Qed.
 
 (* Utf8.Law.conversion.u32.injectivity *)
-Theorem injectivity : \forall {c : Utf8} {d : Utf8}, convert.into.u32 c = convert.into.u32 d -> c = d.
+Theorem injectivity : \forall {c : Utf8} {d : Utf8},
+  convert.into.u32 c = convert.into.u32 d -> c = d.
 Proof.
   intros c d e.
   congru convert.from.u32, &e |- f.
@@ -1158,13 +1166,15 @@ Module digit. (* Utf8.Law.classification.digit *)
 (* Utf8.Law.classification.digit.specification *)
 Theorem specification
   : \forall (c : Utf8),
-      test.digit c = true \Biconditional Utf8.OneByte 0x30%byte I <= c \Conjunction c <= Utf8.OneByte 0x39%byte I.
+      test.digit c = true
+        \Biconditional Utf8.OneByte 0x30%byte \verum <= c
+          \Conjunction c <= Utf8.OneByte 0x39%byte \verum.
 Proof.
   intros c.
   unfold test.digit in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x30%byte I) (Utf8.OneByte 0x39%byte I) &c).
+      (Utf8.OneByte 0x30%byte \verum) (Utf8.OneByte 0x39%byte \verum) &c).
 Qed.
 
 End digit. (* Utf8.Law.classification.digit *)
@@ -1174,13 +1184,15 @@ Module upper. (* Utf8.Law.classification.upper *)
 (* Utf8.Law.classification.upper.specification *)
 Theorem specification
   : \forall (c : Utf8),
-      test.en.upper c = true \Biconditional Utf8.OneByte 0x41%byte I <= c \Conjunction c <= Utf8.OneByte 0x5a%byte I.
+      test.en.upper c = true
+        \Biconditional Utf8.OneByte 0x41%byte \verum <= c
+          \Conjunction c <= Utf8.OneByte 0x5a%byte \verum.
 Proof.
   intros c.
   unfold test.en.upper in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x41%byte I) (Utf8.OneByte 0x5a%byte I) &c).
+      (Utf8.OneByte 0x41%byte \verum) (Utf8.OneByte 0x5a%byte \verum) &c).
 Qed.
 
 End upper. (* Utf8.Law.classification.upper *)
@@ -1190,13 +1202,15 @@ Module lower. (* Utf8.Law.classification.lower *)
 (* Utf8.Law.classification.lower.specification *)
 Theorem specification
   : \forall (c : Utf8),
-      test.en.lower c = true \Biconditional Utf8.OneByte 0x61%byte I <= c \Conjunction c <= Utf8.OneByte 0x7a%byte I.
+      test.en.lower c = true
+        \Biconditional Utf8.OneByte 0x61%byte \verum <= c
+          \Conjunction c <= Utf8.OneByte 0x7a%byte \verum.
 Proof.
   intros c.
   unfold test.en.lower in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x7a%byte I) &c).
+      (Utf8.OneByte 0x61%byte \verum) (Utf8.OneByte 0x7a%byte \verum) &c).
 Qed.
 
 End lower. (* Utf8.Law.classification.lower *)
@@ -1205,7 +1219,9 @@ Module letter. (* Utf8.Law.classification.letter *)
 
 (* Utf8.Law.classification.letter.specification *)
 Theorem specification
-  : \forall (c : Utf8), test.en.letter c = true \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
+  : \forall (c : Utf8),
+        test.en.letter c = true
+          \Biconditional test.en.upper c = true \Disjunction test.en.lower c = true.
 Proof.
   intros c.
   unfold test.en.letter in |- *.
@@ -1233,25 +1249,26 @@ Module whitespace. (* Utf8.Law.classification.whitespace *)
 Theorem specification
   : \forall (c : Utf8),
       test.whitespace c = true
-      \Biconditional c = Utf8.OneByte 0x20%byte I
-        \Disjunction (Utf8.OneByte 0x09%byte I <= c \Conjunction c <= Utf8.OneByte 0x0d%byte I).
+      \Biconditional c = Utf8.OneByte 0x20%byte \verum
+        \Disjunction (Utf8.OneByte 0x09%byte \verum <= c
+                      \Conjunction c <= Utf8.OneByte 0x0d%byte \verum).
 Proof.
   intros c.
   let proof r
     := classification.range.specification
-      (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
+      (Utf8.OneByte 0x09%byte \verum) (Utf8.OneByte 0x0d%byte \verum) &c.
   unfold test.whitespace in |- *.
   unfold (\or) in |- *.
-  match (equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
+  match (equal_to &c (Utf8.OneByte 0x20%byte \verum)) with | | end |- e.
   - let proof s
-      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
+      := equality.reflection &c (Utf8.OneByte 0x20%byte \verum).
     divide et impera.
     + intro t.
       ipso ((modus aequans &s, &e) \disj _).
     + intro d.
       quod idem est.
   - let proof s
-      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
+      := equality.reflection &c (Utf8.OneByte 0x20%byte \verum).
     divide et impera.
     + intro t.
       ipso (_ \disj (modus aequans &r, &t)).
@@ -1281,11 +1298,11 @@ Proof.
       let proof b
         := Closure.Reflexive.Law.transitivity
           (R := Precedes)
-          (Utf8.OneByte 0x61%byte I) &c (Utf8.OneByte 0x5a%byte I) &low &high.
+          (Utf8.OneByte 0x61%byte \verum) &c (Utf8.OneByte 0x5a%byte \verum) &low &high.
       let proof r
         := Ordered.Law.order.reflection
           (R := Precedes)
-          (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x5a%byte I).
+          (Utf8.OneByte 0x61%byte \verum) (Utf8.OneByte 0x5a%byte \verum).
       let proof f := modus aequans &r, &b.
       ex &f quodlibet.
     + quod idem est.
@@ -1598,7 +1615,8 @@ Definition list := \fun (s : String) .
 (* Utf8.String.convert.into.bytes *)
 (* [String -> \List[Byte]] *)
 Definition bytes := \fun (s : String) .
-  List.fold.right (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
+  List.fold.right (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) []
+    (convert.into.list s).
 
 Module literal. (* Utf8.String.convert.into.literal *)
 
@@ -1766,7 +1784,8 @@ Module hash. (* Utf8.String.hash *)
  *)
 (* Utf8.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
   List.hash.absorb Utf8.hash.absorb (convert.into.list t) s.
 
 End hash. (* Utf8.String.hash *)
@@ -1996,7 +2015,8 @@ Proof.
   lemma characters
     : \forall (cs : \List[Utf8]),
         list.from.bytes
-          (List.fold.right (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] cs)
+          (List.fold.right
+            (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] cs)
         = Some cs.
   {
     intros cs.
@@ -2004,7 +2024,8 @@ Proof.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
-            (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
+            (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) []
+              (&c :: &cs')
           = Utf8.convert.into.bytes &c
             ++ List.fold.right
               (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
@@ -2026,7 +2047,8 @@ Proof.
 Qed.
 
 (* Utf8.String.Law.conversion.bytes.injectivity *)
-Theorem injectivity : \forall {s : String} {t : String}, convert.into.bytes s = convert.into.bytes t -> s = t.
+Theorem injectivity : \forall {s : String} {t : String},
+  convert.into.bytes s = convert.into.bytes t -> s = t.
 Proof.
   intros s t e.
   congru convert.from.bytes, &e |- f.
@@ -2045,7 +2067,8 @@ Module bytes. (* Utf8.String.Law.conversion.literal.bytes *)
 
 (* Every string prints as a literal that reads back. *)
 (* Utf8.String.Law.conversion.literal.bytes.section *)
-Theorem section : \forall (s : String), convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
+Theorem section : \forall (s : String),
+  convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
 Proof.
   intros s.
   unfold convert.from.literal.bytes, convert.into.literal.bytes in |- *.
@@ -2063,7 +2086,8 @@ Module string. (* Utf8.String.Law.conversion.ascii.string *)
 
 (* Every [Ascii.String] comes back from its [String] form. *)
 (* Utf8.String.Law.conversion.ascii.string.retraction *)
-Theorem retraction : \forall (s : Ascii.String), convert.into.ascii.string (convert.from.ascii.string s) = Some s.
+Theorem retraction : \forall (s : Ascii.String),
+  convert.into.ascii.string (convert.from.ascii.string s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -2080,7 +2104,8 @@ Proof.
       leibniz &IH in |- *.
       quod idem est.
   }
-  unfold convert.into.ascii.string, convert.from.ascii.string, convert.into.list, Ascii.String.convert.into.list in |- *.
+  unfold convert.into.ascii.string,
+    convert.from.ascii.string, convert.into.list, Ascii.String.convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   quod idem est.
 Qed.
@@ -2090,7 +2115,8 @@ Qed.
  *)
 (* Utf8.String.Law.conversion.ascii.string.inversion *)
 Theorem inversion
-  : \forall (t : String) (s : Ascii.String), convert.into.ascii.string t = Some s -> convert.from.ascii.string s = t.
+  : \forall (t : String) (s : Ascii.String),
+        convert.into.ascii.string t = Some s -> convert.from.ascii.string s = t.
 Proof.
   intros t s h.
   match &t with | introduction l end.
@@ -2146,12 +2172,15 @@ Qed.
 Module preservation. (* Utf8.String.Law.conversion.ascii.string.preservation *)
 
 (* Utf8.String.Law.conversion.ascii.string.preservation.length *)
-Theorem length : \forall (s : Ascii.String), \cardinality (convert.from.ascii.string s) = \cardinality s.
+Theorem length : \forall (s : Ascii.String),
+  \cardinality (convert.from.ascii.string s) = \cardinality s.
 Proof.
   intros s.
   unfold (\cardinality _), Utf8_String_sized in |- *.
   unfold length, convert.from.ascii.string, convert.into.list in |- *.
-  ipso (List.Law.mapping.preservation.length Utf8.convert.from.ascii (Ascii.String.convert.into.list &s)).
+  ipso
+    (List.Law.mapping.preservation.length Utf8.convert.from.ascii
+      (Ascii.String.convert.into.list &s)).
 Qed.
 
 End preservation. (* Utf8.String.Law.conversion.ascii.string.preservation *)
@@ -2208,7 +2237,8 @@ End conversion. (* Utf8.String.conversion *)
 Module membership. (* Utf8.String.membership *)
 
 (* Utf8.String.Law.membership.reflection *)
-Theorem reflection : \forall (c : Utf8) (s : String), Assert (test.member c s) \Biconditional Contains c s.
+Theorem reflection : \forall (c : Utf8) (s : String),
+  Assert (test.member c s) \Biconditional Contains c s.
 Proof.
   intros c s.
   unfold test.member, Contains in |- *.
@@ -2301,7 +2331,8 @@ Module over. (* Utf8.String.Law.casing.en.upper.distributivity.over *)
 
 (* Utf8.String.Law.casing.en.upper.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (s : String) (t : String), (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%utf8.
+  : \forall (s : String) (t : String),
+        (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%utf8.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -2340,7 +2371,8 @@ Module over. (* Utf8.String.Law.casing.en.lower.distributivity.over *)
 
 (* Utf8.String.Law.casing.en.lower.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (s : String) (t : String), (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%utf8.
+  : \forall (s : String) (t : String),
+        (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%utf8.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -2490,7 +2522,8 @@ Proof.
 Qed.
 
 (* Utf8.String.Law.order.strict.trichotomy *)
-Theorem trichotomy : \forall (s : String) (t : String), Precedes s t \Disjunction s = t \Disjunction Precedes t s.
+Theorem trichotomy : \forall (s : String) (t : String),
+  Precedes s t \Disjunction s = t \Disjunction Precedes t s.
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -2506,7 +2539,8 @@ Proof.
 Qed.
 
 (* Utf8.String.Law.order.strict.reflection *)
-Theorem reflection : \forall (s : String) (t : String), precedes s t = true \Biconditional Precedes s t.
+Theorem reflection : \forall (s : String) (t : String),
+  precedes s t = true \Biconditional Precedes s t.
 Proof.
   intros s t.
   unfold precedes, Precedes in |- *.
@@ -2587,7 +2621,8 @@ Export (notations) Utf8.String.
  * closed one prints back so.
  *)
 #[global]
-String Notation Utf8.String Utf8.String.convert.from.literal.bytes Utf8.String.convert.into.literal.bytes
+String Notation Utf8.String Utf8.String.convert.from.literal.bytes
+  Utf8.String.convert.into.literal.bytes
   : principia_utf8_string_scope.
 
 #[global]
@@ -2609,7 +2644,8 @@ Existing Instance Utf8.String.Utf8_String_sized.
 Instance Utf8_String_concat_monoid
   : Monoid Utf8.String.concat Utf8.String.empty :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Utf8.String.Law.concatenation.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Utf8.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
 
 #[export]

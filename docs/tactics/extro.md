@@ -20,7 +20,7 @@ Before an induction. The induction hypothesis is a copy of the goal. If `n` is i
 ## Before and after
 
 ```
-Example back : forall (m : Nat) (n : Nat), m = n -> n = m.
+Example back : \forall (m : \Nat) (n : \Nat), m = n -> n = m.
 Proof.
   intros m n e.
 ```
@@ -91,4 +91,4 @@ The headers of [`theories/Tactic/EXTRO.v`](../../theories/Tactic/EXTRO.v) and [`
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

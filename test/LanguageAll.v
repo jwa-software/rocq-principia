@@ -480,7 +480,8 @@ Proof.
         : (&bn ** &am)%imp_pointer &s &h
         := Exists.introduction &h1
             (Exists.introduction &h2 (&j \conj (&e \conj (&x1 \conj &y5)))).
-      let proof ab := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
+      let proof ab
+        := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
       ipso (&y0 \conj (&y2 \conj (&y4 \conj (&x0 \conj &ab)))).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
@@ -1054,7 +1055,7 @@ Example language_all_delivers_lambda_simple_typing_self_application_untypability
 
 Example language_all_delivers_lambda_neutral
   : Lambda.Neutral (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 1%n0))
-  := I.
+  := \verum.
 
 Example language_all_delivers_lambda_step_renaming
   : forall (r : Nat0 -> Nat0) (t : Lambda) (u : Lambda),

@@ -81,7 +81,6 @@ Proof.
       ex (&n (modus aequans &r, (Identity.reflexivity true))) quodlibet.
   - divide et impera.
     + intro e.
-      unfold (\neg _) in |- *.
       intro h.
       let proof t := modus aequans &r, &h.
       ex &t quodlibet.

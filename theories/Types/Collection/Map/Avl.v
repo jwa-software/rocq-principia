@@ -75,7 +75,8 @@ Module tree. (* Map.Avl.tree *)
 (* [\forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> V -> Tree.Avl (K \Product V) -> Tree.Avl (K \Product V)]
  *)
-Fixpoint insert {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+Fixpoint insert {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+  {O : Ordered R}
   (k : K) (v : V) (t : Tree.Avl (K \Product V)) : Tree.Avl (K \Product V) :=
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.node Tree.Avl.Leaf (k \product v) Tree.Avl.Leaf
@@ -92,7 +93,8 @@ Fixpoint insert {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -
 (* [\forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> Tree.Avl (K \Product V) -> Tree.Avl (K \Product V)]
  *)
-Fixpoint remove {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+Fixpoint remove {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+  {O : Ordered R}
   (k : K) (t : Tree.Avl (K \Product V)) : Tree.Avl (K \Product V) :=
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
@@ -109,7 +111,8 @@ Fixpoint remove {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -
 (* [\forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> Tree.Avl (K \Product V) -> Option V]
  *)
-Fixpoint find {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+Fixpoint find {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+  {O : Ordered R}
   (k : K) (t : Tree.Avl (K \Product V)) : Option V :=
   match t with
   | Tree.Avl.Leaf         => None
@@ -232,7 +235,8 @@ Theorem membership
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert k v t))
           \Biconditional p = (k \product v)
-              \Disjunction (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction (\neg (\pi_1 p = k)))).
+              \Disjunction (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
+                \Conjunction (\neg (\pi_1 p = k)))).
 Proof.
   intros K V E R O k v t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -419,7 +423,8 @@ Module removal. (* Map.Avl.Law.tree.removal *)
 
 (* Map.Avl.Law.tree.removal.projection *)
 Theorem projection
-  : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (k : K)
+  : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (k : K)
       (t : Tree.Avl (K \Product V)),
       Tree.Avl.map \pi_1 (remove k t) = Tree.Avl.remove k (Tree.Avl.map \pi_1 t).
 Proof.
@@ -471,7 +476,8 @@ Theorem membership
       (k : K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (remove k t))
-          \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction (\neg (\pi_1 p = k))).
+          \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
+            \Conjunction (\neg (\pi_1 p = k))).
 Proof.
   intros K V E R O k t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -741,7 +747,8 @@ Module mapping. (* Map.Avl.Law.tree.mapping *)
 (* A function applied to the values leaves the keys as they are. *)
 (* Map.Avl.Law.tree.mapping.projection *)
 Theorem projection
-  : \forall {K : \Universe} {V : \Universe} {W : \Universe} (f : V -> W) (t : Tree.Avl (K \Product V)),
+  : \forall {K : \Universe} {V : \Universe} {W : \Universe} (f : V -> W)
+    (t : Tree.Avl (K \Product V)),
       Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map \pi_1 t.
 Proof.
   intros K V W f t.
@@ -959,7 +966,6 @@ Proof.
           + let proof ms := modus aequans (&sa &p), (&mu \conj &g).
             lemma ne : \neg (\pi_1 &p = &kq).
             {
-              unfold (\neg _) in |- *.
               intro f.
               leibniz
                 -> &f,
@@ -1081,9 +1087,9 @@ Proof.
             \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V))).
       {
         intros mu bu.
-        conj I, I.
+        conj \verum, \verum.
       }
-      ipso (I \conj (&shape \conj &members)).
+      ipso (\verum \conj (&shape \conj &members)).
 Qed.
 
 (* The cut at the superior end [b] keeps the pairs of [u] whose key [b] admits, and keeps the
@@ -1268,7 +1274,6 @@ Proof.
           + let proof ms := modus aequans (&sb &p), (&mu \conj &g).
             lemma ne : \neg (\pi_1 &p = &kq).
             {
-              unfold (\neg _) in |- *.
               intro f.
               leibniz
                 -> &f,
@@ -1305,9 +1310,9 @@ Proof.
             \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V))).
       {
         intros mu bu.
-        conj I, I.
+        conj \verum, \verum.
       }
-      ipso (I \conj (&shape \conj &members)).
+      ipso (\verum \conj (&shape \conj &members)).
       + lemma comm
         : Tree.Avl.split (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
           = Product.map (Tree.Avl.map \pi_1)
@@ -1470,7 +1475,7 @@ Import Law1.
  *)
 Definition empty
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
-  @Map.Avl.introduction K E R O V Tree.Avl.Leaf I.
+  @Map.Avl.introduction K E R O V Tree.Avl.Leaf \verum.
 
 (* The empty map. *)
 #[global]
@@ -1866,7 +1871,8 @@ Definition Included
 (* A map iterates over its pairs in increasing order of their keys. *)
 #[export]
 Instance Map_Avl_iterable
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    {V : \Universe},
       Iterable (Avl K V) (K \Product V) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Iterable.State := \List[K \Product V]
@@ -1896,7 +1902,8 @@ Qed.
 
 (* Map.Avl.Law.emptiness *)
 Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (V : \Universe) (k : K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (V : \Universe)
+    (k : K),
       find k (\empty : T K V) = None.
 Proof.
   intros K E R O V k.
@@ -1908,7 +1915,8 @@ Module membership. (* Map.Avl.Law.membership *)
 (* [test.member] answers as [Tree.Avl.test.member] does on the keys of [m]. *)
 (* Map.Avl.Law.membership.projection *)
 Theorem projection
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} (k : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+    (k : K)
       (m : Avl K V),
       test.member k m = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (convert.into.avl m)).
 Proof.
@@ -1927,7 +1935,8 @@ Qed.
 
 (* Map.Avl.Law.membership.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} (k : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+    (k : K)
       (m : Avl K V),
       test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
@@ -2015,7 +2024,8 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (v : V) (m : Avl K V),
-      test.member j (insert (k \product v) m) = true \Biconditional j = k \Disjunction test.member j m = true.
+      test.member j (insert (k \product v) m) = true \Biconditional j = k
+        \Disjunction test.member j m = true.
 Proof.
   intros K E V R O j k v m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
@@ -2070,7 +2080,9 @@ Qed.
 Theorem commutation
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (v : V) (w : V) (m : Avl K V),
-      \neg (j = k) -> Equivalent (insert (j \product v) (insert (k \product w) m)) (insert (k \product w) (insert (j \product v) m)).
+      \neg (j = k)
+        -> Equivalent (insert (j \product v) (insert (k \product w) m))
+          (insert (k \product w) (insert (j \product v) m)).
 Proof.
   intros K E V R O j k v w m ne.
   unfold Equivalent in |- *.
@@ -2078,10 +2090,13 @@ Proof.
   match (&i == &j) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &i &j), &t.
     leibniz &e in |- *.
-    leibniz (insertion.retrieval &j &v (insert (&k \product &w) &m)) in |- *.
-    leibniz (insertion.independence &j &k &w (insert (&j \product &v) &m) &ne) in |- *.
-    leibniz (insertion.retrieval &j &v &m) in |- *.
-    quod idem est.
+    euclid find &j (insert (&j \product &v) (insert (&k \product &w) &m))
+      = Some &v
+        per insertion.retrieval &j &v (insert (&k \product &w) &m)
+      = find &j (insert (&j \product &v) &m)
+        per insertion.retrieval &j &v &m
+      = find &j (insert (&k \product &w) (insert (&j \product &v) &m))
+        per insertion.independence &j &k &w (insert (&j \product &v) &m) &ne.
   - let proof nij := modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &t.
     match (&i == &k) with | true | false end |- s.
     + let proof e := modus aequans (Setoid.Decidable.reflection &i &k), &s.
@@ -2093,11 +2108,15 @@ Proof.
         in |- *.
       quod idem est.
     + let proof nik := modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &s.
-      leibniz (insertion.independence &i &j &v (insert (&k \product &w) &m) &nij) in |- *.
-      leibniz (insertion.independence &i &k &w &m &nik) in |- *.
-      leibniz (insertion.independence &i &k &w (insert (&j \product &v) &m) &nik) in |- *.
-      leibniz (insertion.independence &i &j &v &m &nij) in |- *.
-      quod idem est.
+      euclid find &i (insert (&j \product &v) (insert (&k \product &w) &m))
+        = find &i (insert (&k \product &w) &m)
+          per insertion.independence &i &j &v (insert (&k \product &w) &m) &nij
+        = find &i &m
+          per insertion.independence &i &k &w &m &nik
+        = find &i (insert (&j \product &v) &m)
+          per insertion.independence &i &j &v &m &nij
+        = find &i (insert (&k \product &w) (insert (&j \product &v) &m))
+          per insertion.independence &i &k &w (insert (&j \product &v) &m) &nik.
 Qed.
 
 Module size. (* Map.Avl.Law.insertion.size *)
@@ -2106,7 +2125,8 @@ Module size. (* Map.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
+      test.member k m = false
+        -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m e.
   leibniz (membership.projection &k &m) in &e.
@@ -2172,7 +2192,6 @@ Proof.
     match &q with | introduction j w end.
     lemma ne : \neg (&k = &j).
     {
-      unfold (\neg _) in |- *.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2185,7 +2204,6 @@ Proof.
     lemma h' : \forall (v : &V), \neg ((&k \product v) \in &l')%list.
     {
       intro v.
-      unfold (\neg _) in |- *.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2239,7 +2257,6 @@ Proof.
       lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
-        unfold (\neg _) in |- *.
         intro cu.
         let proof b
           : (&j \precedes &j) = true
@@ -2309,7 +2326,8 @@ Module size. (* Map.Avl.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
+      test.member k m = false
+        -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -2398,7 +2416,8 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (m : Avl K V),
-      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction (\neg (j = k)).
+      test.member j (remove k m) = true \Biconditional test.member j m = true
+        \Conjunction (\neg (j = k)).
 Proof.
   intros K E V R O j k m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
@@ -3083,7 +3102,6 @@ Proof.
     let proof c := modus aequans (&search &k &v), &found.
     ex (&empty (&k \product &v) &c) quodlibet.
   - intros none b.
-    unfold (\neg _) in |- *.
     intro c.
     match &b with | introduction j w end.
     let proof found
@@ -3310,7 +3328,6 @@ Proof.
     {
       intros b cb g.
       match &b with | introduction j w end.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3402,7 +3419,6 @@ Proof.
     {
       intros b cb g.
       match &b with | introduction j w end.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3446,7 +3462,6 @@ Proof.
       match &q with | introduction j w end.
       lemma ne : \neg (&i = &j).
       {
-        unfold (\neg _) in |- *.
         intro e.
         lemma c
           : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
@@ -3460,7 +3475,6 @@ Proof.
       lemma h' : \forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        unfold (\neg _) in |- *.
         intro c.
         lemma c'
           : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
@@ -3510,7 +3524,6 @@ Proof.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          unfold (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \precedes &j) = true
@@ -3536,7 +3549,6 @@ Proof.
       : \forall (w : &V), \neg ((&k \product w) \in convert.into.list &m2)%list.
     {
       intro w.
-      unfold (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m2), &c |- e.
       leibniz &found in &e.
@@ -3569,7 +3581,8 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
+      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true
+        \Disjunction test.member k m2 = true.
 Proof.
   intros K E V R O f k m1 m2.
   unfold test.member in |- *.
@@ -3606,11 +3619,17 @@ Proof.
   intros K E V R O f S m1 m2 m3.
   unfold Equivalent in |- *.
   intro k.
-  leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  leibniz (retrieval &f &k &m1 (union &f &m2 &m3)) in |- *.
-  leibniz (retrieval &f &k &m2 &m3) in |- *.
-  ipso (Option.Law.adjoining.associativity _ _ _).
+  euclid find &k (union &f (union &f &m1 &m2) &m3)
+    = Option.adjoin &f (find &k (union &f &m1 &m2)) (find &k &m3)
+      per retrieval &f &k (union &f &m1 &m2) &m3
+    = Option.adjoin &f (Option.adjoin &f (find &k &m1) (find &k &m2)) (find &k &m3)
+      per retrieval &f &k &m1 &m2
+    = Option.adjoin &f (find &k &m1) (Option.adjoin &f (find &k &m2) (find &k &m3))
+      per Option.Law.adjoining.associativity (op := &f) (find &k &m1) (find &k &m2) (find &k &m3)
+    = Option.adjoin &f (find &k &m1) (find &k (union &f &m2 &m3))
+      per retrieval &f &k &m2 &m3
+    = find &k (union &f &m1 (union &f &m2 &m3))
+      per retrieval &f &k &m1 (union &f &m2 &m3).
 Qed.
 
 (* Map.Avl.Law.union.commutativity *)
@@ -3710,7 +3729,6 @@ Proof.
       match &q with | introduction j w end.
       lemma ne : \neg (&i = &j).
       {
-        unfold (\neg _) in |- *.
         intro e.
         lemma c : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
@@ -3723,7 +3741,6 @@ Proof.
       lemma h' : \forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        unfold (\neg _) in |- *.
         intro c.
         lemma c' : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
@@ -3780,7 +3797,6 @@ Proof.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          unfold (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \precedes &j) = true
@@ -3825,7 +3841,6 @@ Proof.
   - lemma h : \forall (w : &V), \neg ((&k \product w) \in convert.into.list &m1)%list.
     {
       intro w.
-      unfold (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m1), &c |- e.
       leibniz &found in &e.
@@ -3948,7 +3963,8 @@ Qed.
 Theorem annihilativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      Equivalent (intersection f \empty m) \empty \Conjunction Equivalent (intersection f m \empty) \empty.
+      Equivalent (intersection f \empty m) \empty
+        \Conjunction Equivalent (intersection f m \empty) \empty.
 Proof.
   intros K E V R O f m.
   lemma left : Equivalent (intersection &f \empty &m) \empty.
@@ -3967,7 +3983,7 @@ Proof.
     leibniz (emptiness &V &k) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
-  ipso (&left \conj &right).
+  conj &left, &right.
 Qed.
 
 End intersection. (* Map.Avl.Law.intersection *)
@@ -3992,7 +4008,8 @@ Qed.
 (* The empty map has no keys. *)
 (* Map.Avl.Law.keys.menge.emptiness *)
 Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (V : \Universe),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (V : \Universe),
       keys.menge (\empty : T K V) = \empty.
 Proof.
   intros K E R O V.
@@ -4190,7 +4207,8 @@ Module restriction. (* Map.Avl.Law.restriction *)
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (i : Interval K) (k : K) (v : V) (m : Avl K V),
-      find k (restrict i m) = Some v \Biconditional find k m = Some v \Conjunction Interval.Contains k i.
+      find k (restrict i m) = Some v \Biconditional find k m = Some v
+        \Conjunction Interval.Contains k i.
 Proof.
   intros K E V R O i k v m.
   match &m with | introduction t p end.
@@ -4366,7 +4384,8 @@ Instance Map_Avl_container
 
 #[export]
 Instance Map_Avl_Equivalent_equivalence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    {V : \Universe},
       Equivalence (@Map.Avl.Equivalent K E R O V) :=
   \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
     ({| Equivalence.reflexivity :=
@@ -4392,7 +4411,8 @@ Instance Map_Avl_Equivalent_setoid_decidable
  *)
 #[export]
 Instance Map_Avl_included_pre_order
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    {V : \Universe},
       Order.Pre (@Map.Avl.Included K E R O V) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Order.Pre.reflexivity :=

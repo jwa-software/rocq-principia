@@ -424,7 +424,8 @@ Qed.
 (* Multiset.Ordered.Law.left_commutativity *)
 #[local]
 Lemma left_commutativity
-  : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast), a \add (b \add c) = b \add (a \add c).
+  : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast),
+        a \add (b \add c) = b \add (a \add c).
 Proof.
   intros a b c.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -575,7 +576,6 @@ Proof.
       {
         lemma n : \neg ((\pi_1 &q) = &u).
         {
-          unfold (\neg _) in |- *.
           intro e.
           leibniz &e in &uq.
           ex (Ordered.irreflexivity &u &uq) quodlibet.
@@ -604,7 +604,6 @@ Proof.
       {
         lemma n : \neg ((\pi_1 &q) = &u).
         {
-          unfold (\neg _) in |- *.
           intro e.
           leibniz &e in &qu.
           ex (Ordered.irreflexivity &u &qu) quodlibet.

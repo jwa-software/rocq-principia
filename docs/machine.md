@@ -16,7 +16,7 @@ A machine stores a value in a fixed number of bits. `theories/Coding/Machine/` h
 | `I8` to `I64` | A word read in two's complement | `(-100)%i8` |
 | `F32`, `F64` | The floating-point numbers of IEEE 754 | Read from their bits |
 
-- **The problem.** A number in a proof has no largest value, and a number in a machine does: `200 + 100` does not fit in a byte. A statement about a program has to say what happens at that edge.
+- **The problem.** A number in a proof has no largest value, and a number in a machine does: `200 \add 100` does not fit in a byte. A statement about a program has to say what happens at that edge.
 - **Bits or number.** A `Byte` and a word are bits and have no arithmetic. A fixed-width integer is the same bits read as a number, and its arithmetic wraps.
 - **A literal too wide for its type is refused** when the file is compiled.
 - **The laws of a type stand under its name**, in its module `Law`, under the noun of each operation: `U8.Law.addition.associativity`. `Search _ inside U8.Law.addition.` lists the laws of one operation. The laws are proved once for every width, in `theories/Coding/Machine/Unsigned.v`, `Signed.v` and `Word.v`, and each width states them with its own names.
@@ -24,11 +24,11 @@ A machine stores a value in a fixed number of bits. `theories/Coding/Machine/` h
 ```
 From Principia Require Import Coding.All.
 
-Compute (200 + 100)%u8.                          (* 44%u8 *)
-Compute (3 - 5)%u8.                              (* 254%u8 *)
-Compute (127 + 1)%i8.                            (* (-128)%i8 *)
-Compute (200 /. 7)%u8.                           (* Some 28%u8 *)
-Compute (200 /. 0)%u8.                           (* None *)
+Compute (200 \add 100)%u8.                        (* 44%u8 *)
+Compute (3 \sub 5)%u8.                            (* 254%u8 *)
+Compute (127 \add 1)%i8.                          (* (-128)%i8 *)
+Compute (200 \div 7)%u8.                          (* Some 28%u8 *)
+Compute (200 \div 0)%u8.                          (* None *)
 Compute U8.add.with'.carry 0%bit 200%u8 100%u8.  (* 1%bit \product 44%u8 *)
 Compute (0x00FF \and 0x0F0F)%w16.                 (* 0x000f%w16 *)
 Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
@@ -56,14 +56,14 @@ Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
 What this section says of `U8` holds of every unsigned width, and what it says of `I8` of every signed one.
 
 - **An integer holds a word.** `U16.convert.into.bits` gives the `Word.W16` of a `U16`, and `U16.convert.from.bits` reads a word as one; `I16` has the same pair. A `U8` and an `I8` hold a `Word.W8`, so `I8.convert.from.bits (U8.convert.into.bits 255)` is `-1`.
-- **The arithmetic wraps.** `+`, `-` and `*` are taken modulo `U8.modulus`: `(200 + 100)%u8` is `44`, and `(127 + 1)%i8` is `-128`.
+- **The arithmetic wraps.** `\add`, `\sub` and `\mul` are taken modulo `U8.modulus`: `(200 \add 100)%u8` is `44`, and `(127 \add 1)%i8` is `-128`.
 - **A flag says when the result is exact.** `U8.add.with'.carry` returns the carry with the sum, and `I8.add.with'.overflow` the overflow, so a program that must not wrap can test it. A law named `specification`, under `overflow`, states when the flag is clear.
-- **Division and remainder answer an `Option`**, `None` for a divisor of `0`: `(200 /. 7)%u8` is `Some 28` and `(200 %. 7)%u8` is `Some 4`. The signed division rounds toward zero, and its remainder takes the sign of the dividend: `((-7) /. 2)%i8` is `Some (-3)` and `((-7) %. 2)%i8` is `Some (-1)`.
+- **Division and remainder answer an `Option`**, `None` for a divisor of `0`: `(200 \div 7)%u8` is `Some 28` and `(200 \modulo 7)%u8` is `Some 4`. The signed division rounds toward zero, and its remainder takes the sign of the dividend: `((-7) \div 2)%i8` is `Some (-3)` and `((-7) \modulo 2)%i8` is `Some (-1)`.
 - **The bounds have names.** `U8.Zero` and `U8.Max` for an unsigned type, `I8.Min` and `I8.Max` for a signed one.
 - **The value is a binary number.** `U8.convert.into.nat0.fast` reads an unsigned value as a `Nat0.Fast`, and `I8.convert.into.bin.signed` a signed one as a `Bin.Signed`. Every operation has a law, under `conversion`, that states it against that value, which is how a proof about the bits becomes a proof about numbers.
-- **It widens without being written.** An unsigned value stands wherever a `Nat0.Fast` is expected, and a signed one wherever a `Bin.Signed` is: with `x` and `y` of type `U8`, `(x + y)%nat0_fast` adds their values without wrapping, where `(x + y)%u8` wraps.
+- **It widens without being written.** An unsigned value stands wherever a `Nat0.Fast` is expected, and a signed one wherever a `Bin.Signed` is: with `x` and `y` of type `U8`, `(x : \Nat0.Fast) \add (y : \Nat0.Fast)` adds their values without wrapping, where `x \add y` wraps.
 - **Two widths meet through the value.** `U16.convert.from.nat0.fast x` reads an `x : U8` as a `U16`, and the same function keeps the low bits of a wider `x`.
-- **What they do not say.** That a result is the result of the numbers. `(200 + 100)%u8` is not `300`, and each law that relates the two has the missing condition as a premise or states the wrapping.
+- **What they do not say.** That a result is the result of the numbers. `(200 \add 100)%u8` is not `300`, and each law that relates the two has the missing condition as a premise or states the wrapping.
 
 ---
 
@@ -80,4 +80,4 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

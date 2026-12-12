@@ -303,7 +303,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl.
-    ipso I.
+    ipso \verum.
   - intro o.
     let proof o0 := simpl &o.
     match &o0 with | al rest end.
@@ -355,7 +355,7 @@ Proof.
     match &u with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
     - intro s.
       simpl.
-      ipso I.
+      ipso \verum.
     - intro s.
       let proof s0 := simpl &s.
       let proof parts := List.Law.sortedness.decomposition (\precedes) _ &a _ &s0.
@@ -364,11 +364,13 @@ Proof.
       match &rest' with | al ar end.
       let proof al'
         := List.Law.quantification.all.monotonicity
-            (\fun (b : &A) (h : (b \precedes &a) = true) . modus aequans (Ordered.reflection b &a), h)
+            (\fun (b : &A) (h : (b \precedes &a) = true) . modus aequans (Ordered.reflection b &a),
+              h)
             &al.
       let proof ar'
         := List.Law.quantification.all.monotonicity
-            (\fun (b : &A) (h : (&a \precedes b) = true) . modus aequans (Ordered.reflection &a b), h)
+            (\fun (b : &A) (h : (&a \precedes b) = true) . modus aequans (Ordered.reflection &a b),
+              h)
             &ar.
       modus aequans (Tree.Binary.Law.conversion.all _ &l), &al' |- below.
       modus aequans (Tree.Binary.Law.conversion.all _ &r), &ar' |- above.
@@ -481,10 +483,10 @@ Proof.
     + intro h.
       match &h with | v h' end.
       match &h' with | pa v' end.
-      ipso (&pa \conj I).
+      ipso (&pa \conj \verum).
     + intro h.
       match &h with | pa v end.
-      ipso (I \conj (&pa \conj I)).
+      ipso (\verum \conj (&pa \conj \verum)).
   - simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + simpl.
@@ -538,7 +540,8 @@ Qed.
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Tree.Binary A),
-        Tree.Binary.Contains b (insert a t) \Biconditional b = a \Disjunction Tree.Binary.Contains b t.
+        Tree.Binary.Contains b (insert a t)
+          \Biconditional b = a \Disjunction Tree.Binary.Contains b t.
 Proof.
   intros A E R O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
@@ -624,7 +627,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl.
-    ipso (I \conj (I \conj (I \conj I))).
+    ipso (\verum \conj (\verum \conj (\verum \conj \verum))).
   - intro o.
     simpl &o.
     match &o with | below o1 end.
@@ -667,7 +670,8 @@ Module absence. (* Tree.Bst.Law.popping.minimum.absence *)
 
 (* Tree.Bst.Law.popping.minimum.absence.specification *)
 Theorem specification
-  : \forall {A : \Universe} (t : Tree.Binary A), pop.minimum t = None \Biconditional t = Tree.Binary.Leaf.
+  : \forall {A : \Universe} (t : Tree.Binary A),
+      pop.minimum t = None \Biconditional t = Tree.Binary.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -693,7 +697,8 @@ End absence. (* Tree.Bst.Law.popping.minimum.absence *)
 Theorem membership
   : \forall {A : \Universe} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
       pop.minimum t = Some (m \product rest) ->
-      \forall (b : A), Tree.Binary.Contains b t \Biconditional b = m \Disjunction Tree.Binary.Contains b rest.
+      \forall (b : A),
+        Tree.Binary.Contains b t \Biconditional b = m \Disjunction Tree.Binary.Contains b rest.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -703,7 +708,9 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz &empty in |- *.
       leibniz
         <- &am,
@@ -718,7 +725,9 @@ Proof.
         disj _, &h.
     + match &p with | m' l' end.
       intros e b.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       leibniz
         <- &mm,
         <- &nr
@@ -769,7 +778,9 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz
         <- &am,
         <- &rr
@@ -780,7 +791,9 @@ Proof.
      *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       leibniz
         <- &mm,
         <- &nr
@@ -812,7 +825,8 @@ Qed.
 
 (* Tree.Bst.Law.popping.minimum.preservation *)
 Theorem preservation
-  : \forall {A : \Universe} {R : A -> A -> \Prop} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} (t : Tree.Binary A) (m : A)
+    (rest : Tree.Binary A),
       Ordered R t -> pop.minimum t = Some (m \product rest) -> Ordered R rest.
 Proof.
   intros A R t.
@@ -826,13 +840,17 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz (symm &rr) in |- *.
       ipso &upper.
     (* What is left of the left subtree was in it, so it is still below [a]. *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       leibniz (symm &nr) in |- *.
       simpl.
       let proof kept := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
@@ -842,7 +860,8 @@ Proof.
       lemma every : \forall (x : &A), Tree.Binary.Contains x &l' -> &R x &a.
       {
         intros x member.
-        modus aequans (popping.minimum.membership &l &m' &l' &found &x), (_ \disj &member) |- inside.
+        modus aequans (popping.minimum.membership &l &m' &l' &found &x), (_ \disj &member) |-
+          inside.
         ipso (&each &x &inside).
       }
       let proof after
@@ -862,7 +881,8 @@ Module joining. (* Tree.Bst.Law.joining *)
 (* Tree.Bst.Law.joining.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
-      Tree.Binary.Contains b (join l r) \Biconditional Tree.Binary.Contains b l \Disjunction Tree.Binary.Contains b r.
+      Tree.Binary.Contains b (join l r)
+        \Biconditional Tree.Binary.Contains b l \Disjunction Tree.Binary.Contains b r.
 Proof.
   intros A l r b.
   unfold join in |- *.
@@ -943,7 +963,8 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Tree.Binary A),
         Ordered R t ->
-        (Tree.Binary.Contains b (remove a t) \Biconditional Tree.Binary.Contains b t \Conjunction (\neg (b = a))).
+        (Tree.Binary.Contains b (remove a t)
+          \Biconditional Tree.Binary.Contains b t \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
@@ -984,7 +1005,6 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              unfold (\neg _) in |- *.
               intro ba.
               leibniz (symm &ba) in &ac.
               leibniz &e in &ac.
@@ -994,7 +1014,6 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              unfold (\neg _) in |- *.
               intro ba.
               let proof cb
                 : &R &c &b
@@ -1020,7 +1039,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof bc
               : &R &b &c
@@ -1033,7 +1051,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof cb
               : &R &c &b
@@ -1063,7 +1080,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof bc
               : &R &b &c
@@ -1077,7 +1093,6 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              unfold (\neg _) in |- *.
               intro ba.
               leibniz (symm &ba) in &ca.
               leibniz &e in &ca.
@@ -1109,7 +1124,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl.
-    ipso I.
+    ipso \verum.
   - intro o.
     simpl &o.
     match &o with | below o1 end.
@@ -1256,7 +1271,8 @@ Theorem specification
         Ordered R t
         -> (minimum t = Some a
             \Biconditional Tree.Binary.Contains a t
-                \Conjunction (\forall (b : A), Tree.Binary.Contains b t -> Closure.Reflexive R a b)).
+                \Conjunction (\forall (b : A), Tree.Binary.Contains b t
+                  -> Closure.Reflexive R a b)).
 Proof.
   intros A E R O a t.
   extro &a.
@@ -1386,7 +1402,8 @@ Theorem specification
         Ordered R t
         -> (maximum t = Some a
             \Biconditional Tree.Binary.Contains a t
-                \Conjunction (\forall (b : A), Tree.Binary.Contains b t -> Closure.Reflexive R b a)).
+                \Conjunction (\forall (b : A), Tree.Binary.Contains b t
+                  -> Closure.Reflexive R b a)).
 Proof.
   intros A E R O a t.
   extro &a.

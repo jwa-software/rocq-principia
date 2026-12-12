@@ -401,7 +401,8 @@ Module hash. (* Word.W16.hash *)
 (* Word.W16.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W16 -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W16) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+    (convert.into.bytes Endian.Big x).
 
 End hash. (* Word.W16.hash *)
 
@@ -826,7 +827,8 @@ Qed.
 (* Word.W16.Width.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
   : \forall (x : T),
-      (convert.into.nat0.fast (double x) = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
+      (convert.into.nat0.fast (double x)
+      = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
 Proof.
   intro x.
   match &x with | introduction x1 x0 end.
@@ -1088,21 +1090,24 @@ Bind Scope principia_w16_scope with Word.W16.
 Instance W16_and_monoid
   : Monoid (\and) (\not Word.W16.Zero) :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.and.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := Word.W16.Law.and.associativity |} |}
    ; Monoid.identity := Word.W16.Law.and.identity |}.
 
 #[export]
 Instance W16_or_monoid
   : Monoid (\or) Word.W16.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.or.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := Word.W16.Law.or.associativity |} |}
    ; Monoid.identity := Word.W16.Law.or.identity |}.
 
 #[export]
 Instance W16_xor_monoid
   : Monoid (\xor) Word.W16.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.xor.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := Word.W16.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W16.Law.xor.identity |}.
 
 #[export]
@@ -1149,4 +1154,5 @@ Instance W16_ring
       (\and) (\not Word.W16.Zero) :=
   {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Word.W16.Law.and.distributivity.over.xor |} |}.
+   ; Ring.distributivity :=
+        {| Distributive.distributivity := Word.W16.Law.and.distributivity.over.xor |} |}.

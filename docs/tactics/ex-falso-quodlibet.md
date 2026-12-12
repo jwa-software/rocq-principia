@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example clash : forall (A : Prop), Month.February = Month.January -> A.
+Example clash : \forall (A : \Prop), Month.February = Month.January -> A.
 Proof.
   intros A e.
 ```
@@ -122,4 +122,4 @@ The header of [`theories/Tactic/EX_FALSO_QUODLIBET.v`](../../theories/Tactic/EX_
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

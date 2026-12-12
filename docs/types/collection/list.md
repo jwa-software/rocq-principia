@@ -21,7 +21,7 @@ Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.          (* 3 *)
 Compute List.Fixed.convert.from.list 2 (1 :: 2 :: [])%list.    (* Some ... *)
 Compute List.Fixed.convert.from.list 3 (1 :: 2 :: [])%list.    (* None *)
 
-Definition x : \List.Heterogeneous[Nat0, Bool] := (1, true)%list_heterogeneous.
+Definition x : \List.Heterogeneous[\Nat0, \Bool] := (1, true)%list_heterogeneous.
 Compute List.Heterogeneous.get x 1.                            (* Some true *)
 Compute (x == x).                                              (* true *)
 ```
@@ -34,7 +34,7 @@ Compute (x == x).                                              (* true *)
 - **The operations.** `l1 ++ l2` joins two lists, `f \map l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `\cardinality l` counts the elements. `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file. `l1 ++ l2` cancels on either side (`List.Law.concatenation.cancellativity`, the instance of `Cancellative`).
 - **An end is an `Option`.** `List.head`, `List.last` and `List.tail` answer `None` on the empty list, since it has no end.
 - **Sorting follows the order of the elements.** `List.sort.merge l` sorts by the `Ordered` instance of the element type, and `List.sort.insertion l` does the same more slowly; their laws take no premise. `List.insert`, `List.merge`, `List.maximum` and `List.minimum` go the same way.
-- **Another order is given by `.by'`.** `List.sort.merge.by' ordering l` sorts by a test `ordering : A -> A -> Bool`, for an order that is not the instance's (descending, by a key), and so do `List.insert.by'` and its kin. Their laws take the totality and the transitivity of `ordering` as premises. The prime is there because `by` is a keyword of Rocq.
+- **Another order is given by `.by'`.** `List.sort.merge.by' ordering l` sorts by a test `ordering : A -> A -> \Bool`, for an order that is not the instance's (descending, by a key), and so do `List.insert.by'` and its kin. Their laws take the totality and the transitivity of `ordering` as premises. The prime is there because `by` is a keyword of Rocq.
 - **What it does not say.** That a list has an element; that is `List.Plus`. Nor that its elements are distinct or in order; those are the sets and the sorted collections.
 
 ---

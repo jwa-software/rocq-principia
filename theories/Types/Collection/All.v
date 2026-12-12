@@ -35,7 +35,10 @@ From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Monad.
 From Principia Require Export Types.Typeclass.Sized.
 
-From Principia Require Export Types.Collection.Graph.
+From Principia Require Export Types.Collection.Graph.Directed.
+From Principia Require Export Types.Collection.Graph.Directed.Search.Breadth.
+From Principia Require Export Types.Collection.Graph.Directed.Search.Depth.
+From Principia Require Export Types.Collection.Graph.Directed.Topological.
 From Principia Require Export Types.Collection.Interval.
 From Principia Require Export Types.Collection.Interval.Allen.
 From Principia Require Export Types.Collection.Interval.Endpoint.

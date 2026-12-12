@@ -110,7 +110,8 @@ End test. (* Option.test *)
 (* Both hold nothing, or both hold values that [tester] passes. *)
 (* Option.equal_to *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Option A -> Option A -> \Bool] *)
-Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) (o1 : Option A) (o2 : Option A) .
+Definition equal_to :=
+  \fun {A : \Universe} (tester : A -> A -> \Bool) (o1 : Option A) (o2 : Option A) .
   match o1, o2 with
   | None,   None   => true
   | Some a, Some b => tester a b
@@ -175,7 +176,8 @@ Qed.
 
 (* Option.Law.mapping.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (o : Option A),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
+      (o : Option A),
       map g (map f o) = map (\fun (a : A) . g (f a)) o.
 Proof.
   intros A B C f g o.
@@ -351,7 +353,8 @@ Module some. (* Option.Law.classification.some *)
 
 (* Option.Law.classification.some.specification *)
 Theorem specification
-  : \forall {A : \Universe} (o : Option A), test.some o = true \Biconditional \forsome (a : A), o = Some a.
+  : \forall {A : \Universe} (o : Option A), test.some o = true \Biconditional \forsome (a : A),
+      o = Some a.
 Proof.
   intros A o.
   divide et impera.
@@ -435,9 +438,7 @@ Theorem identity
   : \forall {A : \Universe} (op : A -> A -> A) (o : Option A), adjoin op o None = o.
 Proof.
   intros A op o.
-  match &o with | | a end.
-  - quod idem est.
-  - quod idem est.
+  match &o with | | a end; quod idem est.
 Qed.
 
 End right. (* Option.Law.adjoining.right *)
@@ -479,7 +480,8 @@ Qed.
 
 (* Option.Law.adjoining.idempotence *)
 Theorem idempotence
-  : \forall {A : \Universe} {op : A -> A -> A} {D : Idempotent op} (o : Option A), adjoin op o o = o.
+  : \forall {A : \Universe} {op : A -> A -> A} {D : Idempotent op} (o : Option A),
+      adjoin op o o = o.
 Proof.
   intros A op D o.
   match &o with | | a end.
@@ -505,7 +507,8 @@ Instance Option_comparable
 Instance Option_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Option A) :=
   \fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+      hash.absorb Hash.absorb |}).
 
 End Option. (* Option *)
 
@@ -566,10 +569,12 @@ Instance Option_monad
 (* An associative operation with [None] adjoined is a monoid. *)
 #[export]
 Instance Option_adjoin_monoid
-  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
+  : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op},
+      Monoid (Option.adjoin op) None :=
   \fun (A : \Universe) (op : A -> A -> A) (S : Semi.Group op) .
     ({| Monoid.semi_group :=
-          {| Semi.Group.associativity := {| Associative.associativity := @Option.Law.adjoining.associativity A op S |} |}
+          {| Semi.Group.associativity :=
+            {| Associative.associativity := @Option.Law.adjoining.associativity A op S |} |}
       ; Monoid.identity :=
           \fun (o : Option A) .
             (Option.Law.adjoining.left.identity op o) \conj
@@ -577,7 +582,8 @@ Instance Option_adjoin_monoid
 
 #[export]
 Instance Option_adjoin_commutative
-  : \forall {A : \Universe} {op : A -> A -> A} {C : Commutative op}, Commutative (Option.adjoin op) :=
+  : \forall {A : \Universe} {op : A -> A -> A} {C : Commutative op},
+      Commutative (Option.adjoin op) :=
   \fun (A : \Universe) (op : A -> A -> A) (C : Commutative op) .
     ({| Commutative.commutativity := @Option.Law.adjoining.commutativity A op C |}).
 

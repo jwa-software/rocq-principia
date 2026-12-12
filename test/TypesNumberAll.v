@@ -28,7 +28,7 @@ Import Nat.Fast.Bits.
 
 Example types_number_all_delivers
   : Nat -> Nat0 -> Integer -> ~ Falsum -> Verum
-  := fun (_ : Nat) (_ : Nat0) (_ : Integer) (_ : ~ Falsum) . I.
+  := fun (_ : Nat) (_ : Nat0) (_ : Integer) (_ : ~ Falsum) . \verum.
 
 Example types_number_all_delivers_operations
   : Integer
@@ -1231,7 +1231,8 @@ Qed.
 
 Example types_number_all_delivers_coercion_nat0_to_rational
   : forall (w : Nat0),
-      Rational.negate w = Rational.negate (Rational.convert.from.integer (Integer.convert.from.nat0 w)).
+      Rational.negate w
+        = Rational.negate (Rational.convert.from.integer (Integer.convert.from.nat0 w)).
 Proof.
   intro w.
   quod idem est.
@@ -1246,22 +1247,26 @@ Example types_number_all_delivers_nat_fast_section
   := Nat.Fast.Law.conversion.section.
 
 Example types_number_all_delivers_nat_fast_incrementation
-  : forall (b : Nat.Fast), Nat.Fast.convert.into.nat (\increment b)%nat_fast = Nat.Successor (Nat.Fast.convert.into.nat b)
+  : forall (b : Nat.Fast), Nat.Fast.convert.into.nat (\increment b)%nat_fast
+    = Nat.Successor (Nat.Fast.convert.into.nat b)
   := Nat.Fast.Law.conversion.incrementation.
 
 Example types_number_all_delivers_nat_fast_addition
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (a + b)%nat_fast = (Nat.Fast.convert.into.nat a + Nat.Fast.convert.into.nat b)%n
+      Nat.Fast.convert.into.nat (a + b)%nat_fast
+        = (Nat.Fast.convert.into.nat a + Nat.Fast.convert.into.nat b)%n
   := Nat.Fast.Law.conversion.addition.
 
 Example types_number_all_delivers_nat_fast_multiplication
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (a * b)%nat_fast = (Nat.Fast.convert.into.nat a * Nat.Fast.convert.into.nat b)%n
+      Nat.Fast.convert.into.nat (a * b)%nat_fast
+        = (Nat.Fast.convert.into.nat a * Nat.Fast.convert.into.nat b)%n
   := Nat.Fast.Law.conversion.multiplication.
 
 Example types_number_all_delivers_nat_fast_exponentiation
   : forall (a : Nat.Fast) (n : Nat.Fast),
-      Nat.Fast.convert.into.nat (a ^ n)%nat_fast = (Nat.Fast.convert.into.nat a ^ Nat.Fast.convert.into.nat n)%n
+      Nat.Fast.convert.into.nat (a ^ n)%nat_fast
+        = (Nat.Fast.convert.into.nat a ^ Nat.Fast.convert.into.nat n)%n
   := Nat.Fast.Law.conversion.exponentiation.
 
 Example types_number_all_delivers_nat_fast_comparison_equality
@@ -1278,7 +1283,8 @@ Example types_number_all_delivers_nat_fast_comparison_strict
 
 Example types_number_all_delivers_nat_fast_subtraction
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Option.map Nat.Fast.convert.into.nat (Nat.Fast.sub a b) = Nat.sub (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
+      Option.map Nat.Fast.convert.into.nat (Nat.Fast.sub a b)
+        = Nat.sub (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
   := Nat.Fast.Law.conversion.subtraction.
 
 Example types_number_all_delivers_nat_fast_saturating_subtraction
@@ -1426,7 +1432,7 @@ Qed.
 
 Example types_number_all_delivers_nat_fast
   : Bin.Signed -> Verum
-  := fun (_ : Bin.Signed) . I.
+  := fun (_ : Bin.Signed) . \verum.
 
 Example types_number_all_delivers_bin_signed_addition
   : forall (x : Bin.Signed) (y : Bin.Signed),
@@ -1621,7 +1627,8 @@ Example types_number_all_delivers_nat0
   := Nat0.Fast.convert.into.nat0 1011%nat0_fast.
 
 Example types_number_all_delivers_nat0_fast_dec_section
-  : forall (n : Nat0.Fast), Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec n) = n
+  : forall (n : Nat0.Fast), Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec n)
+    = n
   := Nat0.Fast.Law.dec.section.
 
 Example types_number_all_delivers_nat_fast_dec_leading_positivity
@@ -1634,7 +1641,8 @@ Example types_number_all_delivers_nat_fast_dec_leading_positivity
   := Nat.Fast.Law.dec.leading.positivity.
 
 Example types_number_all_computes_nat0_fast_dec_section
-  : Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec 1111101000%nat0_fast) = 1111101000%nat0_fast
+  : Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec 1111101000%nat0_fast)
+    = 1111101000%nat0_fast
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_subtraction_saturating_zero_specification
@@ -1646,7 +1654,10 @@ Example types_number_all_computes_nat0_increment
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_increment_and_decrement
-  : \increment 4%n0 = 5%n0 /\ \decrement 5%n0 = Some 4%n0 /\ \decrement 0%n0 = None /\ \decrement 1%n = None
+  : \increment 4%n0 = 5%n0
+    /\ \decrement 5%n0 = Some 4%n0
+    /\ \decrement 0%n0 = None
+    /\ \decrement 1%n = None
     /\ Nat0.decrement.saturating 0%n0 = 0%n0 /\ Nat.decrement.saturating 1%n = 1%n
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
        \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -2437,13 +2448,15 @@ Example types_number_all_delivers_nat0_bitwise_and_remainder
 
 Example types_number_all_delivers_nat0_fast_bitwise_and_remainder
   : forall (k : Nat.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
-      (m + Nat0.Fast.Positive Nat.Fast.Unity = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
+      (m + Nat0.Fast.Positive Nat.Fast.Unity
+        = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
       -> (n \and m = n %. Nat.Fast.power 10%nat_fast k)%nat0_fast
   := Nat0.Fast.Law.bitwise.and.remainder.
 
 Example types_number_all_delivers_nat0_bitwise_and_folding
   : forall (k : Nat) (d : Nat) (n : Nat0),
-      (Nat0.Positive d + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
+      (Nat0.Positive d + Nat0.Positive Nat.One
+        = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
       -> Nat0.modulo n d
          = Nat0.modulo ((n \and Nat0.Positive d) + Nat0.shift.right n (Nat0.Positive k))%n0 d
   := Nat0.Law.bitwise.and.folding.
@@ -2453,7 +2466,8 @@ Example types_number_all_delivers_nat0_fast_bitwise_and_folding
       (Nat0.Fast.Positive d + Nat0.Fast.Positive Nat.Fast.Unity
        = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
       -> (n %. d
-          = ((n \and Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %. d)%nat0_fast
+          = ((n \and Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %.
+            d)%nat0_fast
   := Nat0.Fast.Law.bitwise.and.folding.
 
 Example types_number_all_computes_nat0_fast_and

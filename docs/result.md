@@ -9,7 +9,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** An [Option](option.md) says that there is no value, and not why. A reader that refuses a text has to say where it stopped and for what reason, so that the caller can report it or decide what to do.
 - **The type.** `Ok a` holds the value `a`, and `Error e` holds the error `e`. Both are written bare, without `Result.` in front. The type of the error comes first, so that `Result E` takes the type of the value as `Option` does and is a `Functor`, an `Applicative` and a `Monad`; it extracts to OCaml's own `result`, whose parameters come the other way round.
-- **A type of its own.** `Coproduct E A` holds the same values, but `Ok` and `Error` say which side is the answer, and `\map` acts on the value alone.
+- **A type of its own.** `E \Coproduct A` holds the same values, but `Ok` and `Error` say which side is the answer, and `\map` acts on the value alone.
 - **What it does not say.** More than one error. A chain of `\bind` stops at its first error and reports that one only.
 
 ---
@@ -19,12 +19,12 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 ```
 From Principia Require Import Types.All.
 
-Definition good : Result Nat0 Bool := Ok true.
-Definition bad : Result Nat0 Bool := Error 3%n0.
+Definition good : Result \Nat0 \Bool := Ok true.
+Definition bad : Result \Nat0 \Bool := Error 3%n0.
 
 Compute (\not) \map good.                            (* Ok false *)
 Compute (\not) \map bad.                             (* Error 3%n0 *)
-Compute Result.map.error (Nat0.add 1%n0) bad.       (* Error 4%n0 *)
+Compute Result.map.error ((\add) 1%n0) bad.         (* Error 4%n0 *)
 Compute Result.unwrap.or false bad.                 (* false *)
 Compute Result.test.ok good.                        (* true *)
 Compute Result.convert.into.option bad.             (* None *)

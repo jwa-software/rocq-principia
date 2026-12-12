@@ -318,14 +318,16 @@ Existing Instance I32.I32_ordered.
 Instance I32_add_monoid
   : Monoid (\add) I32.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := I32.Law.addition.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := I32.Law.addition.associativity |} |}
    ; Monoid.identity := I32.Law.addition.identity |}.
 
 #[export]
 Instance I32_mul_monoid
   : Monoid (\mul) I32.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := I32.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := I32.Law.multiplication.associativity |} |}
    ; Monoid.identity := I32.Law.multiplication.identity |}.
 
 #[export]
@@ -355,4 +357,6 @@ Instance I32_ring
   : Ring (\add) I32.Zero (\negate) (\mul) I32.One :=
   {| Ring.abelian_group := I32_add_abelian_group
    ; Ring.monoid := I32_mul_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := I32.Law.multiplication.distributivity.over.addition |} |}.
+   ; Ring.distributivity
+      := {| Distributive.distributivity
+        := I32.Law.multiplication.distributivity.over.addition |} |}.

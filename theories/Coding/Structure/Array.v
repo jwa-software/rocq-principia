@@ -103,9 +103,7 @@ Proof.
   {
     intros q.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-    match (Nat.Fast.convert.into.nat &q) with | | r end.
-    - quod idem est.
-    - quod idem est.
+    match (Nat.Fast.convert.into.nat &q) with | | r end; quod idem est.
   }
   match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
   - intros i j b ne.

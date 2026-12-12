@@ -69,7 +69,7 @@ Rocq also prints a term with the notation when the term holds no Rocq variable, 
 |:---|:---|
 | `Lambda.rename r t` | Each free variable `n` of `t` becomes `r n`. |
 | `Lambda.substitute s t` | Each free variable `n` of `t` is replaced by the term `s n`, all at once. |
-| `Binding.De.Bruijn.extend a s` | `a` at `0`, and `s n` at `n + 1`. |
+| `Binding.De.Bruijn.extend a s` | `a` at `0`, and `s n` at `n \add 1`. |
 
 Under a binder, both move their function one place: the bound variable `0` stays, and every term put in has its free variables raised by one, so a free variable is never captured.
 
@@ -92,8 +92,8 @@ In the second line, the free variable `0` of the term is `Index 1` under its bin
 The laws are stated for every renaming `r`, substitution `s` and term `t`, under `Lambda.Law.renaming` and `Lambda.Law.substitution`:
 
 - **`extensionality`**: two renamings, or two substitutions, that agree at every index give the same term. A law between two of them is stated at every index, since no layer but `Axioms` has the extensionality of functions.
-- **`identity`**: `rename (fun n . n) t = t` and `substitute Index t = t`.
-- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (fun n . substitute s (s' n)) t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
+- **`identity`**: `rename (\fun n . n) t = t` and `substitute Index t = t`.
+- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (\fun n . substitute s (s' n)) t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
 
 ## Computing
 
@@ -119,8 +119,8 @@ The term is `(fun x . x) ((fun y . y) z)`, with `z` the free variable `0`. It ha
 
 ```
 Lambda.Law.reduction.confluence
-  : forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Reduction t u -> Reduction t v -> forsome (w : Lambda), Reduction u w /\ Reduction v w
+  : \forall (t : Lambda) (u : Lambda) (v : Lambda),
+      Reduction t u -> Reduction t v -> \forsome (w : Lambda), Reduction u w \Conjunction Reduction v w
 ```
 
 So the order in which a term is computed never decides where it can still go. A step can copy a redex, as in `(fun x . x x) ((fun y . y) z)`, so two single steps do not always join in one more step each. The proof follows Takahashi: a parallel step `Parallel t u` can always be followed by one to `develop t` (`parallel.triangle`), so two parallel steps always join (`parallel.diamond`); and `Step` lies between `Parallel` and `Reduction` (`parallel.inclusion`, `reduction.parallel`).
@@ -147,7 +147,7 @@ A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term 
 From Principia Require Import Language.All.
 
 Example identity
-  : Lambda.Simple.Typing (fun (n : Nat0) . None) \lambda<{ lambda . 0 }> \simple<{ 0 -> 0 }>
+  : Lambda.Simple.Typing (\fun (n : \Nat0) . None) \lambda<{ lambda . 0 }> \simple<{ 0 -> 0 }>
   := Lambda.Simple.Typing.abstraction _ _ _ _
        (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)).
 ```
@@ -157,7 +157,7 @@ Example identity
 **Type safety** is two laws under `Lambda.Simple.Law.typing`:
 
 - **`preservation.step`** and **`preservation.reduction`**: a step, or a reduction, keeps the type of a term. This is also called subject reduction.
-- **`progress`**: a term with a type in the context `fun n . None`, where no index has a type, is an abstraction or takes a step. A term with a type in that context is closed.
+- **`progress`**: a term with a type in the context `\fun n . None`, where no index has a type, is an abstraction or takes a step. A term with a type in that context is closed.
 
 The proofs rest on `typing.substitution`: a substitution that puts a term of the right type for each index keeps the type of a term.
 
@@ -167,7 +167,7 @@ A term with a type always stops computing: every reduction from it ends, whateve
 
 ```
 Lambda.Simple.Law.typing.normalization.strong
-  : forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Strong t
+  : \forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Strong t
 ```
 
 An induction on the typing alone does not prove it: the step from `(fun x . b) u` puts `u` into `b`, and the result can be larger than the term before. The proof follows Tait and proves a stronger statement, chosen by the type, `Lambda.Simple.Reducible a t`:
@@ -194,4 +194,4 @@ With them, every term with a type is reducible at its type, and so strongly norm
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

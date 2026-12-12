@@ -7,7 +7,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 `Principia.Relation` holds the classes that name what a relation does, such as `Reflexive` and `Transitive`, and the means to define a function by going down a well-founded relation, `WF`.
 
-- **A relation is a function into `Prop`.** `R : A -> A -> Prop` takes two values, and `R x y` is the proposition that they are related: `Nat0.LessThan 3 5`, written `(3 < 5)%n0`.
+- **A relation is a function into `Prop`.** `R : A -> A -> \Prop` takes two values, and `R x y` is the proposition that they are related: `Nat0.LessThan 3 5`, written `(3 < 5)%n0`.
 - **A class is about a relation, not about a type.** `<` and `<=` on `Nat0` are two relations, with different properties.
 - **A class is a proposition, and its field is its law.** A field is written behind the name of its class and gives the law for the relation of the goal: `Transitive.transitivity l m n`, `Total.totality m n`.
 - **A single property has no instance of its own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, the classes of [Order](order.md) for the `<` and `<=` of an ordered type, and the preorder of a [Lattice](lattice.md) for its order. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
@@ -26,11 +26,11 @@ From Principia Require Import Relation.All.
 From Principia Require Import Types.All.
 
 Definition chain
-  : forall (l : Nat0) (m : Nat0) (n : Nat0), (l < m -> m < n -> l < n)%n0
-  := fun (l : Nat0) (m : Nat0) (n : Nat0) . Transitive.transitivity l m n.
+  : \forall (l : \Nat0) (m : \Nat0) (n : \Nat0), (l < m -> m < n -> l < n)%n0
+  := \fun (l : \Nat0) (m : \Nat0) (n : \Nat0) . Transitive.transitivity l m n.
 
 Theorem meeting
-  : forall {A : Type} {R : A -> A -> Prop} {S : Symmetric R} {T : Transitive R}
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Symmetric R} {T : Transitive R}
       (x : A) (y : A) (z : A),
       R x z -> R y z -> R x y.
 Proof.
@@ -39,8 +39,8 @@ Proof.
 Qed.
 
 Definition meeting_of_propositions
-  : forall (P : Prop) (Q : Prop) (C : Prop), (P <-> C) -> (Q <-> C) -> (P <-> Q)
-  := fun (P : Prop) (Q : Prop) (C : Prop) . meeting P Q C.
+  : \forall (P : \Prop) (Q : \Prop) (C : \Prop), (P \Biconditional C) -> (Q \Biconditional C) -> (P \Biconditional Q)
+  := \fun (P : \Prop) (Q : \Prop) (C : \Prop) . meeting P Q C.
 ```
 
 `meeting` names no relation: two values related to a third are related to each other, under any relation that is symmetric and transitive. `meeting_of_propositions` is that proof at `<->`, both properties found through `Biconditional_equivalence`.
@@ -82,16 +82,16 @@ Definition meeting_of_propositions
 ## Irreflexive
 
 - **The problem.** Under a strict order nothing is below itself: `5 < 5` never holds. A proof that reaches `x < x` has reached a contradiction, and needs the law that says so.
-- **The class.** `Irreflexive R` has one field, `Irreflexive.irreflexivity x`: `~ R x x`.
+- **The class.** `Irreflexive R` has one field, `Irreflexive.irreflexivity x`: `\neg R x x`.
 - **In a proof.** With `h : n < n` in the context, `ex (Irreflexive.irreflexivity n h) quodlibet` closes any goal.
-- **What it does not say.** A relation that is not reflexive is not thereby irreflexive. `m + n = 4` relates `2` to itself and does not relate `1` to itself, so it is neither.
+- **What it does not say.** A relation that is not reflexive is not thereby irreflexive. `m \add n = 4` relates `2` to itself and does not relate `1` to itself, so it is neither.
 
 ---
 
 ## Total
 
 - **The problem.** A proof splits in two cases on how two numbers compare: `x <= y`, or `y <= x`. The split is complete only when one of the two always holds. For "divides" it does not: `2` does not divide `3`, and `3` does not divide `2`.
-- **The class.** `Total R` has one field, `Total.totality x y`: `R x y \/ R y x`.
+- **The class.** `Total R` has one field, `Total.totality x y`: `R x y \Disjunction R y x`.
 - **In a proof.** `match (Total.totality m n) with | h | h end` gives the two cases, each with its `h`.
 - **What it does not say.** Which of the two holds. The field is a proposition and decides nothing; `Ordered.precedes` is the test that computes the answer. Both sides hold when `x` is `y`.
 
@@ -100,7 +100,7 @@ Definition meeting_of_propositions
 ## Trichotomous
 
 - **The problem.** Under a strict order two numbers compare in one of three ways: `x < y`, `x = y`, or `y < x`. A proof by cases needs the three to cover every pair.
-- **The class.** `Trichotomous R` has one field, `Trichotomous.trichotomy x y`: `R x y \/ x = y \/ R y x`.
+- **The class.** `Trichotomous R` has one field, `Trichotomous.trichotomy x y`: `R x y \Disjunction x = y \Disjunction R y x`.
 - **In a proof.** `match (Trichotomous.trichotomy m n) with | below | rest end` gives the first case and the two others together, and a second `match` on `rest` separates them.
 - **What it does not say.** That only one of the three holds. For a strict order that follows from `Irreflexive` and `Transitive`, not from this class.
 
@@ -108,7 +108,7 @@ Definition meeting_of_propositions
 
 ## Equivalence
 
-- **The problem.** Some relations behave as `=` does without being it: `P <-> Q` says two propositions hold together. A proof uses such a relation in either direction and chains it, so it needs the three laws at once.
+- **The problem.** Some relations behave as `=` does without being it: `P \Biconditional Q` says two propositions hold together. A proof uses such a relation in either direction and chains it, so it needs the three laws at once.
 - **The class.** `Equivalence R` holds `Reflexive R`, `Symmetric R` and `Transitive R`, and adds no field: from the one instance a proof reads `Reflexive.reflexivity`, `Symmetric.symmetry` and `Transitive.transitivity`. The library declares it for `=` at every type, for `<->`, etc.
 - **What it does not say.** That a value may stand for an equivalent one inside a term. `leibniz` rewrites with `=` alone.
 
@@ -116,9 +116,9 @@ Definition meeting_of_propositions
 
 ## WF (well-founded)
 
-- **The problem.** Rocq accepts a recursive function only when each call goes to a part of its argument. Euclid's algorithm goes from `(a, b)` to `(b, a %. b)`: the remainder is smaller than `b`, and is no part of it. "Smaller" has to be a reason to stop, and it is one exactly when no descent goes on for ever. From any `Nat0`, every descent `... < 2 < 5 < 9` ends at `0` or before; on `Integer`, `... < -3 < -2 < -1` never ends.
+- **The problem.** Rocq accepts a recursive function only when each call goes to a part of its argument. Euclid's algorithm goes from `(a, b)` to `(b, a \modulo b)`: the remainder is smaller than `b`, and is no part of it. "Smaller" has to be a reason to stop, and it is one exactly when no descent goes on for ever. From any `Nat0`, every descent `... < 2 < 5 < 9` ends at `0` or before; on `Integer`, `... < -3 < -2 < -1` never ends.
 - **The class.** `WF` stands for well-founded. `WF R`, read "`R` is well-founded", has one field, `WF.accessibility`: every `x` is `Accessible R x`. Here `R y x` reads "`y` is below `x`", and `x` is accessible when every `y` below it is, which a value with nothing below it is for free. The library declares it for `<` on the natural numbers, and for the order of magnitudes on the signed ones.
-- **In a definition.** `WF.recursion step x` builds a function from one step. The step, of type `Induction.Step R P`, answers at `x` from the answers below `x`: `forall x, (forall y, R y x -> P y) -> P x`. For Euclid's algorithm the step would answer `a` where `b` is `0`, and ask at `(b, a %. b)` otherwise.
+- **In a definition.** `WF.recursion step x` builds a function from one step. The step, of type `Induction.Step R P`, answers at `x` from the answers below `x`: `\forall x, (\forall y, R y x -> P y) -> P x`. For Euclid's algorithm the step would answer `a` where `b` is `0`, and ask at `(b, a \modulo b)` otherwise.
 - **In a proof.** `WF.Law.recursion.unfolding` turns a recursion into one step and the recursion below it, for a step that is `Induction.Step.Extensional`: one that gives the same answer whenever the answers below are the same.
 - **What it does not say.** That a recursion on it computes. That depends on how the proof of accessibility is written, as below.
 
@@ -144,4 +144,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

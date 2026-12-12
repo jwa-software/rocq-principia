@@ -41,10 +41,12 @@ Module Morgan. (* Negation.Law.De.Morgan *)
  *)
 (* Negation.Law.De.Morgan.disjunction *)
 Theorem disjunction
-  : \forall (A : \Prop) (B : \Prop), \neg (A \Disjunction B) \Biconditional (\neg A) \Conjunction (\neg B).
+  : \forall (A : \Prop) (B : \Prop),
+        \neg (A \Disjunction B) \Biconditional (\neg A) \Conjunction (\neg B).
 Proof.
   intros A B.
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -69,7 +71,6 @@ Theorem conjunction
   : \forall {A : \Prop} {B : \Prop}, (\neg A) \Disjunction (\neg B) -> \neg (A \Conjunction B).
 Proof.
   intros A B.
-  unfold (\neg _) in |- *.
   intro h.
   intro ab.
   match ab with | a b end.
@@ -83,10 +84,12 @@ Qed.
  *)
 (* Negation.Law.De.Morgan.existential *)
 Theorem existential
-  : \forall (A : \Universe) (P : A -> \Prop), \neg (\forsome (x : A), P x) \Biconditional \forall (x : A), \neg P x.
+  : \forall (A : \Universe) (P : A -> \Prop),
+        \neg (\forsome (x : A), P x) \Biconditional \forall (x : A), \neg P x.
 Proof.
   intros A P.
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
   divide et impera.
   - intro h.
     intro x.
@@ -118,7 +121,8 @@ Proof.
   intro h.
 
   (* [|- (A -> \Falsum) -> B] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   (* The context gains [not_a : A -> \Falsum]: [|- B] *)
   intro not_a.
@@ -142,7 +146,8 @@ Proof.
   intro h.
 
   (* [|- (B -> \Falsum) -> A] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   intro not_b.
 
@@ -168,7 +173,8 @@ Proof.
   intro B.
 
   (* [|- (A \Conjunction B -> \Falsum) -> A -> B -> \Falsum] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   intro h.
   intro a.
@@ -189,7 +195,8 @@ Proof.
   intro B.
 
   (* [|- (A \Conjunction B -> \Falsum) -> B -> A -> \Falsum] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   intro h.
   intro b.
@@ -209,7 +216,6 @@ Theorem introduction : \forall {A : \Prop}, A -> \neg \neg A.
 Proof.
   intro A.
   intro a.
-  unfold (\neg _) in |- *.
   intro not_a.
   ipso (not_a a).
 Qed.
@@ -222,7 +228,6 @@ Module triple. (* Negation.Law.triple *)
 Theorem reduction : \forall {A : \Prop}, \neg \neg \neg A -> \neg A.
 Proof.
   intro A.
-  unfold (\neg _) in |- *.
   intro not_not_not_a.
   intro a.
   (* not_a                            : A -> \Falsum          (= \neg A)
@@ -234,7 +239,8 @@ Proof.
    *                                  = \neg \neg A
    *
    * [let proof] keeps the type alone, [not_not_a : \neg \neg A].
-   * [let] works here too, but keeps the body as well, [not_not_a := fun (not_a : \neg A) . not_a a : \neg \neg A].
+   * [let] works here too, but keeps the body as well, [not_not_a := fun (not_a : \neg A) . not_a a
+   * : \neg \neg A].
    *)
   let proof not_not_a
     : \neg \neg A
@@ -251,7 +257,8 @@ Proof.
   intros A B.
 
   (* [|- (A -> B) -> (B -> \Falsum) -> (A -> \Falsum)] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   (* The context gains [ab : A -> B]: [|- (B -> \Falsum) -> A -> \Falsum] *)
   intro ab.
@@ -281,7 +288,8 @@ Proof.
   match ea with | a12 a21 end.
 
   (* [|- (A1 -> \Falsum) \Biconditional (A2 -> \Falsum)] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   (* [Biconditional] has one ctor with two fields,
    * so the goal splits into two goals:

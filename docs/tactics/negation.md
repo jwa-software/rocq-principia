@@ -16,7 +16,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example split : forall (A : Prop) (B : Prop), ~ (A \/ B) -> ~ A /\ ~ B.
+Example split : \forall (A : \Prop) (B : \Prop), \neg (A \Disjunction B) -> (\neg A) \Conjunction (\neg B).
 Proof.
   intros A B h.
 ```
@@ -92,14 +92,14 @@ On a hypothesis, a rule goes from what you have to what follows from it. On the 
 | <code>de morgan in &#124;- *.</code> | `~ forsome n : Nat, P n` | `forall n : Nat, ~ P n` | The two statements follow from each other. |
 | <code>dne in &#124;- *.</code> | `A` | `~ ~ A` | From a proof of `~ ~ A`, `dne` gives `A`. |
 
-- **<code>dni in &#124;- *</code> gives a goal that is harder to prove.** `~ ~ (A \/ ~ A)` has a proof without an axiom. `A \/ ~ A` has none.
+- **<code>dni in &#124;- *</code> gives a goal that is harder to prove.** `\neg \neg (A \Disjunction \neg A)` has a proof without an axiom. `A \Disjunction \neg A` has none.
 - **<code>dne in &#124;- *</code> is proof by contradiction.** The new goal `~ ~ A` is `~ A -> Falsum`: assume `~ A`, and prove `Falsum`.
 
 ---
 
 ## `tnr` and `dne`
 
-`~ ~ A` says that `A` cannot be false. It does not give a proof of `A`. So the step from `~ ~ A` to `A` is not a rule of constructive logic.
+`\neg \neg A` says that `A` cannot be false. It does not give a proof of `A`. So the step from `\neg \neg A` to `A` is not a rule of constructive logic.
 
 - **`tnr` is constructive.** It removes two negations only when a third negation stays. It needs no axiom.
 - **`dne` is classical.** It exists only after `From Principia Require Import Axioms.All.` A proof that uses it depends on the axiom of the excluded middle. `Print Assumptions` on such a proof prints:
@@ -169,4 +169,4 @@ The headers of [`DNI.v`](../../theories/Core/Tactic/DNI.v), [`TNR.v`](../../theo
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

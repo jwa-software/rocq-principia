@@ -47,7 +47,8 @@ Module Homomorphism. (* Semi.Group.Homomorphism *)
  * [Semi.Group] of either side.
  *)
 (* Semi.Group.Homomorphism.T *)
-Class T {A : \Universe} {B : \Universe} (op : A -> A -> A) (op' : B -> B -> B) (f : A -> B) : \Prop :=
+Class T {A : \Universe} {B : \Universe} (op : A -> A -> A) (op' : B -> B -> B) (f : A -> B)
+  : \Prop :=
   { preservation
     : \forall (x : A) (y : A), f (op x y) = op' (f x) (f y) }.
 

@@ -21,7 +21,7 @@ Local Open Scope principia_nat_fast_decimal_scope.
 Compute Date.weekday \map (Date.make 2024 Month.February 29).         (* Some Weekday.Thursday *)
 Compute Date.weekday \map (Date.make 2023 Month.February 29).         (* None *)
 Compute Date.test.leap 1900.                                          (* false *)
-Compute Date.day.number (Date.introduction 2024 Month.February 29 I). (* day 738944, in binary *)
+Compute Date.day.number (Date.introduction 2024 Month.February 29 \verum). (* day 738944, in binary *)
 Compute Month.next Month.December.                                    (* Month.January *)
 Compute Time.hour \map (Time.make 13 45 30 5).                        (* Some 13, in binary *)
 Compute Time.make 13 61 30 5.                                         (* None *)
@@ -40,11 +40,11 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 
 ## Date
 
-- **Only a real date can be built.** The constructor `Date.introduction y m d` takes, as its last argument, a proof that the month `m` of the year `y` has a day `d`. For written numbers that proof is `I`, and the file is refused where the date does not exist:
+- **Only a real date can be built.** The constructor `Date.introduction y m d` takes, as its last argument, a proof that the month `m` of the year `y` has a day `d`. For written numbers that proof is `\verum`, and the file is refused where the date does not exist:
 
   ```
-  Date.introduction 2024 Month.February 29 I    (* a date *)
-  Date.introduction 2023 Month.February 29 I    (* refused: 2023 is not a leap year *)
+  Date.introduction 2024 Month.February 29 \verum    (* a date *)
+  Date.introduction 2023 Month.February 29 \verum    (* refused: 2023 is not a leap year *)
   ```
 
 - **`Date.make y m d` checks instead**, and answers `None` for a date that does not exist.
@@ -73,11 +73,11 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 ## Time
 
 - **The problem.** A time of day is four numbers with a limit each: there is no hour 24 and no minute 61. Held as one number, the nanoseconds from midnight, it has one limit, the length of a day.
-- **Only a real time can be built.** The constructor `Time.introduction n a` takes the nanoseconds from midnight and a proof that they are fewer than a day has. For a written number that proof is `I`, and the file is refused for a day or more:
+- **Only a real time can be built.** The constructor `Time.introduction n a` takes the nanoseconds from midnight and a proof that they are fewer than a day has. For a written number that proof is `\verum`, and the file is refused for a day or more:
 
   ```
-  Time.introduction 86399999999999 I    (* one nanosecond before midnight *)
-  Time.introduction 86400000000000 I    (* refused: a whole day *)
+  Time.introduction 86399999999999 \verum    (* one nanosecond before midnight *)
+  Time.introduction 86400000000000 \verum    (* refused: a whole day *)
   ```
 
 - **`Time.make h m s ns` checks instead**, each part against its unit: `Time.make 13 61 30 5` is `None`, since no hour has a minute 61.
@@ -89,4 +89,4 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

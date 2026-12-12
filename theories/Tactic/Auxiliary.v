@@ -4,7 +4,7 @@
 
 From Principia Require Export Tactic.Ltac.
 From Principia Require Import Tactic.Local.
-From Ltac2 Require Array Constr Control Fresh Ident Int List Message Ref Std.
+From Ltac2 Require Array Constr Control Env Fresh Ident Int List Message Ref Std.
 
 (* The Ltac2 functions that more than one tactic uses. *)
 
@@ -514,3 +514,277 @@ Ltac2 close_by_first_or_premises
       else if verbose
       then Message.print none
       else ()).
+
+(* The definitions a step names, as [unfold] and [apply \delta-reduction]
+ * read them: a global definition as in a term, [Negation] or [Nat.add], and a
+ * local definition of the context by [&P]; a local one never hides a global
+ * one of the same name. The name is read as a term, which may add holes for
+ * implicit arguments: the head is taken, and the answer leaves by an
+ * exception, which undoes the holes. <who> names the tactic in each message.
+ *)
+Ltac2 rec head (c : constr) : constr :=
+  match Constr.Unsafe.kind c with
+  | Constr.Unsafe.App f _ => head f
+  | _ => c
+  end.
+
+Ltac2 Type exn ::= [ Definition_read (Std.reference * message) ].
+
+Ltac2 ampersand (x : ident) : message :=
+  Message.concat (Message.of_string "&") (Message.of_ident x).
+
+Ltac2 hypothesis_named (who : string) (shown : message) :=
+  Local.refuse [Message.of_string who; Message.of_string ": "; shown;
+                Message.of_string " is a hypothesis, not a definition; it has nothing to unfold"].
+
+Ltac2 not_a_definition (who : string) (c : constr) :=
+  Local.refuse [Message.of_string who; Message.of_string ": "; Message.of_constr c;
+                Message.of_string " is not a definition; it has nothing to unfold"].
+
+(* [&x]: the local definition [x] of the context. *)
+Ltac2 local_definition (who : string) (x : ident) (global_name : message)
+  : Std.reference * message :=
+  match entry x with
+  | Some (Some _, _) => (Std.VarRef x, ampersand x)
+  | Some (None, _) => hypothesis_named who (ampersand x)
+  | None =>
+      Local.refuse [Message.of_string who; Message.of_string ": "; global_name;
+                    Message.of_string " is a global definition; write it without &"]
+  end.
+
+(* A bare name: a global definition only. *)
+Ltac2 global_definition (who : string) (c : constr) : Std.reference * message :=
+  match Constr.Unsafe.kind c with
+  | Constr.Unsafe.Constant k _ => (Std.ConstRef k, Message.of_constr c)
+  | Constr.Unsafe.Var x =>
+      match entry x with
+      | Some (Some _, _) =>
+          Local.refuse [Message.of_string who; Message.of_string ": "; Message.of_ident x;
+                        Message.of_string " is a local definition; write "; ampersand x;
+                        Message.of_string " to unfold it"]
+      | _ => hypothesis_named who (Message.of_ident x)
+      end
+  | _ => not_a_definition who c
+  end.
+
+(* After [&] the name is read without it, so a global of the same name is
+ * what the term finds; the local one is then looked up by that name.
+ *)
+Ltac2 definition (who : string) (d : unit option * (unit -> constr)) : Std.reference * message :=
+  match d with
+  | (ampersand_written, read) =>
+      Control.once_plus
+        (fun () =>
+          let c := head (read ()) in
+          let found :=
+            match ampersand_written with
+            | Some _ =>
+                match Constr.Unsafe.kind c with
+                | Constr.Unsafe.Var x => local_definition who x (Message.of_ident x)
+                | Constr.Unsafe.Constant k _ =>
+                    local_definition who (List.last (Env.path (Std.ConstRef k)))
+                      (Message.of_constr c)
+                | _ => not_a_definition who c
+                end
+            | None => global_definition who c
+            end in
+          Control.zero (Definition_read found))
+        (fun e =>
+          match e with
+          | Definition_read found => found
+          | _ => Control.zero e
+          end)
+  end.
+
+(* The places a step of a conversion rule names after [to], each hypothesis
+ * and the goal with the occurrence it may carry:
+ *
+ *   to <hypotheses>          to &h at <n>, ..., &k at <n>
+ *   to <hypotheses> |- *     to &h at <n>, ... |- * at <n>
+ *   to |- *                  to |- * at <n>
+ *   to *
+ *)
+Ltac2 Type place :=
+  [ Place_hypothesis (ident * int option) | Place_goal (int option) | Place_everywhere ].
+
+Ltac2 places
+  (who : string) (hypotheses : ((bool * ident) * int option) list option)
+  (goal : int option option) (everywhere : unit option) : place list :=
+  let alone () :=
+    Local.refuse [Message.of_string who;
+                  Message.of_string ": to * stands alone, with no hypothesis and no |- *"] in
+  match everywhere with
+  | Some _ =>
+      match hypotheses with
+      | None => match goal with None => [Place_everywhere] | Some _ => alone () end
+      | Some _ => alone ()
+      end
+  | None =>
+      let named :=
+        match hypotheses with
+        | Some hs =>
+            List.map
+              (fun p =>
+                match p with
+                | (h, n) => Place_hypothesis (Local.context_ident who h, n)
+                end)
+              hs
+        | None => []
+        end in
+      match goal with
+      | Some n => List.append named [Place_goal n]
+      | None =>
+          match named with
+          | [] =>
+              Local.refuse
+                [Message.of_string who;
+                 Message.of_string ": a place must follow to, such as to |- * for the goal"]
+          | _ => named
+          end
+      end
+  end.
+
+(* The places without occurrences, as the rules that take no name read them. *)
+Ltac2 places_without_occurrences
+  (who : string) (hypotheses : (bool * ident) list option) (goal : unit option)
+  (everywhere : unit option) : place list :=
+  places who
+    (match hypotheses with
+     | Some hs => Some (List.map (fun h => (h, None)) hs)
+     | None => None
+     end)
+    (match goal with Some _ => Some None | None => None end)
+    everywhere.
+
+(* [convert act strict nothing places] runs [act] on each place, every
+ * hypothesis and the goal for [to *], and compares the place before and
+ * after: when [strict], a hypothesis or the goal named that [act] leaves
+ * unchanged is refused by [nothing], which is told where ("in h", "in the
+ * goal"), and [to *] is refused when nothing changes anywhere.
+ *)
+Ltac2 convert
+  (who : string) (act : place -> unit) (strict : bool) (nothing : message -> unit)
+  (ps : place list) :=
+  let in_place (p : place) :=
+    match p with
+    | Place_hypothesis (h, _) =>
+        match entry h with
+        | None =>
+            Local.refuse [Message.of_string who; Message.of_string ": "; Message.of_ident h;
+                          Message.of_string " is not in the context"]
+        | Some before =>
+            act p;
+            if strict
+            then
+              match entry h with
+              | Some after =>
+                  if same_entry before after
+                  then nothing (Message.concat (Message.of_string "in ") (Message.of_ident h))
+                  else ()
+              | None => ()
+              end
+            else ()
+        end
+    | Place_goal _ =>
+        let before := Control.goal () in
+        act p;
+        if strict
+        then
+          if Constr.equal before (Control.goal ())
+          then nothing (Message.of_string "in the goal")
+          else ()
+        else ()
+    | Place_everywhere =>
+        let hypotheses_before := Control.hyps () in
+        let goal_before := Control.goal () in
+        List.iter
+          (fun h => match h with (x, _, _) => act (Place_hypothesis (x, None)) end)
+          hypotheses_before;
+        act (Place_goal None);
+        if strict
+        then
+          if same_context hypotheses_before (Control.hyps ())
+          then
+            if Constr.equal goal_before (Control.goal ())
+            then nothing (Message.of_string "anywhere")
+            else ()
+          else ()
+        else ()
+    end in
+  Control.enter (fun () => List.iter in_place ps).
+
+(* The clause of one hypothesis or of the goal. *)
+Ltac2 clause_of (p : place) : Std.clause :=
+  match p with
+  | Place_hypothesis (h, _) => hypotheses [h]
+  | Place_goal _ => goal
+  | Place_everywhere => everywhere
+  end.
+
+(* What a place states: the type of the hypothesis, or the goal. *)
+Ltac2 statement_of (p : place) : constr :=
+  match p with
+  | Place_hypothesis (h, _) => Constr.type (Control.hyp h)
+  | _ => Control.goal ()
+  end.
+
+(* The occurrence a place carries. *)
+Ltac2 occurrence_of (p : place) : int option :=
+  match p with
+  | Place_hypothesis (_, n) => n
+  | Place_goal n => n
+  | Place_everywhere => None
+  end.
+
+(* The body of [(fun x . b) c], as [pattern] leaves a statement. *)
+Ltac2 abstracted (t : constr) : constr option :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.App f _ =>
+      match Constr.Unsafe.kind f with
+      | Constr.Unsafe.Lambda _ body => Some body
+      | _ => None
+      end
+  | _ => None
+  end.
+
+(* How often the variable bound <k> binders up occurs in <c>. *)
+Ltac2 rec count_bound (k : int) (found : int Ref.ref) (c : constr) :=
+  match Constr.Unsafe.kind c with
+  | Constr.Unsafe.Rel i => if Int.equal i k then Ref.set found (Int.add (Ref.get found) 1) else ()
+  | _ =>
+      Constr.Unsafe.iter_with_binders
+        (fun j _ => Int.add j 1) (fun j d => count_bound j found d) k c
+  end.
+
+(* Writes <c> for its occurrences in a place, the <n>th only when the place
+ * carries <n>, each as [replacement]: Rocq's [pattern] counts the
+ * occurrences, as [unfold ... at <n>] does, and [change] puts the new
+ * statement, which conversion checks. An <n> past the last occurrence is
+ * refused by [missing] before [pattern] meets it, since the error of
+ * [pattern] cannot be caught.
+ *)
+Ltac2 replace_occurrences
+  (c : constr) (replacement : constr) (p : place) (missing : int -> unit) :=
+  let statement := statement_of p in
+  let all := Std.eval_pattern [(c, Std.AllOccurrences)] statement in
+  let chosen :=
+    match occurrence_of p with
+    | None => abstracted all
+    | Some k =>
+        let total := Ref.ref 0 in
+        (match abstracted all with
+         | Some body => count_bound 1 total body
+         | None => ()
+         end;
+         if Int.lt k 1
+         then (missing k; None)
+         else if Int.lt (Ref.get total) k
+         then (missing k; None)
+         else abstracted (Std.eval_pattern [(c, Std.OnlyOccurrences [k])] statement))
+    end in
+  match chosen with
+  | Some body =>
+      let fresh := Constr.Unsafe.substnl [replacement] 0 body in
+      Std.change None (fun _ => fresh) (clause_of p)
+  | None => ()
+  end.

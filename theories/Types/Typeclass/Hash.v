@@ -26,8 +26,12 @@ Abbreviation Hash := T.
  * the initial state, then squeezed.
  *)
 (* Hash.digest *)
-(* [\forall {A : \Universe} (S : \Universe) {Code : \Universe}, Hash A -> Hasher S Code -> A -> Code] *)
-Definition digest := \fun {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) .
+(* [\forall {A : \Universe} (S : \Universe) {Code : \Universe}, Hash A -> Hasher S Code -> A ->
+ *   Code]
+ *)
+Definition digest
+  := \fun {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code}
+    (a : A) .
   Hasher.squeeze (absorb a (Hasher.initial (S := S))).
 
 Module Law. (* Hash.Law *)
@@ -37,7 +41,8 @@ Module digest. (* Hash.Law.digest *)
 (* Equal values have equal codes, whatever the hasher. *)
 (* Hash.Law.digest.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) (b : A),
+  : \forall {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code}
+    (a : A) (b : A),
       a = b -> digest S a = digest S b.
 Proof.
   intros A S Code X H a b e.
@@ -48,11 +53,11 @@ Qed.
 (* Values with different codes are different. *)
 (* Hash.Law.digest.separation *)
 Theorem separation
-  : \forall {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) (b : A),
+  : \forall {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code}
+    (a : A) (b : A),
       \neg (digest S a = digest S b) -> \neg (a = b).
 Proof.
   intros A S Code X H a b n.
-  unfold (\neg _) in |- *.
   intro e.
   ex (&n (congruence &S &a &b &e)) quodlibet.
 Qed.

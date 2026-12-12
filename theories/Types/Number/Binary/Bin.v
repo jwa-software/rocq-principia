@@ -459,7 +459,8 @@ Module hash. (* Bin.Signed.hash *)
  *)
 (* Bin.Signed.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Signed) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Signed) (s : S) .
   match x with
   | - p => Nat.Fast.hash.absorb p (Hasher.absorb true (Hasher.absorb true s))
   | 0   => Hasher.absorb false s
@@ -624,7 +625,9 @@ Proof.
       symm in |- *.
       let proof facto := modus aequans
         (Integer.Law.difference.nat.negative.specification
-          (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &backward.
+          (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q)
+            (Nat.Fast.convert.into.nat &d)),
+            &backward.
       ipso facto.
   -
     intro forward.
@@ -643,7 +646,9 @@ Proof.
     +
       intro backward.
       leibniz (symm &forward) in &backward.
-      let proof below := Nat.Law.addition.order.extensivity (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &d).
+      let proof below :=
+        Nat.Law.addition.order.extensivity (Nat.Fast.convert.into.nat &p)
+          (Nat.Fast.convert.into.nat &d).
       leibniz &backward in &below.
       ex (Nat.Law.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p) &below) quodlibet.
   -
@@ -651,7 +656,9 @@ Proof.
     symm in |- *.
     let proof facto := modus aequans
       (Integer.Law.difference.nat.positive.specification
-        (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &forward.
+        (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q)
+          (Nat.Fast.convert.into.nat &d)),
+          &forward.
     ipso facto.
 Qed.
 
@@ -661,10 +668,7 @@ Theorem negation
       convert.into.integer (\negate x) = \negate (convert.into.integer x).
 Proof.
   intro x.
-  match &x with | p | | p end.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
+  match &x with | p | | p end; quod idem est.
 Qed.
 
 (* Bin.Signed.Law.conversion.embedding *)
@@ -715,10 +719,7 @@ Proof.
     +
       ipso (conversion.difference &q &p).
   -
-    match &y with | q | | q end.
-    + quod idem est.
-    + quod idem est.
-    + quod idem est.
+    match &y with | q | | q end; quod idem est.
   -
     match &y with | q | | q end.
     +
@@ -749,7 +750,8 @@ Qed.
 (* Bin.Signed.Law.conversion.order *)
 Theorem order
   : \forall (x : Signed) (y : Signed),
-      LessThan x y \Biconditional Integer.LessThan (convert.into.integer x) (convert.into.integer y).
+      LessThan x y
+        \Biconditional Integer.LessThan (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
   divide et impera.
@@ -768,7 +770,8 @@ Proof.
     match &h with | j e end.
     unfold LessThan in |- *.
     exists (Nat.Fast.convert.from.nat &j).
-    lemma f : convert.into.integer (&x \add (+ Nat.Fast.convert.from.nat &j)) = convert.into.integer &y.
+    lemma f : convert.into.integer (&x \add (+ Nat.Fast.convert.from.nat &j))
+      = convert.into.integer &y.
     {
       leibniz (conversion.addition &x (Positive (Nat.Fast.convert.from.nat &j))) in |- *.
       unfold convert.into.integer in |- *.
@@ -873,7 +876,8 @@ Qed.
 (* Bin.Signed.Law.conversion.modulo *)
 Theorem modulo
   : \forall (x : Signed) (d : \Nat.Fast),
-      convert.into.integer (x \modulo d) = (convert.into.integer x \modulo Nat.Fast.convert.into.nat d).
+      convert.into.integer (x \modulo d)
+        = (convert.into.integer x \modulo Nat.Fast.convert.into.nat d).
 Proof.
   intros x d.
   match &x with | p | | p end.
@@ -908,7 +912,8 @@ Qed.
 
 (* Bin.Signed.Law.conversion.ramp *)
 Theorem ramp
-  : \forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
+  : \forall (x : Signed),
+        Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
   intros x.
   match &x with | Negative p | Zero | Positive p end; quod idem est.
@@ -916,7 +921,8 @@ Qed.
 
 (* Bin.Signed.Law.conversion.magnitude *)
 Theorem magnitude
-  : \forall (x : Signed), Nat0.Fast.convert.into.nat0 (abs x) = Integer.abs (convert.into.integer x).
+  : \forall (x : Signed),
+        Nat0.Fast.convert.into.nat0 (abs x) = Integer.abs (convert.into.integer x).
 Proof.
   intros x.
   match &x with | Negative p | Zero | Positive p end; quod idem est.
@@ -1061,14 +1067,16 @@ Module nat0. (* Bin.Signed.Law.narrowing.nat0 *)
 Module fast. (* Bin.Signed.Law.narrowing.nat0.fast *)
 
 (* Bin.Signed.Law.narrowing.nat0.fast.retraction *)
-Theorem retraction : \forall (n : \Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
+Theorem retraction : \forall (n : \Nat0.Fast),
+  convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; quod idem est.
 Qed.
 
 (* Bin.Signed.Law.narrowing.nat0.fast.specification *)
-Theorem specification : \forall (x : Signed) (n : \Nat0.Fast), convert.into.nat0.fast x = Some n \Biconditional x = convert.from.nat0.fast n.
+Theorem specification : \forall (x : Signed) (n : \Nat0.Fast),
+  convert.into.nat0.fast x = Some n \Biconditional x = convert.from.nat0.fast n.
 Proof.
   intros x n.
   divide et impera.
@@ -1216,7 +1224,8 @@ Qed.
 
 (* Bin.Signed.Law.multiplication.identity *)
 Theorem identity
-  : \forall (x : Signed), ((+ Nat.Fast.Unity) \mul x = x) \Conjunction (x \mul (+ Nat.Fast.Unity) = x).
+  : \forall (x : Signed),
+        ((+ Nat.Fast.Unity) \mul x = x) \Conjunction (x \mul (+ Nat.Fast.Unity) = x).
 Proof.
   intro x.
   divide et impera.
@@ -1233,7 +1242,8 @@ Module over. (* Bin.Signed.Law.multiplication.distributivity.over *)
 (* Bin.Signed.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : \forall (x : Signed) (y : Signed) (z : Signed),
-      (x \mul (y \add z) = (x \mul y) \add (x \mul z)) \Conjunction ((y \add z) \mul x = (y \mul x) \add (z \mul x)).
+      (x \mul (y \add z) = (x \mul y) \add (x \mul z))
+        \Conjunction ((y \add z) \mul x = (y \mul x) \add (z \mul x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1333,7 +1343,8 @@ Instance Bin_Signed_comparable
 #[export]
 Instance Bin_Signed_hash
   : Hash Bin.Signed :=
-  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
+  {| Hash.absorb :=
+    \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
 
 #[export]
 Instance Bin_Signed_ordered
@@ -1371,7 +1382,8 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
 Instance Bin_Signed_add_monoid
   : Monoid (\add) Bin.Signed.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.addition.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Bin.Signed.Law.addition.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.addition.identity |}.
 
 #[export]
@@ -1397,7 +1409,8 @@ Instance Bin_Signed_add_abelian_group
 Instance Bin_Signed_mul_monoid
   : Monoid (A := Bin.Signed) (\mul) Nat.Fast.Unity :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Bin.Signed.Law.multiplication.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.multiplication.identity |}.
 
 #[export]
@@ -1410,4 +1423,7 @@ Instance Bin_Signed_ring
       Nat.Fast.Unity :=
   {| Ring.abelian_group  := Bin_Signed_add_abelian_group
    ; Ring.monoid         := Bin_Signed_mul_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Bin.Signed.Law.multiplication.distributivity.over.addition |} |}.
+   ; Ring.distributivity :=
+      {| Distributive.distributivity :=
+        Bin.Signed.Law.multiplication.distributivity.over.addition |}
+        |}.

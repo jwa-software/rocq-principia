@@ -104,7 +104,8 @@ Qed.
 (* Every value is [zero] or is not, as [test] answers. *)
 (* Support.Law.testing.decision *)
 Theorem decision
-  : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A), x = zero \Disjunction (\neg (x = zero)).
+  : \forall {A : \Universe} {C : Comparable A} (zero : A) (x : A),
+      x = zero \Disjunction (\neg (x = zero)).
 Proof.
   intros A C zero x.
   match (test &zero &x) with | | end |- t.

@@ -56,9 +56,10 @@ Open Scope principia_list_scope.
 
 (* The set with no element. *)
 (* Menge.Ordered.empty *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Menge.Ordered A] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Menge.Ordered A]
+ *)
 Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
-  @Menge.Ordered.introduction A E R O (Tree.Canonical.introduction Tree.Binary.Leaf I).
+  @Menge.Ordered.introduction A E R O (Tree.Canonical.introduction Tree.Binary.Leaf \verum).
 
 (* The empty set. *)
 #[global]
@@ -468,7 +469,8 @@ Lemma membership_extensionality
       (\forall (a : A), test.member a s = true \Biconditional test.member a t = true) -> s = t.
 Proof.
   intros A E R O s t same.
-  lemma listed : \forall (a : &A), a \in convert.into.list &s \Biconditional a \in convert.into.list &t.
+  lemma listed : \forall (a : &A),
+    a \in convert.into.list &s \Biconditional a \in convert.into.list &t.
   {
     intro a.
     let proof ms := Tree.Canonical.Law.membership.specification &a (convert.into.tree &s).
@@ -608,7 +610,8 @@ Theorem retraction
       List.Sorted (\precedes) l -> convert.into.list (convert.from.list l) = l.
 Proof.
   intros A E R O l s.
-  lemma same : \forall (a : &A), a \in convert.into.list (convert.from.list &l) \Biconditional a \in &l.
+  lemma same : \forall (a : &A),
+    a \in convert.into.list (convert.from.list &l) \Biconditional a \in &l.
   {
     intro a.
     ipso
@@ -824,7 +827,6 @@ Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
-    unfold (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -872,7 +874,8 @@ Module removal. (* Menge.Ordered.Law.removal *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
-      test.member b (remove a s) = true \Biconditional test.member b s = true \Conjunction (\neg (b = a)).
+      test.member b (remove a s) = true
+        \Biconditional test.member b s = true \Conjunction (\neg (b = a)).
 Proof.
   intros A E R O a b s.
   let proof listed
@@ -928,7 +931,6 @@ Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
-    unfold (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -981,7 +983,6 @@ Proof.
           \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      unfold (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -1070,7 +1071,6 @@ Proof.
           \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      unfold (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -1169,7 +1169,8 @@ Theorem specification
       floor a s = Some b
       \Biconditional test.member b s = true
           \Conjunction Closure.Reflexive R b a
-          \Conjunction (\forall (c : A), R b c -> Closure.Reflexive R c a -> test.member c s = false).
+          \Conjunction (\forall (c : A), R b c -> Closure.Reflexive R c a
+                        -> test.member c s = false).
 Proof.
   intros A E R O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1202,7 +1203,6 @@ Proof.
           -> &R &b c -> \neg Closure.Reflexive &R c &a.
     {
       intros c cc g.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1257,7 +1257,8 @@ Theorem specification
       ceiling a s = Some b
       \Biconditional test.member b s = true
           \Conjunction Closure.Reflexive R a b
-          \Conjunction (\forall (c : A), R c b -> Closure.Reflexive R a c -> test.member c s = false).
+          \Conjunction (\forall (c : A), R c b -> Closure.Reflexive R a c
+                        -> test.member c s = false).
 Proof.
   intros A E R O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (convert.into.tree &s).
@@ -1290,7 +1291,6 @@ Proof.
           -> &R c &b -> \neg Closure.Reflexive &R &a c.
     {
       intros c cc g.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1309,7 +1309,8 @@ Module filtering. (* Menge.Ordered.Law.filtering *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> \Bool) (b : A) (s : T A),
-      test.member b (filter p s) = true \Biconditional test.member b s = true \Conjunction p b = true.
+      test.member b (filter p s) = true
+        \Biconditional test.member b s = true \Conjunction p b = true.
 Proof.
   intros A E R O p b s.
   let proof listed
@@ -1375,7 +1376,8 @@ Module union. (* Menge.Ordered.Law.union *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
-      test.member b (union s t) = true \Biconditional test.member b s = true \Disjunction test.member b t = true.
+      test.member b (union s t) = true
+        \Biconditional test.member b s = true \Disjunction test.member b t = true.
 Proof.
   intros A E R O b s t.
   let proof listed
@@ -1473,7 +1475,8 @@ Module intersection. (* Menge.Ordered.Law.intersection *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
-      test.member b (intersection s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = true.
+      test.member b (intersection s t) = true
+        \Biconditional test.member b s = true \Conjunction test.member b t = true.
 Proof.
   intros A E R O b s t.
   let proof listed
@@ -1631,7 +1634,8 @@ Module difference. (* Menge.Ordered.Law.difference *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
-      test.member b (difference s t) = true \Biconditional test.member b s = true \Conjunction test.member b t = false.
+      test.member b (difference s t) = true
+        \Biconditional test.member b s = true \Conjunction test.member b t = false.
 Proof.
   intros A E R O b s t.
   let proof listed
@@ -1661,7 +1665,6 @@ Proof.
     match &h with | bs bt end.
     lemma n : \neg (&b \in convert.into.list &t).
     {
-      unfold (\neg _) in |- *.
       intro inside.
       let proof found := modus aequans &mt, &inside.
       leibniz &bt in &found.
@@ -1686,7 +1689,8 @@ Proof.
   lemma general
     : \forall (k : \List[&A]) (b0 : \Bool),
         List.fold.left &all b0 k = true
-        \Biconditional b0 = true \Conjunction (\forall (x : &A), x \in k -> test.member x &t = true).
+        \Biconditional b0 = true
+          \Conjunction (\forall (x : &A), x \in k -> test.member x &t = true).
   {
     intro k.
     match &k with | Nil | Cons a (k' by IH) end per List.induction.
@@ -1938,7 +1942,8 @@ Instance Menge_Ordered_hash
       Hash (Menge.Ordered A) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
     ({| Hash.absorb :=
-          \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Menge.Ordered.hash.absorb |}).
+          \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+            Menge.Ordered.hash.absorb |}).
 
 (* Sets are ordered lexicographically by their elements in increasing order. *)
 #[export]

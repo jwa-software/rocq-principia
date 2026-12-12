@@ -150,14 +150,15 @@ End De. (* Kleene3.Strong.Law.not.De *)
  * above the second in the truth order.
  *)
 (* Kleene3.Strong.Law.not.normality *)
-Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \and (\not v1)) <= (v2 \or (\not v2)).
+Theorem normality
+  : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \and (\not v1)) <= (v2 \or (\not v2)).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
     match &v2 with | true | unknown | false end;
     unfold (_ <= _) in |- *;
     unfold (\not _), (_ \or _), (_ \and _) in |- *;
-    try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
+    try [ipso (_ \disj \verum) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
 End not. (* Kleene3.Strong.Law.not *)
@@ -587,7 +588,8 @@ End or. (* Kleene3.Strong.Law.or *)
 (* Each of [\and] and [\or] absorbs the other. *)
 (* Kleene3.Strong.Law.absorptivity *)
 Theorem absorptivity
-  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and (v1 \or v2) = v1 \Conjunction v1 \or (v1 \and v2) = v1.
+  : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and (v1 \or v2) = v1
+    \Conjunction v1 \or (v1 \and v2) = v1.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -819,7 +821,7 @@ Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
-    + ipso I.
+    + ipso \verum.
     + quod idem est.
   - let proof c := and.truth.specification &v (all &l').
     divide et impera.
@@ -873,7 +875,8 @@ Proof.
   intros l1 l2.
   let proof m
     : Monoid and Kleene3.true
-    := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
+    := {| Monoid.semi_group
+      := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
      ; Monoid.identity  := and.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -973,7 +976,7 @@ Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
-    + ipso I.
+    + ipso \verum.
     + quod idem est.
   - let proof c := or.falsity.specification &v (any &l').
     divide et impera.
@@ -998,7 +1001,8 @@ Proof.
   intros l1 l2.
   let proof m
     : Monoid or Kleene3.false
-    := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
+    := {| Monoid.semi_group
+      := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
      ; Monoid.identity  := or.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -1076,14 +1080,16 @@ Export (notations) Kleene3.Strong.
 Instance Kleene3_strong_and_monoid
   : Monoid (\and) Kleene3.true :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.and.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Kleene3.Strong.Law.and.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.and.identity |}.
 
 #[export]
 Instance Kleene3_strong_or_monoid
   : Monoid (\or) Kleene3.false :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.or.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Kleene3.Strong.Law.or.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.or.identity |}.
 
 #[export]

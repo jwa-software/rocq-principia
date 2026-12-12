@@ -29,12 +29,12 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 
 ## The heap
 
-`Memory.Heap` is `Map.Avl Integer Integer`: finitely many cells, each an address that holds an integer.
+`Memory.Heap` is `Map.Avl \Integer \Integer`: finitely many cells, each an address that holds an integer.
 
 | Name | What it is |
 |:---|:---|
 | `Memory.Heap.empty` | The heap with no cell. |
-| `Memory.Heap.block a vs` | The cells `a`, `a + 1`, ..., which hold the values of the non-empty list `vs` in order. |
+| `Memory.Heap.block a vs` | The cells `a`, `a \add 1`, ..., which hold the values of the non-empty list `vs` in order. |
 | `Memory.Heap.Disjoint h1 h2` | No address is a cell of both heaps. |
 | `Memory.Heap.union h1 h2` | The cells of both heaps. |
 
@@ -65,8 +65,8 @@ Compute Map.Avl.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus).
 ```
 From Principia Require Import Language.All.
 
-Definition X : Nat0 := 0%n0.
-Definition Y : Nat0 := 1%n0.
+Definition X : \Nat0 := 0%n0.
+Definition Y : \Nat0 := 1%n0.
 
 Example pair
   : \pointer<{ #X := alloc (1, 2) ; #Y := [#X + 1] ; free #X }>
@@ -93,26 +93,26 @@ The notations have the limits of those of `Imp`:
 - **`Imp.Pointer.Outcome.Normal t k`**: the run stops in the state `t` and the heap `k`.
 - **`Imp.Pointer.Outcome.Fault`**: a lookup, a mutation or a `free` used an address that the heap does not hold.
 
-An allocation takes any address `a` whose cells `a`, `a + 1`, ... are all free, so it has one run for each such address. A program cannot rely on the address it gets.
+An allocation takes any address `a` whose cells `a`, `a \add 1`, ... are all free, so it has one run for each such address. A program cannot rely on the address it gets.
 
 The program below allocates one cell that holds `7`, here at the address `5`, and reads it back into `Y`:
 
 ```
 Example run
-  : forsome (t : Imp.State),
-      forsome (h : Memory.Heap),
+  : \forsome (t : Imp.State),
+      \forsome (h : Memory.Heap),
         Imp.Pointer.Execution \pointer<{ #X := alloc (7) ; #Y := [#X] }>
-          (fun (n : Nat0) . 0%z) Memory.Heap.empty (Imp.Pointer.Outcome.Normal t h)
-        /\ t Y = 7%z
+          (\fun (n : \Nat0) . 0%z) Memory.Heap.empty (Imp.Pointer.Outcome.Normal t h)
+        \Conjunction t Y = 7%z
   := Exists.introduction _
        (Exists.introduction _
          ((Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
              (Imp.Pointer.Execution.allocation
-               X [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
-               Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
+               X [Imp.Arithmetic.Number 7%z]%list_plus (\fun (n : \Nat0) . 0%z)
+               Memory.Heap.empty 5%z (\fun (a : \Integer) . (Identity.reflexivity _) \disj _))
              (Imp.Pointer.Execution.lookup
                Y (Imp.Arithmetic.Location X)
-               (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (X \assignment 5%z))
+               (Assignment.McCarthy.store (\fun (n : \Nat0) . 0%z) (X \assignment 5%z))
                (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
                7%z (Identity.reflexivity _))) \conj
            (Identity.reflexivity _))).
@@ -123,14 +123,14 @@ A lookup in the empty heap faults:
 ```
 Example fault
   : Imp.Pointer.Execution \pointer<{ #Y := [3] }>
-      (fun (n : Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
-  := Imp.Pointer.Execution.fault \pointer<{ #Y := [3] }> (fun (n : Nat0) . 0%z)
+      (\fun (n : \Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
+  := Imp.Pointer.Execution.fault \pointer<{ #Y := [3] }> (\fun (n : \Nat0) . 0%z)
        Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
 ```
 
 ## Assertions
 
-`Imp.Pointer.Assertion` is `Imp.State -> Memory.Heap -> Prop`: a property of a state and a heap. The notations stand in `principia_imp_pointer_scope`, written `(...)%imp_pointer`:
+`Imp.Pointer.Assertion` is `Imp.State -> Memory.Heap -> \Prop`: a property of a state and a heap. The notations stand in `principia_imp_pointer_scope`, written `(...)%imp_pointer`:
 
 | Notation | Name | Holds when |
 |:---|:---|:---|
@@ -143,7 +143,7 @@ Example fault
 ```
 Example cell
   : (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
-      (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z [7%z]%list_plus)
+      (\fun (n : \Nat0) . 0%z) (Memory.Heap.block 5%z [7%z]%list_plus)
   := Map.Avl.Law.equivalence.reflexivity _.
 ```
 
@@ -173,13 +173,13 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 
 ```
 Imp.Pointer.Separation.Law.frame
-  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
+  : \forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
       ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Independent r c
       -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
 
 Imp.Pointer.Separation.Law.soundness
-  : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
+  : \forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
       Imp.Pointer.Separation.Derivable p c q -> ({{ p }} c {{ q }})%imp_pointer
 ```
 
@@ -226,8 +226,8 @@ end
 
 ```
 Imp.Pointer.Separation.Law.reversal.derivability
-  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : \List[Integer]),
-      ~ (i = j) -> ~ (j = k) -> ~ (i = k)
+  : \forall (i : \Nat0) (j : \Nat0) (k : \Nat0) (vs : \List[\Integer]),
+      \neg (i = j) -> \neg (j = k) -> \neg (i = k)
       -> Imp.Pointer.Separation.Derivable
           (Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i))
           (Imp.Pointer.reverse i j k)

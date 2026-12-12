@@ -25,13 +25,13 @@ Compute (\not) \map (Some true).                          (* Some false *)
 Compute (\not) \map None.                                 (* None *)
 Compute Option.unwrap.or false None.                      (* false *)
 Compute Option.test.some (Some true).                     (* true *)
-Compute Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0).   (* Some 5%n0 *)
-Compute Option.adjoin Nat0.add (Some 2%n0) None.          (* Some 2%n0 *)
+Compute Option.adjoin (\add) (Some 2%n0) (Some 3%n0).     (* Some 5%n0 *)
+Compute Option.adjoin (\add) (Some 2%n0) None.            (* Some 2%n0 *)
 ```
 
 - **`f \map o`** applies `f` to the value, and `None` stays `None`.
 - **`o \bind f`** hands the value to `f`, which may answer `None` in turn, so a chain of `\bind` stops at the first `None`.
-- **`Option.unwrap.or d o`** is the value, or `d` when there is none. `Option.unwrap o h` needs no `d`: it takes a proof `h` of `~ (o = None)`.
+- **`Option.unwrap.or d o`** is the value, or `d` when there is none. `Option.unwrap o h` needs no `d`: it takes a proof `h` of `\neg (o = None)`.
 
 The other operations, `Option.test.some`, `Option.adjoin`, etc., stand in the same file.
 

@@ -38,7 +38,8 @@ Module Range. (* Range *)
  * ranges of one type walk alike.
  *)
 (* Range.T *)
-Inductive T {A : \Universe} {E : Comparable A} (step : A -> A) (steps : A -> A -> \Nat0.Fast) : \Universe :=
+Inductive T {A : \Universe} {E : Comparable A} (step : A -> A) (steps : A -> A -> \Nat0.Fast) :
+  \Universe :=
   | introduction : A -> A -> \Nat.Fast -> T step steps.
 
 #[global]
@@ -113,7 +114,8 @@ Definition advance := \fun {A : \Universe} (step : A -> A) (n : \Nat0.Fast) (a :
 (* [\forall {A : \Universe}, (A -> A) -> A \Product \Nat0.Fast \Product \Nat.Fast
  *    -> Option (A \Product (A \Product \Nat0.Fast \Product \Nat.Fast))]
  *)
-Definition next := \fun {A : \Universe} (step : A -> A) (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
+Definition next :=
+  \fun {A : \Universe} (step : A -> A) (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
   match s with
   | ((a \product Nat0.Fast.Zero) \product _) => None
   | ((a \product (Nat0.Fast.Positive k)) \product d) =>
@@ -158,7 +160,9 @@ Proof.
               (Nat0.Positive (Nat.Fast.convert.into.nat &q)))
         with | below | rest end.
       + let proof whole
-          := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+          :=
+            Nat0.Law.subtraction.saturating.specification
+              (Closure.Reflexive.Law.inclusion _ _ &below).
         unfold Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &d).
         ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
@@ -282,7 +286,8 @@ Instance Range_iterable
   \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
     ({| Iterable.State := A \Product \Nat0.Fast \Product \Nat.Fast
       ; Iterable.seed :=
-          \fun (r : Range step steps) . (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r))
+          \fun (r : Range step steps) .
+            (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r))
       ; Iterable.iterator := iterator step |}).
 
 Module Law. (* Range.Law *)
@@ -350,7 +355,6 @@ Proof.
   lemma nothing : \forall (a : \Nat0), \neg (a < 0)%n0.
   {
     intro a.
-    unfold (\neg _) in |- *.
     intro h.
     unfold Nat0.LessThan in &h.
     match &h with | t e end.
@@ -388,7 +392,9 @@ Proof.
             (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
       with | below | rest end.
     - let proof whole
-        := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+        :=
+          Nat0.Law.subtraction.saturating.specification
+            (Closure.Reflexive.Law.inclusion _ _ &below).
       unfold Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &d).
       ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
@@ -424,7 +430,8 @@ Proof.
   lemma shift
     : \forall (a : \Nat0.Fast) (p : \Nat.Fast) (d : \Nat.Fast),
         (a \add Nat0.Fast.Positive d < Nat0.Fast.Positive p)%nat0_fast
-        \Biconditional (a < Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast.
+        \Biconditional
+          (a < Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast.
   {
     intros a p d.
     divide et impera.
@@ -435,7 +442,9 @@ Proof.
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
       let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
       let proof whole
-        := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &inside).
+        :=
+          Nat0.Law.subtraction.saturating.specification
+            (Closure.Reflexive.Law.inclusion _ _ &inside).
       leibniz?
         &whole,
         (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &a)
@@ -449,7 +458,9 @@ Proof.
               (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
         with | below | rest end.
       + let proof whole
-          := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+          :=
+            Nat0.Law.subtraction.saturating.specification
+              (Closure.Reflexive.Law.inclusion _ _ &below).
         let proof raised
           := Nat0.Law.addition.order.strict.monotonicity
             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) _ _ &h.
@@ -612,11 +623,15 @@ Proof.
     - lemma head : Assert (&x == &y) \Biconditional &x = &y.
       {
         let proof facto
-          := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
+          :=
+            Biconditional.Law.transitivity (Assert.Law.specification _)
+              (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
       unfold List.fold.right, List.Contains in |- *.
-      ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
+      ipso
+        (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
+          (Disjunction.Law.congruence &head &IH)).
   }
   unfold test.member in |- *.
   let proof facto := Biconditional.Law.transitivity
@@ -648,7 +663,8 @@ End Law. (* Range.Law *)
 Module Inclusive. (* Range.Inclusive *)
 
 (* Range.Inclusive.T *)
-Inductive T {A : \Universe} {E : Comparable A} (step : A -> A) (steps : A -> A -> \Nat0.Fast) : \Universe :=
+Inductive T {A : \Universe} {E : Comparable A} (step : A -> A) (steps : A -> A -> \Nat0.Fast) :
+  \Universe :=
   | introduction : A -> A -> \Nat.Fast -> T step steps.
 
 #[global]
@@ -722,7 +738,8 @@ Definition list :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (r : Inclusive step steps) .
     List.convert.from.iterator (I := Range.iterator step)
-      (((inferior r) \product (steps (inferior r) (superior r) \add 1)%nat0_fast) \product (stride r)).
+      (((inferior r) \product (steps (inferior r) (superior r) \add 1)%nat0_fast)
+        \product (stride r)).
 
 End into. (* Range.Inclusive.convert.into *)
 
@@ -792,12 +809,9 @@ Proof.
         \Biconditional (j \mul Nat0.Fast.Positive &d <= &steps &a &b)%nat0_fast.
   {
     intro j.
-    divide et impera.
-    - intro h.
-      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
-      ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
-    - intro h.
-      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
+    divide et impera;
+      intro h;
+      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *;
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
   }
   let proof walk
@@ -850,11 +864,15 @@ Proof.
     - lemma head : Assert (&x == &y) \Biconditional &x = &y.
       {
         let proof facto
-          := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
+          :=
+            Biconditional.Law.transitivity (Assert.Law.specification _)
+              (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
       unfold List.fold.right, List.Contains in |- *.
-      ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
+      ipso
+        (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
+          (Disjunction.Law.congruence &head &IH)).
   }
   unfold test.member in |- *.
   let proof facto := Biconditional.Law.transitivity

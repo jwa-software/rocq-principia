@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example joined : forall (a : Nat) (b : Nat) (c : Nat), a = b -> b = c -> a = c.
+Example joined : \forall (a : \Nat) (b : \Nat) (c : \Nat), a = b -> b = c -> a = c.
 Proof.
   intros a b c e1 e2.
 ```
@@ -101,7 +101,7 @@ Several hypotheses are separated by commas: `symm in &e1, &e2.`
 
 ## A function for `congru`
 
-The function is a name, or a function that is written in the line. With `e : m = n`, `congru (fun (x : Nat) . (x + &k)%n), &e |- f.` adds:
+The function is a name, or a function that is written in the line. With `e : m = n`, `congru (\fun (x : \Nat) . x \add &k), &e |- f.` adds:
 
 ```
   f : (fun x : Nat . Nat.add x k) m = (fun x : Nat . Nat.add x k) n
@@ -110,7 +110,7 @@ The function is a name, or a function that is written in the line. With `e : m =
 The line does not compute the two sides. `ipso` accepts the term for the goal `Nat.add m k = Nat.add n k`, because the statement of the term computes to that goal:
 
 ```
-  let g := fun (x : Nat) . (x + &k)%n.
+  let g := \fun (x : \Nat) . x \add &k.
   ipso (congru &g, &e).
 ```
 
@@ -167,4 +167,4 @@ The headers of [`REFL.v`](../../theories/Core/Tactic/REFL.v), [`SYMM.v`](../../t
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

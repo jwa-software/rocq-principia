@@ -20,8 +20,8 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **The problem.** The smaller of two numbers, the `\and` of two booleans, the intersection of two sets and the greatest common divisor of two numbers are one idea: the greatest value below both. Each has the same laws, commutativity, associativity, absorption, and each would otherwise prove them again.
 - **The class.** `Lattice le meet join` has three fields:
   - `Lattice.pre_order`, an `Order.Pre le`: `le` is reflexive and transitive. See [Order](order.md).
-  - `Lattice.infimum`: `le c (meet a b) <-> (le c a /\ le c b)`. `meet a b` is below `a` and `b`, and above everything that is below both.
-  - `Lattice.supremum`: `le (join a b) c <-> (le a c /\ le b c)`, the same for `join` from above.
+  - `Lattice.infimum`: `le c (meet a b) \Biconditional (le c a \Conjunction le c b)`. `meet a b` is below `a` and `b`, and above everything that is below both.
+  - `Lattice.supremum`: `le (join a b) c \Biconditional (le a c \Conjunction le b c)`, the same for `join` from above.
 - **Why a preorder.** A partial order also asks that two values each below the other be equal. That fails on sets known by a proposition: `Menge.Predicate.intersection s t` and `Menge.Predicate.intersection t s` hold the same members, so each is included in the other, but they are two functions and so two values. A class over a partial order could not take the inclusion of such sets at all.
 - **Equivalence instead of equality.** `Lattice.Equivalent a b` says that each of `a` and `b` is below the other. Every law of a lattice that would be an equation is stated with it: `Lattice.Law.meeting.commutativity a b` proves `Lattice.Equivalent (meet a b) (meet b a)`, which holds on every lattice, sets included.
 - **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.Equivalent a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md), and together an `Absorptive meet join`, by the instance `Lattice_meet_join_absorptive`.
@@ -31,7 +31,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 ## The notations
 
 - **`[=` is the order.** `(a [= b)%lattice` is `le a b` of the lattice found for the type of `a`: on `Nat0` it is `a <= b`, and on `Bool` it is `a = true -> b = true`.
-- **`[[` is the strict order.** `(a [[ b)%lattice` is `a [= b /\ ~ (b [= a)`.
+- **`[[` is the strict order.** `(a [[ b)%lattice` is `a [= b \Conjunction (\neg (b [= a))`.
 - **The scope is delimited, not opened.** Both live under the key `%lattice`, so they never take the place of another notation.
 - **`meet`, `join` and `Equivalent` have no notation.** They are written as the type writes them: `\min`, `\and`, `Lattice.Equivalent a b`.
 
@@ -59,15 +59,15 @@ A law of a lattice takes the lattice as an implicit argument named `L`. To use d
 From Principia Require Import Types.All.
 
 Definition absorption_of_divisors
-  : forall (a : Nat0) (b : Nat0), Nat0.gcd a (Nat0.lcm a b) = a
-  := fun (a : Nat0) (b : Nat0) .
+  : \forall (a : \Nat0) (b : \Nat0), Nat0.gcd a (Nat0.lcm a b) = a
+  := \fun (a : \Nat0) (b : \Nat0) .
       Lattice.Law.equivalence.antisymmetry (L := Nat0.Law.lattice.divisibility)
         (Nat0.gcd a (Nat0.lcm a b)) a
         (Lattice.Law.meeting.absorption (L := Nat0.Law.lattice.divisibility) a b).
 
 Definition absorption_of_numbers
-  : forall (m : Nat0) (n : Nat0), \min m (\max m n) = m
-  := fun (m : Nat0) (n : Nat0) .
+  : \forall (m : \Nat0) (n : \Nat0), \min m (\max m n) = m
+  := \fun (m : \Nat0) (n : \Nat0) .
       Lattice.Law.equivalence.antisymmetry (\min m (\max m n)) m
         (Lattice.Law.meeting.absorption m n).
 ```
@@ -98,7 +98,7 @@ Definition absorption_of_numbers
 ## Sets given by a predicate
 
 - **The problem.** `Menge.Ordered` keeps its elements in a tree, so it is finite. The even numbers, or the numbers a rule reaches, fit in no tree: such a set is known only by the proposition its members satisfy.
-- **The type.** `Menge.Predicate A`, in `theories/Types/Collection/Menge/Predicate.v`, is `A -> Prop`. It is a definition that unfolds, so a predicate is a set as it stands: `fun (n : Nat0) . n = 0%n0` is the set that holds `0`. `Menge.Predicate.Contains a s` is `s a`, and `Menge.Predicate.Included`, `Menge.Predicate.intersection` and `Menge.Predicate.union` are its order, its meet and its join.
+- **The type.** `Menge.Predicate A`, in `theories/Types/Collection/Menge/Predicate.v`, is `A -> \Prop`. It is a definition that unfolds, so a predicate is a set as it stands: `\fun (n : \Nat0) . n = 0%n0` is the set that holds `0`. `Menge.Predicate.Contains a s` is `s a`, and `Menge.Predicate.Included`, `Menge.Predicate.intersection` and `Menge.Predicate.union` are its order, its meet and its join.
 - **Equivalent, not equal.** `Menge.Predicate.intersection s t` and `Menge.Predicate.intersection t s` have the same members, so they are `Lattice.Equivalent`. They are two functions, and the library proves no two functions equal from their values, so the order is a preorder.
 
 ---
@@ -106,13 +106,13 @@ Definition absorption_of_numbers
 ## Lattice.Complete
 
 - **The problem.** A lattice gives the meet and the join of two values, and so of any finite set. Some arguments need them for every set, infinite ones included: the least fixed point of the next section is the meet of an infinite set.
-- **A bound of a set.** A set is written here as `A -> Prop`.
-  - `Lattice.Infimum S m`: for every `c`, `c [= m <-> (forall a, S a -> c [= a)`. `m` is a greatest lower bound of `S`.
-  - `Lattice.Supremum S m`: for every `c`, `m [= c <-> (forall a, S a -> a [= c)`, a least upper bound.
+- **A bound of a set.** A set is written here as `A -> \Prop`.
+  - `Lattice.Infimum S m`: for every `c`, `c [= m \Biconditional (\forall a, S a -> c [= a)`. `m` is a greatest lower bound of `S`.
+  - `Lattice.Supremum S m`: for every `c`, `m [= c \Biconditional (\forall a, S a -> a [= c)`, a least upper bound.
   - Under a preorder, two infima of one set are equivalent but may be two values, hence "a" bound and not "the" bound.
 - **The class.** `Lattice.Complete le meet join` holds `Lattice le meet join` and adds two fields:
-  - `Lattice.Complete.infimum`: `forall S, forsome m, Lattice.Infimum S m`.
-  - `Lattice.Complete.supremum`: `forall S, forsome m, Lattice.Supremum S m`.
+  - `Lattice.Complete.infimum`: `\forall S, \forsome m, Lattice.Infimum S m`.
+  - `Lattice.Complete.supremum`: `\forall S, \forsome m, Lattice.Supremum S m`.
 - **Existence, not an operation.** The class says that the bounds exist; nothing computes them, since a set given by a predicate cannot be searched. A proof takes one out of the `forsome` and works with what `Lattice.Infimum` says of it.
 - **Complete without an axiom.** The sets given by a predicate are a complete lattice: the infimum of a set of sets holds the elements in every member.
 - **Complete only classically.** The infimum of a set of booleans is `false` exactly when `false` is in the set, and no constructive proof can ask that of an arbitrary set. `Bool`, and divisibility on `Nat0`, are complete lattices by the excluded middle, so they are theorems of the layer of axioms, `Classical.Law.completeness.bool` and `Classical.Law.completeness.nat0.divisibility`, and never instances. A proof passes them by name, as it passes `Nat0.Law.lattice.divisibility`.
@@ -127,21 +127,22 @@ Definition absorption_of_numbers
   - `Lattice.Monotone f`: `a [= b -> f a [= f b` for every `a` and `b`.
   - `Lattice.Fixed f x`: `Lattice.Equivalent (f x) x`. Under a preorder a fixed point is one up to equivalence.
 - **The theorems.** Each takes a monotone `f` on a complete lattice, its class argument named `C`:
-  - `Lattice.Complete.Law.Knaster.Tarski.minimum`: `forsome x, Lattice.Fixed f x /\ (forall y, Lattice.Fixed f y -> x [= y)`, a least fixed point.
-  - `Lattice.Complete.Law.Knaster.Tarski.maximum`: `forsome x, Lattice.Fixed f x /\ (forall y, Lattice.Fixed f y -> y [= x)`, a greatest fixed point.
+  - `Lattice.Complete.Law.Knaster.Tarski.minimum`: `\forsome x, Lattice.Fixed f x \Conjunction (\forall y, Lattice.Fixed f y -> x [= y)`, a least fixed point.
+  - `Lattice.Complete.Law.Knaster.Tarski.maximum`: `\forsome x, Lattice.Fixed f x \Conjunction (\forall y, Lattice.Fixed f y -> y [= x)`, a greatest fixed point.
 - **Constructive.** The proofs use the order and the bound the class gives, nothing more, so on `Menge.Predicate` the least fixed point comes without an axiom.
 - **In a proof.** The rule above, on sets of `Nat0`:
 
 ```
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Collection.All.
+From Principia Require Import Types.Typeclass.All.
 
 Definition rule
-  : Menge.Predicate Nat0 -> Menge.Predicate Nat0
-  := fun (s : Menge.Predicate Nat0) .
+  : Menge.Predicate \Nat0 -> Menge.Predicate \Nat0
+  := \fun (s : Menge.Predicate \Nat0) .
       Menge.Predicate.union
-        (fun (n : Nat0) . n = 0%n0)
-        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (\increment m)%n0).
+        (\fun (n : \Nat0) . n = 0%n0)
+        (\fun (n : \Nat0) . \forsome (m : \Nat0), Menge.Predicate.Contains m s \Conjunction n = (\increment m)).
 ```
 
 1. **Prove `Lattice.Monotone rule`.** If `s` is included in `t`, a successor of a member of `s` is a successor of a member of `t`.

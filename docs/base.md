@@ -20,7 +20,7 @@ A base type is built from no other type: every constructor takes no argument, so
 
 - **The problem.** A function sometimes has a case that cannot happen, and its type has to say so. A proposition has `Falsum` for this, and a type needs the same thing.
 - **The type.** `Void` has no constructor, so no value of it can be written. It is to types what `Falsum` is to propositions.
-- **From nothing, anything.** `Void.elimination A e` is a value of any type `A`, from an `e : Void`.
+- **From nothing, anything.** `Void.elimination A e` is a value of any type `A`, from an `e : \Void`.
 
 ---
 
@@ -66,7 +66,7 @@ A base type is built from no other type: every constructor takes no argument, so
 | **`unknown`** | `unknown` | `unknown` | `false` |
 | **`false`** | `false` | `false` | `false` |
 
-| <code>&#124;&#124;</code> | `true` | `unknown` | `false` |
+| `\or` | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
 | **`true`** | `true` | `true` | `true` |
 | **`unknown`** | `true` | `unknown` | `unknown` |
@@ -86,7 +86,7 @@ A base type is built from no other type: every constructor takes no argument, so
 | **`unknown`** | `unknown` | `unknown` | `unknown` |
 | **`false`** | `false` | `unknown` | `false` |
 
-| <code>&#124;&#124;</code> | `true` | `unknown` | `false` |
+| `\or` | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
 | **`true`** | `true` | `unknown` | `true` |
 | **`unknown`** | `unknown` | `unknown` | `unknown` |
@@ -98,13 +98,13 @@ The two logics give different results only where one argument is `unknown` and t
 |:---|:---|:---|
 | `Kleene3.unknown \and Kleene3.false` | `Kleene3.false` | `Kleene3.unknown` |
 | `Kleene3.false \and Kleene3.unknown` | `Kleene3.false` | `Kleene3.unknown` |
-| <code>Kleene3.unknown &#124;&#124; Kleene3.true</code> | `Kleene3.true` | `Kleene3.unknown` |
-| <code>Kleene3.true &#124;&#124; Kleene3.unknown</code> | `Kleene3.true` | `Kleene3.unknown` |
+| <code>Kleene3.unknown \or Kleene3.true</code> | `Kleene3.true` | `Kleene3.unknown` |
+| <code>Kleene3.true \or Kleene3.unknown</code> | `Kleene3.true` | `Kleene3.unknown` |
 
 - **What it keeps.** Every law of `Kleene3.Logic`: associativity, distributivity, De Morgan, etc.
 - **What it loses.** Absorption: `(Kleene3.false \and (Kleene3.false \or Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
 - **`unknown` decides.** `Kleene3.Weak.Law.and.annihilativity` says that `unknown \and v` and `v \and unknown` are `unknown`, and `Kleene3.Weak.Law.and.unknown.specification` that an `\and` is `unknown` exactly when an argument is. `Kleene3.Weak.Law.or` has the same two laws.
-- **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.and` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
+- **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.and` says `((v1 \and v2)%k3_weak [= (v1 \and v2))%k3`. Where the two results differ, the weak one is `unknown`.
 
 ### All and any
 

@@ -564,7 +564,8 @@ Proof.
     -> &IHl,
     -> &IHr
     in |- *.
-  leibniz (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
+  leibniz (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l)
+    (&a :: convert.into.list &r))
     in |- *.
   quod idem est.
 Qed.
@@ -582,7 +583,8 @@ Proof.
     -> &IHl,
     -> &IHr
     in |- *.
-  leibniz (List.Law.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
+  leibniz (List.Law.reversal.antidistributivity.over.concatenation (convert.into.list &l)
+    (&a :: convert.into.list &r))
     in |- *.
   simpl.
   unfold List.append in |- *.
@@ -605,12 +607,15 @@ Proof.
   - simpl.
     let proof split
       : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
-        \Biconditional List.Contains &a (convert.into.list &l) \Disjunction &a = &b \Disjunction List.Contains &a (convert.into.list &r)
-      := List.Law.membership.distributivity.over.concatenation &a (convert.into.list &l) (&b :: convert.into.list &r).
+        \Biconditional List.Contains &a (convert.into.list &l) \Disjunction &a = &b
+          \Disjunction List.Contains &a (convert.into.list &r)
+      := List.Law.membership.distributivity.over.concatenation &a (convert.into.list &l)
+        (&b :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Contains &a (convert.into.list &l) \Disjunction &a = &b \Disjunction List.Contains &a (convert.into.list &r).
+        : List.Contains &a (convert.into.list &l) \Disjunction &a = &b
+          \Disjunction List.Contains &a (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -645,7 +650,8 @@ Proof.
   - simpl.
     let proof split
       : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        \Biconditional List.All &P (convert.into.list &l) \Conjunction &P &a \Conjunction List.All &P (convert.into.list &r)
+        \Biconditional List.All &P (convert.into.list &l) \Conjunction &P &a
+          \Conjunction List.All &P (convert.into.list &r)
       := List.Law.quantification.all.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
@@ -676,13 +682,15 @@ Proof.
   - simpl.
     let proof split
       : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        \Biconditional List.Any &P (convert.into.list &l) \Disjunction &P &a \Disjunction List.Any &P (convert.into.list &r)
+        \Biconditional List.Any &P (convert.into.list &l) \Disjunction &P &a
+          \Disjunction List.Any &P (convert.into.list &r)
       := List.Law.quantification.any.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Any &P (convert.into.list &l) \Disjunction &P &a \Disjunction List.Any &P (convert.into.list &r).
+        : List.Any &P (convert.into.list &l) \Disjunction &P &a
+          \Disjunction List.Any &P (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -834,7 +842,8 @@ Proof.
   {
     intro b.
     let proof facto
-      := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
+      := Biconditional.Law.transitivity (Assert.Law.specification _)
+        (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -936,7 +945,8 @@ Instance Binary_comparable
 Instance Binary_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Binary A) :=
   \fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb
+      := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Binary. (* Tree.Binary *)
 

@@ -94,24 +94,24 @@ Notation "\List.Fixed[ n , A ]" := (T n A) (only parsing, n at level 200, A at l
 
 (* A value written as a tuple, one element only with a comma after it. *)
 #[global]
-Notation "( x , y , .. , z )" := (Cons I x (Cons I y .. (Cons I z (Nil I)) ..))
+Notation "( x , y , .. , z )" := (Cons \verum x (Cons \verum y .. (Cons \verum z (Nil \verum)) ..))
   (only parsing)
   : principia_list_fixed_scope.
 
 #[global]
-Notation "( x , )" := (Cons I x (Nil I))
+Notation "( x , )" := (Cons \verum x (Nil \verum))
   (only parsing)
   : principia_list_fixed_scope.
 
 #[global]
-Notation "( )" := (Nil I)
+Notation "( )" := (Nil \verum)
   (only parsing)
   : principia_list_fixed_scope.
 
 #[export]
 Instance List_Fixed_emptiable
   : \forall {A : \Universe}, Emptiable \List.Fixed[0, A] :=
-  \fun (A : \Universe) . ({| Emptiable.empty := List.Fixed.Nil (n := Nat0.Zero) I |}).
+  \fun (A : \Universe) . ({| Emptiable.empty := List.Fixed.Nil (n := Nat0.Zero) \verum |}).
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.Fixed.induction *)
@@ -134,7 +134,9 @@ Definition induction
         end.
 
 (* List.Fixed.map *)
-(* [\forall {n : \Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> \List.Fixed[n, A] -> \List.Fixed[n, B]] *)
+(* [\forall {n : \Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> \List.Fixed[n, A] ->
+ *   \List.Fixed[n, B]]
+ *)
 Fixpoint map {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A])
   {struct x} : \List.Fixed[n, B] :=
   match x with
@@ -148,8 +150,8 @@ Module replicate. (* List.Fixed.replicate *)
 (* [\forall {A : \Universe} (k : \Nat), A -> \List.Fixed[Nat0.Positive k, A]] *)
 Fixpoint nat {A : \Universe} (k : \Nat) (a : A) : \List.Fixed[Nat0.Positive k, A] :=
   match k return \List.Fixed[Nat0.Positive k, A] with
-  | Nat.One          => Cons I a (Nil I)
-  | Nat.Successor k' => Cons I a (nat k' a)
+  | Nat.One          => Cons \verum a (Nil \verum)
+  | Nat.Successor k' => Cons \verum a (nat k' a)
   end.
 
 End replicate. (* List.Fixed.replicate *)
@@ -161,7 +163,7 @@ Definition replicate
   : \forall (n : \Nat0) {A : \Universe}, A -> \List.Fixed[n, A]
   := \fun (n : \Nat0) {A : \Universe} (a : A) .
       match n return \List.Fixed[n, A] with
-      | Nat0.Zero       => Nil I
+      | Nat0.Zero       => Nil \verum
       | Nat0.Positive k => replicate.nat k a
       end.
 
@@ -204,14 +206,15 @@ Fixpoint list (n : \Nat0) {A : \Universe} (l : \List[A]) {struct l} : Option \Li
   match n return Option \List.Fixed[n, A] with
   | Nat0.Zero       =>
       match l with
-      | [] => Some (Nil (n := Nat0.Zero) I)
+      | [] => Some (Nil (n := Nat0.Zero) \verum)
       | _  => None
       end
   | Nat0.Positive k =>
       match l with
       | []      => None
       | a :: l' =>
-          (Cons (n := Nat0.Positive k) I a) \map (list (Nat0.decrement.saturating (Nat0.Positive k)) l')
+          (Cons (n := Nat0.Positive k) \verum a) \map
+            (list (Nat0.decrement.saturating (Nat0.Positive k)) l')
       end
   end.
 
@@ -225,8 +228,11 @@ Definition get := \fun {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]) (i : 
   List.nth (convert.into.list x) i.
 
 (* List.Fixed.equal_to *)
-(* [\forall {n : \Nat0} {A : \Universe}, (A -> A -> \Bool) -> \List.Fixed[n, A] -> \List.Fixed[n, A] -> \Bool] *)
-Definition equal_to := \fun {n : \Nat0} {A : \Universe} (tester : A -> A -> \Bool) (x : \List.Fixed[n, A])
+(* [\forall {n : \Nat0} {A : \Universe}, (A -> A -> \Bool) -> \List.Fixed[n, A] -> \List.Fixed[n, A]
+ *   -> \Bool]
+ *)
+Definition equal_to
+  := \fun {n : \Nat0} {A : \Universe} (tester : A -> A -> \Bool) (x : \List.Fixed[n, A])
                         (y : \List.Fixed[n, A]) .
   List.equal_to tester (convert.into.list x) (convert.into.list y).
 
@@ -256,7 +262,8 @@ Module hash. (* List.Fixed.hash *)
 (* [\forall {n : \Nat0} {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> \List.Fixed[n, A] -> S -> S]
  *)
-Definition absorb := \fun {n : \Nat0} {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb
+  := \fun {n : \Nat0} {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) (x : \List.Fixed[n, A]) (s : S) .
   List.hash.absorb absorber (convert.into.list x) s.
 
@@ -273,7 +280,8 @@ Module test. (* List.Fixed.test *)
 (* Whether [a] is an element of [x], read on the list of its elements. *)
 (* List.Fixed.test.member *)
 (* [\forall {n : \Nat0} {A : \Universe} {C : Comparable A}, A -> \List.Fixed[n, A] -> \Bool] *)
-Definition member := \fun {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]) .
+Definition member
+  := \fun {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]) .
   List.test.member a (convert.into.list x).
 
 End test. (* List.Fixed.test *)
@@ -309,7 +317,7 @@ Proof.
   - match &m with | | k end.
     + match &c with end.
     + match &c with | end.
-      ipso (congru ((\map) (Cons (n := Nat0.Positive &k) I &a)), &IH).
+      ipso (congru ((\map) (Cons (n := Nat0.Positive &k) \verum &a)), &IH).
 Qed.
 
 (* List.Fixed.Law.conversion.list.length *)
@@ -403,7 +411,8 @@ Qed.
 
 (* List.Fixed.Law.mapping.extensionality *)
 Theorem extensionality
-  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (x : \List.Fixed[n, A]),
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B)
+    (x : \List.Fixed[n, A]),
       (\forall (a : A), f a = g a) -> map f x = map g x.
 Proof.
   intros n A B f g x e.
@@ -472,7 +481,7 @@ Lemma ending
 Proof.
   intros n A e a.
   match &n : Nat0 with | Zero | Positive k end.
-  - match &e with | I end.
+  - match &e : Verum with | introduction end.
     quod idem est.
   - match &e with end.
 Qed.
@@ -485,7 +494,7 @@ Proof.
   intros n A c a.
   match &n : Nat0 with | Zero | Positive k end.
   - match &c with end.
-  - match &c with | I end.
+  - match &c : Verum with | introduction end.
     match &k with | One | Successor k' end; quod idem est.
 Qed.
 
@@ -586,7 +595,8 @@ Module equality. (* List.Fixed.Law.equality *)
 
 (* List.Fixed.Law.equality.reflection *)
 Theorem reflection
-  : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]),
+  : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (x : \List.Fixed[n, A])
+    (y : \List.Fixed[n, A]),
       equal_to (==) x y = true \Biconditional x = y.
 Proof.
   intros n A C x y.
@@ -684,7 +694,8 @@ Instance List_Fixed_comparable
 Instance List_Fixed_hash
   : \forall {n : \Nat0} {A : \Universe} {X : Hash A}, Hash \List.Fixed[n, A] :=
   \fun (n : \Nat0) (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb
+      := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 (* A list of a fixed length is ordered lexicographically when its elements are ordered. *)
 #[export]

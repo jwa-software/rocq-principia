@@ -106,7 +106,8 @@ End backward. (* Biconditional.Law.backward *)
 (* Biconditional.Law.congruence *)
 Theorem congruence
   : \forall {P1 : \Prop} {P2 : \Prop} {Q1 : \Prop} {Q2 : \Prop},
-      (P1 \Biconditional P2) -> (Q1 \Biconditional Q2) -> ((P1 \Biconditional Q1) \Biconditional (P2 \Biconditional Q2)).
+      (P1 \Biconditional P2) -> (Q1 \Biconditional Q2)
+        -> ((P1 \Biconditional Q1) \Biconditional (P2 \Biconditional Q2)).
 Proof.
   intros P1 P2 Q1 Q2.
   intro a.

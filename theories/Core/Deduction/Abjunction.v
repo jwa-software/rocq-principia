@@ -54,7 +54,8 @@ Proof.
   intros A B.
   intro h.
   match h with | a nb end.
-  unfold (\neg _) in nb |- *.
+  apply \delta-reduction (\neg _) to nb |- *.
+  apply \beta-reduction to nb |- *.
   intro ab.
   let proof b := ab a.
   let proof facto := nb b.
@@ -72,12 +73,12 @@ Proof.
   intros A B.
   divide et impera.
   - intro h.
-    unfold (\neg _) in h |- *.
+    apply \delta-reduction (\neg _) to h |- *.
+    apply \beta-reduction to h |- *.
     intro a.
     intro nb.
     ipso (h (a \abj nb)).
-  - unfold (\neg _) in |- *.
-    intro f.
+  - intro f.
     intro h.
     match h with | a nb end.
     ipso (f a nb).
@@ -88,7 +89,9 @@ End negation. (* Abjunction.Law.negation *)
 (* Abjunction.Law.congruence *)
 Theorem congruence
   : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
-      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Abjunction B1 \Biconditional A2 \Abjunction B2).
+      (A1 \Biconditional A2)
+        -> (B1 \Biconditional B2)
+        -> (A1 \Abjunction B1 \Biconditional A2 \Abjunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro ea.
@@ -99,7 +102,8 @@ Proof.
   - match h with | a1 nb1 end.
     divide et impera.
     + ipso (a12 a1).
-    + unfold (\neg _) in nb1 |- *.
+    + apply \delta-reduction (\neg _) to nb1 |- *.
+      apply \beta-reduction to nb1 |- *.
       intro b2.
       let proof b1 := b21 b2.
       let proof facto := nb1 b1.
@@ -107,7 +111,8 @@ Proof.
   - match h with | a2 nb2 end.
     divide et impera.
     + ipso (a21 a2).
-    + unfold (\neg _) in nb2 |- *.
+    + apply \delta-reduction (\neg _) to nb2 |- *.
+      apply \beta-reduction to nb2 |- *.
       intro b1.
       let proof b2 := b12 b1.
       let proof facto := nb2 b2.
@@ -143,10 +148,10 @@ Theorem abjunction
 Proof.
   intros A B.
   intro ab.
-  unfold (\neg _) in |- *.
   intro h.
   match h with | a nb end.
-  unfold (\neg _) in nb.
+  apply \delta-reduction (\neg _) to nb.
+  apply \beta-reduction to nb.
   let proof b := ab a.
   let proof facto := nb b.
   ipso facto.

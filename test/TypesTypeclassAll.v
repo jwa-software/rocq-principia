@@ -17,15 +17,15 @@ Example types_typeclass_all_delivers_container_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
       Functor F -> Monad F -> Container C A -> Sized C -> Verum
   := fun (F : Type -> Type) (C : Type) (A : Type) (_ : Functor F) (_ : Monad F)
-      (_ : Container C A) (_ : Sized C) . I.
+      (_ : Container C A) (_ : Sized C) . \verum.
 
 Example types_typeclass_all_delivers_bifunctor
   : forall (F : Type -> Type -> Type), Bifunctor F -> Verum
-  := fun (F : Type -> Type -> Type) (_ : Bifunctor F) . I.
+  := fun (F : Type -> Type -> Type) (_ : Bifunctor F) . \verum.
 
 Example types_typeclass_all_delivers_order_classes
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop), Ordered R -> Verum
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (_ : Ordered R) . I.
+  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (_ : Ordered R) . \verum.
 
 Example types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (E : Comparable A) (m : A) (n : A),
@@ -42,7 +42,7 @@ Example types_typeclass_all_delivers_bool_comparable
 
 Example types_typeclass_all_delivers_setoid_classes
   : forall (A : Type) (R : A -> A -> Prop), Setoid R -> Setoid.Decidable R -> Verum
-  := fun (A : Type) (R : A -> A -> Prop) (_ : Setoid R) (_ : Setoid.Decidable R) . I.
+  := fun (A : Type) (R : A -> A -> Prop) (_ : Setoid R) (_ : Setoid.Decidable R) . \verum.
 
 Example types_typeclass_all_delivers_comparable_as_decidable_setoid
   : forall (A : Type), Comparable A -> Setoid.Decidable (@Identity A)
@@ -92,7 +92,7 @@ Example types_typeclass_all_delivers_sized_inhabitation_reflection
 
 Example types_typeclass_all_delivers_iterator_classes
   : forall (S : Type) (C : Type) (A : Type), Iterator S A -> Iterable C A -> Verum
-  := fun (S : Type) (C : Type) (A : Type) (_ : Iterator S A) (_ : Iterable C A) . I.
+  := fun (S : Type) (C : Type) (A : Type) (_ : Iterator S A) (_ : Iterable C A) . \verum.
 
 Example types_typeclass_all_delivers_iterable_iterator
   : forall (C : Type) (A : Type) (T : Iterable C A) (c : C),
@@ -256,7 +256,8 @@ Example types_typeclass_all_delivers_hasher_polynomial_absorb_specification
   : forall (b : Bool) (h : Nat0.Fast),
       Hasher.Polynomial.hasher.absorb b (Hasher.Polynomial.introduction h)
       = Hasher.Polynomial.introduction
-          ((h * Hasher.Polynomial.radix + Hasher.Polynomial.digit b) %. Hasher.Polynomial.modulus)%nat0_fast
+          ((h * Hasher.Polynomial.radix + Hasher.Polynomial.digit b) %.
+            Hasher.Polynomial.modulus)%nat0_fast
   := Hasher.Polynomial.Law.absorbing.specification.
 
 Example types_typeclass_all_computes_hash_bool_octet
@@ -282,7 +283,8 @@ Example types_typeclass_all_delivers_hasher_polynomial_octet_absorb_accumulation
 
 Example types_typeclass_all_delivers_hasher_polynomial_octet_squeeze_boundedness
   : forall (p : Hasher.Polynomial.Octet),
-      (Hasher.Polynomial.Octet.hasher.squeeze p < Nat0.Fast.Positive Hasher.Polynomial.modulus)%nat0_fast
+      (Hasher.Polynomial.Octet.hasher.squeeze p
+        < Nat0.Fast.Positive Hasher.Polynomial.modulus)%nat0_fast
   := Hasher.Polynomial.Octet.Law.squeezing.boundedness.
 
 Example types_typeclass_all_delivers_hasher_polynomial_squeeze_boundedness
@@ -299,7 +301,8 @@ Example types_typeclass_all_computes_hash_bool_mersenne_octet
   := Identity.reflexivity _.
 
 Example types_typeclass_all_computes_hash_product_mersenne
-  : Hash.digest Hasher.Polynomial.Mersenne (true \product 3%n0) = 1786925435028781031%nat0_fast_decimal
+  : Hash.digest Hasher.Polynomial.Mersenne (true \product 3%n0)
+    = 1786925435028781031%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_typeclass_all_delivers_hasher_polynomial_prime_reduction_specification

@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example above : forall (A : Prop) (B : Prop), A -> B -> A.
+Example above : \forall (A : \Prop) (B : \Prop), A -> B -> A.
 Proof.
   intros A B a b.
 ```
@@ -36,7 +36,7 @@ After `ut supra.` the goal is closed. The item `a` proves it.
 After a `;`, `ut supra` treats each goal by itself.
 
 ```
-Example each : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
+Example each : \forall (A : \Prop) (B : \Prop), A -> B -> A \Conjunction B.
 Proof.
   intros A B a b.
 ```
@@ -64,7 +64,7 @@ goal 2 is:
 When no item of the context proves the goal, `ut supra` moves the premises of the goal into the context one at a time, as `intro` moves them, and tries the items again after each. The premises come last.
 
 ```
-Example premises : forall (A : Prop) (B : Prop), A -> B -> A.
+Example premises : \forall (A : \Prop) (B : \Prop), A -> B -> A.
 Proof.
 ```
 
@@ -159,4 +159,4 @@ The header of [`theories/Tactic/UT_SUPRA.v`](../../theories/Tactic/UT_SUPRA.v).
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-12*

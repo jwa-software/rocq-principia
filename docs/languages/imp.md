@@ -68,8 +68,8 @@ The same program with the notations, and with the constructors. Rocq checks that
 ```
 From Principia Require Import Language.All.
 
-Definition X : Nat0 := 0%n0.
-Definition Y : Nat0 := 1%n0.
+Definition X : \Nat0 := 0%n0.
+Definition Y : \Nat0 := 1%n0.
 
 Example factorial
   : \imp<{
@@ -109,7 +109,7 @@ From Principia Require Import Language.All.
 
 Compute Imp.Arithmetic.evaluate
   (Imp.Arithmetic.Addition (Imp.Arithmetic.Number 2%z) (Imp.Arithmetic.Location 0%n0))
-  (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 3%z)).
+  (Assignment.McCarthy.store (\fun (n : \Nat0) . 0%z) (0%n0 \assignment 3%z)).
 (* 5 *)
 ```
 
@@ -128,13 +128,13 @@ The program `x := 1 ; y := x + 1`, started where every location holds `0`, stops
 ```
 From Principia Require Import Language.All.
 
-Definition X : Nat0 := 0%n0.
-Definition Y : Nat0 := 1%n0.
+Definition X : \Nat0 := 0%n0.
+Definition Y : \Nat0 := 1%n0.
 
 Example run
-  : forsome (t : Imp.State),
-      Imp.Execution \imp<{ #X := 1 ; #Y := #X + 1 }> (fun (n : Nat0) . 0%z) t
-      /\ t Y = 2%z
+  : \forsome (t : Imp.State),
+      Imp.Execution \imp<{ #X := 1 ; #Y := #X + 1 }> (\fun (n : \Nat0) . 0%z) t
+      \Conjunction t Y = 2%z
   := Exists.introduction _
        ((Imp.Execution.sequence _ _ _ _ _
            (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)) \conj
@@ -148,17 +148,17 @@ Example run
 
 ```
 Imp.Law.execution.reduction
-  : forall (c : Imp) (s : Imp.State) (t : Imp.State),
+  : \forall (c : Imp) (s : Imp.State) (t : Imp.State),
       Imp.Execution c s t -> Imp.Reduction (c \product s) (Imp.Skip \product t)
 
 Imp.Law.reduction.execution
-  : forall (c : Imp) (s : Imp.State) (t : Imp.State),
+  : \forall (c : Imp) (s : Imp.State) (t : Imp.State),
       Imp.Reduction (c \product s) (Imp.Skip \product t) -> Imp.Execution c s t
 ```
 
 ## Hoare logic
 
-A triple `{{ p }} c {{ q }}` says: `c`, started in a state where `p` holds, stops, if it stops, in a state where `q` holds. It is `Imp.Hoare.Valid p c q`. `p` and `q` are assertions, `Imp.Assertion`: properties of a state, such as `fun s . s X = 0`. The notation stands in `principia_imp_scope`: open it with `Local Open Scope principia_imp_scope.`, or write `({{ p }} c {{ q }})%imp`.
+A triple `{{ p }} c {{ q }}` says: `c`, started in a state where `p` holds, stops, if it stops, in a state where `q` holds. It is `Imp.Hoare.Valid p c q`. `p` and `q` are assertions, `Imp.Assertion`: properties of a state, such as `\fun s . s X = 0`. The notation stands in `principia_imp_scope`: open it with `Local Open Scope principia_imp_scope.`, or write `({{ p }} c {{ q }})%imp`.
 
 To prove a triple for every input without looking at the runs, `Imp.Hoare.Derivable` gives a rule for each form of command, after Hoare (1969), and the rule of consequence:
 
@@ -171,13 +171,13 @@ To prove a triple for every input without looking at the runs, `Imp.Hoare.Deriva
 | `iteration` | from `{p and b} c {p}`: `{p} while b do c {p and not b}` |
 | `consequence` | from `p' -> p`, `{p} c {q}` and `q -> q'`: `{p'} c {q'}` |
 
-In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `fun s . q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
+In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `\fun s . q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
 
 **`Imp.Hoare.Law.soundness`**: every triple the rules give holds.
 
 ```
 Imp.Hoare.Law.soundness
-  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+  : \forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
       Imp.Hoare.Derivable p c q -> {{ p }} c {{ q }}
 ```
 
@@ -194,9 +194,9 @@ From Principia Require Import Language.All.
 
 Local Open Scope principia_imp_scope.
 
-Definition X : Nat0 := 0%n0.
-Definition Y : Nat0 := 1%n0.
-Definition Z : Nat0 := 2%n0.
+Definition X : \Nat0 := 0%n0.
+Definition Y : \Nat0 := 1%n0.
+Definition Z : \Nat0 := 2%n0.
 
 Definition multiplication : Imp :=
   \imp<{
@@ -207,55 +207,56 @@ Definition multiplication : Imp :=
     end
   }>.
 
-Definition invariant := fun (m : Integer) (n : Integer) (s : Imp.State) .
-  (s Z + s X * s Y = m * n)%z.
+Definition invariant := \fun (m : \Integer) (n : \Integer) (s : Imp.State) .
+  (s Z \add s X \mul s Y = m \mul n).
 
 Lemma start
-  : forall (m : Integer) (n : Integer) (s : Imp.State),
-      s X = m /\ s Y = n -> (0 + s X * s Y = m * n)%z.
+  : \forall (m : \Integer) (n : \Integer) (s : Imp.State),
+      s X = m \Conjunction s Y = n -> (0 \add s X \mul s Y = m \mul n)%z.
 Proof.
   intros m n s h.
   match &h with | hx hy end.
   leibniz
     -> &hx,
     -> &hy,
-    -> (Integer.Law.addition.left.identity (&m * &n))
+    -> (Integer.Law.addition.left.identity (&m \mul &n))
     in |- *.
   quod idem est.
 Qed.
 
 Lemma round
-  : forall (m : Integer) (n : Integer) (s : Imp.State),
-      (s Z + s X * s Y = m * n)%z -> ((s Z + s Y) + (s X - 1) * s Y = m * n)%z.
+  : \forall (m : \Integer) (n : \Integer) (s : Imp.State),
+      (s Z \add s X \mul s Y = m \mul n)
+      -> ((s Z \add s Y) \add (s X \sub 1) \mul s Y = m \mul n)%z.
 Proof.
   intros m n s h.
-  euclid ((&s Z + &s Y) + (&s X - 1) * &s Y)%z
-    = ((&s Z + &s Y) + (&s X + (- (1))) * &s Y)%z
+  euclid ((&s Z \add &s Y) \add (&s X \sub 1) \mul &s Y)%z
+    = ((&s Z \add &s Y) \add (&s X \add (\negate (1))) \mul &s Y)%z
         per Integer.Law.subtraction.specification (&s X) 1%z
-    = ((&s Z + &s Y) + (&s X * &s Y + (- (1)) * &s Y))%z
+    = ((&s Z \add &s Y) \add (&s X \mul &s Y \add (\negate (1)) \mul &s Y))%z
         per Integer.Law.multiplication.right.distributivity.over.addition (&s Y) (&s X)
-              (- (1))%z
-    = ((&s Z + &s Y) + (&s X * &s Y + (- (1 * &s Y))))%z
+              (\negate (1))%z
+    = ((&s Z \add &s Y) \add (&s X \mul &s Y \add (\negate (1 \mul &s Y))))%z
         per Integer.Law.multiplication.left.negation 1%z (&s Y)
-    = ((&s Z + &s Y) + (&s X * &s Y + (- (&s Y))))%z
+    = ((&s Z \add &s Y) \add (&s X \mul &s Y \add (\negate (&s Y))))
         per Integer.Law.multiplication.left.identity (&s Y)
-    = (&s Z + (&s Y + (&s X * &s Y + (- (&s Y)))))%z
-        per Integer.Law.addition.associativity (&s Z) (&s Y) (&s X * &s Y + (- (&s Y)))%z
-    = (&s Z + (&s X * &s Y + (&s Y + (- (&s Y)))))%z
-        per Integer.Law.addition.left.commutativity (&s Y) (&s X * &s Y)%z (- (&s Y))
-    = (&s Z + (&s X * &s Y + 0))%z
+    = (&s Z \add (&s Y \add (&s X \mul &s Y \add (\negate (&s Y)))))
+        per Integer.Law.addition.associativity (&s Z) (&s Y) (&s X \mul &s Y \add (\negate (&s Y)))
+    = (&s Z \add (&s X \mul &s Y \add (&s Y \add (\negate (&s Y)))))
+        per Integer.Law.addition.left.commutativity (&s Y) (&s X \mul &s Y) (\negate (&s Y))
+    = (&s Z \add (&s X \mul &s Y \add 0))%z
         per Integer.Law.addition.right.inverse (&s Y)
-    = (&s Z + &s X * &s Y)%z
-        per Integer.Law.addition.right.identity (&s X * &s Y)%z
-    = (&m * &n)%z
+    = (&s Z \add &s X \mul &s Y)
+        per Integer.Law.addition.right.identity (&s X \mul &s Y)
+    = (&m \mul &n)
         per &h.
 Qed.
 
 Lemma finish
-  : forall (m : Integer) (n : Integer) (s : Imp.State),
-      (s Z + s X * s Y = m * n)%z
+  : \forall (m : \Integer) (n : \Integer) (s : Imp.State),
+      (s Z \add s X \mul s Y = m \mul n)
       -> \not ((s X) == 0%z) = false
-      -> s Z = (m * n)%z.
+      -> s Z = (m \mul n).
 Proof.
   intros m n s h f.
   let proof g := congru (\not), &f.
@@ -274,29 +275,29 @@ The rules put them together, in the same file:
 
 ```
 Example multiplication_correct
-  : forall (m : Integer) (n : Integer),
-      {{ fun (s : Imp.State) . s X = m /\ s Y = n }}
+  : \forall (m : \Integer) (n : \Integer),
+      {{ \fun (s : Imp.State) . s X = m \Conjunction s Y = n }}
         multiplication
-      {{ fun (s : Imp.State) . s Z = (m * n)%z }}.
+      {{ \fun (s : Imp.State) . s Z = (m \mul n) }}.
 Proof.
   intros m n.
   let test := Imp.Boolean.Negation
                 (Imp.Boolean.Equal (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 0%z)).
   let proof initialization
     : Imp.Hoare.Derivable
-        (fun (s : Imp.State) . s X = &m /\ s Y = &n) \imp<{ #Z := 0 }> (invariant &m &n)
+        (\fun (s : Imp.State) . s X = &m \Conjunction s Y = &n) \imp<{ #Z := 0 }> (invariant &m &n)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
-         (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
+         (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
          (Imp.Hoare.Derivable.assignment (invariant &m &n) Z (Imp.Arithmetic.Number 0%z))
-         (fun (s : Imp.State) (h : invariant &m &n s) . h).
+         (\fun (s : Imp.State) (h : invariant &m &n s) . h).
   let proof body
     : Imp.Hoare.Derivable
-        (fun (s : Imp.State) . invariant &m &n s /\ Imp.Boolean.evaluate &test s = true)
+        (\fun (s : Imp.State) . invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = true)
         \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>
         (invariant &m &n)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
-         (fun (s : Imp.State)
-             (h : invariant &m &n s /\ Imp.Boolean.evaluate &test s = true) .
+         (\fun (s : Imp.State)
+             (h : invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = true) .
            match h with Conjunction.introduction a _ => round &m &n s a end)
          (Imp.Hoare.Derivable.composition _ _ _ _ _
            (Imp.Hoare.Derivable.assignment _ Z
@@ -304,16 +305,16 @@ Proof.
            (Imp.Hoare.Derivable.assignment (invariant &m &n) X
              (Imp.Arithmetic.Subtraction
                (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))
-         (fun (s : Imp.State) (h : invariant &m &n s) . h).
+         (\fun (s : Imp.State) (h : invariant &m &n s) . h).
   let proof loop
     : Imp.Hoare.Derivable
         (invariant &m &n) (Imp.While &test \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
-        (fun (s : Imp.State) . s Z = (&m * &n)%z)
+        (\fun (s : Imp.State) . s Z = (&m \mul &n))
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
-         (fun (s : Imp.State) (h : invariant &m &n s) . h)
+         (\fun (s : Imp.State) (h : invariant &m &n s) . h)
          (Imp.Hoare.Derivable.iteration (invariant &m &n) &test _ &body)
-         (fun (s : Imp.State)
-             (h : invariant &m &n s /\ Imp.Boolean.evaluate &test s = false) .
+         (\fun (s : Imp.State)
+             (h : invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = false) .
            match h with Conjunction.introduction a b => finish &m &n s a b end).
   let proof facto
     := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
@@ -327,7 +328,7 @@ In `body`, the two assignments name their expressions: Rocq has to know them bef
 
 ```
 Imp.Hoare.Law.completeness
-  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+  : \forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
       {{ p }} c {{ q }} -> Imp.Hoare.Derivable p c q
 ```
 
@@ -352,7 +353,7 @@ Most of the proof by the rules above only puts rules together, and which rule co
 
 ```
 Imp.Hoare.Annotated.Law.conditions.soundness
-  : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
+  : \forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
       Imp.Hoare.Annotated.Conditions c q
       -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q)
            (Imp.Hoare.Annotated.erase c) q
@@ -361,7 +362,7 @@ Imp.Hoare.Annotated.Law.conditions.soundness
 The multiplication again, in the same file. The conditions are `round` and `finish`, and `start` gives the precondition; the rules are not named:
 
 ```
-Definition annotated := fun (m : Integer) (n : Integer) .
+Definition annotated := \fun (m : \Integer) (n : \Integer) .
   Imp.Hoare.Annotated.Sequence
     (Imp.Hoare.Annotated.Assignment Z (Imp.Arithmetic.Number 0%z))
     (Imp.Hoare.Annotated.While (invariant m n)
@@ -375,32 +376,32 @@ Definition annotated := fun (m : Integer) (n : Integer) .
             (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))).
 
 Example multiplication_correct_by_conditions
-  : forall (m : Integer) (n : Integer),
-      {{ fun (s : Imp.State) . s X = m /\ s Y = n }}
+  : \forall (m : \Integer) (n : \Integer),
+      {{ \fun (s : Imp.State) . s X = m \Conjunction s Y = n }}
         multiplication
-      {{ fun (s : Imp.State) . s Z = (m * n)%z }}.
+      {{ \fun (s : Imp.State) . s Z = (m \mul n) }}.
 Proof.
   intros m n.
-  let post := fun (s : Imp.State) . s Z = (&m * &n)%z.
+  let post := \fun (s : Imp.State) . s Z = (&m \mul &n).
   let proof conditions
     : Imp.Hoare.Annotated.Conditions (annotated &m &n) &post
-    := I \conj
-         ((fun (s : Imp.State) h .
+    := \verum \conj
+         ((\fun (s : Imp.State) h .
              match h with Conjunction.introduction a _ => round &m &n s a end) \conj
-           ((I \conj I) \conj
-             (fun (s : Imp.State) h .
+           ((\verum \conj \verum) \conj
+             (\fun (s : Imp.State) h .
                match h with Conjunction.introduction a b => finish &m &n s a b end))).
   let proof facto
     := Imp.Hoare.Law.soundness _ _ _
       (Imp.Hoare.Derivable.consequence _ _ _ _ _
-        (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
+        (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
         (Imp.Hoare.Annotated.Law.conditions.soundness (annotated &m &n) &post &conditions)
-        (fun (s : Imp.State) (g : &post s) . g)).
+        (\fun (s : Imp.State) (g : &post s) . g)).
   ipso facto.
 Qed.
 ```
 
-`Conditions` computes to a conjunction of the conditions, so the proof of `conditions` is the conditions themselves, in the order the program has them: `I` stands for a part that asks nothing, an assignment's.
+`Conditions` computes to a conjunction of the conditions, so the proof of `conditions` is the conditions themselves, in the order the program has them: `\verum` stands for a part that asks nothing, an assignment's.
 
 ## What it does not say
 
@@ -408,7 +409,7 @@ Qed.
 - **No procedures.** A program is one command; nothing calls another.
 - **No errors.** Every expression has a value: there is no division, and an integer has no bound, so nothing overflows.
 - **Nothing about stopping.** The laws and the triples speak of the runs that stop; whether a program stops is not decided here.
-- **Assertions are Rocq propositions.** An assertion is any `State -> Prop`, not a formula of a language of its own.
+- **Assertions are Rocq propositions.** An assertion is any `State -> \Prop`, not a formula of a language of its own.
 
 ---
 

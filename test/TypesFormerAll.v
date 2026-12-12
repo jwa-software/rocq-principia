@@ -14,11 +14,11 @@ Example types_former_all_delivers_types
       Option A -> Product A B -> Coproduct A B -> Result B A -> Sigma A (fun (_ : A) . B)
       -> Verum
   := fun (A : Type) (B : Type) (_ : Option A) (_ : Product A B) (_ : Coproduct A B)
-      (_ : Result B A) (_ : Sigma A (fun (_ : A) . B)) . I.
+      (_ : Result B A) (_ : Sigma A (fun (_ : A) . B)) . \verum.
 
 Example types_former_all_delivers_assert
   : Assert true
-  := I.
+  := \verum.
 
 Example types_former_all_computes_option_map
   : Option.map (\not) (Some true) = Some false
@@ -66,7 +66,9 @@ Example types_former_all_delivers_assignment_mccarthy_preservation
 Example types_former_all_delivers_assignment_mccarthy_absorption
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (a : V) (b : V) (j : K),
       Assignment.McCarthy.select
-        (Assignment.McCarthy.store (Assignment.McCarthy.store f (k \assignment a)) (k \assignment b)) j
+        (Assignment.McCarthy.store (Assignment.McCarthy.store f (k \assignment a))
+          (k \assignment b))
+          j
       = Assignment.McCarthy.select (Assignment.McCarthy.store f (k \assignment b)) j
   := @Assignment.McCarthy.Law.absorption.
 
@@ -75,9 +77,13 @@ Example types_former_all_delivers_assignment_mccarthy_commutativity
       (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
       ~ (k1 = k2) ->
       Assignment.McCarthy.select
-        (Assignment.McCarthy.store (Assignment.McCarthy.store f (k1 \assignment v1)) (k2 \assignment v2)) j
+        (Assignment.McCarthy.store (Assignment.McCarthy.store f (k1 \assignment v1))
+          (k2 \assignment v2))
+          j
       = Assignment.McCarthy.select
-          (Assignment.McCarthy.store (Assignment.McCarthy.store f (k2 \assignment v2)) (k1 \assignment v1)) j
+          (Assignment.McCarthy.store (Assignment.McCarthy.store f (k2 \assignment v2))
+            (k1 \assignment v1))
+            j
   := @Assignment.McCarthy.Law.commutativity.
 
 Example types_former_all_delivers_assignment_mccarthy_identity
@@ -97,7 +103,7 @@ Example types_former_all_computes_result_bind
   := Identity.reflexivity _.
 
 Example types_former_all_computes_sigma_witness
-  : Sigma.witness (Sigma.introduction true I : Sigma Bool (fun (b : Bool) . Assert b)) = true
+  : Sigma.witness (Sigma.introduction true \verum : Sigma Bool (fun (b : Bool) . Assert b)) = true
   := Identity.reflexivity _.
 
 Example types_former_all_delivers_option_functor
@@ -138,7 +144,8 @@ Example types_former_all_computes_extended_match
   := Identity.reflexivity _.
 
 Example types_former_all_computes_extended_words_match
-  : (fun (e : Extended Bool) . match e with | \ninf => false | Finite b => b | \pinf => true end) \pinf
+  : (fun (e : Extended Bool) . match e with | \ninf => false | Finite b => b | \pinf => true end)
+    \pinf
     = true
   := Identity.reflexivity _.
 

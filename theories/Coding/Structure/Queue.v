@@ -358,10 +358,13 @@ Proof.
     -> &z,
     -> (List.Law.concatenation.right.identity &l)
     in |- *.
-  leibniz (List.Law.reversal.fast.specification (List.drop &k &l)) in |- *.
-  leibniz (List.Law.reversal.fast.specification (List.reverse (List.drop &k &l))) in |- *.
-  leibniz (List.Law.reversal.involution (List.drop &k &l)) in |- *.
-  ipso (List.Law.splitting.decomposition &l &k).
+  euclid List.take &k &l ++ List.reverse.fast (List.reverse.fast (List.drop &k &l))
+    = List.take &k &l ++ List.reverse.fast (List.reverse (List.drop &k &l))
+      per List.Law.reversal.fast.specification (List.drop &k &l)
+    = List.take &k &l ++ List.reverse (List.reverse (List.drop &k &l))
+      per List.Law.reversal.fast.specification (List.reverse (List.drop &k &l))
+    = List.take &k &l ++ List.drop &k &l per List.Law.reversal.involution (List.drop &k &l)
+    = &l                                 per List.Law.splitting.decomposition &l &k.
 Qed.
 
 End front. (* Queue.DE.Law.balancing.front *)
@@ -594,9 +597,7 @@ Theorem conversion
 Proof.
   intros A d.
   match &d with | f r end.
-  match &f with | | a f' end.
-  - quod idem est.
-  - quod idem est.
+  match &f with | | a f' end; quod idem est.
 Qed.
 
 End front. (* Queue.DE.Law.retrieval.front *)
@@ -643,7 +644,8 @@ Proof.
       -> (List.Law.reversal.fast.specification (&a :: &r')),
       -> &s
       in |- *.
-    leibniz (List.Law.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
+    leibniz (List.Law.reversal.fast.specification
+      (&f ++ List.append (List.reverse &r') &a)) in |- *.
     leibniz
       (List.Law.reversal.antidistributivity.over.concatenation
         &f (List.append (List.reverse &r') &a))
@@ -860,9 +862,7 @@ Theorem conversion
 Proof.
   intros A q.
   match &q with | front rear end.
-  match &front with | | a front' end.
-  - quod idem est.
-  - quod idem est.
+  match &front with | | a front' end; quod idem est.
 Qed.
 
 End retrieval. (* Queue.Law.retrieval *)
@@ -922,7 +922,8 @@ Instance Queue_container
 Instance Queue_DE_sized
   : \forall {A : \Universe}, Sized (Queue.DE A) :=
   \fun (A : \Universe) .
-    ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality (Queue.DE.convert.into.list d) |}).
+    ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality
+      (Queue.DE.convert.into.list d) |}).
 
 #[export]
 Instance Queue_DE_container

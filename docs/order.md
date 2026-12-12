@@ -26,23 +26,23 @@ From Principia Require Import Coding.All.
 From Principia Require Import Relation.All.
 
 Theorem asymmetry
-  : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} (x : A) (y : A),
-      R x y -> ~ R y x.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R} (x : A) (y : A),
+      R x y -> \neg R y x.
 Proof.
   intros A R S x y forward.
-  unfold (~ _) in |- *.
+  unfold (\neg _) in |- *.
   intro backward.
   ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
     quodlibet.
 Qed.
 
 Definition asymmetry_of_numbers
-  : forall (m : Nat0) (n : Nat0), (m < n -> ~ (n < m))%n0
-  := fun (m : Nat0) (n : Nat0) . asymmetry m n.
+  : \forall (m : \Nat0) (n : \Nat0), (m < n -> \neg (n < m))%n0
+  := \fun (m : \Nat0) (n : \Nat0) . asymmetry m n.
 
 Definition asymmetry_of_strings
-  : forall (s : Ascii.String) (t : Ascii.String), (s < t -> ~ (t < s))%a
-  := fun (s : Ascii.String) (t : Ascii.String) . asymmetry s t.
+  : \forall (s : Ascii.String) (t : Ascii.String), (s < t -> \neg (t < s))%a
+  := \fun (s : Ascii.String) (t : Ascii.String) . asymmetry s t.
 ```
 
 `asymmetry` names no type: from `x < y` and `y < x`, transitivity gives `x < x`, which irreflexivity refuses. `asymmetry_of_numbers` and `asymmetry_of_strings` are that proof at `Nat0` and at `Ascii.String`, the strict partial order of each found through its `Ordered` instance. The library states the same fact as `Order.Partial.Strict.Law.asymmetry`.
@@ -92,7 +92,7 @@ Definition asymmetry_of_strings
 ## Closure.Reflexive
 
 - **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
-- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `x = y \/ R x y`: `R` with every value put below itself. Every ordered type defines its `<=` so: `Nat0.LessThanOrEqualTo` is `Closure.Reflexive Nat0.LessThan`.
+- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `x = y \Disjunction R x y`: `R` with every value put below itself. Every ordered type defines its `<=` so: `Nat0.LessThanOrEqualTo` is `Closure.Reflexive Nat0.LessThan`.
 - **What it gives.** The closure of a strict partial order is an `Order.Partial`, and the closure of a strict total order is an `Order.Total`, each by an instance. The laws that mix `<` and `<=`, such as `Closure.Reflexive.Law.left.absorption`, which gives `l < n` from `l <= m` and `m < n`, stand in the same file and serve every ordered type.
 - **What it does not say.** That `R` is an order. Each law asks only for the properties of `R` it uses.
 
@@ -109,12 +109,12 @@ Definition asymmetry_of_strings
 
 - **The problem.** The order classes are propositions: they state that two values compare, and compute nothing. A program has to decide: `3 \precedes 5` answers `true`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
 - **The class.** `Ordered R` stands on the type's `Comparable` instance and adds a test for the relation `R`. It has five fields:
-  - `Ordered.precedes : A -> A -> Bool`, the test;
-  - `Ordered.reflection`: `precedes m n = true <-> R m n`, the test and the relation agree;
+  - `Ordered.precedes : A -> A -> \Bool`, the test;
+  - `Ordered.reflection`: `precedes m n = true \Biconditional R m n`, the test and the relation agree;
   - `Ordered.irreflexivity` and `Ordered.transitivity` of `R`;
-  - `Ordered.trichotomy`: `R m n \/ m = n \/ R n m`, so every two values compare.
+  - `Ordered.trichotomy`: `R m n \Disjunction m = n \Disjunction R n m`, so every two values compare.
 - **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive R`; the tests built once on `precedes` for every ordered type: `Ordered.precedes_or_equal_to`, `Ordered.succeeds`, `Ordered.succeeds_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `==` and `precedes`; and the `Ordered.min` and the `Ordered.max` of two values.
-- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `(3 \precedes 5) = true <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `precedes_or_equal_to` and `<=`.
+- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `(3 \precedes 5) = true \Biconditional 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `precedes_or_equal_to` and `<=`.
 - **Written as operations.** For every ordered type, `m <=> n` is `Ordered.compare m n`; `m \precedes n`, `m \precedes_or_equal_to n`, `m \succeeds n` and `m \succeeds_or_equal_to n` are the four tests, words because `<` and `<=` are the propositions; and `\max l m n` and `\min l m n` take the greatest and the least of two or more values. Each operation by itself is in parentheses, `(<=>)`, `(\precedes)`, `(\max)`. Rocq prints them so, and outside `Ordered.v` they are written only so: `(2 <=> 3)%n0` is `Comparison.Less`, `(\max 4 9 2)%n0` is `9%n0`.
 - **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and so is `Menge.Ordered`, as the list of its elements; the other sorted containers, such as `Map.Avl`, have no order.
 
@@ -124,9 +124,9 @@ Definition asymmetry_of_strings
 
 - **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Ordered` cannot serve a type with no order, so the test of equality has an interface of its own. And some types can say only whether two values are equivalent: a set kept as a list holds `{1, 2}` as `[1; 2]` or as `[2; 1]`, two values with the same elements.
 - **`Setoid R`**, in `theories/Types/Typeclass/Setoid.v`, is `Equivalence R`: a type together with an equivalence on it.
-- **`Setoid.Decidable R`** adds a test: `Setoid.Decidable.equal_to : A -> A -> Bool` and `Setoid.Decidable.reflection`, `equal_to a b = true <-> R a b`. Its laws are under `Setoid.Decidable.Law`: `equality.reflexivity`, `equality.symmetry`, `equality.transitivity`, `equality.refutation` and `inequality.reflection`.
-- **`Comparable A`**, in `theories/Types/Typeclass/Comparable.v`, is `Setoid.Decidable (@Identity A)`: the decidable setoid whose equivalence is `=`. It is a name, not a class of its own, so an instance is written as a `Setoid.Decidable` record. Its laws are `Comparable.Law.equality.reflection`, `(a == b) = true <-> a = b` with `=` written out, which `per reflexionem` takes for an equation, and `Comparable.Law.equality.injection`: an injective function keeps the answer of `==`.
-- **One function for every type.** `a == b` is `Setoid.Decidable.equal_to a b` and finds the instance from the type of `a` and `b`: `true == true` is `true`, and `(3 == 5)%n0` is `false`. `a =/= b` is `Setoid.Decidable.not_equal_to a b`, its negation, with `Setoid.Decidable.Law.inequality.reflection`, `a =/= b = true <-> ~ R a b`; `a = b` stays the proposition. By themselves they are `(==)` and `(=/=)`.
+- **`Setoid.Decidable R`** adds a test: `Setoid.Decidable.equal_to : A -> A -> \Bool` and `Setoid.Decidable.reflection`, `equal_to a b = true \Biconditional R a b`. Its laws are under `Setoid.Decidable.Law`: `equality.reflexivity`, `equality.symmetry`, `equality.transitivity`, `equality.refutation` and `inequality.reflection`.
+- **`Comparable A`**, in `theories/Types/Typeclass/Comparable.v`, is `Setoid.Decidable (@Identity A)`: the decidable setoid whose equivalence is `=`. It is a name, not a class of its own, so an instance is written as a `Setoid.Decidable` record. Its laws are `Comparable.Law.equality.reflection`, `(a == b) = true \Biconditional a = b` with `=` written out, which `per reflexionem` takes for an equation, and `Comparable.Law.equality.injection`: an injective function keeps the answer of `==`.
+- **One function for every type.** `a == b` is `Setoid.Decidable.equal_to a b` and finds the instance from the type of `a` and `b`: `true == true` is `true`, and `(3 == 5)%n0` is `false`. `a =/= b` is `Setoid.Decidable.not_equal_to a b`, its negation, with `Setoid.Decidable.Law.inequality.reflection`, `a =/= b = true \Biconditional \neg R a b`; `a = b` stays the proposition. By themselves they are `(==)` and `(=/=)`.
 - **Equivalent or equal.** Only a `Comparable` instance turns `(a == b) = true` into `a = b`. For any other decidable setoid it gives `R a b` and nothing more, so a value cannot be replaced by an equivalent one.
 - **`Ordered` stands on `Comparable`**: a type is ordered only once its equality is decided. A type with no order, such as `Bool` or `Json`, has `Comparable` alone.
 - **A container asks its elements.** `List.equal_to tester` takes the test of the elements, and a container is comparable where its elements are.
@@ -134,4 +134,4 @@ Definition asymmetry_of_strings
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

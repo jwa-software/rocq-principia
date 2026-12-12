@@ -18,7 +18,8 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (a : A) (f : A -> F B) (m : F A),
       bind (\pure a) f = f a \Conjunction bind m (\fun (x : A) . \pure x) = m
   ; associativity
-    : \forall (A : \Universe) (B : \Universe) (C : \Universe) (m : F A) (f : A -> F B) (g : B -> F C),
+    : \forall (A : \Universe) (B : \Universe) (C : \Universe) (m : F A) (f : A -> F B)
+      (g : B -> F C),
       bind (bind m f) g = bind m (\fun (a : A) . bind (f a) g)
   ; application
     : \forall (A : \Universe) (B : \Universe) (fs : F (A -> B)) (xs : F A),

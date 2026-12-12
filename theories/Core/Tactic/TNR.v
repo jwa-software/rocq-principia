@@ -36,7 +36,8 @@ Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "tnr" h;
     Std.specialize
-      (Local.elaborate preterm:(Negation.Law.triple.reduction $preterm:h), Std.NoBindings) (Some p)).
+      (Local.elaborate preterm:(Negation.Law.triple.reduction $preterm:h), Std.NoBindings)
+        (Some p)).
 
 (* In place, adding nothing:
  *

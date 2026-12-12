@@ -37,7 +37,8 @@ From Ltac2 Require Constr Control List Message Std String.
  * <hypotheses> is a comma-separated list of names, one or more. These change
  * the targets themselves and add nothing. On the goal the same two shapes
  * are rewritten, each an equivalence, so a provable goal stays provable.
- * [\neg (A \Conjunction B)] and [\neg (\forall x, P x)] are refused there too: [(\neg A) \Disjunction (\neg B)]
+ * [\neg (A \Conjunction B)] and [\neg (\forall x, P x)] are refused there too: [(\neg A)
+ * \Disjunction (\neg B)]
  * and [\forsome x, \neg P x] would prove them, but may not be provable where the
  * original is, as [\neg (A \Conjunction (\neg A))] shows.
  *
@@ -118,12 +119,14 @@ Ltac2 de_morgan_in_goal () :=
   lazy_match! goal with
   | [ |- \neg (?a \Disjunction ?b) ] =>
       Control.refine (fun () =>
-        open_constr:(Biconditional.Law.backward.elimination (Negation.Law.De.Morgan.disjunction $a $b)
+        open_constr:(Biconditional.Law.backward.elimination
+          (Negation.Law.De.Morgan.disjunction $a $b)
           (_ : (\neg $a) \Conjunction (\neg $b))))
   | [ |- \neg (@Exists ?a ?p) ] =>
       let after := universal_negation a p in
       Control.refine (fun () =>
-        open_constr:(Biconditional.Law.backward.elimination (Negation.Law.De.Morgan.existential $a $p)
+        open_constr:(Biconditional.Law.backward.elimination
+          (Negation.Law.De.Morgan.existential $a $p)
           (_ : $after)))
   | [ |- \neg (_ \Conjunction _) ] =>
       Local.refuse [Message.of_string "de morgan: a goal ~ (A /\ B) is left alone,";

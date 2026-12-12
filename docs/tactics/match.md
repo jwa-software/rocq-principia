@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example swapped : forall (A : Prop) (B : Prop), A \/ B -> B \/ A.
+Example swapped : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
 ```
@@ -199,7 +199,7 @@ Without `|- e`, the two goals have `h : true = c` and `h : false = c`, and nothi
 `per <eliminator>` after `end` makes the cases an induction on a variable. The eliminator of a type of this library is named `induction`: `Nat.induction`, `List.induction`.
 
 ```
-Example associativity : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = l + (m + n))%n.
+Example associativity : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \add m) \add n = l \add (m \add n).
 Proof.
   intros l m n.
 ```
@@ -293,7 +293,7 @@ The second goal has `e` for `Nat.Successor n'`. `IH` has the statement of `e` fo
 
 ```
   match &l with | | l' by IH end per Nat.induction
-    for (fun (k : Nat) . ((k + &m) + &n = k + (&m + &n))%n).
+    for (\fun (k : \Nat) . (k \add &m) \add &n = k \add (&m \add &n)).
 ```
 
 The two goals are the same as without `for`.
@@ -336,7 +336,7 @@ In the state `n : Nat`, with the goal `n = n`, unless the cause gives another st
 | <code>match &amp;n with &#124; &#124; (n' by IH) k end per Nat.induction.</code> | Two names, and `Successor` has one argument | `match: the branch of Successor names 2 where it takes 1` |
 | <code>match &amp;l with &#124; &#124; (a by IH) (l' by IH') end per List.induction.</code> | `l : List Nat`. `a : Nat` is not recursive | `match: a is not recursive, so it has no induction hypothesis to name` |
 | <code>match &amp;n with &#124; &#124; n' by IH end per Nat.Law.addition.commutativity.</code> | The law is not an eliminator | `match: Nat.Law.addition.commutativity is no eliminator: none of its premises is a motive` |
-| <code>match &amp;n with &#124; &#124; n' by IH end per Nat.induction for (fun (m : Nat) . m = Nat.One).</code> | The function applied to `n` is `n = Nat.One`, and the goal is `n = n` | `match: the motive applied to n is (n = 1%n), not the goal (n = n)` |
+| <code>match &amp;n with &#124; &#124; n' by IH end per Nat.induction for (\fun (m : \Nat) . m = Nat.One).</code> | The function applied to `n` is `n = Nat.One`, and the goal is `n = n` | `match: the motive applied to n is (n = 1%n), not the goal (n = n)` |
 | <code>match &amp;n with &#124; &#124; n' by IH end per Nat.induction &#124;- e.</code> | `per` and <code>&#124;- e</code> in one line | <code>match: an induction takes no equation; drop &#124;- e</code> |
 | <code>match (Nat.Successor &amp;n) with &#124; &#124; n' by IH end per Nat.induction.</code> | The term is not a variable | `match: per takes apart a variable, and (Nat.Successor n) is not one; state the law for a variable, then apply it` |
 
@@ -356,4 +356,4 @@ The header of [`theories/Tactic/MATCH.v`](../../theories/Tactic/MATCH.v).
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

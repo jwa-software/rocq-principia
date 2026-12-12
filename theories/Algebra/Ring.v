@@ -334,4 +334,5 @@ Instance Ring_semiring
     ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
       ; Semi.Ring.monoid         := Ring.monoid
       ; Semi.Ring.distributivity := Ring.distributivity
-      ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Ring.Law.annihilativity |} |}).
+      ; Semi.Ring.annihilativity
+        := {| Annihilative.annihilativity := Ring.Law.annihilativity |} |}).

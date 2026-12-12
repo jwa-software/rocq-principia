@@ -88,7 +88,8 @@ Module into. (* Sejunction.Law.decomposition.into *)
  *)
 (* Sejunction.Law.decomposition.into.abjunction *)
 Theorem abjunction
-  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Abjunction B) \Disjunction (B \Abjunction A).
+  : \forall (A : \Prop) (B : \Prop),
+      A \Sejunction B \Biconditional (A \Abjunction B) \Disjunction (B \Abjunction A).
 Proof.
   intros A B.
   divide et impera.
@@ -113,25 +114,29 @@ End decomposition. (* Sejunction.Law.decomposition *)
  *)
 (* Sejunction.Law.specification *)
 Theorem specification
-  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction (\neg (A \Conjunction B)).
+  : \forall (A : \Prop) (B : \Prop),
+      A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction (\neg (A \Conjunction B)).
 Proof.
   intros A B.
   divide et impera.
   - intro h.
     match h with | a nb | na b end; divide et impera.
     + ipso (a \disj _).
-    + unfold (\neg _) in nb |- *.
+    + apply \delta-reduction (\neg _) to nb |- *.
+      apply \beta-reduction to nb |- *.
       intro ab.
       match ab with | _ b end.
       ipso (nb b).
     + ipso (_ \disj b).
-    + unfold (\neg _) in na |- *.
+    + apply \delta-reduction (\neg _) to na |- *.
+      apply \beta-reduction to na |- *.
       intro ab.
       match ab with | a _ end.
       ipso (na a).
   - intro h.
     match h with | ab nab end.
-    unfold (\neg _) in nab.
+    apply \delta-reduction (\neg _) to nab.
+    apply \beta-reduction to nab.
     match ab with | a | b end.
     + let proof nb
         : \neg B
@@ -146,7 +151,8 @@ Qed.
 (* Sejunction.Law.congruence *)
 Theorem congruence
   : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
-      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Sejunction B1 \Biconditional A2 \Sejunction B2).
+      (A1 \Biconditional A2) -> (B1 \Biconditional B2)
+        -> (A1 \Sejunction B1 \Biconditional A2 \Sejunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro ea.
@@ -207,7 +213,6 @@ Theorem conjunction
 Proof.
   intros A B.
   intro h.
-  unfold (\neg _) in |- *.
   intro ab.
   match ab with | a b end.
   match h  with | _ nb | na _ end.
@@ -221,15 +226,16 @@ Theorem biconditional
 Proof.
   intros A B.
   intro h.
-  unfold (\neg _) in |- *.
   intro e.
   match e with | ab ba end.
   match h with | a nb | na b end.
-  - unfold (\neg _) in nb.
+  - apply \delta-reduction (\neg _) to nb.
+    apply \beta-reduction to nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - unfold (\neg _) in na.
+  - apply \delta-reduction (\neg _) to na.
+    apply \beta-reduction to na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.
@@ -267,14 +273,15 @@ Proof.
   intros A B.
   intro e.
   match e with | ab ba end.
-  unfold (\neg _) in |- *.
   intro h.
   match h with | a nb | na b end.
-  - unfold (\neg _) in nb.
+  - apply \delta-reduction (\neg _) to nb.
+    apply \beta-reduction to nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - unfold (\neg _) in na.
+  - apply \delta-reduction (\neg _) to na.
+    apply \beta-reduction to na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.

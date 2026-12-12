@@ -443,7 +443,7 @@ Proof.
     | [ _ := _ |- _ ] => ()
     end.
     lazy_match! goal with
-    | [ _ : k = k |- _ ] => ipso I
+    | [ _ : k = k |- _ ] => ipso \verum
     end.
 Qed.
 
@@ -1164,7 +1164,7 @@ Example core_tactic_all_delivers_quod_idem_est_refusing_what_is_no_equation
   : Verum.
 Proof.
   refuses "quod idem est: the goal is not an identity" quod idem est.
-  ipso I.
+  ipso \verum.
 Qed.
 
 Example core_tactic_all_delivers_divide_et_impera
@@ -1305,7 +1305,7 @@ Example core_tactic_all_delivers_exue_on_a_term
   : forall (a : Nat) (b : Nat), (Verum -> Some a = Some b) -> a = b.
 Proof.
   intros a b f.
-  exue (&f I) |- facto.
+  exue (&f \verum) |- facto.
   ipso facto.
 Qed.
 
@@ -1338,7 +1338,7 @@ Example core_tactic_all_delivers_exue_refusing_a_constructor_without_an_argument
 Proof.
   intros e.
   refuses "exue: the constructor takes no argument" exue &e |- k.
-  ipso I.
+  ipso \verum.
 Qed.
 
 Example core_tactic_all_delivers_exue_refusing_a_wrong_number_of_names
@@ -1368,7 +1368,7 @@ Example core_tactic_all_delivers_exue_refusing_an_argument_of_a_dependent_type
 Proof.
   intros a b p q e.
   refuses "exue: the type of an argument depends on another argument" exue &e |- witness evidence.
-  ipso I.
+  ipso \verum.
 Qed.
 
 Example core_tactic_all_delivers_ut_supra
@@ -2307,7 +2307,8 @@ Proof.
   intros c s.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   leibniz
-    (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &s))
+    (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &c)
+      (Nat0.Fast.convert.into.nat0 &s))
     in |- *.
   ipso (Nat0.Law.addition.right.order.extensivity
           (Nat0.Fast.convert.into.nat0 &s) (Nat0.Fast.convert.into.nat0 &c)).
@@ -2318,7 +2319,8 @@ Example core_tactic_all_delivers_mutatis_mutandis_in_a_hypothesis_and_the_goal
 Proof.
   intros a b c e.
   mutatis mutandis (Nat.Fast -> Nat) in &e |- *.
-  leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
+  leibniz
+    (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
     in |- *.
   ipso &e.
 Qed.
@@ -2407,7 +2409,9 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
 Proof.
   intros n k.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-  ipso (Nat0.Law.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &k)).
+  ipso
+    (Nat0.Law.shifting.retraction (Nat0.Fast.convert.into.nat0 &n)
+      (Nat0.Fast.convert.into.nat0 &k)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
@@ -2453,7 +2457,8 @@ Proof.
   refuses "mutatis mutandis: y is a local definition, which mutatis mutandis does not move"
     mutatis mutandis (Nat0.Fast -> Nat0) in &y.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-  refuses "mutatis mutandis: the goal has nothing to move" mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  refuses "mutatis mutandis: the goal has nothing to move" mutatis mutandis (Nat0.Fast -> Nat0) in
+    |- *.
   refuses "mutatis mutandis: nothing moves, neither in the context nor in the goal"
     mutatis mutandis (Nat0.Fast -> Nat0) in *.
   quod idem est.
@@ -2957,7 +2962,8 @@ Example core_tactic_all_delivers_per_reflexionem_lenient_leaving_what_it_refuses
       -> (A /\ Nat0.Prime 6%n0) /\ (Nat0.Prime n /\ Nat0.Prime 7%n0).
 Proof.
   intros A n a s p.
-  divide et impera; divide et impera; per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.
+  divide et impera; divide et impera; per reflexionem?
+    Nat0.Fast.Law.conversion.primality.reflection.
   - ipso &a.
   - ipso &s.
   - ipso &p.
@@ -3099,7 +3105,8 @@ Example core_tactic_all_delivers_strict_checking_of_mutatis_mutandis
   : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
 Proof.
   intros m n e.
-  refuses "mutatis mutandis: e is in the context; write &e" mutatis mutandis (Nat0.Fast -> Nat0) in e.
+  refuses "mutatis mutandis: e is in the context; write &e" mutatis mutandis (Nat0.Fast -> Nat0) in
+    e.
   mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
   ipso (symm &e).
 Qed.
@@ -3123,3 +3130,73 @@ Proof.
 Qed.
 
 End strict.
+
+Definition core_tactic_all_twice : Prop -> Prop := fun (P : Prop) . P /\ P.
+
+Example core_tactic_all_delivers_beta_reduction
+  : forall (A : Prop), (fun (P : Prop) . P) A -> (fun (P : Prop) . P) A.
+Proof.
+  intros A h.
+  apply \beta-reduction to &h |- *.
+  refuses "beta-reduction: no beta-redex occurs in h" (apply \beta-reduction to &h).
+  refuses "beta-reduction: no beta-redex occurs anywhere" (apply \beta-reduction to *).
+  apply \beta-reduction? to &h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_delta_reduction
+  : forall (A : Prop), core_tactic_all_twice A -> A /\ A.
+Proof.
+  intros A h.
+  apply \delta-reduction core_tactic_all_twice to &h.
+  refuses "delta-reduction: core_tactic_all_twice does not occur in h"
+    (apply \delta-reduction core_tactic_all_twice to &h).
+  apply \beta-reduction to &h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_delta_reduction_at_an_occurrence
+  : forall (A : Prop), core_tactic_all_twice A -> core_tactic_all_twice A.
+Proof.
+  intros A.
+  apply \delta-reduction core_tactic_all_twice to |- * at 2.
+  refuses "delta-reduction: core_tactic_all_twice has no occurrence 2 in the goal"
+    (apply \delta-reduction core_tactic_all_twice to |- * at 2).
+  refuses "delta-reduction: an occurrence needs one definition"
+    (apply \delta-reduction core_tactic_all_twice, core_tactic_all_twice to |- * at 1).
+  apply \delta-reduction core_tactic_all_twice to |- *.
+  apply \beta-reduction to |- *.
+  intro h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_iota_reduction
+  : forall (A : Prop), match \verum with | Verum.introduction => A end -> A.
+Proof.
+  intros A h.
+  apply \iota-reduction to &h.
+  refuses "iota-reduction: no iota-redex occurs in h" (apply \iota-reduction to &h).
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_zeta_reduction
+  : forall (A : Prop), (let P := A in P) -> A.
+Proof.
+  intros A h.
+  apply \zeta-reduction to &h.
+  refuses "zeta-reduction: no let occurs in h" (apply \zeta-reduction to &h).
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_eta_expansion
+  : forall (f : Prop -> Prop) (A : Prop), f A -> f A.
+Proof.
+  intros f A.
+  apply \eta-expansion f to |- * at 1.
+  apply \beta-reduction to |- *.
+  apply \eta-expansion f to |- *.
+  refuses "eta-expansion: A is no function" (apply \eta-expansion A to |- *).
+  apply \beta-reduction to |- *.
+  intro h.
+  ipso &h.
+Qed.

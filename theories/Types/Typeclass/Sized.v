@@ -64,7 +64,7 @@ Proof.
   - intro h.
     quod idem est.
   - intro e.
-    ipso I.
+    ipso \verum.
   - intro h.
     ex h quodlibet.
   - quod est absurdum.

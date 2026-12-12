@@ -58,7 +58,8 @@ Example axioms_all_delivers_completeness_nat0_divisibility_knaster_tarski
           Lattice.Fixed (L := Nat0.Law.lattice.divisibility) f x
           /\ (forall (y : Nat0),
                 Lattice.Fixed (L := Nat0.Law.lattice.divisibility) f y -> Nat0.Divides x y)
-  := Lattice.Complete.Law.Knaster.Tarski.minimum (C := Classical.Law.completeness.nat0.divisibility).
+  :=
+    Lattice.Complete.Law.Knaster.Tarski.minimum (C := Classical.Law.completeness.nat0.divisibility).
 
 Example axioms_all_delivers_dne
   : forall (A : Prop), ~ ~ A -> A.

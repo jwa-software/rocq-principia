@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example exchanged : forall (m : Nat) (n : Nat) (k : Nat), (m + n = k -> n + m = k)%n.
+Example exchanged : \forall (m : \Nat) (n : \Nat) (k : \Nat), (m \add n = k -> n \add m = k).
 Proof.
   intros m n k h.
 ```

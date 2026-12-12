@@ -10,7 +10,7 @@ Example relation_order_delivers
       -> Order.Total R -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
       (_ : Order.Pre R) (_ : Order.Partial.Strict R) (_ : Order.Total.Strict R)
-      (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . I.
+      (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . \verum.
 
 Example relation_order_delivers_preorder_reflexivity
   : forall (A : Type) (R : A -> A -> Prop) (p : Order.Pre R) (x : A), R x x

@@ -92,7 +92,8 @@ Theorem completion
       Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = true
       -> hasher.absorb b (introduction h buffer)
          = introduction
-             ((h \mul radix \add (Nat0.Fast.append.bit b buffer \modulo 100000000%nat_fast)) \modulo modulus)%nat0_fast
+             ((h \mul radix \add (Nat0.Fast.append.bit b buffer \modulo 100000000%nat_fast))
+               \modulo modulus)%nat0_fast
              1%nat0_fast.
 Proof.
   intros b h buffer e.

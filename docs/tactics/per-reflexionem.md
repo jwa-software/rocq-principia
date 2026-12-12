@@ -84,7 +84,7 @@ The tactic computes the left side:
 | An equation | The two sides compute to the same term. | The two sides compute to two different constructors. |
 | Another proposition | It computes to `Verum`. | It computes to `Falsum`. |
 
-So `true` is not the only value that a test can give. A law `(m <=> n) = Comparison.Less <-> R m n` is a law of reflection too.
+So `true` is not the only value that a test can give. A law `(m <=> n) = Comparison.Less \Biconditional R m n` is a law of reflection too.
 
 ---
 
@@ -105,19 +105,19 @@ The laws of the library are named `reflection`: the tests of the numbers, the me
 
 | Law | Goals that it closes |
 |:---|:---|
-| `Nat0.Fast.Law.conversion.primality.reflection` | `Nat0.Prime 97`, `~ Nat0.Prime 91` |
-| `Nat0.Law.divisibility.reflection` | `Nat0.Divides 7 91`, `~ Nat0.Divides 7 90` |
+| `Nat0.Fast.Law.conversion.primality.reflection` | `Nat0.Prime 97`, `\neg Nat0.Prime 91` |
+| `Nat0.Law.divisibility.reflection` | `Nat0.Divides 7 91`, `\neg Nat0.Divides 7 90` |
 | `Nat0.Law.coprimality.reflection` | `Nat0.Coprime 9 10` |
 | `Nat0.Law.parity.even.reflection` | `Nat0.Even 90` |
 | `List.Law.membership.reflection` | `2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `5%n0 \notin (1%n0 :: 2%n0 :: 3%n0 :: [])%list` |
-| `Comparable.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `~ Comparison.Less = Comparison.Equal` |
+| `Comparable.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `\neg (Comparison.Less = Comparison.Equal)` |
 | `Sized.Law.emptiness.reflection` | `\cardinality ([] : \List[Nat0])%list = 0%nat0_fast` |
 | `Tree.Avl.Law.order.reflection` | `Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf)` |
 
 - `Comparable.Law.equality.reflection` reflects the equality of every type with an instance of `Comparable`.
 - `Nat0.Prime` has two laws. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number; `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary. See [Limits](#limits).
 - A law that takes an instance of a class needs one: for `a \in (a :: [])%list` with `a : A` and `A` a variable, `per reflexionem List.Law.membership.reflection.` gives `per reflexionem: the law does not reflect the goal`.
-- After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes `Nat0.Prime 5 /\ ~ Nat0.Prime 6`.
+- After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes `Nat0.Prime 5 \Conjunction (\neg Nat0.Prime 6)`.
 
 ---
 
@@ -132,7 +132,7 @@ The laws of the library are named `reflection`: the tests of the numbers, the me
 | `Nat0.Prime n`, with `n : Nat0` in the context | The goal stays. | The test does not compute to `true` or to `false`. |
 | `Nat0.Prime 5 /\ Nat0.Prime 7` | The goal stays. | The law does not reflect the goal. |
 
-After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.` on `Nat0.Prime 5 /\ Nat0.Prime n` closes `Nat0.Prime 5` and leaves `Nat0.Prime n`.
+After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.` on `Nat0.Prime 5 \Conjunction Nat0.Prime n` closes `Nat0.Prime 5` and leaves `Nat0.Prime n`.
 
 ---
 
@@ -141,7 +141,7 @@ After a `;`, the tactic treats each goal by itself: `divide et impera; per refle
 A statement is proved by the tactic in two steps. The example is a type with two values:
 
 ```
-Inductive Switch : Type :=
+Inductive Switch : \Universe :=
   | Off : Switch
   | On  : Switch.
 ```
@@ -151,9 +151,9 @@ Inductive Switch : Type :=
 The statement is a proposition. The test is a function into `Bool` that computes:
 
 ```
-Definition Lit (s : Switch) : Prop := s = On.
+Definition Lit (s : Switch) : \Prop := s = On.
 
-Definition lit (s : Switch) : Bool :=
+Definition lit (s : Switch) : \Bool :=
   match s with
   | Off => false
   | On  => true
@@ -165,7 +165,7 @@ Definition lit (s : Switch) : Bool :=
 The law says that the test gives `true` exactly when the statement holds. You prove it once, for every `s`:
 
 ```
-Theorem reflection : forall (s : Switch), lit s = true <-> Lit s.
+Theorem reflection : \forall (s : Switch), lit s = true \Biconditional Lit s.
 Proof.
   intros s.
   unfold Lit in |- *.
@@ -196,10 +196,10 @@ Qed.
 
 ## Limits
 
-- **The time is the time of the test.** The tactic computes the test once, and `Qed` computes it once more. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number and tries only the divisors `d` with `d * d <= n`: on `Nat0.Prime 65537%n0` the tactic takes less than half a second. `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary, and tries every divisor: with it, `Nat0.Prime 97%n0` takes a part of a second, and `Nat0.Prime 997%n0` does not end in a minute.
+- **The time is the time of the test.** The tactic computes the test once, and `Qed` computes it once more. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number and tries only the divisors `d` with `d \mul d <= n`: on `Nat0.Prime 65537%n0` the tactic takes less than half a second. `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary, and tries every divisor: with it, `Nat0.Prime 97%n0` takes a part of a second, and `Nat0.Prime 997%n0` does not end in a minute.
 - **A test on a variable does not compute.** For `Nat0.Prime n` with `n` a variable, the test stays as it is. Give `n` its values first, by `match`.
-- **The goal is one statement, or one statement under one `~`.** The tactic does not take `Nat0.Prime 5 /\ Nat0.Prime 7` or `~ ~ Nat0.Prime 5` apart. For both the message is `per reflexionem: the law does not reflect the goal`.
-- **The goal may be written with another name.** With `Definition Dozens (n : Nat0) : Prop := Nat0.Divides 12%n0 n.`, `per reflexionem Nat0.Law.divisibility.reflection.` closes `Dozens 144`, which computes to `Nat0.Divides 12 144`.
+- **The goal is one statement, or one statement under one `~`.** The tactic does not take `Nat0.Prime 5 \Conjunction Nat0.Prime 7` or `\neg \neg Nat0.Prime 5` apart. For both the message is `per reflexionem: the law does not reflect the goal`.
+- **The goal may be written with another name.** With `Definition Dozens (n : \Nat0) : \Prop := Nat0.Divides 12%n0 n.`, `per reflexionem Nat0.Law.divisibility.reflection.` closes `Dozens 144`, which computes to `Nat0.Divides 12 144`.
 
 ---
 
@@ -215,4 +215,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

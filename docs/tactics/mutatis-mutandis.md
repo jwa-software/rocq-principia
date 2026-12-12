@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example moved : forall (a : Nat.Fast) (b : Nat.Fast) (c : Nat.Fast), (a + b = c -> b + a = c)%nat_fast.
+Example moved : \forall (a : \Nat.Fast) (b : \Nat.Fast) (c : \Nat.Fast), a \add b = c -> b \add a = c.
 Proof.
   intros a b c e.
 ```
@@ -55,7 +55,7 @@ The line names each conversion it moves along by its type, `(<source> -> <target
 The tactic knows a list of conversions. For a conversion `into : A -> B` it has two kinds of law:
 
 - **The injectivity law**: `into x = into y -> x = y`. With it, an equation of `A` moves.
-- **A law for an operation or a relation of `A`**: `into (f x) = g (into x)`, or `R x y <-> R' (into x) (into y)`. With it, `f` becomes `g`, and `R` becomes `R'`.
+- **A law for an operation or a relation of `A`**: `into (f x) = g (into x)`, or `R x y \Biconditional R' (into x) (into y)`. With it, `f` becomes `g`, and `R` becomes `R'`.
 
 | Before | After | Rule |
 |:---|:---|:---|
@@ -119,7 +119,7 @@ After `mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.`:
 A type joins the tactic in four steps. The example is a type with two values and one operation. `flip` exchanges `Off` and `On`:
 
 ```
-Inductive Switch : Type :=
+Inductive Switch : \Universe :=
   | Off : Switch
   | On  : Switch.
 
@@ -135,7 +135,7 @@ Definition flip (s : Switch) : Switch :=
 The conversion is a function from your type into a type that has the laws that you need. Here it is a function from `Switch` into `Bool`:
 
 ```
-Definition into (s : Switch) : Bool :=
+Definition into (s : Switch) : \Bool :=
   match s with
   | Off => false
   | On  => true
@@ -147,7 +147,7 @@ Definition into (s : Switch) : Bool :=
 The injectivity law says that two values with the same conversion are the same value. The tactic uses it for an equation: to prove `s = t`, it is enough to prove `into s = into t`.
 
 ```
-Theorem injectivity : forall {s : Switch} {t : Switch}, into s = into t -> s = t.
+Theorem injectivity : \forall {s : Switch} {t : Switch}, into s = into t -> s = t.
 Proof.
   intros s t e.
   match &s with | | end; match &t with | | end; try [quod idem est | ex &e quodlibet].
@@ -166,7 +166,7 @@ Qed.
 The third column is "flip, then convert". The fifth column is "convert, then negate". They are equal in each row. The law states this equation:
 
 ```
-Theorem flipping : forall (s : Switch), into (flip s) = \not (into s).
+Theorem flipping : \forall (s : Switch), into (flip s) = \not (into s).
 Proof.
   intros s.
   match &s with | | end; quod idem est.
@@ -180,7 +180,7 @@ A law has one of two shapes:
 | For | Shape | Example |
 |:---|:---|:---|
 | An operation | `into (f x) = g (into x)` | `into (flip s) = \not (into s)` |
-| A relation | `R x y <-> R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
+| A relation | `R x y \Biconditional R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b \Biconditional Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
 
 ### Step 4: the two lines that register
 
@@ -207,7 +207,7 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
 ### The tactic at work
 
 ```
-Example twice : forall (s : Switch), flip (flip s) = s.
+Example twice : \forall (s : Switch), flip (flip s) = s.
 Proof.
   intros s.
 ```
@@ -315,4 +315,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

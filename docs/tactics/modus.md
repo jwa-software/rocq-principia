@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `modus`
 
-A mood is a rule of logic with two premises. The first premise is a statement with a connective: `A -> B`, `A \/ B`, `~ (A /\ B)` or `A <-> B`. The second premise is a statement about one side of it. The rule concludes a statement about the other side. Each mood is written by its Latin name ([Name](#name)). Rocq has no tactics with these names. There, a proof applies a hypothesis or a lemma that states the rule.
+A mood is a rule of logic with two premises. The first premise is a statement with a connective: `A -> B`, `A \Disjunction B`, `\neg (A \Conjunction B)` or `A \Biconditional B`. The second premise is a statement about one side of it. The rule concludes a statement about the other side. Each mood is written by its Latin name ([Name](#name)). Rocq has no tactics with these names. There, a proof applies a hypothesis or a lemma that states the rule.
 
 Back to [The tactic language](../tactic.md).
 
@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example applied : forall (A : Prop) (B : Prop), (A -> B) -> A -> B.
+Example applied : \forall (A : \Prop) (B : \Prop), (A -> B) -> A -> B.
 Proof.
   intros A B f a.
 ```
@@ -45,17 +45,17 @@ After `modus ponens &f, &a |- b.`, the conclusion is in the context with the nam
 | Mood | First premise | Second premise | Conclusion |
 |:---|:---|:---|:---|
 | `modus ponens` | `A -> B` | `A` | `B` |
-| `modus tollens` | `A -> B` | `~ B` | `~ A` |
-| `modus tollendo ponens` | `A \/ B` | `~ A` | `B` |
-| | `A \/ B` | `~ B` | `A` |
-| `modus ponendo tollens` | `~ (A /\ B)` | `A` | `~ B` |
-| | `~ (A /\ B)` | `B` | `~ A` |
-| | `A _\/_ B` | `A` | `~ B` |
-| `modus aequans` | `A <-> B` | `A` | `B` |
-| | `A <-> B` | `B` | `A` |
+| `modus tollens` | `A -> B` | `\neg B` | `\neg A` |
+| `modus tollendo ponens` | `A \Disjunction B` | `\neg A` | `B` |
+| | `A \Disjunction B` | `\neg B` | `A` |
+| `modus ponendo tollens` | `\neg (A \Conjunction B)` | `A` | `\neg B` |
+| | `\neg (A \Conjunction B)` | `B` | `\neg A` |
+| | `A \Sejunction B` | `A` | `\neg B` |
+| `modus aequans` | `A \Biconditional B` | `A` | `B` |
+| | `A \Biconditional B` | `B` | `A` |
 
 - **The premises have a fixed order.** The statement with the connective is first.
-- **A mood on `\/`, `/\` or `<->` reads the two sides.** The second premise selects the side.
+- **A mood on `\Disjunction`, `\Conjunction` or `\Biconditional` reads the two sides.** The second premise selects the side.
 - **Two moods have a longer name.** `modus ponendo ponens` is `modus ponens`, and `modus tollendo tollens` is `modus tollens`.
 
 ---
@@ -120,7 +120,7 @@ After `modus ponens &h, &e |- p.`:
   P
 ```
 
-The same holds for an equation below `~`: a second premise `~ (m = n)` is accepted where the mood needs `~ (n = m)`.
+The same holds for an equation below `~`: a second premise `\neg (m = n)` is accepted where the mood needs `\neg (n = m)`.
 
 ---
 
@@ -161,7 +161,7 @@ In the state `A, B, C : Prop`, `f : A -> B`, `a : A`, `c : C`, with the goal `B`
 | *modus tollendo tollens* | The way that denies by denying | Denies `B` | Denies `A` |
 | *modus tollendo ponens* | The way that affirms by denying | Denies `A` | Affirms `B` |
 | *modus ponendo tollens* | The way that denies by affirming | Affirms `A` | Denies `B` |
-| *modus aequans* | The way that makes equal | Affirms one side of `A <-> B` | Affirms the other side |
+| *modus aequans* | The way that makes equal | Affirms one side of `A \Biconditional B` | Affirms the other side |
 
 The first four are names of traditional logic. *Modus aequans* is a name of this library, made in the same form for the rule of `<->`.
 
@@ -173,4 +173,4 @@ The headers of [`MODUS_PONENS.v`](../../theories/Core/Tactic/Modus/MODUS_PONENS.
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-12*

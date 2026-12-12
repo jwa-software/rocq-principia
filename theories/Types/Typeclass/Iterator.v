@@ -45,12 +45,14 @@ Definition step
       P -> (A -> P -> P) ->
       Induction.Step (\fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s'))
         (\fun (_ : S) . P)
-  := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe} (base : P) (combine : A -> P -> P)
+  := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe} (base : P)
+    (combine : A -> P -> P)
       (s : S) (recurse : \forall (s' : S), (\forsome (a : A), next s = Some (a \product s')) -> P) .
       match next s as o return next s = o -> P with
       | None                 => \fun (_ : next s = None) . base
       | Some (a \product s') =>
-          \fun (e : next s = Some (a \product s')) . combine a (recurse s' (Exists.introduction a e))
+          \fun (e : next s = Some (a \product s')) . combine a
+            (recurse s' (Exists.introduction a e))
       end (Identity.reflexivity (next s)).
 
 Module with'. (* Iterator.fold.with' *)
@@ -94,9 +96,12 @@ End fold. (* Iterator.fold *)
 
 (* From the left, the accumulator first: the elements [a1], [a2] give [f (f z a1) a2]. *)
 (* Iterator.fold *)
-(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}, (B -> A -> B) -> B -> S -> B] *)
+(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}, (B -> A -> B) -> B
+ *   -> S -> B]
+ *)
 Definition fold :=
-  \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B) (s : S) .
+  \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B)
+    (s : S) .
     WF.recursion (W := wf)
       (fold.step (\fun (b : B) . b) (\fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
 
@@ -156,7 +161,8 @@ Module folding. (* Iterator.Law.folding *)
 
 (* Iterator.Law.folding.exhaustion *)
 Theorem exhaustion
-  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B) (s : S),
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B)
+    (z : B) (s : S),
       next s = None -> fold f z s = z.
 Proof.
   intros S A I B f z s e.

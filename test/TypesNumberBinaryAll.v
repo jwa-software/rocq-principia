@@ -20,7 +20,7 @@ Import Nat.Fast.Bits.
 
 Example types_number_binary_all_delivers_types
   : Nat.Fast -> Nat0.Fast -> Bin.Signed -> Verum
-  := fun (_ : Nat.Fast) (_ : Nat0.Fast) (_ : Bin.Signed) . I.
+  := fun (_ : Nat.Fast) (_ : Nat0.Fast) (_ : Bin.Signed) . \verum.
 
 Example types_number_binary_all_delivers_bin_signed_notation
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
@@ -123,7 +123,8 @@ Example types_number_binary_all_delivers_bin_signed_conversion_subtraction
 Example types_number_binary_all_delivers_bin_signed_conversion_reflexive_order
   : forall (x : Bin.Signed) (y : Bin.Signed),
       (x <= y)%b
-      <-> Integer.LessThanOrEqualTo (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
+      <-> Integer.LessThanOrEqualTo (Bin.Signed.convert.into.integer x)
+        (Bin.Signed.convert.into.integer y)
   := Bin.Signed.Law.conversion.reflexive.order.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_minimum
@@ -146,7 +147,8 @@ Example types_number_binary_all_delivers_bin_signed_conversion_comparison_equali
 
 Example types_number_binary_all_delivers_bin_signed_conversion_magnitude
   : forall (x : Bin.Signed),
-      Nat0.Fast.convert.into.nat0 (Bin.Signed.abs x) = Integer.abs (Bin.Signed.convert.into.integer x)
+      Nat0.Fast.convert.into.nat0 (Bin.Signed.abs x)
+        = Integer.abs (Bin.Signed.convert.into.integer x)
   := Bin.Signed.Law.conversion.magnitude.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_embedding

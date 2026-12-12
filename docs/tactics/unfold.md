@@ -14,9 +14,9 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Definition double (n : Nat) : Nat := Nat.add n n.
+Definition double (n : \Nat) : \Nat := n \add n.
 
-Example doubled : forall (m : Nat), double m = Nat.add m m.
+Example doubled : \forall (m : \Nat), double m = m \add m.
 Proof.
   intros m.
 ```
@@ -59,7 +59,7 @@ The place is always written. The examples start from this state:
 
 `in *` changes every place that contains the definition. It does not stop at a place that does not contain it.
 
-`unfold` unfolds only the definitions of the line. With `Definition triple (n : Nat) : Nat := Nat.add n (double n).` and the goal `triple m = m`, `unfold triple in |- *.` gives `Nat.add m (double m) = m`. `double` stays.
+`unfold` unfolds only the definitions of the line. With `Definition triple (n : \Nat) : \Nat := n \add (double n).` and the goal `triple m = m`, `unfold triple in |- *.` gives `Nat.add m (double m) = m`. `double` stays.
 
 ---
 
@@ -109,7 +109,7 @@ After `unfold double at 2 in |- *.`:
 
 ## A notation
 
-A notation is written with `_` for each of its arguments. `~ A` is the notation of `Negation A`:
+A notation is written with `_` for each of its arguments. `\neg A` is the notation of `Negation A`:
 
 ```
   A : Prop
@@ -117,7 +117,7 @@ A notation is written with `_` for each of its arguments. `~ A` is the notation 
   ~ (A /\ ~ A)
 ```
 
-After `unfold (~ _) in |- *.`, both negations are unfolded:
+After `unfold (\neg _) in |- *.`, both negations are unfolded:
 
 ```
   A : Prop
@@ -125,7 +125,7 @@ After `unfold (~ _) in |- *.`, both negations are unfolded:
   A /\ (A -> Falsum) -> Falsum
 ```
 
-`unfold Negation in |- *.` gives the same goal. `unfold (~ _) at 1 in |- *.` unfolds the first negation only, and the goal is `A /\ ~ A -> Falsum`.
+`unfold Negation in |- *.` gives the same goal. `unfold (\neg _) at 1 in |- *.` unfolds the first negation only, and the goal is `A /\ ~ A -> Falsum`.
 
 ---
 
@@ -188,4 +188,4 @@ The header of [`theories/Tactic/UNFOLD.v`](../../theories/Tactic/UNFOLD.v).
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

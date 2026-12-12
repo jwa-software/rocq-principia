@@ -14,16 +14,16 @@ A type former builds a type from other types: a pair of two, a choice between tw
 ```
 From Principia Require Import Types.All.
 
-Compute Product.first (2%n0 \product true).                (* 2%n0 *)
+Compute \pi_1 (2%n0 \product true).                        (* 2%n0 *)
 Compute Product.swap (2%n0 \product true).                 (* true \product 2%n0 *)
 
-Definition left : Bool \Coproduct Nat0 := true \coproduct _.
-Compute Coproduct.copair (\not) (fun (n : Nat0) . true) left.   (* false *)
+Definition left : \Bool \Coproduct \Nat0 := true \coproduct _.
+Compute Coproduct.copair (\not) (\fun (n : \Nat0) . true) left.   (* false *)
 
-Compute Assert.guard true (fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
-Compute Assert.guard false (fun (_ : Assert false) . 3%n0).  (* None *)
+Compute Assert.guard true (\fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
+Compute Assert.guard false (\fun (_ : Assert false) . 3%n0).  (* None *)
 
-Definition constant : Bool -> Bool := fun (_ : Bool) . true.
+Definition constant : \Bool -> \Bool := \fun (_ : \Bool) . true.
 Compute Assignment.McCarthy.store constant (true \assignment false) true.   (* false *)
 Compute Assignment.McCarthy.store constant (true \assignment false) false.  (* true *)
 ```
@@ -59,7 +59,7 @@ Compute Assignment.McCarthy.store constant (true \assignment false) false.  (* t
 ## Assert
 
 - **The problem.** A test answers a `Bool`, and a law is a proposition. A statement about a test needs the proposition "this test answers `true`".
-- **The definition.** `Assert b` is that proposition: it is `Verum` for `true` and `Falsum` for `false`, by computation. A proof of `Assert true` is `I`, and there is no proof of `Assert false`.
+- **The definition.** `Assert b` is that proposition: it is `Verum` for `true` and `Falsum` for `false`, by computation. A proof of `Assert true` is `\verum`, and there is no proof of `Assert false`.
 - **A guard.** `Assert.guard b f` runs `f` with a proof of `Assert b` where `b` is `true`, and answers `None` where it is `false`. A value that exists only under a condition is built so.
 
 ---
@@ -82,7 +82,7 @@ Compute Assignment.McCarthy.store constant (true \assignment false) false.  (* t
 - **The order.** `Extended.precedes` puts `\ninf` first and `\pinf` last, and orders two finite values as the type does. Where the type is `Ordered`, the instance `Extended_ordered` makes `Extended A` `Ordered` too, so every law of `Ordered` holds for it. `Finite` keeps the order of the type and adds no other (`Extended.Law.order.embedding`).
 - **The structures of the two ends.** `\pinf` is the identity of `min` and `\ninf` the identity of `max`, so each is a commutative monoid. Under the order, `\ninf` is the bottom and `\pinf` the top of the lattice of `min` and `max`, a bounded lattice. `Search _ inside Extended.Law.` lists the laws.
 - **Without an order.** `Extended.map f` applies `f` to a finite value and leaves the infinities, which makes `Extended` a `Functor`, written `f \map e` outside `Extended.v`. Extended values can be told apart where the values of the type can (`Comparable`).
-- **What it does not say.** Arithmetic. `Extended` adds the two infinities to the order of a type, and `\ninf + \pinf` has no value.
+- **What it does not say.** Arithmetic. `Extended` adds the two infinities to the order of a type, and `\ninf \add \pinf` has no value.
 
 ```
 From Principia Require Import Types.All.
@@ -91,8 +91,8 @@ Compute \ninf <=> Finite 0%n0.                  (* Comparison.Less *)
 Compute Finite 3%n0 <=> \pinf.                  (* Comparison.Less *)
 Compute Finite 5%n0 <=> Finite 2%n0.            (* Comparison.Greater *)
 
-Definition depth : Extended Nat0 -> Nat0 :=
-  fun (e : Extended Nat0) . match e with | \ninf => 0%n0 | Finite n => n | \pinf => 100%n0 end.
+Definition depth : Extended \Nat0 -> \Nat0 :=
+  \fun (e : Extended \Nat0) . match e with | \ninf => 0%n0 | Finite n => n | \pinf => 100%n0 end.
 Compute depth \pinf.                                               (* 100%n0 *)
 ```
 

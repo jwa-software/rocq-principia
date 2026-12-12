@@ -27,7 +27,9 @@ End Decrement. (* Decrement *)
 #[export]
 Abbreviation Decrement := Decrement.T.
 
-(* [\decrement n] is one less than [n] in the type of [n]; [(\decrement)] is the operation by itself. *)
+(* [\decrement n] is one less than [n] in the type of [n]; [(\decrement)] is the operation by
+ *   itself.
+ *)
 #[global]
 Notation "( \decrement )" := Decrement.decrement
   : principia_type_scope.

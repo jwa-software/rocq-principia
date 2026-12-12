@@ -216,7 +216,8 @@ Definition modulus := 1111111111111111111111111111111111111111111111111111111111
 (* Hasher.Polynomial.Prime.reduce *)
 (* [\Nat0.Fast -> \Nat0.Fast] *)
 Definition reduce := \fun (n : \Nat0.Fast) .
-  (((n \and Nat0.Fast.Positive modulus) \add Nat0.Fast.shift.right n 111101%nat0_fast) \modulo modulus)%nat0_fast.
+  (((n \and Nat0.Fast.Positive modulus) \add Nat0.Fast.shift.right n 111101%nat0_fast)
+    \modulo modulus)%nat0_fast.
 
 Module Law. (* Hasher.Polynomial.Prime.Law *)
 
@@ -227,7 +228,8 @@ Theorem specification
   : \forall (n : \Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
-  let proof f := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).
+  let proof f
+    := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).
   symm in &f.
   ipso &f.
 Qed.

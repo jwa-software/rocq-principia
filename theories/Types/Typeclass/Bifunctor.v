@@ -15,7 +15,8 @@ Class T (F : \Universe -> \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (x : F A B),
       map (\fun (a : A) . a) (\fun (b : B) . b) x = x
   ; composition
-    : \forall (A : \Universe) (B : \Universe) (C : \Universe) (D : \Universe) (E : \Universe) (G : \Universe)
+    : \forall (A : \Universe) (B : \Universe) (C : \Universe) (D : \Universe) (E : \Universe)
+      (G : \Universe)
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> G) (x : F A B),
       map g1 g2 (map f1 f2 x) = map (\fun (a : A) . g1 (f1 a)) (\fun (b : B) . g2 (f2 b)) x }.
 

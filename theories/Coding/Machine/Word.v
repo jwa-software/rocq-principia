@@ -332,7 +332,8 @@ Parameter zero : convert.into.nat0.fast Zero = 0%nat0_fast.
 (* Word.Width.Law.conversion.nat0.fast.doubling *)
 Parameter doubling
   : \forall (x : T),
-      (convert.into.nat0.fast (double x) = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
+      (convert.into.nat0.fast (double x)
+      = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
 
 (* Word.Width.Law.conversion.nat0.fast.halving *)
 Parameter halving
@@ -1395,7 +1396,8 @@ Proof.
   }
   divide et impera.
   - lemma bytes
-      : W.convert.into.bytes Endian.Big ((\not W.Zero) \and &x) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big ((\not W.Zero) \and &x)
+        = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
         -> (W.Law.not.specification W.Zero),
@@ -1414,7 +1416,8 @@ Proof.
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
   - lemma bytes
-      : W.convert.into.bytes Endian.Big (&x \and (\not W.Zero)) = W.convert.into.bytes Endian.Big &x.
+      : W.convert.into.bytes Endian.Big (&x \and (\not W.Zero))
+        = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
         -> (W.Law.not.specification W.Zero),

@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Language.Imp.
 From Principia Require Import Language.Memory.
@@ -438,10 +439,11 @@ Lemma union_congruence
       -> Map.Avl.Equivalent (Memory.Heap.union h k) (Memory.Heap.union h' k').
 Proof.
   intros h h' k k' e f.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find &a (Memory.Heap.union &h &k)
-    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+    = Option.adjoin (\left)
         (Map.Avl.find &a &h') (Map.Avl.find &a &k')
       per Memory.Heap.Law.union.retrieval &h &k &a, &e &a, &f &a
     = Map.Avl.find &a (Memory.Heap.union &h' &k')
@@ -456,7 +458,8 @@ Lemma disjointness_congruence
       Map.Avl.Equivalent h h' -> Memory.Heap.Disjoint h k -> Memory.Heap.Disjoint h' k.
 Proof.
   intros h h' k e d.
-  unfold Memory.Heap.Disjoint in &d |- *.
+  apply \delta-reduction Memory.Heap.Disjoint to &d |- *.
+  apply \beta-reduction to &d |- *.
   intro a.
   leibniz (symm (&e &a)) in |- *.
   ipso (&d &a).
@@ -471,7 +474,8 @@ Lemma disjointness_union
       \Biconditional Memory.Heap.Disjoint h1 k \Conjunction Memory.Heap.Disjoint h2 k.
 Proof.
   intros h1 h2 k.
-  unfold Memory.Heap.Disjoint in |- *.
+  apply \delta-reduction Memory.Heap.Disjoint to |- *.
+  apply \beta-reduction to |- *.
   divide et impera.
   - intro d.
     divide et impera.
@@ -517,7 +521,8 @@ Lemma union_insertion
       -> Map.Avl.find a h1 = Some w
       -> Memory.Heap.Disjoint (Map.Avl.insert (a \product v) h1) h0
         \Conjunction Map.Avl.Equivalent
-                      (Map.Avl.insert (a \product v) h) (Memory.Heap.union (Map.Avl.insert (a \product v) h1) h0).
+                      (Map.Avl.insert (a \product v) h)
+                        (Memory.Heap.union (Map.Avl.insert (a \product v) h1) h0).
 Proof.
   intros h h1 h0 a v w d e f.
   lemma n : Map.Avl.find &a &h0 = None.
@@ -528,7 +533,8 @@ Proof.
     - ipso &n0.
   }
   divide et impera.
-  - unfold Memory.Heap.Disjoint in |- *.
+  - apply \delta-reduction Memory.Heap.Disjoint to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -541,7 +547,8 @@ Proof.
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       leibniz (Map.Avl.Law.insertion.independence &b &a &v &h1 &q) in |- *.
       ipso (&d &b).
-  - unfold Map.Avl.Equivalent in |- *.
+  - apply \delta-reduction Map.Avl.Equivalent to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -558,7 +565,7 @@ Proof.
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       euclid Map.Avl.find &b (Map.Avl.insert (&a \product &v) &h)
-        = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+        = Option.adjoin (\left)
             (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
           per Map.Avl.Law.insertion.independence &b &a &v &h &q, &e &b,
               Memory.Heap.Law.union.retrieval &h1 &h0 &b
@@ -589,7 +596,8 @@ Proof.
     - ipso &n0.
   }
   divide et impera.
-  - unfold Memory.Heap.Disjoint in |- *.
+  - apply \delta-reduction Memory.Heap.Disjoint to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -602,7 +610,8 @@ Proof.
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       leibniz (Map.Avl.Law.removal.independence &b &a &h1 &q) in |- *.
       ipso (&d &b).
-  - unfold Map.Avl.Equivalent in |- *.
+  - apply \delta-reduction Map.Avl.Equivalent to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -622,7 +631,7 @@ Proof.
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       euclid Map.Avl.find &b (Map.Avl.remove &a &h)
-        = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+        = Option.adjoin (\left)
             (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
           per Map.Avl.Law.removal.independence &b &a &h &q, &e &b,
               Memory.Heap.Law.union.retrieval &h1 &h0 &b
@@ -662,7 +671,8 @@ Proof.
     := Map.Avl.Law.equivalence.transitivity _ _ _
         &e2
         (union_congruence &h1 &h1 (Memory.Heap.union &h0 &k) (Memory.Heap.union &k &h0)
-          (Map.Avl.Law.equivalence.reflexivity &h1) (Memory.Heap.Law.union.commutativity &h0 &k &g0)).
+          (Map.Avl.Law.equivalence.reflexivity &h1)
+            (Memory.Heap.Law.union.commutativity &h0 &k &g0)).
   let proof e4
     := Map.Avl.Law.equivalence.transitivity _ _ _
         &e3
@@ -693,7 +703,8 @@ Lemma insertion_overwriting
       -> Map.Avl.Equivalent (Map.Avl.insert (a \product w) h) (Map.Avl.insert (a \product w) m).
 Proof.
   intros h m a v w e.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro b.
   match (&b == &a) with | | end |- t.
   - let proof q
@@ -721,7 +732,8 @@ Lemma removal_emptiness
       -> Map.Avl.Equivalent (Map.Avl.remove a h) Memory.Heap.empty.
 Proof.
   intros h a v e.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro b.
   match (&b == &a) with | | end |- t.
   - let proof q
@@ -772,7 +784,8 @@ Proof.
             (Assignment.McCarthy.store s (y \assignment Imp.Arithmetic.evaluate a s)) h).
   {
     intros y a s' h' x n.
-    ipso (symm (Assignment.McCarthy.Law.preservation &s' &y (Imp.Arithmetic.evaluate &a &s') &x &n)).
+    ipso
+      (symm (Assignment.McCarthy.Law.preservation &s' &y (Imp.Arithmetic.evaluate &a &s') &x &n)).
   }
   lemma at_lookup
     : \forall (y : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : \Integer),
@@ -827,7 +840,7 @@ Proof.
         -> &P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n.
-    ipso I.
+    ipso \verum.
   }
   lemma at_sequence
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
@@ -847,7 +860,7 @@ Proof.
         : \neg Imp.Pointer.Modifies &d &x
         := \fun (j : Imp.Pointer.Modifies &d &x) . &n (_ \disj &j).
       ipso (trans (&IHc &x &nc), (&IHd &x &nd)).
-    - ipso I.
+    - ipso \verum.
   }
   lemma at_interruption
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap),
@@ -855,7 +868,7 @@ Proof.
         -> &P (Imp.Pointer.Sequence c d) s h Imp.Pointer.Outcome.Fault.
   {
     intros c' d s' h' p IH.
-    ipso I.
+    ipso \verum.
   }
   lemma at_then
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
@@ -867,7 +880,7 @@ Proof.
     match &o' with | u m | end.
     - intros x n.
       ipso (&IH &x (\fun (j : Imp.Pointer.Modifies &c' &x) . &n (&j \disj _))).
-    - ipso I.
+    - ipso \verum.
   }
   lemma at_else
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
@@ -879,7 +892,7 @@ Proof.
     match &o' with | u m | end.
     - intros x n.
       ipso (&IH &x (\fun (j : Imp.Pointer.Modifies &d &x) . &n (_ \disj &j))).
-    - ipso I.
+    - ipso \verum.
   }
   lemma at_exit
     : \forall (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap),
@@ -907,7 +920,7 @@ Proof.
         - ex (&n &j2) quodlibet.
       }
       ipso (&IH &x &ns).
-    - ipso I.
+    - ipso \verum.
   }
   let proof facto
     := Imp.Pointer.Execution.induction &P
@@ -1197,7 +1210,9 @@ Lemma execution_inversion
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               \Conjunction o = Imp.Pointer.Outcome.Normal s
                                 (Map.Avl.insert
-                                  ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))
+                                  ((Imp.Arithmetic.evaluate e s)
+                                    \product (Imp.Arithmetic.evaluate e' s))
+                                    h))
             \Disjunction (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                           \Conjunction o = Imp.Pointer.Outcome.Fault)
          | Imp.Pointer.Allocation x es =>
@@ -1209,7 +1224,8 @@ Lemma execution_inversion
                                 (Assignment.McCarthy.store s (x \assignment a))
                                 (Memory.Heap.union h
                                   (Memory.Heap.block a
-                                    ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))
+                                    ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s)
+                                      \map es)))
          | Imp.Pointer.Deallocation e =>
             (\forsome (v : \Integer),
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
@@ -1220,14 +1236,17 @@ Lemma execution_inversion
          | Imp.Pointer.Sequence c1 c2 =>
             (\forsome (t : Imp.State), \forsome (k : Memory.Heap),
               Execution c1 s h (Imp.Pointer.Outcome.Normal t k) \Conjunction Execution c2 t k o)
-            \Disjunction (Execution c1 s h Imp.Pointer.Outcome.Fault \Conjunction o = Imp.Pointer.Outcome.Fault)
+            \Disjunction
+              (Execution c1 s h Imp.Pointer.Outcome.Fault
+                \Conjunction o = Imp.Pointer.Outcome.Fault)
          | Imp.Pointer.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s h o)
             \Disjunction (Imp.Boolean.evaluate b s = false \Conjunction Execution c2 s h o)
          | Imp.Pointer.While b c1 =>
             (Imp.Boolean.evaluate b s = false \Conjunction o = Imp.Pointer.Outcome.Normal s h)
             \Disjunction (Imp.Boolean.evaluate b s = true
-                          \Conjunction Execution (Imp.Pointer.Sequence c1 (Imp.Pointer.While b c1)) s h o)
+                          \Conjunction Execution (Imp.Pointer.Sequence c1 (Imp.Pointer.While b c1))
+                            s h o)
          end.
 Proof.
   intros c s h o r.
@@ -1250,7 +1269,9 @@ Proof.
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
               \Conjunction o = Imp.Pointer.Outcome.Normal s
                                 (Map.Avl.insert
-                                  ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))
+                                  ((Imp.Arithmetic.evaluate e s)
+                                    \product (Imp.Arithmetic.evaluate e' s))
+                                    h))
             \Disjunction (Map.Avl.find (Imp.Arithmetic.evaluate e s) h = None
                           \Conjunction o = Imp.Pointer.Outcome.Fault)
         | Imp.Pointer.Allocation x es =>
@@ -1262,7 +1283,8 @@ Proof.
                                 (Assignment.McCarthy.store s (x \assignment a))
                                 (Memory.Heap.union h
                                   (Memory.Heap.block a
-                                    ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))
+                                    ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s)
+                                      \map es)))
         | Imp.Pointer.Deallocation e =>
             (\forsome (v : \Integer),
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
@@ -1273,14 +1295,17 @@ Proof.
         | Imp.Pointer.Sequence c1 c2 =>
             (\forsome (t : Imp.State), \forsome (k : Memory.Heap),
               Execution c1 s h (Imp.Pointer.Outcome.Normal t k) \Conjunction Execution c2 t k o)
-            \Disjunction (Execution c1 s h Imp.Pointer.Outcome.Fault \Conjunction o = Imp.Pointer.Outcome.Fault)
+            \Disjunction
+              (Execution c1 s h Imp.Pointer.Outcome.Fault
+                \Conjunction o = Imp.Pointer.Outcome.Fault)
         | Imp.Pointer.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s h o)
             \Disjunction (Imp.Boolean.evaluate b s = false \Conjunction Execution c2 s h o)
         | Imp.Pointer.While b c1 =>
             (Imp.Boolean.evaluate b s = false \Conjunction o = Imp.Pointer.Outcome.Normal s h)
             \Disjunction (Imp.Boolean.evaluate b s = true
-                          \Conjunction Execution (Imp.Pointer.Sequence c1 (Imp.Pointer.While b c1)) s h o)
+                          \Conjunction Execution (Imp.Pointer.Sequence c1 (Imp.Pointer.While b c1))
+                            s h o)
         end.
   lemma at_fault
     : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : \Integer),
@@ -1428,7 +1453,8 @@ Theorem commutativity
       (p ** q) s h -> (q ** p) s h.
 Proof.
   intros p q s h k.
-  unfold Assertion.Conjunction.Separating in &k |- *.
+  apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+  apply \beta-reduction to &k |- *.
   match &k with | h1 k1 end.
   match &k1 with | h2 k2 end.
   match &k2 with | d k3 end.
@@ -1450,7 +1476,8 @@ Proof.
   intros p q r s h.
   divide et impera.
   - intro k.
-    unfold Assertion.Conjunction.Separating in &k |- *.
+    apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+    apply \beta-reduction to &k |- *.
     match &k with | h12 k1 end.
     match &k1 with | h3 k2 end.
     match &k2 with | d k3 end.
@@ -1487,7 +1514,8 @@ Proof.
     exists (Memory.Heap.union &h2 &h3).
     ipso (&d1 \conj (&e2 \conj (&a \conj &qr))).
   - intro k.
-    unfold Assertion.Conjunction.Separating in &k |- *.
+    apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+    apply \beta-reduction to &k |- *.
     match &k  with | h1  k1 end.
     match &k1 with | h23 k2 end.
     match &k2 with | d   k3 end.
@@ -1514,7 +1542,9 @@ Proof.
             (Map.Avl.Law.equivalence.reflexivity &h1) &e23).
     let proof e2
       := Map.Avl.Law.equivalence.transitivity _ _ _
-          &e1 (Map.Avl.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity &h1 &h2 &h3)).
+          &e1
+            (Map.Avl.Law.equivalence.symmetry _ _
+              (Memory.Heap.Law.union.associativity &h1 &h2 &h3)).
     let proof pq
       : (&p ** &q) &s (Memory.Heap.union &h1 &h2)
       := Exists.introduction &h1
@@ -1533,7 +1563,8 @@ Theorem monotonicity
       -> (p ** q) s h -> (p' ** q) s h.
 Proof.
   intros p p' q s h f k.
-  unfold Assertion.Conjunction.Separating in &k |- *.
+  apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+  apply \beta-reduction to &k |- *.
   match &k  with | h1 k1 end.
   match &k1 with | h2 k2 end.
   match &k2 with | d  k3 end.
@@ -1562,25 +1593,29 @@ Module Law2. (* Imp.Pointer.Law *)
 (* Imp.Pointer.Law.points_to_allocation *)
 #[local]
 Lemma points_to_allocation
-  : \forall (h : Memory.Heap) (s : Imp.State) (x : \Nat0) (a : \Integer) (vs : \List.Plus[\Integer]),
+  : \forall (h : Memory.Heap) (s : Imp.State) (x : \Nat0) (a : \Integer)
+      (vs : \List.Plus[\Integer]),
       Map.Avl.Equivalent h Memory.Heap.empty
       -> (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs))
           (Assignment.McCarthy.store s (x \assignment a))
           (Memory.Heap.union h (Memory.Heap.block a vs)).
 Proof.
   intros h s x a vs e.
-  unfold Assertion.PointsTo in |- *.
+  apply \delta-reduction Assertion.PointsTo to |- *.
+  apply \beta-reduction to |- *.
   let proof l
     : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &x)
         (Assignment.McCarthy.store &s (&x \assignment &a)) = &a
     := Assignment.McCarthy.Law.inverse &s &x &a.
   let proof m
-    : (\fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s (&x \assignment &a)))
+    : (\fun (e' : Imp.Arithmetic) .
+        Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s (&x \assignment &a)))
         \map (Imp.Arithmetic.Number \map &vs)
       = &vs
     := trans
         (List.Plus.Law.mapping.composition _ _ _ Imp.Arithmetic.Number
-          (\fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s (&x \assignment &a)))
+          (\fun (e' : Imp.Arithmetic) .
+            Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s (&x \assignment &a)))
           &vs),
         (List.Plus.Law.mapping.identity _ &vs).
   leibniz
@@ -1664,15 +1699,24 @@ Inductive T : Assertion -> Pointer -> Assertion -> \Prop :=
           T p c q -> T q d r -> T p (Imp.Pointer.Sequence c d) r
   | conditional
       : \forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
-          T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c q
-          -> T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)
+          T
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = true)
+              c q
+          -> T
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = false)
               d q
           -> T p (Imp.Pointer.Conditional b c d) q
   | iteration
       : \forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
-          T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c p
+          T
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = true)
+              c p
           -> T p (Imp.Pointer.While b c)
-              (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)
+              (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+                \Conjunction Imp.Boolean.evaluate b s = false)
   | consequence
       : \forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
           (\forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q
@@ -1725,20 +1769,35 @@ Definition induction
       (\forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer) (d : Pointer),
         T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Pointer.Sequence c d) r) ->
       (\forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
-        T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c q
-        -> P (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+        T
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = true)
             c q
-        -> T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)
+        -> P
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = true)
+            c q
+        -> T
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = false)
             d q
-        -> P (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)
+        -> P
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = false)
             d q
         -> P p (Imp.Pointer.Conditional b c d) q) ->
       (\forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
-        T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c p
-        -> P (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+        T
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = true)
+            c p
+        -> P
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = true)
             c p
         -> P p (Imp.Pointer.While b c)
-            (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)) ->
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = false)) ->
       (\forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
         (\forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q -> P p c q
         -> (\forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h) -> P p' c q') ->
@@ -1769,7 +1828,8 @@ Definition induction
               (e |-> [Imp.Arithmetic.Number v]%list_plus) s h)
           (Imp.Pointer.Mutation e e')
           (e |-> [e']%list_plus))
-      (at_allocation : \forall (x : \Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[\Integer]),
+      (at_allocation : \forall (x : \Nat0) (es : \List.Plus[Imp.Arithmetic])
+        (vs : \List.Plus[\Integer]),
         P (\fun (s : Imp.State) (h : Memory.Heap) .
             Assertion.Empty s h
             \Conjunction (\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es = vs)
@@ -1785,21 +1845,31 @@ Definition induction
             T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Pointer.Sequence c d) r)
       (at_conditional
         : \forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
-            T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+            T
+              (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+                \Conjunction Imp.Boolean.evaluate b s = true)
               c q
-            -> P (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+            -> P
+              (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+                \Conjunction Imp.Boolean.evaluate b s = true)
                 c q
             -> T (\fun (s : Imp.State) (h : Memory.Heap) .
                   p s h \Conjunction Imp.Boolean.evaluate b s = false)
                 d q
-            -> P (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)
+            -> P
+              (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+                \Conjunction Imp.Boolean.evaluate b s = false)
                 d q
             -> P p (Imp.Pointer.Conditional b c d) q)
       (at_iteration
         : \forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
-            T (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+            T
+              (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+                \Conjunction Imp.Boolean.evaluate b s = true)
               c p
-            -> P (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+            -> P
+              (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+                \Conjunction Imp.Boolean.evaluate b s = true)
                 c p
             -> P p (Imp.Pointer.While b c)
                 (\fun (s : Imp.State) (h : Memory.Heap) .
@@ -1852,7 +1922,8 @@ Theorem frame
       -> Valid (p ** r) c (q ** r).
 Proof.
   intros p q r c v i s h g.
-  unfold Assertion.Conjunction.Separating in &g.
+  apply \delta-reduction Assertion.Conjunction.Separating to &g.
+  apply \beta-reduction to &g.
   match &g with | h1 g1 end.
   match &g1 with | h0 g2 end.
   match &g2 with | d g3 end.
@@ -1874,7 +1945,8 @@ Proof.
       match &n2 with | d1 e1 end.
       let proof qk := &post &t &k1 &f2.
       let proof rk := &i &s &t &h0 (Law1.unmodified &c &s &h1 _ &f2) &b.
-      unfold Assertion.Conjunction.Separating in |- *.
+      apply \delta-reduction Assertion.Conjunction.Separating to |- *.
+      apply \beta-reduction to |- *.
       exists &k1.
       exists &h0.
       ipso (&d1 \conj (&e1 \conj (&qk \conj &rk))).
@@ -1889,7 +1961,10 @@ Qed.
 #[local]
 Lemma loop
   : \forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
-      Valid (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c p
+      Valid
+        (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+          \Conjunction Imp.Boolean.evaluate b s = true)
+          c p
       -> \forall (s : Imp.State) (h : Memory.Heap) (o : Outcome),
           Execution (Imp.Pointer.While b c) s h o -> p s h
           -> match o with
@@ -1904,13 +1979,15 @@ Proof.
         | Imp.Pointer.While b' c' =>
             b' = &b -> c' = &c -> &p s h
             -> match o with
-               | Imp.Pointer.Outcome.Normal t k => &p t k \Conjunction Imp.Boolean.evaluate &b t = false
+               | Imp.Pointer.Outcome.Normal t k =>
+                  &p t k \Conjunction Imp.Boolean.evaluate &b t = false
                | Imp.Pointer.Outcome.Fault => \Falsum
                end
         | Imp.Pointer.Sequence c1 d1 =>
             c1 = &c -> d1 = Imp.Pointer.While &b &c -> &p s h -> Imp.Boolean.evaluate &b s = true
             -> match o with
-               | Imp.Pointer.Outcome.Normal t k => &p t k \Conjunction Imp.Boolean.evaluate &b t = false
+               | Imp.Pointer.Outcome.Normal t k =>
+                  &p t k \Conjunction Imp.Boolean.evaluate &b t = false
                | Imp.Pointer.Outcome.Fault => \Falsum
                end
         | _ => \Verum
@@ -1925,7 +2002,7 @@ Proof.
     | Skip | Assignment y a' | Lookup y e | Mutation e e' | Allocation y es | Deallocation e
     | Sequence c1 c2 | Conditional b' c1 c2 | While b' c1
     end;
-      try [ipso I | quod est absurdum].
+      try [ipso \verum | quod est absurdum].
   }
   lemma at_sequence
     : \forall (c1 : Pointer) (d1 : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
@@ -1976,23 +2053,24 @@ Proof.
   }
   let proof facto
     := Imp.Pointer.Execution.induction &P
-        (\fun (s : Imp.State) (h : Memory.Heap) . I)
-        (\fun (x : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . I)
-        (\fun (x : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . I)
+        (\fun (s : Imp.State) (h : Memory.Heap) . \verum)
+        (\fun (x : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . \verum)
+        (\fun (x : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ .
+          \verum)
         (\fun (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
             (w : \Integer) _ .
-          I)
+          \verum)
         (\fun (x : \Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
             (a : \Integer) _ .
-          I)
-        (\fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . I)
+          \verum)
+        (\fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . \verum)
         &at_fault &at_sequence &at_interruption
         (\fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
             (o : Outcome) _ _ _ .
-          I)
+          \verum)
         (\fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
             (o : Outcome) _ _ _ .
-          I)
+          \verum)
         &at_exit &at_iteration
         (Imp.Pointer.While &b &c) &s &h &o &r.
   ipso (facto (refl &b) (refl &c) &g).
@@ -2231,15 +2309,20 @@ Proof.
   lemma at_conditional
     : \forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
         Derivable
-          (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c q
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = true)
+            c q
         -> Valid
-            (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = true)
             c q
         -> Derivable
-            (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = false)
             d q
         -> Valid
-            (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false)
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = false)
             d q
         -> Valid p (Imp.Pointer.Conditional b c d) q.
   {
@@ -2271,12 +2354,16 @@ Proof.
   lemma at_iteration
     : \forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
         Derivable
-          (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c p
+          (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+            \Conjunction Imp.Boolean.evaluate b s = true)
+            c p
         -> Valid
-            (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true)
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = true)
             c p
         -> Valid p (Imp.Pointer.While b c)
-            (\fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = false).
+            (\fun (s : Imp.State) (h : Memory.Heap) . p s h
+              \Conjunction Imp.Boolean.evaluate b s = false).
   {
     intros p' b c' k v s h g.
     divide et impera.

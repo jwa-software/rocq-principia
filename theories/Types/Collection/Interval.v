@@ -54,7 +54,8 @@ Definition induction
  *    Ordered R -> Interval A -> Interval.Endpoint A]
  *)
 Definition inferior
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (i : Interval A) .
   match i with
   | Interval.introduction b _ => b
   end.
@@ -64,7 +65,8 @@ Definition inferior
  *    Ordered R -> Interval A -> Interval.Endpoint A]
  *)
 Definition superior
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (i : Interval A) .
   match i with
   | Interval.introduction _ b => b
   end.
@@ -75,7 +77,8 @@ Definition superior
  *    Ordered R -> Interval A -> Extended A]
  *)
 Definition start
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (i : Interval A) .
   match inferior i with
   | Interval.Endpoint.Closed a => Finite a
   | Interval.Endpoint.Open   e => e
@@ -87,7 +90,8 @@ Definition start
  *    Ordered R -> Interval A -> Extended A]
  *)
 Definition finish
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (i : Interval A) .
   match superior i with
   | Interval.Endpoint.Closed c => Finite c
   | Interval.Endpoint.Open   e => e
@@ -95,9 +99,12 @@ Definition finish
 
 (* Both ends of [i] lie at values of [A], at neither [\ninf] nor [\pinf]. *)
 (* Interval.Bounded *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Interval A -> \Prop] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Interval A ->
+ *   \Prop]
+ *)
 Definition Bounded
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (i : Interval A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (i : Interval A) .
   \forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)

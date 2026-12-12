@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
@@ -247,7 +248,7 @@ Definition union
       (t : Avl A) .
   match s, t with
   | Menge.Avl.introduction m1, Menge.Avl.introduction m2 =>
-      Menge.Avl.introduction (Map.Avl.union (\fun (u : \Unit) (_ : \Unit) . u) m1 m2)
+      Menge.Avl.introduction (Map.Avl.union (\left) m1 m2)
   end.
 
 #[global]
@@ -270,7 +271,7 @@ Definition intersection
       (t : Avl A) .
   match s, t with
   | Menge.Avl.introduction m1, Menge.Avl.introduction m2 =>
-      Menge.Avl.introduction (Map.Avl.intersection (\fun (u : \Unit) (_ : \Unit) . u) m1 m2)
+      Menge.Avl.introduction (Map.Avl.intersection (\left) m1 m2)
   end.
 
 #[global]
@@ -649,7 +650,7 @@ Proof.
   intros A E R O b s t.
   match &s : Avl with | introduction m1 end.
   match &t : Avl with | introduction m2 end.
-  ipso (Map.Avl.Law.union.membership (\fun (u : \Unit) (_ : \Unit) . u) &b &m1 &m2).
+  ipso (Map.Avl.Law.union.membership (\left) &b &m1 &m2).
 Qed.
 
 (* Menge.Avl.Law.union.supremum *)
@@ -713,7 +714,7 @@ Proof.
   intros A E R O b s t.
   match &s : Avl with | introduction m1 end.
   match &t : Avl with | introduction m2 end.
-  ipso (Map.Avl.Law.intersection.membership (\fun (u : \Unit) (_ : \Unit) . u) &b &m1 &m2).
+  ipso (Map.Avl.Law.intersection.membership (\left) &b &m1 &m2).
 Qed.
 
 (* Menge.Avl.Law.intersection.infimum *)

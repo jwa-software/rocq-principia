@@ -27,7 +27,8 @@ Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "dne" h;
     Std.specialize
-      (Local.elaborate preterm:(Classical.Law.negation.double.elimination $preterm:h), Std.NoBindings)
+      (Local.elaborate preterm:(Classical.Law.negation.double.elimination $preterm:h),
+        Std.NoBindings)
       (Some p)).
 
 (* In place, adding nothing:
@@ -41,14 +42,16 @@ Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
 Ltac2 dne_in_hypothesis (h : ident) :=
   let p := Control.hyp h in
   lazy_match! Constr.type p with
-  | \neg \neg _ => Auxiliary.replace_hypothesis h constr:(Classical.Law.negation.double.elimination $p)
+  | \neg \neg _
+    => Auxiliary.replace_hypothesis h constr:(Classical.Law.negation.double.elimination $p)
   | _ => Local.refuse [Message.of_string "dne: expects ~ ~ A"]
   end.
 
 Ltac2 dne_in_goal () :=
   lazy_match! goal with
   | [ |- ?a ] =>
-      Control.refine (fun () => open_constr:(Classical.Law.negation.double.elimination (_ : \neg \neg $a)))
+      Control.refine (fun ()
+        => open_constr:(Classical.Law.negation.double.elimination (_ : \neg \neg $a)))
   end.
 
 #[global]

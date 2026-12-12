@@ -154,7 +154,8 @@ Module hash. (* Product.hash *)
 (* [\forall {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Product (A -> S -> S) (B -> S -> S) -> Product A B -> S -> S]
  *)
-Definition absorb := \fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb
+  := \fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : Product (A -> S -> S) (B -> S -> S))
                     (p : Product A B) (s : S) .
   second absorber (second p) (first absorber (first p) s).
@@ -210,7 +211,7 @@ Proof.
   intros A B a1 b1 a2 b2 e.
   congru first,  e |- a. simpl a.
   congru second, e |- b. simpl b.
-  ipso (a \conj b).
+  conj a, b.
 Qed.
 
 (* Product.Law.introduction.surjectivity *)
@@ -253,7 +254,8 @@ Qed.
 
 (* Product.Law.mapping.first.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C) (g : C -> D) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C)
+    (g : C -> D) (p : Product A B),
       map.first g (map.first f p) = map.first (\fun (a : A) . g (f a)) p.
 Proof.
   intros A B C D f g p.
@@ -276,7 +278,8 @@ Qed.
 
 (* Product.Law.mapping.second.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : B -> C) (g : C -> D) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : B -> C)
+    (g : C -> D) (p : Product A B),
       map.second g (map.second f p) = map.second (\fun (b : B) . g (f b)) p.
 Proof.
   intros A B C D f g p.
@@ -288,7 +291,8 @@ End second. (* Product.Law.mapping.second *)
 
 (* Product.Law.mapping.commutativity *)
 Theorem commutativity
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C) (g : B -> D) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C)
+    (g : B -> D) (p : Product A B),
       map.first f (map.second g p) = map.second g (map.first f p).
 Proof.
   intros A B C D f g p.
@@ -308,7 +312,8 @@ Qed.
 
 (* Product.Law.mapping.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe} {F : \Universe}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe}
+    {F : \Universe}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
       map g1 g2 (map f1 f2 p) = map (\fun (a : A) . g1 (f1 a)) (\fun (b : B) . g2 (f2 b)) p.
 Proof.
@@ -353,7 +358,8 @@ Module inversion. (* Product.Law.uncurrying.inversion *)
 
 (* Product.Law.uncurrying.inversion.currying *)
 Theorem currying
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : Product A B -> C) (p : Product A B),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : Product A B -> C)
+    (p : Product A B),
       uncurry (curry f) p = f p.
 Proof.
   intros A B C f p.

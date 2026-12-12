@@ -64,14 +64,14 @@ This file proves the commutativity of `Nat0` addition from the library's own law
 From Principia Require Import Coding.All.
 
 Theorem commutation
-  : forall (m : Nat0) (n : Nat0), (m + n = n + m)%n0.
+  : \forall (m : \Nat0) (n : \Nat0), m \add n = n \add m.
 Proof.
   intros m n.
   ipso (Nat0.Law.addition.commutativity &m &n).
 Qed.
 
 Theorem wrapping
-  : (200 + 100 = 44)%u8.
+  : (200 \add 100 = 44)%u8.
 Proof.
   quod idem est.
 Qed.
@@ -93,7 +93,7 @@ Rocq's own commands search the library:
 
 ```
 Search "commutativity" inside Nat0.Law.addition.
-Search (_ + _ = _ + _)%n0.
+Search (_ \add _ = _ \add _).
 Check Nat0.Law.addition.commutativity.
 Print Assumptions commutation.
 ```
@@ -117,4 +117,4 @@ The guides listed in the [README](../README.md#documentation) describe each part
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-12*
