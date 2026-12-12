@@ -36,19 +36,16 @@ Abbreviation get := List.Fixed.get.
 
 #[export]
 Abbreviation equal_to := List.Fixed.equal_to.
-
-Module Plus := List.Fixed.Plus. (* Array.Plus *)
-
 Module convert := List.Fixed.convert. (* Array.convert *)
 
 Module make. (* Array.make *)
 
 (* Array.make.nat *)
-(* [\forall {A : \Universe} (k : Nat), A -> List.Fixed.Plus k A] *)
-Fixpoint nat {A : \Universe} (k : Nat) (a : A) : List.Fixed.Plus k A :=
-  match k return List.Fixed.Plus k A with
-  | Nat.One          => (a \product Unit.introduction)
-  | Nat.Successor k' => (a \product (nat k' a))
+(* [\forall {A : \Universe} (k : Nat), A -> Array (Nat0.Positive k) A] *)
+Fixpoint nat {A : \Universe} (k : Nat) (a : A) : Array (Nat0.Positive k) A :=
+  match k return Array (Nat0.Positive k) A with
+  | Nat.One          => List.Fixed.Cons I a (List.Fixed.Nil I)
+  | Nat.Successor k' => List.Fixed.Cons I a (nat k' a)
   end.
 
 End make. (* Array.make *)
@@ -60,51 +57,26 @@ Definition make
   : \forall (n : Nat0) {A : \Universe}, A -> Array n A
   := \fun (n : Nat0) {A : \Universe} (a : A) .
       match n return Array n A with
-      | Nat0.Zero       => Unit.introduction
+      | Nat0.Zero       => List.Fixed.Nil I
       | Nat0.Positive k => make.nat k a
       end.
 
-Module set. (* Array.set *)
-
-(* The place [i] is counted down by one at each element passed. *)
-(* Array.set.plus *)
-(* [\forall {A : \Universe} {k : Nat}, List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A] *)
-Fixpoint plus {A : \Universe} {k : Nat}
-  : List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A :=
-  match k return List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A with
-  | Nat.One          =>
-      \fun (x : Product A Unit) (i : Nat0.Fast) (b : A) .
-        match x with
-        | a \product u =>
-            match i with
-            | Nat0.Fast.Zero       => (b \product u)
-            | Nat0.Fast.Positive _ => (a \product u)
-            end
-        end
-  | Nat.Successor k' =>
-      \fun (x : Product A (List.Fixed.Plus k' A)) (i : Nat0.Fast) (b : A) .
-        match x with
-        | a \product x' =>
-            match i with
-            | Nat0.Fast.Zero       => (b \product x')
-            | Nat0.Fast.Positive _ =>
-                (a \product (plus (k := k') x' (Nat0.Fast.sub.saturating i 1%nat0_fast) b))
-            end
-        end
-  end.
-
-End set. (* Array.set *)
-
-(* [x] with the element at place [i] made [b]; past the end, [x] itself. *)
+(* [x] with the element at place [i] made [b]; past the end, [x] itself. The
+ * place [i] is counted down by one at each element passed.
+ *)
 (* Array.set *)
 (* [\forall {n : Nat0} {A : \Universe}, Array n A -> Nat0.Fast -> A -> Array n A] *)
-Definition set
-  : \forall {n : Nat0} {A : \Universe}, Array n A -> Nat0.Fast -> A -> Array n A
-  := \fun {n : Nat0} {A : \Universe} .
-      match n return Array n A -> Nat0.Fast -> A -> Array n A with
-      | Nat0.Zero       => \fun (x : Unit) (_ : Nat0.Fast) (_ : A) . x
-      | Nat0.Positive k => set.plus (k := k)
-      end.
+Fixpoint set {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (b : A) {struct x}
+  : Array n A :=
+  match x with
+  | List.Fixed.Nil e       => List.Fixed.Nil e
+  | List.Fixed.Cons c a x' =>
+      match i with
+      | Nat0.Fast.Zero       => List.Fixed.Cons c b x'
+      | Nat0.Fast.Positive _ =>
+          List.Fixed.Cons c a (set x' (Nat0.Fast.sub.saturating i 1%nat0_fast) b)
+      end
+  end.
 
 Module Law. (* Array.Law *)
 
@@ -121,7 +93,7 @@ Module nat. (* Array.Law.making.nat *)
 (* Array.Law.making.nat.conversion *)
 Lemma conversion
   : \forall {A : \Universe} (k : Nat) (a : A),
-      List.Fixed.Plus.convert.into.list (make.nat k a) = List.replicate.nat k a.
+      List.Fixed.convert.into.list (make.nat k a) = List.replicate.nat k a.
 Proof.
   intros A k a.
   match k with | | k' by IH end per Nat.induction.
@@ -147,7 +119,7 @@ Proof.
   - quod idem est.
   - lemma made
       : List.Fixed.convert.into.list (make (Nat0.Positive &k) &a)
-        = List.Fixed.Plus.convert.into.list (make.nat &k &a).
+        = List.Fixed.convert.into.list (make.nat &k &a).
     {
       quod idem est.
     }
@@ -170,39 +142,33 @@ End making. (* Array.Law.making *)
 
 Module setting. (* Array.Law.setting *)
 
-Module plus. (* Array.Law.setting.plus *)
-
-(* Array.Law.setting.plus.retrieval *)
-Lemma retrieval
-  : \forall {A : \Universe} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (b : A),
-      List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) i
-      = (\fun (_ : A) . b) \map (List.nth (List.Fixed.Plus.convert.into.list x) i).
+(* Array.Law.setting.retrieval *)
+Theorem retrieval
+  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (b : A),
+      get (set x i b) i = (\fun (_ : A) . b) \map (get x i).
 Proof.
-  intros A k.
-  match k with | | k' by IH end per Nat.induction.
-  - intros x i b.
-    match &x with | a u end.
-    match &i with | | p end; quod idem est.
-  - intros x i b.
-    match &x with | a x' end.
+  intros n A x.
+  unfold get in |- *.
+  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  - intros i b.
+    quod idem est.
+  - intros i b.
     match &i with | | p end.
     + quod idem est.
     + simpl.
-      ipso (&IH &x' (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b).
+      ipso (&IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b).
 Qed.
 
 (* A positive place is one more than what is left of it after one step, so
  * two distinct places stay distinct after the step.
  *)
-(* Array.Law.setting.plus.independence *)
-Lemma independence
-  : \forall {A : \Universe} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (j : Nat0.Fast)
-      (b : A),
-      \neg (i = j) ->
-      List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) j
-      = List.nth (List.Fixed.Plus.convert.into.list x) j.
+(* Array.Law.setting.independence *)
+Theorem independence
+  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
+      \neg (i = j) -> get (set x i b) j = get x j.
 Proof.
-  intros A k.
+  intros n A x.
+  unfold get in |- *.
   lemma step
     : \forall (q : Nat.Fast),
         Nat0.Fast.Positive q
@@ -214,16 +180,10 @@ Proof.
     - quod idem est.
     - quod idem est.
   }
-  match k with | | k' by IH end per Nat.induction.
-  - intros x i j b ne.
-    match &x with | a u end.
-    match &i with | | p end; match &j with | | q end.
-    + ex (&ne (Identity.reflexivity _)) quodlibet.
-    + quod idem est.
-    + quod idem est.
-    + quod idem est.
-  - intros x i j b ne.
-    match &x with | a x' end.
+  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  - intros i j b ne.
+    quod idem est.
+  - intros i j b ne.
     match &i with | | p end; match &j with | | q end.
     + ex (&ne (Identity.reflexivity _)) quodlibet.
     + quod idem est.
@@ -245,34 +205,8 @@ Proof.
         ipso (&ne &same).
       }
       ipso
-        (&IH &x' (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast)
+        (&IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast)
           (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast) &b &d).
-Qed.
-
-End plus. (* Array.Law.setting.plus *)
-
-(* Array.Law.setting.retrieval *)
-Theorem retrieval
-  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (b : A),
-      get (set x i b) i = (\fun (_ : A) . b) \map (get x i).
-Proof.
-  intros n A x i b.
-  match &n with | | k end.
-  - quod idem est.
-  - unfold get, set, List.Fixed.convert.into.list in |- *.
-    ipso (setting.plus.retrieval &k &x &i &b).
-Qed.
-
-(* Array.Law.setting.independence *)
-Theorem independence
-  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
-      \neg (i = j) -> get (set x i b) j = get x j.
-Proof.
-  intros n A x i j b ne.
-  match &n with | | k end.
-  - quod idem est.
-  - unfold get, set, List.Fixed.convert.into.list in |- *.
-    ipso (setting.plus.independence &k &x &i &j &b &ne).
 Qed.
 
 End setting. (* Array.Law.setting *)

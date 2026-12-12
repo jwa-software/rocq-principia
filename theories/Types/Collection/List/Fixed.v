@@ -26,15 +26,19 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
+
+#[local]
+Unset Elimination Schemes.
 
 Module List. (* List *)
 
@@ -45,194 +49,38 @@ Open Scope principia_nat0_fast_scope.
 
 Module Fixed. (* List.Fixed *)
 
-Module Plus. (* List.Fixed.Plus *)
-
-(* A list of exactly [k] elements of [A], [k] a [Nat] and so at least one:
- * [k] nested [Product]s of [A] ending in [Unit], the values a heterogeneous
- * list of [k] places of type [A] has. It is computed from [k] itself rather
- * than from a [List \Universe], which would put [A] a universe below [List]'s own
- * operations and leave no room for the instances of [Fixed]. The name is
- * that of [List.Plus]: one element or more.
- *)
-(* List.Fixed.Plus.T *)
-(* [Nat -> \Universe -> \Universe] *)
-Fixpoint T (k : Nat) (A : \Universe) : \Universe :=
-  match k with
-  | Nat.One          => Product A Unit
-  | Nat.Successor k' => Product A (T k' A)
+(* [n] is [0]. *)
+(* List.Fixed.Ended *)
+(* [Nat0 -> \Prop] *)
+Definition Ended := \fun (n : Nat0) .
+  match n with
+  | Nat0.Zero       => \Verum
+  | Nat0.Positive _ => \Falsum
   end.
 
-#[export]
-Abbreviation Plus := T.
-
-(* List.Fixed.Plus.map *)
-(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> \forall {k : Nat}, Plus k A -> Plus k B] *)
-Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) {k : Nat} : Plus k A -> Plus k B :=
-  match k return Plus k A -> Plus k B with
-  | Nat.One          =>
-      \fun (x : Product A Unit) .
-        match x with
-        | a \product u => ((f a) \product u)
-        end
-  | Nat.Successor k' =>
-      \fun (x : Product A (Plus k' A)) .
-        match x with
-        | a \product x' => ((f a) \product (map f (k := k') x'))
-        end
+(* [n] is not [0]. *)
+(* List.Fixed.Continued *)
+(* [Nat0 -> \Prop] *)
+Definition Continued := \fun (n : Nat0) .
+  match n with
+  | Nat0.Zero       => \Falsum
+  | Nat0.Positive _ => \Verum
   end.
 
-Module convert. (* List.Fixed.Plus.convert *)
-
-Module into. (* List.Fixed.Plus.convert.into *)
-
-(* List.Fixed.Plus.convert.into.list *)
-(* [\forall {A : \Universe} {k : Nat}, Plus k A -> \List[A]] *)
-Fixpoint list {A : \Universe} {k : Nat} : Plus k A -> \List[A] :=
-  match k return Plus k A -> \List[A] with
-  | Nat.One          =>
-      \fun (x : Product A Unit) .
-        match x with
-        | a \product _ => a :: []
-        end
-  | Nat.Successor k' =>
-      \fun (x : Product A (Plus k' A)) .
-        match x with
-        | a \product x' => a :: list (k := k') x'
-        end
-  end.
-
-End into. (* List.Fixed.Plus.convert.into *)
-
-Module from. (* List.Fixed.Plus.convert.from *)
-
-(* The length is given, since a list of any other length has no answer. *)
-(* List.Fixed.Plus.convert.from.list *)
-(* [\forall {A : \Universe} (k : Nat), \List[A] -> Option (Plus k A)] *)
-Fixpoint list {A : \Universe} (k : Nat) (l : \List[A]) : Option (Plus k A) :=
-  match k return Option (Plus k A) with
-  | Nat.One          =>
-      match l with
-      | a :: [] => Some (a \product Unit.introduction)
-      | _       => None
-      end
-  | Nat.Successor k' =>
-      match l with
-      | []      => None
-      | a :: l' => (Product.introduction a) \map (list k' l')
-      end
-  end.
-
-End from. (* List.Fixed.Plus.convert.from *)
-
-End convert. (* List.Fixed.Plus.convert *)
-
-(* A list of a fixed length walks as the list it converts into. *)
-#[export]
-Instance List_Fixed_Plus_iterable
-  : \forall {k : Nat} {A : \Universe}, Iterable (Plus k A) A :=
-  \fun (k : Nat) (A : \Universe) .
-    ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (x : Plus k A) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
-
-Module Law. (* List.Fixed.Plus.Law *)
-
-Module conversion. (* List.Fixed.Plus.Law.conversion *)
-
-Module list. (* List.Fixed.Plus.Law.conversion.list *)
-
-(* List.Fixed.Plus.Law.conversion.list.retraction *)
-Theorem retraction
-  : \forall {A : \Universe} {k : Nat} (x : Plus k A), convert.from.list k (convert.into.list x) = Some x.
-Proof.
-  intros A k.
-  match k with | | k' by IH end per Nat.induction.
-  - intro x.
-    match &x with | a u end.
-    match &u with | end.
-    quod idem est.
-  - intro x.
-    match &x with | a x' end.
-    simpl.
-    leibniz (&IH &x') in |- *.
-    unfold (_ \map _) in |- *.
-    simpl.
-    (* The two pairs differ only in how their second type is written,
-     * [Plus k' A] against its unfolding.
-     *)
-    quod idem est.
-Qed.
-
-(* List.Fixed.Plus.Law.conversion.list.length *)
-Theorem length
-  : \forall {A : \Universe} {k : Nat} (x : Plus k A),
-      \cardinality (convert.into.list x) = Nat.Fast.convert.from.nat k.
-Proof.
-  intros A k.
-  unfold (\cardinality _), List.List_sized in |- *.
-  match k with | | k' by IH end per Nat.induction.
-  - intro x.
-    match &x with | a u end.
-    quod idem est.
-  - intro x.
-    match &x with | a x' end.
-    simpl.
-    leibniz (&IH &x') in |- *.
-    quod idem est.
-Qed.
-
-(* List.Fixed.Plus.Law.conversion.list.naturality *)
-Theorem naturality
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) {k : Nat} (x : Plus k A),
-      convert.into.list (map f x) = f \map (convert.into.list x).
-Proof.
-  intros A B f k.
-  match k with | | k' by IH end per Nat.induction.
-  - intro x.
-    match &x with | a u end.
-    quod idem est.
-  - intro x.
-    match &x with | a x' end.
-    simpl.
-    leibniz (&IH &x') in |- *.
-    quod idem est.
-Qed.
-
-End list. (* List.Fixed.Plus.Law.conversion.list *)
-
-End conversion. (* List.Fixed.Plus.Law.conversion *)
-
-Module iteration. (* List.Fixed.Plus.Law.iteration *)
-
-(* List.Fixed.Plus.Law.iteration.specification *)
-Theorem specification
-  : \forall {k : Nat} {A : \Universe} (x : Plus k A),
-      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
-Proof.
-  intros k A x.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
-Qed.
-
-End iteration. (* List.Fixed.Plus.Law.iteration *)
-
-End Law. (* List.Fixed.Plus.Law *)
-
-End Plus. (* List.Fixed.Plus *)
-
-#[export]
-Abbreviation Plus := Plus.T.
-
-(* A list of exactly [n] elements, all of type [A]: [Unit] for none, else a
- * [Plus].
+(* A list of exactly [n] elements, all of type [A]: empty where [n] is [0],
+ * else an element in front of a list of one fewer. [n] is the same in every
+ * constructor's result, so that a list of a given length is taken apart
+ * without solving for its length.
  *)
 (* List.Fixed.T *)
-(* [Nat0 -> \Universe -> \Universe] *)
-Definition T := \fun (n : Nat0) (A : \Universe) .
-  match n with
-  | Nat0.Zero       => Unit
-  | Nat0.Positive k => Plus k A
-  end.
+Inductive T | (n : Nat0) (A : \Universe) : \Universe :=
+  | Nil  : Ended n -> T n A
+  | Cons : Continued n -> A -> T (Nat0.decrement.saturating n) A -> T n A.
+
+#[global]
+Arguments Nil {n} {A} & e.
+#[global]
+Arguments Cons {n} {A} & c a x.
 
 #[export]
 Abbreviation Fixed := T.
@@ -242,15 +90,34 @@ Abbreviation Fixed := T.
 Notation "\List.Fixed[ n , A ]" := (T n A) (only parsing, n at level 200, A at level 200)
   : principia_type_scope.
 
+(* The eliminator that [match ... per] takes, written out. *)
+(* List.Fixed.induction *)
+Definition induction
+  : \forall (P : \forall (n : Nat0) (A : \Universe), \List.Fixed[n, A] -> \Prop),
+      (\forall (n : Nat0) (A : \Universe) (e : Ended n), P n A (Nil e)) ->
+      (\forall (n : Nat0) (A : \Universe) (c : Continued n) (a : A)
+         (x : \List.Fixed[Nat0.decrement.saturating n, A]),
+         P (Nat0.decrement.saturating n) A x -> P n A (Cons c a x)) ->
+      \forall (n : Nat0) (A : \Universe) (x : \List.Fixed[n, A]), P n A x
+  := \fun (P : \forall (n : Nat0) (A : \Universe), \List.Fixed[n, A] -> \Prop)
+      (base : \forall (n : Nat0) (A : \Universe) (e : Ended n), P n A (Nil e))
+      (step : \forall (n : Nat0) (A : \Universe) (c : Continued n) (a : A)
+                (x : \List.Fixed[Nat0.decrement.saturating n, A]),
+                P (Nat0.decrement.saturating n) A x -> P n A (Cons c a x)) .
+      fix go (n : Nat0) (A : \Universe) (x : \List.Fixed[n, A]) {struct x} : P n A x :=
+        match x with
+        | Nil e       => base n A e
+        | Cons c a x' => step n A c a x' (go (Nat0.decrement.saturating n) A x')
+        end.
+
 (* List.Fixed.map *)
 (* [\forall {n : Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> \List.Fixed[n, A] -> \List.Fixed[n, B]] *)
-Definition map
-  : \forall {n : Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> \List.Fixed[n, A] -> \List.Fixed[n, B]
-  := \fun {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) .
-      match n return \List.Fixed[n, A] -> \List.Fixed[n, B] with
-      | Nat0.Zero       => \fun (x : Unit) . x
-      | Nat0.Positive k => Plus.map f (k := k)
-      end.
+Fixpoint map {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A])
+  {struct x} : \List.Fixed[n, B] :=
+  match x with
+  | Nil e       => Nil e
+  | Cons c a x' => Cons c (f a) (map f x')
+  end.
 
 Module convert. (* List.Fixed.convert *)
 
@@ -258,13 +125,11 @@ Module into. (* List.Fixed.convert.into *)
 
 (* List.Fixed.convert.into.list *)
 (* [\forall {n : Nat0} {A : \Universe}, \List.Fixed[n, A] -> \List[A]] *)
-Definition list
-  : \forall {n : Nat0} {A : \Universe}, \List.Fixed[n, A] -> \List[A]
-  := \fun {n : Nat0} {A : \Universe} .
-      match n return \List.Fixed[n, A] -> \List[A] with
-      | Nat0.Zero       => \fun (_ : Unit) . []
-      | Nat0.Positive k => Plus.convert.into.list (k := k)
-      end.
+Fixpoint list {n : Nat0} {A : \Universe} (x : \List.Fixed[n, A]) {struct x} : \List[A] :=
+  match x with
+  | Nil _       => []
+  | Cons _ a x' => a :: list x'
+  end.
 
 End into. (* List.Fixed.convert.into *)
 
@@ -273,17 +138,20 @@ Module from. (* List.Fixed.convert.from *)
 (* The length is given, since a list of any other length has no answer. *)
 (* List.Fixed.convert.from.list *)
 (* [\forall (n : Nat0) {A : \Universe}, \List[A] -> Option \List.Fixed[n, A]] *)
-Definition list
-  : \forall (n : Nat0) {A : \Universe}, \List[A] -> Option \List.Fixed[n, A]
-  := \fun (n : Nat0) {A : \Universe} (l : \List[A]) .
-      match n return Option \List.Fixed[n, A] with
-      | Nat0.Zero       =>
-          match l with
-          | [] => Some Unit.introduction
-          | _  => None
-          end
-      | Nat0.Positive k => Plus.convert.from.list k l
-      end.
+Fixpoint list (n : Nat0) {A : \Universe} (l : \List[A]) {struct l} : Option \List.Fixed[n, A] :=
+  match n return Option \List.Fixed[n, A] with
+  | Nat0.Zero       =>
+      match l with
+      | [] => Some (Nil (n := Nat0.Zero) I)
+      | _  => None
+      end
+  | Nat0.Positive k =>
+      match l with
+      | []      => None
+      | a :: l' =>
+          (Cons (n := Nat0.Positive k) I a) \map (list (Nat0.decrement.saturating (Nat0.Positive k)) l')
+      end
+  end.
 
 End from. (* List.Fixed.convert.from *)
 
@@ -339,6 +207,7 @@ Instance List_Fixed_iterable
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
+
 Module Law. (* List.Fixed.Law *)
 
 Module conversion. (* List.Fixed.Law.conversion *)
@@ -351,15 +220,15 @@ Theorem retraction
       convert.from.list n (convert.into.list x) = Some x.
 Proof.
   intros n A x.
-  match &n with | | k end.
-  - match &x with | end.
-    simpl.
-    (* The two sides differ only in how the type under [Some] is written,
-     * [Fixed Nat0.Zero A] against [Unit].
-     *)
-    quod idem est.
-  - simpl.
-    ipso (List.Fixed.Plus.Law.conversion.list.retraction &x).
+  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  - match &m with | | k end.
+    + match &e with | end.
+      quod idem est.
+    + match &e with end.
+  - match &m with | | k end.
+    + match &c with end.
+    + match &c with | end.
+      ipso (congru ((\map) (Cons (n := Nat0.Positive &k) I &a)), &IH).
 Qed.
 
 (* List.Fixed.Law.conversion.list.length *)
@@ -368,9 +237,16 @@ Theorem length
       \cardinality (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
 Proof.
   intros n A x.
-  match &n with | | k end; try? [quod idem est].
-  simpl.
-  ipso (List.Fixed.Plus.Law.conversion.list.length &x).
+  unfold (\cardinality _), List.List_sized in |- *.
+  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  - match &m with | | k end.
+    + quod idem est.
+    + match &e with end.
+  - match &m with | | k end.
+    + match &c with end.
+    + match &k with | | k' end.
+      * ipso (congru (\increment), &IH).
+      * ipso (congru (\increment), &IH).
 Qed.
 
 (* List.Fixed.Law.conversion.list.injectivity *)
@@ -386,15 +262,18 @@ Proof.
   ipso (Option.Law.some.injectivity &hx).
 Qed.
 
+
 (* List.Fixed.Law.conversion.list.naturality *)
 Theorem naturality
   : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A]),
       convert.into.list (map f x) = f \map (convert.into.list x).
 Proof.
   intros n A B f x.
-  match &n with | | k end; try? [quod idem est].
-  simpl.
-  ipso (List.Fixed.Plus.Law.conversion.list.naturality &f &x).
+  match &x with | m E e | m E c a (x' by IH) end per List.Fixed.induction.
+  - quod idem est.
+  - simpl.
+    leibniz (&IH &f) in |- *.
+    quod idem est.
 Qed.
 
 End list. (* List.Fixed.Law.conversion.list *)
@@ -522,8 +401,6 @@ Existing Instance List.Fixed.List_Fixed_hash.
 #[export]
 Existing Instance List.Fixed.List_Fixed_iterable.
 
-#[export]
-Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 
 #[export]
 Instance List_Fixed_functor
