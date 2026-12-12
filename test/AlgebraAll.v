@@ -608,3 +608,17 @@ Example algebra_all_delivers_tropical_multiplication_integrality
       Tropical.Semi.Ring.mul plus x y = Tropical.Semi.Ring.Infinity
       -> x = Tropical.Semi.Ring.Infinity \/ y = Tropical.Semi.Ring.Infinity
   := fun (A : Type) (plus : A -> A -> A) . Tropical.Semi.Ring.Law.multiplication.integrality.
+
+Example algebra_all_computes_projection_left_and_right
+  : forall (A : Type) (a : A) (b : A), a \left b = a /\ a \right b = b
+  := fun (A : Type) (a : A) (b : A) .
+       Conjunction.introduction (Identity.reflexivity a) (Identity.reflexivity b).
+
+Example algebra_all_delivers_projection_semi_groups
+  : forall (A : Type), Semi.Group (@Projection.left A A) /\ Semi.Group (@Projection.right A A)
+  := fun (A : Type) .
+       Conjunction.introduction Projection.Law.left.semi.group Projection.Law.right.semi.group.
+
+Example algebra_all_delivers_projection_left_idempotence
+  : forall (A : Type) (a : A), a \left a = a
+  := fun (A : Type) (a : A) . Projection.Law.left.idempotence a.
