@@ -67,6 +67,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 |:---|:---|
 | [`simpl`](tactics/simpl.md) | Compute. |
 | [`unfold`](tactics/unfold.md) | Write the body of a definition for its name. |
+| [`apply \beta-reduction`, `\delta-reduction`, `\iota-reduction`, `\zeta-reduction`, `\eta-expansion`](tactics/reductions-and-expansion.md) | Apply one rule of computation, and nothing else. |
 | [`leibniz`](tactics/leibniz.md) | Rewrite by an equation. |
 | [`euclid`](tactics/euclid.md) | Write a derivation as a chain of formulas, each with its reason. |
 | [`mutatis mutandis`](tactics/mutatis-mutandis.md) | Move a statement about one type into another type, through a conversion. |
