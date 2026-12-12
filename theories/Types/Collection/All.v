@@ -50,6 +50,8 @@ From Principia Require Export Types.Collection.Menge.
 From Principia Require Export Types.Collection.Menge.Ordered.
 From Principia Require Export Types.Collection.Menge.Predicate.
 From Principia Require Export Types.Collection.Multiset.
+From Principia Require Export Types.Collection.Multiset.Avl.
+From Principia Require Export Types.Collection.Multiset.Ordered.
 From Principia Require Export Types.Collection.Range.
 From Principia Require Export Types.Collection.Tree.
 From Principia Require Export Types.Collection.Tree.Avl.
