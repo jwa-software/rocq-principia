@@ -25,6 +25,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
@@ -90,6 +91,22 @@ Abbreviation Fixed := T.
 Notation "\List.Fixed[ n , A ]" := (T n A) (only parsing, n at level 200, A at level 200)
   : principia_type_scope.
 
+(* A value written as a tuple, one element only with a comma after it. *)
+#[global]
+Notation "( x , y , .. , z )" := (Cons I x (Cons I y .. (Cons I z (Nil I)) ..))
+  (only parsing)
+  : principia_list_fixed_scope.
+
+#[global]
+Notation "( x , )" := (Cons I x (Nil I))
+  (only parsing)
+  : principia_list_fixed_scope.
+
+#[global]
+Notation "( )" := (Nil I)
+  (only parsing)
+  : principia_list_fixed_scope.
+
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.Fixed.induction *)
 Definition induction
@@ -117,6 +134,45 @@ Fixpoint map {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.
   match x with
   | Nil e       => Nil e
   | Cons c a x' => Cons c (f a) (map f x')
+  end.
+
+Module replicate. (* List.Fixed.replicate *)
+
+(* List.Fixed.replicate.nat *)
+(* [\forall {A : \Universe} (k : Nat), A -> \List.Fixed[Nat0.Positive k, A]] *)
+Fixpoint nat {A : \Universe} (k : Nat) (a : A) : \List.Fixed[Nat0.Positive k, A] :=
+  match k return \List.Fixed[Nat0.Positive k, A] with
+  | Nat.One          => Cons I a (Nil I)
+  | Nat.Successor k' => Cons I a (nat k' a)
+  end.
+
+End replicate. (* List.Fixed.replicate *)
+
+(* [n] copies of [a]. *)
+(* List.Fixed.replicate *)
+(* [\forall (n : Nat0) {A : \Universe}, A -> \List.Fixed[n, A]] *)
+Definition replicate
+  : \forall (n : Nat0) {A : \Universe}, A -> \List.Fixed[n, A]
+  := \fun (n : Nat0) {A : \Universe} (a : A) .
+      match n return \List.Fixed[n, A] with
+      | Nat0.Zero       => Nil I
+      | Nat0.Positive k => replicate.nat k a
+      end.
+
+(* The function at each place of [fs] applied to the element at the same place of [x]. *)
+(* List.Fixed.ap *)
+(* [\forall {n : Nat0} {A : \Universe} {B : \Universe},
+ *    \List.Fixed[n, A -> B] -> \List.Fixed[n, A] -> \List.Fixed[n, B]]
+ *)
+Fixpoint ap {n : Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B])
+  (x : \List.Fixed[n, A]) {struct x} : \List.Fixed[n, B] :=
+  match x with
+  | Nil e       => Nil e
+  | Cons c a x' =>
+      match fs with
+      | Nil e        => Nil e
+      | Cons _ f fs' => Cons c (f a) (ap fs' x')
+      end
   end.
 
 Module convert. (* List.Fixed.convert *)
@@ -167,6 +223,25 @@ Definition get := \fun {n : Nat0} {A : \Universe} (x : \List.Fixed[n, A]) (i : N
 Definition equal_to := \fun {n : Nat0} {A : \Universe} (tester : A -> A -> Bool) (x : \List.Fixed[n, A])
                         (y : \List.Fixed[n, A]) .
   List.equal_to tester (convert.into.list x) (convert.into.list y).
+
+(* [x] comes before [y] when its elements come before those of [y] lexicographically. *)
+(* List.Fixed.Precedes *)
+(* [\forall {n : Nat0} {A : \Universe},
+ *    (A -> A -> \Prop) -> \List.Fixed[n, A] -> \List.Fixed[n, A] -> \Prop]
+ *)
+Definition Precedes
+  := \fun {n : Nat0} {A : \Universe} (R : A -> A -> \Prop) (x : \List.Fixed[n, A])
+      (y : \List.Fixed[n, A]) .
+  List.Precedes R (convert.into.list x) (convert.into.list y).
+
+(* List.Fixed.precedes *)
+(* [\forall {n : Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Fixed[n, A] -> \List.Fixed[n, A] -> Bool]
+ *)
+Definition precedes
+  := \fun {n : Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]) .
+  (convert.into.list x) \precedes (convert.into.list y).
 
 Module hash. (* List.Fixed.hash *)
 
@@ -334,6 +409,173 @@ Qed.
 
 End mapping. (* List.Fixed.Law.mapping *)
 
+Module replication. (* List.Fixed.Law.replication *)
+
+Module nat. (* List.Fixed.Law.replication.nat *)
+
+(* List.Fixed.Law.replication.nat.conversion *)
+Lemma conversion
+  : \forall {A : \Universe} (k : Nat) (a : A),
+      convert.into.list (replicate.nat k a) = List.replicate.nat k a.
+Proof.
+  intros A k a.
+  match k with | | k' by IH end per Nat.induction.
+  - quod idem est.
+  - simpl.
+    leibniz &IH in |- *.
+    quod idem est.
+Qed.
+
+End nat. (* List.Fixed.Law.replication.nat *)
+
+(* [List.Law.replication.specification] turns [List.replicate] into
+ * [List.replicate.nat], which [replication.nat.conversion] is stated with.
+ *)
+(* List.Fixed.Law.replication.conversion *)
+Theorem conversion
+  : \forall (n : Nat0) {A : \Universe} (a : A),
+      convert.into.list (replicate n a) = List.replicate (Nat0.Fast.convert.from.nat0 n) a.
+Proof.
+  intros n A a.
+  match &n with | | k end.
+  - quod idem est.
+  - lemma made
+      : convert.into.list (replicate (Nat0.Positive &k) &a)
+        = convert.into.list (replicate.nat &k &a).
+    {
+      quod idem est.
+    }
+    lemma count
+      : Nat0.Fast.convert.from.nat0 (Nat0.Positive &k)
+        = Nat0.Fast.Positive (Nat.Fast.convert.from.nat &k).
+    {
+      quod idem est.
+    }
+    leibniz
+      -> &made,
+      -> &count,
+      -> (List.Law.replication.specification (Nat.Fast.convert.from.nat &k) &a),
+      -> (Nat.Fast.Law.conversion.retraction &k)
+      in |- *.
+    ipso (replication.nat.conversion &k &a).
+Qed.
+
+(* List.Fixed.Law.replication.ending *)
+Lemma ending
+  : \forall {n : Nat0} {A : \Universe} (e : Ended n) (a : A), replicate n a = Nil e.
+Proof.
+  intros n A e a.
+  match &n : Nat0 with | Zero | Positive k end.
+  - match &e with | I end.
+    quod idem est.
+  - match &e with end.
+Qed.
+
+(* List.Fixed.Law.replication.continuation *)
+Lemma continuation
+  : \forall {n : Nat0} {A : \Universe} (c : Continued n) (a : A),
+      replicate n a = Cons c a (replicate (Nat0.decrement.saturating n) a).
+Proof.
+  intros n A c a.
+  match &n : Nat0 with | Zero | Positive k end.
+  - match &c with end.
+  - match &c with | I end.
+    match &k with | One | Successor k' end; quod idem est.
+Qed.
+
+End replication. (* List.Fixed.Law.replication *)
+
+Module application. (* List.Fixed.Law.application *)
+
+(* List.Fixed.Law.application.mapping *)
+Theorem mapping
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A]),
+      map f x = ap (replicate n f) x.
+Proof.
+  intros n A B f x.
+  match &x with | m E e | m E c a (x' by IH) end per List.Fixed.induction.
+  - quod idem est.
+  - leibniz (replication.continuation &c &f) in |- *.
+    ipso (congru (Cons &c (&f &a)), (&IH &f)).
+Qed.
+
+(* List.Fixed.Law.application.identity *)
+Theorem identity
+  : \forall {n : Nat0} {A : \Universe} (x : \List.Fixed[n, A]),
+      ap (replicate n (\fun (a : A) . a)) x = x.
+Proof.
+  intros n A x.
+  leibniz (symm (application.mapping (\fun (a : &A) . a) &x)) in |- *.
+  ipso (mapping.identity &x).
+Qed.
+
+(* List.Fixed.Law.application.composition *)
+Theorem composition
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} {C : \Universe}
+      (u : \List.Fixed[n, B -> C]) (v : \List.Fixed[n, A -> B]) (w : \List.Fixed[n, A]),
+      ap (ap (ap (replicate n (\fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v) w
+      = ap u (ap v w).
+Proof.
+  intros n A B C u v w.
+  match &w with | m E e | m E c a (w' by IH) end per List.Fixed.induction.
+  - quod idem est.
+  - match &m : Nat0 with | Zero | Positive k end.
+    + match &c with end.
+    + match &v with | Nil e | Cons c' f v' end.
+      * match &e with end.
+      * match &u with | Nil e | Cons c'' g u' end.
+        -- match &e with end.
+        --
+          let proof continued
+            := replication.continuation &c
+                (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)).
+          leibniz &continued in |- *.
+          ipso (congru (Cons &c (&g (&f &a))), (&IH &u' &v')).
+Qed.
+
+(* List.Fixed.Law.application.homomorphism *)
+Theorem homomorphism
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (a : A),
+      ap (replicate n f) (replicate n a) = replicate n (f a).
+Proof.
+  intros n A B f a.
+  match &n : Nat0 with | Zero | Positive k end.
+  - quod idem est.
+  - simpl.
+    match &k with | One | Successor (k' by IH) end per Nat.induction.
+    + quod idem est.
+    + simpl.
+      leibniz &IH in |- *.
+      quod idem est.
+Qed.
+
+(* List.Fixed.Law.application.interchange *)
+Theorem interchange
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} (u : \List.Fixed[n, A -> B]) (a : A),
+      ap u (replicate n a) = ap (replicate n (\fun (f : A -> B) . f a)) u.
+Proof.
+  intros n A B u a.
+  lemma mapped
+    : \forall (m : Nat0) (D : \Universe) (y : \List.Fixed[m, D]) (h : D -> &A -> &B),
+        ap (map h y) (replicate m &a) = map (\fun (d : D) . h d &a) y.
+  {
+    intros m D y.
+    match &y with | k F e | k F c b (y' by IH) end per List.Fixed.induction.
+    - intro h.
+      leibniz (replication.ending &e &a) in |- *.
+      quod idem est.
+    - intro h.
+      leibniz (replication.continuation &c &a) in |- *.
+      ipso (congru (Cons &c (&h &b &a)), (&IH &h)).
+  }
+  leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
+  let proof h := mapped &n (&A -> &B) &u (\fun (f : &A -> &B) . f).
+  leibniz (mapping.identity &u) in &h.
+  ipso &h.
+Qed.
+
+End application. (* List.Fixed.Law.application *)
+
 Module equality. (* List.Fixed.Law.equality *)
 
 (* List.Fixed.Law.equality.reflection *)
@@ -353,6 +595,61 @@ Proof.
 Qed.
 
 End equality. (* List.Fixed.Law.equality *)
+
+Module order. (* List.Fixed.Law.order *)
+
+Module strict. (* List.Fixed.Law.order.strict *)
+
+(* List.Fixed.Law.order.strict.reflection *)
+Theorem reflection
+  : \forall {n : Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]),
+      precedes x y = true \Biconditional Precedes R x y.
+Proof.
+  intros n A E R O x y.
+  ipso (List.Law.order.strict.reflection (convert.into.list &x) (convert.into.list &y)).
+Qed.
+
+(* List.Fixed.Law.order.strict.irreflexivity *)
+Theorem irreflexivity
+  : \forall {n : Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Fixed[n, A]),
+      \neg (Precedes R x x).
+Proof.
+  intros n A E R O x.
+  ipso (List.Law.order.strict.irreflexivity (convert.into.list &x)).
+Qed.
+
+(* List.Fixed.Law.order.strict.transitivity *)
+Theorem transitivity
+  : \forall {n : Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]) (z : \List.Fixed[n, A]),
+      Precedes R x y -> Precedes R y z -> Precedes R x z.
+Proof.
+  intros n A E R O x y z.
+  ipso
+    (List.Law.order.strict.transitivity (convert.into.list &x) (convert.into.list &y)
+      (convert.into.list &z)).
+Qed.
+
+(* List.Fixed.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : \forall {n : Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]),
+      Precedes R x y \Disjunction x = y \Disjunction Precedes R y x.
+Proof.
+  intros n A E R O x y.
+  let proof cases := List.Law.order.strict.trichotomy (convert.into.list &x) (convert.into.list &y).
+  match &cases : Disjunction with | introduction_left xy | introduction_right rest end.
+  - disj &xy, _.
+  - match &rest : Disjunction with | introduction_left e | introduction_right yx end.
+    + disj _, ((conversion.list.injectivity &x &y &e) \disj _).
+    + disj _, (_ \disj &yx).
+Qed.
+
+End strict. (* List.Fixed.Law.order.strict *)
+
+End order. (* List.Fixed.Law.order *)
 
 Module iteration. (* List.Fixed.Law.iteration *)
 
@@ -383,6 +680,18 @@ Instance List_Fixed_hash
   \fun (n : Nat0) (A : \Universe) (X : Hash A) .
     ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
+(* A list of a fixed length is ordered lexicographically when its elements are ordered. *)
+#[export]
+Instance List_Fixed_ordered
+  : \forall {n : Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Ordered (Precedes (n := n) R) :=
+  \fun (n : Nat0) (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Ordered.precedes      := precedes
+      ; Ordered.reflection    := List.Fixed.Law.order.strict.reflection
+      ; Ordered.irreflexivity := List.Fixed.Law.order.strict.irreflexivity
+      ; Ordered.transitivity  := List.Fixed.Law.order.strict.transitivity
+      ; Ordered.trichotomy    := List.Fixed.Law.order.strict.trichotomy |}).
+
 End Fixed. (* List.Fixed *)
 
 #[export]
@@ -401,6 +710,9 @@ Existing Instance List.Fixed.List_Fixed_hash.
 #[export]
 Existing Instance List.Fixed.List_Fixed_iterable.
 
+#[export]
+Existing Instance List.Fixed.List_Fixed_ordered.
+
 
 #[export]
 Instance List_Fixed_functor
@@ -410,6 +722,22 @@ Instance List_Fixed_functor
       ; Functor.identity       := @List.Fixed.Law.mapping.identity n
       ; Functor.composition    := @List.Fixed.Law.mapping.composition n
       ; Functor.extensionality := @List.Fixed.Law.mapping.extensionality n |}).
+
+(* [\pure a] holds [a] at every place, and [fs \ap x] applies each function to the element at
+ * its place.
+ *)
+#[export]
+Instance List_Fixed_applicative
+  : \forall {n : Nat0}, Applicative (List.Fixed n) :=
+  \fun (n : Nat0) .
+    ({| Applicative.functor      := List_Fixed_functor
+      ; Applicative.pure         := \fun (A : \Universe) (a : A) . List.Fixed.replicate n a
+      ; Applicative.ap           := \fun (A : \Universe) (B : \Universe) . @List.Fixed.ap n A B
+      ; Applicative.identity     := @List.Fixed.Law.application.identity n
+      ; Applicative.composition  := @List.Fixed.Law.application.composition n
+      ; Applicative.homomorphism := @List.Fixed.Law.application.homomorphism n
+      ; Applicative.interchange  := @List.Fixed.Law.application.interchange n
+      ; Applicative.mapping      := @List.Fixed.Law.application.mapping n |}).
 
 (* The count is the length the type fixes, in binary. *)
 #[export]

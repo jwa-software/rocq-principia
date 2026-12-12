@@ -4,7 +4,6 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Unit.
-From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.List.Fixed.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -32,34 +31,14 @@ Abbreviation Array := T.
 Abbreviation map := List.Fixed.map.
 
 #[export]
+Abbreviation make := List.Fixed.replicate.
+
+#[export]
 Abbreviation get := List.Fixed.get.
 
 #[export]
 Abbreviation equal_to := List.Fixed.equal_to.
 Module convert := List.Fixed.convert. (* Array.convert *)
-
-Module make. (* Array.make *)
-
-(* Array.make.nat *)
-(* [\forall {A : \Universe} (k : Nat), A -> Array (Nat0.Positive k) A] *)
-Fixpoint nat {A : \Universe} (k : Nat) (a : A) : Array (Nat0.Positive k) A :=
-  match k return Array (Nat0.Positive k) A with
-  | Nat.One          => List.Fixed.Cons I a (List.Fixed.Nil I)
-  | Nat.Successor k' => List.Fixed.Cons I a (nat k' a)
-  end.
-
-End make. (* Array.make *)
-
-(* [n] copies of [a]. *)
-(* Array.make *)
-(* [\forall (n : Nat0) {A : \Universe}, A -> Array n A] *)
-Definition make
-  : \forall (n : Nat0) {A : \Universe}, A -> Array n A
-  := \fun (n : Nat0) {A : \Universe} (a : A) .
-      match n return Array n A with
-      | Nat0.Zero       => List.Fixed.Nil I
-      | Nat0.Positive k => make.nat k a
-      end.
 
 (* [x] with the element at place [i] made [b]; past the end, [x] itself. The
  * place [i] is counted down by one at each element passed.
@@ -86,59 +65,7 @@ Module mapping := List.Fixed.Law.mapping. (* Array.Law.mapping *)
 
 Module equality := List.Fixed.Law.equality. (* Array.Law.equality *)
 
-Module making. (* Array.Law.making *)
-
-Module nat. (* Array.Law.making.nat *)
-
-(* Array.Law.making.nat.conversion *)
-Lemma conversion
-  : \forall {A : \Universe} (k : Nat) (a : A),
-      List.Fixed.convert.into.list (make.nat k a) = List.replicate.nat k a.
-Proof.
-  intros A k a.
-  match k with | | k' by IH end per Nat.induction.
-  - quod idem est.
-  - simpl.
-    leibniz &IH in |- *.
-    quod idem est.
-Qed.
-
-End nat. (* Array.Law.making.nat *)
-
-(* [List.Law.replication.specification] turns [List.replicate] into
- * [List.replicate.nat], which [making.nat.conversion] is stated with.
- *)
-(* Array.Law.making.conversion *)
-Theorem conversion
-  : \forall (n : Nat0) {A : \Universe} (a : A),
-      List.Fixed.convert.into.list (make n a)
-      = List.replicate (Nat0.Fast.convert.from.nat0 n) a.
-Proof.
-  intros n A a.
-  match &n with | | k end.
-  - quod idem est.
-  - lemma made
-      : List.Fixed.convert.into.list (make (Nat0.Positive &k) &a)
-        = List.Fixed.convert.into.list (make.nat &k &a).
-    {
-      quod idem est.
-    }
-    lemma count
-      : Nat0.Fast.convert.from.nat0 (Nat0.Positive &k)
-        = Nat0.Fast.Positive (Nat.Fast.convert.from.nat &k).
-    {
-      quod idem est.
-    }
-    leibniz
-      -> &made,
-      -> &count,
-      -> (List.Law.replication.specification (Nat.Fast.convert.from.nat &k) &a),
-      -> (Nat.Fast.Law.conversion.retraction &k)
-      in |- *.
-    ipso (making.nat.conversion &k &a).
-Qed.
-
-End making. (* Array.Law.making *)
+Module making := List.Fixed.Law.replication. (* Array.Law.making *)
 
 Module setting. (* Array.Law.setting *)
 
