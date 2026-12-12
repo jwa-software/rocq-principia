@@ -1325,6 +1325,81 @@ Example types_all_delivers_applicative_mapping
       Functor.map f x = Applicative.ap (Applicative.pure f) x
   := fun (F : Type -> Type) (t : Applicative F) . Applicative.mapping.
 
+Example types_all_delivers_functor_extensionality
+  : forall (F : Type -> Type) (t : Functor F) (A : Type) (B : Type) (f : A -> B) (g : A -> B)
+      (x : F A),
+      (forall (a : A), f a = g a) -> Functor.map f x = Functor.map g x
+  := fun (F : Type -> Type) (t : Functor F) . Functor.extensionality.
+
+Example types_all_delivers_functor_mapping_identity
+  : forall (F : Type -> Type) (t : Functor F) (A : Type) (f : A -> A) (x : F A),
+      (forall (a : A), f a = a) -> Functor.map f x = x
+  := @Functor.Law.mapping.identity.
+
+Example types_all_delivers_functor_mapping_composition
+  : forall (F : Type -> Type) (t : Functor F) (A : Type) (B : Type) (C : Type) (f : A -> B)
+      (g : B -> C) (h : A -> C) (x : F A),
+      (forall (a : A), h a = g (f a)) -> Functor.map g (Functor.map f x) = Functor.map h x
+  := @Functor.Law.mapping.composition.
+
+Example types_all_delivers_functor_mapping_involution
+  : forall (F : Type -> Type) (t : Functor F) (A : Type) (f : A -> A) (x : F A),
+      (forall (a : A), f (f a) = a) -> Functor.map f (Functor.map f x) = x
+  := @Functor.Law.mapping.involution.
+
+Example types_all_delivers_applicative_mapping_homomorphism
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (f : A -> B) (a : A),
+      Functor.map f (Applicative.pure (F := F) a) = Applicative.pure (f a)
+  := @Applicative.Law.mapping.homomorphism.
+
+Example types_all_delivers_applicative_mapping_interchange
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (u : F (A -> B)) (a : A),
+      Applicative.ap u (Applicative.pure a) = Functor.map (fun (f : A -> B) . f a) u
+  := @Applicative.Law.mapping.interchange.
+
+Example types_all_delivers_applicative_application_naturality
+  : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (C : Type) (g : B -> C)
+      (u : F (A -> B)) (v : F A),
+      Functor.map g (Applicative.ap u v)
+      = Applicative.ap (Functor.map (fun (f : A -> B) (a : A) . g (f a)) u) v
+  := @Applicative.Law.application.naturality.
+
+Example types_all_delivers_monad_binding_left_identity
+  : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (a : A) (f : A -> F B),
+      Monad.bind (Applicative.pure a) f = f a
+  := @Monad.Law.binding.left.identity.
+
+Example types_all_delivers_monad_binding_right_identity
+  : forall (F : Type -> Type) (t : Monad F) (A : Type) (m : F A),
+      Monad.bind m (fun (a : A) . Applicative.pure a) = m
+  := @Monad.Law.binding.right.identity.
+
+Example types_all_delivers_monad_binding_mapping
+  : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (f : A -> B) (m : F A),
+      Functor.map f m = Monad.bind m (fun (a : A) . Applicative.pure (f a))
+  := @Monad.Law.binding.mapping.
+
+Example types_all_delivers_bifunctor_mapping_left_composition
+  : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (C : Type)
+      (D : Type) (f : A -> B) (g : B -> C) (x : F A D),
+      Bifunctor.map g (fun (d : D) . d) (Bifunctor.map f (fun (d : D) . d) x)
+      = Bifunctor.map (fun (a : A) . g (f a)) (fun (d : D) . d) x
+  := @Bifunctor.Law.mapping.left.composition.
+
+Example types_all_delivers_bifunctor_mapping_right_composition
+  : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (C : Type)
+      (D : Type) (f : B -> C) (g : C -> D) (x : F A B),
+      Bifunctor.map (fun (a : A) . a) g (Bifunctor.map (fun (a : A) . a) f x)
+      = Bifunctor.map (fun (a : A) . a) (fun (b : B) . g (f b)) x
+  := @Bifunctor.Law.mapping.right.composition.
+
+Example types_all_delivers_bifunctor_mapping_commutation
+  : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (C : Type)
+      (D : Type) (f : A -> C) (g : B -> D) (x : F A B),
+      Bifunctor.map f (fun (d : D) . d) (Bifunctor.map (fun (a : A) . a) g x)
+      = Bifunctor.map (fun (c : C) . c) g (Bifunctor.map f (fun (b : B) . b) x)
+  := @Bifunctor.Law.mapping.commutation.
+
 Example types_all_delivers_ordered_transitivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : A) (m : A) (n : A),
       R l m -> R m n -> R l n
