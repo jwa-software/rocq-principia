@@ -456,7 +456,7 @@ Proof.
       ex &f quodlibet.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &r, (refl Bool.false)).
+      ipso (modus aequans &r, (refl false)).
     + intro h.
       quod idem est.
 Qed.
@@ -476,7 +476,7 @@ Proof.
   match (Ordered.precedes &n &m) with | | end.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &r, (refl Bool.true)).
+      ipso (modus aequans &r, (refl true)).
     + intro h.
       quod idem est.
   - divide et impera.

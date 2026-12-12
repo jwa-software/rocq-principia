@@ -131,7 +131,7 @@ Proof.
   intro z.
   mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in |- *.
   let w := Bin.Signed.convert.into.integer &z in |- *.
-  lemma two : Integer.Positive (Nat.append.bit Bool.false Nat.One) = (1 \add 1)%z.
+  lemma two : Integer.Positive (Nat.append.bit false Nat.One) = (1 \add 1)%z.
   {
     quod idem est.
   }
@@ -153,15 +153,15 @@ Proof.
   intro u.
   mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
   let w := Nat0.Fast.convert.into.nat0 &u in |- *.
-  match (Nat0.Law.division.specification &w (Nat.append.bit Bool.false Nat.One)) with
+  match (Nat0.Law.division.specification &w (Nat.append.bit false Nat.One)) with
   | sum _ end.
   lemma twice
-    : \forall (n : Nat0), (n \mul Nat0.Positive (Nat.append.bit Bool.false Nat.One) = n \add n).
+    : \forall (n : Nat0), (n \mul Nat0.Positive (Nat.append.bit false Nat.One) = n \add n).
   {
     intro n.
     ipso (Nat0.Law.multiplication.right.doubling &n).
   }
-  leibniz (&twice (&w \div Nat.append.bit Bool.false Nat.One)) in &sum.
+  leibniz (&twice (&w \div Nat.append.bit false Nat.One)) in &sum.
   ipso &sum.
 Qed.
 
@@ -214,7 +214,7 @@ Proof.
   let proof bound
     : (Nat0.halve (Nat0.Fast.convert.into.nat0 &u) <= Nat0.Fast.convert.into.nat0 &u)%n0
     := Nat0.Law.division.quotient.boundedness
-        (Nat0.Fast.convert.into.nat0 &u) (Nat.append.bit Bool.false Nat.One).
+        (Nat0.Fast.convert.into.nat0 &u) (Nat.append.bit false Nat.One).
   leibniz (symm &shape) in &bound.
   let proof below := Closure.Reflexive.Law.left.absorption &bound &small.
   ex
@@ -1882,7 +1882,7 @@ Proof.
       let k := Nat0.Positive (Nat.Fast.convert.into.nat &h) in &e |- *.
       let proof moved
         := halving_rearrangement
-            (Nat0.halve &w) (&w \modulo Nat.append.bit Bool.false Nat.One) &k.
+            (Nat0.halve &w) (&w \modulo Nat.append.bit false Nat.One) &k.
       leibniz
         -> &split,
         -> &e

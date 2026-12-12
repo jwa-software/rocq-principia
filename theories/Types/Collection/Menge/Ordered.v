@@ -1731,7 +1731,7 @@ Proof.
   }
   unfold test.included, fold in |- *.
   let &all in |- *.
-  let proof g := &general (convert.into.list &s) Bool.true.
+  let proof g := &general (convert.into.list &s) true.
   divide et impera.
   - intro h.
     modus aequans &g, &h |- h'.
@@ -1745,7 +1745,7 @@ Proof.
       intros x m.
       ipso (&h &x (modus aequans (conversion.membership &x &s), &m)).
     }
-    ipso (modus aequans &g, ((refl Bool.true) \conj &every)).
+    ipso (modus aequans &g, ((refl true) \conj &every)).
 Qed.
 
 (* Menge.Ordered.Law.inclusion.reflexivity *)
