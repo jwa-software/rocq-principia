@@ -51,7 +51,7 @@ Definition asymmetry_of_strings
 
 ## Order.Pre
 
-- **The problem.** Two values can each be below the other and still be two values. `Menge.Predicate.intersection s t` and `Menge.Predicate.intersection t s` hold the same members, so each is included in the other, but they are two functions. Inclusion is reflexive and transitive, and not antisymmetric.
+- **The problem.** Two values can each be below the other and still be two values. A `Menge` keeps its elements in a list in the order they came: `Menge.insert 1 (Menge.insert 2 \empty)` holds the list `1 :: 2 :: []` and `Menge.insert 2 (Menge.insert 1 \empty)` the list `2 :: 1 :: []`. They hold the same members, so each is included in the other, but they are two values. Inclusion is reflexive and transitive, and not antisymmetric.
 - **The class.** `Order.Pre R` holds `Reflexive R` and `Transitive R`. Every `Order.Partial` holds one, and so does every [lattice](lattice.md), whose order is a preorder.
 - **What it does not say.** That two values each below the other are equal; that is `Order.Partial`.
 
