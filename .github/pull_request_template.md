@@ -42,6 +42,12 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - [ ] Drafting commit messages
 - [ ] Drafting the pull request description
 
+## Contributor License Agreement
+
+<!-- For a contributor other than Junzhe Wang; see CLA.md. -->
+
+- [ ] I agree to the Contributor License Agreement (`CLA.md`) for every contribution in this pull request.
+
 ## Attestation
 
 - [ ] I confirm that I have read every line of this pull request, from its definitions and proofs to its documentation, and that I understand each of them in full.

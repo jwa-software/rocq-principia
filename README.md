@@ -124,6 +124,7 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 - **Free for any noncommercial purpose:** research, teaching, study and personal projects, and any use by an educational institution or a public research organization, whatever its funding. You may change Principia and build on it, and your own work may take any license; the part of Principia in it keeps these terms and the `Required Notice:` line at the top of [`LICENSE`](LICENSE).
 - **Commercial use needs a commercial license.** Write to [licensing@junzhewang.de](mailto:licensing@junzhewang.de).
+- **Contributions are accepted under the [Contributor License Agreement](CLA.md)**, agreed to by ticking its box in the pull request, so that they can be part of both licenses.
 
 ---
 
@@ -147,4 +148,4 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-12*
