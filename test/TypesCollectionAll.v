@@ -93,7 +93,7 @@ Example types_collection_all_delivers_list_plus_conversion
 
 Example types_collection_all_delivers_list_heterogeneous
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
-  := (Nat0.Zero :: Bool.true :: [])%list_heterogeneous.
+  := (Nat0.Zero, Bool.true)%list_heterogeneous.
 
 Example types_collection_all_delivers_list_heterogeneous_convert_from_product
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
@@ -139,13 +139,13 @@ Example types_collection_all_delivers_list_heterogeneous_sized
   := fun (types : List Type) (x : List.Heterogeneous types) . Sized.cardinality x.
 
 Example types_collection_all_computes_list_heterogeneous_cardinality
-  : Sized.cardinality ((Nat0.Zero :: Bool.true :: [])%list_heterogeneous : List.Heterogeneous (Nat0 :: Bool :: [])%list)
+  : Sized.cardinality ((Nat0.Zero, Bool.true)%list_heterogeneous : List.Heterogeneous (Nat0 :: Bool :: [])%list)
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_heterogeneous_nested
   : List.Heterogeneous (List.Heterogeneous (Nat0 :: [])%list :: Bool :: [])%list
-  := ((Nat0.Zero :: [])%list_heterogeneous :: Bool.true :: [])%list_heterogeneous.
+  := ((Nat0.Zero, )%list_heterogeneous, Bool.true)%list_heterogeneous.
 
 Fail Example types_collection_all_refuses_list_heterogeneous_as_product
   : List.Heterogeneous (Nat0 :: [])%list
@@ -158,6 +158,13 @@ Fail Example types_collection_all_refuses_list_fixed_as_product
 Example types_collection_all_delivers_list_fixed
   : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0
   := List.Fixed.Cons I Nat0.Zero (List.Fixed.Cons I Nat0.Zero (List.Fixed.Nil I)).
+
+Example types_collection_all_computes_list_fixed_tuple
+  : List.Fixed.convert.into.list ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0)
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ List.Fixed.convert.into.list ((4%n0, )%list_fixed : List.Fixed 1 Nat0) = (4%n0 :: [])%list
+    /\ List.Fixed.convert.into.list (( )%list_fixed : List.Fixed 0 Nat0) = []%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_fixed_get
   : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0.Fast -> Option A
@@ -5593,3 +5600,169 @@ Example types_collection_all_computes_map_notations
     /\ Map.size ({}%map : Map Nat0 Nat0) = 0%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
        \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_heterogeneous_empty_hash
+  : Hash (List.Heterogeneous []%list)
+  := _.
+
+Example types_collection_all_delivers_list_heterogeneous_hash
+  : Hash (List.Heterogeneous (Bool :: Nat0 :: [])%list)
+  := _.
+
+Example types_collection_all_computes_list_heterogeneous_hash_absorb
+  : Hash.digest Hasher.Polynomial
+      ((true, 3%n0)%list_heterogeneous : List.Heterogeneous (Bool :: Nat0 :: [])%list)
+    = Hash.digest Hasher.Polynomial (true \product 3%n0)
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_heterogeneous_empty_ordered
+  : Ordered (fun (_ : List.Heterogeneous []%list) (_ : List.Heterogeneous []%list) . Falsum)
+  := _.
+
+Example types_collection_all_delivers_list_heterogeneous_ordered
+  : Ordered
+      (List.Heterogeneous.Precedes Nat0.LessThan
+        (fun (_ : List.Heterogeneous []%list) (_ : List.Heterogeneous []%list) . Falsum))
+  := _.
+
+Example types_collection_all_computes_list_heterogeneous_precedes
+  : let x : List.Heterogeneous (Nat0 :: Nat0 :: [])%list := (1%n0, 5%n0)%list_heterogeneous in
+    let y : List.Heterogeneous (Nat0 :: Nat0 :: [])%list := (1%n0, 3%n0)%list_heterogeneous in
+    let z : List.Heterogeneous (Nat0 :: Nat0 :: [])%list := (2%n0, 0%n0)%list_heterogeneous in
+    List.Heterogeneous.precedes x z = true /\ List.Heterogeneous.precedes y x = true
+    /\ List.Heterogeneous.precedes x y = false /\ List.Heterogeneous.precedes x x = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_heterogeneous_compare
+  : let x : List.Heterogeneous (Nat0 :: Nat0 :: [])%list := (1%n0, 5%n0)%list_heterogeneous in
+    let y : List.Heterogeneous (Nat0 :: Nat0 :: [])%list := (2%n0, 0%n0)%list_heterogeneous in
+    (x <=> y) = Comparison.Less /\ (y <=> x) = Comparison.Greater /\ (x <=> x) = Comparison.Equal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_bind
+  : List.Plus.bind (1%n0 :: [2%n0])%list_plus
+      (fun (n : Nat0) . (n :: [Nat0.mul 10%n0 n])%list_plus)
+    = (1%n0 :: 10%n0 :: 2%n0 :: [20%n0])%list_plus
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_plus_ap
+  : List.Plus.ap ((\not) :: [fun (b : Bool) . b])%list_plus (true :: [false])%list_plus
+    = (false :: true :: true :: [false])%list_plus
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_plus_applicative
+  : Applicative List.Plus
+  := _.
+
+Example types_collection_all_computes_list_plus_applicative
+  : ((\not) :: [fun (b : Bool) . b])%list_plus \ap (\pure true)
+    = (false :: [true])%list_plus
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_plus_monad
+  : Monad List.Plus
+  := _.
+
+Example types_collection_all_computes_list_plus_monad
+  : (1%n0 :: [2%n0])%list_plus \bind (fun (n : Nat0) . \pure (Nat0.increment n))
+    = (2%n0 :: [3%n0])%list_plus
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_plus_precedes
+  : List.Plus.precedes (1%n0 :: [2%n0])%list_plus (1%n0 :: 2%n0 :: [0%n0])%list_plus = true
+    /\ List.Plus.precedes (1%n0 :: [3%n0])%list_plus (1%n0 :: 2%n0 :: [0%n0])%list_plus = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_plus_order_strict_reflection
+  : forall (x : List+ Nat0) (y : List+ Nat0),
+      List.Plus.precedes x y = true <-> List.Plus.Precedes Nat0.LessThan x y
+  := List.Plus.Law.order.strict.reflection.
+
+Example types_collection_all_delivers_list_plus_ordered
+  : Ordered (List.Plus.Precedes Nat0.LessThan)
+  := _.
+
+Example types_collection_all_computes_list_plus_ordered
+  : ((1%n0 :: [2%n0])%list_plus \precedes (1%n0 :: 2%n0 :: [0%n0])%list_plus) = true
+    /\ ((2%n0 :: [0%n0])%list_plus \precedes (1%n0 :: [5%n0])%list_plus) = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_plus_conversion_injectivity
+  : forall (A : Type) (x : List+ A) (y : List+ A),
+      List.Plus.convert.into.list x = List.Plus.convert.into.list y -> x = y
+  := @List.Plus.Law.conversion.injectivity.
+
+Example types_collection_all_computes_list_fixed_replicate
+  : List.Fixed.convert.into.list (List.Fixed.replicate (Nat0.Positive (Nat.Successor Nat.One)) 7%n0)
+    = (7%n0 :: 7%n0 :: [])%list
+    /\ List.Fixed.convert.into.list (List.Fixed.replicate Nat0.Zero 7%n0) = []%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_fixed_replication_conversion
+  : forall (n : Nat0) (A : Type) (a : A),
+      List.Fixed.convert.into.list (List.Fixed.replicate n a)
+      = List.replicate (Nat0.Fast.convert.from.nat0 n) a
+  := @List.Fixed.Law.replication.conversion.
+
+Example types_collection_all_computes_list_fixed_ap
+  : List.Fixed.convert.into.list
+      (List.Fixed.ap
+        (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) I (fun (a : Nat0) . a)
+          (List.Fixed.Cons I (fun (_ : Nat0) . 5%n0) (List.Fixed.Nil I)))
+        (List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 2%n0 (List.Fixed.Nil I))))
+    = (1%n0 :: 5%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_fixed_applicative
+  : forall (n : Nat0), Applicative (List.Fixed n)
+  := fun (n : Nat0) . _.
+
+Example types_collection_all_computes_list_fixed_applicative
+  : List.Fixed.convert.into.list
+      (Applicative.ap
+        (Applicative.pure (F := List.Fixed (Nat0.Positive (Nat.Successor Nat.One)))
+          (fun (a : Nat0) . (a + 1)%n0))
+        types_collection_all_delivers_list_fixed)
+    = (1%n0 :: 1%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_fixed_application_homomorphism
+  : forall (n : Nat0) (A : Type) (B : Type) (f : A -> B) (a : A),
+      List.Fixed.ap (List.Fixed.replicate n f) (List.Fixed.replicate n a)
+      = List.Fixed.replicate n (f a)
+  := @List.Fixed.Law.application.homomorphism.
+
+Example types_collection_all_delivers_list_fixed_precedes
+  : forall (n : Nat0) (A : Type) (R : A -> A -> Prop) (x : List.Fixed n A) (y : List.Fixed n A),
+      List.Fixed.Precedes R x y = List.Precedes R (List.Fixed.convert.into.list x)
+        (List.Fixed.convert.into.list y)
+  := fun (n : Nat0) (A : Type) (R : A -> A -> Prop) (x : List.Fixed n A) (y : List.Fixed n A) .
+       Identity.reflexivity _.
+
+Example types_collection_all_computes_list_fixed_precedes
+  : List.Fixed.precedes
+      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) I 1%n0
+        (List.Fixed.Cons I 2%n0 (List.Fixed.Nil I)))
+      (List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 3%n0 (List.Fixed.Nil I)))
+    = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_fixed_ordered
+  : forall (n : Nat0) (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
+      Ordered (@List.Fixed.Precedes n A R)
+  := fun (n : Nat0) (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) . _.
+
+Example types_collection_all_computes_list_fixed_order
+  : let x : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0 :=
+      List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 2%n0 (List.Fixed.Nil I)) in
+    let y : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0 :=
+      List.Fixed.Cons I 1%n0 (List.Fixed.Cons I 3%n0 (List.Fixed.Nil I)) in
+    (x \precedes y) = true /\ (y \precedes x) = false /\ (x \precedes x) = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_fixed_order_strict_trichotomy
+  : forall (n : Nat0) (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (x : List.Fixed n A) (y : List.Fixed n A),
+      List.Fixed.Precedes R x y \/ x = y \/ List.Fixed.Precedes R y x
+  := @List.Fixed.Law.order.strict.trichotomy.
