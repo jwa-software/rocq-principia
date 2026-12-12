@@ -341,7 +341,7 @@ Lemma entry
       -> \forall (s : Imp.State) (h : Memory.Heap),
         Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) s h
       -> Imp.Pointer.Separation.reversal.invariant i j vs
-          (Assignment.McCarthy.store s [j := 0%z]%assignment) h.
+          (Assignment.McCarthy.store s (j \assignment 0%z)) h.
 Proof.
   intros i j vs ij s h l.
   unfold Imp.Pointer.Separation.reversal.invariant in |- *.
@@ -367,13 +367,13 @@ Proof.
     let proof si
       : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s
         = Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i)
-            (Assignment.McCarthy.store &s [&j := 0%z]%assignment)
+            (Assignment.McCarthy.store &s (&j \assignment 0%z))
       := symm (Assignment.McCarthy.Law.preservation &s &j 0%z &i &ij).
     let proof l'
       := Imp.Pointer.Assertion.Law.linkage.transfer &vs _ _ &s _ &h &si &l.
     let proof sj
       : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &j)
-          (Assignment.McCarthy.store &s [&j := 0%z]%assignment)
+          (Assignment.McCarthy.store &s (&j \assignment 0%z))
         = 0%z
       := Assignment.McCarthy.Law.inverse &s &j 0%z.
     let proof facto
@@ -812,16 +812,16 @@ Proof.
           s &i = &p \Conjunction s &j = &w \Conjunction s &k = &n \Conjunction (&pw ** (&pa ** (&lu ** &lw))) s h
           -> Imp.Pointer.Separation.reversal.invariant &i &j &vs
               (Assignment.McCarthy.store
-                (Assignment.McCarthy.store s [&j := s &i]%assignment)
-                [&i := Assignment.McCarthy.store s [&j := s &i]%assignment &k]%assignment)
+                (Assignment.McCarthy.store s (&j \assignment s &i))
+                (&i \assignment Assignment.McCarthy.store s (&j \assignment s &i) &k))
               h.
     {
       intros s h g.
       match &g with | si g1 end.
       match &g1 with | sj g2 end.
       match &g2 with | sk x end.
-      let s1 : Imp.State := Assignment.McCarthy.store &s [&j := &s &i]%assignment.
-      let s2 : Imp.State := Assignment.McCarthy.store &s1 [&i := &s1 &k]%assignment.
+      let s1 : Imp.State := Assignment.McCarthy.store &s (&j \assignment &s &i).
+      let s2 : Imp.State := Assignment.McCarthy.store &s1 (&i \assignment &s1 &k).
       let proof kj
         : \neg (&k = &j)
         := \fun (q : &k = &j) . &jk (symm &q).

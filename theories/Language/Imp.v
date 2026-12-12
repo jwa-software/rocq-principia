@@ -210,7 +210,7 @@ Inductive T : Imp -> State -> State -> \Prop :=
   | assignment
       : \forall (x : Nat0) (a : Arithmetic) (s : State),
           T (Imp.Assignment x a) s
-            (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)
+            (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))
   | sequence
       : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
           T c s t -> T d t u -> T (Imp.Sequence c d) s u
@@ -237,7 +237,7 @@ Definition induction
       (\forall (s : State), P Imp.Skip s s) ->
       (\forall (x : Nat0) (a : Arithmetic) (s : State),
         P (Imp.Assignment x a) s
-          (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)) ->
+          (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))) ->
       (\forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
         T c s t -> P c s t -> T d t u -> P d t u -> P (Imp.Sequence c d) s u) ->
       (\forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
@@ -254,7 +254,7 @@ Definition induction
       (at_skip : \forall (s : State), P Imp.Skip s s)
       (at_assignment : \forall (x : Nat0) (a : Arithmetic) (s : State),
         P (Imp.Assignment x a) s
-          (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+          (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)))
       (at_sequence : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
         T c s t -> P c s t -> T d t u -> P d t u -> P (Imp.Sequence c d) s u)
       (at_then : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
@@ -294,7 +294,7 @@ Inductive T : Imp \Product State -> Imp \Product State -> \Prop :=
       : \forall (x : Nat0) (a : Arithmetic) (s : State),
           T ((Imp.Assignment x a) \product s)
             (Imp.Skip \product
-              (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+              (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)))
   | sequence
       : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
           T (c \product s) (c' \product s')
@@ -321,7 +321,7 @@ Definition induction
       (\forall (x : Nat0) (a : Arithmetic) (s : State),
         P ((Imp.Assignment x a) \product s)
           (Imp.Skip \product
-            (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))) ->
+            (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)))) ->
       (\forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
         T (c \product s) (c' \product s') -> P (c \product s) (c' \product s')
         -> P ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s')) ->
@@ -339,7 +339,7 @@ Definition induction
       (at_assignment : \forall (x : Nat0) (a : Arithmetic) (s : State),
         P ((Imp.Assignment x a) \product s)
           (Imp.Skip \product
-            (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)))
+            (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))))
       (at_sequence : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
         T (c \product s) (c' \product s') -> P (c \product s) (c' \product s')
         -> P ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s'))
@@ -390,7 +390,7 @@ Lemma execution_inversion
       -> match c with
          | Imp.Skip               => u = s
          | Imp.Assignment x a     =>
-            u = Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment
+            u = Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)
          | Imp.Sequence c1 c2     => \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
          | Imp.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s u)
@@ -408,7 +408,7 @@ Proof.
         match c with
         | Imp.Skip               => u = s
         | Imp.Assignment x a     =>
-            u = Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment
+            u = Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)
         | Imp.Sequence c1 c2     => \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
         | Imp.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s u)
@@ -456,7 +456,7 @@ Proof.
   lemma at_assignment
     : \forall (x : Nat0) (a : Arithmetic) (s : State) (v : State),
         Execution (Imp.Assignment x a) s v
-        -> Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment = v.
+        -> Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s) = v.
   {
     intros x a s' v k'.
     let proof e := execution_inversion (Imp.Assignment &x &a) &s' &v &k'.
@@ -711,12 +711,12 @@ Proof.
   lemma at_assignment
     : \forall (x : Nat0) (a : Arithmetic) (s : State) (t : State),
         Execution Imp.Skip
-          (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) t
+          (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)) t
         -> Execution (Imp.Assignment x a) s t.
   {
     intros z a s t k.
     let proof e
-      : &t = Assignment.McCarthy.store &s [&z := Imp.Arithmetic.evaluate &a &s]%assignment
+      : &t = Assignment.McCarthy.store &s (&z \assignment Imp.Arithmetic.evaluate &a &s)
       := execution_inversion Imp.Skip _ &t &k.
     leibniz &e in |- *.
     ipso (Execution.assignment &z &a &s).
@@ -844,7 +844,7 @@ Inductive T : Assertion -> Imp -> Assertion -> \Prop :=
   | assignment
       : \forall (q : Assertion) (x : Nat0) (a : Arithmetic),
           T (\fun (s : State) .
-              q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+              q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)))
             (Imp.Assignment x a) q
   | composition
       : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
@@ -872,7 +872,7 @@ Definition induction
       (\forall (p : Assertion), P p Imp.Skip p) ->
       (\forall (q : Assertion) (x : Nat0) (a : Arithmetic),
         P (\fun (s : State) .
-            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+            q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)))
           (Imp.Assignment x a) q) ->
       (\forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
         T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Sequence c d) r) ->
@@ -894,7 +894,7 @@ Definition induction
       (at_skip : \forall (p : Assertion), P p Imp.Skip p)
       (at_assignment : \forall (q : Assertion) (x : Nat0) (a : Arithmetic),
         P (\fun (s : State) .
-            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+            q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)))
           (Imp.Assignment x a) q)
       (at_composition
         : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
@@ -1020,7 +1020,7 @@ Fixpoint Precondition (c : Annotated) (q : Assertion) : Assertion :=
   | Imp.Hoare.Annotated.Skip              => q
   | Imp.Hoare.Annotated.Assignment x a    =>
       \fun (s : State) .
-        q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)
+        q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))
   | Imp.Hoare.Annotated.Sequence c d      => Precondition c (Precondition d q)
   | Imp.Hoare.Annotated.Conditional b c d =>
       \fun (s : State) .
@@ -1182,13 +1182,13 @@ Proof.
   lemma at_assignment
     : \forall (q : Assertion) (x : Nat0) (a : Arithmetic),
         {{ \fun (s : State) .
-            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) }}
+            q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)) }}
           (Imp.Assignment x a)
         {{ q }}.
   {
     intros r x a s t g k.
     let proof e
-      : &t = Assignment.McCarthy.store &s [&x := Imp.Arithmetic.evaluate &a &s]%assignment
+      : &t = Assignment.McCarthy.store &s (&x \assignment Imp.Arithmetic.evaluate &a &s)
       := Imp.Law.execution_inversion (Imp.Assignment &x &a) &s &t &k.
     leibniz &e in |- *.
     ipso &g.
@@ -1375,7 +1375,7 @@ End Hoare. (* Imp.Hoare *)
 (* The notations stand after every definition that uses their words: [skip],
  * [while] and [do] become keywords. A location is a global name, [#X] where
  * it is read and where it is written: [\imp<{ #X := #X + 1 }>] is
- * [Assignment X (Addition (Location X) (Number 1))].
+ * [X \Assignment (Addition (Location X) (Number 1))].
  *)
 
 #[global]
