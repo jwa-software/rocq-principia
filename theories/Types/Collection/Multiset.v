@@ -4,10 +4,12 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
+From Principia Require Import Relation.Symmetric.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Map.
 From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Collection.Map.Avl.Annotated.
 From Principia Require Import Types.Derived.Support.
@@ -18,329 +20,584 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Mul.
+From Principia Require Import Types.Typeclass.Not.
+From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
+
+#[local]
+Unset Elimination Schemes.
 
 (* A multiset holds each element some number of times. *)
 Module Multiset. (* Multiset *)
 
-(* A multiset of elements kept in the order of the elements: a sorted map from the
- * elements to [Nat0.Fast], read as annotated, so an element the map does not hold
- * occurs zero times, as one it holds at zero does.
- *)
-Module Sorted. (* Multiset.Sorted *)
+(* How many times an element occurs, never zero; [T]'s ctor holds it, so it stands first. *)
+#[local]
+Abbreviation Multiplicity := Nat.Fast (only parsing).
 
-(* Multiset.Sorted.T *)
-(* [\forall (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop}, Ordered R -> \Universe] *)
-Definition T
-  := fun (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
-  Map.Avl K Nat0.Fast.
+(* A multiset of elements compared by the equivalence that [==] decides. *)
+(* Multiset.T *)
+Inductive T (A : \Universe) {R : A -> A -> \Prop} {D : Setoid.Decidable R} : \Universe :=
+  | introduction
+      : \forall (l : \List[A \Product Multiplicity]),
+          Assert (@List.test.distinct _ _ (@Map.keyed A R D Multiplicity) l) -> T A.
+
+#[global]
+Arguments introduction {A} {R} {D} l p.
 
 #[export]
-Abbreviation Sorted := T.
+Abbreviation Multiset := T.
 
 #[local]
 Open Scope principia_nat0_fast_scope.
 #[local]
 Open Scope principia_list_scope.
 
-(* Multiset.Sorted.empty *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K]
- *)
-Definition empty := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
-  @Map.Avl.empty K E R O Nat0.Fast.
+(* The multiset with no element. *)
+(* Multiset.empty *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A] *)
+Definition empty := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} .
+  @Multiset.introduction A R D [] I.
 
 (* How many times [a] occurs in [x]. *)
-(* Multiset.Sorted.count *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Sorted K -> Nat0.Fast]
+(* Multiset.count *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> A -> Multiset A -> Nat0.Fast]
  *)
 Definition count
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
-      (x : Sorted K) .
-  Map.Avl.Annotated.annotation Nat0.Fast.Zero a x.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  match x with
+  | Multiset.introduction l _ =>
+      List.summation (\add) Nat0.Fast.Zero
+        (fun (p : A \Product Multiplicity) .
+          Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == a))
+        l
+  end.
 
-(* Multiset.Sorted.singleton *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Sorted K]
+(* [x] with [a] held [n] times, however often it was held before. *)
+(* Multiset.assign *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> A -> Nat0.Fast -> Multiset A -> Multiset A]
  *)
+Definition assign
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (n : Nat0.Fast)
+      (x : T A) .
+  match x with
+  | Multiset.introduction l d =>
+      match n with
+      | Nat0.Fast.Zero =>
+          Multiset.introduction (Map.list.remove a l)
+            (Biconditional.Law.backward.elimination
+              (Assert.Law.specification _)
+              (Map.Law.list.removal.distinctness a l
+                (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
+      | Nat0.Fast.Positive m =>
+          Multiset.introduction ((a \product m) :: Map.list.remove a l)
+            (Biconditional.Law.backward.elimination
+              (Assert.Law.specification _)
+              (Map.Law.list.removal.insertion (a \product m) l
+                (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
+      end
+  end.
+
+(* Multiset.singleton *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Multiset A] *)
 Definition singleton
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) .
-  Map.Avl.Annotated.singleton a (Nat0.Fast.Positive Nat.Fast.Unity).
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) .
+  @Multiset.introduction A R D ((a \product Nat.Fast.Unity) :: []) I.
 
 (* One occurrence more of [a]. *)
-(* Multiset.Sorted.insert *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Sorted K -> Sorted K]
+(* Multiset.insert *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> A -> Multiset A -> Multiset A]
  *)
 Definition insert
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (x : Sorted K) .
-  Map.Avl.insert (a \product (\increment count a x)) x.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  assign a (\increment count a x) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
-(* Multiset.Sorted.remove *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Sorted K -> Sorted K]
+(* Multiset.remove *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> A -> Multiset A -> Multiset A]
  *)
 Definition remove
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (x : Sorted K) .
-  Map.Avl.insert (a \product (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity))) x.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  assign a (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity)) x.
 
 (* The number of elements, each counted as often as it occurs. *)
-(* Multiset.Sorted.size *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Nat0.Fast]
- *)
+(* Multiset.size *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A -> Nat0.Fast] *)
 Definition size
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
-  Map.Avl.Annotated.sum (\add) Nat0.Fast.Zero x.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  match x with
+  | Multiset.introduction l _ =>
+      List.summation (\add) Nat0.Fast.Zero
+        (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l
+  end.
 
 #[export]
-Instance Multiset_Sorted_sized
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Sized (Sorted K) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Sized.cardinality := @size K E R O |}).
+Instance Multiset_sized
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Sized (T A) :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Sized.cardinality := @size A R D |}).
 
 (* Each element as often as in [x] and [y] together. *)
-(* Multiset.Sorted.union *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
+(* Multiset.union *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition union
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) .
-  Map.Avl.Annotated.add (\add) Nat0.Fast.Zero x y.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  match y with
+  | Multiset.introduction l _ =>
+      List.fold.left
+        (fun (z : T A) (p : A \Product Multiplicity) .
+          assign (\pi_1 p) (count (\pi_1 p) z \add (\pi_2 p : Nat0.Fast)) z)
+        x l
+  end.
 
-(* Each count of [x] capped at the count in [y], which [scale] hands over as
- * the first argument.
+(* [y] with each element of [x] held as often as [g] gives for it. *)
+(* Multiset.tabulate *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> (A -> Nat0.Fast) -> Multiset A -> Multiset A -> Multiset A]
  *)
-(* Multiset.Sorted.intersection *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
+Definition tabulate
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
+      (y : T A) (x : T A) .
+  match x with
+  | Multiset.introduction l _ =>
+      List.fold.left
+        (fun (z : T A) (p : A \Product Multiplicity) . assign (\pi_1 p) (g (\pi_1 p)) z) y l
+  end.
+
+(* Each element as often as in [x] or in [y], whichever is less. *)
+(* Multiset.intersection *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
-Definition intersection := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-                            (x : Sorted K) (y : Sorted K) .
-  Map.Avl.Annotated.scale
-    (fun (c : Nat0.Fast) (n : Nat0.Fast) . \min n c) (fun (k : K) . count k y) x.
+Definition intersection
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  tabulate (fun (k : A) . \min (count k x) (count k y)) empty x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
-(* Multiset.Sorted.supremum *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
+(* Multiset.supremum *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition supremum
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) .
-  Map.Avl.Annotated.add (\max) Nat0.Fast.Zero x y.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  tabulate (fun (k : A) . \max (count k x) (count k y)) x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
-(* Multiset.Sorted.difference *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Sorted K -> Sorted K]
+(* Multiset.difference *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
-Definition difference := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-                          (x : Sorted K) (y : Sorted K) .
-  Map.Avl.Annotated.scale
-    (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.sub.saturating n c) (fun (k : K) . count k y) x.
+Definition difference
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  tabulate (fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) empty x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Multiset.Sorted.Included *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Sorted K -> \Prop]
+(* Multiset.Included *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
  *)
 Definition Included
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
-      (y : Sorted K) .
-  \forall (a : K), count a x <= count a y.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  \forall (a : A), count a x <= count a y.
 
 (* [a] occurs in [x] at least once. *)
-(* Multiset.Sorted.Contains *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Sorted K -> \Prop]
+(* Multiset.Contains *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> A -> Multiset A -> \Prop]
  *)
 Definition Contains
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
-      (x : Sorted K) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
   \neg (count a x = Nat0.Fast.Zero).
 
-Module test. (* Multiset.Sorted.test *)
+(* Every element occurs in [x] as often as in [y]. *)
+(* Multiset.Equivalent *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
+ *)
+Definition Equivalent
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  \forall (a : A), count a x = count a y.
+
+Module test. (* Multiset.test *)
 
 (* Whether [a] occurs in [x] at least once. *)
-(* Multiset.Sorted.test.member *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Sorted K -> Bool]
- *)
+(* Multiset.test.member *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Multiset A -> Bool] *)
 Definition member
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
-      (x : Sorted K) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
   Support.test Nat0.Fast.Zero (count a x).
 
-(* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken
- * away.
- *)
-(* Multiset.Sorted.test.included *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Sorted K -> Bool]
+(* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
+(* Multiset.test.included *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> Bool]
  *)
 Definition included
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) .
-  Map.Avl.Annotated.test.coincident Nat0.Fast.Zero (difference x y) empty.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  match difference x y with
+  | Multiset.introduction List.Nil _        => true
+  | Multiset.introduction (List.Cons _ _) _ => false
+  end.
 
-End test. (* Multiset.Sorted.test *)
+End test. (* Multiset.test *)
+
+(* Whether every element occurs in [x] as often as in [y]. *)
+(* Multiset.equal_to *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A -> Bool]
+ *)
+Definition equal_to
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  test.included x y \and test.included y x.
 
 (* Each element of [x] once. *)
-(* Multiset.Sorted.distinct *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> Sorted K]
+(* Multiset.distinct *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> Multiset A -> Multiset A]
  *)
 Definition distinct
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
-  Map.Avl.Annotated.map
-    (fun (n : Nat0.Fast) .
-      Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
-    x.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  tabulate
+    (fun (k : A) .
+      Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member k x))
+    empty x.
 
-(* The occurrences of the elements [p] accepts: each count of [x] times one
- * or zero, which [scale] hands over as the second argument.
+(* The occurrences of the elements [p] accepts. *)
+(* Multiset.filter *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    Setoid.Decidable R -> (A -> Bool) -> Multiset A -> Multiset A]
  *)
-(* Multiset.Sorted.filter *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> (K -> Bool) -> Sorted K -> Sorted K]
- *)
-Definition filter := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-                      (p : K -> Bool) (x : Sorted K) .
-  Map.Avl.Annotated.scale
-    (fun (c : Nat0.Fast) (n : Nat0.Fast) . (n \mul c))
-    (fun (k : K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (p k))
-    x.
+Definition filter
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (x : T A) .
+  tabulate (fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) empty x.
 
-Module convert. (* Multiset.Sorted.convert *)
+Module convert. (* Multiset.convert *)
 
-Module into. (* Multiset.Sorted.convert.into *)
+Module into. (* Multiset.convert.into *)
 
-(* Each element as many times as it occurs, the elements in their order. *)
-(* Multiset.Sorted.convert.into.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Sorted K -> \List[K]]
- *)
+(* Each element as many times as it occurs. *)
+(* Multiset.convert.into.list *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A -> \List[A]] *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
-  (Map.Avl.convert.into.list x)
-    \bind (fun (p : Product K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)).
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  match x with
+  | Multiset.introduction l _ =>
+      l \bind (fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+  end.
 
-End into. (* Multiset.Sorted.convert.into *)
+End into. (* Multiset.convert.into *)
 
-Module from. (* Multiset.Sorted.convert.from *)
+Module from. (* Multiset.convert.from *)
 
 (* Each element of [l] inserted in turn. *)
-(* Multiset.Sorted.convert.from.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \List[K] -> Sorted K]
- *)
+(* Multiset.convert.from.list *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> \List[A] -> Multiset A] *)
 Definition list
-  := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (l : \List[K]) .
-  List.fold.left (fun (x : Sorted K) (a : K) . insert a x) empty l.
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) .
+  List.fold.left (fun (x : T A) (a : A) . insert a x) empty l.
 
-End from. (* Multiset.Sorted.convert.from *)
+End from. (* Multiset.convert.from *)
 
-End convert. (* Multiset.Sorted.convert *)
+End convert. (* Multiset.convert *)
 
-(* A multiset walks as the list of its elements, each as many times as it occurs. *)
+(* Walking a multiset visits each element as many times as it occurs. *)
 #[export]
-Instance Multiset_Sorted_iterable
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Iterable (Sorted K) K :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Iterable.State := \List[K]
-      ; Iterable.seed := fun (x : Sorted K) . convert.into.list x
+Instance Multiset_iterable
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Iterable.State := \List[A]
+      ; Iterable.seed := fun (x : T A) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[K]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module Law. (* Multiset.Sorted.Law *)
+Module Law. (* Multiset.Law *)
 
-(* [scale] reads each count through [times], so a count of zero stays zero
- * where [times] keeps zero at zero.
+Module counting. (* Multiset.Law.counting *)
+
+(* Related elements occur equally often. *)
+(* Multiset.Law.counting.respect *)
+Lemma respect
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (b : A)
+      (x : T A),
+      R a b -> count a x = count b x.
+Proof.
+  intros A R D a b x r.
+  match &x : Multiset with | introduction l d end.
+  lemma same
+    : \forall (p : &A \Product Multiplicity), p \in &l ->
+        Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == &a)
+        = Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == &b).
+  {
+    intros p c.
+    leibniz
+      -> (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) &a),
+      -> (Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) &b),
+      -> (Setoid.Decidable.Law.equality.respect &a &b (\pi_1 &p) &r)
+      in |- *.
+    quod idem est.
+  }
+  ipso (List.Law.summation.extensionality (\add) Nat0.Fast.Zero _ _ &l &same).
+Qed.
+
+(* Taking away the occurrences of [k] leaves none of an element related to [k] and the count
+ * of every other element as it was.
  *)
-(* Multiset.Sorted.Law.scaling *)
-Lemma scaling
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (times : Nat0.Fast -> Nat0.Fast -> Nat0.Fast) (f : K -> Nat0.Fast) (u : K) (x : Sorted K),
-      (\forall (c : Nat0.Fast), times c Nat0.Fast.Zero = Nat0.Fast.Zero) ->
-      count u (Map.Avl.Annotated.scale times f x) = times (f u) (count u x).
+(* Multiset.Law.counting.removal *)
+#[local]
+Lemma removal
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A) (u : A)
+      (l : \List[A \Product Multiplicity]),
+      List.summation (\add) Nat0.Fast.Zero
+        (fun (p : A \Product Multiplicity) .
+          Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
+        (Map.list.remove k l)
+      = Support.iverson
+          (List.summation (\add) Nat0.Fast.Zero
+            (fun (p : A \Product Multiplicity) .
+              Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
+            l)
+          Nat0.Fast.Zero (k == u).
 Proof.
-  intros K E R O times f u x z.
-  match &x with | introduction t p end.
-  unfold count, Map.Avl.Annotated.annotation, Map.Avl.Annotated.scale, Map.Avl.find,
-    Map.Avl.convert.into.avl in |- *.
-  leibniz
-    (Map.Avl.Annotated.Law.tree.revaluation.search
-      (fun (k0 : &K) (a : Nat0.Fast) . &times (&f k0) a) &u &t)
-    in |- *.
-  match (Map.Avl.tree.find &u &t) with | | a end.
+  intros A R D k u l.
+  unfold Map.list.remove in |- *.
+  match &l with | | q l' by IH end per List.induction.
+  - match (&k == &u) with | | end; quod idem est.
   - simpl.
-    ipso (&z (&f &u)).
-  - quod idem est.
+    lemma n : (&k =/= (\pi_1 &q)) = \not (&k == (\pi_1 &q)).
+    {
+      quod idem est.
+    }
+    leibniz &n in |- *.
+    match (&k == (\pi_1 &q)) with | | end |- e.
+    + unfold (\not _) in |- *.
+      simpl.
+      let proof r := modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &e.
+      leibniz (symm (Setoid.Decidable.Law.equality.respect &k (\pi_1 &q) &u &r)) in |- *.
+      leibniz &IH in |- *.
+      match (&k == &u) with | | end; quod idem est.
+    + unfold (\not _) in |- *.
+      simpl.
+      leibniz &IH in |- *.
+      match (&k == &u) with | | end |- c; try? [quod idem est].
+      match ((\pi_1 &q) == &u) with | | end |- f; try? [quod idem est].
+      let proof uq
+        : (&u == (\pi_1 &q)) = true
+        := trans (Setoid.Decidable.Law.equality.symmetry &u (\pi_1 &q)), &f.
+      let proof kq := Setoid.Decidable.Law.equality.transitivity &k &u (\pi_1 &q) &c &uq.
+      leibniz &kq in &e.
+      ex &e quodlibet.
 Qed.
 
-Module emptiness. (* Multiset.Sorted.Law.emptiness *)
-
-(* Multiset.Sorted.Law.emptiness.specification *)
-Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (u : K), count u empty = Nat0.Fast.Zero.
+(* Multiset.Law.counting.assignment *)
+Lemma assignment
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A)
+      (n : Nat0.Fast) (x : T A) (u : A),
+      count u (assign k n x) = Support.iverson (count u x) n (k == u).
 Proof.
-  intros K E R O u.
-  ipso (Map.Avl.Annotated.Law.annotation.emptiness Nat0.Fast.Zero &u).
+  intros A R D k n x u.
+  match &x : Multiset with | introduction l d end.
+  let proof e := counting.removal &k &u &l.
+  match &n : Nat0.Fast with | Zero | Positive m end.
+  - ipso &e.
+  - lemma facto
+      : count &u (assign &k (Nat0.Fast.Positive &m) (Multiset.introduction &l &d))
+        = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive &m) (&k == &u)
+          \add List.summation (\add) Nat0.Fast.Zero
+                (fun (p : &A \Product Multiplicity) .
+                  Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == &u))
+                (Map.list.remove &k &l).
+    {
+      quod idem est.
+    }
+    leibniz
+      -> &facto,
+      -> &e
+      in |- *.
+    match (&k == &u) with | | end; quod idem est.
 Qed.
 
-End emptiness. (* Multiset.Sorted.Law.emptiness *)
+(* Assigning to each element of [l] in turn what [g] gives for it leaves [y] where no element
+ * of [l] is related to [u].
+ *)
+(* Multiset.Law.counting.folding *)
+#[local]
+Lemma folding
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
+      (l : \List[A \Product Multiplicity]) (y : T A) (u : A),
+      (\forall (a : A) (b : A), R a b -> g a = g b) ->
+      count u
+        (List.fold.left
+          (fun (z : T A) (p : A \Product Multiplicity) . assign (\pi_1 p) (g (\pi_1 p)) z) y l)
+      = Support.iverson (count u y) (g u)
+          (List.test.any (fun (p : A \Product Multiplicity) . (\pi_1 p) == u) l).
+Proof.
+  intros A R D g l y u h.
+  extro &y.
+  match &l with | | q l' by IH end per List.induction.
+  - intro y.
+    quod idem est.
+  - intro y.
+    simpl.
+    leibniz
+      -> (&IH (assign (\pi_1 &q) (&g (\pi_1 &q)) &y)),
+      -> (counting.assignment (\pi_1 &q) (&g (\pi_1 &q)) &y &u)
+      in |- *.
+    match ((\pi_1 &q) == &u) with | | end |- e.
+    + let proof r := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), &e.
+      leibniz (&h (\pi_1 &q) &u &r) in |- *.
+      unfold (_ \or _) in |- *.
+      match (List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l') with | | end;
+        quod idem est.
+    + unfold (_ \or _) in |- *.
+      quod idem est.
+Qed.
 
-Module singleton. (* Multiset.Sorted.Law.singleton *)
+(* An element occurs in a multiset exactly when one of its elements is related to it. *)
+(* Multiset.Law.counting.occurrence *)
+Lemma occurrence
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A)
+      (l : \List[A \Product Multiplicity]),
+      Support.test Nat0.Fast.Zero
+        (List.summation (\add) Nat0.Fast.Zero
+          (fun (p : A \Product Multiplicity) .
+            Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
+          l)
+      = List.test.any (fun (p : A \Product Multiplicity) . (\pi_1 p) == u) l.
+Proof.
+  intros A R D u l.
+  lemma positivity
+    : \forall (m : Nat.Fast) (s : Nat0.Fast),
+        Support.test Nat0.Fast.Zero (Nat0.Fast.Positive m \add s) = true.
+  {
+    intros m s.
+    match &s : Nat0.Fast with | Zero | Positive t end; quod idem est.
+  }
+  match &l with | | q l' by IH end per List.induction.
+  - quod idem est.
+  - simpl.
+    match ((\pi_1 &q) == &u) with | | end.
+    + ipso (&positivity (\pi_2 &q) _).
+    + ipso &IH.
+Qed.
 
-(* Multiset.Sorted.Law.singleton.specification *)
+(* Multiset.Law.counting.tabulation *)
+Lemma tabulation
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
+      (y : T A) (x : T A) (u : A),
+      (\forall (a : A) (b : A), R a b -> g a = g b) ->
+      count u (tabulate g y x) = Support.iverson (count u y) (g u) (test.member u x).
+Proof.
+  intros A R D g y x u h.
+  match &x : Multiset with | introduction l d end.
+  let proof m
+    : test.member &u (Multiset.introduction &l &d)
+      = List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l
+    := counting.occurrence &u &l.
+  leibniz &m in |- *.
+  ipso (counting.folding &g &l &y &u &h).
+Qed.
+
+(* The match of [test.included] answers [true] exactly on a multiset where every element
+ * occurs zero times.
+ *)
+(* Multiset.Law.counting.vacuity *)
+Lemma vacuity
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (z : T A),
+      match z with
+      | Multiset.introduction List.Nil _        => true
+      | Multiset.introduction (List.Cons _ _) _ => false
+      end = true
+      \Biconditional (\forall (u : A), count u z = Nat0.Fast.Zero).
+Proof.
+  intros A R D z.
+  match &z : Multiset with | introduction l d end.
+  match &l : List with | Nil | Cons q l' end.
+  - divide et impera.
+    + intros t u.
+      quod idem est.
+    + intro h.
+      quod idem est.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      lemma a
+        : List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == (\pi_1 &q)) (&q :: &l')
+          = true.
+      {
+        simpl.
+        leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &q)) in |- *.
+        quod idem est.
+      }
+      let proof t := trans (counting.occurrence (\pi_1 &q) (&q :: &l')), &a.
+      modus aequans (Support.Law.testing.reflection Nat0.Fast.Zero _), &t |- n.
+      ex (&n (&h (\pi_1 &q))) quodlibet.
+Qed.
+
+End counting. (* Multiset.Law.counting *)
+
+Module emptiness. (* Multiset.Law.emptiness *)
+
+(* Multiset.Law.emptiness.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A),
+      count u empty = Nat0.Fast.Zero.
+Proof.
+  intros A R D u.
+  quod idem est.
+Qed.
+
+End emptiness. (* Multiset.Law.emptiness *)
+
+Module singleton. (* Multiset.Law.singleton *)
+
+(* Multiset.Law.singleton.specification *)
+Theorem specification
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (u : A),
       count u (singleton a)
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
-  intros K E R O a u.
-  ipso (Map.Avl.Annotated.Law.singleton.specification Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
+  intros A R D a u.
+  match
+    (Nat0.Fast.Law.addition.identity
+      (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u)))
+    with | _ r end.
+  ipso &r.
 Qed.
 
-End singleton. (* Multiset.Sorted.Law.singleton *)
+End singleton. (* Multiset.Law.singleton *)
 
-Module insertion. (* Multiset.Sorted.Law.insertion *)
+Module insertion. (* Multiset.Law.insertion *)
 
-(* Multiset.Sorted.Law.insertion.specification *)
+(* Multiset.Law.insertion.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (x : Sorted K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+      (u : A),
       count u (insert a x)
       = count u x \add Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
-  intros K E R O a x u.
+  intros A R D a x u.
   let proof e
     : count &u (insert &a &x)
       = Support.iverson (count &u &x) (\increment count &a &x) (&a == &u)
-    := Map.Avl.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (\increment count &a &x) &u &x.
+    := counting.assignment &a (\increment count &a &x) &x &u.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
-  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
-    leibniz &d in |- *.
+  - let proof d := modus aequans (Setoid.Decidable.reflection &a &u), &c.
+    leibniz (counting.respect &a &u &x &d) in |- *.
     unfold Support.iverson in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (count &u &x) in |- *.
@@ -354,173 +611,205 @@ Proof.
     ipso &r.
 Qed.
 
-(* Multiset.Sorted.Law.insertion.congruence *)
+(* Multiset.Law.insertion.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (x : Sorted K) (x' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (insert a x) (insert a x').
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+      (x' : T A),
+      Equivalent x x' -> Equivalent (insert a x) (insert a x').
 Proof.
-  intros K E R O a x x' h.
-  unfold Map.Avl.Annotated.Coincident in &h |- *.
+  intros A R D a x x' h.
+  unfold Equivalent in &h |- *.
   intro u.
-  lemma g : count &u (insert &a &x) = count &u (insert &a &x').
-  {
-    let proof e
-      : count &u &x = count &u &x'
-      := &h &u.
-    leibniz
-      -> (insertion.specification &a &x &u),
-      -> (insertion.specification &a &x' &u),
-      -> &e
-      in |- *.
-    quod idem est.
-  }
-  ipso &g.
+  leibniz
+    -> (insertion.specification &a &x &u),
+    -> (insertion.specification &a &x' &u),
+    -> (&h &u)
+    in |- *.
+  quod idem est.
 Qed.
 
-End insertion. (* Multiset.Sorted.Law.insertion *)
+End insertion. (* Multiset.Law.insertion *)
 
-Module removal. (* Multiset.Sorted.Law.removal *)
+Module removal. (* Multiset.Law.removal *)
 
-(* Multiset.Sorted.Law.removal.specification *)
+(* Multiset.Law.removal.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (x : Sorted K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+      (u : A),
       count u (remove a x)
       = Nat0.Fast.sub.saturating (count u x)
           (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u)).
 Proof.
-  intros K E R O a x u.
+  intros A R D a x u.
   let proof e
     : count &u (remove &a &x)
       = Support.iverson (count &u &x)
           (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity))
           (&a == &u)
-    := Map.Avl.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a
-        (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
+    := counting.assignment &a
+        (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &x &u.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
-  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
-    leibniz &d in |- *.
+  - let proof d := modus aequans (Setoid.Decidable.reflection &a &u), &c.
+    leibniz (counting.respect &a &u &x &d) in |- *.
     quod idem est.
   - unfold Support.iverson in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-    ipso (Nat0.Law.subtraction.saturating.right.identity (Nat0.Fast.convert.into.nat0 (count &u &x))).
+    ipso
+      (Nat0.Law.subtraction.saturating.right.identity
+        (Nat0.Fast.convert.into.nat0 (count &u &x))).
 Qed.
 
-(* Multiset.Sorted.Law.removal.congruence *)
+(* Multiset.Law.removal.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (x : Sorted K) (x' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (remove a x) (remove a x').
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+      (x' : T A),
+      Equivalent x x' -> Equivalent (remove a x) (remove a x').
 Proof.
-  intros K E R O a x x' h.
-  unfold Map.Avl.Annotated.Coincident in &h |- *.
+  intros A R D a x x' h.
+  unfold Equivalent in &h |- *.
   intro u.
-  lemma g : count &u (remove &a &x) = count &u (remove &a &x').
-  {
-    let proof e
-      : count &u &x = count &u &x'
-      := &h &u.
-    leibniz
-      -> (removal.specification &a &x &u),
-      -> (removal.specification &a &x' &u),
-      -> &e
-      in |- *.
-    quod idem est.
-  }
-  ipso &g.
+  leibniz
+    -> (removal.specification &a &x &u),
+    -> (removal.specification &a &x' &u),
+    -> (&h &u)
+    in |- *.
+  quod idem est.
 Qed.
 
-End removal. (* Multiset.Sorted.Law.removal *)
+End removal. (* Multiset.Law.removal *)
 
-Module union. (* Multiset.Sorted.Law.union *)
+Module union. (* Multiset.Law.union *)
 
-(* Multiset.Sorted.Law.union.specification *)
+(* Adding to [z] the occurrences of each element of [l] in turn adds, for each element, the
+ * occurrences of the elements of [l] related to it.
+ *)
+(* Multiset.Law.union.accumulation *)
+Lemma accumulation
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A)
+      (l : \List[A \Product Multiplicity]) (z : T A),
+      count u
+        (List.fold.left
+          (fun (w : T A) (p : A \Product Multiplicity) .
+            assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : Nat0.Fast)) w)
+          z l)
+      = count u z
+        \add List.summation (\add) Nat0.Fast.Zero
+              (fun (p : A \Product Multiplicity) .
+                Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
+              l.
+Proof.
+  intros A R D u l.
+  match &l with | | q l' by IH end per List.induction.
+  - intro z.
+    match (Nat0.Fast.Law.addition.identity (count &u &z)) with | _ r end.
+    ipso &r.
+  - intro z.
+    simpl.
+    leibniz
+      -> (&IH (assign (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z)),
+      -> (counting.assignment (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z &u)
+      in |- *.
+    match ((\pi_1 &q) == &u) with | | end |- e.
+    + let proof r := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), &e.
+      leibniz (counting.respect (\pi_1 &q) &u &z &r) in |- *.
+      ipso (Nat0.Fast.Law.addition.associativity (count &u &z) (\pi_2 &q : Nat0.Fast) _).
+    + quod idem est.
+Qed.
+
+(* Multiset.Law.union.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (u : A),
       count u (union x y) = count u x \add count u y.
 Proof.
-  intros K E R O x y u.
-  ipso (@Map.Avl.Annotated.Law.addition.specification &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y &u).
+  intros A R D x y u.
+  match &y : Multiset with | introduction l d end.
+  ipso (union.accumulation &u &l &x).
 Qed.
 
-(* Multiset.Sorted.Law.union.congruence *)
+(* Multiset.Law.union.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (union x y) (union x' y').
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+      (y : T A) (y' : T A),
+      Equivalent x x' -> Equivalent y y' -> Equivalent (union x y) (union x' y').
 Proof.
-  intros K E R O x x' y y' hx hy.
-  ipso
-    (@Map.Avl.Annotated.Law.addition.congruence &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _
-      &x &x' &y &y' &hx &hy).
+  intros A R D x x' y y' hx hy.
+  unfold Equivalent in &hx, &hy |- *.
+  intro u.
+  leibniz
+    -> (union.specification &x &y &u),
+    -> (union.specification &x' &y' &u),
+    -> (&hx &u),
+    -> (&hy &u)
+    in |- *.
+  quod idem est.
 Qed.
 
-End union. (* Multiset.Sorted.Law.union *)
+End union. (* Multiset.Law.union *)
 
-Module intersection. (* Multiset.Sorted.Law.intersection *)
+Module intersection. (* Multiset.Law.intersection *)
 
-(* Multiset.Sorted.Law.intersection.specification *)
+(* Multiset.Law.intersection.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (u : A),
       count u (intersection x y) = \min (count u x) (count u y).
 Proof.
-  intros K E R O x y u.
-  lemma annihilation : \forall (c : Nat0.Fast), \min 0 c = 0.
+  intros A R D x y u.
+  lemma respect
+    : \forall (a : &A) (b : &A), &R a b ->
+        \min (count a &x) (count a &y) = \min (count b &x) (count b &y).
   {
-    intros c.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-    ipso (Nat0.Law.minimum.left.annihilation _).
-  }
-  ipso
-    (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . \min n c) (fun (k : &K) . count k &y)
-      &u &x &annihilation).
-Qed.
-
-(* Multiset.Sorted.Law.intersection.congruence *)
-Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (intersection x y) (intersection x' y').
-Proof.
-  intros K E R O x x' y y' hx hy.
-  unfold Map.Avl.Annotated.Coincident in &hx, &hy |- *.
-  intro u.
-  lemma g : count &u (intersection &x &y) = count &u (intersection &x' &y').
-  {
-    let proof ex
-      : count &u &x = count &u &x'
-      := &hx &u.
-    let proof ey
-      : count &u &y = count &u &y'
-      := &hy &u.
+    intros a b r.
     leibniz
-      -> (intersection.specification &x &y &u),
-      -> (intersection.specification &x' &y' &u),
-      -> &ex,
-      -> &ey
+      -> (counting.respect &a &b &x &r),
+      -> (counting.respect &a &b &y &r)
       in |- *.
     quod idem est.
   }
-  ipso &g.
+  unfold intersection in |- *.
+  leibniz
+    (counting.tabulation (fun (k : &A) . \min (count k &x) (count k &y)) empty &x &u &respect)
+    in |- *.
+  match (test.member &u &x) with | | end |- m.
+  - quod idem est.
+  - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count &u &x)), &m)
+      in |- *.
+    lemma annihilation : \forall (c : Nat0.Fast), \min 0 c = 0.
+    {
+      intro c.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      ipso (Nat0.Law.minimum.left.annihilation _).
+    }
+    ipso (&annihilation (count &u &y)).
 Qed.
 
-(* Multiset.Sorted.Law.intersection.infimum *)
+(* Multiset.Law.intersection.congruence *)
+Theorem congruence
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+      (y : T A) (y' : T A),
+      Equivalent x x' -> Equivalent y y' -> Equivalent (intersection x y) (intersection x' y').
+Proof.
+  intros A R D x x' y y' hx hy.
+  unfold Equivalent in &hx, &hy |- *.
+  intro u.
+  leibniz
+    -> (intersection.specification &x &y &u),
+    -> (intersection.specification &x' &y' &u),
+    -> (&hx &u),
+    -> (&hy &u)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* Multiset.Law.intersection.infimum *)
 Theorem infimum
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) (z : Sorted K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (z : T A),
       Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
 Proof.
-  intros K E R O x y z.
+  intros A R D x y z.
   unfold Included in |- *.
   divide et impera.
   - intro h.
@@ -542,62 +831,74 @@ Proof.
     intro u.
     leibniz (intersection.specification &x &y &u) in |- *.
     ipso
-      (Ordered.Law.minimum.universality (count &u &z) (count &u &x) (count &u &y) (&zx &u) (&zy &u)).
+      (Ordered.Law.minimum.universality
+        (count &u &z) (count &u &x) (count &u &y) (&zx &u) (&zy &u)).
 Qed.
 
-End intersection. (* Multiset.Sorted.Law.intersection *)
+End intersection. (* Multiset.Law.intersection *)
 
-Module supremum. (* Multiset.Sorted.Law.supremum *)
+Module supremum. (* Multiset.Law.supremum *)
 
-(* Multiset.Sorted.Law.supremum.specification *)
+(* Multiset.Law.supremum.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (u : A),
       count u (supremum x y) = \max (count u x) (count u y).
 Proof.
-  intros K E R O x y u.
-  ipso
-    (@Map.Avl.Annotated.Law.addition.specification
-      &K &E &R &O Nat0.Fast (\max) Nat0.Fast.Zero _ &x &y &u).
-Qed.
-
-(* Multiset.Sorted.Law.supremum.congruence *)
-Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (supremum x y) (supremum x' y').
-Proof.
-  intros K E R O x x' y y' hx hy.
-  unfold Map.Avl.Annotated.Coincident in &hx, &hy |- *.
-  intro u.
-  lemma g : count &u (supremum &x &y) = count &u (supremum &x' &y').
+  intros A R D x y u.
+  lemma respect
+    : \forall (a : &A) (b : &A), &R a b ->
+        \max (count a &x) (count a &y) = \max (count b &x) (count b &y).
   {
-    let proof ex
-      : count &u &x = count &u &x'
-      := &hx &u.
-    let proof ey
-      : count &u &y = count &u &y'
-      := &hy &u.
+    intros a b r.
     leibniz
-      -> (supremum.specification &x &y &u),
-      -> (supremum.specification &x' &y' &u),
-      -> &ex,
-      -> &ey
+      -> (counting.respect &a &b &x &r),
+      -> (counting.respect &a &b &y &r)
       in |- *.
     quod idem est.
   }
-  ipso &g.
+  unfold supremum in |- *.
+  leibniz
+    (counting.tabulation (fun (k : &A) . \max (count k &x) (count k &y)) &x &y &u &respect)
+    in |- *.
+  match (test.member &u &y) with | | end |- m.
+  - quod idem est.
+  - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count &u &y)), &m)
+      in |- *.
+    lemma identity : \forall (c : Nat0.Fast), \max c 0 = c.
+    {
+      intro c.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      ipso (Nat0.Law.maximum.right.identity _).
+    }
+    ipso (&identity (count &u &x)).
 Qed.
 
-(* Multiset.Sorted.Law.supremum.characterization *)
+(* Multiset.Law.supremum.congruence *)
+Theorem congruence
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+      (y : T A) (y' : T A),
+      Equivalent x x' -> Equivalent y y' -> Equivalent (supremum x y) (supremum x' y').
+Proof.
+  intros A R D x x' y y' hx hy.
+  unfold Equivalent in &hx, &hy |- *.
+  intro u.
+  leibniz
+    -> (supremum.specification &x &y &u),
+    -> (supremum.specification &x' &y' &u),
+    -> (&hx &u),
+    -> (&hy &u)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* Multiset.Law.supremum.characterization *)
 Theorem characterization
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) (z : Sorted K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (z : T A),
       Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
 Proof.
-  intros K E R O x y z.
+  intros A R D x y z.
   unfold Included in |- *.
   divide et impera.
   - intro h.
@@ -619,23 +920,24 @@ Proof.
     intro u.
     leibniz (supremum.specification &x &y &u) in |- *.
     ipso
-      (Ordered.Law.maximum.universality (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
+      (Ordered.Law.maximum.universality
+        (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
 Qed.
 
-Module left. (* Multiset.Sorted.Law.supremum.left *)
+Module left. (* Multiset.Law.supremum.left *)
 
-Module distributivity. (* Multiset.Sorted.Law.supremum.left.distributivity *)
+Module distributivity. (* Multiset.Law.supremum.left.distributivity *)
 
 (* Count by count, this is [min] distributing over [max] in [Nat0.Fast]. *)
-(* Multiset.Sorted.Law.supremum.left.distributivity.intersection *)
-#[local]
-Lemma intersection
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) (z : Sorted K),
+(* Multiset.Law.supremum.left.distributivity.intersection *)
+Theorem intersection
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (z : T A),
       Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
-      \Conjunction Included (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
+      \Conjunction Included (supremum (intersection x y) (intersection x z))
+                    (intersection x (supremum y z)).
 Proof.
-  intros K E R O x y z.
+  intros A R D x y z.
   unfold Included in |- *.
   divide et impera.
   - intro u.
@@ -668,140 +970,131 @@ Proof.
     ipso &back.
 Qed.
 
-End distributivity. (* Multiset.Sorted.Law.supremum.left.distributivity *)
+End distributivity. (* Multiset.Law.supremum.left.distributivity *)
 
-End left. (* Multiset.Sorted.Law.supremum.left *)
+End left. (* Multiset.Law.supremum.left *)
 
-End supremum. (* Multiset.Sorted.Law.supremum *)
+End supremum. (* Multiset.Law.supremum *)
 
-Module difference. (* Multiset.Sorted.Law.difference *)
+Module difference. (* Multiset.Law.difference *)
 
-(* Multiset.Sorted.Law.difference.specification *)
+(* Multiset.Law.difference.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (u : A),
       count u (difference x y) = Nat0.Fast.sub.saturating (count u x) (count u y).
 Proof.
-  intros K E R O x y u.
-  lemma floor : \forall (c : Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
+  intros A R D x y u.
+  lemma respect
+    : \forall (a : &A) (b : &A), &R a b ->
+        Nat0.Fast.sub.saturating (count a &x) (count a &y)
+        = Nat0.Fast.sub.saturating (count b &x) (count b &y).
   {
-    intros c.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-    ipso (Nat0.Law.subtraction.saturating.truncation (Nat0.Law.order.bottom _)).
-  }
-  ipso
-    (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.sub.saturating n c)
-      (fun (k : &K) . count k &y) &u &x &floor).
-Qed.
-
-(* Multiset.Sorted.Law.difference.congruence *)
-Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference x y) (difference x' y').
-Proof.
-  intros K E R O x x' y y' hx hy.
-  unfold Map.Avl.Annotated.Coincident in &hx, &hy |- *.
-  intro u.
-  lemma g : count &u (difference &x &y) = count &u (difference &x' &y').
-  {
-    let proof ex
-      : count &u &x = count &u &x'
-      := &hx &u.
-    let proof ey
-      : count &u &y = count &u &y'
-      := &hy &u.
+    intros a b r.
     leibniz
-      -> (difference.specification &x &y &u),
-      -> (difference.specification &x' &y' &u),
-      -> &ex,
-      -> &ey
+      -> (counting.respect &a &b &x &r),
+      -> (counting.respect &a &b &y &r)
       in |- *.
     quod idem est.
   }
-  ipso &g.
+  unfold difference in |- *.
+  leibniz
+    (counting.tabulation
+      (fun (k : &A) . Nat0.Fast.sub.saturating (count k &x) (count k &y)) empty &x &u &respect)
+    in |- *.
+  match (test.member &u &x) with | | end |- m.
+  - quod idem est.
+  - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count &u &x)), &m)
+      in |- *.
+    lemma floor : \forall (c : Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
+    {
+      intro c.
+      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      ipso (Nat0.Law.subtraction.saturating.truncation (Nat0.Law.order.bottom _)).
+    }
+    ipso (&floor (count &u &y)).
 Qed.
 
-End difference. (* Multiset.Sorted.Law.difference *)
-
-Module inclusion. (* Multiset.Sorted.Law.inclusion *)
-
-(* Multiset.Sorted.Law.inclusion.reflection *)
-Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K),
-      test.included x y = true \Biconditional (\forall (a : K), count a x <= count a y).
+(* Multiset.Law.difference.congruence *)
+Theorem congruence
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+      (y : T A) (y' : T A),
+      Equivalent x x' -> Equivalent y y' -> Equivalent (difference x y) (difference x' y').
 Proof.
-  intros K E R O x y.
-  let proof r
+  intros A R D x x' y y' hx hy.
+  unfold Equivalent in &hx, &hy |- *.
+  intro u.
+  leibniz
+    -> (difference.specification &x &y &u),
+    -> (difference.specification &x' &y' &u),
+    -> (&hx &u),
+    -> (&hy &u)
+    in |- *.
+  quod idem est.
+Qed.
+
+End difference. (* Multiset.Law.difference *)
+
+Module inclusion. (* Multiset.Law.inclusion *)
+
+(* Multiset.Law.inclusion.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+      test.included x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+Proof.
+  intros A R D x y.
+  let proof v
     : test.included &x &y = true
-      \Biconditional Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty
-    := Map.Avl.Annotated.Law.coincidence.reflection Nat0.Fast.Zero (difference &x &y) empty.
+      \Biconditional (\forall (u : &A), count u (difference &x &y) = Nat0.Fast.Zero)
+    := counting.vacuity (difference &x &y).
   divide et impera.
   - intros i a.
-    modus aequans &r, &i |- k.
-    unfold Map.Avl.Annotated.Coincident in &k.
-    let proof e
-      : count &a (difference &x &y) = count &a empty
-      := &k &a.
-    leibniz
-      -> (difference.specification &x &y &a),
-      -> (emptiness.specification &a)
-      in &e.
+    let proof w := modus aequans &v, &i.
+    let proof e := &w &a.
+    leibniz (difference.specification &x &y &a) in &e.
     mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
-    lemma k : Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty.
+    lemma k : \forall (u : &A), count u (difference &x &y) = Nat0.Fast.Zero.
     {
-      unfold Map.Avl.Annotated.Coincident in |- *.
-      intro a.
-      lemma g : count &a (difference &x &y) = count &a empty.
-      {
-        leibniz
-          -> (difference.specification &x &y &a),
-          -> (emptiness.specification &a)
-          in |- *.
-        let proof h := &l &a.
-        mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
-        ipso (Nat0.Law.subtraction.saturating.truncation &h).
-      }
-      ipso &g.
+      intro u.
+      leibniz (difference.specification &x &y &u) in |- *.
+      let proof h := &l &u.
+      mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+      ipso (Nat0.Law.subtraction.saturating.truncation &h).
     }
-    ipso (modus aequans &r, &k).
+    ipso (modus aequans &v, &k).
 Qed.
 
-(* Multiset.Sorted.Law.inclusion.reflexivity *)
+(* Multiset.Law.inclusion.reflexivity *)
 Theorem reflexivity
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K), Included x x.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
+      Included x x.
 Proof.
-  intros K E R O x.
+  intros A R D x.
   unfold Included in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
 
-(* Multiset.Sorted.Law.inclusion.transitivity *)
+(* Multiset.Law.inclusion.transitivity *)
 Theorem transitivity
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
-      (y : Sorted K)
-      (z : Sorted K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (z : T A),
       Included x y -> Included y z -> Included x z.
 Proof.
-  intros K E R O x y z xy yz.
+  intros A R D x y z xy yz.
   unfold Included in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
 
-(* Multiset.Sorted.Law.inclusion.bottom *)
+(* Multiset.Law.inclusion.bottom *)
 Theorem bottom
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K), Included empty x.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
+      Included empty x.
 Proof.
-  intros K E R O x.
+  intros A R D x.
   unfold Included in |- *.
   intro a.
   leibniz (emptiness.specification &a) in |- *.
@@ -809,202 +1102,539 @@ Proof.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
 
-End inclusion. (* Multiset.Sorted.Law.inclusion *)
+End inclusion. (* Multiset.Law.inclusion *)
 
-Module membership. (* Multiset.Sorted.Law.membership *)
+Module equivalence. (* Multiset.Law.equivalence *)
 
-(* Multiset.Sorted.Law.membership.specification *)
+(* Multiset.Law.equivalence.reflexivity *)
+Theorem reflexivity
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
+      Equivalent x x.
+Proof.
+  intros A R D x.
+  unfold Equivalent in |- *.
+  intro a.
+  quod idem est.
+Qed.
+
+(* Multiset.Law.equivalence.symmetry *)
+Theorem symmetry
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+      Equivalent x y -> Equivalent y x.
+Proof.
+  intros A R D x y e.
+  unfold Equivalent in &e |- *.
+  intro a.
+  ipso (symm (&e &a)).
+Qed.
+
+(* Multiset.Law.equivalence.transitivity *)
+Theorem transitivity
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+      (z : T A),
+      Equivalent x y -> Equivalent y z -> Equivalent x z.
+Proof.
+  intros A R D x y z xy yz.
+  unfold Equivalent in &xy, &yz |- *.
+  intro a.
+  ipso (trans (&xy &a), (&yz &a)).
+Qed.
+
+End equivalence. (* Multiset.Law.equivalence *)
+
+Module equality. (* Multiset.Law.equality *)
+
+(* Multiset.Law.equality.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+      equal_to x y = true \Biconditional Equivalent x y.
+Proof.
+  intros A R D x y.
+  let proof both := Bool.Law.and.truth.specification (test.included &x &y) (test.included &y &x).
+  let proof xy := inclusion.reflection &x &y.
+  let proof yx := inclusion.reflection &y &x.
+  divide et impera.
+  - intro h.
+    modus aequans &both, &h |- parts.
+    match &parts with | i j end.
+    let proof xyi := modus aequans &xy, &i.
+    let proof yxi := modus aequans &yx, &j.
+    unfold Equivalent in |- *.
+    intro a.
+    ipso (Closure.Reflexive.Law.antisymmetry _ _ (&xyi &a) (&yxi &a)).
+  - intro e.
+    unfold Equivalent in &e.
+    lemma xyi : \forall (a : &A), count a &x <= count a &y.
+    {
+      intro a.
+      leibniz (&e &a) in |- *.
+      ipso (Closure.Reflexive.Law.reflexivity (count &a &y)).
+    }
+    lemma yxi : \forall (a : &A), count a &y <= count a &x.
+    {
+      intro a.
+      leibniz (&e &a) in |- *.
+      ipso (Closure.Reflexive.Law.reflexivity (count &a &y)).
+    }
+    ipso (modus aequans &both, ((modus aequans &xy, &xyi) \conj (modus aequans &yx, &yxi))).
+Qed.
+
+End equality. (* Multiset.Law.equality *)
+
+Module membership. (* Multiset.Law.membership *)
+
+(* Multiset.Law.membership.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
-      (x : Sorted K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A),
       test.member a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
-  intros K E R O a x.
+  intros A R D a x.
   ipso (Support.Law.testing.reflection Nat0.Fast.Zero (count &a &x)).
 Qed.
 
-(* Multiset.Sorted.Law.membership.reflection *)
+(* Multiset.Law.membership.reflection *)
 Theorem reflection
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (a : K)
-      (x : Sorted K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A),
       Assert (test.member a x) \Biconditional Contains a x.
 Proof.
-  intros K E R O a x.
+  intros A R D a x.
   ipso
     (Biconditional.Law.transitivity
       (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
 Qed.
 
-End membership. (* Multiset.Sorted.Law.membership *)
+End membership. (* Multiset.Law.membership *)
 
-Module distinct. (* Multiset.Sorted.Law.distinct *)
+Module distinct. (* Multiset.Law.distinct *)
 
-(* Multiset.Sorted.Law.distinct.specification *)
+(* Multiset.Law.distinct.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
-      (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (u : A),
       count u (distinct x)
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member u x).
 Proof.
-  intros K E R O x u.
-  ipso
-    (Map.Avl.Annotated.Law.mapping.specification Nat0.Fast.Zero Nat0.Fast.Zero
-      (fun (n : Nat0.Fast) .
-        Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
-      &u &x (Identity.reflexivity Nat0.Fast.Zero)).
+  intros A R D x u.
+  lemma respect
+    : \forall (a : &A) (b : &A), &R a b ->
+        Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member a &x)
+        = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member b &x).
+  {
+    intros a b r.
+    unfold test.member in |- *.
+    leibniz (counting.respect &a &b &x &r) in |- *.
+    quod idem est.
+  }
+  lemma idempotence
+    : \forall (c : Bool),
+        Support.iverson Nat0.Fast.Zero
+          (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) c) c
+        = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) c.
+  {
+    intro c.
+    match &c with | | end; quod idem est.
+  }
+  unfold distinct in |- *.
+  leibniz
+    (counting.tabulation
+      (fun (k : &A) .
+        Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member k &x))
+      empty &x &u &respect)
+    in |- *.
+  ipso (&idempotence (test.member &u &x)).
 Qed.
 
-(* Multiset.Sorted.Law.distinct.congruence *)
+(* Multiset.Law.distinct.congruence *)
 Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K)
-      (x' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (distinct x) (distinct x').
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A),
+      Equivalent x x' -> Equivalent (distinct x) (distinct x').
 Proof.
-  intros K E R O x x' h.
-  ipso
-    (Map.Avl.Annotated.Law.mapping.congruence Nat0.Fast.Zero Nat0.Fast.Zero
-      (fun (n : Nat0.Fast) .
-        Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
-      &x &x' (Identity.reflexivity Nat0.Fast.Zero) &h).
+  intros A R D x x' h.
+  unfold Equivalent in &h |- *.
+  intro u.
+  leibniz
+    -> (distinct.specification &x &u),
+    -> (distinct.specification &x' &u)
+    in |- *.
+  unfold test.member in |- *.
+  leibniz (&h &u) in |- *.
+  quod idem est.
 Qed.
 
-End distinct. (* Multiset.Sorted.Law.distinct *)
+End distinct. (* Multiset.Law.distinct *)
 
-Module filtering. (* Multiset.Sorted.Law.filtering *)
+Module filtering. (* Multiset.Law.filtering *)
 
-(* Multiset.Sorted.Law.filtering.specification *)
+(* Filtering by a test that gives related elements the same answer keeps the occurrences of
+ * the elements that pass it.
+ *)
+(* Multiset.Law.filtering.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (p : K -> Bool) (x : Sorted K) (u : K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool)
+      (x : T A) (u : A),
+      (\forall (a : A) (b : A), R a b -> p a = p b) ->
       count u (filter p x) = Support.iverson Nat0.Fast.Zero (count u x) (p u).
 Proof.
-  intros K E R O p x u.
-  let proof e
-    : count &u (filter &p &x)
-      = ((count &u &x) \mul (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p &u)))
-    := scaling
-        (fun (c : Nat0.Fast) (n : Nat0.Fast) . (n \mul c))
-        (fun (k : &K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p k))
-        &u &x (fun (c : Nat0.Fast) . Identity.reflexivity Nat0.Fast.Zero).
-  leibniz &e in |- *.
-  match (&p &u) with | | end.
-  - unfold Support.iverson in |- *.
-    match (Nat0.Fast.Law.multiplication.identity (count &u &x)) with | _ r end.
-    ipso &r.
-  - unfold Support.iverson in |- *.
-    match (Nat0.Fast.Law.multiplication.annihilativity (count &u &x)) with | _ r end.
-    ipso &r.
-Qed.
-
-(* Multiset.Sorted.Law.filtering.congruence *)
-Theorem congruence
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (p : K -> Bool) (x : Sorted K) (x' : Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (filter p x) (filter p x').
-Proof.
-  intros K E R O p x x' h.
-  unfold Map.Avl.Annotated.Coincident in &h |- *.
-  intro u.
-  lemma g : count &u (filter &p &x) = count &u (filter &p &x').
+  intros A R D p x u h.
+  lemma respect
+    : \forall (a : &A) (b : &A), &R a b ->
+        Support.iverson Nat0.Fast.Zero (count a &x) (&p a)
+        = Support.iverson Nat0.Fast.Zero (count b &x) (&p b).
   {
-    let proof e
-      : count &u &x = count &u &x'
-      := &h &u.
+    intros a b r.
     leibniz
-      -> (filtering.specification &p &x &u),
-      -> (filtering.specification &p &x' &u),
-      -> &e
+      -> (counting.respect &a &b &x &r),
+      -> (&h &a &b &r)
       in |- *.
     quod idem est.
   }
-  ipso &g.
+  unfold filter in |- *.
+  leibniz
+    (counting.tabulation
+      (fun (k : &A) . Support.iverson Nat0.Fast.Zero (count k &x) (&p k)) empty &x &u &respect)
+    in |- *.
+  match (test.member &u &x) with | | end |- m.
+  - quod idem est.
+  - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count &u &x)), &m)
+      in |- *.
+    match (&p &u) with | | end; quod idem est.
 Qed.
 
-End filtering. (* Multiset.Sorted.Law.filtering *)
+(* Multiset.Law.filtering.congruence *)
+Theorem congruence
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool)
+      (x : T A) (x' : T A),
+      (\forall (a : A) (b : A), R a b -> p a = p b) ->
+      Equivalent x x' -> Equivalent (filter p x) (filter p x').
+Proof.
+  intros A R D p x x' r h.
+  unfold Equivalent in &h |- *.
+  intro u.
+  leibniz
+    -> (filtering.specification &p &x &u &r),
+    -> (filtering.specification &p &x' &u &r),
+    -> (&h &u)
+    in |- *.
+  quod idem est.
+Qed.
 
-Module size. (* Multiset.Sorted.Law.size *)
+End filtering. (* Multiset.Law.filtering *)
 
-(* Multiset.Sorted.Law.size.emptiness *)
+Module size. (* Multiset.Law.size *)
+
+(* Multiset.Law.size.emptiness *)
 Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, \cardinality (empty (K := K)) = Nat0.Fast.Zero.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+      \cardinality (empty (A := A)) = Nat0.Fast.Zero.
 Proof.
-  intros K E R O.
-  ipso (Map.Avl.Annotated.Law.sum.emptiness (\add) Nat0.Fast.Zero).
+  intros A R D.
+  quod idem est.
 Qed.
 
-(* Multiset.Sorted.Law.size.additivity *)
-Theorem additivity
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (y : Sorted K),
-      \cardinality (union x y) = \cardinality x \add \cardinality y.
+(* Taking away the occurrences of [k] and counting those of [k] sum to the size. *)
+(* Multiset.Law.size.partition *)
+#[local]
+Lemma partition
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A)
+      (l : \List[A \Product Multiplicity]),
+      List.summation (\add) Nat0.Fast.Zero
+        (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) (Map.list.remove k l)
+      \add List.summation (\add) Nat0.Fast.Zero
+            (fun (p : A \Product Multiplicity) .
+              Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == k))
+            l
+      = List.summation (\add) Nat0.Fast.Zero
+          (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
 Proof.
-  intros K E R O x y.
-  ipso (@Map.Avl.Annotated.Law.sum.additivity &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &x &y).
-Qed.
-
-(* Multiset.Sorted.Law.size.insertion *)
-Theorem insertion
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (a : K) (x : Sorted K),
-      \cardinality (insert a x) = (\increment \cardinality x).
-Proof.
-  intros K E R O a x.
-  (* [insert a x] and the union with [singleton a] differ as maps but
-   * coincide as multisets, and coinciding multisets have one size.
-   *)
-  lemma k
-    : Map.Avl.Annotated.Coincident Nat0.Fast.Zero (insert &a &x) (union (singleton &a) &x).
+  intros A R D k l.
+  lemma exchange
+    : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (s : Nat0.Fast),
+        a \add c = s -> a \add (b \add c) = b \add s.
   {
-    unfold Map.Avl.Annotated.Coincident in |- *.
-    intro u.
-    lemma g : count &u (insert &a &x) = count &u (union (singleton &a) &x).
+    intros a b c s e.
+    leibniz (symm &e) in |- *.
+    euclid &a \add (&b \add &c)
+      = (&a \add &b) \add &c   per Nat0.Fast.Law.addition.associativity &a &b &c
+      = (&b \add &a) \add &c   per Nat0.Fast.Law.addition.commutativity &a &b
+      = &b \add (&a \add &c)   per Nat0.Fast.Law.addition.associativity &b &a &c.
+  }
+  unfold Map.list.remove in |- *.
+  match &l with | | q l' by IH end per List.induction.
+  - quod idem est.
+  - simpl.
+    lemma n : (&k =/= (\pi_1 &q)) = \not (&k == (\pi_1 &q)).
+    {
+      quod idem est.
+    }
+    leibniz
+      -> &n,
+      -> (Setoid.Decidable.Law.equality.symmetry (\pi_1 &q) &k)
+      in |- *.
+    match (&k == (\pi_1 &q)) with | | end.
+    + unfold (\not _) in |- *.
+      simpl.
+      ipso (&exchange _ _ _ _ &IH).
+    + unfold (\not _) in |- *.
+      simpl.
+      leibniz (symm &IH) in |- *.
+      ipso (Nat0.Fast.Law.addition.associativity _ _ _).
+Qed.
+
+(* Of [s' \add c = s \add (c \add n)], [c] cancels. *)
+(* Multiset.Law.size.cancellation *)
+#[local]
+Lemma cancellation
+  : \forall (s' : Nat0.Fast) (c : Nat0.Fast) (s : Nat0.Fast) (n : Nat0.Fast) (m : Nat0.Fast),
+      m = c \add n -> s' \add c = s \add m -> s' = s \add n.
+Proof.
+  intros s' c s n m e h.
+  leibniz &e in &h.
+  let proof f
+    : &s \add (&c \add &n) = (&s \add &n) \add &c
+    := euclid &s \add (&c \add &n)
+        = &s \add (&n \add &c)   per Nat0.Fast.Law.addition.commutativity &c &n
+        = (&s \add &n) \add &c   per Nat0.Fast.Law.addition.associativity &s &n &c.
+  leibniz &f in &h.
+  match (Nat0.Fast.Law.addition.cancellativity &s' &c (&s \add &n)) with | _ r end.
+  ipso (&r &h).
+Qed.
+
+(* Multiset.Law.size.assignment *)
+#[local]
+Lemma assignment
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A)
+      (n : Nat0.Fast) (x : T A),
+      size (assign k n x) \add count k x = size x \add n.
+Proof.
+  intros A R D k n x.
+  match &x : Multiset with | introduction l d end.
+  let proof e := size.partition &k &l.
+  match &n : Nat0.Fast with | Zero | Positive m end.
+  - match (Nat0.Fast.Law.addition.identity (size (Multiset.introduction &l &d))) with | _ r end.
+    leibniz &r in |- *.
+    ipso &e.
+  - lemma rearrangement
+      : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (s : Nat0.Fast),
+          b \add c = s -> (a \add b) \add c = s \add a.
+    {
+      intros a b c s h.
+      leibniz
+        -> (Nat0.Fast.Law.addition.associativity &a &b &c),
+        -> &h
+        in |- *.
+      ipso (Nat0.Fast.Law.addition.commutativity &a &s).
+    }
+    ipso (&rearrangement (Nat0.Fast.Positive &m) _ _ _ &e).
+Qed.
+
+(* Multiset.Law.size.congruence *)
+Theorem congruence
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A),
+      Equivalent x x' -> \cardinality x = \cardinality x'.
+Proof.
+  intros A R D x x'.
+  match &x : Multiset with | introduction l d end.
+  extro &x'.
+  extro &d.
+  match &l with | | q l' by IH end per List.induction.
+  - intros d x' e.
+    unfold Equivalent in &e.
+    lemma z : \forall (u : &A), count u &x' = Nat0.Fast.Zero.
+    {
+      intro u.
+      ipso (symm (&e &u)).
+    }
+    modus aequans (counting.vacuity &x'), &z |- t.
+    match &x' : Multiset with | introduction l2 d2 end.
+    match &l2 : List with | Nil | Cons q2 l2' end.
+    + quod idem est.
+    + ex &t quodlibet.
+  - intros d x' e.
+    unfold Equivalent in &e.
+    let proof b := modus aequans (Assert.Law.specification _), &d.
+    simpl &b.
+    modus aequans (Bool.Law.and.truth.specification _ _), &b |- parts.
+    match &parts with | n b' end.
+    let proof d' := modus aequans (Assert.Law.specification _), &b'.
+    modus aequans (Bool.Law.not.truth.specification _), &n |- f.
+    let proof f'
+      : List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) &l' = false
+      := &f.
+    lemma flip
+      : \forall (m : \List[&A \Product Multiplicity]),
+          List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == (\pi_1 &q)) m
+          = List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) m.
+    {
+      intro m.
+      match &m with | | r m' by IHm end per List.induction.
+      + quod idem est.
+      + simpl.
+        leibniz
+          -> (Setoid.Decidable.Law.equality.symmetry (\pi_1 &r) (\pi_1 &q)),
+          -> &IHm
+          in |- *.
+        quod idem est.
+    }
+    lemma absent : count (\pi_1 &q) (Multiset.introduction &l' &d') = Nat0.Fast.Zero.
+    {
+      let proof o := counting.occurrence (\pi_1 &q) &l'.
+      leibniz
+        -> (&flip &l'),
+        -> &f'
+        in &o.
+      ipso (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero _), &o).
+    }
+    lemma equivalent
+      : Equivalent (Multiset.introduction &l' &d') (assign (\pi_1 &q) Nat0.Fast.Zero &x').
+    {
+      unfold Equivalent in |- *.
+      intro u.
+      lemma split
+        : count &u (Multiset.introduction (&q :: &l') &d)
+          = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 &q)) ((\pi_1 &q) == &u)
+            \add count &u (Multiset.introduction &l' &d').
+      {
+        quod idem est.
+      }
+      leibniz?
+        (counting.assignment (\pi_1 &q) Nat0.Fast.Zero &x' &u),
+        (&e &u)
+        in |- *.
+      leibniz &split in |- *.
+      match ((\pi_1 &q) == &u) with | | end |- c.
+      + let proof r := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), &c.
+        leibniz
+          (symm (counting.respect (\pi_1 &q) &u (Multiset.introduction &l' &d') &r))
+          in |- *.
+        ipso &absent.
+      + quod idem est.
+    }
+    lemma occurrence : count (\pi_1 &q) &x' = Nat0.Fast.Positive (\pi_2 &q).
+    {
+      lemma split
+        : count (\pi_1 &q) (Multiset.introduction (&q :: &l') &d)
+          = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 &q))
+              ((\pi_1 &q) == (\pi_1 &q))
+            \add count (\pi_1 &q) (Multiset.introduction &l' &d').
+      {
+        quod idem est.
+      }
+      leibniz (symm (&e (\pi_1 &q))) in |- *.
+      leibniz
+        -> &split,
+        -> (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &q)),
+        -> &absent
+        in |- *.
+      quod idem est.
+    }
+    let proof s := size.assignment (\pi_1 &q) Nat0.Fast.Zero &x'.
+    match (Nat0.Fast.Law.addition.identity (size &x')) with | _ r end.
+    leibniz
+      -> &occurrence,
+      -> &r
+      in &s.
+    let proof g
+      : size (Multiset.introduction &l' &d') = size (assign (\pi_1 &q) Nat0.Fast.Zero &x')
+      := &IH &d' (assign (\pi_1 &q) Nat0.Fast.Zero &x') &equivalent.
+    lemma facto : size (Multiset.introduction (&q :: &l') &d) = size &x'.
     {
       leibniz
-        -> (insertion.specification &a &x &u),
-        -> (union.specification (singleton &a) &x &u),
-        -> (singleton.specification &a &u)
+        <- &s,
+        <- &g
         in |- *.
-      ipso (Nat0.Fast.Law.addition.commutativity _ _).
+      ipso
+        (Nat0.Fast.Law.addition.commutativity
+          (Nat0.Fast.Positive (\pi_2 &q)) (size (Multiset.introduction &l' &d'))).
     }
-    ipso &g.
-  }
-  let proof s
-    : \cardinality (insert &a &x) = \cardinality (union (singleton &a) &x)
-    := @Map.Avl.Annotated.Law.sum.congruence
-        &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ _ _ &k.
-  leibniz
-    -> &s,
-    -> (size.additivity (singleton &a) &x)
-    in |- *.
-  unfold (\cardinality _), Multiset_Sorted_sized in |- *.
-  let proof o
-    : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
-    := Identity.reflexivity _.
-  leibniz &o in |- *.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
+    ipso facto.
 Qed.
 
-End size. (* Multiset.Sorted.Law.size *)
-
-Module conversion. (* Multiset.Sorted.Law.conversion *)
-
-Module from. (* Multiset.Sorted.Law.conversion.from *)
-
-(* Inserting the elements of [l] into [x] adds their count to the count in
- * [x].
+(* Adding to [z] the occurrences of each element of [l] in turn adds their number to the
+ * size.
  *)
-(* Multiset.Sorted.Law.conversion.from.accumulation *)
+(* Multiset.Law.size.accumulation *)
+#[local]
 Lemma accumulation
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (u : K) (l : \List[K]) (x : Sorted K),
-      count u (List.fold.left (fun (y : Sorted K) (a : K) . insert a y) x l)
-      = count u x \add List.count (fun (b : K) . (b == u)) l.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}
+      (l : \List[A \Product Multiplicity]) (z : T A),
+      size
+        (List.fold.left
+          (fun (w : T A) (p : A \Product Multiplicity) .
+            assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : Nat0.Fast)) w)
+          z l)
+      = size z
+        \add List.summation (\add) Nat0.Fast.Zero
+              (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
 Proof.
-  intros K E R O u l.
+  intros A R D l.
+  match &l with | | q l' by IH end per List.induction.
+  - intro z.
+    match (Nat0.Fast.Law.addition.identity (size &z)) with | _ r end.
+    ipso &r.
+  - intro z.
+    simpl.
+    leibniz (&IH (assign (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z)) in |- *.
+    let proof g
+      := size.cancellation _ _ _ _ _ (Identity.reflexivity _)
+          (size.assignment (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z).
+    leibniz &g in |- *.
+    ipso (Nat0.Fast.Law.addition.associativity _ _ _).
+Qed.
+
+(* Multiset.Law.size.additivity *)
+Theorem additivity
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+      \cardinality (union x y) = \cardinality x \add \cardinality y.
+Proof.
+  intros A R D x y.
+  match &y : Multiset with | introduction l d end.
+  ipso (size.accumulation &l &x).
+Qed.
+
+(* Multiset.Law.size.insertion *)
+Theorem insertion
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A),
+      \cardinality (insert a x) = (\increment \cardinality x).
+Proof.
+  intros A R D a x.
+  lemma incrementation
+    : \forall (c : Nat0.Fast), \increment c = c \add Nat0.Fast.Positive Nat.Fast.Unity.
+  {
+    intro c.
+    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+    let n := Nat0.Fast.convert.into.nat0 &c in |- *.
+    leibniz
+      -> (Nat0.Law.incrementation.specification &n),
+      -> (Nat0.Law.addition.commutativity Nat.One &n)
+      in |- *.
+    quod idem est.
+  }
+  let proof g
+    : size (insert &a &x) = size &x \add Nat0.Fast.Positive Nat.Fast.Unity
+    := size.cancellation _ _ _ _ _ (&incrementation (count &a &x))
+        (size.assignment &a (\increment count &a &x) &x).
+  lemma facto : size (insert &a &x) = \increment size &x.
+  {
+    leibniz &g in |- *.
+    ipso (&incrementation (size &x)).
+  }
+  ipso facto.
+Qed.
+
+End size. (* Multiset.Law.size *)
+
+Module conversion. (* Multiset.Law.conversion *)
+
+Module from. (* Multiset.Law.conversion.from *)
+
+(* Inserting the elements of [l] into [x] adds their count to the count in [x]. *)
+(* Multiset.Law.conversion.from.accumulation *)
+Lemma accumulation
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A)
+      (l : \List[A]) (x : T A),
+      count u (List.fold.left (fun (y : T A) (a : A) . insert a y) x l)
+      = count u x \add List.count (fun (b : A) . (b == u)) l.
+Proof.
+  intros A R D u l.
   match &l with | | a l' by IH end per List.induction.
   - intro x.
     unfold List.fold.left, List.count in |- *.
@@ -1012,16 +1642,16 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (fun (y : Sorted &K) (b : &K) . insert b y) &x (&a :: &l')
-        = List.fold.left (fun (y : Sorted &K) (b : &K) . insert b y) (insert &a &x) &l'
+      : List.fold.left (fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
+        = List.fold.left (fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
-      : List.count (fun (b : &K) . (b == &u)) (&a :: &l')
-        = List.count (fun (b : &K) . (b == &u)) (&a :: [])
-          \add List.count (fun (b : &K) . (b == &u)) &l'
+      : List.count (fun (b : &A) . (b == &u)) (&a :: &l')
+        = List.count (fun (b : &A) . (b == &u)) (&a :: [])
+          \add List.count (fun (b : &A) . (b == &u)) &l'
       := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
-      : List.count (fun (b : &K) . (b == &u)) (&a :: [])
+      : List.count (fun (b : &A) . (b == &u)) (&a :: [])
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u)
       := List.Law.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
     leibniz
@@ -1035,158 +1665,167 @@ Proof.
       (Nat0.Fast.Law.addition.associativity
         (count &u &x)
         (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u))
-        (List.count (fun (b : &K) . (b == &u)) &l')).
+        (List.count (fun (b : &A) . (b == &u)) &l')).
 Qed.
 
-(* Multiset.Sorted.Law.conversion.from.specification *)
+(* Multiset.Law.conversion.from.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (l : \List[K]) (u : K),
-      count u (convert.from.list l) = List.count (fun (b : K) . (b == u)) l.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) (u : A),
+      count u (convert.from.list l) = List.count (fun (b : A) . (b == u)) l.
 Proof.
-  intros K E R O l u.
+  intros A R D l u.
   unfold convert.from.list in |- *.
   leibniz
     -> (conversion.from.accumulation &u &l empty),
     -> (emptiness.specification &u)
     in |- *.
-  match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &K) . (b == &u)) &l))
+  match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &A) . (b == &u)) &l))
     with | z _ end.
   ipso &z.
 Qed.
 
-End from. (* Multiset.Sorted.Law.conversion.from *)
+End from. (* Multiset.Law.conversion.from *)
 
-Module into. (* Multiset.Sorted.Law.conversion.into *)
+Module into. (* Multiset.Law.conversion.into *)
 
-(* Multiset.Sorted.Law.conversion.into.specification *)
+(* Multiset.Law.conversion.into.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (x : Sorted K) (u : K),
-      List.count (fun (b : K) . (b == u)) (convert.into.list x) = count u x.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (u : A),
+      List.count (fun (b : A) . (b == u)) (convert.into.list x) = count u x.
 Proof.
-  intros K E R O x u.
-  let proof e
-    : count &u &x
-      = List.summation (\add) Nat0.Fast.Zero
-          (fun (p : Product &K Nat0.Fast) .
-            Support.iverson Nat0.Fast.Zero (\pi_2 p)
-              ((\pi_1 p) == &u))
-          (Map.Avl.convert.into.list &x)
-    := @Map.Avl.Annotated.Law.annotation.expansion &K &E &R &O Nat0.Fast (\add) Nat0.Fast.Zero _ &u &x.
-  leibniz &e in |- *.
-  unfold convert.into.list in |- *.
-  let ps := Map.Avl.convert.into.list &x in |- *.
-  let proof ps := &ps.
-  extro &ps.
-  intro ps.
-  match &ps with | | q ps' by IH end per List.induction.
-  - quod idem est.
-  - let proof b
-      : (&q :: &ps')
-          \bind (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))
-        = List.replicate (\pi_2 &q) (\pi_1 &q)
-          ++ (&ps'
-              \bind (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)))
-      := Identity.reflexivity _.
-    leibniz &b in |- *.
-    leibniz
-      (List.Law.counting.additivity.over.concatenation
-        (fun (b : &K) . (b == &u))
-        (List.replicate (\pi_2 &q) (\pi_1 &q))
-        (&ps'
-          \bind (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))))
-      in |- *.
-    leibniz &IH in |- *.
-    let proof r
-      : List.count (fun (b : &K) . (b == &u))
+  intros A R D x u.
+  match &x : Multiset with | introduction l d end.
+  lemma facto
+    : \forall (k : \List[&A \Product Multiplicity]),
+        List.count (fun (b : &A) . (b == &u))
+          (k \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
+        = List.summation (\add) Nat0.Fast.Zero
+            (fun (p : &A \Product Multiplicity) .
+              Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == &u))
+            k.
+  {
+    intro k.
+    match &k with | | q k' by IH end per List.induction.
+    - quod idem est.
+    - let proof b
+        : (&q :: &k')
+            \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+          = List.replicate (\pi_2 &q) (\pi_1 &q)
+            ++ (&k'
+                \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
+        := Identity.reflexivity _.
+      leibniz &b in |- *.
+      leibniz
+        (List.Law.counting.additivity.over.concatenation
+          (fun (b : &A) . (b == &u))
           (List.replicate (\pi_2 &q) (\pi_1 &q))
-        = Support.iverson Nat0.Fast.Zero (\pi_2 &q)
-            ((\pi_1 &q) == &u)
-      := List.Law.counting.replication _ (\pi_2 &q) (\pi_1 &q).
-    leibniz &r in |- *.
-    quod idem est.
+          (&k'
+            \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
+        in |- *.
+      leibniz &IH in |- *.
+      let proof r
+        : List.count (fun (b : &A) . (b == &u)) (List.replicate (\pi_2 &q) (\pi_1 &q))
+          = Support.iverson Nat0.Fast.Zero (\pi_2 &q) ((\pi_1 &q) == &u)
+        := List.Law.counting.replication _ (\pi_2 &q) (\pi_1 &q).
+      leibniz &r in |- *.
+      quod idem est.
+  }
+  ipso (&facto &l).
 Qed.
 
-End into. (* Multiset.Sorted.Law.conversion.into *)
+End into. (* Multiset.Law.conversion.into *)
 
-End conversion. (* Multiset.Sorted.Law.conversion *)
+End conversion. (* Multiset.Law.conversion *)
 
-Module iteration. (* Multiset.Sorted.Law.iteration *)
+Module iteration. (* Multiset.Law.iteration *)
 
-(* Multiset.Sorted.Law.iteration.specification *)
+(* Multiset.Law.iteration.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
-  intros K E R O x.
+  intros A R D x.
   ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
-End iteration. (* Multiset.Sorted.Law.iteration *)
+End iteration. (* Multiset.Law.iteration *)
 
-End Law. (* Multiset.Sorted.Law *)
-
-End Sorted. (* Multiset.Sorted *)
-
-#[export]
-Abbreviation Sorted := Sorted.T.
+End Law. (* Multiset.Law *)
 
 End Multiset. (* Multiset *)
 
-(* Instance search does not unfold a multiset into the map it is, so that a multiset finds the instances
- * of a multiset and a map of counts those of a map.
+#[export]
+Abbreviation Multiset := Multiset.T.
+
+#[export]
+Existing Instance Multiset.Multiset_iterable.
+
+#[export]
+Existing Instance Multiset.Multiset_sized.
+
+#[export]
+Instance Multiset_Equivalent_equivalence
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+      Equivalence (@Multiset.Equivalent A R D) :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Equivalence.reflexivity :=
+          {| Reflexive.reflexivity := Multiset.Law.equivalence.reflexivity |}
+      ; Equivalence.symmetry :=
+          {| Symmetric.symmetry := Multiset.Law.equivalence.symmetry |}
+      ; Equivalence.transitivity :=
+          {| Transitive.transitivity := Multiset.Law.equivalence.transitivity |} |}).
+
+(* Two multisets are equivalent when every element occurs in both equally often, which [==]
+ * decides.
  *)
 #[export]
-Typeclasses Opaque Multiset.Sorted.
+Instance Multiset_Equivalent_setoid_decidable
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+      Setoid.Decidable (@Multiset.Equivalent A R D) :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Setoid.Decidable.equal_to := @Multiset.equal_to A R D
+      ; Setoid.Decidable.reflection := @Multiset.Law.equality.reflection A R D |}).
 
 #[export]
-Existing Instance Multiset.Sorted.Multiset_Sorted_iterable.
-
-#[export]
-Existing Instance Multiset.Sorted.Multiset_Sorted_sized.
-
-(* The count is [Multiset.Sorted.size], every element counted as often as it occurs. *)
-#[export]
-Instance Multiset_Sorted_container
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Container (Multiset.Sorted K) K :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Multiset.Sorted.Contains K E R O |}).
+Instance Multiset_container
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+      Container (Multiset A) A :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Container.Contains := @Multiset.Contains A R D |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export]
-Instance Multiset_Sorted_intersection_supremum_lattice
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Lattice (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
-        (@Multiset.Sorted.supremum K E R O) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+Instance Multiset_intersection_supremum_lattice
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+      Lattice (@Multiset.Included A R D) (@Multiset.intersection A R D)
+        (@Multiset.supremum A R D) :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Multiset.Sorted.Law.inclusion.reflexivity |}
+              {| Reflexive.reflexivity := Multiset.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Multiset.Sorted.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := @Multiset.Sorted.Law.intersection.infimum K E R O
-      ; Lattice.supremum := Multiset.Sorted.Law.supremum.characterization |}).
+              {| Transitive.transitivity := Multiset.Law.inclusion.transitivity |} |}
+      ; Lattice.infimum := Multiset.Law.intersection.infimum
+      ; Lattice.supremum := Multiset.Law.supremum.characterization |}).
 
 (* The empty multiset is included in every multiset. *)
 #[export]
-Instance Multiset_Sorted_intersection_supremum_bounded_below_lattice
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
-        (@Multiset.Sorted.supremum K E R O) Multiset.Sorted.empty :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Lattice.Bounded.Below.lattice := Multiset_Sorted_intersection_supremum_lattice
-      ; Lattice.Bounded.Below.bottom := Multiset.Sorted.Law.inclusion.bottom |}).
+Instance Multiset_intersection_supremum_bounded_below_lattice
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+      Lattice.Bounded.Below (@Multiset.Included A R D) (@Multiset.intersection A R D)
+        (@Multiset.supremum A R D) Multiset.empty :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Lattice.Bounded.Below.lattice := Multiset_intersection_supremum_lattice
+      ; Lattice.Bounded.Below.bottom := Multiset.Law.inclusion.bottom |}).
 
 #[export]
-Instance Multiset_Sorted_intersection_supremum_distributive_lattice
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
-        (@Multiset.Sorted.supremum K E R O) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Lattice.Distributive.lattice := Multiset_Sorted_intersection_supremum_lattice
+Instance Multiset_intersection_supremum_distributive_lattice
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+      Lattice.Distributive (@Multiset.Included A R D) (@Multiset.intersection A R D)
+        (@Multiset.supremum A R D) :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Lattice.Distributive.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
-          @Multiset.Sorted.Law.supremum.left.distributivity.intersection K E R O |}).
+          @Multiset.Law.supremum.left.distributivity.intersection A R D |}).

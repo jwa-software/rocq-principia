@@ -42,7 +42,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **Every ordered type is a lattice**, with its `min` as the meet and its `max` as the join.
 - **`Bool` is one**, with `\and` and `\or`.
 - **The sets are lattices under inclusion**, with their intersection and their union.
-- **A multiset's join is not its union.** `Multiset.Sorted.union` adds the counts of an element, and `Multiset.Sorted.supremum` takes the greater one. The supremum is the join of the inclusion of multisets.
+- **A multiset's join is not its union.** `Multiset.union` adds the counts of an element, and `Multiset.supremum` takes the greater one, and so do `Multiset.Avl` and `Multiset.Ordered`. The supremum is the join of the inclusion of multisets.
 - **Divisibility is a theorem, not an instance.** `Nat0.Law.lattice.divisibility` proves `Lattice Nat0.Divides Nat0.gcd Nat0.lcm`. It is never registered, so `[=` on `Nat0` always means `<=`, and a proof names the theorem where it wants divisibility.
 
 ---
@@ -150,4 +150,4 @@ Definition rule
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

@@ -36,8 +36,8 @@ Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
 
-Definition b := Multiset.Sorted.convert.from.list (1 :: 2 :: 1 :: []).
-Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, two *)
+Definition b := Multiset.Avl.convert.from.list (1 :: 2 :: 1 :: []).
+Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, two *)
 ```
 
 ---
@@ -152,12 +152,11 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 ---
 
-## Multiset.Sorted
+## Multisets
 
 - **The problem.** A set forgets how often an element occurs, and a list remembers an order nobody asked for. Counting needs the first without the second.
-- **The type.** A multiset holds each element some number of times. `Multiset.Sorted K` is a `Map.Avl K Nat0.Fast` read as annotated: the value at an element is its count.
-- **The operations.** `Multiset.Sorted.count a x` is how many times `a` occurs, `0` for an element the multiset does not hold. `Multiset.Sorted.insert` adds one occurrence and `Multiset.Sorted.remove` takes one away. Every operation is stated by what it does to the counts.
-- **What it does not say.** That its join is its union. `Multiset.Sorted.union` adds the counts, and `Multiset.Sorted.supremum` takes the greater one: see [Lattice](lattice.md).
+- **The multisets.** `Multiset A` holds each element with its count in a list, for elements that can only be told equal or not. `Multiset.Avl A` holds them in an AVL tree, and `Multiset.Ordered A` in the canonical tree of its pairs, so that one multiset is one value and the multiset is ordered itself. The three share their operations and their laws: each operation is stated by what it does to the counts.
+- **Where they are explained.** [Multisets](types/collection/multiset.md) describes each multiset, what its operations cost and what its `==` means, and sets them side by side in one table.
 
 ---
 

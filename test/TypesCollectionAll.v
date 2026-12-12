@@ -2507,292 +2507,392 @@ Proof.
   ipso (_ \disj (refl 2%n0)).
 Qed.
 
-Example types_collection_all_computes_multiset_sorted_count
-  : Multiset.Sorted.count 1%n0
-      (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_avl_count
+  : Multiset.Avl.count 1%n0
+      (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_size
-  : Multiset.Sorted.size
-      (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_avl_size
+  : Multiset.Avl.size
+      (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_convert_into_list
-  : Multiset.Sorted.convert.into.list
-      (Multiset.Sorted.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list)
+Example types_collection_all_computes_multiset_avl_convert_into_list
+  : Multiset.Avl.convert.into.list
+      (Multiset.Avl.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list)
     = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_intersection
-  : Multiset.Sorted.convert.into.list
-      (Multiset.Sorted.intersection
-        (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Multiset.Sorted.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+Example types_collection_all_computes_multiset_avl_intersection
+  : Multiset.Avl.convert.into.list
+      (Multiset.Avl.intersection
+        (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Multiset.Avl.convert.from.list (1%n0 :: 3%n0 :: [])%list))
     = (1%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_difference
-  : Multiset.Sorted.convert.into.list
-      (Multiset.Sorted.difference
-        (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Multiset.Sorted.convert.from.list (1%n0 :: [])%list))
+Example types_collection_all_computes_multiset_avl_difference
+  : Multiset.Avl.convert.into.list
+      (Multiset.Avl.difference
+        (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Multiset.Avl.convert.from.list (1%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_test_included
-  : Multiset.Sorted.test.included
-      (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
-      (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+Example types_collection_all_computes_multiset_avl_test_included
+  : Multiset.Avl.test.included
+      (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
+      (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
     = true
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_test_included_refusal
-  : Multiset.Sorted.test.included
-      (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: [])%list)
-      (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_avl_test_included_refusal
+  : Multiset.Avl.test.included
+      (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: [])%list)
+      (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
     = false
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_test_member
-  : Multiset.Sorted.test.member 2%n0
-      (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_avl_test_member
+  : Multiset.Avl.test.member 2%n0
+      (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
     = true
-    /\ Multiset.Sorted.test.member 3%n0
-        (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    /\ Multiset.Avl.test.member 3%n0
+        (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_multiset_sorted_distinct
-  : Multiset.Sorted.convert.into.list
-      (Multiset.Sorted.distinct
-        (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list))
+Example types_collection_all_computes_multiset_avl_distinct
+  : Multiset.Avl.convert.into.list
+      (Multiset.Avl.distinct
+        (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_sorted_filter
-  : Multiset.Sorted.convert.into.list
-      (Multiset.Sorted.filter Nat0.test.even
-        (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list))
+Example types_collection_all_computes_multiset_avl_filter
+  : Multiset.Avl.convert.into.list
+      (Multiset.Avl.filter Nat0.test.even
+        (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list))
     = (2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_multiset_sorted_membership_specification
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Sorted K),
-      Multiset.Sorted.test.member a x = true <-> ~ (Multiset.Sorted.count a x = Nat0.Fast.Zero)
-  := @Multiset.Sorted.Law.membership.specification.
+Example types_collection_all_delivers_multiset_avl_membership_specification
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Avl K),
+      Multiset.Avl.test.member a x = true <-> ~ (Multiset.Avl.count a x = Nat0.Fast.Zero)
+  := @Multiset.Avl.Law.membership.specification.
 
-Example types_collection_all_delivers_multiset_sorted_distinct_specification
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Sorted K) (u : K),
-      Multiset.Sorted.count u (Multiset.Sorted.distinct x)
-      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (Multiset.Sorted.test.member u x)
-  := @Multiset.Sorted.Law.distinct.specification.
+Example types_collection_all_delivers_multiset_avl_distinct_specification
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K) (u : K),
+      Multiset.Avl.count u (Multiset.Avl.distinct x)
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (Multiset.Avl.test.member u x)
+  := @Multiset.Avl.Law.distinct.specification.
 
-Example types_collection_all_delivers_multiset_sorted_filtering_specification
+Example types_collection_all_delivers_multiset_avl_filtering_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (p : K -> Bool) (x : Multiset.Sorted K) (u : K),
-      Multiset.Sorted.count u (Multiset.Sorted.filter p x)
-      = Support.iverson Nat0.Fast.Zero (Multiset.Sorted.count u x) (p u)
-  := @Multiset.Sorted.Law.filtering.specification.
+      (p : K -> Bool) (x : Multiset.Avl K) (u : K),
+      Multiset.Avl.count u (Multiset.Avl.filter p x)
+      = Support.iverson Nat0.Fast.Zero (Multiset.Avl.count u x) (p u)
+  := @Multiset.Avl.Law.filtering.specification.
 
-Example types_collection_all_delivers_multiset_sorted_membership_reflection
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Sorted K),
-      Assert (Multiset.Sorted.test.member a x) <-> Multiset.Sorted.Contains a x
-  := @Multiset.Sorted.Law.membership.reflection.
+Example types_collection_all_delivers_multiset_avl_membership_reflection
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Avl K),
+      Assert (Multiset.Avl.test.member a x) <-> Multiset.Avl.Contains a x
+  := @Multiset.Avl.Law.membership.reflection.
 
-Example types_collection_all_delivers_multiset_sorted_union_specification
+Example types_collection_all_delivers_multiset_avl_union_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
-      Multiset.Sorted.count u (Multiset.Sorted.union x y)
-      = (Multiset.Sorted.count u x + Multiset.Sorted.count u y)%nat0_fast
-  := @Multiset.Sorted.Law.union.specification.
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (u : K),
+      Multiset.Avl.count u (Multiset.Avl.union x y)
+      = (Multiset.Avl.count u x + Multiset.Avl.count u y)%nat0_fast
+  := @Multiset.Avl.Law.union.specification.
 
-Example types_collection_all_delivers_multiset_sorted_intersection_specification
+Example types_collection_all_delivers_multiset_avl_intersection_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
-      Multiset.Sorted.count u (Multiset.Sorted.intersection x y)
-      = \min (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
-  := @Multiset.Sorted.Law.intersection.specification.
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (u : K),
+      Multiset.Avl.count u (Multiset.Avl.intersection x y)
+      = \min (Multiset.Avl.count u x) (Multiset.Avl.count u y)
+  := @Multiset.Avl.Law.intersection.specification.
 
-Example types_collection_all_delivers_multiset_sorted_inclusion_reflection
+Example types_collection_all_delivers_multiset_avl_inclusion_reflection
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K),
-      Multiset.Sorted.test.included x y = true
-      <-> (forall (a : K), (Multiset.Sorted.count a x <= Multiset.Sorted.count a y)%nat0_fast)
-  := @Multiset.Sorted.Law.inclusion.reflection.
+      (x : Multiset.Avl K) (y : Multiset.Avl K),
+      Multiset.Avl.test.included x y = true
+      <-> (forall (a : K), (Multiset.Avl.count a x <= Multiset.Avl.count a y)%nat0_fast)
+  := @Multiset.Avl.Law.inclusion.reflection.
 
-Example types_collection_all_delivers_multiset_sorted_size_insertion
+Example types_collection_all_delivers_multiset_avl_size_insertion
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (a : K) (x : Multiset.Sorted K),
-      Multiset.Sorted.size (Multiset.Sorted.insert a x) = Nat0.Fast.increment (Multiset.Sorted.size x)
-  := @Multiset.Sorted.Law.size.insertion.
+      (a : K) (x : Multiset.Avl K),
+      Multiset.Avl.size (Multiset.Avl.insert a x) = Nat0.Fast.increment (Multiset.Avl.size x)
+  := @Multiset.Avl.Law.size.insertion.
 
-Example types_collection_all_delivers_multiset_sorted_insertion_congruence
+Example types_collection_all_delivers_multiset_avl_insertion_congruence
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (a : K) (x : Multiset.Sorted K) (x' : Multiset.Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (Multiset.Sorted.insert a x) (Multiset.Sorted.insert a x')
-  := @Multiset.Sorted.Law.insertion.congruence.
+      (a : K) (x : Multiset.Avl K) (x' : Multiset.Avl K),
+      Multiset.Avl.Equivalent x x' ->
+      Multiset.Avl.Equivalent (Multiset.Avl.insert a x) (Multiset.Avl.insert a x')
+  := @Multiset.Avl.Law.insertion.congruence.
 
-Example types_collection_all_delivers_multiset_sorted_conversion_from_specification
+Example types_collection_all_delivers_multiset_avl_conversion_from_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (l : List K) (u : K),
-      Multiset.Sorted.count u (Multiset.Sorted.convert.from.list l)
+      Multiset.Avl.count u (Multiset.Avl.convert.from.list l)
       = List.count (fun (b : K) . (b == u)) l
-  := @Multiset.Sorted.Law.conversion.from.specification.
+  := @Multiset.Avl.Law.conversion.from.specification.
 
-Example types_collection_all_delivers_multiset_sorted_conversion_into_specification
+Example types_collection_all_delivers_multiset_avl_conversion_into_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (u : K),
-      List.count (fun (b : K) . (b == u)) (Multiset.Sorted.convert.into.list x)
-      = Multiset.Sorted.count u x
-  := @Multiset.Sorted.Law.conversion.into.specification.
+      (x : Multiset.Avl K) (u : K),
+      List.count (fun (b : K) . (b == u)) (Multiset.Avl.convert.into.list x)
+      = Multiset.Avl.count u x
+  := @Multiset.Avl.Law.conversion.into.specification.
 
-Example types_collection_all_computes_multiset_sorted_supremum
-  : Multiset.Sorted.count 1%n0
-      (Multiset.Sorted.union
-        (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
-        (Multiset.Sorted.convert.from.list (1%n0 :: [])%list))
+Example types_collection_all_computes_multiset_avl_supremum
+  : Multiset.Avl.count 1%n0
+      (Multiset.Avl.union
+        (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
+        (Multiset.Avl.convert.from.list (1%n0 :: [])%list))
     = 2%nat0_fast_decimal
-    /\ Multiset.Sorted.count 1%n0
-        (Multiset.Sorted.supremum
-          (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
-          (Multiset.Sorted.convert.from.list (1%n0 :: [])%list))
+    /\ Multiset.Avl.count 1%n0
+        (Multiset.Avl.supremum
+          (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
+          (Multiset.Avl.convert.from.list (1%n0 :: [])%list))
         = 1%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_multiset_sorted_supremum_convert_into_list
-  : Multiset.Sorted.convert.into.list
-      (Multiset.Sorted.supremum
-        (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Multiset.Sorted.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+Example types_collection_all_computes_multiset_avl_supremum_convert_into_list
+  : Multiset.Avl.convert.into.list
+      (Multiset.Avl.supremum
+        (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Multiset.Avl.convert.from.list (1%n0 :: 3%n0 :: [])%list))
     = (1%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_multiset_sorted_supremum_specification
+Example types_collection_all_delivers_multiset_avl_supremum_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
-      Multiset.Sorted.count u (Multiset.Sorted.supremum x y)
-      = \max (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
-  := @Multiset.Sorted.Law.supremum.specification.
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (u : K),
+      Multiset.Avl.count u (Multiset.Avl.supremum x y)
+      = \max (Multiset.Avl.count u x) (Multiset.Avl.count u y)
+  := @Multiset.Avl.Law.supremum.specification.
 
-Example types_collection_all_delivers_multiset_sorted_supremum_congruence
+Example types_collection_all_delivers_multiset_avl_supremum_congruence
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (x' : Multiset.Sorted K) (y : Multiset.Sorted K) (y' : Multiset.Sorted K),
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Avl.Annotated.Coincident Nat0.Fast.Zero
-        (Multiset.Sorted.supremum x y) (Multiset.Sorted.supremum x' y')
-  := @Multiset.Sorted.Law.supremum.congruence.
+      (x : Multiset.Avl K) (x' : Multiset.Avl K) (y : Multiset.Avl K) (y' : Multiset.Avl K),
+      Multiset.Avl.Equivalent x x' ->
+      Multiset.Avl.Equivalent y y' ->
+      Multiset.Avl.Equivalent
+        (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x' y')
+  := @Multiset.Avl.Law.supremum.congruence.
 
-Example types_collection_all_delivers_multiset_sorted_supremum_characterization
+Example types_collection_all_delivers_multiset_avl_supremum_characterization
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
-      Multiset.Sorted.Included (Multiset.Sorted.supremum x y) z
-      <-> (Multiset.Sorted.Included x z /\ Multiset.Sorted.Included y z)
-  := @Multiset.Sorted.Law.supremum.characterization.
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
+      Multiset.Avl.Included (Multiset.Avl.supremum x y) z
+      <-> (Multiset.Avl.Included x z /\ Multiset.Avl.Included y z)
+  := @Multiset.Avl.Law.supremum.characterization.
 
-Example types_collection_all_delivers_multiset_sorted_intersection_infimum
+Example types_collection_all_delivers_multiset_avl_intersection_infimum
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
-      Multiset.Sorted.Included z (Multiset.Sorted.intersection x y)
-      <-> (Multiset.Sorted.Included z x /\ Multiset.Sorted.Included z y)
-  := @Multiset.Sorted.Law.intersection.infimum.
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
+      Multiset.Avl.Included z (Multiset.Avl.intersection x y)
+      <-> (Multiset.Avl.Included z x /\ Multiset.Avl.Included z y)
+  := @Multiset.Avl.Law.intersection.infimum.
 
-Example types_collection_all_delivers_multiset_sorted_inclusion_reflexivity
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Sorted K), Multiset.Sorted.Included x x
-  := @Multiset.Sorted.Law.inclusion.reflexivity.
+Example types_collection_all_delivers_multiset_avl_inclusion_reflexivity
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K), Multiset.Avl.Included x x
+  := @Multiset.Avl.Law.inclusion.reflexivity.
 
-Example types_collection_all_delivers_multiset_sorted_inclusion_transitivity
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Sorted K) (y : Multiset.Sorted K)
-      (z : Multiset.Sorted K),
-      Multiset.Sorted.Included x y -> Multiset.Sorted.Included y z -> Multiset.Sorted.Included x z
-  := @Multiset.Sorted.Law.inclusion.transitivity.
+Example types_collection_all_delivers_multiset_avl_inclusion_transitivity
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K) (y : Multiset.Avl K)
+      (z : Multiset.Avl K),
+      Multiset.Avl.Included x y -> Multiset.Avl.Included y z -> Multiset.Avl.Included x z
+  := @Multiset.Avl.Law.inclusion.transitivity.
 
-Example types_collection_all_delivers_multiset_sorted_intersection_supremum_lattice
+Example types_collection_all_delivers_multiset_avl_intersection_supremum_lattice
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
-      Multiset.Sorted.Included (Multiset.Sorted.supremum x y) z
-      <-> (Multiset.Sorted.Included x z /\ Multiset.Sorted.Included y z)
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
+      Multiset.Avl.Included (Multiset.Avl.supremum x y) z
+      <-> (Multiset.Avl.Included x z /\ Multiset.Avl.Included y z)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
       Lattice.supremum.
 
-Example types_collection_all_delivers_multiset_sorted_inclusion_bottom
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Sorted K),
-      Multiset.Sorted.Included (Multiset.Sorted.empty) x
-  := @Multiset.Sorted.Law.inclusion.bottom.
+Example types_collection_all_delivers_multiset_avl_inclusion_bottom
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
+      Multiset.Avl.Included (Multiset.Avl.empty) x
+  := @Multiset.Avl.Law.inclusion.bottom.
 
-Example types_collection_all_delivers_multiset_sorted_intersection_supremum_bounded_below_lattice
+Example types_collection_all_delivers_multiset_avl_intersection_supremum_bounded_below_lattice
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
-      Lattice.Bounded.Below (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
-        (@Multiset.Sorted.supremum K E R O) (Multiset.Sorted.empty)
+      Lattice.Bounded.Below (@Multiset.Avl.Included K E R O) (@Multiset.Avl.intersection K E R O)
+        (@Multiset.Avl.supremum K E R O) (Multiset.Avl.empty)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
       _.
 
-Example types_collection_all_delivers_multiset_sorted_intersection_supremum_distributive_lattice
+Example types_collection_all_delivers_multiset_avl_intersection_supremum_distributive_lattice
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
-      Lattice.Distributive (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
-        (@Multiset.Sorted.supremum K E R O)
+      Lattice.Distributive (@Multiset.Avl.Included K E R O) (@Multiset.Avl.intersection K E R O)
+        (@Multiset.Avl.supremum K E R O)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
       _.
 
-Example types_collection_all_delivers_multiset_sorted_lattice_meeting_right_annihilation
+Example types_collection_all_delivers_multiset_avl_lattice_meeting_right_annihilation
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K),
-      Multiset.Sorted.Included (Multiset.Sorted.intersection x (Multiset.Sorted.empty)) (Multiset.Sorted.empty)
-      /\ Multiset.Sorted.Included
-          (Multiset.Sorted.empty) (Multiset.Sorted.intersection x (Multiset.Sorted.empty))
+      (x : Multiset.Avl K),
+      Multiset.Avl.Included (Multiset.Avl.intersection x (Multiset.Avl.empty)) (Multiset.Avl.empty)
+      /\ Multiset.Avl.Included
+          (Multiset.Avl.empty) (Multiset.Avl.intersection x (Multiset.Avl.empty))
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) .
+      (x : Multiset.Avl K) .
       Lattice.Bounded.Below.Law.meeting.right.annihilation x.
 
-Example types_collection_all_delivers_multiset_sorted_lattice_distributivity
+Example types_collection_all_delivers_multiset_avl_lattice_distributivity
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
-      Multiset.Sorted.Included
-        (Multiset.Sorted.supremum x (Multiset.Sorted.intersection y z))
-        (Multiset.Sorted.intersection (Multiset.Sorted.supremum x y) (Multiset.Sorted.supremum x z))
-      /\ Multiset.Sorted.Included
-          (Multiset.Sorted.intersection (Multiset.Sorted.supremum x y) (Multiset.Sorted.supremum x z))
-          (Multiset.Sorted.supremum x (Multiset.Sorted.intersection y z))
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
+      Multiset.Avl.Included
+        (Multiset.Avl.supremum x (Multiset.Avl.intersection y z))
+        (Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z))
+      /\ Multiset.Avl.Included
+          (Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z))
+          (Multiset.Avl.supremum x (Multiset.Avl.intersection y z))
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K) .
+      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K) .
       Lattice.Distributive.Law.joining.left.distributivity.over.meeting x y z.
 
-Example types_collection_all_delivers_multiset_sorted_sized
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Sorted K),
-      Sized.cardinality x = Multiset.Sorted.size x
-  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Sorted K) .
-      Identity.reflexivity (Multiset.Sorted.size x).
+Example types_collection_all_delivers_multiset_avl_sized
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
+      Sized.cardinality x = Multiset.Avl.size x
+  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K) .
+      Identity.reflexivity (Multiset.Avl.size x).
 
-Example types_collection_all_delivers_multiset_sorted_container
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Sorted K),
-      Container.Contains a x = Multiset.Sorted.Contains a x
-  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Sorted K) .
-      Identity.reflexivity (Multiset.Sorted.Contains a x).
+Example types_collection_all_delivers_multiset_avl_container
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Avl K),
+      Container.Contains a x = Multiset.Avl.Contains a x
+  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K) (x : Multiset.Avl K) .
+      Identity.reflexivity (Multiset.Avl.Contains a x).
 
-Example types_collection_all_computes_multiset_sorted_iterable
+Example types_collection_all_computes_multiset_avl_iterable
   : List.convert.from.iterator
-      (Iterable.seed (Multiset.Sorted.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
+      (Iterable.seed (Multiset.Avl.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_multiset_sorted_iteration_specification
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Sorted K),
-      List.convert.from.iterator (Iterable.seed x) = Multiset.Sorted.convert.into.list x
-  := @Multiset.Sorted.Law.iteration.specification.
+Example types_collection_all_delivers_multiset_avl_iteration_specification
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
+      List.convert.from.iterator (Iterable.seed x) = Multiset.Avl.convert.into.list x
+  := @Multiset.Avl.Law.iteration.specification.
 
-Example types_collection_all_delivers_multiset_sorted_membership_notation
-  : 2%n0 \in Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list.
+Example types_collection_all_delivers_multiset_avl_membership_notation
+  : 2%n0 \in Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list.
 Proof.
-  unfold Container.Contains, Multiset_Sorted_container, Multiset.Sorted.Contains in |- *.
+  unfold Container.Contains, Multiset_Avl_container, Multiset.Avl.Contains in |- *.
   intro e.
   let proof f
     : 1%nat0_fast = 0%nat0_fast
     := &e.
   ex &f quodlibet.
 Qed.
+
+Example types_collection_all_computes_multiset_avl_cardinality
+  : Sized.cardinality (Multiset.Avl.insert 1%n0 (Multiset.Avl.singleton 1%n0)) = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_cardinality
+  : Sized.cardinality (Multiset.Ordered.insert 1%n0 (Multiset.Ordered.singleton 1%n0)) = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_count
+  : Multiset.Ordered.count 1%n0 (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_size
+  : Multiset.Ordered.size (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_union
+  : Multiset.Ordered.count 1%n0 (Multiset.Ordered.union (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_intersection
+  : Multiset.Ordered.count 1%n0 (Multiset.Ordered.intersection (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 1%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_supremum
+  : Multiset.Ordered.count 1%n0 (Multiset.Ordered.supremum (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_difference
+  : Multiset.Ordered.count 1%n0 (Multiset.Ordered.difference (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 1%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_ordered_test_member
+  : Multiset.Ordered.test.member 2%n0 (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = true
+    /\ Multiset.Ordered.test.member 3%n0 (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = false
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example types_collection_all_computes_multiset_ordered_test_included
+  : Multiset.Ordered.test.included (Multiset.Ordered.convert.from.list (1%n0 :: [])%list) (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = true
+    /\ Multiset.Ordered.test.included (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list) = false
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example types_collection_all_computes_multiset_cardinality
+  : Sized.cardinality (Multiset.insert 1%n0 (Multiset.singleton 1%n0)) = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_count
+  : Multiset.count 1%n0 (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_size
+  : Multiset.size (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_union
+  : Multiset.count 1%n0 (Multiset.union (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_intersection
+  : Multiset.count 1%n0 (Multiset.intersection (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 1%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_supremum
+  : Multiset.count 1%n0 (Multiset.supremum (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_difference
+  : Multiset.count 1%n0 (Multiset.difference (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    = 1%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_test_member
+  : Multiset.test.member 2%n0 (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = true
+    /\ Multiset.test.member 3%n0 (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = false
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example types_collection_all_computes_multiset_test_included
+  : Multiset.test.included (Multiset.convert.from.list (1%n0 :: [])%list) (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = true
+    /\ Multiset.test.included (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list) = false
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example types_collection_all_computes_multiset_ordered_equal_to
+  : Multiset.Ordered.equal_to (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+      (Multiset.Ordered.convert.from.list (2%n0 :: 1%n0 :: [])%list)
+    = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_multiset_equal_to
+  : Multiset.equal_to (Multiset.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+      (Multiset.convert.from.list (2%n0 :: 1%n0 :: [])%list)
+    = true
+  := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_avl
   : Map.Avl Nat0 Bool
