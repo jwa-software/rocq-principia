@@ -341,8 +341,8 @@ Module pop. (* Tree.Avl.pop *)
  * [popping.minimum.minimality].
  *)
 (* Tree.Avl.pop.minimum *)
-(* [\forall {A : \Universe}, Avl A -> Option (Product A (Avl A))] *)
-Fixpoint minimum {A : \Universe} (t : Avl A) : Option (Product A (Avl A)) :=
+(* [\forall {A : \Universe}, Avl A -> Option (A \Product (Avl A))] *)
+Fixpoint minimum {A : \Universe} (t : Avl A) : Option (A \Product (Avl A)) :=
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l a r _ =>
@@ -526,11 +526,11 @@ Definition link := \fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
 (* Tree.Avl.split *)
 (* [\forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered.Ordered R -> (A -> K) -> K -> Avl A
- *    -> Product (Avl A) (Product (Option A) (Avl A))]
+ *    -> (Avl A) \Product ((Option A) \Product (Avl A))]
  *)
 Fixpoint split {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
   {O : Ordered.Ordered R} (key : A -> K) (k : K) (t : Avl A)
-  : Product (Avl A) (Product (Option A) (Avl A)) :=
+  : (Avl A) \Product ((Option A) \Product (Avl A)) :=
   match t with
   | Tree.Avl.Leaf         =>
       (Tree.Avl.Leaf \product (None \product Tree.Avl.Leaf))

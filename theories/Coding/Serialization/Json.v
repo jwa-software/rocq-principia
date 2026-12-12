@@ -1149,7 +1149,7 @@ Definition fuel := \fun (base : Nat.Fast) (l : \List[Utf8]) .
  *)
 
 #[local]
-Abbreviation Key := (Coproduct (\List[Utf8]) (Coproduct (\List[Utf8]) (\List[Utf8]))).
+Abbreviation Key := ((\List[Utf8]) \Coproduct ((\List[Utf8]) \Coproduct (\List[Utf8]))).
 
 (* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
 (* Json.Suffix *)

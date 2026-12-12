@@ -1554,9 +1554,9 @@ Module divide. (* Nat0.divide *)
 
 Module euclidean. (* Nat0.divide.euclidean *)
 
-(* [Nat -> Nat -> Product Nat0 Nat0] *)
+(* [Nat -> Nat -> Nat0 \Product Nat0] *)
 (* Nat0.divide.euclidean.nat *)
-Fixpoint nat (dividend : Nat) (divisor : Nat) : Product Nat0 Nat0 :=
+Fixpoint nat (dividend : Nat) (divisor : Nat) : Nat0 \Product Nat0 :=
   match dividend with
   | Nat.One =>
       match divisor with
@@ -1579,7 +1579,7 @@ End euclidean. (* Nat0.divide.euclidean *)
  * that [divide] and [modulo] are projections and nothing else.
  *)
 (* Nat0.divide.euclidean *)
-(* [Nat0 -> Nat -> Product Nat0 Nat0] *)
+(* [Nat0 -> Nat -> Nat0 \Product Nat0] *)
 Definition euclidean := \fun (n : Nat0) (divisor : Nat) .
   match n with
   | 0          => (0 \product 0)
@@ -1909,8 +1909,8 @@ Instance Nat0_xor
  * would branch twice at every step.
  *)
 (* Nat0.fibonacci_pair *)
-(* [Nat -> Product Nat0 Nat0] *)
-Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
+(* [Nat -> Nat0 \Product Nat0] *)
+Fixpoint fibonacci_pair (p : Nat) : Nat0 \Product Nat0 :=
   match p with
   | Nat.One          => ((+ Nat.One) \product (+ Nat.One))
   | Nat.Successor p' =>

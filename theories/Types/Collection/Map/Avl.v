@@ -50,7 +50,7 @@ Module Avl. (* Map.Avl *)
 Inductive T (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (V : \Universe)
   : \Universe :=
   | introduction
-      : \forall (t : Tree.Avl (Product K V)),
+      : \forall (t : Tree.Avl (K \Product V)),
           Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) -> T K V.
 
 #[global]
@@ -69,10 +69,10 @@ Module tree. (* Map.Avl.tree *)
 (* [t] with the pair of [k] and [v], which replaces any pair at [k]. *)
 (* Map.Avl.tree.insert *)
 (* [\forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> V -> Tree.Avl (Product K V) -> Tree.Avl (Product K V)]
+ *   Ordered R -> K -> V -> Tree.Avl (K \Product V) -> Tree.Avl (K \Product V)]
  *)
 Fixpoint insert {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  (k : K) (v : V) (t : Tree.Avl (Product K V)) : Tree.Avl (Product K V) :=
+  (k : K) (v : V) (t : Tree.Avl (K \Product V)) : Tree.Avl (K \Product V) :=
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.node Tree.Avl.Leaf (k \product v) Tree.Avl.Leaf
   | Tree.Avl.Node l b r h =>
@@ -86,10 +86,10 @@ Fixpoint insert {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -
 (* [t] without the pair at [k]. *)
 (* Map.Avl.tree.remove *)
 (* [\forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Tree.Avl (Product K V) -> Tree.Avl (Product K V)]
+ *   Ordered R -> K -> Tree.Avl (K \Product V) -> Tree.Avl (K \Product V)]
  *)
 Fixpoint remove {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  (k : K) (t : Tree.Avl (Product K V)) : Tree.Avl (Product K V) :=
+  (k : K) (t : Tree.Avl (K \Product V)) : Tree.Avl (K \Product V) :=
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
   | Tree.Avl.Node l b r _ =>
@@ -103,10 +103,10 @@ Fixpoint remove {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -
 (* The value at [k], if [t] holds one. *)
 (* Map.Avl.tree.find *)
 (* [\forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Tree.Avl (Product K V) -> Option V]
+ *   Ordered R -> K -> Tree.Avl (K \Product V) -> Option V]
  *)
 Fixpoint find {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  (k : K) (t : Tree.Avl (Product K V)) : Option V :=
+  (k : K) (t : Tree.Avl (K \Product V)) : Option V :=
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l b r _ =>
@@ -120,11 +120,11 @@ Fixpoint find {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> 
 (* The pairs of [t] whose key lies in [i]. *)
 (* Map.Avl.tree.restrict *)
 (* [\forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Interval K -> Tree.Avl (Product K V) -> Tree.Avl (Product K V)]
+ *   Ordered R -> Interval K -> Tree.Avl (K \Product V) -> Tree.Avl (K \Product V)]
  *)
 Definition restrict
   := \fun {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (i : Interval K) (t : Tree.Avl (Product K V)) .
+      (i : Interval K) (t : Tree.Avl (K \Product V)) .
   let above :=
     match Interval.inferior i with
     | Interval.Endpoint.Closed a        =>
@@ -165,7 +165,7 @@ Module insertion. (* Map.Avl.Law.tree.insertion *)
 (* Map.Avl.Law.tree.insertion.projection *)
 Theorem projection
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (k : K) (v : V) (t : Tree.Avl (Product K V)),
+      (k : K) (v : V) (t : Tree.Avl (K \Product V)),
         Tree.Avl.map \pi_1 (insert k v t) = Tree.Avl.insert k (Tree.Avl.map \pi_1 t).
 Proof.
   intros K V E R O k v t.
@@ -198,7 +198,7 @@ Qed.
 (* Map.Avl.Law.tree.insertion.validity *)
 Theorem validity
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (k : K) (v : V) (t : Tree.Avl (Product K V)),
+      (k : K) (v : V) (t : Tree.Avl (K \Product V)),
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (insert k v t))).
 Proof.
@@ -224,7 +224,7 @@ Qed.
 (* Map.Avl.Law.tree.insertion.membership *)
 Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
+      (k : K) (v : V) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert k v t))
           \Biconditional p = (k \product v)
@@ -416,7 +416,7 @@ Module removal. (* Map.Avl.Law.tree.removal *)
 (* Map.Avl.Law.tree.removal.projection *)
 Theorem projection
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (k : K)
-      (t : Tree.Avl (Product K V)),
+      (t : Tree.Avl (K \Product V)),
       Tree.Avl.map \pi_1 (remove k t) = Tree.Avl.remove k (Tree.Avl.map \pi_1 t).
 Proof.
   intros K V E R O k t.
@@ -440,7 +440,7 @@ Qed.
 (* Map.Avl.Law.tree.removal.validity *)
 Theorem validity
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (k : K) (t : Tree.Avl (Product K V)),
+      (k : K) (t : Tree.Avl (K \Product V)),
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (remove k t))).
 Proof.
@@ -464,7 +464,7 @@ Qed.
 (* Map.Avl.Law.tree.removal.membership *)
 Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
+      (k : K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (remove k t))
           \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) \Conjunction (\neg (\pi_1 p = k))).
@@ -629,7 +629,7 @@ Module search. (* Map.Avl.Law.tree.search *)
 (* Map.Avl.Law.tree.search.specification *)
 Theorem specification
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (k : K) (v : V) (t : Tree.Avl (Product K V)),
+      (k : K) (v : V) (t : Tree.Avl (K \Product V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (find k t = Some v
           \Biconditional Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t)).
@@ -737,12 +737,12 @@ Module mapping. (* Map.Avl.Law.tree.mapping *)
 (* A function applied to the values leaves the keys as they are. *)
 (* Map.Avl.Law.tree.mapping.projection *)
 Theorem projection
-  : \forall {K : \Universe} {V : \Universe} {W : \Universe} (f : V -> W) (t : Tree.Avl (Product K V)),
+  : \forall {K : \Universe} {V : \Universe} {W : \Universe} (f : V -> W) (t : Tree.Avl (K \Product V)),
       Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map \pi_1 t.
 Proof.
   intros K V W f t.
   lemma same
-    : \forall (p : Product &K &V), \pi_1 (Product.map.second &f p) = \pi_1 p.
+    : \forall (p : &K \Product &V), \pi_1 (Product.map.second &f p) = \pi_1 p.
   {
     intro p.
     match &p with | introduction a b end.
@@ -751,7 +751,7 @@ Proof.
   leibniz (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_1 &t) in |- *.
   let proof facto
     := Tree.Avl.Law.mapping.extensionality
-        (\fun (p : Product &K &V) . \pi_1 (Product.map.second &f p)) \pi_1 &t
+        (\fun (p : &K \Product &V) . \pi_1 (Product.map.second &f p)) \pi_1 &t
         &same.
   ipso facto.
 Qed.
@@ -760,7 +760,7 @@ Qed.
 Theorem validity
   : \forall {K : \Universe} {V : \Universe} {W : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> W)
-      (t : Tree.Avl (Product K V)),
+      (t : Tree.Avl (K \Product V)),
       Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
       Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t))).
 Proof.
@@ -780,7 +780,7 @@ Module restriction. (* Map.Avl.Law.tree.restriction *)
 #[local]
 Lemma inferior_cut
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (b : Interval.Endpoint K) (u : Tree.Avl (Product K V)) (w : Tree.Avl (Product K V)),
+      (b : Interval.Endpoint K) (u : Tree.Avl (K \Product V)) (w : Tree.Avl (K \Product V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 u) ->
         w = match b with
             | Interval.Endpoint.Closed a        =>
@@ -799,7 +799,7 @@ Lemma inferior_cut
                       -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
                       -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
                         \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
-        \Conjunction (\forall (p : Product K V),
+        \Conjunction (\forall (p : K \Product V),
                         Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
                         \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
                             \Conjunction Interval.Endpoint.Inferior R b (\pi_1 p)).
@@ -820,9 +820,9 @@ Proof.
     }
     let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
     let proof sa
-      := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
+      := \fun (p : &K \Product &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
     let proof sm
-      := \fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &a &u q &o.
+      := \fun (q : &K \Product &V) . Tree.Avl.Law.splitting.middle \pi_1 &a &u q &o.
     match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl &comm, &so, &sa, &sm.
@@ -849,7 +849,7 @@ Proof.
     match &mid with | None | Some q end.
     + simpl.
       lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s2)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Inferior &R (Interval.Endpoint.Closed &a)
@@ -911,7 +911,7 @@ Proof.
         conj &m2', &b2'.
       }
       lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert &kq &vq &s2))
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Inferior &R (Interval.Endpoint.Closed &a)
@@ -970,7 +970,7 @@ Proof.
       ipso (&ordered \conj (&shape' \conj &members)).
   - match &z with | NegativeInfinity | Finite a | PositiveInfinity end.
       + lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \ninf)
@@ -1009,7 +1009,7 @@ Proof.
       }
       let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
       let proof sa
-        := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
+        := \fun (p : &K \Product &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
       match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
       simpl &comm, &so, &sa |- *.
@@ -1034,7 +1034,7 @@ Proof.
         conj &m2, &b2.
       }
       lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s2)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Inferior &R (Interval.Endpoint.Open (Finite &a))
@@ -1055,8 +1055,8 @@ Proof.
       }
       ipso (&o2 \conj (&shape \conj &members)).
     + lemma members
-        : \forall (p : Product &K &V),
-            Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
+        : \forall (p : &K \Product &V),
+            Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (&K \Product &V)))
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
@@ -1073,8 +1073,8 @@ Proof.
       lemma shape
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V)))
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V)))
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V))).
       {
         intros mu bu.
         conj I, I.
@@ -1089,7 +1089,7 @@ Qed.
 #[local]
 Lemma superior_cut
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (b : Interval.Endpoint K) (u : Tree.Avl (Product K V)) (w : Tree.Avl (Product K V)),
+      (b : Interval.Endpoint K) (u : Tree.Avl (K \Product V)) (w : Tree.Avl (K \Product V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 u) ->
         w = match b with
             | Interval.Endpoint.Closed c        =>
@@ -1108,7 +1108,7 @@ Lemma superior_cut
                       -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
                       -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
                         \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
-        \Conjunction (\forall (p : Product K V),
+        \Conjunction (\forall (p : K \Product V),
                         Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
                         \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
                             \Conjunction Interval.Endpoint.Superior R b (\pi_1 p)).
@@ -1129,9 +1129,9 @@ Proof.
     }
     let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
     let proof sb
-      := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
+      := \fun (p : &K \Product &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
     let proof sm
-      := \fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &c &u q &o.
+      := \fun (q : &K \Product &V) . Tree.Avl.Law.splitting.middle \pi_1 &c &u q &o.
     match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl &comm, &so, &sb, &sm.
@@ -1158,7 +1158,7 @@ Proof.
     match &mid with | None | Some q end.
     + simpl.
       lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s1)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Superior &R (Interval.Endpoint.Closed &c)
@@ -1220,7 +1220,7 @@ Proof.
         conj &m1', &b1'.
       }
       lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert &kq &vq &s1))
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Superior &R (Interval.Endpoint.Closed &c)
@@ -1279,8 +1279,8 @@ Proof.
       ipso (&ordered \conj (&shape' \conj &members)).
   - match &z with | NegativeInfinity | Finite c | PositiveInfinity end.
     + lemma members
-        : \forall (p : Product &K &V),
-            Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
+        : \forall (p : &K \Product &V),
+            Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (&K \Product &V)))
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
@@ -1297,8 +1297,8 @@ Proof.
       lemma shape
         : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
           -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V)))
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V)))
+            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V))).
       {
         intros mu bu.
         conj I, I.
@@ -1317,7 +1317,7 @@ Proof.
       }
       let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
       let proof sb
-        := \fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
+        := \fun (p : &K \Product &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
       match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
       simpl &comm, &so, &sb |- *.
@@ -1342,7 +1342,7 @@ Proof.
         conj &m1, &b1.
       }
       lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s1)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Superior &R (Interval.Endpoint.Open (Finite &c))
@@ -1363,7 +1363,7 @@ Proof.
       }
       ipso (&o1 \conj (&shape \conj &members)).
       + lemma members
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
             \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \pinf)
@@ -1395,7 +1395,7 @@ Qed.
 (* Map.Avl.Law.tree.restriction.validity *)
 Theorem validity
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (i : Interval K) (t : Tree.Avl (Product K V)),
+      (i : Interval K) (t : Tree.Avl (K \Product V)),
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t))
         -> Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (restrict i t))).
 Proof.
@@ -1422,7 +1422,7 @@ Qed.
 (* Map.Avl.Law.tree.restriction.membership *)
 Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
+      (i : Interval K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (restrict i t))
           \Biconditional Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
@@ -1507,7 +1507,7 @@ Module into. (* Map.Avl.convert.into *)
 (* The AVL tree that holds the pairs of [m]. *)
 (* Map.Avl.convert.into.avl *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Avl K V -> Tree.Avl (Product K V)]
+ *   Ordered R -> \forall {V : \Universe}, Avl K V -> Tree.Avl (K \Product V)]
  *)
 Definition avl
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1519,7 +1519,7 @@ Definition avl
 (* The pairs in the order of their keys. *)
 (* Map.Avl.convert.into.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Avl K V -> \List[Product K V]]
+ *   Ordered R -> \forall {V : \Universe}, Avl K V -> \List[K \Product V]]
  *)
 Definition list
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1533,13 +1533,13 @@ Module from. (* Map.Avl.convert.from *)
 (* The map of the pairs of [l]; of two pairs at one key, the later one stands. *)
 (* Map.Avl.convert.from.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, \List[Product K V] -> Avl K V]
+ *   Ordered R -> \forall {V : \Universe}, \List[K \Product V] -> Avl K V]
  *)
 Definition list
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-      (l : \List[Product K V]) .
+      (l : \List[K \Product V]) .
   List.fold.left
-    (\fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
+    (\fun (m : Avl K V) (p : K \Product V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
     empty l.
 
 End from. (* Map.Avl.convert.from *)
@@ -1584,7 +1584,7 @@ Definition extend
 (* The pair with the smallest key; [None] on the empty map. *)
 (* Map.Avl.minimum *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (Product K V)]
+ *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (K \Product V)]
  *)
 Definition minimum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1595,7 +1595,7 @@ Definition minimum
 (* The pair with the greatest key; [None] on the empty map. *)
 (* Map.Avl.maximum *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (Product K V)]
+ *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (K \Product V)]
  *)
 Definition maximum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1608,7 +1608,7 @@ Definition maximum
  *)
 (* Map.Avl.floor *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Option (Product K V)]
+ *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Option (K \Product V)]
  *)
 Definition floor
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1621,7 +1621,7 @@ Definition floor
  *)
 (* Map.Avl.ceiling *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Option (Product K V)]
+ *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Option (K \Product V)]
  *)
 Definition ceiling
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1654,7 +1654,7 @@ Definition included
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V) .
   List.test.all
-    (\fun (p : Product K V) .
+    (\fun (p : K \Product V) .
       match find (\pi_1 p) m2 with
       | None   => false
       | Some w => (\pi_2 p) == w
@@ -1736,7 +1736,7 @@ Definition fold
       {B : \Universe}
                     (f : B -> K -> V -> B) (z : B) (m : Avl K V) .
   List.fold.left
-    (\fun (acc : B) (p : Product K V) . f acc (\pi_1 p) (\pi_2 p))
+    (\fun (acc : B) (p : K \Product V) . f acc (\pi_1 p) (\pi_2 p))
     z (convert.into.list m).
 
 (* [f] applied to every value, the keys left as they are. *)
@@ -1856,12 +1856,12 @@ Definition Included
 #[export]
 Instance Map_Avl_iterable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
-      Iterable (Avl K V) (Product K V) :=
+      Iterable (Avl K V) (K \Product V) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
-    ({| Iterable.State := \List[Product K V]
+    ({| Iterable.State := \List[K \Product V]
       ; Iterable.seed := \fun (m : Avl K V) . convert.into.list m
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[Product K V]) . List.pop l
+          {| Iterator.next := \fun (l : \List[K \Product V]) . List.pop l
            ; Iterator.wf := List.wf |} |}).
 
 Module Law2. (* Map.Avl.Law *)
@@ -2144,11 +2144,11 @@ Module iteration. (* Map.Avl.Law.insertion.iteration *)
 (* Map.Avl.Law.insertion.iteration.absence *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
-      {O : Ordered R} (k : K) (m0 : Avl K V) (l : \List[Product K V]),
+      {O : Ordered R} (k : K) (m0 : Avl K V) (l : \List[K \Product V]),
       (\forall (v : V), \neg ((k \product v) \in l)%list) ->
       find k
         (List.fold.left
-          (\fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
+          (\fun (m : Avl K V) (p : K \Product V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = find k m0.
 Proof.
@@ -2196,15 +2196,15 @@ Qed.
 (* Map.Avl.Law.insertion.iteration.presence *)
 Theorem presence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
-      {O : Ordered R} (k : K) (v : V) (m0 : Avl K V) (l : \List[Product K V]),
+      {O : Ordered R} (k : K) (v : V) (m0 : Avl K V) (l : \List[K \Product V]),
       List.Sorted
-        (\fun (p : Product K V) (q : Product K V) .
+        (\fun (p : K \Product V) (q : K \Product V) .
           ((\pi_1 p) \precedes (\pi_1 q)))
         l ->
       ((k \product v) \in l)%list ->
       find k
         (List.fold.left
-          (\fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
+          (\fun (m : Avl K V) (p : K \Product V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = Some v.
 Proof.
@@ -2523,7 +2523,7 @@ Theorem order
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
       List.Sorted
-        (\fun (p : Product K V) (q : Product K V) .
+        (\fun (p : K \Product V) (q : K \Product V) .
           ((\pi_1 p) \precedes (\pi_1 q)))
         (convert.into.list m).
 Proof.
@@ -2581,7 +2581,7 @@ Qed.
 (* Map.Avl.Law.conversion.list.appending *)
 Theorem appending
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
-      {O : Ordered R} (l : \List[Product K V]) (p : Product K V),
+      {O : Ordered R} (l : \List[K \Product V]) (p : K \Product V),
       convert.from.list (List.append l p)
       = insert ((\pi_1 p) \product (\pi_2 p)) (convert.from.list l).
 Proof.
@@ -2590,7 +2590,7 @@ Proof.
   leibniz
     -> (List.Law.appending.specification &l &p),
     -> (List.Law.folding.left.composition.over.concatenation
-      (\fun (m : Avl &K &V) (q : Product &K &V) .
+      (\fun (m : Avl &K &V) (q : &K \Product &V) .
         insert ((\pi_1 q) \product (\pi_2 q)) m)
       (empty) &l (&p :: [])%list)
     in |- *.
@@ -2600,7 +2600,7 @@ Qed.
 (* Map.Avl.Law.conversion.list.retrieval *)
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
-      {O : Ordered R} (l : \List[Product K V]) (k : K) (v : V),
+      {O : Ordered R} (l : \List[K \Product V]) (k : K) (v : V),
       find k (convert.from.list (List.append l (k \product v))) = Some v.
 Proof.
   intros K E V R O l k v.
@@ -2611,7 +2611,7 @@ Qed.
 (* Map.Avl.Law.conversion.list.independence *)
 Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
-      {O : Ordered R} (l : \List[Product K V]) (p : Product K V) (j : K),
+      {O : Ordered R} (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (j = \pi_1 p) ->
       find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
@@ -2801,7 +2801,7 @@ Proof.
   match &m with | introduction t p end.
   unfold values, map, convert.into.list, convert.into.avl in |- *.
   lemma same
-    : \forall (q : Product &K &V), \pi_2 (Product.map.second &f q) = &f (\pi_2 q).
+    : \forall (q : &K \Product &V), \pi_2 (Product.map.second &f q) = &f (\pi_2 q).
   {
     intro q.
     match &q with | introduction a b end.
@@ -2820,8 +2820,8 @@ Proof.
     (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_2 &t),
     (Tree.Avl.Law.mapping.composition \pi_2 &f &t),
     (Tree.Avl.Law.mapping.extensionality
-      (\fun (q : Product &K &V) . \pi_2 (Product.map.second &f q))
-      (\fun (q : Product &K &V) . &f (\pi_2 q)) &t &same)
+      (\fun (q : &K \Product &V) . \pi_2 (Product.map.second &f q))
+      (\fun (q : &K \Product &V) . &f (\pi_2 q)) &t &same)
     in |- *.
   quod idem est.
 Qed.
@@ -2887,10 +2887,10 @@ Theorem retrieval
 Proof.
   intros K E V R O p k v m.
   lemma general
-    : \forall (l : \List[Product &K &V]) (acc : Avl &K &V),
+    : \forall (l : \List[&K \Product &V]) (acc : Avl &K &V),
         find &k
           (List.fold.left
-            (\fun (a : Avl &K &V) (q : Product &K &V) .
+            (\fun (a : Avl &K &V) (q : &K \Product &V) .
               match &p (\pi_1 q) (\pi_2 q) with
               | true  => a
               | false => remove (\pi_1 q) a
@@ -3058,7 +3058,7 @@ End filtering. (* Map.Avl.Law.filtering *)
 Lemma tree_vacancy
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      (\forall (b : Product K V),
+      (\forall (b : K \Product V),
           \neg Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl m)))
       \Biconditional (\forall (k : K), find k m = None).
 Proof.
@@ -3137,7 +3137,7 @@ Proof.
     match &d with | found least end.
     let proof c := modus aequans (&search &k &v), &found.
     lemma least'
-      : \forall (b : Product &K &V),
+      : \forall (b : &K \Product &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
           -> Closure.Reflexive &R &k (\pi_1 b).
     {
@@ -3206,7 +3206,7 @@ Proof.
     match &d with | found greatest end.
     let proof c := modus aequans (&search &k &v), &found.
     lemma greatest'
-      : \forall (b : Product &K &V),
+      : \forall (b : &K \Product &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
           -> Closure.Reflexive &R (\pi_1 b) &k.
     {
@@ -3243,7 +3243,7 @@ Proof.
     ipso (&above (&j \product &w) &cj).
   - intro above.
     lemma above'
-      : \forall (b : Product &K &V),
+      : \forall (b : &K \Product &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
           -> &R &k (\pi_1 b).
     {
@@ -3293,7 +3293,7 @@ Proof.
     match &rest with | below absent end.
     let proof c := modus aequans (&search &k' &v), &found.
     lemma between
-      : \forall (b : Product &K &V),
+      : \forall (b : &K \Product &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
           -> &R &k' (\pi_1 b) -> \neg Closure.Reflexive &R (\pi_1 b) &k.
     {
@@ -3335,7 +3335,7 @@ Proof.
     ipso (&below (&j \product &w) &cj).
   - intro below.
     lemma below'
-      : \forall (b : Product &K &V),
+      : \forall (b : &K \Product &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
           -> &R (\pi_1 b) &k.
     {
@@ -3385,7 +3385,7 @@ Proof.
     match &rest with | above absent end.
     let proof c := modus aequans (&search &k' &v), &found.
     lemma between
-      : \forall (b : Product &K &V),
+      : \forall (b : &K \Product &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
           -> &R (\pi_1 b) &k' -> \neg Closure.Reflexive &R &k (\pi_1 b).
     {
@@ -3418,11 +3418,11 @@ Theorem retrieval
 Proof.
   intros K E V R O f k m1 m2.
   lemma unvisited
-    : \forall (g : &K -> &V -> &V) (i : &K) (l : \List[Product &K &V]) (acc : Avl &K &V),
+    : \forall (g : &K -> &V -> &V) (i : &K) (l : \List[&K \Product &V]) (acc : Avl &K &V),
         (\forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
-              (\fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : &K \Product &V) .
                 insert ((\pi_1 p) \product (g (\pi_1 p) (\pi_2 p))) a)
               acc l)
           = find i acc.
@@ -3466,16 +3466,16 @@ Proof.
       ipso facto.
   }
   lemma visited
-    : \forall (g : &K -> &V -> &V) (i : &K) (w : &V) (l : \List[Product &K &V])
+    : \forall (g : &K -> &V -> &V) (i : &K) (w : &V) (l : \List[&K \Product &V])
         (acc : Avl &K &V),
         List.Sorted
-          (\fun (p : Product &K &V) (q : Product &K &V) .
+          (\fun (p : &K \Product &V) (q : &K \Product &V) .
             ((\pi_1 p) \precedes (\pi_1 q)))
           l
         -> ((i \product w) \in l)%list
         -> find i
             (List.fold.left
-              (\fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : &K \Product &V) .
                 insert ((\pi_1 p) \product (g (\pi_1 p) (\pi_2 p))) a)
               acc l)
           = Some (g i w).
@@ -3679,11 +3679,11 @@ Proof.
   intros K E V R O f k m1 m2.
   (* A key with no pair in [l] keeps the value it had in [acc]. *)
   lemma unvisited
-    : \forall (i : &K) (l : \List[Product &K &V]) (acc : Avl &K &V),
+    : \forall (i : &K) (l : \List[&K \Product &V]) (acc : Avl &K &V),
         (\forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
-              (\fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : &K \Product &V) .
                 match find (\pi_1 p) &m2 with
                 | None    => a
                 | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
@@ -3732,14 +3732,14 @@ Proof.
   }
   (* The pair at [i] in a list sorted by key is merged with the value of [m2], if any. *)
   lemma visited
-    : \forall (i : &K) (w : &V) (l : \List[Product &K &V]) (acc : Avl &K &V),
+    : \forall (i : &K) (w : &V) (l : \List[&K \Product &V]) (acc : Avl &K &V),
         List.Sorted
-          (\fun (p : Product &K &V) (q : Product &K &V) . ((\pi_1 p) \precedes (\pi_1 q)))
+          (\fun (p : &K \Product &V) (q : &K \Product &V) . ((\pi_1 p) \precedes (\pi_1 q)))
           l
         -> ((i \product w) \in l)%list
         -> find i
             (List.fold.left
-              (\fun (a : Avl &K &V) (p : Product &K &V) .
+              (\fun (a : Avl &K &V) (p : &K \Product &V) .
                 match find (\pi_1 p) &m2 with
                 | None    => a
                 | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
@@ -3825,7 +3825,7 @@ Proof.
     lemma unfolded
       : intersection &f &m1 &m2
         = List.fold.left
-            (\fun (a : Avl &K &V) (p : Product &K &V) .
+            (\fun (a : Avl &K &V) (p : &K \Product &V) .
               match find (\pi_1 p) &m2 with
               | None    => a
               | Some v2 => insert ((\pi_1 p) \product (&f (\pi_2 p) v2)) a
@@ -4117,7 +4117,7 @@ Proof.
   unfold test.included, Included in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
-    : \forall (p : Product &K &V),
+    : \forall (p : &K \Product &V),
         (match find (\pi_1 p) &m2 with
          | None   => false
          | Some w => (\pi_2 p) == w
@@ -4142,7 +4142,7 @@ Proof.
   }
   let proof all
     := List.Law.quantification.all.reflection
-        (\fun (p : Product &K &V) .
+        (\fun (p : &K \Product &V) .
           match find (\pi_1 p) &m2 with
           | None   => false
           | Some w => (\pi_2 p) == w
@@ -4156,7 +4156,7 @@ Proof.
     ipso (modus aequans (&passes (&k \product &v)), &passed).
   - intro h.
     lemma each
-      : \forall (p : Product &K &V),
+      : \forall (p : &K \Product &V),
           (p \in convert.into.list &m1)
           -> (match find (\pi_1 p) &m2 with
               | None   => false
@@ -4272,7 +4272,7 @@ Proof.
         ipso &g.
     - intro h.
       lemma same
-        : \forall (p : Product &K &V),
+        : \forall (p : &K \Product &V),
             (p \in convert.into.list &m1)%list
             \Biconditional (p \in convert.into.list &m2)%list.
       {
@@ -4292,10 +4292,10 @@ Proof.
       }
       let proof facto
         := List.Law.sortedness.uniqueness
-            (\fun (p : Product &K &V) (q : Product &K &V) .
+            (\fun (p : &K \Product &V) (q : &K \Product &V) .
               ((\pi_1 p) \precedes (\pi_1 q)))
-            (\fun (p : Product &K &V) . Ordered.Law.order.strict.irreflexivity (\pi_1 p))
-            (\fun (p : Product &K &V) (q : Product &K &V) (s : Product &K &V) .
+            (\fun (p : &K \Product &V) . Ordered.Law.order.strict.irreflexivity (\pi_1 p))
+            (\fun (p : &K \Product &V) (q : &K \Product &V) (s : &K \Product &V) .
               Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 s))
             (convert.into.list &m1) (convert.into.list &m2)
             (conversion.order &m1) (conversion.order &m2)

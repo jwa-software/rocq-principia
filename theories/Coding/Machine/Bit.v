@@ -243,7 +243,7 @@ Module with'. (* Bit.add.with' *)
  * sides.
  *)
 (* Bit.add.with'.carry *)
-(* [Bit -> Bit -> Bit -> Product Bit Bit] *)
+(* [Bit -> Bit -> Bit -> Bit \Product Bit] *)
 Definition carry := \fun (carried : Bit) (a : Bit) (b : Bit) .
   (((a \and b) \or (carried \and (a \xor b))) \product ((a \xor b) \xor carried)).
 
@@ -259,7 +259,7 @@ Module with'. (* Bit.sub.with' *)
  * on both sides, as for [add.with'.carry].
  *)
 (* Bit.sub.with'.borrow *)
-(* [Bit -> Bit -> Bit -> Product Bit Bit] *)
+(* [Bit -> Bit -> Bit -> Bit \Product Bit] *)
 Definition borrow := \fun (borrowed : Bit) (a : Bit) (b : Bit) .
   ((((\not a) \and b) \or (borrowed \and (\not (a \xor b)))) \product ((a \xor b) \xor borrowed)).
 

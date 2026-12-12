@@ -480,8 +480,8 @@ Module with'. (* Nat.Fast.double.dec.with' *)
  * digit passes its own carry up.
  *)
 (* Nat.Fast.double.dec.with'.carry *)
-(* [Bool -> Literal.DEC.Unsigned -> Product Bool Literal.DEC.Unsigned] *)
-Fixpoint carry (carried : Bool) (d : Literal.DEC.Unsigned) : Product Bool Literal.DEC.Unsigned :=
+(* [Bool -> Literal.DEC.Unsigned -> Bool \Product Literal.DEC.Unsigned] *)
+Fixpoint carry (carried : Bool) (d : Literal.DEC.Unsigned) : Bool \Product Literal.DEC.Unsigned :=
   match d with
   | Literal.DEC.Unsigned.End
     =>
@@ -569,7 +569,7 @@ Definition numeral := \fun (b : Fast) .
 (* Nat.Fast.convert.into.dec *)
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
-  let grow := \fun (r : Product Bool Literal.DEC.Unsigned) .
+  let grow := \fun (r : Bool \Product Literal.DEC.Unsigned) .
     (select.digit (\pi_1 r) (\fun (rest : Literal.DEC.Unsigned) . rest)
       Literal.DEC.Unsigned.One (\pi_2 r)) in
   match b with

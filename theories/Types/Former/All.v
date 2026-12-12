@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* A type former builds a type from other types: [Option A], [Product A B],
- * [Coproduct A B], [Result E A], [Assignment K V], [Extended A], the
+(* A type former builds a type from other types: [Option A], [A \Product B],
+ * [A \Coproduct B], [Result E A], [Assignment K V], [Extended A], the
  * dependent [Sigma], and [Assert b], the proposition a [Bool] reads as.
  *)
 

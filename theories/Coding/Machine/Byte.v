@@ -292,7 +292,7 @@ Module nat0. (* Byte.split.nat0 *)
 
 (* The lowest eight bits of [n] as a byte, and [n] without them. *)
 (* Byte.split.nat0.fast *)
-(* [Nat0.Fast -> Product Byte Nat0.Fast] *)
+(* [Nat0.Fast -> Byte \Product Nat0.Fast] *)
 Definition fast := \fun (n : Nat0.Fast) .
   let lowest := \fun (m : Nat0.Fast) .
     match m with
