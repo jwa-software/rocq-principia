@@ -28,6 +28,8 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
@@ -94,9 +96,38 @@ Arguments Cons {types} & a x.
 #[export]
 Abbreviation Heterogeneous := T.
 
-(* A heterogeneous list written as a list is. *)
+(* A list of the types written out, one element only with a comma after it. *)
 #[global]
-Notation "[]" := (Nil I) (only parsing)
+Notation "\List.Heterogeneous[ x , y , .. , z ]" := (T (x :: (y :: .. (z :: []) ..)))
+  (only parsing, x at level 200, y at level 200, z at level 200)
+  : principia_type_scope.
+
+#[global]
+Notation "\List.Heterogeneous[ x , ]" := (T (x :: []))
+  (only parsing, x at level 200)
+  : principia_type_scope.
+
+#[global]
+Notation "\List.Heterogeneous[ ]" := (T [])
+  (only parsing)
+  : principia_type_scope.
+
+(* A value written as a tuple, one element only with a comma after it; [a :: x] puts [a]
+ * in front of the heterogeneous list [x].
+ *)
+#[global]
+Notation "( x , y , .. , z )" := (Cons x (Cons y .. (Cons z (Nil I)) ..))
+  (only parsing)
+  : principia_list_heterogeneous_scope.
+
+#[global]
+Notation "( x , )" := (Cons x (Nil I))
+  (only parsing)
+  : principia_list_heterogeneous_scope.
+
+#[global]
+Notation "( )" := (Nil I)
+  (only parsing)
   : principia_list_heterogeneous_scope.
 
 #[global]
@@ -129,7 +160,7 @@ Fixpoint Element (types : \List[\Universe]) (i : Nat0) : \Universe :=
 Fixpoint get {types : \List[\Universe]}
   : Heterogeneous types -> \forall (i : Nat0), Option (Element types i) :=
   match types return Heterogeneous types -> \forall (i : Nat0), Option (Element types i) with
-  | []          => \fun (_ : Heterogeneous []) (i : Nat0) . None
+  | []          => \fun (_ : \List.Heterogeneous[]) (i : Nat0) . None
   | A :: types' =>
       \fun (x : Heterogeneous (A :: types')) (i : Nat0) .
         match x with
@@ -151,7 +182,7 @@ Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
   : Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) :=
   match types1 return
     Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) with
-  | []           => \fun (_ : Heterogeneous []) (y : Heterogeneous types2) . y
+  | []           => \fun (_ : \List.Heterogeneous[]) (y : Heterogeneous types2) . y
   | A :: types1' =>
       \fun (x : Heterogeneous (A :: types1')) (y : Heterogeneous types2) .
         match x with
@@ -201,16 +232,87 @@ Definition equal_to := \fun {A : \Universe} {types : \List[\Universe]} (first : 
       end
   end.
 
+Module hash. (* List.Heterogeneous.hash *)
+
+(* The first element by [first], then the rest by [rest]. *)
+(* List.Heterogeneous.hash.absorb *)
+(* [\forall {A : \Universe} {types : \List[\Universe]} {S : \Universe} {Code : \Universe},
+ *    Hasher S Code -> (A -> S -> S) -> (Heterogeneous types -> S -> S) ->
+ *    Heterogeneous (A :: types) -> S -> S]
+ *)
+Definition absorb := \fun {A : \Universe} {types : \List[\Universe]} {S : \Universe}
+                    {Code : \Universe} {H : Hasher S Code} (first : A -> S -> S)
+                    (rest : Heterogeneous types -> S -> S)
+                    (x : Heterogeneous (A :: types)) (s : S) .
+  match x return S with
+  | Nil e     => match e with end
+  | Cons a x' => rest x' (first a s)
+  end.
+
+End hash. (* List.Heterogeneous.hash *)
+
+(* Lexicographic: the first elements by their order, the rests by theirs only
+ * when the first elements are equal.
+ *)
+(* List.Heterogeneous.precedes *)
+(* [\forall {A : \Universe} {types : \List[\Universe]} {EA : Comparable A} {RA : A -> A -> \Prop},
+ *    Ordered RA ->
+ *    \forall {ET : Comparable (Heterogeneous types)}
+ *      {RT : Heterogeneous types -> Heterogeneous types -> \Prop},
+ *    Ordered RT -> Heterogeneous (A :: types) -> Heterogeneous (A :: types) -> Bool]
+ *)
+Definition precedes := \fun {A : \Universe} {types : \List[\Universe]}
+                        {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+                        {ET : Comparable (Heterogeneous types)}
+                        {RT : Heterogeneous types -> Heterogeneous types -> \Prop} {OT : Ordered RT}
+                        (x : Heterogeneous (A :: types)) (y : Heterogeneous (A :: types)) .
+  match x return Bool with
+  | Nil e     => match e with end
+  | Cons a x' =>
+      match y return Bool with
+      | Nil e     => match e with end
+      | Cons b y' =>
+          match (a \precedes b) with
+          | true  => true
+          | false =>
+              match (a == b) with
+              | true  => (x' \precedes y')
+              | false => false
+              end
+          end
+      end
+  end.
+
+(* [x] precedes [y] when its first element precedes, or the first elements are
+ * equal and its rest precedes.
+ *)
+(* List.Heterogeneous.Precedes *)
+(* [\forall {A : \Universe} {types : \List[\Universe]},
+ *    (A -> A -> \Prop) -> (Heterogeneous types -> Heterogeneous types -> \Prop) ->
+ *    Heterogeneous (A :: types) -> Heterogeneous (A :: types) -> \Prop]
+ *)
+Definition Precedes := \fun {A : \Universe} {types : \List[\Universe]} (RA : A -> A -> \Prop)
+                      (RT : Heterogeneous types -> Heterogeneous types -> \Prop)
+                      (x : Heterogeneous (A :: types)) (y : Heterogeneous (A :: types)) .
+  match x return \Prop with
+  | Nil e     => match e with end
+  | Cons a x' =>
+      match y return \Prop with
+      | Nil e     => match e with end
+      | Cons b y' => RA a b \Disjunction (a = b \Conjunction RT x' y')
+      end
+  end.
+
 
 Module convert. (* List.Heterogeneous.convert *)
 
 Module into. (* List.Heterogeneous.convert.into *)
 
 (* List.Heterogeneous.convert.into.product *)
-(* [\forall {A : \Universe} {B : \Universe}, Heterogeneous (A :: B :: []) -> Product A B] *)
+(* [\forall {A : \Universe} {B : \Universe}, \List.Heterogeneous[A, B] -> Product A B] *)
 Definition product
-  : \forall {A : \Universe} {B : \Universe}, Heterogeneous (A :: B :: []) -> Product A B
-  := \fun {A : \Universe} {B : \Universe} (x : Heterogeneous (A :: B :: [])) .
+  : \forall {A : \Universe} {B : \Universe}, \List.Heterogeneous[A, B] -> Product A B
+  := \fun {A : \Universe} {B : \Universe} (x : \List.Heterogeneous[A, B]) .
       match x with
       | Nil e     => match e with end
       | Cons a x' =>
@@ -225,9 +327,9 @@ End into. (* List.Heterogeneous.convert.into *)
 Module from. (* List.Heterogeneous.convert.from *)
 
 (* List.Heterogeneous.convert.from.product *)
-(* [\forall {A : \Universe} {B : \Universe}, Product A B -> Heterogeneous (A :: B :: [])] *)
+(* [\forall {A : \Universe} {B : \Universe}, Product A B -> \List.Heterogeneous[A, B]] *)
 Definition product
-  : \forall {A : \Universe} {B : \Universe}, Product A B -> Heterogeneous (A :: B :: [])
+  : \forall {A : \Universe} {B : \Universe}, Product A B -> \List.Heterogeneous[A, B]
   := \fun {A : \Universe} {B : \Universe} (p : Product A B) .
       match p with
       | a \product b => Cons (types := A :: B :: []) a (Cons (types := B :: []) b (Nil (types := []) I))
@@ -255,7 +357,7 @@ Qed.
 
 (* List.Heterogeneous.Law.conversion.product.section *)
 Theorem section
-  : \forall {A : \Universe} {B : \Universe} (x : Heterogeneous (A :: B :: [])),
+  : \forall {A : \Universe} {B : \Universe} (x : \List.Heterogeneous[A, B]),
       convert.from.product (convert.into.product x) = x.
 Proof.
   intros A B x.
@@ -416,7 +518,7 @@ Module empty. (* List.Heterogeneous.Law.equality.empty *)
 
 (* List.Heterogeneous.Law.equality.empty.reflection *)
 Theorem reflection
-  : \forall (x : Heterogeneous []) (y : Heterogeneous []), true = true \Biconditional x = y.
+  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]), true = true \Biconditional x = y.
 Proof.
   intros x y.
   match &x with | e | a x' end.
@@ -436,6 +538,216 @@ End empty. (* List.Heterogeneous.Law.equality.empty *)
 
 End equality. (* List.Heterogeneous.Law.equality *)
 
+Module order. (* List.Heterogeneous.Law.order *)
+
+Module strict. (* List.Heterogeneous.Law.order.strict *)
+
+(* List.Heterogeneous.Law.order.strict.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {types : \List[\Universe]}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {ET : Comparable (Heterogeneous types)}
+      {RT : Heterogeneous types -> Heterogeneous types -> \Prop} {OT : Ordered RT}
+      (x : Heterogeneous (A :: types)) (y : Heterogeneous (A :: types)),
+      precedes x y = true \Biconditional Precedes RA RT x y.
+Proof.
+  intros A types EA RA OA ET RT OT x y.
+  match &x with | e | a x' end.
+  { match &e with end. }
+  match &y with | e | b y' end.
+  { match &e with end. }
+  unfold precedes, Precedes in |- *.
+  simpl &a, &b, &x', &y' |- *.
+  match (&a \precedes &b) with | true | false end |- c.
+  - divide et impera.
+    + intro t.
+      disj (modus aequans (Ordered.reflection &a &b), &c), _.
+    + intro h.
+      quod idem est.
+  - match (&a == &b) with | true | false end |- d.
+    + let proof e := modus aequans (Setoid.Decidable.reflection &a &b), &d.
+      divide et impera.
+      * intro t.
+        disj _, (&e \conj (modus aequans (Ordered.reflection &x' &y'), &t)).
+      * intro h.
+        match &h : Disjunction with | introduction_left l | introduction_right r end.
+        --
+          let proof t := modus aequans (Ordered.reflection &a &b), &l.
+          leibniz &c in &t.
+          ex &t quodlibet.
+        --
+          match &r : Conjunction with | introduction _ s end.
+          ipso (modus aequans (Ordered.reflection &x' &y'), &s).
+    + divide et impera.
+      * quod est absurdum.
+      * intro h.
+        match &h : Disjunction with | introduction_left l | introduction_right r end.
+        --
+          let proof t := modus aequans (Ordered.reflection &a &b), &l.
+          leibniz &c in &t.
+          ex &t quodlibet.
+        --
+          match &r : Conjunction with | introduction e _ end.
+          let proof t := modus aequans (Setoid.Decidable.reflection &a &b), &e.
+          leibniz &d in &t.
+          ex &t quodlibet.
+Qed.
+
+(* List.Heterogeneous.Law.order.strict.irreflexivity *)
+Theorem irreflexivity
+  : \forall {A : \Universe} {types : \List[\Universe]}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {ET : Comparable (Heterogeneous types)}
+      {RT : Heterogeneous types -> Heterogeneous types -> \Prop} {OT : Ordered RT}
+      (x : Heterogeneous (A :: types)),
+      \neg (Precedes RA RT x x).
+Proof.
+  intros A types EA RA OA ET RT OT x h.
+  match &x with | e | a x' end.
+  { match &e with end. }
+  unfold Precedes in &h.
+  simpl &a, &x'.
+  match &h : Disjunction with | introduction_left l | introduction_right r end.
+  - ex (Ordered.irreflexivity &a &l) quodlibet.
+  - match &r : Conjunction with | introduction _ s end.
+    ex (Ordered.irreflexivity &x' &s) quodlibet.
+Qed.
+
+(* List.Heterogeneous.Law.order.strict.transitivity *)
+Theorem transitivity
+  : \forall {A : \Universe} {types : \List[\Universe]}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {ET : Comparable (Heterogeneous types)}
+      {RT : Heterogeneous types -> Heterogeneous types -> \Prop} {OT : Ordered RT}
+      (x : Heterogeneous (A :: types)) (y : Heterogeneous (A :: types))
+      (z : Heterogeneous (A :: types)),
+      Precedes RA RT x y -> Precedes RA RT y z -> Precedes RA RT x z.
+Proof.
+  intros A types EA RA OA ET RT OT x y z h1 h2.
+  match &x with | e | a1 x1 end.
+  { match &e with end. }
+  match &y with | e | a2 x2 end.
+  { match &e with end. }
+  match &z with | e | a3 x3 end.
+  { match &e with end. }
+  unfold Precedes in &h1, &h2 |- *.
+  simpl &a1, &a2, &a3, &x1, &x2, &x3.
+  match &h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
+    match &h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
+  - disj (Ordered.transitivity &a1 &a2 &a3 &l1 &l2), _.
+  - match &r2 : Conjunction with | introduction e23 _ end.
+    leibniz &e23 in &l1.
+    disj &l1, _.
+  - match &r1 : Conjunction with | introduction e12 _ end.
+    leibniz (symm &e12) in &l2.
+    disj &l2, _.
+  - match &r1 : Conjunction with | introduction e12 s12 end.
+    match &r2 : Conjunction with | introduction e23 s23 end.
+    disj _, ((trans &e12, &e23) \conj (Ordered.transitivity &x1 &x2 &x3 &s12 &s23)).
+Qed.
+
+(* List.Heterogeneous.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : \forall {A : \Universe} {types : \List[\Universe]}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {ET : Comparable (Heterogeneous types)}
+      {RT : Heterogeneous types -> Heterogeneous types -> \Prop} {OT : Ordered RT}
+      (x : Heterogeneous (A :: types)) (y : Heterogeneous (A :: types)),
+      Precedes RA RT x y \Disjunction x = y \Disjunction Precedes RA RT y x.
+Proof.
+  intros A types EA RA OA ET RT OT x y.
+  match &x with | e | a1 x1 end.
+  { match &e with end. }
+  match &y with | e | a2 x2 end.
+  { match &e with end. }
+  unfold Precedes in |- *.
+  simpl &a1, &a2, &x1, &x2.
+  match (Ordered.trichotomy &a1 &a2) : Disjunction with
+  | introduction_left l | introduction_right rest
+  end.
+  - disj (&l \disj _), _.
+  - match &rest : Disjunction with | introduction_left e | introduction_right g end.
+    + leibniz &e in |- *.
+      match (Ordered.trichotomy &x1 &x2) : Disjunction with
+      | introduction_left l | introduction_right rest'
+      end.
+      * disj (_ \disj ((refl &a2) \conj &l)), _.
+      * match &rest' : Disjunction with | introduction_left e' | introduction_right g' end.
+        --
+          leibniz &e' in |- *.
+          ipso (_ \disj ((refl (Cons (types := &A :: &types) &a2 &x2)) \disj _)).
+        -- ipso (_ \disj (_ \disj (_ \disj ((refl &a2) \conj &g')))).
+    + ipso (_ \disj (_ \disj (&g \disj _))).
+Qed.
+
+(* Two heterogeneous lists whose first elements differ are ordered by those alone. *)
+(* List.Heterogeneous.Law.order.strict.precedence *)
+Theorem precedence
+  : \forall {A : \Universe} {types : \List[\Universe]}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {ET : Comparable (Heterogeneous types)}
+      {RT : Heterogeneous types -> Heterogeneous types -> \Prop} {OT : Ordered RT}
+      (a : A) (b : A) (x : Heterogeneous types) (y : Heterogeneous types),
+      (a \precedes b) = true ->
+      precedes (a :: x)%list_heterogeneous (b :: y)%list_heterogeneous = true.
+Proof.
+  intros A types EA RA OA ET RT OT a b x y h.
+  unfold precedes in |- *.
+  simpl.
+  leibniz &h in |- *.
+  quod idem est.
+Qed.
+
+End strict. (* List.Heterogeneous.Law.order.strict *)
+
+Module empty. (* List.Heterogeneous.Law.order.empty *)
+
+Module strict. (* List.Heterogeneous.Law.order.empty.strict *)
+
+(* List.Heterogeneous.Law.order.empty.strict.reflection *)
+Theorem reflection
+  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]), false = true \Biconditional \Falsum.
+Proof.
+  intros x y.
+  divide et impera; quod est absurdum.
+Qed.
+
+(* List.Heterogeneous.Law.order.empty.strict.irreflexivity *)
+Theorem irreflexivity
+  : \forall (x : \List.Heterogeneous[]), \neg \Falsum.
+Proof.
+  quod est absurdum.
+Qed.
+
+(* List.Heterogeneous.Law.order.empty.strict.transitivity *)
+Theorem transitivity
+  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]) (z : \List.Heterogeneous[]),
+      \Falsum -> \Falsum -> \Falsum.
+Proof.
+  quod est absurdum.
+Qed.
+
+(* List.Heterogeneous.Law.order.empty.strict.trichotomy *)
+Theorem trichotomy
+  : \forall (x : \List.Heterogeneous[]) (y : \List.Heterogeneous[]),
+      \Falsum \Disjunction x = y \Disjunction \Falsum.
+Proof.
+  intros x y.
+  match &x with | e | a x' end.
+  - match &y with | e' | b y' end.
+    + match &e with | end.
+      match &e' with | end.
+      ipso (_ \disj ((refl (Nil (types := []) I)) \disj _)).
+    + match &b with end.
+  - match &a with end.
+Qed.
+
+End strict. (* List.Heterogeneous.Law.order.empty.strict *)
+
+End empty. (* List.Heterogeneous.Law.order.empty *)
+
+End order. (* List.Heterogeneous.Law.order *)
+
 End Law. (* List.Heterogeneous.Law *)
 
 End Heterogeneous. (* List.Heterogeneous *)
@@ -450,9 +762,9 @@ Export (notations) List.Heterogeneous.
 (* An empty heterogeneous list has one value. *)
 #[export]
 Instance List_Heterogeneous_empty_comparable
-  : Comparable (List.Heterogeneous []%list) :=
+  : Comparable (\List.Heterogeneous[]) :=
   ({| Setoid.Decidable.equal_to :=
-        \fun (_ : List.Heterogeneous []%list) (_ : List.Heterogeneous []%list) . true
+        \fun (_ : \List.Heterogeneous[]) (_ : \List.Heterogeneous[]) . true
     ; Setoid.Decidable.reflection := List.Heterogeneous.Law.equality.empty.reflection |}).
 
 (* A heterogeneous list tells its values apart when its first type and the rest do. *)
@@ -464,6 +776,52 @@ Instance List_Heterogeneous_comparable
     (CT : Comparable (List.Heterogeneous types)) .
     ({| Setoid.Decidable.equal_to := List.Heterogeneous.equal_to (==) (==)
       ; Setoid.Decidable.reflection := List.Heterogeneous.Law.equality.reflection |}).
+
+(* An empty heterogeneous list carries nothing, so no bit is read. *)
+#[export]
+Instance List_Heterogeneous_empty_hash
+  : Hash (\List.Heterogeneous[]) :=
+  ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code)
+        (_ : \List.Heterogeneous[]) (s : S) . s |}).
+
+(* A heterogeneous list is read its first element first, then the rest. *)
+#[export]
+Instance List_Heterogeneous_hash
+  : \forall {A : \Universe} {types : \List[\Universe]} {XA : Hash A}
+      {XT : Hash (List.Heterogeneous types)}, Hash (List.Heterogeneous (A :: types)%list) :=
+  \fun (A : \Universe) (types : \List[\Universe]) (XA : Hash A)
+    (XT : Hash (List.Heterogeneous types)) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+          List.Heterogeneous.hash.absorb Hash.absorb Hash.absorb |}).
+
+(* An empty heterogeneous list has one value, so its strict order never holds. *)
+#[export]
+Instance List_Heterogeneous_empty_ordered
+  : Ordered (\fun (_ : \List.Heterogeneous[]) (_ : \List.Heterogeneous[]) . \Falsum) :=
+  ({| Ordered.precedes      :=
+        \fun (_ : \List.Heterogeneous[]) (_ : \List.Heterogeneous[]) . false
+    ; Ordered.reflection    := List.Heterogeneous.Law.order.empty.strict.reflection
+    ; Ordered.irreflexivity := List.Heterogeneous.Law.order.empty.strict.irreflexivity
+    ; Ordered.transitivity  := List.Heterogeneous.Law.order.empty.strict.transitivity
+    ; Ordered.trichotomy    := List.Heterogeneous.Law.order.empty.strict.trichotomy |}).
+
+(* A heterogeneous list is ordered lexicographically when its first type and the rest are. *)
+#[export]
+Instance List_Heterogeneous_ordered
+  : \forall {A : \Universe} {types : \List[\Universe]}
+      {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
+      {ET : Comparable (List.Heterogeneous types)}
+      {RT : List.Heterogeneous types -> List.Heterogeneous types -> \Prop} {OT : Ordered RT},
+      Ordered (List.Heterogeneous.Precedes RA RT) :=
+  \fun (A : \Universe) (types : \List[\Universe])
+    (EA : Comparable A) (RA : A -> A -> \Prop) (OA : Ordered RA)
+    (ET : Comparable (List.Heterogeneous types))
+    (RT : List.Heterogeneous types -> List.Heterogeneous types -> \Prop) (OT : Ordered RT) .
+    ({| Ordered.precedes      := List.Heterogeneous.precedes
+      ; Ordered.reflection    := List.Heterogeneous.Law.order.strict.reflection
+      ; Ordered.irreflexivity := List.Heterogeneous.Law.order.strict.irreflexivity
+      ; Ordered.transitivity  := List.Heterogeneous.Law.order.strict.transitivity
+      ; Ordered.trichotomy    := List.Heterogeneous.Law.order.strict.trichotomy |}).
 
 (* The count is the number of types, which the type fixes. *)
 #[export]
