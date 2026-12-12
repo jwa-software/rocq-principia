@@ -122,18 +122,21 @@ Proof.
   - intro h.
     match h with | a nb | na b end; divide et impera.
     + ipso (a \disj _).
-    + unfold (\neg _) in nb |- *.
+    + apply \delta-reduction (\neg _) to nb |- *.
+      apply \beta-reduction to nb |- *.
       intro ab.
       match ab with | _ b end.
       ipso (nb b).
     + ipso (_ \disj b).
-    + unfold (\neg _) in na |- *.
+    + apply \delta-reduction (\neg _) to na |- *.
+      apply \beta-reduction to na |- *.
       intro ab.
       match ab with | a _ end.
       ipso (na a).
   - intro h.
     match h with | ab nab end.
-    unfold (\neg _) in nab.
+    apply \delta-reduction (\neg _) to nab.
+    apply \beta-reduction to nab.
     match ab with | a | b end.
     + let proof nb
         : \neg B
@@ -226,11 +229,13 @@ Proof.
   intro e.
   match e with | ab ba end.
   match h with | a nb | na b end.
-  - unfold (\neg _) in nb.
+  - apply \delta-reduction (\neg _) to nb.
+    apply \beta-reduction to nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - unfold (\neg _) in na.
+  - apply \delta-reduction (\neg _) to na.
+    apply \beta-reduction to na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.
@@ -270,11 +275,13 @@ Proof.
   match e with | ab ba end.
   intro h.
   match h with | a nb | na b end.
-  - unfold (\neg _) in nb.
+  - apply \delta-reduction (\neg _) to nb.
+    apply \beta-reduction to nb.
     let proof b := ab a.
     let proof facto := nb b.
     ipso facto.
-  - unfold (\neg _) in na.
+  - apply \delta-reduction (\neg _) to na.
+    apply \beta-reduction to na.
     let proof a := ba b.
     let proof facto := na a.
     ipso facto.

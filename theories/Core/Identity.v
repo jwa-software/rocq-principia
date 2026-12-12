@@ -197,10 +197,13 @@ Theorem constancy
       Hedberg.decided decide x y p = Hedberg.decided decide x y q.
 Proof.
   intros A decide x y p q.
-  unfold Hedberg.decided in |- *.
+  apply \delta-reduction Hedberg.decided to |- *.
+  apply \beta-reduction to |- *.
+  apply \zeta-reduction to |- *.
   match (decide x y) with | r | n end.
   - quod idem est.
-  - unfold (\neg _) in n.
+  - apply \delta-reduction (\neg _) to n.
+    apply \beta-reduction to n.
     let proof falso := n p.
     ex falso quodlibet.
 Qed.

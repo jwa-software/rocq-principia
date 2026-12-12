@@ -45,7 +45,8 @@ Theorem disjunction
         \neg (A \Disjunction B) \Biconditional (\neg A) \Conjunction (\neg B).
 Proof.
   intros A B.
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -87,7 +88,8 @@ Theorem existential
         \neg (\forsome (x : A), P x) \Biconditional \forall (x : A), \neg P x.
 Proof.
   intros A P.
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
   divide et impera.
   - intro h.
     intro x.
@@ -119,7 +121,8 @@ Proof.
   intro h.
 
   (* [|- (A -> \Falsum) -> B] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   (* The context gains [not_a : A -> \Falsum]: [|- B] *)
   intro not_a.
@@ -143,7 +146,8 @@ Proof.
   intro h.
 
   (* [|- (B -> \Falsum) -> A] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   intro not_b.
 
@@ -169,7 +173,8 @@ Proof.
   intro B.
 
   (* [|- (A \Conjunction B -> \Falsum) -> A -> B -> \Falsum] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   intro h.
   intro a.
@@ -190,7 +195,8 @@ Proof.
   intro B.
 
   (* [|- (A \Conjunction B -> \Falsum) -> B -> A -> \Falsum] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   intro h.
   intro b.
@@ -251,7 +257,8 @@ Proof.
   intros A B.
 
   (* [|- (A -> B) -> (B -> \Falsum) -> (A -> \Falsum)] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   (* The context gains [ab : A -> B]: [|- (B -> \Falsum) -> A -> \Falsum] *)
   intro ab.
@@ -281,7 +288,8 @@ Proof.
   match ea with | a12 a21 end.
 
   (* [|- (A1 -> \Falsum) \Biconditional (A2 -> \Falsum)] *)
-  unfold (\neg _) in |- *.
+  apply \delta-reduction (\neg _) to |- *.
+  apply \beta-reduction to |- *.
 
   (* [Biconditional] has one ctor with two fields,
    * so the goal splits into two goals:
