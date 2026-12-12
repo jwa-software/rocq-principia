@@ -168,6 +168,7 @@ A class lets one name serve every collection that has an instance of it:
 |:---|:---|:---|
 | `Sized C` | The number of elements, with the notation `\cardinality` | `\cardinality l` is three, for a list as for a set |
 | `Container C A` | Membership, with the notation `\in` | `3 \in l` |
+| `Emptiable C` | The empty collection, with the notation `\empty` | `(\empty : Menge.Avl Nat0)`, the empty set |
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
 | `Functor F` | One change applied to every element, with the notation `\map` | `(\increment) \map (Some 1)` is `Some 2` |
 | `Bifunctor F` | Two changes, one applied to each side | `Bifunctor.map f g (a \product b)` is `(f a) \product (g b)` |

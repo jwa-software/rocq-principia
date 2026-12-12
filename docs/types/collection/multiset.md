@@ -11,7 +11,7 @@ Back to [Collections](../../collections.md).
 
 - **The problem.** A set forgets how often an element occurs, and a list remembers an order nobody asked for: a list with repeats answers "how often" only by walking all of it.
 - **What a multiset promises.** `count a x` is how many times `a` occurs, `0` for an element the multiset does not hold. Every operation is stated by what it does to the counts: `insert` adds one occurrence and `remove` takes one away, `union` adds the counts, `intersection` takes the lesser and `supremum` the greater, and `difference` subtracts, down to zero.
-- **The same operations everywhere.** The three multisets below have the same operations and the same laws, under their own prefix: `Multiset.count`, `Multiset.Avl.count`, `Multiset.Ordered.count`. Each stores a count as a `Nat.Fast`, so a stored count is never zero, and answers `count` and `size` as a `Nat0.Fast`.
+- **The same operations everywhere.** The three multisets below have the same operations and the same laws, under their own prefix: `Multiset.count`, `Multiset.Avl.count`, `Multiset.Ordered.count`. Each stores a count as a `Nat.Fast`, so a stored count is never zero, and answers `count` and `size` as a `Nat0.Fast`. Each is written `{ 1, 1, 2 }` under its key, `%multiset`, `%multiset_avl` or `%multiset_ordered`, a repeated element counting once more, and `{}` is the empty one.
 - **What a multiset costs.** Each multiset stores its counts in a structure of its own, and the structure decides what is fast and what `==` means. The table at the end of this page sets them side by side.
 
 ```
