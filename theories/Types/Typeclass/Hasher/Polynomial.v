@@ -26,13 +26,13 @@ Module Polynomial. (* Hasher.Polynomial *)
 Module Type Ring. (* Hasher.Polynomial.Ring *)
 
 (* Hasher.Polynomial.Ring.radix *)
-Parameter Inline radix : Nat0.Fast.
+Parameter Inline radix : \Nat0.Fast.
 
 (* Hasher.Polynomial.Ring.modulus *)
-Parameter Inline modulus : Nat.Fast.
+Parameter Inline modulus : \Nat.Fast.
 
 (* Hasher.Polynomial.Ring.reduce *)
-Parameter Inline reduce : \Nat0.Fast -> Nat0.Fast.
+Parameter Inline reduce : \Nat0.Fast -> \Nat0.Fast.
 
 Module Law. (* Hasher.Polynomial.Ring.Law *)
 
