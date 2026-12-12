@@ -162,7 +162,7 @@ The laws of `=` and the introductions of the connectives are written the same wa
 - with `h : b = a -> P`, `modus ponens &h, &e` proves `P`;
 - with `n : ~ (a = b)`, `ipso &n` closes `~ (b = a)`.
 
-The proof is read as written first; when both readings fail, the error is the first one. `leibniz`, `trans` and `let` take their equation as written, since they build something new from it. Only `leibniz?` finds the direction itself: with `e : a = b`, `leibniz? &e in |- *` puts `b` for `a` where `a` occurs in the goal, and otherwise `a` for `b`.
+The proof is read as written first; when both readings fail, the error is the first one. `leibniz`, `trans` and `let` take their equation as written, since they build something new from it. Only `leibniz?` finds the direction itself, for several equations whose directions differ: with `e : a = b`, it puts `b` for `a` where `a` occurs in the goal, and otherwise `a` for `b`.
 
 ---
 
@@ -257,4 +257,4 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*
