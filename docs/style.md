@@ -47,6 +47,8 @@ Check (\forall (A : \Prop) (B : \Prop), A \Conjunction B -> B \Conjunction A).
 | `\iota`, in `\iota-reduction` | the rule ι | ι | U+03B9 |
 | `\zeta`, in `\zeta-reduction` | the rule ζ | ζ | U+03B6 |
 | `\eta`, in `\eta-expansion` | the rule η | η | U+03B7 |
+| `\left` | `Projection.left`, the left argument | ⋉ | U+22C9 |
+| `\right` | `Projection.right`, the right argument | ⋊ | U+22CA |
 
 - **The arrow keeps its symbol.** `->` is written as it is, between propositions as between types.
 - **Proofs have words of their own.** `a \conj b` proves `A \Conjunction B`, `f \iff g` proves `A \Biconditional B`, etc. (see [`\conj`, `\disj`, `\sej`, `\abj`](tactics/join.md)).

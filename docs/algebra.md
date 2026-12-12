@@ -70,6 +70,12 @@ Definition neutrality_of_strings
 
 `Semi.Group.Homomorphism op op' f` says that `f` carries one operation to another: its field `Semi.Group.Homomorphism.preservation x y` is `f (op x y) = op' (f x) (f y)`. Like `Commutative`, it names the operations only. `Semi.Group.Homomorphism.Law.identity` and `Law.composition` say that the identity function is one, and that two compose to one; every homomorphism below has the same two laws.
 
+### The projections
+
+- **The problem.** Joining two maps, or two values of an `Option`, must say which value stays when both sides have one: the left or the right. Written as a function each time, `\fun (v1 : \Integer) (v2 : \Integer) . v1`, the choice is read off a lambda.
+- **The operations.** `a \left b` is `a` and `a \right b` is `b` (`Projection.left`, `Projection.right`, in `theories/Algebra/Projection.v`), and `(\left)`, `(\right)` are the projections by themselves: `Map.Avl.union (\left) h1 h2` keeps the value of `h1`.
+- **A semigroup on every type.** Both are associative and idempotent (`Projection.Law.left.associativity`, `.idempotence`), so `Projection.Law.left.semi.group` and `Projection.Law.right.semi.group` give the left-zero and the right-zero semigroup of any type. They are no instances, since one that holds for every type would be taken for any semigroup whose operation is not given; a proof names the one it uses: `Option.Law.adjoining.associativity (S := Projection.Law.left.semi.group)`.
+
 ---
 
 ## Monoid
@@ -257,4 +263,4 @@ The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in 
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*
