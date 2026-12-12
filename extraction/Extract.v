@@ -47,7 +47,7 @@ Extraction "Principia.ml"
   Principia.Algebra.Tropical.Tropical
   Principia.Types.Base.Bool.Bool
   Principia.Types.Base.Comparison.Comparison
-  Principia.Types.Base.Empty.Empty
+  Principia.Types.Base.Void.Void
   Principia.Types.Base.Kleene3.Kleene3
   Principia.Types.Base.Kleene3.Strong.Kleene3.Strong
   Principia.Types.Base.Kleene3.Weak.Kleene3.Weak
