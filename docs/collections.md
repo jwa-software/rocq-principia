@@ -123,13 +123,11 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 
 ---
 
-## Graph.Directed
+## Graphs
 
-- **The problem.** Things that depend on each other, tasks, modules, places joined by roads, are vertices with edges between them, and the questions asked are about paths: what is reached from here, in which order to go, how far it is.
-- **The type.** `Graph.Directed K` holds a `Map.Ordered` from each vertex to the `Menge.Ordered` of its successors, under its own ctor `Graph.Directed.introduction`, so it is a type of its own and not a map. An edge from `u` to `v` is not one from `v` to `u`.
-- **The operations.** `Graph.Directed.insert.vertex` and `Graph.Directed.insert.edge` build a graph, and `Graph.Directed.convert.from.list` builds one from a list of edges. `Graph.Directed.Reachable u v g` states that `v` is reached from `u`. `Graph.Directed.sort.topological g` orders the vertices so that every edge goes forward, and answers `None` where there is a cycle. `Graph.Directed.path.shortest u v g` answers the vertices of a shortest path. `Graph.Directed.distances`, `Graph.Directed.path.longest`, etc., stand in the same file.
-- **Equality and order.** Two graphs with the same vertices and the same edges are equal, by `Graph.Directed.Law.extensionality`, and `g1 == g2` decides it. Graphs are ordered as their maps are, so a set of graphs is a `Menge.Ordered`, and a graph is `Hash` when its vertices are.
-- **What it does not say.** Anything of weights on the edges.
+- **The problem.** Things that depend on each other, tasks, modules, places joined by roads, are vertices with edges between them, and the questions asked are about walks: what is reached from here, in which order to go, how far it is.
+- **The graph.** `Graph.Directed K` holds the successors of each vertex, an edge from `u` to `v` not being one from `v` to `u`. A depth-first search (`Graph.Directed.Search.Depth`), a breadth-first search (`Graph.Directed.Search.Breadth`) and a topological sort (`Graph.Directed.Topological`) answer the questions about walks, each with the laws that its answer holds and is the best one.
+- **Where it is explained.** [Graphs](types/collection/graph.md) describes the graph and each algorithm, what it answers and which laws state it, and sets the algorithms side by side in one table.
 
 ---
 
