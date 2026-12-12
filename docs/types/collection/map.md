@@ -19,7 +19,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition m : Map.Avl Nat0 Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
+Definition m : Map.Avl \Nat0 \Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
 Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
@@ -44,7 +44,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition u : Map Nat0 Nat0 :=
+Definition u : Map \Nat0 \Nat0 :=
   Map.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
 Compute Map.find 3 u.                                     (* Some 33 *)
 Compute Map.convert.into.list u.                          (* (3 \product 33) :: (1 \product 10) :: [] *)
@@ -93,7 +93,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition o : Map.Ordered Nat0 Nat0 :=
+Definition o : Map.Ordered \Nat0 \Nat0 :=
   Map.Ordered.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
 Compute Map.Ordered.convert.into.list o.                  (* (1 \product 10) :: (3 \product 33) :: [] *)
 Compute Map.Ordered.floor 2 o.                            (* Some (1 \product 10) *)

@@ -14,16 +14,16 @@ A type former builds a type from other types: a pair of two, a choice between tw
 ```
 From Principia Require Import Types.All.
 
-Compute Product.first (2%n0 \product true).                (* 2%n0 *)
+Compute \pi_1 (2%n0 \product true).                        (* 2%n0 *)
 Compute Product.swap (2%n0 \product true).                 (* true \product 2%n0 *)
 
-Definition left : Bool \Coproduct Nat0 := true \coproduct _.
-Compute Coproduct.copair (\not) (fun (n : Nat0) . true) left.   (* false *)
+Definition left : \Bool \Coproduct \Nat0 := true \coproduct _.
+Compute Coproduct.copair (\not) (\fun (n : \Nat0) . true) left.   (* false *)
 
-Compute Assert.guard true (fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
-Compute Assert.guard false (fun (_ : Assert false) . 3%n0).  (* None *)
+Compute Assert.guard true (\fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
+Compute Assert.guard false (\fun (_ : Assert false) . 3%n0).  (* None *)
 
-Definition constant : Bool -> Bool := fun (_ : Bool) . true.
+Definition constant : \Bool -> \Bool := \fun (_ : \Bool) . true.
 Compute Assignment.McCarthy.store constant (true \assignment false) true.   (* false *)
 Compute Assignment.McCarthy.store constant (true \assignment false) false.  (* true *)
 ```
@@ -91,8 +91,8 @@ Compute \ninf <=> Finite 0%n0.                  (* Comparison.Less *)
 Compute Finite 3%n0 <=> \pinf.                  (* Comparison.Less *)
 Compute Finite 5%n0 <=> Finite 2%n0.            (* Comparison.Greater *)
 
-Definition depth : Extended Nat0 -> Nat0 :=
-  fun (e : Extended Nat0) . match e with | \ninf => 0%n0 | Finite n => n | \pinf => 100%n0 end.
+Definition depth : Extended \Nat0 -> \Nat0 :=
+  \fun (e : Extended \Nat0) . match e with | \ninf => 0%n0 | Finite n => n | \pinf => 100%n0 end.
 Compute depth \pinf.                                               (* 100%n0 *)
 ```
 

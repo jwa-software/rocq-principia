@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example december : forall (m : Month), Month.next m = Month.January -> m = Month.December.
+Example december : \forall (m : Month), Month.next m = Month.January -> m = Month.December.
 Proof.
   intros m e.
   match &m with | | | | | | | | | | | | end; unfold Month.next in &e.
@@ -208,4 +208,4 @@ The header of [`theories/Tactic/TRY.v`](../../theories/Tactic/TRY.v).
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

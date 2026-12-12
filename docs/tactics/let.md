@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example written : forall (m : Nat) (n : Nat), ((m + n) + (m + n) = (m + n) + (m + n))%n.
+Example written : \forall (m : \Nat) (n : \Nat), (m \add n) \add (m \add n) = (m \add n) \add (m \add n).
 Proof.
   intros m n.
 ```
@@ -99,7 +99,7 @@ After `let &s in |- *.`, every `m + n` in the goal is written `s`:
 `let proof` adds a proved fact to the context. The context shows its name and what it proves.
 
 ```
-Example fact : forall (m : Nat) (n : Nat), (m + n = n + m)%n.
+Example fact : \forall (m : \Nat) (n : \Nat), m \add n = n \add m.
 Proof.
   intros m n.
   let proof c := Nat.Law.addition.commutativity &m &n.
@@ -159,4 +159,4 @@ The headers of [`theories/Tactic/LET.v`](../../theories/Tactic/LET.v) and [`theo
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

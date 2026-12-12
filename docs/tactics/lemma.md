@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example chain : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
+Example chain : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g a.
 ```
@@ -90,4 +90,4 @@ The header of [`theories/Tactic/LEMMA.v`](../../theories/Tactic/LEMMA.v).
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

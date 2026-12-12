@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example injective : forall (a : Nat) (b : Nat), Nat.Successor a = Nat.Successor b -> a = b.
+Example injective : \forall (a : \Nat) (b : \Nat), Nat.Successor a = Nat.Successor b -> a = b.
 Proof.
   intros a b e.
 ```

@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example joined : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
+Example joined : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g.
 ```
@@ -124,4 +124,4 @@ The headers of [`HS.v`](../../theories/Core/Tactic/Syllogism/HS.v) and [`BARBARA
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

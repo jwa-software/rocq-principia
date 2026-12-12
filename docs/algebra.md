@@ -26,11 +26,11 @@ From Principia Require Import Algebra.All.
 From Principia Require Import Coding.All.
 
 Definition zero_changes_nothing
-  : forall (n : Nat0), (0 + n = n /\ n + 0 = n)%n0
-  := fun (n : Nat0) . Monoid.identity n.
+  : \forall (n : \Nat0), (0 \add n = n \Conjunction n \add 0 = n)%n0
+  := \fun (n : \Nat0) . Monoid.identity n.
 
 Theorem neutrality
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A),
       op e (op x e) = x.
 Proof.
   intros A op e M x.
@@ -40,12 +40,12 @@ Proof.
 Qed.
 
 Definition neutrality_of_addition
-  : forall (n : Nat0), (0 + (n + 0) = n)%n0
-  := fun (n : Nat0) . neutrality n.
+  : \forall (n : \Nat0), (0 \add (n \add 0) = n)%n0
+  := \fun (n : \Nat0) . neutrality n.
 
 Definition neutrality_of_strings
-  : forall (s : Ascii.String), ("" ++ (s ++ ""))%a = s
-  := fun (s : Ascii.String) . neutrality s.
+  : \forall (s : Ascii.String), ("" ++ (s ++ ""))%a = s
+  := \fun (s : Ascii.String) . neutrality s.
 ```
 
 `neutrality` names no type. `neutrality_of_addition` and `neutrality_of_strings` are that one proof at `Nat0_add_monoid` and at `Ascii_String_concat_monoid`, each instance found from the operation in the statement.

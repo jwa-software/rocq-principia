@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example pair : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
+Example pair : \forall (A : \Prop) (B : \Prop), A -> B -> A \Conjunction B.
 Proof.
   intros A B a b.
 ```
@@ -44,7 +44,8 @@ goal 2 is:
 A biconditional:
 
 ```
-Example exchanged : forall (A : Prop) (B : Prop), A /\ B <-> B /\ A.
+Example exchanged
+  : \forall (A : \Prop) (B : \Prop), A \Conjunction B \Biconditional B \Conjunction A.
 Proof.
   intros A B.
 ```
@@ -151,4 +152,4 @@ The header of [`theories/Tactic/DIVIDE_ET_IMPERA.v`](../../theories/Tactic/DIVID
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

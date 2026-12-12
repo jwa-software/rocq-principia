@@ -141,7 +141,7 @@ After a `;`, the tactic treats each goal by itself: `divide et impera; per refle
 A statement is proved by the tactic in two steps. The example is a type with two values:
 
 ```
-Inductive Switch : Type :=
+Inductive Switch : \Universe :=
   | Off : Switch
   | On  : Switch.
 ```
@@ -151,9 +151,9 @@ Inductive Switch : Type :=
 The statement is a proposition. The test is a function into `Bool` that computes:
 
 ```
-Definition Lit (s : Switch) : Prop := s = On.
+Definition Lit (s : Switch) : \Prop := s = On.
 
-Definition lit (s : Switch) : Bool :=
+Definition lit (s : Switch) : \Bool :=
   match s with
   | Off => false
   | On  => true
@@ -165,7 +165,7 @@ Definition lit (s : Switch) : Bool :=
 The law says that the test gives `true` exactly when the statement holds. You prove it once, for every `s`:
 
 ```
-Theorem reflection : forall (s : Switch), lit s = true <-> Lit s.
+Theorem reflection : \forall (s : Switch), lit s = true \Biconditional Lit s.
 Proof.
   intros s.
   unfold Lit in |- *.
@@ -215,4 +215,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

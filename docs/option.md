@@ -25,8 +25,8 @@ Compute (\not) \map (Some true).                          (* Some false *)
 Compute (\not) \map None.                                 (* None *)
 Compute Option.unwrap.or false None.                      (* false *)
 Compute Option.test.some (Some true).                     (* true *)
-Compute Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0).   (* Some 5%n0 *)
-Compute Option.adjoin Nat0.add (Some 2%n0) None.          (* Some 2%n0 *)
+Compute Option.adjoin (\add) (Some 2%n0) (Some 3%n0).     (* Some 5%n0 *)
+Compute Option.adjoin (\add) (Some 2%n0) None.            (* Some 2%n0 *)
 ```
 
 - **`f \map o`** applies `f` to the value, and `None` stays `None`.

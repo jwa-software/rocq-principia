@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example impossible : forall (A : Prop), 1%n = 2%n -> Falsum -> A.
+Example impossible : \forall (A : \Prop), 1%n = 2%n -> \Falsum -> A.
 Proof.
   intros A e f.
 ```
@@ -67,7 +67,7 @@ goal 2 is:
 When no item of the context is impossible, `quod est absurdum` moves the premises of the goal into the context one at a time, as `intro` moves them, and tries the items again after each. The premises come last.
 
 ```
-Example different : ~ (1%n = 2%n).
+Example different : \neg (1%n = 2%n).
 Proof.
 ```
 
@@ -130,7 +130,7 @@ The same holds for the premises of a goal. Of the goal `forall A B : Prop, A -> 
 `quod est absurdum?` closes the goal in the same way. When no item is impossible, the goal stays as it was, and there is no error. Premises that it moved into the context go back out.
 
 ```
-Example december : forall (m : Month), Month.next m = Month.January -> m = Month.December.
+Example december : \forall (m : Month), Month.next m = Month.January -> m = Month.December.
 Proof.
   intros m e.
   match &m with | | | | | | | | | | | | end; quod est absurdum?.
@@ -195,4 +195,4 @@ The header of [`theories/Tactic/QUOD_EST_ABSURDUM.v`](../../theories/Tactic/QUOD
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-12*

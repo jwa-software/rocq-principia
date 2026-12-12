@@ -40,7 +40,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition u : Multiset Nat0 := Multiset.convert.from.list (3 :: 1 :: 3 :: [])%list.
+Definition u : Multiset \Nat0 := Multiset.convert.from.list (3 :: 1 :: 3 :: [])%list.
 Compute Multiset.count 3 u.                               (* 10%nat0_fast, two *)
 Compute (u == Multiset.convert.from.list (1 :: 3 :: 3 :: [])%list).
                                                           (* true *)

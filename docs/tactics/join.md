@@ -20,7 +20,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example pair : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
+Example pair : \forall (A : \Prop) (B : \Prop), A -> B -> A \Conjunction B.
 Proof.
   intros A B a b.
 ```
@@ -85,7 +85,7 @@ After `let proof h := &a \conj &b.`, the conjunction is in the context with the 
 A proof of `B \/ A` from `A \/ B`, first with the terms, then with `disj`:
 
 ```
-Example swap : forall (A : Prop) (B : Prop), A \/ B -> B \/ A.
+Example swap : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
   match &h with | a | b end.
@@ -95,7 +95,7 @@ Qed.
 ```
 
 ```
-Example swap : forall (A : Prop) (B : Prop), A \/ B -> B \/ A.
+Example swap : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
   match &h with | a | b end.
@@ -128,7 +128,7 @@ Qed.
 **Each tactic has a form with `?`**: `conj? &a, &b.`, `disj? &c.`, `disj? &a, _.`, `disj? _, &b.`, `sej? &a, &nb.`, `abj? &a, &nb.` The form with `?` closes the goal as the form without it does. When it cannot close the goal, it leaves the goal as it was and gives no error. After `;` it closes the goals that it can and leaves the others for the next lines:
 
 ```
-Example swap : forall (A : Prop) (B : Prop), A \/ B -> B \/ A.
+Example swap : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
   match &h with | a | b end; disj? _, &a; disj &b, _.
@@ -191,4 +191,4 @@ The headers of [`CONJ.v`](../../theories/Core/Tactic/Join/CONJ.v), [`DISJ.v`](..
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-12*

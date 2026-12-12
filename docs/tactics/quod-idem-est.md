@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example same : forall (m : Nat) (n : Nat), (m + n = m + n)%n.
+Example same : \forall (m : \Nat) (n : \Nat), m \add n = m \add n.
 Proof.
   intros m n.
 ```

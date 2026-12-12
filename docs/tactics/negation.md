@@ -16,7 +16,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example split : forall (A : Prop) (B : Prop), ~ (A \/ B) -> ~ A /\ ~ B.
+Example split : \forall (A : \Prop) (B : \Prop), \neg (A \Disjunction B) -> (\neg A) \Conjunction (\neg B).
 Proof.
   intros A B h.
 ```
@@ -169,4 +169,4 @@ The headers of [`DNI.v`](../../theories/Core/Tactic/DNI.v), [`TNR.v`](../../theo
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

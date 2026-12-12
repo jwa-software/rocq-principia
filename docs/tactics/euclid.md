@@ -16,7 +16,7 @@ Back to [The tactic language](../tactic.md).
 ```
 Local Open Scope principia_nat0_scope.
 
-Example rotating : forall (a : Nat0) (b : Nat0) (c : Nat0), (a + b) + c = c + (b + a).
+Example rotating : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0), (a \add b) \add c = c \add (b \add a).
 Proof.
   intros a b c.
 ```
@@ -31,16 +31,16 @@ Without `euclid`, the proof is two rewritings. The lines give the laws. They do 
 
 ```
   leibniz (Nat0.Law.addition.commutativity &a &b) in |- *.
-  leibniz (Nat0.Law.addition.commutativity (&b + &a) &c) in |- *.
+  leibniz (Nat0.Law.addition.commutativity (&b \add &a) &c) in |- *.
   quod idem est.
 ```
 
 With `euclid`, each formula is written, and its reason is after `per`:
 
 ```
-  euclid (&a + &b) + &c
-    = (&b + &a) + &c   per Nat0.Law.addition.commutativity &a &b
-    = &c + (&b + &a)   per Nat0.Law.addition.commutativity (&b + &a) &c.
+  euclid (&a \add &b) \add &c
+    = (&b \add &a) \add &c   per Nat0.Law.addition.commutativity &a &b
+    = &c \add (&b \add &a)   per Nat0.Law.addition.commutativity (&b \add &a) &c.
 ```
 
 The chain states `(a + b) + c = c + (b + a)`. That is the goal, so the chain closes it.
@@ -68,7 +68,7 @@ The reason of a step with `=` is an equation. `euclid` rewrites the formula befo
 The relations are `<` and `<=`, or `>` and `>=`. The reason of the step is a proof of the step.
 
 ```
-Example ordered : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), a = b -> b <= c -> c < d -> a < d.
+Example ordered : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0) (d : \Nat0), a = b -> b <= c -> c < d -> a < d.
 Proof.
   intros a b c d e le lt.
   euclid &a
@@ -96,7 +96,7 @@ Qed.
 The formulas are propositions. The reason of the step is a proof of the step.
 
 ```
-Example passed : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B <-> C) -> A -> C.
+Example passed : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A -> B) -> (B \Biconditional C) -> A -> C.
 Proof.
   intros A B C f g.
   euclid &A
@@ -138,8 +138,8 @@ A formula that contains one of the relations of a chain stands in parentheses. T
 
 ```
   euclid &n
-    <  &u * &u   per &beyond
-    <= &n        per &within
+    <  &u \mul &u   per &beyond
+    <= &n           per &within
     |- loop.
 ```
 
@@ -223,7 +223,7 @@ In the state `a, b, c : Nat0`, `lt : Nat0.LessThan a b`, `le : Nat0.LessThanOrEq
 
 ## Name
 
-Book \verum of Euclid's *Elements* (about 300 BC) starts with definitions, postulates and common notions. Euclid wrote in Greek. The first common notion:
+Book I of Euclid's *Elements* (about 300 BC) starts with definitions, postulates and common notions. Euclid wrote in Greek. The first common notion:
 
 > Τὰ τῷ αὐτῷ ἴσα καὶ ἀλλήλοις ἐστὶν ἴσα.
 

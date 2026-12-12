@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example swapped : forall (A : Prop) (B : Prop), A \/ B -> B \/ A.
+Example swapped : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
 ```
@@ -199,7 +199,7 @@ Without `|- e`, the two goals have `h : true = c` and `h : false = c`, and nothi
 `per <eliminator>` after `end` makes the cases an induction on a variable. The eliminator of a type of this library is named `induction`: `Nat.induction`, `List.induction`.
 
 ```
-Example associativity : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = l + (m + n))%n.
+Example associativity : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \add m) \add n = l \add (m \add n).
 Proof.
   intros l m n.
 ```
@@ -293,7 +293,7 @@ The second goal has `e` for `Nat.Successor n'`. `IH` has the statement of `e` fo
 
 ```
   match &l with | | l' by IH end per Nat.induction
-    for (fun (k : Nat) . ((k + &m) + &n = k + (&m + &n))%n).
+    for (\fun (k : \Nat) . (k \add &m) \add &n = k \add (&m \add &n)).
 ```
 
 The two goals are the same as without `for`.
@@ -356,4 +356,4 @@ The header of [`theories/Tactic/MATCH.v`](../../theories/Tactic/MATCH.v).
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-12*

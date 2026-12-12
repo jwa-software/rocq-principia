@@ -119,8 +119,8 @@ The term is `(fun x . x) ((fun y . y) z)`, with `z` the free variable `0`. It ha
 
 ```
 Lambda.Law.reduction.confluence
-  : forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Reduction t u -> Reduction t v -> forsome (w : Lambda), Reduction u w /\ Reduction v w
+  : \forall (t : Lambda) (u : Lambda) (v : Lambda),
+      Reduction t u -> Reduction t v -> \forsome (w : Lambda), Reduction u w \Conjunction Reduction v w
 ```
 
 So the order in which a term is computed never decides where it can still go. A step can copy a redex, as in `(fun x . x x) ((fun y . y) z)`, so two single steps do not always join in one more step each. The proof follows Takahashi: a parallel step `Parallel t u` can always be followed by one to `develop t` (`parallel.triangle`), so two parallel steps always join (`parallel.diamond`); and `Step` lies between `Parallel` and `Reduction` (`parallel.inclusion`, `reduction.parallel`).
@@ -147,7 +147,7 @@ A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term 
 From Principia Require Import Language.All.
 
 Example identity
-  : Lambda.Simple.Typing (fun (n : Nat0) . None) \lambda<{ lambda . 0 }> \simple<{ 0 -> 0 }>
+  : Lambda.Simple.Typing (\fun (n : \Nat0) . None) \lambda<{ lambda . 0 }> \simple<{ 0 -> 0 }>
   := Lambda.Simple.Typing.abstraction _ _ _ _
        (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)).
 ```
@@ -167,7 +167,7 @@ A term with a type always stops computing: every reduction from it ends, whateve
 
 ```
 Lambda.Simple.Law.typing.normalization.strong
-  : forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Strong t
+  : \forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Strong t
 ```
 
 An induction on the typing alone does not prove it: the step from `(fun x . b) u` puts `u` into `b`, and the result can be larger than the term before. The proof follows Tait and proves a stronger statement, chosen by the type, `Lambda.Simple.Reducible a t`:
@@ -194,4 +194,4 @@ With them, every term with a type is reducible at its type, and so strongly norm
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

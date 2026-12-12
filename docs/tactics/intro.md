@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example first : forall (A : Prop) (B : Prop), A -> B -> A.
+Example first : \forall (A : \Prop) (B : \Prop), A -> B -> A.
 Proof.
   intro A.
   intro B.
@@ -71,4 +71,4 @@ The headers of [`theories/Tactic/INTRO.v`](../../theories/Tactic/INTRO.v) and [`
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

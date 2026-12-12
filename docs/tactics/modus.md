@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example applied : forall (A : Prop) (B : Prop), (A -> B) -> A -> B.
+Example applied : \forall (A : \Prop) (B : \Prop), (A -> B) -> A -> B.
 Proof.
   intros A B f a.
 ```
@@ -173,4 +173,4 @@ The headers of [`MODUS_PONENS.v`](../../theories/Core/Tactic/Modus/MODUS_PONENS.
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-12*

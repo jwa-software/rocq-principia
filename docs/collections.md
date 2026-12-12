@@ -18,10 +18,10 @@ From Principia Require Import Coding.All.
 Local Open Scope principia_list_scope.
 Local Open Scope principia_nat0_scope.
 
-Definition l : \List[Nat0] := 3 :: 1 :: 2 :: [].
+Definition l : \List[\Nat0] := 3 :: 1 :: 2 :: [].
 
 Compute (\increment) \map l.                               (* 4 :: 2 :: 3 :: [] *)
-Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
+Compute List.fold.right (\add) 0 l.                          (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
 Compute List.sort.merge l.                                  (* 1 :: 2 :: 3 :: [] *)
 
@@ -31,7 +31,7 @@ Compute Menge.Ordered.convert.into.list (s ++ { 5, 4 }).     (* 1 :: 2 :: 3 :: 4
 Compute Menge.Ordered.test.member 3 s.                       (* true *)
 Compute Menge.Ordered.floor 4 s.                             (* Some 3 *)
 
-Definition m : Map.Avl Nat0 Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
+Definition m : Map.Avl \Nat0 \Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
 Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)

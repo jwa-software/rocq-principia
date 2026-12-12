@@ -21,7 +21,7 @@ Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.          (* 3 *)
 Compute List.Fixed.convert.from.list 2 (1 :: 2 :: [])%list.    (* Some ... *)
 Compute List.Fixed.convert.from.list 3 (1 :: 2 :: [])%list.    (* None *)
 
-Definition x : \List.Heterogeneous[Nat0, Bool] := (1, true)%list_heterogeneous.
+Definition x : \List.Heterogeneous[\Nat0, \Bool] := (1, true)%list_heterogeneous.
 Compute List.Heterogeneous.get x 1.                            (* Some true *)
 Compute (x == x).                                              (* true *)
 ```

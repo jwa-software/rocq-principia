@@ -15,7 +15,7 @@ A proof in Principia is written **forward**: each step derives a new fact from t
 From Principia Require Import Coding.All.
 
 Example chaining
-  : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g a.
   modus ponens &f, &a |- b.
@@ -177,12 +177,12 @@ From Principia Require Import Types.All.
 Local Open Scope principia_nat0_scope.
 
 Example rotating
-  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a + b) + c = c + (b + a).
+  : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0), (a \add b) \add c = c \add (b \add a).
 Proof.
   intros a b c.
-  euclid (&a + &b) + &c
-    = (&b + &a) + &c   per Nat0.Law.addition.commutativity &a &b
-    = &c + (&b + &a)   per Nat0.Law.addition.commutativity (&b + &a) &c.
+  euclid (&a \add &b) \add &c
+    = (&b \add &a) \add &c   per Nat0.Law.addition.commutativity &a &b
+    = &c \add (&b \add &a)   per Nat0.Law.addition.commutativity (&b \add &a) &c.
 Qed.
 ```
 
@@ -196,7 +196,7 @@ A case analysis gives one goal for each constructor. `Month` has twelve, and ele
 
 ```
 Example last
-  : forall (m : Month), Month.next m = Month.January -> m = Month.December.
+  : \forall (m : Month), Month.next m = Month.January -> m = Month.December.
 Proof.
   intros m e.
   match &m with | | | | | | | | | | | | end; unfold Month.next in &e;
@@ -229,7 +229,8 @@ The page of [`try`](tactics/try.md) shows the twelve goals, the same proof witho
 
 ```
 Example moving
-  : forall (a : Nat0.Fast) (d : Nat.Fast), (a < Nat0.Fast.Positive d -> a %. d = a)%nat0_fast.
+  : \forall (a : \Nat0.Fast) (d : \Nat.Fast),
+      (a < Nat0.Fast.Positive d -> a \modulo d = a)%nat0_fast.
 Proof.
   intros a d h.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.

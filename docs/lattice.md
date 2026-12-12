@@ -59,15 +59,15 @@ A law of a lattice takes the lattice as an implicit argument named `L`. To use d
 From Principia Require Import Types.All.
 
 Definition absorption_of_divisors
-  : forall (a : Nat0) (b : Nat0), Nat0.gcd a (Nat0.lcm a b) = a
-  := fun (a : Nat0) (b : Nat0) .
+  : \forall (a : \Nat0) (b : \Nat0), Nat0.gcd a (Nat0.lcm a b) = a
+  := \fun (a : \Nat0) (b : \Nat0) .
       Lattice.Law.equivalence.antisymmetry (L := Nat0.Law.lattice.divisibility)
         (Nat0.gcd a (Nat0.lcm a b)) a
         (Lattice.Law.meeting.absorption (L := Nat0.Law.lattice.divisibility) a b).
 
 Definition absorption_of_numbers
-  : forall (m : Nat0) (n : Nat0), \min m (\max m n) = m
-  := fun (m : Nat0) (n : Nat0) .
+  : \forall (m : \Nat0) (n : \Nat0), \min m (\max m n) = m
+  := \fun (m : \Nat0) (n : \Nat0) .
       Lattice.Law.equivalence.antisymmetry (\min m (\max m n)) m
         (Lattice.Law.meeting.absorption m n).
 ```
@@ -135,13 +135,14 @@ Definition absorption_of_numbers
 ```
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Collection.All.
+From Principia Require Import Types.Typeclass.All.
 
 Definition rule
-  : Menge.Predicate Nat0 -> Menge.Predicate Nat0
-  := fun (s : Menge.Predicate Nat0) .
+  : Menge.Predicate \Nat0 -> Menge.Predicate \Nat0
+  := \fun (s : Menge.Predicate \Nat0) .
       Menge.Predicate.union
-        (fun (n : Nat0) . n = 0%n0)
-        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (\increment m)%n0).
+        (\fun (n : \Nat0) . n = 0%n0)
+        (\fun (n : \Nat0) . \forsome (m : \Nat0), Menge.Predicate.Contains m s \Conjunction n = (\increment m)).
 ```
 
 1. **Prove `Lattice.Monotone rule`.** If `s` is included in `t`, a successor of a member of `s` is a successor of a member of `t`.

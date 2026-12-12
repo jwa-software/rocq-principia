@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example found : forall (m : Nat), forsome (n : Nat), n = m.
+Example found : \forall (m : \Nat), \forsome (n : \Nat), n = m.
 Proof.
   intros m.
 ```
@@ -83,4 +83,4 @@ The header of [`theories/Core/Tactic/EXISTS.v`](../../theories/Core/Tactic/EXIST
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

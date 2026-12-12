@@ -19,12 +19,12 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 ```
 From Principia Require Import Types.All.
 
-Definition good : Result Nat0 Bool := Ok true.
-Definition bad : Result Nat0 Bool := Error 3%n0.
+Definition good : Result \Nat0 \Bool := Ok true.
+Definition bad : Result \Nat0 \Bool := Error 3%n0.
 
 Compute (\not) \map good.                            (* Ok false *)
 Compute (\not) \map bad.                             (* Error 3%n0 *)
-Compute Result.map.error (Nat0.add 1%n0) bad.       (* Error 4%n0 *)
+Compute Result.map.error ((\add) 1%n0) bad.         (* Error 4%n0 *)
 Compute Result.unwrap.or false bad.                 (* false *)
 Compute Result.test.ok good.                        (* true *)
 Compute Result.convert.into.option bad.             (* None *)

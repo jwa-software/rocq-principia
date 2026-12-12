@@ -26,23 +26,23 @@ From Principia Require Import Coding.All.
 From Principia Require Import Relation.All.
 
 Theorem asymmetry
-  : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} (x : A) (y : A),
-      R x y -> ~ R y x.
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R} (x : A) (y : A),
+      R x y -> \neg R y x.
 Proof.
   intros A R S x y forward.
-  unfold (~ _) in |- *.
+  unfold (\neg _) in |- *.
   intro backward.
   ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
     quodlibet.
 Qed.
 
 Definition asymmetry_of_numbers
-  : forall (m : Nat0) (n : Nat0), (m < n -> ~ (n < m))%n0
-  := fun (m : Nat0) (n : Nat0) . asymmetry m n.
+  : \forall (m : \Nat0) (n : \Nat0), (m < n -> \neg (n < m))%n0
+  := \fun (m : \Nat0) (n : \Nat0) . asymmetry m n.
 
 Definition asymmetry_of_strings
-  : forall (s : Ascii.String) (t : Ascii.String), (s < t -> ~ (t < s))%a
-  := fun (s : Ascii.String) (t : Ascii.String) . asymmetry s t.
+  : \forall (s : Ascii.String) (t : Ascii.String), (s < t -> \neg (t < s))%a
+  := \fun (s : Ascii.String) (t : Ascii.String) . asymmetry s t.
 ```
 
 `asymmetry` names no type: from `x < y` and `y < x`, transitivity gives `x < x`, which irreflexivity refuses. `asymmetry_of_numbers` and `asymmetry_of_strings` are that proof at `Nat0` and at `Ascii.String`, the strict partial order of each found through its `Ordered` instance. The library states the same fact as `Order.Partial.Strict.Law.asymmetry`.
@@ -134,4 +134,4 @@ Definition asymmetry_of_strings
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

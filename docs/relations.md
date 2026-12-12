@@ -26,11 +26,11 @@ From Principia Require Import Relation.All.
 From Principia Require Import Types.All.
 
 Definition chain
-  : forall (l : Nat0) (m : Nat0) (n : Nat0), (l < m -> m < n -> l < n)%n0
-  := fun (l : Nat0) (m : Nat0) (n : Nat0) . Transitive.transitivity l m n.
+  : \forall (l : \Nat0) (m : \Nat0) (n : \Nat0), (l < m -> m < n -> l < n)%n0
+  := \fun (l : \Nat0) (m : \Nat0) (n : \Nat0) . Transitive.transitivity l m n.
 
 Theorem meeting
-  : forall {A : Type} {R : A -> A -> Prop} {S : Symmetric R} {T : Transitive R}
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Symmetric R} {T : Transitive R}
       (x : A) (y : A) (z : A),
       R x z -> R y z -> R x y.
 Proof.
@@ -39,8 +39,8 @@ Proof.
 Qed.
 
 Definition meeting_of_propositions
-  : forall (P : Prop) (Q : Prop) (C : Prop), (P <-> C) -> (Q <-> C) -> (P <-> Q)
-  := fun (P : Prop) (Q : Prop) (C : Prop) . meeting P Q C.
+  : \forall (P : \Prop) (Q : \Prop) (C : \Prop), (P \Biconditional C) -> (Q \Biconditional C) -> (P \Biconditional Q)
+  := \fun (P : \Prop) (Q : \Prop) (C : \Prop) . meeting P Q C.
 ```
 
 `meeting` names no relation: two values related to a third are related to each other, under any relation that is symmetric and transitive. `meeting_of_propositions` is that proof at `<->`, both properties found through `Biconditional_equivalence`.
@@ -144,4 +144,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

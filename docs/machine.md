@@ -24,11 +24,11 @@ A machine stores a value in a fixed number of bits. `theories/Coding/Machine/` h
 ```
 From Principia Require Import Coding.All.
 
-Compute (200 + 100)%u8.                          (* 44%u8 *)
-Compute (3 - 5)%u8.                              (* 254%u8 *)
-Compute (127 + 1)%i8.                            (* (-128)%i8 *)
-Compute (200 /. 7)%u8.                           (* Some 28%u8 *)
-Compute (200 /. 0)%u8.                           (* None *)
+Compute (200 \add 100)%u8.                        (* 44%u8 *)
+Compute (3 \sub 5)%u8.                            (* 254%u8 *)
+Compute (127 \add 1)%i8.                          (* (-128)%i8 *)
+Compute (200 \div 7)%u8.                          (* Some 28%u8 *)
+Compute (200 \div 0)%u8.                          (* None *)
 Compute U8.add.with'.carry 0%bit 200%u8 100%u8.  (* 1%bit \product 44%u8 *)
 Compute (0x00FF \and 0x0F0F)%w16.                 (* 0x000f%w16 *)
 Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
@@ -80,4 +80,4 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

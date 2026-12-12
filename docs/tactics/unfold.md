@@ -14,9 +14,9 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Definition double (n : Nat) : Nat := Nat.add n n.
+Definition double (n : \Nat) : \Nat := n \add n.
 
-Example doubled : forall (m : Nat), double m = Nat.add m m.
+Example doubled : \forall (m : \Nat), double m = m \add m.
 Proof.
   intros m.
 ```
@@ -188,4 +188,4 @@ The header of [`theories/Tactic/UNFOLD.v`](../../theories/Tactic/UNFOLD.v).
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

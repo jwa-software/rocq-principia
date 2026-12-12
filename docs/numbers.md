@@ -25,15 +25,15 @@ The number types stand in `theories/Types/Number/`, and `From Principia Require 
 ```
 From Principia Require Import Types.All.
 
-Compute (2 + 3)%n0.                         (* 5%n0 *)
+Compute (2 \add 3)%n0.                      (* 5%n0 *)
 Compute 0x1F%n0.                            (* 31%n0 *)
-Compute (3 - 5)%z.                          (* -2 *)
-Compute (2 ^ 10)%n0.                        (* 1024%n0 *)
-Compute (3 - 5)%n0.                         (* None *)
+Compute (3 \sub 5)%z.                       (* -2 *)
+Compute (2 \pow 10)%n0.                     (* 1024%n0 *)
+Compute (3 \sub 5)%n0.                      (* None *)
 Compute Integer.convert.into.nat0 (-3)%z.   (* None *)
 Compute Nat0.test.prime 13.                 (* true *)
-Compute (1011 + 1)%nat0_fast.               (* 1100%nat0_fast *)
-Compute (0.5 + 0.25)%q_fast.                (* 0.75%q_fast *)
+Compute (1011 \add 1)%nat0_fast.            (* 1100%nat0_fast *)
+Compute (0.5 \add 0.25)%q_fast.             (* 0.75%q_fast *)
 ```
 
 ---
@@ -108,4 +108,4 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

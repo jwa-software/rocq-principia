@@ -14,7 +14,7 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example next : forall (m : Nat), Nat.add 1 m = Nat.Successor m.
+Example next : \forall (m : \Nat), (1 \add m)%n = Nat.Successor m.
 Proof.
   intros m.
 ```
@@ -124,4 +124,4 @@ The header of [`theories/Tactic/SIMPL.v`](../../theories/Tactic/SIMPL.v).
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*
