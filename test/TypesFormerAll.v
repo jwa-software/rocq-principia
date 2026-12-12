@@ -30,11 +30,11 @@ Example types_former_all_computes_product_first
 
 Example types_former_all_delivers_assignment
   : Assignment Bool Bool
-  := [true := false]%assignment.
+  := (true \assignment false).
 
 Example types_former_all_computes_assignment_key_and_value
-  : Assignment.key [true := false]%assignment = true
-    /\ Assignment.value [true := false]%assignment = false
+  : Assignment.key (true \assignment false) = true
+    /\ Assignment.value (true \assignment false) = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_former_all_delivers_assignment_comparable
@@ -46,28 +46,28 @@ Example types_former_all_delivers_assignment_comparable
  *)
 Example types_former_all_computes_assignment_mccarthy_store
   : Assignment.McCarthy.select
-      (Assignment.McCarthy.store (fun (_ : Bool) . true) [true := false]) true = false
+      (Assignment.McCarthy.store (fun (_ : Bool) . true) (true \assignment false)) true = false
     /\ Assignment.McCarthy.select
-        (Assignment.McCarthy.store (fun (_ : Bool) . true) [true := false]) false = true
+        (Assignment.McCarthy.store (fun (_ : Bool) . true) (true \assignment false)) false = true
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_former_all_delivers_assignment_mccarthy_inverse
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (v : V),
-      Assignment.McCarthy.select (Assignment.McCarthy.store f [k := v]) k = v
+      Assignment.McCarthy.select (Assignment.McCarthy.store f (k \assignment v)) k = v
   := @Assignment.McCarthy.Law.inverse.
 
 Example types_former_all_delivers_assignment_mccarthy_preservation
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (v : V) (j : K),
       ~ (j = k) ->
-      Assignment.McCarthy.select (Assignment.McCarthy.store f [k := v]) j
+      Assignment.McCarthy.select (Assignment.McCarthy.store f (k \assignment v)) j
       = Assignment.McCarthy.select f j
   := @Assignment.McCarthy.Law.preservation.
 
 Example types_former_all_delivers_assignment_mccarthy_absorption
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (a : V) (b : V) (j : K),
       Assignment.McCarthy.select
-        (Assignment.McCarthy.store (Assignment.McCarthy.store f [k := a]) [k := b]) j
-      = Assignment.McCarthy.select (Assignment.McCarthy.store f [k := b]) j
+        (Assignment.McCarthy.store (Assignment.McCarthy.store f (k \assignment a)) (k \assignment b)) j
+      = Assignment.McCarthy.select (Assignment.McCarthy.store f (k \assignment b)) j
   := @Assignment.McCarthy.Law.absorption.
 
 Example types_former_all_delivers_assignment_mccarthy_commutativity
@@ -75,15 +75,15 @@ Example types_former_all_delivers_assignment_mccarthy_commutativity
       (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
       ~ (k1 = k2) ->
       Assignment.McCarthy.select
-        (Assignment.McCarthy.store (Assignment.McCarthy.store f [k1 := v1]) [k2 := v2]) j
+        (Assignment.McCarthy.store (Assignment.McCarthy.store f (k1 \assignment v1)) (k2 \assignment v2)) j
       = Assignment.McCarthy.select
-          (Assignment.McCarthy.store (Assignment.McCarthy.store f [k2 := v2]) [k1 := v1]) j
+          (Assignment.McCarthy.store (Assignment.McCarthy.store f (k2 \assignment v2)) (k1 \assignment v1)) j
   := @Assignment.McCarthy.Law.commutativity.
 
 Example types_former_all_delivers_assignment_mccarthy_identity
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (j : K),
       Assignment.McCarthy.select
-        (Assignment.McCarthy.store f [k := Assignment.McCarthy.select f k]) j
+        (Assignment.McCarthy.store f (k \assignment Assignment.McCarthy.select f k)) j
       = Assignment.McCarthy.select f j
   := @Assignment.McCarthy.Law.identity.
 

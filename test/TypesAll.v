@@ -2121,3 +2121,20 @@ Example types_all_delivers_rational_hash
 Example types_all_computes_tree_binary_hash
   : Hash.digest Hasher.Polynomial (Tree.Binary.Leaf (A := Nat0)) = Hash.digest Hasher.Polynomial false
   := Identity.reflexivity _.
+
+Example types_all_delivers_the_type_words
+  : (\Nat = Nat) /\ (\Nat0 = Nat0) /\ (\Nat.Fast = Nat.Fast) /\ (\Nat0.Fast = Nat0.Fast)
+    /\ (\Integer = Integer) /\ (\Rational = Rational) /\ (\Rational.Fast = Rational.Fast)
+    /\ (\Empty = Empty) /\ (\Unit = Unit) /\ (\Bool = Bool)
+    /\ (forall (A : Type) (R : A -> A -> Prop), \Setoid.Decidable R = Setoid.Decidable R)
+    /\ (Nat0 \Assignment Bool = Assignment Nat0 Bool)
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _)
+       \conj (fun (A : Type) (R : A -> A -> Prop) . Identity.reflexivity _)
+       \conj (Identity.reflexivity _).
+
+Example types_all_computes_assignment_word
+  : Assignment.key (1%n0 \assignment true) = 1%n0
+  := Identity.reflexivity _.
