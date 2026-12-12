@@ -8,7 +8,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 A base type is built from no other type: every constructor takes no argument, so its values can be listed. `theories/Types/Base/` holds them, such as `Bool` and `Comparison`, one file each.
 
 - **Each type lives in a module of its name.** The type is written by that name, `Bool`, and the constructors stand behind it: `Comparison.Less`, `Kleene3.unknown`.
-- **Only `Bool` gives its constructors bare.** `true` and `false` are `Bool.true` and `Bool.false`. Every other constructor is written with the prefix of its type, so a bare `true` is the one of `Bool`, beside `Kleene3.true`.
+- **Only `Bool` gives its constructors bare.** `true` and `false` are `true` and `false`. Every other constructor is written with the prefix of its type, so a bare `true` is the one of `Bool`, beside `Kleene3.true`.
 - **`Bool` is written with words, the other types with symbols.** `b1 \and b2` needs no scope, and `\and` is the and of every type that has one. The symbols of `Kleene3` are in scopes of their own, which are not opened: `%k3` and `%k3_strong`.
 - **The laws of a type stand in its file**, in its module `Law`: those of `Bool` in `theories/Types/Base/Bool.v`, such as `Bool.Law.and.commutativity`. `Search _ inside Bool.Law.` lists them.
 
@@ -148,4 +148,4 @@ Each logic folds a list of values into one: `all` is the `\and` of the values, `
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

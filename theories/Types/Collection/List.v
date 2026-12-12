@@ -7845,8 +7845,8 @@ Proof.
     intros b.
     let proof c
       : Nat.Fast.convert.into.nat (Nat.Fast.AppendZero &b)
-        = Nat.append.bit Bool.false (Nat.Fast.convert.into.nat &b)
-      := Nat.Fast.Law.conversion.appending Bool.false &b.
+        = Nat.append.bit false (Nat.Fast.convert.into.nat &b)
+      := Nat.Fast.Law.conversion.appending false &b.
     leibniz &c in |- *.
     quod idem est.
   }
@@ -7859,8 +7859,8 @@ Proof.
     intros b.
     let proof c
       : Nat.Fast.convert.into.nat (Nat.Fast.AppendOne &b)
-        = Nat.append.bit Bool.true (Nat.Fast.convert.into.nat &b)
-      := Nat.Fast.Law.conversion.appending Bool.true &b.
+        = Nat.append.bit true (Nat.Fast.convert.into.nat &b)
+      := Nat.Fast.Law.conversion.appending true &b.
     leibniz &c in |- *.
     quod idem est.
   }

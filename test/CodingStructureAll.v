@@ -8,7 +8,7 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Example coding_structure_all_delivers_tuple
   : Tuple (Nat0 :: Bool :: [])%list
-  := (Nat0.Zero, Bool.true)%list_heterogeneous.
+  := (Nat0.Zero, true)%list_heterogeneous.
 
 Example coding_structure_all_delivers_tuple_is_the_heterogeneous_list
   : forall (types : List Type), Tuple types = List.Heterogeneous types
@@ -211,12 +211,12 @@ Example coding_structure_all_delivers_queue_priority_shared_law
   := @Tree.Heap.Min.Law.top.by'.minimality.
 
 Example coding_structure_all_computes_queue_test_member
-  : Queue.test.member (C := Comparable.Bool_comparable) Bool.false
-      (Queue.push Bool.true (Queue.push Bool.false Queue.empty))
-    = Bool.true
-    /\ Queue.test.member (C := Comparable.Bool_comparable) Bool.false
-        (Queue.push Bool.true (Queue.push Bool.true Queue.empty))
-        = Bool.false
+  : Queue.test.member (C := Comparable.Bool_comparable) false
+      (Queue.push true (Queue.push false Queue.empty))
+    = true
+    /\ Queue.test.member (C := Comparable.Bool_comparable) false
+        (Queue.push true (Queue.push true Queue.empty))
+        = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_membership_reflection
@@ -225,21 +225,21 @@ Example coding_structure_all_delivers_queue_membership_reflection
   := @Queue.Law.membership.reflection.
 
 Example coding_structure_all_computes_queue_de_test_member
-  : Queue.DE.test.member (C := Comparable.Bool_comparable) Bool.false
-      (Queue.DE.push.front Bool.true (Queue.DE.push.rear Bool.false Queue.DE.empty))
-    = Bool.true
-    /\ Queue.DE.test.member (C := Comparable.Bool_comparable) Bool.false
-        (Queue.DE.push.front Bool.true (Queue.DE.push.rear Bool.true Queue.DE.empty))
-        = Bool.false
+  : Queue.DE.test.member (C := Comparable.Bool_comparable) false
+      (Queue.DE.push.front true (Queue.DE.push.rear false Queue.DE.empty))
+    = true
+    /\ Queue.DE.test.member (C := Comparable.Bool_comparable) false
+        (Queue.DE.push.front true (Queue.DE.push.rear true Queue.DE.empty))
+        = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_computes_queue_priority_test_member
-  : Queue.Priority.test.member (C := Comparable.Bool_comparable) Bool.true
-      (Queue.Priority.node Queue.Priority.empty Bool.true Queue.Priority.empty)
-    = Bool.true
-    /\ Queue.Priority.test.member (C := Comparable.Bool_comparable) Bool.false
-        (Queue.Priority.node Queue.Priority.empty Bool.true Queue.Priority.empty)
-        = Bool.false
+  : Queue.Priority.test.member (C := Comparable.Bool_comparable) true
+      (Queue.Priority.node Queue.Priority.empty true Queue.Priority.empty)
+    = true
+    /\ Queue.Priority.test.member (C := Comparable.Bool_comparable) false
+        (Queue.Priority.node Queue.Priority.empty true Queue.Priority.empty)
+        = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_priority_membership_reflection

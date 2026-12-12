@@ -21,7 +21,7 @@ Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.          (* 3 *)
 Compute List.Fixed.convert.from.list 2 (1 :: 2 :: [])%list.    (* Some ... *)
 Compute List.Fixed.convert.from.list 3 (1 :: 2 :: [])%list.    (* None *)
 
-Definition x : \List.Heterogeneous[Nat0, Bool] := (1, Bool.true)%list_heterogeneous.
+Definition x : \List.Heterogeneous[Nat0, Bool] := (1, true)%list_heterogeneous.
 Compute List.Heterogeneous.get x 1.                            (* Some true *)
 Compute (x == x).                                              (* true *)
 ```
@@ -65,7 +65,7 @@ Compute (x == x).                                              (* true *)
 ## List.Heterogeneous
 
 - **The problem.** A record of a name, an age and a flag holds a fixed number of values of different types. A list cannot hold them, and a nested `Product` has to be written anew for each number of places.
-- **The type.** `\List.Heterogeneous[A, B, ...]`, in `theories/Types/Collection/List/Heterogeneous.v`, holds one element of each of the types, in order: `\List.Heterogeneous[A,]` with one type, `\List.Heterogeneous[]` with none, and `\List.Heterogeneous[types]`, with no comma, for a list `types` of types. A value is written as a tuple under the key `%list_heterogeneous`: `(1, Bool.true)`, one element with a comma after it, `(1, )`, and none `( )`; `a :: x` puts `a` in front of a heterogeneous list `x`. The constructors are `List.Heterogeneous.Nil` and `List.Heterogeneous.Cons`.
+- **The type.** `\List.Heterogeneous[A, B, ...]`, in `theories/Types/Collection/List/Heterogeneous.v`, holds one element of each of the types, in order: `\List.Heterogeneous[A,]` with one type, `\List.Heterogeneous[]` with none, and `\List.Heterogeneous[types]`, with no comma, for a list `types` of types. A value is written as a tuple under the key `%list_heterogeneous`: `(1, true)`, one element with a comma after it, `(1, )`, and none `( )`; `a :: x` puts `a` in front of a heterogeneous list `x`. The constructors are `List.Heterogeneous.Nil` and `List.Heterogeneous.Cons`.
 - **The operations.** `List.Heterogeneous.get x i` gives the element at place `i`, of the type `List.Heterogeneous.Element types i`. `\cardinality x` is the number of types in `types`. `List.Heterogeneous.concat` joins two, and `List.Heterogeneous.split` takes them apart again. `convert.into.product` and `convert.from.product` go between a list of two places and a pair.
 - **Nesting and the classes.** A heterogeneous list may hold another one. `==`, `Hash` and `\precedes` (first elements first) read it when each of its types has them.
 - **What it does not say.** That an element is in it: its places have different types, so it has no membership and no `\map`.
@@ -87,7 +87,7 @@ Compute (x == x).                                              (* true *)
 | `\pure`, `\ap` | yes | yes | yes, place by place | no |
 | `\bind` | yes | yes | no | no |
 | `++` cancels | yes | yes | no `++` | no `++` |
-| A value written | `(1 :: 2 :: [])%list` | `(1 :: [2])%list_plus` | `(1, 2)%list_fixed` | `(1, Bool.true)%list_heterogeneous` |
+| A value written | `(1 :: 2 :: [])%list` | `(1 :: [2])%list_plus` | `(1, 2)%list_fixed` | `(1, true)%list_heterogeneous` |
 | Name in `Coding/Structure` | `Stack` (at its head) | none | `Array` | `Tuple` |
 
 ---

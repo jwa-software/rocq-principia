@@ -1681,14 +1681,14 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
      * does not match as written; computing [into] on them would double the term
      * at every bit.
      *)
-    :: constr:(((\fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.false b)
+    :: constr:(((\fun (b : Fast) . Nat.Fast.Law1.conversion.appending false b)
                 : \forall (b : Fast),
                     Nat.Fast.convert.into.nat (Nat.Fast.AppendZero b)
-                    = Nat.append.bit Bool.false (Nat.Fast.convert.into.nat b)))
-    :: constr:(((\fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.true b)
+                    = Nat.append.bit false (Nat.Fast.convert.into.nat b)))
+    :: constr:(((\fun (b : Fast) . Nat.Fast.Law1.conversion.appending true b)
                 : \forall (b : Fast),
                     Nat.Fast.convert.into.nat (Nat.Fast.AppendOne b)
-                    = Nat.append.bit Bool.true (Nat.Fast.convert.into.nat b)))
+                    = Nat.append.bit true (Nat.Fast.convert.into.nat b)))
     :: constr:(@Nat.Fast.Law1.conversion.exponentiation)
     :: constr:(@Nat.Fast.Law1.conversion.comparison.equality)
     :: constr:(@Nat.Fast.Law1.conversion.comparison.strict)

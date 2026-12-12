@@ -1195,7 +1195,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_ex_quodlibet_constructor_clash
-  : forall (A : Prop), Bool.true = Bool.false -> A.
+  : forall (A : Prop), true = false -> A.
 Proof.
   intros A e.
   ex &e quodlibet.
@@ -1218,14 +1218,14 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_ex_quodlibet_on_what_computes_to_a_clash
-  : forall (A : Prop), \not Bool.true = Bool.true -> A.
+  : forall (A : Prop), \not true = true -> A.
 Proof.
   intros A e.
   ex &e quodlibet.
 Qed.
 
 Example core_tactic_all_delivers_ex_quodlibet_on_what_computes_to_an_empty_type
-  : forall (A : Prop), Assert Bool.false -> A.
+  : forall (A : Prop), Assert false -> A.
 Proof.
   intros A h.
   ex &h quodlibet.
@@ -1239,7 +1239,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_ex_quodlibet_refusing_the_same_constructor
-  : forall (A : Prop), Bool.true = Bool.true -> A -> A.
+  : forall (A : Prop), true = true -> A -> A.
 Proof.
   intros A e a.
   refuses "ex quodlibet: the premise is neither an empty type nor an identity between distinct
@@ -1431,7 +1431,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_quod_est_absurdum_on_a_statement_that_computes
-  : forall (A : Prop), Assert Bool.false -> A.
+  : forall (A : Prop), Assert false -> A.
 Proof.
   intros A h.
   quod est absurdum.
@@ -1716,10 +1716,10 @@ Proof.
   intro b.
   match (\not &b) with | | end |- e.
   - lazy_match! Constr.type &e with
-    | \not b = Bool.true => quod idem est
+    | \not b = true => quod idem est
     end.
   - lazy_match! Constr.type &e with
-    | \not b = Bool.false => quod idem est
+    | \not b = false => quod idem est
     end.
 Qed.
 
