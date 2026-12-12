@@ -8,12 +8,16 @@
  *)
 
 From Principia Require Export Tactic.Auxiliary.
+From Principia Require Export Tactic.BETA_REDUCTION.
+From Principia Require Export Tactic.DELTA_REDUCTION.
 From Principia Require Export Tactic.DIVIDE_ET_IMPERA.
+From Principia Require Export Tactic.ETA_EXPANSION.
 From Principia Require Export Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Export Tactic.EXTRO.
 From Principia Require Export Tactic.EXTROS.
 From Principia Require Export Tactic.INTRO.
 From Principia Require Export Tactic.INTROS.
+From Principia Require Export Tactic.IOTA_REDUCTION.
 From Principia Require Export Tactic.IPSO.
 From Principia Require Export Tactic.LEIBNIZ.
 From Principia Require Export Tactic.LEMMA.
@@ -30,3 +34,4 @@ From Principia Require Export Tactic.SIMPL.
 From Principia Require Export Tactic.TRY.
 From Principia Require Export Tactic.UNFOLD.
 From Principia Require Export Tactic.UT_SUPRA.
+From Principia Require Export Tactic.ZETA_REDUCTION.

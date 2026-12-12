@@ -5,7 +5,7 @@
 From Principia Require Tactic.Auxiliary.
 From Principia Require Export Tactic.Ltac.
 From Principia Require Import Tactic.Local.
-From Ltac2 Require Constr Control Env List Message Std.
+From Ltac2 Require Constr Control List Message Std.
 
 (* [unfold] puts the body of each definition named for every occurrence of
  * it in the places named. Below, <definitions> and <hypotheses> are
@@ -34,85 +34,7 @@ From Ltac2 Require Constr Control Env List Message Std.
  * context.
  *)
 
-(* A global definition is named as in a term, [Negation] or [Nat.add], and a
- * local definition of the context by [&P]; a local one never hides a global
- * one of the same name. The name is read as a term, which may add holes for
- * implicit arguments: the head is taken, and the answer leaves by an
- * exception, which undoes the holes.
- *)
-Ltac2 rec head (c : constr) : constr :=
-  match Constr.Unsafe.kind c with
-  | Constr.Unsafe.App f _ => head f
-  | _ => c
-  end.
-
-Ltac2 Type exn ::= [ Unfold_definition (Std.reference * message) ].
-
 Ltac2 says (s : string) : message := Message.of_string s.
-
-Ltac2 ampersand (x : ident) : message :=
-  Message.concat (says "&") (Message.of_ident x).
-
-Ltac2 hypothesis (shown : message) :=
-  Local.refuse [says "unfold: "; shown;
-                says " is a hypothesis, not a definition; it has nothing to unfold"].
-
-Ltac2 not_a_definition (c : constr) :=
-  Local.refuse [says "unfold: "; Message.of_constr c;
-                says " is not a definition; it has nothing to unfold"].
-
-(* [&x]: the local definition [x] of the context. *)
-Ltac2 local (x : ident) (global_name : message) : Std.reference * message :=
-  match Auxiliary.entry x with
-  | Some (Some _, _) => (Std.VarRef x, ampersand x)
-  | Some (None, _) => hypothesis (ampersand x)
-  | None =>
-      Local.refuse [says "unfold: "; global_name;
-                    says " is a global definition; write it without &"]
-  end.
-
-(* A bare name: a global definition only. *)
-Ltac2 global (c : constr) : Std.reference * message :=
-  match Constr.Unsafe.kind c with
-  | Constr.Unsafe.Constant k _ => (Std.ConstRef k, Message.of_constr c)
-  | Constr.Unsafe.Var x =>
-      match Auxiliary.entry x with
-      | Some (Some _, _) =>
-          Local.refuse [says "unfold: "; Message.of_ident x;
-                        says " is a local definition; write "; ampersand x;
-                        says " to unfold it"]
-      | _ => hypothesis (Message.of_ident x)
-      end
-  | _ => not_a_definition c
-  end.
-
-(* After [&] the name is read without it, so a global of the same name is
- * what the term finds; the local one is then looked up by that name.
- *)
-Ltac2 definition (d : unit option * (unit -> constr)) : Std.reference * message :=
-  match d with
-  | (ampersand_written, read) =>
-      Control.once_plus
-        (fun () =>
-          let c := head (read ()) in
-          let found :=
-            match ampersand_written with
-            | Some _ =>
-                match Constr.Unsafe.kind c with
-                | Constr.Unsafe.Var x => local x (Message.of_ident x)
-                | Constr.Unsafe.Constant k _ =>
-                    local (List.last (Env.path (Std.ConstRef k))) (Message.of_constr c)
-                | _ => not_a_definition c
-                end
-            | None => global c
-            end in
-          Control.zero (Unfold_definition found))
-        (fun e =>
-          match e with
-          | Unfold_definition found => found
-          | _ => Control.zero e
-          end)
-  end.
 
 (* The places a step names, taken one at a time. *)
 Ltac2 Type target := [ In_hypothesis (ident) | In_goal | Everywhere ].
@@ -185,7 +107,7 @@ Ltac2 unfold_all
   Control.enter (fun () =>
     List.iter
       (fun d =>
-        let d := definition d in
+        let d := Auxiliary.definition "unfold" d in
         List.iter (fun t => unfold_in d occurrences t) targets)
       ds).
 
