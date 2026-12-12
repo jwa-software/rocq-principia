@@ -601,13 +601,13 @@ Proof.
     + unfold convert.from.bytes in &h.
       let proof k := Assert.Law.guarding.inversion (test.bytes.one &x) (Utf8.OneByte &x) &c &h.
       match &k with | p e end.
-      leibniz <- &e in |- *.
+      leibniz (symm &e) in |- *.
       quod idem est.
     + match &l2 with | Nil | Cons z l3 end.
       * unfold convert.from.bytes in &h.
         let proof k := Assert.Law.guarding.inversion (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &c &h.
         match &k with | p e end.
-        leibniz <- &e in |- *.
+        leibniz (symm &e) in |- *.
         quod idem est.
       * match &l3 with | Nil | Cons w l4 end.
         --
@@ -616,7 +616,7 @@ Proof.
             := Assert.Law.guarding.inversion
               (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
           match &k with | p e end.
-          leibniz <- &e in |- *.
+          leibniz (symm &e) in |- *.
           quod idem est.
         --
           match &l4 with | Nil | Cons v l5 end.
@@ -626,7 +626,7 @@ Proof.
               := Assert.Law.guarding.inversion
                 (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
             match &k with | p e end.
-            leibniz <- &e in |- *.
+            leibniz (symm &e) in |- *.
             quod idem est.
           ++ ex &h quodlibet.
 Qed.
@@ -636,7 +636,10 @@ Theorem injectivity : \forall {c : Utf8} {d : Utf8}, convert.into.bytes c = conv
 Proof.
   intros c d e.
   congru convert.from.bytes, &e |- f.
-  leibniz (conversion.bytes.section &c), (conversion.bytes.section &d) in &f.
+  leibniz
+    -> (conversion.bytes.section &c),
+    -> (conversion.bytes.section &d)
+    in &f.
   ipso (Option.Law.some.injectivity &f).
 Qed.
 
@@ -1005,7 +1008,10 @@ Theorem injectivity : \forall {c : Utf8} {d : Utf8}, convert.into.u32 c = conver
 Proof.
   intros c d e.
   congru convert.from.u32, &e |- f.
-  leibniz (conversion.u32.section &c), (conversion.u32.section &d) in &f.
+  leibniz
+    -> (conversion.u32.section &c),
+    -> (conversion.u32.section &d)
+    in &f.
   ipso (Option.Law.some.injectivity &f).
 Qed.
 
@@ -1290,9 +1296,12 @@ Proof.
     leibniz &e in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
-    leibniz <- &i in &h |- *.
+    leibniz (symm &i) in &h |- *.
     leibniz (conversion.ascii.classification.lower &a) in &h.
-    leibniz (conversion.ascii.casing.en.upper &a), (Ascii.Law.casing.en.upper.invariance &a &h) in |- *.
+    leibniz
+      -> (conversion.ascii.casing.en.upper &a),
+      -> (Ascii.Law.casing.en.upper.invariance &a &h)
+      in |- *.
     quod idem est.
 Qed.
 
@@ -1307,10 +1316,13 @@ Proof.
       leibniz &e in |- *.
       quod idem est.
     }
-    leibniz &u, &u in |- *.
+    leibniz
+      -> &u,
+      -> &u
+      in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
-    leibniz <- &i in |- *.
+    leibniz (symm &i) in |- *.
     euclid case.en.upper (case.en.upper (convert.from.ascii &a))
       = case.en.upper (convert.from.ascii (Ascii.case.en.upper &a))
           per conversion.ascii.casing.en.upper &a
@@ -1337,7 +1349,7 @@ Proof.
     leibniz &l in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
-    leibniz <- &i in |- *.
+    leibniz (symm &i) in |- *.
     euclid case.en.upper (case.en.lower (convert.from.ascii &a))
       = case.en.upper (convert.from.ascii (Ascii.case.en.lower &a))
           per conversion.ascii.casing.en.lower &a
@@ -1376,9 +1388,12 @@ Proof.
     leibniz &e in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
-    leibniz <- &i in &h |- *.
+    leibniz (symm &i) in &h |- *.
     leibniz (conversion.ascii.classification.upper &a) in &h.
-    leibniz (conversion.ascii.casing.en.lower &a), (Ascii.Law.casing.en.lower.invariance &a &h) in |- *.
+    leibniz
+      -> (conversion.ascii.casing.en.lower &a),
+      -> (Ascii.Law.casing.en.lower.invariance &a &h)
+      in |- *.
     quod idem est.
 Qed.
 
@@ -1393,10 +1408,13 @@ Proof.
       leibniz &e in |- *.
       quod idem est.
     }
-    leibniz &l, &l in |- *.
+    leibniz
+      -> &l,
+      -> &l
+      in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
-    leibniz <- &i in |- *.
+    leibniz (symm &i) in |- *.
     euclid case.en.lower (case.en.lower (convert.from.ascii &a))
       = case.en.lower (convert.from.ascii (Ascii.case.en.lower &a))
           per conversion.ascii.casing.en.lower &a
@@ -1423,7 +1441,7 @@ Proof.
     leibniz &u in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
-    leibniz <- &i in |- *.
+    leibniz (symm &i) in |- *.
     euclid case.en.lower (case.en.upper (convert.from.ascii &a))
       = case.en.lower (convert.from.ascii (Ascii.case.en.upper &a))
           per conversion.ascii.casing.en.upper &a
@@ -1856,7 +1874,10 @@ Proof.
         = Some (Utf8.TwoBytes &x &y &p)
       := Assert.Law.guarding.evaluation (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &p.
     simpl.
-    leibniz &one, &two in |- *.
+    leibniz
+      -> &one,
+      -> &two
+      in |- *.
     quod idem est.
   (* The first byte, 1110xxxx, reads as no character alone or with one more. *)
   - lemma one : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = None.
@@ -1883,7 +1904,11 @@ Proof.
       := Assert.Law.guarding.evaluation
         (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p.
     simpl.
-    leibniz &one, &two, &three in |- *.
+    leibniz
+      -> &one,
+      -> &two,
+      -> &three
+      in |- *.
     quod idem est.
   (* The first byte, 11110xxx, reads as no character alone or with one or two
    * more.
@@ -1926,7 +1951,12 @@ Proof.
       := Assert.Law.guarding.evaluation
         (Utf8.test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p.
     simpl.
-    leibniz &one, &two, &three, &four in |- *.
+    leibniz
+      -> &one,
+      -> &two,
+      -> &three,
+      -> &four
+      in |- *.
     quod idem est.
 Qed.
 
@@ -1955,11 +1985,11 @@ Proof.
         quod idem est.
       }
       leibniz
-        &unfolding,
-        (conversion.bytes.prefix &c
+        -> &unfolding,
+        -> (conversion.bytes.prefix &c
           (List.fold.right
             (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
-        &IH
+        -> &IH
         in |- *.
       quod idem est.
   }
@@ -1973,7 +2003,10 @@ Theorem injectivity : \forall {s : String} {t : String}, convert.into.bytes s = 
 Proof.
   intros s t e.
   congru convert.from.bytes, &e |- f.
-  leibniz (conversion.bytes.section &s), (conversion.bytes.section &t) in &f.
+  leibniz
+    -> (conversion.bytes.section &s),
+    -> (conversion.bytes.section &t)
+    in &f.
   ipso (Option.Law.some.injectivity &f).
 Qed.
 
@@ -2045,7 +2078,7 @@ Proof.
     - intros bs k.
       simpl &k.
       let proof e := Option.Law.some.injectivity &k.
-      leibniz <- &e in |- *.
+      leibniz (symm &e) in |- *.
       quod idem est.
     - intros bs k.
       simpl &k.
@@ -2060,11 +2093,11 @@ Proof.
           unfold (_ \map _) in &k.
           simpl &k.
           let proof e := Option.Law.some.injectivity &k.
-          leibniz <- &e in |- *.
+          leibniz (symm &e) in |- *.
           simpl.
           leibniz
-            (Utf8.Law.conversion.ascii.inversion &c &a &ec),
-            (&IH &bs' (refl _))
+            -> (Utf8.Law.conversion.ascii.inversion &c &a &ec),
+            -> (&IH &bs' (refl _))
             in |- *.
           quod idem est.
   }
@@ -2076,7 +2109,10 @@ Proof.
     congru Ascii.String.convert.into.list, &f |- g.
     unfold Ascii.String.convert.into.list in &g.
     unfold convert.from.ascii.string, Ascii.String.convert.into.list in |- *.
-    leibniz <- &g, <- (&characters &l &bs &e) in |- *.
+    leibniz
+      <- &g,
+      <- (&characters &l &bs &e)
+      in |- *.
     quod idem est.
 Qed.
 
@@ -2130,7 +2166,10 @@ Theorem injectivity
 Proof.
   intros d1 d2 e.
   congru conversion.dec.digits, &e |- f.
-  leibniz (conversion.dec.retraction &d1), (conversion.dec.retraction &d2) in &f.
+  leibniz
+    -> (conversion.dec.retraction &d1),
+    -> (conversion.dec.retraction &d2)
+    in &f.
   ipso &f.
 Qed.
 
@@ -2353,7 +2392,10 @@ Proof.
   unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
   unfold substring, length, convert.into.list in |- *.
-  leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
+  leibniz
+    -> (List.Law.dropping.identity &l),
+    -> (List.Law.taking.identity &l)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -2368,8 +2410,8 @@ Proof.
   match &s with | introduction l end.
   unfold length, substring, convert.into.list in |- *.
   leibniz
-    (List.Law.taking.length (List.drop &start &l) &len),
-    (List.Law.dropping.length &l &start)
+    -> (List.Law.taking.length (List.drop &start &l) &len),
+    -> (List.Law.dropping.length &l &start)
     in |- *.
   quod idem est.
 Qed.

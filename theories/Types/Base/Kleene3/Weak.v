@@ -258,7 +258,10 @@ Proof.
       try [ex &e quodlibet | ipso ((refl Kleene3.true) \conj (refl Kleene3.true))].
   - intro h.
     match &h with | e1 e2 end.
-    leibniz &e1, &e2 in |- *.
+    leibniz
+      -> &e1,
+      -> &e2
+      in |- *.
     quod idem est.
 Qed.
 
@@ -413,7 +416,10 @@ Proof.
       try [ex &e quodlibet | ipso ((refl Kleene3.false) \conj (refl Kleene3.false))].
   - intro h.
     match &h with | e1 e2 end.
-    leibniz &e1, &e2 in |- *.
+    leibniz
+      -> &e1,
+      -> &e2
+      in |- *.
     quod idem est.
 Qed.
 
@@ -540,7 +546,10 @@ Proof.
     ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a2 in |- *.
     match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &e1, &e2 in |- *.
+  - leibniz
+      -> &e1,
+      -> &e2
+      in |- *.
     ipso (_ \disj (refl (&v1' \and &v2')%k3_weak)).
 Qed.
 
@@ -558,7 +567,10 @@ Proof.
     ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a2 in |- *.
     match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &e1, &e2 in |- *.
+  - leibniz
+      -> &e1,
+      -> &e2
+      in |- *.
     ipso (_ \disj (refl (&v1' \or &v2')%k3_weak)).
 Qed.
 

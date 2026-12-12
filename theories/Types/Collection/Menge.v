@@ -422,8 +422,9 @@ Proof.
     intros x y r.
     unfold (_ =/= _) in |- *.
     leibniz
-      (Setoid.Decidable.Law.equality.symmetry &a &x),
-      (Setoid.Decidable.Law.equality.symmetry &a &y) in |- *.
+      -> (Setoid.Decidable.Law.equality.symmetry &a &x),
+      -> (Setoid.Decidable.Law.equality.symmetry &a &y)
+      in |- *.
     leibniz (Setoid.Decidable.Law.equality.respect &x &y &a &r) in |- *.
     quod idem est.
   }
@@ -780,7 +781,7 @@ Proof.
     {
       unfold Included in |- *.
       intros a c.
-      leibniz <- (&e &a) in &c.
+      leibniz (symm (&e &a)) in &c.
       ipso &c.
     }
     ipso (modus aequans &both, ((modus aequans &st, &sti) \conj (modus aequans &ts, &tsi))).
@@ -893,7 +894,7 @@ Proof.
     match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
       leibniz &e in |- *; leibniz &f in |- *; quod idem est.
   }
-  leibniz <- &computation in |- *.
+  leibniz (symm &computation) in |- *.
   ipso (Biconditional.Law.symmetry (Menge.Law.inclusion.reflection &s &t)).
 Qed.
 

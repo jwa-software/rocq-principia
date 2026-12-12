@@ -319,7 +319,7 @@ Proof.
     match h with | k e end.
     unfold ( _ < _ ) in |- *.
     exists k.
-    leibniz <- e in |- *.
+    leibniz (symm e) in |- *.
     quod idem est.
 Qed.
 
@@ -693,12 +693,19 @@ Proof.
   unfold ( _ <= _ ) in &hac, &hbd |- *.
   match &hac with | ac | ac end.
   - match &hbd with | bd | bd end.
-    + leibniz &ac, &bd in |- *.
+    + leibniz
+        -> &ac,
+        -> &bd
+        in |- *.
       ipso ((refl (&c \add &d)) \disj _).
     + leibniz &ac in |- *.
       ipso (_ \disj (addition.order.strict.monotonicity &c &b &d &bd)).
   - match &hbd with | bd | bd end.
-    + leibniz &bd, (addition.commutativity &a &d), (addition.commutativity &c &d) in |- *.
+    + leibniz
+        -> &bd,
+        -> (addition.commutativity &a &d),
+        -> (addition.commutativity &c &d)
+        in |- *.
       ipso (_ \disj (addition.order.strict.monotonicity &d &a &c &ac)).
     + lemma strict : &a \add &b < &c \add &d.
       {
@@ -912,7 +919,10 @@ Proof.
   - match &k with | | c end.
     + match (multiplication.annihilativity &m) with | zm _ end.
       match (multiplication.annihilativity &n) with | zn _ end.
-      leibniz &zm, &zn in |- *.
+      leibniz
+        -> &zm,
+        -> &zn
+        in |- *.
       ipso ((refl 0) \disj _).
     + ipso (_ \disj (multiplication.left.order.strict.monotonicity &c &m &n &smaller)).
 Qed.
@@ -1110,7 +1120,10 @@ Proof.
   unfold ( _ < _ ) in |- *.
   exists (k1 \add k2).
   symm in e1, e2.
-  leibniz e2, e1 in |- *.
+  leibniz
+    -> e2,
+    -> e1
+    in |- *.
   leibniz (addition.associativity l (+ k1) (+ k2)) in |- *.
   quod idem est.
 Qed.
@@ -1212,12 +1225,8 @@ Proof.
         let proof e
           : m \add ((+ Nat.One) \add (+ k')) = n \add (+ Nat.One)
           := &e.
-        leibniz
-          -> (addition.commutativity (+ Nat.One) (+ k'))
-          in e.
-        leibniz
-          <- (addition.associativity m (+ k') (+ Nat.One))
-          in e.
+        leibniz (addition.commutativity (+ Nat.One) (+ k')) in e.
+        leibniz (symm (addition.associativity m (+ k') (+ Nat.One))) in e.
         ipso (addition.right.cancellation e).
       }
       disj _, facto.
@@ -1234,15 +1243,9 @@ Proof.
       lemma facto
       : &m \add ((+ Nat.One) \add (+ &k)) = &n \add (+ Nat.One).
       {
-        leibniz
-          -> (addition.commutativity (+ Nat.One) (+ k))
-          in |- *.
-        leibniz
-          <- (addition.associativity m (+ k) (+ Nat.One))
-          in |- *.
-        leibniz
-          -> e
-          in |- *.
+        leibniz (addition.commutativity (+ Nat.One) (+ k)) in |- *.
+        leibniz (symm (addition.associativity m (+ k) (+ Nat.One))) in |- *.
+        leibniz e in |- *.
         quod idem est.
       }
       ipso facto.
@@ -1257,16 +1260,19 @@ Proof.
   intros m n h.
   lemma raised : (\increment &m) < &n \add (+ Nat.One).
   {
-    leibniz (incrementation.specification &m), (addition.commutativity &n (+ Nat.One)) in |- *.
+    leibniz
+      -> (incrementation.specification &m),
+      -> (addition.commutativity &n (+ Nat.One))
+      in |- *.
     ipso (addition.order.strict.monotonicity (+ Nat.One) &m &n &h).
   }
   let proof step := modus aequans (order.discreteness (\increment &m) &n), &raised.
   lemma split : \increment (&m \add &m) = &m \add (\increment &m).
   {
-    leibniz
+    leibniz?
       (incrementation.specification (&m \add &m)),
       (incrementation.specification &m),
-      <- (addition.associativity (+ Nat.One) &m &m)
+      (addition.associativity (+ Nat.One) &m &m)
       in |- *.
     ipso (addition.commutativity ((+ Nat.One) \add &m) &m).
   }
@@ -1318,7 +1324,10 @@ Proof.
       {
         quod idem est.
       }
-      leibniz (addition.associativity &m (+ Nat.One) (+ &k')), &successor in |- *.
+      leibniz
+        -> (addition.associativity &m (+ Nat.One) (+ &k')),
+        -> &successor
+        in |- *.
       ipso &e.
     }
     disj _, &facto.
@@ -1335,7 +1344,7 @@ Proof.
   let proof step := addition.order.strict.monotonicity (&k \mul &q) &r &k &hr.
   match (multiplication.distributivity.over.addition &k &q (+ Nat.One)) with | spread _ end.
   leibniz (multiplication.right.identity &k) in &spread.
-  leibniz <- &spread in &step.
+  leibniz (symm &spread) in &step.
   let proof next
     := multiplication.left.order.monotonicity &k (&q \add (+ Nat.One)) &b (order.succession &q &b &hq).
   match &next with | same | smaller end.
@@ -1925,7 +1934,8 @@ Proof.
     intros x y h.
     let proof g := multiplication.left.order.strict.monotonicity &c &x &y &h.
     leibniz
-      (multiplication.commutativity (+ &c) &x), (multiplication.commutativity (+ &c) &y)
+      -> (multiplication.commutativity (+ &c) &x),
+      -> (multiplication.commutativity (+ &c) &y)
       in &g.
     ipso &g.
   }
@@ -1967,7 +1977,7 @@ Proof.
   let proof swap
     : \max n 0 = \max 0 n
     := Ordered.Law.maximum.commutativity n 0.
-  leibniz -> &swap in |- *.
+  leibniz &swap in |- *.
   ipso (maximum.left.identity n).
 Qed.
 
@@ -2590,13 +2600,13 @@ Proof.
       }
       lemma padded : Positive &q \mul Positive &d <= &n.
       {
-        leibniz <- &r in |- *.
+        leibniz (symm &r) in |- *.
         leibniz (addition.commutativity (Positive &q \mul Positive &d) (&n \modulo &d)) in |- *.
         let proof facto := addition.right.order.extensivity (&n \modulo &d) (Positive &q \mul Positive &d).
         ipso facto.
       }
       match &padded with | same | smaller end.
-      + leibniz <- &same in |- *.
+      + leibniz (symm &same) in |- *.
         ipso &grows.
       + ipso (order.strict.transitivity &grows &smaller).
   }
@@ -2755,7 +2765,10 @@ Proof.
                     (+ k)
                     ((n \div d) \mul (+ d))
                     (n \modulo d)).
-        leibniz dist, recon  in |- *.
+        leibniz
+          -> dist,
+          -> recon
+          in |- *.
         quod idem est.
       }
       ipso facto.
@@ -2826,14 +2839,17 @@ Proof.
       \add ((((&n \div &a) \modulo &b) \mul (+ &a)) \add (&n \modulo &a))
       = &n.
   {
-    leibniz (Nat.Law.multiplication.commutativity &a &b), &product in |- *.
-    leibniz <- (multiplication.associativity ((&n \div &a) \div &b) (+ &b) (+ &a)) in |- *.
-    leibniz <- (addition.associativity
+    leibniz
+      -> (Nat.Law.multiplication.commutativity &a &b),
+      -> &product
+      in |- *.
+    leibniz (symm (multiplication.associativity ((&n \div &a) \div &b) (+ &b) (+ &a))) in |- *.
+    leibniz (symm (addition.associativity
       ((((&n \div &a) \div &b) \mul (+ &b)) \mul (+ &a))
       (((&n \div &a) \modulo &b) \mul (+ &a))
-      (&n \modulo &a)) in |- *.
-    leibniz <- (multiplication.right.distributivity.over.addition
-      (+ &a) (((&n \div &a) \div &b) \mul (+ &b)) ((&n \div &a) \modulo &b)) in |- *.
+      (&n \modulo &a))) in |- *.
+    leibniz (symm (multiplication.right.distributivity.over.addition
+      (+ &a) (((&n \div &a) \div &b) \mul (+ &b)) ((&n \div &a) \modulo &b))) in |- *.
     leibniz &e2 in |- *.
     ipso &e1.
   }
@@ -2848,13 +2864,16 @@ Proof.
       unfold ( _ <= _ ) in &extension.
       match &extension with | same | larger end.
       -
-        leibniz <- &same in |- *.
+        leibniz (symm &same) in |- *.
         ipso &bound1.
       -
         ipso (order.strict.transitivity &bound1 &larger).
     }
-    leibniz (Nat.Law.multiplication.commutativity &a &b), &product in |- *.
-    leibniz <- &ek in |- *.
+    leibniz
+      -> (Nat.Law.multiplication.commutativity &a &b),
+      -> &product
+      in |- *.
+    leibniz (symm &ek) in |- *.
     leibniz (multiplication.right.distributivity.over.addition
       (+ &a) ((&n \div &a) \modulo &b) (+ &k)) in |- *.
     let proof facto := addition.order.strict.monotonicity
@@ -2883,7 +2902,9 @@ Proof.
     match &h with | same | smaller end.
     - leibniz &same in |- *.
       ipso ((Identity.reflexivity (&b \mul (+ &d))) \disj _).
-    - leibniz (multiplication.commutativity &a (+ &d)), (multiplication.commutativity &b (+ &d))
+    - leibniz
+        -> (multiplication.commutativity &a (+ &d)),
+        -> (multiplication.commutativity &b (+ &d))
         in |- *.
       ipso (_ \disj (multiplication.left.order.strict.monotonicity &d &a &b &smaller)).
   }
@@ -2903,12 +2924,15 @@ Proof.
   }
   divide et impera.
   - intro h.
-    leibniz <- &e in &h.
+    leibniz (symm &e) in &h.
     lemma next : &q \mul (+ d) \add &r < (&q \add (+ Nat.One)) \mul (+ d).
     {
       match (multiplication.distributivity.over.addition (+ &d) &q (+ Nat.One))
         with | _ distributed end.
-      leibniz &distributed, (multiplication.left.identity (+ &d)) in |- *.
+      leibniz
+        -> &distributed,
+        -> (multiplication.left.identity (+ &d))
+        in |- *.
       ipso (addition.order.strict.monotonicity (&q \mul (+ &d)) &r (+ &d) &below).
     }
     let proof f := Closure.Reflexive.Law.left.absorption &h &next.
@@ -2921,7 +2945,7 @@ Proof.
         ex (order.strict.irreflexivity &m (Closure.Reflexive.Law.right.absorption &g &s))
           quodlibet.
   - intro h.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     lemma whole : &q \mul (+ d) <= &q \mul (+ d) \add &r.
     {
       leibniz (addition.commutativity (&q \mul (+ &d)) &r) in |- *.
@@ -2975,7 +2999,10 @@ Proof.
   match (division.specification &n &d) with | e _ end.
   lemma sum : ((n \div d) \mul (+ d)) \add ((n \modulo d) \add (+ Nat.One)) = n \add (+ Nat.One).
   {
-    leibniz <- (addition.associativity ((&n \div &d) \mul (+ &d)) (&n \modulo &d) (+ Nat.One)), &e in |- *.
+    leibniz?
+      (addition.associativity ((&n \div &d) \mul (+ &d)) (&n \modulo &d) (+ Nat.One)),
+      &e
+      in |- *.
     quod idem est.
   }
   let proof facto := division.uniqueness (&n \add (+ Nat.One)) &d (&n \div &d) ((&n \modulo &d) \add (+ Nat.One))
@@ -3003,7 +3030,10 @@ Proof.
     leibniz (multiplication.left.identity (+ &d)) in |- *.
     lemma stepped : ((n \div d) \mul (+ d)) \add ((n \modulo d) \add (+ Nat.One)) = n \add (+ Nat.One).
     {
-      leibniz <- (addition.associativity ((&n \div &d) \mul (+ &d)) (&n \modulo &d) (+ Nat.One)), &e in |- *.
+      leibniz?
+        (addition.associativity ((&n \div &d) \mul (+ &d)) (&n \modulo &d) (+ Nat.One)),
+        &e
+        in |- *.
       quod idem est.
     }
     leibniz &h in &stepped.
@@ -3219,7 +3249,10 @@ Theorem invariance
   : \forall (a : Nat0) (b : Nat0) (d : Nat), b \modulo d = 0 -> (a \add b) \modulo d = a \modulo d.
 Proof.
   intros a b d h.
-  leibniz <- (modulo.sum.right.absorption &a &b &d), &h in |- *.
+  leibniz?
+    (modulo.sum.right.absorption &a &b &d),
+    &h
+    in |- *.
   leibniz (addition.right.identity &a) in |- *.
   quod idem est.
 Qed.
@@ -3309,7 +3342,8 @@ Proof.
     lemma sum : ((+ Nat.One) \mul (+ d)) \add 0 = + d.
     {
       leibniz
-        (addition.right.identity ((+ Nat.One) \mul (+ &d))), (multiplication.left.identity (+ &d))
+        -> (addition.right.identity ((+ Nat.One) \mul (+ &d))),
+        -> (multiplication.left.identity (+ &d))
         in |- *.
       quod idem est.
     }
@@ -3333,7 +3367,7 @@ Proof.
     lemma facto : ((n \div (d \mul k)) \mul ((+ d) \mul (+ k))) \modulo d = 0.
     {
       leibniz &reordered in |- *.
-      leibniz <- (modulo.product.left.absorption (+ &d) ((&n \div (&d \mul &k)) \mul (+ &k)) &d) in |- *.
+      leibniz (symm (modulo.product.left.absorption (+ &d) ((&n \div (&d \mul &k)) \mul (+ &k)) &d)) in |- *.
       leibniz &self in |- *.
       match (multiplication.annihilativity ((&n \div (&d \mul &k)) \mul (+ &k))) with | left _ end.
       leibniz &left in |- *.
@@ -3379,8 +3413,8 @@ Proof.
   match h2 with | k2 e2 end.
   unfold Divides in |- *.
   exists (k1 \mul k2).
-  leibniz <- (multiplication.associativity l k1 k2) in |- *.
-  leibniz -> e1 in |- *.
+  leibniz (symm (multiplication.associativity l k1 k2)) in |- *.
+  leibniz e1 in |- *.
   ipso e2.
 Qed.
 
@@ -3477,9 +3511,9 @@ Proof.
     leibniz z1 in e1.
     match (multiplication.annihilativity k2) with | w1 w2 end.
     leibniz w1 in e2.
-    leibniz <- e1 in e2.
+    leibniz (symm e1) in e2.
     leibniz (addition.left.identity n) in e2.
-    leibniz <- e2 in |- *.
+    leibniz (symm e2) in |- *.
     ipso (divisibility.top 0).
   - match (Closure.Reflexive.Law.totality k1 k2) with | le | ge end.
     + unfold Divides in |- *.
@@ -3491,7 +3525,11 @@ Proof.
             .left
             .distributivity.over.addition
                 (+ c) k1 (sub.saturating k2 k1).
-      leibniz s, e1, e2 in dist.
+      leibniz
+        -> s,
+        -> e1,
+        -> e2
+        in dist.
       symm in dist.
       ipso (addition.left.cancellation dist).
     + unfold Closure.Reflexive in ge.
@@ -3502,13 +3540,16 @@ Proof.
           := trans (addition.right.identity m), e2.
         let proof e4
           := addition.left.cancellation e3.
-        leibniz <- e4 in |- *.
+        leibniz (symm e4) in |- *.
         ipso (divisibility.top (+ c)).
       * let proof mono
           := multiplication
               .left
               .order.strict.monotonicity c k2 k1 &lt.
-        leibniz e1, e2 in mono.
+        leibniz
+          -> e1,
+          -> e2
+          in mono.
         unfold ( _ < _ ) in mono.
         match mono with | j ej end.
         leibniz (addition.associativity m n (+ j)) in ej.
@@ -3539,7 +3580,7 @@ Proof.
   match h with | k e end.
   unfold Divides in |- *.
   exists (k \mul n).
-  leibniz <- (multiplication.associativity d k n) in |- *.
+  leibniz (symm (multiplication.associativity d k n)) in |- *.
   leibniz e in |- *.
   quod idem est.
 Qed.
@@ -3555,7 +3596,10 @@ Proof.
   match &h1 with | k e1 end.
   match &h2 with | j e2 end.
   exists (&k \mul &j).
-  leibniz <- &e1, <- &e2 in |- *.
+  leibniz
+    <- &e1,
+    <- &e2
+    in |- *.
   euclid (&x \mul &u) \mul (&k \mul &j)
     = &x \mul (&u \mul (&k \mul &j))   per multiplication.associativity &x &u (&k \mul &j)
     = &x \mul ((&u \mul &k) \mul &j)   per multiplication.associativity &u &k &j
@@ -3643,7 +3687,7 @@ Proof.
   match h with | k e end.
   match k with | | k' end.
   - match d with | | p end; ex e quodlibet.
-  - leibniz <- e in |- *.
+  - leibniz (symm e) in |- *.
     leibniz (multiplication.commutativity d (+ k')) in |- *.
     ipso (multiplication.right.order.extensivity k' d).
 Qed.
@@ -3682,7 +3726,7 @@ Proof.
   {
     unfold LessThanOrEqualTo in &hq.
     match &hq with | e | l end.
-    - leibniz <- &e in |- *.
+    - leibniz (symm &e) in |- *.
       ipso &hx.
     - ipso (order.strict.transitivity &hx &l).
   }
@@ -3706,7 +3750,7 @@ Proof.
   {
     unfold LessThanOrEqualTo in &hq.
     match &hq with | e | l end.
-    - leibniz <- &e in |- *.
+    - leibniz (symm &e) in |- *.
       ipso &hx.
     - ipso (order.strict.transitivity &hx &l).
   }
@@ -3715,7 +3759,7 @@ Proof.
     leibniz (addition.commutativity (+ &f) (+ Nat.One)) in |- *.
     quod idem est.
   }
-  leibniz <- &sum in &below.
+  leibniz (symm &sum) in &below.
   ipso (modus aequans (order.discreteness &x (+ &f)), &below).
 Qed.
 
@@ -3730,7 +3774,10 @@ Proof.
     intros g a b hf hg.
     match b with | | q end.
     +
-      leibniz (fuel.zero Nat.One &a), (fuel.zero &g &a) in |- *.
+      leibniz
+        -> (fuel.zero Nat.One &a),
+        -> (fuel.zero &g &a)
+        in |- *.
       quod idem est.
     +
       lemma r : (&a \modulo &q) = 0.
@@ -3740,13 +3787,19 @@ Proof.
       }
       match g with | | g' end; try? [quod idem est].
       simpl.
-      leibniz &r, (fuel.zero &g' (+ &q)) in |- *.
+      leibniz
+        -> &r,
+        -> (fuel.zero &g' (+ &q))
+        in |- *.
       quod idem est.
   -
     intros g a b hf hg.
     match b with | | q end.
     +
-      leibniz (fuel.zero (Nat.Successor &f') &a), (fuel.zero &g &a) in |- *.
+      leibniz
+        -> (fuel.zero (Nat.Successor &f') &a),
+        -> (fuel.zero &g &a)
+        in |- *.
       quod idem est.
     +
       match g with | | g' end.
@@ -3758,7 +3811,10 @@ Proof.
           ipso facto.
         }
         simpl.
-        leibniz &r, (fuel.zero &f' (+ &q)) in |- *.
+        leibniz
+          -> &r,
+          -> (fuel.zero &f' (+ &q))
+          in |- *.
         quod idem est.
       *
         simpl.
@@ -3790,7 +3846,10 @@ Proof.
     simpl.
     match (&a \modulo Nat.Successor &q') with | | r end |- E.
     +
-      leibniz (fuel.zero &q' (+ Nat.Successor &q')), (zero (+ Nat.Successor &q')) in |- *.
+      leibniz
+        -> (fuel.zero &q' (+ Nat.Successor &q')),
+        -> (zero (+ Nat.Successor &q'))
+        in |- *.
       quod idem est.
     +
       simpl.
@@ -4046,7 +4105,11 @@ Theorem zero
 Proof.
   intros a q e.
   unfold gcd.nat in |- *.
-  leibniz (gcd.recurrence a q), e, (gcd.zero (+ q)) in |- *.
+  leibniz
+    -> (gcd.recurrence a q),
+    -> e,
+    -> (gcd.zero (+ q))
+    in |- *.
   quod idem est.
 Qed.
 
@@ -4057,7 +4120,10 @@ Theorem recurrence
 Proof.
   intros a q r e.
   unfold gcd.nat in |- *.
-  leibniz (gcd.recurrence a q), e in |- *.
+  leibniz
+    -> (gcd.recurrence a q),
+    -> e
+    in |- *.
   quod idem est.
 Qed.
 
@@ -4215,7 +4281,10 @@ Proof.
           (gcd.nat a q)
           (quotient.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))
           (a \div (gcd.nat a q)).
-  leibniz top, bottom    in dist.
+  leibniz
+    -> top,
+    -> bottom
+    in dist.
   match (Nat.Law
     .multiplication
     .identity (gcd.nat a q))
@@ -4278,12 +4347,15 @@ Proof.
         leibniz (multiplication.associativity (&a \div &g) (+ &g) (&b \div &g)) in |- *.
         leibniz (multiplication.commutativity (+ &g) (&a \div &g)) in |- *.
         leibniz (multiplication.commutativity (+ &g) (&b \div &g)) in |- *.
-        leibniz <- (multiplication.associativity (&b \div &g) (&a \div &g) (+ &g)) in |- *.
-        leibniz <- (multiplication.associativity (&a \div &g) (&b \div &g) (+ &g)) in |- *.
+        leibniz (symm (multiplication.associativity (&b \div &g) (&a \div &g) (+ &g))) in |- *.
+        leibniz (symm (multiplication.associativity (&a \div &g) (&b \div &g) (+ &g))) in |- *.
         leibniz (multiplication.commutativity (&b \div &g) (&a \div &g)) in |- *.
         quod idem est.
       }
-      leibniz &eb, &ea in &shuffle.
+      leibniz
+        -> &eb,
+        -> &ea
+        in &shuffle.
       ipso &shuffle.
     }
     ipso facto.
@@ -4301,14 +4373,14 @@ Proof.
     leibniz &e in &ga.
     unfold Divides in &ga.
     match &ga with | w ew end.
-    leibniz <- &ew in |- *.
+    leibniz (symm &ew) in |- *.
     quod idem est.
   - let proof gb := gcd.right.divisibility &a &b.
     leibniz &e in &gb.
     let proof eb := division.exactness &b &g &gb.
     lemma facto : (+ &g) \mul (&a \mul (&b \div &g)) = &a \mul &b.
     {
-      leibniz <- (multiplication.associativity (+ &g) &a (&b \div &g)) in |- *.
+      leibniz (symm (multiplication.associativity (+ &g) &a (&b \div &g))) in |- *.
       leibniz (multiplication.commutativity (+ &g) &a) in |- *.
       leibniz (multiplication.associativity &a (+ &g) (&b \div &g)) in |- *.
       leibniz (multiplication.commutativity (+ &g) (&b \div &g)) in |- *.
@@ -4335,7 +4407,7 @@ Proof.
       leibniz &e in &ga.
       unfold Divides in &ga.
       match &ga with | w ew end.
-      leibniz <- &ew in &ha.
+      leibniz (symm &ew) in &ha.
       ipso &ha.
     + let proof p := lcm.product &a &b.
       unfold lcm in &p.
@@ -4350,7 +4422,7 @@ Proof.
       {
         unfold Divides in |- *.
         exists &t.
-        leibniz <- &et in |- *.
+        leibniz (symm &et) in |- *.
         leibniz (multiplication.associativity &a &b &t) in |- *.
         leibniz (multiplication.commutativity (&b \mul &t) &a) in |- *.
         quod idem est.
@@ -4359,15 +4431,18 @@ Proof.
       {
         unfold Divides in |- *.
         exists &s.
-        leibniz <- &es in |- *.
+        leibniz (symm &es) in |- *.
         leibniz (multiplication.associativity &a &b &s) in |- *.
         leibniz (multiplication.associativity &a &s &b) in |- *.
         leibniz (multiplication.commutativity &s &b) in |- *.
         quod idem est.
       }
       let proof u := gcd.universality ((+ &k) \mul &a) ((+ &k) \mul &b) (&a \mul &b) &ka &kb.
-      leibniz <- (gcd.left.distributivity.multiplication &k &b &a) in &u.
-      leibniz &e, <- &p in &u.
+      leibniz (symm (gcd.left.distributivity.multiplication &k &b &a)) in &u.
+      leibniz?
+        &e,
+        &p
+        in &u.
       leibniz (multiplication.commutativity (+ &k) (+ &g)) in &u.
       unfold Divides in &u.
       match &u with | w ew end.
@@ -4449,7 +4524,7 @@ Proof.
       let proof ew
         : 0 = gcd &a &b
         := &ew.
-      leibniz <- &ew in |- *.
+      leibniz (symm &ew) in |- *.
       leibniz (lcm.left.annihilation (gcd &a &c)) in |- *.
       ipso (divisibility.top (gcd &a (lcm &b &c))).
     - let proof ea
@@ -4471,16 +4546,25 @@ Proof.
       let proof ba := divisibility.multiplication.monotonicity &ga &eb.
       leibniz (multiplication.commutativity &a &b) in &ba.
       let proof bc := divisibility.multiplication.monotonicity &gl &ebc.
-      leibniz (multiplication.commutativity (lcm &b &c) (gcd &b &c)), (lcm.product &b &c) in &bc.
-      let proof q1 := gcd.universality (&a \mul &a) (&a \mul &c) _ &aa &ac.
-      leibniz <- (&scale &a &a &c), (multiplication.commutativity &a (gcd &a &c)) in &q1.
-      let proof q2 := gcd.universality (&b \mul &a) (&b \mul &c) _ &ba &bc.
-      leibniz <- (&scale &b &a &c), (multiplication.commutativity &b (gcd &a &c)) in &q2.
-      let proof q3 := gcd.universality (gcd &a &c \mul &a) (gcd &a &c \mul &b) _ &q1 &q2.
       leibniz
-        <- (&scale (gcd &a &c) &a &b),
+        -> (multiplication.commutativity (lcm &b &c) (gcd &b &c)),
+        -> (lcm.product &b &c)
+        in &bc.
+      let proof q1 := gcd.universality (&a \mul &a) (&a \mul &c) _ &aa &ac.
+      leibniz?
+        (&scale &a &a &c),
+        (multiplication.commutativity &a (gcd &a &c))
+        in &q1.
+      let proof q2 := gcd.universality (&b \mul &a) (&b \mul &c) _ &ba &bc.
+      leibniz?
+        (&scale &b &a &c),
+        (multiplication.commutativity &b (gcd &a &c))
+        in &q2.
+      let proof q3 := gcd.universality (gcd &a &c \mul &a) (gcd &a &c \mul &b) _ &q1 &q2.
+      leibniz?
+        (&scale (gcd &a &c) &a &b),
         (multiplication.commutativity (gcd &a &c) (gcd &a &b)),
-        <- &product,
+        &product,
         (multiplication.commutativity (gcd &a (lcm &b &c)) (+ &k))
         in &q3.
       ipso (divisibility.multiplication.cancellation &k &q3).
@@ -4816,7 +4900,7 @@ Proof.
           }
           lemma reached : d \mul d <= n.
           {
-            leibniz <- &e in |- *.
+            leibniz (symm &e) in |- *.
             ipso (multiplication.left.order.monotonicity &d &d &k &lower).
           }
           ex (order.strict.irreflexivity &n (Closure.Reflexive.Law.right.absorption &big &reached))
@@ -4827,7 +4911,7 @@ Proof.
       * match &k with | | p end.
         { match (multiplication.annihilativity &d) with | _ zero end.
           leibniz &zero in &e.
-          leibniz <- &e in &below.
+          leibniz (symm &e) in &below.
           ex (order.strict.irreflexivity 0
                 (Closure.Reflexive.Law.left.absorption (order.bottom &d) &below))
             quodlibet.
@@ -4841,7 +4925,10 @@ Proof.
         exists &p'.
         quod idem est.
       * divide et impera.
-        { leibniz <- &e, (multiplication.commutativity &d &k) in |- *.
+        { leibniz?
+            &e,
+            (multiplication.commutativity &d &k)
+            in |- *.
           let proof facto := multiplication.left.order.monotonicity &k &k &d (_ \disj &smaller).
           ipso facto.
         }
@@ -5065,7 +5152,10 @@ Proof.
           match even with | k e end.
           unfold Odd in |- *.
           exists k.
-          leibniz e, (addition.commutativity (+ &p') (+ Nat.One)) in |- *.
+          leibniz
+            -> e,
+            -> (addition.commutativity (+ &p') (+ Nat.One))
+            in |- *.
           quod idem est.
         }
         disj _, &side.
@@ -5142,7 +5232,10 @@ Proof.
   unfold Divides in |- *.
   exists ((+ Nat.One) \add (k1 \add k2)).
   symm in e1, e2.
-  leibniz e1, e2 in |- *.
+  leibniz
+    -> e1,
+    -> e2
+    in |- *.
   leibniz (multiplication.left.distributivity.over.addition
               (+ two)
               (+ Nat.One)
@@ -5348,7 +5441,7 @@ Proof.
         lemma shift : a \add (+ Nat.One) = (\increment a).
         {
           leibniz (addition.commutativity a (+ Nat.One)) in |- *.
-          leibniz <- (incrementation.specification a) in |- *.
+          leibniz (symm (incrementation.specification a)) in |- *.
           quod idem est.
         }
         leibniz &shift in |- *.
@@ -5368,9 +5461,9 @@ Proof.
             : (+ (Nat.Successor q')) = (+ Nat.One) \add (+ q')
             := incrementation.specification (+ q').
           leibniz s in |- *.
-          leibniz <- (addition.associativity a (+ Nat.One) (+ q')) in |- *.
+          leibniz (symm (addition.associativity a (+ Nat.One) (+ q'))) in |- *.
           leibniz (addition.commutativity a (+ Nat.One)) in |- *.
-          leibniz <- (incrementation.specification a) in |- *.
+          leibniz (symm (incrementation.specification a)) in |- *.
           quod idem est.
         }
         leibniz &shift in |- *.
@@ -5412,7 +5505,7 @@ Proof.
   intros m n h.
   unfold Divides in h.
   match h with | k e end.
-  leibniz <- e in |- *.
+  leibniz (symm e) in |- *.
   lemma core : \forall (c : Nat0) (j : Nat0), Divides (fibonacci (\increment c)) (fibonacci ((\increment c) \mul j)).
   {
     intros c j.
@@ -5516,7 +5609,7 @@ Proof.
           quod idem est.
         }
         leibniz &shift in whole.
-        leibniz <- whole in da.
+        leibniz (symm whole) in da.
         leibniz (fibonacci.addition ((a \div q) \mul (+ q)) r) in da.
         leibniz (addition.commutativity
                   (fibonacci (\increment ((a \div q) \mul (+ q))) \mul fibonacci (\increment r))
@@ -5654,7 +5747,10 @@ Proof.
   -
     lemma sum : &n \mul (+ two) \add (+ Nat.One) = append.bit true &n.
     {
-      leibniz &twice, (addition.commutativity (&n \add &n) (+ Nat.One)) in |- *.
+      leibniz
+        -> &twice,
+        -> (addition.commutativity (&n \add &n) (+ Nat.One))
+        in |- *.
       unfold append.bit in |- *.
       ipso (incrementation.specification (&n \add &n)).
     }
@@ -5670,7 +5766,10 @@ Proof.
   -
     lemma sum : &n \mul (+ two) \add 0 = append.bit false &n.
     {
-      leibniz (addition.right.identity (&n \mul (+ two))), &twice in |- *.
+      leibniz
+        -> (addition.right.identity (&n \mul (+ two))),
+        -> &twice
+        in |- *.
       quod idem est.
     }
     let proof facto
@@ -5745,7 +5844,10 @@ Proof.
   intro n.
   let proof whole := division.dividend.reconstruction &n two.
   let proof twice := multiplication.right.doubling (&n \div two).
-  leibniz &twice, (addition.commutativity (&n \div two \add &n \div two) (&n \modulo two)) in &whole.
+  leibniz
+    -> &twice,
+    -> (addition.commutativity (&n \div two \add &n \div two) (&n \modulo two))
+    in &whole.
   let proof grow := addition.right.order.extensivity (&n \modulo two) (&n \div two \add &n \div two).
   leibniz &whole in &grow.
   unfold halve in |- *.
@@ -5832,8 +5934,8 @@ Proof.
     : &n \mul ((+ two) \mul (+ (two \pow &k)))
       = ((+ two) \mul &n) \mul (+ (two \pow &k)).
   {
-    leibniz
-      <- (multiplication.associativity
+    leibniz?
+      (multiplication.associativity
             &n (+ two) (+ (two \pow &k))),
       (multiplication.commutativity &n (+ two))
       in |- *.
@@ -5858,9 +5960,9 @@ Theorem additivity
 Proof.
   intros n a b.
   unfold shift.left in |- *.
-  leibniz
+  leibniz?
     (exponentiation.addition.homomorphism (+ two) &a &b),
-    <- (multiplication.associativity
+    (multiplication.associativity
         &n ((+ two) \pow &a) ((+ two) \pow &b))
     in |- *.
   quod idem est.
@@ -5898,9 +6000,9 @@ Proof.
   intros n a b.
   match &a with | | p end; match &b with | | q end; try? [quod idem est].
   simpl.
-  leibniz
+  leibniz?
     (division.iteration &n (two \pow &p) (two \pow &q)),
-    <- (positive.injectivity (exponentiation.addition.homomorphism (+ two) (+ &p) (+ &q)))
+    (positive.injectivity (exponentiation.addition.homomorphism (+ two) (+ &p) (+ &q)))
     in |- *.
   quod idem est.
 Qed.
@@ -5938,7 +6040,10 @@ Theorem successor
 Proof.
   intros bit n i.
   unfold test.bit in |- *.
-  leibniz (shifting.right.successor (append.bit &bit &n) &i), (halving.retraction &bit &n) in |- *.
+  leibniz
+    -> (shifting.right.successor (append.bit &bit &n) &i),
+    -> (halving.retraction &bit &n)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -6027,9 +6132,9 @@ Proof.
     leibniz &u in |- *.
     simpl.
     leibniz
-      (incrementation.specification
+      -> (incrementation.specification
         ((&n \div two) \add (&n \div two))),
-      (addition.commutativity
+      -> (addition.commutativity
         (+ Nat.One) ((&n \div two) \add (&n \div two)))
       in |- *.
     ipso &r.
@@ -6169,7 +6274,10 @@ Qed.
 Lemma sufficiency : \forall (m : Nat0), m <= + (successor m).
 Proof.
   intro m.
-  leibniz (successor.specification &m), (addition.commutativity &m (+ Nat.One)) in |- *.
+  leibniz
+    -> (successor.specification &m),
+    -> (addition.commutativity &m (+ Nat.One))
+    in |- *.
   ipso (addition.right.order.extensivity (+ Nat.One) &m).
 Qed.
 
@@ -6180,9 +6288,9 @@ Proof.
   intros bit m.
   match &bit with | true | false end.
   - unfold append.bit in |- *.
-    leibniz
+    leibniz?
       (incrementation.specification (&m \add &m)),
-      <- (addition.associativity (+ Nat.One) &m &m)
+      (addition.associativity (+ Nat.One) &m &m)
       in |- *.
     ipso (addition.right.order.extensivity ((+ Nat.One) \add &m) &m).
   - unfold append.bit in |- *.
@@ -6198,8 +6306,8 @@ Proof.
   match &bit with | true | false end.
   - unfold append.bit in &e.
     leibniz
-      (incrementation.specification (&m \add &m)),
-      (addition.commutativity (+ Nat.One) (&m \add &m))
+      -> (incrementation.specification (&m \add &m)),
+      -> (addition.commutativity (+ Nat.One) (&m \add &m))
       in &e.
     ex (addition.right.identity.absence (&m \add &m) Nat.One &e) quodlibet.
   - unfold append.bit in &e.
@@ -6231,7 +6339,10 @@ Proof.
   match (append.bit &b &m) with | Zero | Positive p end |- e.
   -
     match (appending.fuel.zero &b &m &e) with | first second end.
-    leibniz &first, &second in |- *.
+    leibniz
+      -> &first,
+      -> &second
+      in |- *.
     simpl.
     leibniz (&left &c) in |- *.
     match &keep with | | end; quod idem est.
@@ -6245,14 +6356,19 @@ Proof.
     }
     lemma reach : &m <= + &p.
     {
-      leibniz <- &e in |- *.
+      leibniz (symm &e) in |- *.
       ipso (appending.fuel.extent &b &m).
     }
-    leibniz &step, <- &e in |- *.
+    leibniz?
+      &step,
+      &e
+      in |- *.
     leibniz
-      (bit.parity &b &m), (bit.parity &c &n),
-      (halving.retraction &b &m), (halving.retraction &c &n),
-      (appending.fuel.every_operation &op &keep (successor &m) &p &m &n
+      -> (bit.parity &b &m),
+      -> (bit.parity &c &n),
+      -> (halving.retraction &b &m),
+      -> (halving.retraction &c &n),
+      -> (appending.fuel.every_operation &op &keep (successor &m) &p &m &n
         (appending.fuel.sufficiency &m) &reach)
       in |- *.
     quod idem est.
@@ -6337,11 +6453,16 @@ Proof.
         = append.bit (&op &b false) (combine.bitwise &op &keep &n' 0).
     {
       leibniz
-        (appending.distributivity.over.combination.bitwise &op &keep &left &b false &n' 0), &zero
+        -> (appending.distributivity.over.combination.bitwise &op &keep &left &b false &n' 0),
+        -> &zero
         in |- *.
       quod idem est.
     }
-    leibniz &split, &IH, (&right &b) in |- *.
+    leibniz
+      -> &split,
+      -> &IH,
+      -> (&right &b)
+      in |- *.
     match &keep with | | end; quod idem est.
 Qed.
 
@@ -6364,7 +6485,8 @@ Proof.
   -
     intro n.
     leibniz
-      (bitwise_left_zero &op &keep &n), (combination.bitwise.right.zero &op &keep &left &right &n)
+      -> (bitwise_left_zero &op &keep &n),
+      -> (combination.bitwise.right.zero &op &keep &left &right &n)
       in |- *.
     quod idem est.
   -
@@ -6372,8 +6494,8 @@ Proof.
     match &n with | | c n' by _ end per appending.induction.
     +
       leibniz
-        (bitwise_left_zero &op &keep (append.bit &b &m')),
-        (combination.bitwise.right.zero &op &keep &left &right (append.bit &b &m'))
+        -> (bitwise_left_zero &op &keep (append.bit &b &m')),
+        -> (combination.bitwise.right.zero &op &keep &left &right (append.bit &b &m'))
         in |- *.
       quod idem est.
     +
@@ -6381,7 +6503,10 @@ Proof.
         <- (appending.distributivity.over.combination.bitwise &op &keep &left &b &c &m' &n'),
         <- (appending.distributivity.over.combination.bitwise &op &keep &left &c &b &n' &m')
         in |- *.
-      leibniz (&IH &n'), (&commutes &b &c) in |- *.
+      leibniz
+        -> (&IH &n'),
+        -> (&commutes &b &c)
+        in |- *.
       quod idem est.
 Qed.
 
@@ -6400,8 +6525,8 @@ Proof.
   -
     intros n o.
     leibniz
-      (bitwise_left_zero &op &keep &n),
-      (bitwise_left_zero &op &keep (combine.bitwise &op &keep &n &o))
+      -> (bitwise_left_zero &op &keep &n),
+      -> (bitwise_left_zero &op &keep (combine.bitwise &op &keep &n &o))
       in |- *.
     match &keep with | | end.
     + quod idem est.
@@ -6412,23 +6537,23 @@ Proof.
     match &n with | | c n' by _ end per appending.induction.
     +
       leibniz
-        (combination.bitwise.right.zero &op &keep &left &right (append.bit &b &m')),
-        (bitwise_left_zero &op &keep &o)
+        -> (combination.bitwise.right.zero &op &keep &left &right (append.bit &b &m')),
+        -> (bitwise_left_zero &op &keep &o)
         in |- *.
       match &keep with | | end; try? [quod idem est].
       unfold combine.bitwise.rest in |- *.
       leibniz
-        (bitwise_left_zero &op false &o),
-        (combination.bitwise.right.zero &op false &left &right (append.bit &b &m'))
+        -> (bitwise_left_zero &op false &o),
+        -> (combination.bitwise.right.zero &op false &left &right (append.bit &b &m'))
         in |- *.
       quod idem est.
     +
       match &o with | | d o' by _ end per appending.induction.
       *
         leibniz
-          (combination.bitwise.right.zero &op &keep &left &right
+          -> (combination.bitwise.right.zero &op &keep &left &right
             (combine.bitwise &op &keep (append.bit &b &m') (append.bit &c &n'))),
-          (combination.bitwise.right.zero &op &keep &left &right (append.bit &c &n'))
+          -> (combination.bitwise.right.zero &op &keep &left &right (append.bit &c &n'))
           in |- *.
         match &keep with | | end; try? [quod idem est].
         unfold combine.bitwise.rest in |- *.
@@ -6445,7 +6570,10 @@ Proof.
           <- (appending.distributivity.over.combination.bitwise &op &keep &left &b (&op &c &d) &m'
               (combine.bitwise &op &keep &n' &o'))
           in |- *.
-        leibniz (&IH &n' &o'), (&associates &b &c &d) in |- *.
+        leibniz
+          -> (&IH &n' &o'),
+          -> (&associates &b &c &d)
+          in |- *.
         quod idem est.
 Qed.
 
@@ -6462,10 +6590,11 @@ Proof.
     leibniz (bitwise_left_zero &op &keep 0) in |- *.
     match &keep with | | end; quod idem est.
   -
+    leibniz (symm (appending.distributivity.over.combination.bitwise &op &keep &left &b &b &n' &n')) in |- *.
     leibniz
-      <- (appending.distributivity.over.combination.bitwise &op &keep &left &b &b &n' &n')
+      -> &IH,
+      -> (&idempotent &b)
       in |- *.
-    leibniz &IH, (&idempotent &b) in |- *.
     quod idem est.
 Qed.
 
@@ -6482,10 +6611,11 @@ Proof.
     leibniz (bitwise_left_zero &op &keep 0) in |- *.
     match &keep with | | end; quod idem est.
   -
+    leibniz (symm (appending.distributivity.over.combination.bitwise &op &keep &left &b &b &n' &n')) in |- *.
     leibniz
-      <- (appending.distributivity.over.combination.bitwise &op &keep &left &b &b &n' &n')
+      -> &IH,
+      -> (&nilpotent &b)
       in |- *.
-    leibniz &IH, (&nilpotent &b) in |- *.
     quod idem est.
 Qed.
 
@@ -6556,15 +6686,19 @@ Proof.
     { quod idem est. }
     lemma twice : + (two \pow Nat.Successor &k') = (+ (two \pow &k')) \add (+ (two \pow &k')).
     { quod idem est. }
-    leibniz &next, &twice, <- &IH in |- *.
+    leibniz?
+      &next,
+      &twice,
+      &IH
+      in |- *.
     unfold append.bit in |- *.
     leibniz
-      (incrementation.specification (mersenne &k' \add mersenne &k')),
-      (addition.commutativity (+ Nat.One) (mersenne &k' \add mersenne &k')),
-      (addition.associativity (mersenne &k') (mersenne &k') (+ Nat.One)),
-      (addition.associativity (mersenne &k') (mersenne &k' \add (+ Nat.One)) (+ Nat.One)),
-      (addition.associativity (mersenne &k') (+ Nat.One) (mersenne &k' \add (+ Nat.One))),
-      (addition.commutativity (+ Nat.One) (mersenne &k' \add (+ Nat.One)))
+      -> (incrementation.specification (mersenne &k' \add mersenne &k')),
+      -> (addition.commutativity (+ Nat.One) (mersenne &k' \add mersenne &k')),
+      -> (addition.associativity (mersenne &k') (mersenne &k') (+ Nat.One)),
+      -> (addition.associativity (mersenne &k') (mersenne &k' \add (+ Nat.One)) (+ Nat.One)),
+      -> (addition.associativity (mersenne &k') (+ Nat.One) (mersenne &k' \add (+ Nat.One))),
+      -> (addition.commutativity (+ Nat.One) (mersenne &k' \add (+ Nat.One)))
       in |- *.
     quod idem est.
 Qed.
@@ -6574,11 +6708,11 @@ Local Lemma rearrangement
   : \forall (a : Nat0) (r : Nat0), (a \add a) \add (r \add r) = (a \add r) \add (a \add r).
 Proof.
   intros a r.
-  leibniz
+  leibniz?
     (addition.associativity &a &a (&r \add &r)),
-    <- (addition.associativity &a &r &r),
+    (addition.associativity &a &r &r),
     (addition.commutativity (&a \add &r) &r),
-    <- (addition.associativity &a &r (&a \add &r))
+    (addition.associativity &a &r (&a \add &r))
     in |- *.
   quod idem est.
 Qed.
@@ -6590,11 +6724,11 @@ Local Lemma appending
 Proof.
   intros b a r.
   match &b with | | end; unfold append.bit in |- *.
-  - leibniz
+  - leibniz?
       (incrementation.specification (&r \add &r)),
       (incrementation.specification ((&a \add &r) \add (&a \add &r))),
-      <- (rearrangement &a &r),
-      <- (addition.associativity (&a \add &a) (+ Nat.One) (&r \add &r)),
+      (rearrangement &a &r),
+      (addition.associativity (&a \add &a) (+ Nat.One) (&r \add &r)),
       (addition.commutativity (&a \add &a) (+ Nat.One)),
       (addition.associativity (+ Nat.One) (&a \add &a) (&r \add &r))
       in |- *.
@@ -6627,10 +6761,11 @@ Proof.
   { quod idem est. }
   lemma sum : (&h \div &d) \mul (+ (two \mul &d)) \add append.bit &b (&h \modulo &d) = append.bit &b &h.
   {
-    leibniz &twice,
-      (multiplication.left.distributivity.over.addition (&h \div &d) (+ &d) (+ &d)),
-      (appending &b (&h \div &d \mul (+ &d)) (&h \modulo &d)),
-      (division.dividend.reconstruction &h &d)
+    leibniz
+      -> &twice,
+      -> (multiplication.left.distributivity.over.addition (&h \div &d) (+ &d) (+ &d)),
+      -> (appending &b (&h \div &d \mul (+ &d)) (&h \modulo &d)),
+      -> (division.dividend.reconstruction &h &d)
       in |- *.
     quod idem est.
   }
@@ -6651,8 +6786,10 @@ Proof.
   intros h.
   lemma sum : &h \mul (+ Nat.One) \add 0 = &h.
   {
-    leibniz (addition.right.identity (&h \mul (+ Nat.One))),
-      (multiplication.right.identity &h) in |- *.
+    leibniz
+      -> (addition.right.identity (&h \mul (+ Nat.One))),
+      -> (multiplication.right.identity &h)
+      in |- *.
     quod idem est.
   }
   let proof u := division.uniqueness &h Nat.One &h 0
@@ -6667,8 +6804,11 @@ Local Lemma step
       h \and m = h \modulo d -> append.bit b h \and append.bit true m = append.bit b h \modulo (two \mul d).
 Proof.
   intros b h m d e.
-  leibniz <- (appending.distributivity.over.and &b true &h &m),
-    (doubling &b &h &d), &e in |- *.
+  leibniz?
+    (appending.distributivity.over.and &b true &h &m),
+    (doubling &b &h &d),
+    &e
+    in |- *.
   match &b with | | end; quod idem est.
 Qed.
 
@@ -6682,12 +6822,15 @@ Proof.
   intros k.
   match k with | | k' by IH end per Nat.induction.
   - intros n.
-    leibniz <- (appending.decomposition &n) in |- *.
+    leibniz (symm (appending.decomposition &n)) in |- *.
     lemma one : mersenne Nat.One = append.bit true 0.
     { quod idem est. }
     lemma two : (two \pow Nat.One) = (two \mul Nat.One).
     { quod idem est. }
-    leibniz &one, &two in |- *.
+    leibniz
+      -> &one,
+      -> &two
+      in |- *.
     lemma base : halve &n \and 0 = halve &n \modulo Nat.One.
     {
       leibniz (unity (halve &n)) in |- *.
@@ -6696,12 +6839,15 @@ Proof.
     }
     ipso (step (test.bit &n 0) (halve &n) 0 Nat.One &base).
   - intros n.
-    leibniz <- (appending.decomposition &n) in |- *.
+    leibniz (symm (appending.decomposition &n)) in |- *.
     lemma next : mersenne (Nat.Successor &k') = append.bit true (mersenne &k').
     { quod idem est. }
     lemma twice : (two \pow Nat.Successor &k') = (two \mul two \pow &k').
     { quod idem est. }
-    leibniz &next, &twice in |- *.
+    leibniz
+      -> &next,
+      -> &twice
+      in |- *.
     ipso (step (test.bit &n 0) (halve &n) (mersenne &k') (two \pow &k') (&IH (halve &n))).
 Qed.
 
@@ -6718,7 +6864,7 @@ Theorem remainder
       m \add (+ Nat.One) = + (two \pow k) -> n \and m = n \modulo (two \pow k).
 Proof.
   intros k m n e.
-  leibniz <- (remainder.succession &k) in &e.
+  leibniz (symm (remainder.succession &k)) in &e.
   let proof same := addition.right.cancellation &e.
   leibniz &same in |- *.
   ipso (remainder.characterization &k &n).
@@ -6739,9 +6885,11 @@ Proof.
   leibniz (remainder &k (+ &d) &n &e) in |- *.
   unfold shift.right in |- *.
   let proof r := division.dividend.reconstruction &n (two \pow &k).
-  leibniz <- &e in &r.
-  leibniz (multiplication.left.distributivity.over.addition (&n \div (two \pow &k)) (+ &d) (+ Nat.One)),
-    (multiplication.right.identity (&n \div (two \pow &k))) in &r.
+  leibniz (symm &e) in &r.
+  leibniz
+    -> (multiplication.left.distributivity.over.addition (&n \div (two \pow &k)) (+ &d) (+ Nat.One)),
+    -> (multiplication.right.identity (&n \div (two \pow &k)))
+    in &r.
   lemma multiple : ((&n \div (two \pow &k)) \mul (+ &d)) \modulo &d = 0.
   {
     lemma divides : Divides (+ &d) ((&n \div (two \pow &k)) \mul (+ &d)).
@@ -6758,18 +6906,21 @@ Proof.
       = ((&n \modulo (two \pow &k)) \add (&n \div (two \pow &k))) \add (&n \div (two \pow &k)) \mul (+ &d).
   {
     leibniz
-      (addition.associativity ((&n \div (two \pow &k)) \mul (+ &d)) (&n \div (two \pow &k))
+      -> (addition.associativity ((&n \div (two \pow &k)) \mul (+ &d)) (&n \div (two \pow &k))
         (&n \modulo (two \pow &k))),
-      (addition.commutativity ((&n \div (two \pow &k)) \mul (+ &d))
+      -> (addition.commutativity ((&n \div (two \pow &k)) \mul (+ &d))
         ((&n \div (two \pow &k)) \add (&n \modulo (two \pow &k)))),
-      (addition.commutativity (&n \div (two \pow &k)) (&n \modulo (two \pow &k)))
+      -> (addition.commutativity (&n \div (two \pow &k)) (&n \modulo (two \pow &k)))
       in |- *.
     quod idem est.
   }
   let proof v
     := modulo.sum.right.invariance ((&n \modulo (two \pow &k)) \add (&n \div (two \pow &k)))
       ((&n \div (two \pow &k)) \mul (+ &d)) &d &multiple.
-  leibniz <- &swap, &r in &v.
+  leibniz?
+    &swap,
+    &r
+    in &v.
   ipso &v.
 Qed.
 

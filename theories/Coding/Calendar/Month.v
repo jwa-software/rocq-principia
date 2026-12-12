@@ -256,22 +256,22 @@ Proof.
   - intro e.
     match &n with | Unity | AppendZero n1 | AppendOne n1 end.
     + simpl &e.
-      leibniz <- (Option.Law.some.injectivity &e) in |- *.
+      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
       quod idem est.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl &e.
-        leibniz <- (Option.Law.some.injectivity &e) in |- *.
+        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
           simpl &e.
-          leibniz <- (Option.Law.some.injectivity &e) in |- *.
+          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
@@ -279,38 +279,38 @@ Proof.
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
           simpl &e.
-          leibniz <- (Option.Law.some.injectivity &e) in |- *.
+          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
         -- ex &e quodlibet.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl &e.
-        leibniz <- (Option.Law.some.injectivity &e) in |- *.
+        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
           simpl &e.
-          leibniz <- (Option.Law.some.injectivity &e) in |- *.
+          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
@@ -318,19 +318,19 @@ Proof.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
           simpl &e.
-          leibniz <- (Option.Law.some.injectivity &e) in |- *.
+          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
           quod idem est.
         --
           match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
         -- ex &e quodlibet.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     ipso (conversion.nat.fast.retraction &m).
 Qed.
 
@@ -340,7 +340,10 @@ Theorem injectivity
 Proof.
   intros m1 m2 e.
   congru convert.from.nat.fast, &e |- f.
-  leibniz (conversion.nat.fast.retraction &m1), (conversion.nat.fast.retraction &m2) in &f.
+  leibniz
+    -> (conversion.nat.fast.retraction &m1),
+    -> (conversion.nat.fast.retraction &m2)
+    in &f.
   ipso (Option.Law.some.injectivity &f).
 Qed.
 
@@ -374,28 +377,28 @@ Proof.
   - intro e.
     match &k with | | p end.
     + simpl &e.
-      leibniz <- (Option.Law.some.injectivity &e) in |- *.
+      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
       quod idem est.
     + match &p with | Unity | AppendZero p1 | AppendOne p1 end.
       * simpl &e.
-        leibniz <- (Option.Law.some.injectivity &e) in |- *.
+        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         quod idem est.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
           simpl &e.
-          leibniz <- (Option.Law.some.injectivity &e) in |- *.
+          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
           quod idem est.
         --
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
               simpl &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
+              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
               quod idem est.
             ** ex &e quodlibet.
             ** ex &e quodlibet.
@@ -404,13 +407,13 @@ Proof.
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
               simpl &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
+              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
               quod idem est.
             ** ex &e quodlibet.
             ** ex &e quodlibet.
@@ -418,19 +421,19 @@ Proof.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
           simpl &e.
-          leibniz <- (Option.Law.some.injectivity &e) in |- *.
+          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
           quod idem est.
         --
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
               simpl &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
+              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
               quod idem est.
             ** ex &e quodlibet.
             ** ex &e quodlibet.
@@ -439,19 +442,19 @@ Proof.
           match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
             simpl &e.
-            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
             quod idem est.
           ++
             match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
               simpl &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
+              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
               quod idem est.
             ** ex &e quodlibet.
             ** ex &e quodlibet.
           ++ ex &e quodlibet.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     ipso (conversion.nat0.fast.retraction &m).
 Qed.
 
@@ -461,7 +464,10 @@ Theorem injectivity
 Proof.
   intros m1 m2 e.
   congru convert.from.nat0.fast, &e |- f.
-  leibniz (conversion.nat0.fast.retraction &m1), (conversion.nat0.fast.retraction &m2) in &f.
+  leibniz
+    -> (conversion.nat0.fast.retraction &m1),
+    -> (conversion.nat0.fast.retraction &m2)
+    in &f.
   ipso (Option.Law.some.injectivity &f).
 Qed.
 

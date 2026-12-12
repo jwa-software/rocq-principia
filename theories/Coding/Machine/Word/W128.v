@@ -1235,7 +1235,22 @@ Proof.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e14) with | e15 q14 end.
     match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e15) with | _ q15 end.
     leibniz
-      &q0, &q1, &q2, &q3, &q4, &q5, &q6, &q7, &q8, &q9, &q10, &q11, &q12, &q13, &q14, &q15
+      -> &q0,
+      -> &q1,
+      -> &q2,
+      -> &q3,
+      -> &q4,
+      -> &q5,
+      -> &q6,
+      -> &q7,
+      -> &q8,
+      -> &q9,
+      -> &q10,
+      -> &q11,
+      -> &q12,
+      -> &q13,
+      -> &q14,
+      -> &q15
       in |- *.
     quod idem est.
   }
@@ -1251,8 +1266,8 @@ Proof.
       = convert.into.nat0.fast &x.
   {
     leibniz
-      (reduction (convert.into.nat0.fast &x)),
-      (&small (convert.into.nat0.fast &x) (boundedness &x))
+      -> (reduction (convert.into.nat0.fast &x)),
+      -> (&small (convert.into.nat0.fast &x) (boundedness &x))
       in |- *.
     quod idem est.
   }
@@ -1329,8 +1344,8 @@ Proof.
     lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {
       leibniz
-        (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
-        (Nat0.Law.multiplication.right.identity &w)
+        -> (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
+        -> (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
     }
@@ -1340,7 +1355,10 @@ Proof.
       with | _ rest end.
     ipso &rest.
   }
-  leibniz &same, (&twice (convert.into.nat0.fast &whole)) in |- *.
+  leibniz
+    -> &same,
+    -> (&twice (convert.into.nat0.fast &whole))
+    in |- *.
   lemma step
     : \forall (m : Nat0.Fast) (y : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
         t = (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest y)) m \modulo k) ->
@@ -1578,7 +1596,7 @@ Theorem signed
             \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
 Proof.
   intro x.
-  leibniz <- (halving &x) in |- *.
+  leibniz (symm (halving &x)) in |- *.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   let y14 := Byte.prepend.bit (Byte.bit.lowest &x15) &x14.
   let y13 := Byte.prepend.bit (Byte.bit.lowest &x14) &x13.
@@ -1649,7 +1667,10 @@ Proof.
     match &x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
     quod idem est.
   }
-  leibniz &same, &halved in |- *.
+  leibniz
+    -> &same,
+    -> &halved
+    in |- *.
   lemma carried
     : \forall (n : Nat0.Fast) (c : Nat0.Fast) (y : Byte) (t : Nat0.Fast),
         t = (n \add c) ->

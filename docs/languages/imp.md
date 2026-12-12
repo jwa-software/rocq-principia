@@ -216,7 +216,11 @@ Lemma start
 Proof.
   intros m n s h.
   match &h with | hx hy end.
-  leibniz &hx, &hy, (Integer.Law.addition.left.identity (&m * &n)) in |- *.
+  leibniz
+    -> &hx,
+    -> &hy,
+    -> (Integer.Law.addition.left.identity (&m * &n))
+    in |- *.
   quod idem est.
 Qed.
 
@@ -257,8 +261,11 @@ Proof.
   let proof g := congru (\not), &f.
   leibniz (Bool.Law.not.involution ((&s X) == 0%z)) in &g.
   let proof x0 := modus aequans (Setoid.Decidable.reflection (&s X) 0%z), &g.
-  leibniz &x0, (Integer.Law.multiplication.left.annihilation (&s Y)),
-    (Integer.Law.addition.right.identity (&s Z)) in &h.
+  leibniz
+    -> &x0,
+    -> (Integer.Law.multiplication.left.annihilation (&s Y)),
+    -> (Integer.Law.addition.right.identity (&s Z))
+    in &h.
   ipso &h.
 Qed.
 ```
@@ -405,4 +412,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

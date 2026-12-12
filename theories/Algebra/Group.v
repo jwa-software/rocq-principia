@@ -106,7 +106,10 @@ Theorem left
       op x y = e -> x = inv y.
 Proof.
   intros A op e inv G x y h.
-  leibniz <- (inversion.right.outer &y &x), &h in |- *.
+  leibniz?
+    (inversion.right.outer &y &x),
+    &h
+    in |- *.
   match (Monoid.identity (&inv &y)) with | i _ end.
   ipso &i.
 Qed.
@@ -119,7 +122,10 @@ Theorem right
       op x y = e -> y = inv x.
 Proof.
   intros A op e inv G x y h.
-  leibniz <- (inversion.left.outer &x &y), &h in |- *.
+  leibniz?
+    (inversion.left.outer &x &y),
+    &h
+    in |- *.
   match (Monoid.identity (&inv &x)) with | _ i end.
   ipso &i.
 Qed.
@@ -188,7 +194,10 @@ Proof.
   intros A op e inv G x.
   divide et impera.
   - intro h.
-    leibniz <- (inversion.involution &x), &h in |- *.
+    leibniz?
+      (inversion.involution &x),
+      &h
+      in |- *.
     ipso inversion.identity.
   - intro h.
     leibniz &h in |- *.
@@ -254,7 +263,10 @@ Proof.
   intros A op e inv G a x b.
   divide et impera.
   - intro h.
-    leibniz <- &h, (inversion.left.outer &a &x) in |- *.
+    leibniz?
+      &h,
+      (inversion.left.outer &a &x)
+      in |- *.
     quod idem est.
   - intro h.
     leibniz &h in |- *.
@@ -270,7 +282,10 @@ Proof.
   intros A op e inv G a x b.
   divide et impera.
   - intro h.
-    leibniz <- &h, (inversion.right.outer &a &x) in |- *.
+    leibniz?
+      &h,
+      (inversion.right.outer &a &x)
+      in |- *.
     quod idem est.
   - intro h.
     leibniz &h in |- *.
@@ -306,8 +321,8 @@ Theorem homomorphism
 Proof.
   intros A op e inv G x y.
   leibniz
-    (Group.Law.inversion.reversal &x &y),
-    (Commutative.commutativity (&inv &y) (&inv &x))
+    -> (Group.Law.inversion.reversal &x &y),
+    -> (Commutative.commutativity (&inv &y) (&inv &x))
     in |- *.
   quod idem est.
 Qed.
@@ -382,9 +397,12 @@ Proof.
   match &s with | p end.
   lemma product : &op' (&f (&inv &x)) (&f &x) = &e'.
   {
-    leibniz <- (&p (&inv &x) &x) in |- *.
+    leibniz (symm (&p (&inv &x) &x)) in |- *.
     match (Group.inverse (op := &op) &x) with | l _ end.
-    leibniz &l, &u in |- *.
+    leibniz
+      -> &l,
+      -> &u
+      in |- *.
     quod idem est.
   }
   ipso (Group.Law.inversion.uniqueness.left &product).

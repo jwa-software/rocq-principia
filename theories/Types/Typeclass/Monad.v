@@ -59,8 +59,10 @@ Theorem mapping
       f \map m = bind m (fun (a : A) . \pure (f a)).
 Proof.
   intros F T A B f m.
-  leibniz (Applicative.mapping &A &B &f &m), (Monad.application &A &B (\pure &f) &m),
-    (binding.left.identity &f (fun (h : &A -> &B) . bind &m (fun (a : &A) . \pure (h a))))
+  leibniz
+    -> (Applicative.mapping &A &B &f &m),
+    -> (Monad.application &A &B (\pure &f) &m),
+    -> (binding.left.identity &f (fun (h : &A -> &B) . bind &m (fun (a : &A) . \pure (h a))))
     in |- *.
   quod idem est.
 Qed.

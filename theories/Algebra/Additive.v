@@ -49,12 +49,18 @@ Proof.
     : \forall (x : &A) (y : &A), &g (&f (&add x y)) = &add'' (&g (&f x)) (&g (&f y)).
   {
     intros x y.
-    leibniz (&fs &x &y), (&gs (&f &x) (&f &y)) in |- *.
+    leibniz
+      -> (&fs &x &y),
+      -> (&gs (&f &x) (&f &y))
+      in |- *.
     quod idem est.
   }
   lemma unit : &g (&f &zero) = &zero''.
   {
-    leibniz &fz, &gz in |- *.
+    leibniz
+      -> &fz,
+      -> &gz
+      in |- *.
     quod idem est.
   }
   ipso {| additivity := &sum \conj &unit |}.

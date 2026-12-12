@@ -173,7 +173,7 @@ Proof.
       exists (\pi_1 &q).
       lemma here : ((\pi_1 &q) \product &v) = &q.
       {
-        leibniz <- &qv in |- *.
+        leibniz (symm &qv) in |- *.
         match &q with | introduction a x end.
         quod idem est.
       }
@@ -893,7 +893,10 @@ Theorem respect
       R j k -> find j m = find k m.
 Proof.
   intros K R D V j k m r.
-  leibniz (conversion1.search &j &m), (conversion1.search &k &m) in |- *.
+  leibniz
+    -> (conversion1.search &j &m),
+    -> (conversion1.search &k &m)
+    in |- *.
   ipso (Law1.list.search.respect &j &k _ &r).
 Qed.
 
@@ -1071,7 +1074,10 @@ Proof.
   intros K R D V k v m t.
   unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
-  leibniz <- (conversion1.size (insert (&k \product &v) &m)), <- (conversion1.size &m) in |- *.
+  leibniz
+    <- (conversion1.size (insert (&k \product &v) &m)),
+    <- (conversion1.size &m)
+    in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - let proof u := untouched &k (convert.into.list &m) &f.
@@ -1088,7 +1094,10 @@ Proof.
   intros K R D V k v m t.
   unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
-  leibniz <- (conversion1.size (insert (&k \product &v) &m)), <- (conversion1.size &m) in |- *.
+  leibniz
+    <- (conversion1.size (insert (&k \product &v) &m)),
+    <- (conversion1.size &m)
+    in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - ex &t quodlibet.
@@ -1156,7 +1165,7 @@ Proof.
     match &parts with | n d' end.
     simpl &c.
     match &c with | e | c' end.
-    + leibniz <- &e in &n |- *.
+    + leibniz (symm &e) in &n |- *.
       lemma none
         : \forall (k'' : &K) (u : &V), ((k'' \product u) \in &l')%list -> \neg (&R &k k'').
       {
@@ -1357,7 +1366,10 @@ Proof.
   intros K R D V k m t.
   unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
-  leibniz <- (conversion1.size (remove &k &m)), <- (conversion1.size &m) in |- *.
+  leibniz
+    <- (conversion1.size (remove &k &m)),
+    <- (conversion1.size &m)
+    in |- *.
   leibniz (conversion &k &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - ex &t quodlibet.
@@ -1373,7 +1385,10 @@ Proof.
   intros K R D V k m t.
   unfold test.member in &t.
   leibniz (conversion1.search &k &m) in &t.
-  leibniz <- (conversion1.size (remove &k &m)), <- (conversion1.size &m) in |- *.
+  leibniz
+    <- (conversion1.size (remove &k &m)),
+    <- (conversion1.size &m)
+    in |- *.
   leibniz (conversion &k &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - leibniz (untouched &k (convert.into.list &m) &f) in |- *.
@@ -1396,7 +1411,7 @@ Local Lemma unrelated
 Proof.
   intros K R D V k l d n q c r.
   let proof f := Law1.list.search.membership &q &l &d &c.
-  leibniz <- (Law1.list.search.respect &k (\pi_1 &q) &l &r) in &f.
+  leibniz (symm (Law1.list.search.respect &k (\pi_1 &q) &l &r)) in &f.
   leibniz &n in &f.
   ex &f quodlibet.
 Qed.
@@ -1699,7 +1714,10 @@ Proof.
         let proof s := Identity.transitivity
           (symm (search.respect &k (\pi_1 q) &m2 &rq))
           (search.respect &k &k' &m2 &r).
-        leibniz &s, &e in &t.
+        leibniz
+          -> &s,
+          -> &e
+          in &t.
         ex &t quodlibet.
       }
       let proof facto
@@ -1911,7 +1929,7 @@ Proof.
     let proof t'
       : &p &k' &v = true
       := &t.
-    leibniz <- (&h &k &k' &v &r) in &t'.
+    leibniz (symm (&h &k &k' &v &r)) in &t'.
     let proof f
       : find &k &m = Some &v
       := Identity.transitivity (conversion1.search &k &m)
@@ -1930,7 +1948,7 @@ Proof.
             (fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) (&k' \product &v)
             (convert.into.list &m)),
           (&c \conj &t).
-    leibniz <- (conversion &p &m) in &c'.
+    leibniz (symm (conversion &p &m)) in &c'.
     let proof facto
       := Identity.transitivity (conversion1.search &k (filter &p &m))
           (Identity.transitivity (Law1.list.search.respect &k &k' _ &r)
@@ -2030,7 +2048,10 @@ Theorem size
       \cardinality (map f m) = \cardinality m.
 Proof.
   intros K R D V W f m.
-  leibniz <- (conversion1.size (map &f &m)), <- (conversion1.size &m) in |- *.
+  leibniz
+    <- (conversion1.size (map &f &m)),
+    <- (conversion1.size &m)
+    in |- *.
   leibniz (conversion &f &m) in |- *.
   ipso (List.Law.mapping.preservation.length
           (fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) (convert.into.list &m)).
@@ -2068,7 +2089,7 @@ Proof.
     match &y with | introduction q parts' end.
     match &parts' with | inside e end.
     let proof f := Law1.list.search.membership &q _ (conversion1.distinctness &m) &inside.
-    leibniz <- &e in &f.
+    leibniz (symm &e) in &f.
     lemma w : \forsome (v : &V), find &k &m = Some v.
     {
       exists (\pi_2 &q).
@@ -2157,7 +2178,10 @@ Proof.
   intro a.
   leibniz (membership &a (Map.union &f &m1 &m2)) in |- *.
   let proof r := Menge.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
-  leibniz (membership &a &m1), (membership &a &m2) in &r.
+  leibniz
+    -> (membership &a &m1),
+    -> (membership &a &m2)
+    in &r.
   ipso (Bool.Law.truth.extensionality _ _
           (Biconditional.Law.transitivity
             (Law2.union.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
@@ -2176,7 +2200,10 @@ Proof.
   intro a.
   leibniz (membership &a (Map.intersection &f &m1 &m2)) in |- *.
   let proof r := Menge.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
-  leibniz (membership &a &m1), (membership &a &m2) in &r.
+  leibniz
+    -> (membership &a &m1),
+    -> (membership &a &m2)
+    in &r.
   ipso (Bool.Law.truth.extensionality _ _
           (Biconditional.Law.transitivity
             (Law2.intersection.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
@@ -2221,8 +2248,8 @@ Proof.
   intros K R D V l p.
   unfold convert.from.list in |- *.
   leibniz
-    (List.Law.appending.specification &l &p),
-    (List.Law.folding.left.composition.over.concatenation
+    -> (List.Law.appending.specification &l &p),
+    -> (List.Law.folding.left.composition.over.concatenation
       (fun (m : T &K &V) (q : &K \Product &V) . insert q m)
       (empty) &l (&p :: [])%list)
     in |- *.
@@ -2438,7 +2465,7 @@ Proof.
     {
       unfold Included in |- *.
       intros k v f.
-      leibniz <- (&h k) in |- *.
+      leibniz (symm (&h k)) in |- *.
       ipso &f.
     }
     lemma s21 : Included &m2 &m1.

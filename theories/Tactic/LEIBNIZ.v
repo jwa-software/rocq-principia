@@ -17,14 +17,17 @@ From Ltac2 Require Array Bool Constr Control Ident Int List Message Std.
  *   leibniz <e> in *                             rewrite <e> in *
  *
  * There is no bare [leibniz <e>]: the place is always written, the goal as
- * [in |- *]. Each of the four also takes [->] or [<-] before <e>: with
- * <e> : <a> = <b>, [->] (the default) puts <b> for every <a>, [<-] puts <a>
- * for every <b>. [at] and [by] are not taken.
+ * [in |- *]. With <e> : <a> = <b>, it puts <b> for every <a>; the converse,
+ * <a> for every <b>, is [leibniz (symm <e>) in <places>]. [at] and [by] are
+ * not taken.
  *
- * <e> may also be a comma-separated list, each equation with its own [->]
- * or [<-]: [leibniz <e1>, <- <e2> in <places>] is [leibniz <e1> in <places>]
- * followed by [leibniz <- <e2> in <places>], each checked as if written
- * alone.
+ *   leibniz -> <e1>, -> <e2>, ... in <places>    every equation in turn
+ *   leibniz <- <e1>, <- <e2>, ... in <places>    every equation in turn, converse
+ *
+ * Several equations each take an arrow, the same for all: [->] puts the
+ * right side for the left, [<-] the left for the right, one equation after
+ * the other, each checked as if written alone. A single equation with an
+ * arrow, and several whose arrows differ or are missing, are refused.
  *
  * <e> is an equation given whole, never a law still waiting for arguments:
  * [leibniz (addition.commutativity m n) in |- *], so the step shows which
@@ -33,15 +36,15 @@ From Ltac2 Require Array Bool Constr Control Ident Int List Message Std.
  * a hypothesis that is a local definition; [in *] passes over those and
  * fails only when nothing changes anywhere.
  *
- *   leibniz? <e> in <places>                     leibniz -> <e>, or else leibniz <- <e>
+ *   leibniz? <e1>, <e2>, ... in <places>         each in its own direction
  *
- * [leibniz?] finds the direction itself, over the same four places and
- * with [->] and [<-] not written. With <e> : <a> = <b> it is
- * [leibniz -> <e>] when <a> occurs in every place named, or else
- * [leibniz <- <e>] when <b> does; under [in *], when the side occurs in
- * some place. So [->] is taken where both sides occur. In a list each
- * equation finds its own direction. Refused: an equation neither side of
- * which occurs so.
+ * [leibniz?] takes several equations whose directions differ and finds each
+ * direction itself, over the same four places and with no arrow written.
+ * With <e> : <a> = <b> it puts <b> for every <a> when <a> occurs in every
+ * place named, or else <a> for every <b> when <b> does; under [in *], when
+ * the side occurs in some place. So <b> for <a> is taken where both sides
+ * occur. Refused: a single equation, and an equation neither side of which
+ * occurs so.
  *
  * The proof is built from Leibniz's law itself, proved where [=] is defined
  * and handed over with [Ltac2 Set]; Rocq's [rewrite] is not used.
@@ -284,8 +287,44 @@ Ltac2 leibniz_place
       end
   end.
 
+(* [Some true] for [->], [Some false] for [<-], [None] for no arrow. *)
+Ltac2 arrow (step : Std.orientation option * preterm) : bool option :=
+  match step with
+  | (orientation, _) =>
+      match orientation with
+      | Some Std.LTR => Some true
+      | Some Std.RTL => Some false
+      | None => None
+      end
+  end.
+
+(* A single equation takes no arrow; several take an arrow each, the same
+ * for all.
+ *)
+Ltac2 leibniz_shape (steps : (Std.orientation option * preterm) list) :=
+  match steps with
+  | step :: [] =>
+      match arrow step with
+      | Some _ =>
+          Local.refuse
+            [says "leibniz: a single equation takes no arrow; its converse is written (symm <e>)"]
+      | None => ()
+      end
+  | _ =>
+      let all_are (a : bool) :=
+        List.for_all
+          (fun step => match arrow step with Some b => Bool.equal a b | None => false end) steps in
+      if Bool.or (all_are true) (all_are false)
+      then ()
+      else
+        Local.refuse
+          [says "leibniz: several equations take an arrow each, the same for all; ";
+           says "leibniz? takes several whose directions differ"]
+  end.
+
 Ltac2 leibniz_steps
   (steps : (Std.orientation option * preterm) list) (place : (ident list * bool) option) :=
+  leibniz_shape steps;
   List.iter
     (fun step =>
       match step with
@@ -411,6 +450,11 @@ Ltac2 leibniz_either_everywhere (e : preterm) :=
     end).
 
 Ltac2 leibniz_either_steps (steps : preterm list) (place : (ident list * bool) option) :=
+  match steps with
+  | _ :: [] =>
+      Local.refuse [says "leibniz?: a single equation is written with leibniz, its direction shown"]
+  | _ => ()
+  end;
   List.iter
     (fun e =>
       match place with

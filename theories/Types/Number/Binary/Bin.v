@@ -624,7 +624,7 @@ Proof.
       ipso facto.
     +
       intro backward.
-      leibniz <- &forward in &backward.
+      leibniz (symm &forward) in &backward.
       let proof below := Nat.Law.addition.order.extensivity (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &d).
       leibniz &backward in &below.
       ex (Nat.Law.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p) &below) quodlibet.
@@ -741,7 +741,7 @@ Proof.
     match &h with | k e end.
     unfold Integer.LessThan in |- *.
     exists (Nat.Fast.convert.into.nat &k).
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     leibniz (conversion.addition &x (Positive &k)) in |- *.
     quod idem est.
   -
@@ -830,8 +830,11 @@ Proof.
       := Nat0.Fast.Law.conversion.division p &d.
     unfold (_ \div _) at 1 in |- *.
     simpl.
-    leibniz (conversion.negation (convert.from.nat0.fast ((p : Nat0.Fast) \div &d))),
-      (conversion.embedding ((p : Nat0.Fast) \div &d)), &c in |- *.
+    leibniz
+      -> (conversion.negation (convert.from.nat0.fast ((p : Nat0.Fast) \div &d))),
+      -> (conversion.embedding ((p : Nat0.Fast) \div &d)),
+      -> &c
+      in |- *.
     quod idem est.
   -
     quod idem est.
@@ -842,7 +845,10 @@ Proof.
       := Nat0.Fast.Law.conversion.division p &d.
     unfold (_ \div _) at 1 in |- *.
     simpl.
-    leibniz (conversion.embedding ((p : Nat0.Fast) \div &d)), &c in |- *.
+    leibniz
+      -> (conversion.embedding ((p : Nat0.Fast) \div &d)),
+      -> &c
+      in |- *.
     quod idem est.
 Qed.
 
@@ -860,8 +866,11 @@ Proof.
       := Nat0.Fast.Law.conversion.modulo p &d.
     unfold (_ \modulo _) at 1 in |- *.
     simpl.
-    leibniz (conversion.negation (convert.from.nat0.fast ((p : Nat0.Fast) \modulo &d))),
-      (conversion.embedding ((p : Nat0.Fast) \modulo &d)), &c in |- *.
+    leibniz
+      -> (conversion.negation (convert.from.nat0.fast ((p : Nat0.Fast) \modulo &d))),
+      -> (conversion.embedding ((p : Nat0.Fast) \modulo &d)),
+      -> &c
+      in |- *.
     quod idem est.
   -
     quod idem est.
@@ -872,7 +881,10 @@ Proof.
       := Nat0.Fast.Law.conversion.modulo p &d.
     unfold (_ \modulo _) at 1 in |- *.
     simpl.
-    leibniz (conversion.embedding ((p : Nat0.Fast) \modulo &d)), &c in |- *.
+    leibniz
+      -> (conversion.embedding ((p : Nat0.Fast) \modulo &d)),
+      -> &c
+      in |- *.
     quod idem est.
 Qed.
 
@@ -910,19 +922,19 @@ Local Lemma floored_dividend
 Proof.
   intros x d.
   leibniz
-    (Nat0.Fast.Law.conversion.addition
+    -> (Nat0.Fast.Law.conversion.addition
       (Signed.ramp &x)
       (Signed.ramp (\negate &x)
         \mul Nat0.Fast.sub.saturating
             (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity))),
-    (Nat0.Fast.Law.conversion.multiplication
+    -> (Nat0.Fast.Law.conversion.multiplication
       (Signed.ramp (\negate &x))
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity))),
-    (Nat0.Fast.Law.conversion.subtraction.saturating
+    -> (Nat0.Fast.Law.conversion.subtraction.saturating
       (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)),
-    (conversion.ramp (\negate &x)),
-    (conversion.ramp &x),
-    (conversion.negation &x)
+    -> (conversion.ramp (\negate &x)),
+    -> (conversion.ramp &x),
+    -> (conversion.negation &x)
     in |- *.
   unfold Nat0.Fast.convert.into.nat0 in |- *.
   lemma one : Nat.Fast.convert.into.nat Nat.Fast.Unity = Nat.One.
@@ -944,22 +956,22 @@ Proof.
   intros x d.
   unfold divide.floored, Integer.divide.floored in |- *.
   leibniz
-    (conversion.difference.extension
+    -> (conversion.difference.extension
       ((Signed.ramp &x
           \add (Signed.ramp (\negate &x)
               \mul Nat0.Fast.sub.saturating
                   (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)))
         \div &d)
       (Signed.ramp (\negate &x))),
-    (Nat0.Fast.Law.conversion.division
+    -> (Nat0.Fast.Law.conversion.division
       (Signed.ramp &x
         \add (Signed.ramp (\negate &x)
             \mul Nat0.Fast.sub.saturating
                 (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)))
       &d),
-    (floored_dividend &x &d),
-    (conversion.ramp (\negate &x)),
-    (conversion.negation &x)
+    -> (floored_dividend &x &d),
+    -> (conversion.ramp (\negate &x)),
+    -> (conversion.negation &x)
     in |- *.
   quod idem est.
 Qed.
@@ -977,13 +989,13 @@ Proof.
   intros x d.
   unfold modulo.floored, Integer.modulo.floored in |- *.
   leibniz
-    (Nat0.Fast.Law.conversion.modulo
+    -> (Nat0.Fast.Law.conversion.modulo
       (Signed.ramp &x
         \add (Signed.ramp (\negate &x)
             \mul Nat0.Fast.sub.saturating
                 (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)))
       &d),
-    (floored_dividend &x &d)
+    -> (floored_dividend &x &d)
     in |- *.
   quod idem est.
 Qed.
@@ -1043,10 +1055,10 @@ Proof.
     match &x with | p | | p end.
     + ex &e quodlibet.
     + simpl &e.
-      leibniz <- (Option.Law.some.injectivity &e) in |- *.
+      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
       quod idem est.
     + simpl &e.
-      leibniz <- (Option.Law.some.injectivity &e) in |- *.
+      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
       quod idem est.
   - intro e.
     leibniz &e in |- *.

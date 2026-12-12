@@ -104,7 +104,11 @@ Proof.
     := R.Law.reduction.specification
          (h \mul radix \add (Nat0.Fast.append.bit b buffer \modulo 100000000%nat_fast))%nat0_fast.
   unfold hasher.absorb in |- *.
-  leibniz &e, &octet, &word in |- *.
+  leibniz
+    -> &e,
+    -> &octet,
+    -> &word
+    in |- *.
   quod idem est.
 Qed.
 

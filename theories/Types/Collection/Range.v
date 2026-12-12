@@ -147,7 +147,7 @@ Proof.
       let proof same := Option.Law.some.injectivity &e.
       congru \pi_2, &same |- later.
       simpl &later.
-      leibniz <- &later in |- *.
+      leibniz (symm &later) in |- *.
       simpl.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       match (Ordered.trichotomy
@@ -331,10 +331,10 @@ Proof.
     }
     intros m n a.
     leibniz
-      (&pointwise &m (advance &step &n &a)),
-      (&pointwise &n &a),
-      (&pointwise (&m \add &n) &a),
-      (Nat0.Fast.Law.conversion.addition &m &n)
+      -> (&pointwise &m (advance &step &n &a)),
+      -> (&pointwise &n &a),
+      -> (&pointwise (&m \add &n) &a),
+      -> (Nat0.Fast.Law.conversion.addition &m &n)
       in |- *.
     let proof facto := congru (fun (f : A -> A) . f a),
       (@Power.Law.nat0.exponent.addition (&A -> &A)
@@ -410,10 +410,10 @@ Proof.
     intros j d.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     leibniz
-      (Nat0.Law.multiplication.right.distributivity.over.addition
+      -> (Nat0.Law.multiplication.right.distributivity.over.addition
         (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &j)
         (Nat0.Positive Nat.One)),
-      (Nat0.Law.multiplication.left.identity (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
+      -> (Nat0.Law.multiplication.left.identity (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
       in |- *.
     quod idem est.
   }
@@ -432,7 +432,8 @@ Proof.
       let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
       let proof whole
         := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &inside).
-      leibniz <- &whole,
+      leibniz?
+        &whole,
         (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
         in &h.
@@ -448,8 +449,9 @@ Proof.
         let proof raised
           := Nat0.Law.addition.order.strict.monotonicity
             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) _ _ &h.
-        leibniz &whole,
-          (Nat0.Law.addition.commutativity
+        leibniz
+          -> &whole,
+          -> (Nat0.Law.addition.commutativity
             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &a))
           in &raised.
         ipso &raised.
@@ -524,9 +526,9 @@ Proof.
             leibniz (&succession &j &d) in |- *.
             ipso (modus aequans (&shift (&j \mul Nat0.Fast.Positive &d) &p &d), &below).
           --
-            leibniz
+            leibniz?
               (&succession &j &d),
-              <- (&additivity (&j \mul Nat0.Fast.Positive &d) (Nat0.Fast.Positive &d) &c)
+              (&additivity (&j \mul Nat0.Fast.Positive &d) (Nat0.Fast.Positive &d) &c)
               in |- *.
             ipso &e.
       + intro h.
@@ -543,7 +545,7 @@ Proof.
                                   (advance step (Nat0.Fast.Positive d) c).
           {
             exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
-            leibniz <- (&predecessor &q) in &below, &e.
+            leibniz (symm (&predecessor &q)) in &below, &e.
             leibniz (&succession (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast) &d)
               in &below, &e.
             divide et impera.

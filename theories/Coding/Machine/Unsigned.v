@@ -593,7 +593,10 @@ Proof.
   {
     ipso (congru W.convert.from.nat0.fast, &e).
   }
-  leibniz (W.Law.conversion.section &a), (W.Law.conversion.section &b) in &same.
+  leibniz
+    -> (W.Law.conversion.section &a),
+    -> (W.Law.conversion.section &b)
+    in &same.
   leibniz &same in |- *.
   quod idem est.
 Qed.
@@ -667,7 +670,7 @@ Proof.
     intro n.
     ipso (W.Law.conversion.reduction &n).
   }
-  leibniz <- (&read (Bit.convert.into.nat0.fast &carry \add &u \add &v)) in &wrapped.
+  leibniz (symm (&read (Bit.convert.into.nat0.fast &carry \add &u \add &v))) in &wrapped.
   ipso &wrapped.
 Qed.
 
@@ -708,12 +711,12 @@ Proof.
     := Modular.Law.difference.wrapping
         &u (Bit.convert.into.nat0.fast &borrow \add &v) modulus &left &least.
   leibniz
-    (Nat0.Fast.Law.multiplication.commutativity
+    -> (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (\pi_1
           (sub.with'.borrow &borrow (Model.introduction &a) (Model.introduction &b))))),
-    (Nat0.Fast.Law.addition.commutativity
+    -> (Nat0.Fast.Law.addition.commutativity
       (convert.into.nat0.fast (Model.introduction &b)) (Bit.convert.into.nat0.fast &borrow))
     in |- *.
   lemma read
@@ -723,12 +726,10 @@ Proof.
     intro n.
     ipso (W.Law.conversion.reduction &n).
   }
-  leibniz
-    <- (&read
+  leibniz (symm (&read
         (Nat0.Fast.sub.saturating
           (&u \add Nat0.Fast.Positive modulus)
-          (Bit.convert.into.nat0.fast &borrow \add &v)))
-    in &wrapped.
+          (Bit.convert.into.nat0.fast &borrow \add &v)))) in &wrapped.
   ipso &wrapped.
 Qed.
 
@@ -765,23 +766,23 @@ Proof.
   {
     divide et impera.
     - leibniz
-        &difference,
-        (Nat0.Fast.Law.multiplication.commutativity
+        -> &difference,
+        -> (Nat0.Fast.Law.multiplication.commutativity
           (Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)))
           modulus),
-        (Nat0.Fast.Law.addition.commutativity
+        -> (Nat0.Fast.Law.addition.commutativity
           ((modulus : Nat0.Fast)
             \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)))%nat0_fast
           (convert.into.nat0.fast &x)),
-        (conversion.borrow 0 &x &y),
-        (Nat0.Fast.Law.addition.commutativity
+        -> (conversion.borrow 0 &x &y),
+        -> (Nat0.Fast.Law.addition.commutativity
           (convert.into.nat0.fast &y) (Bit.convert.into.nat0.fast 0))
         in |- *.
       simpl.
       match (Nat0.Fast.Law.addition.identity (convert.into.nat0.fast &y)) with | left _ end.
       leibniz
-        &left,
-        (Nat0.Fast.Law.addition.commutativity
+        -> &left,
+        -> (Nat0.Fast.Law.addition.commutativity
           (convert.into.nat0.fast &y)
           (convert.into.nat0.fast (\pi_2 (sub.with'.borrow 0 &x &y))))
         in |- *.
@@ -898,8 +899,8 @@ Proof.
     leibniz &e in |- *.
     unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz
-      (conversion.reduction ((x : Nat0.Fast) \div &d)),
-      (Modular.Law.remainder.identity ((x : Nat0.Fast) \div &d) modulus &below)
+      -> (conversion.reduction ((x : Nat0.Fast) \div &d)),
+      -> (Modular.Law.remainder.identity ((x : Nat0.Fast) \div &d) modulus &below)
       in |- *.
     quod idem est.
   }
@@ -930,8 +931,8 @@ Proof.
     leibniz &e in |- *.
     unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz
-      (conversion.reduction ((x : Nat0.Fast) \modulo &d)),
-      (Modular.Law.remainder.identity ((x : Nat0.Fast) \modulo &d) modulus &below)
+      -> (conversion.reduction ((x : Nat0.Fast) \modulo &d)),
+      -> (Modular.Law.remainder.identity ((x : Nat0.Fast) \modulo &d) modulus &below)
       in |- *.
     quod idem est.
   }
@@ -978,7 +979,10 @@ Proof.
     - quod idem est.
   }
   unfold convert.into.bin.signed in |- *.
-  leibniz (&through (convert.into.nat0.fast &x)), (conversion.section &x) in |- *.
+  leibniz
+    -> (&through (convert.into.nat0.fast &x)),
+    -> (conversion.section &x)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1507,11 +1511,11 @@ Proof.
         := Nat0.Law.addition.right.order.extensivity
           (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast (&x \add &y)))
           (Nat0.Positive (Nat.Fast.convert.into.nat modulus)).
-      leibniz
+      leibniz?
         (Nat0.Law.addition.commutativity
           (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast (&x \add &y)))
           (Nat0.Positive (Nat.Fast.convert.into.nat modulus))),
-        <- &t
+        &t
         in &at_least.
       ex (Nat0.Law.order.strict.irreflexivity (Nat0.Positive (Nat.Fast.convert.into.nat modulus))
             (Closure.Reflexive.Law.left.absorption &at_least &h))
@@ -1556,7 +1560,9 @@ Proof.
       (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &z)) &g.
     ipso facto.
   }
-  leibniz <- (overflow.addition.exactness &x &y &fy), <- (overflow.addition.exactness &x &z &fz)
+  leibniz
+    <- (overflow.addition.exactness &x &y &fy),
+    <- (overflow.addition.exactness &x &z &fz)
     in &s.
   ipso (modus aequans (order.strict.specification (&x \add &y) (&x \add &z)), &s).
 Qed.
@@ -1621,11 +1627,13 @@ Proof.
       {
         let proof first := Nat0.Law.addition.order.strict.monotonicity &b &c &m &lt.
         let proof second := Nat0.Law.addition.order.monotonicity &m &b &a &le.
-        leibniz (Nat0.Law.addition.commutativity &m &b), (Nat0.Law.addition.commutativity &m &a)
+        leibniz
+          -> (Nat0.Law.addition.commutativity &m &b),
+          -> (Nat0.Law.addition.commutativity &m &a)
           in &second.
         ipso (Closure.Reflexive.Law.right.absorption &first &second).
       }
-      leibniz <- &t in &g.
+      leibniz (symm &t) in &g.
       ex (Nat0.Law.order.strict.irreflexivity (&a \add &m) &g) quodlibet.
 Qed.
 
@@ -1762,12 +1770,15 @@ Proof.
       : (convert.into.nat0.fast x \add convert.into.nat0.fast One
         < Nat0.Fast.Positive modulus)%nat0_fast.
     {
-      leibniz conversion.one, <- maximum.specification in |- *.
+      leibniz?
+        conversion.one,
+        maximum.specification
+        in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &smaller |- *.
       leibniz
-        (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x))
+        -> (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x))
           (Nat0.Positive Nat.One)),
-        (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast Max))
+        -> (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast Max))
           (Nat0.Positive Nat.One))
         in |- *.
       let proof facto := Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive Nat.One)
@@ -1791,7 +1802,7 @@ Proof.
     exists Nat.Fast.Unity.
     quod idem est.
   }
-  leibniz <- (incrementation.exactness &x &h) in &g.
+  leibniz (symm (incrementation.exactness &x &h)) in &g.
   ipso (modus aequans (order.strict.specification &x (&x \add One)), &g).
 Qed.
 
@@ -1837,7 +1848,7 @@ Proof.
   intros x y h k.
   let proof first := incrementation.extensivity &x &h.
   match (modus aequans (order.specification (&x \add One) &y), &k) with | e | smaller end.
-  - leibniz <- &e in |- *.
+  - leibniz (symm &e) in |- *.
     ipso &first.
   - let proof g := modus aequans (order.strict.specification &x (&x \add One)), &first.
     let proof l := modus aequans (order.strict.specification (&x \add One) &y), &smaller.
@@ -1881,8 +1892,8 @@ Proof.
     := modus aequans (overflow.subtraction.specification &x One), (reflection One &x &at_least).
   let proof e := overflow.subtraction.exactness &x One &clear.
   leibniz
-    conversion.one,
-    (Nat0.Fast.Law.addition.commutativity 1%nat0_fast (convert.into.nat0.fast (&x \sub One)))
+    -> conversion.one,
+    -> (Nat0.Fast.Law.addition.commutativity 1%nat0_fast (convert.into.nat0.fast (&x \sub One)))
     in &e.
   ipso &e.
 Qed.

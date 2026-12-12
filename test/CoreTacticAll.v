@@ -499,7 +499,7 @@ Example core_tactic_all_delivers_leibniz_backward
   : forall (A : Type) (P : A -> Prop) (x : A) (y : A), y = x -> P y -> P x.
 Proof.
   intros A P x y e p.
-  leibniz <- e in |- *.
+  leibniz (symm e) in |- *.
   ipso p.
 Qed.
 
@@ -516,7 +516,7 @@ Example core_tactic_all_delivers_leibniz_hypotheses_and_goal
   : forall (A : Type) (P : A -> Prop) (x : A) (y : A), y = x -> P x -> P x.
 Proof.
   intros A P x y e p.
-  leibniz <- e in p |- *.
+  leibniz (symm e) in p |- *.
   ipso p.
 Qed.
 
@@ -524,7 +524,7 @@ Example core_tactic_all_delivers_leibniz_goal
   : forall (A : Type) (P : A -> Prop) (x : A) (y : A), x = y -> P y -> P x.
 Proof.
   intros A P x y e p.
-  leibniz -> e in |- *.
+  leibniz e in |- *.
   ipso p.
 Qed.
 
@@ -537,35 +537,50 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_leibniz_either_forward
-  : forall (A : Type) (P : A -> Prop) (x : A) (y : A), x = y -> P y -> P x.
+  : forall (A : Type) (P : A -> Prop) (Q : A -> Prop) (x : A) (y : A) (u : A) (v : A),
+      x = y -> u = v -> P y -> Q v -> P x /\ Q u.
 Proof.
-  intros A P x y e p.
-  leibniz? &e in |- *.
-  ipso &p.
+  intros A P Q x y u v e f p q.
+  leibniz?
+    &e,
+    &f
+    in |- *.
+  conj &p, &q.
 Qed.
 
 Example core_tactic_all_delivers_leibniz_either_backward
-  : forall (A : Type) (P : A -> Prop) (x : A) (y : A), y = x -> P y -> P x.
+  : forall (A : Type) (P : A -> Prop) (Q : A -> Prop) (x : A) (y : A) (u : A) (v : A),
+      y = x -> v = u -> P y -> Q v -> P x /\ Q u.
 Proof.
-  intros A P x y e p.
-  leibniz? &e in |- *.
-  ipso &p.
+  intros A P Q x y u v e f p q.
+  leibniz?
+    &e,
+    &f
+    in |- *.
+  conj &p, &q.
 Qed.
 
 Example core_tactic_all_delivers_leibniz_either_prefers_forward
-  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), x = y -> R y y -> R x y.
+  : forall (A : Type) (R : A -> A -> Prop) (Q : A -> Prop) (x : A) (y : A) (u : A) (v : A),
+      x = y -> u = v -> R y y -> Q v -> R x y /\ Q u.
 Proof.
-  intros A R x y e r.
-  leibniz? &e in |- *.
-  ipso &r.
+  intros A R Q x y u v e f r q.
+  leibniz?
+    &e,
+    &f
+    in |- *.
+  conj &r, &q.
 Qed.
 
 Example core_tactic_all_delivers_leibniz_either_hypotheses
-  : forall (A : Type) (P : A -> Prop) (Q : A -> Prop) (x : A) (y : A),
-      y = x -> P x -> Q x -> P y /\ Q y.
+  : forall (A : Type) (P : A -> A -> Prop) (Q : A -> A -> Prop) (x : A) (y : A) (u : A) (v : A),
+      y = x -> v = u -> P x u -> Q x u -> P y v /\ Q y v.
 Proof.
-  intros A P Q x y e p q.
-  leibniz? &e in &p, &q.
+  intros A P Q x y u v e f p q.
+  leibniz?
+    &e,
+    &f
+    in &p, &q.
   conj &p, &q.
 Qed.
 
@@ -574,15 +589,22 @@ Example core_tactic_all_delivers_leibniz_either_list
       x = y -> z = y -> R y y -> R x z.
 Proof.
   intros A R x y z e f r.
-  leibniz? &e, &f in |- *.
+  leibniz?
+    &e,
+    &f
+    in |- *.
   ipso &r.
 Qed.
 
 Example core_tactic_all_delivers_leibniz_either_everywhere
-  : forall (A : Type) (P : A -> Prop) (x : A) (y : A), y = x -> P x -> P y.
+  : forall (A : Type) (P : A -> A -> Prop) (x : A) (y : A) (u : A) (v : A),
+      y = x -> v = u -> P x u -> P y v.
 Proof.
-  intros A P x y e p.
-  leibniz? &e in *.
+  intros A P x y u v e f p.
+  leibniz?
+    &e,
+    &f
+    in *.
   ipso &p.
 Qed.
 
@@ -591,9 +613,27 @@ Example core_tactic_all_delivers_leibniz_either_refuses
       x = y -> P z -> Q x -> P z.
 Proof.
   intros A P Q x y z e p q.
-  refuses "leibniz?: neither x nor y occurs in the goal" leibniz? &e in |- *.
-  refuses "leibniz?: x does not occur in p, and y does not occur in q" leibniz? &e in &q, &p.
-  refuses "leibniz: p proves (P z), which is not an equation" leibniz? &p in |- *.
+  refuses "leibniz?: a single equation is written with leibniz, its direction shown"
+    leibniz? &e in |- *.
+  refuses "leibniz?: neither x nor y occurs in the goal" leibniz? &e, &e in |- *.
+  refuses "leibniz?: x does not occur in p, and y does not occur in q" leibniz? &e, &e in &q, &p.
+  refuses "leibniz: p proves (P z), which is not an equation" leibniz? &p, &e in |- *.
+  ipso &p.
+Qed.
+
+Example core_tactic_all_delivers_leibniz_shape_refusals
+  : forall (A : Type) (P : A -> Prop) (x : A) (y : A), x = y -> P y -> P x.
+Proof.
+  intros A P x y e p.
+  refuses "leibniz: a single equation takes no arrow; its converse is written (symm <e>)"
+    leibniz -> &e in |- *.
+  refuses "leibniz: a single equation takes no arrow; its converse is written (symm <e>)"
+    leibniz <- &e in |- *.
+  refuses "leibniz: several equations take an arrow each, the same for all; leibniz? takes several whose directions differ"
+    leibniz &e, &e in |- *.
+  refuses "leibniz: several equations take an arrow each, the same for all; leibniz? takes several whose directions differ"
+    leibniz -> &e, <- &e in |- *.
+  leibniz &e in |- *.
   ipso &p.
 Qed.
 
@@ -793,7 +833,7 @@ Example core_tactic_all_delivers_simpl_term
   : forall (m : Nat) (n : Nat), Nat.add Nat.One m = n -> Nat.Successor m = n.
 Proof.
   intros m n e.
-  leibniz <- (simpl &e) in |- *.
+  leibniz (symm (simpl &e)) in |- *.
   quod idem est.
 Qed.
 
@@ -802,7 +842,7 @@ Example core_tactic_all_delivers_simpl_term_as_hypothesis
 Proof.
   intros m n e.
   let proof f := simpl &e.
-  leibniz <- &f in |- *.
+  leibniz (symm &f) in |- *.
   quod idem est.
 Qed.
 
@@ -1903,7 +1943,10 @@ Example core_tactic_all_delivers_leibniz_list
   : forall (m : Nat) (n : Nat) (p : Nat), m = n -> n = p -> m = p.
 Proof.
   intros m n p e f.
-  leibniz &e, <- &f in |- *.
+  leibniz?
+    &e,
+    &f
+    in |- *.
   quod idem est.
 Qed.
 

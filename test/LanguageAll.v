@@ -572,7 +572,10 @@ Proof.
       match &y5 with | y6 y7 end.
       lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block &a [&n]%list_plus).
       {
-        leibniz <- &y0, <- &y6 in |- *.
+        leibniz
+          <- &y0,
+          <- &y6
+          in |- *.
         ipso &x.
       }
       let proof ab
@@ -670,7 +673,10 @@ Proof.
       match &y5 with | y6 y7 end.
       lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block &b [&m]%list_plus).
       {
-        leibniz <- &y2, <- &y4 in |- *.
+        leibniz
+          <- &y2,
+          <- &y4
+          in |- *.
         ipso &x.
       }
       let proof ba

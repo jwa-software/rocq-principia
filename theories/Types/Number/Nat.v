@@ -504,7 +504,7 @@ Proof.
   match h : Exists with | introduction k e end.
   unfold ( _ < _ ) in |- *.
   exists k.
-  leibniz <- e in |- *.
+  leibniz (symm e) in |- *.
   quod idem est.
 Qed.
 
@@ -707,7 +707,7 @@ Proof.
   intros a b c d.
   leibniz (addition.associativity a b (c \add d))    in |- *.
   leibniz (addition.left.commutativity b c d)     in |- *.
-  leibniz <- (addition.associativity a c (b \add d)) in |- *.
+  leibniz (symm (addition.associativity a c (b \add d))) in |- *.
   quod idem est.
 Qed.
 
@@ -792,7 +792,10 @@ Proof.
   exists (k1 \add k2).
 
   let proof a := symm (addition.associativity l k1 k2).
-  leibniz a, e1 in |- *.
+  leibniz
+    -> a,
+    -> e1
+    in |- *.
 
   ipso e2.
 Qed.

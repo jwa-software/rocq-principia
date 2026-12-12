@@ -483,7 +483,7 @@ Proof.
   {
     match (&total &a &a) with | t | t end; ipso &t.
   }
-  leibniz <- &am in |- *.
+  leibniz (symm &am) in |- *.
   simpl.
   ipso (&al \conj (&aa \conj &ar)).
 Qed.
@@ -707,7 +707,10 @@ Proof.
       let proof e
         : List.count &p (convert.into.list (@Leaf &A)) = Nat0.Fast.Zero
         := Identity.reflexivity _.
-      leibniz &e, &z in |- *.
+      leibniz
+        -> &e,
+        -> &z
+        in |- *.
       quod idem est.
     + match (&ordering &a1 &a2) with | | end |- c.
       * leibniz (merging.by'.left.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
@@ -899,7 +902,10 @@ Proof.
   let proof f
     : &a :: convert.into.list &h = (&a :: []) ++ convert.into.list &h
     := Identity.reflexivity _.
-  leibniz &e, &f in |- *.
+  leibniz
+    -> &e,
+    -> &f
+    in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation &p (&a :: []) (convert.into.list &h))
     in |- *.
   quod idem est.
@@ -963,7 +969,7 @@ Proof.
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | _ g end.
-  leibniz <- &g in |- *.
+  leibniz (symm &g) in |- *.
   let proof s0 := simpl &s.
   match &s0 with | _ s1 end.
   match &s1 with | _ s2 end.
@@ -981,7 +987,7 @@ Proof.
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | _ d end.
-  leibniz <- &d in |- *.
+  leibniz (symm &d) in |- *.
   let proof g0 := simpl &g.
   match &g0 with | _ g1 end.
   match &g1 with | _ g2 end.
@@ -1001,7 +1007,10 @@ Proof.
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | ba g end.
-  leibniz <- &g, <- &ba in |- *.
+  leibniz
+    <- &g,
+    <- &ba
+    in |- *.
   let proof s0 := simpl &s.
   match &s0 with | al s1 end.
   match &s1 with | ar _ end.
@@ -1019,7 +1028,10 @@ Proof.
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
   match (Product.Law.introduction.injectivity &f) with | ba g end.
-  leibniz <- &g, <- &ba in |- *.
+  leibniz
+    <- &g,
+    <- &ba
+    in |- *.
   leibniz (Tree.Heap.Law.conversion.counting &p &l &b &r &k) in |- *.
   let proof d
     : &b :: convert.into.list (merge.by' &ordering &l &r)

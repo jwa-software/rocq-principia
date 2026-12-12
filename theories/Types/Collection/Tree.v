@@ -268,8 +268,10 @@ Proof.
     }
     let proof together
       := Ordered.Law.maximum.universality (&sl \add &sr) &hl &hr &leftward &rightward.
-    leibniz (Nat0.Law.incrementation.specification (\max &hl &hr)),
-            (Nat0.Law.incrementation.specification (&sl \add &sr)) in |- *.
+    leibniz
+      -> (Nat0.Law.incrementation.specification (\max &hl &hr)),
+      -> (Nat0.Law.incrementation.specification (&sl \add &sr))
+      in |- *.
     let proof facto
       := Nat0.Law.addition.order.monotonicity Nat.One (\max &hl &hr) (&sl \add &sr) &together.
     ipso facto.
@@ -287,7 +289,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -301,7 +306,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -314,7 +322,11 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, (&h &a), &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> (&h &a),
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -346,7 +358,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -360,7 +375,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -409,7 +427,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   quod idem est.
 Qed.
 
@@ -424,7 +445,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   leibniz (Nat0.Fast.Law.addition.commutativity (size &r) (size &l)) in |- *.
   quod idem est.
 Qed.
@@ -437,7 +461,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   leibniz (Ordered.Law.maximum.commutativity (height &r) (height &l)) in |- *.
   quod idem est.
 Qed.
@@ -499,13 +526,18 @@ Proof.
   unfold (\cardinality _), List.List_sized in &c.
   leibniz &c in |- *.
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
   let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
-  leibniz (Nat0.Law.incrementation.specification &sr),
-          (Nat0.Law.incrementation.specification (&sl \add &sr)),
-          (Nat0.Law.addition.left.commutativity &sl Nat.One &sr) in |- *.
+  leibniz
+    -> (Nat0.Law.incrementation.specification &sr),
+    -> (Nat0.Law.incrementation.specification (&sl \add &sr)),
+    -> (Nat0.Law.addition.left.commutativity &sl Nat.One &sr)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -519,7 +551,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   leibniz (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
   quod idem est.
@@ -534,7 +569,10 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
-  leibniz &IHl, &IHr in |- *.
+  leibniz
+    -> &IHl,
+    -> &IHr
+    in |- *.
   leibniz (List.Law.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
   simpl.
@@ -828,10 +866,14 @@ Proof.
       let proof ra
         : (&a == &a2) = true \Biconditional &a = &a2
         := Setoid.Decidable.reflection &a &a2.
-      leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
+      leibniz
+        -> (&IHl &l2 &el),
+        -> (modus aequans &ra, &ea),
+        -> (&IHr &r2 &er)
+        in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
       try? [quod idem est].

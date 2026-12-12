@@ -229,9 +229,9 @@ Proof.
         : (1 <= q)%n0
         := Nat0.Law.order.succession 0%n0 q (Nat0.Law.positive.order.positivity &q).
       let proof e := Nat0.Law.subtraction.saturating.specification &one.
-      leibniz <- (Nat0.Law.incrementation.specification (Nat0.sub.saturating q 1)) in &e.
+      leibniz (symm (Nat0.Law.incrementation.specification (Nat0.sub.saturating q 1))) in &e.
       let m := Nat0.sub.saturating q 1 in &e |- *.
-      leibniz <- &e in |- *.
+      leibniz (symm &e) in |- *.
       leibniz (Nat0.Law.halving.partition &m) in |- *.
       quod idem est.
   }
@@ -251,8 +251,10 @@ Proof.
     let proof below := Nat0.Law.incrementation.order.extensivity (&k \add &j).
     leibniz &e in &below.
     let proof within := Closure.Reflexive.Law.right.absorption &below &hf.
-    leibniz (Nat0.Law.incrementation.specification &f),
-            (Nat0.Law.addition.commutativity 1%n0 &f) in &within.
+    leibniz
+      -> (Nat0.Law.incrementation.specification &f),
+      -> (Nat0.Law.addition.commutativity 1%n0 &f)
+      in &within.
     modus aequans (Nat0.Law.order.discreteness (&k \add &j) &f), &within |- sum.
     let proof left := Nat0.Law.addition.right.order.extensivity &j &k.
     leibniz (Nat0.Law.addition.commutativity &j &k) in &left.
@@ -289,10 +291,15 @@ Proof.
         ((\increment (k \add j)) = n -> n <= l -> l = k \add r -> (\increment j) <= r)%n0.
   {
     intros k j n l r e hl d.
-    leibniz <- &e, &d in &hl.
-    leibniz (Nat0.Law.incrementation.specification (&k \add &j)),
-            (Nat0.Law.addition.left.commutativity 1%n0 &k &j),
-            <- (Nat0.Law.incrementation.specification &j) in &hl.
+    leibniz?
+      &e,
+      &d
+      in &hl.
+    leibniz?
+      (Nat0.Law.incrementation.specification (&k \add &j)),
+      (Nat0.Law.addition.left.commutativity 1%n0 &k &j),
+      (Nat0.Law.incrementation.specification &j)
+      in &hl.
     ipso (Nat0.Law.addition.order.cancellation &k (\increment &j) &r &hl).
   }
   intros k j n l r e hl d.
@@ -337,8 +344,10 @@ Local Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\
 Proof.
   intros m n h.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
-  leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
-          (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &h.
+  leibniz
+    -> (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
+    -> (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n))
+    in &h.
   ipso (Nat0.Law.addition.order.cancellation 1%n0 _ _ &h).
 Qed.
 
@@ -409,8 +418,10 @@ Proof.
       ipso (Nat0.Law.addition.order.accumulation _ _ _ _ &one &one).
     - lemma twice : (2 \pow (\increment h) = 2 \pow h \add 2 \pow h)%n0.
       {
-        leibniz (Nat0.Law.incrementation.specification &h),
-                (Nat0.Law.exponentiation.addition.homomorphism 2%n0 1%n0 &h) in |- *.
+        leibniz
+          -> (Nat0.Law.incrementation.specification &h),
+          -> (Nat0.Law.exponentiation.addition.homomorphism 2%n0 1%n0 &h)
+          in |- *.
         ipso (Nat0.Law.multiplication.left.doubling (2 \pow &h)%n0).
       }
       leibniz &twice in |- *.
@@ -550,7 +561,11 @@ Proof.
       let proof count := Tree.Binary.Law.conversion.size &t.
       unfold (\cardinality _), List.List_sized in &len.
       unfold (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized in &count.
-      leibniz &tl, &count, &tk in &len.
+      leibniz
+        -> &tl,
+        -> &count,
+        -> &tk
+        in &len.
       let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
       * simpl &r.
@@ -571,7 +586,10 @@ Proof.
           leibniz &ur in |- *.
           ipso &tl.
         --
-          leibniz &tk, &uj in |- *.
+          leibniz
+            -> &tk,
+            -> &uj
+            in |- *.
           ipso &e.
 Qed.
 
@@ -612,7 +630,11 @@ Proof.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-      leibniz &tl, (Tree.Binary.Law.conversion.size &t), &tk in &len.
+      leibniz
+        -> &tl,
+        -> (Tree.Binary.Law.conversion.size &t),
+        -> &tk
+        in &len.
       let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
       *
@@ -654,7 +676,11 @@ Proof.
   match &parts with | tl ts end.
   let proof len
     := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-  leibniz &tl, (Tree.Binary.Law.conversion.size &t), &ts in &len.
+  leibniz
+    -> &tl,
+    -> (Tree.Binary.Law.conversion.size &t),
+    -> &ts
+    in &len.
   let proof empty := addition_vanishing _ _ &len.
   match &rest with | | a rest' end.
   - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.

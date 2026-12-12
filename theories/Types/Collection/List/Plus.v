@@ -508,7 +508,10 @@ Proof.
     leibniz (&h &a) in |- *.
     quod idem est.
   - simpl.
-    leibniz (&h &a), &IH in |- *.
+    leibniz
+      -> (&h &a),
+      -> &IH
+      in |- *.
     quod idem est.
 Qed.
 
@@ -862,10 +865,13 @@ Proof.
       let proof ra
         : (&a == &b) = true \Biconditional &a = &b
         := Setoid.Decidable.reflection &a &b.
-      leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
+      leibniz
+        -> (modus aequans &ra, &ea),
+        -> (&IH &y' &er)
+        in |- *.
       quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     rm &e.
     match &x with | One a | Cons a (x' by IH) end per Plus.induction.
     + let proof ra

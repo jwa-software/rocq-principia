@@ -705,7 +705,10 @@ Proof.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
       leibniz &empty in |- *.
-      leibniz <- &am, <- &rr in |- *.
+      leibniz
+        <- &am,
+        <- &rr
+        in |- *.
       simpl.
       divide et impera.
       * intro h.
@@ -716,7 +719,10 @@ Proof.
     + match &p with | m' l' end.
       intros e b.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
-      leibniz <- &mm, <- &nr in |- *.
+      leibniz
+        <- &mm,
+        <- &nr
+        in |- *.
       simpl.
       let proof spec := &IHl &m' &l' (refl (Some (&m' \product &l'))) &b.
       divide et impera.
@@ -764,7 +770,10 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
-      leibniz <- &am, <- &rr in |- *.
+      leibniz
+        <- &am,
+        <- &rr
+        in |- *.
       ipso &above.
     (* The element taken out is in the left subtree, so it is below [a],
      * and through [a] below all of the right subtree.
@@ -772,7 +781,10 @@ Proof.
     + match &p with | m' l' end.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
-      leibniz <- &mm, <- &nr in |- *.
+      leibniz
+        <- &mm,
+        <- &nr
+        in |- *.
       simpl.
       let proof smaller := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       lemma inside : Tree.Binary.Contains &m' &l.
@@ -815,13 +827,13 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
-      leibniz <- &rr in |- *.
+      leibniz (symm &rr) in |- *.
       ipso &upper.
     (* What is left of the left subtree was in it, so it is still below [a]. *)
     + match &p with | m' l' end.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
-      leibniz <- &nr in |- *.
+      leibniz (symm &nr) in |- *.
       simpl.
       let proof kept := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
@@ -974,7 +986,7 @@ Proof.
             {
               unfold (\neg _) in |- *.
               intro ba.
-              leibniz <- &ba in &ac.
+              leibniz (symm &ba) in &ac.
               leibniz &e in &ac.
               ex (Ordered.irreflexivity &c &ac) quodlibet.
             }
@@ -1067,7 +1079,7 @@ Proof.
             {
               unfold (\neg _) in |- *.
               intro ba.
-              leibniz <- &ba in &ca.
+              leibniz (symm &ba) in &ca.
               leibniz &e in &ca.
               ex (Ordered.irreflexivity &c &ca) quodlibet.
             }
@@ -1262,7 +1274,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma least
           : \forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R &x b.
@@ -1295,7 +1307,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof ya := Option.Law.some.injectivity &e.
-        leibniz <- &ya in |- *.
+        leibniz (symm &ya) in |- *.
         lemma least
           : \forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R &y b.
@@ -1392,7 +1404,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma greatest
           : \forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R b &x.
@@ -1425,7 +1437,7 @@ Proof.
       divide et impera.
       * intro e.
         let proof ya := Option.Law.some.injectivity &e.
-        leibniz <- &ya in |- *.
+        leibniz (symm &ya) in |- *.
         lemma greatest
           : \forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R b &y.
@@ -1519,7 +1531,7 @@ Proof.
       * quod est absurdum.
       * intro every.
         let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        leibniz <- &kx in &g.
+        leibniz (symm &kx) in &g.
         ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &x), &c.
@@ -1611,14 +1623,14 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma beyond
           : \forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
               -> &R &x b -> \neg Closure.Reflexive &R b &k.
         {
           intros b m g.
-          leibniz <- &kx in &g.
+          leibniz (symm &kx) in &g.
           ipso (closure_exclusion &k &b &g).
         }
         ipso ((_ \disj ((refl &x) \disj _)) \conj (&xk \conj &beyond)).
@@ -1642,7 +1654,7 @@ Proof.
         --
           intro e.
           let proof xa := Option.Law.some.injectivity &e.
-          leibniz <- &xa in |- *.
+          leibniz (symm &xa) in |- *.
           modus aequans (floor.absence.specification &k &r &or), &found |- higher.
           lemma beyond
             : \forall (b : &A),
@@ -1755,7 +1767,7 @@ Proof.
       * quod est absurdum.
       * intro every.
         let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        leibniz <- &kx in &g.
+        leibniz (symm &kx) in &g.
         ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &x), &c.
@@ -1815,7 +1827,7 @@ Proof.
         --
           intro e.
           let proof xa := Option.Law.some.injectivity &e.
-          leibniz <- &xa in |- *.
+          leibniz (symm &xa) in |- *.
           modus aequans (ceiling.absence.specification &k &l &ol), &found |- lower.
           lemma beyond
             : \forall (b : &A),
@@ -1897,14 +1909,14 @@ Proof.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity &e.
-        leibniz <- &xa in |- *.
+        leibniz (symm &xa) in |- *.
         lemma beyond
           : \forall (b : &A),
               Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
               -> &R b &x -> \neg Closure.Reflexive &R &k b.
         {
           intros b m g.
-          leibniz <- &kx in &g.
+          leibniz (symm &kx) in &g.
           ipso (closure_exclusion &b &k &g).
         }
         ipso ((_ \disj ((refl &x) \disj _)) \conj (&kx' \conj &beyond)).

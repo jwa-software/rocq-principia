@@ -466,7 +466,7 @@ Proof.
     match &i with | w j end.
     match &j with | j1 j2 end.
     let proof e := &IHc &w &j1.
-    leibniz <- &e in &j2.
+    leibniz (symm &e) in &j2.
     ipso (&IHd &v &j2).
   }
   lemma at_then
@@ -531,7 +531,7 @@ Proof.
       match &g with | w j end.
       match &j with | j1 j2 end.
       let proof e' := &IHc &w &j1.
-      leibniz <- &e' in &j2.
+      leibniz (symm &e') in &j2.
       ipso (&IHw &v &j2).
   }
   let proof facto
@@ -566,7 +566,10 @@ Proof.
   unfold Reduction, Closure.Reflexive in &h |- *.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
-    leibniz <- &e1, <- &e2 in |- *.
+    leibniz
+      <- &e1,
+      <- &e2
+      in |- *.
     ipso ((refl _) \disj _).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
@@ -774,7 +777,10 @@ Proof.
   unfold Reduction, Closure.Reflexive in &h.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
-    leibniz &e1, &e2 in |- *.
+    leibniz
+      -> &e1,
+      -> &e2
+      in |- *.
     ipso (Execution.skip &t).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step

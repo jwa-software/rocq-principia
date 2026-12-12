@@ -49,12 +49,18 @@ Proof.
     : \forall (x : &A) (y : &A), &g (&f (&mul x y)) = &mul'' (&g (&f x)) (&g (&f y)).
   {
     intros x y.
-    leibniz (&fp &x &y), (&gp (&f &x) (&f &y)) in |- *.
+    leibniz
+      -> (&fp &x &y),
+      -> (&gp (&f &x) (&f &y))
+      in |- *.
     quod idem est.
   }
   lemma unit : &g (&f &one) = &one''.
   {
-    leibniz &fo, &go in |- *.
+    leibniz
+      -> &fo,
+      -> &go
+      in |- *.
     quod idem est.
   }
   ipso {| multiplicativity := &product \conj &unit |}.

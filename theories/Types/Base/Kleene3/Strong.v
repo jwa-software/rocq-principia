@@ -703,10 +703,16 @@ Proof.
   unfold (_ [= _) in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
     match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
-  - leibniz &a1, &a2 in |- *.
+  - leibniz
+      -> &a1,
+      -> &a2
+      in |- *.
     unfold (_ \and _) in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &a1, &e2 in |- *.
+  - leibniz
+      -> &a1,
+      -> &e2
+      in |- *.
     match &v2' with | true | unknown | false end.
     + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
@@ -714,7 +720,10 @@ Proof.
       ipso ((refl Kleene3.unknown) \disj _).
     + match &v1' with | true | unknown | false end; unfold (_ \and _) in |- *;
         ipso (_ \disj (refl Kleene3.false)).
-  - leibniz &e1, &a2 in |- *.
+  - leibniz
+      -> &e1,
+      -> &a2
+      in |- *.
     match &v1' with | true | unknown | false end.
     + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
@@ -722,7 +731,10 @@ Proof.
       ipso ((refl Kleene3.unknown) \disj _).
     + unfold (_ \and _) in |- *.
       ipso (_ \disj (refl Kleene3.false)).
-  - leibniz &e1, &e2 in |- *.
+  - leibniz
+      -> &e1,
+      -> &e2
+      in |- *.
     ipso (_ \disj (refl (&v1' \and &v2'))).
 Qed.
 
@@ -735,10 +747,16 @@ Proof.
   unfold (_ [= _) in &h1, &h2 |- *.
   match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
     match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
-  - leibniz &a1, &a2 in |- *.
+  - leibniz
+      -> &a1,
+      -> &a2
+      in |- *.
     unfold (_ \or _) in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &a1, &e2 in |- *.
+  - leibniz
+      -> &a1,
+      -> &e2
+      in |- *.
     match &v2' with | true | unknown | false end.
     + match &v1' with | true | unknown | false end; unfold (_ \or _) in |- *;
         ipso (_ \disj (refl Kleene3.true)).
@@ -746,7 +764,10 @@ Proof.
       ipso ((refl Kleene3.unknown) \disj _).
     + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &e1, &a2 in |- *.
+  - leibniz
+      -> &e1,
+      -> &a2
+      in |- *.
     match &v1' with | true | unknown | false end.
     + unfold (_ \or _) in |- *.
       ipso (_ \disj (refl Kleene3.true)).
@@ -754,7 +775,10 @@ Proof.
       ipso ((refl Kleene3.unknown) \disj _).
     + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &e1, &e2 in |- *.
+  - leibniz
+      -> &e1,
+      -> &e2
+      in |- *.
     ipso (_ \disj (refl (&v1' \or &v2'))).
 Qed.
 

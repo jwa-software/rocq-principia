@@ -112,7 +112,10 @@ Proof.
   match a with | | a' by IH end per Nat.induction.
   - quod idem est.
   - simpl.
-    leibniz (Associative.associativity &x (nat &op &a' &x) (nat &op &b &x)), &IH in |- *.
+    leibniz
+      -> (Associative.associativity &x (nat &op &a' &x) (nat &op &b &x)),
+      -> &IH
+      in |- *.
     quod idem est.
 Qed.
 
@@ -131,7 +134,11 @@ Proof.
     {
       quod idem est.
     }
-    leibniz &unfolding, (Nat.Law.multiplication.commutativity &b' &a), &IH in |- *.
+    leibniz
+      -> &unfolding,
+      -> (Nat.Law.multiplication.commutativity &b' &a),
+      -> &IH
+      in |- *.
     ipso (addition &x &a (&a \mul &b')).
 Qed.
 
@@ -368,8 +375,12 @@ Proof.
     {
       quod idem est.
     }
-    leibniz &power, &count, (List.Law.replication.specification (Nat.Fast.convert.from.nat &p) &x),
-            (Nat.Fast.Law.conversion.retraction &p) in |- *.
+    leibniz
+      -> &power,
+      -> &count,
+      -> (List.Law.replication.specification (Nat.Fast.convert.from.nat &p) &x),
+      -> (Nat.Fast.Law.conversion.retraction &p)
+      in |- *.
     ipso (nat.replication &x &p).
 Qed.
 

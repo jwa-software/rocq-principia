@@ -983,7 +983,16 @@ Lemma congruence
 Proof.
   intros a7 a6 a5 a4 a3 a2 a1 a0 b7 b6 b5 b4 b3 b2 b1 b0.
   intros e7 e6 e5 e4 e3 e2 e1 e0.
-  leibniz &e7, &e6, &e5, &e4, &e3, &e2, &e1, &e0 in |- *.
+  leibniz
+    -> &e7,
+    -> &e6,
+    -> &e5,
+    -> &e4,
+    -> &e3,
+    -> &e2,
+    -> &e1,
+    -> &e0
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1450,7 +1459,10 @@ Proof.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - quod idem est.
   - simpl.
-    leibniz (conversion.literal.byte.section &x), &IH in |- *.
+    leibniz
+      -> (conversion.literal.byte.section &x),
+      -> &IH
+      in |- *.
     quod idem est.
 Qed.
 
@@ -1541,9 +1553,7 @@ Proof.
       \Conjunction convert.into.nat0.fast (convert.from.nat0.fast &n) < modulus)%nat0_fast.
   {
     divide et impera.
-    - leibniz
-        <- (appending (\pi_2 (split.nat0.fast &n)) (convert.from.nat0.fast &n))
-        in |- *.
+    - leibniz (symm (appending (\pi_2 (split.nat0.fast &n)) (convert.from.nat0.fast &n))) in |- *.
       ipso (split_recomposition &n).
     - ipso (boundedness (convert.from.nat0.fast &n)).
   }
@@ -1661,8 +1671,8 @@ Proof.
   let u := Nat0.Fast.convert.into.nat0 (modulus : Nat0.Fast) in |- *.
   let proof scaled := Nat0.Law.multiplication.left.order.monotonicity &u &k' &m' &h.
   leibniz
-    (Nat0.Law.multiplication.commutativity &u &k'),
-    (Nat0.Law.multiplication.commutativity &u &m')
+    -> (Nat0.Law.multiplication.commutativity &u &k'),
+    -> (Nat0.Law.multiplication.commutativity &u &m')
     in &scaled.
   let proof wide := Nat0.Law.addition.right.order.extensivity &i (&m' \mul &u).
   leibniz (Nat0.Law.addition.commutativity &i (&m' \mul &u)) in &wide.
@@ -1755,12 +1765,12 @@ Proof.
       (Nat0.Fast.Positive modulus) (&c \mul &p) &t)
     with | _ spread end.
   leibniz
-    &e,
-    (appending (&c \mul &p \add &t) &x),
-    (appending &t &x),
-    &spread,
-    (Nat0.Fast.Law.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
-    (Nat0.Fast.Law.addition.associativity
+    -> &e,
+    -> (appending (&c \mul &p \add &t) &x),
+    -> (appending &t &x),
+    -> &spread,
+    -> (Nat0.Fast.Law.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
+    -> (Nat0.Fast.Law.addition.associativity
       (&c \mul (&p \mul (modulus : Nat0.Fast))) (&t \mul (modulus : Nat0.Fast)) (convert.into.nat0.fast &x))
     in |- *.
   quod idem est.
@@ -1776,8 +1786,8 @@ Proof.
   intros a b y z e.
   congru split.nat0.fast, &e |- s.
   leibniz
-    (splitting.inversion.appending &a &y),
-    (splitting.inversion.appending &b &z)
+    -> (splitting.inversion.appending &a &y),
+    -> (splitting.inversion.appending &b &z)
     in &s.
   divide et impera.
   - ipso (congru \pi_2, &s).
@@ -1875,19 +1885,19 @@ Theorem additivity
 Proof.
   intros n c x.
   leibniz
-    (conversion.nat0.fast.appending (&n \add &c) &x),
-    (conversion.nat0.fast.appending &n &x)
+    -> (conversion.nat0.fast.appending (&n \add &c) &x),
+    -> (conversion.nat0.fast.appending &n &x)
     in |- *.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   let n' := Nat0.Fast.convert.into.nat0 &n in |- *.
   let c' := Nat0.Fast.convert.into.nat0 &c in |- *.
   let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
   let u := Nat0.Fast.convert.into.nat0 (modulus : Nat0.Fast) in |- *.
-  leibniz
+  leibniz?
     (Nat0.Law.multiplication.right.distributivity.over.addition &u &n' &c'),
     (Nat0.Law.addition.associativity (&n' \mul &u) (&c' \mul &u) &i),
     (Nat0.Law.addition.commutativity (&c' \mul &u) &i),
-    <- (Nat0.Law.addition.associativity (&n' \mul &u) &i (&c' \mul &u))
+    (Nat0.Law.addition.associativity (&n' \mul &u) &i (&c' \mul &u))
     in |- *.
   quod idem est.
 Qed.
@@ -1946,7 +1956,10 @@ Theorem propagation
           \modulo (k \mul modulus))%nat0_fast.
 Proof.
   intros n x c t k e.
-  leibniz &e, (appending.doubling &n &x &c) in |- *.
+  leibniz
+    -> &e,
+    -> (appending.doubling &n &x &c)
+    in |- *.
   ipso
     (appending.reduction
       (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest &x)) &n) &k (append.bit &c &x)).
@@ -1974,7 +1987,11 @@ Proof.
     leibniz (splitting.inversion.appending &n &y) in |- *.
     quod idem est.
   }
-  leibniz &e, (appending.halving (append.nat0.fast &n &y) &x), &last in |- *.
+  leibniz
+    -> &e,
+    -> (appending.halving (append.nat0.fast &n &y) &x),
+    -> &last
+    in |- *.
   quod idem est.
 Qed.
 
@@ -2013,29 +2030,29 @@ Proof.
     modus aequans (Bool.Law.and.truth.specification _ _), &r2 |- s1.
     match &s1 with | e1 e0 end.
     leibniz
-      (modus aequans (Bit.Law.equality.reflection &x7 &y7), &e7),
-      (modus aequans (Bit.Law.equality.reflection &x6 &y6), &e6),
-      (modus aequans (Bit.Law.equality.reflection &x5 &y5), &e5),
-      (modus aequans (Bit.Law.equality.reflection &x4 &y4), &e4),
-      (modus aequans (Bit.Law.equality.reflection &x3 &y3), &e3),
-      (modus aequans (Bit.Law.equality.reflection &x2 &y2), &e2),
-      (modus aequans (Bit.Law.equality.reflection &x1 &y1), &e1),
-      (modus aequans (Bit.Law.equality.reflection &x0 &y0), &e0)
+      -> (modus aequans (Bit.Law.equality.reflection &x7 &y7), &e7),
+      -> (modus aequans (Bit.Law.equality.reflection &x6 &y6), &e6),
+      -> (modus aequans (Bit.Law.equality.reflection &x5 &y5), &e5),
+      -> (modus aequans (Bit.Law.equality.reflection &x4 &y4), &e4),
+      -> (modus aequans (Bit.Law.equality.reflection &x3 &y3), &e3),
+      -> (modus aequans (Bit.Law.equality.reflection &x2 &y2), &e2),
+      -> (modus aequans (Bit.Law.equality.reflection &x1 &y1), &e1),
+      -> (modus aequans (Bit.Law.equality.reflection &x0 &y0), &e0)
       in |- *.
     quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     simpl.
     leibniz
-      (modus aequans (Bit.Law.equality.reflection &x7 &x7), (Identity.reflexivity &x7)),
-      (modus aequans (Bit.Law.equality.reflection &x6 &x6), (Identity.reflexivity &x6)),
-      (modus aequans (Bit.Law.equality.reflection &x5 &x5), (Identity.reflexivity &x5)),
-      (modus aequans (Bit.Law.equality.reflection &x4 &x4), (Identity.reflexivity &x4)),
-      (modus aequans (Bit.Law.equality.reflection &x3 &x3), (Identity.reflexivity &x3)),
-      (modus aequans (Bit.Law.equality.reflection &x2 &x2), (Identity.reflexivity &x2)),
-      (modus aequans (Bit.Law.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
-      (modus aequans (Bit.Law.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
+      -> (modus aequans (Bit.Law.equality.reflection &x7 &x7), (Identity.reflexivity &x7)),
+      -> (modus aequans (Bit.Law.equality.reflection &x6 &x6), (Identity.reflexivity &x6)),
+      -> (modus aequans (Bit.Law.equality.reflection &x5 &x5), (Identity.reflexivity &x5)),
+      -> (modus aequans (Bit.Law.equality.reflection &x4 &x4), (Identity.reflexivity &x4)),
+      -> (modus aequans (Bit.Law.equality.reflection &x3 &x3), (Identity.reflexivity &x3)),
+      -> (modus aequans (Bit.Law.equality.reflection &x2 &x2), (Identity.reflexivity &x2)),
+      -> (modus aequans (Bit.Law.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
+      -> (modus aequans (Bit.Law.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
       in |- *.
     quod idem est.
 Qed.

@@ -556,7 +556,11 @@ Proof.
   }
   unfold test.leap in |- *.
   unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
-  leibniz &four, &hundred, &four_hundred in |- *.
+  leibniz
+    -> &four,
+    -> &hundred,
+    -> &four_hundred
+    in |- *.
   quod idem est.
 Qed.
 
@@ -951,9 +955,9 @@ Proof.
   {
     unfold years.before in |- *.
     leibniz
-      (Nat0.Fast.Law.conversion.subtraction.saturating ((y \add k : Nat.Fast) : Nat0.Fast) 1),
-      (Nat0.Fast.Law.conversion.addition (Nat0.Fast.sub.saturating y 1) k),
-      (Nat0.Fast.Law.conversion.subtraction.saturating y 1)
+      -> (Nat0.Fast.Law.conversion.subtraction.saturating ((y \add k : Nat.Fast) : Nat0.Fast) 1),
+      -> (Nat0.Fast.Law.conversion.addition (Nat0.Fast.sub.saturating y 1) k),
+      -> (Nat0.Fast.Law.conversion.subtraction.saturating y 1)
       in |- *.
     unfold Nat0.Fast.convert.into.nat0 in |- *.
     leibniz (Nat.Fast.Law.conversion.addition &y &k) in |- *.
@@ -979,8 +983,8 @@ Proof.
   {
     unfold years.before in |- *.
     leibniz
-      (Nat0.Fast.Law.conversion.addition (Nat0.Fast.sub.saturating y 1) 1),
-      (Nat0.Fast.Law.conversion.subtraction.saturating y 1)
+      -> (Nat0.Fast.Law.conversion.addition (Nat0.Fast.sub.saturating y 1) 1),
+      -> (Nat0.Fast.Law.conversion.subtraction.saturating y 1)
       in |- *.
     unfold Nat0.Fast.convert.into.nat0 in |- *.
     leibniz
@@ -1044,7 +1048,10 @@ Proof.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &zero |- *.
     ipso (Nat0.Law.modulo.sum.right.invariance _ _ _ &zero).
   }
-  leibniz &quotient, &remainder in |- *.
+  leibniz
+    -> &quotient,
+    -> &remainder
+    in |- *.
   match (Nat0.Fast.Law.multiplication.distributivity.over.addition
           days.in'.quadricentennium (n \div 400) 1)
     with | left _ end.
@@ -1068,7 +1075,11 @@ Proof.
   let b := (days.in'.century : Nat0.Fast) \mul ((n \modulo 400) \div 100) in |- *.
   let c := (days.in'.quadrennium : Nat0.Fast) \mul (((n \modulo 400) \modulo 100) \div 4) in |- *.
   let e := (days.in'.year.common : Nat0.Fast) \mul (((n \modulo 400) \modulo 100) \modulo 4) in |- *.
-  leibniz (&swap &a &b), (&swap (&a \add &b) &c), (&swap ((&a \add &b) \add &c) &e) in |- *.
+  leibniz
+    -> (&swap &a &b),
+    -> (&swap (&a \add &b) &c),
+    -> (&swap ((&a \add &b) \add &c) &e)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1194,49 +1205,81 @@ Proof.
     }
     lemma y400 : (y : Nat0.Fast) \modulo 400 = 0%nat0_fast.
     {
-      leibniz <- &restored in |- *.
+      leibniz (symm &restored) in |- *.
       ipso &r400.
     }
     lemma y100 : (y : Nat0.Fast) \modulo 100 = 0%nat0_fast.
     {
-      leibniz <- &hundred_y, &y400 in |- *.
+      leibniz?
+        &hundred_y,
+        &y400
+        in |- *.
       ipso &zero_mod_hundred.
     }
     lemma y4 : (y : Nat0.Fast) \modulo 4 = 0%nat0_fast.
     {
-      leibniz <- &four_y, &y100 in |- *.
+      leibniz?
+        &four_y,
+        &y100
+        in |- *.
       ipso &zero_mod_four.
     }
     lemma length : days.in'.year y = 366.
     {
       unfold days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
       unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
-      leibniz &y4, &y100, &y400 in |- *.
+      leibniz
+        -> &y4,
+        -> &y100,
+        -> &y400
+        in |- *.
       quod idem est.
     }
-    leibniz &q400, &r400, &length, &r1 in |- *.
     leibniz
-      &zero_by_hundred, &zero_mod_hundred, &zero_by_four, &zero_mod_four,
-      &last_by_hundred, &last_mod_hundred, &last_by_four, &last_mod_four
+      -> &q400,
+      -> &r400,
+      -> &length,
+      -> &r1
       in |- *.
-    leibniz &century_zero, &quadrennium_zero, &common_zero in |- *.
+    leibniz
+      -> &zero_by_hundred,
+      -> &zero_mod_hundred,
+      -> &zero_by_four,
+      -> &zero_mod_four,
+      -> &last_by_hundred,
+      -> &last_mod_hundred,
+      -> &last_by_four,
+      -> &last_mod_four
+      in |- *.
+    leibniz
+      -> &century_zero,
+      -> &quadrennium_zero,
+      -> &common_zero
+      in |- *.
     match (Nat0.Fast.Law.addition.identity ((days.in'.quadricentennium : Nat0.Fast) \mul ((n \div 400) \add (1 : Nat0.Fast))))
       with | _ plus_zero end.
-    leibniz &plus_zero, &plus_zero, &plus_zero in |- *.
+    leibniz
+      -> &plus_zero,
+      -> &plus_zero,
+      -> &plus_zero
+      in |- *.
     match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             days.in'.quadricentennium (n \div 400) 1)
       with | distributed _ end.
     match (Nat0.Fast.Law.multiplication.identity days.in'.quadricentennium) with | _ times_one end.
-    leibniz &distributed, &times_one in |- *.
     leibniz
-      (Nat0.Fast.Law.addition.associativity
+      -> &distributed,
+      -> &times_one
+      in |- *.
+    leibniz
+      -> (Nat0.Fast.Law.addition.associativity
         ((((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400)) \add ((days.in'.century : Nat0.Fast) \mul (3 : Nat0.Fast)))
             \add ((days.in'.quadrennium : Nat0.Fast) \mul (24 : Nat0.Fast)))
         ((days.in'.year.common : Nat0.Fast) \mul (3 : Nat0.Fast)) 366),
-      (Nat0.Fast.Law.addition.associativity
+      -> (Nat0.Fast.Law.addition.associativity
         (((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400)) \add ((days.in'.century : Nat0.Fast) \mul (3 : Nat0.Fast)))
         ((days.in'.quadrennium : Nat0.Fast) \mul (24 : Nat0.Fast)) (((days.in'.year.common : Nat0.Fast) \mul (3 : Nat0.Fast)) \add (366 : Nat0.Fast))),
-      (Nat0.Fast.Law.addition.associativity
+      -> (Nat0.Fast.Law.addition.associativity
         ((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400)) ((days.in'.century : Nat0.Fast) \mul (3 : Nat0.Fast))
         (((days.in'.quadrennium : Nat0.Fast) \mul (24 : Nat0.Fast)) \add (((days.in'.year.common : Nat0.Fast) \mul (3 : Nat0.Fast)) \add (366 : Nat0.Fast))))
       in |- *.
@@ -1254,10 +1297,13 @@ Proof.
     match (&interior _ _ &interior400) with | q400 r400 end.
     lemma y400 : (y : Nat0.Fast) \modulo 400 = (n \modulo 400) \add (1 : Nat0.Fast).
     {
-      leibniz <- &restored in |- *.
+      leibniz (symm &restored) in |- *.
       ipso &r400.
     }
-    leibniz &q400, &r400 in |- *.
+    leibniz
+      -> &q400,
+      -> &r400
+      in |- *.
     match (&after _ _ &below100) with | carry100 | interior100 end.
     + (* [y] is divisible by 100 and not by 400. *)
       match (&carry _ _ &carry100) with | q100 r100 end.
@@ -1272,43 +1318,69 @@ Proof.
       }
       lemma carry100n : (n \modulo 100) \add (1 : Nat0.Fast) = (100 : Nat0.Fast).
       {
-        leibniz <- &hundred in |- *.
+        leibniz (symm &hundred) in |- *.
         ipso &carry100.
       }
       match (&carry &n 100%nat_fast_decimal &carry100n) with | _ r100n end.
       lemma y100 : (y : Nat0.Fast) \modulo 100 = 0%nat0_fast.
       {
-        leibniz <- &restored in |- *.
+        leibniz (symm &restored) in |- *.
         ipso &r100n.
       }
       lemma y4 : (y : Nat0.Fast) \modulo 4 = 0%nat0_fast.
       {
-        leibniz <- &four_y, &y100 in |- *.
+        leibniz?
+          &four_y,
+          &y100
+          in |- *.
         ipso &zero_mod_four.
       }
       lemma length : days.in'.year y = 365.
       {
         unfold days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
         unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
-        leibniz &y4, &y100, &y400 in |- *.
+        leibniz
+          -> &y4,
+          -> &y100,
+          -> &y400
+          in |- *.
         match (n \modulo 400) with | | p end;
           quod idem est.
       }
-      leibniz &q100, &r100, &r2, &length in |- *.
-      leibniz &zero_by_four, &zero_mod_four, &last_by_four, &last_mod_four in |- *.
-      leibniz &quadrennium_zero, &common_zero in |- *.
+      leibniz
+        -> &q100,
+        -> &r100,
+        -> &r2,
+        -> &length
+        in |- *.
+      leibniz
+        -> &zero_by_four,
+        -> &zero_mod_four,
+        -> &last_by_four,
+        -> &last_mod_four
+        in |- *.
+      leibniz
+        -> &quadrennium_zero,
+        -> &common_zero
+        in |- *.
       match (Nat0.Fast.Law.addition.identity
               (((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400))
                   \add ((days.in'.century : Nat0.Fast) \mul (((n \modulo 400) \div 100) \add (1 : Nat0.Fast)))))
         with | _ plus_zero end.
-      leibniz &plus_zero, &plus_zero in |- *.
+      leibniz
+        -> &plus_zero,
+        -> &plus_zero
+        in |- *.
       match (Nat0.Fast.Law.multiplication.distributivity.over.addition
               days.in'.century ((n \modulo 400) \div 100) 1)
         with | distributed _ end.
       match (Nat0.Fast.Law.multiplication.identity days.in'.century) with | _ times_one end.
-      leibniz &distributed, &times_one in |- *.
       leibniz
-        <- (Nat0.Fast.Law.addition.associativity
+        -> &distributed,
+        -> &times_one
+        in |- *.
+      leibniz?
+        (Nat0.Fast.Law.addition.associativity
               ((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400))
               ((days.in'.century : Nat0.Fast) \mul ((n \modulo 400) \div 100)) days.in'.century),
         (Nat0.Fast.Law.addition.associativity
@@ -1328,16 +1400,19 @@ Proof.
       quod idem est.
     + (* [y] is not divisible by 100. *)
       match (&interior _ _ &interior100) with | q100 r100 end.
-      leibniz &q100, &r100 in |- *.
+      leibniz
+        -> &q100,
+        -> &r100
+        in |- *.
       lemma interior100n : (n \modulo 100) \add (1 : Nat0.Fast) < 100.
       {
-        leibniz <- &hundred in |- *.
+        leibniz (symm &hundred) in |- *.
         ipso &interior100.
       }
       match (&interior &n 100%nat_fast_decimal &interior100n) with | _ r100n end.
       lemma y100 : (y : Nat0.Fast) \modulo 100 = (n \modulo 100) \add (1 : Nat0.Fast).
       {
-        leibniz <- &restored in |- *.
+        leibniz (symm &restored) in |- *.
         ipso &r100n.
       }
       match (&after _ _ &below4) with | carry4 | interior4 end.
@@ -1355,24 +1430,32 @@ Proof.
         }
         lemma carry4n : (n \modulo 4) \add (1 : Nat0.Fast) = (4 : Nat0.Fast).
         {
-          leibniz <- &four in |- *.
+          leibniz (symm &four) in |- *.
           ipso &carry4.
         }
         match (&carry &n 4%nat_fast_decimal &carry4n) with | _ r4n end.
         lemma y4 : (y : Nat0.Fast) \modulo 4 = 0%nat0_fast.
         {
-          leibniz <- &restored in |- *.
+          leibniz (symm &restored) in |- *.
           ipso &r4n.
         }
         lemma length : days.in'.year y = 366.
         {
           unfold days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
           unfold years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
-          leibniz &y4, &y100 in |- *.
+          leibniz
+            -> &y4,
+            -> &y100
+            in |- *.
           match (n \modulo 100) with | | p end;
             quod idem est.
         }
-        leibniz &q4, &r4, &r3, &length in |- *.
+        leibniz
+          -> &q4,
+          -> &r4,
+          -> &r3,
+          -> &length
+          in |- *.
         leibniz &common_zero in |- *.
         match (Nat0.Fast.Law.addition.identity
                 ((((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400))
@@ -1384,9 +1467,12 @@ Proof.
                 days.in'.quadrennium (((n \modulo 400) \modulo 100) \div 4) 1)
           with | distributed _ end.
         match (Nat0.Fast.Law.multiplication.identity days.in'.quadrennium) with | _ times_one end.
-        leibniz &distributed, &times_one in |- *.
         leibniz
-          <- (Nat0.Fast.Law.addition.associativity
+          -> &distributed,
+          -> &times_one
+          in |- *.
+        leibniz?
+          (Nat0.Fast.Law.addition.associativity
                 (((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400))
                   \add ((days.in'.century : Nat0.Fast) \mul ((n \modulo 400) \div 100)))
                 ((days.in'.quadrennium : Nat0.Fast) \mul (((n \modulo 400) \modulo 100) \div 4)) days.in'.quadrennium),
@@ -1406,13 +1492,13 @@ Proof.
         match (&interior _ _ &interior4) with | q4 r4 end.
         lemma interior4n : (n \modulo 4) \add (1 : Nat0.Fast) < 4.
         {
-          leibniz <- &four in |- *.
+          leibniz (symm &four) in |- *.
           ipso &interior4.
         }
         match (&interior &n 4%nat_fast_decimal &interior4n) with | _ r4n end.
         lemma y4 : (y : Nat0.Fast) \modulo 4 = (n \modulo 4) \add (1 : Nat0.Fast).
         {
-          leibniz <- &restored in |- *.
+          leibniz (symm &restored) in |- *.
           ipso &r4n.
         }
         lemma length : days.in'.year y = 365.
@@ -1423,19 +1509,24 @@ Proof.
           match (n \modulo 4) with | | p end;
             quod idem est.
         }
-        leibniz &q4, &r4, &length in |- *.
+        leibniz
+          -> &q4,
+          -> &r4,
+          -> &length
+          in |- *.
         match (Nat0.Fast.Law.multiplication.distributivity.over.addition
                 days.in'.year.common (((n \modulo 400) \modulo 100) \modulo 4) 1)
           with | distributed _ end.
         match (Nat0.Fast.Law.multiplication.identity days.in'.year.common) with | _ times_one end.
-        leibniz &distributed, &times_one in |- *.
         leibniz
-          <- (Nat0.Fast.Law.addition.associativity
+          -> &distributed,
+          -> &times_one
+          in |- *.
+        leibniz (symm (Nat0.Fast.Law.addition.associativity
                 ((((days.in'.quadricentennium : Nat0.Fast) \mul (n \div 400))
                     \add ((days.in'.century : Nat0.Fast) \mul ((n \modulo 400) \div 100)))
                   \add ((days.in'.quadrennium : Nat0.Fast) \mul (((n \modulo 400) \modulo 100) \div 4)))
-                ((days.in'.year.common : Nat0.Fast) \mul (((n \modulo 400) \modulo 100) \modulo 4)) days.in'.year.common)
-          in |- *.
+                ((days.in'.year.common : Nat0.Fast) \mul (((n \modulo 400) \modulo 100) \modulo 4)) days.in'.year.common)) in |- *.
         quod idem est.
 Qed.
 
@@ -1449,7 +1540,7 @@ Theorem monotonicity
       days.before.year y \add (days.in'.year y : Nat0.Fast) <= days.before.year (y \add k).
 Proof.
   intros y k.
-  leibniz <- (Nat.Fast.Law.conversion.section &k) in |- *.
+  leibniz (symm (Nat.Fast.Law.conversion.section &k)) in |- *.
   let n := Nat.Fast.convert.into.nat &k in |- *.
   let proof n := &n.
   extro &n.
@@ -1467,14 +1558,14 @@ Proof.
       lemma facto : Nat.Fast.convert.into.nat (y \add (\increment b)) = Nat.Fast.convert.into.nat ((y \add b) \add 1)%nat_fast.
       {
         leibniz
-          (Nat.Fast.Law.conversion.addition &y (\increment &b)),
-          (Nat.Fast.Law.conversion.incrementation &b),
-          (Nat.Fast.Law.conversion.addition (&y \add &b) 1),
-          (Nat.Fast.Law.conversion.addition &y &b)
+          -> (Nat.Fast.Law.conversion.addition &y (\increment &b)),
+          -> (Nat.Fast.Law.conversion.incrementation &b),
+          -> (Nat.Fast.Law.conversion.addition (&y \add &b) 1),
+          -> (Nat.Fast.Law.conversion.addition &y &b)
           in |- *.
         leibniz
-          (Nat.Law.addition.right.successor (Nat.Fast.convert.into.nat &y) (Nat.Fast.convert.into.nat &b)),
-          (Nat.Law.addition.commutativity
+          -> (Nat.Law.addition.right.successor (Nat.Fast.convert.into.nat &y) (Nat.Fast.convert.into.nat &b)),
+          -> (Nat.Law.addition.commutativity
             (Nat.Fast.convert.into.nat &y \add Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat 1))
           in |- *.
         quod idem est.
@@ -1534,7 +1625,10 @@ Proof.
     intro h.
     match &h with | k e end.
     let proof m := year.monotonicity &a &k.
-    leibniz <- (year.succession &a), &e in &m.
+    leibniz?
+      (year.succession &a),
+      &e
+      in &m.
     euclid &n
       <  days.before.year (&a \add 1)%nat_fast   per &ua
       <= days.before.year &b                  per &m
@@ -1600,7 +1694,7 @@ Proof.
   }
   lemma last : days < days.before.month y Month.December \add (days.in'.month y Month.December : Nat0.Fast).
   {
-    leibniz <- (months.completion &y) in &h.
+    leibniz (symm (months.completion &y)) in &h.
     ipso &h.
   }
   unfold month.after.days, calendar in |- *.
@@ -1681,7 +1775,7 @@ Proof.
     let proof s := &s.
     lemma inside : s < k.
     {
-      leibniz <- &restored in &before.
+      leibniz (symm &restored) in &before.
       match &before with | j e end.
       unfold Nat0.Fast.LessThan in |- *.
       exists &j.
@@ -1825,7 +1919,9 @@ Proof.
       ipso (modus aequans &equality, &order).
     - lemma reversed : ((month.after.days y (c \add s)) <=> m) = Comparison.Less.
       {
-        leibniz (Ordered.Law.comparison.antisymmetry (month.after.days &y (&c \add &s)) &m), &order
+        leibniz
+          -> (Ordered.Law.comparison.antisymmetry (month.after.days &y (&c \add &s)) &m),
+          -> &order
           in |- *.
         quod idem est.
       }
@@ -1869,7 +1965,10 @@ Proof.
   {
     quod idem est.
   }
-  leibniz &pair, &same in |- *.
+  leibniz
+    -> &pair,
+    -> &same
+    in |- *.
   let &c in |- *.
   leibniz &day in |- *.
   quod idem est.
@@ -1909,8 +2008,8 @@ Proof.
     let proof s := &s.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &restored |- *.
     leibniz
-      (Nat0.Law.successor.specification (Nat0.Fast.convert.into.nat0 &s)),
-      (Nat0.Law.subtraction.saturating.inversion.addition
+      -> (Nat0.Law.successor.specification (Nat0.Fast.convert.into.nat0 &s)),
+      -> (Nat0.Law.subtraction.saturating.inversion.addition
         (Nat0.Fast.convert.into.nat0 &s) (Nat0.Positive Nat.One))
       in |- *.
     ipso &restored.
@@ -1967,7 +2066,10 @@ Proof.
   }
   lemma swapped : r = (r \modulo d) \add ((r \div d) \mul (d : Nat0.Fast)).
   {
-    leibniz (Nat0.Fast.Law.addition.commutativity (r \modulo d) ((r \div d) \mul (d : Nat0.Fast))), &reconstruction in |- *.
+    leibniz
+      -> (Nat0.Fast.Law.addition.commutativity (r \modulo d) ((r \div d) \mul (d : Nat0.Fast))),
+      -> &reconstruction
+      in |- *.
     quod idem est.
   }
   lemma remainder : Nat0.Fast.sub.saturating r ((r \div d) \mul (d : Nat0.Fast)) < d.
@@ -1978,7 +2080,7 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
     }
-    leibniz <- &swapped in &inverted.
+    leibniz (symm &swapped) in &inverted.
     leibniz &inverted in |- *.
     ipso &bounded.
   }
@@ -1993,7 +2095,7 @@ Proof.
   lemma scaled : (4 \mul d : Nat.Fast) <= (r \div d) \mul (d : Nat0.Fast).
   {
     match &four with | same | smaller end.
-    - leibniz <- &same in |- *.
+    - leibniz (symm &same) in |- *.
       ipso ((refl ((4 \mul d : Nat.Fast) : Nat0.Fast)) \disj _).
     - lemma f : (d : Nat0.Fast) \mul (4 : Nat0.Fast) < (d : Nat0.Fast) \mul (r \div d).
       {
@@ -2001,8 +2103,8 @@ Proof.
         ipso (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
       }
       leibniz
-        (Nat0.Fast.Law.multiplication.commutativity d 4),
-        (Nat0.Fast.Law.multiplication.commutativity d (r \div d))
+        -> (Nat0.Fast.Law.multiplication.commutativity d 4),
+        -> (Nat0.Fast.Law.multiplication.commutativity d (r \div d))
         in &f.
       disj _, &f.
   }
@@ -2013,7 +2115,7 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso (Nat0.Law.addition.right.order.extensivity _ _).
     }
-    leibniz <- &swapped in &f.
+    leibniz (symm &swapped) in &f.
     ipso &f.
   }
   lemma equal : r = (4 \mul d : Nat.Fast).
@@ -2038,7 +2140,10 @@ Proof.
     divide et impera.
     - ipso &equal.
     - divide et impera.
-      + leibniz &equal, &split in |- *.
+      + leibniz
+          -> &equal,
+          -> &split
+          in |- *.
         mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
         ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
       + quod idem est.
@@ -2075,8 +2180,8 @@ Proof.
         ipso (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
       }
       leibniz
-        (Nat0.Fast.Law.multiplication.commutativity d &q),
-        (Nat0.Fast.Law.multiplication.commutativity d (r \div d))
+        -> (Nat0.Fast.Law.multiplication.commutativity d &q),
+        -> (Nat0.Fast.Law.multiplication.commutativity d (r \div d))
         in &f.
       disj _, &f.
   }
@@ -2094,7 +2199,10 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso (Nat0.Law.addition.right.order.extensivity _ _).
     }
-    leibniz (Nat0.Fast.Law.addition.commutativity (r \modulo d) ((r \div d) \mul (d : Nat0.Fast))), &reconstruction in &f.
+    leibniz
+      -> (Nat0.Fast.Law.addition.commutativity (r \modulo d) ((r \div d) \mul (d : Nat0.Fast))),
+      -> &reconstruction
+      in &f.
     ipso &f.
   }
   lemma within : q \mul (d : Nat0.Fast) <= r.
@@ -2166,13 +2274,17 @@ Proof.
     let K := Nat.Fast.convert.into.nat &k in &whole, &empty |- *.
     let A := Nat0.Fast.convert.into.nat0 &a in |- *.
     let B := Nat0.Fast.convert.into.nat0 &b in |- *.
-    leibniz
-      <- (Nat0.Law.modulo.sum.left.absorption (Nat0.Positive &K \mul &A) &B &K),
-      <- (Nat0.Law.modulo.product.left.absorption (Nat0.Positive &K) &A &K),
+    leibniz?
+      (Nat0.Law.modulo.sum.left.absorption (Nat0.Positive &K \mul &A) &B &K),
+      (Nat0.Law.modulo.product.left.absorption (Nat0.Positive &K) &A &K),
       &whole
       in |- *.
     match (Nat0.Law.multiplication.annihilativity &A) with | left _ end.
-    leibniz &left, &empty, (Nat0.Law.addition.left.identity &B) in |- *.
+    leibniz
+      -> &left,
+      -> &empty,
+      -> (Nat0.Law.addition.left.identity &B)
+      in |- *.
     quod idem est.
   }
   lemma facto
@@ -2228,7 +2340,10 @@ Proof.
         ipso (Nat0.Fast.Law.order.strict.transitivity &short &common_below_leap).
     - match &full with | four_years rest end.
       match &rest with | last_day third end.
-      leibniz &last_day, &third in |- *.
+      leibniz
+        -> &last_day,
+        -> &third
+        in |- *.
       lemma leap : test.leap (Nat0.Fast.successor (((((400 : Nat0.Fast) \mul q400) \add ((100 : Nat0.Fast) \mul c)) \add ((4 : Nat0.Fast) \mul q4)) \add (3 : Nat0.Fast))) = true.
       {
         unfold test.leap in |- *.
@@ -2272,7 +2387,7 @@ Proof.
         let proof y4
           : (N \modulo 100) \modulo 4 = N \modulo 4
           := modulo_nesting &N 4%nat_fast_decimal 25%nat_fast_decimal.
-        leibniz <- &y100 in &y4.
+        leibniz (symm &y100) in &y4.
         let proof outer4
           : (X \modulo 100) \modulo 4 = X \modulo 4
           := modulo_nesting &X 4%nat_fast_decimal 25%nat_fast_decimal.
@@ -2290,25 +2405,38 @@ Proof.
         }
         lemma n4 : N \modulo 4 = 0%nat0_fast.
         {
-          leibniz <- &y4, <- &outer4, &x100 in |- *.
+          leibniz?
+            &y4,
+            &outer4,
+            &x100
+            in |- *.
           let proof nested
             : (V \modulo 100) \modulo 4 = V \modulo 4
             := modulo_nesting &V 4%nat_fast_decimal 25%nat_fast_decimal.
-          leibniz &nested, &v4 in |- *.
+          leibniz
+            -> &nested,
+            -> &v4
+            in |- *.
           quod idem est.
         }
         lemma n100 : N \modulo 100 = V \modulo 100.
         {
-          leibniz <- &y100, &x100 in |- *.
+          leibniz?
+            &y100,
+            &x100
+            in |- *.
           quod idem est.
         }
-        leibniz &n4, &n100 in |- *.
+        leibniz
+          -> &n4,
+          -> &n100
+          in |- *.
         leibniz &four_years in &e4.
         match &clamped100 with | inside | boundary end.
         - (* The quadrennium ends inside its century, so the year is not a
            * century year.
            *)
-          leibniz <- &e4 in &inside.
+          leibniz (symm &e4) in &inside.
           lemma q4_below : q4 < 24.
           {
             match (Ordered.trichotomy q4 24) with | smaller | rest end.
@@ -2324,8 +2452,8 @@ Proof.
                       (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &greater)).
                 }
                 leibniz
-                  (Nat0.Fast.Law.addition.commutativity ((4 : Nat0.Fast) \mul (365 : Nat0.Fast)) ((1461 : Nat0.Fast) \mul &q4)),
-                  (Nat0.Fast.Law.multiplication.commutativity 1461 &q4)
+                  -> (Nat0.Fast.Law.addition.commutativity ((4 : Nat0.Fast) \mul (365 : Nat0.Fast)) ((1461 : Nat0.Fast) \mul &q4)),
+                  -> (Nat0.Fast.Law.multiplication.commutativity 1461 &q4)
                   in &h.
                 let proof loop := Nat0.Fast.Law.order.strict.transitivity &h &inside.
                 ex (Ordered.irreflexivity _ &loop) quodlibet.
@@ -2340,8 +2468,8 @@ Proof.
                   (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &q4_below)).
             }
             leibniz
-              (Nat0.Fast.Law.addition.commutativity ((3 : Nat0.Fast) \add (1 : Nat0.Fast)) ((4 : Nat0.Fast) \mul &q4)),
-              (Nat0.Fast.Law.addition.commutativity ((3 : Nat0.Fast) \add (1 : Nat0.Fast)) ((4 : Nat0.Fast) \mul (24 : Nat0.Fast)))
+              -> (Nat0.Fast.Law.addition.commutativity ((3 : Nat0.Fast) \add (1 : Nat0.Fast)) ((4 : Nat0.Fast) \mul &q4)),
+              -> (Nat0.Fast.Law.addition.commutativity ((3 : Nat0.Fast) \add (1 : Nat0.Fast)) ((4 : Nat0.Fast) \mul (24 : Nat0.Fast)))
               in &h.
             ipso &h.
           }
@@ -2377,12 +2505,15 @@ Proof.
               match (Nat0.Law.division.uniqueness _ _ _ _ (&e4 \conj &within)) with | facto _ end.
               ipso &facto.
             }
-            leibniz <- &quotient in |- *.
+            leibniz (symm &quotient) in |- *.
             quod idem est.
           }
           leibniz &y400 in |- *.
           unfold &X, &V in |- *.
-          leibniz &third_century, &q4_value in |- *.
+          leibniz
+            -> &third_century,
+            -> &q4_value
+            in |- *.
           quod idem est.
       }
       unfold days.in'.year in |- *.
@@ -2413,8 +2544,8 @@ Proof.
         ipso (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
       }
       leibniz
-        (Nat0.Fast.Law.multiplication.commutativity k &a),
-        (Nat0.Fast.Law.multiplication.commutativity k &b)
+        -> (Nat0.Fast.Law.multiplication.commutativity k &a),
+        -> (Nat0.Fast.Law.multiplication.commutativity k &b)
         in &f.
       disj _, &f.
   }
@@ -2509,7 +2640,10 @@ Proof.
           mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
           ipso (Nat0.Law.addition.right.order.extensivity _ _).
         }
-        leibniz (Nat0.Fast.Law.addition.commutativity &r4 (&q4 \mul (days.in'.quadrennium : Nat0.Fast))), &e4 in &f.
+        leibniz
+          -> (Nat0.Fast.Law.addition.commutativity &r4 (&q4 \mul (days.in'.quadrennium : Nat0.Fast))),
+          -> &e4
+          in &f.
         ipso &f.
       }
       match (Ordered.trichotomy q4 24) with | smaller | rest end.
@@ -2558,8 +2692,8 @@ Proof.
       {
         let proof left := &scaled years.in'.quadrennium &q4 24 &quadrennia_bounded.
         leibniz
-          (Nat0.Fast.Law.addition.commutativity (&q4 \mul (years.in'.quadrennium : Nat0.Fast)) ((3 : Nat0.Fast) \add (1 : Nat0.Fast))),
-          (Nat0.Fast.Law.addition.commutativity ((24 : Nat0.Fast) \mul (years.in'.quadrennium : Nat0.Fast)) ((3 : Nat0.Fast) \add (1 : Nat0.Fast)))
+          -> (Nat0.Fast.Law.addition.commutativity (&q4 \mul (years.in'.quadrennium : Nat0.Fast)) ((3 : Nat0.Fast) \add (1 : Nat0.Fast))),
+          -> (Nat0.Fast.Law.addition.commutativity ((24 : Nat0.Fast) \mul (years.in'.quadrennium : Nat0.Fast)) ((3 : Nat0.Fast) \add (1 : Nat0.Fast)))
           in |- *.
         mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &left |- *.
         ipso (Nat0.Law.addition.order.monotonicity _ _ _ &left).
@@ -2582,8 +2716,8 @@ Proof.
       {
         let proof left := &scaled years.in'.century &c 3 &qc.
         leibniz
-          (Nat0.Fast.Law.addition.commutativity (&c \mul (years.in'.century : Nat0.Fast)) years.in'.century),
-          (Nat0.Fast.Law.addition.commutativity ((3 : Nat0.Fast) \mul (years.in'.century : Nat0.Fast)) years.in'.century)
+          -> (Nat0.Fast.Law.addition.commutativity (&c \mul (years.in'.century : Nat0.Fast)) years.in'.century),
+          -> (Nat0.Fast.Law.addition.commutativity ((3 : Nat0.Fast) \mul (years.in'.century : Nat0.Fast)) years.in'.century)
           in |- *.
         mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &left |- *.
         ipso (Nat0.Law.addition.order.monotonicity _ _ _ &left).
@@ -2625,14 +2759,28 @@ Proof.
             ((&c \mul (years.in'.century : Nat0.Fast)) \add ((&q4 \mul (years.in'.quadrennium : Nat0.Fast)) \add &c1))
             &centuries_below)
       with | quadricentennia rest400 end.
-    leibniz &quadricentennia, &rest400 in |- *.
+    leibniz
+      -> &quadricentennia,
+      -> &rest400
+      in |- *.
     match (&unique &c years.in'.century ((&q4 \mul (years.in'.quadrennium : Nat0.Fast)) \add &c1) &years_below)
       with | centuries rest100 end.
-    leibniz &centuries, &rest100 in |- *.
+    leibniz
+      -> &centuries,
+      -> &rest100
+      in |- *.
     match (&unique &q4 years.in'.quadrennium &c1 (&next &c1 3 &qy))
       with | quadrennia rest4 end.
-    leibniz &quadrennia, &rest4 in |- *.
-    leibniz <- &e400, <- &rc, <- &e4, <- &ry in |- *.
+    leibniz
+      -> &quadrennia,
+      -> &rest4
+      in |- *.
+    leibniz
+      <- &e400,
+      <- &rc,
+      <- &e4,
+      <- &ry
+      in |- *.
     euclid ((days.in'.quadricentennium : Nat0.Fast) \mul &q400) \add ((days.in'.century : Nat0.Fast) \mul &c)
             \add ((days.in'.quadrennium : Nat0.Fast) \mul &q4) \add ((days.in'.year.common : Nat0.Fast) \mul &c1) \add &r1
       = ((((days.in'.quadricentennium : Nat0.Fast) \mul &q400) \add ((days.in'.century : Nat0.Fast) \mul &c))
@@ -3021,7 +3169,7 @@ Proof.
         : (day.of'.year X : Nat0.Fast) = days.before.month y m \add (d : Nat0.Fast)
         := ordinal.decomposition &X.
       leibniz &decomposed in |- *.
-      leibniz <- (year.antecedence.restoration &d) in |- *.
+      leibniz (symm (year.antecedence.restoration &d)) in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
       let u := Nat0.Fast.convert.into.nat0 (days.before.month &y &m) in |- *.
       let v := Nat0.Fast.convert.into.nat0 (years.before &d) in |- *.
@@ -3136,10 +3284,10 @@ Proof.
   divide et impera.
   - unfold day.number in |- *.
     leibniz
-      (Nat0.Fast.Law.addition.associativity
+      -> (Nat0.Fast.Law.addition.associativity
         (days.before.year (year &d)) (days.before.month (year &d) (month &d))
         (Nat0.Fast.sub.saturating (day &d) 1)),
-      (Nat0.Fast.Law.addition.commutativity
+      -> (Nat0.Fast.Law.addition.commutativity
         (days.before.year (year &d))
         (days.before.month (year &d) (month &d) \add Nat0.Fast.sub.saturating (day &d) 1))
       in |- *.
@@ -3180,10 +3328,10 @@ Proof.
     unfold Nat0.Fast.LessThan in &g |- *.
     match &g with | k e end.
     exists &k.
-    leibniz
+    leibniz?
       (Nat0.Fast.Law.addition.associativity &a 1 k),
       (Nat0.Fast.Law.addition.commutativity 1 k),
-      <- (Nat0.Fast.Law.addition.associativity &a k 1)
+      (Nat0.Fast.Law.addition.associativity &a k 1)
       in &e.
     match (Nat0.Fast.Law.addition.cancellativity (&a \add (k : Nat0.Fast)) 1 &b) with | _ right end.
     ipso (&right &e).
@@ -3225,7 +3373,7 @@ Proof.
       }
       lemma second : days.before.year y1 \add (days.in'.year y1 : Nat0.Fast) <= days.before.year y2.
       {
-        leibniz <- &e in |- *.
+        leibniz (symm &e) in |- *.
         ipso (year.monotonicity &y1 &k).
       }
       lemma third
@@ -3307,13 +3455,16 @@ Proof.
           ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &below).
       }
       leibniz
-        (ordinal.decomposition (introduction &y1 &m1 &d1 &a1)),
-        (ordinal.decomposition (introduction &y1 &m2 &d2 &a2))
+        -> (ordinal.decomposition (introduction &y1 &m1 &d1 &a1)),
+        -> (ordinal.decomposition (introduction &y1 &m2 &d2 &a2))
         in |- *.
       mutatis mutandis (Nat0.Fast -> Nat0) in &inner |- *.
       ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &inner).
   }
-  leibniz <- (number.decomposition &d1), <- (number.decomposition &d2) in &ordered.
+  leibniz
+    <- (number.decomposition &d1),
+    <- (number.decomposition &d2)
+    in &ordered.
   ipso (&cancelled (day.number &d1) (day.number &d2) &ordered).
 Qed.
 
@@ -3683,7 +3834,11 @@ Proof.
   match (first.month.specification &d) with | year_kept rest end.
   match &rest with | month_kept day_one end.
   unfold day.number in |- *.
-  leibniz &year_kept, &month_kept, &day_one in |- *.
+  leibniz
+    -> &year_kept,
+    -> &month_kept,
+    -> &day_one
+    in |- *.
   lemma zero : Nat0.Fast.sub.saturating 1 1 = 0%nat0_fast.
   {
     quod idem est.
@@ -3733,7 +3888,11 @@ Proof.
   match (first.year.specification &d) with | year_kept rest end.
   match &rest with | january day_one end.
   unfold day.number in |- *.
-  leibniz &year_kept, &january, &day_one in |- *.
+  leibniz
+    -> &year_kept,
+    -> &january,
+    -> &day_one
+    in |- *.
   lemma start : days.before.month (year d) Month.January = 0%nat0_fast.
   {
     quod idem est.
@@ -3742,7 +3901,10 @@ Proof.
   {
     quod idem est.
   }
-  leibniz &start, &zero in |- *.
+  leibniz
+    -> &start,
+    -> &zero
+    in |- *.
   match (Nat0.Fast.Law.addition.identity (days.before.year (year &d))) with | _ vanishing end.
   leibniz &vanishing in |- *.
   ipso &vanishing.
@@ -3801,12 +3963,16 @@ Theorem decomposition
 Proof.
   intro d.
   leibniz
-    (number.decomposition (month's.last.day &d)),
-    (ordinal.decomposition (month's.last.day &d))
+    -> (number.decomposition (month's.last.day &d)),
+    -> (ordinal.decomposition (month's.last.day &d))
     in |- *.
   match (last.month.specification &d) with | year_kept rest end.
   match &rest with | month_kept day_last end.
-  leibniz &year_kept, &month_kept, &day_last in |- *.
+  leibniz
+    -> &year_kept,
+    -> &month_kept,
+    -> &day_last
+    in |- *.
   quod idem est.
 Qed.
 
@@ -3820,9 +3986,9 @@ Proof.
   lemma raised : day.number d \add (1 : Nat0.Fast) <= day.number (month's.last.day d) \add (1 : Nat0.Fast).
   {
     leibniz
-      (number.decomposition &d),
-      (ordinal.decomposition &d),
-      (last.month.decomposition &d)
+      -> (number.decomposition &d),
+      -> (ordinal.decomposition &d),
+      -> (last.month.decomposition &d)
       in |- *.
     let proof bounded := validity.boundedness &d.
     mutatis mutandis (Nat0.Fast -> Nat0) in &bounded |- *.
@@ -3830,8 +3996,8 @@ Proof.
       (Nat0.Law.addition.order.monotonicity _ _ _ (Nat0.Law.addition.order.monotonicity _ _ _ &bounded)).
   }
   leibniz
-    (Nat0.Fast.Law.addition.commutativity (day.number &d) 1),
-    (Nat0.Fast.Law.addition.commutativity (day.number (month's.last.day &d)) 1)
+    -> (Nat0.Fast.Law.addition.commutativity (day.number &d) 1),
+    -> (Nat0.Fast.Law.addition.commutativity (day.number (month's.last.day &d)) 1)
     in &raised.
   mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &raised |- *.
   ipso (Nat0.Law.addition.order.cancellation _ _ _ &raised).
@@ -3862,12 +4028,16 @@ Theorem decomposition
 Proof.
   intro d.
   leibniz
-    (number.decomposition (year's.last.day &d)),
-    (ordinal.decomposition (year's.last.day &d))
+    -> (number.decomposition (year's.last.day &d)),
+    -> (ordinal.decomposition (year's.last.day &d))
     in |- *.
   match (last.year.specification &d) with | year_kept rest end.
   match &rest with | december day_last end.
-  leibniz &year_kept, &december, &day_last in |- *.
+  leibniz
+    -> &year_kept,
+    -> &december,
+    -> &day_last
+    in |- *.
   leibniz (months.completion (year &d)) in |- *.
   quod idem est.
 Qed.
@@ -3879,14 +4049,17 @@ Proof.
   intro d.
   lemma raised : day.number d \add (1 : Nat0.Fast) <= day.number (year's.last.day d) \add (1 : Nat0.Fast).
   {
-    leibniz (number.decomposition &d), (last.year.decomposition &d) in |- *.
+    leibniz
+      -> (number.decomposition &d),
+      -> (last.year.decomposition &d)
+      in |- *.
     let proof bounded := ordinal.boundedness &d.
     mutatis mutandis (Nat0.Fast -> Nat0) in &bounded |- *.
     ipso (Nat0.Law.addition.order.monotonicity _ _ _ &bounded).
   }
   leibniz
-    (Nat0.Fast.Law.addition.commutativity (day.number &d) 1),
-    (Nat0.Fast.Law.addition.commutativity (day.number (year's.last.day &d)) 1)
+    -> (Nat0.Fast.Law.addition.commutativity (day.number &d) 1),
+    -> (Nat0.Fast.Law.addition.commutativity (day.number (year's.last.day &d)) 1)
     in &raised.
   mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &raised |- *.
   ipso (Nat0.Law.addition.order.cancellation _ _ _ &raised).
@@ -3916,7 +4089,10 @@ Proof.
   lemma facto : day.number (add.days x 0%nat0_fast) = day.number x.
   {
     match (Nat0.Fast.Law.addition.identity (day.number &x)) with | _ zero end.
-    leibniz (addition.days.specification &x 0%nat0_fast), &zero in |- *.
+    leibniz
+      -> (addition.days.specification &x 0%nat0_fast),
+      -> &zero
+      in |- *.
     quod idem est.
   }
   ipso (number.injectivity &facto).
@@ -3930,9 +4106,9 @@ Proof.
   lemma facto : day.number (add.days (add.days x k) l) = day.number (add.days x (k \add l)).
   {
     leibniz
-      (addition.days.specification (add.days &x &k) &l),
-      (addition.days.specification &x &k),
-      (addition.days.specification &x (&k \add &l))
+      -> (addition.days.specification (add.days &x &k) &l),
+      -> (addition.days.specification &x &k),
+      -> (addition.days.specification &x (&k \add &l))
       in |- *.
     ipso (Nat0.Fast.Law.addition.associativity (day.number &x) &k &l).
   }
@@ -3985,7 +4161,10 @@ Proof.
           (Month.Law.conversion.nat0.fast.specification (&n \modulo Month.months.in'.year) &found), &e.
         ipso facto.
     }
-    leibniz &restored, &placed in |- *.
+    leibniz
+      -> &restored,
+      -> &placed
+      in |- *.
     mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
     match (Nat0.Law.division.specification
             (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat Month.months.in'.year))
@@ -4069,7 +4248,10 @@ Proof.
           ((years.before y \mul (Month.months.in'.year : Nat0.Fast) \add Month.convert.into.nat0.fast m \add 0%nat0_fast) \div Month.months.in'.year)
         = y.
     {
-      leibniz &vanishing, &quotient in |- *.
+      leibniz
+        -> &vanishing,
+        -> &quotient
+        in |- *.
       ipso (year.antecedence.section &y).
     }
     ipso facto.
@@ -4086,7 +4268,11 @@ Proof.
         end
         = m.
     {
-      leibniz &vanishing, &remainder, (Month.Law.conversion.nat0.fast.retraction &m) in |- *.
+      leibniz
+        -> &vanishing,
+        -> &remainder,
+        -> (Month.Law.conversion.nat0.fast.retraction &m)
+        in |- *.
       quod idem est.
     }
     ipso facto.
@@ -4102,7 +4288,10 @@ Proof.
     lemma facto
       : \min n (days.in'.month (year (add.months X 0%nat0_fast)) (month (add.months X 0%nat0_fast))) = n.
     {
-      leibniz &same_year, &same_month in |- *.
+      leibniz
+        -> &same_year,
+        -> &same_month
+        in |- *.
       ipso (modus aequans (Ordered.Law.minimum.specification &n (days.in'.month &y &m)), &below).
     }
     ipso facto.
@@ -4132,10 +4321,10 @@ Proof.
       ipso (Nat0.Law.successor.specification _).
     }
     leibniz &specification in |- *.
-    leibniz
+    leibniz?
       (Nat0.Fast.Law.addition.associativity (years.before (year &d)) &k 1),
       (Nat0.Fast.Law.addition.commutativity &k 1),
-      <- (Nat0.Fast.Law.addition.associativity (years.before (year &d)) 1 &k)
+      (Nat0.Fast.Law.addition.associativity (years.before (year &d)) 1 &k)
       in |- *.
     leibniz (year.antecedence.restoration (year &d)) in |- *.
     quod idem est.
@@ -4296,7 +4485,10 @@ Proof.
           | None    => Month.January
           end.
     {
-      leibniz &remainder, (Month.Law.conversion.nat0.fast.retraction &m) in |- *.
+      leibniz
+        -> &remainder,
+        -> (Month.Law.conversion.nat0.fast.retraction &m)
+        in |- *.
       quod idem est.
     }
     ipso facto.
@@ -4310,7 +4502,10 @@ Proof.
               (year (add.months X (k \mul (Month.months.in'.year : Nat0.Fast))))
               (month (add.months X (k \mul (Month.months.in'.year : Nat0.Fast))))).
     {
-      leibniz <- &same_year, <- &same_month in |- *.
+      leibniz
+        <- &same_year,
+        <- &same_month
+        in |- *.
       quod idem est.
     }
     ipso facto.
@@ -4351,7 +4546,10 @@ Proof.
       mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
       ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
     }
-    leibniz &inverted, (number.section &x) in |- *.
+    leibniz
+      -> &inverted,
+      -> (number.section &x)
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -4374,7 +4572,7 @@ Proof.
     +
       intro e.
       let proof same := Option.Law.some.injectivity &e.
-      leibniz <- &same in |- *.
+      leibniz (symm &same) in |- *.
       lemma below : k <= day.number x.
       {
         ipso (modus aequans (Ordered.Law.order.reflection &k (day.number &x)), &c).
@@ -4384,9 +4582,9 @@ Proof.
           = day.number x.
       {
         leibniz
-          (addition.days.specification (convert.from.days (Nat0.Fast.sub.saturating (day.number &x) &k)) &k),
-          (number.retraction (Nat0.Fast.sub.saturating (day.number &x) &k)),
-          (Nat0.Fast.Law.addition.commutativity (Nat0.Fast.sub.saturating (day.number &x) &k) &k)
+          -> (addition.days.specification (convert.from.days (Nat0.Fast.sub.saturating (day.number &x) &k)) &k),
+          -> (number.retraction (Nat0.Fast.sub.saturating (day.number &x) &k)),
+          -> (Nat0.Fast.Law.addition.commutativity (Nat0.Fast.sub.saturating (day.number &x) &k) &k)
           in |- *.
         mutatis mutandis (Nat0.Fast -> Nat0) in &below |- *.
         ipso (Nat0.Law.subtraction.saturating.specification &below).
@@ -4396,7 +4594,7 @@ Proof.
       quod est absurdum.
   -
     intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     ipso (subtraction.inversion.addition &y &k).
 Qed.
 
@@ -4491,7 +4689,7 @@ Proof.
     }
     lemma start : d = convert.from.days 0%nat0_fast.
     {
-      leibniz <- &zero in |- *.
+      leibniz (symm &zero) in |- *.
       symm in |- *.
       ipso (number.section &d).
     }
@@ -4505,8 +4703,8 @@ Proof.
           = day.number (year's.first.day (convert.from.days 0%nat0_fast)).
       {
         leibniz
-          (number.retraction 0%nat0_fast),
-          (first.year.decomposition (convert.from.days 0%nat0_fast))
+          -> (number.retraction 0%nat0_fast),
+          -> (first.year.decomposition (convert.from.days 0%nat0_fast))
           in |- *.
         quod idem est.
       }
@@ -4517,7 +4715,10 @@ Proof.
     lemma below : day.number d < 1.
     {
       leibniz &same in |- *.
-      leibniz (first.year.decomposition &d), &one in |- *.
+      leibniz
+        -> (first.year.decomposition &d),
+        -> &one
+        in |- *.
       unfold Nat0.Fast.LessThan in |- *.
       exists Nat.Fast.Unity.
       quod idem est.
@@ -4540,7 +4741,10 @@ Proof.
   lemma balanced : (day.number x \add k) \add 0%nat0_fast = k \add day.number x.
   {
     match (Nat0.Fast.Law.addition.identity (day.number &x \add &k)) with | _ zero end.
-    leibniz &zero, (Nat0.Fast.Law.addition.commutativity (day.number &x) &k) in |- *.
+    leibniz
+      -> &zero,
+      -> (Nat0.Fast.Law.addition.commutativity (day.number &x) &k)
+      in |- *.
     quod idem est.
   }
   mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in &balanced |- *.
@@ -4560,7 +4764,7 @@ Proof.
   unfold convert.into.unix.day, between.days in |- *.
   leibniz (addition.days.specification &d &k) in |- *.
   mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in |- *.
-  leibniz <- (Integer.Law.difference.nat0.right.identity (Nat0.Fast.convert.into.nat0 &k)) in |- *.
+  leibniz (symm (Integer.Law.difference.nat0.right.identity (Nat0.Fast.convert.into.nat0 &k))) in |- *.
   leibniz
     (Integer.Law.difference.nat0.additivity
       (Nat0.Fast.convert.into.nat0 (day.number &d))
@@ -4585,7 +4789,7 @@ Proof.
     mutatis mutandis (Bin.Signed -> Integer) in |- *.
     let e := Nat0.Fast.convert.into.nat0 (day.number epoch.unix) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (day.number &d) in |- *.
-    leibniz <- (Integer.Law.difference.nat0.right.identity &e) in |- *.
+    leibniz (symm (Integer.Law.difference.nat0.right.identity &e)) in |- *.
     leibniz (Integer.Law.difference.nat0.additivity &n &e &e Nat0.Zero) in |- *.
     leibniz (Nat0.Law.addition.right.identity &e) in |- *.
     let proof balanced := Nat0.Law.addition.right.identity (&n \add &e).
@@ -4593,7 +4797,10 @@ Proof.
     ipso (Integer.Law.difference.nat0.right.identity &n).
   }
   unfold convert.from.unix.day in |- *.
-  leibniz &shifted, (Bin.Signed.Law.narrowing.nat0.fast.retraction (day.number &d)) in |- *.
+  leibniz
+    -> &shifted,
+    -> (Bin.Signed.Law.narrowing.nat0.fast.retraction (day.number &d))
+    in |- *.
   lemma facto : Some (convert.from.days (day.number d)) = Some d.
   {
     leibniz (number.section &d) in |- *.
@@ -4619,7 +4826,7 @@ Proof.
     +
       intro h.
       let proof same := Option.Law.some.injectivity &h.
-      leibniz <- &same in |- *.
+      leibniz (symm &same) in |- *.
       lemma facto
         : convert.into.unix.day (convert.from.days n) = ((n : Bin.Signed) \add (\negate (day.number epoch.unix : Bin.Signed))).
       {
@@ -4634,19 +4841,22 @@ Proof.
           in |- *.
         leibniz (Integer.Law.difference.nat0.additivity &m Nat0.Zero Nat0.Zero &e) in |- *.
         let proof right_zero := Nat0.Law.addition.right.identity &m.
-        leibniz &right_zero, (Nat0.Law.addition.left.identity &e) in |- *.
+        leibniz
+          -> &right_zero,
+          -> (Nat0.Law.addition.left.identity &e)
+          in |- *.
         quod idem est.
       }
       leibniz &facto in |- *.
       modus aequans
         (Bin.Signed.Law.narrowing.nat0.fast.specification (&u \add (day.number epoch.unix : Bin.Signed)) &n), &e
         |- g.
-      leibniz <- &g in |- *.
+      leibniz (symm &g) in |- *.
       mutatis mutandis (Bin.Signed -> Integer) in |- *.
       ipso (Integer.Law.subtraction.inversion.addition _ _).
   -
     intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     ipso (unix.section &d).
 Qed.
 

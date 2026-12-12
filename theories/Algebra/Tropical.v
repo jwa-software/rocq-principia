@@ -199,7 +199,10 @@ Proof.
   intros A plus zero M x.
   match &x with | a | end; simpl.
   - match (Monoid.identity &a) with | l r end.
-    leibniz &l, &r in |- *.
+    leibniz
+      -> &l,
+      -> &r
+      in |- *.
     divide et impera; quod idem est.
   - divide et impera; quod idem est.
 Qed.
@@ -262,7 +265,10 @@ Proof.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;
     simpl.
   - match (Distributive.distributivity &a &b &c) with | l r end.
-    leibniz &l, &r in |- *.
+    leibniz
+      -> &l,
+      -> &r
+      in |- *.
     divide et impera; quod idem est.
   - divide et impera; quod idem est.
   - divide et impera; quod idem est.

@@ -338,7 +338,10 @@ Proof.
     ipso (congru Lambda.Index, (&e &n)).
   - intros r r' e.
     simpl.
-    leibniz (&IHf &r &r' &e), (&IHu &r &r' &e) in |- *.
+    leibniz
+      -> (&IHf &r &r' &e),
+      -> (&IHu &r &r' &e)
+      in |- *.
     quod idem est.
   - intros r r' e.
     lemma lifted
@@ -365,7 +368,10 @@ Proof.
     per Lambda.induction.
   - quod idem est.
   - simpl.
-    leibniz &IHf, &IHu in |- *.
+    leibniz
+      -> &IHf,
+      -> &IHu
+      in |- *.
     quod idem est.
   - lemma lifted
       : \forall (n : Nat0), Binding.De.Bruijn.lift (fun (m : Nat0) . m) n = n.
@@ -377,9 +383,9 @@ Proof.
     }
     simpl.
     leibniz
-      (renaming.extensionality
+      -> (renaming.extensionality
         (Binding.De.Bruijn.lift (fun (m : Nat0) . m)) (fun (m : Nat0) . m) &lifted &b),
-      &IHb
+      -> &IHb
       in |- *.
     quod idem est.
 Qed.
@@ -397,7 +403,10 @@ Proof.
     quod idem est.
   - intros r r'.
     simpl.
-    leibniz (&IHf &r &r'), (&IHu &r &r') in |- *.
+    leibniz
+      -> (&IHf &r &r'),
+      -> (&IHu &r &r')
+      in |- *.
     quod idem est.
   - intros r r'.
     lemma lifted
@@ -414,8 +423,8 @@ Proof.
     }
     simpl.
     leibniz
-      (&IHb (Binding.De.Bruijn.lift &r) (Binding.De.Bruijn.lift &r')),
-      (renaming.extensionality
+      -> (&IHb (Binding.De.Bruijn.lift &r) (Binding.De.Bruijn.lift &r')),
+      -> (renaming.extensionality
         (fun (n : Nat0) . Binding.De.Bruijn.lift &r (Binding.De.Bruijn.lift &r' n))
         (Binding.De.Bruijn.lift (fun (m : Nat0) . &r (&r' m)))
         &lifted &b)
@@ -441,7 +450,10 @@ Proof.
       ipso (&e &n).
     - intros r s z e.
       simpl.
-      leibniz (&IHf &r &s &z &e), (&IHu &r &s &z &e) in |- *.
+      leibniz
+        -> (&IHf &r &s &z &e),
+        -> (&IHu &r &s &z &e)
+        in |- *.
       quod idem est.
     - intros r s z e.
       lemma moved
@@ -507,7 +519,10 @@ Proof.
     ipso (&e &n).
   - intros s s' e.
     simpl.
-    leibniz (&IHf &s &s' &e), (&IHu &s &s' &e) in |- *.
+    leibniz
+      -> (&IHf &s &s' &e),
+      -> (&IHu &s &s' &e)
+      in |- *.
     quod idem est.
   - intros s s' e.
     lemma lifted : \forall (n : Nat0), lift &s n = lift &s' n.
@@ -530,7 +545,10 @@ Proof.
     per Lambda.induction.
   - quod idem est.
   - simpl.
-    leibniz &IHf, &IHu in |- *.
+    leibniz
+      -> &IHf,
+      -> &IHu
+      in |- *.
     quod idem est.
   - lemma lifted : \forall (n : Nat0), lift Lambda.Index n = Lambda.Index n.
     {
@@ -541,7 +559,8 @@ Proof.
     }
     simpl.
     leibniz
-      (substitution.extensionality (lift Lambda.Index) Lambda.Index &lifted &b), &IHb
+      -> (substitution.extensionality (lift Lambda.Index) Lambda.Index &lifted &b),
+      -> &IHb
       in |- *.
     quod idem est.
 Qed.
@@ -564,7 +583,10 @@ Proof.
       ipso (&e &n).
     - intros s r z e.
       simpl.
-      leibniz (&IHf &s &r &z &e), (&IHu &s &r &z &e) in |- *.
+      leibniz
+        -> (&IHf &s &r &z &e),
+        -> (&IHu &s &r &z &e)
+        in |- *.
       quod idem est.
     - intros s r z e.
       lemma step
@@ -615,7 +637,10 @@ Proof.
       ipso (&e &n).
     - intros s s' z e.
       simpl.
-      leibniz (&IHf &s &s' &z &e), (&IHu &s &s' &z &e) in |- *.
+      leibniz
+        -> (&IHf &s &s' &z &e),
+        -> (&IHu &s &s' &z &e)
+        in |- *.
       quod idem est.
     - intros s s' z e.
       lemma moved
@@ -1057,7 +1082,7 @@ Proof.
         (fun (x : Lambda) . \forall (t : Lambda), substitute &s t = x -> Normalizing.Strong t).
   {
     intros x recurse t' e.
-    leibniz <- &e in &recurse.
+    leibniz (symm &e) in &recurse.
     let proof facto
       := Accessible.introduction
         (fun (t'' : Lambda) (k : Step &t' t'') .
@@ -1190,7 +1215,10 @@ Proof.
       : \forall (m : Nat0), Parallel (lift &z (\increment m)) (lift &z' (\increment m)).
     {
       intros m.
-      leibniz (lift_increment &z &m), (lift_increment &z' &m) in |- *.
+      leibniz
+        -> (lift_increment &z &m),
+        -> (lift_increment &z' &m)
+        in |- *.
       ipso (parallel.renaming (\increment) _ _ (&k &m)).
     }
     ipso (index_cases _ (Parallel.index Nat0.Zero) &step).
@@ -1504,7 +1532,7 @@ Proof.
       exists &y.
       divide et impera.
       + ipso (reduction.reflexivity &y).
-      + leibniz <- &e in |- *.
+      + leibniz (symm &e) in |- *.
         ipso &p.
     - lemma base
         : \forall (a : Lambda) (c : Lambda), Step a c
@@ -1552,7 +1580,7 @@ Proof.
   match &h with | e | chain end.
   - exists &v.
     divide et impera.
-    + leibniz <- &e in |- *.
+    + leibniz (symm &e) in |- *.
       ipso &k.
     + ipso (reduction.reflexivity &v).
   - lemma base
@@ -1892,7 +1920,10 @@ Proof.
         - match &d1 with | e j end.
           match &j with | j1 j2 end.
           exue &j1 |- j3.
-          leibniz &j2, <- &j3 in |- *.
+          leibniz?
+            &j2,
+            &j3
+            in |- *.
           ipso (&k &x &q).
         - match &d2 with | d3 | d4 end.
           + match &d3 with | f' j end.
@@ -1900,7 +1931,10 @@ Proof.
             let proof l := Lambda.Law.step.from_abstraction &t' &f' &j1.
             match &l with | t'' i end.
             match &i with | i1 i2 end.
-            leibniz &j2, &i2 in |- *.
+            leibniz
+              -> &j2,
+              -> &i2
+              in |- *.
             lemma later
               : \forall (v : Lambda), Reducible &a v -> Reducible &b (instantiate v &t'').
             {
@@ -2082,7 +2116,8 @@ Proof.
       intros m z g.
       leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
       leibniz
-        (Lambda.Law.renaming_lift_increment &r' &m), (Lambda.Law.extension_increment (Some &a') &d' (&r' &m))
+        -> (Lambda.Law.renaming_lift_increment &r' &m),
+        -> (Lambda.Law.extension_increment (Some &a') &d' (&r' &m))
         in |- *.
       ipso (&k' &m &z &g).
     }
@@ -2246,7 +2281,7 @@ Proof.
   {
     intros z g.
     let proof e := Option.Law.some.injectivity &g.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     ipso &k.
   }
   lemma pointwise
@@ -2342,7 +2377,7 @@ Proof.
   intros c t u a h k.
   unfold Reduction, Closure.Reflexive in &k.
   match &k with | e | chain end.
-  - leibniz <- &e in |- *.
+  - leibniz (symm &e) in |- *.
     ipso &h.
   - let proof facto
       := Closure.Transitive.induction Lambda Step
@@ -2451,7 +2486,7 @@ Proof.
     match &j with | j1 j2 end.
     let proof p := Option.Law.some.injectivity (typing.index_inversion _ _ _ &j1).
     let proof q := Option.Law.some.injectivity (typing.index_inversion _ _ _ &j2).
-    leibniz <- &q in &p.
+    leibniz (symm &q) in &p.
     ex (arrow.left.acyclicity &a1 &a2 (symm &p)) quodlibet.
 Qed.
 
@@ -2521,7 +2556,7 @@ Proof.
       {
         intros z g.
         let proof e := Option.Law.some.injectivity &g.
-        leibniz <- &e in |- *.
+        leibniz (symm &e) in |- *.
         ipso &r.
       }
       lemma step

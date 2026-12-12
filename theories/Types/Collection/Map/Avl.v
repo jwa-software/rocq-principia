@@ -175,7 +175,8 @@ Proof.
   - simpl.
     match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
     + leibniz
-        (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (insert &k &v &l) &b &r), &IHl
+        -> (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (insert &k &v &l) &b &r),
+        -> &IHl
         in |- *.
       quod idem est.
     + let proof e
@@ -184,7 +185,8 @@ Proof.
       leibniz &e in |- *.
       quod idem est.
     + leibniz
-        (Tree.Avl.Law.mapping.commutation.balancing \pi_1 &l &b (insert &k &v &r)), &IHr
+        -> (Tree.Avl.Law.mapping.commutation.balancing \pi_1 &l &b (insert &k &v &r)),
+        -> &IHr
         in |- *.
       quod idem est.
 Qed.
@@ -304,7 +306,7 @@ Proof.
             ipso (modus aequans &bm, (&ci \disj _)).
           ++ ipso (modus aequans &bm, (_ \disj &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
-      leibniz <- &ek in &below, &above |- *.
+      leibniz (symm &ek) in &below, &above |- *.
       simpl.
       divide et impera.
       * intro x.
@@ -419,12 +421,14 @@ Proof.
   simpl.
   match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end.
   - leibniz
-      (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (remove &k &l) &b &r), &IHl
+      -> (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (remove &k &l) &b &r),
+      -> &IHl
       in |- *.
     quod idem est.
   - ipso (Tree.Avl.Law.mapping.commutation.joining \pi_1 &l &r).
   - leibniz
-      (Tree.Avl.Law.mapping.commutation.balancing \pi_1 &l &b (remove &k &r)), &IHr
+      -> (Tree.Avl.Law.mapping.commutation.balancing \pi_1 &l &b (remove &k &r)),
+      -> &IHr
       in |- *.
     quod idem est.
 Qed.
@@ -527,7 +531,7 @@ Proof.
           ipso (modus aequans &bm, (&ci \disj _)).
         -- ipso (modus aequans &bm, (_ \disj &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
-      leibniz <- &ek in &below, &above |- *.
+      leibniz (symm &ek) in &below, &above |- *.
       let proof jm := Tree.Avl.Law.joining.membership &l &r &p.
       divide et impera.
       * intro x.
@@ -667,7 +671,7 @@ Proof.
                     \pi_1 (&k \product &v) &r &cr).
             ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &gk) quodlibet.
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
-      leibniz <- &ek in &al, &ar |- *.
+      leibniz (symm &ek) in &al, &ar |- *.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
       divide et impera.
@@ -948,7 +952,10 @@ Proof.
             {
               unfold (\neg _) in |- *.
               intro f.
-              leibniz &f, &qa in &g.
+              leibniz
+                -> &f,
+                -> &qa
+                in &g.
               ex (Ordered.irreflexivity &a &g) quodlibet.
             }
             let proof facto
@@ -1253,7 +1260,10 @@ Proof.
             {
               unfold (\neg _) in |- *.
               intro f.
-              leibniz &f, &qa in &g.
+              leibniz
+                -> &f,
+                -> &qa
+                in &g.
               ex (Ordered.irreflexivity &c &g) quodlibet.
             }
             let proof facto
@@ -2020,10 +2030,15 @@ Proof.
   match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &t.
     leibniz &e in |- *.
-    leibniz (insertion.retrieval &k &v &m1), (insertion.retrieval &k &v &m2) in |- *.
+    leibniz
+      -> (insertion.retrieval &k &v &m1),
+      -> (insertion.retrieval &k &v &m2)
+      in |- *.
     quod idem est.
   - let proof ne := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &t.
-    leibniz (insertion.independence &j &k &v &m1 &ne), (insertion.independence &j &k &v &m2 &ne)
+    leibniz
+      -> (insertion.independence &j &k &v &m1 &ne),
+      -> (insertion.independence &j &k &v &m2 &ne)
       in |- *.
     ipso (&h &j).
 Qed.
@@ -2050,7 +2065,10 @@ Proof.
     + let proof e := modus aequans (Setoid.Decidable.reflection &i &k), &s.
       leibniz &e in &nij |- *.
       leibniz (insertion.independence &k &j &v (insert (&k \product &w) &m) &nij) in |- *.
-      leibniz (insertion.retrieval &k &w &m), (insertion.retrieval &k &w (insert (&j \product &v) &m)) in |- *.
+      leibniz
+        -> (insertion.retrieval &k &w &m),
+        -> (insertion.retrieval &k &w (insert (&j \product &v) &m))
+        in |- *.
       quod idem est.
     + let proof nik := modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &s.
       leibniz (insertion.independence &i &j &v (insert (&k \product &w) &m) &nij) in |- *.
@@ -2074,9 +2092,9 @@ Proof.
   unfold convert.into.avl in &e.
   unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, insert, convert.into.avl, Product.first, Product.second in |- *.
-  leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
+  leibniz?
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.insertion.projection &k &v &t)
     in |- *.
   let proof facto
@@ -2096,9 +2114,9 @@ Proof.
   unfold convert.into.avl in &e.
   unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, insert, convert.into.avl, Product.first, Product.second in |- *.
-  leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
+  leibniz?
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.insertion.projection &k &v &t)
     in |- *.
   let proof facto
@@ -2192,7 +2210,10 @@ Proof.
     + let proof kj := congru \pi_1, &e.
       let proof vw := congru \pi_2, &e.
       simpl &kj, &vw.
-      leibniz &kj, &vw in |- *.
+      leibniz
+        -> &kj,
+        -> &vw
+        in |- *.
       lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
@@ -2391,10 +2412,16 @@ Proof.
   match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &t.
     leibniz &e in |- *.
-    leibniz (removal.absence &k &m1), (removal.absence &k &m2) in |- *.
+    leibniz
+      -> (removal.absence &k &m1),
+      -> (removal.absence &k &m2)
+      in |- *.
     quod idem est.
   - let proof ne := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &t.
-    leibniz (removal.independence &j &k &m1 &ne), (removal.independence &j &k &m2 &ne) in |- *.
+    leibniz
+      -> (removal.independence &j &k &m1 &ne),
+      -> (removal.independence &j &k &m2 &ne)
+      in |- *.
     ipso (&h &j).
 Qed.
 
@@ -2412,9 +2439,9 @@ Proof.
   unfold convert.into.avl in &e.
   unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, remove, convert.into.avl in |- *.
-  leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
+  leibniz?
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.removal.projection &k &t)
     in |- *.
   let proof facto
@@ -2434,9 +2461,9 @@ Proof.
   unfold convert.into.avl in &e.
   unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, remove, convert.into.avl in |- *.
-  leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
+  leibniz?
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
+    (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.removal.projection &k &t)
     in |- *.
   let proof facto
@@ -2550,8 +2577,8 @@ Proof.
   intros K E V R O l p.
   unfold convert.from.list in |- *.
   leibniz
-    (List.Law.appending.specification &l &p),
-    (List.Law.folding.left.composition.over.concatenation
+    -> (List.Law.appending.specification &l &p),
+    -> (List.Law.folding.left.composition.over.concatenation
       (fun (m : Avl &K &V) (q : Product &K &V) .
         insert ((\pi_1 q) \product (\pi_2 q)) m)
       (empty) &l (&p :: [])%list)
@@ -2656,7 +2683,7 @@ Proof.
     match &w with | cp e end.
     match &p with | introduction pk pv end.
     simpl &e.
-    leibniz <- &e in &cp.
+    leibniz (symm &e) in &cp.
     let proof ct
       := modus aequans
           (Tree.Binary.Law.conversion.membership
@@ -2769,16 +2796,16 @@ Proof.
     match &q with | introduction a b end.
     quod idem est.
   }
-  leibniz
-    <- (Tree.Binary.Law.conversion.mapping
+  leibniz?
+    (Tree.Binary.Law.conversion.mapping
         \pi_2 (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
-    <- (Tree.Binary.Law.conversion.mapping \pi_2 (Tree.Avl.convert.into.tree &t)),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree
+    (Tree.Binary.Law.conversion.mapping \pi_2 (Tree.Avl.convert.into.tree &t)),
+    (Tree.Avl.Law.mapping.commutation.conversion.tree
         \pi_2 (Tree.Avl.map (Product.map.second &f) &t)),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_2 &t),
-    <- (Tree.Binary.Law.conversion.mapping
+    (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_2 &t),
+    (Tree.Binary.Law.conversion.mapping
         &f (Tree.Avl.convert.into.tree (Tree.Avl.map \pi_2 &t))),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map \pi_2 &t)),
+    (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map \pi_2 &t)),
     (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_2 &t),
     (Tree.Avl.Law.mapping.composition \pi_2 &f &t),
     (Tree.Avl.Law.mapping.extensionality
@@ -2799,8 +2826,8 @@ Proof.
   match &m with | introduction t p end.
   unfold map, convert.into.list, convert.into.avl in |- *.
   leibniz
-    (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t),
-    (Tree.Binary.Law.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
+    -> (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t),
+    -> (Tree.Binary.Law.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
     in |- *.
   quod idem est.
 Qed.
@@ -2829,7 +2856,11 @@ Proof.
   intros K E R O V W f m1 m2 h.
   unfold Equivalent in &h |- *.
   intro k.
-  leibniz (mapping.search &f &k &m1), (mapping.search &f &k &m2), (&h &k) in |- *.
+  leibniz
+    -> (mapping.search &f &k &m1),
+    -> (mapping.search &f &k &m2),
+    -> (&h &k)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -2891,7 +2922,10 @@ Proof.
             intros w d.
             match &d with | e | mk end.
             - match (Product.Law.introduction.injectivity &e) with | kj wu end.
-              leibniz &kj, &wu in |- *.
+              leibniz
+                -> &kj,
+                -> &wu
+                in |- *.
               ipso &c.
             - ipso (&rest &w &mk).
           }
@@ -2976,7 +3010,7 @@ Proof.
       modus aequans (conversion.retrieval &k &w &m), &mk |- fw.
       leibniz &fa in &fw.
       let proof vw := Option.Law.some.injectivity &fw.
-      leibniz <- &vw in |- *.
+      leibniz (symm &vw) in |- *.
       ipso &pv.
     }
     ipso (modus aequans &g, (&fa \conj &every)).
@@ -2995,7 +3029,7 @@ Proof.
   - match (find &k (filter &p &m2)) with | | w end |- f2; try? [quod idem est].
     modus aequans (filtering.retrieval &p &k &w &m2), &f2 |- z.
     match &z with | fw pw end.
-    leibniz <- (&h &k) in &fw.
+    leibniz (symm (&h &k)) in &fw.
     modus aequans (filtering.retrieval &p &k &w &m1), (&fw \conj &pw) |- g.
     ex (trans (symm &f1), &g) quodlibet.
   - modus aequans (filtering.retrieval &p &k &v &m1), &f1 |- z.
@@ -3446,7 +3480,10 @@ Proof.
       + let proof ij := congru \pi_1, &e.
         let proof wu := congru \pi_2, &e.
         simpl &ij, &wu.
-        leibniz &ij, &wu in |- *.
+        leibniz
+          -> &ij,
+          -> &wu
+          in |- *.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
@@ -3713,7 +3750,10 @@ Proof.
       + let proof ij := congru \pi_1, &e.
         let proof wu := congru \pi_2, &e.
         simpl &ij, &wu.
-        leibniz &ij, &wu in |- *.
+        leibniz
+          -> &ij,
+          -> &wu
+          in |- *.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
@@ -3963,7 +4003,10 @@ Proof.
     intro a.
     leibniz (membership &a (Map.Avl.union &f &m1 &m2)) in |- *.
     let proof r := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
-    leibniz (membership &a &m1), (membership &a &m2) in &r.
+    leibniz
+      -> (membership &a &m1),
+      -> (membership &a &m2)
+      in &r.
     ipso (Bool.Law.truth.extensionality _ _
             (Biconditional.Law.transitivity
               (Law2.union.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
@@ -3989,7 +4032,10 @@ Proof.
     intro a.
     leibniz (membership &a (Map.Avl.intersection &f &m1 &m2)) in |- *.
     let proof r := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
-    leibniz (membership &a &m1), (membership &a &m2) in &r.
+    leibniz
+      -> (membership &a &m1),
+      -> (membership &a &m2)
+      in &r.
     ipso (Bool.Law.truth.extensionality _ _
             (Biconditional.Law.transitivity
               (Law2.intersection.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
@@ -4205,7 +4251,7 @@ Proof.
       match (find &k &m1) with | | v end |- f1.
       + match (find &k &m2) with | | w end |- f2; try? [quod idem est].
         modus aequans (conversion.retrieval &k &w &m2), &f2 |- c2.
-        leibniz <- &e in &c2.
+        leibniz (symm &e) in &c2.
         modus aequans (conversion.retrieval &k &w &m1), &c2 |- g.
         ex (trans (symm &f1), &g) quodlibet.
       + modus aequans (conversion.retrieval &k &v &m1), &f1 |- c1.
@@ -4229,7 +4275,7 @@ Proof.
           ipso (modus aequans &r2, &f).
         - intro c.
           let proof f := modus aequans &r2, &c.
-          leibniz <- (&h &k) in &f.
+          leibniz (symm (&h &k)) in &f.
           ipso (modus aequans &r1, &f).
       }
       let proof facto

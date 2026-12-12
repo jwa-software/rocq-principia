@@ -674,19 +674,19 @@ Proof.
         (c \add (2 \mul x \add p) \add (2 \mul y \add q) = (2 \mul m) \mul o \add (2 \mul s \add r))%n0.
   {
     intros c p q c' r x y m o s e h.
-    leibniz
+    leibniz?
       (Nat0.Law.addition.left.commutativity &c (2 \mul &x)%n0 &p),
       (Nat0.Law.addition.interchange (2 \mul &x)%n0 (&c \add &p) (2 \mul &y)%n0 &q),
       &e,
-      <- (Nat0.Law.addition.associativity (2 \mul &x \add 2 \mul &y)%n0 (2 \mul &c')%n0 &r),
-      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x &y),
-      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&x \add &y) &c'),
+      (Nat0.Law.addition.associativity (2 \mul &x \add 2 \mul &y)%n0 (2 \mul &c')%n0 &r),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x &y),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&x \add &y) &c'),
       (Nat0.Law.addition.commutativity (&x \add &y) &c'),
-      <- (Nat0.Law.addition.associativity &c' &x &y),
+      (Nat0.Law.addition.associativity &c' &x &y),
       &h,
       (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&m \mul &o) &s),
       (Nat0.Law.addition.associativity (2 \mul (&m \mul &o))%n0 (2 \mul &s)%n0 &r),
-      <- (Nat0.Law.multiplication.associativity 2%n0 &m &o)
+      (Nat0.Law.multiplication.associativity 2%n0 &m &o)
       in |- *.
     quod idem est.
   }
@@ -772,23 +772,23 @@ Proof.
         (2 \mul x \add p \add (2 \mul m) \mul o = 2 \mul y \add q \add w \add (2 \mul s \add r))%n0.
   {
     intros p q w v r x y m o s e h.
-    leibniz
+    leibniz?
       (Nat0.Law.multiplication.associativity 2%n0 &m &o),
       (Nat0.Law.addition.associativity (2 \mul &x)%n0 &p (2 \mul (&m \mul &o))%n0),
       (Nat0.Law.addition.commutativity &p (2 \mul (&m \mul &o))%n0),
-      <- (Nat0.Law.addition.associativity (2 \mul &x)%n0 (2 \mul (&m \mul &o))%n0 &p),
-      <- (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x (&m \mul &o)),
+      (Nat0.Law.addition.associativity (2 \mul &x)%n0 (2 \mul (&m \mul &o))%n0 &p),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x (&m \mul &o)),
       &h,
       (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&y \add &v) &s),
       (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &y &v),
       (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &v)%n0 (2 \mul &s)%n0),
       (Nat0.Law.addition.commutativity (2 \mul &v)%n0 (2 \mul &s)%n0),
-      <- (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &s)%n0 (2 \mul &v)%n0),
+      (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &s)%n0 (2 \mul &v)%n0),
       (Nat0.Law.addition.associativity (2 \mul &y \add 2 \mul &s)%n0 (2 \mul &v)%n0 &p),
       (Nat0.Law.addition.commutativity (2 \mul &v)%n0 &p),
       &e,
       (Nat0.Law.addition.interchange (2 \mul &y)%n0 (2 \mul &s)%n0 (&q \add &w) &r),
-      <- (Nat0.Law.addition.associativity (2 \mul &y)%n0 &q &w)
+      (Nat0.Law.addition.associativity (2 \mul &y)%n0 &q &w)
       in |- *.
     quod idem est.
   }
@@ -847,8 +847,8 @@ Proof.
         + exists (&k' \add Nat.Successor &k').
           quod idem est.
     }
-    leibniz
-      <- &fk,
+    leibniz?
+      &fk,
       (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &g (Nat0.Positive &k))
       in |- *.
     ipso
@@ -900,7 +900,7 @@ Proof.
           2%n (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &h) &smaller.
     unfold Nat0.LessThanOrEqualTo in |- *.
     match &padded with | same | above end.
-    + leibniz <- &same in |- *.
+    + leibniz (symm &same) in |- *.
       disj _, &twice.
     + ipso (_ \disj (Nat0.Law.order.strict.transitivity &twice &above)).
 Qed.
@@ -957,7 +957,11 @@ Proof.
   intros h k a b e.
   lemma same : &h = &k.
   {
-    leibniz <- (conversion.binary.halving &h &a), <- (conversion.binary.halving &k &b), &e in |- *.
+    leibniz?
+      (conversion.binary.halving &h &a),
+      (conversion.binary.halving &k &b),
+      &e
+      in |- *.
     quod idem est.
   }
   divide et impera.
@@ -987,10 +991,10 @@ Proof.
   match (Nat0.Fast.Law.multiplication.distributivity.over.addition
           10%nat0_fast (&c \mul &p) &t)
   with | spread _ end.
-  leibniz
+  leibniz?
     &e,
     &spread,
-    <- (Nat0.Fast.Law.multiplication.associativity 10%nat0_fast &c &p),
+    (Nat0.Fast.Law.multiplication.associativity 10%nat0_fast &c &p),
     (Nat0.Fast.Law.multiplication.commutativity 10%nat0_fast &c),
     (Nat0.Fast.Law.multiplication.associativity &c 10%nat0_fast &p),
     (Nat0.Fast.Law.addition.associativity

@@ -876,8 +876,7 @@ Proof.
         leibniz &e in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &b')
                                         (convert.into.nat &a' \add convert.into.nat &b')) in |- *.
-        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
-          in |- *.
+        leibniz (symm (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))) in |- *.
         quod idem est.
       *
         simpl.
@@ -885,8 +884,7 @@ Proof.
           : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
         leibniz &e in |- *.
-        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
-          in |- *.
+        leibniz (symm (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))) in |- *.
         quod idem est.
     +
       match &carry with | true | false end.
@@ -901,8 +899,7 @@ Proof.
                                         (convert.into.nat &a' \add convert.into.nat &b')) in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &a')
                                         (convert.into.nat &b' \add convert.into.nat &b')) in |- *.
-        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
-          in |- *.
+        leibniz (symm (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))) in |- *.
         quod idem est.
       *
         simpl.
@@ -915,8 +912,7 @@ Proof.
                                         (convert.into.nat &a' \add convert.into.nat &b')) in |- *.
         leibniz (Nat.Law.addition.successor (convert.into.nat &a' \add convert.into.nat &a')
                                         (convert.into.nat &b' \add convert.into.nat &b')) in |- *.
-        leibniz <- (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
-          in |- *.
+        leibniz (symm (Nat.Law.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))) in |- *.
         quod idem est.
 Qed.
 
@@ -958,8 +954,8 @@ Proof.
       : convert.into.nat (mul &a' &b) = convert.into.nat &a' \mul convert.into.nat &b
       := &IH.
     leibniz &IH in |- *.
-    leibniz <- (Nat.Law.multiplication.right.distributivity.over.addition
-              (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a')) in |- *.
+    leibniz (symm (Nat.Law.multiplication.right.distributivity.over.addition
+              (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a'))) in |- *.
     quod idem est.
 Qed.
 
@@ -1058,7 +1054,7 @@ Proof.
     | introduction k e
     end.
     exists (&k \add &k).
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     leibniz (Nat.Law.addition.interchange &m &k &m &k) in |- *.
     quod idem est.
   -
@@ -1069,7 +1065,7 @@ Proof.
   -
     intro h.
     simpl.
-    leibniz <- &h in |- *.
+    leibniz (symm &h) in |- *.
     leibniz (Nat.Law.addition.interchange &n (convert.into.nat &p) &n (convert.into.nat &p)) in |- *.
     quod idem est.
 Qed.
@@ -1123,7 +1119,7 @@ Proof.
     intro h.
     simpl.
     leibniz (Nat.Law.addition.right.successor (&n \add &n) (convert.into.nat &p \add convert.into.nat &p)) in |- *.
-    leibniz <- &h in |- *.
+    leibniz (symm &h) in |- *.
     leibniz (Nat.Law.addition.interchange &n (convert.into.nat &p) &n (convert.into.nat &p)) in |- *.
     quod idem est.
 Qed.
@@ -1504,7 +1500,7 @@ Proof.
   -
     intro h.
     simpl.
-    leibniz <- &h in |- *.
+    leibniz (symm &h) in |- *.
     leibniz
       (Nat.Law.addition.commutativity (convert.into.nat &b) (convert.into.nat &p)) in |- *.
     ipso (Nat.Law.subtraction.inversion.addition (convert.into.nat &p) (convert.into.nat &b)).
@@ -1529,13 +1525,13 @@ Proof.
     intro e.
     unfold (_ \map _) in &e.
     simpl &e |- *.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     quod idem est.
   -
     intro e.
     unfold (_ \map _) in &e.
     simpl &e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     quod idem est.
 Qed.
 
@@ -1569,7 +1565,8 @@ Proof.
   intros a b e.
   leibniz
     <- (conversion.section &a),
-    <- (conversion.section &b) in |- *.
+    <- (conversion.section &b)
+    in |- *.
   leibniz &e in |- *.
   quod idem est.
 Qed.
@@ -1588,7 +1585,7 @@ Proof.
     end.
     unfold Nat.LessThan in |- *.
     exists (convert.into.nat &k).
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     leibniz (conversion.addition &a &k) in |- *.
     quod idem est.
   -
@@ -1603,8 +1600,8 @@ Proof.
       : convert.into.nat (&a \add convert.from.nat &j) = convert.into.nat &b.
     {
       leibniz
-        (conversion.addition &a (convert.from.nat &j)),
-        (conversion.retraction &j)
+        -> (conversion.addition &a (convert.from.nat &j)),
+        -> (conversion.retraction &j)
         in |- *.
       ipso &e.
     }
@@ -1692,8 +1689,12 @@ Proof.
   lemma f
     : convert.into.nat ((&a \add &b) \add &c) = convert.into.nat (&a \add (&b \add &c)).
   {
-    leibniz (conversion.addition (&a \add &b) &c), (conversion.addition &a &b),
-            (conversion.addition &a (&b \add &c)), (conversion.addition &b &c) in |- *.
+    leibniz
+      -> (conversion.addition (&a \add &b) &c),
+      -> (conversion.addition &a &b),
+      -> (conversion.addition &a (&b \add &c)),
+      -> (conversion.addition &b &c)
+      in |- *.
     let proof facto
       := Nat.Law.addition.associativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
     ipso facto.
@@ -1707,7 +1708,10 @@ Proof.
   intros a b.
   lemma f : convert.into.nat (&a \add &b) = convert.into.nat (&b \add &a).
   {
-    leibniz (conversion.addition &a &b), (conversion.addition &b &a) in |- *.
+    leibniz
+      -> (conversion.addition &a &b),
+      -> (conversion.addition &b &a)
+      in |- *.
     let proof facto := Nat.Law.addition.commutativity (convert.into.nat &a) (convert.into.nat &b).
     ipso facto.
   }
@@ -1726,12 +1730,18 @@ Proof.
   -
     intro e.
     let proof f := congru convert.into.nat, &e.
-    leibniz (conversion.addition &a &b), (conversion.addition &a &c) in &f.
+    leibniz
+      -> (conversion.addition &a &b),
+      -> (conversion.addition &a &c)
+      in &f.
     ipso (conversion.injectivity (&l &f)).
   -
     intro e.
     let proof f := congru convert.into.nat, &e.
-    leibniz (conversion.addition &a &b), (conversion.addition &c &b) in &f.
+    leibniz
+      -> (conversion.addition &a &b),
+      -> (conversion.addition &c &b)
+      in &f.
     ipso (conversion.injectivity (&r &f)).
 Qed.
 
@@ -1746,8 +1756,11 @@ Proof.
   intros a b c.
   lemma f : convert.into.nat ((&a \mul &b) \mul &c) = convert.into.nat (&a \mul (&b \mul &c)).
   {
-    leibniz (conversion.multiplication (&a \mul &b) &c), (conversion.multiplication &a &b),
-            (conversion.multiplication &a (&b \mul &c)), (conversion.multiplication &b &c)
+    leibniz
+      -> (conversion.multiplication (&a \mul &b) &c),
+      -> (conversion.multiplication &a &b),
+      -> (conversion.multiplication &a (&b \mul &c)),
+      -> (conversion.multiplication &b &c)
       in |- *.
     let proof facto
       := Nat.Law.multiplication.associativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
@@ -1762,7 +1775,10 @@ Proof.
   intros a b.
   lemma f : convert.into.nat (&a \mul &b) = convert.into.nat (&b \mul &a).
   {
-    leibniz (conversion.multiplication &a &b), (conversion.multiplication &b &a) in |- *.
+    leibniz
+      -> (conversion.multiplication &a &b),
+      -> (conversion.multiplication &b &a)
+      in |- *.
     let proof facto := Nat.Law.multiplication.commutativity (convert.into.nat &a) (convert.into.nat &b).
     ipso facto.
   }
@@ -1795,12 +1811,18 @@ Proof.
   -
     intro e.
     let proof f := congru convert.into.nat, &e.
-    leibniz (conversion.multiplication &a &b), (conversion.multiplication &a &c) in &f.
+    leibniz
+      -> (conversion.multiplication &a &b),
+      -> (conversion.multiplication &a &c)
+      in &f.
     ipso (conversion.injectivity (&l &f)).
   -
     intro e.
     let proof f := congru convert.into.nat, &e.
-    leibniz (conversion.multiplication &a &b), (conversion.multiplication &c &b) in &f.
+    leibniz
+      -> (conversion.multiplication &a &b),
+      -> (conversion.multiplication &c &b)
+      in &f.
     ipso (conversion.injectivity (&r &f)).
 Qed.
 
@@ -1898,7 +1920,7 @@ Proof.
     unfold LessThan in &h |- *.
     match &h : Exists with | introduction k e end.
     exists (&k :: 0).
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     quod idem est.
   }
   lemma kept : \forall (x : Fast) (y : Fast), x <= y -> (x :: 0) <= (y :: 0).
@@ -1921,7 +1943,7 @@ Proof.
   {
     intros x y z h k.
     match &k : Disjunction with | introduction_left same | introduction_right less end.
-    - leibniz <- &same in |- *.
+    - leibniz (symm &same) in |- *.
       ipso &h.
     - ipso (order.strict.transitivity &h &less).
   }
@@ -1936,7 +1958,10 @@ Proof.
       {
         quod idem est.
       }
-      leibniz &unfolding, (&doubling (length &c')) in |- *.
+      leibniz
+        -> &unfolding,
+        -> (&doubling (length &c'))
+        in |- *.
       lemma step : (&c' :: 1) < ((\increment &c') :: 0).
       {
         unfold LessThan in |- *.
@@ -1949,7 +1974,10 @@ Proof.
       {
         quod idem est.
       }
-      leibniz &unfolding, (&doubling (length &c')) in |- *.
+      leibniz
+        -> &unfolding,
+        -> (&doubling (length &c'))
+        in |- *.
       ipso (&kept _ _ &IH).
   }
   lemma lower : \forall (c : Fast), (Unity :: 0) \pow length c <= (c :: 0).
@@ -1963,13 +1991,19 @@ Proof.
       {
         quod idem est.
       }
-      leibniz &unfolding, (&doubling (length &c')) in |- *.
+      leibniz
+        -> &unfolding,
+        -> (&doubling (length &c'))
+        in |- *.
       ipso (&kept _ _ &IH).
     - lemma unfolding : length (&c' :: 1) = (\increment (length &c')).
       {
         quod idem est.
       }
-      leibniz &unfolding, (&doubling (length &c')) in |- *.
+      leibniz
+        -> &unfolding,
+        -> (&doubling (length &c'))
+        in |- *.
       lemma step : ((&c' :: 0) :: 0) < ((&c' :: 1) :: 0).
       {
         lemma inner : (&c' :: 0) < (&c' :: 1).

@@ -493,7 +493,10 @@ Proof.
     divide et impera.
     + intro e.
       let proof eb := modus aequans &rb, &e.
-      leibniz &ea, &eb in |- *.
+      leibniz
+        -> &ea,
+        -> &eb
+        in |- *.
       quod idem est.
     + intro e.
       match (introduction.injectivity &e) with | _ eb end.
@@ -614,7 +617,7 @@ Proof.
     leibniz &e23 in &l1.
     disj &l1, _.
   - match &r1 : Conjunction with | introduction e12 _ end.
-    leibniz <- &e12 in &l2.
+    leibniz (symm &e12) in &l2.
     disj &l2, _.
   - match &r1 : Conjunction with | introduction e12 s12 end.
     match &r2 : Conjunction with | introduction e23 s23 end.

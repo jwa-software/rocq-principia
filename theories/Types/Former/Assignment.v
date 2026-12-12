@@ -203,17 +203,17 @@ Proof.
     modus aequans (Bool.Law.and.truth.specification _ _), &e |- s.
     match &s with | ek ev end.
     leibniz
-      (modus aequans (Setoid.Decidable.reflection &k1 &k2), &ek),
-      (modus aequans (Setoid.Decidable.reflection &v1 &v2), &ev)
+      -> (modus aequans (Setoid.Decidable.reflection &k1 &k2), &ek),
+      -> (modus aequans (Setoid.Decidable.reflection &v1 &v2), &ev)
       in |- *.
     quod idem est.
   - intro e.
-    leibniz <- &e in |- *.
+    leibniz (symm &e) in |- *.
     match &a with | k v end.
     unfold equal_to, key, value in |- *.
     leibniz
-      (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)),
-      (modus aequans (Setoid.Decidable.reflection &v &v), (Identity.reflexivity &v))
+      -> (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)),
+      -> (modus aequans (Setoid.Decidable.reflection &v &v), (Identity.reflexivity &v))
       in |- *.
     quod idem est.
 Qed.

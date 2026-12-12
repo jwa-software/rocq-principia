@@ -495,7 +495,7 @@ Proof.
             &ql.
       ipso ((&pq' \conj &al) \conj (&ql \conj &sl)).
     + modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e |- pq.
-      leibniz <- &pq in &ql.
+      leibniz (symm &pq) in &ql.
       ipso (&ql \conj &sl).
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification (\pi_1 &p) (\pi_1 &q)), &e
@@ -537,7 +537,7 @@ Proof.
       leibniz &e in |- *.
       quod idem est.
     + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &e |- kq.
-      leibniz <- &kq in &ql.
+      leibniz (symm &kq) in &ql.
       ipso (search.lower &k &l' &ql).
     + simpl.
       leibniz &e in |- *.
@@ -703,7 +703,7 @@ Proof.
         ipso (&above \conj (&IH1 (&q :: &m') &sl' &sm)).
       * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e
           |- pq.
-        leibniz <- &pq in &qm.
+        leibniz (symm &pq) in &qm.
         let proof above := bound &f (\pi_1 &p) &l' &m' &pl &qm.
         ipso (&above \conj (&IH1 &m' &sl' &sm')).
       * modus aequans
@@ -760,7 +760,7 @@ Proof.
           |- pq.
         unfold find in |- *.
         simpl.
-        leibniz <- &pq in |- *.
+        leibniz (symm &pq) in |- *.
         match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
         -- quod idem est.
         -- quod idem est.
@@ -872,7 +872,7 @@ Proof.
             &a'.
       ipso (search.lower &k _ &below).
     - modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &p)), &c |- kp.
-      leibniz <- &kp in &a'.
+      leibniz (symm &kp) in &a'.
       ipso (search.lower &k _ &a').
   }
   match &l with | | p l' by IH1 end per List.induction.
@@ -908,7 +908,7 @@ Proof.
           |- pq.
         unfold find in |- *.
         simpl.
-        leibniz <- &pq in |- *.
+        leibniz (symm &pq) in |- *.
         match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
         -- quod idem est.
         -- quod idem est.
@@ -940,7 +940,7 @@ Proof.
            leibniz &c' in |- *.
            ipso &none.
         -- modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
-           leibniz <- &kq in &qp.
+           leibniz (symm &kq) in &qp.
            match (&ahead &qp) with | none c' end.
            leibniz &c' in |- *.
            ipso &none.
@@ -1099,8 +1099,8 @@ Proof.
       let proof m1 := merging.retrieval (fun (_ : &V) (b : &V) . b) &k &q &r.
       let proof m2 := merging.retrieval (fun (_ : &V) (b : &V) . b) &k (flush &s') &q.
       leibniz &m1 in &ih.
-      leibniz <- (&assoc (find &k (flush &s')) (find &k &q) (find &k &r)) in &ih.
-      leibniz <- &m2 in &ih.
+      leibniz (symm (&assoc (find &k (flush &s')) (find &k &q) (find &k &r))) in &ih.
+      leibniz (symm &m2) in &ih.
       ipso &ih.
 Qed.
 
@@ -1142,7 +1142,7 @@ Proof.
             &a.
       ipso (search.lower &k &n &below).
     - modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &p)), &c |- kp.
-      leibniz <- &kp in &a.
+      leibniz (symm &kp) in &a.
       ipso (search.lower &k &n &a).
   }
   match &l with | | p l' by IH end per List.induction.
@@ -1183,7 +1183,10 @@ Proof.
           match &p with | introduction a x end.
           match &q with | introduction b y end.
           simpl &pq, &vq.
-          leibniz &pq, &vq in |- *.
+          leibniz
+            -> &pq,
+            -> &vq
+            in |- *.
           quod idem est.
         }
         lemma tails : \forall (k : &K), find k &l' = find k &m'.
@@ -1191,11 +1194,11 @@ Proof.
           intro k.
           let proof hk := &h &k.
           unfold find in &hk.
-          leibniz <- &pq in &hk.
+          leibniz (symm &pq) in &hk.
           match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
-          - leibniz <- &pq in &qm.
+          - leibniz (symm &pq) in &qm.
             ipso (trans (&tail &l' &p &k &pl (&c \disj _)), (symm (&tail &m' &p &k &qm (&c \disj _)))).
-          - leibniz <- &pq in &qm.
+          - leibniz (symm &pq) in &qm.
             ipso (trans (&tail &l' &p &k &pl (_ \disj &c)), (symm (&tail &m' &p &k &qm (_ \disj &c)))).
           - ipso &hk.
         }
@@ -1238,7 +1241,10 @@ Proof.
     + intro h.
       modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c |- kb.
       let proof vb := Option.Law.some.injectivity &h.
-      leibniz &kb, &vb in |- *.
+      leibniz
+        -> &kb,
+        -> &vb
+        in |- *.
       ipso (_ \disj ((Identity.reflexivity _) \disj _)).
     + intro h.
       ipso (_ \disj (_ \disj (&IHr &h))).
@@ -1287,7 +1293,7 @@ Proof.
       let proof p := list.search.prefix &k (Tree.Binary.convert.into.list &l) _ &none.
       ipso (trans (&IHl &ol), (symm &p)).
     + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c |- kb.
-      leibniz <- &kb in &front.
+      leibniz (symm &kb) in &front.
       let proof s := list.search.suffix &k (Tree.Binary.convert.into.list &l)
         (&b :: Tree.Binary.convert.into.list &r) &front.
       leibniz &s in |- *.
@@ -1337,7 +1343,9 @@ Theorem building
 Proof.
   intros K E R O V l s.
   let proof mapped := modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 &l), &s.
-  leibniz <- (Tree.Canonical.Law.building.flattening &l), <- (keys (Tree.Canonical.build &l))
+  leibniz
+    <- (Tree.Canonical.Law.building.flattening &l),
+    <- (keys (Tree.Canonical.build &l))
     in &mapped.
   let proof o := modus aequans (Tree.Bst.Law.order.characterization _), &mapped.
   ipso (modus aequans (Tree.Bst.Law.order.reflection _), &o).
@@ -1927,7 +1935,10 @@ Proof.
       divide et impera.
       * intro h.
         let proof xv := Option.Law.some.injectivity &h.
-        leibniz &ka, &xv in |- *.
+        leibniz
+          -> &ka,
+          -> &xv
+          in |- *.
         disj (Identity.reflexivity _), _.
       * intro d.
         match &d with | e | inside end.
@@ -2000,7 +2011,7 @@ Proof.
               &a.
         ipso (Law1.list.search.lower &k _ &a').
       - modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
-        leibniz <- &kq in &a.
+        leibniz (symm &kq) in &a.
         ipso (Law1.list.search.lower &k _ &a).
     }
     simpl.
@@ -2408,7 +2419,10 @@ Theorem growth
 Proof.
   intros K E R O V EV RV OV k v m t.
   unfold test.member in &t.
-  leibniz <- (counted (insert (&k \product &v) &m)), <- (counted &m) in |- *.
+  leibniz
+    <- (counted (insert (&k \product &v) &m)),
+    <- (counted &m)
+    in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
   match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
@@ -2425,7 +2439,10 @@ Theorem invariance
 Proof.
   intros K E R O V EV RV OV k v m t.
   unfold test.member in &t.
-  leibniz <- (counted (insert (&k \product &v) &m)), <- (counted &m) in |- *.
+  leibniz
+    <- (counted (insert (&k \product &v) &m)),
+    <- (counted &m)
+    in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
   match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
@@ -2513,7 +2530,10 @@ Proof.
     + let proof kj := congru \pi_1, &e.
       let proof vw := congru \pi_2, &e.
       simpl &kj, &vw.
-      leibniz &kj, &vw in |- *.
+      leibniz
+        -> &kj,
+        -> &vw
+        in |- *.
       lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
@@ -2713,7 +2733,10 @@ Theorem shrinkage
 Proof.
   intros K E R O V EV RV OV k m t.
   unfold test.member in &t.
-  leibniz <- (counted (remove &k &m)), <- (counted &m) in |- *.
+  leibniz
+    <- (counted (remove &k &m)),
+    <- (counted &m)
+    in |- *.
   leibniz (conversion &k &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
   match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
@@ -2730,7 +2753,10 @@ Theorem invariance
 Proof.
   intros K E R O V EV RV OV k m t.
   unfold test.member in &t.
-  leibniz <- (counted (remove &k &m)), <- (counted &m) in |- *.
+  leibniz
+    <- (counted (remove &k &m)),
+    <- (counted &m)
+    in |- *.
   leibniz (conversion &k &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
   match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
@@ -3098,7 +3124,7 @@ Proof.
   leibniz (Law2.conversion1.search &k (filter &p &m)) in |- *.
   leibniz (conversion &p &m) in |- *.
   leibniz (filtered &p &k _ (Law2.conversion1.order &m)) in |- *.
-  leibniz <- (Law2.conversion1.search &k &m) in |- *.
+  leibniz (symm (Law2.conversion1.search &k &m)) in |- *.
   match (find &k &m) with | | w end.
   - divide et impera.
     + intro h.
@@ -3112,7 +3138,7 @@ Proof.
     + divide et impera.
       * intro h.
         let proof wv := Option.Law.some.injectivity &h.
-        leibniz <- &wv in |- *.
+        leibniz (symm &wv) in |- *.
         ipso ((Identity.reflexivity _) \conj &t).
       * intro h.
         match &h with | e _ end.
@@ -3310,7 +3336,7 @@ Proof.
     match &parts with | ca ka end.
     match &a with | introduction j v end.
     simpl &ka.
-    leibniz <- &ka in &ca.
+    leibniz (symm &ka) in &ca.
     let proof f := modus aequans (Law2.conversion1.retrieval &k &v &m), &ca.
     lemma some : \forsome (w : &V), find &k &m = Some w.
     {
@@ -3391,7 +3417,10 @@ Proof.
     intro a.
     leibniz (membership &a (Map.Ordered.union &f &m1 &m2)) in |- *.
     let proof r := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
-    leibniz (membership &a &m1), (membership &a &m2) in &r.
+    leibniz
+      -> (membership &a &m1),
+      -> (membership &a &m2)
+      in &r.
     ipso (Bool.Law.truth.extensionality _ _
             (Biconditional.Law.transitivity
               (Law2.union.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
@@ -3418,7 +3447,10 @@ Proof.
     intro a.
     leibniz (membership &a (Map.Ordered.intersection &f &m1 &m2)) in |- *.
     let proof r := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
-    leibniz (membership &a &m1), (membership &a &m2) in &r.
+    leibniz
+      -> (membership &a &m1),
+      -> (membership &a &m2)
+      in &r.
     ipso (Bool.Law.truth.extensionality _ _
             (Biconditional.Law.transitivity
               (Law2.intersection.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
@@ -3484,8 +3516,8 @@ Local Lemma pushed
 Proof.
   intros K E R O V l p.
   leibniz
-    (List.Law.appending.specification &l &p),
-    (List.Law.folding.left.composition.over.concatenation
+    -> (List.Law.appending.specification &l &p),
+    -> (List.Law.folding.left.composition.over.concatenation
       (fun (s : \List[Option (\List[&K \Product &V])]) (q : &K \Product &V) .
         Map.Ordered.list.push (q :: []) s)
       [] &l (&p :: [])%list)
@@ -3859,7 +3891,10 @@ Proof.
     + leibniz &kj in &fk.
       leibniz &fk in &fj.
       let proof vw := Option.Law.some.injectivity &fj.
-      leibniz &kj, &vw in |- *.
+      leibniz
+        -> &kj,
+        -> &vw
+        in |- *.
       disj (Identity.reflexivity _), _.
     + ipso (_ \disj (&kj \disj _)).
 Qed.
@@ -4011,7 +4046,7 @@ Proof.
         {
           intros j w f.
           let proof jb := key_left &j &w &l &b &r &o &f.
-          leibniz <- (node_left &j &l &b &r &jb) in &f.
+          leibniz (symm (node_left &j &l &b &r &jb)) in &f.
           ipso (&h &j &w &f).
         }
         ipso (modus aequans &ih, &inner).
@@ -4090,7 +4125,7 @@ Proof.
       * intro e.
         match (modus aequans &ih, &e) with | f rest end.
         match &rest with | le gaps end.
-        leibniz <- (&same &k' &le) in &f.
+        leibniz (symm (&same &k' &le)) in &f.
         lemma gaps'
           : \forall (j : &K),
               &R &k' j -> Closure.Reflexive &R j &k
@@ -4110,7 +4145,7 @@ Proof.
               &R &k' j -> Closure.Reflexive &R j &k -> Map.Ordered.tree.find j &l = None.
         {
           intros j a d.
-          leibniz <- (&same &j &d) in |- *.
+          leibniz (symm (&same &j &d)) in |- *.
           ipso (&gaps &j &a &d).
         }
         ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
@@ -4124,7 +4159,10 @@ Proof.
         let proof e2
           : \pi_2 &b = &v
           := congru \pi_2, &bkv.
-        leibniz <- &e1, <- &e2 in |- *.
+        leibniz
+          <- &e1,
+          <- &e2
+          in |- *.
         lemma gaps
           : \forall (j : &K),
               &R (\pi_1 &b) j -> Closure.Reflexive &R j &k
@@ -4146,7 +4184,7 @@ Proof.
            leibniz &kk in &f |- *.
            leibniz &root in &f.
            let proof bv := Option.Law.some.injectivity &f.
-           leibniz <- &bv in |- *.
+           leibniz (symm &bv) in |- *.
            ipso (congru Some, (eta &b)).
         -- let proof g := &gaps &k &kk ((Identity.reflexivity _) \disj _).
            leibniz &kb in &g.
@@ -4166,7 +4204,10 @@ Proof.
            let proof e2
              : \pi_2 &b = &v
              := congru \pi_2, &bkv.
-           leibniz <- &e1, <- &e2 in |- *.
+           leibniz
+             <- &e1,
+             <- &e2
+             in |- *.
            lemma gaps
              : \forall (j : &K),
                  &R (\pi_1 &b) j -> Closure.Reflexive &R j &k
@@ -4195,7 +4236,7 @@ Proof.
               leibniz &kb' in &f |- *.
               leibniz &root in &f.
               let proof bv := Option.Law.some.injectivity &f.
-              leibniz <- &bv in |- *.
+              leibniz (symm &bv) in |- *.
               ipso (congru Some, (eta &b)).
            ++ modus aequans
                 (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d |- bk'.
@@ -4215,7 +4256,7 @@ Proof.
            match (modus aequans &ih, &x) with | f rest end.
            match &rest with | le gaps end.
            let proof bk' := key_right &k' &v &l &b &r &o &f.
-           leibniz <- (node_right &k' &l &b &r &bk') in &f.
+           leibniz (symm (node_right &k' &l &b &r &bk')) in &f.
            lemma gaps'
              : \forall (j : &K),
                  &R &k' j -> Closure.Reflexive &R j &k
@@ -4237,7 +4278,7 @@ Proof.
               ex &g quodlibet.
            ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)), &d |- kb'.
               let proof kc := &bc.
-              leibniz <- &kb' in &kc.
+              leibniz (symm &kb') in &kc.
               let proof g := &gaps (\pi_1 &e) &kc &cle.
               leibniz (node_right (\pi_1 &e) &l &b &r &bc) in &g.
               leibniz &fc in &g.
@@ -4251,7 +4292,7 @@ Proof.
               {
                 intros j a jk.
                 let proof bj := Ordered.transitivity (\pi_1 &b) &k' &j &bk' &a.
-                leibniz <- (node_right &j &l &b &r &bj) in |- *.
+                leibniz (symm (node_right &j &l &b &r &bj)) in |- *.
                 ipso (&gaps &j &a &jk).
               }
               ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
@@ -4379,7 +4420,7 @@ Proof.
         {
           intros j w f.
           let proof bj := key_right &j &w &l &b &r &o &f.
-          leibniz <- (node_right &j &l &b &r &bj) in &f.
+          leibniz (symm (node_right &j &l &b &r &bj)) in &f.
           ipso (&h &j &w &f).
         }
         ipso (modus aequans &ih, &inner).
@@ -4427,7 +4468,10 @@ Proof.
            let proof e2
              : \pi_2 &b = &v
              := congru \pi_2, &bkv.
-           leibniz <- &e1, <- &e2 in |- *.
+           leibniz
+             <- &e1,
+             <- &e2
+             in |- *.
            lemma gaps
              : \forall (j : &K),
                  &R j (\pi_1 &b) -> Closure.Reflexive &R &k j
@@ -4459,7 +4503,7 @@ Proof.
               leibniz &kb' in &f |- *.
               leibniz &root in &f.
               let proof bv := Option.Law.some.injectivity &f.
-              leibniz <- &bv in |- *.
+              leibniz (symm &bv) in |- *.
               ipso (congru Some, (eta &b)).
            ++ modus aequans
                 (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d |- bk'.
@@ -4476,7 +4520,7 @@ Proof.
            match (modus aequans &ih, &y) with | f rest end.
            match &rest with | le gaps end.
            let proof kb' := key_left &k' &v &l &b &r &o &f.
-           leibniz <- (node_left &k' &l &b &r &kb') in &f.
+           leibniz (symm (node_left &k' &l &b &r &kb')) in &f.
            lemma gaps'
              : \forall (j : &K),
                  &R j &k' -> Closure.Reflexive &R &k j
@@ -4500,13 +4544,13 @@ Proof.
               {
                 intros j a kj.
                 let proof jb := Ordered.transitivity &j &k' (\pi_1 &b) &a &kb'.
-                leibniz <- (node_left &j &l &b &r &jb) in |- *.
+                leibniz (symm (node_left &j &l &b &r &jb)) in |- *.
                 ipso (&gaps &j &a &kj).
               }
               ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
            ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)), &d |- kb'.
               let proof ck := &cb.
-              leibniz <- &kb' in &ck.
+              leibniz (symm &kb') in &ck.
               let proof g := &gaps (\pi_1 &x) &ck &cle.
               leibniz (node_left (\pi_1 &x) &l &b &r &cb) in &g.
               leibniz &fc in &g.
@@ -4526,7 +4570,10 @@ Proof.
         let proof e2
           : \pi_2 &b = &v
           := congru \pi_2, &bkv.
-        leibniz <- &e1, <- &e2 in |- *.
+        leibniz
+          <- &e1,
+          <- &e2
+          in |- *.
         lemma gaps
           : \forall (j : &K),
               &R j (\pi_1 &b) -> Closure.Reflexive &R &k j
@@ -4535,7 +4582,7 @@ Proof.
           intros j a d.
           leibniz &kb in &d.
           match &d with | jk | bj end.
-          - leibniz <- &jk in &a.
+          - leibniz (symm &jk) in &a.
             ex (Ordered.irreflexivity _ &a) quodlibet.
           - ex (Order.Partial.Strict.Law.asymmetry _ _ &a &bj) quodlibet.
         }
@@ -4545,10 +4592,10 @@ Proof.
         match &rest with | le gaps end.
         match &le with | kk | kk end.
         -- leibniz &kb in &kk.
-           leibniz <- &kk in &f |- *.
+           leibniz (symm &kk) in &f |- *.
            leibniz &root in &f.
            let proof bv := Option.Law.some.injectivity &f.
-           leibniz <- &bv in |- *.
+           leibniz (symm &bv) in |- *.
            ipso (congru Some, (eta &b)).
         -- let proof g := &gaps &k &kk ((Identity.reflexivity _) \disj _).
            leibniz &kb in &g.
@@ -4565,7 +4612,7 @@ Proof.
         lemma bj : &R (\pi_1 &b) j.
         {
           match &d with | e | kj end.
-          - leibniz <- &e in |- *.
+          - leibniz (symm &e) in |- *.
             ipso &bk.
           - ipso (Ordered.transitivity (\pi_1 &b) &k &j &bk &kj).
         }
@@ -4576,7 +4623,7 @@ Proof.
       * intro y.
         match (modus aequans &ih, &y) with | f rest end.
         match &rest with | le gaps end.
-        leibniz <- (&same &k' &le) in &f.
+        leibniz (symm (&same &k' &le)) in &f.
         lemma gaps'
           : \forall (j : &K),
               &R j &k' -> Closure.Reflexive &R &k j
@@ -4596,7 +4643,7 @@ Proof.
               &R j &k' -> Closure.Reflexive &R &k j -> Map.Ordered.tree.find j &r = None.
         {
           intros j a d.
-          leibniz <- (&same &j &d) in |- *.
+          leibniz (symm (&same &j &d)) in |- *.
           ipso (&gaps &j &a &d).
         }
         ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
