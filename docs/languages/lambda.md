@@ -69,7 +69,7 @@ Rocq also prints a term with the notation when the term holds no Rocq variable, 
 |:---|:---|
 | `Lambda.rename r t` | Each free variable `n` of `t` becomes `r n`. |
 | `Lambda.substitute s t` | Each free variable `n` of `t` is replaced by the term `s n`, all at once. |
-| `Binding.De.Bruijn.extend a s` | `a` at `0`, and `s n` at `n + 1`. |
+| `Binding.De.Bruijn.extend a s` | `a` at `0`, and `s n` at `n \add 1`. |
 
 Under a binder, both move their function one place: the bound variable `0` stays, and every term put in has its free variables raised by one, so a free variable is never captured.
 
@@ -92,8 +92,8 @@ In the second line, the free variable `0` of the term is `Index 1` under its bin
 The laws are stated for every renaming `r`, substitution `s` and term `t`, under `Lambda.Law.renaming` and `Lambda.Law.substitution`:
 
 - **`extensionality`**: two renamings, or two substitutions, that agree at every index give the same term. A law between two of them is stated at every index, since no layer but `Axioms` has the extensionality of functions.
-- **`identity`**: `rename (fun n . n) t = t` and `substitute Index t = t`.
-- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (fun n . substitute s (s' n)) t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
+- **`identity`**: `rename (\fun n . n) t = t` and `substitute Index t = t`.
+- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (\fun n . substitute s (s' n)) t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
 
 ## Computing
 
@@ -157,7 +157,7 @@ Example identity
 **Type safety** is two laws under `Lambda.Simple.Law.typing`:
 
 - **`preservation.step`** and **`preservation.reduction`**: a step, or a reduction, keeps the type of a term. This is also called subject reduction.
-- **`progress`**: a term with a type in the context `fun n . None`, where no index has a type, is an abstraction or takes a step. A term with a type in that context is closed.
+- **`progress`**: a term with a type in the context `\fun n . None`, where no index has a type, is an abstraction or takes a step. A term with a type in that context is closed.
 
 The proofs rest on `typing.substitution`: a substitution that puts a term of the right type for each index keeps the type of a term.
 

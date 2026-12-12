@@ -55,7 +55,7 @@ The line names each conversion it moves along by its type, `(<source> -> <target
 The tactic knows a list of conversions. For a conversion `into : A -> B` it has two kinds of law:
 
 - **The injectivity law**: `into x = into y -> x = y`. With it, an equation of `A` moves.
-- **A law for an operation or a relation of `A`**: `into (f x) = g (into x)`, or `R x y <-> R' (into x) (into y)`. With it, `f` becomes `g`, and `R` becomes `R'`.
+- **A law for an operation or a relation of `A`**: `into (f x) = g (into x)`, or `R x y \Biconditional R' (into x) (into y)`. With it, `f` becomes `g`, and `R` becomes `R'`.
 
 | Before | After | Rule |
 |:---|:---|:---|
@@ -180,7 +180,7 @@ A law has one of two shapes:
 | For | Shape | Example |
 |:---|:---|:---|
 | An operation | `into (f x) = g (into x)` | `into (flip s) = \not (into s)` |
-| A relation | `R x y <-> R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
+| A relation | `R x y \Biconditional R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b \Biconditional Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
 
 ### Step 4: the two lines that register
 

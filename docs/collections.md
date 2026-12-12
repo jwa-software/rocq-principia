@@ -9,7 +9,7 @@ A collection holds several values of one type: a list, a tree, a set, a map. `th
 
 - **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.nth`.
-- **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered Nat0`, and a sort takes a test `ordering`.
+- **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered \Nat0`, and a sort takes a test `ordering`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
 
 ```
@@ -45,7 +45,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 ## Lists
 
 - **The problem.** Most data is a sequence: the digits of a number, the characters of a text, the steps of a path. A sequence has an order and may repeat an element.
-- **The lists.** `\List[A]` holds any sequence, `\List.Plus[A]` one of one element or more, `\List.Fixed[n, A]` one of exactly `n` elements, and `List.Heterogeneous types` one whose places each have a type of their own.
+- **The lists.** `\List[A]` holds any sequence, `\List.Plus[A]` one of one element or more, `\List.Fixed[n, A]` one of exactly `n` elements, and `\List.Heterogeneous[types]` one whose places each have a type of their own.
 - **Where they are explained.** [Lists](types/collection/list.md) describes each list, its operations and what it promises, and sets them side by side in one table.
 
 ---
@@ -85,7 +85,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 - **The problem.** A search tree that rebalances itself takes a shape that depends on the order of its changes: inserting `1`, `2`, `3`, `4` and inserting `4`, `3`, `2`, `1` give two AVL trees of the same elements. The two are not `=`, so a collection stored in such a tree cannot use `=` to mean "the same elements".
 - **The type.** `Tree.Canonical A` is a search tree whose shape its elements alone fix: the lower middle element at the root, the smaller elements in the left subtree, the greater ones in the right, each subtree built the same way. It holds the tree together with the proof that the tree is canonical, so two values with the same elements are `=`, with no axiom (`Tree.Canonical.Law.extensionality`).
 - **Building.** `Tree.Canonical.build l` builds the tree of a list in one pass: `Tree.Canonical.fill` fills the shape of `n` places from left to right with the first `n` elements of the list. `Tree.Canonical.test.canonical t` tests that `t` is ordered and is the tree `build` makes of its elements, and it holds of the tree of every strictly increasing list (`Tree.Canonical.Law.building.canonicity`).
-- **The operations.** `Tree.Canonical.test.member a t` follows one path, and a tree of `n` elements is at most as high as the base-two logarithm of `2 * n + 1` (`Tree.Canonical.Law.building.height`), so a lookup takes logarithmic time. `Tree.Canonical.convert.into.list` gives the elements in order. The type has instances of `Comparable`, `Container`, `Sized`, `Iterable` and `Hash`; its `==` compares the trees, which is comparing the elements.
+- **The operations.** `Tree.Canonical.test.member a t` follows one path, and a tree of `n` elements is at most as high as the base-two logarithm of `2 \mul n \add 1` (`Tree.Canonical.Law.building.height`), so a lookup takes logarithmic time. `Tree.Canonical.convert.into.list` gives the elements in order. The type has instances of `Comparable`, `Container`, `Sized`, `Iterable` and `Hash`; its `==` compares the trees, which is comparing the elements.
 - **What it does not say.** How to change a tree. Adding or removing one element moves the shape everywhere, so a change goes through the list of the elements and builds the tree again, in time linear in the number of elements.
 
 ---
@@ -166,16 +166,16 @@ A class lets one name serve every collection that has an instance of it:
 |:---|:---|:---|
 | `Sized C` | The number of elements, with the notation `\cardinality` | `\cardinality l` is three, for a list as for a set |
 | `Container C A` | Membership, with the notation `\in` | `3 \in l` |
-| `Emptiable C` | The empty collection, with the notation `\empty` | `(\empty : Menge.Avl Nat0)`, the empty set |
+| `Emptiable C` | The empty collection, with the notation `\empty` | `(\empty : Menge.Avl \Nat0)`, the empty set |
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
 | `Functor F` | One change applied to every element, with the notation `\map` | `(\increment) \map (Some 1)` is `Some 2` |
 | `Bifunctor F` | Two changes, one applied to each side | `Bifunctor.map f g (a \product b)` is `(f a) \product (g b)` |
-| `Applicative F` | A `Functor` that also applies the functions it holds to the values it holds, with the notations `\pure` and `\ap` | `(\pure true : Option Bool)` is `Some true`, `(Some (\not)) \ap (Some true)` is `Some false` |
+| `Applicative F` | A `Functor` that also applies the functions it holds to the values it holds, with the notations `\pure` and `\ap` | `(\pure true : Option \Bool)` is `Some true`, `(Some (\not)) \ap (Some true)` is `Some false` |
 | `Monad F` | An `Applicative` whose steps are chained, each of which may fail, with the notation `\bind` | `m \bind f`, `\pure a` |
 
 - **`Sized` and `Container` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Range step steps`, has an instance too.
-- **`Functor`, `Applicative` and `Monad` are classes over a container `F : Type -> Type`**, such as `List` and `Option`, and each states its laws as fields; a `Monad` holds its `Applicative`, which holds its `Functor`. A `Functor` also states that two functions equal at every value map alike (`Functor.extensionality`), which each type proves, since the library assumes no function extensionality. The laws that follow from the fields hold for every instance, in `Functor.Law`, `Applicative.Law`, `Monad.Law` and `Bifunctor.Law`: for example `Monad.Law.binding.mapping`, `f \map m = m \bind (fun a . \pure (f a))`.
-- **`Bifunctor` is a class over a former of two types `F : Type -> Type -> Type`**, such as `Product` and `Coproduct`, and states its laws as fields too.
+- **`Functor`, `Applicative` and `Monad` are classes over a container `F : \Universe -> \Universe`**, such as `List` and `Option`, and each states its laws as fields; a `Monad` holds its `Applicative`, which holds its `Functor`. A `Functor` also states that two functions equal at every value map alike (`Functor.extensionality`), which each type proves, since the library assumes no function extensionality. The laws that follow from the fields hold for every instance, in `Functor.Law`, `Applicative.Law`, `Monad.Law` and `Bifunctor.Law`: for example `Monad.Law.binding.mapping`, `f \map m = m \bind (\fun a . \pure (f a))`.
+- **`Bifunctor` is a class over a former of two types `F : \Universe -> \Universe -> \Universe`**, such as `Product` and `Coproduct`, and states its laws as fields too.
 - **The operations are written by their notations**: `\cardinality c`, `f \map x`, `\pure a`, `fs \ap xs` and `m \bind f`, and `(\cardinality)`, `(\map)`, `(\pure)`, `(\ap)` and `(\bind)` for an operation by itself. `Bifunctor.map` has no notation.
 - **What they do not say.** `Sized` and `Container` state no law: a count alone, or a relation alone, constrains nothing. And a `Functor` does not say how many elements there are, or in which order.
 

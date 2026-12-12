@@ -158,7 +158,7 @@ Imp.Law.reduction.execution
 
 ## Hoare logic
 
-A triple `{{ p }} c {{ q }}` says: `c`, started in a state where `p` holds, stops, if it stops, in a state where `q` holds. It is `Imp.Hoare.Valid p c q`. `p` and `q` are assertions, `Imp.Assertion`: properties of a state, such as `fun s . s X = 0`. The notation stands in `principia_imp_scope`: open it with `Local Open Scope principia_imp_scope.`, or write `({{ p }} c {{ q }})%imp`.
+A triple `{{ p }} c {{ q }}` says: `c`, started in a state where `p` holds, stops, if it stops, in a state where `q` holds. It is `Imp.Hoare.Valid p c q`. `p` and `q` are assertions, `Imp.Assertion`: properties of a state, such as `\fun s . s X = 0`. The notation stands in `principia_imp_scope`: open it with `Local Open Scope principia_imp_scope.`, or write `({{ p }} c {{ q }})%imp`.
 
 To prove a triple for every input without looking at the runs, `Imp.Hoare.Derivable` gives a rule for each form of command, after Hoare (1969), and the rule of consequence:
 
@@ -171,7 +171,7 @@ To prove a triple for every input without looking at the runs, `Imp.Hoare.Deriva
 | `iteration` | from `{p and b} c {p}`: `{p} while b do c {p and not b}` |
 | `consequence` | from `p' -> p`, `{p} c {q}` and `q -> q'`: `{p'} c {q'}` |
 
-In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `fun s . q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
+In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `\fun s . q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
 
 **`Imp.Hoare.Law.soundness`**: every triple the rules give holds.
 
@@ -409,7 +409,7 @@ Qed.
 - **No procedures.** A program is one command; nothing calls another.
 - **No errors.** Every expression has a value: there is no division, and an integer has no bound, so nothing overflows.
 - **Nothing about stopping.** The laws and the triples speak of the runs that stop; whether a program stops is not decided here.
-- **Assertions are Rocq propositions.** An assertion is any `State -> Prop`, not a formula of a language of its own.
+- **Assertions are Rocq propositions.** An assertion is any `State -> \Prop`, not a formula of a language of its own.
 
 ---
 

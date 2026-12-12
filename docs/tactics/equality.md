@@ -101,7 +101,7 @@ Several hypotheses are separated by commas: `symm in &e1, &e2.`
 
 ## A function for `congru`
 
-The function is a name, or a function that is written in the line. With `e : m = n`, `congru (fun (x : Nat) . (x + &k)%n), &e |- f.` adds:
+The function is a name, or a function that is written in the line. With `e : m = n`, `congru (\fun (x : \Nat) . x \add &k), &e |- f.` adds:
 
 ```
   f : (fun x : Nat . Nat.add x k) m = (fun x : Nat . Nat.add x k) n

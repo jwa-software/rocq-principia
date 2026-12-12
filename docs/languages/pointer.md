@@ -29,12 +29,12 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 
 ## The heap
 
-`Memory.Heap` is `Map.Avl Integer Integer`: finitely many cells, each an address that holds an integer.
+`Memory.Heap` is `Map.Avl \Integer \Integer`: finitely many cells, each an address that holds an integer.
 
 | Name | What it is |
 |:---|:---|
 | `Memory.Heap.empty` | The heap with no cell. |
-| `Memory.Heap.block a vs` | The cells `a`, `a + 1`, ..., which hold the values of the non-empty list `vs` in order. |
+| `Memory.Heap.block a vs` | The cells `a`, `a \add 1`, ..., which hold the values of the non-empty list `vs` in order. |
 | `Memory.Heap.Disjoint h1 h2` | No address is a cell of both heaps. |
 | `Memory.Heap.union h1 h2` | The cells of both heaps. |
 
@@ -93,7 +93,7 @@ The notations have the limits of those of `Imp`:
 - **`Imp.Pointer.Outcome.Normal t k`**: the run stops in the state `t` and the heap `k`.
 - **`Imp.Pointer.Outcome.Fault`**: a lookup, a mutation or a `free` used an address that the heap does not hold.
 
-An allocation takes any address `a` whose cells `a`, `a + 1`, ... are all free, so it has one run for each such address. A program cannot rely on the address it gets.
+An allocation takes any address `a` whose cells `a`, `a \add 1`, ... are all free, so it has one run for each such address. A program cannot rely on the address it gets.
 
 The program below allocates one cell that holds `7`, here at the address `5`, and reads it back into `Y`:
 
@@ -130,7 +130,7 @@ Example fault
 
 ## Assertions
 
-`Imp.Pointer.Assertion` is `Imp.State -> Memory.Heap -> Prop`: a property of a state and a heap. The notations stand in `principia_imp_pointer_scope`, written `(...)%imp_pointer`:
+`Imp.Pointer.Assertion` is `Imp.State -> Memory.Heap -> \Prop`: a property of a state and a heap. The notations stand in `principia_imp_pointer_scope`, written `(...)%imp_pointer`:
 
 | Notation | Name | Holds when |
 |:---|:---|:---|

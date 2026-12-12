@@ -19,7 +19,7 @@ Proof.
   intros m n.
 ```
 
-The goal contains `m + n` four times:
+The goal contains `m \add n` four times:
 
 ```
   m, n : Nat
@@ -27,7 +27,7 @@ The goal contains `m + n` four times:
   Nat.add (Nat.add m n) (Nat.add m n) = Nat.add (Nat.add m n) (Nat.add m n)
 ```
 
-After `let s := (m + n)%n in |- *.`:
+After `let s := m \add n in |- *.`:
 
 ```
   m, n : Nat
@@ -44,18 +44,18 @@ After `let s := (m + n)%n in |- *.`:
 
 | Line | Effect |
 |:---|:---|
-| `let s := (m + n)%n.` | Adds `s`. The goal does not change. |
-| <code>let s := (m + n)%n in &#124;- *.</code> | Adds `s` and writes `s` for every `m + n` in the goal. |
-| `let s := (m + n)%n in &h.` | Adds `s` and writes `s` for every `m + n` in `h`. |
-| <code>let s := (m + n)%n at 1 in &#124;- *.</code> | Adds `s` and writes `s` for the first `m + n` in the goal. |
+| `let s := m \add n.` | Adds `s`. The goal does not change. |
+| <code>let s := m \add n in &#124;- *.</code> | Adds `s` and writes `s` for every `m \add n` in the goal. |
+| `let s := m \add n in &h.` | Adds `s` and writes `s` for every `m \add n` in `h`. |
+| <code>let s := m \add n at 1 in &#124;- *.</code> | Adds `s` and writes `s` for the first `m \add n` in the goal. |
 | <code>let &amp;s in &#124;- *.</code> | `s` exists. Writes `s` for every occurrence of its value in the goal. |
-| `let s : Nat := (m + n)%n.` | As the first line, with the type stated. |
+| `let s : \Nat := m \add n.` | As the first line, with the type stated. |
 
 Places after `in`: `in &h`, `in &h1, &h2`, `in |- *` (the goal), `in &h |- *`, `in *` (everywhere).
 
 ### `at <n>`
 
-The goal contains `m + n` four times:
+The goal contains `m \add n` four times:
 
 ```
   m, n : Nat
@@ -63,7 +63,7 @@ The goal contains `m + n` four times:
   Nat.add (Nat.add m n) (Nat.add m n) = Nat.add (Nat.add m n) (Nat.add m n)
 ```
 
-After `let s := (m + n)%n at 1 in |- *.`, only the first one is written `s`:
+After `let s := m \add n at 1 in |- *.`, only the first one is written `s`:
 
 ```
   m, n : Nat
@@ -74,7 +74,7 @@ After `let s := (m + n)%n at 1 in |- *.`, only the first one is written `s`:
 
 ### `let &s`
 
-From the same goal, after `let s := (m + n)%n.`, the context has `s` and the goal is unchanged:
+From the same goal, after `let s := m \add n.`, the context has `s` and the goal is unchanged:
 
 ```
   m, n : Nat
@@ -83,7 +83,7 @@ From the same goal, after `let s := (m + n)%n.`, the context has `s` and the goa
   Nat.add (Nat.add m n) (Nat.add m n) = Nat.add (Nat.add m n) (Nat.add m n)
 ```
 
-After `let &s in |- *.`, every `m + n` in the goal is written `s`:
+After `let &s in |- *.`, every `m \add n` in the goal is written `s`:
 
 ```
   m, n : Nat
@@ -115,7 +115,7 @@ Proof.
 | Line | Effect |
 |:---|:---|
 | `let proof c := Nat.Law.addition.commutativity &m &n.` | Adds `c : Nat.add m n = Nat.add n m`. |
-| `let proof h : A \/ B := &a \disj _.` | States what `h` proves. Rocq fills the `_` from it. |
+| `let proof h : A \Disjunction B := &a \disj _.` | States what `h` proves. Rocq fills the `_` from it. |
 | `let proof [a b] := &h.` | With `h : A /\ B`, adds `a : A` and `b : B`. |
 | `let proof h := f &h.` | `h` exists. The new `h` replaces it. |
 | `let proof d := &d.` | `d := Nat.add m m : Nat` becomes `d : Nat`: its value is removed. |
@@ -139,10 +139,10 @@ In the state `m, n : Nat` with the goal `Nat.add m n = Nat.add n m`:
 | Line | Cause | Message |
 |:---|:---|:---|
 | `let c := Nat.Law.addition.commutativity &m &n.` | The term is a proof | `let: (Nat.Law.addition.commutativity m n) proves (Nat.add m n = Nat.add n m); name a proof with let proof, or with let ... in where the goal holds it` |
-| <code>let s := (m + m)%n in &#124;- *.</code> | The goal has no `m + m` | `let: (Nat.add m m) does not occur in the goal` |
-| <code>let s := (m + n)%n at 2 in &#124;- *.</code> | The goal has `m + n` once | `let: (Nat.add m n) has no occurrence 2 in the goal` |
+| <code>let s := m \add m in &#124;- *.</code> | The goal has no `m \add m` | `let: (Nat.add m m) does not occur in the goal` |
+| <code>let s := m \add n at 2 in &#124;- *.</code> | The goal has `m \add n` once | `let: (Nat.add m n) has no occurrence 2 in the goal` |
 | <code>let &amp;m in &#124;- *.</code> | `m` is a variable and has no value | `let: m is a hypothesis, not a definition; it has nothing to fold` |
-| `let s := (m : Nat).` | The type is after the value | `let: a type after the value is not taken; write it before :=, as let <x> : <T> := <e>` |
+| `let s := (m : \Nat).` | The type is after the value | `let: a type after the value is not taken; write it before :=, as let <x> : <T> := <e>` |
 
 ---
 

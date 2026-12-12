@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `exists`
 
-`exists <w>` proves a goal `forsome x, P x` by a value `w` for `x`. The goal becomes `P w`. In Rocq: `exists`.
+`exists <w>` proves a goal `\forsome x, P x` by a value `w` for `x`. The goal becomes `P w`. In Rocq: `exists`.
 
 Back to [The tactic language](../tactic.md).
 
@@ -65,7 +65,7 @@ In the state `m : Nat`, with the goal `forsome n : Nat, n = m`, unless the cause
 | `exists _.` | Nothing says which value `_` is | `Cannot infer this placeholder of type "Nat" in environment: m : Nat` |
 | `exists Nat.Successor &m.` | The goal is `forsome n : Nat, n = Nat.Successor m`. The application has no parentheses | `This expression has type unit. It is not a function and cannot be applied.` |
 | `exists &m.` | The goal is `forsome z : Integer, z = z`. `&m` is a `Nat` | `exists: m has type Nat, but the goal quantifies over Integer` |
-| `exists &m.` | The goal is `Reached m`, with `Definition Reached (m : Nat) : Prop := forsome (n : Nat), n = m.` The goal is not written as `forsome` | `exists: the goal is not forsome x, P x: (Reached m)` |
+| `exists &m.` | The goal is `Reached m`, with `Definition Reached (m : \Nat) : \Prop := \forsome (n : \Nat), n = m.` The goal is not written as `forsome` | `exists: the goal is not forsome x, P x: (Reached m)` |
 | `exists Nat.One.` | The goal is `forall m : Nat, forsome n : Nat, n = m`. The `forall` is before the `forsome` | `exists: the goal is not forsome x, P x: (forall m : Nat, forsome n : Nat, n = m)` |
 
 ---

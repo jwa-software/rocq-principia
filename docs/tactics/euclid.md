@@ -43,7 +43,7 @@ With `euclid`, each formula is written, and its reason is after `per`:
     = &c \add (&b \add &a)   per Nat0.Law.addition.commutativity (&b \add &a) &c.
 ```
 
-The chain states `(a + b) + c = c + (b + a)`. That is the goal, so the chain closes it.
+The chain states `(a \add b) \add c = c \add (b \add a)`. That is the goal, so the chain closes it.
 
 ---
 
@@ -53,11 +53,11 @@ The reason of a step with `=` is an equation. `euclid` rewrites the formula befo
 
 | Step | Formula before | Reason |
 |:---|:---|:---|
-| `= (&b + &a) + &c   per Nat0.Law.addition.commutativity &a &b` | `(&a + &b) + &c` | The law proves `a + b = b + a`. `b + a` is written for `a + b`. |
+| `= (&b \add &a) \add &c   per Nat0.Law.addition.commutativity &a &b` | `(&a \add &b) \add &c` | The law proves `a \add b = b \add a`. `b \add a` is written for `a \add b`. |
 | `= &b   per &e` | `&a` | `e : b = a`. `euclid` reads the equation in the direction that gives the step. A step has no `->` and no `<-`. |
-| `= &c + (&b + &a)   per Nat0.Law.addition.commutativity &a &b, Nat0.Law.addition.commutativity (&b + &a) &c` | `(&a + &b) + &c` | Two reasons, with a comma. `euclid` uses them in the order of the line. |
-| `= Nat.Successor &n   per definitionem` | `(Nat.One + &n)%n` | `Nat.add 1 n` computes to `Nat.Successor n`. `definitionem` stands alone. |
-| `= Nat.Successor &n   per Identity.reflexivity (Nat.Successor &n)` | `(Nat.One + &n)%n` | One reason that proves the step itself, after computation. |
+| `= &c \add (&b \add &a)   per Nat0.Law.addition.commutativity &a &b, Nat0.Law.addition.commutativity (&b \add &a) &c` | `(&a \add &b) \add &c` | Two reasons, with a comma. `euclid` uses them in the order of the line. |
+| `= Nat.Successor &n   per definitionem` | `Nat.One \add &n` | `Nat.add 1 n` computes to `Nat.Successor n`. `definitionem` stands alone. |
+| `= Nat.Successor &n   per Identity.reflexivity (Nat.Successor &n)` | `Nat.One \add &n` | One reason that proves the step itself, after computation. |
 
 `euclid` compares the formulas as they are written. It computes only for `definitionem` and for a reason that proves the whole step.
 
@@ -176,19 +176,19 @@ A message gives the number of the step. The first step after the first formula i
 
 ### Steps with `=`
 
-In the state `m, n : Nat`, `e : m = n`, with the goal `Nat.add m n = Nat.add n m`, unless the cause gives another state. Each chain starts with `euclid (&m + &n)%n`.
+In the state `m, n : Nat`, `e : m = n`, with the goal `Nat.add m n = Nat.add n m`, unless the cause gives another state. Each chain starts with `euclid &m \add &n`.
 
 | Step | Cause | Message |
 |:---|:---|:---|
-| `= (&n + &m)%n   per Nat.Law.addition.associativity &m &n &n.` | The law proves `(m + n) + n = m + (n + n)`. `m + n` contains neither side | `euclid, step 1: (Nat.Law.addition.associativity m n n) does not prove (Nat.add m n = Nat.add n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in (Nat.add m n)` |
-| `= (&n + &m)%n   per &e, Nat.Law.addition.commutativity &m &n.` | After `e`, the formula is `n + n`. It does not contain `m + n` or `n + m` | `euclid, step 1: the reasons e, (Nat.Law.addition.commutativity m n) do not prove (Nat.add m n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)` |
-| `= (&m + &n)%n   per Nat.Law.addition.commutativity &m &n.` | The step writes the formula that is before it | `euclid, step 1: the formula (Nat.add m n) is the one before it` |
-| `= (&n + &m)%n   per Nat.Law.addition.commutativity.` | The law has no arguments | `euclid, step 1: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n m), a law still waiting for arguments; write Nat.Law.addition.commutativity <arguments>` |
-| `= (&n + &m)%n   per definitionem.` | `m + n` does not compute to `n + m` | `euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)` |
-| `= (&n + &m)%n   per definitionem, &e.` | `definitionem` with a second reason | `euclid, step 1: definitionem stands alone, with no other reason` |
-| `= (&n + &m)%n   per &l.` | `l : Nat.LessThan m n` | `euclid, step 1: l proves (Nat.LessThan m n), which is not an equation` |
-| `= (&n + &n)%n   per &e.` | The step holds. The chain states `m + n = n + n`, and the goal is `m + n = n + m` | `euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n = Nat.add n m)` |
-| <code>= (&amp;n + &amp;m)%n   per Nat.Law.addition.commutativity &amp;m &amp;n &#124;- e.</code> | `e` is in the context | `euclid: e is already in the context` |
+| `= &n \add &m   per Nat.Law.addition.associativity &m &n &n.` | The law proves `(m \add n) \add n = m \add (n \add n)`. `m \add n` contains neither side | `euclid, step 1: (Nat.Law.addition.associativity m n n) does not prove (Nat.add m n = Nat.add n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in (Nat.add m n)` |
+| `= &n \add &m   per &e, Nat.Law.addition.commutativity &m &n.` | After `e`, the formula is `n \add n`. It does not contain `m \add n` or `n \add m` | `euclid, step 1: the reasons e, (Nat.Law.addition.commutativity m n) do not prove (Nat.add m n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)` |
+| `= &m \add &n   per Nat.Law.addition.commutativity &m &n.` | The step writes the formula that is before it | `euclid, step 1: the formula (Nat.add m n) is the one before it` |
+| `= &n \add &m   per Nat.Law.addition.commutativity.` | The law has no arguments | `euclid, step 1: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n m), a law still waiting for arguments; write Nat.Law.addition.commutativity <arguments>` |
+| `= &n \add &m   per definitionem.` | `m \add n` does not compute to `n \add m` | `euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)` |
+| `= &n \add &m   per definitionem, &e.` | `definitionem` with a second reason | `euclid, step 1: definitionem stands alone, with no other reason` |
+| `= &n \add &m   per &l.` | `l : Nat.LessThan m n` | `euclid, step 1: l proves (Nat.LessThan m n), which is not an equation` |
+| `= &n \add &n   per &e.` | The step holds. The chain states `m \add n = n \add n`, and the goal is `m + n = n + m` | `euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n = Nat.add n m)` |
+| <code>= &amp;n \add &amp;m   per Nat.Law.addition.commutativity &amp;m &amp;n &#124;- e.</code> | `e` is in the context | `euclid: e is already in the context` |
 
 ### Steps with an order or with `->`
 

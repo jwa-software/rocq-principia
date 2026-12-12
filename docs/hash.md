@@ -85,7 +85,7 @@ A type whose values all have the same number of bits, such as `Byte` or `U32`, n
 `Hasher.Polynomial`, in `theories/Types/Typeclass/Hasher/Polynomial.v`, reads the bits as the coefficients of a polynomial, the first the highest, and evaluates it at `Hasher.Polynomial.radix`, 1000003, a prime, modulo `Hasher.Polynomial.modulus`, 2^64. Its state is `Hasher.Polynomial.introduction h`, the value so far.
 
 - **`Hasher.Polynomial.hasher.initial`** is `1`, the leading coefficient, so that bits `0` read first still count.
-- **`Hasher.Polynomial.hasher.absorb b`** is one step of Horner's rule: `h * 1000003 + b`, modulo 2^64. The remainder is taken as `\and Hasher.Polynomial.Power.mersenne`, which keeps the 64 low bits, in place of a division; `Nat0.Fast.Law.bitwise.and.remainder` proves the two equal.
+- **`Hasher.Polynomial.hasher.absorb b`** is one step of Horner's rule: `h \mul 1000003 \add b`, modulo 2^64. The remainder is taken as `\and Hasher.Polynomial.Power.mersenne`, which keeps the 64 low bits, in place of a division; `Nat0.Fast.Law.bitwise.and.remainder` proves the two equal.
 - **`Hasher.Polynomial.hasher.squeeze`** gives `h` modulo 2^64.
 
 The hashers are built by the functor `Hasher.Polynomial.Model` from a `Hasher.Polynomial.Ring`: a `radix`, a `modulus`, and a `reduce` that gives the remainder modulo `modulus` by a way of its own, with the law `Ring.Law.reduction.specification` saying so. `Hasher.Polynomial` is `Model` over `Hasher.Polynomial.Power`, the numbers modulo 2^64; its laws are proved once in `Model`, for every ring.
@@ -112,7 +112,7 @@ Compute Hash.digest Hasher.Polynomial.Octet true.    (* 1000006 *)
 
 `Hasher.Polynomial.Mersenne` is `Model` over `Hasher.Polynomial.Prime`, the numbers modulo the Mersenne prime 2^61 - 1, with the same `radix`; `Hasher.Polynomial.Mersenne.Octet` is its octet hasher. Modulo 2^64 the low bits of a code depend only on the low bits read; modulo a prime every bit of a code depends on every bit read, so the codes spread evenly in their low bits too, at 61 bits each.
 
-- **`Hasher.Polynomial.Prime.reduce n`** folds the bits of `n` above the lowest 61 onto them, `(n \and (2^61 - 1)) + (n >> 61)`, and takes the remainder of that shorter number. `Nat0.Fast.Law.bitwise.and.folding` proves the remainder the same: since 2^61 is one more than the modulus, the high bits count once each.
+- **`Hasher.Polynomial.Prime.reduce n`** folds the bits of `n` above the lowest 61 onto them, `(n \and (2^61 - 1)) \add (n >> 61)`, and takes the remainder of that shorter number. `Nat0.Fast.Law.bitwise.and.folding` proves the remainder the same: since 2^61 is one more than the modulus, the high bits count once each.
 - **It is several times slower than `Hasher.Polynomial`**, which takes its remainder by `\and` alone; the folding leaves a division, though a shorter one.
 
 ---
@@ -121,10 +121,10 @@ Compute Hash.digest Hasher.Polynomial.Octet true.    (* 1000006 *)
 
 - **`Hash.Law.digest.congruence`**: equal values have equal codes, `a = b -> Hash.digest S a = Hash.digest S b`, whatever the hasher.
 - **`Hash.Law.digest.separation`**: values with different codes are different. A search may pass over every value whose code is not the one sought.
-- **`Hasher.Polynomial.Law.absorbing.specification`**: reading the bit `b` from `introduction h` gives `introduction ((h * radix + digit b) %. modulus)`, where `Hasher.Polynomial.digit b` is `0` or `1`.
+- **`Hasher.Polynomial.Law.absorbing.specification`**: reading the bit `b` from `introduction h` gives `introduction ((h \mul radix \add digit b) \modulo modulus)`, where `Hasher.Polynomial.digit b` is `0` or `1`.
 - **`Hasher.Polynomial.Law.squeezing.boundedness`**: every code of the polynomial hasher is below 2^64. It follows from `Nat0.Fast.Law.division.remainder.boundedness`, a remainder below its divisor.
 - **`Hasher.Polynomial.Octet.Law.absorbing.completion`** and **`accumulation`**: a bit that completes an octet makes one step of Horner's rule, written with remainders, and any other bit is only kept. **`Hasher.Polynomial.Octet.Law.squeezing.boundedness`**: every code of the octet hasher is below 2^64.
-- **The same laws hold of `Hasher.Polynomial.Mersenne`** and its octet hasher, with 2^61 - 1 for 2^64, from **`Hasher.Polynomial.Prime.Law.reduction.specification`**: `Prime.reduce n` is `n %. (2^61 - 1)`.
+- **The same laws hold of `Hasher.Polynomial.Mersenne`** and its octet hasher, with 2^61 - 1 for 2^64, from **`Hasher.Polynomial.Prime.Law.reduction.specification`**: `Prime.reduce n` is `n \modulo (2^61 - 1)`.
 
 ---
 

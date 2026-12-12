@@ -58,7 +58,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
 | [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |
 | [`divide et impera`](tactics/divide-et-impera.md) | Split a goal whose type has one constructor into one goal for each argument of it. |
-| [`exists`](tactics/exists.md) | Prove a goal `forsome x, P x` by a value for `x`. |
+| [`exists`](tactics/exists.md) | Prove a goal `\forsome x, P x` by a value for `x`. |
 | [`conj`, `disj`, `sej`, `abj`](tactics/join.md) | Close a goal with a connective by proofs about its sides. |
 
 **Statements**
@@ -131,15 +131,15 @@ The rules of logic are written by their names. `f`, `g`, `h`, `a` and the like s
 | Rule | From | Concludes | Written |
 |:---|:---|:---|:---|
 | [Modus ponens](tactics/modus.md) | `A -> B`, `A` | `B` | `modus ponens &f, &a` |
-| [Modus tollens](tactics/modus.md) | `A -> B`, `~ B` | `~ A` | `modus tollens &f, &nb` |
-| [Modus tollendo ponens](tactics/modus.md) | `A \/ B`, `~ A` | `B` | `modus tollendo ponens &h, &na` |
-| [Modus ponendo tollens](tactics/modus.md) | `~ (A /\ B)`, `A` | `~ B` | `modus ponendo tollens &h, &a` |
-| [Modus aequans](tactics/modus.md) | `A <-> B`, `A` | `B` | `modus aequans &e, &a` |
+| [Modus tollens](tactics/modus.md) | `A -> B`, `\neg B` | `\neg A` | `modus tollens &f, &nb` |
+| [Modus tollendo ponens](tactics/modus.md) | `A \Disjunction B`, `\neg A` | `B` | `modus tollendo ponens &h, &na` |
+| [Modus ponendo tollens](tactics/modus.md) | `\neg (A \Conjunction B)`, `A` | `\neg B` | `modus ponendo tollens &h, &a` |
+| [Modus aequans](tactics/modus.md) | `A \Biconditional B`, `A` | `B` | `modus aequans &e, &a` |
 | [Hypothetical syllogism](tactics/syllogism.md) | `A -> B`, `B -> C` | `A -> C` | `hs &f, &g` |
-| [Barbara](tactics/syllogism.md) | `forall x, M x -> P x`, `forall x, S x -> M x` | `forall x, S x -> P x` | `barbara &mp, &sm` |
-| [Double negation introduction](tactics/negation.md) | `A` | `~ ~ A` | `dni &a` |
-| [Triple negation reduction](tactics/negation.md) | `~ ~ ~ A` | `~ A` | `tnr &h` |
-| [De Morgan](tactics/negation.md) | `~ (A \/ B)` | `~ A /\ ~ B` | `de morgan &h` |
+| [Barbara](tactics/syllogism.md) | `\forall x, M x -> P x`, `\forall x, S x -> M x` | `\forall x, S x -> P x` | `barbara &mp, &sm` |
+| [Double negation introduction](tactics/negation.md) | `A` | `\neg \neg A` | `dni &a` |
+| [Triple negation reduction](tactics/negation.md) | `\neg \neg \neg A` | `\neg A` | `tnr &h` |
+| [De Morgan](tactics/negation.md) | `\neg (A \Disjunction B)` | `(\neg A) \Conjunction (\neg B)` | `de morgan &h` |
 
 The laws of `=` and the introductions of the connectives are written the same way:
 
@@ -149,19 +149,19 @@ The laws of `=` and the introductions of the connectives are written the same wa
 | [Symmetry](tactics/equality.md) | `x = y` | `y = x` | `symm &e` |
 | [Transitivity](tactics/equality.md) | `x = y`, `y = z` | `x = z` | `trans &e1, &e2` |
 | [Congruence](tactics/equality.md) | `x = y` | `f x = f y` | `congru &f, &e` |
-| [Conjunction](tactics/join.md) | `A`, `B` | `A /\ B` | `&a \conj &b` |
-| [Disjunction](tactics/join.md) | `A` | `A \/ B` | `&a \disj _` |
-| [Sejunction](tactics/join.md) | `A`, `~ B` | `A _\/_ B` | `&a \sej &nb` |
-| [Abjunction](tactics/join.md) | `A`, `~ B` | `A -/> B` | `&a \abj &nb` |
+| [Conjunction](tactics/join.md) | `A`, `B` | `A \Conjunction B` | `&a \conj &b` |
+| [Disjunction](tactics/join.md) | `A` | `A \Disjunction B` | `&a \disj _` |
+| [Sejunction](tactics/join.md) | `A`, `\neg B` | `A \Sejunction B` | `&a \sej &nb` |
+| [Abjunction](tactics/join.md) | `A`, `\neg B` | `A \Abjunction B` | `&a \abj &nb` |
 
 **A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted: `ipso (modus tollens &f, &nb)`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`. The page of each rule shows the two forms. The introductions of the connectives are terms only, written between their proofs; `let proof <p> := &a \conj &b.` adds one to the context.
 
 **An equation may be given the other way round.** `ipso`, the second premise of every modus and each side of `conj`, `disj`, `sej` and `abj` also take an equation flipped, beneath any number of `~`:
 
 - with `e : a = b`, `ipso &e` closes `b = a`;
-- with `e : a = b` and `c : C`, `conj &e, &c` closes `b = a /\ C`;
+- with `e : a = b` and `c : C`, `conj &e, &c` closes `b = a \Conjunction C`;
 - with `h : b = a -> P`, `modus ponens &h, &e` proves `P`;
-- with `n : ~ (a = b)`, `ipso &n` closes `~ (b = a)`.
+- with `n : ~ (a = b)`, `ipso &n` closes `\neg (b = a)`.
 
 The proof is read as written first; when both readings fail, the error is the first one. `leibniz`, `trans` and `let` take their equation as written, since they build something new from it. Only `leibniz?` finds the direction itself, for several equations whose directions differ: with `e : a = b`, it puts `b` for `a` where `a` occurs in the goal, and otherwise `a` for `b`.
 
@@ -244,7 +244,7 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 
 ## Classical logic
 
-**`dne`, double negation elimination, concludes `A` from `~ ~ A`.** It is classical, so it comes with the axiom and not with the other rules: it exists only after `From Principia Require Import Axioms.All`. It is written like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction. See the page of [`dni`, `tnr`, `de morgan` and `dne`](tactics/negation.md), and [Layout](layout.md#the-layer-of-axioms).
+**`dne`, double negation elimination, concludes `A` from `\neg \neg A`.** It is classical, so it comes with the axiom and not with the other rules: it exists only after `From Principia Require Import Axioms.All`. It is written like `dni`, and on the goal `dne in |- *` turns `A` into `\neg \neg A`, which is proof by contradiction. See the page of [`dni`, `tnr`, `de morgan` and `dne`](tactics/negation.md), and [Layout](layout.md#the-layer-of-axioms).
 
 ---
 

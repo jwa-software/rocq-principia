@@ -50,7 +50,7 @@ Compute (u == Multiset.convert.from.list (1 :: 3 :: 3 :: [])%list).
 
 ## Multiset.Avl
 
-- **The type.** `Multiset.Avl A`, in `theories/Types/Collection/Multiset/Avl.v`, holds a `Map.Avl A Nat.Fast`: an AVL tree of pairs, each an element and its count. The elements need an `Ordered` instance.
+- **The type.** `Multiset.Avl A`, in `theories/Types/Collection/Multiset/Avl.v`, holds a `Map.Avl A \Nat.Fast`: an AVL tree of pairs, each an element and its count. The elements need an `Ordered` instance.
 - **The operations.** `Multiset.Avl.count a x` looks `a` up in the tree. `insert` and `remove` change one count. `union`, `supremum` and `intersection` are the union and the intersection of the maps, with `(\add)`, `(\max)` and `(\min)` merging the two counts of an element; `difference` walks the pairs of the first multiset and keeps each element whose count stays positive.
 - **Equality.** `x == y` compares the pairs in the order of their elements, not the trees, and decides `Multiset.Avl.Equivalent x y`: every element has the same count in both (`Multiset.Avl.Law.equality.reflection`).
 - **What it does not say.** That two multisets with the same counts are equal by `=`. An AVL tree takes its shape from the order of the insertions, so one multiset can sit in two trees; the laws of each operation hold up to `Multiset.Avl.Equivalent`.
@@ -60,7 +60,7 @@ Compute (u == Multiset.convert.from.list (1 :: 3 :: 3 :: [])%list).
 ## Multiset.Ordered
 
 - **The problem.** One multiset in two AVL trees is two values, so a proof about `Multiset.Avl` keeps carrying `Multiset.Avl.Equivalent`. A multiset that is itself a key of a map, or an element of an ordered set, needs `==` to be `=` and needs an order of its own.
-- **The type.** `Multiset.Ordered A`, in `theories/Types/Collection/Multiset/Ordered.v`, holds a `Map.Ordered A Nat.Fast`: the canonical tree of its pairs. The elements need an `Ordered` instance.
+- **The type.** `Multiset.Ordered A`, in `theories/Types/Collection/Multiset/Ordered.v`, holds a `Map.Ordered A \Nat.Fast`: the canonical tree of its pairs. The elements need an `Ordered` instance.
 - **One multiset, one value.** The shape of a canonical tree depends on the number of its pairs only, so two multisets with the same counts are the same tree: `Multiset.Ordered.Law.equality.extensionality` states that they are equal by `=`. The tree carries proofs, which differ from one construction to another, so the equation is a law and not a computation; `==` decides it (`Multiset.Ordered.Law.equality.reflection`).
 - **Equality and order.** `x \precedes y` compares the lists of the pairs lexicographically. `Multiset.Ordered.Included x y`, every count of `x` at most that of `y`, is a partial order. The multiset is `Comparable`, `Ordered` and `Hash`.
 - **What it does not say.** That it is fast to change. `insert` and `remove` build the canonical tree again, at a cost in the number of its elements; `Multiset.Avl` takes the logarithm of it.
@@ -85,7 +85,7 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 | | `Multiset A` | `Multiset.Avl A` | `Multiset.Ordered A` |
 |:---|:---|:---|:---|
 | Elements need | `Setoid.Decidable R` | `Ordered` | `Ordered` |
-| Inside | a list of pairs, an element and its count | `Map.Avl A Nat.Fast` | `Map.Ordered A Nat.Fast`, the canonical tree |
+| Inside | a list of pairs, an element and its count | `Map.Avl A \Nat.Fast` | `Map.Ordered A \Nat.Fast`, the canonical tree |
 | One multiset, one value | no: the list follows the order of the insertions | no: the shape follows the order of the insertions | yes: the shape follows the number of pairs |
 | `count`, `test.member` | O(n) | O(log n) | O(log n) |
 | `insert`, `remove` | O(n) | O(log n) | O(n), the tree built again |

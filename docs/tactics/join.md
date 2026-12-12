@@ -50,12 +50,12 @@ After `let proof h := &a \conj &b.`, the conjunction is in the context with the 
 
 | Junction | From | Builds | Meaning of the result |
 |:---|:---|:---|:---|
-| `&a \conj &b` | `a : A`, `b : B` | `A /\ B` | `A` and `B`. |
-| `&a \disj _` | `a : A` | `A \/ B` | `A` or `B`. The `_` is in the place of the side with no proof. |
-| `_ \disj &b` | `b : B` | `A \/ B` | |
-| `&a \sej &nb` | `a : A`, `nb : ~ B` | `A _\/_ B` | Exactly one of `A` and `B`. |
-| `&na \sej &b` | `na : ~ A`, `b : B` | `A _\/_ B` | |
-| `&a \abj &nb` | `a : A`, `nb : ~ B` | `A -/> B` | `A`, and not `B`. |
+| `&a \conj &b` | `a : A`, `b : B` | `A \Conjunction B` | `A` and `B`. |
+| `&a \disj _` | `a : A` | `A \Disjunction B` | `A` or `B`. The `_` is in the place of the side with no proof. |
+| `_ \disj &b` | `b : B` | `A \Disjunction B` | |
+| `&a \sej &nb` | `a : A`, `nb : ~ B` | `A \Sejunction B` | Exactly one of `A` and `B`. |
+| `&na \sej &b` | `na : ~ A`, `b : B` | `A \Sejunction B` | |
+| `&a \abj &nb` | `a : A`, `nb : ~ B` | `A \Abjunction B` | `A`, and not `B`. |
 
 `\sej` reads the types of its two proofs and selects the side from them.
 
@@ -72,9 +72,9 @@ After `let proof h := &a \conj &b.`, the conjunction is in the context with the 
 | `ipso (&a \conj &b \conj &c).` | Closes the goal `A /\ B /\ C`. |
 | `ipso ((&a \conj &b) \conj &c).` | Closes the goal `(A /\ B) /\ C`. A junction can be a part of another junction. |
 | `let proof h := &a \conj &b.` | Adds `h : A /\ B`. |
-| `let proof h : &A \/ &B := &a \disj _.` | Adds `h : A \/ B`. The type is stated, because `a` does not say what the other side is. |
+| `let proof h : &A \Disjunction &B := &a \disj _.` | Adds `h : A \/ B`. The type is stated, because `a` does not say what the other side is. |
 
-**A proof groups as its statement does.** Each junction has the level of its connective, and `\conj`, `\sej` and `\disj` group to the right as `/\`, `_\/_` and `\/` do. So `&a \conj &b \conj &c` is `&a \conj (&b \conj &c)` and proves `A /\ (B /\ C)`, and `&a \conj &b \disj _` is `(&a \conj &b) \disj _` and proves `(A /\ B) \/ C`.
+**A proof groups as its statement does.** Each junction has the level of its connective, and `\conj`, `\sej` and `\disj` group to the right as `/\`, `_\/_` and `\/` do. So `&a \conj &b \conj &c` is `&a \conj (&b \conj &c)` and proves `A \Conjunction (B \Conjunction C)`, and `&a \conj &b \disj _` is `(&a \conj &b) \disj _` and proves `(A \Conjunction B) \Disjunction C`.
 
 **Rocq prints the proofs this way too.** A message shows `Conjunction.introduction b a` as `b \conj a`.
 
@@ -82,7 +82,7 @@ After `let proof h := &a \conj &b.`, the conjunction is in the context with the 
 
 ## Closing a goal
 
-A proof of `B \/ A` from `A \/ B`, first with the terms, then with `disj`:
+A proof of `B \Disjunction A` from `A \Disjunction B`, first with the terms, then with `disj`:
 
 ```
 Example swap : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
@@ -123,7 +123,7 @@ Qed.
 | `ipso ((symm &e) \conj &a).` | `m = n /\ A` |
 | `conj &e, &a.` | `m = n /\ A` |
 
-**The goal is a junction once its head is computed.** A definition whose body is a junction is one: with `Closure.Reflexive R x y`, which is `x = y \/ R x y`, and `h : R x y`, `disj _, &h.` closes the goal.
+**The goal is a junction once its head is computed.** A definition whose body is a junction is one: with `Closure.Reflexive R x y`, which is `x = y \Disjunction R x y`, and `h : R x y`, `disj _, &h.` closes the goal.
 
 **Each tactic has a form with `?`**: `conj? &a, &b.`, `disj? &c.`, `disj? &a, _.`, `disj? _, &b.`, `sej? &a, &nb.`, `abj? &a, &nb.` The form with `?` closes the goal as the form without it does. When it cannot close the goal, it leaves the goal as it was and gives no error. After `;` it closes the goals that it can and leaves the others for the next lines:
 
