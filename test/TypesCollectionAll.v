@@ -5066,136 +5066,136 @@ Example types_collection_all_delivers_graph_directed_conversion_list_validity
 
 Example types_collection_all_computes_graph_directed_reachable
   : Menge.Ordered.convert.into.list
-      (Graph.Directed.reachable 1%n0 types_collection_all_graph_directed)
+      (Graph.Directed.Search.Depth.reachable.vertices 1%n0 types_collection_all_graph_directed)
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     /\ Menge.Ordered.convert.into.list
-        (Graph.Directed.reachable 3%n0 types_collection_all_graph_directed)
+        (Graph.Directed.Search.Depth.reachable.vertices 3%n0 types_collection_all_graph_directed)
         = (3%n0 :: [])%list
     /\ Menge.Ordered.convert.into.list
-        (Graph.Directed.reachable 9%n0 types_collection_all_graph_directed)
+        (Graph.Directed.Search.Depth.reachable.vertices 9%n0 types_collection_all_graph_directed)
         = (9%n0 :: [])%list
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_graph_directed_test_reachable
-  : Graph.Directed.test.reachable 1%n0 3%n0 types_collection_all_graph_directed = true
-    /\ Graph.Directed.test.reachable 3%n0 1%n0 types_collection_all_graph_directed = false
+  : Graph.Directed.Search.Depth.test.reachable 1%n0 3%n0 types_collection_all_graph_directed = true
+    /\ Graph.Directed.Search.Depth.test.reachable 3%n0 1%n0 types_collection_all_graph_directed = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_graph_directed_reachability_reflection
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0),
-      Assert (Graph.Directed.test.reachable u v g) <-> Graph.Directed.Reachable u v g
-  := Graph.Directed.Law.reachability.reflection.
+      Assert (Graph.Directed.Search.Depth.test.reachable u v g) <-> Graph.Directed.Reachable u v g
+  := Graph.Directed.Search.Depth.Law.reachability.reflection.
 
 Example types_collection_all_computes_graph_directed_sort_topological
-  : Graph.Directed.sort.topological types_collection_all_graph_directed
+  : Graph.Directed.Topological.sort types_collection_all_graph_directed
     = Some (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Graph.Directed.sort.topological
+    /\ Graph.Directed.Topological.sort
         (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_graph_directed_test_acyclic
-  : Graph.Directed.test.acyclic types_collection_all_graph_directed = true
-    /\ Graph.Directed.test.acyclic
+  : Graph.Directed.Topological.test.acyclic types_collection_all_graph_directed = true
+    /\ Graph.Directed.Topological.test.acyclic
         (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_graph_directed_sorting_topological_soundness
   : forall (g : Graph.Directed Nat0) (l : List Nat0),
-      Graph.Directed.sort.topological g = Some l -> Graph.Directed.Topological l g
-  := Graph.Directed.Law.sorting.topological.soundness.
+      Graph.Directed.Topological.sort g = Some l -> Graph.Directed.Topological.Ordering l g
+  := Graph.Directed.Topological.Law.sorting.soundness.
 
 Example types_collection_all_delivers_graph_directed_sorting_topological_failure
   : forall (g : Graph.Directed Nat0),
-      Graph.Directed.sort.topological g = None <-> ~ Graph.Directed.Acyclic g
-  := Graph.Directed.Law.sorting.topological.failure.
+      Graph.Directed.Topological.sort g = None <-> ~ Graph.Directed.Acyclic g
+  := Graph.Directed.Topological.Law.sorting.failure.
 
 Example types_collection_all_delivers_graph_directed_acyclicity_reflection
   : forall (g : Graph.Directed Nat0),
-      Assert (Graph.Directed.test.acyclic g) <-> Graph.Directed.Acyclic g
-  := Graph.Directed.Law.acyclicity.reflection.
+      Assert (Graph.Directed.Topological.test.acyclic g) <-> Graph.Directed.Acyclic g
+  := Graph.Directed.Topological.Law.acyclicity.reflection.
 
 Example types_collection_all_computes_graph_directed_distances
-  : Map.Avl.convert.into.list (Graph.Directed.distances 1%n0 types_collection_all_graph_directed)
+  : Map.Avl.convert.into.list (Graph.Directed.Search.Breadth.distances 1%n0 types_collection_all_graph_directed)
     = ((1%n0 \product 0%nat0_fast_decimal)
         :: (2%n0 \product 1%nat0_fast_decimal)
         :: (3%n0 \product 1%nat0_fast_decimal) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_graph_directed_path_shortest
-  : Graph.Directed.path.shortest 1%n0 3%n0 types_collection_all_graph_directed
+  : Graph.Directed.Search.Breadth.path.shortest 1%n0 3%n0 types_collection_all_graph_directed
     = Some (1%n0 :: 3%n0 :: [])%list
-    /\ Graph.Directed.path.shortest 3%n0 1%n0 types_collection_all_graph_directed = None
+    /\ Graph.Directed.Search.Breadth.path.shortest 3%n0 1%n0 types_collection_all_graph_directed = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_graph_directed_path_longest
-  : Graph.Directed.path.longest types_collection_all_graph_directed
+  : Graph.Directed.Topological.path.longest types_collection_all_graph_directed
     = Some (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Graph.Directed.path.longest
+    /\ Graph.Directed.Topological.path.longest
         (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_graph_directed_distances_soundness
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0) (d : Nat0.Fast),
-      Map.Avl.find v (Graph.Directed.distances u g) = Some d ->
+      Map.Avl.find v (Graph.Directed.Search.Breadth.distances u g) = Some d ->
       forsome (l : List Nat0),
         Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v
         /\ List.length l = (\increment d)%nat0_fast
-  := Graph.Directed.Law.distances.soundness.
+  := Graph.Directed.Search.Breadth.Law.distances.soundness.
 
 Example types_collection_all_delivers_graph_directed_distances_minimality
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0) (d : Nat0.Fast)
       (l : List Nat0),
-      Map.Avl.find v (Graph.Directed.distances u g) = Some d ->
+      Map.Avl.find v (Graph.Directed.Search.Breadth.distances u g) = Some d ->
       Graph.Directed.Walk l g -> List.head l = Some u -> List.last l = Some v ->
       (d < List.length l)%nat0_fast
-  := Graph.Directed.Law.distances.minimality.
+  := Graph.Directed.Search.Breadth.Law.distances.minimality.
 
 Example types_collection_all_delivers_graph_directed_distances_failure
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0),
-      Map.Avl.find v (Graph.Directed.distances u g) = None
+      Map.Avl.find v (Graph.Directed.Search.Breadth.distances u g) = None
       <-> ~ (forsome (l : List Nat0),
               Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v)
-  := Graph.Directed.Law.distances.failure.
+  := Graph.Directed.Search.Breadth.Law.distances.failure.
 
 Example types_collection_all_delivers_graph_directed_paths_shortest_soundness
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0) (l : List Nat0),
-      Graph.Directed.path.shortest u v g = Some l ->
+      Graph.Directed.Search.Breadth.path.shortest u v g = Some l ->
       Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v
-  := Graph.Directed.Law.paths.shortest.soundness.
+  := Graph.Directed.Search.Breadth.Law.paths.shortest.soundness.
 
 Example types_collection_all_delivers_graph_directed_paths_shortest_minimality
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0) (l : List Nat0)
       (l' : List Nat0),
-      Graph.Directed.path.shortest u v g = Some l ->
+      Graph.Directed.Search.Breadth.path.shortest u v g = Some l ->
       Graph.Directed.Walk l' g -> List.head l' = Some u -> List.last l' = Some v ->
       (List.length l <= List.length l')%nat0_fast
-  := Graph.Directed.Law.paths.shortest.minimality.
+  := Graph.Directed.Search.Breadth.Law.paths.shortest.minimality.
 
 Example types_collection_all_delivers_graph_directed_paths_shortest_failure
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0),
-      Graph.Directed.path.shortest u v g = None
+      Graph.Directed.Search.Breadth.path.shortest u v g = None
       <-> ~ (forsome (l : List Nat0),
               Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v)
-  := Graph.Directed.Law.paths.shortest.failure.
+  := Graph.Directed.Search.Breadth.Law.paths.shortest.failure.
 
 Example types_collection_all_delivers_graph_directed_paths_longest_soundness
   : forall (g : Graph.Directed Nat0) (l : List Nat0),
-      Graph.Directed.path.longest g = Some l -> Graph.Directed.Walk l g
-  := Graph.Directed.Law.paths.longest.soundness.
+      Graph.Directed.Topological.path.longest g = Some l -> Graph.Directed.Walk l g
+  := Graph.Directed.Topological.Law.paths.longest.soundness.
 
 Example types_collection_all_delivers_graph_directed_paths_longest_maximality
   : forall (g : Graph.Directed Nat0) (l : List Nat0) (l' : List Nat0),
-      Graph.Directed.path.longest g = Some l -> Graph.Directed.Walk l' g ->
+      Graph.Directed.Topological.path.longest g = Some l -> Graph.Directed.Walk l' g ->
       (List.length l' <= List.length l)%nat0_fast
-  := Graph.Directed.Law.paths.longest.maximality.
+  := Graph.Directed.Topological.Law.paths.longest.maximality.
 
 Example types_collection_all_delivers_graph_directed_paths_longest_failure
   : forall (g : Graph.Directed Nat0),
-      Graph.Directed.path.longest g = None <-> ~ Graph.Directed.Acyclic g
-  := Graph.Directed.Law.paths.longest.failure.
+      Graph.Directed.Topological.path.longest g = None <-> ~ Graph.Directed.Acyclic g
+  := Graph.Directed.Topological.Law.paths.longest.failure.
 
 Example types_collection_all_delivers_graph_directed_extensionality
   : forall (g1 : Graph.Directed Nat0) (g2 : Graph.Directed Nat0),
