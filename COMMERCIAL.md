@@ -28,4 +28,10 @@ The terms and the price are agreed case by case.
 
 ---
 
-*Last revision: 2026-12-05*
+## Contributions
+
+A contribution from anyone but Junzhe Wang is covered by a commercial license through the [Contributor License Agreement](CLA.md), which gives the right to sublicense it.
+
+---
+
+*Last revision: 2026-12-12*
