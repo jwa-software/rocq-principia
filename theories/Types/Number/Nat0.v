@@ -59,6 +59,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Nat0 := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Nat0" := T (only parsing)
+  : principia_type_scope.
+
 (* Short spellings for this module only. [+ p] is a prefix, apart from the
  * infix [+].
  *)

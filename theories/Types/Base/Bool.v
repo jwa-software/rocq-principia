@@ -36,6 +36,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Bool := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Bool" := T (only parsing)
+  : principia_type_scope.
+
 (* Bool.not *)
 (* [Bool -> Bool] *)
 Definition not := \fun (b : Bool) .

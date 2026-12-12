@@ -58,6 +58,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Fast := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Rational.Fast" := T (only parsing)
+  : principia_type_scope.
+
 (* Rational.Fast.numerator *)
 (* [Fast -> Bin.Signed] *)
 Definition numerator := \fun (x : Fast) .

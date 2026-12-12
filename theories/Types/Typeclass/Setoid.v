@@ -42,6 +42,11 @@ Hint Mode T ! - : typeclass_instances.
 #[export]
 Abbreviation Decidable := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Setoid.Decidable" := T (only parsing)
+  : principia_type_scope.
+
 (* [true] when [equal_to] finds the values apart. *)
 (* Setoid.Decidable.not_equal_to *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Decidable R -> A -> A -> Bool] *)
@@ -177,6 +182,8 @@ End Decidable. (* Setoid.Decidable *)
 Abbreviation Decidable := Decidable.T.
 
 End Setoid. (* Setoid *)
+
+Export (notations) Setoid.Decidable.
 
 #[export]
 Abbreviation Setoid R := (Setoid.T R).

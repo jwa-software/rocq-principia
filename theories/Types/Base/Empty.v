@@ -22,6 +22,11 @@ Inductive T : \Universe := .
 #[export]
 Abbreviation Empty := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Empty" := T (only parsing)
+  : principia_type_scope.
+
 (* The eliminator that [match ... per] takes, written out: with no
  * constructor the [match] has no branch.
  *)
@@ -80,6 +85,8 @@ Instance Empty_hash
   {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Empty. (* Empty *)
+
+Export (notations) Empty.
 
 #[export]
 Abbreviation Empty := Empty.T.

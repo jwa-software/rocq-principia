@@ -52,6 +52,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Rational := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Rational" := T (only parsing)
+  : principia_type_scope.
+
 (* Rational.make *)
 (* [Integer -> Nat -> Rational] *)
 Definition make := \fun (n : Integer) (d : Nat) .

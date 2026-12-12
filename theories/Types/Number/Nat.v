@@ -43,6 +43,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Nat := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Nat" := T (only parsing)
+  : principia_type_scope.
+
 #[local]
 Open Scope principia_nat_scope.
 

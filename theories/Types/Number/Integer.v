@@ -45,6 +45,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Integer := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Integer" := T (only parsing)
+  : principia_type_scope.
+
 (* The eliminator behind the [destruct] tactic, written out: no recursion,
  * since no constructor carries an [Integer].
  *)

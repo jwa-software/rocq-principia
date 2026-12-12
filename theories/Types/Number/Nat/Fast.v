@@ -52,6 +52,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Fast := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Nat.Fast" := T (only parsing)
+  : principia_type_scope.
+
 (* A postfix that binds tighter than application, so a chain reads
  * [b :: 1 :: 0] and an application is written [(f b) :: 0]. It stays out of
  * [Export (notations) Nat.Fast]: where it is imported, a list [x :: 1 :: l]

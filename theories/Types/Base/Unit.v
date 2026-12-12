@@ -23,6 +23,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Unit := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Unit" := T (only parsing)
+  : principia_type_scope.
+
 (* Unit.induction *)
 (* [\forall (P : Unit -> \Prop), P Unit.introduction -> \forall (u : Unit), P u] *)
 Definition induction
@@ -84,6 +89,8 @@ Instance Unit_hash
   {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unit. (* Unit *)
+
+Export (notations) Unit.
 
 #[export]
 Abbreviation Unit := Unit.T.

@@ -71,6 +71,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Fast := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Nat0.Fast" := T (only parsing)
+  : principia_type_scope.
+
 (* Short spellings for this module only. [+ p] is a prefix, apart from the
  * infix [+].
  *)
