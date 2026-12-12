@@ -2323,7 +2323,7 @@ Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intro m.
-    ipso (construction.measurement Tree.Avl.Leaf &a Tree.Avl.Leaf I I).
+    ipso (construction.measurement Tree.Avl.Leaf &a Tree.Avl.Leaf \verum \verum).
   - intro m.
     let proof m0 := simpl &m.
     match &m0 with | _ m' end.
@@ -2347,7 +2347,7 @@ Proof.
   - intro o.
     unfold Ordered in |- *.
     simpl.
-    ipso (I \conj (I \conj (I \conj I))).
+    ipso (\verum \conj (\verum \conj (\verum \conj \verum))).
   - intro o.
     unfold Ordered in &o.
     let proof o0 := simpl &o.
@@ -2445,7 +2445,7 @@ Proof.
   - intros m bt.
     simpl.
     ipso
-      ((((refl _) \disj _) \conj (I \conj I)) \conj
+      ((((refl _) \disj _) \conj (\verum \conj \verum)) \conj
         (_ \disj (refl _))).
   - intros m bt.
     let proof m0 := simpl &m.
@@ -4855,7 +4855,7 @@ Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
   - intro o.
-    ipso I.
+    ipso \verum.
   - intro o.
     unfold Ordered in &o.
     let proof o0 := simpl &o.
@@ -4940,7 +4940,7 @@ Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
   - intro m.
-    ipso I.
+    ipso \verum.
   - intro m.
     let proof m0 := simpl &m.
     match &m0 with | _ m' end.
@@ -4969,7 +4969,7 @@ Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) h end per Tree.Avl.induction.
   - intros mt bt.
-    ipso (I \conj ((refl _) \disj _)).
+    ipso (\verum \conj ((refl _) \disj _)).
   - intros mt bt.
     let proof m0 := simpl &mt.
     match &m0 with | e m' end.
@@ -5575,7 +5575,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intro m.
     simpl.
-    ipso I.
+    ipso \verum.
   - intro m.
     let proof m0 := simpl &m.
     match &m0 with | e m' end.
@@ -5596,7 +5596,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intro b.
     simpl.
-    ipso I.
+    ipso \verum.
   - intro b.
     let proof b0 := simpl &b.
     match &b0 with | e b' end.
@@ -6631,7 +6631,7 @@ Proof.
   intros A B f P t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intro every.
-    ipso I.
+    ipso \verum.
   - intro every.
     lemma left : \forall (c : &A), Tree.Binary.Contains c (convert.into.tree &l) -> &P (&f c).
     {
@@ -6975,7 +6975,7 @@ Proof.
   intros A K E R O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro mt.
-    ipso (I \conj I).
+    ipso (\verum \conj \verum).
   - intro mt.
     simpl &mt.
     match &mt with | mh rest end.
@@ -7009,7 +7009,7 @@ Proof.
   intros A K E R O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intros mt bt.
-    ipso (I \conj I).
+    ipso (\verum \conj \verum).
   - intros mt bt.
     simpl &mt, &bt.
     match &mt with | mh rest end.
@@ -7053,7 +7053,7 @@ Proof.
     := Ordered.transitivity.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
-    ipso (I \conj I).
+    ipso (\verum \conj \verum).
   - intro o.
     match (order_decomposition &key &l &x &r &h &o) with | below rest end.
     match &rest with | above rest' end.

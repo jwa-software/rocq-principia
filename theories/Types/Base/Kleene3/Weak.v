@@ -140,7 +140,7 @@ Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), ((v1 \and (\not v1)) 
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; unfold (_ <= _) in |- *;
-    simpl; try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
+    simpl; try [ipso (_ \disj \verum) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
 End not. (* Kleene3.Weak.Law.not *)
@@ -648,7 +648,7 @@ Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
   - divide et impera; intro h.
-    + ipso I.
+    + ipso \verum.
     + quod idem est.
   - let proof c := and.truth.specification &v (all &l').
     divide et impera.
@@ -771,7 +771,7 @@ Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
   - divide et impera; intro h.
-    + ipso I.
+    + ipso \verum.
     + quod idem est.
   - let proof c := or.falsity.specification &v (any &l').
     divide et impera.

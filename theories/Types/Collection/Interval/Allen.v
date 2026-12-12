@@ -1811,7 +1811,7 @@ Proof.
   intros P p0 p1 p2 p3 p4 p5 n h.
   let proof a
     : List.All &P composition.places
-    := &p0 \conj (&p1 \conj (&p2 \conj (&p3 \conj (&p4 \conj (&p5 \conj I))))).
+    := &p0 \conj (&p1 \conj (&p2 \conj (&p3 \conj (&p4 \conj (&p5 \conj \verum))))).
   ipso (List.Law.quantification.all.forward.specification &a &n &h).
 Qed.
 

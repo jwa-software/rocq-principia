@@ -49,7 +49,7 @@ Open Scope principia_list_scope.
 (* Menge.empty *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Menge A] *)
 Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} .
-  @Menge.introduction A R D [] I.
+  @Menge.introduction A R D [] \verum.
 
 (* The empty set. *)
 #[global]

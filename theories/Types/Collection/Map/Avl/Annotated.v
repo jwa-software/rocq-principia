@@ -1164,14 +1164,14 @@ Proof.
     intros x l.
     match &l with | | y l' by IH end per List.induction.
     - intro h.
-      ipso I.
+      ipso \verum.
     - intro h.
       match &h with | hy hl end.
       ipso (&hy \conj (&IH &hl)).
   }
   match &L with | | x L' by IH end per List.induction.
   - intro s.
-    ipso I.
+    ipso \verum.
   - intro s.
     match &s with | hx sL' end.
     ipso ((&all &x &L' &hx) \conj (&IH &sL')).

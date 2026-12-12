@@ -29,7 +29,7 @@ Definition Assert := \fun (b : \Bool) .
  *)
 Module Assert. (* Assert *)
 
-(* [Some (f I)] when [b] is [true], [None] otherwise: [f] is applied only
+(* [Some (f \verum)] when [b] is [true], [None] otherwise: [f] is applied only
  * where its premise holds, so a value that needs a proof of [Assert b] is
  * built from a [b] computed at run time.
  *)
@@ -37,7 +37,7 @@ Module Assert. (* Assert *)
 (* [\forall {X : \Universe} (b : \Bool), (Assert b -> X) -> Option X] *)
 Definition guard := \fun {X : \Universe} (b : \Bool) (f : Assert b -> X) .
   match b as r return (Assert r -> X) -> Option X with
-  | true => \fun (g : Assert true -> X) . Some (g I)
+  | true => \fun (g : Assert true -> X) . Some (g \verum)
   | false => \fun (_ : Assert false -> X) . None
   end f.
 
@@ -50,8 +50,8 @@ Theorem conjunction
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
-  - divide et impera; ipso I.
-  - ipso I.
+  - divide et impera; ipso \verum.
+  - ipso \verum.
   - ex h quodlibet.
   - match h with | _ h end.
     ipso h.
@@ -70,12 +70,12 @@ Theorem disjunction
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
-  - ipso (I \disj _).
-  - ipso I.
-  - ipso (I \disj _).
-  - ipso I.
-  - ipso (_ \disj I).
-  - ipso I.
+  - ipso (\verum \disj _).
+  - ipso \verum.
+  - ipso (\verum \disj _).
+  - ipso \verum.
+  - ipso (_ \disj \verum).
+  - ipso \verum.
   - ex h quodlibet.
   - match h with | h1 | h2 end; ut supra.
 Qed.
@@ -89,10 +89,10 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
   - ex h quodlibet.
   - match h with | t nt | nt t end; ipso (modus ponens nt, t).
-  - ipso (I \sej (\fun (f : \Falsum) . f)).
-  - ipso I.
-  - ipso ((\fun (f : \Falsum) . f) \sej I).
-  - ipso I.
+  - ipso (\verum \sej (\fun (f : \Falsum) . f)).
+  - ipso \verum.
+  - ipso ((\fun (f : \Falsum) . f) \sej \verum).
+  - ipso \verum.
   - ex h quodlibet.
   - match h with | f _ | _ f end; ipso f.
 Qed.
@@ -105,10 +105,10 @@ Proof.
   unfold (\neg _) in |- *.
   match b with | | end; simpl; divide et impera; intro h.
   - ex h quodlibet.
-  - ipso (modus ponens h, I).
+  - ipso (modus ponens h, \verum).
   - intro k.
     match k with end.
-  - ipso I.
+  - ipso \verum.
 Qed.
 
 (* Assert.Law.specification *)
@@ -117,7 +117,7 @@ Proof.
   intros b.
   match b with | | end; simpl; divide et impera; intro h.
   - quod idem est.
-  - ipso I.
+  - ipso \verum.
   - ex h quodlibet.
   - ex h quodlibet.
 Qed.
@@ -144,7 +144,7 @@ Proof.
   intros X b f p.
   match &b with | | end.
   - unfold guard in |- *.
-    leibniz (uniqueness true &p I) in |- *.
+    leibniz (uniqueness true &p \verum) in |- *.
     quod idem est.
   - ex &p quodlibet.
 Qed.
@@ -157,7 +157,7 @@ Proof.
   intros X b f x h.
   match &b with | | end.
   - unfold guard in &h.
-    exists I.
+    exists \verum.
     ipso (Option.Law.some.injectivity &h).
   - ex &h quodlibet.
 Qed.

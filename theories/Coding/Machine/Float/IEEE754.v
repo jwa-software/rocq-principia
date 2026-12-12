@@ -934,7 +934,7 @@ Lemma option_unwrapping_or_guard
 Proof.
   intros c R f d r h.
   match &c with | | end.
-  - ipso (_ \disj (Exists.introduction I &h)).
+  - ipso (_ \disj (Exists.introduction \verum &h)).
   - disj &h, _.
 Qed.
 
@@ -4537,7 +4537,7 @@ Proof.
           -> &sub
           in |- *.
         simpl.
-        ipso I.
+        ipso \verum.
       }
       unfold decode in |- *.
       leibniz
@@ -4644,7 +4644,7 @@ Proof.
       {
         leibniz &normal in |- *.
         simpl.
-        ipso I.
+        ipso \verum.
       }
       lemma facto
         : decode &s (Nat0.Fast.Positive &q) &trailing
@@ -4739,7 +4739,7 @@ Proof.
         {
           leibniz &payload in |- *.
           simpl.
-          ipso I.
+          ipso \verum.
         }
         lemma facto
           : decode &s (Nat0.Fast.Positive &q) (Nat0.Fast.Positive &r)
@@ -5594,7 +5594,7 @@ Lemma guarding
 Proof.
   intros X x b f.
   match &b with | | end.
-  - ipso (_ \disj (Exists.introduction I (refl _))).
+  - ipso (_ \disj (Exists.introduction \verum (refl _))).
   - ipso ((refl _) \disj _).
 Qed.
 
@@ -11503,9 +11503,9 @@ Proof.
   - ex &k quodlibet.
   - ex &h quodlibet.
   - ex &h quodlibet.
-  - ipso I.
+  - ipso \verum.
   - ex &k quodlibet.
-  - ipso I.
+  - ipso \verum.
   - ipso (Ordered.transitivity _ _ _ &k &h).
 Qed.
 
@@ -11529,8 +11529,8 @@ Proof.
     + match &rest : Disjunction with | introduction_left same | introduction_right greater end.
       * disj _, ((equality.fields &x &y (trans &sx, (symm &sy)) &same) \disj _).
       * disj _, (_ \disj &greater).
-  - disj _, (_ \disj I).
-  - disj I, _.
+  - disj _, (_ \disj \verum).
+  - disj \verum, _.
   - match
       (Ordered.trichotomy
         ((field.exponent (convert.into.bits &y)) \product
@@ -11556,7 +11556,7 @@ Proof.
   - divide et impera; quod est absurdum.
   - divide et impera.
     + intro e.
-      ipso I.
+      ipso \verum.
     + intro v.
       quod idem est.
   - ipso (Ordered.reflection _ _).
@@ -11664,7 +11664,7 @@ Proof.
       (Ordered.irreflexivity _
         (Closure.Reflexive.Law.left.absorption &above (Closure.Reflexive.Law.right.absorption &l &below)))
       quodlibet.
-  - ipso I.
+  - ipso \verum.
   - match
       (Ordered.trichotomy
         ((field.exponent (convert.into.bits &y)) \product
@@ -11831,7 +11831,7 @@ Proof.
     -> &sn,
     -> &sp
     in |- *.
-  ipso I.
+  ipso \verum.
 Qed.
 
 (* A NaN lies beyond the infinity of its sign, its exponent field being all

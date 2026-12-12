@@ -412,7 +412,7 @@ End Law1. (* Map.Law *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop}, \Setoid.Decidable R -> \forall {V : \Universe}, Map K V] *)
 Definition empty
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe} .
-  @Map.introduction K R D V [] I.
+  @Map.introduction K R D V [] \verum.
 
 (* The empty map. *)
 #[global]

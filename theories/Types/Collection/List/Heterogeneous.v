@@ -123,17 +123,17 @@ Notation "\List.Heterogeneous[ types ]" := (T (types)%list)
  * in front of the heterogeneous list [x].
  *)
 #[global]
-Notation "( x , y , .. , z )" := (Cons x (Cons y .. (Cons z (Nil I)) ..))
+Notation "( x , y , .. , z )" := (Cons x (Cons y .. (Cons z (Nil \verum)) ..))
   (only parsing)
   : principia_list_heterogeneous_scope.
 
 #[global]
-Notation "( x , )" := (Cons x (Nil I))
+Notation "( x , )" := (Cons x (Nil \verum))
   (only parsing)
   : principia_list_heterogeneous_scope.
 
 #[global]
-Notation "( )" := (Nil I)
+Notation "( )" := (Nil \verum)
   (only parsing)
   : principia_list_heterogeneous_scope.
 
@@ -144,7 +144,7 @@ Notation "a :: x" := (Cons a x) (only parsing)
 #[export]
 Instance List_Heterogeneous_emptiable
   : Emptiable \List.Heterogeneous[] :=
-  ({| Emptiable.empty := List.Heterogeneous.Nil (types := []) I |}).
+  ({| Emptiable.empty := List.Heterogeneous.Nil (types := []) \verum |}).
 
 (* The type at place [i], counted from [Nat0.Zero]; past the end it is [Unit],
  * a place where [get] answers [None].
@@ -212,7 +212,7 @@ Fixpoint split {types1 : \List[\Universe]} {types2 : \List[\Universe]}
   : \List.Heterogeneous[types1 ++ types2] -> (\List.Heterogeneous[types1]) \Product (\List.Heterogeneous[types2]) :=
   match types1 return
     \List.Heterogeneous[types1 ++ types2] -> (\List.Heterogeneous[types1]) \Product (\List.Heterogeneous[types2]) with
-  | []           => \fun (z : \List.Heterogeneous[types2]) . ((Nil (types := []) I) \product z)
+  | []           => \fun (z : \List.Heterogeneous[types2]) . ((Nil (types := []) \verum) \product z)
   | A :: types1' =>
       \fun (z : \List.Heterogeneous[A :: (types1' ++ types2)]) .
         match z with
@@ -749,7 +749,7 @@ Proof.
   - match &y with | e' | b y' end.
     + match &e with | end.
       match &e' with | end.
-      ipso (_ \disj ((refl (Nil (types := []) I)) \disj _)).
+      ipso (_ \disj ((refl (Nil (types := []) \verum)) \disj _)).
     + match &b with end.
   - match &a with end.
 Qed.

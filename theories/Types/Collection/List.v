@@ -1423,7 +1423,7 @@ Theorem length
 Proof.
   intros A l.
   match &l with | | x l' by IH end per List.induction.
-  - ipso I.
+  - ipso \verum.
   - lemma step
       : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
         = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
@@ -1443,7 +1443,7 @@ Proof.
   intros A l.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
-    ipso I.
+    ipso \verum.
   - intros n h.
     match &n with | | p end.
     + ex &h quodlibet.
@@ -1460,7 +1460,7 @@ Proof.
   intros A p l.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
-    ipso I.
+    ipso \verum.
   - intros n h.
     match &n with | | q end.
     + ex &h quodlibet.
@@ -2631,7 +2631,7 @@ Proof.
   - simpl.
     intro h.
     divide et impera.
-    + ipso I.
+    + ipso \verum.
     + ipso h.
   - simpl.
     intro h.
@@ -2706,7 +2706,7 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - simpl.
     intro h.
-    ipso I.
+    ipso \verum.
   - simpl.
     intro h.
     divide et impera.
@@ -2764,7 +2764,7 @@ Proof.
   - simpl.
     divide et impera.
     + intro t.
-      ipso I.
+      ipso \verum.
     + intro t.
       quod idem est.
   - simpl.
@@ -4366,7 +4366,7 @@ Proof.
   - simpl.
     divide et impera.
     + intro e.
-      ipso I.
+      ipso \verum.
     + intro v.
       quod idem est.
   - simpl.
@@ -4455,7 +4455,7 @@ Proof.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | am sm end.
-    ipso (I \conj &sm \conj I \conj &am).
+    ipso (\verum \conj &sm \conj \verum \conj &am).
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | bl sl end.
@@ -5261,7 +5261,7 @@ Proof.
   intros A ordering total transitive l.
   match l with | | a l' by IH end per List.induction.
   - simpl.
-    ipso I.
+    ipso \verum.
   - simpl.
     let proof facto := insertion.by'.sortedness
       total transitive a (sort.insertion.by' ordering l') IH.
@@ -5568,7 +5568,7 @@ Proof.
   match &s with | | m s' by IH end per List.induction.
   - intros l sl all.
     simpl.
-    ipso (&sl \conj I).
+    ipso (&sl \conj \verum).
   - intros l sl all.
     let proof all' := simpl &all.
     match &all' with | sm rest end.
@@ -5576,7 +5576,7 @@ Proof.
     + simpl.
       conj &sl, &rest.
     + simpl.
-      let proof facto := I \conj
+      let proof facto := \verum \conj
         (&IH (List.merge.by' &ordering &l (&d :: &m'))
           (merging.by'.sortedness &total &transitive &l (&d :: &m') &sl &sm)
           &rest).
@@ -5605,12 +5605,12 @@ Proof.
   {
     match &l with | | a l' by IH end per List.induction.
     - simpl.
-      ipso I.
+      ipso \verum.
     - simpl.
       lemma single : Sorted &ordering (&a :: []).
       {
         simpl.
-        ipso (I \conj I).
+        ipso (\verum \conj \verum).
       }
       let proof facto := sorting.merge.push.by'.sortedness &total &transitive _ (&a :: []) &single &IH.
       ipso facto.
@@ -5623,7 +5623,7 @@ Proof.
     match &s with | | m s' by IH end per List.induction.
     - intro all.
       simpl.
-      ipso I.
+      ipso \verum.
     - intro all.
       let proof all' := simpl &all.
       match &all' with | sm rest end.
@@ -5895,7 +5895,7 @@ Proof.
   intros A E R O a l.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intro s.
-    ipso (I \conj I).
+    ipso (\verum \conj \verum).
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
@@ -6487,11 +6487,11 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
   - intros m s1 s2.
-    ipso I.
+    ipso \verum.
   - intro m.
     match &m with | Nil | Cons c (m' by IH2) end per List.induction.
     + intros s1 s2.
-      ipso I.
+      ipso \verum.
     + intros s1 s2.
       let proof s1' := simpl &s1.
       match &s1' with | al rl end.
@@ -6672,7 +6672,7 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end per List.induction.
   - intros m s1 s2.
-    ipso I.
+    ipso \verum.
   - intro m.
     match &m with | Nil | Cons c (m' by IH2) end per List.induction.
     + ut supra.
@@ -6746,7 +6746,7 @@ Proof.
   - ut supra.
   - match &l' with | Nil | Cons c k end.
     + intro s.
-      ipso (I \conj I).
+      ipso (\verum \conj \verum).
     + intro s.
       let proof s0
         : All (\fun (x : &A) . (&a \precedes_or_equal_to x) = true) (&c :: &k)
@@ -7485,7 +7485,7 @@ Proof.
     + simpl.
       divide et impera.
       * intro t.
-        ipso I.
+        ipso \verum.
       * intro h.
         quod idem est.
   - intro m.
@@ -7565,7 +7565,7 @@ Proof.
     match &m with | Nil | Cons b m' end;
       match &n with | Nil | Cons c n' end;
       simpl &h1, &h2 |- *;
-      try [ipso I | quod est absurdum].
+      try [ipso \verum | quod est absurdum].
   - intros m n h1 h2.
     match &m with | Nil | Cons b m' end;
       match &n with | Nil | Cons c n' end;
@@ -7596,10 +7596,10 @@ Proof.
   - intro m.
     match &m with | Nil | Cons b m' end.
     + ipso (_ \disj ((refl (@List.Nil &A)) \disj _)).
-    + disj I, _.
+    + disj \verum, _.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + ipso (_ \disj (_ \disj I)).
+    + ipso (_ \disj (_ \disj \verum)).
     + match (Ordered.trichotomy &a &b) : Disjunction with
       | introduction_left l | introduction_right rest
       end.
@@ -7671,7 +7671,7 @@ Proof.
       simpl.
       divide et impera.
       * ipso (comparison.reflexivity total a).
-      * ipso I.
+      * ipso \verum.
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz (symm e') in |- *.
@@ -7801,7 +7801,7 @@ Proof.
       simpl.
       divide et impera.
       * ipso (comparison.reflexivity total a).
-      * ipso I.
+      * ipso \verum.
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz (symm e') in |- *.

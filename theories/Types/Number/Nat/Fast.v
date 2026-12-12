@@ -2078,7 +2078,7 @@ Proof.
   | Unity | AppendZero (b' by IH) | AppendOne (b' by IH)
   end per Nat.Fast.induction.
   - simpl.
-    ipso I.
+    ipso \verum.
   - simpl.
     match
       (convert.into.dec &b')
@@ -2102,26 +2102,26 @@ Proof.
       match (double.dec.with'.carry false &d) : Product with
       | introduction o e
       end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl.
       match (double.dec.with'.carry false &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl.
       match (double.dec.with'.carry false &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl.
       match (double.dec.with'.carry false &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
   - simpl.
     match (convert.into.dec &b') : Literal.DEC.Unsigned with
     | End | Zero d | One d | Two d | Three d | Four d
@@ -2130,23 +2130,23 @@ Proof.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
     + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
-      match &o with | true | false end; simpl; ipso I.
+      match &o with | true | false end; simpl; ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
     + simpl.
-      ipso I.
+      ipso \verum.
 Qed.
 
 End leading. (* Nat.Fast.Law.dec.leading *)

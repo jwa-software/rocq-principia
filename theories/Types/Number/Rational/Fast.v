@@ -77,17 +77,17 @@ Definition denominator := \fun (x : Fast) .
   | Rational.Fast.introduction _ d _ => d
   end.
 
-(* The check computes to [true] on zero and on one over one, so [\Verum]'s proof [I] is the
+(* The check computes to [true] on zero and on one over one, so [\Verum]'s proof [\verum] is the
  * proof.
  *)
 (* Rational.Fast.Zero *)
 (* [Fast] *)
-Definition Zero := Rational.Fast.introduction Bin.Signed.Zero Nat.Fast.Unity I.
+Definition Zero := Rational.Fast.introduction Bin.Signed.Zero Nat.Fast.Unity \verum.
 
 (* Rational.Fast.One *)
 (* [Fast] *)
 Definition One :=
-  Rational.Fast.introduction (Bin.Signed.Positive Nat.Fast.Unity) Nat.Fast.Unity I.
+  Rational.Fast.introduction (Bin.Signed.Positive Nat.Fast.Unity) Nat.Fast.Unity \verum.
 
 Module Law1. (* Rational.Fast.Law *)
 
@@ -170,7 +170,7 @@ Import Law1.
 
 (* [n] over [d], both divided by their greatest common divisor [g]. Both [g] and [d] divided
  * by [g] are positive, as [d] is, so the two [Zero] branches are never taken. The proof is
- * matched on the check it proves, so that a closed value computes to [I] in its place: a
+ * matched on the check it proves, so that a closed value computes to [\verum] in its place: a
  * term of constructors alone, which a [Number Notation] prints and [Identity.reflexivity]
  * compares.
  *)
@@ -196,7 +196,7 @@ Definition make := \fun (n : Bin.Signed) (d : \Nat.Fast) .
                 (match Nat0.Fast.coprime (Bin.Signed.abs (n \div g)) (Nat0.Fast.Positive d')
                   as b return Assert b -> Assert b
                 with
-                 | true  => \fun (_ : Assert true) . I
+                 | true  => \fun (_ : Assert true) . \verum
                  | false => \fun (p : Assert false) . p
                  end (making.irreducibility n d g d' eg ed))
         end (Identity.reflexivity (Nat0.Fast.Positive d \div g))
@@ -606,7 +606,7 @@ Proof.
                                 (Bin.Signed.abs (&n \div g)) (Nat0.Fast.Positive d')
                           as b return Assert b -> Assert b
                         with
-                         | true  => \fun (_ : Assert true) . I
+                         | true  => \fun (_ : Assert true) . \verum
                          | false => \fun (p : Assert false) . p
                          end (making.irreducibility &n &d g d' eg' ed))
                 end (Identity.reflexivity (Nat0.Fast.Positive &d \div g))
@@ -656,7 +656,7 @@ Proof.
                             (Bin.Signed.abs (&n \div &g)) (Nat0.Fast.Positive d')
                       as b return Assert b -> Assert b
                     with
-                     | true  => \fun (_ : Assert true) . I
+                     | true  => \fun (_ : Assert true) . \verum
                      | false => \fun (p : Assert false) . p
                      end (making.irreducibility &n &d &g d' &eg ed'))
              end ed)

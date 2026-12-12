@@ -827,7 +827,7 @@ Proof.
         -> &P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n.
-    ipso I.
+    ipso \verum.
   }
   lemma at_sequence
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
@@ -847,7 +847,7 @@ Proof.
         : \neg Imp.Pointer.Modifies &d &x
         := \fun (j : Imp.Pointer.Modifies &d &x) . &n (_ \disj &j).
       ipso (trans (&IHc &x &nc), (&IHd &x &nd)).
-    - ipso I.
+    - ipso \verum.
   }
   lemma at_interruption
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap),
@@ -855,7 +855,7 @@ Proof.
         -> &P (Imp.Pointer.Sequence c d) s h Imp.Pointer.Outcome.Fault.
   {
     intros c' d s' h' p IH.
-    ipso I.
+    ipso \verum.
   }
   lemma at_then
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
@@ -867,7 +867,7 @@ Proof.
     match &o' with | u m | end.
     - intros x n.
       ipso (&IH &x (\fun (j : Imp.Pointer.Modifies &c' &x) . &n (&j \disj _))).
-    - ipso I.
+    - ipso \verum.
   }
   lemma at_else
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
@@ -879,7 +879,7 @@ Proof.
     match &o' with | u m | end.
     - intros x n.
       ipso (&IH &x (\fun (j : Imp.Pointer.Modifies &d &x) . &n (_ \disj &j))).
-    - ipso I.
+    - ipso \verum.
   }
   lemma at_exit
     : \forall (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap),
@@ -907,7 +907,7 @@ Proof.
         - ex (&n &j2) quodlibet.
       }
       ipso (&IH &x &ns).
-    - ipso I.
+    - ipso \verum.
   }
   let proof facto
     := Imp.Pointer.Execution.induction &P
@@ -1925,7 +1925,7 @@ Proof.
     | Skip | Assignment y a' | Lookup y e | Mutation e e' | Allocation y es | Deallocation e
     | Sequence c1 c2 | Conditional b' c1 c2 | While b' c1
     end;
-      try [ipso I | quod est absurdum].
+      try [ipso \verum | quod est absurdum].
   }
   lemma at_sequence
     : \forall (c1 : Pointer) (d1 : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
@@ -1976,23 +1976,23 @@ Proof.
   }
   let proof facto
     := Imp.Pointer.Execution.induction &P
-        (\fun (s : Imp.State) (h : Memory.Heap) . I)
-        (\fun (x : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . I)
-        (\fun (x : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . I)
+        (\fun (s : Imp.State) (h : Memory.Heap) . \verum)
+        (\fun (x : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . \verum)
+        (\fun (x : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . \verum)
         (\fun (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
             (w : \Integer) _ .
-          I)
+          \verum)
         (\fun (x : \Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
             (a : \Integer) _ .
-          I)
-        (\fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . I)
+          \verum)
+        (\fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . \verum)
         &at_fault &at_sequence &at_interruption
         (\fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
             (o : Outcome) _ _ _ .
-          I)
+          \verum)
         (\fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
             (o : Outcome) _ _ _ .
-          I)
+          \verum)
         &at_exit &at_iteration
         (Imp.Pointer.While &b &c) &s &h &o &r.
   ipso (facto (refl &b) (refl &c) &g).

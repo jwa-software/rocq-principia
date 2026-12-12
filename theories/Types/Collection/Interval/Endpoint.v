@@ -130,7 +130,7 @@ Proof.
       leibniz &c in &t.
       ex &t quodlibet.
     + intro n.
-      ipso I.
+      ipso \verum.
   - unfold test.inferior, Inferior in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.specification _)
@@ -188,7 +188,7 @@ Theorem universality
 Proof.
   intros A R x.
   unfold Inferior, Extended.Precedes in |- *.
-  ipso I.
+  ipso \verum.
 Qed.
 
 End negative. (* Interval.Endpoint.Law.inferiority.negative *)
@@ -273,7 +273,7 @@ Theorem universality
 Proof.
   intros A R x.
   unfold Superior, Extended.Precedes in |- *.
-  ipso I.
+  ipso \verum.
 Qed.
 
 End positive. (* Interval.Endpoint.Law.superiority.positive *)

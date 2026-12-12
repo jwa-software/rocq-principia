@@ -58,7 +58,7 @@ Open Scope principia_list_scope.
 (* Menge.Ordered.empty *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Menge.Ordered A] *)
 Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
-  @Menge.Ordered.introduction A E R O (Tree.Canonical.introduction Tree.Binary.Leaf I).
+  @Menge.Ordered.introduction A E R O (Tree.Canonical.introduction Tree.Binary.Leaf \verum).
 
 (* The empty set. *)
 #[global]

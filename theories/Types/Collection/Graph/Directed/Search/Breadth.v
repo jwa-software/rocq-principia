@@ -289,7 +289,7 @@ Proof.
   intros K q y k h.
   match &k with | | p end.
   - match &q with | | z q' end.
-    + ipso I.
+    + ipso \verum.
     + ex &h quodlibet.
   - ipso &h.
 Qed.
@@ -327,12 +327,12 @@ Proof.
   intros K r.
   match &r with | | y r' by IH end per List.induction.
   - intros n k q x b nb bq.
-    ex (&nb I) quodlibet.
+    ex (&nb \verum) quodlibet.
   - intros n k q x b nb bq.
     match &n with | | m end.
     + ex &b quodlibet.
     + match &q with | | z q' end.
-      * ipso I.
+      * ipso \verum.
       * match &k with | | j end.
         -- ex &bq quodlibet.
         --
@@ -357,7 +357,7 @@ Proof.
   intros K q q' l.
   match &l with | | x l' by IH end per List.induction.
   - intros n s h.
-    ipso I.
+    ipso \verum.
   - intros n s h.
     unfold List.filter in &h |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
@@ -449,8 +449,8 @@ Proof.
   match &a with | | y a' by IH end per List.induction.
   - intros k h.
     match &k with | | p end.
-    + ipso I.
-    + ipso I.
+    + ipso \verum.
+    + ipso \verum.
   - intros k h.
     match &k with | | j end.
     + ex &h quodlibet.
@@ -467,7 +467,7 @@ Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
-    ipso I.
+    ipso \verum.
   - intros n h.
     lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
@@ -1153,7 +1153,7 @@ Proof.
     + let proof uv := Option.Law.some.injectivity &botr.
       lemma inside : Map.Avl.test.member &v &T = true.
       {
-        ipso (&near (&v :: [])%list &v &br (Identity.reflexivity _) &botr I).
+        ipso (&near (&v :: [])%list &v &br (Identity.reflexivity _) &botr \verum).
       }
       ipso (layering.admitting.keeping &g (candidates &g &F) List.Nil &T &v &inside).
     + match &br with | cv rest end.
@@ -1507,7 +1507,7 @@ Proof.
           -> &vu,
           -> &pu
           in |- *.
-        ipso ((refl _) \conj ((&m \conj (I \conj I)) \conj (refl _))).
+        ipso ((refl _) \conj ((&m \conj (\verum \conj \verum)) \conj (refl _))).
       }
       lemma l0 : Least &u &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty).
       {
@@ -1519,7 +1519,7 @@ Proof.
         - ex &hr quodlibet.
         - match &n with | | k end.
           + ex &b quodlibet.
-          + ipso I.
+          + ipso \verum.
       }
       lemma f0
         : Front ((&u :: []) :: [])%list
@@ -1535,7 +1535,7 @@ Proof.
             ipso
               ((refl _) \conj
                 (Map.Avl.Law.insertion.retrieval &u (&u :: [])%list \empty)).
-          + ipso I.
+          + ipso \verum.
         - ex &none quodlibet.
       }
       lemma n0

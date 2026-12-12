@@ -433,7 +433,7 @@ Proof.
   - intros x fuel c b.
     unfold others, List.filter in |- *.
     match (&x == &s) with | true | false end |- q.
-    + ipso I.
+    + ipso \verum.
     + match &c with | same | z end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
@@ -1110,7 +1110,7 @@ Proof.
   intros K a.
   match &a with | | x a' by IH end per List.induction.
   - intros b h n bb.
-    ipso I.
+    ipso \verum.
   - intros b h n bb.
     match &b with | | y b' end.
     + ex &h quodlibet.
@@ -1439,13 +1439,13 @@ Proof.
       - leibniz &same in |- *.
         match &first with | none | some end.
         + leibniz &none in |- *.
-          ipso (&cv \conj (I \conj I)).
+          ipso (&cv \conj (\verum \conj \verum)).
         + match &some with | ins h end.
           match &h with | introduction x h' end.
           match &h' with | hx exv end.
           let proof bf := &backs (feeder &g &v &D List.Nil) &ins.
           match (feeder &g &v &D List.Nil) with | | x' f' end |- ef.
-          * ipso (&cv \conj (I \conj I)).
+          * ipso (&cv \conj (\verum \conj \verum)).
           * let proof xx := Option.Law.some.injectivity &hx.
             leibniz &xx in &bf |- *.
             ipso (&cv \conj (&exv \conj &bf)).
@@ -1484,14 +1484,14 @@ Proof.
       - leibniz &same in |- *.
         intros r br hr n bound.
         match &r with | | v' r' end.
-        + ipso I.
+        + ipso \verum.
         + match &n with | | p end.
           * ex &bound quodlibet.
           * match &r' with | | x r'' end.
             --
               match &p with | | p' end.
-              ++ ipso I.
-              ++ ipso I.
+              ++ ipso \verum.
+              ++ ipso \verum.
             --
               match &br with | _ rest'' end.
               match &rest'' with | exv' br' end.
@@ -1596,7 +1596,7 @@ Proof.
     match (lengthening.tallness (chain &g &order List.Nil) List.Nil) with | first _ end.
     match &first with | none | inside end.
     + leibniz &none in |- *.
-      ipso I.
+      ipso \verum.
     + lemma b
         : Graph.Directed.Walk.Reverse
             (List.reverse (List.reverse (tallest (chain &g &order List.Nil) List.Nil))) &g.

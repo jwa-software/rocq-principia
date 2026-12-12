@@ -1257,23 +1257,23 @@ Proof.
   - divide et impera.
     + intro h.
       match &h with | cx _ end.
-      ipso (I \conj (&cx \conj I)).
+      ipso (\verum \conj (&cx \conj \verum)).
     + intro h.
       match &h with | _ rest end.
       match &rest with | cx _ end.
-      ipso (&cx \conj (I \conj I)).
+      ipso (&cx \conj (\verum \conj \verum)).
   - match &r' with | | w r'' end.
     + divide et impera.
       * intro h.
         match &h with | cv rest end.
         match &rest with | e bx end.
         match &bx with | cx _ end.
-        ipso ((&cv \conj (I \conj I)) \conj (&cx \conj &e)).
+        ipso ((&cv \conj (\verum \conj \verum)) \conj (&cx \conj &e)).
       * intro h.
         match &h with | bv rest end.
         match &bv with | cv _ end.
         match &rest with | cx e end.
-        ipso (&cv \conj (&e \conj (&cx \conj (I \conj I)))).
+        ipso (&cv \conj (&e \conj (&cx \conj (\verum \conj \verum)))).
     + leibniz (List.Law.last.invariance &v &w &r'') in |- *.
       divide et impera.
       * intro h.
@@ -1300,9 +1300,9 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - divide et impera.
     + intro h.
-      ipso I.
+      ipso \verum.
     + intro h.
-      ipso I.
+      ipso \verum.
   - lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
       ipso (List.Law.appending.specification (List.reverse &l') &x).
@@ -1314,11 +1314,11 @@ Proof.
     + divide et impera.
       * intro h.
         match &h with | cx _ end.
-        ipso (modus aequans &b, (I \conj (&cx \conj I))).
+        ipso (modus aequans &b, (\verum \conj (&cx \conj \verum))).
       * intro h.
         match (modus aequans &b, &h) with | _ rest end.
         match &rest with | cx _ end.
-        ipso (&cx \conj (I \conj I)).
+        ipso (&cx \conj (\verum \conj \verum)).
     + divide et impera.
       * intro h.
         match &h with | cx rest end.

@@ -299,7 +299,7 @@ Proof.
   intros K E R O V EV RV OV l.
   match &l with | | p l' by IH end per List.induction.
   - intro s.
-    ipso I.
+    ipso \verum.
   - intro s.
     simpl &s |- *.
     match &s with | pl sl end.
@@ -488,7 +488,7 @@ Proof.
   intros K E R O V p l.
   match &l with | | q l' by IH end per List.induction.
   - intro s.
-    ipso (I \conj I).
+    ipso (\verum \conj \verum).
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | ql sl end.
@@ -624,7 +624,7 @@ Proof.
   intros K E R O V k l.
   match &l with | | q l' by IH end per List.induction.
   - intro s.
-    ipso I.
+    ipso \verum.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | ql sl end.
@@ -807,11 +807,11 @@ Proof.
   intros K E R O V f b l.
   match &l with | | p l' by IH1 end per List.induction.
   - intros m al.
-    ipso I.
+    ipso \verum.
   - intro m.
     match &m with | | q m' by IH2 end per List.induction.
     + intro al.
-      ipso I.
+      ipso \verum.
     + intro al.
       let proof al0 := simpl &al.
       match &al0 with | bp al' end.
@@ -834,11 +834,11 @@ Proof.
   intros K E R O V f l.
   match &l with | | p l' by IH1 end per List.induction.
   - intros m sl.
-    ipso I.
+    ipso \verum.
   - intro m.
     match &m with | | q m' by IH2 end per List.induction.
     + intro sl.
-      ipso I.
+      ipso \verum.
     + intro sl.
       let proof sl0 := simpl &sl.
       match &sl0 with | pl sl' end.
@@ -1007,13 +1007,13 @@ Proof.
   extro &r.
   match &s with | | o s' by IH end per List.induction.
   - intros r kr a.
-    ipso (&kr \conj I).
+    ipso (&kr \conj \verum).
   - intros r kr a.
     simpl &a.
     match &a with | po as' end.
     match &o with | | q end.
     + ipso (&kr \conj &as').
-    + ipso (I \conj (&IH (merge (\fun (_ : &V) (b : &V) . b) &q &r)
+    + ipso (\verum \conj (&IH (merge (\fun (_ : &V) (b : &V) . b) &q &r)
                       (merging.order _ &q &r &po &kr) &as')).
 Qed.
 
@@ -1037,7 +1037,7 @@ Proof.
   intros K E R O V s.
   match &s with | | o s' by IH end per List.induction.
   - intro a.
-    ipso I.
+    ipso \verum.
   - intro a.
     simpl &a.
     match &a with | po as' end.
@@ -1076,7 +1076,7 @@ Proof.
   - intros s a.
     ipso &a.
   - intros s a.
-    ipso (&IH (push (&p :: []) &s) (order (&p :: []) &s (I \conj I) &a)).
+    ipso (&IH (push (&p :: []) &s) (order (&p :: []) &s (\verum \conj \verum) &a)).
 Qed.
 
 (* A run pushed onto a stack stands over the earlier runs at a key of both. *)
@@ -1422,7 +1422,7 @@ Definition empty
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV} .
   @Map.Ordered.introduction K E R O V EV RV OV
-    (Tree.Canonical.introduction Tree.Binary.Leaf I) I.
+    (Tree.Canonical.introduction Tree.Binary.Leaf \verum) \verum.
 
 (* The empty map. *)
 #[global]
@@ -1552,7 +1552,7 @@ Definition list
         (\fun (s : \List[Option (\List[K \Product V])]) (p : K \Product V) .
           Map.Ordered.list.push (p :: []) s)
         [] l))
-    (Law1.list.stacking.flattening _ (Law1.list.stacking.iteration l [] I)).
+    (Law1.list.stacking.flattening _ (Law1.list.stacking.iteration l [] \verum)).
 
 End from. (* Map.Ordered.convert.from *)
 

@@ -157,7 +157,7 @@ Proof.
     match &v2 with | true | unknown | false end;
     unfold (_ <= _) in |- *;
     unfold (\not _), (_ \or _), (_ \and _) in |- *;
-    try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
+    try [ipso (_ \disj \verum) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
 End not. (* Kleene3.Strong.Law.not *)
@@ -819,7 +819,7 @@ Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
-    + ipso I.
+    + ipso \verum.
     + quod idem est.
   - let proof c := and.truth.specification &v (all &l').
     divide et impera.
@@ -973,7 +973,7 @@ Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
-    + ipso I.
+    + ipso \verum.
     + quod idem est.
   - let proof c := or.falsity.specification &v (any &l').
     divide et impera.

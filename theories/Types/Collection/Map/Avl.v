@@ -1081,9 +1081,9 @@ Proof.
             \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V))).
       {
         intros mu bu.
-        conj I, I.
+        conj \verum, \verum.
       }
-      ipso (I \conj (&shape \conj &members)).
+      ipso (\verum \conj (&shape \conj &members)).
 Qed.
 
 (* The cut at the superior end [b] keeps the pairs of [u] whose key [b] admits, and keeps the
@@ -1305,9 +1305,9 @@ Proof.
             \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (&K \Product &V))).
       {
         intros mu bu.
-        conj I, I.
+        conj \verum, \verum.
       }
-      ipso (I \conj (&shape \conj &members)).
+      ipso (\verum \conj (&shape \conj &members)).
       + lemma comm
         : Tree.Avl.split (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
           = Product.map (Tree.Avl.map \pi_1)
@@ -1470,7 +1470,7 @@ Import Law1.
  *)
 Definition empty
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
-  @Map.Avl.introduction K E R O V Tree.Avl.Leaf I.
+  @Map.Avl.introduction K E R O V Tree.Avl.Leaf \verum.
 
 (* The empty map. *)
 #[global]

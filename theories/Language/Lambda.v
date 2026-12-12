@@ -906,10 +906,10 @@ Proof.
         | Lambda.Index _ => \Falsum
         | _              => \Verum
         end)
-      (\fun (b : Lambda) (a : Lambda) . I)
-      (\fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . I)
-      (\fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . I)
-      (\fun (b : Lambda) (b' : Lambda) _ _ . I)
+      (\fun (b : Lambda) (a : Lambda) . \verum)
+      (\fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . \verum)
+      (\fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . \verum)
+      (\fun (b : Lambda) (b' : Lambda) _ _ . \verum)
       (Lambda.Index &n) &u &h.
   ipso facto.
 Qed.
@@ -943,7 +943,7 @@ Proof.
         _ \disj ((Exists.introduction g' (s \conj (refl _))) \disj _))
       (\fun (g : Lambda) (a : Lambda) (a' : Lambda) (s : Step a a') _ .
         _ \disj (_ \disj (Exists.introduction a' (s \conj (refl _)))))
-      (\fun (b : Lambda) (b' : Lambda) _ _ . I)
+      (\fun (b : Lambda) (b' : Lambda) _ _ . \verum)
       (Lambda.Application &f &u) &v &h.
   ipso facto.
 Qed.
@@ -964,9 +964,9 @@ Proof.
         | Lambda.Abstraction c => \forsome (c' : Lambda), Step c c' \Conjunction y = Lambda.Abstraction c'
         | _                    => \Verum
         end)
-      (\fun (c : Lambda) (a : Lambda) . I)
-      (\fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . I)
-      (\fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . I)
+      (\fun (c : Lambda) (a : Lambda) . \verum)
+      (\fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . \verum)
+      (\fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . \verum)
       (\fun (c : Lambda) (c' : Lambda) (s : Step c c') _ .
         Exists.introduction c' (s \conj (refl _)))
       (Lambda.Abstraction &b) &v &h.
@@ -1078,13 +1078,13 @@ Proof.
   {
     intros x recurse.
     match &x with | n | f v | b end.
-    - ipso I.
+    - ipso \verum.
     - let proof facto
         := Accessible.introduction
           (\fun (f' : Lambda) (s : Step &f f') .
             &recurse (Lambda.Application f' &v) (Step.function &f f' &v s)).
       ipso facto.
-    - ipso I.
+    - ipso \verum.
   }
   ipso (Accessible.recursion &descent (Lambda.Application &t &u) &h).
 Qed.
@@ -1348,10 +1348,10 @@ Proof.
               end
           | _ => \Verum
           end)
-        (\fun (n : \Nat0) . I)
-        (\fun (f : Lambda) (f' : Lambda) (a : Lambda) (a' : Lambda) _ _ _ _ . I)
+        (\fun (n : \Nat0) . \verum)
+        (\fun (f : Lambda) (f' : Lambda) (a : Lambda) (a' : Lambda) _ _ _ _ . \verum)
         (\fun (b : Lambda) (b' : Lambda) (q : Parallel b b') _ . q)
-        (\fun (b : Lambda) (b' : Lambda) (a : Lambda) (a' : Lambda) _ _ _ _ . I)
+        (\fun (b : Lambda) (b' : Lambda) (a : Lambda) (a' : Lambda) _ _ _ _ . \verum)
         &x &y &p.
     ipso facto.
   }
@@ -1839,7 +1839,7 @@ Proof.
       intros u s.
       ex (Lambda.Law.step.from_index Nat0.Zero &u &s) quodlibet.
     }
-    let proof zero := &neutral_b (Lambda.Index Nat0.Zero) I &none.
+    let proof zero := &neutral_b (Lambda.Index Nat0.Zero) \verum &none.
     divide et impera.
     + intros t h.
       let proof facto
@@ -1872,7 +1872,7 @@ Proof.
               leibniz &j2 in |- *.
               ipso (&recurse &x' &j1 (reducibility.step &b &x &x' &q &j1)).
         }
-        ipso (&neutral_c (Lambda.Application &t &x) I &reducts).
+        ipso (&neutral_c (Lambda.Application &t &x) \verum &reducts).
       }
       ipso (Accessible.recursion &descent &v (&normalizing_b &v &r) &r).
 Qed.
@@ -1909,7 +1909,7 @@ Proof.
     intros u s.
     ex (Lambda.Law.step.from_index &n &u &s) quodlibet.
   }
-  ipso (reducibility.neutrality &a (Lambda.Index &n) I &none).
+  ipso (reducibility.neutrality &a (Lambda.Index &n) \verum &none).
 Qed.
 
 (* An abstraction is reducible at [Arrow a b] when its body, with any term
@@ -1980,7 +1980,7 @@ Proof.
             leibniz &j2 in |- *.
             ipso (&recurse &x' &j1 (reducibility.step &a &x &x' &q &j1)).
       }
-      ipso (reducibility.neutrality &b (Lambda.Application (Lambda.Abstraction &t') &x) I &reducts).
+      ipso (reducibility.neutrality &b (Lambda.Application (Lambda.Abstraction &t') &x) \verum &reducts).
     }
     ipso (Accessible.recursion &descent &u &nu).
   }
@@ -2026,8 +2026,8 @@ Proof.
         | _              => \Verum
         end)
       (\fun (c' : Context) (m : \Nat0) (d : Simple) (e : c' m = Some d) . e)
-      (\fun (c' : Context) (g : Lambda) (v : Lambda) (e : Simple) (d : Simple) _ _ _ _ . I)
-      (\fun (c' : Context) (t : Lambda) (e : Simple) (d : Simple) _ _ . I)
+      (\fun (c' : Context) (g : Lambda) (v : Lambda) (e : Simple) (d : Simple) _ _ _ _ . \verum)
+      (\fun (c' : Context) (t : Lambda) (e : Simple) (d : Simple) _ _ . \verum)
       &c (Lambda.Index &n) &a &h.
   ipso facto.
 Qed.
@@ -2051,11 +2051,11 @@ Proof.
             \forsome (a : Simple), Typing c' g (Lambda.Simple.Arrow a d) \Conjunction Typing c' v a
         | _ => \Verum
         end)
-      (\fun (c' : Context) (m : \Nat0) (d : Simple) _ . I)
+      (\fun (c' : Context) (m : \Nat0) (d : Simple) _ . \verum)
       (\fun (c' : Context) (g : Lambda) (v : Lambda) (a : Simple) (d : Simple)
           (p : Typing c' g (Lambda.Simple.Arrow a d)) _ (q : Typing c' v a) _ .
         Exists.introduction a (p \conj q))
-      (\fun (c' : Context) (t : Lambda) (a : Simple) (d : Simple) _ _ . I)
+      (\fun (c' : Context) (t : Lambda) (a : Simple) (d : Simple) _ _ . \verum)
       &c (Lambda.Application &f &u) &b &h.
   ipso facto.
 Qed.
@@ -2085,8 +2085,8 @@ Proof.
             end
         | _ => \Verum
         end)
-      (\fun (c' : Context) (m : \Nat0) (e : Simple) _ . I)
-      (\fun (c' : Context) (g : Lambda) (v : Lambda) (a : Simple) (e : Simple) _ _ _ _ . I)
+      (\fun (c' : Context) (m : \Nat0) (e : Simple) _ . \verum)
+      (\fun (c' : Context) (g : Lambda) (v : Lambda) (a : Simple) (e : Simple) _ _ _ _ . \verum)
       (\fun (c' : Context) (t' : Lambda) (a : Simple) (b : Simple)
           (p : Typing (Binding.De.Bruijn.extend (Some a) c') t' b) _ .
         p)

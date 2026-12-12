@@ -1150,11 +1150,11 @@ Proof.
               -> &r u -> &r v \Conjunction Imp.Boolean.evaluate b v = false
           | _ => \Verum
           end)
-        (\fun (u : State) . I)
-        (\fun (y : \Nat0) (a : Arithmetic) (u : State) . I)
-        (\fun (c : Imp) (d : Imp) (u : State) (v : State) (w : State) _ _ _ _ . I)
-        (\fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
-        (\fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
+        (\fun (u : State) . \verum)
+        (\fun (y : \Nat0) (a : Arithmetic) (u : State) . \verum)
+        (\fun (c : Imp) (d : Imp) (u : State) (v : State) (w : State) _ _ _ _ . \verum)
+        (\fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . \verum)
+        (\fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . \verum)
         (\fun (b : Boolean) (d : Imp) (u : State) (e : Imp.Boolean.evaluate b u = false)
             _ (g : &r u) .
           g \conj e)

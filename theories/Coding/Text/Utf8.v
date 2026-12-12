@@ -389,12 +389,12 @@ End literal. (* Utf8.convert.from.literal *)
 Definition ascii := \fun (a : Ascii) .
   match a with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
-      Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) I
+      Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) \verum
   | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
       Utf8.TwoBytes
         (Byte.introduction 1 1 0 0 0 0 1 b6)
         (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
-        I
+        \verum
   end.
 
 (* [Some c] for the code of a character [c], and [None] for a surrogate,
@@ -469,8 +469,8 @@ Module bytes := bytes. (* Utf8.test.bytes *)
 (* Utf8.test.digit *)
 (* [Utf8 -> \Bool] *)
 Definition digit := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x30%byte I))) \and
-    (\not (precedes (Utf8.OneByte 0x39%byte I) c)).
+  (\not (precedes c (Utf8.OneByte 0x30%byte \verum))) \and
+    (\not (precedes (Utf8.OneByte 0x39%byte \verum) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -481,15 +481,15 @@ Module en. (* Utf8.test.en *)
 (* Utf8.test.en.upper *)
 (* [Utf8 -> \Bool] *)
 Definition upper := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x41%byte I))) \and
-    (\not (precedes (Utf8.OneByte 0x5a%byte I) c)).
+  (\not (precedes c (Utf8.OneByte 0x41%byte \verum))) \and
+    (\not (precedes (Utf8.OneByte 0x5a%byte \verum) c)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* Utf8.test.en.lower *)
 (* [Utf8 -> \Bool] *)
 Definition lower := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x61%byte I))) \and
-    (\not (precedes (Utf8.OneByte 0x7a%byte I) c)).
+  (\not (precedes c (Utf8.OneByte 0x61%byte \verum))) \and
+    (\not (precedes (Utf8.OneByte 0x7a%byte \verum) c)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* Utf8.test.en.letter *)
@@ -504,9 +504,9 @@ End en. (* Utf8.test.en *)
 (* Utf8.test.whitespace *)
 (* [Utf8 -> \Bool] *)
 Definition whitespace := \fun (c : Utf8) .
-  (equal_to c (Utf8.OneByte 0x20%byte I)) \or
-    ((\not (precedes c (Utf8.OneByte 0x09%byte I))) \and
-      (\not (precedes (Utf8.OneByte 0x0d%byte I) c))).
+  (equal_to c (Utf8.OneByte 0x20%byte \verum)) \or
+    ((\not (precedes c (Utf8.OneByte 0x09%byte \verum))) \and
+      (\not (precedes (Utf8.OneByte 0x0d%byte \verum) c))).
 
 Module c0. (* Utf8.test.c0 *)
 
@@ -1158,13 +1158,13 @@ Module digit. (* Utf8.Law.classification.digit *)
 (* Utf8.Law.classification.digit.specification *)
 Theorem specification
   : \forall (c : Utf8),
-      test.digit c = true \Biconditional Utf8.OneByte 0x30%byte I <= c \Conjunction c <= Utf8.OneByte 0x39%byte I.
+      test.digit c = true \Biconditional Utf8.OneByte 0x30%byte \verum <= c \Conjunction c <= Utf8.OneByte 0x39%byte \verum.
 Proof.
   intros c.
   unfold test.digit in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x30%byte I) (Utf8.OneByte 0x39%byte I) &c).
+      (Utf8.OneByte 0x30%byte \verum) (Utf8.OneByte 0x39%byte \verum) &c).
 Qed.
 
 End digit. (* Utf8.Law.classification.digit *)
@@ -1174,13 +1174,13 @@ Module upper. (* Utf8.Law.classification.upper *)
 (* Utf8.Law.classification.upper.specification *)
 Theorem specification
   : \forall (c : Utf8),
-      test.en.upper c = true \Biconditional Utf8.OneByte 0x41%byte I <= c \Conjunction c <= Utf8.OneByte 0x5a%byte I.
+      test.en.upper c = true \Biconditional Utf8.OneByte 0x41%byte \verum <= c \Conjunction c <= Utf8.OneByte 0x5a%byte \verum.
 Proof.
   intros c.
   unfold test.en.upper in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x41%byte I) (Utf8.OneByte 0x5a%byte I) &c).
+      (Utf8.OneByte 0x41%byte \verum) (Utf8.OneByte 0x5a%byte \verum) &c).
 Qed.
 
 End upper. (* Utf8.Law.classification.upper *)
@@ -1190,13 +1190,13 @@ Module lower. (* Utf8.Law.classification.lower *)
 (* Utf8.Law.classification.lower.specification *)
 Theorem specification
   : \forall (c : Utf8),
-      test.en.lower c = true \Biconditional Utf8.OneByte 0x61%byte I <= c \Conjunction c <= Utf8.OneByte 0x7a%byte I.
+      test.en.lower c = true \Biconditional Utf8.OneByte 0x61%byte \verum <= c \Conjunction c <= Utf8.OneByte 0x7a%byte \verum.
 Proof.
   intros c.
   unfold test.en.lower in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x7a%byte I) &c).
+      (Utf8.OneByte 0x61%byte \verum) (Utf8.OneByte 0x7a%byte \verum) &c).
 Qed.
 
 End lower. (* Utf8.Law.classification.lower *)
@@ -1233,25 +1233,25 @@ Module whitespace. (* Utf8.Law.classification.whitespace *)
 Theorem specification
   : \forall (c : Utf8),
       test.whitespace c = true
-      \Biconditional c = Utf8.OneByte 0x20%byte I
-        \Disjunction (Utf8.OneByte 0x09%byte I <= c \Conjunction c <= Utf8.OneByte 0x0d%byte I).
+      \Biconditional c = Utf8.OneByte 0x20%byte \verum
+        \Disjunction (Utf8.OneByte 0x09%byte \verum <= c \Conjunction c <= Utf8.OneByte 0x0d%byte \verum).
 Proof.
   intros c.
   let proof r
     := classification.range.specification
-      (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
+      (Utf8.OneByte 0x09%byte \verum) (Utf8.OneByte 0x0d%byte \verum) &c.
   unfold test.whitespace in |- *.
   unfold (\or) in |- *.
-  match (equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
+  match (equal_to &c (Utf8.OneByte 0x20%byte \verum)) with | | end |- e.
   - let proof s
-      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
+      := equality.reflection &c (Utf8.OneByte 0x20%byte \verum).
     divide et impera.
     + intro t.
       ipso ((modus aequans &s, &e) \disj _).
     + intro d.
       quod idem est.
   - let proof s
-      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
+      := equality.reflection &c (Utf8.OneByte 0x20%byte \verum).
     divide et impera.
     + intro t.
       ipso (_ \disj (modus aequans &r, &t)).
@@ -1281,11 +1281,11 @@ Proof.
       let proof b
         := Closure.Reflexive.Law.transitivity
           (R := Precedes)
-          (Utf8.OneByte 0x61%byte I) &c (Utf8.OneByte 0x5a%byte I) &low &high.
+          (Utf8.OneByte 0x61%byte \verum) &c (Utf8.OneByte 0x5a%byte \verum) &low &high.
       let proof r
         := Ordered.Law.order.reflection
           (R := Precedes)
-          (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x5a%byte I).
+          (Utf8.OneByte 0x61%byte \verum) (Utf8.OneByte 0x5a%byte \verum).
       let proof f := modus aequans &r, &b.
       ex &f quodlibet.
     + quod idem est.

@@ -879,7 +879,7 @@ Proof.
   unfold push.by' in |- *.
   let proof facto
     := merging.by'.preservation.order &total &transitive _ _
-        (construction.by'.order Leaf &a Leaf I I I I) &s.
+        (construction.by'.order Leaf &a Leaf \verum \verum \verum \verum) &s.
   ipso facto.
 Qed.
 
@@ -890,7 +890,7 @@ Theorem rank
 Proof.
   intros A ordering a h g.
   unfold push.by' in |- *.
-  let proof facto := merging.by'.preservation.rank &ordering _ _ (Tree.Heap.Law.construction.rank Leaf &a Leaf I I) &g.
+  let proof facto := merging.by'.preservation.rank &ordering _ _ (Tree.Heap.Law.construction.rank Leaf &a Leaf \verum \verum) &g.
   ipso facto.
 Qed.
 

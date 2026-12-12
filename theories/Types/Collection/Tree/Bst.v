@@ -303,7 +303,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl.
-    ipso I.
+    ipso \verum.
   - intro o.
     let proof o0 := simpl &o.
     match &o0 with | al rest end.
@@ -355,7 +355,7 @@ Proof.
     match &u with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
     - intro s.
       simpl.
-      ipso I.
+      ipso \verum.
     - intro s.
       let proof s0 := simpl &s.
       let proof parts := List.Law.sortedness.decomposition (\precedes) _ &a _ &s0.
@@ -481,10 +481,10 @@ Proof.
     + intro h.
       match &h with | v h' end.
       match &h' with | pa v' end.
-      ipso (&pa \conj I).
+      ipso (&pa \conj \verum).
     + intro h.
       match &h with | pa v end.
-      ipso (I \conj (&pa \conj I)).
+      ipso (\verum \conj (&pa \conj \verum)).
   - simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + simpl.
@@ -624,7 +624,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl.
-    ipso (I \conj (I \conj (I \conj I))).
+    ipso (\verum \conj (\verum \conj (\verum \conj \verum))).
   - intro o.
     simpl &o.
     match &o with | below o1 end.
@@ -1109,7 +1109,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl.
-    ipso I.
+    ipso \verum.
   - intro o.
     simpl &o.
     match &o with | below o1 end.

@@ -69,7 +69,7 @@ Open Scope principia_list_scope.
 (* Multiset.empty *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Multiset A] *)
 Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} .
-  @Multiset.introduction A R D [] I.
+  @Multiset.introduction A R D [] \verum.
 
 (* The empty multiset. *)
 #[global]
@@ -127,7 +127,7 @@ Definition assign
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Multiset A] *)
 Definition singleton
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) .
-  @Multiset.introduction A R D ((a \product Nat.Fast.Unity) :: []) I.
+  @Multiset.introduction A R D ((a \product Nat.Fast.Unity) :: []) \verum.
 
 (* One occurrence more of [a]. *)
 (* Multiset.insert *)

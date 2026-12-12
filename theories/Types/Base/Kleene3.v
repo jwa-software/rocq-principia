@@ -442,7 +442,7 @@ Proof.
     + ex &h1 quodlibet.
     + match &v3 with | true | unknown | false end.
       * simpl.
-        ipso I.
+        ipso \verum.
       * ex &h2 quodlibet.
       * ex &h2 quodlibet.
   - match &v1 with | true | unknown | false end; ex &h1 quodlibet.
@@ -463,13 +463,13 @@ Proof.
   match &v1 with | true | unknown | false end;
     match &v2 with | true | unknown | false end.
   - ipso (_ \disj ((refl true) \disj _)).
-  - ipso (_ \disj (_ \disj I)).
-  - ipso (_ \disj (_ \disj I)).
-  - ipso (I \disj _).
+  - ipso (_ \disj (_ \disj \verum)).
+  - ipso (_ \disj (_ \disj \verum)).
+  - ipso (\verum \disj _).
   - ipso (_ \disj ((refl unknown) \disj _)).
-  - ipso (_ \disj (_ \disj I)).
-  - ipso (I \disj _).
-  - ipso (I \disj _).
+  - ipso (_ \disj (_ \disj \verum)).
+  - ipso (\verum \disj _).
+  - ipso (\verum \disj _).
   - ipso (_ \disj ((refl false) \disj _)).
 Qed.
 
@@ -482,7 +482,7 @@ Proof.
   - match &v1 with | true | unknown | false end;
       match &v2 with | true | unknown | false end;
       unfold precedes in &h;
-      unfold TruthPrecedes in |- *; try [ipso I | ex &h quodlibet].
+      unfold TruthPrecedes in |- *; try [ipso \verum | ex &h quodlibet].
   - match &v1 with | true | unknown | false end;
       match &v2 with | true | unknown | false end;
       unfold TruthPrecedes in &h;
@@ -497,7 +497,7 @@ Proof.
   intros v.
   unfold TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
   match &v with | true | unknown | false end; simpl;
-    try [ipso (_ \disj I) | ipso ((refl false) \disj _)].
+    try [ipso (_ \disj \verum) | ipso ((refl false) \disj _)].
 Qed.
 
 (* Kleene3.Law.truth.top *)
@@ -506,7 +506,7 @@ Proof.
   intros v.
   unfold TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
   match &v with | true | unknown | false end; simpl;
-    try [ipso (_ \disj I) | ipso ((refl true) \disj _)].
+    try [ipso (_ \disj \verum) | ipso ((refl true) \disj _)].
 Qed.
 
 End truth. (* Kleene3.Law.truth *)

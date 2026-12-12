@@ -181,7 +181,7 @@ Ltac2 eliminated (rule : constr) (instance : constr) (premise : constr) : constr
   end.
 
 (* Closes the goal, the right side of <instance>: <left> holds by
- * [Identity.reflexivity] or by [I] where the test computes so.
+ * [Identity.reflexivity] or by [\verum] where the test computes so.
  *)
 Ltac2 affirm (instance : constr) (left : constr) :=
   let proof :=
@@ -191,8 +191,8 @@ Ltac2 affirm (instance : constr) (left : constr) :=
         then
           let y := Array.get args 2 in
           constr:(Identity.reflexivity $y)
-        else constr:(I)
-    | _ => constr:(I)
+        else constr:(\verum)
+    | _ => constr:(\verum)
     end in
   if Unification.conv_full (Constr.type proof) left
   then

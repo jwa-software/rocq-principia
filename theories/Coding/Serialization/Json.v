@@ -100,7 +100,7 @@ Definition induction
             array l
               ((fix all (l : \List[Json]) : List.All P l :=
                   match l with
-                  | []      => I
+                  | []      => \verum
                   | a :: l' => (go a) \conj (all l')
                   end) l)
         | Json.Object l                 =>
@@ -108,7 +108,7 @@ Definition induction
               ((fix all (l : \List[Utf8.String \Product Json])
                   : List.All (\fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l :=
                   match l with
-                  | []      => I
+                  | []      => \verum
                   | p :: l' =>
                       (match p as q return P (\pi_2 q) with
                        | _ \product v => go v
@@ -436,14 +436,14 @@ End unescape. (* Json.unescape *)
 (* [Utf8 -> Option Utf8] *)
 Definition unescape := \fun (e : Utf8) .
   match e with
-  | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x22%byte I)
-  | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 0) _ => Some (Utf8.OneByte 0x5c%byte I)
-  | Utf8.OneByte (Byte.introduction 0 0 1 0 1 1 1 1) _ => Some (Utf8.OneByte 0x2f%byte I)
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x08%byte I)
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some (Utf8.OneByte 0x0c%byte I)
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 1 0) _ => Some (Utf8.OneByte 0x0a%byte I)
-  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 0 1 0) _ => Some (Utf8.OneByte 0x0d%byte I)
-  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 0) _ => Some (Utf8.OneByte 0x09%byte I)
+  | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x22%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 0) _ => Some (Utf8.OneByte 0x5c%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 0 1 0 1 1 1 1) _ => Some (Utf8.OneByte 0x2f%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x08%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some (Utf8.OneByte 0x0c%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 1 0) _ => Some (Utf8.OneByte 0x0a%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 0 1 0) _ => Some (Utf8.OneByte 0x0d%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 0) _ => Some (Utf8.OneByte 0x09%byte \verum)
   | _                                                  => None
   end.
 
@@ -3742,7 +3742,7 @@ Lemma inversion
           = Result.Ok (a \product l)) ->
         \forall (f : \Nat.Fast) (l : \List[Utf8]) (X : \List[Utf8]),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Array (a :: vs))) ++ l
-          = Utf8.OneByte 0x5b%byte I :: X ->
+          = Utf8.OneByte 0x5b%byte \verum :: X ->
           read.elements (\increment (fuel f X)) X
           = Result.Ok ((a :: vs) \product l).
 Proof.
@@ -3927,7 +3927,7 @@ Lemma inversion
           = Result.Ok (w \product l)) ->
         \forall (f : \Nat.Fast) (l : \List[Utf8]) (X : \List[Utf8]),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Object ((n \product w) :: ms))) ++ l
-          = Utf8.OneByte 0x7b%byte I :: X ->
+          = Utf8.OneByte 0x7b%byte \verum :: X ->
           read.members (\increment (fuel f X)) X
           = Result.Ok (((n \product w) :: ms) \product l).
 Proof.
@@ -4384,14 +4384,14 @@ Module opening. (* Json.Law.reading.value.opening *)
 Lemma array
   : \forall (v : Json) (Y : \List[Utf8]) (n : \Nat.Fast),
       read.value (\increment n)
-        (Utf8.OneByte 0x5b%byte I :: (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y))
+        (Utf8.OneByte 0x5b%byte \verum :: (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y))
       = (Product.map.first Json.Array)
           \map (read.elements n (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y)).
 Proof.
   intros v Y n.
   leibniz
     (reading.value.unfolding &n
-      (Utf8.OneByte 0x5b%byte I
+      (Utf8.OneByte 0x5b%byte \verum
         :: (Utf8.String.convert.into.list (generator.utf8.string &v) ++ &Y)))
     in |- *.
   match &v with | | b | m x | s | l | l end.
@@ -4448,11 +4448,11 @@ Qed.
 (* Json.Law.reading.value.opening.object *)
 Lemma object
   : \forall (n : \Nat.Fast) (X : \List[Utf8]),
-      read.value (\increment n) (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
+      read.value (\increment n) (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: X)
       = (Product.map.first Json.Object) \map (read.members n (""""%utf8c :: X)).
 Proof.
   intros n X.
-  leibniz (reading.value.unfolding &n (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: &X)) in |- *.
+  leibniz (reading.value.unfolding &n (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: &X)) in |- *.
   quod idem est.
 Qed.
 
@@ -4602,7 +4602,7 @@ Proof.
         simpl &H.
         match (List.Law.cons.injectivity &H) with | ec eX end.
         leibniz (symm &ec) in &H0 |- *.
-        leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte I) &X) in |- *.
+        leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte \verum) &X) in |- *.
         let proof eA
           : \forsome (Y : \List[Utf8]), &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ Y
           := Exists.introduction _ (trans (symm &eX), (List.Law.concatenation.associativity _ _ _)).
@@ -4640,7 +4640,7 @@ Proof.
         --
           match (List.Law.cons.injectivity &eX) with | ex _ end.
           leibniz (symm &ex) in &H0 |- *.
-          leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte I) (""""%utf8c :: &X1)) in |- *.
+          leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte \verum) (""""%utf8c :: &X1)) in |- *.
           leibniz
             (reading.value.opening.object (\increment (fuel &f (""""%utf8c :: &X1)))%nat_fast &X1)
             in |- *.
