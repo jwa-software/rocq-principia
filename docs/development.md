@@ -61,7 +61,7 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 |:---|:---|
 | `make fmt-check` | Shows what `make fmt` would change, and changes nothing. |
 | `make fmt` | Reformats the `dune` and OCaml files in place. |
-| `make revision-check` | Checks that `README.md`, `COMMERCIAL.md` and each file of `docs/` end with a footer. |
+| `make revision-check` | Checks that `README.md`, `COMMERCIAL.md`, `CLA.md` and each file of `docs/` end with a footer. |
 | `make revision-check BASE=main` | Checks also that a document whose text differs from `main` has the day of its last change in its footer. |
 
 **Before a release**
@@ -127,4 +127,4 @@ A new axiom or a proof left `Admitted` makes `make test` fail and show the diffe
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*
