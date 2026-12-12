@@ -794,7 +794,7 @@ Proof.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
         simpl &e'.
-        leibniz <- &e' in |- *.
+        leibniz (symm &e') in |- *.
         ipso &zero.
       }
       ipso (Accessible.introduction &below).
@@ -808,7 +808,7 @@ Proof.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
         simpl &e'.
-        leibniz <- &e' in |- *.
+        leibniz (symm &e') in |- *.
         ipso &IH.
       }
       ipso (Accessible.introduction &below).
