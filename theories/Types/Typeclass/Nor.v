@@ -13,18 +13,24 @@ Module Nor. (* Nor *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { nor : L -> R -> O }.
 
+#[global]
 Arguments nor : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Nor := T.
 
 End Nor. (* Nor *)
 
+#[export]
 Abbreviation Nor := Nor.T.
 
 (* [a \nor b] is the nor of the type of [a] and [b]; [(\nor)] is the operation by itself. *)
+#[global]
 Notation "( \nor )" := Nor.nor
   : principia_type_scope.
+#[global]
 Notation "a \nor b" := (Nor.nor a b)
   : principia_type_scope.

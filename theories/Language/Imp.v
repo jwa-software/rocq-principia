@@ -18,7 +18,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* The grammar of a program written between [\imp<{] and [}>]: [imp] reads the
  * commands, [imp_expression] the expressions in them.
@@ -89,6 +90,7 @@ Fixpoint evaluate (e : T) (s : State) : Integer :=
 
 End Arithmetic. (* Imp.Arithmetic *)
 
+#[export]
 Abbreviation Arithmetic := Arithmetic.T.
 
 Module Boolean. (* Imp.Boolean *)
@@ -152,6 +154,7 @@ Fixpoint evaluate (g : T) (s : State) : Bool :=
 
 End Boolean. (* Imp.Boolean *)
 
+#[export]
 Abbreviation Boolean := Boolean.T.
 
 (* Imp, the small imperative language of the textbooks (Winskel's IMP): a
@@ -166,6 +169,7 @@ Inductive T : \Universe :=
   | Conditional : Boolean -> T -> T -> T
   | While       : Boolean -> T -> T.
 
+#[export]
 Abbreviation Imp := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -276,6 +280,7 @@ Definition induction
 
 End Execution. (* Imp.Execution *)
 
+#[export]
 Abbreviation Execution := Execution.T.
 
 (* One step of a run, the small-step semantics, on a command and its state:
@@ -360,6 +365,7 @@ Definition induction
 
 End Step. (* Imp.Step *)
 
+#[export]
 Abbreviation Step := Step.T.
 
 (* Zero steps or more. *)
@@ -377,7 +383,8 @@ Module Law. (* Imp.Law *)
 
 (* What a run of each form of command is made of. *)
 (* Imp.Law.execution_inversion *)
-Local Lemma execution_inversion
+#[local]
+Lemma execution_inversion
   : \forall (c : Imp) (s : State) (u : State),
       Execution c s u
       -> match c with
@@ -545,7 +552,8 @@ Qed.
 
 (* A reduction of [c] is one of [c ; d], with [d] waiting after it. *)
 (* Imp.Law.execution.sequence_reduction *)
-Local Lemma sequence_reduction
+#[local]
+Lemma sequence_reduction
   : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
       Reduction (c \product s) (c' \product s')
         -> Reduction ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s').
@@ -691,7 +699,8 @@ Module reduction. (* Imp.Law.reduction *)
 
 (* A step followed by a run is a run. *)
 (* Imp.Law.reduction.step_execution *)
-Local Lemma step_execution
+#[local]
+Lemma step_execution
   : \forall (x : Imp \Product State) (y : Imp \Product State),
       Step x y
       -> \forall (t : State),
@@ -817,10 +826,12 @@ Module Hoare. (* Imp.Hoare *)
 Definition Valid := fun (p : Assertion) (c : Imp) (q : Assertion) .
   \forall (s : State) (t : State), p s -> Execution c s t -> q t.
 
+#[global]
 Notation "{{ p }} c {{ q }}" := (Imp.Hoare.Valid p c q)
   (at level 0, p at level 200, c at level 0, q at level 200) : principia_imp_scope.
 
-Local Open Scope principia_imp_scope.
+#[local]
+Open Scope principia_imp_scope.
 
 (* The triples the rules of Hoare logic give: a rule for each form of command,
  * and the rule of consequence.
@@ -923,6 +934,7 @@ Definition induction
 
 End Derivable. (* Imp.Hoare.Derivable *)
 
+#[export]
 Abbreviation Derivable := Derivable.T.
 
 Module Precondition. (* Imp.Hoare.Precondition *)
@@ -951,6 +963,7 @@ Inductive T : \Universe :=
   | Conditional : Boolean -> T -> T -> T
   | While       : Assertion -> Boolean -> T -> T.
 
+#[export]
 Abbreviation Annotated := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -1101,6 +1114,7 @@ End Law. (* Imp.Hoare.Annotated.Law *)
 
 End Annotated. (* Imp.Hoare.Annotated *)
 
+#[export]
 Abbreviation Annotated := Annotated.T.
 
 Module Law. (* Imp.Hoare.Law *)
@@ -1364,57 +1378,76 @@ End Hoare. (* Imp.Hoare *)
  * [Assignment X (Addition (Location X) (Number 1))].
  *)
 
+#[global]
 Notation "\imp<{ c }>" := c (c custom imp at level 99)
   : principia_type_scope.
 
+#[global]
 Notation "( e )" := e
   (in custom imp_expression at level 0, e custom imp_expression at level 99).
 
+#[global]
 Notation "n" := (Imp.Arithmetic.Number n%z) (in custom imp_expression at level 0, n bigint).
 
+#[global]
 Notation "# x" := (Imp.Arithmetic.Location x)
   (in custom imp_expression at level 1, x global, format "# x").
 
+#[global]
 Notation "a + b" := (Imp.Arithmetic.Addition a b)
   (in custom imp_expression at level 50, left associativity).
 
+#[global]
 Notation "a - b" := (Imp.Arithmetic.Subtraction a b)
   (in custom imp_expression at level 50, left associativity).
 
+#[global]
 Notation "a * b" := (Imp.Arithmetic.Multiplication a b)
   (in custom imp_expression at level 40, left associativity).
 
+#[global]
 Notation "'true'" := (Imp.Boolean.Constant true) (in custom imp_expression at level 0).
 
+#[global]
 Notation "'false'" := (Imp.Boolean.Constant false) (in custom imp_expression at level 0).
 
+#[global]
 Notation "a = b" := (Imp.Boolean.Equal a b)
   (in custom imp_expression at level 70, no associativity).
 
+#[global]
 Notation "a <= b" := (Imp.Boolean.LessOrEqual a b)
   (in custom imp_expression at level 70, no associativity).
 
+#[global]
 Notation "~ g" := (Imp.Boolean.Negation g)
   (in custom imp_expression at level 75, right associativity).
 
+#[global]
 Notation "g && h" := (Imp.Boolean.Conjunction g h)
   (in custom imp_expression at level 80, left associativity).
 
+#[global]
 Notation "g || h" := (Imp.Boolean.Disjunction g h)
   (in custom imp_expression at level 85, left associativity).
 
+#[global]
 Notation "'skip'" := Imp.Skip (in custom imp at level 0).
 
+#[global]
 Notation "# x := a" := (Imp.Assignment x a)
   (in custom imp at level 10, x global, a custom imp_expression at level 99,
   no associativity, format "# x  :=  a").
 
+#[global]
 Notation "c ; d" := (Imp.Sequence c d) (in custom imp at level 90, right associativity).
 
+#[global]
 Notation "'if' g 'then' c 'else' d 'end'" := (Imp.Conditional g c d)
   (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99,
   d custom imp at level 99).
 
+#[global]
 Notation "'while' g 'do' c 'end'" := (Imp.While g c)
   (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99).
 
@@ -1423,4 +1456,5 @@ End Imp. (* Imp *)
 Export (notations) Imp.
 Export (notations) Imp.Hoare.
 
+#[export]
 Abbreviation Imp := Imp.T.

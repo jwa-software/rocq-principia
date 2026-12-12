@@ -18,8 +18,10 @@ Module WF. (* WF *)
 Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { accessibility : \forall (x : A), Accessible R x }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation WF := T.
 
 (* The function that [step] defines: its answer at [x] comes from [step] and
@@ -119,4 +121,5 @@ End Law. (* WF.Law *)
 
 End WF. (* WF *)
 
+#[export]
 Abbreviation WF := WF.T.

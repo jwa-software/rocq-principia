@@ -21,10 +21,13 @@ Class T (S : \Universe) (Code : \Universe) : \Universe :=
   ; squeeze
     : S -> Code }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Hasher := T.
 
 End Hasher. (* Hasher *)
 
+#[export]
 Abbreviation Hasher := Hasher.T.

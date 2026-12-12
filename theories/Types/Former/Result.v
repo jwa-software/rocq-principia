@@ -13,7 +13,8 @@ From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Monad.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Result. (* Result *)
 
@@ -26,9 +27,12 @@ Inductive T (E : \Universe) (A : \Universe) : \Universe :=
   | Ok    : A -> T E A
   | Error : E -> T E A.
 
+#[global]
 Arguments Ok    {E} {A} a.
+#[global]
 Arguments Error {E} {A} e.
 
+#[export]
 Abbreviation Result := T.
 
 (* Result.map *)
@@ -508,6 +512,7 @@ End equality. (* Result.Law.equality *)
 End Law. (* Result.Law *)
 
 (* A result tells its values apart when its values and its errors do. *)
+#[export]
 Instance Result_comparable
   : \forall {E : \Universe} {A : \Universe} {CA : Comparable A} {CE : Comparable E},
       Comparable (Result E A) :=
@@ -515,6 +520,7 @@ Instance Result_comparable
     ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
       ; Setoid.Decidable.reflection := Result.Law.equality.reflection |}).
 
+#[export]
 Instance Result_hash
   : \forall {E : \Universe} {A : \Universe} {XA : Hash A} {XE : Hash E}, Hash (Result E A) :=
   fun (E : \Universe) (A : \Universe) (XA : Hash A) (XE : Hash E) .
@@ -523,17 +529,23 @@ Instance Result_hash
 
 End Result. (* Result *)
 
+#[export]
 Abbreviation Result := Result.T.
 
+#[export]
 Existing Instance Result.Result_comparable.
+#[export]
 Existing Instance Result.Result_hash.
 
 (* [Ok] and [Error] stay reachable unprefixed, as patterns too. A later file
  * declaring its own [Ok] or [Error] rebinds this one with no warning.
  *)
+#[export]
 Abbreviation Ok    := Result.Ok.
+#[export]
 Abbreviation Error := Result.Error.
 
+#[export]
 Instance Result_functor
   : \forall (E : \Universe), Functor (Result E) :=
   fun (E : \Universe) .
@@ -544,6 +556,7 @@ Instance Result_functor
       ; Functor.extensionality :=
           fun (A : \Universe) (B : \Universe) . @Result.Law.mapping.extensionality E A B |}).
 
+#[export]
 Instance Result_applicative
   : \forall (E : \Universe), Applicative (Result E) :=
   fun (E : \Universe) .
@@ -561,6 +574,7 @@ Instance Result_applicative
       ; Applicative.mapping      :=
           fun (A : \Universe) (B : \Universe) . @Result.Law.application.mapping E A B |}).
 
+#[export]
 Instance Result_monad
   : \forall (E : \Universe), Monad (Result E) :=
   fun (E : \Universe) .

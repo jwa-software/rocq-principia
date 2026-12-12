@@ -17,6 +17,7 @@ From Ltac2 Require Control Std.
  * [refl <x> |- <p>] is a tactic, and <p> must be new. A goal [x = x] is
  * closed by [quod idem est]. Nothing anywhere may be named [refl].
  *)
+#[global]
 Notation "'refl' X" := (Identity.reflexivity X)
   (only parsing).
 
@@ -26,5 +27,6 @@ Ltac2 refl_turnstile (x : unit -> constr) (p : Std.intro_pattern) :=
     Auxiliary.must_be_new "refl" p;
     Std.specialize (constr:(Identity.reflexivity $c), Std.NoBindings) (Some p)).
 
+#[global]
 Ltac2 Notation "refl" x(thunk(constr)) "|-" p(intropattern) :=
   refl_turnstile x p.

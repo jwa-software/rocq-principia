@@ -30,6 +30,7 @@ From Ltac2 Require Control Std.
  * tactic, and the proof is the term. Inside it the notation's variables are
  * [preterm]s, typed with the whole application at once.
  *)
+#[global]
 Notation "'modus' 'ponens' H1 , H2"
     := (ltac2:(Auxiliary.as_written_or_flipped preterm:($preterm:H2)
                 (fun (m : preterm) => Control.refine (fun () =>
@@ -43,15 +44,18 @@ Ltac2 modus_ponens (who : string) (h1 : preterm) (h2 : preterm) (p : Std.intro_p
       (fun (m : preterm) => Std.specialize
           (Local.elaborate preterm:($preterm:h1 $preterm:m), Std.NoBindings) (Some p))).
 
+#[global]
 Ltac2 Notation "modus" "ponens" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   modus_ponens "modus ponens" h1 h2 p.
 
+#[global]
 Notation "'modus' 'ponendo' 'ponens' H1 , H2"
     := (ltac2:(Auxiliary.as_written_or_flipped preterm:($preterm:H2)
                 (fun (m : preterm) => Control.refine (fun () =>
                     constr:($preterm:H1 $preterm:m)))))
   (only parsing).
 
+#[global]
 Ltac2 Notation "modus" "ponendo" "ponens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=
   modus_ponens "modus ponendo ponens" h1 h2 p.

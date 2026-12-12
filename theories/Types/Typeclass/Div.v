@@ -13,20 +13,27 @@ Module Div. (* Div *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { div : L -> R -> O }.
 
+#[global]
 Arguments div : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Div := T.
 
 End Div. (* Div *)
 
+#[export]
 Abbreviation Div := Div.T.
 
 (* [m \div n] and [m /. n] are the quotient of [m] by [n]; [(\div)] is the operation by itself. *)
+#[global]
 Notation "( \div )" := Div.div
   : principia_type_scope.
+#[global]
 Notation "m \div n" := (Div.div m n) (only parsing)
   : principia_type_scope.
+#[global]
 Notation "m /. n" := (Div.div m n)
   : principia_type_scope.

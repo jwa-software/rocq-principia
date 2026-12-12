@@ -39,7 +39,8 @@ From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Json. (* Json *)
 
@@ -56,9 +57,11 @@ Inductive T : \Universe :=
   | Array   : \List[T] -> T
   | Object  : \List[Utf8.String \Product T] -> T.
 
+#[export]
 Abbreviation Json := T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. An array's step
  * takes [P] of every element and an object's step [P] of every member's
@@ -247,6 +250,7 @@ Inductive T : \Universe :=
   | Name  : Utf8.String -> T
   | Index : Nat0.Fast -> T.
 
+#[export]
 Abbreviation Selector := T.
 
 (* Json.Selector.induction *)
@@ -271,9 +275,11 @@ Definition induction
 
 End Selector. (* Json.Selector *)
 
+#[export]
 Abbreviation Selector := Selector.T.
 
 (* A path from a value down to one of its parts, a selector per step. *)
+#[export]
 Abbreviation Path := (\List[Selector]).
 
 (* The part one selector picks: a member by [member], an element by
@@ -351,7 +357,8 @@ Fixpoint absorb {S : \Universe} {Code : \Universe} {H : Hasher S Code} (j : Json
 
 End hash. (* Json.hash *)
 
-Local Open Scope principia_bit_scope.
+#[local]
+Open Scope principia_bit_scope.
 
 (* [c] as RFC 8259 asks a character of a string to be written: the quotation
  * mark, the reverse solidus and the control characters U+0000 to U+001F
@@ -535,6 +542,7 @@ Inductive T : \Universe :=
   | TrailingInput       : T
   | OutOfFuel           : T.
 
+#[export]
 Abbreviation Error := T.
 
 (* Json.Error.induction *)
@@ -573,6 +581,7 @@ Definition induction
 
 End Error. (* Json.Error *)
 
+#[export]
 Abbreviation Error := Error.T.
 
 Module read. (* Json.read *)
@@ -936,6 +945,7 @@ Inductive T : \Universe :=
             (\List[Utf8.String \Product Json] \Product \List[Utf8])),
         T.
 
+#[export]
 Abbreviation Readers := T.
 
 (* Json.read.Readers.value *)
@@ -963,6 +973,7 @@ Definition members := fun (R : Readers) .
 
 End Readers. (* Json.read.Readers *)
 
+#[export]
 Abbreviation Readers := Readers.T.
 
 (* The readers with no fuel left: each refuses with [OutOfFuel] where it
@@ -1137,7 +1148,8 @@ Definition fuel := fun (base : Nat.Fast) (l : \List[Utf8]) .
  * is taken from.
  *)
 
-Local Abbreviation Key := (Coproduct (\List[Utf8]) (Coproduct (\List[Utf8]) (\List[Utf8]))).
+#[local]
+Abbreviation Key := (Coproduct (\List[Utf8]) (Coproduct (\List[Utf8]) (\List[Utf8]))).
 
 (* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
 (* Json.Suffix *)
@@ -6353,18 +6365,23 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* Json.Law *)
 
+#[export]
 Instance Json_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Json.Law.equality.reflection |}.
 
+#[export]
 Instance Json_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Json. (* Json *)
 
+#[export]
 Abbreviation Json := Json.T.
 
+#[export]
 Existing Instance Json.Json_comparable.
+#[export]
 Existing Instance Json.Json_hash.

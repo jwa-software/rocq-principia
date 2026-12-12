@@ -50,22 +50,26 @@ End convert. (* Modular.Width.convert *)
 Parameter Inline add : T -> T -> T.
 (* Modular.Width.Add_instance *)
 Parameter Inline Add_instance : Add T T T.
-#[local] Existing Instance Add_instance.
+#[local]
+Existing Instance Add_instance.
 (* Modular.Width.sub *)
 Parameter Inline sub : T -> T -> T.
 (* Modular.Width.Sub_instance *)
 Parameter Inline Sub_instance : Sub T T T.
-#[local] Existing Instance Sub_instance.
+#[local]
+Existing Instance Sub_instance.
 (* Modular.Width.negate *)
 Parameter Inline negate : T -> T.
 (* Modular.Width.Negate_instance *)
 Parameter Inline Negate_instance : Negate T T.
-#[local] Existing Instance Negate_instance.
+#[local]
+Existing Instance Negate_instance.
 (* Modular.Width.mul *)
 Parameter Inline mul : T -> T -> T.
 (* Modular.Width.Mul_instance *)
 Parameter Inline Mul_instance : Mul T T T.
-#[local] Existing Instance Mul_instance.
+#[local]
+Existing Instance Mul_instance.
 (* Modular.Width.modulus *)
 Parameter Inline modulus : Nat.Fast.
 
@@ -465,10 +469,14 @@ End predecessor. (* Modular.Law.predecessor *)
 Module arithmetic (W : Width). (* Modular.Law.arithmetic *)
 
 (* The arithmetic that [W] gives. *)
-#[local] Existing Instance W.Add_instance.
-#[local] Existing Instance W.Sub_instance.
-#[local] Existing Instance W.Negate_instance.
-#[local] Existing Instance W.Mul_instance.
+#[local]
+Existing Instance W.Add_instance.
+#[local]
+Existing Instance W.Sub_instance.
+#[local]
+Existing Instance W.Negate_instance.
+#[local]
+Existing Instance W.Mul_instance.
 
 Module addition. (* Modular.Law.arithmetic.addition *)
 

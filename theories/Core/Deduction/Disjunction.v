@@ -8,7 +8,8 @@ From Principia Require Import Core.Deduction.Conjunction.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Disjunction. (* Disjunction *)
 
@@ -21,23 +22,30 @@ Inductive T (A : \Prop) (B : \Prop) : \Prop :=
  * expected type, and a use that has none needs
  * [@Disjunction.introduction_left].
  *)
+#[global]
 Arguments Disjunction.introduction_left  {A} {B} a.
+#[global]
 Arguments Disjunction.introduction_right {A} {B} b.
 
+#[export]
 Abbreviation Disjunction := T.
 
+#[global]
 Notation "A \/ B" := (Disjunction A B)
   : principia_type_scope.
 
 (* [A \/ B] spelled by name. *)
+#[global]
 Notation "A \Disjunction B" := (Disjunction A B) (only parsing)
   : principia_type_scope.
 
 (* [a \disj _] : [A \Disjunction B] from [a : A], and [_ \disj b] from [b : B]; the side
  * written [_] comes from the expected type.
  *)
+#[global]
 Notation "a \disj '_'" := (Disjunction.introduction_left a)
   : principia_type_scope.
+#[global]
 Notation "'_' \disj b" := (Disjunction.introduction_right b)
   : principia_type_scope.
 
@@ -159,6 +167,7 @@ End Law. (* Disjunction.Law *)
 
 End Disjunction. (* Disjunction *)
 
+#[export]
 Abbreviation Disjunction := Disjunction.T.
 
 (* Makes [\/] and [\disj], declared in [Module Disjunction], usable in

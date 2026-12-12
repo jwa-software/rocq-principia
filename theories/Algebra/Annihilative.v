@@ -11,10 +11,13 @@ Class T {A : \Universe} (op : A -> A -> A) (zero : A) : \Prop :=
   { annihilativity
     : \forall (x : A), op zero x = zero \Conjunction op x zero = zero }.
 
-#[global] Hint Mode T ! - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - : typeclass_instances.
 
+#[export]
 Abbreviation Annihilative := T.
 
 End Annihilative. (* Annihilative *)
 
+#[export]
 Abbreviation Annihilative := Annihilative.T.

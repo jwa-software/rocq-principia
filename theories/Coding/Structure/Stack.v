@@ -14,16 +14,22 @@ Module Stack. (* Stack *)
  * name below is an abbreviation of that list operation, so a law of the one
  * is a law of the other.
  *)
+#[export]
 Abbreviation T := List.T.
 
+#[export]
 Abbreviation Stack := T.
 
+#[export]
 Abbreviation empty := List.Nil.
 
+#[export]
 Abbreviation push := List.Cons.
 
+#[export]
 Abbreviation top := List.head.
 
+#[export]
 Abbreviation pop := List.pop.
 
 Module Law. (* Stack.Law *)
@@ -58,4 +64,5 @@ End Law. (* Stack.Law *)
 
 End Stack. (* Stack *)
 
+#[export]
 Abbreviation Stack := Stack.T.

@@ -37,11 +37,15 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (f : A -> B) (x : F A),
       f \map x = ap (pure f) x }.
 
+#[global]
 Arguments pure : simpl never.
+#[global]
 Arguments ap : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global]
+Hint Mode T ! : typeclass_instances.
 
+#[export]
 Abbreviation Applicative := T.
 
 Module Law. (* Applicative.Law *)
@@ -105,13 +109,17 @@ End Law. (* Applicative.Law *)
 
 End Applicative. (* Applicative *)
 
+#[export]
 Abbreviation Applicative := Applicative.T.
 
-#[export] Existing Instance Applicative.functor.
+#[export]
+Existing Instance Applicative.functor.
 
 (* [\pure a] holds the one value [a]; [(\pure)] is the operation by itself. *)
+#[global]
 Notation "( \pure )" := Applicative.pure
   : principia_type_scope.
+#[global]
 Notation "\pure a" := (Applicative.pure a)
   (at level 10, a at level 9)
   : principia_type_scope.
@@ -119,8 +127,10 @@ Notation "\pure a" := (Applicative.pure a)
 (* [fs \ap xs] applies the functions [fs] holds to the values [xs] holds; [(\ap)] is the
  * operation by itself.
  *)
+#[global]
 Notation "( \ap )" := Applicative.ap
   : principia_type_scope.
+#[global]
 Notation "fs \ap xs" := (Applicative.ap fs xs)
   (at level 65, left associativity)
   : principia_type_scope.

@@ -35,7 +35,8 @@ From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Bin. (* Bin *)
 
@@ -56,6 +57,7 @@ Inductive T : \Universe :=
   | Zero     : T
   | Positive : Nat.Fast -> T.
 
+#[export]
 Abbreviation Signed := T.
 
 (* The eliminator behind the [destruct] tactic, written out: no recursion,
@@ -82,9 +84,12 @@ Definition induction
 (* Short spellings for this module only. [+ p] and [- p] are prefixes,
  * distinct from the infix [+].
  *)
-Local Notation "0"   := Zero (only parsing).
-Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
-Local Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
+#[local]
+Notation "0"   := Zero (only parsing).
+#[local]
+Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
+#[local]
+Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
 
 (* Bin.Signed.negate *)
 (* [Signed -> Signed] *)
@@ -95,6 +100,7 @@ Definition negate := fun (x : Signed) .
   | + p => - p
   end.
 
+#[export]
 Instance Bin_Signed_negate
   : Negate Signed Signed :=
   {| Negate.negate := negate |}.
@@ -276,16 +282,19 @@ Definition add := fun (x : Signed) (y : Signed) .
   sub.nat0.fast (ramp x \add ramp y)
                           (ramp (\negate x) \add ramp (\negate y)).
 
+#[export]
 Instance Bin_Signed_add
   : Add Signed Signed Signed :=
   {| Add.add := add |}.
 
-Local Open Scope principia_bin_signed_scope.
+#[local]
+Open Scope principia_bin_signed_scope.
 
 (* Bin.Signed.sub *)
 (* [Signed -> Signed -> Signed] *)
 Definition sub := fun (x : Signed) (y : Signed) . x \add (\negate y).
 
+#[export]
 Instance Bin_Signed_sub
   : Sub Signed Signed Signed :=
   {| Sub.sub := sub |}.
@@ -312,6 +321,7 @@ Definition mul := fun (x : Signed) (y : Signed) .
       end
   end.
 
+#[export]
 Instance Bin_Signed_mul
   : Mul Signed Signed Signed :=
   {| Mul.mul := mul |}.
@@ -328,6 +338,7 @@ Definition divide := fun (x : Signed) (d : Nat.Fast) .
   | + p => convert.from.nat0.fast ((p : Nat0.Fast) \div d)
   end.
 
+#[export]
 Instance Bin_Signed_div
   : Div Signed Nat.Fast Signed :=
   {| Div.div := divide |}.
@@ -344,6 +355,7 @@ Definition modulo := fun (x : Signed) (d : Nat.Fast) .
   | + p => convert.from.nat0.fast ((p : Nat0.Fast) \modulo d)
   end.
 
+#[export]
 Instance Bin_Signed_modulo
   : Modulo Signed Nat.Fast Signed :=
   {| Modulo.modulo := modulo |}.
@@ -387,6 +399,7 @@ End modulo. (* Bin.Signed.modulo *)
 Definition LessThan := fun (x : Signed) (y : Signed) .
   \forsome (k : Nat.Fast), x \add (+ k) = y.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_bin_signed_scope.
 
@@ -394,19 +407,24 @@ Notation "x < y" := (LessThan x y) (only parsing)
 (* [Signed -> Signed -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_bin_signed_scope.
 
 (* The reversed spellings name no new relation: [x > y] is [y < x] with the
  * arguments the other way round, so no law is stated for them.
  *)
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_bin_signed_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_bin_signed_scope.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_bin_signed_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_bin_signed_scope.
 
@@ -908,7 +926,8 @@ Qed.
  * [Integer]'s divide.
  *)
 (* Bin.Signed.Law.conversion.floored_dividend *)
-Local Lemma floored_dividend
+#[local]
+Lemma floored_dividend
   : \forall (x : Signed) (d : Nat.Fast),
       Nat0.Fast.convert.into.nat0
         (Signed.ramp x
@@ -1005,12 +1024,14 @@ End modulo. (* Bin.Signed.Law.conversion.modulo *)
 (* The laws [mutatis mutandis] reads: from here on a statement of this type is
  * moved into [Integer] and proved by [Integer]'s laws.
  *)
-#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
     (constr:(@Bin.Signed.convert.into.integer), constr:(@Bin.Signed.Law.conversion.injectivity))
     :: known ().
 
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Bin.Signed.Law.conversion.negation)
     :: constr:(@Bin.Signed.Law.conversion.embedding)
@@ -1250,23 +1271,31 @@ End Law. (* Bin.Signed.Law *)
 
 End Signed. (* Bin.Signed *)
 
+#[export]
 Abbreviation Signed := Signed.T.
 
 End Bin. (* Bin *)
 
 Export (notations) Bin.Signed.
 
+#[export]
 Existing Instance Bin.Signed.Bin_Signed_add.
+#[export]
 Existing Instance Bin.Signed.Bin_Signed_div.
+#[export]
 Existing Instance Bin.Signed.Bin_Signed_modulo.
+#[export]
 Existing Instance Bin.Signed.Bin_Signed_mul.
+#[export]
 Existing Instance Bin.Signed.Bin_Signed_negate.
+#[export]
 Existing Instance Bin.Signed.Bin_Signed_sub.
 
 (* A number of the type is written in binary digits under its scope,
  * [1011%b] for eleven and [(-1011)%b] for minus eleven, and a
  * closed one prints that way; a literal with any other digit is refused.
  *)
+#[global]
 Number Notation Bin.Signed Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
   : principia_bin_signed_scope.
 
@@ -1275,9 +1304,13 @@ Number Notation Bin.Signed Bin.Signed.convert.from.numeral Bin.Signed.convert.in
  * they happened. The direct [Nat.Fast >-> Bin.Signed] and the indirect one through
  * [Nat0.Fast] give the same term, as [Nat]'s two paths into [Integer] do.
  *)
+#[global]
 Coercion Bin.Signed.Positive : Nat.Fast >-> Bin.Signed.
+#[global]
 Coercion Bin.Signed.convert.from.nat0.fast : Nat0.Fast >-> Bin.Signed.
+#[export]
 Add Printing Coercion Bin.Signed.Positive.
+#[export]
 Add Printing Coercion Bin.Signed.convert.from.nat0.fast.
 
 (* [<] is not well founded on a signed type, there being no least value, so
@@ -1285,20 +1318,24 @@ Add Printing Coercion Bin.Signed.convert.from.nat0.fast.
  * is well founded, and [Induced] pulls that back. [Integer] descends the same
  * way over [Nat0].
  *)
+#[export]
 Instance Bin_Signed_magnitude_well_founded
   : WF (Induced (<)%nat0_fast Bin.Signed.abs) :=
   WF.induced.preservation (<)%nat0_fast Bin.Signed.abs
     Nat0_Fast_less_than_well_founded.
 
+#[export]
 Instance Bin_Signed_comparable
   : Comparable Bin.Signed :=
   {| Setoid.Decidable.equal_to   := Bin.Signed.equal_to
    ; Setoid.Decidable.reflection := Bin.Signed.Law.equality.reflection |}.
 
+#[export]
 Instance Bin_Signed_hash
   : Hash Bin.Signed :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
 
+#[export]
 Instance Bin_Signed_ordered
   : Ordered (<)%b :=
   {| Ordered.precedes      := Bin.Signed.less_than
@@ -1310,7 +1347,8 @@ Instance Bin_Signed_ordered
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Integer] by [mutatis mutandis] along [convert.into.integer], an order embedding.
  *)
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(Comparable.Law.equality.injection
               (CA := Bin_Signed_comparable) (CB := Integer.Integer_comparable)
@@ -1329,37 +1367,44 @@ Instance Bin_Signed_ordered
                   Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
     :: known ().
 
+#[export]
 Instance Bin_Signed_add_monoid
   : Monoid (\add) Bin.Signed.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.addition.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.addition.identity |}.
 
+#[export]
 Instance Bin_Signed_add_commutative : Commutative (A := Bin.Signed) (\add) :=
   {| Commutative.commutativity := Bin.Signed.Law.addition.commutativity |}.
 
 (* What the signed type buys over [Nat0.Fast]: every value has an inverse,
  * so the additive monoid becomes a group.
  *)
+#[export]
 Instance Bin_Signed_add_group
   : Group (\add) Bin.Signed.Zero (\negate) :=
   {| Group.monoid  := Bin_Signed_add_monoid
    ; Group.inverse := Bin.Signed.Law.addition.inverse |}.
 
+#[export]
 Instance Bin_Signed_add_abelian_group
   : Group.Abelian (\add) Bin.Signed.Zero (\negate) :=
   {| Group.Abelian.group       := Bin_Signed_add_group
    ; Group.Abelian.commutativity := Bin_Signed_add_commutative |}.
 
+#[export]
 Instance Bin_Signed_mul_monoid
   : Monoid (A := Bin.Signed) (\mul) Nat.Fast.Unity :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.multiplication.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.multiplication.identity |}.
 
+#[export]
 Instance Bin_Signed_mul_commutative : Commutative (A := Bin.Signed) (\mul) :=
   {| Commutative.commutativity := Bin.Signed.Law.multiplication.commutativity |}.
 
+#[export]
 Instance Bin_Signed_ring
   : Ring (\add) Bin.Signed.Zero (\negate) (\mul)
       Nat.Fast.Unity :=

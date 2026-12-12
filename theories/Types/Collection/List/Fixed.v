@@ -38,8 +38,10 @@ From Principia Require Import Types.Typeclass.Sized.
 
 Module List. (* List *)
 
-Local Open Scope principia_list_scope.
-Local Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
 
 Module Fixed. (* List.Fixed *)
 
@@ -60,6 +62,7 @@ Fixpoint T (k : Nat) (A : \Universe) : \Universe :=
   | Nat.Successor k' => Product A (T k' A)
   end.
 
+#[export]
 Abbreviation Plus := T.
 
 (* List.Fixed.Plus.map *)
@@ -124,6 +127,7 @@ End from. (* List.Fixed.Plus.convert.from *)
 End convert. (* List.Fixed.Plus.convert *)
 
 (* A list of a fixed length walks as the list it converts into. *)
+#[export]
 Instance List_Fixed_Plus_iterable
   : \forall {k : Nat} {A : \Universe}, Iterable (Plus k A) A :=
   fun (k : Nat) (A : \Universe) .
@@ -216,6 +220,7 @@ End Law. (* List.Fixed.Plus.Law *)
 
 End Plus. (* List.Fixed.Plus *)
 
+#[export]
 Abbreviation Plus := Plus.T.
 
 (* A list of exactly [n] elements, all of type [A]: [Unit] for none, else a
@@ -229,6 +234,7 @@ Definition T := fun (n : Nat0) (A : \Universe) .
   | Nat0.Positive k => Plus k A
   end.
 
+#[export]
 Abbreviation Fixed := T.
 
 (* List.Fixed.map *)
@@ -319,6 +325,7 @@ Definition member := fun {n : Nat0} {A : \Universe} {C : Comparable A} (a : A) (
 End test. (* List.Fixed.test *)
 
 (* A list of a fixed length walks as the list it converts into. *)
+#[export]
 Instance List_Fixed_iterable
   : \forall {n : Nat0} {A : \Universe}, Iterable (Fixed n A) A :=
   fun (n : Nat0) (A : \Universe) .
@@ -479,12 +486,14 @@ End iteration. (* List.Fixed.Law.iteration *)
 End Law. (* List.Fixed.Law *)
 
 (* A list of a fixed length tells its values apart when its elements do. *)
+#[export]
 Instance List_Fixed_comparable
   : \forall {n : Nat0} {A : \Universe} {C : Comparable A}, Comparable (Fixed n A) :=
   fun (n : Nat0) (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := List.Fixed.Law.equality.reflection |}).
 
+#[export]
 Instance List_Fixed_hash
   : \forall {n : Nat0} {A : \Universe} {X : Hash A}, Hash (Fixed n A) :=
   fun (n : Nat0) (A : \Universe) (X : Hash A) .
@@ -492,18 +501,24 @@ Instance List_Fixed_hash
 
 End Fixed. (* List.Fixed *)
 
+#[export]
 Abbreviation Fixed := Fixed.T.
 
 End List. (* List *)
 
+#[export]
 Existing Instance List.Fixed.List_Fixed_comparable.
 
+#[export]
 Existing Instance List.Fixed.List_Fixed_hash.
 
+#[export]
 Existing Instance List.Fixed.List_Fixed_iterable.
 
+#[export]
 Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 
+#[export]
 Instance List_Fixed_functor
   : \forall {n : Nat0}, Functor (List.Fixed n) :=
   fun (n : Nat0) .
@@ -513,11 +528,13 @@ Instance List_Fixed_functor
       ; Functor.extensionality := @List.Fixed.Law.mapping.extensionality n |}).
 
 (* The count is the length the type fixes, in binary. *)
+#[export]
 Instance List_Fixed_sized
   : \forall {n : Nat0} {A : \Universe}, Sized (List.Fixed n A) :=
   fun (n : Nat0) (A : \Universe) .
     ({| Sized.cardinality := fun (_ : List.Fixed n A) . Nat0.Fast.convert.from.nat0 n |}).
 
+#[export]
 Instance List_Fixed_container
   : \forall {n : Nat0} {A : \Universe}, Container (List.Fixed n A) A :=
   fun (n : Nat0) (A : \Universe) .

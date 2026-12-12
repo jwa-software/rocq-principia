@@ -197,6 +197,7 @@ End Format. (* F64.Format *)
 
 Include IEEE754.Model Format.
 
+#[export]
 Abbreviation F64 := T.
 
 Module hash. (* F64.hash *)
@@ -213,15 +214,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* F64.hash *)
 
+#[export]
 Instance F64_comparable
   : Comparable F64 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := F64.Law.equality.reflection |}.
 
+#[export]
 Instance F64_hash
   : Hash F64 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance F64_ordered
   : Ordered totalOrder.LessThan :=
   {| Ordered.precedes      := totalOrder.less_than
@@ -232,9 +236,14 @@ Instance F64_ordered
 
 End F64. (* F64 *)
 
+#[export]
 Abbreviation F64 := F64.T.
 
+#[export]
 Existing Instance F64.T_negate.
+#[export]
 Existing Instance F64.F64_comparable.
+#[export]
 Existing Instance F64.F64_hash.
+#[export]
 Existing Instance F64.F64_ordered.

@@ -10,7 +10,8 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* The types a hexadecimal literal, written after [0x], is read into:
  * [Unsigned], [Signed] and [Fractional], shaped as in [Literal.DEC] and fixed
@@ -43,6 +44,7 @@ Inductive T : \Universe :=
   | Fourteen : T -> T
   | Fifteen  : T -> T.
 
+#[export]
 Abbreviation Unsigned := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -598,17 +600,20 @@ End equality. (* Literal.HEX.Unsigned.Law.equality *)
 
 End Law. (* Literal.HEX.Unsigned.Law *)
 
+#[export]
 Instance Unsigned_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Literal.HEX.Unsigned.Law.equality.reflection |}.
 
+#[export]
 Instance Unsigned_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unsigned. (* Literal.HEX.Unsigned *)
 
+#[export]
 Abbreviation Unsigned := Unsigned.T.
 
 Module Signed. (* Literal.HEX.Signed *)
@@ -618,6 +623,7 @@ Inductive T : \Universe :=
   | Positive : Unsigned -> T
   | Negative : Unsigned -> T.
 
+#[export]
 Abbreviation Signed := T.
 
 (* The same sign and the same digits. *)
@@ -675,17 +681,20 @@ End equality. (* Literal.HEX.Signed.Law.equality *)
 
 End Law. (* Literal.HEX.Signed.Law *)
 
+#[export]
 Instance Signed_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Literal.HEX.Signed.Law.equality.reflection |}.
 
+#[export]
 Instance Signed_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Signed. (* Literal.HEX.Signed *)
 
+#[export]
 Abbreviation Signed := Signed.T.
 
 (* The exponent of a hexadecimal literal is written in decimal. *)
@@ -696,6 +705,7 @@ Inductive T : \Universe :=
   | Point         : Signed -> Unsigned -> T
   | PointExponent : Signed -> Unsigned -> Literal.DEC.Signed -> T.
 
+#[export]
 Abbreviation Fractional := T.
 
 (* The same form, and the same parts in it. *)
@@ -781,30 +791,42 @@ End equality. (* Literal.HEX.Fractional.Law.equality *)
 
 End Law. (* Literal.HEX.Fractional.Law *)
 
+#[export]
 Instance Fractional_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Literal.HEX.Fractional.Law.equality.reflection |}.
 
+#[export]
 Instance Fractional_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Fractional. (* Literal.HEX.Fractional *)
 
+#[export]
 Abbreviation Fractional := Fractional.T.
 
 End HEX. (* Literal.HEX *)
 
 End Literal. (* Literal *)
 
+#[export]
 Existing Instance Literal.HEX.Unsigned.Unsigned_comparable.
+#[export]
 Existing Instance Literal.HEX.Unsigned.Unsigned_hash.
+#[export]
 Existing Instance Literal.HEX.Signed.Signed_comparable.
+#[export]
 Existing Instance Literal.HEX.Signed.Signed_hash.
+#[export]
 Existing Instance Literal.HEX.Fractional.Fractional_comparable.
+#[export]
 Existing Instance Literal.HEX.Fractional.Fractional_hash.
 
+#[global]
 Register Literal.HEX.Unsigned     as num.hexadecimal_uint.type.
+#[global]
 Register Literal.HEX.Signed     as num.hexadecimal_int.type.
+#[global]
 Register Literal.HEX.Fractional as num.hexadecimal.type.

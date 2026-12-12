@@ -18,6 +18,7 @@ From Ltac2 Require Control Message Std.
  * new. An <H> that is no equation, and an <F> that takes another type, are
  * refused. Nothing anywhere may be named [congru].
  *)
+#[global]
 Notation "'congru' F , H" := (Identity.congruence F H)
   (only parsing).
 
@@ -49,6 +50,7 @@ Ltac2 congru_turnstile (f : preterm) (h : preterm) (p : Std.intro_pattern) :=
                       Message.of_string ", which does not take the sides of ";
                       Message.of_constr (Constr.type ch)])).
 
+#[global]
 Ltac2 Notation "congru" f(preterm) "," h(preterm) "|-" p(intropattern) :=
   congru_turnstile f h p.
 

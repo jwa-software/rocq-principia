@@ -79,14 +79,18 @@ Ltac2 try_tactic
   (name : string) (lenient : bool) (verbose : bool) (ts : (unit -> unit) list) : unit :=
   Control.enter (fun () => Control.once (fun () => try_first name lenient verbose 1 ts)).
 
+#[global]
 Ltac2 Notation "try" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try" false false ts.
 
+#[global]
 Ltac2 Notation "try?" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try?" true false ts.
 
+#[global]
 Ltac2 Notation "try" "verbose" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try" false true ts.
 
+#[global]
 Ltac2 Notation "try?" "verbose" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try?" true true ts.

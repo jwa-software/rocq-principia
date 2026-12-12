@@ -36,26 +36,34 @@ Module W8. (* Word.W8 *)
  * those of [Byte], and every operation that [Byte] has keeps its name here.
  *)
 (* Word.W8.T *)
+#[export]
 Abbreviation T := Byte.T.
 
+#[export]
 Abbreviation W8 := T.
 
 (* Word.W8.Zero *)
+#[export]
 Abbreviation Zero := Byte.Zero.
 
 (* Word.W8.modulus *)
+#[export]
 Abbreviation modulus := Byte.modulus.
 
 (* Word.W8.not *)
+#[export]
 Abbreviation not := Byte.not.
 
 (* Word.W8.and *)
+#[export]
 Abbreviation and := Byte.and.
 
 (* Word.W8.or *)
+#[export]
 Abbreviation or := Byte.or.
 
 (* Word.W8.xor *)
+#[export]
 Abbreviation xor := Byte.xor.
 
 Module bit := Byte.bit. (* Word.W8.bit *)
@@ -112,6 +120,7 @@ End from. (* Word.W8.convert.from *)
 End convert. (* Word.W8.convert *)
 
 (* Word.W8.equal_to *)
+#[export]
 Abbreviation equal_to := Byte.equal_to.
 
 (* [W8] as a [Word.Width]: its operations, each tied to its byte by
@@ -597,6 +606,7 @@ Include Word.Model Width.
 
 End W8. (* Word.W8 *)
 
+#[export]
 Abbreviation W8 := W8.T.
 
 End Word. (* Word *)

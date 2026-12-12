@@ -10,7 +10,8 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Coproduct. (* Coproduct *)
 
@@ -22,9 +23,12 @@ Inductive T (A : \Universe) (B : \Universe) : \Universe :=
   | introduction_left  : A -> T A B
   | introduction_right : B -> T A B.
 
+#[global]
 Arguments Coproduct.introduction_left  {A} {B} a.
+#[global]
 Arguments Coproduct.introduction_right {A} {B} b.
 
+#[export]
 Abbreviation Coproduct := T.
 
 (* The two constructors, [_] standing for the side that holds nothing: [a \coproduct _] holds
@@ -32,7 +36,9 @@ Abbreviation Coproduct := T.
  * [_ \coproduct _] reads as the right one.
  *)
 #[warnings="-postfix-notation-not-level-1"]
+#[global]
 Notation "a \coproduct '_'" := (Coproduct.introduction_left a).
+#[global]
 Notation "'_' \coproduct b" := (Coproduct.introduction_right b).
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -343,6 +349,7 @@ End equality. (* Coproduct.Law.equality *)
 End Law. (* Coproduct.Law *)
 
 (* A coproduct tells its values apart when both sides do. *)
+#[export]
 Instance Coproduct_comparable
   : \forall {A : \Universe} {B : \Universe} {CA : Comparable A} {CB : Comparable B},
       Comparable (Coproduct A B) :=
@@ -350,6 +357,7 @@ Instance Coproduct_comparable
     ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
       ; Setoid.Decidable.reflection := Coproduct.Law.equality.reflection |}).
 
+#[export]
 Instance Coproduct_hash
   : \forall {A : \Universe} {B : \Universe} {XA : Hash A} {XB : Hash B}, Hash (Coproduct A B) :=
   fun (A : \Universe) (B : \Universe) (XA : Hash A) (XB : Hash B) .
@@ -360,13 +368,18 @@ End Coproduct. (* Coproduct *)
 
 Export (notations) Coproduct.
 
+#[export]
 Abbreviation Coproduct := Coproduct.T.
 
+#[export]
 Existing Instance Coproduct.Coproduct_comparable.
+#[export]
 Existing Instance Coproduct.Coproduct_hash.
 
+#[global]
 Notation "A \Coproduct B" := (Coproduct A B).
 
+#[export]
 Instance Coproduct_bifunctor
   : Bifunctor Coproduct :=
   {| Bifunctor.map         := @Coproduct.map

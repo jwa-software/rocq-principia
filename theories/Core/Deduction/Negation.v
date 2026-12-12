@@ -16,12 +16,15 @@ From Principia Require Import Tactic.All.
 (* [\Prop -> \Prop] *)
 Definition Negation := fun (A : \Prop) . A -> \Falsum.
 
+#[global]
 Notation "~ A" := (Negation A)
   : principia_type_scope.
 
 (* [~ A] spelled by name and by the start of the name. *)
+#[global]
 Notation "\Negation A" := (Negation A) (only parsing)
   : principia_type_scope.
+#[global]
 Notation "\neg A" := (Negation A) (only parsing)
   : principia_type_scope.
 

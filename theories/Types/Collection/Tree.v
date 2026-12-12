@@ -26,7 +26,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Tree. (* Tree *)
 
@@ -40,13 +41,18 @@ Inductive T (A : \Universe) : \Universe :=
   | Leaf : T A
   | Node : T A -> A -> T A -> T A.
 
+#[global]
 Arguments Leaf {A}.
+#[global]
 Arguments Node {A} l a r.
 
+#[export]
 Abbreviation Binary := T.
 
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. A node has two
  * subtrees, so its step takes two hypotheses, each stated right after the
@@ -77,6 +83,7 @@ Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
   | Node l _ r => \increment (size l \add size r)
   end.
 
+#[export]
 Instance Tree_Binary_sized
   : \forall {A : \Universe}, Sized (Binary A) :=
   fun (A : \Universe) . ({| Sized.cardinality := @size A |}).
@@ -220,6 +227,7 @@ Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) : Bool
 End test. (* Tree.Binary.test *)
 
 (* A tree walks as the list of its elements in order. *)
+#[export]
 Instance Tree_Binary_iterable
   : \forall {A : \Universe}, Iterable (Binary A) A :=
   fun (A : \Universe) .
@@ -335,6 +343,7 @@ End mapping1. (* Tree.Binary.Law.mapping *)
 End Law1. (* Tree.Binary.Law *)
 Import Law1.
 
+#[export]
 Instance Tree_Binary_functor
   : Functor Binary :=
   {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
@@ -916,12 +925,14 @@ Import Law2.
 Module Law := Law1 <+ Law2. (* Tree.Binary.Law *)
 
 (* A tree tells its values apart when its elements do. *)
+#[export]
 Instance Binary_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Binary A) :=
   fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Tree.Binary.Law.equality.reflection |}).
 
+#[export]
 Instance Binary_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Binary A) :=
   fun (A : \Universe) (X : Hash A) .
@@ -929,20 +940,27 @@ Instance Binary_hash
 
 End Binary. (* Tree.Binary *)
 
+#[export]
 Abbreviation Binary := Binary.T.
 
 End Tree. (* Tree *)
 
+#[export]
 Existing Instance Tree.Binary.Binary_comparable.
 
+#[export]
 Existing Instance Tree.Binary.Binary_hash.
 
+#[export]
 Existing Instance Tree.Binary.Tree_Binary_iterable.
 
+#[export]
 Existing Instance Tree.Binary.Tree_Binary_sized.
 
+#[export]
 Existing Instance Tree.Binary.Tree_Binary_functor.
 
+#[export]
 Instance Tree_Binary_container
   : \forall {A : \Universe}, Container (Tree.Binary A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Tree.Binary.Contains A |}).

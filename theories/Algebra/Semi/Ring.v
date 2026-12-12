@@ -28,8 +28,10 @@ Class T {A : \Universe}
   ; annihilativity
     :: Annihilative mul zero }.
 
-#[global] Hint Mode T ! - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Ring := T.
 
 Module Homomorphism. (* Semi.Ring.Homomorphism *)
@@ -49,8 +51,10 @@ Class T {A : \Universe} {B : \Universe}
   ; multiplicativity
     :: Multiplicative mul one mul' one' f }.
 
-#[global] Hint Mode T ! - - - - - - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Homomorphism := T.
 
 Module Law. (* Semi.Ring.Homomorphism.Law *)
@@ -87,6 +91,7 @@ End Law. (* Semi.Ring.Homomorphism.Law *)
 
 End Homomorphism. (* Semi.Ring.Homomorphism *)
 
+#[export]
 Abbreviation Homomorphism := Homomorphism.T.
 
 Module Conical. (* Semi.Ring.Conical *)
@@ -105,12 +110,15 @@ Class T {A : \Universe}
     : \forall (x : A) (y : A),
       add x y = zero -> x = zero \Conjunction y = zero }.
 
-#[global] Hint Mode T ! - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Conical := T.
 
 End Conical. (* Semi.Ring.Conical *)
 
+#[export]
 Abbreviation Conical := Conical.T.
 
 Module Integral. (* Semi.Ring.Integral *)
@@ -127,12 +135,15 @@ Class T {A : \Universe}
     : \forall (x : A) (y : A),
       mul x y = zero -> x = zero \Disjunction y = zero }.
 
-#[global] Hint Mode T ! - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Integral := T.
 
 End Integral. (* Semi.Ring.Integral *)
 
+#[export]
 Abbreviation Integral := Integral.T.
 
 Module Idempotent. (* Semi.Ring.Idempotent *)
@@ -151,12 +162,15 @@ Class T {A : \Universe}
   ; idempotence
     :: Idempotent add }.
 
-#[global] Hint Mode T ! - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Idempotent := T.
 
 End Idempotent. (* Semi.Ring.Idempotent *)
 
+#[export]
 Abbreviation Idempotent := Idempotent.T.
 
 Module Law. (* Semi.Ring.Law *)
@@ -181,17 +195,28 @@ End Law. (* Semi.Ring.Law *)
 
 End Ring. (* Semi.Ring *)
 
+#[export]
 Abbreviation Ring := Ring.T.
 
 End Semi. (* Semi *)
 
-#[export] Existing Instance Semi.Ring.abelian_monoid.
-#[export] Existing Instance Semi.Ring.monoid.
-#[export] Existing Instance Semi.Ring.distributivity.
-#[export] Existing Instance Semi.Ring.annihilativity.
-#[export] Existing Instance Semi.Ring.Conical.semi_ring.
-#[export] Existing Instance Semi.Ring.Integral.semi_ring.
-#[export] Existing Instance Semi.Ring.Idempotent.semi_ring.
-#[export] Existing Instance Semi.Ring.Idempotent.idempotence.
-#[export] Existing Instance Semi.Ring.Homomorphism.additivity.
-#[export] Existing Instance Semi.Ring.Homomorphism.multiplicativity.
+#[export]
+Existing Instance Semi.Ring.abelian_monoid.
+#[export]
+Existing Instance Semi.Ring.monoid.
+#[export]
+Existing Instance Semi.Ring.distributivity.
+#[export]
+Existing Instance Semi.Ring.annihilativity.
+#[export]
+Existing Instance Semi.Ring.Conical.semi_ring.
+#[export]
+Existing Instance Semi.Ring.Integral.semi_ring.
+#[export]
+Existing Instance Semi.Ring.Idempotent.semi_ring.
+#[export]
+Existing Instance Semi.Ring.Idempotent.idempotence.
+#[export]
+Existing Instance Semi.Ring.Homomorphism.additivity.
+#[export]
+Existing Instance Semi.Ring.Homomorphism.multiplicativity.

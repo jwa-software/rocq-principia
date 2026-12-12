@@ -11,7 +11,8 @@ From Principia Require Import Core.Deduction.Negation.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Sejunction. (* Sejunction *)
 
@@ -25,21 +26,27 @@ Inductive T (A : \Prop) (B : \Prop) : \Prop :=
   | introduction_left  : A -> \neg B -> T A B
   | introduction_right : \neg A -> B -> T A B.
 
+#[global]
 Arguments Sejunction.introduction_left  {A} {B} a  nb.
+#[global]
 Arguments Sejunction.introduction_right {A} {B} na b.
 
+#[export]
 Abbreviation Sejunction := T.
 
+#[global]
 Notation "A _\/_ B" := (Sejunction A B)
   : principia_type_scope.
 
 (* [A _\/_ B] spelled by name. *)
+#[global]
 Notation "A \Sejunction B" := (Sejunction A B) (only parsing)
   : principia_type_scope.
 
 (* [a \sej nb] : [A \Sejunction B] from [a : A] and [nb : \neg B], and [na \sej b] from
  * [na : \neg A] and [b : B]: the types of the two decide the side.
  *)
+#[global]
 Notation "a \sej b"
     := (ltac2:(Control.once_plus
                 (fun () => Control.refine (fun () =>
@@ -234,6 +241,7 @@ End Law. (* Sejunction.Law *)
 
 End Sejunction. (* Sejunction *)
 
+#[export]
 Abbreviation Sejunction := Sejunction.T.
 
 (* Makes [_\/_] and [\sej], declared in [Module Sejunction], usable in

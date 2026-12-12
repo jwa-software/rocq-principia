@@ -4,7 +4,8 @@
 
 From Principia Require Export Relation.Order.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Closure. (* Closure *)
 
@@ -22,6 +23,7 @@ Definition T :=
 (* Inside [Module Closure] the name [Reflexive] is the closure; no law here
  * asks for the class of reflexive relations.
  *)
+#[export]
 Abbreviation Reflexive := T.
 
 Module Law. (* Closure.Reflexive.Law *)
@@ -162,6 +164,7 @@ End Law. (* Closure.Reflexive.Law *)
 
 End Reflexive. (* Closure.Reflexive *)
 
+#[export]
 Abbreviation Reflexive := Reflexive.T.
 
 (* [y] is reached from [x] in one step of [R] or more. *)
@@ -173,6 +176,7 @@ Inductive T {A : \Universe} (R : A -> A -> \Prop) : A -> A -> \Prop :=
   | step : \forall (x : A) (y : A), R x y -> T R x y
   | extension : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> T R x z.
 
+#[export]
 Abbreviation Transitive := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -224,6 +228,7 @@ End Law. (* Closure.Transitive.Law *)
 
 End Transitive. (* Closure.Transitive *)
 
+#[export]
 Abbreviation Transitive := Transitive.T.
 
 End Closure. (* Closure *)
@@ -232,6 +237,7 @@ End Closure. (* Closure *)
  * instances below are built from.
  *)
 
+#[export]
 Instance Closure_Reflexive_partial_order
   : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Partial.Strict R},
       Order.Partial (Closure.Reflexive R) :=
@@ -244,6 +250,7 @@ Instance Closure_Reflexive_partial_order
       ; Order.Partial.antisymmetry :=
           {| Antisymmetric.antisymmetry := Closure.Reflexive.Law.antisymmetry |} |}).
 
+#[export]
 Instance Closure_Reflexive_total_order
   : \forall {A : \Universe} {R : A -> A -> \Prop} {S : Order.Total.Strict R},
       Order.Total (Closure.Reflexive R) :=
@@ -252,6 +259,7 @@ Instance Closure_Reflexive_total_order
       ; Order.Total.totality :=
           {| Total.totality := Closure.Reflexive.Law.totality |} |}).
 
+#[export]
 Instance Closure_Transitive_transitive
   : \forall {A : \Universe} {R : A -> A -> \Prop}, Transitive (Closure.Transitive R) :=
   fun {A : \Universe} {R : A -> A -> \Prop} .
@@ -260,7 +268,8 @@ Instance Closure_Transitive_transitive
 (* What [euclid] reads a step of an order by, and the laws it joins two such
  * steps with.
  *)
-#[global] Ltac2 Set EUCLID.orders := fun () =>
+#[global]
+Ltac2 Set EUCLID.orders := fun () =>
   Some {
     EUCLID.strict_order := constr:(@Order.Partial.Strict);
     EUCLID.closure := constr:(@Closure.Reflexive);

@@ -14,7 +14,8 @@ From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Extended. (* Extended *)
 
@@ -27,20 +28,28 @@ Inductive T (A : \Universe) : \Universe :=
   | Finite           : A -> T A
   | PositiveInfinity : T A.
 
+#[global]
 Arguments Extended.NegativeInfinity {A}.
+#[global]
 Arguments Extended.Finite           {A} a.
+#[global]
 Arguments Extended.PositiveInfinity {A}.
 
+#[export]
 Abbreviation Extended := T.
 
+#[global]
 Notation "\ninf" := Extended.NegativeInfinity
   : principia_type_scope.
 
+#[global]
 Notation "\pinf" := Extended.PositiveInfinity
   : principia_type_scope.
 
+#[global]
 Notation "-inf" := Extended.NegativeInfinity (only parsing).
 
+#[global]
 Notation "+inf" := Extended.PositiveInfinity (only parsing).
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -336,18 +345,21 @@ End Law1. (* Extended.Law *)
 Import Law1.
 
 (* Extended values can be told apart when the values of [A] can. *)
+#[export]
 Instance Extended_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Extended A) :=
   fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to   := equal_to (==)
       ; Setoid.Decidable.reflection := Extended.Law1.equality.reflection |}).
 
+#[export]
 Instance Extended_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Extended A) :=
   fun (A : \Universe) (X : Hash A) .
     ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 (* The order of [A] with [\ninf] below it and [\pinf] above it. *)
+#[export]
 Instance Extended_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Ordered (Precedes R) :=
@@ -496,6 +508,7 @@ Import Law2.
 Module Law := Law1 <+ Law2. (* Extended.Law *)
 
 (* [\pinf] is the identity of [min]. *)
+#[export]
 Instance Extended_min_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -508,6 +521,7 @@ Instance Extended_min_monoid
               (Extended.Law.minimum.right.identity e) |}).
 
 (* [\ninf] is the identity of [max]. *)
+#[export]
 Instance Extended_max_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -520,6 +534,7 @@ Instance Extended_max_monoid
               (Extended.Law.maximum.right.identity e) |}).
 
 (* [\ninf] annihilates under [min]. *)
+#[export]
 Instance Extended_min_annihilative
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -528,6 +543,7 @@ Instance Extended_min_annihilative
     ({| Annihilative.annihilativity := Extended.Law.minimum.annihilativity |}).
 
 (* [\pinf] annihilates under [max]. *)
+#[export]
 Instance Extended_max_annihilative
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -535,6 +551,7 @@ Instance Extended_max_annihilative
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Annihilative.annihilativity := Extended.Law.maximum.annihilativity |}).
 
+#[export]
 Instance Extended_min_abelian_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -543,6 +560,7 @@ Instance Extended_min_abelian_monoid
     ({| Monoid.Abelian.monoid := Extended_min_monoid
       ; Monoid.Abelian.commutativity := Ordered_min_commutative |}).
 
+#[export]
 Instance Extended_max_abelian_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -552,6 +570,7 @@ Instance Extended_max_abelian_monoid
       ; Monoid.Abelian.commutativity := Ordered_max_commutative |}).
 
 (* Under the [<=] of the order, [\ninf] is the bottom of the lattice of [min] and [max]. *)
+#[export]
 Instance Extended_min_max_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -563,6 +582,7 @@ Instance Extended_min_max_bounded_below_lattice
       ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom R |}).
 
 (* Under the [<=] of the order, [\pinf] is the top of the lattice of [min] and [max]. *)
+#[export]
 Instance Extended_min_max_bounded_above_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -573,6 +593,7 @@ Instance Extended_min_max_bounded_above_lattice
     ({| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
       ; Lattice.Bounded.Above.top := Extended.Law.order.top R |}).
 
+#[export]
 Instance Extended_min_max_bounded_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
@@ -586,33 +607,47 @@ Instance Extended_min_max_bounded_lattice
 
 End Extended. (* Extended *)
 
+#[export]
 Abbreviation Extended := Extended.T.
 
+#[export]
 Existing Instance Extended.Extended_comparable.
+#[export]
 Existing Instance Extended.Extended_hash.
 
+#[export]
 Existing Instance Extended.Extended_ordered.
 
+#[export]
 Existing Instance Extended.Extended_min_monoid.
 
+#[export]
 Existing Instance Extended.Extended_max_monoid.
 
+#[export]
 Existing Instance Extended.Extended_min_annihilative.
 
+#[export]
 Existing Instance Extended.Extended_max_annihilative.
 
+#[export]
 Existing Instance Extended.Extended_min_abelian_monoid.
 
+#[export]
 Existing Instance Extended.Extended_max_abelian_monoid.
 
+#[export]
 Existing Instance Extended.Extended_min_max_bounded_below_lattice.
 
+#[export]
 Existing Instance Extended.Extended_min_max_bounded_above_lattice.
 
+#[export]
 Existing Instance Extended.Extended_min_max_bounded_lattice.
 
 Export (notations) Extended.
 
+#[export]
 Instance Extended_functor
   : Functor Extended :=
   {| Functor.map            := fun (A : \Universe) (B : \Universe) . Extended.map
@@ -623,4 +658,5 @@ Instance Extended_functor
 (* [Finite] stays reachable unprefixed, as a pattern too. A later file declaring
  * its own [Finite] rebinds this one with no warning.
  *)
+#[export]
 Abbreviation Finite := Extended.Finite.

@@ -13,20 +13,27 @@ Module Add. (* Add *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { add : L -> R -> O }.
 
+#[global]
 Arguments add : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Add := T.
 
 End Add. (* Add *)
 
+#[export]
 Abbreviation Add := Add.T.
 
 (* [m \add n] and [m + n] are the sum of [m] and [n]; [(\add)] is the operation by itself. *)
+#[global]
 Notation "( \add )" := Add.add
   : principia_type_scope.
+#[global]
 Notation "m \add n" := (Add.add m n) (only parsing)
   : principia_type_scope.
+#[global]
 Notation "m + n" := (Add.add m n)
   : principia_type_scope.

@@ -27,7 +27,8 @@ From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Nat. (* Nat *)
 
@@ -39,9 +40,11 @@ Inductive T : \Universe :=
   | One       : T
   | Successor : T -> T.
 
+#[export]
 Abbreviation Nat := T.
 
-Local Open Scope principia_nat_scope.
+#[local]
+Open Scope principia_nat_scope.
 
 (* Nat.induction *)
 Definition induction
@@ -58,9 +61,11 @@ Definition induction
         | Successor n' => step n' (go n')
         end.
 
-Local Notation "1" := One (only parsing).
+#[local]
+Notation "1" := One (only parsing).
 
-Local Abbreviation S := Successor (only parsing).
+#[local]
+Abbreviation S := Successor (only parsing).
 
 (* Nat.add *)
 (* [Nat -> Nat -> Nat] *)
@@ -70,6 +75,7 @@ Fixpoint add (m : Nat) (n : Nat) : Nat :=
   | S m' => S (add m' n)
   end.
 
+#[export]
 Instance Nat_add
   : Add Nat Nat Nat :=
   {| Add.add := add |}.
@@ -82,6 +88,7 @@ Fixpoint mul (m : Nat) (n : Nat) : Nat :=
   | S m' => n \add (mul m' n)
   end.
 
+#[export]
 Instance Nat_mul
   : Mul Nat Nat Nat :=
   {| Mul.mul := mul |}.
@@ -94,6 +101,7 @@ Definition square := fun (n : Nat) . n \mul n.
 (* [Nat -> Nat] *)
 Definition increment := fun (n : Nat) . S n.
 
+#[export]
 Instance Nat_increment
   : Increment Nat Nat :=
   {| Increment.increment := increment |}.
@@ -102,24 +110,30 @@ Instance Nat_increment
 (* [Nat -> Nat -> \Prop] *)
 Definition LessThan := fun (m : Nat) (n : Nat) . \forsome (k : Nat), m \add k = n.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_scope.
 
+#[global]
 Notation "m < n" := (LessThan m n) (only parsing)
   : principia_nat_scope.
 (* Nat.LessThanOrEqualTo *)
 (* [Nat -> Nat -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_nat_scope.
 
+#[global]
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
   : principia_nat_scope.
 
+#[global]
 Notation "m > n" := ( n < m ) (only parsing)
   : principia_nat_scope.
 
+#[global]
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
   : principia_nat_scope.
 
@@ -131,6 +145,7 @@ Fixpoint power (m : Nat) (n : Nat) : Nat :=
   | S n' => m \mul power m n'
   end.
 
+#[export]
 Instance Nat_pow
   : Pow Nat Nat Nat :=
   {| Pow.pow := power |}.
@@ -183,6 +198,7 @@ Fixpoint sub (m : Nat) (n : Nat) : Option Nat :=
       end
   end.
 
+#[export]
 Instance Nat_sub
   : Sub Nat Nat (Option Nat) :=
   {| Sub.sub := sub |}.
@@ -204,6 +220,7 @@ End sub. (* Nat.sub *)
 (* [Nat -> Option Nat] *)
 Definition decrement := fun (n : Nat) . n \sub 1.
 
+#[export]
 Instance Nat_decrement
   : Decrement Nat (Option Nat) :=
   {| Decrement.decrement := decrement |}.
@@ -217,9 +234,11 @@ Definition saturating := fun (n : Nat) . sub.saturating n 1.
 
 End decrement. (* Nat.decrement *)
 
-Local Abbreviation ten := (S (S (S (S (S (S (S (S (S 1))))))))) (only parsing).
+#[local]
+Abbreviation ten := (S (S (S (S (S (S (S (S (S 1))))))))) (only parsing).
 
-Local Abbreviation sixteen := (S (S (S (S (S (S ten)))))) (only parsing).
+#[local]
+Abbreviation sixteen := (S (S (S (S (S (S ten)))))) (only parsing).
 
 Module append. (* Nat.append *)
 
@@ -1420,15 +1439,18 @@ End subtraction. (* Nat.Law.subtraction *)
 End Law1. (* Nat.Law *)
 Import Law1.
 
+#[export]
 Instance Nat_comparable
   : Comparable Nat :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := equality.reflection |}.
 
+#[export]
 Instance Nat_hash
   : Hash Nat :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Nat_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -1517,6 +1539,7 @@ End order. (* Nat.order *)
 
 End Nat. (* Nat *)
 
+#[export]
 Abbreviation Nat := Nat.T.
 
 Export (notations) Nat.
@@ -1526,65 +1549,87 @@ Export (notations) Nat.
  * refused. A literal is built in full, one constructor per unit, so one of
  * 5000 or more draws a warning.
  *)
+#[global]
 Number Notation Nat Nat.convert.from.numeral Nat.convert.into.numeral (warning after 5000)
   : principia_nat_scope.
 
+#[global]
 Bind Scope principia_nat_scope with Nat.
 
+#[export]
 Instance Nat_less_than_well_founded
   : WF (<)%n :=
   {| WF.accessibility := Nat.order.strict.wellfoundedness |}.
 
+#[export]
 Existing Instance Nat.Nat_add.
+#[export]
 Existing Instance Nat.Nat_mul.
+#[export]
 Existing Instance Nat.Nat_pow.
+#[export]
 Existing Instance Nat.Nat_sub.
+#[export]
 Existing Instance Nat.Nat_decrement.
+#[export]
 Existing Instance Nat.Nat_increment.
+#[export]
 Existing Instance Nat.Nat_comparable.
+#[export]
 Existing Instance Nat.Nat_hash.
+#[export]
 Existing Instance Nat.Nat_ordered.
 
+#[export]
 Instance Nat_add_semigroup
   : Semi.Group (A := Nat) (\add) :=
   {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.addition.associativity |} |}.
 
+#[export]
 Instance Nat_add_cancellative
   : Cancellative (A := Nat) (\add) :=
   {| Cancellative.cancellativity := Nat.Law.addition.cancellativity |}.
 
+#[export]
 Instance Nat_mul_cancellative
   : Cancellative (A := Nat) (\mul) :=
   {| Cancellative.cancellativity := Nat.Law.multiplication.cancellativity |}.
 
+#[export]
 Instance Nat_mul_monoid
   : Monoid (\mul) Nat.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Law.multiplication.identity |}.
 
+#[export]
 Instance Nat_add_commutative
   : Commutative (A := Nat) (\add) :=
   {| Commutative.commutativity := Nat.Law.addition.commutativity |}.
 
+#[export]
 Instance Nat_mul_commutative
   : Commutative (A := Nat) (\mul) :=
   {| Commutative.commutativity := Nat.Law.multiplication.commutativity |}.
 
+#[export]
 Instance Nat_min_semigroup
   : Semi.Group (A := Nat) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
+#[export]
 Instance Nat_max_monoid
   : Monoid (\max) Nat.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Law.maximum.identity |}.
 
+#[export]
 Instance Nat_min_commutative
   : Commutative (A := Nat) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
+#[export]
 Instance Nat_max_commutative
   : Commutative (A := Nat) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.

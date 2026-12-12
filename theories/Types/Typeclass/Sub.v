@@ -13,22 +13,29 @@ Module Sub. (* Sub *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { sub : L -> R -> O }.
 
+#[global]
 Arguments sub : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Sub := T.
 
 End Sub. (* Sub *)
 
+#[export]
 Abbreviation Sub := Sub.T.
 
 (* [m \sub n] and [m - n] are the difference of [m] and [n]; [(\sub)] is the operation by
  * itself.
  *)
+#[global]
 Notation "( \sub )" := Sub.sub
   : principia_type_scope.
+#[global]
 Notation "m \sub n" := (Sub.sub m n) (only parsing)
   : principia_type_scope.
+#[global]
 Notation "m - n" := (Sub.sub m n)
   : principia_type_scope.

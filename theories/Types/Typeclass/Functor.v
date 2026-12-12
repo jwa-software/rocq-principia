@@ -21,10 +21,13 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : F A),
       (\forall (a : A), f a = g a) -> map f x = map g x }.
 
+#[global]
 Arguments map : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global]
+Hint Mode T ! : typeclass_instances.
 
+#[export]
 Abbreviation Functor := T.
 
 Module Law. (* Functor.Law *)
@@ -75,11 +78,14 @@ End Law. (* Functor.Law *)
 
 End Functor. (* Functor *)
 
+#[export]
 Abbreviation Functor := Functor.T.
 
 (* [f \map x] applies [f] to every value [x] holds; [(\map)] is the operation by itself. *)
+#[global]
 Notation "( \map )" := Functor.map
   : principia_type_scope.
+#[global]
 Notation "f \map x" := (Functor.map f x)
   (at level 65, left associativity)
   : principia_type_scope.

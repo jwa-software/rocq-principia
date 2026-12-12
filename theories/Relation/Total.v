@@ -11,10 +11,13 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { totality
     : \forall (x : A) (y : A), R x y \Disjunction R y x }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Total := T.
 
 End Total. (* Total *)
 
+#[export]
 Abbreviation Total := Total.T.

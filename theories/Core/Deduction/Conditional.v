@@ -8,6 +8,7 @@ From Principia Require Import Tactic.All.
 (* Conditional is the conditional, [if A then B]. [->] is the kernel's
  * non-dependent [forall], which this line only gives a spelling.
  *)
+#[global]
 Notation "A -> B" := (forall (_ : A), B)
   : principia_type_scope.
 

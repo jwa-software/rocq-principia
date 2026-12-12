@@ -14,6 +14,7 @@ From Ltac2 Require Control Std.
  * tactic is expected, as Rocq's own does.
  *)
 
+#[global]
 Ltac2 Notation "intros" p(intropatterns) :=
   Control.enter (fun () => Std.intros false p).
 Ltac2 Abbreviation intros := intros.

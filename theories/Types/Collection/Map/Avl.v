@@ -35,7 +35,8 @@ From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Map. (* Map *)
 
@@ -52,11 +53,14 @@ Inductive T (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop} {O : Ordere
       : \forall (t : Tree.Avl (Product K V)),
           Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) -> T K V.
 
+#[global]
 Arguments introduction {K} {E} {R} {O} {V} t p.
 
+#[export]
 Abbreviation Avl := T.
 
 (* A goal shows [Map.Avl K V], which it would otherwise print as [Map.Avl.T K V]. *)
+#[global]
 Notation "'Map.Avl' K V" := (T K V) (only printing, at level 10, K at level 9, V at level 9).
 
 (* The AVL tree that holds a map's pairs. *)
@@ -773,7 +777,8 @@ Module restriction. (* Map.Avl.Law.tree.restriction *)
  * keys ordered, measured and balanced.
  *)
 (* Map.Avl.Law.tree.restriction.inferior_cut *)
-Local Lemma inferior_cut
+#[local]
+Lemma inferior_cut
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (b : Interval.Endpoint K) (u : Tree.Avl (Product K V)) (w : Tree.Avl (Product K V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 u) ->
@@ -1081,7 +1086,8 @@ Qed.
  * keys ordered, measured and balanced.
  *)
 (* Map.Avl.Law.tree.restriction.superior_cut *)
-Local Lemma superior_cut
+#[local]
+Lemma superior_cut
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (b : Interval.Endpoint K) (u : Tree.Avl (Product K V)) (w : Tree.Avl (Product K V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 u) ->
@@ -1463,6 +1469,7 @@ Definition empty
   @Map.Avl.introduction K E R O V Tree.Avl.Leaf I.
 
 (* The empty map. *)
+#[global]
 Notation "{}" := Map.Avl.empty
   : principia_map_avl_scope.
 
@@ -1540,10 +1547,12 @@ End from. (* Map.Avl.convert.from *)
 End convert. (* Map.Avl.convert *)
 
 (* A key and its value, written as a pair of the map. *)
+#[global]
 Notation "k \mapsto v" := (k \product v)
   : principia_map_avl_scope.
 
 (* The map of the pairs written; of two pairs at one key the later stands. *)
+#[global]
 Notation "{ x , .. , y }" :=
   (Map.Avl.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
   : principia_map_avl_scope.
@@ -1675,6 +1684,7 @@ Definition size
       (m : Avl K V) .
   \cardinality (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
+#[export]
 Instance Map_Avl_sized
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}, Sized (Avl K V) :=
@@ -1843,6 +1853,7 @@ Definition Included
   \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
 (* A map iterates over its pairs in increasing order of their keys. *)
+#[export]
 Instance Map_Avl_iterable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
       Iterable (Avl K V) (Product K V) :=
@@ -3043,7 +3054,8 @@ End filtering. (* Map.Avl.Law.filtering *)
 
 (* A map holds no key exactly when its AVL tree holds no pair. *)
 (* Map.Avl.Law.tree_vacancy *)
-Local Lemma tree_vacancy
+#[local]
+Lemma tree_vacancy
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
       (\forall (b : Product K V),
@@ -4317,23 +4329,28 @@ Module Law := Law1 <+ Law2. (* Map.Avl.Law *)
 
 End Avl. (* Map.Avl *)
 
+#[export]
 Abbreviation Avl := Avl.T.
 
 End Map. (* Map *)
 
 Export (notations) Map.Avl.
 
+#[export]
 Existing Instance Map.Avl.Map_Avl_iterable.
 
+#[export]
 Existing Instance Map.Avl.Map_Avl_sized.
 
 (* A map contains its keys. *)
+#[export]
 Instance Map_Avl_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}, Container (Map.Avl K V) K :=
   fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Container.Contains := @Map.Avl.Contains K E R O V |}).
 
+#[export]
 Instance Map_Avl_Equivalent_equivalence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
       Equivalence (@Map.Avl.Equivalent K E R O V) :=
@@ -4346,6 +4363,7 @@ Instance Map_Avl_Equivalent_equivalence
           {| Transitive.transitivity := Map.Avl.Law.equivalence.transitivity |} |}).
 
 (* Two maps are equivalent when they hold the same pairs, which [==] decides. *)
+#[export]
 Instance Map_Avl_Equivalent_setoid_decidable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V},
@@ -4358,6 +4376,7 @@ Instance Map_Avl_Equivalent_setoid_decidable
 (* The submaps form a preorder: two maps that are submaps of each other hold the same pairs,
  * yet need not be equal.
  *)
+#[export]
 Instance Map_Avl_included_pre_order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
       Order.Pre (@Map.Avl.Included K E R O V) :=
@@ -4368,6 +4387,7 @@ Instance Map_Avl_included_pre_order
           {| Transitive.transitivity := Map.Avl.Law.inclusion.transitivity |} |}).
 
 (* [keys.menge] carries a union of maps, by any [f], to the union of their keys. *)
+#[export]
 Instance Map_Avl_keys_menge_union_monoid_homomorphism
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {f : V -> V -> V},
@@ -4382,6 +4402,7 @@ Instance Map_Avl_keys_menge_union_monoid_homomorphism
 (* [keys.menge] carries an intersection of maps, by any [f], to the intersection of their
  * keys.
  *)
+#[export]
 Instance Map_Avl_keys_menge_intersection_semi_group_homomorphism
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {f : V -> V -> V},

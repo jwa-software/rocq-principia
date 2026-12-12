@@ -29,8 +29,10 @@ Class T {A : \Universe}
   ; nontriviality
     : \neg (zero = one) }.
 
-#[global] Hint Mode T ! - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Field := T.
 
 Module Law. (* Semi.Field.Law *)
@@ -88,9 +90,12 @@ End Law. (* Semi.Field.Law *)
 
 End Field. (* Semi.Field *)
 
+#[export]
 Abbreviation Field := Field.T.
 
 End Semi. (* Semi *)
 
-#[export] Existing Instance Semi.Field.semi_ring.
-#[export] Existing Instance Semi.Field.commutativity.
+#[export]
+Existing Instance Semi.Field.semi_ring.
+#[export]
+Existing Instance Semi.Field.commutativity.

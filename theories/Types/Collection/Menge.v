@@ -21,7 +21,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* Sets of elements; [Set] is a keyword of Rocq, so the module takes the German word. *)
 Module Menge. (* Menge *)
@@ -31,13 +32,17 @@ Module Menge. (* Menge *)
 Inductive T (A : \Universe) {R : A -> A -> \Prop} {D : Setoid.Decidable R} : \Universe :=
   | introduction : \forall (l : \List[A]), Assert (List.test.distinct l) -> T A.
 
+#[global]
 Arguments introduction {A} {R} {D} l p.
 
+#[export]
 Abbreviation Menge := T.
 
+#[global]
 Bind Scope principia_menge_scope with Menge.T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The set with no element. *)
 (* Menge.empty *)
@@ -46,6 +51,7 @@ Definition empty := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decida
   @Menge.introduction A R D [] I.
 
 (* The empty set. *)
+#[global]
 Notation "{}" := Menge.empty
   : principia_menge_scope.
 
@@ -135,6 +141,7 @@ End convert. (* Menge.convert *)
 (* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] is
  * [{ 3, 1 }].
  *)
+#[global]
 Notation "{ x , .. , y }" :=
   (Menge.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
   : principia_menge_scope.
@@ -146,6 +153,7 @@ Definition size
   := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) .
   \cardinality (convert.into.list s).
 
+#[export]
 Instance Menge_sized
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Sized (T A) :=
   fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
@@ -197,10 +205,12 @@ Definition union
   := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   fold (fun (u : T A) (a : A) . insert a u) s t.
 
+#[global]
 Notation "s ++ t" := (Menge.union s t)
   : principia_menge_scope.
 
 (* The same union under a word, read but never printed. *)
+#[global]
 Notation "s \union t" := (Menge.union s t)
   (at level 60, right associativity, only parsing)
   : principia_menge_scope.
@@ -214,11 +224,13 @@ Definition intersection
   := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   filter (fun (a : A) . test.member a t) s.
 
+#[global]
 Notation "s ** t" := (Menge.intersection s t)
   (at level 40, left associativity)
   : principia_menge_scope.
 
 (* The same intersection under a word, read but never printed. *)
+#[global]
 Notation "s \intersection t" := (Menge.intersection s t)
   (at level 40, left associativity, only parsing)
   : principia_menge_scope.
@@ -232,11 +244,13 @@ Definition difference :=
   fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   filter (fun (a : A) . \not (test.member a t)) s.
 
+#[global]
 Notation "s -- t" := (Menge.difference s t)
   (at level 50, left associativity)
   : principia_menge_scope.
 
 (* The same difference under a word, read but never printed. *)
+#[global]
 Notation "s \difference t" := (Menge.difference s t)
   (at level 50, left associativity, only parsing)
   : principia_menge_scope.
@@ -269,6 +283,7 @@ Definition equal_to :=
   test.included s t \and test.included t s.
 
 (* Walking a set visits each of its elements once. *)
+#[export]
 Instance Menge_iterable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
   fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
@@ -538,7 +553,8 @@ Module over. (* Menge.Law.intersection.left.distributivity.over *)
 
 (* Each side holds an element exactly when [s] holds it and [t] or [u] does. *)
 (* Menge.Law.intersection.left.distributivity.over.union *)
-Local Lemma union
+#[local]
+Lemma union
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
       Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
@@ -609,7 +625,8 @@ Module inclusion. (* Menge.Law.inclusion *)
 
 (* Every element of [l] is in [t] exactly when every value related to one of them is. *)
 (* Menge.Law.inclusion.listing *)
-Local Lemma listing
+#[local]
+Lemma listing
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) (t : T A),
       List.test.all (fun (a : A) . test.member a t) l = true
       \Biconditional (\forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
@@ -808,7 +825,8 @@ Module bool. (* Menge.Law.conversion.bool *)
 
 (* A set of [Unit] is the empty set or the set of its one value. *)
 (* Menge.Law.conversion.bool.exhaustion *)
-Local Lemma exhaustion
+#[local]
+Lemma exhaustion
   : \forall (s : T Unit), s = empty \Disjunction s = convert.from.bool true.
 Proof.
   intro s.
@@ -906,14 +924,18 @@ End Law. (* Menge.Law *)
 
 End Menge. (* Menge *)
 
+#[export]
 Abbreviation Menge := Menge.T.
 
 Export (notations) Menge.
 
+#[export]
 Existing Instance Menge.Menge_iterable.
 
+#[export]
 Existing Instance Menge.Menge_sized.
 
+#[export]
 Instance Menge_Equivalent_equivalence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Equivalence (@Menge.Equivalent A R D) :=
@@ -926,6 +948,7 @@ Instance Menge_Equivalent_equivalence
           {| Transitive.transitivity := Menge.Law.equivalence.transitivity |} |}).
 
 (* Two sets are equivalent when they hold the same elements, which [==] decides. *)
+#[export]
 Instance Menge_Equivalent_setoid_decidable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Setoid.Decidable (@Menge.Equivalent A R D) :=
@@ -933,6 +956,7 @@ Instance Menge_Equivalent_setoid_decidable
     ({| Setoid.Decidable.equal_to := @Menge.equal_to A R D
       ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).
 
+#[export]
 Instance Menge_container
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Container (Menge A) A :=
   fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
@@ -941,7 +965,8 @@ Instance Menge_container
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
-#[export] Instance Menge_intersection_union_lattice
+#[export]
+Instance Menge_intersection_union_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice (@Menge.Included A R D) (@Menge.intersection A R D) (@Menge.union A R D) :=
   fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
@@ -954,7 +979,8 @@ Instance Menge_container
       ; Lattice.supremum := Menge.Law.union.supremum |}).
 
 (* The empty set is included in every set. *)
-#[export] Instance Menge_intersection_union_bounded_below_lattice
+#[export]
+Instance Menge_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice.Bounded.Below (@Menge.Included A R D) (@Menge.intersection A R D)
         (@Menge.union A R D) Menge.empty :=
@@ -962,7 +988,8 @@ Instance Menge_container
     ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Law.inclusion.bottom |}).
 
-#[export] Instance Menge_intersection_union_distributive_lattice
+#[export]
+Instance Menge_intersection_union_distributive_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice.Distributive (@Menge.Included A R D) (@Menge.intersection A R D)
         (@Menge.union A R D) :=

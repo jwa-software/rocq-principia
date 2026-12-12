@@ -50,14 +50,20 @@ Ltac2 ut_supra (strict : bool) (verbose : bool) :=
       (says "ut supra: the context holds no proof of the goal")
       strict verbose).
 
+#[global]
 Ltac2 Notation "ut" "supra" := ut_supra true false.
 
+#[global]
 Ltac2 Notation "ut" "supra" "?" := ut_supra false false.
 
+#[global]
 Ltac2 Notation "ut" "supra" "," "sed" "fusius" := ut_supra true true.
 
+#[global]
 Ltac2 Notation "ut" "supra" "sed" "fusius" := ut_supra true true.
 
+#[global]
 Ltac2 Notation "ut" "supra" "?" "," "sed" "fusius" := ut_supra false true.
 
+#[global]
 Ltac2 Notation "ut" "supra" "?" "sed" "fusius" := ut_supra false true.

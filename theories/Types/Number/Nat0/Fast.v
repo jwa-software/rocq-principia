@@ -46,12 +46,14 @@ From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Sub.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Nat0. (* Nat0 *)
 
 (* A short spelling for this file only. *)
-Local Abbreviation two := (Nat.Successor Nat.One) (only parsing).
+#[local]
+Abbreviation two := (Nat.Successor Nat.One) (only parsing).
 
 Module Fast. (* Nat0.Fast *)
 
@@ -66,15 +68,18 @@ Inductive T : \Universe :=
   | Zero     : T
   | Positive : Nat.Fast -> T.
 
+#[export]
 Abbreviation Fast := T.
 
 (* Short spellings for this module only. [+ p] is a prefix, apart from the
  * infix [+].
  *)
 #[warnings="-notation-overridden"]
-Local Notation "0" := Zero (only parsing).
+#[local]
+Notation "0" := Zero (only parsing).
 #[warnings="-notation-overridden"]
-Local Notation "+ p" := (Positive p)
+#[local]
+Notation "+ p" := (Positive p)
   (at level 35, right associativity, only parsing).
 
 (* Nat0.Fast.add *)
@@ -89,6 +94,7 @@ Definition add := fun (m : Fast) (n : Fast) .
       end
   end.
 
+#[export]
 Instance Nat0_Fast_add
   : Add Fast Fast Fast :=
   {| Add.add := add |}.
@@ -105,11 +111,13 @@ Definition mul := fun (m : Fast) (n : Fast) .
       end
   end.
 
+#[export]
 Instance Nat0_Fast_mul
   : Mul Fast Fast Fast :=
   {| Mul.mul := mul |}.
 
-Local Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
 
 (* Nat0.Fast.increment *)
 (* [Fast -> Fast] *)
@@ -119,6 +127,7 @@ Definition increment := fun (n : Fast) .
   | + p => + (\increment p)
   end.
 
+#[export]
 Instance Nat0_Fast_increment
   : Increment Fast Fast :=
   {| Increment.increment := increment |}.
@@ -144,6 +153,7 @@ Definition power := fun (m : Fast) (n : Fast) .
       end
   end.
 
+#[export]
 Instance Nat0_Fast_pow
   : Pow Fast Fast Fast :=
   {| Pow.pow := power |}.
@@ -153,6 +163,7 @@ Instance Nat0_Fast_pow
 Definition LessThan := fun (m : Fast) (n : Fast) .
   \forsome (k : Nat.Fast), m \add (+ k) = n.
 
+#[global]
 Notation "m < n" := (LessThan m n) (only parsing)
   : principia_nat0_fast_scope.
 
@@ -160,16 +171,21 @@ Notation "m < n" := (LessThan m n) (only parsing)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
   : principia_nat0_fast_scope.
 
+#[global]
 Notation "m > n" := (LessThan n m) (only parsing)
   : principia_nat0_fast_scope.
+#[global]
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
   : principia_nat0_fast_scope.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat0_fast_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_nat0_fast_scope.
 
@@ -227,6 +243,7 @@ Definition sub := fun (m : Fast) (n : Fast) .
       end
   end.
 
+#[export]
 Instance Nat0_Fast_sub
   : Sub Fast Fast (Option Fast) :=
   {| Sub.sub := sub |}.
@@ -262,6 +279,7 @@ Definition decrement := fun (n : Fast) .
   | + _ => Some (decrement.saturating n)
   end.
 
+#[export]
 Instance Nat0_Fast_decrement
   : Decrement Fast (Option Fast) :=
   {| Decrement.decrement := decrement |}.
@@ -377,6 +395,7 @@ End divide. (* Nat0.Fast.divide *)
 (* [Fast -> Nat.Fast -> Fast] *)
 Definition divide := fun (n : Fast) (d : Nat.Fast) . \pi_1 (divide.euclidean n d).
 
+#[export]
 Instance Nat0_Fast_div
   : Div Fast Nat.Fast Fast :=
   {| Div.div := divide |}.
@@ -385,6 +404,7 @@ Instance Nat0_Fast_div
 (* [Fast -> Nat.Fast -> Fast] *)
 Definition modulo := fun (n : Fast) (d : Nat.Fast) . \pi_2 (divide.euclidean n d).
 
+#[export]
 Instance Nat0_Fast_modulo
   : Modulo Fast Nat.Fast Fast :=
   {| Modulo.modulo := modulo |}.
@@ -530,6 +550,7 @@ Definition and := fun (m : Fast) (n : Fast) .
       end
   end.
 
+#[export]
 Instance Nat0_Fast_and
   : And Fast Fast Fast :=
   {| And.and := and |}.
@@ -570,6 +591,7 @@ Definition or := fun (m : Fast) (n : Fast) .
       end
   end.
 
+#[export]
 Instance Nat0_Fast_or
   : Or Fast Fast Fast :=
   {| Or.or := or |}.
@@ -610,6 +632,7 @@ Definition xor := fun (m : Fast) (n : Fast) .
       end
   end.
 
+#[export]
 Instance Nat0_Fast_xor
   : Xor Fast Fast Fast :=
   {| Xor.xor := xor |}.
@@ -1848,7 +1871,8 @@ Qed.
 
 (* [0] converts into [Nat0.Zero], by computation. *)
 (* Nat0.Fast.Law.conversion.zero *)
-Local Lemma zero : convert.into.nat0 0 = Nat0.Zero.
+#[local]
+Lemma zero : convert.into.nat0 0 = Nat0.Zero.
 Proof.
   quod idem est.
 Qed.
@@ -2183,7 +2207,8 @@ Qed.
  * [Nat0.combine.bitwise op keep].
  *)
 (* Nat0.Fast.Law.conversion.every_operation *)
-Local Lemma every_operation
+#[local]
+Lemma every_operation
   : \forall (op : Bool -> Bool -> Bool) (keep : Bool) (f : Fast -> Fast -> Fast),
       (\forall (c : Bool), op false c = keep \and c) ->
       (\forall (b : Bool), op b false = keep \and b) ->
@@ -2413,12 +2438,14 @@ Qed.
  * [append.bit] and [halve] state their right side by what the [Nat0] operation
  * computes, so they are read at the statement that names the operation.
  *)
-#[local] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+#[local]
+Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
     (constr:(@Nat0.Fast.convert.into.nat0), constr:(@Nat0.Fast.Law1.conversion.injectivity))
     :: known ().
 
-#[local] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[local]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Nat0.Fast.Law1.conversion.incrementation)
     :: constr:(@Nat0.Fast.Law1.conversion.decrementation)
@@ -3387,12 +3414,14 @@ End equality. (* Nat0.Fast.Law.equality *)
 End Law1. (* Nat0.Fast.Law *)
 Import Law1.
 
-#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
     (constr:(@Nat0.Fast.convert.into.nat0), constr:(@Nat0.Fast.Law1.conversion.injectivity))
     :: known ().
 
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Nat0.Fast.Law1.conversion.incrementation)
     :: constr:(@Nat0.Fast.Law1.conversion.decrementation)
@@ -3428,15 +3457,18 @@ Import Law1.
     :: constr:(@Nat0.Fast.Law1.conversion.divisibility)
     :: known ().
 
+#[export]
 Instance Nat0_Fast_comparable
   : Comparable Fast :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := equality.reflection |}.
 
+#[export]
 Instance Nat0_Fast_hash
   : Hash Fast :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Nat0_Fast_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -3448,7 +3480,8 @@ Instance Nat0_Fast_ordered
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Nat0] by [mutatis mutandis] along [convert.into.nat0], an order embedding.
  *)
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(Comparable.Law.equality.injection
               (CA := Nat0_Fast_comparable) (CB := Nat0.Nat0_comparable)
@@ -3475,7 +3508,8 @@ Module square. (* Nat0.Fast.Law.radication.square *)
 
 (* Three laws of [Nat0] stated for [Fast], which the proofs below share. *)
 (* Nat0.Fast.Law.radication.square.order_bottom *)
-Local Lemma order_bottom : \forall (x : Fast), 0 <= x.
+#[local]
+Lemma order_bottom : \forall (x : Fast), 0 <= x.
 Proof.
   intro x.
   mutatis mutandis (Fast -> Nat0) in |- *.
@@ -3483,7 +3517,8 @@ Proof.
 Qed.
 
 (* Nat0.Fast.Law.radication.square.order_succession *)
-Local Lemma order_succession
+#[local]
+Lemma order_succession
   : \forall (x : Fast) (y : Fast), x < y -> x \add (+ Nat.Fast.Unity) <= y.
 Proof.
   intros x y h.
@@ -3492,7 +3527,8 @@ Proof.
 Qed.
 
 (* Nat0.Fast.Law.radication.square.multiplication_left_order_monotonicity *)
-Local Lemma multiplication_left_order_monotonicity
+#[local]
+Lemma multiplication_left_order_monotonicity
   : \forall (k : Fast) (x : Fast) (y : Fast), x <= y -> k \mul x <= k \mul y.
 Proof.
   intros k x y h.
@@ -4606,6 +4642,7 @@ End order. (* Nat0.Fast.order *)
 
 End Fast. (* Nat0.Fast *)
 
+#[export]
 Abbreviation Fast := Fast.T.
 
 End Nat0. (* Nat0 *)
@@ -4619,38 +4656,59 @@ Export (notations) Nat0.Fast.
  * declared again last, so a closed number prints in binary unless the
  * decimal scope is open.
  *)
+#[global]
 Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.numeral
   : principia_nat0_fast_scope.
+#[global]
 Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral.dec Nat0.Fast.convert.into.numeral.dec
   : principia_nat0_fast_decimal_scope.
+#[global]
 Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.numeral
   : principia_nat0_fast_scope.
 
 (* A [Nat.Fast] stands wherever a [Nat0.Fast] is expected, read as its
  * [Positive], and the conversion is printed where it happened.
  *)
+#[global]
 Coercion Nat0.Fast.Positive : Nat.Fast >-> Nat0.Fast.
+#[export]
 Add Printing Coercion Nat0.Fast.Positive.
 
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_add.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_and.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_decrement.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_div.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_increment.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_modulo.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_mul.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_or.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_pow.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_sub.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_xor.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_comparable.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_hash.
+#[export]
 Existing Instance Nat0.Fast.Nat0_Fast_ordered.
 
+#[export]
 Instance Nat0_Fast_less_than_well_founded
   : WF (<)%nat0_fast :=
   {| WF.accessibility := Nat0.Fast.order.strict.wellfoundedness |}.
 
+#[export]
 Instance Nat0_Fast_add_monoid
   : Monoid (\add) Nat0.Fast.Zero := {|
     Monoid.semi_group :=
@@ -4658,50 +4716,60 @@ Instance Nat0_Fast_add_monoid
   ; Monoid.identity := Nat0.Fast.Law.addition.identity
   |}.
 
+#[export]
 Instance Nat0_Fast_add_cancellative
   : Cancellative (A := Nat0.Fast) (\add) := {|
     Cancellative.cancellativity := Nat0.Fast.Law.addition.cancellativity
   |}.
 
+#[export]
 Instance Nat0_Fast_mul_monoid
   : Monoid (A := Nat0.Fast) (\mul) Nat.Fast.Unity := {|
     Monoid.semi_group := {|
       Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.multiplication.associativity |} |}
   ; Monoid.identity := Nat0.Fast.Law.multiplication.identity |}.
 
+#[export]
 Instance Nat0_Fast_add_commutative
   : Commutative (A := Nat0.Fast) (\add) := {|
       Commutative.commutativity := Nat0.Fast.Law.addition.commutativity
   |}.
 
+#[export]
 Instance Nat0_Fast_add_abelian_monoid
   : Monoid.Abelian (\add) Nat0.Fast.Zero :=
   {| Monoid.Abelian.monoid      := Nat0_Fast_add_monoid
    ; Monoid.Abelian.commutativity := Nat0_Fast_add_commutative |}.
 
+#[export]
 Instance Nat0_Fast_mul_commutative
   : Commutative (A := Nat0.Fast) (\mul) := {|
     Commutative.commutativity := Nat0.Fast.Law.multiplication.commutativity
   |}.
 
+#[export]
 Instance Nat0_Fast_min_semigroup
   : Semi.Group (A := Nat0.Fast) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
+#[export]
 Instance Nat0_Fast_max_monoid
   : Monoid (\max) Nat0.Fast.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Fast.Law.maximum.identity |}.
 
+#[export]
 Instance Nat0_Fast_min_commutative
   : Commutative (A := Nat0.Fast) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
+#[export]
 Instance Nat0_Fast_max_commutative
   : Commutative (A := Nat0.Fast) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
+#[export]
 Instance Nat0_Fast_semiring
   : Semi.Ring (\add) Nat0.Fast.Zero (\mul)
       Nat.Fast.Unity :=
@@ -4710,12 +4778,14 @@ Instance Nat0_Fast_semiring
    ; Semi.Ring.distributivity := {| Distributive.distributivity := Nat0.Fast.Law.multiplication.distributivity.over.addition |}
    ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Nat0.Fast.Law.multiplication.annihilativity |} |}.
 
+#[export]
 Instance Nat0_Fast_conical_semiring
   : Semi.Ring.Conical (\add) Nat0.Fast.Zero (\mul)
       Nat.Fast.Unity :=
   {| Semi.Ring.Conical.semi_ring   := Nat0_Fast_semiring
    ; Semi.Ring.Conical.conicality := Nat0.Fast.Law.addition.conicality |}.
 
+#[export]
 Instance Nat0_Fast_integral_semiring
   : Semi.Ring.Integral (\add) Nat0.Fast.Zero (\mul)
       Nat.Fast.Unity :=
@@ -4726,47 +4796,57 @@ Instance Nat0_Fast_integral_semiring
  * more: [0] annihilates it, and its identity would need every bit set, which
  * no number of this type has. So there is no [Ring] here as [Bool] has.
  *)
+#[export]
 Instance Nat0_Fast_and_semigroup
   : Semi.Group (A := Nat0.Fast) (\and) :=
   {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.and.associativity |} |}.
 
+#[export]
 Instance Nat0_Fast_or_monoid
   : Monoid (\or) Nat0.Fast.Zero :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.or.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.bitwise.or.identity |}.
 
+#[export]
 Instance Nat0_Fast_xor_monoid
   : Monoid (\xor) Nat0.Fast.Zero :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.xor.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.bitwise.xor.identity |}.
 
+#[export]
 Instance Nat0_Fast_and_commutative
   : Commutative (A := Nat0.Fast) (\and) :=
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.and.commutativity |}.
 
+#[export]
 Instance Nat0_Fast_or_commutative
   : Commutative (A := Nat0.Fast) (\or) :=
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.or.commutativity |}.
 
+#[export]
 Instance Nat0_Fast_and_idempotent
   : Idempotent (A := Nat0.Fast) (\and) :=
   {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.and.idempotence |}.
 
+#[export]
 Instance Nat0_Fast_or_idempotent
   : Idempotent (A := Nat0.Fast) (\or) :=
   {| Idempotent.idempotence := Nat0.Fast.Law.bitwise.or.idempotence |}.
 
+#[export]
 Instance Nat0_Fast_xor_commutative
   : Commutative (A := Nat0.Fast) (\xor) :=
   {| Commutative.commutativity := Nat0.Fast.Law.bitwise.xor.commutativity |}.
 
+#[export]
 Instance Nat0_Fast_xor_group
   : Group (\xor) Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.monoid  := Nat0_Fast_xor_monoid
    ; Group.inverse := Nat0.Fast.Law.bitwise.xor.inverse |}.
 
+#[export]
 Instance Nat0_Fast_xor_abelian_group
   : Group.Abelian (\xor) Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group

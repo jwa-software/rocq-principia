@@ -25,6 +25,7 @@ From Ltac2 Require Control Std.
  * fixed by the other premise.
  *)
 
+#[global]
 Notation "'modus' 'tollens' H1 , H2"
     := (ltac2:(Auxiliary.as_written_or_flipped preterm:($preterm:H2)
                 (fun (m : preterm) => Control.refine (fun () =>
@@ -40,15 +41,18 @@ Ltac2 modus_tollens (who : string) (h1 : preterm) (h2 : preterm) (p : Std.intro_
             Std.NoBindings)
           (Some p))).
 
+#[global]
 Ltac2 Notation "modus" "tollens" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   modus_tollens "modus tollens" h1 h2 p.
 
+#[global]
 Notation "'modus' 'tollendo' 'tollens' H1 , H2"
     := (ltac2:(Auxiliary.as_written_or_flipped preterm:($preterm:H2)
                 (fun (m : preterm) => Control.refine (fun () =>
                     constr:(Negation.Law.contraposition $preterm:H1 $preterm:m)))))
   (only parsing).
 
+#[global]
 Ltac2 Notation "modus" "tollendo" "tollens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=
   modus_tollens "modus tollendo tollens" h1 h2 p.

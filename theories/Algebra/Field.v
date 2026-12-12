@@ -28,20 +28,26 @@ Class T {A : \Universe}
   ; nontriviality
     : \neg (zero = one) }.
 
-#[global] Hint Mode T ! - - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Field := T.
 
 End Field. (* Field *)
 
+#[export]
 Abbreviation Field := Field.T.
 
-#[export] Existing Instance Field.ring.
-#[export] Existing Instance Field.commutativity.
+#[export]
+Existing Instance Field.ring.
+#[export]
+Existing Instance Field.commutativity.
 
 (* Every field is a semifield, so the laws of [Semi.Field] hold in every
  * field.
  *)
+#[export]
 Instance Field_semifield
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {inverse : A -> A},

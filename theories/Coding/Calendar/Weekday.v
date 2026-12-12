@@ -15,7 +15,8 @@ From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* The seven days of the week, numbered as ISO 8601 does. *)
 Module Weekday. (* Weekday *)
@@ -31,10 +32,12 @@ Inductive T : \Universe :=
   | Saturday  : T
   | Sunday    : T.
 
+#[export]
 Abbreviation Weekday := T.
 
 (* A weekday's place is written in decimal. *)
-Local Open Scope principia_nat_fast_decimal_scope.
+#[local]
+Open Scope principia_nat_fast_decimal_scope.
 
 Module days. (* Weekday.days *)
 
@@ -468,15 +471,18 @@ End order. (* Weekday.Law.order *)
 
 End Law. (* Weekday.Law *)
 
+#[export]
 Instance Weekday_comparable
   : Comparable Weekday :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Weekday.Law.equality.reflection |}.
 
+#[export]
 Instance Weekday_hash
   : Hash Weekday :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Weekday_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -487,8 +493,12 @@ Instance Weekday_ordered
 
 End Weekday. (* Weekday *)
 
+#[export]
 Abbreviation Weekday := Weekday.T.
 
+#[export]
 Existing Instance Weekday.Weekday_comparable.
+#[export]
 Existing Instance Weekday.Weekday_hash.
+#[export]
 Existing Instance Weekday.Weekday_ordered.

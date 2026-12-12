@@ -6,7 +6,8 @@ From Principia Require Import Core.Deduction.Conditional.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Biconditional. (* Biconditional *)
 
@@ -14,18 +15,23 @@ Module Biconditional. (* Biconditional *)
 Inductive T (P : \Prop) (Q : \Prop) : \Prop :=
   | introduction : (P -> Q) -> (Q -> P) -> T P Q.
 
+#[global]
 Arguments Biconditional.introduction {P} {Q} forward backward.
 
+#[export]
 Abbreviation Biconditional := T.
 
+#[global]
 Notation "P <-> Q" := (Biconditional P Q)
   : principia_type_scope.
 
 (* [P <-> Q] spelled by name. *)
+#[global]
 Notation "P \Biconditional Q" := (Biconditional P Q) (only parsing)
   : principia_type_scope.
 
 (* [f \iff g] : [P \Biconditional Q], from [f : P -> Q] and [g : Q -> P]. *)
+#[global]
 Notation "f \iff g" := (Biconditional.introduction f g)
   : principia_type_scope.
 
@@ -143,6 +149,7 @@ End Law. (* Biconditional.Law *)
 
 End Biconditional. (* Biconditional *)
 
+#[export]
 Abbreviation Biconditional := Biconditional.T.
 
 (* Makes [<->], declared in [Module Biconditional], usable in every file that

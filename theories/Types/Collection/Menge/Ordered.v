@@ -26,7 +26,8 @@ From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Menge. (* Menge *)
 
@@ -37,15 +38,20 @@ Module Ordered. (* Menge.Ordered *)
 Inductive T (A : \Universe) {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} : \Universe :=
   | introduction : Tree.Canonical A -> T A.
 
+#[global]
 Arguments introduction {A} {E} {R} {O} t.
 
 (* A goal shows [Menge.Ordered A], which it would otherwise print as [Menge.Ordered.T A]. *)
+#[global]
 Notation "'Menge.Ordered' A" := (T A) (only printing, at level 10, A at level 9).
 
+#[global]
 Bind Scope principia_menge_ordered_scope with Menge.Ordered.T.
 
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The set with no element. *)
 (* Menge.Ordered.empty *)
@@ -54,6 +60,7 @@ Definition empty := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
   @Menge.Ordered.introduction A E R O (Tree.Canonical.introduction Tree.Binary.Leaf I).
 
 (* The empty set. *)
+#[global]
 Notation "{}" := Menge.Ordered.empty
   : principia_menge_ordered_scope.
 
@@ -108,6 +115,7 @@ End convert. (* Menge.Ordered.convert *)
 (* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] is
  * [{ 1, 3 }].
  *)
+#[global]
 Notation "{ x , .. , y }" :=
   (Menge.Ordered.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
   : principia_menge_ordered_scope.
@@ -155,6 +163,7 @@ Definition size
   := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   \cardinality (convert.into.tree s).
 
+#[export]
 Instance Menge_Ordered_sized
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Sized (T A) :=
@@ -278,10 +287,12 @@ Definition union
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree s))
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree t)))))).
 
+#[global]
 Notation "s ++ t" := (Menge.Ordered.union s t)
   : principia_menge_ordered_scope.
 
 (* The same union under a word, read but never printed. *)
+#[global]
 Notation "s \union t" := (Menge.Ordered.union s t)
   (at level 60, right associativity, only parsing)
   : principia_menge_ordered_scope.
@@ -304,11 +315,13 @@ Definition intersection
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree s))
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree t)))))).
 
+#[global]
 Notation "s ** t" := (Menge.Ordered.intersection s t)
   (at level 40, left associativity)
   : principia_menge_ordered_scope.
 
 (* The same intersection under a word, read but never printed. *)
+#[global]
 Notation "s \intersection t" := (Menge.Ordered.intersection s t)
   (at level 40, left associativity, only parsing)
   : principia_menge_ordered_scope.
@@ -331,11 +344,13 @@ Definition difference
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree s))
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree t)))))).
 
+#[global]
 Notation "s -- t" := (Menge.Ordered.difference s t)
   (at level 50, left associativity)
   : principia_menge_ordered_scope.
 
 (* The same difference under a word, read but never printed. *)
+#[global]
 Notation "s \difference t" := (Menge.Ordered.difference s t)
   (at level 50, left associativity, only parsing)
   : principia_menge_ordered_scope.
@@ -397,6 +412,7 @@ Definition absorb
 End hash. (* Menge.Ordered.hash *)
 
 (* Walking a set visits its elements in increasing order. *)
+#[export]
 Instance Menge_Ordered_iterable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Iterable (T A) A :=
@@ -410,7 +426,8 @@ Module Law. (* Menge.Ordered.Law *)
 
 (* Listing the set built from [l] gives [l]. *)
 (* Menge.Ordered.Law.construction_listing *)
-Local Lemma construction_listing
+#[local]
+Lemma construction_listing
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A])
       (p : Assert (Tree.Canonical.test.canonical (Tree.Canonical.build l))),
       convert.into.list
@@ -436,7 +453,8 @@ Qed.
 
 (* Two sets that hold the same elements are the same set. *)
 (* Menge.Ordered.Law.membership_extensionality *)
-Local Lemma membership_extensionality
+#[local]
+Lemma membership_extensionality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
       (\forall (a : A), test.member a s = true \Biconditional test.member a t = true) -> s = t.
@@ -1881,17 +1899,21 @@ End Law. (* Menge.Ordered.Law *)
 
 End Ordered. (* Menge.Ordered *)
 
+#[export]
 Abbreviation Ordered := Ordered.T.
 
 End Menge. (* Menge *)
 
 Export (notations) Menge.Ordered.
 
+#[export]
 Existing Instance Menge.Ordered.Menge_Ordered_iterable.
 
+#[export]
 Existing Instance Menge.Ordered.Menge_Ordered_sized.
 
 (* Two sets are equal when they hold the same elements, which [==] decides. *)
+#[export]
 Instance Menge_Ordered_comparable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Comparable (Menge.Ordered A) :=
@@ -1899,6 +1921,7 @@ Instance Menge_Ordered_comparable
     ({| Setoid.Decidable.equal_to := @Menge.Ordered.equal_to A E R O
       ; Setoid.Decidable.reflection := @Menge.Ordered.Law.equality.reflection A E R O |}).
 
+#[export]
 Instance Menge_Ordered_hash
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {X : Hash A},
       Hash (Menge.Ordered A) :=
@@ -1907,6 +1930,7 @@ Instance Menge_Ordered_hash
           fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Menge.Ordered.hash.absorb |}).
 
 (* Sets are ordered lexicographically by their elements in increasing order. *)
+#[export]
 Instance Menge_Ordered_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Ordered (@Menge.Ordered.Precedes A E R O) :=
@@ -1917,12 +1941,14 @@ Instance Menge_Ordered_ordered
       ; Ordered.transitivity  := Menge.Ordered.Law.order.strict.transitivity
       ; Ordered.trichotomy    := Menge.Ordered.Law.order.strict.trichotomy |}).
 
+#[export]
 Instance Menge_Ordered_container
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Container (Menge.Ordered A) A :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Menge.Ordered.Contains A E R O |}).
 
+#[export]
 Instance Menge_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Order.Partial (@Menge.Ordered.Included A E R O) :=
@@ -1938,7 +1964,8 @@ Instance Menge_Ordered_included_partial_order
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
-#[export] Instance Menge_Ordered_intersection_union_lattice
+#[export]
+Instance Menge_Ordered_intersection_union_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice (@Menge.Ordered.Included A E R O) (@Menge.Ordered.intersection A E R O)
         (@Menge.Ordered.union A E R O) :=
@@ -1952,7 +1979,8 @@ Instance Menge_Ordered_included_partial_order
       ; Lattice.supremum := Menge.Ordered.Law.union.supremum |}).
 
 (* The empty set is included in every set. *)
-#[export] Instance Menge_Ordered_intersection_union_bounded_below_lattice
+#[export]
+Instance Menge_Ordered_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Bounded.Below (@Menge.Ordered.Included A E R O)
         (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O)
@@ -1961,7 +1989,8 @@ Instance Menge_Ordered_included_partial_order
     ({| Lattice.Bounded.Below.lattice := Menge_Ordered_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Ordered.Law.inclusion.bottom |}).
 
-#[export] Instance Menge_Ordered_intersection_union_distributive_lattice
+#[export]
+Instance Menge_Ordered_intersection_union_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Distributive (@Menge.Ordered.Included A E R O)
         (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O) :=

@@ -9,9 +9,11 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
-Local Open Scope principia_assignment_scope.
+#[local]
+Open Scope principia_assignment_scope.
 
 Module Assignment. (* Assignment *)
 
@@ -20,15 +22,19 @@ Module Assignment. (* Assignment *)
 Inductive T (K : \Universe) (V : \Universe) : \Universe :=
   | introduction : K -> V -> T K V.
 
+#[global]
 Arguments Assignment.introduction {K} {V} k v.
 
+#[export]
 Abbreviation Assignment := T.
 
+#[global]
 Bind Scope principia_assignment_scope with T.
 
 (* No level on [k] or [v]: with one, this notation and [ [ a ] ] of [List.Plus]
  * would read the start [ [ x ] differently, and one of them would stop parsing.
  *)
+#[global]
 Notation "[ k := v ]" := (Assignment.introduction k v)
   : principia_assignment_scope.
 
@@ -223,6 +229,7 @@ End equality. (* Assignment.Law.equality *)
 End Law. (* Assignment.Law *)
 
 (* Assignments can be told apart when their keys and their values can. *)
+#[export]
 Instance Assignment_comparable
   : \forall {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V},
       Comparable (Assignment K V) :=
@@ -230,6 +237,7 @@ Instance Assignment_comparable
     ({| Setoid.Decidable.equal_to := equal_to
       ; Setoid.Decidable.reflection := Assignment.Law.equality.reflection |}).
 
+#[export]
 Instance Assignment_hash
   : \forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}, Hash (Assignment K V) :=
   fun (K : \Universe) (V : \Universe) (XK : Hash K) (XV : Hash V) .
@@ -237,9 +245,12 @@ Instance Assignment_hash
 
 End Assignment. (* Assignment *)
 
+#[export]
 Abbreviation Assignment := Assignment.T.
 
+#[export]
 Existing Instance Assignment.Assignment_comparable.
+#[export]
 Existing Instance Assignment.Assignment_hash.
 
 Export (notations) Assignment.

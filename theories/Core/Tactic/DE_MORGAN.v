@@ -98,10 +98,12 @@ Ltac2 de_morgan_of (h : constr) : constr :=
  * Inside [ltac2:] the notation's variable is a [preterm], typed by the
  * [constr:] quotation.
  *)
+#[global]
 Notation "'de' 'morgan' H" :=
   (ltac2:(Control.refine (fun () => de_morgan_of constr:($preterm:H))))
   (only parsing).
 
+#[global]
 Ltac2 Notation "de" "morgan" h(thunk(constr)) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Std.specialize (de_morgan_of (Local.checked "de morgan" h), Std.NoBindings) (Some p)).
@@ -137,13 +139,16 @@ Ltac2 de_morgan_in_goal () :=
                     Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
   end.
 
+#[global]
 Ltac2 Notation "de" "morgan" "in" hypotheses(list1(context_name, ",")) :=
   Control.enter (fun () =>
     List.iter de_morgan_in_hypothesis (Local.context_idents "de morgan" hypotheses)).
 
+#[global]
 Ltac2 Notation "de" "morgan" "in" "|-" "*" :=
   Control.enter de_morgan_in_goal.
 
+#[global]
 Ltac2 Notation "de" "morgan" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
     List.iter de_morgan_in_hypothesis (Local.context_idents "de morgan" hypotheses);

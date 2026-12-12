@@ -17,7 +17,8 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Queue. (* Queue *)
 
@@ -28,11 +29,14 @@ Module Queue. (* Queue *)
 Inductive T (A : \Universe) : \Universe :=
   | introduction : \List[A] -> \List[A] -> T A.
 
+#[global]
 Arguments introduction {A} front rear.
 
+#[export]
 Abbreviation Queue := T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Queue.induction *)
@@ -128,6 +132,7 @@ Definition member := fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A
 End test. (* Queue.test *)
 
 (* A queue walks as the list of its elements in the order [pop] takes them. *)
+#[export]
 Instance Queue_iterable
   : \forall {A : \Universe}, Iterable (Queue A) A :=
   fun (A : \Universe) .
@@ -145,8 +150,10 @@ Module DE. (* Queue.DE *)
 Inductive T (A : \Universe) : \Universe :=
   | introduction : \List[A] -> \List[A] -> T A.
 
+#[global]
 Arguments introduction {A} front rear.
 
+#[export]
 Abbreviation DE := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -287,6 +294,7 @@ Definition member := fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
 End test. (* Queue.DE.test *)
 
 (* A deque walks as the list of its elements from the front end to the rear end. *)
+#[export]
 Instance Queue_DE_iterable
   : \forall {A : \Universe}, Iterable (DE A) A :=
   fun (A : \Universe) .
@@ -679,6 +687,7 @@ End Law. (* Queue.DE.Law *)
 
 End DE. (* Queue.DE *)
 
+#[export]
 Abbreviation DE := DE.T.
 
 (* [Priority] is the name programs give [Tree.Heap]: [Min] takes the least
@@ -687,28 +696,40 @@ Abbreviation DE := DE.T.
  *)
 Module Priority. (* Queue.Priority *)
 
+#[export]
 Abbreviation T := Tree.Heap.T.
 
+#[export]
 Abbreviation Priority := T.
 
+#[export]
 Abbreviation Leaf := Tree.Heap.Leaf.
 
+#[export]
 Abbreviation Node := Tree.Heap.Node.
 
+#[export]
 Abbreviation empty := Tree.Heap.Leaf.
 
+#[export]
 Abbreviation induction := Tree.Heap.induction.
 
+#[export]
 Abbreviation rank := Tree.Heap.rank.
 
+#[export]
 Abbreviation node := Tree.Heap.node.
 
+#[export]
 Abbreviation top := Tree.Heap.top.
 
+#[export]
 Abbreviation All := Tree.Heap.All.
 
+#[export]
 Abbreviation Ranked := Tree.Heap.Ranked.
 
+#[export]
 Abbreviation Contains := Tree.Heap.Contains.
 
 Module convert := Tree.Heap.convert. (* Queue.Priority.convert *)
@@ -733,6 +754,7 @@ End Law. (* Queue.Priority.Law *)
 
 End Priority. (* Queue.Priority *)
 
+#[export]
 Abbreviation Priority := Priority.T.
 
 Module Law. (* Queue.Law *)
@@ -876,26 +898,33 @@ End Law. (* Queue.Law *)
 
 End Queue. (* Queue *)
 
+#[export]
 Abbreviation Queue := Queue.T.
 
+#[export]
 Existing Instance Queue.Queue_iterable.
 
+#[export]
 Existing Instance Queue.DE.Queue_DE_iterable.
 
+#[export]
 Instance Queue_sized
   : \forall {A : \Universe}, Sized (Queue A) :=
   fun (A : \Universe) .
     ({| Sized.cardinality := fun (q : Queue A) . \cardinality (Queue.convert.into.list q) |}).
 
+#[export]
 Instance Queue_container
   : \forall {A : \Universe}, Container (Queue A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Queue.Contains A |}).
 
+#[export]
 Instance Queue_DE_sized
   : \forall {A : \Universe}, Sized (Queue.DE A) :=
   fun (A : \Universe) .
     ({| Sized.cardinality := fun (d : Queue.DE A) . \cardinality (Queue.DE.convert.into.list d) |}).
 
+#[export]
 Instance Queue_DE_container
   : \forall {A : \Universe}, Container (Queue.DE A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Queue.DE.Contains A |}).

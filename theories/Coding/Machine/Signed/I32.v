@@ -36,7 +36,8 @@ From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A signed integer of thirty-two bits: a [Word.W32] read in two's complement,
  * from -2147483648 (-2^31) to 2147483647 (2^31 \sub 1), its arithmetic wrapping
@@ -210,23 +211,31 @@ End Width. (* I32.Width *)
 
 Include Signed.Model Width.
 
+#[export]
 Abbreviation I32 := T.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i32_scope.
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_i32_scope.
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_i32_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_i32_scope.
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_i32_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_i32_scope.
 
 
-Local Open Scope principia_i32_scope.
+#[local]
+Open Scope principia_i32_scope.
 
 Module hash. (* I32.hash *)
 
@@ -240,15 +249,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* I32.hash *)
 
+#[export]
 Instance I32_comparable
   : Comparable I32 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := I32.Law.equality.reflection |}.
 
+#[export]
 Instance I32_hash
   : Hash I32 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance I32_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -259,6 +271,7 @@ Instance I32_ordered
 
 End I32. (* I32 *)
 
+#[export]
 Abbreviation I32 := I32.T.
 
 Export (notations) I32.
@@ -267,57 +280,77 @@ Export (notations) I32.
  * scope, [100%i32], [(-100)%i32] or [0x7F%i32], and a closed one prints
  * in decimal.
  *)
+#[global]
 Number Notation I32 I32.convert.from.numeral I32.convert.into.numeral
   : principia_i32_scope.
 
+#[global]
 Bind Scope principia_i32_scope with I32.
 
 (* An [I32] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.
  *)
+#[global]
 Coercion I32.convert.into.bin.signed : I32 >-> Bin.Signed.
+#[export]
 Add Printing Coercion I32.convert.into.bin.signed.
 
+#[export]
 Existing Instance I32.T_add.
+#[export]
 Existing Instance I32.T_div.
+#[export]
 Existing Instance I32.T_modulo.
+#[export]
 Existing Instance I32.T_mul.
+#[export]
 Existing Instance I32.T_negate.
+#[export]
 Existing Instance I32.T_sub.
+#[export]
 Existing Instance I32.I32_comparable.
+#[export]
 Existing Instance I32.I32_hash.
+#[export]
 Existing Instance I32.I32_ordered.
 
+#[export]
 Instance I32_add_monoid
   : Monoid (\add) I32.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I32.Law.addition.associativity |} |}
    ; Monoid.identity := I32.Law.addition.identity |}.
 
+#[export]
 Instance I32_mul_monoid
   : Monoid (\mul) I32.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I32.Law.multiplication.associativity |} |}
    ; Monoid.identity := I32.Law.multiplication.identity |}.
 
+#[export]
 Instance I32_add_commutative
   : Commutative (A := I32) (\add) :=
   {| Commutative.commutativity := I32.Law.addition.commutativity |}.
 
+#[export]
 Instance I32_mul_commutative
   : Commutative (A := I32) (\mul) :=
   {| Commutative.commutativity := I32.Law.multiplication.commutativity |}.
 
+#[export]
 Instance I32_add_group
   : Group (\add) I32.Zero (\negate) :=
   {| Group.monoid := I32_add_monoid
    ; Group.inverse := I32.Law.addition.inverse |}.
 
+#[export]
 Instance I32_add_abelian_group
   : Group.Abelian (\add) I32.Zero (\negate) :=
   {| Group.Abelian.group := I32_add_group
    ; Group.Abelian.commutativity := I32_add_commutative |}.
 
+#[export]
 Instance I32_ring
   : Ring (\add) I32.Zero (\negate) (\mul) I32.One :=
   {| Ring.abelian_group := I32_add_abelian_group

@@ -13,18 +13,24 @@ Module Xnor. (* Xnor *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { xnor : L -> R -> O }.
 
+#[global]
 Arguments xnor : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Xnor := T.
 
 End Xnor. (* Xnor *)
 
+#[export]
 Abbreviation Xnor := Xnor.T.
 
 (* [a \xnor b] is the xnor of the type of [a] and [b]; [(\xnor)] is the operation by itself. *)
+#[global]
 Notation "( \xnor )" := Xnor.xnor
   : principia_type_scope.
+#[global]
 Notation "a \xnor b" := (Xnor.xnor a b)
   : principia_type_scope.

@@ -31,7 +31,8 @@ From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A date of the proleptic Gregorian calendar: the Gregorian leap rule holds
  * for every year, the years count from 1, and day 0 is 0001-01-01.
@@ -42,11 +43,16 @@ Module Date. (* Date *)
  * stands for a [Nat0.Fast] wherever one is expected, so only zero carries
  * its key.
  *)
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_nat_fast_decimal_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_nat_fast_decimal_scope.
 
+#[export]
 Abbreviation Year := Nat.Fast (only parsing).
+#[export]
 Abbreviation Day := Nat.Fast (only parsing).
+#[export]
 Abbreviation Days := Nat0.Fast (only parsing).
 
 (* The constructor takes only a day that its month has, so the checks it
@@ -222,6 +228,7 @@ End days. (* Date.days *)
 Module test. (* Date.test *)
 
 (* [Year -> Bool] *)
+#[export]
 Abbreviation leap := Date.leap.
 
 (* A day is a [Nat.Fast], never 0, so the only check is the length of its month. *)
@@ -240,6 +247,7 @@ Inductive T : \Universe :=
   | introduction
     : \forall (y : Year) (m : Month) (d : Day), Assert (test.valid y m d) -> T.
 
+#[export]
 Abbreviation Date := T.
 
 (* Date.year *)
@@ -482,6 +490,7 @@ Definition Precedes := fun (x1 : Date) (x2 : Date) .
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
 
+#[global]
 Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
   : principia_date_scope.
 
@@ -489,11 +498,14 @@ Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
 (* [Date -> Date -> \Prop] *)
 Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
+#[global]
 Notation "x1 <= x2" := (PrecedesOrEqualTo x1 x2) (only parsing)
   : principia_date_scope.
 
+#[global]
 Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
   : principia_date_scope.
+#[global]
 Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
   : principia_date_scope.
 
@@ -576,8 +588,10 @@ Module months. (* Date.Law.months *)
 Module length. (* Date.Law.months.length *)
 
 (* The statement compares days of a month, so [<=] is read as [Nat.Fast]'s. *)
-Local Open Scope principia_nat_fast_scope.
-Local Open Scope principia_nat_fast_decimal_scope.
+#[local]
+Open Scope principia_nat_fast_scope.
+#[local]
+Open Scope principia_nat_fast_decimal_scope.
 
 (* Date.Law.months.length.boundedness *)
 Theorem boundedness
@@ -872,7 +886,8 @@ End months. (* Date.Law.months *)
 
 (* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Date.Law.division_dividend_reconstruction *)
-Local Lemma division_dividend_reconstruction
+#[local]
+Lemma division_dividend_reconstruction
   : \forall (m : Nat0.Fast) (d : Nat.Fast), (((m \div d) \mul (d : Nat0.Fast)) \add (m \modulo d) = m).
 Proof.
   intros m d.
@@ -884,7 +899,8 @@ Proof.
 Qed.
 
 (* Date.Law.division_remainder_boundedness *)
-Local Lemma division_remainder_boundedness
+#[local]
+Lemma division_remainder_boundedness
   : \forall (m : Nat0.Fast) (d : Nat.Fast), (m \modulo d < Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intros m d.
@@ -896,7 +912,8 @@ Proof.
 Qed.
 
 (* Date.Law.modulo_nesting *)
-Local Lemma modulo_nesting
+#[local]
+Lemma modulo_nesting
   : \forall (m : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       ((m \modulo (d \mul k)) \modulo d = m \modulo d)%nat0_fast.
 Proof.
@@ -4867,15 +4884,18 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* Date.Law *)
 
+#[export]
 Instance Date_comparable
   : Comparable Date :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Date.Law.equality.reflection |}.
 
+#[export]
 Instance Date_hash
   : Hash Date :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Date_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -4886,10 +4906,14 @@ Instance Date_ordered
 
 End Date. (* Date *)
 
+#[export]
 Abbreviation Date := Date.T.
 
 Export (notations) Date.
 
+#[export]
 Existing Instance Date.Date_comparable.
+#[export]
 Existing Instance Date.Date_hash.
+#[export]
 Existing Instance Date.Date_ordered.

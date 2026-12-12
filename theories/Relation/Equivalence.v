@@ -15,22 +15,29 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   ; symmetry     :: Symmetric  R
   ; transitivity :: Transitive R }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Equivalence := T.
 
 End Equivalence. (* Equivalence *)
 
+#[export]
 Abbreviation Equivalence := Equivalence.T.
 
-#[export] Existing Instance Equivalence.reflexivity.
-#[export] Existing Instance Equivalence.symmetry.
-#[export] Existing Instance Equivalence.transitivity.
+#[export]
+Existing Instance Equivalence.reflexivity.
+#[export]
+Existing Instance Equivalence.symmetry.
+#[export]
+Existing Instance Equivalence.transitivity.
 
 (* The instances for the two relations of [Core] sit here, since [Core] sees
  * no class.
  *)
 
+#[export]
 Instance Biconditional_equivalence
   : Equivalence Biconditional :=
   {| Equivalence.reflexivity :=
@@ -40,6 +47,7 @@ Instance Biconditional_equivalence
    ; Equivalence.transitivity :=
       {| Transitive.transitivity := @Biconditional.Law.transitivity |} |}.
 
+#[export]
 Instance Identity_equivalence
   : \forall (A : \Universe), Equivalence (@Identity A) :=
   fun (A : \Universe) .

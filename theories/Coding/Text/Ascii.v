@@ -29,7 +29,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Ascii. (* Ascii *)
 
@@ -40,9 +41,11 @@ Module Ascii. (* Ascii *)
 Inductive T : \Universe :=
   | introduction : Byte -> T.
 
+#[export]
 Abbreviation Ascii := T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 Module convert. (* Ascii.convert *)
 
@@ -133,6 +136,7 @@ End convert. (* Ascii.convert *)
 (* [Ascii -> Ascii -> \Prop] *)
 Definition Precedes := fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
 
+#[global]
 Notation "x < y" := (Precedes x y) (only parsing)
   : principia_ascii_scope.
 
@@ -140,16 +144,21 @@ Notation "x < y" := (Precedes x y) (only parsing)
 (* [Ascii -> Ascii -> \Prop] *)
 Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
+#[global]
 Notation "x <= y" := (PrecedesOrEqualTo x y) (only parsing)
   : principia_ascii_scope.
 
+#[global]
 Notation "x > y" := (Precedes y x) (only parsing)
   : principia_ascii_scope.
+#[global]
 Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
   : principia_ascii_scope.
 
+#[global]
 Notation "'(<)'" := Precedes (only parsing)
   : principia_ascii_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_ascii_scope.
 
@@ -252,7 +261,8 @@ End en. (* Ascii.case.en *)
 
 End case. (* Ascii.case *)
 
-Local Open Scope principia_ascii_scope.
+#[local]
+Open Scope principia_ascii_scope.
 
 Module Law1. (* Ascii.Law *)
 
@@ -402,15 +412,18 @@ End order. (* Ascii.order *)
 End Law1. (* Ascii.Law *)
 Import Law1.
 
+#[export]
 Instance Ascii_comparable
   : Comparable Ascii :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := equality.reflection |}.
 
+#[export]
 Instance Ascii_hash
   : Hash Ascii :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Ascii_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := precedes
@@ -726,7 +739,8 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* Ascii.Law *)
 
-Local Close Scope principia_ascii_scope.
+#[local]
+Close Scope principia_ascii_scope.
 
 Module String. (* Ascii.String *)
 
@@ -735,9 +749,11 @@ Module String. (* Ascii.String *)
 Inductive T : \Universe :=
   | introduction : \List[Ascii] -> T.
 
+#[export]
 Abbreviation String := T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 Module list. (* Ascii.String.list *)
 
@@ -853,6 +869,7 @@ Definition empty := Ascii.String.introduction [].
 Definition concat := fun (s : String) (t : String) .
   Ascii.String.introduction (convert.into.list s ++ convert.into.list t).
 
+#[global]
 Notation "s ++ t" := (concat s t) (only parsing)
   : principia_ascii_string_scope.
 
@@ -860,6 +877,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* [String -> Nat0.Fast] *)
 Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
+#[export]
 Instance Ascii_String_sized
   : Sized String :=
   {| Sized.cardinality := length |}.
@@ -943,6 +961,7 @@ Definition precedes := fun (s : String) (t : String) .
 Definition Precedes := fun (s : String) (t : String) .
   List.Precedes Ascii.Precedes (convert.into.list s) (convert.into.list t).
 
+#[global]
 Notation "s < t" := (Precedes s t) (only parsing)
   : principia_ascii_string_scope.
 
@@ -950,16 +969,21 @@ Notation "s < t" := (Precedes s t) (only parsing)
 (* [String -> String -> \Prop] *)
 Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
+#[global]
 Notation "s <= t" := (PrecedesOrEqualTo s t) (only parsing)
   : principia_ascii_string_scope.
 
+#[global]
 Notation "s > t" := (Precedes t s) (only parsing)
   : principia_ascii_string_scope.
+#[global]
 Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
   : principia_ascii_string_scope.
 
+#[global]
 Notation "'(<)'" := Precedes (only parsing)
   : principia_ascii_string_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_ascii_string_scope.
 
@@ -973,7 +997,8 @@ Module dec. (* Ascii.String.conversion.dec *)
  *)
 (* Ascii.String.conversion.dec.digits *)
 (* [String -> Literal.DEC.Unsigned] *)
-Local Definition digits := fun (s : String) .
+#[local]
+Definition digits := fun (s : String) .
   List.fold.right
     (fun (c : Ascii) (rest : Literal.DEC.Unsigned) .
       match c with
@@ -997,6 +1022,7 @@ End dec. (* Ascii.String.conversion.dec *)
 End conversion. (* Ascii.String.conversion *)
 
 (* A string walks as the list of its characters, the first character first. *)
+#[export]
 Instance Ascii_String_iterable
   : Iterable String Ascii :=
   {| Iterable.State := \List[Ascii]
@@ -1134,7 +1160,8 @@ End literal. (* Ascii.String.Law.conversion.literal *)
 Module dec. (* Ascii.String.Law.conversion.dec *)
 
 (* Ascii.String.Law.conversion.dec.retraction *)
-Local Lemma retraction
+#[local]
+Lemma retraction
   : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
@@ -1501,15 +1528,18 @@ End iteration. (* Ascii.String.iteration *)
 
 End Law. (* Ascii.String.Law *)
 
+#[export]
 Instance Ascii_String_comparable
   : Comparable String :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Ascii.String.Law.equality.reflection |}.
 
+#[export]
 Instance Ascii_String_hash
   : Hash String :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Ascii_String_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -1520,10 +1550,12 @@ Instance Ascii_String_ordered
 
 End String. (* Ascii.String *)
 
+#[export]
 Abbreviation String := String.T.
 
 End Ascii. (* Ascii *)
 
+#[export]
 Abbreviation Ascii := Ascii.T.
 
 Export (notations) Ascii.
@@ -1531,13 +1563,18 @@ Export (notations) Ascii.
 (* A character is written as a string of one character under its key,
  * ["A"%ac], and a closed one prints back so.
  *)
+#[global]
 String Notation Ascii Ascii.convert.from.literal.bytes Ascii.convert.into.literal.bytes
   : principia_ascii_scope.
 
+#[global]
 Bind Scope principia_ascii_scope with Ascii.
 
+#[export]
 Existing Instance Ascii.Ascii_comparable.
+#[export]
 Existing Instance Ascii.Ascii_hash.
+#[export]
 Existing Instance Ascii.Ascii_ordered.
 
 
@@ -1546,24 +1583,33 @@ Export (notations) Ascii.String.
 (* A string is written as a string literal under its key, ["abc"%a], and a
  * closed one prints back so.
  *)
+#[global]
 String Notation Ascii.String Ascii.String.convert.from.literal.bytes Ascii.String.convert.into.literal.bytes
   : principia_ascii_string_scope.
 
+#[global]
 Bind Scope principia_ascii_string_scope with Ascii.String.
 
+#[export]
 Existing Instance Ascii.String.Ascii_String_comparable.
+#[export]
 Existing Instance Ascii.String.Ascii_String_hash.
+#[export]
 Existing Instance Ascii.String.Ascii_String_ordered.
 
+#[export]
 Existing Instance Ascii.String.Ascii_String_iterable.
+#[export]
 Existing Instance Ascii.String.Ascii_String_sized.
 
+#[export]
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 
+#[export]
 Instance Ascii_String_container
   : Container Ascii.String Ascii :=
   {| Container.Contains := Ascii.String.Contains |}.

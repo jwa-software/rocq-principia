@@ -14,21 +14,28 @@ Module Container. (* Container *)
 Class T (C : \Universe) (A : \Universe) : \Universe :=
   { Contains : A -> C -> \Prop }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Container := T.
 
 End Container. (* Container *)
 
+#[export]
 Abbreviation Container := Container.T.
 
 (* [a \in c] and [c \ni a] are the same proposition written two ways, so no law is stated for
  * them; the first is the one printed.
  *)
+#[global]
 Notation "a \in c" := (Container.Contains a c).
 
+#[global]
 Notation "c \ni a" := (Container.Contains a c) (only parsing).
 
+#[global]
 Notation "a \notin c" := (~ (Container.Contains a c)).
 
+#[global]
 Notation "c \notni a" := (~ (Container.Contains a c)) (only parsing).

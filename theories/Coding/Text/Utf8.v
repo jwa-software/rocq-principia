@@ -31,7 +31,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Utf8. (* Utf8 *)
 
@@ -152,9 +153,11 @@ Inductive T : \Universe :=
   | ThreeBytes : \forall (x : Byte) (y : Byte) (z : Byte), Assert (bytes.three x y z) -> T
   | FourBytes  : \forall (x : Byte) (y : Byte) (z : Byte) (w : Byte), Assert (bytes.four x y z w) -> T.
 
+#[export]
 Abbreviation Utf8 := T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The code the bits of one to four UTF-8 bytes spell, their marker bits read
  * past: 0xxxxxxx gives xxxxxxx, 110xxxxx 10yyyyyy gives xxxxxyyyyyy, and so on
@@ -411,6 +414,7 @@ End convert. (* Utf8.convert *)
 (* [Utf8 -> Utf8 -> \Prop] *)
 Definition Precedes := fun (x : Utf8) (y : Utf8) . (convert.into.u32 x < convert.into.u32 y)%u32.
 
+#[global]
 Notation "x < y" := (Precedes x y) (only parsing)
   : principia_utf8_scope.
 
@@ -418,16 +422,21 @@ Notation "x < y" := (Precedes x y) (only parsing)
 (* [Utf8 -> Utf8 -> \Prop] *)
 Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
+#[global]
 Notation "x <= y" := (PrecedesOrEqualTo x y) (only parsing)
   : principia_utf8_scope.
 
+#[global]
 Notation "x > y" := (Precedes y x) (only parsing)
   : principia_utf8_scope.
+#[global]
 Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
   : principia_utf8_scope.
 
+#[global]
 Notation "'(<)'" := Precedes (only parsing)
   : principia_utf8_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_utf8_scope.
 
@@ -562,7 +571,8 @@ End en. (* Utf8.case.en *)
 
 End case. (* Utf8.case *)
 
-Local Open Scope principia_utf8_scope.
+#[local]
+Open Scope principia_utf8_scope.
 
 Module Law1. (* Utf8.Law *)
 
@@ -1085,15 +1095,18 @@ End order. (* Utf8.order *)
 End Law1. (* Utf8.Law *)
 Import Law1.
 
+#[export]
 Instance Utf8_comparable
   : Comparable Utf8 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := equality.reflection |}.
 
+#[export]
 Instance Utf8_hash
   : Hash Utf8 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Utf8_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := precedes
@@ -1478,9 +1491,11 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* Utf8.Law *)
 
-Local Close Scope principia_utf8_scope.
+#[local]
+Close Scope principia_utf8_scope.
 
 (* [Utf8.String.convert.from.dec] below writes its digits as character literals. *)
+#[global]
 String Notation T convert.from.literal.bytes convert.into.literal.bytes
   : principia_utf8_scope.
 
@@ -1491,9 +1506,11 @@ Module String. (* Utf8.String *)
 Inductive T : \Universe :=
   | introduction : \List[Utf8] -> T.
 
+#[export]
 Abbreviation String := T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 Module list. (* Utf8.String.list *)
 
@@ -1671,6 +1688,7 @@ Definition empty := Utf8.String.introduction [].
 Definition concat := fun (s : String) (t : String) .
   Utf8.String.introduction (convert.into.list s ++ convert.into.list t).
 
+#[global]
 Notation "s ++ t" := (concat s t) (only parsing)
   : principia_utf8_string_scope.
 
@@ -1679,6 +1697,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* [String -> Nat0.Fast] *)
 Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
+#[export]
 Instance Utf8_String_sized
   : Sized String :=
   {| Sized.cardinality := length |}.
@@ -1762,6 +1781,7 @@ Definition precedes := fun (s : String) (t : String) .
 Definition Precedes := fun (s : String) (t : String) .
   List.Precedes Utf8.Precedes (convert.into.list s) (convert.into.list t).
 
+#[global]
 Notation "s < t" := (Precedes s t) (only parsing)
   : principia_utf8_string_scope.
 
@@ -1769,16 +1789,21 @@ Notation "s < t" := (Precedes s t) (only parsing)
 (* [String -> String -> \Prop] *)
 Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
+#[global]
 Notation "s <= t" := (PrecedesOrEqualTo s t) (only parsing)
   : principia_utf8_string_scope.
 
+#[global]
 Notation "s > t" := (Precedes t s) (only parsing)
   : principia_utf8_string_scope.
+#[global]
 Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
   : principia_utf8_string_scope.
 
+#[global]
 Notation "'(<)'" := Precedes (only parsing)
   : principia_utf8_string_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_utf8_string_scope.
 
@@ -1792,7 +1817,8 @@ Module dec. (* Utf8.String.Law.conversion.dec *)
  *)
 (* Utf8.String.conversion.dec.digits *)
 (* [String -> Literal.DEC.Unsigned] *)
-Local Definition digits := fun (s : String) .
+#[local]
+Definition digits := fun (s : String) .
   List.fold.right
     (fun (c : Utf8) (rest : Literal.DEC.Unsigned) .
       match Utf8.convert.into.dec c with
@@ -1807,6 +1833,7 @@ End dec. (* Utf8.String.Law.conversion.dec *)
 End conversion. (* Utf8.String.conversion *)
 
 (* A string walks as the list of its characters, the first character first. *)
+#[export]
 Instance Utf8_String_iterable
   : Iterable String Utf8 :=
   {| Iterable.State := \List[Utf8]
@@ -2136,7 +2163,8 @@ End ascii. (* Utf8.String.Law.conversion.ascii *)
 Module dec. (* Utf8.String.Law.conversion.dec *)
 
 (* Utf8.String.Law.conversion.dec.retraction *)
-Local Lemma retraction
+#[local]
+Lemma retraction
   : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
@@ -2503,15 +2531,18 @@ End iteration. (* Utf8.String.iteration *)
 
 End Law. (* Utf8.String.Law *)
 
+#[export]
 Instance Utf8_String_comparable
   : Comparable String :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Utf8.String.Law.equality.reflection |}.
 
+#[export]
 Instance Utf8_String_hash
   : Hash String :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Utf8_String_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -2522,10 +2553,12 @@ Instance Utf8_String_ordered
 
 End String. (* Utf8.String *)
 
+#[export]
 Abbreviation String := String.T.
 
 End Utf8. (* Utf8 *)
 
+#[export]
 Abbreviation Utf8 := Utf8.T.
 
 Export (notations) Utf8.
@@ -2533,13 +2566,18 @@ Export (notations) Utf8.
 (* A character is written as a string of one character under its key,
  * ["A"%utf8c], and a closed one prints back so.
  *)
+#[global]
 String Notation Utf8 Utf8.convert.from.literal.bytes Utf8.convert.into.literal.bytes
   : principia_utf8_scope.
 
+#[global]
 Bind Scope principia_utf8_scope with Utf8.
 
+#[export]
 Existing Instance Utf8.Utf8_comparable.
+#[export]
 Existing Instance Utf8.Utf8_hash.
+#[export]
 Existing Instance Utf8.Utf8_ordered.
 
 
@@ -2548,24 +2586,33 @@ Export (notations) Utf8.String.
 (* A string is written as a string literal under its key, ["abc"%utf8], and a
  * closed one prints back so.
  *)
+#[global]
 String Notation Utf8.String Utf8.String.convert.from.literal.bytes Utf8.String.convert.into.literal.bytes
   : principia_utf8_string_scope.
 
+#[global]
 Bind Scope principia_utf8_string_scope with Utf8.String.
 
+#[export]
 Existing Instance Utf8.String.Utf8_String_comparable.
+#[export]
 Existing Instance Utf8.String.Utf8_String_hash.
+#[export]
 Existing Instance Utf8.String.Utf8_String_ordered.
 
+#[export]
 Existing Instance Utf8.String.Utf8_String_iterable.
+#[export]
 Existing Instance Utf8.String.Utf8_String_sized.
 
+#[export]
 Instance Utf8_String_concat_monoid
   : Monoid Utf8.String.concat Utf8.String.empty :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Utf8.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
 
+#[export]
 Instance Utf8_String_container
   : Container Utf8.String Utf8 :=
   {| Container.Contains := Utf8.String.Contains |}.

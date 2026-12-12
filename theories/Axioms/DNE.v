@@ -18,9 +18,11 @@ From Ltac2 Require Constr Control List Message Std.
  * Shaped like [dni]: a term when bare, a tactic with [|- <p>].
  * Nothing anywhere may be named [dne].
  *)
+#[global]
 Notation "'dne' H" := (Classical.Law.negation.double.elimination H)
   (only parsing).
 
+#[global]
 Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "dne" h;
@@ -49,13 +51,16 @@ Ltac2 dne_in_goal () :=
       Control.refine (fun () => open_constr:(Classical.Law.negation.double.elimination (_ : \neg \neg $a)))
   end.
 
+#[global]
 Ltac2 Notation "dne" "in" hypotheses(list1(context_name, ",")) :=
   Control.enter (fun () =>
     List.iter dne_in_hypothesis (Local.context_idents "dne" hypotheses)).
 
+#[global]
 Ltac2 Notation "dne" "in" "|-" "*" :=
   Control.enter dne_in_goal.
 
+#[global]
 Ltac2 Notation "dne" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
     List.iter dne_in_hypothesis (Local.context_idents "dne" hypotheses); dne_in_goal ()).

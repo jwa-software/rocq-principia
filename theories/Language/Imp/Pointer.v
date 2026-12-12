@@ -18,9 +18,11 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
-Local Open Scope principia_imp_pointer_scope.
+#[local]
+Open Scope principia_imp_pointer_scope.
 
 (* The grammar of a program written between [\pointer<{] and [}>]:
  * [imp_pointer] reads the commands, [imp_expression] the expressions in
@@ -54,6 +56,7 @@ Inductive T : \Universe :=
   | Conditional  : Imp.Boolean -> T -> T -> T
   | While        : Imp.Boolean -> T -> T.
 
+#[export]
 Abbreviation Pointer := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -139,6 +142,7 @@ Inductive T : \Universe :=
 
 End Outcome. (* Imp.Pointer.Outcome *)
 
+#[export]
 Abbreviation Outcome := Outcome.T.
 
 (* A run of a command to its end, the big-step semantics: [Execution c s h o]
@@ -380,6 +384,7 @@ Definition induction
 
 End Execution. (* Imp.Pointer.Execution *)
 
+#[export]
 Abbreviation Execution := Execution.T.
 
 Module Law1. (* Imp.Pointer.Law *)
@@ -388,7 +393,8 @@ Module Law1. (* Imp.Pointer.Law *)
  * neither part.
  *)
 (* Imp.Pointer.Law.union_absence *)
-Local Lemma union_absence
+#[local]
+Lemma union_absence
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer),
       Map.Avl.Equivalent h (Memory.Heap.union h1 h0) -> Map.Avl.find a h = None
       -> Map.Avl.find a h1 = None \Conjunction Map.Avl.find a h0 = None.
@@ -408,7 +414,8 @@ Qed.
  * value.
  *)
 (* Imp.Pointer.Law.union_presence *)
-Local Lemma union_presence
+#[local]
+Lemma union_presence
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer) (v : Integer),
       Map.Avl.Equivalent h (Memory.Heap.union h1 h0) -> Map.Avl.find a h1 = Some v
       -> Map.Avl.find a h = Some v.
@@ -424,7 +431,8 @@ Qed.
 
 (* The union of equivalent heaps is equivalent. *)
 (* Imp.Pointer.Law.union_congruence *)
-Local Lemma union_congruence
+#[local]
+Lemma union_congruence
   : \forall (h : Memory.Heap) (h' : Memory.Heap) (k : Memory.Heap) (k' : Memory.Heap),
       Map.Avl.Equivalent h h' -> Map.Avl.Equivalent k k'
       -> Map.Avl.Equivalent (Memory.Heap.union h k) (Memory.Heap.union h' k').
@@ -442,7 +450,8 @@ Qed.
 
 (* A heap equivalent to one disjoint from [k] is disjoint from [k]. *)
 (* Imp.Pointer.Law.disjointness_congruence *)
-Local Lemma disjointness_congruence
+#[local]
+Lemma disjointness_congruence
   : \forall (h : Memory.Heap) (h' : Memory.Heap) (k : Memory.Heap),
       Map.Avl.Equivalent h h' -> Memory.Heap.Disjoint h k -> Memory.Heap.Disjoint h' k.
 Proof.
@@ -455,7 +464,8 @@ Qed.
 
 (* A union is disjoint from [k] exactly when both of its parts are. *)
 (* Imp.Pointer.Law.disjointness_union *)
-Local Lemma disjointness_union
+#[local]
+Lemma disjointness_union
   : \forall (h1 : Memory.Heap) (h2 : Memory.Heap) (k : Memory.Heap),
       Memory.Heap.Disjoint (Memory.Heap.union h1 h2) k
       \Biconditional Memory.Heap.Disjoint h1 k \Conjunction Memory.Heap.Disjoint h2 k.
@@ -499,7 +509,8 @@ Qed.
  * [h1] alone.
  *)
 (* Imp.Pointer.Law.union_insertion *)
-Local Lemma union_insertion
+#[local]
+Lemma union_insertion
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer) (v : Integer)
       (w : Integer),
       Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
@@ -560,7 +571,8 @@ Qed.
  * [h1] alone.
  *)
 (* Imp.Pointer.Law.union_removal *)
-Local Lemma union_removal
+#[local]
+Lemma union_removal
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : Integer) (w : Integer),
       Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
       -> Map.Avl.find a h1 = Some w
@@ -623,7 +635,8 @@ Qed.
  * alone.
  *)
 (* Imp.Pointer.Law.union_allocation *)
-Local Lemma union_allocation
+#[local]
+Lemma union_allocation
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (k : Memory.Heap),
       Memory.Heap.Disjoint h1 h0 -> Map.Avl.Equivalent h (Memory.Heap.union h1 h0)
       -> Memory.Heap.Disjoint h k
@@ -659,7 +672,8 @@ Qed.
 
 (* A heap equivalent to the one cell [a] holding [v] holds [v] at [a]. *)
 (* Imp.Pointer.Law.points_to_retrieval *)
-Local Lemma points_to_retrieval
+#[local]
+Lemma points_to_retrieval
   : \forall (h : Memory.Heap) (a : Integer) (v : Integer),
       Map.Avl.Equivalent h (Map.Avl.insert (a \product v) Memory.Heap.empty)
       -> Map.Avl.find a h = Some v.
@@ -672,7 +686,8 @@ Qed.
  * with [w] at [a].
  *)
 (* Imp.Pointer.Law.insertion_overwriting *)
-Local Lemma insertion_overwriting
+#[local]
+Lemma insertion_overwriting
   : \forall (h : Memory.Heap) (m : Memory.Heap) (a : Integer) (v : Integer) (w : Integer),
       Map.Avl.Equivalent h (Map.Avl.insert (a \product v) m)
       -> Map.Avl.Equivalent (Map.Avl.insert (a \product w) h) (Map.Avl.insert (a \product w) m).
@@ -699,7 +714,8 @@ Qed.
 
 (* Freeing the one cell of a heap leaves no cell. *)
 (* Imp.Pointer.Law.removal_emptiness *)
-Local Lemma removal_emptiness
+#[local]
+Lemma removal_emptiness
   : \forall (h : Memory.Heap) (a : Integer) (v : Integer),
       Map.Avl.Equivalent h (Map.Avl.insert (a \product v) Memory.Heap.empty)
       -> Map.Avl.Equivalent (Map.Avl.remove a h) Memory.Heap.empty.
@@ -724,7 +740,8 @@ Qed.
 
 (* A run changes no location outside those that [c] writes. *)
 (* Imp.Pointer.Law.unmodified *)
-Local Lemma unmodified
+#[local]
+Lemma unmodified
   : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
       Execution c s h o
       -> match o with
@@ -905,7 +922,8 @@ Qed.
  * heap [k1] whose union with [h0] is equivalent to the heap the run ends in.
  *)
 (* Imp.Pointer.Law.locality *)
-Local Lemma locality
+#[local]
+Lemma locality
   : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
       Execution c s h o
       -> \forall (h1 : Memory.Heap) (h0 : Memory.Heap),
@@ -1158,7 +1176,8 @@ Qed.
 
 (* What a run of each form of command is made of. *)
 (* Imp.Pointer.Law.execution_inversion *)
-Local Lemma execution_inversion
+#[local]
+Lemma execution_inversion
   : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
       Execution c s h o
       -> match c with
@@ -1360,6 +1379,7 @@ Definition PointsTo : Imp.Arithmetic -> \List.Plus[Imp.Arithmetic] -> Assertion
       (Memory.Heap.block (Imp.Arithmetic.evaluate e s)
         ((fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' s) \map es)).
 
+#[global]
 Notation "e |-> es" := (Assertion.PointsTo e es)
   (at level 30, no associativity)
   : principia_imp_pointer_scope.
@@ -1382,6 +1402,7 @@ Definition Separating : Assertion -> Assertion -> Assertion
 
 End Conjunction. (* Imp.Pointer.Assertion.Conjunction *)
 
+#[global]
 Notation "p ** q" := (Assertion.Conjunction.Separating p q)
   (at level 40, left associativity)
   : principia_imp_pointer_scope.
@@ -1539,7 +1560,8 @@ Module Law2. (* Imp.Pointer.Law *)
  * location [x], which now holds [a], points to the block.
  *)
 (* Imp.Pointer.Law.points_to_allocation *)
-Local Lemma points_to_allocation
+#[local]
+Lemma points_to_allocation
   : \forall (h : Memory.Heap) (s : Imp.State) (x : Nat0) (a : Integer) (vs : \List.Plus[Integer]),
       Map.Avl.Equivalent h Memory.Heap.empty
       -> (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs))
@@ -1588,6 +1610,7 @@ Definition Valid := fun (p : Assertion) (c : Pointer) (q : Assertion) .
         \Conjunction (\forall (t : Imp.State) (k : Memory.Heap),
                         Execution c s h (Imp.Pointer.Outcome.Normal t k) -> q t k)).
 
+#[global]
 Notation "{{ p }} c {{ q }}" := (Imp.Pointer.Separation.Valid p c q)
   (at level 0, p at level 200, c at level 0, q at level 200)
   : principia_imp_pointer_scope.
@@ -1814,6 +1837,7 @@ Definition induction
 
 End Derivable. (* Imp.Pointer.Separation.Derivable *)
 
+#[export]
 Abbreviation Derivable := Derivable.T.
 
 Module Law. (* Imp.Pointer.Separation.Law *)
@@ -1862,7 +1886,8 @@ Qed.
  * proved by induction covers both forms.
  *)
 (* Imp.Pointer.Separation.Law.loop *)
-Local Lemma loop
+#[local]
+Lemma loop
   : \forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
       Valid (fun (s : Imp.State) (h : Memory.Heap) . p s h \Conjunction Imp.Boolean.evaluate b s = true) c p
       -> \forall (s : Imp.State) (h : Memory.Heap) (o : Outcome),
@@ -2312,18 +2337,23 @@ End Separation. (* Imp.Pointer.Separation *)
  * [Lookup X (Addition (Location X) (Number 1))].
  *)
 
+#[global]
 Notation "\pointer<{ c }>" := c (c custom imp_pointer at level 99)
   : principia_type_scope.
 
+#[global]
 Notation "e" := (List.Plus.One e)
   (in custom imp_pointer_cells at level 1, e custom imp_expression at level 99).
 
+#[global]
 Notation "e , es" := (List.Plus.Cons e es)
   (in custom imp_pointer_cells at level 1, e custom imp_expression at level 99,
   es custom imp_pointer_cells at level 1).
 
+#[global]
 Notation "'skip'" := Imp.Pointer.Skip (in custom imp_pointer at level 0).
 
+#[global]
 Notation "# x := a" := (Imp.Pointer.Assignment x a)
   (in custom imp_pointer at level 10, x global, a custom imp_expression at level 99,
   no associativity, format "# x  :=  a").
@@ -2332,36 +2362,44 @@ Notation "# x := a" := (Imp.Pointer.Assignment x a)
  * one rule reads both.
  *)
 #[warnings="-closed-notation-not-level-0"]
+#[global]
 Notation "# x := [ e ]" := (Imp.Pointer.Lookup x e)
   (in custom imp_pointer at level 10, x global, e custom imp_expression at level 99,
   no associativity, format "# x  :=  [ e ]").
 
+#[global]
 Notation "[ e ] := e'" := (Imp.Pointer.Mutation e e')
   (in custom imp_pointer at level 10, e custom imp_expression at level 99,
   e' custom imp_expression at level 99, no associativity, format "[ e ]  :=  e'").
 
 (* At the level of the assignment, for the same reason as the lookup. *)
 #[warnings="-closed-notation-not-level-0"]
+#[global]
 Notation "# x := 'alloc' ( es )" := (Imp.Pointer.Allocation x es)
   (in custom imp_pointer at level 10, x global, es custom imp_pointer_cells at level 1,
   no associativity, format "# x  :=  'alloc'  ( es )").
 
+#[global]
 Notation "'free' e" := (Imp.Pointer.Deallocation e)
   (in custom imp_pointer at level 10, e custom imp_expression at level 99).
 
+#[global]
 Notation "c ; d" := (Imp.Pointer.Sequence c d)
   (in custom imp_pointer at level 90, right associativity).
 
+#[global]
 Notation "'if' g 'then' c 'else' d 'end'" := (Imp.Pointer.Conditional g c d)
   (in custom imp_pointer at level 0, g custom imp_expression at level 99,
   c custom imp_pointer at level 99, d custom imp_pointer at level 99).
 
+#[global]
 Notation "'while' g 'do' c 'end'" := (Imp.Pointer.While g c)
   (in custom imp_pointer at level 0, g custom imp_expression at level 99,
   c custom imp_pointer at level 99).
 
 End Pointer. (* Imp.Pointer *)
 
+#[export]
 Abbreviation Pointer := Pointer.T.
 
 End Imp. (* Imp *)

@@ -83,17 +83,21 @@ Ltac2 let_proof_typed_read (h : ident) (t : unit -> constr) (e : preterm) :=
  * that both accept a bare name, the later one is tried first, and a name
  * must reach the helpers that know how to shadow.
  *)
+#[global]
 Ltac2 Notation "let" "proof" p(intropattern) ":=" e(thunk(lconstr)) : 5 :=
   Control.enter (fun () =>
     Std.specialize (Auxiliary.value "let proof" e, Std.NoBindings) (Some p)).
 
+#[global]
 Ltac2 Notation "let" "proof" p(intropattern) ":" t(thunk(lconstr)) ":=" e(lpreterm) : 5 :=
   Control.enter (fun () =>
     Std.specialize (typed_proof "let proof" t e, Std.NoBindings) (Some p)).
 
+#[global]
 Ltac2 Notation "let" "proof" h(ident) ":=" e(thunk(lconstr)) : 5 :=
   Control.enter (fun () => let_proof h (Auxiliary.value "let proof" e)).
 
+#[global]
 Ltac2 Notation "let" "proof" h(ident) ":" t(thunk(lconstr)) ":=" e(lpreterm) : 5 :=
   Control.enter (fun () => let_proof_typed_read h t e).
 

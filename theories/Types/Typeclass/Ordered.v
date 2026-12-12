@@ -36,10 +36,13 @@ Class T {A : \Universe} {E : Comparable A} (R : A -> A -> \Prop) : \Universe :=
     : \forall (m : A) (n : A),
       R m n \Disjunction m = n \Disjunction R n m }.
 
+#[global]
 Arguments precedes : simpl never.
 
-#[global] Hint Mode T ! - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - : typeclass_instances.
 
+#[export]
 Abbreviation Ordered := T.
 
 (* [Comparison.Equal] where [Comparable] finds the values equal; otherwise [precedes]
@@ -562,14 +565,16 @@ Context
   {R : A -> A -> \Prop}
   {O : Ordered R}.
 
-#[export] Instance Ordered_strict_partial_order
+#[export]
+Instance Ordered_strict_partial_order
   : Order.Partial.Strict R :=
   {| Order.Partial.Strict.irreflexivity :=
       {| Irreflexive.irreflexivity := Ordered.irreflexivity |}
    ; Order.Partial.Strict.transitivity  :=
       {| Transitive.transitivity   := Ordered.transitivity |} |}.
 
-#[export] Instance Ordered_strict_total_order
+#[export]
+Instance Ordered_strict_total_order
   : Order.Total.Strict R :=
   {| Order.Total.Strict.strict_partial_order    := Ordered_strict_partial_order
    ; Order.Total.Strict.trichotomy :=
@@ -866,7 +871,8 @@ Module distributivity. (* Ordered.Law.maximum.left.distributivity *)
 
 (* By the two cases [b <= c] and [c <= b], where [max b c] is below [c] or below [b]. *)
 (* Ordered.Law.maximum.left.distributivity.minimum *)
-Local Lemma minimum
+#[local]
+Lemma minimum
   : \forall {A : \Universe}
       {E : Comparable A}
       {R : A -> A -> \Prop}
@@ -1049,6 +1055,7 @@ Module Law := Law1 <+ Law2. (* Ordered.Law *)
 
 End Ordered. (* Ordered *)
 
+#[export]
 Abbreviation Ordered := Ordered.T.
 
 (* The operations of [Ordered] for every ordered type: [m <=> n] compares,
@@ -1058,39 +1065,55 @@ Abbreviation Ordered := Ordered.T.
  * parentheses, [(<=>)], [(\precedes)], [(\max)], declared before its own form
  * so that both are read and printed.
  *)
+#[global]
 Notation "( <=> )" := Ordered.compare
   : principia_type_scope.
+#[global]
 Notation "( \precedes )" := Ordered.precedes
   : principia_type_scope.
+#[global]
 Notation "( \precedes_or_equal_to )" := Ordered.precedes_or_equal_to
   : principia_type_scope.
+#[global]
 Notation "( \succeeds )" := Ordered.succeeds
   : principia_type_scope.
+#[global]
 Notation "( \succeeds_or_equal_to )" := Ordered.succeeds_or_equal_to
   : principia_type_scope.
+#[global]
 Notation "( \max )" := Ordered.max
   : principia_type_scope.
+#[global]
 Notation "( \min )" := Ordered.min
   : principia_type_scope.
+#[global]
 Notation "m <=> n" := (Ordered.compare m n)
   : principia_type_scope.
+#[global]
 Notation "m \precedes n" := (Ordered.precedes m n)
   : principia_type_scope.
+#[global]
 Notation "m \precedes_or_equal_to n" := (Ordered.precedes_or_equal_to m n)
   : principia_type_scope.
+#[global]
 Notation "m \succeeds n" := (Ordered.succeeds m n)
   : principia_type_scope.
+#[global]
 Notation "m \succeeds_or_equal_to n" := (Ordered.succeeds_or_equal_to m n)
   : principia_type_scope.
+#[global]
 Notation "\max x .. y z" := (Ordered.max x .. (Ordered.max y z) ..)
   (at level 10, x at level 9, y at level 9, z at level 9)
   : principia_type_scope.
+#[global]
 Notation "\min x .. y z" := (Ordered.min x .. (Ordered.min y z) ..)
   (at level 10, x at level 9, y at level 9, z at level 9)
   : principia_type_scope.
 
-#[export] Existing Instance Ordered.Ordered_strict_partial_order.
-#[export] Existing Instance Ordered.Ordered_strict_total_order.
+#[export]
+Existing Instance Ordered.Ordered_strict_partial_order.
+#[export]
+Existing Instance Ordered.Ordered_strict_total_order.
 
 Section Orders.
 
@@ -1101,34 +1124,41 @@ Context
   {O : Ordered R}.
 
 (* [min] and [max] of every ordered type. *)
-#[export] Instance Ordered_min_idempotent
+#[export]
+Instance Ordered_min_idempotent
   : Idempotent (A := A) Ordered.min :=
   {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
-#[export] Instance Ordered_max_idempotent
+#[export]
+Instance Ordered_max_idempotent
   : Idempotent (A := A) Ordered.max :=
   {| Idempotent.idempotence := Ordered.Law.maximum.idempotence |}.
 
-#[export] Instance Ordered_min_semigroup
+#[export]
+Instance Ordered_min_semigroup
   : Semi.Group (A := A) Ordered.min :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
-#[export] Instance Ordered_max_semigroup
+#[export]
+Instance Ordered_max_semigroup
   : Semi.Group (A := A) Ordered.max :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}.
 
-#[export] Instance Ordered_min_commutative
+#[export]
+Instance Ordered_min_commutative
   : Commutative (A := A) Ordered.min :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
-#[export] Instance Ordered_max_commutative
+#[export]
+Instance Ordered_max_commutative
   : Commutative (A := A) Ordered.max :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 (* Under the [<=] of [R], [min] is the greatest lower bound and [max] the least upper bound;
  * a lattice that a type declares itself is found first.
  *)
-#[export] Instance Ordered_min_max_lattice
+#[export]
+Instance Ordered_min_max_lattice
   : Lattice (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
   {| Lattice.pre_order := Order.Partial.pre_order
   ; Lattice.infimum :=
@@ -1153,7 +1183,8 @@ Context
 (* The [min] of every ordered type distributes over its [max]; a distributive lattice that a
  * type declares itself is found first.
  *)
-#[export] Instance Ordered_min_max_distributive_lattice
+#[export]
+Instance Ordered_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
   {| Lattice.Distributive.lattice := Ordered_min_max_lattice
   ; Lattice.Distributive.distributivity :=

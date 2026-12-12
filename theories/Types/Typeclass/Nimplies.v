@@ -13,20 +13,26 @@ Module Nimplies. (* Nimplies *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { nimplies : L -> R -> O }.
 
+#[global]
 Arguments nimplies : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Nimplies := T.
 
 End Nimplies. (* Nimplies *)
 
+#[export]
 Abbreviation Nimplies := Nimplies.T.
 
 (* [a \nimplies b] is the nonimplication of the type of [a] and [b]; [(\nimplies)] is the operation
  * by itself.
  *)
+#[global]
 Notation "( \nimplies )" := Nimplies.nimplies
   : principia_type_scope.
+#[global]
 Notation "a \nimplies b" := (Nimplies.nimplies a b)
   : principia_type_scope.

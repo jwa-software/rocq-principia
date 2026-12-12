@@ -8,7 +8,8 @@ From Principia Require Import Core.Deduction.Negation.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Abjunction. (* Abjunction *)
 
@@ -19,18 +20,23 @@ Module Abjunction. (* Abjunction *)
 Inductive T (A : \Prop) (B : \Prop) : \Prop :=
   | introduction : A -> \neg B -> T A B.
 
+#[global]
 Arguments Abjunction.introduction {A} {B} a nb.
 
+#[export]
 Abbreviation Abjunction := T.
 
+#[global]
 Notation "A -/> B" := (Abjunction A B)
   : principia_type_scope.
 
 (* [A -/> B] spelled by name. *)
+#[global]
 Notation "A \Abjunction B" := (Abjunction A B) (only parsing)
   : principia_type_scope.
 
 (* [a \abj nb] : [A \Abjunction B], from [a : A] and [nb : \neg B]. *)
+#[global]
 Notation "a \abj nb" := (Abjunction.introduction a nb)
   : principia_type_scope.
 
@@ -112,6 +118,7 @@ End Law. (* Abjunction.Law *)
 
 End Abjunction. (* Abjunction *)
 
+#[export]
 Abbreviation Abjunction := Abjunction.T.
 
 (* Makes [-/>] and [\abj], declared in [Module Abjunction], usable in

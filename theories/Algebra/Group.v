@@ -17,8 +17,10 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) (inverse : A -> A) : \
   ; inverse
     : \forall (x : A), op (inverse x) x = identity \Conjunction op x (inverse x) = identity }.
 
-#[global] Hint Mode T ! - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - : typeclass_instances.
 
+#[export]
 Abbreviation Group := T.
 
 Module Law. (* Group.Law *)
@@ -305,8 +307,10 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) (inverse : A -> A) : \
   ; commutativity
     :: Commutative op }.
 
-#[global] Hint Mode T ! - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - : typeclass_instances.
 
+#[export]
 Abbreviation Abelian := T.
 
 Module Law. (* Group.Abelian.Law *)
@@ -333,6 +337,7 @@ End Law. (* Group.Abelian.Law *)
 
 End Abelian. (* Group.Abelian *)
 
+#[export]
 Abbreviation Abelian := Abelian.T.
 
 Module Homomorphism. (* Group.Homomorphism *)
@@ -348,8 +353,10 @@ Class T {A : \Universe} {B : \Universe}
   { monoid_homomorphism
     :: Monoid.Homomorphism op identity op' identity' f }.
 
-#[global] Hint Mode T ! - - - - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Homomorphism := T.
 
 Module Law. (* Group.Homomorphism.Law *)
@@ -412,23 +419,31 @@ End Law. (* Group.Homomorphism.Law *)
 
 End Homomorphism. (* Group.Homomorphism *)
 
+#[export]
 Abbreviation Homomorphism := Homomorphism.T.
 
 End Group. (* Group *)
 
+#[export]
 Abbreviation Group := Group.T.
 
-#[export] Existing Instance Group.monoid.
-#[export] Existing Instance Group.Abelian.group.
-#[export] Existing Instance Group.Abelian.commutativity.
-#[export] Existing Instance Group.Homomorphism.monoid_homomorphism.
+#[export]
+Existing Instance Group.monoid.
+#[export]
+Existing Instance Group.Abelian.group.
+#[export]
+Existing Instance Group.Abelian.commutativity.
+#[export]
+Existing Instance Group.Homomorphism.monoid_homomorphism.
 
+#[export]
 Instance Group_cancellative
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group op e inv -> Cancellative op :=
   fun {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
     ({| Cancellative.cancellativity := Group.Law.cancellativity |}).
 
+#[export]
 Instance Group_Abelian_abelian_monoid
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group.Abelian op e inv -> Monoid.Abelian op e :=

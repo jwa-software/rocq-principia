@@ -14,6 +14,7 @@ From Ltac2 Require Std.
  * tactic is expected, as Rocq's own does.
  *)
 
+#[global]
 Ltac2 Notation "intro" id(opt(ident)) mv(opt(move_location)) :=
   Std.intro id mv.
 Ltac2 Abbreviation intro := intro.

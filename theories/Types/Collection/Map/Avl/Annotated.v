@@ -728,7 +728,8 @@ Qed.
 
 (* In a list ordered by its keys, the head's key is below every later key. *)
 (* Map.Avl.Annotated.Law.accumulation.ordering *)
-Local Lemma ordering
+#[local]
+Lemma ordering
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (p : Product K V) (l : \List[Product K V])
       (q : Product K V),
@@ -755,7 +756,8 @@ Qed.
 
 (* A key below the head's key of a list ordered by its keys is no key of it. *)
 (* Map.Avl.Annotated.Law.accumulation.absence *)
-Local Lemma absence
+#[local]
+Lemma absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (k : K) (p : Product K V) (l : \List[Product K V]),
       List.Sorted
@@ -780,7 +782,8 @@ Qed.
 
 (* A pair whose value [f] sends to [zero] adds nothing to the sum. *)
 (* Map.Avl.Annotated.Law.accumulation.dropping *)
-Local Lemma dropping
+#[local]
+Lemma dropping
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (f : X -> A) (x : X) (l : \List[X]),
       f x = zero -> List.summation plus zero f (x :: l)%list = List.summation plus zero f l.
@@ -805,7 +808,8 @@ Qed.
  * that sends [zeroV] to [zero].
  *)
 (* Map.Avl.Annotated.Law.accumulation.merging *)
-Local Lemma merging
+#[local]
+Lemma merging
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) {A : \Universe} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (f : Product K V -> A) (l1 : \List[Product K V])
@@ -1105,7 +1109,8 @@ Qed.
 
 (* A key is annotated with the value of its pair in [m]. *)
 (* Map.Avl.Annotated.Law.accumulation.retrieval *)
-Local Lemma retrieval
+#[local]
+Lemma retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K) (v : V),
       ((k \product v) \in Map.Avl.convert.into.list m)%list ->
@@ -1119,7 +1124,8 @@ Qed.
 
 (* A key with no pair in [m] is annotated [zeroV]. *)
 (* Map.Avl.Annotated.Law.accumulation.vacancy *)
-Local Lemma vacancy
+#[local]
+Lemma vacancy
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K),
       (\forall (w : V),
@@ -1136,7 +1142,8 @@ Qed.
  * keys.
  *)
 (* Map.Avl.Annotated.Law.accumulation.pairing *)
-Local Lemma pairing
+#[local]
+Lemma pairing
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (a : K -> V) (L : \List[K]),
       List.Sorted (\precedes) L ->
@@ -1171,7 +1178,8 @@ Qed.
 
 (* Coinciding maps have one sum over their pairs under an [f] that sends [zeroV] to [zero]. *)
 (* Map.Avl.Annotated.Law.accumulation.coincidence *)
-Local Lemma coincidence
+#[local]
+Lemma coincidence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) {A : \Universe} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (f : Product K V -> A) (m1 : Map.Avl K V)
@@ -1322,7 +1330,8 @@ Qed.
 
 (* A key of [m1] is among the keys of [add plus zero m1 m2]. *)
 (* Map.Avl.Annotated.Law.addition.left_inclusion *)
-Local Lemma left_inclusion
+#[local]
+Lemma left_inclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
@@ -1338,7 +1347,8 @@ Qed.
 
 (* A key of [m2] is among the keys of [add plus zero m1 m2]. *)
 (* Map.Avl.Annotated.Law.addition.right_inclusion *)
-Local Lemma right_inclusion
+#[local]
+Lemma right_inclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
@@ -1851,7 +1861,8 @@ Qed.
 
 (* Scaling every annotation by [one] leaves the sum unchanged. *)
 (* Map.Avl.Annotated.Law.sum.neutrality *)
-Local Lemma neutrality
+#[local]
+Lemma neutrality
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one}
@@ -3248,6 +3259,7 @@ End Avl. (* Map.Avl *)
 
 End Map. (* Map *)
 
+#[export]
 Instance Map_Avl_Annotated_Coincident_equivalence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A),

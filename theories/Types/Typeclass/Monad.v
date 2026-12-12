@@ -24,10 +24,13 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (fs : F (A -> B)) (xs : F A),
       fs \ap xs = bind fs (fun (f : A -> B) . bind xs (fun (x : A) . \pure (f x))) }.
 
+#[global]
 Arguments bind : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global]
+Hint Mode T ! : typeclass_instances.
 
+#[export]
 Abbreviation Monad := T.
 
 Module Law. (* Monad.Law *)
@@ -86,13 +89,17 @@ End Law. (* Monad.Law *)
 
 End Monad. (* Monad *)
 
+#[export]
 Abbreviation Monad := Monad.T.
 
-#[export] Existing Instance Monad.applicative.
+#[export]
+Existing Instance Monad.applicative.
 
 (* [m \bind f] joins what [f] gives on each value of [m]; [(\bind)] is the operation by itself. *)
+#[global]
 Notation "( \bind )" := Monad.bind
   : principia_type_scope.
+#[global]
 Notation "m \bind f" := (Monad.bind m f)
   (at level 67, left associativity)
   : principia_type_scope.

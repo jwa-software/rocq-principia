@@ -13,18 +13,24 @@ Module Or. (* Or *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { or : L -> R -> O }.
 
+#[global]
 Arguments or : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Or := T.
 
 End Or. (* Or *)
 
+#[export]
 Abbreviation Or := Or.T.
 
 (* [a \or b] is the or of the type of [a] and [b]; [(\or)] is the operation by itself. *)
+#[global]
 Notation "( \or )" := Or.or
   : principia_type_scope.
+#[global]
 Notation "a \or b" := (Or.or a b)
   : principia_type_scope.

@@ -13,18 +13,24 @@ Module Xor. (* Xor *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { xor : L -> R -> O }.
 
+#[global]
 Arguments xor : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Xor := T.
 
 End Xor. (* Xor *)
 
+#[export]
 Abbreviation Xor := Xor.T.
 
 (* [a \xor b] is the xor of the type of [a] and [b]; [(\xor)] is the operation by itself. *)
+#[global]
 Notation "( \xor )" := Xor.xor
   : principia_type_scope.
+#[global]
 Notation "a \xor b" := (Xor.xor a b)
   : principia_type_scope.

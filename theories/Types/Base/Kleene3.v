@@ -14,7 +14,8 @@ From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* Kleene's three-valued logic. *)
 Module Kleene3. (* Kleene3 *)
@@ -26,6 +27,7 @@ Inductive T : \Universe :=
   | unknown : T
   | false   : T.
 
+#[export]
 Abbreviation Kleene3 := T.
 
 (* Kleene3.not *)
@@ -37,11 +39,13 @@ Definition not := fun (v : Kleene3) .
   | false   => true
   end.
 
+#[export]
 Instance Kleene3_not
   : Not Kleene3 Kleene3 :=
   {| Not.not := not |}.
 
-Local Open Scope principia_kleene3_scope.
+#[local]
+Open Scope principia_kleene3_scope.
 
 Module convert. (* Kleene3.convert *)
 
@@ -163,6 +167,7 @@ Definition TruthPrecedes := fun (v1 : Kleene3) (v2 : Kleene3) .
       end
   end.
 
+#[global]
 Notation "v1 < v2" := (TruthPrecedes v1 v2) (only parsing)
   : principia_kleene3_scope.
 
@@ -171,16 +176,21 @@ Notation "v1 < v2" := (TruthPrecedes v1 v2) (only parsing)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
 Definition TruthPrecedesOrEqualTo := Closure.Reflexive TruthPrecedes.
 
+#[global]
 Notation "v1 <= v2" := (TruthPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_scope.
 
+#[global]
 Notation "v1 > v2" := (TruthPrecedes v2 v1) (only parsing)
   : principia_kleene3_scope.
+#[global]
 Notation "v1 >= v2" := (TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_scope.
 
+#[global]
 Notation "'(<)'" := TruthPrecedes (only parsing)
   : principia_kleene3_scope.
+#[global]
 Notation "'(<=)'" := TruthPrecedesOrEqualTo (only parsing)
   : principia_kleene3_scope.
 
@@ -192,6 +202,7 @@ Notation "'(<=)'" := TruthPrecedesOrEqualTo (only parsing)
 Definition InformationPrecedesOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \Disjunction v1 = v2.
 
+#[global]
 Notation "v1 [= v2" := (InformationPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_scope.
 
@@ -592,15 +603,18 @@ End information. (* Kleene3.Law.information *)
 
 End Law. (* Kleene3.Law *)
 
+#[export]
 Instance Kleene3_comparable
   : Comparable Kleene3 :=
   {| Setoid.Decidable.equal_to   := Kleene3.equal_to
    ; Setoid.Decidable.reflection := Kleene3.Law.equality.reflection |}.
 
+#[export]
 Instance Kleene3_hash
   : Hash Kleene3 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Kleene3_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := Kleene3.precedes
@@ -611,15 +625,21 @@ Instance Kleene3_ordered
 
 End Kleene3. (* Kleene3 *)
 
+#[export]
 Abbreviation Kleene3 := Kleene3.T.
 
 Export (notations) Kleene3.
 
+#[export]
 Existing Instance Kleene3.Kleene3_comparable.
+#[export]
 Existing Instance Kleene3.Kleene3_hash.
+#[export]
 Existing Instance Kleene3.Kleene3_not.
+#[export]
 Existing Instance Kleene3.Kleene3_ordered.
 
+#[export]
 Instance Kleene3_information_partial_order
   : Order.Partial Kleene3.InformationPrecedesOrEqualTo :=
   {| Order.Partial.pre_order :=
@@ -631,7 +651,8 @@ Instance Kleene3_information_partial_order
       {| Antisymmetric.antisymmetry := @Kleene3.Law.information.antisymmetry |} |}.
 
 (* In the truth order [false] is below every value, and every value is below [true]. *)
-#[export] Instance Kleene3_min_max_bounded_lattice
+#[export]
+Instance Kleene3_min_max_bounded_lattice
   : Lattice.Bounded (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max)
       Kleene3.false Kleene3.true :=
   {| Lattice.Bounded.bounded_below_lattice :=

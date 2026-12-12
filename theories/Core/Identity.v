@@ -9,7 +9,8 @@ From Principia Require Import Core.Deduction.Negation.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Identity. (* Identity *)
 
@@ -22,9 +23,12 @@ Module Identity. (* Identity *)
 Inductive T (A : \Universe) (x : A) : A -> \Prop :=
   | introduction : T A x x.
 
+#[global]
 Arguments Identity.T            {A} x _.
+#[global]
 Arguments Identity.introduction {A} x.
 
+#[export]
 Abbreviation Identity := T.
 
 (* [quod idem est] closes an equation of this type and no other goal. Set
@@ -32,15 +36,18 @@ Abbreviation Identity := T.
  * the module is imported, and the laws below and every file that imports
  * this one need it.
  *)
-#[global] Ltac2 Set Auxiliary.equality := fun () => Some constr:(@Identity.T).
+#[global]
+Ltac2 Set Auxiliary.equality := fun () => Some constr:(@Identity.T).
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
+#[global]
 Notation "x = y" := (Identity x y)
   : principia_type_scope.
 
 (* The same with no arguments, for where the relation is passed rather than
  * applied.
  *)
+#[global]
 Notation "'(=)'" := Identity (only parsing)
   : principia_type_scope.
 
@@ -124,7 +131,8 @@ Module Hedberg. (* Identity.Hedberg *)
  *    \forall (x : A) (y : A), x = y -> x = y]
  *)
 (* Identity.Hedberg.decided *)
-Local Definition decided
+#[local]
+Definition decided
   :=
   fun {A : \Universe}
     (decide : \forall (x : A) (y : A), x = y \Disjunction (\neg (x = y)))
@@ -139,7 +147,8 @@ End Hedberg. (* Identity.Hedberg *)
 Module Law. (* Identity.Law *)
 
 (* Identity.Law.cancellation *)
-Local Theorem cancellation
+#[local]
+Theorem cancellation
   : \forall {A : \Universe} {x : A} {y : A} (r : x = y),
       transitivity (symmetry r) r = reflexivity y.
 Proof.
@@ -180,7 +189,8 @@ Qed.
 Module Hedberg. (* Identity.Law.Hedberg *)
 
 (* Identity.Law.Hedberg.constancy *)
-Local Theorem constancy
+#[local]
+Theorem constancy
   : \forall {A : \Universe}
       (decide : \forall (x : A) (y : A), x = y \Disjunction (\neg (x = y)))
       (x : A) (y : A) (p : x = y) (q : x = y),
@@ -196,7 +206,8 @@ Proof.
 Qed.
 
 (* Identity.Law.Hedberg.retraction *)
-Local Theorem retraction
+#[local]
+Theorem retraction
   : \forall {A : \Universe}
       (decide : \forall (x : A) (y : A), x = y \Disjunction (\neg (x = y)))
       (x : A) (y : A) (e : x = y),
@@ -236,6 +247,7 @@ End Law. (* Identity.Law *)
 
 End Identity. (* Identity *)
 
+#[export]
 Abbreviation Identity := Identity.T.
 
 (* Makes [=] and [(=)], declared in [Module Identity], usable in every file
@@ -247,20 +259,29 @@ Export (notations) Identity.
  * outside [Module Identity], where it would hold only while that module is
  * imported.
  *)
+#[export]
 Ltac2 Set LEIBNIZ.law := fun () => Some constr:(@Identity.Leibniz).
 
 (* [ipso] and the modi flip an equation, beneath any number of negations, with these two laws. *)
+#[export]
 Ltac2 Set Auxiliary.symmetry := fun () => Some constr:(@Identity.symmetry).
 
+#[export]
 Ltac2 Set Auxiliary.negation :=
   fun () => Some (constr:(Negation), constr:(@Negation.Law.contraposition)).
 
 (* [build_eqdata_gen] in rocqlib.ml demands exactly these six; a single
  * missing one surfaces as [No primitive equality found].
  *)
+#[global]
 Register Identity            as core.eq.type.
+#[global]
 Register Identity.introduction as core.eq.refl.
+#[global]
 Register Identity.induction    as core.eq.ind.
+#[global]
 Register Identity.symmetry     as core.eq.sym.
+#[global]
 Register Identity.transitivity as core.eq.trans.
+#[global]
 Register Identity.congruence   as core.eq.congr.

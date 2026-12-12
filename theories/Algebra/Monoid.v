@@ -16,8 +16,10 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) : \Prop :=
   ; identity
     : \forall (x : A), op identity x = x \Conjunction op x identity = x }.
 
-#[global] Hint Mode T ! - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - : typeclass_instances.
 
+#[export]
 Abbreviation Monoid := T.
 
 Module Abelian. (* Monoid.Abelian *)
@@ -29,12 +31,15 @@ Class T {A : \Universe} (op : A -> A -> A) (identity : A) : \Prop :=
   ; commutativity
     :: Commutative op }.
 
-#[global] Hint Mode T ! - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - : typeclass_instances.
 
+#[export]
 Abbreviation Abelian := T.
 
 End Abelian. (* Monoid.Abelian *)
 
+#[export]
 Abbreviation Abelian := Abelian.T.
 
 Module Law. (* Monoid.Law *)
@@ -157,8 +162,10 @@ Class T {A : \Universe} {B : \Universe}
   ; unitality
     : f identity = identity' }.
 
-#[global] Hint Mode T ! - - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Homomorphism := T.
 
 Module Law. (* Monoid.Homomorphism.Law *)
@@ -200,13 +207,19 @@ End Law. (* Monoid.Homomorphism.Law *)
 
 End Homomorphism. (* Monoid.Homomorphism *)
 
+#[export]
 Abbreviation Homomorphism := Homomorphism.T.
 
 End Monoid. (* Monoid *)
 
+#[export]
 Abbreviation Monoid := Monoid.T.
 
-#[export] Existing Instance Monoid.semi_group.
-#[export] Existing Instance Monoid.Abelian.monoid.
-#[export] Existing Instance Monoid.Abelian.commutativity.
-#[export] Existing Instance Monoid.Homomorphism.semi_group_homomorphism.
+#[export]
+Existing Instance Monoid.semi_group.
+#[export]
+Existing Instance Monoid.Abelian.monoid.
+#[export]
+Existing Instance Monoid.Abelian.commutativity.
+#[export]
+Existing Instance Monoid.Homomorphism.semi_group_homomorphism.

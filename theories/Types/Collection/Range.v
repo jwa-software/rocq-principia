@@ -28,7 +28,8 @@ From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Range. (* Range *)
 
@@ -40,8 +41,10 @@ Module Range. (* Range *)
 Inductive T {A : \Universe} {E : Comparable A} (step : A -> A) (steps : A -> A -> Nat0.Fast) : \Universe :=
   | introduction : A -> A -> Nat.Fast -> T step steps.
 
+#[global]
 Arguments introduction {A} {E} step steps inferior superior stride.
 
+#[export]
 Abbreviation Range := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -272,6 +275,7 @@ Definition member :=
 End test. (* Range.test *)
 
 (* A range starts its walk at [inferior], with all its [step]s left. *)
+#[export]
 Instance Range_iterable
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Iterable (Range step steps) A :=
@@ -647,8 +651,10 @@ Module Inclusive. (* Range.Inclusive *)
 Inductive T {A : \Universe} {E : Comparable A} (step : A -> A) (steps : A -> A -> Nat0.Fast) : \Universe :=
   | introduction : A -> A -> Nat.Fast -> T step steps.
 
+#[global]
 Arguments introduction {A} {E} step steps inferior superior stride.
 
+#[export]
 Abbreviation Inclusive := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -752,6 +758,7 @@ Definition member :=
 End test. (* Range.Inclusive.test *)
 
 (* An inclusive range takes one step more, so that [superior] is given too. *)
+#[export]
 Instance Range_Inclusive_iterable
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Iterable (Inclusive step steps) A :=
@@ -875,24 +882,30 @@ End Law. (* Range.Inclusive.Law *)
 
 End Inclusive. (* Range.Inclusive *)
 
+#[export]
 Abbreviation Inclusive := Inclusive.T.
 
 End Range. (* Range *)
 
+#[export]
 Abbreviation Range := Range.T.
 
+#[export]
 Instance Range_container
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Container (Range step steps) A :=
   fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Container.Contains := @Range.Contains A E step steps |}).
 
+#[export]
 Instance Range_Inclusive_container
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Container (Range.Inclusive step steps) A :=
   fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Container.Contains := @Range.Inclusive.Contains A E step steps |}).
 
+#[export]
 Existing Instance Range.Range_iterable.
 
+#[export]
 Existing Instance Range.Inclusive.Range_Inclusive_iterable.

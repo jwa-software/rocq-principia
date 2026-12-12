@@ -39,7 +39,8 @@ From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Byte. (* Byte *)
 
@@ -48,6 +49,7 @@ Module Byte. (* Byte *)
 Inductive T : \Universe :=
   | introduction : Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> T.
 
+#[export]
 Abbreviation Byte := T.
 
 (* Byte.Zero *)
@@ -98,6 +100,7 @@ Definition not := fun (x : Byte) .
         (\not x3) (\not x2) (\not x1) (\not x0)
   end.
 
+#[export]
 Instance Byte_not
   : Not Byte Byte :=
   {| Not.not := not |}.
@@ -115,6 +118,7 @@ Definition and := fun (x : Byte) (y : Byte) .
       end
   end.
 
+#[export]
 Instance Byte_and
   : And Byte Byte Byte :=
   {| And.and := and |}.
@@ -132,6 +136,7 @@ Definition or := fun (x : Byte) (y : Byte) .
       end
   end.
 
+#[export]
 Instance Byte_or
   : Or Byte Byte Byte :=
   {| Or.or := or |}.
@@ -149,6 +154,7 @@ Definition xor := fun (x : Byte) (y : Byte) .
       end
   end.
 
+#[export]
 Instance Byte_xor
   : Xor Byte Byte Byte :=
   {| Xor.xor := xor |}.
@@ -158,6 +164,7 @@ Instance Byte_xor
 (* [Byte -> Byte -> Byte] *)
 Definition nand := fun (x : Byte) (y : Byte) . \not (x \and y).
 
+#[export]
 Instance Byte_nand
   : Nand Byte Byte Byte :=
   {| Nand.nand := nand |}.
@@ -166,6 +173,7 @@ Instance Byte_nand
 (* [Byte -> Byte -> Byte] *)
 Definition nor := fun (x : Byte) (y : Byte) . \not (x \or y).
 
+#[export]
 Instance Byte_nor
   : Nor Byte Byte Byte :=
   {| Nor.nor := nor |}.
@@ -174,6 +182,7 @@ Instance Byte_nor
 (* [Byte -> Byte -> Byte] *)
 Definition xnor := fun (x : Byte) (y : Byte) . \not (x \xor y).
 
+#[export]
 Instance Byte_xnor
   : Xnor Byte Byte Byte :=
   {| Xnor.xnor := xnor |}.
@@ -182,6 +191,7 @@ Instance Byte_xnor
 (* [Byte -> Byte -> Byte] *)
 Definition implies := fun (x : Byte) (y : Byte) . (\not x) \or y.
 
+#[export]
 Instance Byte_implies
   : Implies Byte Byte Byte :=
   {| Implies.implies := implies |}.
@@ -190,6 +200,7 @@ Instance Byte_implies
 (* [Byte -> Byte -> Byte] *)
 Definition nimplies := fun (x : Byte) (y : Byte) . x \and (\not y).
 
+#[export]
 Instance Byte_nimplies
   : Nimplies Byte Byte Byte :=
   {| Nimplies.nimplies := nimplies |}.
@@ -963,7 +974,8 @@ End from. (* Byte.convert.from *)
 
 End convert. (* Byte.convert *)
 
-Local Open Scope principia_byte_scope.
+#[local]
+Open Scope principia_byte_scope.
 
 Module Law. (* Byte.Law *)
 
@@ -1520,7 +1532,8 @@ Qed.
 
 (* A number is its lowest byte written after the rest of it. *)
 (* Byte.Law.conversion.nat0.fast.split_recomposition *)
-Local Lemma split_recomposition
+#[local]
+Lemma split_recomposition
   : \forall (n : Nat0.Fast),
       (append.nat0.fast (\pi_2 (split.nat0.fast n)) (\pi_1 (split.nat0.fast n))) = n.
 Proof.
@@ -1541,7 +1554,8 @@ Qed.
  * the value of that byte its remainder.
  *)
 (* Byte.Law.conversion.nat0.fast.split_division *)
-Local Lemma split_division
+#[local]
+Lemma split_division
   : \forall (n : Nat0.Fast),
       ((n \div modulus) = \pi_2 (split.nat0.fast n))
       \Conjunction ((n \modulo modulus) = convert.into.nat0.fast (convert.from.nat0.fast n)).
@@ -1614,7 +1628,8 @@ End splitting. (* Byte.Law.conversion.nat0.fast.splitting *)
  * two in binary digits.
  *)
 (* Byte.Law.conversion.nat0.fast.bit_appending *)
-Local Lemma bit_appending
+#[local]
+Lemma bit_appending
   : \forall (b : Bit) (n : Nat0.Fast),
       Nat0.Fast.append.bit (Bit.convert.into.bool b) n
       = (10 \mul n \add Bit.convert.into.nat0.fast b)%nat0_fast.
@@ -1754,7 +1769,8 @@ Qed.
  * that byte appended.
  *)
 (* Byte.Law.conversion.nat0.fast.appending_decomposition *)
-Local Lemma appending_decomposition
+#[local]
+Lemma appending_decomposition
   : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
       v = (c \mul p \add t) ->
       append.nat0.fast v x = (c \mul (p \mul (modulus : Nat0.Fast)) \add append.nat0.fast t x).
@@ -2061,29 +2077,43 @@ End equality. (* Byte.Law.equality *)
 
 End Law. (* Byte.Law *)
 
+#[export]
 Instance Byte_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Byte.Law.equality.reflection |}.
 
+#[export]
 Instance Byte_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Byte. (* Byte *)
 
+#[export]
 Abbreviation Byte := Byte.T.
 
+#[export]
 Existing Instance Byte.Byte_and.
+#[export]
 Existing Instance Byte.Byte_not.
+#[export]
 Existing Instance Byte.Byte_or.
+#[export]
 Existing Instance Byte.Byte_xor.
+#[export]
 Existing Instance Byte.Byte_implies.
+#[export]
 Existing Instance Byte.Byte_nand.
+#[export]
 Existing Instance Byte.Byte_nimplies.
+#[export]
 Existing Instance Byte.Byte_nor.
+#[export]
 Existing Instance Byte.Byte_xnor.
+#[export]
 Existing Instance Byte.Byte_comparable.
+#[export]
 Existing Instance Byte.Byte_hash.
 
 Export (notations) Byte.
@@ -2091,59 +2121,72 @@ Export (notations) Byte.
 (* A byte is written in hexadecimal under its scope, [0xFF%byte], and a
  * closed one prints the same way, in two digits.
  *)
+#[global]
 Number Notation Byte Byte.convert.from.numeral Byte.convert.into.numeral
   : principia_byte_scope.
 
+#[global]
 Bind Scope principia_byte_scope with Byte.
 
+#[export]
 Instance Byte_and_monoid
   : Monoid (\and) (\not Byte.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.and.associativity |} |}
    ; Monoid.identity := Byte.Law.and.identity |}.
 
+#[export]
 Instance Byte_or_monoid
   : Monoid (\or) Byte.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.or.associativity |} |}
    ; Monoid.identity := Byte.Law.or.identity |}.
 
+#[export]
 Instance Byte_xor_monoid
   : Monoid (\xor) Byte.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.xor.associativity |} |}
    ; Monoid.identity := Byte.Law.xor.identity |}.
 
+#[export]
 Instance Byte_and_commutative
   : Commutative (A := Byte) (\and) :=
   {| Commutative.commutativity := Byte.Law.and.commutativity |}.
 
+#[export]
 Instance Byte_or_commutative
   : Commutative (A := Byte) (\or) :=
   {| Commutative.commutativity := Byte.Law.or.commutativity |}.
 
+#[export]
 Instance Byte_xor_commutative
   : Commutative (A := Byte) (\xor) :=
   {| Commutative.commutativity := Byte.Law.xor.commutativity |}.
 
+#[export]
 Instance Byte_and_idempotent
   : Idempotent (A := Byte) (\and) :=
   {| Idempotent.idempotence := Byte.Law.and.idempotence |}.
 
+#[export]
 Instance Byte_or_idempotent
   : Idempotent (A := Byte) (\or) :=
   {| Idempotent.idempotence := Byte.Law.or.idempotence |}.
 
+#[export]
 Instance Byte_xor_group
   : Group (\xor) Byte.Zero (fun (x : Byte) . x) :=
   {| Group.monoid := Byte_xor_monoid
    ; Group.inverse := Byte.Law.xor.inverse |}.
 
+#[export]
 Instance Byte_xor_abelian_group
   : Group.Abelian (\xor) Byte.Zero (fun (x : Byte) . x) :=
   {| Group.Abelian.group := Byte_xor_group
    ; Group.Abelian.commutativity := Byte_xor_commutative |}.
 
+#[export]
 Instance Byte_ring
   : Ring (\xor) Byte.Zero (fun (x : Byte) . x) (\and) (\not Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group

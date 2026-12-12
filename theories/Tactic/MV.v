@@ -26,5 +26,6 @@ Ltac2 rename (h : ident) (name : ident) :=
     else Local.refuse [Message.of_string "mv: "; Message.of_ident h;
                       Message.of_string " is not in the context"]).
 
+#[global]
 Ltac2 Notation "mv" h(context_name) name(ident) :=
   rename (Local.context_ident "mv" h) name.

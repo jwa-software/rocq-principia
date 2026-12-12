@@ -13,7 +13,8 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Interval. (* Interval *)
 
@@ -24,8 +25,10 @@ Module Interval. (* Interval *)
 Inductive T (A : \Universe) {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} : \Universe :=
   | introduction : Interval.Endpoint A -> Interval.Endpoint A -> T A.
 
+#[global]
 Arguments introduction {A} {E} {R} {O} inferior superior.
 
+#[export]
 Abbreviation Interval := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -151,8 +154,10 @@ End Law. (* Interval.Law *)
 
 End Interval. (* Interval *)
 
+#[export]
 Abbreviation Interval := Interval.T.
 
+#[export]
 Instance Interval_container
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Container (Interval A) A :=

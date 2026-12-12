@@ -40,7 +40,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Word. (* Word *)
 
@@ -54,6 +55,7 @@ Module W16. (* Word.W16 *)
 Inductive T : \Universe :=
   | introduction : Byte -> Byte -> T.
 
+#[export]
 Abbreviation W16 := T.
 
 Module byte. (* Word.W16.byte *)
@@ -102,6 +104,7 @@ Definition modulus := 10000000000000000%nat_fast.
 Definition not := fun (x : W16) .
   Word.W16.introduction (\not (byte.one x)) (\not (byte.zero x)).
 
+#[export]
 Instance W16_not
   : Not W16 W16 :=
   {| Not.not := not |}.
@@ -113,6 +116,7 @@ Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
+#[export]
 Instance W16_and
   : And W16 W16 W16 :=
   {| And.and := and |}.
@@ -123,6 +127,7 @@ Definition or := fun (x : W16) (y : W16) .
   Word.W16.introduction
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
+#[export]
 Instance W16_or
   : Or W16 W16 W16 :=
   {| Or.or := or |}.
@@ -133,6 +138,7 @@ Definition xor := fun (x : W16) (y : W16) .
   Word.W16.introduction
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
+#[export]
 Instance W16_xor
   : Xor W16 W16 W16 :=
   {| Xor.xor := xor |}.
@@ -142,6 +148,7 @@ Instance W16_xor
 (* [W16 -> W16 -> W16] *)
 Definition nand := fun (x : W16) (y : W16) . \not (x \and y).
 
+#[export]
 Instance W16_nand
   : Nand W16 W16 W16 :=
   {| Nand.nand := nand |}.
@@ -150,6 +157,7 @@ Instance W16_nand
 (* [W16 -> W16 -> W16] *)
 Definition nor := fun (x : W16) (y : W16) . \not (x \or y).
 
+#[export]
 Instance W16_nor
   : Nor W16 W16 W16 :=
   {| Nor.nor := nor |}.
@@ -158,6 +166,7 @@ Instance W16_nor
 (* [W16 -> W16 -> W16] *)
 Definition xnor := fun (x : W16) (y : W16) . \not (x \xor y).
 
+#[export]
 Instance W16_xnor
   : Xnor W16 W16 W16 :=
   {| Xnor.xnor := xnor |}.
@@ -166,6 +175,7 @@ Instance W16_xnor
 (* [W16 -> W16 -> W16] *)
 Definition implies := fun (x : W16) (y : W16) . (\not x) \or y.
 
+#[export]
 Instance W16_implies
   : Implies W16 W16 W16 :=
   {| Implies.implies := implies |}.
@@ -174,6 +184,7 @@ Instance W16_implies
 (* [W16 -> W16 -> W16] *)
 Definition nimplies := fun (x : W16) (y : W16) . x \and (\not y).
 
+#[export]
 Instance W16_nimplies
   : Nimplies W16 W16 W16 :=
   {| Nimplies.nimplies := nimplies |}.
@@ -394,7 +405,8 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Word.W16.hash *)
 
-Local Open Scope principia_w16_scope.
+#[local]
+Open Scope principia_w16_scope.
 
 (* [W16] as a [Word.Width]: its operations, each tied to the bytes by
  * computation. [Word.Model] gives the laws of the operations from these.
@@ -1018,31 +1030,45 @@ End Width. (* Word.W16.Width *)
 
 Include Word.Model Width.
 
+#[export]
 Instance W16_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Word.W16.Law.equality.reflection |}.
 
+#[export]
 Instance W16_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W16. (* Word.W16 *)
 
+#[export]
 Abbreviation W16 := W16.T.
 
 End Word. (* Word *)
 
+#[export]
 Existing Instance Word.W16.W16_and.
+#[export]
 Existing Instance Word.W16.W16_not.
+#[export]
 Existing Instance Word.W16.W16_or.
+#[export]
 Existing Instance Word.W16.W16_xor.
+#[export]
 Existing Instance Word.W16.W16_implies.
+#[export]
 Existing Instance Word.W16.W16_nand.
+#[export]
 Existing Instance Word.W16.W16_nimplies.
+#[export]
 Existing Instance Word.W16.W16_nor.
+#[export]
 Existing Instance Word.W16.W16_xnor.
+#[export]
 Existing Instance Word.W16.W16_comparable.
+#[export]
 Existing Instance Word.W16.W16_hash.
 
 Export (notations) Word.W16.
@@ -1051,59 +1077,72 @@ Export (notations) Word.W16.
  * prints back the same way, in four digits: [0x1234%w16] has the high byte
  * [0x12] and the low byte [0x34].
  *)
+#[global]
 Number Notation Word.W16 Word.W16.convert.from.numeral Word.W16.convert.into.numeral
   : principia_w16_scope.
 
+#[global]
 Bind Scope principia_w16_scope with Word.W16.
 
+#[export]
 Instance W16_and_monoid
   : Monoid (\and) (\not Word.W16.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.and.associativity |} |}
    ; Monoid.identity := Word.W16.Law.and.identity |}.
 
+#[export]
 Instance W16_or_monoid
   : Monoid (\or) Word.W16.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.or.associativity |} |}
    ; Monoid.identity := Word.W16.Law.or.identity |}.
 
+#[export]
 Instance W16_xor_monoid
   : Monoid (\xor) Word.W16.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W16.Law.xor.identity |}.
 
+#[export]
 Instance W16_and_commutative
   : Commutative (A := Word.W16) (\and) :=
   {| Commutative.commutativity := Word.W16.Law.and.commutativity |}.
 
+#[export]
 Instance W16_or_commutative
   : Commutative (A := Word.W16) (\or) :=
   {| Commutative.commutativity := Word.W16.Law.or.commutativity |}.
 
+#[export]
 Instance W16_xor_commutative
   : Commutative (A := Word.W16) (\xor) :=
   {| Commutative.commutativity := Word.W16.Law.xor.commutativity |}.
 
+#[export]
 Instance W16_and_idempotent
   : Idempotent (A := Word.W16) (\and) :=
   {| Idempotent.idempotence := Word.W16.Law.and.idempotence |}.
 
+#[export]
 Instance W16_or_idempotent
   : Idempotent (A := Word.W16) (\or) :=
   {| Idempotent.idempotence := Word.W16.Law.or.idempotence |}.
 
+#[export]
 Instance W16_xor_group
   : Group (\xor) Word.W16.Zero (fun (x : Word.W16) . x) :=
   {| Group.monoid := W16_xor_monoid
    ; Group.inverse := Word.W16.Law.xor.inverse |}.
 
+#[export]
 Instance W16_xor_abelian_group
   : Group.Abelian (\xor) Word.W16.Zero (fun (x : Word.W16) . x) :=
   {| Group.Abelian.group := W16_xor_group
    ; Group.Abelian.commutativity := W16_xor_commutative |}.
 
+#[export]
 Instance W16_ring
   : Ring
       (\xor) Word.W16.Zero (fun (x : Word.W16) . x)

@@ -6,7 +6,8 @@ From Principia Require Import Core.Deduction.Conditional.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* Falsum is the false proposition: no constructor, so no proof.
  * [discriminate] looks this up by registered name and reports
@@ -15,9 +16,11 @@ Local Unset Elimination Schemes.
 
 Inductive Falsum : \Prop := .
 
+#[global]
 Register Falsum as core.False.type.
 
 (* [Falsum] spelled as a word. *)
+#[global]
 Notation "\Falsum" := Falsum (only parsing)
   : principia_type_scope.
 
@@ -51,4 +54,5 @@ End Falsum. (* Falsum *)
 (* [discriminate] closes its goal with the eliminator of the false
  * proposition, which it finds by this registration.
  *)
+#[global]
 Register Scheme Falsum.induction as ind_dep for Falsum.

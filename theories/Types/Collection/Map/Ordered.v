@@ -36,7 +36,8 @@ From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Map. (* Map *)
 
@@ -58,12 +59,15 @@ Inductive T
             (Tree.Bst.test.ordered (\pi_1 \map (Tree.Canonical.convert.into.tree t)))
           -> T K V.
 
+#[global]
 Arguments introduction {K} {E} {R} {O} {V} {EV} {RV} {OV} t p.
 
 (* A goal shows [Map.Ordered K V], which it would otherwise print as [Map.Ordered.T K V]. *)
+#[global]
 Notation "'Map.Ordered' K V" := (T K V) (only printing, at level 10, K at level 9, V at level 9).
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* A map read as its pairs in increasing order of their keys. *)
 Module list. (* Map.Ordered.list *)
@@ -1325,7 +1329,8 @@ Module assertion. (* Map.Ordered.Law.assertion *)
 
 (* Taking the keys and listing a tree in order can be done in either order. *)
 (* Map.Ordered.Law.assertion.keys *)
-Local Lemma keys
+#[local]
+Lemma keys
   : \forall {K : \Universe} {V : \Universe} (t : Tree.Binary (K \Product V)),
       Tree.Binary.convert.into.list (\pi_1 \map t)
       = \pi_1 \map (Tree.Binary.convert.into.list t).
@@ -1416,6 +1421,7 @@ Definition empty
     (Tree.Canonical.introduction Tree.Binary.Leaf I) I.
 
 (* The empty map. *)
+#[global]
 Notation "{}" := Map.Ordered.empty
   : principia_map_ordered_scope.
 
@@ -1540,10 +1546,12 @@ End from. (* Map.Ordered.convert.from *)
 End convert. (* Map.Ordered.convert *)
 
 (* A key and its value, written as a pair of the map. *)
+#[global]
 Notation "k \mapsto v" := (k \product v)
   : principia_map_ordered_scope.
 
 (* The map of the pairs written; of two pairs at one key the later stands. *)
+#[global]
 Notation "{ x , .. , y }" :=
   (Map.Ordered.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
   : principia_map_ordered_scope.
@@ -1706,6 +1714,7 @@ Definition size
       (m : T K V) .
   \cardinality (convert.into.tree m).
 
+#[export]
 Instance Map_Ordered_sized
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
@@ -1878,6 +1887,7 @@ Definition absorb
 End hash. (* Map.Ordered.hash *)
 
 (* A map is iterated as its pairs in increasing order of their keys. *)
+#[export]
 Instance Map_Ordered_iterable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
@@ -1896,7 +1906,8 @@ Module Law2. (* Map.Ordered.Law *)
  * is one of them.
  *)
 (* Map.Ordered.Law.found *)
-Local Lemma found
+#[local]
+Lemma found
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (v : V) (l : \List[K \Product V]),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
@@ -1966,7 +1977,8 @@ Qed.
  * holds of [k] and that value.
  *)
 (* Map.Ordered.Law.filtered *)
-Local Lemma filtered
+#[local]
+Lemma filtered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K -> V -> Bool) (k : K) (l : \List[K \Product V]),
       List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
@@ -2189,7 +2201,8 @@ End membership. (* Map.Ordered.Law.membership *)
 
 (* A map has as many pairs as its size. *)
 (* Map.Ordered.Law.counted *)
-Local Lemma counted
+#[local]
+Lemma counted
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
@@ -2200,7 +2213,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.lengthened *)
-Local Lemma lengthened
+#[local]
+Lemma lengthened
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (v : V) (l : \List[K \Product V]),
       Map.Ordered.list.find k l = None
@@ -2224,7 +2238,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.kept *)
-Local Lemma kept
+#[local]
+Lemma kept
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (v : V) (w : V) (l : \List[K \Product V]),
       Map.Ordered.list.find k l = Some w
@@ -2248,7 +2263,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.shortened *)
-Local Lemma shortened
+#[local]
+Lemma shortened
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (w : V) (l : \List[K \Product V]),
       Map.Ordered.list.find k l = Some w
@@ -2272,7 +2288,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.unshortened *)
-Local Lemma unshortened
+#[local]
+Lemma unshortened
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
       Map.Ordered.list.find k l = None
@@ -2560,7 +2577,8 @@ End insertion. (* Map.Ordered.Law.insertion *)
 Module extension. (* Map.Ordered.Law.extension *)
 
 (* Map.Ordered.Law.extension.extended *)
-Local Lemma extended
+#[local]
+Lemma extended
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
@@ -3182,7 +3200,8 @@ End restriction. (* Map.Ordered.Law.restriction *)
 
 (* Applying [f] to the values of pairs applies [f] to the value at [k]. *)
 (* Map.Ordered.Law.mapped *)
-Local Lemma mapped
+#[local]
+Lemma mapped
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (f : V -> W) (k : K) (l : \List[K \Product V]),
       Map.Ordered.list.find k ((fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
@@ -3482,7 +3501,8 @@ End values. (* Map.Ordered.Law.values *)
 
 (* The value at [k] in the map of [l] is the one in the merged stack of the pairs of [l]. *)
 (* Map.Ordered.Law.stacked *)
-Local Lemma stacked
+#[local]
+Lemma stacked
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (l : \List[K \Product V]),
@@ -3501,7 +3521,8 @@ Qed.
 
 (* The stack of a list with a pair at its end is that pair pushed onto the stack of the list. *)
 (* Map.Ordered.Law.pushed *)
-Local Lemma pushed
+#[local]
+Lemma pushed
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : \List[K \Product V]) (p : K \Product V),
       List.fold.left
@@ -3851,7 +3872,8 @@ End inclusion. (* Map.Ordered.Law.inclusion *)
 
 (* The tree of [m] holds the pair of [k] and [v] exactly when [v] is the value at [k]. *)
 (* Map.Ordered.Law.contained *)
-Local Lemma contained
+#[local]
+Lemma contained
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
@@ -3867,7 +3889,8 @@ Qed.
 
 (* Two pairs of one map are in order, or equal, exactly when their keys are. *)
 (* Map.Ordered.Law.lexical *)
-Local Lemma lexical
+#[local]
+Lemma lexical
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (j : K) (w : V) (m : T K V),
@@ -3901,7 +3924,8 @@ Qed.
 
 (* Facts about [find] at a node of a tree ordered by its keys. *)
 (* Map.Ordered.Law.node_left *)
-Local Lemma node_left
+#[local]
+Lemma node_left
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       R j (\pi_1 b)
@@ -3915,7 +3939,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.node_right *)
-Local Lemma node_right
+#[local]
+Lemma node_right
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       R (\pi_1 b) j
@@ -3929,7 +3954,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.node_root *)
-Local Lemma node_root
+#[local]
+Lemma node_root
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Map.Ordered.tree.find (\pi_1 b) (Tree.Binary.Node l b r) = Some (\pi_2 b).
@@ -3941,7 +3967,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.key_left *)
-Local Lemma key_left
+#[local]
+Lemma key_left
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (w : V)
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
@@ -3957,7 +3984,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.key_right *)
-Local Lemma key_right
+#[local]
+Lemma key_right
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (w : V)
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
@@ -3974,7 +4002,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.eta *)
-Local Lemma eta
+#[local]
+Lemma eta
   : \forall {K : \Universe} {V : \Universe} (p : K \Product V), p = ((\pi_1 p) \product (\pi_2 p)).
 Proof.
   intros K V p.
@@ -3983,7 +4012,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.floor_node *)
-Local Lemma floor_node
+#[local]
+Lemma floor_node
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Map.Ordered.tree.floor k (Tree.Binary.Node l b r)
@@ -4002,7 +4032,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.floor_absence *)
-Local Lemma floor_absence
+#[local]
+Lemma floor_absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered R (\pi_1 \map t)
@@ -4076,7 +4107,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.floor_specification *)
-Local Lemma floor_specification
+#[local]
+Lemma floor_specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered R (\pi_1 \map t)
@@ -4334,7 +4366,8 @@ Qed.
 End floor. (* Map.Ordered.Law.floor *)
 
 (* Map.Ordered.Law.ceiling_node *)
-Local Lemma ceiling_node
+#[local]
+Lemma ceiling_node
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
       Map.Ordered.tree.ceiling k (Tree.Binary.Node l b r)
@@ -4353,7 +4386,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.ceiling_absence *)
-Local Lemma ceiling_absence
+#[local]
+Lemma ceiling_absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered R (\pi_1 \map t)
@@ -4427,7 +4461,8 @@ Proof.
 Qed.
 
 (* Map.Ordered.Law.ceiling_specification *)
-Local Lemma ceiling_specification
+#[local]
+Lemma ceiling_specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered R (\pi_1 \map t)
@@ -4861,17 +4896,21 @@ Module Law := Law1 <+ Law2. (* Map.Ordered.Law *)
 
 End Ordered. (* Map.Ordered *)
 
+#[export]
 Abbreviation Ordered := Ordered.T.
 
 End Map. (* Map *)
 
 Export (notations) Map.Ordered.
 
+#[export]
 Existing Instance Map.Ordered.Map_Ordered_iterable.
 
+#[export]
 Existing Instance Map.Ordered.Map_Ordered_sized.
 
 (* Two maps are equal exactly when they hold the same pairs, which [==] decides. *)
+#[export]
 Instance Map_Ordered_comparable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
@@ -4881,6 +4920,7 @@ Instance Map_Ordered_comparable
     ({| Setoid.Decidable.equal_to := @Map.Ordered.equal_to K E R O V EV RV OV
       ; Setoid.Decidable.reflection := @Map.Ordered.Law.equality.reflection K E R O V EV RV OV |}).
 
+#[export]
 Instance Map_Ordered_hash
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -4893,6 +4933,7 @@ Instance Map_Ordered_hash
           fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Map.Ordered.hash.absorb |}).
 
 (* Maps are ordered by their pairs in order, lexicographically. *)
+#[export]
 Instance Map_Ordered_ordered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
@@ -4906,6 +4947,7 @@ Instance Map_Ordered_ordered
       ; Ordered.trichotomy    := Map.Ordered.Law.order.strict.trichotomy |}).
 
 (* A map contains its keys. *)
+#[export]
 Instance Map_Ordered_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
@@ -4915,6 +4957,7 @@ Instance Map_Ordered_container
     ({| Container.Contains := @Map.Ordered.Contains K E R O V EV RV OV |}).
 
 (* One map is below another when its pairs are pairs of the other: a submap. *)
+#[export]
 Instance Map_Ordered_included_partial_order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
@@ -4930,6 +4973,7 @@ Instance Map_Ordered_included_partial_order
           {| Antisymmetric.antisymmetry := Map.Ordered.Law.inclusion.antisymmetry |} |}).
 
 (* The union by an associative [f] is a monoid, with the empty map as its identity. *)
+#[export]
 Instance Map_Ordered_union_monoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -4946,6 +4990,7 @@ Instance Map_Ordered_union_monoid
             (Map.Ordered.Law.union.left.identity f m)
               \conj (Map.Ordered.Law.union.right.identity f m) |}).
 
+#[export]
 Instance Map_Ordered_union_commutative
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -4956,6 +5001,7 @@ Instance Map_Ordered_union_commutative
     (f : V -> V -> V) (C : Commutative f) .
     ({| Commutative.commutativity := Map.Ordered.Law.union.commutativity f |}).
 
+#[export]
 Instance Map_Ordered_union_abelian_monoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -4967,6 +5013,7 @@ Instance Map_Ordered_union_abelian_monoid
     ({| Monoid.Abelian.monoid := Map_Ordered_union_monoid
       ; Monoid.Abelian.commutativity := Map_Ordered_union_commutative |}).
 
+#[export]
 Instance Map_Ordered_union_idempotent
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -4980,6 +5027,7 @@ Instance Map_Ordered_union_idempotent
 (* The intersection by an associative [f] is a semigroup; it has no identity, since no map
  * holds every key.
  *)
+#[export]
 Instance Map_Ordered_intersection_semi_group
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -4991,6 +5039,7 @@ Instance Map_Ordered_intersection_semi_group
     ({| Semi.Group.associativity :=
           {| Associative.associativity := Map.Ordered.Law.intersection.associativity f |} |}).
 
+#[export]
 Instance Map_Ordered_intersection_commutative
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -5001,6 +5050,7 @@ Instance Map_Ordered_intersection_commutative
     (f : V -> V -> V) (C : Commutative f) .
     ({| Commutative.commutativity := Map.Ordered.Law.intersection.commutativity f |}).
 
+#[export]
 Instance Map_Ordered_intersection_idempotent
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -5012,6 +5062,7 @@ Instance Map_Ordered_intersection_idempotent
     ({| Idempotent.idempotence := Map.Ordered.Law.intersection.idempotence f |}).
 
 (* The empty map annihilates an intersection by any [f]. *)
+#[export]
 Instance Map_Ordered_intersection_annihilative
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -5023,6 +5074,7 @@ Instance Map_Ordered_intersection_annihilative
     ({| Annihilative.annihilativity := Map.Ordered.Law.intersection.annihilativity f |}).
 
 (* [keys.menge] carries a union of maps, by any [f], to the union of their keys. *)
+#[export]
 Instance Map_Ordered_keys_menge_union_monoid_homomorphism
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -5039,6 +5091,7 @@ Instance Map_Ordered_keys_menge_union_monoid_homomorphism
 (* [keys.menge] carries an intersection of maps, by any [f], to the intersection of their
  * keys.
  *)
+#[export]
 Instance Map_Ordered_keys_menge_intersection_semi_group_homomorphism
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}

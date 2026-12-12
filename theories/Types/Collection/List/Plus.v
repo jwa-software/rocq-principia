@@ -40,12 +40,15 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module List. (* List *)
 
-Local Open Scope principia_list_scope.
-Local Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
 
 Module Plus. (* List.Plus *)
 
@@ -64,14 +67,18 @@ Inductive T (A : \Universe) : \Universe :=
   | One  : A -> T A
   | Cons : A -> T A -> T A.
 
+#[global]
 Arguments One  {A} a.
+#[global]
 Arguments Cons {A} a x.
 
+#[export]
 Abbreviation Plus := T.
 
 (* [List] gives the same token its own meaning in [principia_list_scope]; a scope
  * or a delimiter says which is meant.
  *)
+#[global]
 Notation "a :: x" := (Cons a x)
   : principia_list_plus_scope.
 
@@ -79,14 +86,17 @@ Notation "a :: x" := (Cons a x)
  * ends with [ [] ]: [ a :: b :: [c] ] against [ a :: b :: c :: [] ]. The
  * brackets are a closed token and take no level, as [ [] ] does not.
  *)
+#[global]
 Notation "[ a ]" := (One a)
   : principia_list_plus_scope.
 
 (* Both scopes are open; this type's own, opened later, wins where a token is
  * in both, so the [List] readings below carry [%list].
  *)
-Local Open Scope principia_list_scope.
-Local Open Scope principia_list_plus_scope.
+#[local]
+Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_plus_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.Plus.induction *)
@@ -135,6 +145,7 @@ Fixpoint length {A : \Universe} (x : Plus A) : Nat.Fast :=
  * [Nat0.Fast]: the class has to admit an empty container, this type
  * never is one.
  *)
+#[export]
 Instance List_Plus_sized
   : \forall {A : \Universe}, Sized (Plus A) :=
   fun (A : \Universe) .
@@ -173,6 +184,7 @@ Fixpoint concat {A : \Universe} (x : Plus A) (y : Plus A)
   | Cons a x' => a :: concat x' y
   end.
 
+#[global]
 Notation "x ++ y" := (concat x y)
   : principia_list_plus_scope.
 
@@ -197,6 +209,7 @@ Fixpoint Contains {A : \Universe} (a : A) (x : Plus A) : \Prop :=
   end.
 
 (* As for [List], the laws below read membership through [Container]. *)
+#[export]
 Instance List_Plus_container
   : \forall {A : \Universe}, Container (Plus A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
@@ -311,6 +324,7 @@ Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : Plus A) : Bool :
 End test. (* List.Plus.test *)
 
 (* A non-empty list walks as the list it forgets into. *)
+#[export]
 Instance List_Plus_iterable
   : \forall {A : \Universe}, Iterable (Plus A) A :=
   fun (A : \Universe) .
@@ -520,6 +534,7 @@ End mapping1. (* List.Plus.Law.mapping *)
 End Law1. (* List.Plus.Law *)
 Import Law1.
 
+#[export]
 Instance List_Plus_functor
   : Functor Plus :=
   {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
@@ -911,12 +926,14 @@ Import Law2.
 Module Law := Law1 <+ Law2. (* List.Plus.Law *)
 
 (* A list tells its values apart when its elements do. *)
+#[export]
 Instance List_Plus_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Plus A) :=
   fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := List.Plus.Law.equality.reflection |}).
 
+#[export]
 Instance List_Plus_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Plus A) :=
   fun (A : \Universe) (X : Hash A) .
@@ -924,30 +941,40 @@ Instance List_Plus_hash
 
 End Plus. (* List.Plus *)
 
+#[export]
 Abbreviation Plus := Plus.T.
 
 (* [List+ A] is [List.Plus A], written as the Kleene plus of [List]. *)
+#[global]
 Notation "'List+'" := Plus (only parsing).
 
 (* A goal shows [List.Plus A], which without this line it would print as [List.Plus.T A]. *)
+#[global]
 Notation "'List.Plus' A" := (Plus A) (only printing, at level 10, A at level 9).
 
 (* [List.Plus A] with its argument in brackets. *)
+#[global]
 Notation "\List.Plus[ A ]" := (Plus A) (only parsing, A at level 200)
   : principia_type_scope.
 
 End List. (* List *)
 
+#[export]
 Existing Instance List.Plus.List_Plus_comparable.
 
+#[export]
 Existing Instance List.Plus.List_Plus_hash.
 
+#[export]
 Existing Instance List.Plus.List_Plus_container.
 
+#[export]
 Existing Instance List.Plus.List_Plus_iterable.
 
+#[export]
 Existing Instance List.Plus.List_Plus_sized.
 
+#[export]
 Existing Instance List.Plus.List_Plus_functor.
 
 Export (notations) List.
@@ -956,6 +983,7 @@ Export (notations) List.Plus.
 (* Only a semigroup, where [List] is a monoid: the identity would be an empty
  * non-empty list.
  *)
+#[export]
 Instance List_Plus_concat_semigroup
   : \forall {A : \Universe}, Semi.Group (@List.Plus.concat A) :=
   fun (A : \Universe) .

@@ -8,7 +8,8 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Endian. (* Endian *)
 
@@ -20,6 +21,7 @@ Inductive T : \Universe :=
   | Little : T
   | Big : T.
 
+#[export]
 Abbreviation Endian := T.
 
 (* Endian.equal_to *)
@@ -64,18 +66,23 @@ End equality. (* Endian.Law.equality *)
 
 End Law. (* Endian.Law *)
 
+#[export]
 Instance Endian_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Endian.Law.equality.reflection |}.
 
+#[export]
 Instance Endian_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Endian. (* Endian *)
 
+#[export]
 Abbreviation Endian := Endian.T.
 
+#[export]
 Existing Instance Endian.Endian_comparable.
+#[export]
 Existing Instance Endian.Endian_hash.

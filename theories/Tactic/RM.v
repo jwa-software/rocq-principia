@@ -78,11 +78,14 @@ Ltac2 remove_recursive (hypotheses : ident list) :=
       | None => Std.clear gathered
       end)).
 
+#[global]
 Ltac2 Notation "rm" hypotheses(list1(context_name)) :=
   remove (Local.context_idents "rm" hypotheses).
 
+#[global]
 Ltac2 Notation "rm" "-" "f" hypotheses(list1(context_name)) :=
   remove_force (Local.context_idents "rm -f" hypotheses).
 
+#[global]
 Ltac2 Notation "rm" "-" "r" hypotheses(list1(context_name)) :=
   remove_recursive (Local.context_idents "rm -r" hypotheses).

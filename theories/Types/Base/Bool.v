@@ -22,7 +22,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Bool. (* Bool *)
 
@@ -32,6 +33,7 @@ Inductive T : \Universe :=
   | true  : T
   | false : T.
 
+#[export]
 Abbreviation Bool := T.
 
 (* Bool.not *)
@@ -42,6 +44,7 @@ Definition not := fun (b : Bool) .
   | false => true
   end.
 
+#[export]
 Instance Bool_not
   : Not Bool Bool :=
   {| Not.not := not |}.
@@ -54,6 +57,7 @@ Definition and := fun (b1 : Bool) (b2 : Bool) .
   | false => false
   end.
 
+#[export]
 Instance Bool_and
   : And Bool Bool Bool :=
   {| And.and := and |}.
@@ -66,6 +70,7 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
   | false => b2
   end.
 
+#[export]
 Instance Bool_or
   : Or Bool Bool Bool :=
   {| Or.or := or |}.
@@ -78,6 +83,7 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
   | false => b2
   end.
 
+#[export]
 Instance Bool_xor
   : Xor Bool Bool Bool :=
   {| Xor.xor := xor |}.
@@ -91,6 +97,7 @@ Definition nand := fun (b1 : Bool) (b2 : Bool) .
   | false => true
   end.
 
+#[export]
 Instance Bool_nand
   : Nand Bool Bool Bool :=
   {| Nand.nand := nand |}.
@@ -104,6 +111,7 @@ Definition nor := fun (b1 : Bool) (b2 : Bool) .
   | false => \not b2
   end.
 
+#[export]
 Instance Bool_nor
   : Nor Bool Bool Bool :=
   {| Nor.nor := nor |}.
@@ -117,6 +125,7 @@ Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   | false => \not b2
   end.
 
+#[export]
 Instance Bool_xnor
   : Xnor Bool Bool Bool :=
   {| Xnor.xnor := xnor |}.
@@ -130,6 +139,7 @@ Definition implies := fun (b1 : Bool) (b2 : Bool) .
   | false => true
   end.
 
+#[export]
 Instance Bool_implies
   : Implies Bool Bool Bool :=
   {| Implies.implies := implies |}.
@@ -143,6 +153,7 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
   | false => false
   end.
 
+#[export]
 Instance Bool_nimplies
   : Nimplies Bool Bool Bool :=
   {| Nimplies.nimplies := nimplies |}.
@@ -371,7 +382,8 @@ End truth. (* Bool.Law.and.truth *)
 
 (* [c] is below [b1 \and b2] exactly when it is below both. *)
 (* Bool.Law.and.infimum *)
-Local Lemma infimum
+#[local]
+Lemma infimum
   : \forall (b1 : Bool) (b2 : Bool) (c : Bool),
       PrecedesOrEqualTo c (b1 \and b2) \Biconditional (PrecedesOrEqualTo c b1 \Conjunction PrecedesOrEqualTo c b2).
 Proof.
@@ -540,7 +552,8 @@ Qed.
 
 (* [b1 \or b2] is below [c] exactly when both are. *)
 (* Bool.Law.or.supremum *)
-Local Lemma supremum
+#[local]
+Lemma supremum
   : \forall (b1 : Bool) (b2 : Bool) (c : Bool),
       PrecedesOrEqualTo (b1 \or b2) c \Biconditional (PrecedesOrEqualTo b1 c \Conjunction PrecedesOrEqualTo b2 c).
 Proof.
@@ -756,70 +769,93 @@ End Law. (* Bool.Law *)
 
 End Bool. (* Bool *)
 
+#[export]
 Abbreviation Bool  := Bool.T.
+#[export]
 Abbreviation true  := Bool.true.
+#[export]
 Abbreviation false := Bool.false.
 
+#[export]
 Existing Instance Bool.Bool_and.
+#[export]
 Existing Instance Bool.Bool_not.
+#[export]
 Existing Instance Bool.Bool_or.
+#[export]
 Existing Instance Bool.Bool_xor.
+#[export]
 Existing Instance Bool.Bool_implies.
+#[export]
 Existing Instance Bool.Bool_nand.
+#[export]
 Existing Instance Bool.Bool_nimplies.
+#[export]
 Existing Instance Bool.Bool_nor.
+#[export]
 Existing Instance Bool.Bool_xnor.
 
 Export (notations) Bool.
 
+#[export]
 Instance Bool_and_monoid
   : Monoid (\and) true :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.and.associativity |} |}
    ; Monoid.identity       := Bool.Law.and.identity |}.
 
+#[export]
 Instance Bool_or_monoid
   : Monoid (\or) false :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.or.associativity |} |}
    ; Monoid.identity       := Bool.Law.or.identity |}.
 
+#[export]
 Instance Bool_xor_monoid
   : Monoid (\xor) false :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.xor.associativity |} |}
    ; Monoid.identity       := Bool.Law.xor.identity |}.
 
+#[export]
 Instance Bool_and_commutative
   : Commutative (A := Bool) (\and) :=
   {| Commutative.commutativity := Bool.Law.and.commutativity |}.
 
+#[export]
 Instance Bool_or_commutative
   : Commutative (A := Bool) (\or) :=
   {| Commutative.commutativity := Bool.Law.or.commutativity |}.
 
+#[export]
 Instance Bool_xor_commutative
   : Commutative (A := Bool) (\xor) :=
   {| Commutative.commutativity := Bool.Law.xor.commutativity |}.
 
+#[export]
 Instance Bool_and_idempotent
   : Idempotent (A := Bool) (\and) :=
   {| Idempotent.idempotence := Bool.Law.and.idempotence |}.
 
+#[export]
 Instance Bool_or_idempotent
   : Idempotent (A := Bool) (\or) :=
   {| Idempotent.idempotence := Bool.Law.or.idempotence |}.
 
+#[export]
 Instance Bool_xor_group
   : Group (\xor) false (fun (b : Bool) . b) :=
   {| Group.monoid  := Bool_xor_monoid
    ; Group.inverse := Bool.Law.xor.inverse |}.
 
+#[export]
 Instance Bool_xor_abelian_group
   : Group.Abelian (\xor) false (fun (b : Bool) . b) :=
   {| Group.Abelian.group       := Bool_xor_group
    ; Group.Abelian.commutativity := Bool_xor_commutative |}.
 
+#[export]
 Instance Bool_ring
   : Ring (\xor) false (fun (b : Bool) . b) (\and) true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
@@ -829,6 +865,7 @@ Instance Bool_ring
 (* The sum is [or] here, where [Bool_ring] takes [xor]: the two share the
  * product [and].
  *)
+#[export]
 Instance Bool_or_and_semiring
   : Semi.Ring (\or) false (\and) true :=
   {| Semi.Ring.abelian_monoid :=
@@ -839,6 +876,7 @@ Instance Bool_or_and_semiring
    ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.and.annihilativity |} |}.
 
 (* [true] is its own inverse; [false], which has none, is sent to itself. *)
+#[export]
 Instance Bool_or_and_semifield
   : Semi.Field (\or) false (\and) true (fun (b : Bool) . b) :=
   {| Semi.Field.semi_ring      := Bool_or_and_semiring
@@ -846,35 +884,42 @@ Instance Bool_or_and_semifield
    ; Semi.Field.inversion     := Bool.Law.and.inversion
    ; Semi.Field.nontriviality := Bool.Law.distinctness.backward |}.
 
+#[export]
 Instance Bool_or_and_conical_semiring
   : Semi.Ring.Conical (\or) false (\and) true :=
   {| Semi.Ring.Conical.semi_ring   := Bool_or_and_semiring
    ; Semi.Ring.Conical.conicality := Bool.Law.or.conicality |}.
 
+#[export]
 Instance Bool_or_and_integral_semiring
   : Semi.Ring.Integral (\or) false (\and) true :=
   {| Semi.Ring.Integral.semi_ring    := Bool_or_and_semiring
    ; Semi.Ring.Integral.integrality := Bool.Law.and.integrality |}.
 
+#[export]
 Instance Bool_or_and_idempotent_semiring
   : Semi.Ring.Idempotent (\or) false (\and) true :=
   {| Semi.Ring.Idempotent.semi_ring   := Bool_or_and_semiring
    ; Semi.Ring.Idempotent.idempotence := Bool_or_idempotent |}.
 
+#[export]
 Instance Bool_and_xor_distributive
   : Distributive (A := Bool) (\and) (\xor) :=
   {| Distributive.distributivity := Bool.Law.and.distributivity.over.xor |}.
 
+#[export]
 Instance Bool_and_or_distributive
   : Distributive (A := Bool) (\and) (\or) :=
   {| Distributive.distributivity := Bool.Law.and.distributivity.over.or |}.
 
 (* Unlike the sum of a ring, [or] distributes over [and] too. *)
+#[export]
 Instance Bool_or_and_distributive
   : Distributive (A := Bool) (\or) (\and) :=
   {| Distributive.distributivity := Bool.Law.or.distributivity.over.and |}.
 
 (* De Morgan: [not] carries [and] and [true] to [or] and [false]. *)
+#[export]
 Instance Bool_not_and_or_homomorphism
   : Monoid.Homomorphism (\and) true (\or) false (\not) :=
   {| Monoid.Homomorphism.semi_group_homomorphism :=
@@ -882,13 +927,15 @@ Instance Bool_not_and_or_homomorphism
    ; Monoid.Homomorphism.unitality := Identity.reflexivity false : \not true = false |}.
 
 (* De Morgan: [not] carries [or] and [false] to [and] and [true]. *)
+#[export]
 Instance Bool_not_or_and_homomorphism
   : Monoid.Homomorphism (\or) false (\and) true (\not) :=
   {| Monoid.Homomorphism.semi_group_homomorphism :=
        {| Semi.Group.Homomorphism.preservation := Bool.Law.not.De.Morgan.or |}
    ; Monoid.Homomorphism.unitality := Identity.reflexivity true : \not false = true |}.
 
-#[export] Instance Bool_and_or_lattice
+#[export]
+Instance Bool_and_or_lattice
   : Lattice Bool.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.pre_order :=
       {| Order.Pre.reflexivity :=
@@ -903,7 +950,8 @@ Instance Bool_not_or_and_homomorphism
   ; Lattice.supremum := Bool.Law.or.supremum |}.
 
 (* [false] is below every value, and every value is below [true]. *)
-#[export] Instance Bool_and_or_bounded_lattice
+#[export]
+Instance Bool_and_or_bounded_lattice
   : Lattice.Bounded Bool.PrecedesOrEqualTo (\and) (\or) false true :=
   {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Bool_and_or_lattice
@@ -915,7 +963,8 @@ Instance Bool_not_or_and_homomorphism
       ; Lattice.Bounded.Above.top :=
           fun (b : Bool) (_ : b = true) . Identity.reflexivity true |} |}.
 
-#[export] Instance Bool_and_or_distributive_lattice
+#[export]
+Instance Bool_and_or_distributive_lattice
   : Lattice.Distributive Bool.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.Distributive.lattice := Bool_and_or_lattice
   ; Lattice.Distributive.distributivity :=

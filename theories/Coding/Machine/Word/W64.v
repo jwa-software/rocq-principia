@@ -40,7 +40,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Word. (* Word *)
 
@@ -54,6 +55,7 @@ Module W64. (* Word.W64 *)
 Inductive T : \Universe :=
   | introduction : Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> T.
 
+#[export]
 Abbreviation W64 := T.
 
 Module byte. (* Word.W64.byte *)
@@ -152,6 +154,7 @@ Definition not := fun (x : W64) .
     (\not (byte.seven x)) (\not (byte.six x)) (\not (byte.five x)) (\not (byte.four x))
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
+#[export]
 Instance W64_not
   : Not W64 W64 :=
   {| Not.not := not |}.
@@ -166,6 +169,7 @@ Definition and := fun (x : W64) (y : W64) .
     ((byte.three x) \and (byte.three y)) ((byte.two x) \and (byte.two y))
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
+#[export]
 Instance W64_and
   : And W64 W64 W64 :=
   {| And.and := and |}.
@@ -179,6 +183,7 @@ Definition or := fun (x : W64) (y : W64) .
     ((byte.three x) \or (byte.three y)) ((byte.two x) \or (byte.two y))
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
+#[export]
 Instance W64_or
   : Or W64 W64 W64 :=
   {| Or.or := or |}.
@@ -192,6 +197,7 @@ Definition xor := fun (x : W64) (y : W64) .
     ((byte.three x) \xor (byte.three y)) ((byte.two x) \xor (byte.two y))
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
+#[export]
 Instance W64_xor
   : Xor W64 W64 W64 :=
   {| Xor.xor := xor |}.
@@ -201,6 +207,7 @@ Instance W64_xor
 (* [W64 -> W64 -> W64] *)
 Definition nand := fun (x : W64) (y : W64) . \not (x \and y).
 
+#[export]
 Instance W64_nand
   : Nand W64 W64 W64 :=
   {| Nand.nand := nand |}.
@@ -209,6 +216,7 @@ Instance W64_nand
 (* [W64 -> W64 -> W64] *)
 Definition nor := fun (x : W64) (y : W64) . \not (x \or y).
 
+#[export]
 Instance W64_nor
   : Nor W64 W64 W64 :=
   {| Nor.nor := nor |}.
@@ -217,6 +225,7 @@ Instance W64_nor
 (* [W64 -> W64 -> W64] *)
 Definition xnor := fun (x : W64) (y : W64) . \not (x \xor y).
 
+#[export]
 Instance W64_xnor
   : Xnor W64 W64 W64 :=
   {| Xnor.xnor := xnor |}.
@@ -225,6 +234,7 @@ Instance W64_xnor
 (* [W64 -> W64 -> W64] *)
 Definition implies := fun (x : W64) (y : W64) . (\not x) \or y.
 
+#[export]
 Instance W64_implies
   : Implies W64 W64 W64 :=
   {| Implies.implies := implies |}.
@@ -233,6 +243,7 @@ Instance W64_implies
 (* [W64 -> W64 -> W64] *)
 Definition nimplies := fun (x : W64) (y : W64) . x \and (\not y).
 
+#[export]
 Instance W64_nimplies
   : Nimplies W64 W64 W64 :=
   {| Nimplies.nimplies := nimplies |}.
@@ -543,7 +554,8 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Word.W64.hash *)
 
-Local Open Scope principia_w64_scope.
+#[local]
+Open Scope principia_w64_scope.
 
 (* [W64] as a [Word.Width]: its operations, each tied to the bytes by
  * computation. [Word.Model] gives the laws of the operations from these.
@@ -1337,31 +1349,45 @@ End Width. (* Word.W64.Width *)
 
 Include Word.Model Width.
 
+#[export]
 Instance W64_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Word.W64.Law.equality.reflection |}.
 
+#[export]
 Instance W64_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W64. (* Word.W64 *)
 
+#[export]
 Abbreviation W64 := W64.T.
 
 End Word. (* Word *)
 
+#[export]
 Existing Instance Word.W64.W64_and.
+#[export]
 Existing Instance Word.W64.W64_not.
+#[export]
 Existing Instance Word.W64.W64_or.
+#[export]
 Existing Instance Word.W64.W64_xor.
+#[export]
 Existing Instance Word.W64.W64_implies.
+#[export]
 Existing Instance Word.W64.W64_nand.
+#[export]
 Existing Instance Word.W64.W64_nimplies.
+#[export]
 Existing Instance Word.W64.W64_nor.
+#[export]
 Existing Instance Word.W64.W64_xnor.
+#[export]
 Existing Instance Word.W64.W64_comparable.
+#[export]
 Existing Instance Word.W64.W64_hash.
 
 Export (notations) Word.W64.
@@ -1370,59 +1396,72 @@ Export (notations) Word.W64.
  * and prints back the same way, in sixteen digits: [0x0123456789ABCDEF%w64]
  * has the most significant byte [0x01] and the least significant [0xEF].
  *)
+#[global]
 Number Notation Word.W64 Word.W64.convert.from.numeral Word.W64.convert.into.numeral
   : principia_w64_scope.
 
+#[global]
 Bind Scope principia_w64_scope with Word.W64.
 
+#[export]
 Instance W64_and_monoid
   : Monoid (\and) (\not Word.W64.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.and.associativity |} |}
    ; Monoid.identity := Word.W64.Law.and.identity |}.
 
+#[export]
 Instance W64_or_monoid
   : Monoid (\or) Word.W64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.or.associativity |} |}
    ; Monoid.identity := Word.W64.Law.or.identity |}.
 
+#[export]
 Instance W64_xor_monoid
   : Monoid (\xor) Word.W64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W64.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W64.Law.xor.identity |}.
 
+#[export]
 Instance W64_and_commutative
   : Commutative (A := Word.W64) (\and) :=
   {| Commutative.commutativity := Word.W64.Law.and.commutativity |}.
 
+#[export]
 Instance W64_or_commutative
   : Commutative (A := Word.W64) (\or) :=
   {| Commutative.commutativity := Word.W64.Law.or.commutativity |}.
 
+#[export]
 Instance W64_xor_commutative
   : Commutative (A := Word.W64) (\xor) :=
   {| Commutative.commutativity := Word.W64.Law.xor.commutativity |}.
 
+#[export]
 Instance W64_and_idempotent
   : Idempotent (A := Word.W64) (\and) :=
   {| Idempotent.idempotence := Word.W64.Law.and.idempotence |}.
 
+#[export]
 Instance W64_or_idempotent
   : Idempotent (A := Word.W64) (\or) :=
   {| Idempotent.idempotence := Word.W64.Law.or.idempotence |}.
 
+#[export]
 Instance W64_xor_group
   : Group (\xor) Word.W64.Zero (fun (x : Word.W64) . x) :=
   {| Group.monoid := W64_xor_monoid
    ; Group.inverse := Word.W64.Law.xor.inverse |}.
 
+#[export]
 Instance W64_xor_abelian_group
   : Group.Abelian (\xor) Word.W64.Zero (fun (x : Word.W64) . x) :=
   {| Group.Abelian.group := W64_xor_group
    ; Group.Abelian.commutativity := W64_xor_commutative |}.
 
+#[export]
 Instance W64_ring
   : Ring
       (\xor) Word.W64.Zero (fun (x : Word.W64) . x)

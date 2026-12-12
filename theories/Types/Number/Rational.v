@@ -33,7 +33,8 @@ From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Rational. (* Rational *)
 
@@ -48,6 +49,7 @@ Inductive T : \Universe :=
       : \forall (n : Integer) (d : Nat),
           Nat0.gcd.nat (Integer.abs n) d = Nat.One -> T.
 
+#[export]
 Abbreviation Rational := T.
 
 (* Rational.make *)
@@ -104,6 +106,7 @@ Definition negate := fun (x : Rational) .
   let d := denominator x in
   make n d.
 
+#[export]
 Instance Rational_negate
   : Negate Rational Rational :=
   {| Negate.negate := negate |}.
@@ -121,6 +124,7 @@ Definition add := fun (x : Rational) (y : Rational) .
   let d := (dx \mul dy) in
   make n d.
 
+#[export]
 Instance Rational_add
   : Add Rational Rational Rational :=
   {| Add.add := add |}.
@@ -129,6 +133,7 @@ Instance Rational_add
 (* [Rational -> Rational -> Rational] *)
 Definition sub := fun (x : Rational) (y : Rational) . let y := \negate y in x \add y.
 
+#[export]
 Instance Rational_sub
   : Sub Rational Rational Rational :=
   {| Sub.sub := sub |}.
@@ -142,6 +147,7 @@ Definition mul := fun (x : Rational) (y : Rational) .
   in
   make n d.
 
+#[export]
 Instance Rational_mul
   : Mul Rational Rational Rational :=
   {| Mul.mul := mul |}.
@@ -175,6 +181,7 @@ Definition LessThan := fun (x : Rational) (y : Rational) .
   (numerator x \mul (denominator y : Integer)
     < numerator y \mul (denominator x : Integer))%z.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_rational_scope.
 
@@ -182,15 +189,20 @@ Notation "x < y" := (LessThan x y) (only parsing)
 (* [Rational -> Rational -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_rational_scope.
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_rational_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_rational_scope.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_rational_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_rational_scope.
 
@@ -269,7 +281,8 @@ End from. (* Rational.convert.from *)
 
 End convert. (* Rational.convert *)
 
-Local Open Scope principia_rational_scope.
+#[local]
+Open Scope principia_rational_scope.
 
 Module Law. (* Rational.Law *)
 
@@ -2616,30 +2629,40 @@ End Law. (* Rational.Law *)
 
 End Rational. (* Rational *)
 
+#[export]
 Abbreviation Rational := Rational.T.
 
 Export (notations) Rational.
 
+#[export]
 Existing Instance Rational.Rational_add.
+#[export]
 Existing Instance Rational.Rational_mul.
+#[export]
 Existing Instance Rational.Rational_negate.
+#[export]
 Existing Instance Rational.Rational_sub.
 
 (* An [Integer] stands wherever a [Rational] is expected, and through it a
  * [Nat] or a [Nat0]; the conversion is printed where it happened.
  *)
+#[global]
 Coercion Rational.convert.from.integer : Integer >-> Rational.
+#[export]
 Add Printing Coercion Rational.convert.from.integer.
 
+#[export]
 Instance Rational_comparable
   : Comparable Rational :=
   {| Setoid.Decidable.equal_to   := Rational.equal_to
    ; Setoid.Decidable.reflection := Rational.Law.equality.reflection |}.
 
+#[export]
 Instance Rational_hash
   : Hash Rational :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.hash.absorb |}.
 
+#[export]
 Instance Rational_ordered
   : Ordered (<)%q :=
   {| Ordered.precedes      := Rational.less_than
@@ -2648,32 +2671,39 @@ Instance Rational_ordered
    ; Ordered.transitivity  := Rational.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Rational.Law.order.strict.trichotomy |}.
 
+#[export]
 Instance Rational_add_monoid : Monoid (\add) Rational.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Law.addition.identity |}.
 
+#[export]
 Instance Rational_add_commutative : Commutative (A := Rational) (\add) :=
   {| Commutative.commutativity := Rational.Law.addition.commutativity |}.
 
+#[export]
 Instance Rational_mul_monoid : Monoid (\mul) Rational.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Law.multiplication.identity |}.
 
+#[export]
 Instance Rational_mul_commutative : Commutative (A := Rational) (\mul) :=
   {| Commutative.commutativity := Rational.Law.multiplication.commutativity |}.
 
+#[export]
 Instance Rational_add_group
   : Group (\add) Rational.Zero (\negate) :=
   {| Group.monoid  := Rational_add_monoid
    ; Group.inverse := Rational.Law.addition.inverse |}.
 
+#[export]
 Instance Rational_add_abelian_group
   : Group.Abelian (\add) Rational.Zero (\negate) :=
   {| Group.Abelian.group       := Rational_add_group
    ; Group.Abelian.commutativity := Rational_add_commutative |}.
 
+#[export]
 Instance Rational_ring
   : Ring (\add) Rational.Zero (\negate)
       (\mul) Rational.One :=
@@ -2682,6 +2712,7 @@ Instance Rational_ring
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Law.multiplication.distributivity.over.addition |} |}.
 
+#[export]
 Instance Rational_field
   : Field (\add) Rational.Zero (\negate)
       (\mul) Rational.One Rational.reciprocal :=

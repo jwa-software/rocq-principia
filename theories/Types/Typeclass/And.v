@@ -13,18 +13,24 @@ Module And. (* And *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { and : L -> R -> O }.
 
+#[global]
 Arguments and : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation And := T.
 
 End And. (* And *)
 
+#[export]
 Abbreviation And := And.T.
 
 (* [a \and b] is the and of the type of [a] and [b]; [(\and)] is the operation by itself. *)
+#[global]
 Notation "( \and )" := And.and
   : principia_type_scope.
+#[global]
 Notation "a \and b" := (And.and a b)
   : principia_type_scope.

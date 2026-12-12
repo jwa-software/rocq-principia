@@ -42,10 +42,13 @@ Definition T
   := fun (K : \Universe) {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} .
   Map.Avl K Nat0.Fast.
 
+#[export]
 Abbreviation Sorted := T.
 
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* Multiset.Sorted.empty *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -102,6 +105,7 @@ Definition size
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (x : Sorted K) .
   Map.Avl.Annotated.sum (\add) Nat0.Fast.Zero x.
 
+#[export]
 Instance Multiset_Sorted_sized
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Sized (Sorted K) :=
@@ -255,6 +259,7 @@ End from. (* Multiset.Sorted.convert.from *)
 End convert. (* Multiset.Sorted.convert *)
 
 (* A multiset walks as the list of its elements, each as many times as it occurs. *)
+#[export]
 Instance Multiset_Sorted_iterable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Iterable (Sorted K) K :=
@@ -623,7 +628,8 @@ Module distributivity. (* Multiset.Sorted.Law.supremum.left.distributivity *)
 
 (* Count by count, this is [min] distributing over [max] in [Nat0.Fast]. *)
 (* Multiset.Sorted.Law.supremum.left.distributivity.intersection *)
-Local Lemma intersection
+#[local]
+Lemma intersection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
       Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
@@ -1123,6 +1129,7 @@ End Law. (* Multiset.Sorted.Law *)
 
 End Sorted. (* Multiset.Sorted *)
 
+#[export]
 Abbreviation Sorted := Sorted.T.
 
 End Multiset. (* Multiset *)
@@ -1130,13 +1137,17 @@ End Multiset. (* Multiset *)
 (* Instance search does not unfold a multiset into the map it is, so that a multiset finds the instances
  * of a multiset and a map of counts those of a map.
  *)
-#[export] Typeclasses Opaque Multiset.Sorted.
+#[export]
+Typeclasses Opaque Multiset.Sorted.
 
+#[export]
 Existing Instance Multiset.Sorted.Multiset_Sorted_iterable.
 
+#[export]
 Existing Instance Multiset.Sorted.Multiset_Sorted_sized.
 
 (* The count is [Multiset.Sorted.size], every element counted as often as it occurs. *)
+#[export]
 Instance Multiset_Sorted_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Container (Multiset.Sorted K) K :=
@@ -1146,7 +1157,8 @@ Instance Multiset_Sorted_container
 (* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
-#[export] Instance Multiset_Sorted_intersection_supremum_lattice
+#[export]
+Instance Multiset_Sorted_intersection_supremum_lattice
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
       Lattice (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
         (@Multiset.Sorted.supremum K E R O) :=
@@ -1160,7 +1172,8 @@ Instance Multiset_Sorted_container
       ; Lattice.supremum := Multiset.Sorted.Law.supremum.characterization |}).
 
 (* The empty multiset is included in every multiset. *)
-#[export] Instance Multiset_Sorted_intersection_supremum_bounded_below_lattice
+#[export]
+Instance Multiset_Sorted_intersection_supremum_bounded_below_lattice
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
       Lattice.Bounded.Below (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
         (@Multiset.Sorted.supremum K E R O) Multiset.Sorted.empty :=
@@ -1168,7 +1181,8 @@ Instance Multiset_Sorted_container
     ({| Lattice.Bounded.Below.lattice := Multiset_Sorted_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Sorted.Law.inclusion.bottom |}).
 
-#[export] Instance Multiset_Sorted_intersection_supremum_distributive_lattice
+#[export]
+Instance Multiset_Sorted_intersection_supremum_distributive_lattice
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
       Lattice.Distributive (@Multiset.Sorted.Included K E R O) (@Multiset.Sorted.intersection K E R O)
         (@Multiset.Sorted.supremum K E R O) :=

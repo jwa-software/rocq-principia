@@ -35,7 +35,8 @@ From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* An unsigned integer of thirty-two bits: a [Word.W32] read as a number from 0
  * to 4294967295 (2^32 \sub 1), its arithmetic wrapping modulo 4294967296 (2^32).
@@ -158,23 +159,31 @@ End Width. (* U32.Width *)
 
 Include Unsigned.Model Width.
 
+#[export]
 Abbreviation U32 := T.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u32_scope.
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_u32_scope.
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_u32_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_u32_scope.
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_u32_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_u32_scope.
 
 
-Local Open Scope principia_u32_scope.
+#[local]
+Open Scope principia_u32_scope.
 
 Module hash. (* U32.hash *)
 
@@ -188,15 +197,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* U32.hash *)
 
+#[export]
 Instance U32_comparable
   : Comparable U32 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := U32.Law.equality.reflection |}.
 
+#[export]
 Instance U32_hash
   : Hash U32 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance U32_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -207,6 +219,7 @@ Instance U32_ordered
 
 End U32. (* U32 *)
 
+#[export]
 Abbreviation U32 := U32.T.
 
 Export (notations) U32.
@@ -214,57 +227,77 @@ Export (notations) U32.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%u32] or [0xFF%u32], and a closed one prints in decimal.
  *)
+#[global]
 Number Notation U32 U32.convert.from.numeral U32.convert.into.numeral
   : principia_u32_scope.
 
+#[global]
 Bind Scope principia_u32_scope with U32.
 
 (* A [U32] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.
  *)
+#[global]
 Coercion U32.convert.into.nat0.fast : U32 >-> Nat0.Fast.
+#[export]
 Add Printing Coercion U32.convert.into.nat0.fast.
 
+#[export]
 Existing Instance U32.T_add.
+#[export]
 Existing Instance U32.T_div.
+#[export]
 Existing Instance U32.T_modulo.
+#[export]
 Existing Instance U32.T_mul.
+#[export]
 Existing Instance U32.T_negate.
+#[export]
 Existing Instance U32.T_sub.
+#[export]
 Existing Instance U32.U32_comparable.
+#[export]
 Existing Instance U32.U32_hash.
+#[export]
 Existing Instance U32.U32_ordered.
 
+#[export]
 Instance U32_add_monoid
   : Monoid (\add) U32.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U32.Law.addition.associativity |} |}
    ; Monoid.identity := U32.Law.addition.identity |}.
 
+#[export]
 Instance U32_mul_monoid
   : Monoid (\mul) U32.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U32.Law.multiplication.associativity |} |}
    ; Monoid.identity := U32.Law.multiplication.identity |}.
 
+#[export]
 Instance U32_add_commutative
   : Commutative (A := U32) (\add) :=
   {| Commutative.commutativity := U32.Law.addition.commutativity |}.
 
+#[export]
 Instance U32_mul_commutative
   : Commutative (A := U32) (\mul) :=
   {| Commutative.commutativity := U32.Law.multiplication.commutativity |}.
 
+#[export]
 Instance U32_add_group
   : Group (\add) U32.Zero (\negate) :=
   {| Group.monoid := U32_add_monoid
    ; Group.inverse := U32.Law.addition.inverse |}.
 
+#[export]
 Instance U32_add_abelian_group
   : Group.Abelian (\add) U32.Zero (\negate) :=
   {| Group.Abelian.group := U32_add_group
    ; Group.Abelian.commutativity := U32_add_commutative |}.
 
+#[export]
 Instance U32_ring
   : Ring (\add) U32.Zero (\negate) (\mul) U32.One :=
   {| Ring.abelian_group := U32_add_abelian_group

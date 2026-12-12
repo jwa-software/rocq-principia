@@ -36,8 +36,10 @@ From Principia Require Import Types.Typeclass.Sized.
 
 Module List. (* List *)
 
-Local Open Scope principia_list_scope.
-Local Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
 
 Module Heterogeneous. (* List.Heterogeneous *)
 
@@ -53,14 +55,17 @@ Fixpoint T (types : List \Universe) : \Universe :=
   | A :: types' => Product A (T types')
   end.
 
+#[export]
 Abbreviation Heterogeneous := T.
 
 (* Parsing only: the constructors are [Product]'s and [Unit]'s, which print by
  * their own notations everywhere else.
  *)
+#[global]
 Notation "[]" := Unit.introduction (only parsing)
   : principia_list_heterogeneous_scope.
 
+#[global]
 Notation "a :: x" := (a \product x) (only parsing)
   : principia_list_heterogeneous_scope.
 
@@ -300,6 +305,7 @@ End Law. (* List.Heterogeneous.Law *)
 
 End Heterogeneous. (* List.Heterogeneous *)
 
+#[export]
 Abbreviation Heterogeneous := Heterogeneous.T.
 
 End List. (* List *)

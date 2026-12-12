@@ -1168,7 +1168,8 @@ End removal. (* Tree.Bst.Law.removal *)
 
 (* The order of a tree taken apart at its root. *)
 (* Tree.Bst.Law.order_decomposition *)
-Local Lemma order_decomposition
+#[local]
+Lemma order_decomposition
   : \forall {A : \Universe} {R : A -> A -> \Prop} (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
       Ordered R (Tree.Binary.Node l b r)
       -> (\forall (c : A), Tree.Binary.Contains c l -> R c b)
@@ -1188,7 +1189,8 @@ Qed.
 
 (* What is below [y] is not at or above it. *)
 (* Tree.Bst.Law.closure_exclusion *)
-Local Lemma closure_exclusion
+#[local]
+Lemma closure_exclusion
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R},
       \forall (x : A) (y : A), R x y -> \neg Closure.Reflexive R y x.
 Proof.
@@ -1204,7 +1206,8 @@ Qed.
 
 (* What is not at or below [x] is above it. *)
 (* Tree.Bst.Law.closure_complement *)
-Local Lemma closure_complement
+#[local]
+Lemma closure_complement
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R},
       \forall (x : A) (y : A), \neg Closure.Reflexive R y x -> R x y.
 Proof.

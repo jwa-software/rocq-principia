@@ -18,6 +18,7 @@ From Ltac2 Require Control Message Std.
  * must be new. Anything but two equations that chain is refused. Nothing
  * anywhere may be named [trans].
  *)
+#[global]
 Notation "'trans' H1 , H2" := (Identity.transitivity H1 H2)
   (only parsing).
 
@@ -37,5 +38,6 @@ Ltac2 trans_turnstile (h1 : unit -> constr) (h2 : unit -> constr) (p : Std.intro
                       Message.of_string " do not chain, the right side of the first";
                       Message.of_string " not being the left side of the second"])).
 
+#[global]
 Ltac2 Notation "trans" h1(thunk(constr)) "," h2(thunk(constr)) "|-" p(intropattern) :=
   trans_turnstile h1 h2 p.

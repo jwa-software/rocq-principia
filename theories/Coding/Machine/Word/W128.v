@@ -41,7 +41,8 @@ From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Word. (* Word *)
 
@@ -57,6 +58,7 @@ Inductive T : \Universe :=
       : Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte ->
         Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> T.
 
+#[export]
 Abbreviation W128 := T.
 
 Module byte. (* Word.W128.byte *)
@@ -213,6 +215,7 @@ Definition not := fun (x : W128) .
     (\not (byte.seven x)) (\not (byte.six x)) (\not (byte.five x)) (\not (byte.four x))
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
+#[export]
 Instance W128_not
   : Not W128 W128 :=
   {| Not.not := not |}.
@@ -231,6 +234,7 @@ Definition and := fun (x : W128) (y : W128) .
     ((byte.three x) \and (byte.three y)) ((byte.two x) \and (byte.two y))
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
+#[export]
 Instance W128_and
   : And W128 W128 W128 :=
   {| And.and := and |}.
@@ -248,6 +252,7 @@ Definition or := fun (x : W128) (y : W128) .
     ((byte.three x) \or (byte.three y)) ((byte.two x) \or (byte.two y))
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
+#[export]
 Instance W128_or
   : Or W128 W128 W128 :=
   {| Or.or := or |}.
@@ -265,6 +270,7 @@ Definition xor := fun (x : W128) (y : W128) .
     ((byte.three x) \xor (byte.three y)) ((byte.two x) \xor (byte.two y))
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
+#[export]
 Instance W128_xor
   : Xor W128 W128 W128 :=
   {| Xor.xor := xor |}.
@@ -274,6 +280,7 @@ Instance W128_xor
 (* [W128 -> W128 -> W128] *)
 Definition nand := fun (x : W128) (y : W128) . \not (x \and y).
 
+#[export]
 Instance W128_nand
   : Nand W128 W128 W128 :=
   {| Nand.nand := nand |}.
@@ -282,6 +289,7 @@ Instance W128_nand
 (* [W128 -> W128 -> W128] *)
 Definition nor := fun (x : W128) (y : W128) . \not (x \or y).
 
+#[export]
 Instance W128_nor
   : Nor W128 W128 W128 :=
   {| Nor.nor := nor |}.
@@ -290,6 +298,7 @@ Instance W128_nor
 (* [W128 -> W128 -> W128] *)
 Definition xnor := fun (x : W128) (y : W128) . \not (x \xor y).
 
+#[export]
 Instance W128_xnor
   : Xnor W128 W128 W128 :=
   {| Xnor.xnor := xnor |}.
@@ -298,6 +307,7 @@ Instance W128_xnor
 (* [W128 -> W128 -> W128] *)
 Definition implies := fun (x : W128) (y : W128) . (\not x) \or y.
 
+#[export]
 Instance W128_implies
   : Implies W128 W128 W128 :=
   {| Implies.implies := implies |}.
@@ -306,6 +316,7 @@ Instance W128_implies
 (* [W128 -> W128 -> W128] *)
 Definition nimplies := fun (x : W128) (y : W128) . x \and (\not y).
 
+#[export]
 Instance W128_nimplies
   : Nimplies W128 W128 W128 :=
   {| Nimplies.nimplies := nimplies |}.
@@ -733,7 +744,8 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Word.W128.hash *)
 
-Local Open Scope principia_w128_scope.
+#[local]
+Open Scope principia_w128_scope.
 
 (* [W128] as a [Word.Width]: its operations, each tied to the bytes by
  * computation. [Word.Model] gives the laws of the operations from these.
@@ -1782,31 +1794,45 @@ End Width. (* Word.W128.Width *)
 
 Include Word.Model Width.
 
+#[export]
 Instance W128_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Word.W128.Law.equality.reflection |}.
 
+#[export]
 Instance W128_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W128. (* Word.W128 *)
 
+#[export]
 Abbreviation W128 := W128.T.
 
 End Word. (* Word *)
 
+#[export]
 Existing Instance Word.W128.W128_and.
+#[export]
 Existing Instance Word.W128.W128_not.
+#[export]
 Existing Instance Word.W128.W128_or.
+#[export]
 Existing Instance Word.W128.W128_xor.
+#[export]
 Existing Instance Word.W128.W128_implies.
+#[export]
 Existing Instance Word.W128.W128_nand.
+#[export]
 Existing Instance Word.W128.W128_nimplies.
+#[export]
 Existing Instance Word.W128.W128_nor.
+#[export]
 Existing Instance Word.W128.W128_xnor.
+#[export]
 Existing Instance Word.W128.W128_comparable.
+#[export]
 Existing Instance Word.W128.W128_hash.
 
 Export (notations) Word.W128.
@@ -1816,59 +1842,72 @@ Export (notations) Word.W128.
  * [0x000102030405060708090A0B0C0D0E0F%w128] has the most significant byte
  * [0x00] and the least significant [0x0F].
  *)
+#[global]
 Number Notation Word.W128 Word.W128.convert.from.numeral Word.W128.convert.into.numeral
   : principia_w128_scope.
 
+#[global]
 Bind Scope principia_w128_scope with Word.W128.
 
+#[export]
 Instance W128_and_monoid
   : Monoid (\and) (\not Word.W128.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.and.associativity |} |}
    ; Monoid.identity := Word.W128.Law.and.identity |}.
 
+#[export]
 Instance W128_or_monoid
   : Monoid (\or) Word.W128.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.or.associativity |} |}
    ; Monoid.identity := Word.W128.Law.or.identity |}.
 
+#[export]
 Instance W128_xor_monoid
   : Monoid (\xor) Word.W128.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W128.Law.xor.identity |}.
 
+#[export]
 Instance W128_and_commutative
   : Commutative (A := Word.W128) (\and) :=
   {| Commutative.commutativity := Word.W128.Law.and.commutativity |}.
 
+#[export]
 Instance W128_or_commutative
   : Commutative (A := Word.W128) (\or) :=
   {| Commutative.commutativity := Word.W128.Law.or.commutativity |}.
 
+#[export]
 Instance W128_xor_commutative
   : Commutative (A := Word.W128) (\xor) :=
   {| Commutative.commutativity := Word.W128.Law.xor.commutativity |}.
 
+#[export]
 Instance W128_and_idempotent
   : Idempotent (A := Word.W128) (\and) :=
   {| Idempotent.idempotence := Word.W128.Law.and.idempotence |}.
 
+#[export]
 Instance W128_or_idempotent
   : Idempotent (A := Word.W128) (\or) :=
   {| Idempotent.idempotence := Word.W128.Law.or.idempotence |}.
 
+#[export]
 Instance W128_xor_group
   : Group (\xor) Word.W128.Zero (fun (x : Word.W128) . x) :=
   {| Group.monoid := W128_xor_monoid
    ; Group.inverse := Word.W128.Law.xor.inverse |}.
 
+#[export]
 Instance W128_xor_abelian_group
   : Group.Abelian (\xor) Word.W128.Zero (fun (x : Word.W128) . x) :=
   {| Group.Abelian.group := W128_xor_group
    ; Group.Abelian.commutativity := W128_xor_commutative |}.
 
+#[export]
 Instance W128_ring
   : Ring
       (\xor) Word.W128.Zero (fun (x : Word.W128) . x)

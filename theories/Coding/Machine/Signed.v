@@ -31,11 +31,13 @@ From Principia Require Import Types.Typeclass.Xor.
 
 Import Nat.Fast.Bits.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* Two numbers below [h] do not add up to twice [h] or more. *)
 (* Signed.low_low_exclusion *)
-Local Lemma low_low_exclusion
+#[local]
+Lemma low_low_exclusion
   : \forall (a : Nat0) (b : Nat0) (s : Nat0) (h : Nat0),
       (a < h -> b < h -> a \add b = (h \add h) \add s -> \Falsum)%n0.
 Proof.
@@ -54,7 +56,8 @@ Qed.
 
 (* A number at or above [h] and any other do not add up to less than [h]. *)
 (* Signed.high_low_exclusion *)
-Local Lemma high_low_exclusion
+#[local]
+Lemma high_low_exclusion
   : \forall (a : Nat0) (b : Nat0) (s : Nat0) (h : Nat0),
       (h <= b -> s < h -> a \add b = s -> \Falsum)%n0.
 Proof.
@@ -71,7 +74,8 @@ Qed.
  * [h] more.
  *)
 (* Signed.low_high_exclusion *)
-Local Lemma low_high_exclusion
+#[local]
+Lemma low_high_exclusion
   : \forall (a : Nat0) (b : Nat0) (s : Nat0) (h : Nat0),
       (a < h -> b < h \add h -> h <= s -> a \add b = (h \add h) \add s -> \Falsum)%n0.
 Proof.
@@ -95,7 +99,8 @@ Qed.
 
 (* Two numbers at or above [h] do not add up to less than twice [h]. *)
 (* Signed.high_high_exclusion *)
-Local Lemma high_high_exclusion
+#[local]
+Lemma high_high_exclusion
   : \forall (a : Nat0) (b : Nat0) (s : Nat0) (h : Nat0),
       (h <= a -> h <= b -> s < h \add h -> a \add b = s -> \Falsum)%n0.
 Proof.
@@ -111,7 +116,8 @@ Qed.
  * size of the modulus.
  *)
 (* Signed.subtraction_vanishing *)
-Local Lemma subtraction_vanishing : \forall (n : Integer), (n \sub n) = Integer.Zero.
+#[local]
+Lemma subtraction_vanishing : \forall (n : Integer), (n \sub n) = Integer.Zero.
 Proof.
   intro n.
   ipso (Integer.Law.addition.right.inverse &n).
@@ -119,7 +125,8 @@ Qed.
 
 (* Twice a value is the value added to itself; [10] is two in binary digits. *)
 (* Signed.bin_doubling *)
-Local Lemma bin_doubling : \forall (z : Bin.Signed), (10 \mul z = z \add z)%b.
+#[local]
+Lemma bin_doubling : \forall (z : Bin.Signed), (10 \mul z = z \add z)%b.
 Proof.
   intro z.
   mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in |- *.
@@ -138,7 +145,8 @@ Qed.
 
 (* A number is twice its half plus its remainder by two. *)
 (* Signed.halving_reconstruction *)
-Local Lemma halving_reconstruction
+#[local]
+Lemma halving_reconstruction
   : \forall (u : Nat0.Fast),
       (Nat0.Fast.halve u \add Nat0.Fast.halve u \add u \modulo 10%nat_fast = u)%nat0_fast.
 Proof.
@@ -158,7 +166,8 @@ Proof.
 Qed.
 
 (* Signed.halving_rearrangement *)
-Local Lemma halving_rearrangement
+#[local]
+Lemma halving_rearrangement
   : \forall (q : Nat0) (r : Nat0) (h : Nat0),
       (((q \add q) \add r) \add (((h \add h) \add (h \add h)) \add 0)
         = (((q \add h) \add (q \add h)) \add r) \add (h \add h))%n0.
@@ -186,7 +195,8 @@ Qed.
 
 (* The half of a number below [d] is not [d] or more. *)
 (* Signed.kept_low_exclusion *)
-Local Lemma kept_low_exclusion
+#[local]
+Lemma kept_low_exclusion
   : \forall (u : Nat0.Fast) (v : Nat0.Fast) (d : Nat.Fast),
       v = (Nat0.Fast.halve u \add Bit.convert.into.nat0.fast 0%bit \mul Nat0.Fast.Positive d)%nat0_fast ->
       (u < Nat0.Fast.Positive d)%nat0_fast ->
@@ -214,7 +224,8 @@ Qed.
 
 (* The half of a number with [d] added is not below [d]. *)
 (* Signed.kept_high_exclusion *)
-Local Lemma kept_high_exclusion
+#[local]
+Lemma kept_high_exclusion
   : \forall (u : Nat0.Fast) (v : Nat0.Fast) (d : Nat.Fast),
       v = (Nat0.Fast.halve u \add Bit.convert.into.nat0.fast 1%bit \mul Nat0.Fast.Positive d)%nat0_fast ->
       (v < Nat0.Fast.Positive d)%nat0_fast ->
@@ -237,7 +248,8 @@ Proof.
 Qed.
 
 (* Signed.remainder_difference *)
-Local Lemma remainder_difference
+#[local]
+Lemma remainder_difference
   : \forall (r : Nat0.Fast),
       Bin.Signed.convert.from.nat0.fast r = Bin.Signed.sub.nat0.fast r 0%nat0_fast.
 Proof.
@@ -547,6 +559,7 @@ Definition add := fun (x : T) (y : T) .
           (W.convert.into.nat0.fast a \add W.convert.into.nat0.fast b))
   end.
 
+#[export]
 Instance T_add
   : Add T T T :=
   {| Add.add := add |}.
@@ -605,6 +618,7 @@ Definition sub := fun (x : T) (y : T) .
             (W.convert.into.nat0.fast b)))
   end.
 
+#[export]
 Instance T_sub
   : Sub T T T :=
   {| Sub.sub := sub |}.
@@ -614,6 +628,7 @@ Instance T_sub
 (* [T -> T] *)
 Definition negate := fun (x : T) . Zero \sub x.
 
+#[export]
 Instance T_negate
   : Negate T T :=
   {| Negate.negate := negate |}.
@@ -628,6 +643,7 @@ Definition mul := fun (x : T) (y : T) .
           (W.convert.into.nat0.fast a \mul W.convert.into.nat0.fast b))
   end.
 
+#[export]
 Instance T_mul
   : Mul T T T :=
   {| Mul.mul := mul |}.
@@ -756,7 +772,9 @@ End convert. (* Signed.Model.convert *)
 (* From here to the end of the module a [T] stands where a [Bin.Signed] is
  * expected, read as its value; the conversion is printed.
  *)
-Local Coercion convert.into.bin.signed : T >-> Bin.Signed.
+#[local]
+Coercion convert.into.bin.signed : T >-> Bin.Signed.
+#[export]
 Add Printing Coercion convert.into.bin.signed.
 
 Module mul. (* Signed.Model.mul *)
@@ -798,6 +816,7 @@ Definition divide := fun (x : T) (y : T) .
   | Bin.Signed.Positive d => Some (convert.from.bin.signed ((x : Bin.Signed) \div d))
   end.
 
+#[export]
 Instance T_div
   : Div T T (Option T) :=
   {| Div.div := divide |}.
@@ -814,6 +833,7 @@ Definition modulo := fun (x : T) (y : T) .
   | Bin.Signed.Positive d => Some (convert.from.bin.signed ((x : Bin.Signed) \modulo d))
   end.
 
+#[export]
 Instance T_modulo
   : Modulo T T (Option T) :=
   {| Modulo.modulo := modulo |}.
@@ -837,18 +857,23 @@ Definition equal_to := fun (x : T) (y : T) .
 Definition less_than := fun (x : T) (y : T) .
   ((convert.into.bin.signed x) \precedes (convert.into.bin.signed y)).
 
-Local Notation "x < y" := (LessThan x y) (only parsing)
+#[local]
+Notation "x < y" := (LessThan x y) (only parsing)
   : principia_signed_scope.
-Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+#[local]
+Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_signed_scope.
-#[local] Bind Scope principia_signed_scope with T.
-Local Open Scope principia_signed_scope.
+#[local]
+Bind Scope principia_signed_scope with T.
+#[local]
+Open Scope principia_signed_scope.
 
 (* [half] is below the modulus, twice [half]. *)
 Module Law1. (* Signed.Model.Law *)
 
 (* Signed.Model.Law.half_boundedness *)
-Local Lemma half_boundedness
+#[local]
+Lemma half_boundedness
   : (Nat0.Fast.Positive half < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   unfold Nat0.Fast.LessThan in |- *.
@@ -857,7 +882,8 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.half_doubling *)
-Local Lemma half_doubling
+#[local]
+Lemma half_doubling
   : (Nat0.Fast.Positive half \add Nat0.Fast.Positive half = Nat0.Fast.Positive modulus).
 Proof.
   ipso (symm (congru Nat0.Fast.Positive, W.Law.modulus.specification)).
@@ -865,7 +891,8 @@ Qed.
 
 (* The modulus, taken once or not at all, leaves no remainder by itself. *)
 (* Signed.Model.Law.modulus_vanishing *)
-Local Lemma modulus_vanishing
+#[local]
+Lemma modulus_vanishing
   : \forall (c : Bit),
       ((Nat0.Fast.Positive modulus \mul Bit.convert.into.nat0.fast c) \modulo modulus = 0)%nat0_fast.
 Proof.
@@ -899,7 +926,8 @@ Qed.
 
 (* The modulus taken once is the modulus. *)
 (* Signed.Model.Law.modulus_unit *)
-Local Lemma modulus_unit
+#[local]
+Lemma modulus_unit
   : (Nat0.Fast.Positive modulus \mul Bit.convert.into.nat0.fast 1%bit)%nat0_fast
     = Nat0.Fast.Positive modulus.
 Proof.
@@ -908,7 +936,8 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.modulus_remainder *)
-Local Lemma modulus_remainder : (Nat0.Fast.Positive modulus \modulo modulus = 0)%nat0_fast.
+#[local]
+Lemma modulus_remainder : (Nat0.Fast.Positive modulus \modulo modulus = 0)%nat0_fast.
 Proof.
   let proof vanished := modulus_vanishing 1%bit.
   leibniz modulus_unit in &vanished.
@@ -1469,7 +1498,8 @@ Module conversion. (* Signed.Model.Law.conversion *)
 
 (* Laws of [Integer] stated for [Bin.Signed], which the proofs below share. *)
 (* Signed.Model.Law.conversion.difference_nat0_additivity *)
-Local Lemma difference_nat0_additivity
+#[local]
+Lemma difference_nat0_additivity
   : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       (Bin.Signed.sub.nat0.fast a b \add Bin.Signed.sub.nat0.fast c d
       = Bin.Signed.sub.nat0.fast (a \add c) (b \add d))%b.
@@ -1480,7 +1510,8 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.conversion.difference_nat0_invariance *)
-Local Lemma difference_nat0_invariance
+#[local]
+Lemma difference_nat0_invariance
   : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       (a \add d = c \add b) -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
 Proof.
@@ -1777,7 +1808,8 @@ Qed.
  * sign's share of [h] added, plus the remainder by two: [m] is twice [h].
  *)
 (* Signed.Model.Law.conversion.shift_halving *)
-Local Lemma shift_halving
+#[local]
+Lemma shift_halving
   : \forall (u : Nat0.Fast) (s : Bit) (h : Nat.Fast) (m : Nat.Fast),
       (Nat0.Fast.Positive h \add Nat0.Fast.Positive h = Nat0.Fast.Positive m) ->
       Bin.Signed.sub.nat0.fast u
@@ -2474,7 +2506,8 @@ Module modulo. (* Signed.Model.Law.conversion.modulo *)
 
 (* A remainder by a divisor no larger than [half] fits the width. *)
 (* Signed.Model.Law.conversion.modulo.remainder_fitting *)
-Local Lemma remainder_fitting
+#[local]
+Lemma remainder_fitting
   : \forall (x : T) (d : Nat.Fast),
       (d <= half)%nat0_fast
       -> convert.into.bin.signed (convert.from.bin.signed ((x : Bin.Signed) \modulo d)) = ((x : Bin.Signed) \modulo d).
@@ -2884,7 +2917,8 @@ Module maximum. (* Signed.Model.Law.maximum *)
  * clear.
  *)
 (* Signed.Model.Law.maximum.reading *)
-Local Lemma reading
+#[local]
+Lemma reading
   : convert.into.bin.signed Max
     = Bin.Signed.sub.nat0.fast
         (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast) 0%nat0_fast.

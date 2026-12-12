@@ -23,8 +23,10 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; supremum
     : \forall (a : A) (b : A) (c : A), le (join a b) c \Biconditional (le a c \Conjunction le b c) }.
 
-#[global] Hint Mode T ! - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - : typeclass_instances.
 
+#[export]
 Abbreviation Lattice := T.
 
 (* The order [le] of the lattice found for [A]. *)
@@ -37,10 +39,12 @@ Definition Below :=
     {L : Lattice le meet join} (a : A) (b : A) .
     le a b.
 
+#[global]
 Notation "a [= b" := (Below a b) (only parsing)
   : principia_lattice_scope.
 
-Local Open Scope principia_lattice_scope.
+#[local]
+Open Scope principia_lattice_scope.
 
 (* [a] is below [b], and [b] is not below [a]. *)
 (* Lattice.StrictlyBelow *)
@@ -52,19 +56,24 @@ Definition StrictlyBelow :=
     {L : Lattice le meet join} (a : A) (b : A) .
     a [= b \Conjunction (\neg (b [= a)).
 
+#[global]
 Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
   : principia_lattice_scope.
 
 (* A step of a chain of [euclid] that opens with [ [= ] or [ [[ ]: the first step
  * of the chain, and a step after another.
  *)
+#[global]
 Notation "x [= y 'per' t" := (EUCLID.start x (EUCLID.Related Below) y t)
   (only parsing).
+#[global]
 Notation "x [[ y 'per' t" := (EUCLID.start x (EUCLID.Related StrictlyBelow) y t)
   (only parsing).
+#[global]
 Notation "r [= b 'per' t" := (EUCLID.step r (EUCLID.Related Below) b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+#[global]
 Notation "r [[ b 'per' t" := (EUCLID.step r (EUCLID.Related StrictlyBelow) b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
@@ -541,8 +550,10 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; bottom
     : \forall (a : A), le bottom a }.
 
-#[global] Hint Mode T ! - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Below := T.
 
 Module Law. (* Lattice.Bounded.Below.Law *)
@@ -597,6 +608,7 @@ End Law. (* Lattice.Bounded.Below.Law *)
 
 End Below. (* Lattice.Bounded.Below *)
 
+#[export]
 Abbreviation Below := Below.T.
 
 Module Above. (* Lattice.Bounded.Above *)
@@ -610,8 +622,10 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; top
     : \forall (a : A), le a top }.
 
-#[global] Hint Mode T ! - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Above := T.
 
 Module Law. (* Lattice.Bounded.Above.Law *)
@@ -666,6 +680,7 @@ End Law. (* Lattice.Bounded.Above.Law *)
 
 End Above. (* Lattice.Bounded.Above *)
 
+#[export]
 Abbreviation Above := Above.T.
 
 (* A lattice with both a least value [bottom] and a greatest value [top]. *)
@@ -677,12 +692,15 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; bounded_above_lattice
     :: Lattice.Bounded.Above le meet join top }.
 
-#[global] Hint Mode T ! - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Bounded := T.
 
 End Bounded. (* Lattice.Bounded *)
 
+#[export]
 Abbreviation Bounded := Bounded.T.
 
 Module Distributive. (* Lattice.Distributive *)
@@ -696,8 +714,10 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
     : \forall (a : A) (b : A) (c : A),
       Equivalent (meet a (join b c)) (join (meet a b) (meet a c)) }.
 
-#[global] Hint Mode T ! - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - : typeclass_instances.
 
+#[export]
 Abbreviation Distributive := T.
 
 Module Law. (* Lattice.Distributive.Law *)
@@ -802,6 +822,7 @@ End Law. (* Lattice.Distributive.Law *)
 
 End Distributive. (* Lattice.Distributive *)
 
+#[export]
 Abbreviation Distributive := Distributive.T.
 
 Module Complete. (* Lattice.Complete *)
@@ -816,8 +837,10 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; supremum
     : \forall (S : A -> \Prop), \forsome (m : A), Supremum S m }.
 
-#[global] Hint Mode T ! - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - : typeclass_instances.
 
+#[export]
 Abbreviation Complete := T.
 
 Module Law. (* Lattice.Complete.Law *)
@@ -920,23 +943,33 @@ End Law. (* Lattice.Complete.Law *)
 
 End Complete. (* Lattice.Complete *)
 
+#[export]
 Abbreviation Complete := Complete.T.
 
 End Lattice. (* Lattice *)
 
+#[export]
 Abbreviation Lattice := Lattice.T.
 
 Export (notations) Lattice.
 
-#[export] Existing Instance Lattice.pre_order.
-#[export] Existing Instance Lattice.Bounded.Below.lattice.
-#[export] Existing Instance Lattice.Bounded.Above.lattice.
-#[export] Existing Instance Lattice.Bounded.bounded_below_lattice.
-#[export] Existing Instance Lattice.Bounded.bounded_above_lattice.
-#[export] Existing Instance Lattice.Distributive.lattice.
-#[export] Existing Instance Lattice.Complete.lattice.
+#[export]
+Existing Instance Lattice.pre_order.
+#[export]
+Existing Instance Lattice.Bounded.Below.lattice.
+#[export]
+Existing Instance Lattice.Bounded.Above.lattice.
+#[export]
+Existing Instance Lattice.Bounded.bounded_below_lattice.
+#[export]
+Existing Instance Lattice.Bounded.bounded_above_lattice.
+#[export]
+Existing Instance Lattice.Distributive.lattice.
+#[export]
+Existing Instance Lattice.Complete.lattice.
 
-#[export] Instance Lattice_strictly_below_transitive
+#[export]
+Instance Lattice_strictly_below_transitive
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join},
       Transitive (@Lattice.StrictlyBelow A le meet join L) :=
@@ -945,7 +978,8 @@ Export (notations) Lattice.
     ({| Transitive.transitivity := Lattice.Law.order.strict.transitivity |}).
 
 (* The laws by which [euclid] joins a step of [ [= ] with a step of [ [[ ]. *)
-#[global] Ltac2 Set EUCLID.joins as known := fun () =>
+#[global]
+Ltac2 Set EUCLID.joins as known := fun () =>
   (fun (p : constr) (q : constr) => constr:(Lattice.Law.order.strict.left.absorption $p $q))
   :: (fun (p : constr) (q : constr) => constr:(Lattice.Law.order.strict.right.absorption $p $q))
   :: known ().
@@ -963,7 +997,8 @@ Context
   {L : Lattice le meet join}
   {P : Order.Partial le}.
 
-#[export] Instance Lattice_meet_semi_group
+#[export]
+Instance Lattice_meet_semi_group
   : Semi.Group meet :=
   {| Semi.Group.associativity :=
       {| Associative.associativity :=
@@ -971,20 +1006,23 @@ Context
             Lattice.Law.equivalence.antisymmetry (meet (meet a b) c) (meet a (meet b c))
               (Lattice.Law.meeting.associativity a b c) |} |}.
 
-#[export] Instance Lattice_meet_commutative
+#[export]
+Instance Lattice_meet_commutative
   : Commutative meet :=
   {| Commutative.commutativity :=
       fun (a : A) (b : A) .
         Lattice.Law.equivalence.antisymmetry (meet a b) (meet b a)
           (Lattice.Law.meeting.commutativity a b) |}.
 
-#[export] Instance Lattice_meet_idempotent
+#[export]
+Instance Lattice_meet_idempotent
   : Idempotent meet :=
   {| Idempotent.idempotence :=
       fun (a : A) .
         Lattice.Law.equivalence.antisymmetry (meet a a) a (Lattice.Law.meeting.idempotence a) |}.
 
-#[export] Instance Lattice_join_semi_group
+#[export]
+Instance Lattice_join_semi_group
   : Semi.Group join :=
   {| Semi.Group.associativity :=
       {| Associative.associativity :=
@@ -992,20 +1030,23 @@ Context
             Lattice.Law.equivalence.antisymmetry (join (join a b) c) (join a (join b c))
               (Lattice.Law.joining.associativity a b c) |} |}.
 
-#[export] Instance Lattice_join_commutative
+#[export]
+Instance Lattice_join_commutative
   : Commutative join :=
   {| Commutative.commutativity :=
       fun (a : A) (b : A) .
         Lattice.Law.equivalence.antisymmetry (join a b) (join b a)
           (Lattice.Law.joining.commutativity a b) |}.
 
-#[export] Instance Lattice_join_idempotent
+#[export]
+Instance Lattice_join_idempotent
   : Idempotent join :=
   {| Idempotent.idempotence :=
       fun (a : A) .
         Lattice.Law.equivalence.antisymmetry (join a a) a (Lattice.Law.joining.idempotence a) |}.
 
-#[export] Instance Lattice_meet_join_absorptive
+#[export]
+Instance Lattice_meet_join_absorptive
   : Absorptive meet join :=
   {| Absorptive.absorptivity :=
       fun (a : A) (b : A) .

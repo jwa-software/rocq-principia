@@ -25,8 +25,10 @@ Ltac2 close (a : preterm) (nb : preterm) :=
   Auxiliary.close_holes
     (fun () => open_constr:(@Abjunction.introduction $l $r _ _)) IPSO.exact_preterm [a; nb].
 
+#[global]
 Ltac2 Notation "abj" a(preterm) "," nb(preterm) :=
   Control.enter (fun () => close a nb).
 
+#[global]
 Ltac2 Notation "abj?" a(preterm) "," nb(preterm) :=
   Control.enter (fun () => Control.once_plus (fun () => close a nb) (fun _ => ())).
