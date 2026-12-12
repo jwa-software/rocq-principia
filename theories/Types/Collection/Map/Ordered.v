@@ -1600,12 +1600,12 @@ Definition intersection
 (* Map.Ordered.filter *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> (K -> V -> Bool) -> Map.Ordered K V -> Map.Ordered K V]
+ *    Ordered RV -> (K -> V -> \Bool) -> Map.Ordered K V -> Map.Ordered K V]
  *)
 Definition filter
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      (p : K -> V -> Bool) (m : T K V) .
+      (p : K -> V -> \Bool) (m : T K V) .
   match m with
   | Map.Ordered.introduction t q =>
       build
@@ -1706,7 +1706,7 @@ Definition fold
 (* Map.Ordered.size *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> Map.Ordered K V -> Nat0.Fast]
+ *    Ordered RV -> Map.Ordered K V -> \Nat0.Fast]
  *)
 Definition size
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1777,7 +1777,7 @@ Module test. (* Map.Ordered.test *)
 (* Map.Ordered.test.member *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> K -> Map.Ordered K V -> Bool]
+ *    Ordered RV -> K -> Map.Ordered K V -> \Bool]
  *)
 Definition member
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1792,7 +1792,7 @@ Definition member
 (* Map.Ordered.test.included *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> Bool]
+ *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> \Bool]
  *)
 Definition included
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1836,7 +1836,7 @@ Definition Included
 (* Map.Ordered.equal_to *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> Bool]
+ *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> \Bool]
  *)
 Definition equal_to
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1861,7 +1861,7 @@ Definition Precedes
 (* Map.Ordered.precedes *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> Bool]
+ *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> \Bool]
  *)
 Definition precedes
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1980,7 +1980,7 @@ Qed.
 #[local]
 Lemma filtered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-      (p : K -> V -> Bool) (k : K) (l : \List[K \Product V]),
+      (p : K -> V -> \Bool) (k : K) (l : \List[K \Product V]),
       List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
       -> Map.Ordered.list.find k (List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) l)
          = (Map.Ordered.list.find k l)
@@ -3122,7 +3122,7 @@ Module filtering. (* Map.Ordered.Law.filtering *)
 Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      (p : K -> V -> Bool) (m : T K V),
+      (p : K -> V -> \Bool) (m : T K V),
       convert.into.list (filter p m)
       = List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (convert.into.list m).
 Proof.
@@ -3135,7 +3135,7 @@ Qed.
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      (p : K -> V -> Bool) (k : K) (v : V) (m : T K V),
+      (p : K -> V -> \Bool) (k : K) (v : V) (m : T K V),
       find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true.
 Proof.
   intros K E R O V EV RV OV p k v m.

@@ -22,7 +22,7 @@ Module Ordered. (* Ordered *)
 (* Ordered.T *)
 Class T {A : \Universe} {E : Comparable A} (R : A -> A -> \Prop) : \Universe :=
   { precedes
-    : A -> A -> Bool
+    : A -> A -> \Bool
   ; reflection
     : \forall (m : A) (n : A),
       precedes m n = true \Biconditional R m n
@@ -64,19 +64,19 @@ Definition compare
   end.
 
 (* Ordered.precedes_or_equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> \Bool] *)
 Definition precedes_or_equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   \not (Ordered.precedes n m).
 
 (* Ordered.succeeds *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> \Bool] *)
 Definition succeeds
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   Ordered.precedes n m.
 
 (* Ordered.succeeds_or_equal_to *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> \Bool] *)
 Definition succeeds_or_equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   precedes_or_equal_to n m.

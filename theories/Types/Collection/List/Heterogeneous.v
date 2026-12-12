@@ -144,10 +144,10 @@ Notation "a :: x" := (Cons a x) (only parsing)
  * a place where [get] answers [None].
  *)
 (* List.Heterogeneous.Element *)
-(* [\List[\Universe] -> Nat0 -> \Universe] *)
-Fixpoint Element (types : \List[\Universe]) (i : Nat0) : \Universe :=
+(* [\List[\Universe] -> \Nat0 -> \Universe] *)
+Fixpoint Element (types : \List[\Universe]) (i : \Nat0) : \Universe :=
   match types with
-  | []          => Unit
+  | []          => \Unit
   | A :: types' =>
       match i with
       | Nat0.Zero                        => A
@@ -161,14 +161,14 @@ Fixpoint Element (types : \List[\Universe]) (i : Nat0) : \Universe :=
  *)
 (* List.Heterogeneous.get *)
 (* [\forall {types : \List[\Universe]},
- *    \List.Heterogeneous[types] -> \forall (i : Nat0), Option (Element types i)]
+ *    \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i)]
  *)
 Fixpoint get {types : \List[\Universe]}
-  : \List.Heterogeneous[types] -> \forall (i : Nat0), Option (Element types i) :=
-  match types return \List.Heterogeneous[types] -> \forall (i : Nat0), Option (Element types i) with
-  | []          => \fun (_ : \List.Heterogeneous[]) (i : Nat0) . None
+  : \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i) :=
+  match types return \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i) with
+  | []          => \fun (_ : \List.Heterogeneous[]) (i : \Nat0) . None
   | A :: types' =>
-      \fun (x : \List.Heterogeneous[A :: types']) (i : Nat0) .
+      \fun (x : \List.Heterogeneous[A :: types']) (i : \Nat0) .
         match x with
         | Nil e     => match e with end
         | Cons a x' =>
@@ -223,16 +223,16 @@ Fixpoint split {types1 : \List[\Universe]} {types2 : \List[\Universe]}
  *)
 (* List.Heterogeneous.equal_to *)
 (* [\forall {A : \Universe} {types : \List[\Universe]},
- *    (A -> A -> Bool) -> (\List.Heterogeneous[types] -> \List.Heterogeneous[types] -> Bool) ->
- *    \List.Heterogeneous[A :: types] -> \List.Heterogeneous[A :: types] -> Bool]
+ *    (A -> A -> \Bool) -> (\List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Bool) ->
+ *    \List.Heterogeneous[A :: types] -> \List.Heterogeneous[A :: types] -> \Bool]
  *)
-Definition equal_to := \fun {A : \Universe} {types : \List[\Universe]} (first : A -> A -> Bool)
-                        (rest : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> Bool)
+Definition equal_to := \fun {A : \Universe} {types : \List[\Universe]} (first : A -> A -> \Bool)
+                        (rest : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Bool)
                         (x : \List.Heterogeneous[A :: types]) (y : \List.Heterogeneous[A :: types]) .
-  match x return Bool with
+  match x return \Bool with
   | Nil e     => match e with end
   | Cons a x' =>
-      match y return Bool with
+      match y return \Bool with
       | Nil e     => match e with end
       | Cons b y' => (first a b) \and (rest x' y')
       end
@@ -265,17 +265,17 @@ End hash. (* List.Heterogeneous.hash *)
  *    Ordered RA ->
  *    \forall {ET : Comparable (\List.Heterogeneous[types])}
  *      {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop},
- *    Ordered RT -> \List.Heterogeneous[A :: types] -> \List.Heterogeneous[A :: types] -> Bool]
+ *    Ordered RT -> \List.Heterogeneous[A :: types] -> \List.Heterogeneous[A :: types] -> \Bool]
  *)
 Definition precedes := \fun {A : \Universe} {types : \List[\Universe]}
                         {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
                         {ET : Comparable (\List.Heterogeneous[types])}
                         {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop} {OT : Ordered RT}
                         (x : \List.Heterogeneous[A :: types]) (y : \List.Heterogeneous[A :: types]) .
-  match x return Bool with
+  match x return \Bool with
   | Nil e     => match e with end
   | Cons a x' =>
-      match y return Bool with
+      match y return \Bool with
       | Nil e     => match e with end
       | Cons b y' =>
           match (a \precedes b) with

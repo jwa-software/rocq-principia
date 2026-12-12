@@ -180,7 +180,7 @@ Module convert. (* Bit.convert *)
 Module into. (* Bit.convert.into *)
 
 (* Bit.convert.into.bool *)
-(* [Bit -> Bool] *)
+(* [Bit -> \Bool] *)
 Definition bool := \fun (b : Bit) .
   match b with
   | Zero => false
@@ -190,7 +190,7 @@ Definition bool := \fun (b : Bit) .
 Module nat0. (* Bit.convert.into.nat0 *)
 
 (* Bit.convert.into.nat0.fast *)
-(* [Bit -> Nat0.Fast] *)
+(* [Bit -> \Nat0.Fast] *)
 Definition fast := \fun (b : Bit) .
   match b with
   | Zero => 0%nat0_fast
@@ -212,8 +212,8 @@ End into. (* Bit.convert.into *)
 Module from. (* Bit.convert.from *)
 
 (* Bit.convert.from.bool *)
-(* [Bool -> Bit] *)
-Definition bool := \fun (b : Bool) .
+(* [\Bool -> Bit] *)
+Definition bool := \fun (b : \Bool) .
   match b with
   | true  => One
   | false => Zero
@@ -268,7 +268,7 @@ End with'. (* Bit.sub.with' *)
 End sub. (* Bit.sub *)
 
 (* Bit.equal_to *)
-(* [Bit -> Bit -> Bool] *)
+(* [Bit -> Bit -> \Bool] *)
 Definition equal_to := \fun (b1 : Bit) (b2 : Bit) .
   match b1, b2 with
   | Zero, Zero => true
@@ -606,7 +606,7 @@ Module conversion. (* Bit.Law.conversion *)
 
 (* Bit.Law.conversion.retraction *)
 Theorem retraction
-  : \forall (b : Bool), convert.into.bool (convert.from.bool b) = b.
+  : \forall (b : \Bool), convert.into.bool (convert.from.bool b) = b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -649,7 +649,7 @@ Theorem carry
           \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
 Proof.
   intros carry a b.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   match &carry with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
@@ -666,8 +666,8 @@ Module carry. (* Bit.Law.conversion.binary.carry *)
 (* Bit.Law.conversion.binary.carry.propagation *)
 Theorem propagation
   : \forall (carry : Bit) (a : Bit) (b : Bit)
-      (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
-      (s : Nat0.Fast),
+      (x : \Nat0.Fast) (y : \Nat0.Fast) (m : \Nat0.Fast) (o : \Nat0.Fast)
+      (s : \Nat0.Fast),
       (convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b)) \add x \add y
         = m \mul o \add s) ->
       (convert.into.nat0.fast carry \add (10 \mul x \add convert.into.nat0.fast a) \add (10 \mul y \add convert.into.nat0.fast b)
@@ -679,8 +679,8 @@ Proof.
     quod idem est.
   }
   lemma arithmetic
-    : \forall (c : Nat0) (p : Nat0) (q : Nat0) (c' : Nat0) (r : Nat0)
-        (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
+    : \forall (c : \Nat0) (p : \Nat0) (q : \Nat0) (c' : \Nat0) (r : \Nat0)
+        (x : \Nat0) (y : \Nat0) (m : \Nat0) (o : \Nat0) (s : \Nat0),
         (c \add p \add q = 2 \mul c' \add r)%n0 ->
         (c' \add x \add y = m \mul o \add s) ->
         (c \add (2 \mul x \add p) \add (2 \mul y \add q) = (2 \mul m) \mul o \add (2 \mul s \add r))%n0.
@@ -704,7 +704,7 @@ Proof.
   }
   intros carry a b x y m o s h.
   let proof e := conversion.binary.carry &carry &a &b.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e, &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e, &h |- *.
   leibniz &two in &e |- *.
   ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
@@ -721,7 +721,7 @@ Theorem conservation
           \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))).
 Proof.
   intros carry a b h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   match &carry with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
@@ -746,7 +746,7 @@ Theorem borrow
           \add convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b)))%nat0_fast.
 Proof.
   intros borrow a b.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   match &borrow with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
@@ -763,8 +763,8 @@ Module borrow. (* Bit.Law.conversion.binary.borrow *)
 (* Bit.Law.conversion.binary.borrow.propagation *)
 Theorem propagation
   : \forall (borrow : Bit) (a : Bit) (b : Bit)
-      (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
-      (s : Nat0.Fast),
+      (x : \Nat0.Fast) (y : \Nat0.Fast) (m : \Nat0.Fast) (o : \Nat0.Fast)
+      (s : \Nat0.Fast),
       (x \add m \mul o
         = y \add convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b)) \add s) ->
       (10 \mul x \add convert.into.nat0.fast a \add (10 \mul m) \mul o
@@ -777,8 +777,8 @@ Proof.
     quod idem est.
   }
   lemma arithmetic
-    : \forall (p : Nat0) (q : Nat0) (w : Nat0) (v : Nat0) (r : Nat0)
-        (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
+    : \forall (p : \Nat0) (q : \Nat0) (w : \Nat0) (v : \Nat0) (r : \Nat0)
+        (x : \Nat0) (y : \Nat0) (m : \Nat0) (o : \Nat0) (s : \Nat0),
         (p \add 2 \mul v = q \add w \add r)%n0 ->
         (x \add m \mul o = y \add v \add s) ->
         (2 \mul x \add p \add (2 \mul m) \mul o = 2 \mul y \add q \add w \add (2 \mul s \add r))%n0.
@@ -806,7 +806,7 @@ Proof.
   }
   intros borrow a b x y m o s h.
   let proof e := conversion.binary.borrow &borrow &a &b.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e, &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e, &h |- *.
   leibniz &two in &e |- *.
   ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
@@ -832,7 +832,7 @@ Module boundedness. (* Bit.Law.conversion.binary.boundedness *)
  *)
 (* Bit.Law.conversion.binary.boundedness.propagation *)
 Theorem propagation
-  : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
+  : \forall (h : \Nat0.Fast) (m : \Nat0.Fast) (b : Bit),
       (h < m -> 10 \mul h \add convert.into.nat0.fast b < 10 \mul m)%nat0_fast.
 Proof.
   lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
@@ -840,7 +840,7 @@ Proof.
     quod idem est.
   }
   lemma arithmetic
-    : \forall (g : Nat0) (n : Nat0) (c : Bit),
+    : \forall (g : \Nat0) (n : \Nat0) (c : Bit),
         (g < n -> 2 \mul g \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c) < 2 \mul n)%n0.
   {
     intros g n c f.
@@ -869,7 +869,7 @@ Proof.
         (2 \mul Nat0.Positive &k)%n0 &bound).
   }
   intros h m b e.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
   leibniz &two in |- *.
   ipso (&arithmetic _ _ &b &e).
 Qed.
@@ -879,7 +879,7 @@ Module lower. (* Bit.Law.conversion.binary.boundedness.lower *)
 (* A bit appended below a number at least [m] gives one at least [10 \mul m]. *)
 (* Bit.Law.conversion.binary.boundedness.lower.propagation *)
 Theorem propagation
-  : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
+  : \forall (h : \Nat0.Fast) (m : \Nat0.Fast) (b : Bit),
       (m <= h -> 10 \mul m <= 10 \mul h \add convert.into.nat0.fast b)%nat0_fast.
 Proof.
   lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
@@ -887,7 +887,7 @@ Proof.
     quod idem est.
   }
   intros h m b e.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
   leibniz &two in |- *.
   lemma padded
     : (2 \mul Nat0.Fast.convert.into.nat0 &h
@@ -924,7 +924,7 @@ End boundedness. (* Bit.Law.conversion.binary.boundedness *)
 (* [Nat0.Fast.halve] drops the bit appended last. *)
 (* Bit.Law.conversion.binary.halving *)
 Theorem halving
-  : \forall (h : Nat0.Fast) (b : Bit),
+  : \forall (h : \Nat0.Fast) (b : Bit),
       Nat0.Fast.halve (10 \mul h \add convert.into.nat0.fast b)%nat0_fast = h.
 Proof.
   lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
@@ -933,7 +933,7 @@ Proof.
   }
   intros h b.
   let proof bound := conversion.binary.boundedness &b.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &bound |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &bound |- *.
   leibniz &two in &bound |- *.
   unfold Nat0.halve in |- *.
   lemma witness
@@ -962,7 +962,7 @@ Module halving. (* Bit.Law.conversion.binary.halving *)
 
 (* Bit.Law.conversion.binary.halving.injectivity *)
 Theorem injectivity
-  : \forall {h : Nat0.Fast} {k : Nat0.Fast} {a : Bit} {b : Bit},
+  : \forall {h : \Nat0.Fast} {k : \Nat0.Fast} {a : Bit} {b : Bit},
       (10 \mul h \add convert.into.nat0.fast a = 10 \mul k \add convert.into.nat0.fast b)%nat0_fast ->
       h = k \Conjunction a = b.
 Proof.
@@ -979,7 +979,7 @@ Proof.
   divide et impera.
   - ipso &same.
   - leibniz &same in &e.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e.
     let proof f := Nat0.Law.addition.left.cancellation &e.
     let proof g := Nat0.Fast.Law.conversion.injectivity &f.
     ipso (conversion.binary.injectivity &g).
@@ -995,7 +995,7 @@ Module appending. (* Bit.Law.conversion.binary.appending *)
  *)
 (* Bit.Law.conversion.binary.appending.propagation *)
 Theorem propagation
-  : \forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (a : Bit),
+  : \forall (v : \Nat0.Fast) (c : \Nat0.Fast) (p : \Nat0.Fast) (t : \Nat0.Fast) (a : Bit),
       v = (c \mul p \add t) ->
       (10 \mul v \add convert.into.nat0.fast a = c \mul (10 \mul p) \add (10 \mul t \add convert.into.nat0.fast a))%nat0_fast.
 Proof.

@@ -96,7 +96,7 @@ End unwrap. (* Result.unwrap *)
 Module test. (* Result.test *)
 
 (* Result.test.ok *)
-(* [\forall {E : \Universe} {A : \Universe}, Result E A -> Bool] *)
+(* [\forall {E : \Universe} {A : \Universe}, Result E A -> \Bool] *)
 Definition ok := \fun {E : \Universe} {A : \Universe} (r : Result E A) .
   match r with
   | Ok _    => true
@@ -104,7 +104,7 @@ Definition ok := \fun {E : \Universe} {A : \Universe} (r : Result E A) .
   end.
 
 (* Result.test.error *)
-(* [\forall {E : \Universe} {A : \Universe}, Result E A -> Bool] *)
+(* [\forall {E : \Universe} {A : \Universe}, Result E A -> \Bool] *)
 Definition error := \fun {E : \Universe} {A : \Universe} (r : Result E A) .
   match r with
   | Ok _    => false
@@ -148,10 +148,10 @@ End convert. (* Result.convert *)
  *)
 (* Result.equal_to *)
 (* [\forall {E : \Universe} {A : \Universe},
- *    (A -> A -> Bool) \Product (E -> E -> Bool) -> Result E A -> Result E A -> Bool]
+ *    (A -> A -> \Bool) \Product (E -> E -> \Bool) -> Result E A -> Result E A -> \Bool]
  *)
 Definition equal_to := \fun {E : \Universe} {A : \Universe}
-                    (tester : (A -> A -> Bool) \Product (E -> E -> Bool))
+                    (tester : (A -> A -> \Bool) \Product (E -> E -> \Bool))
                     (r1 : Result E A) (r2 : Result E A) .
   match r1, r2 with
   | Ok a1,    Ok a2    => \pi_1 tester a1 a2

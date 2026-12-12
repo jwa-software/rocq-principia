@@ -125,7 +125,7 @@ Module test. (* Queue.test *)
 
 (* Whether [a] is an element of [q], read on the list of its elements. *)
 (* Queue.test.member *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> Queue A -> Bool] *)
+(* [\forall {A : \Universe} {C : Comparable A}, A -> Queue A -> \Bool] *)
 Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
   List.test.member a (convert.into.list q).
 
@@ -287,7 +287,7 @@ Module test. (* Queue.DE.test *)
 
 (* Whether [a] is an element of [d], read on the list of its elements. *)
 (* Queue.DE.test.member *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> DE A -> Bool] *)
+(* [\forall {A : \Universe} {C : Comparable A}, A -> DE A -> \Bool] *)
 Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
   List.test.member a (convert.into.list d).
 
@@ -322,7 +322,7 @@ Module rear. (* Queue.DE.Law.balancing.rear *)
 
 (* Queue.DE.Law.balancing.rear.conversion *)
 Lemma conversion
-  : \forall {A : \Universe} (k : Nat0.Fast) (l : \List[A]),
+  : \forall {A : \Universe} (k : \Nat0.Fast) (l : \List[A]),
       convert.into.list (DE.introduction (List.reverse.fast (List.drop k l)) (List.take k l))
       = convert.into.list (DE.introduction [] l).
 Proof.
@@ -345,7 +345,7 @@ Module front. (* Queue.DE.Law.balancing.front *)
 
 (* Queue.DE.Law.balancing.front.conversion *)
 Lemma conversion
-  : \forall {A : \Universe} (k : Nat0.Fast) (l : \List[A]),
+  : \forall {A : \Universe} (k : \Nat0.Fast) (l : \List[A]),
       convert.into.list (DE.introduction (List.take k l) (List.reverse.fast (List.drop k l)))
       = convert.into.list (DE.introduction l []).
 Proof.

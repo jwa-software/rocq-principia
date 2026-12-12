@@ -44,8 +44,8 @@ Module convert := List.Fixed.convert. (* Array.convert *)
  * place [i] is counted down by one at each element passed.
  *)
 (* Array.set *)
-(* [\forall {n : Nat0} {A : \Universe}, Array n A -> Nat0.Fast -> A -> Array n A] *)
-Fixpoint set {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (b : A) {struct x}
+(* [\forall {n : \Nat0} {A : \Universe}, Array n A -> \Nat0.Fast -> A -> Array n A] *)
+Fixpoint set {n : \Nat0} {A : \Universe} (x : Array n A) (i : \Nat0.Fast) (b : A) {struct x}
   : Array n A :=
   match x with
   | List.Fixed.Nil e       => List.Fixed.Nil e
@@ -71,7 +71,7 @@ Module setting. (* Array.Law.setting *)
 
 (* Array.Law.setting.retrieval *)
 Theorem retrieval
-  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (b : A),
+  : \forall {n : \Nat0} {A : \Universe} (x : Array n A) (i : \Nat0.Fast) (b : A),
       get (set x i b) i = (\fun (_ : A) . b) \map (get x i).
 Proof.
   intros n A x.
@@ -91,18 +91,18 @@ Qed.
  *)
 (* Array.Law.setting.independence *)
 Theorem independence
-  : \forall {n : Nat0} {A : \Universe} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
+  : \forall {n : \Nat0} {A : \Universe} (x : Array n A) (i : \Nat0.Fast) (j : \Nat0.Fast) (b : A),
       \neg (i = j) -> get (set x i b) j = get x j.
 Proof.
   intros n A x.
   unfold get in |- *.
   lemma step
-    : \forall (q : Nat.Fast),
+    : \forall (q : \Nat.Fast),
         Nat0.Fast.Positive q
         = \increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast).
   {
     intros q.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     match (Nat.Fast.convert.into.nat &q) with | | r end.
     - quod idem est.
     - quod idem est.

@@ -76,8 +76,8 @@ Definition induction
 
 (* [size] counts the elements, so a leaf counts for nothing. *)
 (* Tree.Binary.size *)
-(* [\forall {A : \Universe}, Binary A -> Nat0.Fast] *)
-Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
+(* [\forall {A : \Universe}, Binary A -> \Nat0.Fast] *)
+Fixpoint size {A : \Universe} (t : Binary A) : \Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
   | Node l _ r => \increment (size l \add size r)
@@ -90,8 +90,8 @@ Instance Tree_Binary_sized
 
 (* The height of a leaf is zero, so a tree of one element has height one. *)
 (* Tree.Binary.height *)
-(* [\forall {A : \Universe}, Binary A -> Nat0.Fast] *)
-Fixpoint height {A : \Universe} (t : Binary A) : Nat0.Fast :=
+(* [\forall {A : \Universe}, Binary A -> \Nat0.Fast] *)
+Fixpoint height {A : \Universe} (t : Binary A) : \Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
   | Node l _ r => \increment (\max (height l) (height r))
@@ -170,8 +170,8 @@ Fixpoint Any {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
 
 (* The test that every element passes [p], answered as a [Bool]. *)
 (* Tree.Binary.all *)
-(* [\forall {A : \Universe}, (A -> Bool) -> Binary A -> Bool] *)
-Fixpoint all {A : \Universe} (p : A -> Bool) (t : Binary A) : Bool :=
+(* [\forall {A : \Universe}, (A -> \Bool) -> Binary A -> \Bool] *)
+Fixpoint all {A : \Universe} (p : A -> \Bool) (t : Binary A) : \Bool :=
   match t with
   | Leaf       => true
   | Node l a r => (all p l) \and ((p a) \and (all p r))
@@ -182,9 +182,9 @@ Fixpoint all {A : \Universe} (p : A -> Bool) (t : Binary A) : Bool :=
  * trees only.
  *)
 (* Tree.Binary.equal_to *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> Binary A -> Binary A -> Bool] *)
-Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
-  fix go (t : Binary A) (u : Binary A) : Bool :=
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Binary A -> Binary A -> \Bool] *)
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) .
+  fix go (t : Binary A) (u : Binary A) : \Bool :=
     match t, u with
     | Leaf,         Leaf         => true
     | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 \and (tester a1 a2 \and go r1 r2))
@@ -217,8 +217,8 @@ Module test. (* Tree.Binary.test *)
  * the order of [Contains].
  *)
 (* Tree.Binary.test.member *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> Binary A -> Bool] *)
-Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
+(* [\forall {A : \Universe} {C : Comparable A}, A -> Binary A -> \Bool] *)
+Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) : \Bool :=
   match t with
   | Leaf       => false
   | Node l b r => (member a l \or ((a == b) \or member a r))
@@ -253,7 +253,7 @@ Proof.
   - simpl.
     ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
   - simpl.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &IHl, &IHr |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &IHl, &IHr |- *.
     let hl := Nat0.Fast.convert.into.nat0 (height &l) in &IHl |- *.
     let hr := Nat0.Fast.convert.into.nat0 (height &r) in &IHr |- *.
     let sl := Nat0.Fast.convert.into.nat0 (size &l) in &IHl |- *.
@@ -539,7 +539,7 @@ Proof.
     -> &IHl,
     -> &IHr
     in |- *.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
   let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
   leibniz
@@ -757,7 +757,7 @@ Qed.
 
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} (p : A -> Bool) (t : Binary A),
+  : \forall {A : \Universe} (p : A -> \Bool) (t : Binary A),
       Assert (all p t) \Biconditional All (\fun (a : A) . Assert (p a)) t.
 Proof.
   intros A p t.

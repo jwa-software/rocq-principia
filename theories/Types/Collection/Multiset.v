@@ -41,11 +41,11 @@ Module Multiset. (* Multiset *)
 
 (* How many times an element occurs, never zero; [T]'s ctor holds it, so it stands first. *)
 #[local]
-Abbreviation Multiplicity := Nat.Fast (only parsing).
+Abbreviation Multiplicity := \Nat.Fast (only parsing).
 
 (* A multiset of elements compared by the equivalence that [==] decides. *)
 (* Multiset.T *)
-Inductive T (A : \Universe) {R : A -> A -> \Prop} {D : Setoid.Decidable R} : \Universe :=
+Inductive T (A : \Universe) {R : A -> A -> \Prop} {D : \Setoid.Decidable R} : \Universe :=
   | introduction
       : \forall (l : \List[A \Product Multiplicity]),
           Assert (@List.test.distinct _ _ (@Map.keyed A R D Multiplicity) l) -> T A.
@@ -63,17 +63,17 @@ Open Scope principia_list_scope.
 
 (* The multiset with no element. *)
 (* Multiset.empty *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A] *)
-Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} .
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Multiset A] *)
+Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} .
   @Multiset.introduction A R D [] I.
 
 (* How many times [a] occurs in [x]. *)
 (* Multiset.count *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> A -> Multiset A -> Nat0.Fast]
+ *    \Setoid.Decidable R -> A -> Multiset A -> \Nat0.Fast]
  *)
 Definition count
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   match x with
   | Multiset.introduction l _ =>
       List.summation (\add) Nat0.Fast.Zero
@@ -85,10 +85,10 @@ Definition count
 (* [x] with [a] held [n] times, however often it was held before. *)
 (* Multiset.assign *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> A -> Nat0.Fast -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> A -> \Nat0.Fast -> Multiset A -> Multiset A]
  *)
 Definition assign
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (n : Nat0.Fast)
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (n : \Nat0.Fast)
       (x : T A) .
   match x with
   | Multiset.introduction l d =>
@@ -109,68 +109,68 @@ Definition assign
   end.
 
 (* Multiset.singleton *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Multiset A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Multiset A] *)
 Definition singleton
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) .
   @Multiset.introduction A R D ((a \product Nat.Fast.Unity) :: []) I.
 
 (* One occurrence more of [a]. *)
 (* Multiset.insert *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> A -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> A -> Multiset A -> Multiset A]
  *)
 Definition insert
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   assign a (\increment count a x) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
 (* Multiset.remove *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> A -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> A -> Multiset A -> Multiset A]
  *)
 Definition remove
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   assign a (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity)) x.
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.size *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A -> Nat0.Fast] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Multiset A -> \Nat0.Fast] *)
 Definition size
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) .
   match x with
   | Multiset.introduction l _ =>
       List.summation (\add) Nat0.Fast.Zero
-        (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l
+        (\fun (p : A \Product Multiplicity) . (\pi_2 p : \Nat0.Fast)) l
   end.
 
 #[export]
 Instance Multiset_sized
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Sized (T A) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Sized (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Sized.cardinality := @size A R D |}).
 
 (* Each element as often as in [x] and [y] together. *)
 (* Multiset.union *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition union
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   match y with
   | Multiset.introduction l _ =>
       List.fold.left
         (\fun (z : T A) (p : A \Product Multiplicity) .
-          assign (\pi_1 p) (count (\pi_1 p) z \add (\pi_2 p : Nat0.Fast)) z)
+          assign (\pi_1 p) (count (\pi_1 p) z \add (\pi_2 p : \Nat0.Fast)) z)
         x l
   end.
 
 (* [y] with each element of [x] held as often as [g] gives for it. *)
 (* Multiset.tabulate *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> (A -> Nat0.Fast) -> Multiset A -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> (A -> \Nat0.Fast) -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition tabulate
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (g : A -> \Nat0.Fast)
       (y : T A) (x : T A) .
   match x with
   | Multiset.introduction l _ =>
@@ -181,73 +181,73 @@ Definition tabulate
 (* Each element as often as in [x] or in [y], whichever is less. *)
 (* Multiset.intersection *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition intersection
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   tabulate (\fun (k : A) . \min (count k x) (count k y)) empty x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
 (* Multiset.supremum *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition supremum
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   tabulate (\fun (k : A) . \max (count k x) (count k y)) x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
 (* Multiset.difference *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition difference
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   tabulate (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) empty x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
 (* Multiset.Included *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
  *)
 Definition Included
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   \forall (a : A), count a x <= count a y.
 
 (* [a] occurs in [x] at least once. *)
 (* Multiset.Contains *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> A -> Multiset A -> \Prop]
+ *    \Setoid.Decidable R -> A -> Multiset A -> \Prop]
  *)
 Definition Contains
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   \neg (count a x = Nat0.Fast.Zero).
 
 (* Every element occurs in [x] as often as in [y]. *)
 (* Multiset.Equivalent *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
  *)
 Definition Equivalent
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   \forall (a : A), count a x = count a y.
 
 Module test. (* Multiset.test *)
 
 (* Whether [a] occurs in [x] at least once. *)
 (* Multiset.test.member *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Multiset A -> Bool] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Multiset A -> \Bool] *)
 Definition member
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   Support.test Nat0.Fast.Zero (count a x).
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
 (* Multiset.test.included *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> Bool]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> \Bool]
  *)
 Definition included
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   match difference x y with
   | Multiset.introduction List.Nil _        => true
   | Multiset.introduction (List.Cons _ _) _ => false
@@ -258,19 +258,19 @@ End test. (* Multiset.test *)
 (* Whether every element occurs in [x] as often as in [y]. *)
 (* Multiset.equal_to *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A -> Bool]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A -> \Bool]
  *)
 Definition equal_to
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   test.included x y \and test.included y x.
 
 (* Each element of [x] once. *)
 (* Multiset.distinct *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> Multiset A -> Multiset A]
  *)
 Definition distinct
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) .
   tabulate
     (\fun (k : A) .
       Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member k x))
@@ -279,10 +279,10 @@ Definition distinct
 (* The occurrences of the elements [p] accepts. *)
 (* Multiset.filter *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    Setoid.Decidable R -> (A -> Bool) -> Multiset A -> Multiset A]
+ *    \Setoid.Decidable R -> (A -> \Bool) -> Multiset A -> Multiset A]
  *)
 Definition filter
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool) (x : T A) .
   tabulate (\fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) empty x.
 
 Module convert. (* Multiset.convert *)
@@ -291,9 +291,9 @@ Module into. (* Multiset.convert.into *)
 
 (* Each element as many times as it occurs. *)
 (* Multiset.convert.into.list *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A -> \List[A]] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Multiset A -> \List[A]] *)
 Definition list
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) .
   match x with
   | Multiset.introduction l _ =>
       l \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
@@ -305,9 +305,9 @@ Module from. (* Multiset.convert.from *)
 
 (* Each element of [l] inserted in turn. *)
 (* Multiset.convert.from.list *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> \List[A] -> Multiset A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> \List[A] -> Multiset A] *)
 Definition list
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A]) .
   List.fold.left (\fun (x : T A) (a : A) . insert a x) empty l.
 
 End from. (* Multiset.convert.from *)
@@ -317,8 +317,8 @@ End convert. (* Multiset.convert *)
 (* Walking a multiset visits each element as many times as it occurs. *)
 #[export]
 Instance Multiset_iterable
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Iterable (T A) A :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (x : T A) . convert.into.list x
       ; Iterable.iterator :=
@@ -331,7 +331,7 @@ Module counting. (* Multiset.Law.counting *)
 (* Related elements occur equally often. *)
 (* Multiset.Law.counting.respect *)
 Lemma respect
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (b : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
       (x : T A),
       R a b -> count a x = count b x.
 Proof.
@@ -359,7 +359,7 @@ Qed.
 (* Multiset.Law.counting.removal *)
 #[local]
 Lemma removal
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A) (u : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (k : A) (u : A)
       (l : \List[A \Product Multiplicity]),
       List.summation (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) .
@@ -404,8 +404,8 @@ Qed.
 
 (* Multiset.Law.counting.assignment *)
 Lemma assignment
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A)
-      (n : Nat0.Fast) (x : T A) (u : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (k : A)
+      (n : \Nat0.Fast) (x : T A) (u : A),
       count u (assign k n x) = Support.iverson (count u x) n (k == u).
 Proof.
   intros A R D k n x u.
@@ -436,7 +436,7 @@ Qed.
 (* Multiset.Law.counting.folding *)
 #[local]
 Lemma folding
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (g : A -> \Nat0.Fast)
       (l : \List[A \Product Multiplicity]) (y : T A) (u : A),
       (\forall (a : A) (b : A), R a b -> g a = g b) ->
       count u
@@ -469,7 +469,7 @@ Qed.
 (* An element occurs in a multiset exactly when one of its elements is related to it. *)
 (* Multiset.Law.counting.occurrence *)
 Lemma occurrence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A)
       (l : \List[A \Product Multiplicity]),
       Support.test Nat0.Fast.Zero
         (List.summation (\add) Nat0.Fast.Zero
@@ -480,7 +480,7 @@ Lemma occurrence
 Proof.
   intros A R D u l.
   lemma positivity
-    : \forall (m : Nat.Fast) (s : Nat0.Fast),
+    : \forall (m : \Nat.Fast) (s : \Nat0.Fast),
         Support.test Nat0.Fast.Zero (Nat0.Fast.Positive m \add s) = true.
   {
     intros m s.
@@ -496,7 +496,7 @@ Qed.
 
 (* Multiset.Law.counting.tabulation *)
 Lemma tabulation
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (g : A -> \Nat0.Fast)
       (y : T A) (x : T A) (u : A),
       (\forall (a : A) (b : A), R a b -> g a = g b) ->
       count u (tabulate g y x) = Support.iverson (count u y) (g u) (test.member u x).
@@ -516,7 +516,7 @@ Qed.
  *)
 (* Multiset.Law.counting.vacuity *)
 Lemma vacuity
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (z : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (z : T A),
       match z with
       | Multiset.introduction List.Nil _        => true
       | Multiset.introduction (List.Cons _ _) _ => false
@@ -553,7 +553,7 @@ Module emptiness. (* Multiset.Law.emptiness *)
 
 (* Multiset.Law.emptiness.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A),
       count u empty = Nat0.Fast.Zero.
 Proof.
   intros A R D u.
@@ -566,7 +566,7 @@ Module singleton. (* Multiset.Law.singleton *)
 
 (* Multiset.Law.singleton.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (u : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (u : A),
       count u (singleton a)
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
@@ -584,7 +584,7 @@ Module insertion. (* Multiset.Law.insertion *)
 
 (* Multiset.Law.insertion.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (u : A),
       count u (insert a x)
       = count u x \add Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
@@ -599,7 +599,7 @@ Proof.
   - let proof d := modus aequans (Setoid.Decidable.reflection &a &u), &c.
     leibniz (counting.respect &a &u &x &d) in |- *.
     unfold Support.iverson in |- *.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     let n := Nat0.Fast.convert.into.nat0 (count &u &x) in |- *.
     leibniz
       -> (Nat0.Law.incrementation.specification &n),
@@ -613,7 +613,7 @@ Qed.
 
 (* Multiset.Law.insertion.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (x' : T A),
       Equivalent x x' -> Equivalent (insert a x) (insert a x').
 Proof.
@@ -634,7 +634,7 @@ Module removal. (* Multiset.Law.removal *)
 
 (* Multiset.Law.removal.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (u : A),
       count u (remove a x)
       = Nat0.Fast.sub.saturating (count u x)
@@ -654,7 +654,7 @@ Proof.
     leibniz (counting.respect &a &u &x &d) in |- *.
     quod idem est.
   - unfold Support.iverson in |- *.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso
       (Nat0.Law.subtraction.saturating.right.identity
         (Nat0.Fast.convert.into.nat0 (count &u &x))).
@@ -662,7 +662,7 @@ Qed.
 
 (* Multiset.Law.removal.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (x' : T A),
       Equivalent x x' -> Equivalent (remove a x) (remove a x').
 Proof.
@@ -686,12 +686,12 @@ Module union. (* Multiset.Law.union *)
  *)
 (* Multiset.Law.union.accumulation *)
 Lemma accumulation
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A)
       (l : \List[A \Product Multiplicity]) (z : T A),
       count u
         (List.fold.left
           (\fun (w : T A) (p : A \Product Multiplicity) .
-            assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : Nat0.Fast)) w)
+            assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : \Nat0.Fast)) w)
           z l)
       = count u z
         \add List.summation (\add) Nat0.Fast.Zero
@@ -707,19 +707,19 @@ Proof.
   - intro z.
     simpl.
     leibniz
-      -> (&IH (assign (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z)),
-      -> (counting.assignment (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z &u)
+      -> (&IH (assign (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : \Nat0.Fast)) &z)),
+      -> (counting.assignment (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : \Nat0.Fast)) &z &u)
       in |- *.
     match ((\pi_1 &q) == &u) with | | end |- e.
     + let proof r := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), &e.
       leibniz (counting.respect (\pi_1 &q) &u &z &r) in |- *.
-      ipso (Nat0.Fast.Law.addition.associativity (count &u &z) (\pi_2 &q : Nat0.Fast) _).
+      ipso (Nat0.Fast.Law.addition.associativity (count &u &z) (\pi_2 &q : \Nat0.Fast) _).
     + quod idem est.
 Qed.
 
 (* Multiset.Law.union.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (u : A),
       count u (union x y) = count u x \add count u y.
 Proof.
@@ -730,7 +730,7 @@ Qed.
 
 (* Multiset.Law.union.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
       Equivalent x x' -> Equivalent y y' -> Equivalent (union x y) (union x' y').
 Proof.
@@ -752,7 +752,7 @@ Module intersection. (* Multiset.Law.intersection *)
 
 (* Multiset.Law.intersection.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (u : A),
       count u (intersection x y) = \min (count u x) (count u y).
 Proof.
@@ -776,10 +776,10 @@ Proof.
   - quod idem est.
   - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count &u &x)), &m)
       in |- *.
-    lemma annihilation : \forall (c : Nat0.Fast), \min 0 c = 0.
+    lemma annihilation : \forall (c : \Nat0.Fast), \min 0 c = 0.
     {
       intro c.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       ipso (Nat0.Law.minimum.left.annihilation _).
     }
     ipso (&annihilation (count &u &y)).
@@ -787,7 +787,7 @@ Qed.
 
 (* Multiset.Law.intersection.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
       Equivalent x x' -> Equivalent y y' -> Equivalent (intersection x y) (intersection x' y').
 Proof.
@@ -805,7 +805,7 @@ Qed.
 
 (* Multiset.Law.intersection.infimum *)
 Theorem infimum
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
       Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
 Proof.
@@ -841,7 +841,7 @@ Module supremum. (* Multiset.Law.supremum *)
 
 (* Multiset.Law.supremum.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (u : A),
       count u (supremum x y) = \max (count u x) (count u y).
 Proof.
@@ -865,10 +865,10 @@ Proof.
   - quod idem est.
   - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count &u &y)), &m)
       in |- *.
-    lemma identity : \forall (c : Nat0.Fast), \max c 0 = c.
+    lemma identity : \forall (c : \Nat0.Fast), \max c 0 = c.
     {
       intro c.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       ipso (Nat0.Law.maximum.right.identity _).
     }
     ipso (&identity (count &u &x)).
@@ -876,7 +876,7 @@ Qed.
 
 (* Multiset.Law.supremum.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
       Equivalent x x' -> Equivalent y y' -> Equivalent (supremum x y) (supremum x' y').
 Proof.
@@ -894,7 +894,7 @@ Qed.
 
 (* Multiset.Law.supremum.characterization *)
 Theorem characterization
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
       Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
 Proof.
@@ -931,7 +931,7 @@ Module distributivity. (* Multiset.Law.supremum.left.distributivity *)
 (* Count by count, this is [min] distributing over [max] in [Nat0.Fast]. *)
 (* Multiset.Law.supremum.left.distributivity.intersection *)
 Theorem intersection
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
       Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
       \Conjunction Included (supremum (intersection x y) (intersection x z))
@@ -980,7 +980,7 @@ Module difference. (* Multiset.Law.difference *)
 
 (* Multiset.Law.difference.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (u : A),
       count u (difference x y) = Nat0.Fast.sub.saturating (count u x) (count u y).
 Proof.
@@ -1006,10 +1006,10 @@ Proof.
   - quod idem est.
   - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count &u &x)), &m)
       in |- *.
-    lemma floor : \forall (c : Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
+    lemma floor : \forall (c : \Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
     {
       intro c.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       ipso (Nat0.Law.subtraction.saturating.truncation (Nat0.Law.order.bottom _)).
     }
     ipso (&floor (count &u &y)).
@@ -1017,7 +1017,7 @@ Qed.
 
 (* Multiset.Law.difference.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
       Equivalent x x' -> Equivalent y y' -> Equivalent (difference x y) (difference x' y').
 Proof.
@@ -1039,7 +1039,7 @@ Module inclusion. (* Multiset.Law.inclusion *)
 
 (* Multiset.Law.inclusion.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
       test.included x y = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A R D x y.
@@ -1052,7 +1052,7 @@ Proof.
     let proof w := modus aequans &v, &i.
     let proof e := &w &a.
     leibniz (difference.specification &x &y &a) in &e.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
     lemma k : \forall (u : &A), count u (difference &x &y) = Nat0.Fast.Zero.
@@ -1060,7 +1060,7 @@ Proof.
       intro u.
       leibniz (difference.specification &x &y &u) in |- *.
       let proof h := &l &u.
-      mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       ipso (Nat0.Law.subtraction.saturating.truncation &h).
     }
     ipso (modus aequans &v, &k).
@@ -1068,7 +1068,7 @@ Qed.
 
 (* Multiset.Law.inclusion.reflexivity *)
 Theorem reflexivity
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
       Included x x.
 Proof.
   intros A R D x.
@@ -1079,7 +1079,7 @@ Qed.
 
 (* Multiset.Law.inclusion.transitivity *)
 Theorem transitivity
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
       Included x y -> Included y z -> Included x z.
 Proof.
@@ -1091,14 +1091,14 @@ Qed.
 
 (* Multiset.Law.inclusion.bottom *)
 Theorem bottom
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
       Included empty x.
 Proof.
   intros A R D x.
   unfold Included in |- *.
   intro a.
   leibniz (emptiness.specification &a) in |- *.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
 
@@ -1108,7 +1108,7 @@ Module equivalence. (* Multiset.Law.equivalence *)
 
 (* Multiset.Law.equivalence.reflexivity *)
 Theorem reflexivity
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
       Equivalent x x.
 Proof.
   intros A R D x.
@@ -1119,7 +1119,7 @@ Qed.
 
 (* Multiset.Law.equivalence.symmetry *)
 Theorem symmetry
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
       Equivalent x y -> Equivalent y x.
 Proof.
   intros A R D x y e.
@@ -1130,7 +1130,7 @@ Qed.
 
 (* Multiset.Law.equivalence.transitivity *)
 Theorem transitivity
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
       Equivalent x y -> Equivalent y z -> Equivalent x z.
 Proof.
@@ -1146,7 +1146,7 @@ Module equality. (* Multiset.Law.equality *)
 
 (* Multiset.Law.equality.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
       equal_to x y = true \Biconditional Equivalent x y.
 Proof.
   intros A R D x y.
@@ -1185,7 +1185,7 @@ Module membership. (* Multiset.Law.membership *)
 
 (* Multiset.Law.membership.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
       test.member a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
   intros A R D a x.
@@ -1194,7 +1194,7 @@ Qed.
 
 (* Multiset.Law.membership.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
       Assert (test.member a x) \Biconditional Contains a x.
 Proof.
   intros A R D a x.
@@ -1209,7 +1209,7 @@ Module distinct. (* Multiset.Law.distinct *)
 
 (* Multiset.Law.distinct.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (u : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (u : A),
       count u (distinct x)
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member u x).
 Proof.
@@ -1225,7 +1225,7 @@ Proof.
     quod idem est.
   }
   lemma idempotence
-    : \forall (c : Bool),
+    : \forall (c : \Bool),
         Support.iverson Nat0.Fast.Zero
           (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) c) c
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) c.
@@ -1245,7 +1245,7 @@ Qed.
 
 (* Multiset.Law.distinct.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A),
       Equivalent x x' -> Equivalent (distinct x) (distinct x').
 Proof.
   intros A R D x x' h.
@@ -1269,7 +1269,7 @@ Module filtering. (* Multiset.Law.filtering *)
  *)
 (* Multiset.Law.filtering.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool)
       (x : T A) (u : A),
       (\forall (a : A) (b : A), R a b -> p a = p b) ->
       count u (filter p x) = Support.iverson Nat0.Fast.Zero (count u x) (p u).
@@ -1301,7 +1301,7 @@ Qed.
 
 (* Multiset.Law.filtering.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool)
       (x : T A) (x' : T A),
       (\forall (a : A) (b : A), R a b -> p a = p b) ->
       Equivalent x x' -> Equivalent (filter p x) (filter p x').
@@ -1323,7 +1323,7 @@ Module size. (* Multiset.Law.size *)
 
 (* Multiset.Law.size.emptiness *)
 Theorem emptiness
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       \cardinality (empty (A := A)) = Nat0.Fast.Zero.
 Proof.
   intros A R D.
@@ -1334,20 +1334,20 @@ Qed.
 (* Multiset.Law.size.partition *)
 #[local]
 Lemma partition
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (k : A)
       (l : \List[A \Product Multiplicity]),
       List.summation (\add) Nat0.Fast.Zero
-        (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) (Map.list.remove k l)
+        (\fun (p : A \Product Multiplicity) . (\pi_2 p : \Nat0.Fast)) (Map.list.remove k l)
       \add List.summation (\add) Nat0.Fast.Zero
             (\fun (p : A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == k))
             l
       = List.summation (\add) Nat0.Fast.Zero
-          (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
+          (\fun (p : A \Product Multiplicity) . (\pi_2 p : \Nat0.Fast)) l.
 Proof.
   intros A R D k l.
   lemma exchange
-    : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (s : Nat0.Fast),
+    : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast) (s : \Nat0.Fast),
         a \add c = s -> a \add (b \add c) = b \add s.
   {
     intros a b c s e.
@@ -1383,7 +1383,7 @@ Qed.
 (* Multiset.Law.size.cancellation *)
 #[local]
 Lemma cancellation
-  : \forall (s' : Nat0.Fast) (c : Nat0.Fast) (s : Nat0.Fast) (n : Nat0.Fast) (m : Nat0.Fast),
+  : \forall (s' : \Nat0.Fast) (c : \Nat0.Fast) (s : \Nat0.Fast) (n : \Nat0.Fast) (m : \Nat0.Fast),
       m = c \add n -> s' \add c = s \add m -> s' = s \add n.
 Proof.
   intros s' c s n m e h.
@@ -1401,8 +1401,8 @@ Qed.
 (* Multiset.Law.size.assignment *)
 #[local]
 Lemma assignment
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A)
-      (n : Nat0.Fast) (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (k : A)
+      (n : \Nat0.Fast) (x : T A),
       size (assign k n x) \add count k x = size x \add n.
 Proof.
   intros A R D k n x.
@@ -1413,7 +1413,7 @@ Proof.
     leibniz &r in |- *.
     ipso &e.
   - lemma rearrangement
-      : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (s : Nat0.Fast),
+      : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast) (s : \Nat0.Fast),
           b \add c = s -> (a \add b) \add c = s \add a.
     {
       intros a b c s h.
@@ -1428,7 +1428,7 @@ Qed.
 
 (* Multiset.Law.size.congruence *)
 Theorem congruence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (x' : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A),
       Equivalent x x' -> \cardinality x = \cardinality x'.
 Proof.
   intros A R D x x'.
@@ -1554,16 +1554,16 @@ Qed.
 (* Multiset.Law.size.accumulation *)
 #[local]
 Lemma accumulation
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}
       (l : \List[A \Product Multiplicity]) (z : T A),
       size
         (List.fold.left
           (\fun (w : T A) (p : A \Product Multiplicity) .
-            assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : Nat0.Fast)) w)
+            assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : \Nat0.Fast)) w)
           z l)
       = size z
         \add List.summation (\add) Nat0.Fast.Zero
-              (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
+              (\fun (p : A \Product Multiplicity) . (\pi_2 p : \Nat0.Fast)) l.
 Proof.
   intros A R D l.
   match &l with | | q l' by IH end per List.induction.
@@ -1572,17 +1572,17 @@ Proof.
     ipso &r.
   - intro z.
     simpl.
-    leibniz (&IH (assign (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z)) in |- *.
+    leibniz (&IH (assign (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : \Nat0.Fast)) &z)) in |- *.
     let proof g
       := size.cancellation _ _ _ _ _ (Identity.reflexivity _)
-          (size.assignment (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : Nat0.Fast)) &z).
+          (size.assignment (\pi_1 &q) (count (\pi_1 &q) &z \add (\pi_2 &q : \Nat0.Fast)) &z).
     leibniz &g in |- *.
     ipso (Nat0.Fast.Law.addition.associativity _ _ _).
 Qed.
 
 (* Multiset.Law.size.additivity *)
 Theorem additivity
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
       \cardinality (union x y) = \cardinality x \add \cardinality y.
 Proof.
   intros A R D x y.
@@ -1592,15 +1592,15 @@ Qed.
 
 (* Multiset.Law.size.insertion *)
 Theorem insertion
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
       \cardinality (insert a x) = (\increment \cardinality x).
 Proof.
   intros A R D a x.
   lemma incrementation
-    : \forall (c : Nat0.Fast), \increment c = c \add Nat0.Fast.Positive Nat.Fast.Unity.
+    : \forall (c : \Nat0.Fast), \increment c = c \add Nat0.Fast.Positive Nat.Fast.Unity.
   {
     intro c.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     let n := Nat0.Fast.convert.into.nat0 &c in |- *.
     leibniz
       -> (Nat0.Law.incrementation.specification &n),
@@ -1629,7 +1629,7 @@ Module from. (* Multiset.Law.conversion.from *)
 (* Inserting the elements of [l] into [x] adds their count to the count in [x]. *)
 (* Multiset.Law.conversion.from.accumulation *)
 Lemma accumulation
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A)
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A)
       (l : \List[A]) (x : T A),
       count u (List.fold.left (\fun (y : T A) (a : A) . insert a y) x l)
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
@@ -1670,7 +1670,7 @@ Qed.
 
 (* Multiset.Law.conversion.from.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) (u : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A]) (u : A),
       count u (convert.from.list l) = List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A R D l u.
@@ -1690,7 +1690,7 @@ Module into. (* Multiset.Law.conversion.into *)
 
 (* Multiset.Law.conversion.into.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (u : A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (u : A),
       List.count (\fun (b : A) . (b == u)) (convert.into.list x) = count u x.
 Proof.
   intros A R D x u.
@@ -1741,7 +1741,7 @@ Module iteration. (* Multiset.Law.iteration *)
 
 (* Multiset.Law.iteration.specification *)
 Theorem specification
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros A R D x.
@@ -1765,9 +1765,9 @@ Existing Instance Multiset.Multiset_sized.
 
 #[export]
 Instance Multiset_Equivalent_equivalence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Equivalence (@Multiset.Equivalent A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
@@ -1780,17 +1780,17 @@ Instance Multiset_Equivalent_equivalence
  *)
 #[export]
 Instance Multiset_Equivalent_setoid_decidable
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
-      Setoid.Decidable (@Multiset.Equivalent A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
+      \Setoid.Decidable (@Multiset.Equivalent A R D) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Setoid.Decidable.equal_to := @Multiset.equal_to A R D
       ; Setoid.Decidable.reflection := @Multiset.Law.equality.reflection A R D |}).
 
 #[export]
 Instance Multiset_container
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Container (Multiset A) A :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Container.Contains := @Multiset.Contains A R D |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
@@ -1798,10 +1798,10 @@ Instance Multiset_container
  *)
 #[export]
 Instance Multiset_intersection_supremum_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Lattice (@Multiset.Included A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Law.inclusion.reflexivity |}
@@ -1813,19 +1813,19 @@ Instance Multiset_intersection_supremum_lattice
 (* The empty multiset is included in every multiset. *)
 #[export]
 Instance Multiset_intersection_supremum_bounded_below_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Lattice.Bounded.Below (@Multiset.Included A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) Multiset.empty :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Law.inclusion.bottom |}).
 
 #[export]
 Instance Multiset_intersection_supremum_distributive_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
       Lattice.Distributive (@Multiset.Included A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Distributive.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
           @Multiset.Law.supremum.left.distributivity.intersection A R D |}).

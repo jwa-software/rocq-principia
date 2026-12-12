@@ -54,10 +54,10 @@ Module test. (* Tree.Bst.test *)
  *)
 (* Tree.Bst.test.ordered *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered.Ordered R -> Tree.Binary A -> Bool]
+ *    Ordered.Ordered R -> Tree.Binary A -> \Bool]
  *)
 Fixpoint ordered {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-  (t : Tree.Binary A) : Bool :=
+  (t : Tree.Binary A) : \Bool :=
   match t with
   | Tree.Binary.Leaf       => true
   | Tree.Binary.Node l a r =>
@@ -76,10 +76,10 @@ Fixpoint ordered {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : O
  *)
 (* Tree.Bst.test.member *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered.Ordered R -> A -> Tree.Binary A -> Bool]
+ *    Ordered.Ordered R -> A -> Tree.Binary A -> \Bool]
  *)
 Fixpoint member {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-  (a : A) (t : Tree.Binary A) : Bool :=
+  (a : A) (t : Tree.Binary A) : \Bool :=
   match t with
   | Tree.Binary.Leaf       => false
   | Tree.Binary.Node l b r =>

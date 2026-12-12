@@ -69,5 +69,5 @@ Abbreviation Hash := Hash.T.
 (* A bit is read as itself. *)
 #[export]
 Instance Bool_hash
-  : Hash Bool :=
+  : Hash \Bool :=
   {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Hasher.absorb |}.

@@ -71,7 +71,7 @@ Definition numerator := \fun (x : Fast) .
   end.
 
 (* Rational.Fast.denominator *)
-(* [Fast -> Nat.Fast] *)
+(* [Fast -> \Nat.Fast] *)
 Definition denominator := \fun (x : Fast) .
   match x with
   | Rational.Fast.introduction _ d _ => d
@@ -98,7 +98,7 @@ Module making. (* Rational.Fast.Law.making *)
  *)
 (* Rational.Fast.Law.making.irreducibility *)
 Theorem irreducibility
-  : \forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
+  : \forall (n : Bin.Signed) (d : \Nat.Fast) (g : \Nat.Fast) (d' : \Nat.Fast),
       Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g ->
       (Nat0.Fast.Positive d \div g) = Nat0.Fast.Positive d' ->
       Assert (Nat0.Fast.coprime (Bin.Signed.abs (n \div g)) (Nat0.Fast.Positive d')).
@@ -175,8 +175,8 @@ Import Law1.
  * compares.
  *)
 (* Rational.Fast.make *)
-(* [Bin.Signed -> Nat.Fast -> Fast] *)
-Definition make := \fun (n : Bin.Signed) (d : Nat.Fast) .
+(* [Bin.Signed -> \Nat.Fast -> Fast] *)
+Definition make := \fun (n : Bin.Signed) (d : \Nat.Fast) .
   match Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) as c
     return Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = c -> Fast
   with
@@ -301,7 +301,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_rational_fast_scope.
 
 (* Rational.Fast.equal_to *)
-(* [Fast -> Fast -> Bool] *)
+(* [Fast -> Fast -> \Bool] *)
 Definition equal_to := \fun (x : Fast) (y : Fast) .
   ((numerator x \mul Bin.Signed.Positive (denominator y)) ==
     (numerator y \mul Bin.Signed.Positive (denominator x))).
@@ -319,7 +319,7 @@ Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
 End hash. (* Rational.Fast.hash *)
 
 (* Rational.Fast.less_than *)
-(* [Fast -> Fast -> Bool] *)
+(* [Fast -> Fast -> \Bool] *)
 Definition less_than := \fun (x : Fast) (y : Fast) .
   ((numerator x \mul Bin.Signed.Positive (denominator y)) \precedes
     (numerator y \mul Bin.Signed.Positive (denominator x))).
@@ -333,7 +333,7 @@ Module into. (* Rational.Fast.convert.into *)
  * so no proof has to be carried over.
  *)
 (* Rational.Fast.convert.into.rational *)
-(* [Fast -> Rational] *)
+(* [Fast -> \Rational] *)
 Definition rational := \fun (x : Fast) .
   Rational.make
     (Bin.Signed.convert.into.integer (numerator x)) (Nat.Fast.convert.into.nat (denominator x)).
@@ -362,7 +362,7 @@ End bin. (* Rational.Fast.convert.into.bin *)
 (* [Fast -> Option Literal.Fractional] *)
 Definition numeral := \fun (x : Fast) .
   let power
-    := (fix tens (b : Nat.Fast) : Nat.Fast :=
+    := (fix tens (b : \Nat.Fast) : \Nat.Fast :=
           match b with
           | Nat.Fast.Unity         => 1010%nat_fast
           | Nat.Fast.AppendZero b' => (1010 \mul tens b')%nat_fast
@@ -572,7 +572,7 @@ Qed.
 
 (* Rational.Fast.Law.conversion.making *)
 Theorem making
-  : \forall (n : Bin.Signed) (d : Nat.Fast),
+  : \forall (n : Bin.Signed) (d : \Nat.Fast),
       convert.into.rational (make n d)
       = Rational.make (Bin.Signed.convert.into.integer n) (Nat.Fast.convert.into.nat d).
 Proof.
@@ -581,7 +581,7 @@ Proof.
    * kept for the proof, so the case split is over a variable standing for each.
    *)
   lemma outer
-    : \forall (c : Nat0.Fast)
+    : \forall (c : \Nat0.Fast)
         (eg : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d) = c),
         convert.into.rational
           (match c as c'
@@ -642,7 +642,7 @@ Proof.
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
     leibniz &cg in &above.
     lemma inner
-      : \forall (c : Nat0.Fast) (ed : (Nat0.Fast.Positive &d \div &g) = c),
+      : \forall (c : \Nat0.Fast) (ed : (Nat0.Fast.Positive &d \div &g) = c),
           convert.into.rational
             (match c as c'
               return (Nat0.Fast.Positive &d \div &g) = c' -> Fast
@@ -876,9 +876,9 @@ Proof.
   lemma unfolded
     : ((convert.into.rational &x) == (convert.into.rational &y))
       = ((Rational.numerator (convert.into.rational &x)
-            \mul (Rational.denominator (convert.into.rational &y) : Integer)) ==
+            \mul (Rational.denominator (convert.into.rational &y) : \Integer)) ==
           (Rational.numerator (convert.into.rational &y)
-            \mul (Rational.denominator (convert.into.rational &x) : Integer))).
+            \mul (Rational.denominator (convert.into.rational &x) : \Integer))).
   {
     quod idem est.
   }
@@ -912,9 +912,9 @@ Proof.
   lemma unfolded
     : ((convert.into.rational &x) \precedes (convert.into.rational &y))
       = ((Rational.numerator (convert.into.rational &x)
-            \mul (Rational.denominator (convert.into.rational &y) : Integer)) \precedes
+            \mul (Rational.denominator (convert.into.rational &y) : \Integer)) \precedes
           (Rational.numerator (convert.into.rational &y)
-            \mul (Rational.denominator (convert.into.rational &x) : Integer))).
+            \mul (Rational.denominator (convert.into.rational &x) : \Integer))).
   {
     quod idem est.
   }
@@ -1085,7 +1085,7 @@ Theorem associativity
   : \forall (x : Fast) (y : Fast) (z : Fast), (x \add y) \add z = x \add (y \add z).
 Proof.
   intros x y z.
-  mutatis mutandis (Fast -> Rational) in |- *.
+  mutatis mutandis (Fast -> \Rational) in |- *.
   ipso (Rational.Law.addition.associativity _ _ _).
 Qed.
 
@@ -1094,7 +1094,7 @@ Theorem commutativity
   : \forall (x : Fast) (y : Fast), x \add y = y \add x.
 Proof.
   intros x y.
-  mutatis mutandis (Fast -> Rational) in |- *.
+  mutatis mutandis (Fast -> \Rational) in |- *.
   ipso (Rational.Law.addition.commutativity _ _).
 Qed.
 
@@ -1104,9 +1104,9 @@ Theorem identity
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.addition.left.identity _).
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.addition.right.identity _).
 Qed.
 
@@ -1116,9 +1116,9 @@ Theorem inverse
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.addition.left.inverse _).
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.addition.right.inverse _).
 Qed.
 
@@ -1131,7 +1131,7 @@ Theorem associativity
   : \forall (x : Fast) (y : Fast) (z : Fast), (x \mul y) \mul z = x \mul (y \mul z).
 Proof.
   intros x y z.
-  mutatis mutandis (Fast -> Rational) in |- *.
+  mutatis mutandis (Fast -> \Rational) in |- *.
   ipso (Rational.Law.multiplication.associativity _ _ _).
 Qed.
 
@@ -1140,7 +1140,7 @@ Theorem commutativity
   : \forall (x : Fast) (y : Fast), x \mul y = y \mul x.
 Proof.
   intros x y.
-  mutatis mutandis (Fast -> Rational) in |- *.
+  mutatis mutandis (Fast -> \Rational) in |- *.
   ipso (Rational.Law.multiplication.commutativity _ _).
 Qed.
 
@@ -1150,9 +1150,9 @@ Theorem identity
 Proof.
   intro x.
   divide et impera.
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.multiplication.left.identity _).
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.multiplication.right.identity _).
 Qed.
 
@@ -1167,9 +1167,9 @@ Theorem addition
 Proof.
   intros x y z.
   divide et impera.
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.multiplication.left.distributivity.over.addition _ _ _).
-  - mutatis mutandis (Fast -> Rational) in |- *.
+  - mutatis mutandis (Fast -> \Rational) in |- *.
     ipso (Rational.Law.multiplication.right.distributivity.over.addition _ _ _).
 Qed.
 
@@ -1188,7 +1188,7 @@ Theorem transitivity
   : \forall (x : Fast) (y : Fast) (z : Fast), x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  mutatis mutandis (Fast -> Rational) in &h1, &h2 |- *.
+  mutatis mutandis (Fast -> \Rational) in &h1, &h2 |- *.
   ipso (Rational.Law.order.strict.transitivity _ _ _ &h1 &h2).
 Qed.
 
@@ -1196,7 +1196,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Fast), \neg (x < x).
 Proof.
   intro x.
-  mutatis mutandis (Fast -> Rational) in |- *.
+  mutatis mutandis (Fast -> \Rational) in |- *.
   ipso (Rational.Law.order.strict.irreflexivity (convert.into.rational &x)).
 Qed.
 
@@ -1312,13 +1312,13 @@ Number Notation Rational.Fast Rational.Fast.convert.from.numeral
 
 #[export]
 Instance Rational_Fast_comparable
-  : Comparable Rational.Fast :=
+  : Comparable \Rational.Fast :=
   {| Setoid.Decidable.equal_to   := Rational.Fast.equal_to
    ; Setoid.Decidable.reflection := Rational.Fast.Law.equality.reflection |}.
 
 #[export]
 Instance Rational_Fast_hash
-  : Hash Rational.Fast :=
+  : Hash \Rational.Fast :=
   {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.Fast.hash.absorb |}.
 
 #[export]
@@ -1360,7 +1360,7 @@ Instance Rational_Fast_add_monoid : Monoid (\add) Rational.Fast.Zero :=
    ; Monoid.identity := Rational.Fast.Law.addition.identity |}.
 
 #[export]
-Instance Rational_Fast_add_commutative : Commutative (A := Rational.Fast) (\add) :=
+Instance Rational_Fast_add_commutative : Commutative (A := \Rational.Fast) (\add) :=
   {| Commutative.commutativity := Rational.Fast.Law.addition.commutativity |}.
 
 #[export]
@@ -1370,7 +1370,7 @@ Instance Rational_Fast_mul_monoid : Monoid (\mul) Rational.Fast.One :=
    ; Monoid.identity := Rational.Fast.Law.multiplication.identity |}.
 
 #[export]
-Instance Rational_Fast_mul_commutative : Commutative (A := Rational.Fast) (\mul) :=
+Instance Rational_Fast_mul_commutative : Commutative (A := \Rational.Fast) (\mul) :=
   {| Commutative.commutativity := Rational.Fast.Law.multiplication.commutativity |}.
 
 #[export]

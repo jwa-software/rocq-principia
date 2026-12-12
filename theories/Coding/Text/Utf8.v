@@ -49,7 +49,7 @@ Module bytes. (* Utf8.bytes *)
  *   10xxxxxx
  *)
 (* Utf8.bytes.tail *)
-(* [Byte -> Bool] *)
+(* [Byte -> \Bool] *)
 Definition tail := \fun (x : Byte) .
   match x with
   | Byte.introduction 1 0 _ _ _ _ _ _ => true
@@ -61,7 +61,7 @@ Definition tail := \fun (x : Byte) .
  *   0xxxxxxx
  *)
 (* Utf8.bytes.one *)
-(* [Byte -> Bool] *)
+(* [Byte -> \Bool] *)
 Definition one := \fun (x : Byte) .
   match x with
   | Byte.introduction 0 _ _ _ _ _ _ _ => true
@@ -75,7 +75,7 @@ Definition one := \fun (x : Byte) .
  * except a first byte 1100000x, which would spell U+0000 to U+007F again.
  *)
 (* Utf8.bytes.two *)
-(* [Byte -> Byte -> Bool] *)
+(* [Byte -> Byte -> \Bool] *)
 Definition two := \fun (x : Byte) (y : Byte) .
   match x with
   | Byte.introduction 1 1 0 0 0 0 0 _ => false
@@ -92,7 +92,7 @@ Definition two := \fun (x : Byte) (y : Byte) .
  * surrogates U+D800 to U+DFFF.
  *)
 (* Utf8.bytes.three *)
-(* [Byte -> Byte -> Byte -> Bool] *)
+(* [Byte -> Byte -> Byte -> \Bool] *)
 Definition three := \fun (x : Byte) (y : Byte) (z : Byte) .
   match x with
   | Byte.introduction 1 1 1 0 0 0 0 0 =>
@@ -119,7 +119,7 @@ Definition three := \fun (x : Byte) (y : Byte) (z : Byte) .
  * 11110100, which would pass U+10FFFF.
  *)
 (* Utf8.bytes.four *)
-(* [Byte -> Byte -> Byte -> Byte -> Bool] *)
+(* [Byte -> Byte -> Byte -> Byte -> \Bool] *)
 Definition four := \fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
   match x with
   | Byte.introduction 1 1 1 1 0 0 0 0 =>
@@ -319,7 +319,7 @@ Definition dec := \fun (c : Utf8) .
  * is no hexadecimal digit.
  *)
 (* Utf8.convert.into.hex *)
-(* [Utf8 -> Option Nat0.Fast] *)
+(* [Utf8 -> Option \Nat0.Fast] *)
 Definition hex := \fun (c : Utf8) .
   match c with
   | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some 0%nat0_fast
@@ -441,7 +441,7 @@ Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_utf8_scope.
 
 (* Utf8.equal_to *)
-(* [Utf8 -> Utf8 -> Bool] *)
+(* [Utf8 -> Utf8 -> \Bool] *)
 Definition equal_to := \fun (x : Utf8) (y : Utf8) .
   ((convert.into.u32 x) == (convert.into.u32 y)).
 
@@ -456,7 +456,7 @@ Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
 End hash. (* Utf8.hash *)
 
 (* Utf8.precedes *)
-(* [Utf8 -> Utf8 -> Bool] *)
+(* [Utf8 -> Utf8 -> \Bool] *)
 Definition precedes := \fun (x : Utf8) (y : Utf8) .
   ((convert.into.u32 x) \precedes (convert.into.u32 y)).
 
@@ -467,7 +467,7 @@ Module bytes := bytes. (* Utf8.test.bytes *)
 
 (* The digits [0] to [9], U+0030 to U+0039. *)
 (* Utf8.test.digit *)
-(* [Utf8 -> Bool] *)
+(* [Utf8 -> \Bool] *)
 Definition digit := \fun (c : Utf8) .
   (\not (precedes c (Utf8.OneByte 0x30%byte I))) \and
     (\not (precedes (Utf8.OneByte 0x39%byte I) c)).
@@ -479,21 +479,21 @@ Module en. (* Utf8.test.en *)
 
 (* The upper case letters [A] to [Z], U+0041 to U+005A. *)
 (* Utf8.test.en.upper *)
-(* [Utf8 -> Bool] *)
+(* [Utf8 -> \Bool] *)
 Definition upper := \fun (c : Utf8) .
   (\not (precedes c (Utf8.OneByte 0x41%byte I))) \and
     (\not (precedes (Utf8.OneByte 0x5a%byte I) c)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* Utf8.test.en.lower *)
-(* [Utf8 -> Bool] *)
+(* [Utf8 -> \Bool] *)
 Definition lower := \fun (c : Utf8) .
   (\not (precedes c (Utf8.OneByte 0x61%byte I))) \and
     (\not (precedes (Utf8.OneByte 0x7a%byte I) c)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* Utf8.test.en.letter *)
-(* [Utf8 -> Bool] *)
+(* [Utf8 -> \Bool] *)
 Definition letter := \fun (c : Utf8) . (test.en.upper c) \or (test.en.lower c).
 
 End en. (* Utf8.test.en *)
@@ -502,7 +502,7 @@ End en. (* Utf8.test.en *)
  * feed and carriage return, U+0009 to U+000D.
  *)
 (* Utf8.test.whitespace *)
-(* [Utf8 -> Bool] *)
+(* [Utf8 -> \Bool] *)
 Definition whitespace := \fun (c : Utf8) .
   (equal_to c (Utf8.OneByte 0x20%byte I)) \or
     ((\not (precedes c (Utf8.OneByte 0x09%byte I))) \and
@@ -514,7 +514,7 @@ Module c0. (* Utf8.test.c0 *)
  * below the space.
  *)
 (* Utf8.test.c0.control *)
-(* [Utf8 -> Bool] *)
+(* [Utf8 -> \Bool] *)
 Definition control := \fun (c : Utf8) .
   match c with
   | Utf8.OneByte (Byte.introduction 0 0 0 _ _ _ _ _) _ => true
@@ -529,7 +529,7 @@ Module code. (* Utf8.test.code *)
  * character of more bytes is told apart by its constructor alone.
  *)
 (* Utf8.test.code.unit *)
-(* [Utf8 -> Byte -> Bool] *)
+(* [Utf8 -> Byte -> \Bool] *)
 Definition unit := \fun (c : Utf8) (b : Byte) .
   match c with
   | Utf8.OneByte x _ => Byte.equal_to x b
@@ -1694,7 +1694,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 
 (* The number of characters, which is not the number of bytes. *)
 (* Utf8.String.length *)
-(* [String -> Nat0.Fast] *)
+(* [String -> \Nat0.Fast] *)
 Definition length := \fun (s : String) . \cardinality (convert.into.list s).
 
 #[export]
@@ -1711,7 +1711,7 @@ Module test. (* Utf8.String.test *)
 
 (* Whether [c] is a character of [s]. *)
 (* Utf8.String.test.member *)
-(* [Utf8 -> String -> Bool] *)
+(* [Utf8 -> String -> \Bool] *)
 Definition member := \fun (c : Utf8) (s : String) . List.test.member c (convert.into.list s).
 
 End test. (* Utf8.String.test *)
@@ -1740,22 +1740,22 @@ End case. (* Utf8.String.case *)
  * [length s] on.
  *)
 (* Utf8.String.get *)
-(* [String -> Nat0.Fast -> Option Utf8] *)
-Definition get := \fun (s : String) (i : Nat0.Fast) . List.nth (convert.into.list s) i.
+(* [String -> \Nat0.Fast -> Option Utf8] *)
+Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], both counted in
  * characters, fewer where [s] ends sooner.
  *)
 (* Utf8.String.substring *)
-(* [String -> Nat0.Fast -> Nat0.Fast -> String] *)
-Definition substring := \fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
+(* [String -> \Nat0.Fast -> \Nat0.Fast -> String] *)
+Definition substring := \fun (s : String) (start : \Nat0.Fast) (len : \Nat0.Fast) .
   Utf8.String.introduction (List.take len (List.drop start (convert.into.list s))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
  *)
 (* Utf8.String.equal_to *)
-(* [String -> String -> Bool] *)
+(* [String -> String -> \Bool] *)
 Definition equal_to := \fun (s : String) (t : String) .
   ((convert.into.list s) == (convert.into.list t)).
 
@@ -1772,7 +1772,7 @@ Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
 End hash. (* Utf8.String.hash *)
 
 (* Utf8.String.precedes *)
-(* [String -> String -> Bool] *)
+(* [String -> String -> \Bool] *)
 Definition precedes := \fun (s : String) (t : String) .
   ((convert.into.list s) \precedes (convert.into.list t)).
 
@@ -2365,7 +2365,7 @@ Module indexing. (* Utf8.String.indexing *)
 
 (* Utf8.String.Law.indexing.specification *)
 Theorem specification
-  : \forall (s : String) (i : Nat0.Fast),
+  : \forall (s : String) (i : \Nat0.Fast),
       (\forsome (c : Utf8), get s i = Some c) \Biconditional (i < \cardinality s)%nat0_fast.
 Proof.
   intros s i.
@@ -2379,7 +2379,7 @@ Module left. (* Utf8.String.Law.indexing.left *)
 
 (* Utf8.String.Law.indexing.left.invariance *)
 Theorem invariance
-  : \forall (s : String) (t : String) (i : Nat0.Fast),
+  : \forall (s : String) (t : String) (i : \Nat0.Fast),
       (i < \cardinality s)%nat0_fast -> get (s ++ t)%utf8 i = get s i.
 Proof.
   intros s t i h.
@@ -2396,7 +2396,7 @@ Module right. (* Utf8.String.Law.indexing.right *)
 
 (* Utf8.String.Law.indexing.right.translation *)
 Theorem translation
-  : \forall (s : String) (t : String) (i : Nat0.Fast),
+  : \forall (s : String) (t : String) (i : \Nat0.Fast),
       get (s ++ t)%utf8 (\cardinality s \add i) = get t i.
 Proof.
   intros s t i.
@@ -2429,7 +2429,7 @@ Qed.
 
 (* Utf8.String.Law.substring.length *)
 Theorem length
-  : \forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
+  : \forall (s : String) (start : \Nat0.Fast) (len : \Nat0.Fast),
       \cardinality (substring s start len)
       = \min len (Nat0.Fast.sub.saturating (\cardinality s) start).
 Proof.

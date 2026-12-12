@@ -90,7 +90,7 @@ Definition unwrap := \fun {A : \Universe} (o : Option A) .
 Module test. (* Option.test *)
 
 (* Option.test.some *)
-(* [\forall {A : \Universe}, Option A -> Bool] *)
+(* [\forall {A : \Universe}, Option A -> \Bool] *)
 Definition some := \fun {A : \Universe} (o : Option A) .
   match o with
   | None   => false
@@ -98,7 +98,7 @@ Definition some := \fun {A : \Universe} (o : Option A) .
   end.
 
 (* Option.test.none *)
-(* [\forall {A : \Universe}, Option A -> Bool] *)
+(* [\forall {A : \Universe}, Option A -> \Bool] *)
 Definition none := \fun {A : \Universe} (o : Option A) .
   match o with
   | None   => true
@@ -109,8 +109,8 @@ End test. (* Option.test *)
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
 (* Option.equal_to *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
-Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Option A -> Option A -> \Bool] *)
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) (o1 : Option A) (o2 : Option A) .
   match o1, o2 with
   | None,   None   => true
   | Some a, Some b => tester a b

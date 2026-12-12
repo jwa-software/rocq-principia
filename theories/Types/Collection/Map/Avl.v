@@ -1634,7 +1634,7 @@ Module test. (* Map.Avl.test *)
 (* Whether [m] holds a value at [k]. *)
 (* Map.Avl.test.member *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> Bool]
+ *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> \Bool]
  *)
 Definition member
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1648,7 +1648,7 @@ Definition member
 (* Whether every pair of [m1] is a pair of [m2]. *)
 (* Map.Avl.test.included *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Comparable V -> Avl K V -> Avl K V -> Bool]
+ *   Ordered R -> \forall {V : \Universe}, Comparable V -> Avl K V -> Avl K V -> \Bool]
  *)
 Definition included
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1677,7 +1677,7 @@ Definition Contains
 (* The number of keys. *)
 (* Map.Avl.size *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Avl K V -> Nat0.Fast]
+ *   Ordered R -> \forall {V : \Universe}, Avl K V -> \Nat0.Fast]
  *)
 Definition size
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1757,11 +1757,11 @@ Definition map
 (* The pairs of [m] whose key and value pass [p]. *)
 (* Map.Avl.filter *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, (K -> V -> Bool) -> Avl K V -> Avl K V]
+ *   Ordered R -> \forall {V : \Universe}, (K -> V -> \Bool) -> Avl K V -> Avl K V]
  *)
 Definition filter
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-      (p : K -> V -> Bool) (m : Avl K V) .
+      (p : K -> V -> \Bool) (m : Avl K V) .
   fold
     (\fun (acc : Avl K V) (k : K) (v : V) .
       match p k v with
@@ -1823,7 +1823,7 @@ Definition restrict
 (* Whether two maps hold the same pairs. *)
 (* Map.Avl.equal_to *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Comparable V -> Avl K V -> Avl K V -> Bool]
+ *   Ordered R -> \forall {V : \Universe}, Comparable V -> Avl K V -> Avl K V -> \Bool]
  *)
 Definition equal_to
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -2882,7 +2882,7 @@ Module filtering. (* Map.Avl.Law.filtering *)
 (* Map.Avl.Law.filtering.retrieval *)
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
-      {O : Ordered R} (p : K -> V -> Bool) (k : K) (v : V) (m : Avl K V),
+      {O : Ordered R} (p : K -> V -> \Bool) (k : K) (v : V) (m : Avl K V),
       find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true.
 Proof.
   intros K E V R O p k v m.
@@ -3030,7 +3030,7 @@ Qed.
 (* Map.Avl.Law.filtering.congruence *)
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
-      {O : Ordered R} (p : K -> V -> Bool) (m1 : Avl K V) (m2 : Avl K V),
+      {O : Ordered R} (p : K -> V -> \Bool) (m1 : Avl K V) (m2 : Avl K V),
       Equivalent m1 m2 -> Equivalent (filter p m1) (filter p m2).
 Proof.
   intros K E V R O p m1 m2 h.
@@ -4367,7 +4367,7 @@ Instance Map_Avl_Equivalent_equivalence
 Instance Map_Avl_Equivalent_setoid_decidable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V},
-      Setoid.Decidable (@Map.Avl.Equivalent K E R O V) :=
+      \Setoid.Decidable (@Map.Avl.Equivalent K E R O V) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
     (D : Comparable V) .
     ({| Setoid.Decidable.equal_to := @Map.Avl.equal_to K E R O V D

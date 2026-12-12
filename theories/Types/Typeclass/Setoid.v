@@ -49,7 +49,7 @@ Notation "\Setoid.Decidable" := T (only parsing)
 
 (* [true] when [equal_to] finds the values apart. *)
 (* Setoid.Decidable.not_equal_to *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Decidable R -> A -> A -> Bool] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Decidable R -> A -> A -> \Bool] *)
 Definition not_equal_to
   := \fun {A : \Universe} {R : A -> A -> \Prop} {S : Decidable R} (a : A) (b : A) .
   \not (equal_to a b).

@@ -17,7 +17,7 @@ Class T (S : \Universe) (Code : \Universe) : \Universe :=
   { initial
     : S
   ; absorb
-    : Bool -> S -> S
+    : \Bool -> S -> S
   ; squeeze
     : S -> Code }.
 

@@ -44,7 +44,7 @@ Module Avl. (* Multiset.Avl *)
 
 (* How many times an element occurs, never zero; [T]'s ctor holds it, so it stands first. *)
 #[local]
-Abbreviation Multiplicity := Nat.Fast (only parsing).
+Abbreviation Multiplicity := \Nat.Fast (only parsing).
 
 (* Multiset.Avl.T *)
 Inductive T (A : \Universe) {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} : \Universe :=
@@ -76,7 +76,7 @@ Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop
 (* How many times [a] occurs in [x]. *)
 (* Multiset.Avl.count *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> A -> Multiset.Avl A -> Nat0.Fast]
+ *   Ordered R -> A -> Multiset.Avl A -> \Nat0.Fast]
  *)
 Definition count
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
@@ -130,7 +130,7 @@ Definition remove
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.Avl.size *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Multiset.Avl A -> Nat0.Fast]
+ *   Ordered R -> Multiset.Avl A -> \Nat0.Fast]
  *)
 Definition size
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
@@ -238,7 +238,7 @@ Definition Equivalent
 (* Whether every element occurs in [x] as often as in [y]. *)
 (* Multiset.Avl.equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Bool]
+ *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Bool]
  *)
 Definition equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
@@ -252,7 +252,7 @@ Module test. (* Multiset.Avl.test *)
 (* Whether [a] occurs in [x] at least once. *)
 (* Multiset.Avl.test.member *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> A -> Multiset.Avl A -> Bool]
+ *   Ordered R -> A -> Multiset.Avl A -> \Bool]
  *)
 Definition member
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
@@ -262,7 +262,7 @@ Definition member
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
 (* Multiset.Avl.test.included *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> Bool]
+ *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Bool]
  *)
 Definition included
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
@@ -286,11 +286,11 @@ Definition distinct
 (* The occurrences of the elements [p] accepts. *)
 (* Multiset.Avl.filter *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> (A -> Bool) -> Multiset.Avl A -> Multiset.Avl A]
+ *   Ordered R -> (A -> \Bool) -> Multiset.Avl A -> Multiset.Avl A]
  *)
 Definition filter
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (p : A -> Bool) (x : Avl A) .
+      (p : A -> \Bool) (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
       Multiset.Avl.introduction (Map.Avl.filter (\fun (k : A) (_ : Multiplicity) . p k) m)
@@ -562,7 +562,7 @@ Proof.
     leibniz &d in |- *.
     unfold Support.iverson in |- *.
     lemma succession
-      : \forall (k : Nat0.Fast), Nat0.Fast.Positive (Nat0.Fast.successor k) = k \add 1.
+      : \forall (k : \Nat0.Fast), Nat0.Fast.Positive (Nat0.Fast.successor k) = k \add 1.
     {
       intro k.
       lemma s : Nat0.Fast.Positive (Nat0.Fast.successor &k) = (\increment &k).
@@ -570,7 +570,7 @@ Proof.
         match &k with | | p end; quod idem est.
       }
       leibniz &s in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
       let n := Nat0.Fast.convert.into.nat0 &k in |- *.
       leibniz
         -> (Nat0.Law.incrementation.specification &n),
@@ -626,7 +626,7 @@ Proof.
       unfold Nat0.Fast.decrement.saturating in &e.
       ipso &e.
     + unfold Support.iverson in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       ipso
         (Nat0.Law.subtraction.saturating.right.identity
           (Nat0.Fast.convert.into.nat0 (count &u (Multiset.Avl.introduction &m)))).
@@ -637,7 +637,7 @@ Proof.
       unfold Nat0.Fast.decrement.saturating in &e.
       ipso &e.
     + unfold Support.iverson in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       ipso
         (Nat0.Law.subtraction.saturating.right.identity
           (Nat0.Fast.convert.into.nat0 (count &u (Multiset.Avl.introduction &m)))).
@@ -922,10 +922,10 @@ Theorem specification
 Proof.
   intros A E R O x y u.
   match &x with | introduction m end.
-  lemma floor : \forall (c : Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
+  lemma floor : \forall (c : \Nat0.Fast), Nat0.Fast.sub.saturating 0 c = 0.
   {
     intros c.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso (Nat0.Law.subtraction.saturating.truncation (Nat0.Law.order.bottom _)).
   }
   unfold difference in |- *.
@@ -1140,7 +1140,7 @@ Proof.
       -> (difference.specification &x &y &a),
       -> (emptiness.specification &a)
       in &e.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
     lemma k : Equivalent (difference &x &y) empty.
@@ -1152,7 +1152,7 @@ Proof.
         -> (emptiness.specification &a)
         in |- *.
       let proof h := &l &a.
-      mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       ipso (Nat0.Law.subtraction.saturating.truncation &h).
     }
     ipso (modus aequans &r, &k).
@@ -1190,7 +1190,7 @@ Proof.
   unfold Included in |- *.
   intro a.
   leibniz (emptiness.specification &a) in |- *.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
 
@@ -1262,7 +1262,7 @@ Module filtering. (* Multiset.Avl.Law.filtering *)
 (* Multiset.Avl.Law.filtering.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (p : A -> Bool) (x : Avl A) (u : A),
+      (p : A -> \Bool) (x : Avl A) (u : A),
       count u (filter p x) = Support.iverson 0 (count u x) (p u).
 Proof.
   intros A E R O p x u.
@@ -1289,7 +1289,7 @@ Qed.
 (* Multiset.Avl.Law.filtering.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (p : A -> Bool) (x : Avl A) (x' : Avl A),
+      (p : A -> \Bool) (x : Avl A) (x' : Avl A),
       Equivalent x x' -> Equivalent (filter p x) (filter p x').
 Proof.
   intros A E R O p x x' h.
@@ -1330,7 +1330,7 @@ Proof.
       in |- *.
     ipso (&h &u).
   }
-  ipso (@Map.Avl.Annotated.Law.sum.congruence &A &E &R &O Nat0.Fast (\add) 0 _ _ _ &k).
+  ipso (@Map.Avl.Annotated.Law.sum.congruence &A &E &R &O \Nat0.Fast (\add) 0 _ _ _ &k).
 Qed.
 
 (* Multiset.Avl.Law.size.emptiness *)
@@ -1362,7 +1362,7 @@ Proof.
     unfold Map.Avl.Annotated.Coincident in |- *.
     intro u.
     leibniz
-      (@Map.Avl.Annotated.Law.addition.specification &A &E &R &O Nat0.Fast (\add) 0 _
+      (@Map.Avl.Annotated.Law.addition.specification &A &E &R &O \Nat0.Fast (\add) 0 _
         (Map.Avl.map Nat0.Fast.Positive &m1) (Map.Avl.map Nat0.Fast.Positive &m2) &u)
       in |- *.
     leibniz
@@ -1373,10 +1373,10 @@ Proof.
     ipso
       (union.specification (Multiset.Avl.introduction &m1) (Multiset.Avl.introduction &m2) &u).
   }
-  leibniz (@Map.Avl.Annotated.Law.sum.congruence &A &E &R &O Nat0.Fast (\add) 0 _ _ _ &k)
+  leibniz (@Map.Avl.Annotated.Law.sum.congruence &A &E &R &O \Nat0.Fast (\add) 0 _ _ _ &k)
     in |- *.
   ipso
-    (@Map.Avl.Annotated.Law.sum.additivity &A &E &R &O Nat0.Fast (\add) 0 _
+    (@Map.Avl.Annotated.Law.sum.additivity &A &E &R &O \Nat0.Fast (\add) 0 _
       (Map.Avl.map Nat0.Fast.Positive &m1) (Map.Avl.map Nat0.Fast.Positive &m2)).
 Qed.
 
@@ -1407,7 +1407,7 @@ Proof.
     : size (singleton &a) = 1
     := Identity.reflexivity _.
   leibniz &o in |- *.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
 Qed.
 
@@ -1490,11 +1490,11 @@ Proof.
   match &x with | introduction m end.
   leibniz (count_annotation &m &u) in |- *.
   let proof e
-    := @Map.Avl.Annotated.Law.annotation.expansion &A &E &R &O Nat0.Fast (\add) 0 _ &u
+    := @Map.Avl.Annotated.Law.annotation.expansion &A &E &R &O \Nat0.Fast (\add) 0 _ &u
         (Map.Avl.map Nat0.Fast.Positive &m).
   let proof s
     := List.Law.summation.mapping (\add) 0
-        (\fun (p : &A \Product Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
+        (\fun (p : &A \Product \Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
         (Product.map.second Nat0.Fast.Positive) (Map.Avl.convert.into.list &m).
   leibniz
     -> &e,
@@ -1588,7 +1588,7 @@ Instance Multiset_Avl_Equivalent_equivalence
 #[export]
 Instance Multiset_Avl_Equivalent_setoid_decidable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Setoid.Decidable (@Multiset.Avl.Equivalent A E R O) :=
+      \Setoid.Decidable (@Multiset.Avl.Equivalent A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Multiset.Avl.equal_to A E R O
       ; Setoid.Decidable.reflection := @Multiset.Avl.Law.equality.reflection A E R O |}).

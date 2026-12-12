@@ -79,7 +79,7 @@ Definition induction
  *)
 (* Extended.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Extended A -> Extended A -> Bool]
+ *    Ordered R -> Extended A -> Extended A -> \Bool]
  *)
 Definition precedes := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                         (p : Extended A) (q : Extended A) .
@@ -106,8 +106,8 @@ Definition Precedes := \fun {A : \Universe} (R : A -> A -> \Prop)
   end.
 
 (* Extended.equal_to *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> Extended A -> Extended A -> Bool] *)
-Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Extended A -> Extended A -> \Bool] *)
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool)
                       (p : Extended A) (q : Extended A) .
   match p, q with
   | \ninf, \ninf       => true

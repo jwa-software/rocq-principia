@@ -111,7 +111,7 @@ Definition Zero := Word.W32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero
 
 (* The number of values, 4294967296 (2^32), written in binary digits. *)
 (* Word.W32.modulus *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition modulus := 100000000000000000000000000000000%nat_fast.
 
 (* Word.W32.not *)
@@ -302,7 +302,7 @@ Module nat0. (* Word.W32.convert.into.nat0 *)
  * to 4294967295.
  *)
 (* Word.W32.convert.into.nat0.fast *)
-(* [W32 -> Nat0.Fast] *)
+(* [W32 -> \Nat0.Fast] *)
 Definition fast := \fun (x : W32) .
   match x with
   | Word.W32.introduction x3 x2 x1 x0 =>
@@ -359,8 +359,8 @@ Module nat0. (* Word.W32.convert.from.nat0 *)
 
 (* The lowest thirty-two bits of [n]. *)
 (* Word.W32.convert.from.nat0.fast *)
-(* [Nat0.Fast -> W32] *)
-Definition fast := \fun (n : Nat0.Fast) .
+(* [\Nat0.Fast -> W32] *)
+Definition fast := \fun (n : \Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
   let s1 := Byte.split.nat0.fast (\pi_2 s0) in
   let s2 := Byte.split.nat0.fast (\pi_2 s1) in
@@ -442,7 +442,7 @@ End convert. (* Word.W32.convert *)
 
 (* The same bytes in the same places. *)
 (* Word.W32.equal_to *)
-(* [W32 -> W32 -> Bool] *)
+(* [W32 -> W32 -> \Bool] *)
 Definition equal_to := \fun (x : W32) (y : W32) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
@@ -825,12 +825,12 @@ Qed.
 
 (* Word.W32.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
-  : \forall (n : Nat0.Fast),
+  : \forall (n : \Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
   lemma step
-    : \forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
+    : \forall (m : \Nat0.Fast) (k : \Nat.Fast) (t : \Nat0.Fast),
         t = ((\pi_2 (Byte.split.nat0.fast m)) \modulo k) ->
         Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
         = (m \modulo (k \mul Byte.modulus))%nat0_fast.
@@ -876,10 +876,10 @@ Proof.
     quod idem est.
   }
   lemma small
-    : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m \modulo modulus = m)%nat0_fast.
+    : \forall (m : \Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m \modulo modulus = m)%nat0_fast.
   {
     intros m h.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
     ipso (Nat0.Law.modulo.identity _ _ &h).
   }
   lemma fixed
@@ -923,15 +923,15 @@ Proof.
     quod idem est.
   }
   lemma twice
-    : \forall (n : Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit false n.
+    : \forall (n : \Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit false n.
   {
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
+  lemma unit : \forall (n : \Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     let w := Nat0.Fast.convert.into.nat0 &n in |- *.
     lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {

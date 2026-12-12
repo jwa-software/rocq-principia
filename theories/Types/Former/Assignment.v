@@ -50,7 +50,7 @@ Definition value := \fun {K : \Universe} {V : \Universe} (a : K \Assignment V) .
 (* The same key and the same value. *)
 (* Assignment.equal_to *)
 (* [\forall {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V},
- *    K \Assignment V -> K \Assignment V -> Bool]
+ *    K \Assignment V -> K \Assignment V -> \Bool]
  *)
 Definition equal_to := \fun {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V}
                         (a : K \Assignment V) (b : K \Assignment V) .

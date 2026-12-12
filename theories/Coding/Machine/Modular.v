@@ -152,11 +152,11 @@ Module remainder. (* Modular.Law.remainder *)
 (* A number below [d] is its own remainder by [d]. *)
 (* Modular.Law.remainder.identity *)
 Theorem identity
-  : \forall (n : Nat0.Fast) (d : Nat.Fast),
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast),
       (n < Nat0.Fast.Positive d)%nat0_fast -> (n \modulo d) = n.
 Proof.
   intros n d h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
   ipso (Nat0.Law.modulo.identity _ _ &h).
 Qed.
 
@@ -165,7 +165,7 @@ End remainder. (* Modular.Law.remainder *)
 Module divisor. (* Modular.Law.divisor *)
 
 (* Modular.Law.divisor.positivity *)
-Theorem positivity : \forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast.
+Theorem positivity : \forall (d : \Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
   unfold Nat0.Fast.LessThan in |- *.
@@ -182,7 +182,7 @@ Module sum. (* Modular.Law.sum *)
  *)
 (* Modular.Law.sum.wrapping *)
 Theorem wrapping
-  : \forall (s : Nat0.Fast) (d : Nat.Fast),
+  : \forall (s : \Nat0.Fast) (d : \Nat.Fast),
       (s < Nat0.Fast.Positive d \add Nat0.Fast.Positive d)%nat0_fast ->
       s
       = (Bit.convert.into.nat0.fast
@@ -196,7 +196,7 @@ Theorem wrapping
 Proof.
   intros s d h.
   lemma unary
-    : \forall (n : Nat0) (k : Nat),
+    : \forall (n : \Nat0) (k : \Nat),
         (n < Nat0.Positive k \add Nat0.Positive k)%n0 ->
         \neg (n < Nat0.Positive k)%n0 ->
         (n = Nat0.Positive k \add (n \modulo k)).
@@ -230,7 +230,7 @@ Proof.
     : \neg (s < Nat0.Fast.Positive d)%nat0_fast -> (s = Nat0.Fast.Positive d \add s \modulo d).
   {
     intro above.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &h, &above |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h, &above |- *.
     ipso (&unary _ _ &h &above).
   }
   let proof spec := Ordered.Law.comparison.specification &s (Nat0.Fast.Positive &d).
@@ -266,7 +266,7 @@ Module difference. (* Modular.Law.difference *)
  *)
 (* Modular.Law.difference.wrapping *)
 Theorem wrapping
-  : \forall (x : Nat0.Fast) (t : Nat0.Fast) (d : Nat.Fast),
+  : \forall (x : \Nat0.Fast) (t : \Nat0.Fast) (d : \Nat.Fast),
       (x < Nat0.Fast.Positive d)%nat0_fast ->
       (t <= Nat0.Fast.Positive d)%nat0_fast ->
       (x
@@ -281,7 +281,7 @@ Theorem wrapping
 Proof.
   intros x t d small bound.
   lemma reach
-    : \forall (a : Nat0) (b : Nat0) (k : Nat),
+    : \forall (a : \Nat0) (b : \Nat0) (k : \Nat),
         (b <= Nat0.Positive k)%n0 -> (b <= a \add Nat0.Positive k)%n0.
   {
     intros a b k le.
@@ -290,7 +290,7 @@ Proof.
         (Nat0.Law.addition.right.order.extensivity &a (Nat0.Positive &k))).
   }
   lemma lent
-    : \forall (a : Nat0) (b : Nat0) (k : Nat),
+    : \forall (a : \Nat0) (b : \Nat0) (k : \Nat),
         (b <= Nat0.Positive k)%n0 ->
         (a < b)%n0 ->
         (a \add Nat0.Positive k
@@ -316,7 +316,7 @@ Proof.
     ipso &split.
   }
   lemma kept
-    : \forall (a : Nat0) (b : Nat0) (k : Nat),
+    : \forall (a : \Nat0) (b : \Nat0) (k : \Nat),
         (a < Nat0.Positive k)%n0 ->
         (b <= Nat0.Positive k)%n0 ->
         \neg (a < b)%n0 ->
@@ -369,7 +369,7 @@ Proof.
     lemma facto
       : (x = t \add Nat0.Fast.sub.saturating (x \add Nat0.Fast.Positive d) t \modulo d).
     {
-      mutatis mutandis (Nat0.Fast -> Nat0) in &small, &bound, &above |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &small, &bound, &above |- *.
       ipso (&kept _ _ _ &small &bound &above).
     }
     match (Nat0.Fast.Law.addition.identity &x) with | _ right end.
@@ -389,7 +389,7 @@ Proof.
       : (x \add Nat0.Fast.Positive d
           = t \add Nat0.Fast.sub.saturating (x \add Nat0.Fast.Positive d) t \modulo d).
     {
-      mutatis mutandis (Nat0.Fast -> Nat0) in &bound, &less |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &bound, &less |- *.
       ipso (&lent _ _ _ &bound &less).
     }
     ipso facto.
@@ -418,13 +418,13 @@ Module predecessor. (* Modular.Law.predecessor *)
 (* One below a positive number is below it, and one more gives it back. *)
 (* Modular.Law.predecessor.specification *)
 Theorem specification
-  : \forall (d : Nat.Fast),
+  : \forall (d : \Nat.Fast),
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
       \Conjunction Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 \add 1 = Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
   lemma unary
-    : \forall (k : Nat),
+    : \forall (k : \Nat),
         (Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One) < Nat0.Positive k
         \Conjunction Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
                       \add Nat0.Positive Nat.One
@@ -453,10 +453,10 @@ Proof.
     - ipso &split.
   }
   divide et impera.
-  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     match (&unary (Nat.Fast.convert.into.nat &d)) with | below _ end.
     ipso &below.
-  - mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     match (&unary (Nat.Fast.convert.into.nat &d)) with | _ sum end.
     ipso &sum.
 Qed.
@@ -497,7 +497,7 @@ Proof.
       -> (W.Law.conversion.addition &x (W.add &y &z)),
       -> (W.Law.conversion.addition &y &z)
       in |- *.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
     let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
@@ -546,7 +546,7 @@ Proof.
         -> &left
         in |- *.
       let proof bound := W.Law.conversion.boundedness &x.
-      mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &bound |- *.
       ipso
         (Nat0.Law.modulo.identity
           (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
@@ -682,7 +682,7 @@ Proof.
       -> (W.Law.conversion.multiplication &x (W.mul &y &z)),
       -> (W.Law.conversion.multiplication &y &z)
       in |- *.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
     let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
@@ -731,7 +731,7 @@ Proof.
         -> &left
         in |- *.
       let proof bound := W.Law.conversion.boundedness &x.
-      mutatis mutandis (Nat0.Fast -> Nat0) in &bound |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &bound |- *.
       ipso
         (Nat0.Law.modulo.identity
           (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
@@ -766,7 +766,7 @@ Proof.
         -> W.Law.conversion.zero,
         -> &r
         in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in &positive |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &positive |- *.
       ipso (Nat0.Law.modulo.identity Nat0.Zero (Nat.Fast.convert.into.nat W.modulus) &positive).
     }
     ipso (W.Law.conversion.injectivity &facto).
@@ -802,7 +802,7 @@ Proof.
       -> (W.Law.conversion.multiplication &x &y),
       -> (W.Law.conversion.multiplication &x &z)
       in |- *.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
     let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.

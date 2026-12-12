@@ -20,7 +20,7 @@ Module Heap. (* Memory.Heap *)
 
 (* Memory.Heap.T *)
 (* [\Universe] *)
-Definition T := Map.Avl Integer Integer.
+Definition T := Map.Avl \Integer Integer.
 
 #[export]
 Abbreviation Heap := T.
@@ -34,18 +34,18 @@ Definition empty : Heap := Map.Avl.empty.
 (* Memory.Heap.Disjoint *)
 (* [Heap -> Heap -> \Prop] *)
 Definition Disjoint := \fun (h1 : Heap) (h2 : Heap) .
-  \forall (a : Integer), Map.Avl.find a h1 = None \Disjunction Map.Avl.find a h2 = None.
+  \forall (a : \Integer), Map.Avl.find a h1 = None \Disjunction Map.Avl.find a h2 = None.
 
 (* The cells of both heaps; an address of both keeps its value in [h1]. *)
 (* Memory.Heap.union *)
 (* [Heap -> Heap -> Heap] *)
 Definition union := \fun (h1 : Heap) (h2 : Heap) .
-  Map.Avl.union (\fun (v1 : Integer) (v2 : Integer) . v1) h1 h2.
+  Map.Avl.union (\fun (v1 : \Integer) (v2 : \Integer) . v1) h1 h2.
 
 (* The cells [a], [a \add 1], ..., which hold the values of [vs] in order. *)
 (* Memory.Heap.block *)
-(* [Integer -> \List.Plus[Integer] -> Heap] *)
-Fixpoint block (a : Integer) (vs : \List.Plus[Integer]) : Heap :=
+(* [\Integer -> \List.Plus[\Integer] -> Heap] *)
+Fixpoint block (a : \Integer) (vs : \List.Plus[\Integer]) : Heap :=
   match vs with
   | List.Plus.Singleton v => Map.Avl.insert (a \product v) empty
   | List.Plus.Cons v vs'   => Map.Avl.insert (a \product v) (block (a \add 1)%z vs')
@@ -72,13 +72,13 @@ Module union. (* Memory.Heap.Law.union *)
 (* The value at [a] in [union h1 h2] is the one in [h1], else the one in [h2]. *)
 (* Memory.Heap.Law.union.retrieval *)
 Theorem retrieval
-  : \forall (h1 : Heap) (h2 : Heap) (a : Integer),
+  : \forall (h1 : Heap) (h2 : Heap) (a : \Integer),
       Map.Avl.find a (union h1 h2)
-      = Option.adjoin (\fun (v1 : Integer) (v2 : Integer) . v1)
+      = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
           (Map.Avl.find a h1) (Map.Avl.find a h2).
 Proof.
   intros h1 h2 a.
-  ipso (Map.Avl.Law.union.retrieval (\fun (v1 : Integer) (v2 : Integer) . v1) &a &h1 &h2).
+  ipso (Map.Avl.Law.union.retrieval (\fun (v1 : \Integer) (v2 : \Integer) . v1) &a &h1 &h2).
 Qed.
 
 (* At an address of only one heap the value is that heap's, so the order of
@@ -112,19 +112,19 @@ Proof.
   unfold Map.Avl.Equivalent in |- *.
   intro a.
   let proof g
-    : Semi.Group (\fun (v1 : Integer) (v2 : Integer) . v1)
+    : Semi.Group (\fun (v1 : \Integer) (v2 : \Integer) . v1)
     := {| Semi.Group.associativity
         := {| Associative.associativity
-                := \fun (x : Integer) (y : Integer) (z : Integer) . Identity.reflexivity x |} |}.
+                := \fun (x : \Integer) (y : \Integer) (z : \Integer) . Identity.reflexivity x |} |}.
   euclid Map.Avl.find &a (union (union &h1 &h2) &h3)
-    = Option.adjoin (\fun (v1 : Integer) (v2 : Integer) . v1)
-        (Option.adjoin (\fun (v1 : Integer) (v2 : Integer) . v1)
+    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
+        (Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
           (Map.Avl.find &a &h1) (Map.Avl.find &a &h2))
         (Map.Avl.find &a &h3)
       per union.retrieval (union &h1 &h2) &h3 &a, union.retrieval &h1 &h2 &a
-    = Option.adjoin (\fun (v1 : Integer) (v2 : Integer) . v1)
+    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
         (Map.Avl.find &a &h1)
-        (Option.adjoin (\fun (v1 : Integer) (v2 : Integer) . v1)
+        (Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
           (Map.Avl.find &a &h2) (Map.Avl.find &a &h3))
       per Option.Law.adjoining.associativity (S := &g)
             (Map.Avl.find &a &h1) (Map.Avl.find &a &h2) (Map.Avl.find &a &h3)
@@ -144,7 +144,7 @@ Proof.
   unfold Map.Avl.Equivalent in |- *.
   intro a.
   euclid Map.Avl.find &a (union &h &k)
-    = Option.adjoin (\fun (v1 : Integer) (v2 : Integer) . v1)
+    = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
         (Map.Avl.find &a empty) (Map.Avl.find &a &k)
       per union.retrieval &h &k &a, &e &a
     = Map.Avl.find &a &k per definitionem.

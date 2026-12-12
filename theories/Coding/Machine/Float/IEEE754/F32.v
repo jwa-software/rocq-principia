@@ -42,13 +42,13 @@ Definition Bits := U32.
 Module width. (* F32.Format.width *)
 
 (* F32.Format.width.exponent *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition exponent := 1000%nat_fast.
 
 Module significand. (* F32.Format.width.significand *)
 
 (* F32.Format.width.significand.trailing *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition trailing := 10111%nat_fast.
 
 End significand. (* F32.Format.width.significand *)
@@ -56,11 +56,11 @@ End significand. (* F32.Format.width.significand *)
 End width. (* F32.Format.width *)
 
 (* F32.Format.precision *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition precision := 11000%nat_fast.
 
 (* F32.Format.bias *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition bias := 1111111%nat_fast.
 
 Module exponent. (* F32.Format.exponent *)
@@ -82,7 +82,7 @@ Module into. (* F32.Format.convert.into *)
 Module nat0. (* F32.Format.convert.into.nat0 *)
 
 (* F32.Format.convert.into.nat0.fast *)
-(* [U32 -> Nat0.Fast] *)
+(* [U32 -> \Nat0.Fast] *)
 Definition fast := U32.convert.into.nat0.fast.
 
 End nat0. (* F32.Format.convert.into.nat0 *)
@@ -94,7 +94,7 @@ Module from. (* F32.Format.convert.from *)
 Module nat0. (* F32.Format.convert.from.nat0 *)
 
 (* F32.Format.convert.from.nat0.fast *)
-(* [Nat0.Fast -> U32] *)
+(* [\Nat0.Fast -> U32] *)
 Definition fast := U32.convert.from.nat0.fast.
 
 End nat0. (* F32.Format.convert.from.nat0 *)
@@ -104,7 +104,7 @@ End from. (* F32.Format.convert.from *)
 End convert. (* F32.Format.convert *)
 
 (* F32.Format.modulus *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition modulus := U32.modulus.
 
 Module Law. (* F32.Format.Law *)
@@ -175,7 +175,7 @@ Qed.
 
 (* F32.Format.Law.conversion.reduction *)
 Theorem reduction
-  : \forall (n : Nat0.Fast),
+  : \forall (n : \Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso U32.Law.conversion.reduction.

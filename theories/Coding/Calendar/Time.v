@@ -46,8 +46,8 @@ Module hours. (* Time.hours *)
 Module in'. (* Time.hours.in' *)
 
 (* Time.hours.in'.day *)
-(* [Nat.Fast] *)
-Definition day : Nat.Fast := 24.
+(* [\Nat.Fast] *)
+Definition day : \Nat.Fast := 24.
 
 End in'. (* Time.hours.in' *)
 
@@ -58,8 +58,8 @@ Module minutes. (* Time.minutes *)
 Module in'. (* Time.minutes.in' *)
 
 (* Time.minutes.in'.hour *)
-(* [Nat.Fast] *)
-Definition hour : Nat.Fast := 60.
+(* [\Nat.Fast] *)
+Definition hour : \Nat.Fast := 60.
 
 End in'. (* Time.minutes.in' *)
 
@@ -70,8 +70,8 @@ Module seconds. (* Time.seconds *)
 Module in'. (* Time.seconds.in' *)
 
 (* Time.seconds.in'.minute *)
-(* [Nat.Fast] *)
-Definition minute : Nat.Fast := 60.
+(* [\Nat.Fast] *)
+Definition minute : \Nat.Fast := 60.
 
 End in'. (* Time.seconds.in' *)
 
@@ -82,20 +82,20 @@ Module nanoseconds. (* Time.nanoseconds *)
 Module in'. (* Time.nanoseconds.in' *)
 
 (* Time.nanoseconds.in'.second *)
-(* [Nat.Fast] *)
-Definition second : Nat.Fast := 1000000000.
+(* [\Nat.Fast] *)
+Definition second : \Nat.Fast := 1000000000.
 
 (* Time.nanoseconds.in'.minute *)
-(* [Nat.Fast] *)
-Definition minute : Nat.Fast := (nanoseconds.in'.second \mul seconds.in'.minute).
+(* [\Nat.Fast] *)
+Definition minute : \Nat.Fast := (nanoseconds.in'.second \mul seconds.in'.minute).
 
 (* Time.nanoseconds.in'.hour *)
-(* [Nat.Fast] *)
-Definition hour : Nat.Fast := (nanoseconds.in'.minute \mul minutes.in'.hour).
+(* [\Nat.Fast] *)
+Definition hour : \Nat.Fast := (nanoseconds.in'.minute \mul minutes.in'.hour).
 
 (* Time.nanoseconds.in'.day *)
-(* [Nat.Fast] *)
-Definition day : Nat.Fast := (nanoseconds.in'.hour \mul hours.in'.day).
+(* [\Nat.Fast] *)
+Definition day : \Nat.Fast := (nanoseconds.in'.hour \mul hours.in'.day).
 
 End in'. (* Time.nanoseconds.in' *)
 
@@ -105,8 +105,8 @@ Module test. (* Time.test *)
 
 (* [n] nanoseconds from midnight are still in the day. *)
 (* Time.test.valid *)
-(* [Nat0.Fast -> Bool] *)
-Definition valid := \fun (n : Nat0.Fast) . (n \precedes nanoseconds.in'.day).
+(* [\Nat0.Fast -> \Bool] *)
+Definition valid := \fun (n : \Nat0.Fast) . (n \precedes nanoseconds.in'.day).
 
 End test. (* Time.test *)
 
@@ -116,7 +116,7 @@ End test. (* Time.test *)
 (* Time.T *)
 Inductive T : \Universe :=
   | introduction
-    : \forall (n : Nat0.Fast), Assert (test.valid n) -> T.
+    : \forall (n : \Nat0.Fast), Assert (test.valid n) -> T.
 
 #[export]
 Abbreviation Time := T.
@@ -127,7 +127,7 @@ Module into. (* Time.convert.into *)
 
 (* The nanoseconds from midnight to the time, midnight itself being 0. *)
 (* Time.convert.into.nanoseconds *)
-(* [Time -> Nat0.Fast] *)
+(* [Time -> \Nat0.Fast] *)
 Definition nanoseconds := \fun (x : Time) .
   match x with
   | Time.introduction n _ => n
@@ -141,8 +141,8 @@ Module from. (* Time.convert.from *)
  * more.
  *)
 (* Time.convert.from.nanoseconds *)
-(* [Nat0.Fast -> Option Time] *)
-Definition nanoseconds := \fun (n : Nat0.Fast) .
+(* [\Nat0.Fast -> Option Time] *)
+Definition nanoseconds := \fun (n : \Nat0.Fast) .
   Assert.guard (test.valid n) (Time.introduction n).
 
 End from. (* Time.convert.from *)
@@ -150,34 +150,34 @@ End from. (* Time.convert.from *)
 End convert. (* Time.convert *)
 
 (* Time.hour *)
-(* [Time -> Nat0.Fast] *)
+(* [Time -> \Nat0.Fast] *)
 Definition hour := \fun (x : Time) . (convert.into.nanoseconds x \div nanoseconds.in'.hour).
 
 (* The minute of the hour. *)
 (* Time.minute *)
-(* [Time -> Nat0.Fast] *)
+(* [Time -> \Nat0.Fast] *)
 Definition minute := \fun (x : Time) .
   ((convert.into.nanoseconds x \modulo nanoseconds.in'.hour) \div nanoseconds.in'.minute).
 
 (* The second of the minute. *)
 (* Time.second *)
-(* [Time -> Nat0.Fast] *)
+(* [Time -> \Nat0.Fast] *)
 Definition second := \fun (x : Time) .
   ((convert.into.nanoseconds x \modulo nanoseconds.in'.minute) \div nanoseconds.in'.second).
 
 (* The nanosecond of the second. *)
 (* Time.nanosecond *)
-(* [Time -> Nat0.Fast] *)
+(* [Time -> \Nat0.Fast] *)
 Definition nanosecond := \fun (x : Time) . (convert.into.nanoseconds x \modulo nanoseconds.in'.second).
 
 (* The time [h] hours, [m] minutes, [s] seconds and [ns] nanoseconds after
  * midnight, [None] when a part is not less than what its unit holds.
  *)
 (* Time.make *)
-(* [Nat0.Fast -> Nat0.Fast -> Nat0.Fast -> Nat0.Fast -> Option Time] *)
-Definition make := \fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) .
+(* [\Nat0.Fast -> \Nat0.Fast -> \Nat0.Fast -> \Nat0.Fast -> Option Time] *)
+Definition make := \fun (h : \Nat0.Fast) (m : \Nat0.Fast) (s : \Nat0.Fast) (ns : \Nat0.Fast) .
   let n :=
-    (h \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (m \mul (nanoseconds.in'.minute : Nat0.Fast)) \add (s \mul (nanoseconds.in'.second : Nat0.Fast)) \add ns in
+    (h \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (m \mul (nanoseconds.in'.minute : \Nat0.Fast)) \add (s \mul (nanoseconds.in'.second : \Nat0.Fast)) \add ns in
   match
     ((h \precedes hours.in'.day)
       \and (m \precedes minutes.in'.hour)
@@ -193,7 +193,7 @@ Definition make := \fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Na
 Definition midnight : Time := Time.introduction 0%nat0_fast I.
 
 (* Time.equal_to *)
-(* [Time -> Time -> Bool] *)
+(* [Time -> Time -> \Bool] *)
 Definition equal_to := \fun (x1 : Time) (x2 : Time) .
   ((convert.into.nanoseconds x1) == (convert.into.nanoseconds x2)).
 
@@ -211,7 +211,7 @@ End hash. (* Time.hash *)
 
 (* The order of time within the day. *)
 (* Time.precedes *)
-(* [Time -> Time -> Bool] *)
+(* [Time -> Time -> \Bool] *)
 Definition precedes := \fun (x1 : Time) (x2 : Time) .
   ((convert.into.nanoseconds x1) \precedes (convert.into.nanoseconds x2)).
 
@@ -270,47 +270,47 @@ Qed.
 (* Time.Law.division_reconstruction *)
 #[local]
 Lemma division_reconstruction
-  : \forall (n : Nat0.Fast) (d : Nat.Fast), ((n \div d) \mul (d : Nat0.Fast)) \add (n \modulo d) = n.
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast), ((n \div d) \mul (d : \Nat0.Fast)) \add (n \modulo d) = n.
 Proof.
   intros n d.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.division.dividend.reconstruction _ _).
 Qed.
 
 (* Time.Law.division_remainder_boundedness *)
 #[local]
 Lemma division_remainder_boundedness
-  : \forall (n : Nat0.Fast) (d : Nat.Fast), n \modulo d < d.
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast), n \modulo d < d.
 Proof.
   intros n d.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.division.remainder.boundedness _ _).
 Qed.
 
 (* Time.Law.division_uniqueness *)
 #[local]
 Lemma division_uniqueness
-  : \forall (n : Nat0.Fast) (d : Nat.Fast) (q : Nat0.Fast) (r : Nat0.Fast),
-      (q \mul (d : Nat0.Fast)) \add r = n -> r < d -> (n \div d = q) \Conjunction (n \modulo d = r).
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast) (q : \Nat0.Fast) (r : \Nat0.Fast),
+      (q \mul (d : \Nat0.Fast)) \add r = n -> r < d -> (n \div d = q) \Conjunction (n \modulo d = r).
 Proof.
   intros n d q r e h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &e, &h.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e, &h.
   match (Nat0.Law.division.uniqueness _ _ _ _ (&e \conj &h)) with | quotient remainder end.
   divide et impera.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso &quotient.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso &remainder.
 Qed.
 
 (* Time.Law.division_nesting *)
 #[local]
 Lemma division_nesting
-  : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast) (k : \Nat.Fast),
       (n \modulo (d \mul k)) \modulo d = n \modulo d.
 Proof.
   intros n d k.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   ipso (Nat0.Law.modulo.nesting _ _ _).
 Qed.
 
@@ -320,11 +320,11 @@ Qed.
 (* Time.Law.division_quotient_boundedness *)
 #[local]
 Lemma division_quotient_boundedness
-  : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-      n < ((d \mul k) : Nat.Fast) -> n \div d < k.
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast) (k : \Nat.Fast),
+      n < ((d \mul k) : \Nat.Fast) -> n \div d < k.
 Proof.
   intros n d k h.
-  match (Ordered.trichotomy (n \div d) (k : Nat0.Fast)) with | smaller | rest end.
+  match (Ordered.trichotomy (n \div d) (k : \Nat0.Fast)) with | smaller | rest end.
   - ipso &smaller.
   - lemma above : k <= n \div d.
     {
@@ -333,7 +333,7 @@ Proof.
         ipso (Closure.Reflexive.Law.reflexivity _).
       - disj _, &greater.
     }
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &above, &h.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &above, &h.
     let proof fits := modus aequans (Nat0.Law.division.characterization _ _ _), &above.
     leibniz
       (Nat0.Law.multiplication.commutativity
@@ -349,14 +349,14 @@ Qed.
 (* Time.Law.division_position *)
 #[local]
 Lemma division_position
-  : \forall (q : Nat0.Fast) (r : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-      q < k -> r < d -> (q \mul (d : Nat0.Fast)) \add r < ((d \mul k) : Nat.Fast).
+  : \forall (q : \Nat0.Fast) (r : \Nat0.Fast) (d : \Nat.Fast) (k : \Nat.Fast),
+      q < k -> r < d -> (q \mul (d : \Nat0.Fast)) \add r < ((d \mul k) : \Nat.Fast).
 Proof.
   intros q r d k hq hr.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &hq, &hr |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &hq, &hr |- *.
   leibniz
     (Nat0.Law.multiplication.commutativity
-      (Nat0.Fast.convert.into.nat0 q) (Nat0.Fast.convert.into.nat0 (d : Nat0.Fast)))
+      (Nat0.Fast.convert.into.nat0 q) (Nat0.Fast.convert.into.nat0 (d : \Nat0.Fast)))
     in |- *.
   ipso (Nat0.Law.order.positional.boundedness _ _ _ _ &hq &hr).
 Qed.
@@ -390,7 +390,7 @@ Qed.
 
 (* Time.Law.conversion.nanoseconds.specification *)
 Theorem specification
-  : \forall (n : Nat0.Fast) (x : Time),
+  : \forall (n : \Nat0.Fast) (x : Time),
       convert.from.nanoseconds n = Some x \Biconditional convert.into.nanoseconds x = n.
 Proof.
   intros n x.
@@ -409,17 +409,17 @@ Qed.
 Theorem decomposition
   : \forall (x : Time),
       convert.into.nanoseconds x
-      = (hour x \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (minute x \mul (nanoseconds.in'.minute : Nat0.Fast))
-        \add (second x \mul (nanoseconds.in'.second : Nat0.Fast)) \add nanosecond x.
+      = (hour x \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (minute x \mul (nanoseconds.in'.minute : \Nat0.Fast))
+        \add (second x \mul (nanoseconds.in'.second : \Nat0.Fast)) \add nanosecond x.
 Proof.
   intro x.
   let n := convert.into.nanoseconds &x in |- *.
-  lemma hours : (hour x \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (n \modulo nanoseconds.in'.hour) = n.
+  lemma hours : (hour x \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (n \modulo nanoseconds.in'.hour) = n.
   {
     ipso (division_reconstruction &n nanoseconds.in'.hour).
   }
   lemma minutes
-    : (minute x \mul (nanoseconds.in'.minute : Nat0.Fast)) \add (n \modulo nanoseconds.in'.minute)
+    : (minute x \mul (nanoseconds.in'.minute : \Nat0.Fast)) \add (n \modulo nanoseconds.in'.minute)
       = n \modulo nanoseconds.in'.hour.
   {
     lemma nested
@@ -432,7 +432,7 @@ Proof.
     ipso &r.
   }
   lemma seconds
-    : (second x \mul (nanoseconds.in'.second : Nat0.Fast)) \add nanosecond x = n \modulo nanoseconds.in'.minute.
+    : (second x \mul (nanoseconds.in'.second : \Nat0.Fast)) \add nanosecond x = n \modulo nanoseconds.in'.minute.
   {
     lemma nested
       : (n \modulo nanoseconds.in'.minute) \modulo nanoseconds.in'.second = n \modulo nanoseconds.in'.second.
@@ -444,22 +444,22 @@ Proof.
     ipso &r.
   }
   symm in |- *.
-  euclid (hour &x \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : Nat0.Fast))
-          \add (second &x \mul (nanoseconds.in'.second : Nat0.Fast)) \add nanosecond &x
-    = (hour &x \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : Nat0.Fast))
-        \add ((second &x \mul (nanoseconds.in'.second : Nat0.Fast)) \add nanosecond &x)
+  euclid (hour &x \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : \Nat0.Fast))
+          \add (second &x \mul (nanoseconds.in'.second : \Nat0.Fast)) \add nanosecond &x
+    = (hour &x \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : \Nat0.Fast))
+        \add ((second &x \mul (nanoseconds.in'.second : \Nat0.Fast)) \add nanosecond &x)
         per Nat0.Fast.Law.addition.associativity
-              ((hour &x \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : Nat0.Fast)))
-              (second &x \mul (nanoseconds.in'.second : Nat0.Fast)) (nanosecond &x)
-    = (hour &x \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : Nat0.Fast))
+              ((hour &x \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : \Nat0.Fast)))
+              (second &x \mul (nanoseconds.in'.second : \Nat0.Fast)) (nanosecond &x)
+    = (hour &x \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (minute &x \mul (nanoseconds.in'.minute : \Nat0.Fast))
         \add (&n \modulo nanoseconds.in'.minute)
         per &seconds
-    = (hour &x \mul (nanoseconds.in'.hour : Nat0.Fast))
-        \add ((minute &x \mul (nanoseconds.in'.minute : Nat0.Fast)) \add (&n \modulo nanoseconds.in'.minute))
+    = (hour &x \mul (nanoseconds.in'.hour : \Nat0.Fast))
+        \add ((minute &x \mul (nanoseconds.in'.minute : \Nat0.Fast)) \add (&n \modulo nanoseconds.in'.minute))
         per Nat0.Fast.Law.addition.associativity
-              (hour &x \mul (nanoseconds.in'.hour : Nat0.Fast)) (minute &x \mul (nanoseconds.in'.minute : Nat0.Fast))
+              (hour &x \mul (nanoseconds.in'.hour : \Nat0.Fast)) (minute &x \mul (nanoseconds.in'.minute : \Nat0.Fast))
               (&n \modulo nanoseconds.in'.minute)
-    = (hour &x \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (&n \modulo nanoseconds.in'.hour)
+    = (hour &x \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (&n \modulo nanoseconds.in'.hour)
         per &minutes
     = &n
         per &hours.
@@ -558,7 +558,7 @@ Qed.
 
 (* Time.Law.making.specification *)
 Theorem specification
-  : \forall (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) (x : Time),
+  : \forall (h : \Nat0.Fast) (m : \Nat0.Fast) (s : \Nat0.Fast) (ns : \Nat0.Fast) (x : Time),
       make h m s ns = Some x
       \Biconditional hour x = h \Conjunction minute x = m \Conjunction second x = s \Conjunction nanosecond x = ns.
 Proof.
@@ -584,21 +584,21 @@ Proof.
       let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
       leibniz
         -> (Nat0.Fast.Law.addition.associativity
-          ((h \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (m \mul (nanoseconds.in'.minute : Nat0.Fast)))
-          (s \mul (nanoseconds.in'.second : Nat0.Fast)) ns),
+          ((h \mul (nanoseconds.in'.hour : \Nat0.Fast)) \add (m \mul (nanoseconds.in'.minute : \Nat0.Fast)))
+          (s \mul (nanoseconds.in'.second : \Nat0.Fast)) ns),
         -> (Nat0.Fast.Law.addition.associativity
-          (h \mul (nanoseconds.in'.hour : Nat0.Fast)) (m \mul (nanoseconds.in'.minute : Nat0.Fast))
-          ((s \mul (nanoseconds.in'.second : Nat0.Fast)) \add ns))
+          (h \mul (nanoseconds.in'.hour : \Nat0.Fast)) (m \mul (nanoseconds.in'.minute : \Nat0.Fast))
+          ((s \mul (nanoseconds.in'.second : \Nat0.Fast)) \add ns))
         in &c.
-      lemma low : (s \mul (nanoseconds.in'.second : Nat0.Fast)) \add ns < nanoseconds.in'.minute.
+      lemma low : (s \mul (nanoseconds.in'.second : \Nat0.Fast)) \add ns < nanoseconds.in'.minute.
       {
         ipso (division_position &s &ns nanoseconds.in'.second seconds.in'.minute &bs &bn).
       }
       lemma middle
-        : (m \mul (nanoseconds.in'.minute : Nat0.Fast)) \add ((s \mul (nanoseconds.in'.second : Nat0.Fast)) \add ns) < nanoseconds.in'.hour.
+        : (m \mul (nanoseconds.in'.minute : \Nat0.Fast)) \add ((s \mul (nanoseconds.in'.second : \Nat0.Fast)) \add ns) < nanoseconds.in'.hour.
       {
         let proof facto := division_position
-          &m ((&s \mul (nanoseconds.in'.second : Nat0.Fast)) \add &ns) nanoseconds.in'.minute minutes.in'.hour
+          &m ((&s \mul (nanoseconds.in'.second : \Nat0.Fast)) \add &ns) nanoseconds.in'.minute minutes.in'.hour
           &bm &low.
         ipso facto.
       }
@@ -774,7 +774,7 @@ Definition make := \fun (d : Bin.Signed) (t : Time) .
   Unix.introduction ((d \mul (nanoseconds.in'.day : Bin.Signed)) \add (Time.convert.into.nanoseconds t : Bin.Signed)).
 
 (* Time.Unix.equal_to *)
-(* [Unix -> Unix -> Bool] *)
+(* [Unix -> Unix -> \Bool] *)
 Definition equal_to := \fun (u1 : Unix) (u2 : Unix) .
   ((convert.into.nanoseconds u1) == (convert.into.nanoseconds u2)).
 
@@ -791,7 +791,7 @@ Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
 End hash. (* Time.Unix.hash *)
 
 (* Time.Unix.precedes *)
-(* [Unix -> Unix -> Bool] *)
+(* [Unix -> Unix -> \Bool] *)
 Definition precedes := \fun (u1 : Unix) (u2 : Unix) .
   ((convert.into.nanoseconds u1) \precedes (convert.into.nanoseconds u2)).
 
@@ -826,11 +826,11 @@ Module Law1. (* Time.Unix.Law *)
 (* Time.Unix.Law.floored_reconstruction *)
 #[local]
 Lemma floored_reconstruction
-  : \forall (n : Bin.Signed) (d : Nat.Fast),
+  : \forall (n : Bin.Signed) (d : \Nat.Fast),
       ((Bin.Signed.divide.floored n d \mul (d : Bin.Signed)) \add (Bin.Signed.modulo.floored n d : Bin.Signed)) = n.
 Proof.
   intros n d.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   let proof facto
     := Integer.Law.division.floored.dividend.reconstruction
       (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
@@ -844,28 +844,28 @@ Qed.
 (* Time.Unix.Law.floored_remainder_boundedness *)
 #[local]
 Lemma floored_remainder_boundedness
-  : \forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
+  : \forall (n : Bin.Signed) (d : \Nat.Fast), Bin.Signed.modulo.floored n d < d.
 Proof.
   intros n d.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Integer.Law.division.floored.remainder.boundedness _ _).
 Qed.
 
 (* Time.Unix.Law.floored_uniqueness *)
 #[local]
 Lemma floored_uniqueness
-  : \forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
+  : \forall (n : Bin.Signed) (d : \Nat.Fast) (q : Bin.Signed) (r : \Nat0.Fast),
       ((q \mul (d : Bin.Signed)) \add (r : Bin.Signed)) = n -> r < d
       -> Bin.Signed.divide.floored n d = q \Conjunction Bin.Signed.modulo.floored n d = r.
 Proof.
   intros n d q r e h.
-  mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in &e, &h.
+  mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &e, &h.
   leibniz (Bin.Signed.Law.conversion.embedding &r) in &e.
   match (Integer.Law.division.floored.uniqueness _ _ _ _ &e &h) with | quotient remainder end.
   divide et impera.
-  - mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  - mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     ipso &quotient.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso &remainder.
 Qed.
 

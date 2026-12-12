@@ -43,7 +43,7 @@ Module Ordered. (* Multiset.Ordered *)
 
 (* How many times an element occurs, never zero; [T]'s ctor holds it, so it stands first. *)
 #[local]
-Abbreviation Multiplicity := Nat.Fast (only parsing).
+Abbreviation Multiplicity := \Nat.Fast (only parsing).
 
 (* Multiset.Ordered.T *)
 Inductive T (A : \Universe) {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} : \Universe :=
@@ -72,7 +72,7 @@ Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop
 (* How many times [a] occurs in [x]. *)
 (* Multiset.Ordered.count *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Multiset.Ordered A -> Nat0.Fast]
+ *    Ordered R -> A -> Multiset.Ordered A -> \Nat0.Fast]
  *)
 Definition count
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
@@ -81,7 +81,7 @@ Definition count
   | Multiset.Ordered.introduction m =>
       match Map.Ordered.find a m with
       | None   => Nat0.Fast.Zero
-      | Some n => (n : Nat0.Fast)
+      | Some n => (n : \Nat0.Fast)
       end
   end.
 
@@ -138,14 +138,14 @@ Definition remove
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.Ordered.size *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Multiset.Ordered A -> Nat0.Fast]
+ *    Ordered R -> Multiset.Ordered A -> \Nat0.Fast]
  *)
 Definition size
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
       List.summation (\add) Nat0.Fast.Zero
-        (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast))
+        (\fun (p : A \Product Multiplicity) . (\pi_2 p : \Nat0.Fast))
         (Map.Ordered.convert.into.list m)
   end.
 
@@ -235,7 +235,7 @@ Definition Contains
 (* Whether [x] and [y] hold every element equally often. *)
 (* Multiset.Ordered.equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Bool]
+ *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Bool]
  *)
 Definition equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
@@ -249,7 +249,7 @@ Module test. (* Multiset.Ordered.test *)
 (* Whether [a] occurs in [x] at least once. *)
 (* Multiset.Ordered.test.member *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Multiset.Ordered A -> Bool]
+ *    Ordered R -> A -> Multiset.Ordered A -> \Bool]
  *)
 Definition member
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
@@ -261,7 +261,7 @@ Definition member
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
 (* Multiset.Ordered.test.included *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Bool]
+ *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Bool]
  *)
 Definition included
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
@@ -285,10 +285,10 @@ Definition distinct
 (* The occurrences of the elements [p] accepts. *)
 (* Multiset.Ordered.filter *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> (A -> Bool) -> Multiset.Ordered A -> Multiset.Ordered A]
+ *    Ordered R -> (A -> \Bool) -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition filter
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> Bool)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> \Bool)
       (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
@@ -309,7 +309,7 @@ Definition list
   match x with
   | Multiset.Ordered.introduction m =>
       (Map.Ordered.convert.into.list m)
-        \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p : Nat0.Fast) (\pi_1 p))
+        \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p : \Nat0.Fast) (\pi_1 p))
   end.
 
 End into. (* Multiset.Ordered.convert.into *)
@@ -356,7 +356,7 @@ Definition Precedes
 
 (* Multiset.Ordered.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Bool]
+ *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Bool]
  *)
 Definition precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
@@ -388,11 +388,11 @@ Module Law. (* Multiset.Ordered.Law *)
 (* Multiset.Ordered.Law.interchange *)
 #[local]
 Lemma interchange
-  : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+  : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast) (d : \Nat0.Fast),
       (a \add b) \add (c \add d) = (a \add c) \add (b \add d).
 Proof.
   intros a b c d.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.addition.interchange _ _ _ _).
 Qed.
 
@@ -400,10 +400,10 @@ Qed.
 (* Multiset.Ordered.Law.left_commutativity *)
 #[local]
 Lemma left_commutativity
-  : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast), a \add (b \add c) = b \add (a \add c).
+  : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast), a \add (b \add c) = b \add (a \add c).
 Proof.
   intros a b c.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.addition.left.commutativity _ _ _).
 Qed.
 
@@ -411,12 +411,12 @@ Qed.
 (* Multiset.Ordered.Law.increment_addition *)
 #[local]
 Lemma increment_addition
-  : \forall (n : Nat.Fast),
+  : \forall (n : \Nat.Fast),
       Nat0.Fast.Positive (\increment n)
       = Nat0.Fast.Positive n \add Nat0.Fast.Positive Nat.Fast.Unity.
 Proof.
   intro n.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   ipso
     (trans
       (Nat0.Law.incrementation.specification (Nat0.Positive (Nat.Fast.convert.into.nat &n))),
@@ -427,7 +427,7 @@ Qed.
 (* Multiset.Ordered.Law.saturating_decrement *)
 #[local]
 Lemma saturating_decrement
-  : \forall (n : Nat.Fast),
+  : \forall (n : \Nat.Fast),
       Nat0.Fast.sub.saturating (Nat0.Fast.Positive n) (Nat0.Fast.Positive Nat.Fast.Unity)
       = match \decrement n with
         | None    => Nat0.Fast.Zero
@@ -452,7 +452,7 @@ Qed.
 (* Multiset.Ordered.Law.surplus *)
 #[local]
 Lemma surplus
-  : \forall (c : Nat.Fast) (b : Nat.Fast) (d : Nat.Fast),
+  : \forall (c : \Nat.Fast) (b : \Nat.Fast) (d : \Nat.Fast),
       Nat0.Fast.sub.saturating (Nat0.Fast.Positive c) (Nat0.Fast.Positive b) = Nat0.Fast.Positive d
       -> Nat.Fast.sub.saturating c b = d.
 Proof.
@@ -481,7 +481,7 @@ Qed.
 #[local]
 Lemma filtered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (p : A -> Multiplicity -> Bool) (u : A) (m : Map.Ordered A Multiplicity),
+      (p : A -> Multiplicity -> \Bool) (u : A) (m : Map.Ordered A Multiplicity),
       Map.Ordered.find u (Map.Ordered.filter p m)
       = match Map.Ordered.find u m with
         | None   => None
@@ -1064,7 +1064,7 @@ Proof.
       -> (difference.specification &x &y &a),
       -> (emptiness.specification &a)
       in &e.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
     lemma same : \forall (a : &A), count a (difference &x &y) = count a empty.
@@ -1075,7 +1075,7 @@ Proof.
         -> (emptiness.specification &a)
         in |- *.
       let proof h := &l &a.
-      mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       ipso (Nat0.Law.subtraction.saturating.truncation &h).
     }
     ipso (modus aequans &r, (equality.extensionality _ _ &same)).
@@ -1130,7 +1130,7 @@ Proof.
   unfold Included in |- *.
   intro a.
   leibniz (emptiness.specification &a) in |- *.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
 
@@ -1195,7 +1195,7 @@ Module filtering. (* Multiset.Ordered.Law.filtering *)
 (* Multiset.Ordered.Law.filtering.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (p : A -> Bool) (x : T A) (u : A),
+      (p : A -> \Bool) (x : T A) (u : A),
       count u (filter p x) = Support.iverson Nat0.Fast.Zero (count u x) (p u).
 Proof.
   intros A E R O p x u.
@@ -1264,7 +1264,7 @@ Proof.
     : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
     := Identity.reflexivity _.
   leibniz &o in |- *.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
 Qed.
 

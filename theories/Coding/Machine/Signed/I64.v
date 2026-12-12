@@ -152,7 +152,7 @@ Qed.
 
 (* I64.Width.Law.conversion.reduction *)
 Theorem reduction
-  : \forall (n : Nat0.Fast),
+  : \forall (n : \Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.reduction.

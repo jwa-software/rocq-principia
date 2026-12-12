@@ -613,7 +613,7 @@ Module conversion. (* Kleene3.Strong.Law.conversion *)
 
 (* Kleene3.Strong.Law.conversion.and *)
 Theorem and
-  : \forall (b1 : Bool) (b2 : Bool),
+  : \forall (b1 : \Bool) (b2 : \Bool),
       Kleene3.convert.from.bool (b1 \and b2)
       = Kleene3.convert.from.bool b1 \and Kleene3.convert.from.bool b2.
 Proof.
@@ -623,7 +623,7 @@ Qed.
 
 (* Kleene3.Strong.Law.conversion.or *)
 Theorem or
-  : \forall (b1 : Bool) (b2 : Bool),
+  : \forall (b1 : \Bool) (b2 : \Bool),
       Kleene3.convert.from.bool (b1 \or b2)
       = Kleene3.convert.from.bool b1 \or Kleene3.convert.from.bool b2.
 Proof.
@@ -633,7 +633,7 @@ Qed.
 
 (* Kleene3.Strong.Law.conversion.implication *)
 Theorem implication
-  : \forall (b1 : Bool) (b2 : Bool),
+  : \forall (b1 : \Bool) (b2 : \Bool),
       Kleene3.convert.from.bool ((\not b1) \or b2)
       = (Kleene3.convert.from.bool b1) \implies (Kleene3.convert.from.bool b2).
 Proof.
@@ -899,15 +899,15 @@ End De. (* Kleene3.Strong.Law.all.De *)
 
 (* Kleene3.Strong.Law.all.conversion *)
 Theorem conversion
-  : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\and) Bool.true (\fun (b : Bool) . b) l)
+  : \forall (l : \List[\Bool]),
+      Kleene3.convert.from.bool (List.summation (\and) Bool.true (\fun (b : \Bool) . b) l)
       = all (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.and &b (List.summation (\and) Bool.true (\fun (b : Bool) . b) &l').
+      := conversion.and &b (List.summation (\and) Bool.true (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -1024,15 +1024,15 @@ End De. (* Kleene3.Strong.Law.any.De *)
 
 (* Kleene3.Strong.Law.any.conversion *)
 Theorem conversion
-  : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\or) Bool.false (\fun (b : Bool) . b) l)
+  : \forall (l : \List[\Bool]),
+      Kleene3.convert.from.bool (List.summation (\or) Bool.false (\fun (b : \Bool) . b) l)
       = any (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.or &b (List.summation (\or) Bool.false (\fun (b : Bool) . b) &l').
+      := conversion.or &b (List.summation (\or) Bool.false (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.

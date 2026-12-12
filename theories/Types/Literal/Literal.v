@@ -39,7 +39,7 @@ Abbreviation Unsigned := T.
 
 (* The same base and the same digits. *)
 (* Literal.Unsigned.equal_to *)
-(* [Unsigned -> Unsigned -> Bool] *)
+(* [Unsigned -> Unsigned -> \Bool] *)
 Definition equal_to := \fun (u1 : Unsigned) (u2 : Unsigned) .
   match u1, u2 with
   | Unsigned.DEC d1,     Unsigned.DEC d2     => Literal.DEC.Unsigned.equal_to d1 d2
@@ -121,7 +121,7 @@ Abbreviation Signed := T.
 
 (* The same base and the same signed digits. *)
 (* Literal.Signed.equal_to *)
-(* [Signed -> Signed -> Bool] *)
+(* [Signed -> Signed -> \Bool] *)
 Definition equal_to := \fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
   | Signed.DEC d1,     Signed.DEC d2     => Literal.DEC.Signed.equal_to d1 d2
@@ -205,7 +205,7 @@ Abbreviation Fractional := T.
 
 (* The same base and the same fractional parts. *)
 (* Literal.Fractional.equal_to *)
-(* [Fractional -> Fractional -> Bool] *)
+(* [Fractional -> Fractional -> \Bool] *)
 Definition equal_to := \fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.DEC d1,     Fractional.DEC d2     => Literal.DEC.Fractional.equal_to d1 d2
@@ -1173,7 +1173,7 @@ End convert. (* Literal.Byte.convert *)
 
 (* The same byte. *)
 (* Literal.Byte.equal_to *)
-(* [Byte -> Byte -> Bool] *)
+(* [Byte -> Byte -> \Bool] *)
 Definition equal_to := \fun (b1 : Byte) (b2 : Byte) .
   Literal.HEX.Unsigned.equal_to (convert.into.hex b1) (convert.into.hex b2).
 
