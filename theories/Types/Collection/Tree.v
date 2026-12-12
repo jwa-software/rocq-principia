@@ -300,6 +300,19 @@ Proof.
   quod idem est.
 Qed.
 
+(* Tree.Binary.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (t : Binary A),
+      (\forall (a : A), f a = g a) -> map f t = map g t.
+Proof.
+  intros A B f g t h.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl.
+  leibniz &IHl, (&h &a), &IHr in |- *.
+  quod idem est.
+Qed.
+
 Module preservation. (* Tree.Binary.Law.mapping.preservation *)
 
 (* Tree.Binary.Law.mapping.preservation.size *)
@@ -854,7 +867,8 @@ Instance Tree_Binary_functor
   : Functor Tree.Binary :=
   {| Functor.map := fun (A : \Universe) (B : \Universe) . Tree.Binary.map
    ; Functor.identity := Tree.Binary.Law.mapping.identity
-   ; Functor.composition := Tree.Binary.Law.mapping.composition |}.
+   ; Functor.composition := Tree.Binary.Law.mapping.composition
+   ; Functor.extensionality := Tree.Binary.Law.mapping.extensionality |}.
 
 Instance Tree_Binary_sized
   : \forall {A : \Universe}, Sized (Tree.Binary A) :=

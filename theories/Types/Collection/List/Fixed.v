@@ -428,6 +428,18 @@ Proof.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
+(* List.Fixed.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (x : Fixed n A),
+      (\forall (a : A), f a = g a) -> map f x = map g x.
+Proof.
+  intros n A B f g x e.
+  let proof h := conversion.list.naturality &f &x.
+  leibniz (Functor.extensionality _ _ &f &g (convert.into.list &x) &e) in &h.
+  leibniz <- (conversion.list.naturality &g &x) in &h.
+  ipso (conversion.list.injectivity _ _ &h).
+Qed.
+
 End mapping. (* List.Fixed.Law.mapping *)
 
 Module equality. (* List.Fixed.Law.equality *)
@@ -494,9 +506,10 @@ Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 Instance List_Fixed_functor
   : \forall {n : Nat0}, Functor (List.Fixed n) :=
   fun (n : Nat0) .
-    ({| Functor.map         := fun (A : \Universe) (B : \Universe) . @List.Fixed.map n A B
-      ; Functor.identity    := @List.Fixed.Law.mapping.identity n
-      ; Functor.composition := @List.Fixed.Law.mapping.composition n |}).
+    ({| Functor.map            := fun (A : \Universe) (B : \Universe) . @List.Fixed.map n A B
+      ; Functor.identity       := @List.Fixed.Law.mapping.identity n
+      ; Functor.composition    := @List.Fixed.Law.mapping.composition n
+      ; Functor.extensionality := @List.Fixed.Law.mapping.extensionality n |}).
 
 (* The count is the length the type fixes, in binary. *)
 Instance List_Fixed_sized

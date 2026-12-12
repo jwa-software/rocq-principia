@@ -1320,6 +1320,18 @@ Proof.
   quod idem est.
 Qed.
 
+(* List.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (l : List A),
+      (\forall (a : A), f a = g a) -> map f l = map g l.
+Proof.
+  intros A B f g l h.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction; try? [quod idem est].
+  simpl.
+  leibniz (&h &a), &IH in |- *.
+  quod idem est.
+Qed.
+
 (* A function that undoes itself, mapped twice, gives the list back. *)
 (* List.Law.mapping.involution *)
 Theorem involution
@@ -8135,9 +8147,10 @@ Instance List_length_homomorphism
 
 Instance List_functor
   : Functor List :=
-  {| Functor.map         := fun (A : \Universe) (B : \Universe) . List.map
-   ; Functor.identity    := @List.Law.mapping.identity
-   ; Functor.composition := @List.Law.mapping.composition |}.
+  {| Functor.map            := fun (A : \Universe) (B : \Universe) . List.map
+   ; Functor.identity       := @List.Law.mapping.identity
+   ; Functor.composition    := @List.Law.mapping.composition
+   ; Functor.extensionality := @List.Law.mapping.extensionality |}.
 
 Instance List_applicative
   : Applicative List :=

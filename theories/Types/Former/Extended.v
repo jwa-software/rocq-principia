@@ -170,6 +170,18 @@ Proof.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
+(* Extended.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (e : Extended A),
+      (\forall (a : A), f a = g a) -> map f e = map g e.
+Proof.
+  intros A B f g e h.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; try? [quod idem est].
+  simpl.
+  leibniz (&h &a) in |- *.
+  quod idem est.
+Qed.
+
 End mapping. (* Extended.Law.mapping *)
 
 Module equality. (* Extended.Law.equality *)
@@ -603,9 +615,10 @@ Export (notations) Extended.
 
 Instance Extended_functor
   : Functor Extended :=
-  {| Functor.map         := fun (A : \Universe) (B : \Universe) . Extended.map
-   ; Functor.identity    := @Extended.Law.mapping.identity
-   ; Functor.composition := @Extended.Law.mapping.composition |}.
+  {| Functor.map            := fun (A : \Universe) (B : \Universe) . Extended.map
+   ; Functor.identity       := @Extended.Law.mapping.identity
+   ; Functor.composition    := @Extended.Law.mapping.composition
+   ; Functor.extensionality := @Extended.Law.mapping.extensionality |}.
 
 (* [Finite] stays reachable unprefixed, as a pattern too. A later file declaring
  * its own [Finite] rebinds this one with no warning.

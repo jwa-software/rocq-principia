@@ -486,6 +486,21 @@ Proof.
   quod idem est.
 Qed.
 
+(* List.Plus.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : Plus A),
+      (\forall (a : A), f a = g a) -> map f x = map g x.
+Proof.
+  intros A B f g x h.
+  match &x with | One a | Cons a (x' by IH) end per Plus.induction.
+  - simpl.
+    leibniz (&h &a) in |- *.
+    quod idem est.
+  - simpl.
+    leibniz (&h &a), &IH in |- *.
+    quod idem est.
+Qed.
+
 Module preservation. (* List.Plus.Law.mapping.preservation *)
 
 (* List.Plus.Law.mapping.preservation.membership *)
@@ -905,9 +920,10 @@ Instance List_Plus_concat_semigroup
 
 Instance List_Plus_functor
   : Functor List.Plus :=
-  {| Functor.map         := fun (A : \Universe) (B : \Universe) . List.Plus.map
-   ; Functor.identity    := @List.Plus.Law.mapping.identity
-   ; Functor.composition := @List.Plus.Law.mapping.composition |}.
+  {| Functor.map            := fun (A : \Universe) (B : \Universe) . List.Plus.map
+   ; Functor.identity       := @List.Plus.Law.mapping.identity
+   ; Functor.composition    := @List.Plus.Law.mapping.composition
+   ; Functor.extensionality := @List.Plus.Law.mapping.extensionality |}.
 
 (* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
  * [Nat0.Fast]: the class has to admit an empty container, this type

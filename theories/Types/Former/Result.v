@@ -229,6 +229,19 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
+(* Result.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B)
+      (r : Result E A),
+      (\forall (a : A), f a = g a) -> map f r = map g r.
+Proof.
+  intros E A B f g r h.
+  match &r with | Ok a | Error e end; try? [quod idem est].
+  simpl.
+  leibniz (&h &a) in |- *.
+  quod idem est.
+Qed.
+
 Module error. (* Result.Law.mapping.error *)
 
 (* Result.Law.mapping.error.identity *)
@@ -524,10 +537,12 @@ Abbreviation Error := Result.Error.
 Instance Result_functor
   : \forall (E : \Universe), Functor (Result E) :=
   fun (E : \Universe) .
-    ({| Functor.map         := fun (A : \Universe) (B : \Universe) . @Result.map E A B
-      ; Functor.identity    := fun (A : \Universe) . @Result.Law.mapping.identity E A
-      ; Functor.composition :=
-          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.mapping.composition E A B C |}).
+    ({| Functor.map            := fun (A : \Universe) (B : \Universe) . @Result.map E A B
+      ; Functor.identity       := fun (A : \Universe) . @Result.Law.mapping.identity E A
+      ; Functor.composition    :=
+          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.mapping.composition E A B C
+      ; Functor.extensionality :=
+          fun (A : \Universe) (B : \Universe) . @Result.Law.mapping.extensionality E A B |}).
 
 Instance Result_applicative
   : \forall (E : \Universe), Applicative (Result E) :=

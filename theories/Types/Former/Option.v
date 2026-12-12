@@ -178,6 +178,18 @@ Proof.
   match o with | | a end; quod idem est.
 Qed.
 
+(* Option.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (o : Option A),
+      (\forall (a : A), f a = g a) -> map f o = map g o.
+Proof.
+  intros A B f g o h.
+  match &o with | None | Some a end; try? [quod idem est].
+  simpl.
+  leibniz (&h &a) in |- *.
+  quod idem est.
+Qed.
+
 End mapping. (* Option.Law.mapping *)
 
 Module binding. (* Option.Law.binding *)
@@ -510,9 +522,10 @@ Register Option as core.option.type.
 
 Instance Option_functor
   : Functor Option :=
-  {| Functor.map         := fun (A : \Universe) (B : \Universe) . Option.map
-   ; Functor.identity    := @Option.Law.mapping.identity
-   ; Functor.composition := @Option.Law.mapping.composition |}.
+  {| Functor.map            := fun (A : \Universe) (B : \Universe) . Option.map
+   ; Functor.identity       := @Option.Law.mapping.identity
+   ; Functor.composition    := @Option.Law.mapping.composition
+   ; Functor.extensionality := @Option.Law.mapping.extensionality |}.
 
 Instance Option_applicative
   : Applicative Option :=
