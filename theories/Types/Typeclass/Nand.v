@@ -13,18 +13,24 @@ Module Nand. (* Nand *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { nand : L -> R -> O }.
 
+#[global]
 Arguments nand : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Nand := T.
 
 End Nand. (* Nand *)
 
+#[export]
 Abbreviation Nand := Nand.T.
 
 (* [a \nand b] is the nand of the type of [a] and [b]; [(\nand)] is the operation by itself. *)
+#[global]
 Notation "( \nand )" := Nand.nand
   : principia_type_scope.
+#[global]
 Notation "a \nand b" := (Nand.nand a b)
   : principia_type_scope.

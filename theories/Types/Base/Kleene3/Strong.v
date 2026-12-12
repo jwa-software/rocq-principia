@@ -21,8 +21,10 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Module Kleene3. (* Kleene3 *)
 
-Local Open Scope principia_kleene3_scope.
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_kleene3_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* Kleene's strong logic: a known argument decides, so [and] takes the lesser
  * of its arguments in the truth order and [or] the greater.
@@ -43,6 +45,7 @@ Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
   | Kleene3.false   => Kleene3.false
   end.
 
+#[export]
 Instance Kleene3_and
   : And Kleene3 Kleene3 Kleene3 :=
   {| And.and := and |}.
@@ -61,23 +64,30 @@ Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
   | Kleene3.false   => v2
   end.
 
+#[export]
 Instance Kleene3_or
   : Or Kleene3 Kleene3 Kleene3 :=
   {| Or.or := or |}.
 
 (* The orders once more, so that one scope writes a whole formula. *)
+#[global]
 Notation "v1 < v2" := (Kleene3.TruthPrecedes v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
+#[global]
 Notation "v1 <= v2" := (Kleene3.TruthPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
+#[global]
 Notation "v1 > v2" := (Kleene3.TruthPrecedes v2 v1) (only parsing)
   : principia_kleene3_strong_scope.
+#[global]
 Notation "v1 >= v2" := (Kleene3.TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_strong_scope.
+#[global]
 Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
 
-Local Open Scope principia_kleene3_strong_scope.
+#[local]
+Open Scope principia_kleene3_strong_scope.
 
 (* Kleene's implication, [(\not v1) \or v2]: [unknown \implies unknown] is
  * [unknown], not [true], since neither side is known.
@@ -86,6 +96,7 @@ Local Open Scope principia_kleene3_strong_scope.
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . (\not v1) \or v2.
 
+#[export]
 Instance Kleene3_implies
   : Implies Kleene3 Kleene3 Kleene3 :=
   {| Implies.implies := implies |}.
@@ -1052,40 +1063,50 @@ End Strong. (* Kleene3.Strong *)
 
 End Kleene3. (* Kleene3 *)
 
+#[export]
 Existing Instance Kleene3.Strong.Kleene3_and.
+#[export]
 Existing Instance Kleene3.Strong.Kleene3_or.
+#[export]
 Existing Instance Kleene3.Strong.Kleene3_implies.
 
 Export (notations) Kleene3.Strong.
 
+#[export]
 Instance Kleene3_strong_and_monoid
   : Monoid (\and) Kleene3.true :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.and.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.and.identity |}.
 
+#[export]
 Instance Kleene3_strong_or_monoid
   : Monoid (\or) Kleene3.false :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.or.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.or.identity |}.
 
+#[export]
 Instance Kleene3_strong_and_commutative
   : Commutative (A := Kleene3) (\and) :=
   {| Commutative.commutativity := Kleene3.Strong.Law.and.commutativity |}.
 
+#[export]
 Instance Kleene3_strong_or_commutative
   : Commutative (A := Kleene3) (\or) :=
   {| Commutative.commutativity := Kleene3.Strong.Law.or.commutativity |}.
 
+#[export]
 Instance Kleene3_strong_and_idempotent
   : Idempotent (A := Kleene3) (\and) :=
   {| Idempotent.idempotence := Kleene3.Strong.Law.and.idempotence |}.
 
+#[export]
 Instance Kleene3_strong_or_idempotent
   : Idempotent (A := Kleene3) (\or) :=
   {| Idempotent.idempotence := Kleene3.Strong.Law.or.idempotence |}.
 
+#[export]
 Instance Kleene3_strong_and_or_absorptive
   : Absorptive (A := Kleene3) (\and) (\or) :=
   {| Absorptive.absorptivity := Kleene3.Strong.Law.absorptivity |}.

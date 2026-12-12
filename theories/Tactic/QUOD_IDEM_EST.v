@@ -51,5 +51,6 @@ Ltac2 quod_idem_est () :=
       end
     else idem_refuse "the goal is not an identity").
 
+#[global]
 Ltac2 Notation "quod" "idem" "est" :=
   quod_idem_est ().

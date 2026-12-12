@@ -339,6 +339,7 @@ Ltac2 leibniz_steps
 (* One notation, whose place arrives in pieces: notations opening with the
  * same list of equations cannot be told apart by the parser.
  *)
+#[global]
 Ltac2 Notation "leibniz" steps(list1(seq(orient, preterm), ","))
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*")) :=
   leibniz_steps steps (leibniz_place hypotheses goal everywhere).
@@ -463,6 +464,7 @@ Ltac2 leibniz_either_steps (steps : preterm list) (place : (ident list * bool) o
       end)
     steps.
 
+#[global]
 Ltac2 Notation "leibniz?" steps(list1(preterm, ","))
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*")) :=
   leibniz_either_steps steps (leibniz_place hypotheses goal everywhere).

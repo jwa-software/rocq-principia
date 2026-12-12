@@ -29,6 +29,7 @@ From Ltac2 Require Control List Message Std.
  *
  * Anything but an equation is refused. Nothing anywhere may be named [symm].
  *)
+#[global]
 Notation "'symm' H" := (Identity.symmetry H)
   (only parsing).
 
@@ -39,6 +40,7 @@ Ltac2 symm_turnstile (h : unit -> constr) (p : Std.intro_pattern) :=
     Auxiliary.must_be_new "symm" p;
     Std.specialize (constr:(Identity.symmetry $c), Std.NoBindings) (Some p)).
 
+#[global]
 Ltac2 Notation "symm" h(thunk(constr)) "|-" p(intropattern) :=
   symm_turnstile h p.
 
@@ -60,13 +62,16 @@ Ltac2 symm_in_goal () :=
   | [ |- _ ] => Local.refuse [Message.of_string "symm: the goal is not an equation"]
   end.
 
+#[global]
 Ltac2 Notation "symm" "in" hypotheses(list1(context_name, ",")) :=
   Control.enter (fun () =>
     List.iter symm_in_hypothesis (Local.context_idents "symm" hypotheses)).
 
+#[global]
 Ltac2 Notation "symm" "in" "|-" "*" :=
   Control.enter symm_in_goal.
 
+#[global]
 Ltac2 Notation "symm" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
     List.iter symm_in_hypothesis (Local.context_idents "symm" hypotheses); symm_in_goal ()).

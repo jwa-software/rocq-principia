@@ -22,7 +22,8 @@ From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Tree. (* Tree *)
 
@@ -40,13 +41,18 @@ Inductive T (A : \Universe) : \Universe :=
   | Leaf : T A
   | Node : T A -> A -> T A -> Nat0.Fast -> T A.
 
+#[global]
 Arguments Leaf {A}.
+#[global]
 Arguments Node {A} l a r k.
 
+#[export]
 Abbreviation Heap := T.
 
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Tree.Heap.induction *)
@@ -148,6 +154,7 @@ Definition member := fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A)
 End test. (* Tree.Heap.test *)
 
 (* A heap walks as the list of its elements as the tree holds them. *)
+#[export]
 Instance Tree_Heap_iterable
   : \forall {A : \Universe}, Iterable (Heap A) A :=
   fun (A : \Universe) .
@@ -222,7 +229,8 @@ End membership. (* Tree.Heap.Law.membership *)
 
 (* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Tree.Heap.Law.addition_left_commutativity *)
-Local Lemma addition_left_commutativity
+#[local]
+Lemma addition_left_commutativity
   : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x \add (y \add z) = y \add (x \add z).
 Proof.
   intros x y z.
@@ -1670,18 +1678,22 @@ End Max. (* Tree.Heap.Max *)
 
 End Heap. (* Tree.Heap *)
 
+#[export]
 Abbreviation Heap := Heap.T.
 
 End Tree. (* Tree *)
 
+#[export]
 Existing Instance Tree.Heap.Tree_Heap_iterable.
 
+#[export]
 Instance Tree_Heap_sized
   : \forall {A : \Universe}, Sized (Tree.Heap A) :=
   fun (A : \Universe) .
     ({| Sized.cardinality :=
           fun (h : Tree.Heap A) . \cardinality (Tree.Heap.convert.into.list h) |}).
 
+#[export]
 Instance Tree_Heap_container
   : \forall {A : \Universe}, Container (Tree.Heap A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Tree.Heap.Contains A |}).

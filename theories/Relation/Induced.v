@@ -20,6 +20,7 @@ Definition T :=
     (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A) .
     (R (f y) (f x)).
 
+#[export]
 Abbreviation Induced := T.
 
 Module Law. (* Induced.Law *)
@@ -91,4 +92,5 @@ End Law. (* Induced.Law *)
 
 End Induced. (* Induced *)
 
+#[export]
 Abbreviation Induced := Induced.T.

@@ -23,8 +23,10 @@ Class T (S : \Universe) (A : \Universe) : \Universe :=
   ; wf
     : WF (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s')) }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Iterator := T.
 
 Module fold. (* Iterator.fold *)
@@ -237,4 +239,5 @@ End Law. (* Iterator.Law *)
 
 End Iterator. (* Iterator *)
 
+#[export]
 Abbreviation Iterator := Iterator.T.

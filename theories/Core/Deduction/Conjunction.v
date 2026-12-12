@@ -7,7 +7,8 @@ From Principia Require Import Core.Deduction.Conditional.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Conjunction. (* Conjunction *)
 
@@ -15,18 +16,23 @@ Module Conjunction. (* Conjunction *)
 Inductive T (A : \Prop) (B : \Prop) : \Prop :=
   | introduction : A -> B -> T A B.
 
+#[global]
 Arguments Conjunction.introduction {A} {B} a b.
 
+#[export]
 Abbreviation Conjunction := T.
 
+#[global]
 Notation "A /\ B" := (Conjunction A B)
   : principia_type_scope.
 
 (* [A /\ B] spelled by name. *)
+#[global]
 Notation "A \Conjunction B" := (Conjunction A B) (only parsing)
   : principia_type_scope.
 
 (* [a \conj b] : [A \Conjunction B], from [a : A] and [b : B]. *)
+#[global]
 Notation "a \conj b" := (Conjunction.introduction a b)
   : principia_type_scope.
 
@@ -144,6 +150,7 @@ End Law. (* Conjunction.Law *)
 
 End Conjunction. (* Conjunction *)
 
+#[export]
 Abbreviation Conjunction := Conjunction.T.
 
 (* Makes [/\] and [\conj], declared in [Module Conjunction], usable in

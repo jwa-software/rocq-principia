@@ -13,18 +13,24 @@ Module Not. (* Not *)
 Class T (A : \Universe) (B : \Universe) : \Universe :=
   { not : A -> B }.
 
+#[global]
 Arguments not : simpl never.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Not := T.
 
 End Not. (* Not *)
 
+#[export]
 Abbreviation Not := Not.T.
 
 (* [\not b] is the not of the type of [b]; [(\not)] is the operation by itself. *)
+#[global]
 Notation "( \not )" := Not.not
   : principia_type_scope.
+#[global]
 Notation "\not b" := (Not.not b)
   : principia_type_scope.

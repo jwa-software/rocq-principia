@@ -91,15 +91,19 @@ Ltac2 reduce_everywhere () :=
       else ()
     else ()).
 
+#[global]
 Ltac2 Notation "simpl" :=
   reduce [] true.
 
+#[global]
 Ltac2 Notation "simpl" hypotheses(list1(context_name, ",")) :=
   reduce (Local.context_idents "simpl" hypotheses) false.
 
+#[global]
 Ltac2 Notation "simpl" hypotheses(list1(context_name, ",")) "|-" "*" :=
   reduce (Local.context_idents "simpl" hypotheses) true.
 
+#[global]
 Ltac2 Notation "simpl" "*" :=
   reduce_everywhere ().
 
@@ -115,6 +119,7 @@ Ltac2 simplified (h : constr) : constr :=
   then Local.refuse [says "simpl: "; Message.of_constr h; says " has nothing to reduce"]
   else constr:(let x : $reduced := $h in x).
 
+#[global]
 Notation "'simpl' H" :=
   (ltac2:(Control.refine (fun () => simplified constr:($preterm:H))))
   (at level 10, H at next level, only parsing).

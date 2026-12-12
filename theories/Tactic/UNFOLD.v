@@ -247,6 +247,7 @@ Ltac2 unfold_definitions
       end
   end.
 
+#[global]
 Ltac2 Notation "unfold" ds(list1(seq(opt("&"), thunk(open_constr)), ","))
   n(opt(seq("at", tactic(0)))) "in"
   hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*")) :=

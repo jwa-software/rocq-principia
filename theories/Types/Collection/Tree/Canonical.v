@@ -28,7 +28,8 @@ From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Tree. (* Tree *)
 
@@ -39,8 +40,10 @@ Module Tree. (* Tree *)
  *)
 Module Canonical. (* Tree.Canonical *)
 
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The constructor asserts [canonical], which reads [build] and [fill], so
  * the three stand before the [Inductive], and [test] takes [canonical] by
@@ -100,8 +103,10 @@ Definition canonical
 Inductive T (A : \Universe) {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} : \Universe :=
   | introduction : \forall (t : Tree.Binary A), Assert (canonical t) -> T A.
 
+#[global]
 Arguments introduction {A} {E} {R} {O} t p.
 
+#[export]
 Abbreviation Canonical := T.
 
 Module convert. (* Tree.Canonical.convert *)
@@ -140,6 +145,7 @@ Module test. (* Tree.Canonical.test *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Tree.Binary A -> Bool]
  *)
+#[export]
 Abbreviation canonical := Tree.Canonical.canonical.
 
 (* The search of [Tree.Bst.test.member] on the tree inside, which follows
@@ -188,6 +194,7 @@ Definition size
       (t : Canonical A) .
   \cardinality (convert.into.tree t).
 
+#[export]
 Instance Tree_Canonical_sized
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Sized (Canonical A) :=
@@ -212,7 +219,8 @@ End hash. (* Tree.Canonical.hash *)
 Module Law. (* Tree.Canonical.Law *)
 
 (* Tree.Canonical.Law.halving_partition *)
-Local Lemma halving_partition
+#[local]
+Lemma halving_partition
   : \forall (n : Nat0.Fast),
       \neg (n = 0) -> (\increment (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) \add Nat0.Fast.halve n)) = n.
 Proof.
@@ -239,7 +247,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.summand_bounds *)
-Local Lemma summand_bounds
+#[local]
+Lemma summand_bounds
   : \forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (f : Nat0.Fast) (l : Nat0.Fast),
       (\increment (k \add j)) = n -> n <= (\increment f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l.
 Proof.
@@ -282,7 +291,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.remainder_bound *)
-Local Lemma remainder_bound
+#[local]
+Lemma remainder_bound
   : \forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (l : Nat0.Fast) (r : Nat0.Fast),
       (\increment (k \add j)) = n -> n <= l -> l = k \add r -> (\increment j) <= r.
 Proof.
@@ -308,7 +318,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.bottom_uniqueness *)
-Local Lemma bottom_uniqueness : \forall (n : Nat0.Fast), n <= 0 -> n = 0.
+#[local]
+Lemma bottom_uniqueness : \forall (n : Nat0.Fast), n <= 0 -> n = 0.
 Proof.
   intros n h.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
@@ -316,7 +327,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_absence *)
-Local Lemma increment_absence : \forall (n : Nat0.Fast), \neg ((\increment n) = 0).
+#[local]
+Lemma increment_absence : \forall (n : Nat0.Fast), \neg ((\increment n) = 0).
 Proof.
   intro n.
   unfold (\neg _) in |- *.
@@ -328,7 +340,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_bottom *)
-Local Lemma increment_bottom : \forall (n : Nat0.Fast), \neg ((\increment n) <= 0).
+#[local]
+Lemma increment_bottom : \forall (n : Nat0.Fast), \neg ((\increment n) <= 0).
 Proof.
   intro n.
   unfold (\neg _) in |- *.
@@ -340,7 +353,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.increment_cancellation *)
-Local Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) <= (\increment n) -> m <= n.
+#[local]
+Lemma increment_cancellation : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) <= (\increment n) -> m <= n.
 Proof.
   intros m n h.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
@@ -352,7 +366,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.addition_vanishing *)
-Local Lemma addition_vanishing : \forall (m : Nat0.Fast) (n : Nat0.Fast), m = m \add n -> n = 0.
+#[local]
+Lemma addition_vanishing : \forall (m : Nat0.Fast) (n : Nat0.Fast), m = m \add n -> n = 0.
 Proof.
   intros m n e.
   mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
@@ -361,7 +376,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.halving_boundedness *)
-Local Lemma halving_boundedness
+#[local]
+Lemma halving_boundedness
   : \forall (n : Nat0.Fast), Nat0.Fast.halve n \add Nat0.Fast.halve n <= n.
 Proof.
   intro n.
@@ -370,7 +386,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.halving_predecessor *)
-Local Lemma halving_predecessor
+#[local]
+Lemma halving_predecessor
   : \forall (n : Nat0.Fast),
       Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)
       \add Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) <= n.
@@ -398,7 +415,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.power_doubling *)
-Local Lemma power_doubling
+#[local]
+Lemma power_doubling
   : \forall (n : Nat0.Fast) (x : Nat0.Fast) (h : Nat0.Fast),
       \neg (n = 0) -> x \add x <= n -> (h = 0 \Disjunction 2%nat0_fast_decimal \pow h <= x \add x) -> 2%nat0_fast_decimal \pow (\increment h) <= n \add n.
 Proof.
@@ -437,7 +455,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.power_bound *)
-Local Lemma power_bound
+#[local]
+Lemma power_bound
   : \forall (n : Nat0.Fast) (h : Nat0.Fast), (h = 0 \Disjunction 2%nat0_fast_decimal \pow h <= n \add n) -> 2%nat0_fast_decimal \pow h <= 2%nat0_fast_decimal \mul n \add 1.
 Proof.
   lemma facto
@@ -464,7 +483,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.maximum_selection *)
-Local Lemma maximum_selection
+#[local]
+Lemma maximum_selection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (b : A),
       \max a b = a \Disjunction \max a b = b.
 Proof.
@@ -485,7 +505,8 @@ Proof.
 Qed.
 
 (* Tree.Canonical.Law.zero_dichotomy *)
-Local Lemma zero_dichotomy : \forall (n : Nat0.Fast), n = 0 \Disjunction (\neg (n = 0)).
+#[local]
+Lemma zero_dichotomy : \forall (n : Nat0.Fast), n = 0 \Disjunction (\neg (n = 0)).
 Proof.
   intro n.
   match &n : Nat0.Fast with | Zero | Positive p end.
@@ -503,7 +524,8 @@ Module filling. (* Tree.Canonical.Law.filling *)
 
 (* [fill] one step unfolded, on a count other than [0] kept as it is. *)
 (* Tree.Canonical.Law.filling.unfolding *)
-Local Lemma unfolding
+#[local]
+Lemma unfolding
   : \forall {A : \Universe} (b : A) (fuel : \List[A]) (n : Nat0.Fast) (l : \List[A]),
       \neg (n = 0) ->
         fill (b :: fuel) n l
@@ -595,7 +617,8 @@ Qed.
 
 (* A tree of [n] elements is a leaf, or [2 \pow h <= n \add n] for its height [h]. *)
 (* Tree.Canonical.Law.filling.height *)
-Local Lemma height
+#[local]
+Lemma height
   : \forall {A : \Universe} (fuel : \List[A]) (n : Nat0.Fast) (l : \List[A]),
       n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.height (\pi_1 (fill fuel n l)) = 0
@@ -864,13 +887,16 @@ End Law. (* Tree.Canonical.Law *)
 
 End Canonical. (* Tree.Canonical *)
 
+#[export]
 Abbreviation Canonical := Canonical.T.
 
 End Tree. (* Tree *)
 
+#[export]
 Existing Instance Tree.Canonical.Tree_Canonical_sized.
 
 (* Two values are equal exactly when they hold the same elements. *)
+#[export]
 Instance Tree_Canonical_comparable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Comparable (Tree.Canonical A) :=
@@ -878,6 +904,7 @@ Instance Tree_Canonical_comparable
     ({| Setoid.Decidable.equal_to := @Tree.Canonical.equal_to A E R O
       ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E R O |}).
 
+#[export]
 Instance Tree_Canonical_container
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Container (Tree.Canonical A) A :=
@@ -885,6 +912,7 @@ Instance Tree_Canonical_container
     ({| Container.Contains := @Tree.Canonical.Contains A E R O |}).
 
 (* A canonical tree walks as the list of its elements in order. *)
+#[export]
 Instance Tree_Canonical_iterable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Iterable (Tree.Canonical A) A :=
@@ -894,6 +922,7 @@ Instance Tree_Canonical_iterable
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
+#[export]
 Instance Tree_Canonical_hash
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {X : Hash A},
       Hash (Tree.Canonical A) :=

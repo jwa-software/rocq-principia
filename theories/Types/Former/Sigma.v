@@ -4,7 +4,8 @@
 
 From Principia Require Import Core.All.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Sigma. (* Sigma *)
 
@@ -16,8 +17,10 @@ Module Sigma. (* Sigma *)
 Inductive T (A : \Universe) (B : A -> \Universe) : \Universe :=
   | introduction : \forall (a : A), B a -> T A B.
 
+#[global]
 Arguments Sigma.introduction {A} {B} a b.
 
+#[export]
 Abbreviation Sigma := T.
 
 (* Sigma.induction *)
@@ -85,9 +88,11 @@ End Law. (* Sigma.Law *)
 
 End Sigma. (* Sigma *)
 
+#[export]
 Abbreviation Sigma := Sigma.T.
 
 (* [Sigma A B] written as a sum over its witness, [\Sigma (a : A), B a]. *)
+#[global]
 Notation "\Sigma x .. y , p" := (Sigma _ (fun x . .. (Sigma _ (fun y . p)) ..))
   (at level 10, x binder, y binder, p at level 200)
   : principia_type_scope.

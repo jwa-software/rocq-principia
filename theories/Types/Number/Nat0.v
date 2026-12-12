@@ -43,7 +43,8 @@ From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Sub.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Nat0. (* Nat0 *)
 
@@ -55,16 +56,20 @@ Inductive T : \Universe :=
   | Zero     : T
   | Positive : Nat -> T.
 
+#[export]
 Abbreviation Nat0 := T.
 
 (* Short spellings for this module only. [+ p] is a prefix, apart from the
  * infix [+].
  *)
-Local Notation "0" := Zero (only parsing).
-Local Notation "+ p" := (Positive p)
+#[local]
+Notation "0" := Zero (only parsing).
+#[local]
+Notation "+ p" := (Positive p)
   (at level 35, right associativity, only parsing).
 
-Local Abbreviation two := (Nat.Successor Nat.One) (only parsing).
+#[local]
+Abbreviation two := (Nat.Successor Nat.One) (only parsing).
 
 (* Nat0.add *)
 (* [Nat0 -> Nat0 -> Nat0] *)
@@ -78,6 +83,7 @@ Definition add := fun (m : Nat0) (n : Nat0) .
       end
   end.
 
+#[export]
 Instance Nat0_add
   : Add Nat0 Nat0 Nat0 :=
   {| Add.add := add |}.
@@ -94,11 +100,13 @@ Definition mul := fun (m : Nat0) (n : Nat0) .
       end
   end.
 
+#[export]
 Instance Nat0_mul
   : Mul Nat0 Nat0 Nat0 :=
   {| Mul.mul := mul |}.
 
-Local Open Scope principia_nat0_scope.
+#[local]
+Open Scope principia_nat0_scope.
 
 (* Nat0.increment *)
 (* [Nat0 -> Nat0] *)
@@ -108,6 +116,7 @@ Definition increment := fun (n : Nat0) .
   | + p => + (Nat.Successor p)
   end.
 
+#[export]
 Instance Nat0_increment
   : Increment Nat0 Nat0 :=
   {| Increment.increment := increment |}.
@@ -133,6 +142,7 @@ Definition power := fun (m : Nat0) (n : Nat0) .
       end
   end.
 
+#[export]
 Instance Nat0_pow
   : Pow Nat0 Nat0 Nat0 :=
   {| Pow.pow := power |}.
@@ -142,6 +152,7 @@ Instance Nat0_pow
 Definition LessThan := fun (m : Nat0) (n : Nat0) .
   \forsome (k : Nat), m \add (+ k) = n.
 
+#[global]
 Notation "m < n" := (LessThan m n) (only parsing)
   : principia_nat0_scope.
 
@@ -149,19 +160,24 @@ Notation "m < n" := (LessThan m n) (only parsing)
 (* [Nat0 -> Nat0 -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
   : principia_nat0_scope.
 
 (* The reversed spellings name no new relation: [m > n] is [n < m] with the
  * arguments the other way round, so no law is stated for them.
  *)
+#[global]
 Notation "m > n" := (LessThan n m) (only parsing)
   : principia_nat0_scope.
+#[global]
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
   : principia_nat0_scope.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat0_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_nat0_scope.
 
@@ -235,6 +251,7 @@ Definition decrement := fun (n : Nat0) .
   | + _ => Some (decrement.saturating n)
   end.
 
+#[export]
 Instance Nat0_decrement
   : Decrement Nat0 (Option Nat0) :=
   {| Decrement.decrement := decrement |}.
@@ -1494,15 +1511,18 @@ End strict. (* Nat0.order.strict *)
 
 End order. (* Nat0.order *)
 
+#[export]
 Instance Nat0_comparable
   : Comparable Nat0 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := equality.reflection |}.
 
+#[export]
 Instance Nat0_hash
   : Hash Nat0 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Nat0_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -1519,6 +1539,7 @@ Definition sub := fun (m : Nat0) (n : Nat0) .
   | false => None
   end.
 
+#[export]
 Instance Nat0_sub
   : Sub Nat0 Nat0 (Option Nat0) :=
   {| Sub.sub := sub |}.
@@ -1571,6 +1592,7 @@ End divide. (* Nat0.divide *)
 (* [Nat0 -> Nat -> Nat0] *)
 Definition divide := fun (n : Nat0) (divisor : Nat) . \pi_1 (divide.euclidean n divisor).
 
+#[export]
 Instance Nat0_div
   : Div Nat0 Nat Nat0 :=
   {| Div.div := divide |}.
@@ -1579,6 +1601,7 @@ Instance Nat0_div
 (* [Nat0 -> Nat -> Nat0] *)
 Definition modulo := fun (n : Nat0) (divisor : Nat) . \pi_2 (divide.euclidean n divisor).
 
+#[export]
 Instance Nat0_modulo
   : Modulo Nat0 Nat Nat0 :=
   {| Modulo.modulo := modulo |}.
@@ -1783,7 +1806,8 @@ Definition rest := fun (keep : Bool) (n : Nat0) .
  *)
 (* Nat0.combine.bitwise.with_fuel *)
 (* [(Bool -> Bool -> Bool) -> Bool -> Nat -> Nat0 -> Nat0 -> Nat0] *)
-Local Fixpoint with_fuel (op : Bool -> Bool -> Bool) (keep : Bool) (bound : Nat)
+#[local]
+Fixpoint with_fuel (op : Bool -> Bool -> Bool) (keep : Bool) (bound : Nat)
   (m : Nat0) (n : Nat0) : Nat0 :=
   match m with
   | 0   => combine.bitwise.rest keep n
@@ -1831,6 +1855,7 @@ End and. (* Nat0.and *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
 
+#[export]
 Instance Nat0_and
   : And Nat0 Nat0 Nat0 :=
   {| And.and := and |}.
@@ -1852,6 +1877,7 @@ End or. (* Nat0.or *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
 
+#[export]
 Instance Nat0_or
   : Or Nat0 Nat0 Nat0 :=
   {| Or.or := or |}.
@@ -1873,6 +1899,7 @@ End xor. (* Nat0.xor *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
 
+#[export]
 Instance Nat0_xor
   : Xor Nat0 Nat0 Nat0 :=
   {| Xor.xor := xor |}.
@@ -3587,7 +3614,8 @@ Qed.
 
 (* The witness of the product is the product of the two witnesses. *)
 (* Nat0.Law.divisibility.multiplication.monotonicity *)
-Local Lemma monotonicity
+#[local]
+Lemma monotonicity
   : \forall {x : Nat0} {y : Nat0} {u : Nat0} {v : Nat0},
       Divides x y -> Divides u v -> Divides (x \mul u) (y \mul v).
 Proof.
@@ -3610,7 +3638,8 @@ Qed.
 
 (* A positive factor shared by both sides cancels, as it does from an equation. *)
 (* Nat0.Law.divisibility.multiplication.cancellation *)
-Local Lemma cancellation
+#[local]
+Lemma cancellation
   : \forall (k : Nat) {x : Nat0} {y : Nat0}, Divides ((+ k) \mul x) ((+ k) \mul y) -> Divides x y.
 Proof.
   intros k x y h.
@@ -4043,7 +4072,8 @@ Qed.
 
 (* [c] divides [gcd a b] exactly when it divides both. *)
 (* Nat0.Law.gcd.infimum *)
-Local Lemma infimum
+#[local]
+Lemma infimum
   : \forall (a : Nat0) (b : Nat0) (c : Nat0),
       Divides c (gcd a b) \Biconditional (Divides c a \Conjunction Divides c b).
 Proof.
@@ -4590,7 +4620,8 @@ Qed.
 
 (* [lcm a b] divides [c] exactly when both do. *)
 (* Nat0.Law.lcm.supremum *)
-Local Lemma supremum
+#[local]
+Lemma supremum
   : \forall (a : Nat0) (b : Nat0) (c : Nat0),
       Divides (lcm a b) c \Biconditional (Divides a c \Conjunction Divides b c).
 Proof.
@@ -5736,7 +5767,8 @@ End successor. (* Nat0.Law.successor *)
 
 (* [append.bit bit n] divided by two gives [n], and the bit as [1] or [0]. *)
 (* Nat0.Law.appending_division *)
-Local Lemma appending_division
+#[local]
+Lemma appending_division
   : \forall (bit : Bool) (n : Nat0),
       (append.bit bit n \div two = n)
       \Conjunction (append.bit bit n \modulo two = match bit with | true => + Nat.One | false => 0 end).
@@ -6054,42 +6086,48 @@ End bit. (* Nat0.Law.bit *)
  * [\xor], where every bit is.
  *)
 (* Nat0.Law.bitwise_and_left *)
-Local Lemma bitwise_and_left : \forall (c : Bool), (false \and c) = (false \and c).
+#[local]
+Lemma bitwise_and_left : \forall (c : Bool), (false \and c) = (false \and c).
 Proof.
   intro c.
   quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_and_right *)
-Local Lemma bitwise_and_right : \forall (b : Bool), (b \and false) = (false \and b).
+#[local]
+Lemma bitwise_and_right : \forall (b : Bool), (b \and false) = (false \and b).
 Proof.
   intro b.
   match &b with | | end; quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_or_left *)
-Local Lemma bitwise_or_left : \forall (c : Bool), (false \or c) = (true \and c).
+#[local]
+Lemma bitwise_or_left : \forall (c : Bool), (false \or c) = (true \and c).
 Proof.
   intro c.
   quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_or_right *)
-Local Lemma bitwise_or_right : \forall (b : Bool), (b \or false) = (true \and b).
+#[local]
+Lemma bitwise_or_right : \forall (b : Bool), (b \or false) = (true \and b).
 Proof.
   intro b.
   match &b with | | end; quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_xor_left *)
-Local Lemma bitwise_xor_left : \forall (c : Bool), (false \xor c) = (true \and c).
+#[local]
+Lemma bitwise_xor_left : \forall (c : Bool), (false \xor c) = (true \and c).
 Proof.
   intro c.
   quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_xor_right *)
-Local Lemma bitwise_xor_right : \forall (b : Bool), (b \xor false) = (true \and b).
+#[local]
+Lemma bitwise_xor_right : \forall (b : Bool), (b \xor false) = (true \and b).
 Proof.
   intro b.
   match &b with | | end; quod idem est.
@@ -6212,7 +6250,8 @@ Qed.
 
 (* Any fuel that covers [m] gives the same answer, whatever [op] is. *)
 (* Nat0.Law.appending.fuel.every_operation *)
-Local Lemma every_operation
+#[local]
+Lemma every_operation
   : \forall (op : Bool -> Bool -> Bool) (keep : Bool) (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> combine.bitwise.with_fuel op keep f m n
         = combine.bitwise.with_fuel op keep g m n.
@@ -6415,7 +6454,8 @@ End appending. (* Nat0.Law.appending *)
  * zero, the commutativity, the associativity and the diagonal over.
  *)
 (* Nat0.Law.bitwise_left_zero *)
-Local Lemma bitwise_left_zero
+#[local]
+Lemma bitwise_left_zero
   : \forall (op : Bool -> Bool -> Bool) (keep : Bool) (n : Nat0),
       combine.bitwise op keep 0 n = combine.bitwise.rest keep n.
 Proof.
@@ -6473,7 +6513,8 @@ End bitwise. (* Nat0.Law.combination.bitwise *)
 End combination. (* Nat0.Law.combination *)
 
 (* Nat0.Law.bitwise_commutativity *)
-Local Lemma bitwise_commutativity
+#[local]
+Lemma bitwise_commutativity
   : \forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (\forall (c : Bool), op false c = keep \and c) ->
       (\forall (b : Bool), op b false = keep \and b) ->
@@ -6511,7 +6552,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise_associativity *)
-Local Lemma bitwise_associativity
+#[local]
+Lemma bitwise_associativity
   : \forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (\forall (c : Bool), op false c = keep \and c) ->
       (\forall (b : Bool), op b false = keep \and b) ->
@@ -6578,7 +6620,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise_idempotence *)
-Local Lemma bitwise_idempotence
+#[local]
+Lemma bitwise_idempotence
   : \forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (\forall (c : Bool), op false c = keep \and c) ->
       (\forall (b : Bool), op b b = b) ->
@@ -6599,7 +6642,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise_nilpotence *)
-Local Lemma bitwise_nilpotence
+#[local]
+Lemma bitwise_nilpotence
   : \forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (\forall (c : Bool), op false c = keep \and c) ->
       (\forall (b : Bool), op b b = false) ->
@@ -6669,14 +6713,16 @@ Module remainder. (* Nat0.Law.bitwise.and.remainder *)
 (* The Mersenne number [2^k \sub 1], whose [k] binary digits are all [1]. *)
 (* Nat0.Law.bitwise.and.remainder.mersenne *)
 (* [Nat -> Nat0] *)
-Local Fixpoint mersenne (k : Nat) : Nat0 :=
+#[local]
+Fixpoint mersenne (k : Nat) : Nat0 :=
   match k with
   | Nat.One          => + Nat.One
   | Nat.Successor k' => append.bit true (mersenne k')
   end.
 
 (* Nat0.Law.bitwise.and.remainder.succession *)
-Local Lemma succession
+#[local]
+Lemma succession
   : \forall (k : Nat), mersenne k \add (+ Nat.One) = + (two \pow k).
 Proof.
   intros k.
@@ -6704,7 +6750,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise.and.remainder.rearrangement *)
-Local Lemma rearrangement
+#[local]
+Lemma rearrangement
   : \forall (a : Nat0) (r : Nat0), (a \add a) \add (r \add r) = (a \add r) \add (a \add r).
 Proof.
   intros a r.
@@ -6718,7 +6765,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise.and.remainder.appending *)
-Local Lemma appending
+#[local]
+Lemma appending
   : \forall (b : Bool) (a : Nat0) (r : Nat0),
       (a \add a) \add append.bit b r = append.bit b (a \add r).
 Proof.
@@ -6737,7 +6785,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise.and.remainder.boundedness *)
-Local Lemma boundedness
+#[local]
+Lemma boundedness
   : \forall (b : Bool) (r : Nat0) (d : Nat0), r < d -> append.bit b r < d \add d.
 Proof.
   intros b r d h.
@@ -6752,7 +6801,8 @@ Qed.
  * divisor is doubled.
  *)
 (* Nat0.Law.bitwise.and.remainder.doubling *)
-Local Lemma doubling
+#[local]
+Lemma doubling
   : \forall (b : Bool) (h : Nat0) (d : Nat),
       append.bit b h \modulo (two \mul d) = append.bit b (h \modulo d).
 Proof.
@@ -6781,7 +6831,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise.and.remainder.unity *)
-Local Lemma unity : \forall (h : Nat0), h \modulo Nat.One = 0.
+#[local]
+Lemma unity : \forall (h : Nat0), h \modulo Nat.One = 0.
 Proof.
   intros h.
   lemma sum : &h \mul (+ Nat.One) \add 0 = &h.
@@ -6799,7 +6850,8 @@ Proof.
 Qed.
 
 (* Nat0.Law.bitwise.and.remainder.step *)
-Local Lemma step
+#[local]
+Lemma step
   : \forall (b : Bool) (h : Nat0) (m : Nat0) (d : Nat),
       h \and m = h \modulo d -> append.bit b h \and append.bit true m = append.bit b h \modulo (two \mul d).
 Proof.
@@ -6816,7 +6868,8 @@ Qed.
  * [2^k].
  *)
 (* Nat0.Law.bitwise.and.remainder.characterization *)
-Local Lemma characterization
+#[local]
+Lemma characterization
   : \forall (k : Nat) (n : Nat0), n \and mersenne k = n \modulo (two \pow k).
 Proof.
   intros k.
@@ -7035,6 +7088,7 @@ Module Law := Law1 <+ Law2 <+ Law3. (* Nat0.Law *)
 
 End Nat0. (* Nat0 *)
 
+#[export]
 Abbreviation Nat0 := Nat0.T.
 
 Export (notations) Nat0.
@@ -7044,36 +7098,56 @@ Export (notations) Nat0.
  * 5000 or more stays the call [Nat0.convert.from.numeral] on its digits, not
  * 5000 constructors, until something computes it.
  *)
+#[global]
 Number Notation Nat0 Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
   : principia_nat0_scope.
 
+#[global]
 Bind Scope principia_nat0_scope with Nat0.
 
 (* A [Nat] stands wherever a [Nat0] is expected, read as its
  * [Positive], and the conversion is printed where it happened.
  *)
+#[global]
 Coercion Nat0.Positive : Nat >-> Nat0.
+#[export]
 Add Printing Coercion Nat0.Positive.
 
+#[export]
 Existing Instance Nat0.Nat0_add.
+#[export]
 Existing Instance Nat0.Nat0_and.
+#[export]
 Existing Instance Nat0.Nat0_decrement.
+#[export]
 Existing Instance Nat0.Nat0_div.
+#[export]
 Existing Instance Nat0.Nat0_increment.
+#[export]
 Existing Instance Nat0.Nat0_modulo.
+#[export]
 Existing Instance Nat0.Nat0_mul.
+#[export]
 Existing Instance Nat0.Nat0_or.
+#[export]
 Existing Instance Nat0.Nat0_pow.
+#[export]
 Existing Instance Nat0.Nat0_sub.
+#[export]
 Existing Instance Nat0.Nat0_xor.
+#[export]
 Existing Instance Nat0.Nat0_comparable.
+#[export]
 Existing Instance Nat0.Nat0_hash.
+#[export]
 Existing Instance Nat0.Nat0_ordered.
 
+#[export]
 Instance Nat0_less_than_well_founded
   : WF (<)%n0 :=
   {| WF.accessibility := Nat0.order.strict.wellfoundedness |}.
 
+#[export]
 Instance Nat0_add_monoid
   : Monoid (\add) Nat0.Zero := {|
     Monoid.semi_group :=
@@ -7081,54 +7155,65 @@ Instance Nat0_add_monoid
   ; Monoid.identity := Nat0.Law.addition.identity
   |}.
 
+#[export]
 Instance Nat0_add_cancellative
   : Cancellative (A := Nat0) (\add) := {|
     Cancellative.cancellativity := Nat0.Law.addition.cancellativity
   |}.
 
+#[export]
 Instance Nat0_mul_monoid
   : Monoid (A := Nat0) (\mul) Nat.One := {|
     Monoid.semi_group := {|
       Semi.Group.associativity := {| Associative.associativity := Nat0.Law.multiplication.associativity |} |}
   ; Monoid.identity := Nat0.Law.multiplication.identity |}.
 
+#[export]
 Instance Nat0_add_commutative
   : Commutative (A := Nat0) (\add) := {|
       Commutative.commutativity := Nat0.Law.addition.commutativity
   |}.
 
+#[export]
 Instance Nat0_add_abelian_monoid
   : Monoid.Abelian (\add) Nat0.Zero :=
   {| Monoid.Abelian.monoid      := Nat0_add_monoid
    ; Monoid.Abelian.commutativity := Nat0_add_commutative |}.
 
+#[export]
 Instance Nat0_mul_commutative
   : Commutative (A := Nat0) (\mul) := {|
     Commutative.commutativity := Nat0.Law.multiplication.commutativity
   |}.
 
+#[export]
 Instance Nat0_min_semigroup
   : Semi.Group (A := Nat0) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
+#[export]
 Instance Nat0_max_monoid
   : Monoid (\max) Nat0.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
+#[export]
 Instance Nat0_min_commutative
   : Commutative (A := Nat0) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
+#[export]
 Instance Nat0_max_commutative
   : Commutative (A := Nat0) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
+#[export]
 Instance Nat0_min_idempotent
   : Idempotent (A := Nat0) (\min) :=
   {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
+#[export]
 Instance Nat0_semiring
   : Semi.Ring (\add) Nat0.Zero (\mul)
       Nat.One :=
@@ -7137,12 +7222,14 @@ Instance Nat0_semiring
    ; Semi.Ring.distributivity := {| Distributive.distributivity := Nat0.Law.multiplication.distributivity.over.addition |}
    ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Nat0.Law.multiplication.annihilativity |} |}.
 
+#[export]
 Instance Nat0_conical_semiring
   : Semi.Ring.Conical (\add) Nat0.Zero (\mul)
       Nat.One :=
   {| Semi.Ring.Conical.semi_ring   := Nat0_semiring
    ; Semi.Ring.Conical.conicality := Nat0.Law.addition.conicality |}.
 
+#[export]
 Instance Nat0_integral_semiring
   : Semi.Ring.Integral (\add) Nat0.Zero (\mul)
       Nat.One :=
@@ -7153,10 +7240,12 @@ Instance Nat0_integral_semiring
  * [min] as its sum, [\add] as its product, [Infinity] as its zero and
  * [Finite 0] as its one, is found by its instances.
  *)
+#[export]
 Instance Nat0_add_min_distributive
   : Distributive (A := Nat0) (\add) (\min) :=
   {| Distributive.distributivity := Nat0.Law.minimum.distributivity.addition |}.
 
+#[export]
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=
   {| Order.Partial.pre_order :=
@@ -7168,20 +7257,24 @@ Instance Nat0_divides_partial_order
       {| Antisymmetric.antisymmetry := @Nat0.Law.divisibility.antisymmetry |} |}.
 
 (* Under [<=], [0] is below every number. *)
-#[export] Instance Nat0_min_max_bounded_below_lattice
+#[export]
+Instance Nat0_min_max_bounded_below_lattice
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero :=
   {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
   ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.
 
+#[export]
 Instance Nat0_and_semigroup
   : Semi.Group (A := Nat0) (\and) :=
   {| Semi.Group.associativity :=
       {| Associative.associativity := Nat0.Law.bitwise.and.associativity |} |}.
 
+#[export]
 Instance Nat0_and_commutative
   : Commutative (A := Nat0) (\and) :=
   {| Commutative.commutativity := Nat0.Law.bitwise.and.commutativity |}.
 
+#[export]
 Instance Nat0_and_idempotent
   : Idempotent (A := Nat0) (\and) :=
   {| Idempotent.idempotence := Nat0.Law.bitwise.and.idempotence |}.

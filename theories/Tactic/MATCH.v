@@ -61,16 +61,21 @@ Ltac2 Type match_item := [ Named (ident option, ident option option) | Nested ].
 
 Ltac2 Custom Entry match_name.
 
+#[global]
 Ltac2 Notation x(ident) : match_name(0) := Some x.
 
+#[global]
 Ltac2 Notation "_" : match_name(0) := None.
 
 Ltac2 Custom Entry match_item.
 
+#[global]
 Ltac2 Notation x(match_name) h(opt(seq("by", match_name))) : match_item(0) := Named x h.
 
+#[global]
 Ltac2 Notation "(" i(match_item) ")" : match_item(0) := i.
 
+#[global]
 Ltac2 Notation "[" _l(list0(match_item)) _r(list0(seq("|", list0(match_item)))) "]"
   : match_item(0) := Nested.
 
@@ -457,6 +462,7 @@ Ltac2 match_run
         end
     end).
 
+#[global]
 Ltac2 Notation "match" h(thunk(constr)) t(opt(seq(":", thunk(open_constr)))) "with"
   branches(list0(seq("|", list0(match_item)))) "end"
   i(opt(seq("per", thunk(constr), opt(seq("for", thunk(constr))))))

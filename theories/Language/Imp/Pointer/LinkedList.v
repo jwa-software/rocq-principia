@@ -18,7 +18,8 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Open Scope principia_imp_pointer_scope.
+#[local]
+Open Scope principia_imp_pointer_scope.
 
 Module Imp. (* Imp *)
 
@@ -258,7 +259,8 @@ Module reversal. (* Imp.Pointer.Separation.reversal *)
  *)
 (* Imp.Pointer.Separation.reversal.invariant *)
 (* [Nat0 -> Nat0 -> \List[Integer] -> Imp.State -> Memory.Heap -> \Prop] *)
-Local Definition invariant
+#[local]
+Definition invariant
   := fun (i : Nat0) (j : Nat0) (vs : \List[Integer]) (s : Imp.State) (h : Memory.Heap) .
     \forsome (us : \List[Integer]), \forsome (ws : \List[Integer]),
       List.reverse vs = (List.reverse us ++ ws)%list
@@ -273,7 +275,8 @@ Module reversal. (* Imp.Pointer.Separation.Law.reversal *)
 
 (* Two parts of a separating conjunction trade places past a third. *)
 (* Imp.Pointer.Separation.Law.reversal.exchange *)
-Local Lemma exchange
+#[local]
+Lemma exchange
   : \forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (s : Imp.State) (h : Memory.Heap),
       (p ** (q ** r)) s h -> (q ** (p ** r)) s h.
@@ -290,7 +293,8 @@ Qed.
 
 (* The right part of a separating conjunction may be weakened, as the left one. *)
 (* Imp.Pointer.Separation.Law.reversal.right_monotonicity *)
-Local Lemma right_monotonicity
+#[local]
+Lemma right_monotonicity
   : \forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (q' : Imp.Pointer.Assertion)
       (s : Imp.State) (h : Memory.Heap),
       (\forall (k : Memory.Heap), q s k -> q' s k) -> (p ** q) s h -> (p ** q') s h.
@@ -306,7 +310,8 @@ Qed.
  * its parts does.
  *)
 (* Imp.Pointer.Separation.Law.reversal.transformation *)
-Local Lemma transformation
+#[local]
+Lemma transformation
   : \forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (p' : Imp.Pointer.Assertion)
       (q' : Imp.Pointer.Assertion) (s : Imp.State) (t : Imp.State) (h : Memory.Heap),
       (\forall (k : Memory.Heap), p s k -> p' t k) -> (\forall (k : Memory.Heap), q s k -> q' t k)
@@ -329,7 +334,8 @@ Qed.
  * at [j] the part reversed.
  *)
 (* Imp.Pointer.Separation.Law.reversal.entry *)
-Local Lemma entry
+#[local]
+Lemma entry
   : \forall (i : Nat0) (j : Nat0) (vs : \List[Integer]),
       \neg (i = j)
       -> \forall (s : Imp.State) (h : Memory.Heap),
@@ -380,7 +386,8 @@ Qed.
 
 (* When the loop stops, the list at [j] is the reverse of [vs]. *)
 (* Imp.Pointer.Separation.Law.reversal.exit *)
-Local Lemma exit
+#[local]
+Lemma exit
   : \forall (i : Nat0) (j : Nat0) (vs : \List[Integer]) (s : Imp.State) (h : Memory.Heap),
       Imp.Pointer.Separation.reversal.invariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
@@ -428,7 +435,8 @@ Qed.
 
 (* While the loop runs, the list at [i] has a first node, at the address [p]. *)
 (* Imp.Pointer.Separation.Law.reversal.opening *)
-Local Lemma opening
+#[local]
+Lemma opening
   : \forall (i : Nat0) (j : Nat0) (vs : \List[Integer]) (s : Imp.State) (h : Memory.Heap),
       Imp.Pointer.Separation.reversal.invariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
@@ -517,7 +525,8 @@ Qed.
  * list at [j].
  *)
 (* Imp.Pointer.Separation.Law.reversal.step *)
-Local Lemma step
+#[local]
+Lemma step
   : \forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : \List[Integer]) (a : Integer)
       (us : \List[Integer]) (ws : \List[Integer]) (n : Integer) (p : Integer) (w : Integer),
       \neg (i = j) -> \neg (j = k) -> \neg (i = k)

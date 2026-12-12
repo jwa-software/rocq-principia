@@ -36,7 +36,8 @@ From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A signed integer of sixty-four bits: a [Word.W64] read in two's complement,
  * from -9223372036854775808 (-2^63) to 9223372036854775807 (2^63 \sub 1), its
@@ -213,23 +214,31 @@ End Width. (* I64.Width *)
 
 Include Signed.Model Width.
 
+#[export]
 Abbreviation I64 := T.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i64_scope.
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_i64_scope.
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_i64_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_i64_scope.
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_i64_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_i64_scope.
 
 
-Local Open Scope principia_i64_scope.
+#[local]
+Open Scope principia_i64_scope.
 
 Module hash. (* I64.hash *)
 
@@ -243,15 +252,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* I64.hash *)
 
+#[export]
 Instance I64_comparable
   : Comparable I64 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := I64.Law.equality.reflection |}.
 
+#[export]
 Instance I64_hash
   : Hash I64 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance I64_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -262,6 +274,7 @@ Instance I64_ordered
 
 End I64. (* I64 *)
 
+#[export]
 Abbreviation I64 := I64.T.
 
 Export (notations) I64.
@@ -270,57 +283,77 @@ Export (notations) I64.
  * scope, [100%i64], [(-100)%i64] or [0x7F%i64], and a closed one prints
  * in decimal.
  *)
+#[global]
 Number Notation I64 I64.convert.from.numeral I64.convert.into.numeral
   : principia_i64_scope.
 
+#[global]
 Bind Scope principia_i64_scope with I64.
 
 (* An [I64] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.
  *)
+#[global]
 Coercion I64.convert.into.bin.signed : I64 >-> Bin.Signed.
+#[export]
 Add Printing Coercion I64.convert.into.bin.signed.
 
+#[export]
 Existing Instance I64.T_add.
+#[export]
 Existing Instance I64.T_div.
+#[export]
 Existing Instance I64.T_modulo.
+#[export]
 Existing Instance I64.T_mul.
+#[export]
 Existing Instance I64.T_negate.
+#[export]
 Existing Instance I64.T_sub.
+#[export]
 Existing Instance I64.I64_comparable.
+#[export]
 Existing Instance I64.I64_hash.
+#[export]
 Existing Instance I64.I64_ordered.
 
+#[export]
 Instance I64_add_monoid
   : Monoid (\add) I64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I64.Law.addition.associativity |} |}
    ; Monoid.identity := I64.Law.addition.identity |}.
 
+#[export]
 Instance I64_mul_monoid
   : Monoid (\mul) I64.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I64.Law.multiplication.associativity |} |}
    ; Monoid.identity := I64.Law.multiplication.identity |}.
 
+#[export]
 Instance I64_add_commutative
   : Commutative (A := I64) (\add) :=
   {| Commutative.commutativity := I64.Law.addition.commutativity |}.
 
+#[export]
 Instance I64_mul_commutative
   : Commutative (A := I64) (\mul) :=
   {| Commutative.commutativity := I64.Law.multiplication.commutativity |}.
 
+#[export]
 Instance I64_add_group
   : Group (\add) I64.Zero (\negate) :=
   {| Group.monoid := I64_add_monoid
    ; Group.inverse := I64.Law.addition.inverse |}.
 
+#[export]
 Instance I64_add_abelian_group
   : Group.Abelian (\add) I64.Zero (\negate) :=
   {| Group.Abelian.group := I64_add_group
    ; Group.Abelian.commutativity := I64_add_commutative |}.
 
+#[export]
 Instance I64_ring
   : Ring (\add) I64.Zero (\negate) (\mul) I64.One :=
   {| Ring.abelian_group := I64_add_abelian_group

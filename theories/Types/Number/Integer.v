@@ -31,7 +31,8 @@ From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Integer. (* Integer *)
 
@@ -41,6 +42,7 @@ Inductive T : \Universe :=
   | Zero     : T
   | Positive : Nat -> T.
 
+#[export]
 Abbreviation Integer := T.
 
 (* The eliminator behind the [destruct] tactic, written out: no recursion,
@@ -67,11 +69,15 @@ Definition induction
 (* Short spellings for this module only. [+ p] and [- p] are prefixes, apart
  * from the infix [+]; the constructors of [Nat0] keep their qualified names.
  *)
-Local Notation "0"   := Zero (only parsing).
-Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
-Local Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
+#[local]
+Notation "0"   := Zero (only parsing).
+#[local]
+Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
+#[local]
+Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
 
-Local Abbreviation two := (Nat.Successor Nat.One) (only parsing).
+#[local]
+Abbreviation two := (Nat.Successor Nat.One) (only parsing).
 
 (* Integer.negate *)
 (* [Integer -> Integer] *)
@@ -82,6 +88,7 @@ Definition negate := fun (x : Integer) .
   | + p => - p
   end.
 
+#[export]
 Instance Integer_negate
   : Negate Integer Integer :=
   {| Negate.negate := negate |}.
@@ -223,16 +230,19 @@ Definition add := fun (m : Integer) (n : Integer) .
   sub.nat0 (ramp m \add ramp n)
                           (ramp (\negate m) \add ramp (\negate n)).
 
+#[export]
 Instance Integer_add
   : Add Integer Integer Integer :=
   {| Add.add := add |}.
 
-Local Open Scope principia_integer_scope.
+#[local]
+Open Scope principia_integer_scope.
 
 (* Integer.sub *)
 (* [Integer -> Integer -> Integer] *)
 Definition sub := fun (m : Integer) (n : Integer) . m \add (\negate n).
 
+#[export]
 Instance Integer_sub
   : Sub Integer Integer Integer :=
   {| Sub.sub := sub |}.
@@ -256,6 +266,7 @@ Definition mul := fun (m : Integer) (n : Integer) .
       end
   end.
 
+#[export]
 Instance Integer_mul
   : Mul Integer Integer Integer :=
   {| Mul.mul := mul |}.
@@ -272,6 +283,7 @@ Definition divide := fun (x : Integer) (d : Nat) .
   | + p => convert.from.nat0 ((p : Nat0) \div d)
   end.
 
+#[export]
 Instance Integer_div
   : Div Integer Nat Integer :=
   {| Div.div := divide |}.
@@ -288,6 +300,7 @@ Definition modulo := fun (x : Integer) (d : Nat) .
   | + p => convert.from.nat0 ((p : Nat0) \modulo d)
   end.
 
+#[export]
 Instance Integer_modulo
   : Modulo Integer Nat Integer :=
   {| Modulo.modulo := modulo |}.
@@ -329,6 +342,7 @@ End modulo. (* Integer.modulo *)
 Definition LessThan := fun (m : Integer) (n : Integer) .
   \forsome (k : Nat), m \add (+ k) = n.
 
+#[global]
 Notation "m < n" := (LessThan m n) (only parsing)
   : principia_integer_scope.
 
@@ -336,19 +350,24 @@ Notation "m < n" := (LessThan m n) (only parsing)
 (* [Integer -> Integer -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
   : principia_integer_scope.
 
 (* The reversed spellings name no new relation: [m > n] is [n < m] with the
  * arguments the other way round, so no law is stated for them.
  *)
+#[global]
 Notation "m > n" := (LessThan n m) (only parsing)
   : principia_integer_scope.
+#[global]
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
   : principia_integer_scope.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_integer_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_integer_scope.
 
@@ -583,7 +602,8 @@ End right. (* Integer.Law.difference.nat.right *)
  * each: a law of [sub.nat] holds when it holds below, at and above.
  *)
 (* Integer.Law.difference.nat.analysis *)
-Local Lemma analysis
+#[local]
+Lemma analysis
   : \forall (P : Nat -> Nat -> Integer -> \Prop),
       (\forall (k : Nat) (p : Nat), P p (k \add p) (- k)) ->
       (\forall (p : Nat), P p p 0) ->
@@ -2436,15 +2456,18 @@ End multiplication. (* Integer.Law.multiplication *)
 End Law1. (* Integer.Law *)
 Import Law1.
 
+#[export]
 Instance Integer_comparable
   : Comparable Integer :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := equality.reflection |}.
 
+#[export]
 Instance Integer_hash
   : Hash Integer :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Integer_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -2909,7 +2932,8 @@ End remainder. (* Integer.Law.division.floored.remainder *)
  * next multiple of [d] is already beyond the reach of a remainder below [d].
  *)
 (* Integer.Law.division.floored.quotient_separation *)
-Local Lemma quotient_separation
+#[local]
+Lemma quotient_separation
   : \forall (d : Nat) (q1 : Integer) (r1 : Nat0) (q2 : Integer) (r2 : Nat0),
       q1 < q2 -> (r1 < Nat0.Positive d)%n0
       -> (q1 \mul (+ d)) \add convert.from.nat0 r1 < (q2 \mul (+ d)) \add convert.from.nat0 r2.
@@ -3546,6 +3570,7 @@ Module Law := Law1 <+ Law2. (* Integer.Law *)
 
 End Integer. (* Integer *)
 
+#[export]
 Abbreviation Integer := Integer.T.
 
 Export (notations) Integer.
@@ -3555,52 +3580,74 @@ Export (notations) Integer.
  * One of 5000 or more stays the call [Integer.convert.from.numeral] on its
  * digits, until something computes it.
  *)
+#[global]
 Number Notation Integer Integer.convert.from.numeral Integer.convert.into.numeral (abstract after 5000)
   : principia_integer_scope.
 
+#[global]
 Bind Scope principia_integer_scope with Integer.
 
+#[global]
 Coercion Integer.Positive : Nat >-> Integer.
+#[global]
 Coercion Integer.convert.from.nat0 : Nat0 >-> Integer.
+#[export]
 Add Printing Coercion Integer.Positive.
+#[export]
 Add Printing Coercion Integer.convert.from.nat0.
 
+#[export]
 Instance Integer_magnitude_well_founded
   : WF (Induced (<)%n0 Integer.abs) :=
   WF.induced.preservation (<)%n0 Integer.abs
     Nat0_less_than_well_founded.
 
+#[export]
 Existing Instance Integer.Integer_add.
+#[export]
 Existing Instance Integer.Integer_div.
+#[export]
 Existing Instance Integer.Integer_modulo.
+#[export]
 Existing Instance Integer.Integer_mul.
+#[export]
 Existing Instance Integer.Integer_negate.
+#[export]
 Existing Instance Integer.Integer_sub.
+#[export]
 Existing Instance Integer.Integer_comparable.
+#[export]
 Existing Instance Integer.Integer_hash.
+#[export]
 Existing Instance Integer.Integer_ordered.
 
+#[export]
 Instance Integer_add_monoid : Monoid (\add) Integer.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.addition.associativity |} |}
    ; Monoid.identity := Integer.Law.addition.identity |}.
 
+#[export]
 Instance Integer_add_commutative : Commutative (A := Integer) (\add) :=
   {| Commutative.commutativity := Integer.Law.addition.commutativity |}.
 
+#[export]
 Instance Integer_mul_monoid : Monoid (A := Integer) (\mul) Nat.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.multiplication.associativity |} |}
    ; Monoid.identity := Integer.Law.multiplication.identity |}.
 
+#[export]
 Instance Integer_mul_commutative : Commutative (A := Integer) (\mul) :=
   {| Commutative.commutativity := Integer.Law.multiplication.commutativity |}.
 
+#[export]
 Instance Integer_add_group
   : Group (\add) Integer.Zero (\negate) :=
   {| Group.monoid  := Integer_add_monoid
    ; Group.inverse := Integer.Law.addition.inverse |}.
 
+#[export]
 Instance Integer_add_abelian_group
   : Group.Abelian (\add) Integer.Zero (\negate) :=
   {| Group.Abelian.group       := Integer_add_group
@@ -3609,10 +3656,12 @@ Instance Integer_add_abelian_group
 (* [\add] distributes over [min], so that the tropical semiring on [Integer] is
  * found by its instances, and, [\add] being a group, it is a semifield.
  *)
+#[export]
 Instance Integer_add_min_distributive
   : Distributive (A := Integer) (\add) (\min) :=
   {| Distributive.distributivity := Integer.Law.minimum.distributivity.addition |}.
 
+#[export]
 Instance Integer_ring
   : Ring (\add) Integer.Zero (\negate) (\mul)
       Nat.One :=

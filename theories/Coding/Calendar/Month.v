@@ -15,7 +15,8 @@ From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* The twelve months of the year. *)
 Module Month. (* Month *)
@@ -36,10 +37,12 @@ Inductive T : \Universe :=
   | November  : T
   | December  : T.
 
+#[export]
 Abbreviation Month := T.
 
 (* A month's place is written in decimal. *)
-Local Open Scope principia_nat_fast_decimal_scope.
+#[local]
+Open Scope principia_nat_fast_decimal_scope.
 
 Module months. (* Month.months *)
 
@@ -577,15 +580,18 @@ End order. (* Month.Law.order *)
 
 End Law. (* Month.Law *)
 
+#[export]
 Instance Month_comparable
   : Comparable Month :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Month.Law.equality.reflection |}.
 
+#[export]
 Instance Month_hash
   : Hash Month :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Month_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -596,8 +602,12 @@ Instance Month_ordered
 
 End Month. (* Month *)
 
+#[export]
 Abbreviation Month := Month.T.
 
+#[export]
 Existing Instance Month.Month_comparable.
+#[export]
 Existing Instance Month.Month_hash.
+#[export]
 Existing Instance Month.Month_ordered.

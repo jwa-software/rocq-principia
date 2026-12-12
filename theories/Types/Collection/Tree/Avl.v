@@ -28,7 +28,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Tree. (* Tree *)
 
@@ -46,12 +47,16 @@ Inductive T (A : \Universe) : \Universe :=
   | Leaf : T A
   | Node : T A -> A -> T A -> Nat0.Fast -> T A.
 
+#[global]
 Arguments Leaf {A}.
+#[global]
 Arguments Node {A} l a r h.
 
+#[export]
 Abbreviation Avl := T.
 
-Local Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
 
 (* The eliminator that [match ... per] takes, written out. Each hypothesis
  * stands right after the subtree it is about.
@@ -546,6 +551,7 @@ Fixpoint split {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K ->
   end.
 
 (* A tree walks as the list of its elements in order, its heights left out. *)
+#[export]
 Instance Tree_Avl_iterable
   : \forall {A : \Universe}, Iterable (Avl A) A :=
   fun (A : \Universe) .
@@ -796,7 +802,8 @@ End search. (* Tree.Avl.Law.search *)
 
 (* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Tree.Avl.Law.incrementation_injectivity *)
-Local Lemma incrementation_injectivity
+#[local]
+Lemma incrementation_injectivity
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) = (\increment n) -> m = n.
 Proof.
   intros m n e.
@@ -805,7 +812,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_extensivity *)
-Local Lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), n < (\increment n).
+#[local]
+Lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), n < (\increment n).
 Proof.
   intros n.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
@@ -813,7 +821,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_positivity *)
-Local Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), 0 < (\increment n).
+#[local]
+Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), 0 < (\increment n).
 Proof.
   intros n.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
@@ -821,7 +830,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.order_strict_distinction *)
-Local Lemma order_strict_distinction : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> \neg (m = n).
+#[local]
+Lemma order_strict_distinction : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> \neg (m = n).
 Proof.
   intros m n lt.
   mutatis mutandis (Nat0.Fast -> Nat0) in &lt |- *.
@@ -829,7 +839,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_twice *)
-Local Lemma incrementation_order_twice : \forall (n : Nat0.Fast), n < (\increment (\increment n)).
+#[local]
+Lemma incrementation_order_twice : \forall (n : Nat0.Fast), n < (\increment (\increment n)).
 Proof.
   intros n.
   let proof facto
@@ -839,7 +850,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_thrice *)
-Local Lemma incrementation_order_thrice : \forall (n : Nat0.Fast), n < (\increment (\increment (\increment n))).
+#[local]
+Lemma incrementation_order_thrice : \forall (n : Nat0.Fast), n < (\increment (\increment (\increment n))).
 Proof.
   intros n.
   let proof facto
@@ -849,7 +861,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_left *)
-Local Lemma maximum_incrementation_left
+#[local]
+Lemma maximum_incrementation_left
   : \forall (n : Nat0.Fast), \max (\increment n) n = (\increment n).
 Proof.
   intros n.
@@ -862,7 +875,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_right *)
-Local Lemma maximum_incrementation_right
+#[local]
+Lemma maximum_incrementation_right
   : \forall (n : Nat0.Fast), \max n (\increment n) = (\increment n).
 Proof.
   intros n.
@@ -3528,7 +3542,8 @@ End joining. (* Tree.Avl.Law.joining *)
  * laws of [link] share.
  *)
 (* Tree.Avl.Law.incrementation_order_discreteness *)
-Local Lemma incrementation_order_discreteness
+#[local]
+Lemma incrementation_order_discreteness
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < (\increment n) -> m <= n.
 Proof.
   intros m n h.
@@ -3543,7 +3558,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.strict_decision *)
-Local Lemma strict_decision : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \Disjunction (\neg (m < n)).
+#[local]
+Lemma strict_decision : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \Disjunction (\neg (m < n)).
 Proof.
   intros m n.
   match (&m <=> &n) with | Less | Equal | Greater end |- c.
@@ -3562,7 +3578,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.zero_exclusion *)
-Local Lemma zero_exclusion : \forall (n : Nat0.Fast), \neg ((\increment n) < 0).
+#[local]
+Lemma zero_exclusion : \forall (n : Nat0.Fast), \neg ((\increment n) < 0).
 Proof.
   intros n.
   unfold (\neg _) in |- *.
@@ -3573,7 +3590,8 @@ Qed.
 
 (* What is not below [z] and not more than one above it is [z] or one above. *)
 (* Tree.Avl.Law.closeness *)
-Local Lemma closeness
+#[local]
+Lemma closeness
   : \forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> \neg ((\increment z) < w) -> w = z \Disjunction w = (\increment z).
 Proof.
   intros z w le n.
@@ -3597,7 +3615,8 @@ Qed.
  * [y], equal or one apart, has a [y] no lower than [z].
  *)
 (* Tree.Avl.Law.descent_bound *)
-Local Lemma descent_bound
+#[local]
+Lemma descent_bound
   : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
       x = y \Disjunction x = (\increment y) \Disjunction y = (\increment x) -> (\increment z) < (\increment (\max x y)) -> z <= y.
 Proof.
@@ -3635,7 +3654,8 @@ Qed.
 
 (* Heights two apart are none of equal and one apart. *)
 (* Tree.Avl.Law.gap_exclusion *)
-Local Lemma gap_exclusion
+#[local]
+Lemma gap_exclusion
   : \forall (m : Nat0.Fast) (n : Nat0.Fast),
       m = (\increment (\increment n)) -> m = n \Disjunction m = (\increment n) \Disjunction n = (\increment m) -> \Falsum.
 Proof.
@@ -3655,7 +3675,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.node_height *)
-Local Lemma node_height
+#[local]
+Lemma node_height
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
       height (node p b q) = (\increment (\max (height p) (height q))).
 Proof.
@@ -3664,7 +3685,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.balance_as_node *)
-Local Lemma balance_as_node
+#[local]
+Lemma balance_as_node
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
       height p = height q \Disjunction height p = (\increment (height q)) \Disjunction height q = (\increment (height p))
       -> Tree.Avl.balance p b q = node p b q.
@@ -3694,7 +3716,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.balance_as_rotation_left *)
-Local Lemma balance_as_rotation_left
+#[local]
+Lemma balance_as_rotation_left
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
       height q = (\increment (\increment (height p))) -> Tree.Avl.balance p b q = rotate.left p b q.
 Proof.
@@ -3718,7 +3741,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.balance_as_rotation_right *)
-Local Lemma balance_as_rotation_right
+#[local]
+Lemma balance_as_rotation_right
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
       height p = (\increment (\increment (height q))) -> Tree.Avl.balance p b q = rotate.right p b q.
 Proof.
@@ -3737,7 +3761,8 @@ Qed.
  * of height [y], or one higher.
  *)
 (* Tree.Avl.Law.rebalance_right *)
-Local Lemma rebalance_right
+#[local]
+Lemma rebalance_right
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
       height p = y \Disjunction height p = (\increment y) \Disjunction y = (\increment (height p)) ->
@@ -3872,7 +3897,8 @@ Qed.
  * a [p] at [y] or one above.
  *)
 (* Tree.Avl.Law.rebalance_left *)
-Local Lemma rebalance_left
+#[local]
+Lemma rebalance_left
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
       y = height q \Disjunction y = (\increment (height q)) \Disjunction height q = (\increment y) ->
@@ -4001,7 +4027,8 @@ Qed.
 
 (* One step of [link.right] down a node, and its end. *)
 (* Tree.Avl.Law.link_right_descent *)
-Local Lemma link_right_descent
+#[local]
+Lemma link_right_descent
   : \forall {A : \Universe} (ll : Avl A) (b : A) (lr : Avl A) (h : Nat0.Fast) (a : A) (r : Avl A),
       (\increment (height r)) < h
       -> link.right (Tree.Avl.Node ll b lr h) a r = Tree.Avl.balance ll b (link.right lr a r).
@@ -4014,7 +4041,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.link_right_stop *)
-Local Lemma link_right_stop
+#[local]
+Lemma link_right_stop
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       \neg ((\increment (height r)) < height l) -> link.right l a r = node l a r.
 Proof.
@@ -4031,7 +4059,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.link_left_descent *)
-Local Lemma link_left_descent
+#[local]
+Lemma link_left_descent
   : \forall {A : \Universe} (l : Avl A) (a : A) (rl : Avl A) (b : A) (rr : Avl A) (h : Nat0.Fast),
       (\increment (height l)) < h
       -> link.left l a (Tree.Avl.Node rl b rr h) = Tree.Avl.balance (link.left l a rl) b rr.
@@ -4044,7 +4073,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.link_left_stop *)
-Local Lemma link_left_stop
+#[local]
+Lemma link_left_stop
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       \neg ((\increment (height l)) < height r) -> link.left l a r = node l a r.
 Proof.
@@ -4062,7 +4092,8 @@ Qed.
 
 (* A node where [link.right] stops: no rotation, one level above [l]. *)
 (* Tree.Avl.Law.link_base_right *)
-Local Lemma link_base_right
+#[local]
+Lemma link_base_right
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Balanced l -> Balanced r -> height r <= height l -> \neg ((\increment (height r)) < height l) ->
       Balanced (node l a r)
@@ -4089,7 +4120,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.link_base_left *)
-Local Lemma link_base_left
+#[local]
+Lemma link_base_left
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Balanced l -> Balanced r -> height l <= height r -> \neg ((\increment (height l)) < height r) ->
       Balanced (node l a r)
@@ -4120,7 +4152,8 @@ Qed.
  * [link] share.
  *)
 (* Tree.Avl.Law.regrouping *)
-Local Lemma regrouping
+#[local]
+Lemma regrouping
   : \forall (P : \Prop) (Q : \Prop) (R : \Prop) (S : \Prop) (T : \Prop),
       P \Disjunction Q \Disjunction (R \Disjunction S \Disjunction T) \Biconditional (P \Disjunction Q \Disjunction R) \Disjunction S \Disjunction T.
 Proof.
@@ -4145,7 +4178,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.disjunction_last_congruence *)
-Local Lemma disjunction_last_congruence
+#[local]
+Lemma disjunction_last_congruence
   : \forall (P : \Prop) (Q : \Prop) (R : \Prop) (R' : \Prop),
       (R \Biconditional R') -> (P \Disjunction Q \Disjunction R \Biconditional P \Disjunction Q \Disjunction R').
 Proof.
@@ -4166,7 +4200,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.disjunction_first_congruence *)
-Local Lemma disjunction_first_congruence
+#[local]
+Lemma disjunction_first_congruence
   : \forall (P : \Prop) (P' : \Prop) (Q : \Prop) (R : \Prop),
       (P \Biconditional P') -> (P \Disjunction Q \Disjunction R \Biconditional P' \Disjunction Q \Disjunction R).
 Proof.
@@ -4509,7 +4544,8 @@ End left. (* Tree.Avl.Law.linking.left *)
  * results is balanced and as high as the higher input or one higher.
  *)
 (* Tree.Avl.Law.linking.link_invariance *)
-Local Lemma link_invariance
+#[local]
+Lemma link_invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       Balanced (link l a r)
@@ -5346,7 +5382,8 @@ Qed.
  * mapped trees.
  *)
 (* Tree.Avl.Law.mapping.commutation.link_right_mapping *)
-Local Lemma link_right_mapping
+#[local]
+Lemma link_right_mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (link.right l a r) = link.right (map f l) (f a) (map f r).
 Proof.
@@ -5402,7 +5439,8 @@ Proof.
 Qed.
 
 (* Tree.Avl.Law.mapping.commutation.link_left_mapping *)
-Local Lemma link_left_mapping
+#[local]
+Lemma link_left_mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (link.left l a r) = link.left (map f l) (f a) (map f r).
 Proof.
@@ -5722,7 +5760,8 @@ End equality. (* Tree.Avl.Law.equality *)
  * laws of the four lookups share.
  *)
 (* Tree.Avl.Law.order_decomposition *)
-Local Lemma order_decomposition
+#[local]
+Lemma order_decomposition
   : \forall {A : \Universe} {K : \Universe} {R : K -> K -> \Prop} (key : A -> K) (l : Avl A) (b : A)
       (r : Avl A) (h : Nat0.Fast),
       Ordered R (map key (Tree.Avl.Node l b r h))
@@ -5756,7 +5795,8 @@ Qed.
 
 (* What is below [y] is not at or above it. *)
 (* Tree.Avl.Law.closure_exclusion *)
-Local Lemma closure_exclusion
+#[local]
+Lemma closure_exclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R},
       \forall (x : K) (y : K), R x y -> \neg Closure.Reflexive R y x.
 Proof.
@@ -5772,7 +5812,8 @@ Qed.
 
 (* What is not at or below [x] is above it. *)
 (* Tree.Avl.Law.closure_complement *)
-Local Lemma closure_complement
+#[local]
+Lemma closure_complement
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R},
       \forall (x : K) (y : K), \neg Closure.Reflexive R y x -> R x y.
 Proof.
@@ -6581,7 +6622,8 @@ End ceiling. (* Tree.Avl.Law.ceiling *)
  * mapped tree.
  *)
 (* Tree.Avl.Law.all_mapping *)
-Local Lemma all_mapping
+#[local]
+Lemma all_mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (P : B -> \Prop) (t : Avl A),
       (\forall (c : A), Tree.Binary.Contains c (convert.into.tree t) -> P (f c))
       -> Tree.Binary.All P (convert.into.tree (map f t)).
@@ -7097,12 +7139,14 @@ End iteration. (* Tree.Avl.Law.iteration *)
 End Law. (* Tree.Avl.Law *)
 
 (* A tree tells its values apart when its elements do. *)
+#[export]
 Instance Avl_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Avl A) :=
   fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Tree.Avl.Law.equality.reflection |}).
 
+#[export]
 Instance Avl_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Avl A) :=
   fun (A : \Universe) (X : Hash A) .
@@ -7110,22 +7154,28 @@ Instance Avl_hash
 
 End Avl. (* Tree.Avl *)
 
+#[export]
 Abbreviation Avl := Avl.T.
 
 End Tree. (* Tree *)
 
+#[export]
 Existing Instance Tree.Avl.Avl_comparable.
 
+#[export]
 Existing Instance Tree.Avl.Avl_hash.
 
+#[export]
 Existing Instance Tree.Avl.Tree_Avl_iterable.
 
+#[export]
 Instance Tree_Avl_sized
   : \forall {A : \Universe}, Sized (Tree.Avl A) :=
   fun (A : \Universe) .
     ({| Sized.cardinality :=
           fun (t : Tree.Avl A) . \cardinality (Tree.Avl.convert.into.tree t) |}).
 
+#[export]
 Instance Tree_Avl_container
   : \forall {A : \Universe}, Container (Tree.Avl A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Tree.Avl.Contains A |}).

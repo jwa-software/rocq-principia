@@ -38,7 +38,8 @@ From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Rational. (* Rational *)
 
@@ -54,6 +55,7 @@ Inductive T : \Universe :=
       : \forall (n : Bin.Signed) (d : Nat.Fast),
           Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (Nat0.Fast.Positive d)) -> T.
 
+#[export]
 Abbreviation Fast := T.
 
 (* Rational.Fast.numerator *)
@@ -199,6 +201,7 @@ Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
 (* [Fast -> Fast] *)
 Definition negate := fun (x : Fast) . make (\negate (numerator x)) (denominator x).
 
+#[export]
 Instance Rational_Fast_negate
   : Negate Fast Fast :=
   {| Negate.negate := negate |}.
@@ -211,6 +214,7 @@ Definition add := fun (x : Fast) (y : Fast) .
       \add numerator y \mul Bin.Signed.Positive (denominator x))
     ((denominator x) \mul (denominator y)).
 
+#[export]
 Instance Rational_Fast_add
   : Add Fast Fast Fast :=
   {| Add.add := add |}.
@@ -219,6 +223,7 @@ Instance Rational_Fast_add
 (* [Fast -> Fast -> Fast] *)
 Definition sub := fun (x : Fast) (y : Fast) . x \add (\negate y).
 
+#[export]
 Instance Rational_Fast_sub
   : Sub Fast Fast Fast :=
   {| Sub.sub := sub |}.
@@ -228,6 +233,7 @@ Instance Rational_Fast_sub
 Definition mul := fun (x : Fast) (y : Fast) .
   make (numerator x \mul numerator y) ((denominator x) \mul (denominator y)).
 
+#[export]
 Instance Rational_Fast_mul
   : Mul Fast Fast Fast :=
   {| Mul.mul := mul |}.
@@ -261,6 +267,7 @@ Definition LessThan := fun (x : Fast) (y : Fast) .
   (numerator x \mul Bin.Signed.Positive (denominator y)
     < numerator y \mul Bin.Signed.Positive (denominator x))%b.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_rational_fast_scope.
 
@@ -268,18 +275,23 @@ Notation "x < y" := (LessThan x y) (only parsing)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_rational_fast_scope.
 
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_rational_fast_scope.
 
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_rational_fast_scope.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_rational_fast_scope.
 
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_rational_fast_scope.
 
@@ -466,7 +478,8 @@ Module conversion. (* Rational.Fast.Law.conversion *)
 
 (* The numerator and the denominator of [x], converted, are in lowest terms. *)
 (* Rational.Fast.Law.conversion.lowest *)
-Local Lemma lowest
+#[local]
+Lemma lowest
   : \forall (x : Fast),
       Nat0.gcd.nat (Integer.abs (Bin.Signed.convert.into.integer (Fast.numerator x)))
         (Nat.Fast.convert.into.nat (Fast.denominator x))
@@ -1028,11 +1041,13 @@ Qed.
 (* The laws [mutatis mutandis] reads: from here on a statement of this type is moved into
  * [Rational] and proved by [Rational]'s laws.
  *)
-#[local] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+#[local]
+Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
     (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.Law2.conversion.injectivity))
     :: known ().
-#[local] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[local]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Rational.Fast.Law2.conversion.numerator)
     :: constr:(@Rational.Fast.Law2.conversion.denominator)
@@ -1051,7 +1066,8 @@ Qed.
     :: constr:(@Rational.Fast.Law2.conversion.reflexive.order)
     :: known ().
 
-Local Open Scope principia_rational_fast_scope.
+#[local]
+Open Scope principia_rational_fast_scope.
 
 (* The laws below are the fields of this type's instances, each moved into [Rational] by
  * [mutatis mutandis] and proved there.
@@ -1229,17 +1245,20 @@ Qed.
 
 End equality. (* Rational.Fast.Law.equality *)
 
-Local Close Scope principia_rational_fast_scope.
+#[local]
+Close Scope principia_rational_fast_scope.
 
 End Law2. (* Rational.Fast.Law *)
 Import Law2.
 
-#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
     (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.Law2.conversion.injectivity))
     :: known ().
 
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Rational.Fast.Law2.conversion.numerator)
     :: constr:(@Rational.Fast.Law2.conversion.denominator)
@@ -1262,33 +1281,42 @@ Module Law := Law1 <+ Law2. (* Rational.Fast.Law *)
 
 End Fast. (* Rational.Fast *)
 
+#[export]
 Abbreviation Fast := Fast.T.
 
 End Rational. (* Rational *)
 
 Export (notations) Rational.Fast.
 
+#[export]
 Existing Instance Rational.Fast.Rational_Fast_add.
+#[export]
 Existing Instance Rational.Fast.Rational_Fast_mul.
+#[export]
 Existing Instance Rational.Fast.Rational_Fast_negate.
+#[export]
 Existing Instance Rational.Fast.Rational_Fast_sub.
 
 (* A value is written as a decimal literal under its key, [1.5%q_fast], [(-0.25)%q_fast] or
  * [15e-1%q_fast], in decimal digits; a closed value prints back so when it is a decimal.
  *)
+#[global]
 Number Notation Rational.Fast Rational.Fast.convert.from.numeral
   Rational.Fast.convert.into.numeral
   : principia_rational_fast_scope.
 
+#[export]
 Instance Rational_Fast_comparable
   : Comparable Rational.Fast :=
   {| Setoid.Decidable.equal_to   := Rational.Fast.equal_to
    ; Setoid.Decidable.reflection := Rational.Fast.Law.equality.reflection |}.
 
+#[export]
 Instance Rational_Fast_hash
   : Hash Rational.Fast :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.Fast.hash.absorb |}.
 
+#[export]
 Instance Rational_Fast_ordered
   : Ordered (<)%q_fast :=
   {| Ordered.precedes      := Rational.Fast.less_than
@@ -1300,7 +1328,8 @@ Instance Rational_Fast_ordered
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Rational] by [mutatis mutandis] along [convert.into.rational], an order embedding.
  *)
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(Comparable.Law.equality.injection
               (CA := Rational_Fast_comparable) (CB := Rational_comparable)
@@ -1319,32 +1348,39 @@ Instance Rational_Fast_ordered
                   Rational.Fast.convert.into.rational Rational.Fast.Law.conversion.order)
     :: known ().
 
+#[export]
 Instance Rational_Fast_add_monoid : Monoid (\add) Rational.Fast.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.addition.identity |}.
 
+#[export]
 Instance Rational_Fast_add_commutative : Commutative (A := Rational.Fast) (\add) :=
   {| Commutative.commutativity := Rational.Fast.Law.addition.commutativity |}.
 
+#[export]
 Instance Rational_Fast_mul_monoid : Monoid (\mul) Rational.Fast.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.multiplication.identity |}.
 
+#[export]
 Instance Rational_Fast_mul_commutative : Commutative (A := Rational.Fast) (\mul) :=
   {| Commutative.commutativity := Rational.Fast.Law.multiplication.commutativity |}.
 
+#[export]
 Instance Rational_Fast_add_group
   : Group (\add) Rational.Fast.Zero (\negate) :=
   {| Group.monoid  := Rational_Fast_add_monoid
    ; Group.inverse := Rational.Fast.Law.addition.inverse |}.
 
+#[export]
 Instance Rational_Fast_add_abelian_group
   : Group.Abelian (\add) Rational.Fast.Zero (\negate) :=
   {| Group.Abelian.group       := Rational_Fast_add_group
    ; Group.Abelian.commutativity := Rational_Fast_add_commutative |}.
 
+#[export]
 Instance Rational_Fast_ring
   : Ring (\add) Rational.Fast.Zero (\negate)
       (\mul) Rational.Fast.One :=
@@ -1353,6 +1389,7 @@ Instance Rational_Fast_ring
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Fast.Law.multiplication.distributivity.over.addition |} |}.
 
+#[export]
 Instance Rational_Fast_field
   : Field (\add) Rational.Fast.Zero (\negate)
       (\mul) Rational.Fast.One Rational.Fast.reciprocal :=

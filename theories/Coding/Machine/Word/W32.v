@@ -40,7 +40,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Word. (* Word *)
 
@@ -54,6 +55,7 @@ Module W32. (* Word.W32 *)
 Inductive T : \Universe :=
   | introduction : Byte -> Byte -> Byte -> Byte -> T.
 
+#[export]
 Abbreviation W32 := T.
 
 Module byte. (* Word.W32.byte *)
@@ -118,6 +120,7 @@ Definition not := fun (x : W32) .
   Word.W32.introduction
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
+#[export]
 Instance W32_not
   : Not W32 W32 :=
   {| Not.not := not |}.
@@ -130,6 +133,7 @@ Definition and := fun (x : W32) (y : W32) .
     ((byte.three x) \and (byte.three y)) ((byte.two x) \and (byte.two y))
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
 
+#[export]
 Instance W32_and
   : And W32 W32 W32 :=
   {| And.and := and |}.
@@ -141,6 +145,7 @@ Definition or := fun (x : W32) (y : W32) .
     ((byte.three x) \or (byte.three y)) ((byte.two x) \or (byte.two y))
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
 
+#[export]
 Instance W32_or
   : Or W32 W32 W32 :=
   {| Or.or := or |}.
@@ -152,6 +157,7 @@ Definition xor := fun (x : W32) (y : W32) .
     ((byte.three x) \xor (byte.three y)) ((byte.two x) \xor (byte.two y))
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
 
+#[export]
 Instance W32_xor
   : Xor W32 W32 W32 :=
   {| Xor.xor := xor |}.
@@ -161,6 +167,7 @@ Instance W32_xor
 (* [W32 -> W32 -> W32] *)
 Definition nand := fun (x : W32) (y : W32) . \not (x \and y).
 
+#[export]
 Instance W32_nand
   : Nand W32 W32 W32 :=
   {| Nand.nand := nand |}.
@@ -169,6 +176,7 @@ Instance W32_nand
 (* [W32 -> W32 -> W32] *)
 Definition nor := fun (x : W32) (y : W32) . \not (x \or y).
 
+#[export]
 Instance W32_nor
   : Nor W32 W32 W32 :=
   {| Nor.nor := nor |}.
@@ -177,6 +185,7 @@ Instance W32_nor
 (* [W32 -> W32 -> W32] *)
 Definition xnor := fun (x : W32) (y : W32) . \not (x \xor y).
 
+#[export]
 Instance W32_xnor
   : Xnor W32 W32 W32 :=
   {| Xnor.xnor := xnor |}.
@@ -185,6 +194,7 @@ Instance W32_xnor
 (* [W32 -> W32 -> W32] *)
 Definition implies := fun (x : W32) (y : W32) . (\not x) \or y.
 
+#[export]
 Instance W32_implies
   : Implies W32 W32 W32 :=
   {| Implies.implies := implies |}.
@@ -193,6 +203,7 @@ Instance W32_implies
 (* [W32 -> W32 -> W32] *)
 Definition nimplies := fun (x : W32) (y : W32) . x \and (\not y).
 
+#[export]
 Instance W32_nimplies
   : Nimplies W32 W32 W32 :=
   {| Nimplies.nimplies := nimplies |}.
@@ -448,7 +459,8 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Word.W32.hash *)
 
-Local Open Scope principia_w32_scope.
+#[local]
+Open Scope principia_w32_scope.
 
 (* [W32] as a [Word.Width]: its operations, each tied to the bytes by
  * computation. [Word.Model] gives the laws of the operations from these.
@@ -1128,31 +1140,45 @@ End Width. (* Word.W32.Width *)
 
 Include Word.Model Width.
 
+#[export]
 Instance W32_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Word.W32.Law.equality.reflection |}.
 
+#[export]
 Instance W32_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W32. (* Word.W32 *)
 
+#[export]
 Abbreviation W32 := W32.T.
 
 End Word. (* Word *)
 
+#[export]
 Existing Instance Word.W32.W32_and.
+#[export]
 Existing Instance Word.W32.W32_not.
+#[export]
 Existing Instance Word.W32.W32_or.
+#[export]
 Existing Instance Word.W32.W32_xor.
+#[export]
 Existing Instance Word.W32.W32_implies.
+#[export]
 Existing Instance Word.W32.W32_nand.
+#[export]
 Existing Instance Word.W32.W32_nimplies.
+#[export]
 Existing Instance Word.W32.W32_nor.
+#[export]
 Existing Instance Word.W32.W32_xnor.
+#[export]
 Existing Instance Word.W32.W32_comparable.
+#[export]
 Existing Instance Word.W32.W32_hash.
 
 Export (notations) Word.W32.
@@ -1161,59 +1187,72 @@ Export (notations) Word.W32.
  * prints back the same way, in eight digits: [0x12345678%w32] has the most
  * significant byte [0x12] and the least significant [0x78].
  *)
+#[global]
 Number Notation Word.W32 Word.W32.convert.from.numeral Word.W32.convert.into.numeral
   : principia_w32_scope.
 
+#[global]
 Bind Scope principia_w32_scope with Word.W32.
 
+#[export]
 Instance W32_and_monoid
   : Monoid (\and) (\not Word.W32.Zero) :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.and.associativity |} |}
    ; Monoid.identity := Word.W32.Law.and.identity |}.
 
+#[export]
 Instance W32_or_monoid
   : Monoid (\or) Word.W32.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.or.associativity |} |}
    ; Monoid.identity := Word.W32.Law.or.identity |}.
 
+#[export]
 Instance W32_xor_monoid
   : Monoid (\xor) Word.W32.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W32.Law.xor.identity |}.
 
+#[export]
 Instance W32_and_commutative
   : Commutative (A := Word.W32) (\and) :=
   {| Commutative.commutativity := Word.W32.Law.and.commutativity |}.
 
+#[export]
 Instance W32_or_commutative
   : Commutative (A := Word.W32) (\or) :=
   {| Commutative.commutativity := Word.W32.Law.or.commutativity |}.
 
+#[export]
 Instance W32_xor_commutative
   : Commutative (A := Word.W32) (\xor) :=
   {| Commutative.commutativity := Word.W32.Law.xor.commutativity |}.
 
+#[export]
 Instance W32_and_idempotent
   : Idempotent (A := Word.W32) (\and) :=
   {| Idempotent.idempotence := Word.W32.Law.and.idempotence |}.
 
+#[export]
 Instance W32_or_idempotent
   : Idempotent (A := Word.W32) (\or) :=
   {| Idempotent.idempotence := Word.W32.Law.or.idempotence |}.
 
+#[export]
 Instance W32_xor_group
   : Group (\xor) Word.W32.Zero (fun (x : Word.W32) . x) :=
   {| Group.monoid := W32_xor_monoid
    ; Group.inverse := Word.W32.Law.xor.inverse |}.
 
+#[export]
 Instance W32_xor_abelian_group
   : Group.Abelian (\xor) Word.W32.Zero (fun (x : Word.W32) . x) :=
   {| Group.Abelian.group := W32_xor_group
    ; Group.Abelian.commutativity := W32_xor_commutative |}.
 
+#[export]
 Instance W32_ring
   : Ring
       (\xor) Word.W32.Zero (fun (x : Word.W32) . x)

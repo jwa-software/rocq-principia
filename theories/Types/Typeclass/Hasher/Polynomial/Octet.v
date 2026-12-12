@@ -13,7 +13,8 @@ From Principia Require Import Types.Typeclass.Hasher.Polynomial.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Hasher. (* Hasher *)
 
@@ -151,6 +152,7 @@ Include Model Hasher.Polynomial.Power.
 
 End Octet. (* Hasher.Polynomial.Octet *)
 
+#[export]
 Abbreviation Octet := Octet.T.
 
 Module Mersenne. (* Hasher.Polynomial.Mersenne *)
@@ -162,6 +164,7 @@ Include Hasher.Polynomial.Octet.Model Hasher.Polynomial.Prime.
 
 End Octet. (* Hasher.Polynomial.Mersenne.Octet *)
 
+#[export]
 Abbreviation Octet := Octet.T.
 
 End Mersenne. (* Hasher.Polynomial.Mersenne *)
@@ -173,13 +176,15 @@ End Hasher. (* Hasher *)
 (* Declared outside [Module Hasher]: inside it, [Hasher] names that module,
  * not the class.
  *)
-#[export] Instance Hasher_Polynomial_Octet_hasher
+#[export]
+Instance Hasher_Polynomial_Octet_hasher
   : Hasher Hasher.Polynomial.Octet Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.Octet.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.Octet.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.Octet.hasher.squeeze |}.
 
-#[export] Instance Hasher_Polynomial_Mersenne_Octet_hasher
+#[export]
+Instance Hasher_Polynomial_Mersenne_Octet_hasher
   : Hasher Hasher.Polynomial.Mersenne.Octet Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.Mersenne.Octet.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.Mersenne.Octet.hasher.absorb

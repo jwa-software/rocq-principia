@@ -26,11 +26,13 @@ From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* Two to a power is above one. *)
 (* Unsigned.unit_exceedance *)
-Local Lemma unit_exceedance
+#[local]
+Lemma unit_exceedance
   : \forall (m : Nat.Fast) (b : Nat.Fast),
       Nat0.Fast.Positive m
       = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive b) ->
@@ -274,6 +276,7 @@ Definition add := fun (x : T) (y : T) .
           (W.convert.into.nat0.fast a \add W.convert.into.nat0.fast b))
   end.
 
+#[export]
 Instance T_add
   : Add T T T :=
   {| Add.add := add |}.
@@ -320,6 +323,7 @@ Definition sub := fun (x : T) (y : T) .
             (W.convert.into.nat0.fast b)))
   end.
 
+#[export]
 Instance T_sub
   : Sub T T T :=
   {| Sub.sub := sub |}.
@@ -329,6 +333,7 @@ Instance T_sub
 (* [T -> T] *)
 Definition negate := fun (x : T) . Zero \sub x.
 
+#[export]
 Instance T_negate
   : Negate T T :=
   {| Negate.negate := negate |}.
@@ -343,6 +348,7 @@ Definition mul := fun (x : T) (y : T) .
           (W.convert.into.nat0.fast a \mul W.convert.into.nat0.fast b))
   end.
 
+#[export]
 Instance T_mul
   : Mul T T T :=
   {| Mul.mul := mul |}.
@@ -456,7 +462,9 @@ End convert. (* Unsigned.Model.convert *)
 (* From here to the end of the module a [T] stands where a [Nat0.Fast] is
  * expected, read as its value; the conversion is printed.
  *)
-Local Coercion convert.into.nat0.fast : T >-> Nat0.Fast.
+#[local]
+Coercion convert.into.nat0.fast : T >-> Nat0.Fast.
+#[export]
 Add Printing Coercion convert.into.nat0.fast.
 
 Module mul. (* Unsigned.Model.mul *)
@@ -493,6 +501,7 @@ Definition divide := fun (x : T) (y : T) .
   | Nat0.Fast.Positive d => Some (convert.from.nat0.fast ((x : Nat0.Fast) \div d))
   end.
 
+#[export]
 Instance T_div
   : Div T T (Option T) :=
   {| Div.div := divide |}.
@@ -506,6 +515,7 @@ Definition modulo := fun (x : T) (y : T) .
   | Nat0.Fast.Positive d => Some (convert.from.nat0.fast ((x : Nat0.Fast) \modulo d))
   end.
 
+#[export]
 Instance T_modulo
   : Modulo T T (Option T) :=
   {| Modulo.modulo := modulo |}.
@@ -529,12 +539,16 @@ Definition equal_to := fun (x : T) (y : T) .
 Definition less_than := fun (x : T) (y : T) .
   ((convert.into.nat0.fast x) \precedes (convert.into.nat0.fast y)).
 
-Local Notation "x < y" := (LessThan x y) (only parsing)
+#[local]
+Notation "x < y" := (LessThan x y) (only parsing)
   : principia_unsigned_scope.
-Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+#[local]
+Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_unsigned_scope.
-#[local] Bind Scope principia_unsigned_scope with T.
-Local Open Scope principia_unsigned_scope.
+#[local]
+Bind Scope principia_unsigned_scope with T.
+#[local]
+Open Scope principia_unsigned_scope.
 
 Module Law1. (* Unsigned.Model.Law *)
 

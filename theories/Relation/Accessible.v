@@ -7,7 +7,8 @@ From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Tactic.UNFOLD.
 From Principia Require Import Relation.Induction.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Accessible. (* Accessible *)
 
@@ -17,8 +18,10 @@ Inductive T {A : \Universe} (R : A -> A -> \Prop) (x : A) : \Prop :=
   | introduction
     : (\forall (y : A), R y x -> T R y) -> T R x.
 
+#[global]
 Arguments Accessible.introduction {A} {R} {x} descend.
 
+#[export]
 Abbreviation Accessible := T.
 
 (* If [x] is accessible and [R y x], then [y] is accessible. *)
@@ -124,4 +127,5 @@ End Law. (* Accessible.Law *)
 
 End Accessible. (* Accessible *)
 
+#[export]
 Abbreviation Accessible := Accessible.T.

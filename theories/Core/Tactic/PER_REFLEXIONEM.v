@@ -273,8 +273,10 @@ Ltac2 per_reflexionem (strict : bool) (law : preterm) :=
     then attempt ()
     else Control.once_plus attempt (fun _ => ())).
 
+#[global]
 Ltac2 Notation "per" "reflexionem" law(preterm) :=
   per_reflexionem true law.
 
+#[global]
 Ltac2 Notation "per" "reflexionem" "?" law(preterm) :=
   per_reflexionem false law.

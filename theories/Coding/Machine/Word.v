@@ -60,37 +60,46 @@ Parameter Inline Zero : T.
 Parameter Inline not : T -> T.
 (* Word.Width.Not_instance *)
 Parameter Inline Not_instance : Not T T.
-#[local] Existing Instance Not_instance.
+#[local]
+Existing Instance Not_instance.
 (* Word.Width.and *)
 Parameter Inline and : T -> T -> T.
 (* Word.Width.And_instance *)
 Parameter Inline And_instance : And T T T.
-#[local] Existing Instance And_instance.
+#[local]
+Existing Instance And_instance.
 (* Word.Width.or *)
 Parameter Inline or : T -> T -> T.
 (* Word.Width.Or_instance *)
 Parameter Inline Or_instance : Or T T T.
-#[local] Existing Instance Or_instance.
+#[local]
+Existing Instance Or_instance.
 (* Word.Width.xor *)
 Parameter Inline xor : T -> T -> T.
 (* Word.Width.Xor_instance *)
 Parameter Inline Xor_instance : Xor T T T.
-#[local] Existing Instance Xor_instance.
+#[local]
+Existing Instance Xor_instance.
 (* Word.Width.Nand_instance *)
 Parameter Inline Nand_instance : Nand T T T.
-#[local] Existing Instance Nand_instance.
+#[local]
+Existing Instance Nand_instance.
 (* Word.Width.Nor_instance *)
 Parameter Inline Nor_instance : Nor T T T.
-#[local] Existing Instance Nor_instance.
+#[local]
+Existing Instance Nor_instance.
 (* Word.Width.Xnor_instance *)
 Parameter Inline Xnor_instance : Xnor T T T.
-#[local] Existing Instance Xnor_instance.
+#[local]
+Existing Instance Xnor_instance.
 (* Word.Width.Implies_instance *)
 Parameter Inline Implies_instance : Implies T T T.
-#[local] Existing Instance Implies_instance.
+#[local]
+Existing Instance Implies_instance.
 (* Word.Width.Nimplies_instance *)
 Parameter Inline Nimplies_instance : Nimplies T T T.
-#[local] Existing Instance Nimplies_instance.
+#[local]
+Existing Instance Nimplies_instance.
 
 Module bit. (* Word.Width.bit *)
 
@@ -400,15 +409,24 @@ End Width. (* Word.Width *)
 Module Model (W : Width). (* Word.Model *)
 
 (* The gates that [W] gives, for the words. *)
-#[local] Existing Instance W.Not_instance.
-#[local] Existing Instance W.And_instance.
-#[local] Existing Instance W.Or_instance.
-#[local] Existing Instance W.Xor_instance.
-#[local] Existing Instance W.Nand_instance.
-#[local] Existing Instance W.Nor_instance.
-#[local] Existing Instance W.Xnor_instance.
-#[local] Existing Instance W.Implies_instance.
-#[local] Existing Instance W.Nimplies_instance.
+#[local]
+Existing Instance W.Not_instance.
+#[local]
+Existing Instance W.And_instance.
+#[local]
+Existing Instance W.Or_instance.
+#[local]
+Existing Instance W.Xor_instance.
+#[local]
+Existing Instance W.Nand_instance.
+#[local]
+Existing Instance W.Nor_instance.
+#[local]
+Existing Instance W.Xnor_instance.
+#[local]
+Existing Instance W.Implies_instance.
+#[local]
+Existing Instance W.Nimplies_instance.
 
 Module shift. (* Word.Model.shift *)
 
@@ -814,7 +832,8 @@ End halving. (* Word.Model.Law.conversion.nat0.fast.halving *)
 
 Module shifting. (* Word.Model.Law.conversion.nat0.fast.shifting *)
 
-Local Abbreviation into := W.convert.into.nat0.fast (only parsing).
+#[local]
+Abbreviation into := W.convert.into.nat0.fast (only parsing).
 
 (* A shift of the bits to the left is the shift of the number, modulo the
  * number of values.
@@ -1816,7 +1835,8 @@ Module rotation. (* Word.Model.Law.rotation *)
 
 (* A number leaves no remainder by itself. *)
 (* Word.Model.Law.rotation.remainder_vanishing *)
-Local Lemma remainder_vanishing
+#[local]
+Lemma remainder_vanishing
   : \forall (m : Nat.Fast), (Nat0.Fast.Positive m \modulo m = 0)%nat0_fast.
 Proof.
   intros m.

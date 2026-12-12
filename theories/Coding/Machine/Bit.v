@@ -32,7 +32,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xnor.
 From Principia Require Import Types.Typeclass.Xor.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A bit is a binary digit, a datum, where a [Bool] is a truth value; the two
  * are separate types so that neither stands where the other is meant, and
@@ -49,6 +50,7 @@ Inductive T : \Universe :=
   | Zero : T
   | One  : T.
 
+#[export]
 Abbreviation Bit := T.
 
 (* Bit.not *)
@@ -59,6 +61,7 @@ Definition not := fun (b : Bit) .
   | One  => Zero
   end.
 
+#[export]
 Instance Bit_not
   : Not Bit Bit :=
   {| Not.not := not |}.
@@ -71,6 +74,7 @@ Definition and := fun (b1 : Bit) (b2 : Bit) .
   | One  => b2
   end.
 
+#[export]
 Instance Bit_and
   : And Bit Bit Bit :=
   {| And.and := and |}.
@@ -83,6 +87,7 @@ Definition or := fun (b1 : Bit) (b2 : Bit) .
   | One  => One
   end.
 
+#[export]
 Instance Bit_or
   : Or Bit Bit Bit :=
   {| Or.or := or |}.
@@ -95,6 +100,7 @@ Definition xor := fun (b1 : Bit) (b2 : Bit) .
   | One  => \not b2
   end.
 
+#[export]
 Instance Bit_xor
   : Xor Bit Bit Bit :=
   {| Xor.xor := xor |}.
@@ -108,6 +114,7 @@ Definition nand := fun (b1 : Bit) (b2 : Bit) .
   | One  => \not b2
   end.
 
+#[export]
 Instance Bit_nand
   : Nand Bit Bit Bit :=
   {| Nand.nand := nand |}.
@@ -121,6 +128,7 @@ Definition nor := fun (b1 : Bit) (b2 : Bit) .
   | One  => Zero
   end.
 
+#[export]
 Instance Bit_nor
   : Nor Bit Bit Bit :=
   {| Nor.nor := nor |}.
@@ -134,6 +142,7 @@ Definition xnor := fun (b1 : Bit) (b2 : Bit) .
   | One  => b2
   end.
 
+#[export]
 Instance Bit_xnor
   : Xnor Bit Bit Bit :=
   {| Xnor.xnor := xnor |}.
@@ -147,6 +156,7 @@ Definition implies := fun (b1 : Bit) (b2 : Bit) .
   | One  => b2
   end.
 
+#[export]
 Instance Bit_implies
   : Implies Bit Bit Bit :=
   {| Implies.implies := implies |}.
@@ -160,6 +170,7 @@ Definition nimplies := fun (b1 : Bit) (b2 : Bit) .
   | One  => \not b2
   end.
 
+#[export]
 Instance Bit_nimplies
   : Nimplies Bit Bit Bit :=
   {| Nimplies.nimplies := nimplies |}.
@@ -278,7 +289,8 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* Bit.hash *)
 
-Local Open Scope principia_bit_scope.
+#[local]
+Open Scope principia_bit_scope.
 
 Module Law. (* Bit.Law *)
 
@@ -1040,87 +1052,114 @@ End equality. (* Bit.Law.equality *)
 
 End Law. (* Bit.Law *)
 
+#[export]
 Instance Bit_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Bit.Law.equality.reflection |}.
 
+#[export]
 Instance Bit_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Bit. (* Bit *)
 
+#[export]
 Abbreviation Bit := Bit.T.
 
+#[export]
 Existing Instance Bit.Bit_and.
+#[export]
 Existing Instance Bit.Bit_not.
+#[export]
 Existing Instance Bit.Bit_or.
+#[export]
 Existing Instance Bit.Bit_xor.
+#[export]
 Existing Instance Bit.Bit_implies.
+#[export]
 Existing Instance Bit.Bit_nand.
+#[export]
 Existing Instance Bit.Bit_nimplies.
+#[export]
 Existing Instance Bit.Bit_nor.
+#[export]
 Existing Instance Bit.Bit_xnor.
+#[export]
 Existing Instance Bit.Bit_comparable.
+#[export]
 Existing Instance Bit.Bit_hash.
 
 Export (notations) Bit.
 
 (* A bit is written [0%bit] or [1%bit], and a closed one prints the same way. *)
+#[global]
 Number Notation Bit Bit.convert.from.numeral Bit.convert.into.numeral
   : principia_bit_scope.
 
+#[global]
 Bind Scope principia_bit_scope with Bit.
 
+#[export]
 Instance Bit_and_monoid
   : Monoid (\and) 1%bit :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.and.associativity |} |}
    ; Monoid.identity := Bit.Law.and.identity |}.
 
+#[export]
 Instance Bit_or_monoid
   : Monoid (\or) 0%bit :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.or.associativity |} |}
    ; Monoid.identity := Bit.Law.or.identity |}.
 
+#[export]
 Instance Bit_xor_monoid
   : Monoid (\xor) 0%bit :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.xor.associativity |} |}
    ; Monoid.identity := Bit.Law.xor.identity |}.
 
+#[export]
 Instance Bit_and_commutative
   : Commutative (A := Bit) (\and) :=
   {| Commutative.commutativity := Bit.Law.and.commutativity |}.
 
+#[export]
 Instance Bit_or_commutative
   : Commutative (A := Bit) (\or) :=
   {| Commutative.commutativity := Bit.Law.or.commutativity |}.
 
+#[export]
 Instance Bit_xor_commutative
   : Commutative (A := Bit) (\xor) :=
   {| Commutative.commutativity := Bit.Law.xor.commutativity |}.
 
+#[export]
 Instance Bit_and_idempotent
   : Idempotent (A := Bit) (\and) :=
   {| Idempotent.idempotence := Bit.Law.and.idempotence |}.
 
+#[export]
 Instance Bit_or_idempotent
   : Idempotent (A := Bit) (\or) :=
   {| Idempotent.idempotence := Bit.Law.or.idempotence |}.
 
+#[export]
 Instance Bit_xor_group
   : Group (\xor) 0%bit (fun (b : Bit) . b) :=
   {| Group.monoid := Bit_xor_monoid
    ; Group.inverse := Bit.Law.xor.inverse |}.
 
+#[export]
 Instance Bit_xor_abelian_group
   : Group.Abelian (\xor) 0%bit (fun (b : Bit) . b) :=
   {| Group.Abelian.group := Bit_xor_group
    ; Group.Abelian.commutativity := Bit_xor_commutative |}.
 
+#[export]
 Instance Bit_ring
   : Ring (\xor) 0%bit (fun (b : Bit) . b) (\and) 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group

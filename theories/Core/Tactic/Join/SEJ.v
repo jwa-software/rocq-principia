@@ -39,8 +39,10 @@ Ltac2 close (a : preterm) (b : preterm) :=
           Local.refuse
             [Message.of_string "sej: the two proofs fit neither introduction of the sejunction"])).
 
+#[global]
 Ltac2 Notation "sej" a(preterm) "," b(preterm) :=
   Control.enter (fun () => close a b).
 
+#[global]
 Ltac2 Notation "sej?" a(preterm) "," b(preterm) :=
   Control.enter (fun () => Control.once_plus (fun () => close a b) (fun _ => ())).

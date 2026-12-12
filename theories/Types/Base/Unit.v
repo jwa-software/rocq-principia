@@ -8,7 +8,8 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Unit. (* Unit *)
 
@@ -19,6 +20,7 @@ Module Unit. (* Unit *)
 Inductive T : \Universe :=
   | introduction : T.
 
+#[export]
 Abbreviation Unit := T.
 
 (* Unit.induction *)
@@ -70,18 +72,23 @@ End equality. (* Unit.Law.equality *)
 
 End Law. (* Unit.Law *)
 
+#[export]
 Instance Unit_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Unit.Law.equality.reflection |}.
 
+#[export]
 Instance Unit_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unit. (* Unit *)
 
+#[export]
 Abbreviation Unit := Unit.T.
 
+#[export]
 Existing Instance Unit.Unit_comparable.
+#[export]
 Existing Instance Unit.Unit_hash.

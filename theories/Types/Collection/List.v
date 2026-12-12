@@ -42,7 +42,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module List. (* List *)
 
@@ -54,26 +55,33 @@ Inductive T (A : \Universe) : \Universe :=
   | Nil  : T A
   | Cons : A -> T A -> T A.
 
+#[global]
 Arguments Nil  {A}.
+#[global]
 Arguments Cons {A} & a l.
 
+#[export]
 Abbreviation List := T.
 
 (* [List A] with its argument in brackets. *)
+#[global]
 Notation "\List[ A ]" := (List A) (only parsing, A at level 200)
   : principia_type_scope.
 
 (* The token is [ [] ] as one piece; [ [ ] ] with a space is not it. *)
+#[global]
 Notation "[]" := Nil
   : principia_list_scope.
 
 (* [a :: l] puts one element in front; with [ [] ] it spells a list out:
  * [ a :: b :: [] ].
  *)
+#[global]
 Notation "a :: l" := (Cons a l)
   : principia_list_scope.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.induction *)
@@ -94,7 +102,8 @@ Definition induction
 (* [+] and [*] below are [Nat0.Fast]'s; the uses of [Nat0] and [Nat] keep their
  * prefix or delimiter.
  *)
-Local Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
 
 (* Recursion is on the first list: [concat Nil l2] is [l2], and each [Cons]
  * of [l1] is put back in front of the result.
@@ -107,6 +116,7 @@ Fixpoint concat {A : \Universe} (l1 : List A) (l2 : List A) : List A :=
   | a :: l1' => a :: concat l1' l2
   end.
 
+#[global]
 Notation "l1 ++ l2" := (concat l1 l2)
   : principia_list_scope.
 
@@ -127,6 +137,7 @@ Fixpoint length {A : \Universe} (l : List A) : Nat0.Fast :=
   | _ :: l' => \increment length l'
   end.
 
+#[export]
 Instance List_sized
   : \forall {A : \Universe}, Sized (List A) :=
   fun (A : \Universe) . ({| Sized.cardinality := @length A |}).
@@ -223,6 +234,7 @@ Fixpoint Contains {A : \Universe} (a : A) (l : List A) : \Prop :=
 (* The laws below write membership with the notations of [Container], so the
  * instance stands here rather than with the others.
  *)
+#[export]
 Instance List_container
   : \forall {A : \Universe}, Container (List A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
@@ -1085,6 +1097,7 @@ End distinct. (* List.distinct *)
  * the iterator not named [iterator], so that the OCaml extraction of the record is a value
  * that the value restriction leaves polymorphic.
  *)
+#[export]
 Instance List_iterable
   : \forall {A : \Universe}, Iterable (List A) A :=
   fun (A : \Universe) .
@@ -1375,6 +1388,7 @@ End mapping1. (* List.Law.mapping *)
 End Law1. (* List.Law *)
 Import Law1.
 
+#[export]
 Instance List_functor
   : Functor List :=
   {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
@@ -1701,6 +1715,7 @@ End application. (* List.Law.application *)
 End Law2. (* List.Law *)
 Import Law2.
 
+#[export]
 Instance List_applicative
   : Applicative List :=
   {| Applicative.functor      := List_functor
@@ -1712,6 +1727,7 @@ Instance List_applicative
    ; Applicative.interchange  := @application.interchange
    ; Applicative.mapping      := @application.mapping |}.
 
+#[export]
 Instance List_monad
   : Monad List :=
   {| Monad.applicative   := List_applicative
@@ -3368,7 +3384,8 @@ End partitioning. (* List.Law.partitioning *)
 
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_positivity *)
-Local Lemma incrementation_positivity
+#[local]
+Lemma incrementation_positivity
   : \forall (n : Nat0.Fast), \forsome (q : Nat.Fast), (\increment n) = Nat0.Fast.Positive q.
 Proof.
   intro n.
@@ -3383,7 +3400,8 @@ Module indexing. (* List.Law.indexing *)
 
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.indexing.incrementation_order_strict_cancellation *)
-Local Lemma incrementation_order_strict_cancellation
+#[local]
+Lemma incrementation_order_strict_cancellation
   : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) < (\increment n) -> m < n.
 Proof.
   intros m n lt.
@@ -3397,7 +3415,8 @@ Qed.
 
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.indexing.positive_predecessor *)
-Local Lemma positive_predecessor
+#[local]
+Lemma positive_predecessor
   : \forall (q : Nat.Fast),
       Nat0.Fast.Positive q = (\increment Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1).
 Proof.
@@ -3589,7 +3608,8 @@ End indexing. (* List.Law.indexing *)
 
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_exhaustion *)
-Local Lemma incrementation_exhaustion
+#[local]
+Lemma incrementation_exhaustion
   : \forall (n : Nat0.Fast), n = 0 \Disjunction \forsome (j : Nat0.Fast), n = (\increment j).
 Proof.
   intros n.
@@ -5153,7 +5173,8 @@ Module by'. (* List.Law.sorting.merge.push.by' *)
  * the next slot.
  *)
 (* List.Law.sorting.merge.push.by'.push_unfolding *)
-Local Lemma push_unfolding
+#[local]
+Lemma push_unfolding
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (l : List A) (d : A) (m' : List A)
       (s : List (List A)),
       fold.right (List.merge.by' ordering) [] (sort.merge.push.by' ordering l ((d :: m') :: s))
@@ -5165,7 +5186,8 @@ Qed.
 
 (* Merging the slots from the right takes the first slot last. *)
 (* List.Law.sorting.merge.push.by'.fold_merging *)
-Local Lemma fold_merging
+#[local]
+Lemma fold_merging
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (m : List A) (s : List (List A)),
       fold.right (List.merge.by' ordering) [] (m :: s)
       = List.merge.by' ordering m (fold.right (List.merge.by' ordering) [] s).
@@ -5442,7 +5464,8 @@ Module preservation. (* List.Law.sorting.merge.by'.preservation *)
 
 (* The first element of the list goes in last, as a list of its own. *)
 (* List.Law.sorting.merge.by'.preservation.sort_unfolding *)
-Local Lemma sort_unfolding
+#[local]
+Lemma sort_unfolding
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (a : A) (l : List A),
       fold.right (List.merge.by' ordering) []
         (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push.by' ordering (x :: []) s) [] (a :: l))
@@ -8370,18 +8393,21 @@ Import Law3.
 Module Law := Law1 <+ Law2 <+ Law3. (* List.Law *)
 
 (* A list tells its values apart when its elements do. *)
+#[export]
 Instance List_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (List A) :=
   fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := List.Law.equality.reflection |}).
 
+#[export]
 Instance List_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (List A) :=
   fun (A : \Universe) (X : Hash A) .
     ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 (* A list is ordered lexicographically when its elements are ordered. *)
+#[export]
 Instance List_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Ordered (Precedes R) :=
@@ -8394,24 +8420,34 @@ Instance List_ordered
 
 End List. (* List *)
 
+#[export]
 Abbreviation List := List.T.
 
+#[export]
 Existing Instance List.List_comparable.
 
+#[export]
 Existing Instance List.List_hash.
 
+#[export]
 Existing Instance List.List_ordered.
 
+#[export]
 Existing Instance List.List_container.
 
+#[export]
 Existing Instance List.List_iterable.
 
+#[export]
 Existing Instance List.List_sized.
 
+#[export]
 Existing Instance List.List_functor.
 
+#[export]
 Existing Instance List.List_applicative.
 
+#[export]
 Existing Instance List.List_monad.
 
 (* Only the notations are exported, not the constructors: [ [] ] and [::] are
@@ -8424,8 +8460,10 @@ Export (notations) List.
  * builds a list by constructor position, so [Nil] stays the first
  * constructor and [Cons] the second.
  *)
+#[global]
 Register List as core.list.type.
 
+#[export]
 Instance List_concat_monoid
   : \forall {A : \Universe}, Monoid (@List.concat A) List.Nil :=
   fun (A : \Universe) .
@@ -8434,6 +8472,7 @@ Instance List_concat_monoid
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
 
 (* [length] carries concatenation to addition and the empty list to [0]. *)
+#[export]
 Instance List_length_homomorphism
   : \forall {A : \Universe},
       Monoid.Homomorphism (@List.concat A) List.Nil (\add) Nat0.Fast.Zero (@List.length A) :=

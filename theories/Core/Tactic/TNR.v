@@ -27,9 +27,11 @@ From Ltac2 Require Constr Control List Message Std.
  * Shaped like [dni]: a term when bare, a tactic with [|- <p>].
  * Nothing anywhere may be named [tnr].
  *)
+#[global]
 Notation "'tnr' H" := (Negation.Law.triple.reduction H)
   (only parsing).
 
+#[global]
 Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "tnr" h;
@@ -61,13 +63,16 @@ Ltac2 tnr_in_goal () :=
   | [ |- _ ] => Local.refuse [Message.of_string "tnr: expects a goal of the shape ~ A"]
   end.
 
+#[global]
 Ltac2 Notation "tnr" "in" hypotheses(list1(context_name, ",")) :=
   Control.enter (fun () =>
     List.iter tnr_in_hypothesis (Local.context_idents "tnr" hypotheses)).
 
+#[global]
 Ltac2 Notation "tnr" "in" "|-" "*" :=
   Control.enter tnr_in_goal.
 
+#[global]
 Ltac2 Notation "tnr" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
     List.iter tnr_in_hypothesis (Local.context_idents "tnr" hypotheses); tnr_in_goal ()).

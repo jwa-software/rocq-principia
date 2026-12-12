@@ -33,7 +33,8 @@ From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Map. (* Map *)
 
@@ -74,11 +75,14 @@ Inductive T (K : \Universe) {R : K -> K -> \Prop} {D : Setoid.Decidable R} (V : 
       : \forall (l : \List[K \Product V]),
           Assert (@List.test.distinct _ _ (@keyed K R D V) l) -> T K V.
 
+#[global]
 Arguments introduction {K} {R} {D} {V} l p.
 
+#[export]
 Abbreviation Map := T.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* A map read as its pairs, no two with related keys. *)
 Module list. (* Map.list *)
@@ -119,7 +123,8 @@ Import Map.list.
 
 (* An element of a list that passes [p] makes the list pass [test.any p]. *)
 (* Map.Law.list.anywhere *)
-Local Lemma anywhere
+#[local]
+Lemma anywhere
   : \forall {A : \Universe} (p : A -> Bool) (a : A) (l : \List[A]),
       a \in l -> p a = true -> List.test.any p l = true.
 Proof.
@@ -226,7 +231,8 @@ End search. (* Map.Law.list.search *)
 Module removal. (* Map.Law.list.removal *)
 
 (* Map.Law.list.removal.negation *)
-Local Lemma negation
+#[local]
+Lemma negation
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} (a : K) (b : K),
       (a =/= b) = \not (a == b).
 Proof.
@@ -340,7 +346,8 @@ End removal. (* Map.Law.list.removal *)
 Module mapping. (* Map.Law.list.mapping *)
 
 (* Map.Law.list.mapping.any *)
-Local Lemma any
+#[local]
+Lemma any
   : \forall {A : \Universe} {B : \Universe} (p : B -> Bool) (g : A -> B) (l : \List[A]),
       List.test.any p (g \map l) = List.test.any (fun (x : A) . p (g x)) l.
 Proof.
@@ -404,6 +411,7 @@ Definition empty
   @Map.introduction K R D V [] I.
 
 (* The empty map. *)
+#[global]
 Notation "{}" := Map.empty
   : principia_map_scope.
 
@@ -500,10 +508,12 @@ End from. (* Map.convert.from *)
 End convert. (* Map.convert *)
 
 (* A key and its value, written as a pair of the map. *)
+#[global]
 Notation "k \mapsto v" := (k \product v)
   : principia_map_scope.
 
 (* The map of the pairs written; of two pairs at one key the later stands. *)
+#[global]
 Notation "{ x , .. , y }" :=
   (Map.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
   : principia_map_scope.
@@ -643,6 +653,7 @@ Definition size
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
   \cardinality (convert.into.list m).
 
+#[export]
 Instance Map_sized
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Sized (T K V) :=
@@ -723,6 +734,7 @@ Definition equal_to
   (test.included m1 m2) \and (test.included m2 m1).
 
 (* A map walks through its pairs. *)
+#[export]
 Instance Map_iterable
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Iterable (T K V) (K \Product V) :=
@@ -737,7 +749,8 @@ Module Law2. (* Map.Law *)
 
 (* When [k] finds nothing, removing [k] leaves the pairs as they are. *)
 (* Map.Law.untouched *)
-Local Lemma untouched
+#[local]
+Lemma untouched
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
       Map.list.find k l = None -> Map.list.remove k l = l.
@@ -759,7 +772,8 @@ Qed.
 
 (* When no two keys are related, removing a key that finds a value drops one pair. *)
 (* Map.Law.dropped *)
-Local Lemma dropped
+#[local]
+Lemma dropped
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (w : V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
@@ -1201,7 +1215,8 @@ End iteration. (* Map.Law.insertion.iteration *)
 End insertion. (* Map.Law.insertion *)
 
 (* Map.Law.extended *)
-Local Lemma extended
+#[local]
+Lemma extended
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
       extend (k \product v) m
@@ -1402,7 +1417,8 @@ End removal. (* Map.Law.removal *)
 
 (* When [k] finds nothing, no pair has a key related to [k]. *)
 (* Map.Law.unrelated *)
-Local Lemma unrelated
+#[local]
+Lemma unrelated
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
@@ -1418,7 +1434,8 @@ Qed.
 
 (* Inserting each pair with a new value is inserting the new pairs. *)
 (* Map.Law.fused *)
-Local Lemma fused
+#[local]
+Lemma fused
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (m0 : T K V) (l : \List[K \Product V]),
       List.fold.left
@@ -1437,7 +1454,8 @@ Qed.
 
 (* Inserting pairs at keys not related to [k], each with a new value, leaves the value at [k]. *)
 (* Map.Law.untraversed *)
-Local Lemma untraversed
+#[local]
+Lemma untraversed
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (k : K) (m0 : T K V) (l : \List[K \Product V]),
       (\forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)))
@@ -1473,7 +1491,8 @@ Qed.
  * [k], when no two keys are related.
  *)
 (* Map.Law.traversed *)
-Local Lemma traversed
+#[local]
+Lemma traversed
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (k : K) (k' : K) (w : V) (m0 : T K V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
@@ -1960,7 +1979,8 @@ Qed.
 End filtering. (* Map.Law.filtering *)
 
 (* Map.Law.mapped *)
-Local Lemma mapped
+#[local]
+Lemma mapped
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
       (f : V -> W) (k : K) (l : \List[K \Product V]),
       Map.list.find k ((fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
@@ -2501,19 +2521,24 @@ End Map. (* Map *)
 
 Export (notations) Map.
 
+#[export]
 Abbreviation Map := Map.T.
 
+#[export]
 Existing Instance Map.Map_iterable.
 
+#[export]
 Existing Instance Map.Map_sized.
 
 (* A map contains its keys. *)
+#[export]
 Instance Map_container
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Container (Map K V) K :=
   fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
     ({| Container.Contains := @Map.Contains K R D V |}).
 
+#[export]
 Instance Map_Equivalent_equivalence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Equivalence (@Map.Equivalent K R D V) :=
@@ -2526,6 +2551,7 @@ Instance Map_Equivalent_equivalence
           {| Transitive.transitivity := Map.Law.equivalence.transitivity |} |}).
 
 (* [==] decides whether two maps are equivalent. *)
+#[export]
 Instance Map_Equivalent_setoid_decidable
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V},
@@ -2538,6 +2564,7 @@ Instance Map_Equivalent_setoid_decidable
 (* The submaps form a preorder: two maps that are submaps of each other are equivalent, yet
  * need not be equal.
  *)
+#[export]
 Instance Map_included_pre_order
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Order.Pre (@Map.Included K R D V) :=

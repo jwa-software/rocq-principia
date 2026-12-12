@@ -14,5 +14,6 @@ From Principia Require Import Tactic.Local.
  * refused: [extros] puts both back.
  *)
 
+#[global]
 Ltac2 Notation "extro" h(context_name) :=
   Auxiliary.extro_names "extro" [Local.context_ident "extro" h].

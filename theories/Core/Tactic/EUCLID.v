@@ -12,7 +12,8 @@ From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Array Bool Constr Control Int List Message Std.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* Things equal to the same thing are equal to one another: a chain of
  * relations, each step written with the formula it reaches and its reason.
@@ -98,13 +99,21 @@ Inductive Relation (A : \Universe) : \Universe :=
   | Biconditional : Relation A
   | Related       : \forall (_ : \forall (_ : A) (_ : A), \Prop), Relation A.
 
+#[global]
 Arguments Equal {A}.
+#[global]
 Arguments Less {A}.
+#[global]
 Arguments LessEqual {A}.
+#[global]
 Arguments Greater {A}.
+#[global]
 Arguments GreaterEqual {A}.
+#[global]
 Arguments Conditional {A}.
+#[global]
 Arguments Biconditional {A}.
+#[global]
 Arguments Related {A} _.
 
 (* One reason of a step, as it was written. *)
@@ -122,8 +131,11 @@ Inductive Tail (A : \Universe) : \Universe :=
   | more : \forall (_ : Reason) (_ : Tail A), Tail A
   | step : \forall (_ : Reason) (_ : Relation A) (_ : A) (_ : Tail A), Tail A.
 
+#[global]
 Arguments last {A} _.
+#[global]
 Arguments more {A} _ _.
+#[global]
 Arguments step {A} _ _ _ _.
 
 (* A chain as it was written, before any proof: the first formula, the
@@ -135,57 +147,75 @@ Inductive Chain : \Universe :=
 
 End EUCLID. (* EUCLID *)
 
+#[global]
 Notation "j" := (EUCLID.proof j)
   (in custom euclid_reason at level 69, j constr at level 69, only parsing).
 (* At the level of the one above, so that the word is read before a term is
  * tried.
  *)
 #[warnings="-closed-notation-not-level-0"]
+#[global]
 Notation "'definitionem'" := EUCLID.definition
   (in custom euclid_reason at level 69, only parsing).
 
+#[global]
 Notation "r" := (EUCLID.last r)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69, only parsing).
+#[global]
 Notation "r , t" := (EUCLID.more r t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   t custom euclid_tail at level 100, only parsing).
+#[global]
 Notation "r = b 'per' t" := (EUCLID.step r EUCLID.Equal b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+#[global]
 Notation "r < b 'per' t" := (EUCLID.step r EUCLID.Less b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+#[global]
 Notation "r <= b 'per' t" := (EUCLID.step r EUCLID.LessEqual b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+#[global]
 Notation "r > b 'per' t" := (EUCLID.step r EUCLID.Greater b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+#[global]
 Notation "r >= b 'per' t" := (EUCLID.step r EUCLID.GreaterEqual b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 (* A formula of these two is a proposition and may hold a relation or a
  * connective below the step's own, as the levels of [->] and [<->] allow.
  *)
+#[global]
 Notation "r -> b 'per' t" := (EUCLID.step r EUCLID.Conditional b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 98, t custom euclid_tail at level 100, only parsing).
+#[global]
 Notation "r <-> b 'per' t" := (EUCLID.step r EUCLID.Biconditional b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 94, t custom euclid_tail at level 100, only parsing).
 
+#[global]
 Notation "x = y 'per' t" := (EUCLID.start x EUCLID.Equal y t)
   (only parsing).
+#[global]
 Notation "x < y 'per' t" := (EUCLID.start x EUCLID.Less y t)
   (only parsing).
+#[global]
 Notation "x <= y 'per' t" := (EUCLID.start x EUCLID.LessEqual y t)
   (only parsing).
+#[global]
 Notation "x > y 'per' t" := (EUCLID.start x EUCLID.Greater y t)
   (only parsing).
+#[global]
 Notation "x >= y 'per' t" := (EUCLID.start x EUCLID.GreaterEqual y t)
   (only parsing).
+#[global]
 Notation "x -> y 'per' t" := (EUCLID.start x EUCLID.Conditional y t)
   (only parsing).
+#[global]
 Notation "x <-> y 'per' t" := (EUCLID.start x EUCLID.Biconditional y t)
   (only parsing).
 
@@ -904,11 +934,13 @@ Ltac2 euclid_tactic (c : unit -> constr) (name : Std.intro_pattern option) :=
 (* [ltac2:] is what lets a term run the steps: it opens a goal, the tactic
  * builds the proof, and the proof is the term.
  *)
+#[global]
 Notation "'euclid' c" := (ltac2:(euclid_term (fun () => constr:($preterm:c))))
   (only parsing).
 
 (* One notation with the name optional: two that open with the same chain
  * cannot be told apart by the parser.
  *)
+#[global]
 Ltac2 Notation "euclid" c(thunk(lconstr)) name(opt(seq("|-", intropattern))) :=
   euclid_tactic c name.

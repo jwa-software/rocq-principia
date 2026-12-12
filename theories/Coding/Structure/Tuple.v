@@ -14,16 +14,22 @@ Module Tuple. (* Tuple *)
  * that type's own given again, an abbreviation of its operation or an alias
  * of its module, so a law about the one is a law about the other.
  *)
+#[export]
 Abbreviation T := List.Heterogeneous.T.
 
+#[export]
 Abbreviation Tuple := T.
 
+#[export]
 Abbreviation Element := List.Heterogeneous.Element.
 
+#[export]
 Abbreviation get := List.Heterogeneous.get.
 
+#[export]
 Abbreviation concat := List.Heterogeneous.concat.
 
+#[export]
 Abbreviation split := List.Heterogeneous.split.
 
 Module convert := List.Heterogeneous.convert. (* Tuple.convert *)
@@ -93,4 +99,5 @@ End Law. (* Tuple.Law *)
 
 End Tuple. (* Tuple *)
 
+#[export]
 Abbreviation Tuple := Tuple.T.

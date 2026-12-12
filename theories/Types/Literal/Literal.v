@@ -16,7 +16,8 @@ From Principia Require Import Types.Typeclass.Hasher.
  *)
 Declare ML Module "rocq-runtime.plugins.number_string_notation".
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A number literal in either base: [Literal.Unsigned], [Literal.Signed] and
  * [Literal.Fractional] each hold a literal of [Literal.DEC] or of
@@ -33,6 +34,7 @@ Inductive T : \Universe :=
   | DEC     : Literal.DEC.Unsigned -> T
   | HEX : Literal.HEX.Unsigned -> T.
 
+#[export]
 Abbreviation Unsigned := T.
 
 (* The same base and the same digits. *)
@@ -91,17 +93,20 @@ End equality. (* Literal.Unsigned.Law.equality *)
 
 End Law. (* Literal.Unsigned.Law *)
 
+#[export]
 Instance Unsigned_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Literal.Unsigned.Law.equality.reflection |}.
 
+#[export]
 Instance Unsigned_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unsigned. (* Literal.Unsigned *)
 
+#[export]
 Abbreviation Unsigned := Unsigned.T.
 
 Module Signed. (* Literal.Signed *)
@@ -111,6 +116,7 @@ Inductive T : \Universe :=
   | DEC     : Literal.DEC.Signed -> T
   | HEX : Literal.HEX.Signed -> T.
 
+#[export]
 Abbreviation Signed := T.
 
 (* The same base and the same signed digits. *)
@@ -171,17 +177,20 @@ End equality. (* Literal.Signed.Law.equality *)
 
 End Law. (* Literal.Signed.Law *)
 
+#[export]
 Instance Signed_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Literal.Signed.Law.equality.reflection |}.
 
+#[export]
 Instance Signed_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Signed. (* Literal.Signed *)
 
+#[export]
 Abbreviation Signed := Signed.T.
 
 Module Fractional. (* Literal.Fractional *)
@@ -191,6 +200,7 @@ Inductive T : \Universe :=
   | DEC     : Literal.DEC.Fractional -> T
   | HEX : Literal.HEX.Fractional -> T.
 
+#[export]
 Abbreviation Fractional := T.
 
 (* The same base and the same fractional parts. *)
@@ -250,17 +260,20 @@ End equality. (* Literal.Fractional.Law.equality *)
 
 End Law. (* Literal.Fractional.Law *)
 
+#[export]
 Instance Fractional_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Literal.Fractional.Law.equality.reflection |}.
 
+#[export]
 Instance Fractional_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Fractional. (* Literal.Fractional *)
 
+#[export]
 Abbreviation Fractional := Fractional.T.
 
 Module Byte. (* Literal.Byte *)
@@ -529,6 +542,7 @@ Inductive T : \Universe :=
   | xfe : T
   | xff : T.
 
+#[export]
 Abbreviation Byte := T.
 
 Module convert. (* Literal.Byte.convert *)
@@ -1238,38 +1252,55 @@ End equality. (* Literal.Byte.Law.equality *)
 
 End Law. (* Literal.Byte.Law *)
 
+#[export]
 Instance Literal_Byte_comparable
   : Comparable T :=
   {| Setoid.Decidable.equal_to := equal_to
    ; Setoid.Decidable.reflection := Literal.Byte.Law.equality.reflection |}.
 
+#[export]
 Instance Literal_Byte_hash
   : Hash T :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Byte. (* Literal.Byte *)
 
+#[export]
 Abbreviation Byte := Byte.T.
 
 End Literal. (* Literal *)
 
+#[export]
 Existing Instance Literal.Unsigned.Unsigned_comparable.
+#[export]
 Existing Instance Literal.Unsigned.Unsigned_hash.
+#[export]
 Existing Instance Literal.Signed.Signed_comparable.
+#[export]
 Existing Instance Literal.Signed.Signed_hash.
+#[export]
 Existing Instance Literal.Fractional.Fractional_comparable.
+#[export]
 Existing Instance Literal.Fractional.Fractional_hash.
+#[export]
 Existing Instance Literal.Byte.Literal_Byte_comparable.
+#[export]
 Existing Instance Literal.Byte.Literal_Byte_hash.
 
+#[global]
 Register Literal.Unsigned               as num.num_uint.type.
+#[global]
 Register Literal.Signed                 as num.num_int.type.
+#[global]
 Register Literal.Fractional             as num.number.type.
 
 (* The plugin finds the byte type of a string literal by this name. *)
+#[global]
 Register Literal.Byte as core.byte.type.
 
+#[global]
 Number Notation Literal.Byte Literal.Byte.convert.from.numeral Literal.Byte.convert.into.numeral
   : principia_literal_byte_scope.
 
+#[global]
 Bind Scope principia_literal_byte_scope with Literal.Byte.

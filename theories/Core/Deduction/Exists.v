@@ -5,7 +5,8 @@
 From Principia Require Import Core.Deduction.Conditional.
 From Principia Require Import Core.Notations.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Exists. (* Exists *)
 
@@ -16,18 +17,23 @@ Module Exists. (* Exists *)
 Inductive T (A : \Universe) (P : A -> \Prop) : \Prop :=
   | introduction : \forall (x : A), P x -> T A P.
 
+#[global]
 Arguments Exists.T {A} P.
+#[global]
 Arguments Exists.introduction {A} {P} x _.
 
+#[export]
 Abbreviation Exists := T.
 
 (* The [..] is what lets one [forsome] carry several binders, nesting into
  * one [Exists] each. The comma matches the kernel's [forall x, p].
  *)
+#[global]
 Notation "'forsome' x .. y , p" := (Exists (fun x . .. (Exists (fun y . p)) ..))
   : principia_type_scope.
 
 (* [forsome] spelled as a word. *)
+#[global]
 Notation "\forsome x .. y , p" := (Exists (fun x . .. (Exists (fun y . p)) ..)) (only parsing)
   : principia_type_scope.
 
@@ -44,6 +50,7 @@ Notation "\forsome x .. y , p" := (Exists (fun x . .. (Exists (fun y . p)) ..)) 
 
 End Exists. (* Exists *)
 
+#[export]
 Abbreviation Exists := Exists.T.
 
 (* Makes [\forsome], declared in [Module Exists], usable in every file that

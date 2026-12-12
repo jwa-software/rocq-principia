@@ -29,5 +29,6 @@ Ltac2 lemma_named (h : ident) (t : constr) :=
                               (Message.of_string " is already in the context")))))
   else Std.assert (Std.AssertType (Some (Std.IntroNaming (Std.IntroIdentifier h))) t None).
 
+#[global]
 Ltac2 Notation "lemma" h(ident) ":" t(thunk(lconstr)) :=
   Control.enter (fun () => lemma_named h (Local.checked "lemma" t)).

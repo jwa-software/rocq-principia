@@ -15,6 +15,7 @@ Module Setoid. (* Setoid *)
 (* A setoid is a type together with an equivalence [R] on it. *)
 (* Setoid.T *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> \Prop] *)
+#[export]
 Abbreviation T R := (Equivalence R).
 
 Module Decidable. (* Setoid.Decidable *)
@@ -32,10 +33,13 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Universe :=
     : \forall (a : A) (b : A),
       equal_to a b = true \Biconditional R a b }.
 
+#[global]
 Arguments equal_to : simpl never.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Decidable := T.
 
 (* [true] when [equal_to] finds the values apart. *)
@@ -169,27 +173,34 @@ End Law. (* Setoid.Decidable.Law *)
 
 End Decidable. (* Setoid.Decidable *)
 
+#[export]
 Abbreviation Decidable := Decidable.T.
 
 End Setoid. (* Setoid *)
 
+#[export]
 Abbreviation Setoid R := (Setoid.T R).
 
-#[export] Existing Instance Setoid.Decidable.setoid.
+#[export]
+Existing Instance Setoid.Decidable.setoid.
 
 (* [a == b] asks whether [a] and [b] are equivalent and [a =/= b] whether they
  * are not, for every decidable setoid; for a [Comparable] type, equivalent
  * means equal. Each test by itself is in parentheses, [(==)], declared before
  * its infix form so that both are read and printed.
  *)
+#[global]
 Notation "( == )" := Setoid.Decidable.equal_to
   : principia_type_scope.
 
+#[global]
 Notation "( =/= )" := Setoid.Decidable.not_equal_to
   : principia_type_scope.
 
+#[global]
 Notation "a == b" := (Setoid.Decidable.equal_to a b)
   : principia_type_scope.
 
+#[global]
 Notation "a =/= b" := (Setoid.Decidable.not_equal_to a b)
   : principia_type_scope.

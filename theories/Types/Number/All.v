@@ -29,4 +29,5 @@ From Principia Require Export Types.Number.Rational.Fast.
  * expected: [Nat], [Nat0] and [Integer] bind their scopes to themselves, and
  * this opens the integer one for a file that imports the umbrella.
  *)
+#[global]
 Open Scope principia_integer_scope.

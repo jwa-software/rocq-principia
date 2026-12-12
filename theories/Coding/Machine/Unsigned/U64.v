@@ -35,7 +35,8 @@ From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* An unsigned integer of sixty-four bits: a [Word.W64] read as a number from 0
  * to 18446744073709551615 (2^64 \sub 1), its arithmetic wrapping modulo
@@ -159,23 +160,31 @@ End Width. (* U64.Width *)
 
 Include Unsigned.Model Width.
 
+#[export]
 Abbreviation U64 := T.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u64_scope.
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_u64_scope.
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_u64_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_u64_scope.
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_u64_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_u64_scope.
 
 
-Local Open Scope principia_u64_scope.
+#[local]
+Open Scope principia_u64_scope.
 
 Module hash. (* U64.hash *)
 
@@ -189,15 +198,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* U64.hash *)
 
+#[export]
 Instance U64_comparable
   : Comparable U64 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := U64.Law.equality.reflection |}.
 
+#[export]
 Instance U64_hash
   : Hash U64 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance U64_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -208,6 +220,7 @@ Instance U64_ordered
 
 End U64. (* U64 *)
 
+#[export]
 Abbreviation U64 := U64.T.
 
 Export (notations) U64.
@@ -215,57 +228,77 @@ Export (notations) U64.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%u64] or [0xFF%u64], and a closed one prints in decimal.
  *)
+#[global]
 Number Notation U64 U64.convert.from.numeral U64.convert.into.numeral
   : principia_u64_scope.
 
+#[global]
 Bind Scope principia_u64_scope with U64.
 
 (* A [U64] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.
  *)
+#[global]
 Coercion U64.convert.into.nat0.fast : U64 >-> Nat0.Fast.
+#[export]
 Add Printing Coercion U64.convert.into.nat0.fast.
 
+#[export]
 Existing Instance U64.T_add.
+#[export]
 Existing Instance U64.T_div.
+#[export]
 Existing Instance U64.T_modulo.
+#[export]
 Existing Instance U64.T_mul.
+#[export]
 Existing Instance U64.T_negate.
+#[export]
 Existing Instance U64.T_sub.
+#[export]
 Existing Instance U64.U64_comparable.
+#[export]
 Existing Instance U64.U64_hash.
+#[export]
 Existing Instance U64.U64_ordered.
 
+#[export]
 Instance U64_add_monoid
   : Monoid (\add) U64.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U64.Law.addition.associativity |} |}
    ; Monoid.identity := U64.Law.addition.identity |}.
 
+#[export]
 Instance U64_mul_monoid
   : Monoid (\mul) U64.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U64.Law.multiplication.associativity |} |}
    ; Monoid.identity := U64.Law.multiplication.identity |}.
 
+#[export]
 Instance U64_add_commutative
   : Commutative (A := U64) (\add) :=
   {| Commutative.commutativity := U64.Law.addition.commutativity |}.
 
+#[export]
 Instance U64_mul_commutative
   : Commutative (A := U64) (\mul) :=
   {| Commutative.commutativity := U64.Law.multiplication.commutativity |}.
 
+#[export]
 Instance U64_add_group
   : Group (\add) U64.Zero (\negate) :=
   {| Group.monoid := U64_add_monoid
    ; Group.inverse := U64.Law.addition.inverse |}.
 
+#[export]
 Instance U64_add_abelian_group
   : Group.Abelian (\add) U64.Zero (\negate) :=
   {| Group.Abelian.group := U64_add_group
    ; Group.Abelian.commutativity := U64_add_commutative |}.
 
+#[export]
 Instance U64_ring
   : Ring (\add) U64.Zero (\negate) (\mul) U64.One :=
   {| Ring.abelian_group := U64_add_abelian_group

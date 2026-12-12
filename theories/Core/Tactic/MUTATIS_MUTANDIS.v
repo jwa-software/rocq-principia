@@ -574,16 +574,20 @@ Ltac2 mutatis_mutandis_everywhere (pairs : preterm list) :=
         [says "mutatis mutandis: nothing moves, neither in the context nor in the goal"];
     all_used sel used).
 
+#[global]
 Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ","))
   "in" hypotheses(list1(context_name, ",")) :=
   mutatis_mutandis pairs (Local.context_idents "mutatis mutandis" hypotheses) false.
 
+#[global]
 Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ",")) "in" "|-" "*" :=
   mutatis_mutandis pairs [] true.
 
+#[global]
 Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ","))
   "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   mutatis_mutandis pairs (Local.context_idents "mutatis mutandis" hypotheses) true.
 
+#[global]
 Ltac2 Notation "mutatis" "mutandis" pairs(list1(preterm, ",")) "in" "*" :=
   mutatis_mutandis_everywhere pairs.

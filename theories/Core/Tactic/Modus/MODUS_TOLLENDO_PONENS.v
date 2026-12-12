@@ -28,6 +28,7 @@ From Ltac2 Require Control Std.
 
 Ltac2 tollendo_ponens_forms () := "A \/ B with ~ A, or A \/ B with ~ B".
 
+#[global]
 Notation "'modus' 'tollendo' 'ponens' H1 , H2"
     := (ltac2:(Auxiliary.first_branch
                 (fun () =>
@@ -55,6 +56,7 @@ Ltac2 modus_tollendo_ponens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern
             (Local.elaborate preterm:(Negation.Law.elimination.right.disjunction
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p)) ])).
 
+#[global]
 Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=
   modus_tollendo_ponens h1 h2 p.

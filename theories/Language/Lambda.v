@@ -12,7 +12,8 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Increment.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* The grammar of a term written between [\lambda<{] and [}>], and of a simple
  * type written between [\simple<{] and [}>].
@@ -33,6 +34,7 @@ Inductive T : \Universe :=
   | Application : T -> T -> T
   | Abstraction : T -> T.
 
+#[export]
 Abbreviation Lambda := T.
 
 (* [fun x . fun y . x y] is written [\lambda<{ lambda . lambda . 1 0 }>]: the body
@@ -40,15 +42,20 @@ Abbreviation Lambda := T.
  * the left. [lambda] becomes a keyword.
  *)
 
+#[global]
 Notation "\lambda<{ t }>" := t (t custom lambda at level 99)
   : principia_type_scope.
 
+#[global]
 Notation "( t )" := t (in custom lambda at level 0, t custom lambda at level 99).
 
+#[global]
 Notation "n" := (Lambda.Index n%n0) (in custom lambda at level 0, n bigint).
 
+#[global]
 Notation "f u" := (Lambda.Application f u) (in custom lambda at level 10, left associativity).
 
+#[global]
 Notation "'lambda' '.' b" := (Lambda.Abstraction b)
   (in custom lambda at level 90, b custom lambda at level 99).
 
@@ -171,6 +178,7 @@ Definition induction
 
 End Step. (* Lambda.Step *)
 
+#[export]
 Abbreviation Step := Step.T.
 
 (* Zero steps of computation or more. *)
@@ -233,6 +241,7 @@ Definition induction
 
 End Parallel. (* Lambda.Parallel *)
 
+#[export]
 Abbreviation Parallel := Parallel.T.
 
 (* Every redex of [t] contracted at once, inner ones first: Takahashi's
@@ -278,7 +287,8 @@ Module Law. (* Lambda.Law *)
  * whatever [n] is.
  *)
 (* Lambda.Law.extension_increment *)
-Local Lemma extension_increment
+#[local]
+Lemma extension_increment
   : \forall {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0),
       Binding.De.Bruijn.extend a s (\increment n) = s n.
 Proof.
@@ -288,7 +298,8 @@ Qed.
 
 (* Binding.De.Bruijn.lift at an index one more than [n]. *)
 (* Lambda.Law.renaming_lift_increment *)
-Local Lemma renaming_lift_increment
+#[local]
+Lemma renaming_lift_increment
   : \forall (r : Nat0 -> Nat0) (n : Nat0),
       Binding.De.Bruijn.lift r (\increment n) = (\increment (r n)).
 Proof.
@@ -298,7 +309,8 @@ Qed.
 
 (* [lift] at an index one more than [n]. *)
 (* Lambda.Law.lift_increment *)
-Local Lemma lift_increment
+#[local]
+Lemma lift_increment
   : \forall (s : Nat0 -> Lambda) (n : Nat0),
       lift s (\increment n) = rename (\increment) (s n).
 Proof.
@@ -311,7 +323,8 @@ Qed.
 
 (* A fact at every index follows from the fact at [0] and at every [n \add 1]. *)
 (* Lambda.Law.index_cases *)
-Local Lemma index_cases
+#[local]
+Lemma index_cases
   : \forall (P : Nat0 -> \Prop),
       P Nat0.Zero -> (\forall (m : Nat0), P (\increment m)) -> \forall (n : Nat0), P n.
 Proof.
@@ -819,7 +832,8 @@ Qed.
  * at [0].
  *)
 (* Lambda.Law.instantiation.lifted_substitution *)
-Local Lemma lifted_substitution
+#[local]
+Lemma lifted_substitution
   : \forall (s : Nat0 -> Lambda) (u : Lambda) (t : Lambda),
       instantiate u (substitute (lift s) t) = substitute (Binding.De.Bruijn.extend u s) t.
 Proof.
@@ -881,7 +895,8 @@ Module step. (* Lambda.Law.step *)
 
 (* No step starts at an index. *)
 (* Lambda.Law.step.from_index *)
-Local Lemma from_index : \forall (n : Nat0) (u : Lambda), \neg Step (Lambda.Index n) u.
+#[local]
+Lemma from_index : \forall (n : Nat0) (u : Lambda), \neg Step (Lambda.Index n) u.
 Proof.
   intros n u h.
   let proof facto
@@ -903,7 +918,8 @@ Qed.
  * steps in its argument.
  *)
 (* Lambda.Law.step.from_application *)
-Local Lemma from_application
+#[local]
+Lemma from_application
   : \forall (f : Lambda) (u : Lambda) (v : Lambda),
       Step (Lambda.Application f u) v
       -> (\forsome (b : Lambda), f = Lambda.Abstraction b \Conjunction v = instantiate u b)
@@ -934,7 +950,8 @@ Qed.
 
 (* A step from an abstraction is a step in its body. *)
 (* Lambda.Law.step.from_abstraction *)
-Local Lemma from_abstraction
+#[local]
+Lemma from_abstraction
   : \forall (b : Lambda) (v : Lambda),
       Step (Lambda.Abstraction b) v
       -> \forsome (b' : Lambda), Step b b' \Conjunction v = Lambda.Abstraction b'.
@@ -1035,7 +1052,8 @@ Module normalization. (* Lambda.Law.normalization *)
 
 (* A step from a strongly normalizing term ends at one. *)
 (* Lambda.Law.normalization.strong_step *)
-Local Lemma strong_step
+#[local]
+Lemma strong_step
   : \forall (t : Lambda) (u : Lambda), Normalizing.Strong t -> Step t u -> Normalizing.Strong u.
 Proof.
   intros t u h s.
@@ -1044,7 +1062,8 @@ Qed.
 
 (* An application is strongly normalizing only if its function is. *)
 (* Lambda.Law.normalization.strong_function *)
-Local Lemma strong_function
+#[local]
+Lemma strong_function
   : \forall (t : Lambda) (u : Lambda),
       Normalizing.Strong (Lambda.Application t u) -> Normalizing.Strong t.
 Proof.
@@ -1072,7 +1091,8 @@ Qed.
 
 (* A term whose substitution is strongly normalizing is strongly normalizing. *)
 (* Lambda.Law.normalization.strong_substitution *)
-Local Lemma strong_substitution
+#[local]
+Lemma strong_substitution
   : \forall (s : Nat0 -> Lambda) (t : Lambda),
       Normalizing.Strong (substitute s t) -> Normalizing.Strong t.
 Proof.
@@ -1433,7 +1453,8 @@ Qed.
 
 (* A context that takes a step to a step takes a reduction to a reduction. *)
 (* Lambda.Law.reduction.context *)
-Local Lemma context
+#[local]
+Lemma context
   : \forall (F : Lambda -> Lambda),
       (\forall (x : Lambda) (y : Lambda), Step x y -> Step (F x) (F y))
       -> \forall (x : Lambda) (y : Lambda), Reduction x y -> Reduction (F x) (F y).
@@ -1641,19 +1662,24 @@ Inductive T : \Universe :=
   | Base  : Nat0 -> T
   | Arrow : T -> T -> T.
 
+#[export]
 Abbreviation Simple := T.
 
 (* [(o -> o) -> o -> o] is written [\simple<{ (0 -> 0) -> 0 -> 0 }>], each base
  * type as its number.
  *)
 
+#[global]
 Notation "\simple<{ a }>" := a (a custom lambda_type at level 99)
   : principia_type_scope.
 
+#[global]
 Notation "( a )" := a (in custom lambda_type at level 0, a custom lambda_type at level 99).
 
+#[global]
 Notation "n" := (Lambda.Simple.Base n%n0) (in custom lambda_type at level 0, n bigint).
 
+#[global]
 Notation "a -> b" := (Lambda.Simple.Arrow a b)
   (in custom lambda_type at level 99, right associativity).
 
@@ -1738,6 +1764,7 @@ Definition induction
 
 End Typing. (* Lambda.Simple.Typing *)
 
+#[export]
 Abbreviation Typing := Typing.T.
 
 (* Tait's reducibility of a term at a type, defined by the type. *)
@@ -1792,7 +1819,8 @@ Qed.
  * all end at reducible terms is reducible; the two hold together, by the type.
  *)
 (* Lambda.Simple.Law.reducibility.normalization_neutrality *)
-Local Lemma normalization_neutrality
+#[local]
+Lemma normalization_neutrality
   : \forall (a : Simple),
       (\forall (t : Lambda), Reducible a t -> Normalizing.Strong t)
       \Conjunction (\forall (t : Lambda),
@@ -1872,7 +1900,8 @@ Qed.
 
 (* An index is reducible at every type. *)
 (* Lambda.Simple.Law.reducibility.index_reducible *)
-Local Lemma index_reducible : \forall (a : Simple) (n : Nat0), Reducible a (Lambda.Index n).
+#[local]
+Lemma index_reducible : \forall (a : Simple) (n : Nat0), Reducible a (Lambda.Index n).
 Proof.
   intros a n.
   lemma none : \forall (u : Lambda), Step (Lambda.Index &n) u -> Reducible &a u.
@@ -1887,7 +1916,8 @@ Qed.
  * reducible at [a] put for its index [0], is reducible at [b].
  *)
 (* Lambda.Simple.Law.reducibility.abstraction_reducible *)
-Local Lemma abstraction_reducible
+#[local]
+Lemma abstraction_reducible
   : \forall (a : Simple) (b : Simple) (t : Lambda),
       (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t))
       -> Reducible (Lambda.Simple.Arrow a b) (Lambda.Abstraction t).
@@ -1982,7 +2012,8 @@ Module typing. (* Lambda.Simple.Law.typing *)
 
 (* A typing of an index reads its type off the context. *)
 (* Lambda.Simple.Law.typing.index_inversion *)
-Local Lemma index_inversion
+#[local]
+Lemma index_inversion
   : \forall (c : Context) (n : Nat0) (a : Simple),
       Typing c (Lambda.Index n) a -> c n = Some a.
 Proof.
@@ -2005,7 +2036,8 @@ Qed.
  * the type of the application.
  *)
 (* Lambda.Simple.Law.typing.application_inversion *)
-Local Lemma application_inversion
+#[local]
+Lemma application_inversion
   : \forall (c : Context) (f : Lambda) (u : Lambda) (b : Simple),
       Typing c (Lambda.Application f u) b
       -> \forsome (a : Simple), Typing c f (Lambda.Simple.Arrow a b) \Conjunction Typing c u a.
@@ -2032,7 +2064,8 @@ Qed.
  * body at [b] with [a] at the index [0]; a base type is impossible.
  *)
 (* Lambda.Simple.Law.typing.abstraction_inversion *)
-Local Lemma abstraction_inversion
+#[local]
+Lemma abstraction_inversion
   : \forall (c : Context) (t : Lambda) (d : Simple),
       Typing c (Lambda.Abstraction t) d
       -> match d with
@@ -2498,7 +2531,8 @@ End self. (* Lambda.Simple.Law.typing.self *)
  * term reducible at [b] for each index of type [b].
  *)
 (* Lambda.Simple.Law.typing.reducible_substitution *)
-Local Lemma reducible_substitution
+#[local]
+Lemma reducible_substitution
   : \forall (c : Context) (t : Lambda) (a : Simple),
       Typing c t a
       -> \forall (s : Nat0 -> Lambda),
@@ -2609,6 +2643,7 @@ End Law. (* Lambda.Simple.Law *)
 
 End Simple. (* Lambda.Simple *)
 
+#[export]
 Abbreviation Simple := Simple.T.
 
 End Lambda. (* Lambda *)
@@ -2616,4 +2651,5 @@ End Lambda. (* Lambda *)
 Export (notations) Lambda.
 Export (notations) Lambda.Simple.
 
+#[export]
 Abbreviation Lambda := Lambda.T.

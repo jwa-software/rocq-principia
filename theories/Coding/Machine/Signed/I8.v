@@ -36,7 +36,8 @@ From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A signed integer of eight bits: a [Word.W8] read in two's complement, from
  * -128 (-2^7) to 127 (2^7 \sub 1), its arithmetic wrapping modulo 256 (2^8). In
@@ -209,23 +210,31 @@ End Width. (* I8.Width *)
 
 Include Signed.Model Width.
 
+#[export]
 Abbreviation I8 := T.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i8_scope.
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_i8_scope.
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_i8_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_i8_scope.
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_i8_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_i8_scope.
 
 
-Local Open Scope principia_i8_scope.
+#[local]
+Open Scope principia_i8_scope.
 
 Module hash. (* I8.hash *)
 
@@ -239,15 +248,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* I8.hash *)
 
+#[export]
 Instance I8_comparable
   : Comparable I8 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := I8.Law.equality.reflection |}.
 
+#[export]
 Instance I8_hash
   : Hash I8 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance I8_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -258,6 +270,7 @@ Instance I8_ordered
 
 End I8. (* I8 *)
 
+#[export]
 Abbreviation I8 := I8.T.
 
 Export (notations) I8.
@@ -266,57 +279,77 @@ Export (notations) I8.
  * scope, [100%i8], [(-100)%i8] or [0x7F%i8], and a closed one prints
  * in decimal.
  *)
+#[global]
 Number Notation I8 I8.convert.from.numeral I8.convert.into.numeral
   : principia_i8_scope.
 
+#[global]
 Bind Scope principia_i8_scope with I8.
 
 (* An [I8] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.
  *)
+#[global]
 Coercion I8.convert.into.bin.signed : I8 >-> Bin.Signed.
+#[export]
 Add Printing Coercion I8.convert.into.bin.signed.
 
+#[export]
 Existing Instance I8.T_add.
+#[export]
 Existing Instance I8.T_div.
+#[export]
 Existing Instance I8.T_modulo.
+#[export]
 Existing Instance I8.T_mul.
+#[export]
 Existing Instance I8.T_negate.
+#[export]
 Existing Instance I8.T_sub.
+#[export]
 Existing Instance I8.I8_comparable.
+#[export]
 Existing Instance I8.I8_hash.
+#[export]
 Existing Instance I8.I8_ordered.
 
+#[export]
 Instance I8_add_monoid
   : Monoid (\add) I8.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I8.Law.addition.associativity |} |}
    ; Monoid.identity := I8.Law.addition.identity |}.
 
+#[export]
 Instance I8_mul_monoid
   : Monoid (\mul) I8.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I8.Law.multiplication.associativity |} |}
    ; Monoid.identity := I8.Law.multiplication.identity |}.
 
+#[export]
 Instance I8_add_commutative
   : Commutative (A := I8) (\add) :=
   {| Commutative.commutativity := I8.Law.addition.commutativity |}.
 
+#[export]
 Instance I8_mul_commutative
   : Commutative (A := I8) (\mul) :=
   {| Commutative.commutativity := I8.Law.multiplication.commutativity |}.
 
+#[export]
 Instance I8_add_group
   : Group (\add) I8.Zero (\negate) :=
   {| Group.monoid := I8_add_monoid
    ; Group.inverse := I8.Law.addition.inverse |}.
 
+#[export]
 Instance I8_add_abelian_group
   : Group.Abelian (\add) I8.Zero (\negate) :=
   {| Group.Abelian.group := I8_add_group
    ; Group.Abelian.commutativity := I8_add_commutative |}.
 
+#[export]
 Instance I8_ring
   : Ring (\add) I8.Zero (\negate) (\mul) I8.One :=
   {| Ring.abelian_group := I8_add_abelian_group

@@ -196,6 +196,7 @@ End Format. (* F32.Format *)
 
 Include IEEE754.Model Format.
 
+#[export]
 Abbreviation F32 := T.
 
 Module hash. (* F32.hash *)
@@ -212,15 +213,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* F32.hash *)
 
+#[export]
 Instance F32_comparable
   : Comparable F32 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := F32.Law.equality.reflection |}.
 
+#[export]
 Instance F32_hash
   : Hash F32 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance F32_ordered
   : Ordered totalOrder.LessThan :=
   {| Ordered.precedes      := totalOrder.less_than
@@ -231,9 +235,14 @@ Instance F32_ordered
 
 End F32. (* F32 *)
 
+#[export]
 Abbreviation F32 := F32.T.
 
+#[export]
 Existing Instance F32.T_negate.
+#[export]
 Existing Instance F32.F32_comparable.
+#[export]
 Existing Instance F32.F32_hash.
+#[export]
 Existing Instance F32.F32_ordered.

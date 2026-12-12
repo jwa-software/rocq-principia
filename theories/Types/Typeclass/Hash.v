@@ -16,8 +16,10 @@ Class T (A : \Universe) : \Universe :=
   { absorb
     : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}, A -> S -> S }.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global]
+Hint Mode T ! : typeclass_instances.
 
+#[export]
 Abbreviation Hash := T.
 
 (* The code the hasher of state [S] gives [a]: the bits of [a] read from
@@ -61,9 +63,11 @@ End Law. (* Hash.Law *)
 
 End Hash. (* Hash *)
 
+#[export]
 Abbreviation Hash := Hash.T.
 
 (* A bit is read as itself. *)
-#[export] Instance Bool_hash
+#[export]
+Instance Bool_hash
   : Hash Bool :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Hasher.absorb |}.

@@ -19,12 +19,16 @@ Class T (C : \Universe) (A : \Universe) : \Universe :=
   ; iterator
     :: Iterator State A }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Iterable := T.
 
 End Iterable. (* Iterable *)
 
+#[export]
 Abbreviation Iterable := Iterable.T.
 
-#[export] Existing Instance Iterable.iterator.
+#[export]
+Existing Instance Iterable.iterator.

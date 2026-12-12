@@ -69,5 +69,6 @@ Ltac2 ex_quodlibet (h : unit -> constr) :=
       | _ => neither ()
       end).
 
+#[global]
 Ltac2 Notation "ex" h(thunk(constr)) "quodlibet" :=
   ex_quodlibet h.

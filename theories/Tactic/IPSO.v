@@ -48,6 +48,7 @@ Ltac2 exact_preterm (c : preterm) :=
         end
     end).
 
+#[global]
 Ltac2 Notation "ipso" c(preterm) :=
   exact_preterm c.
 

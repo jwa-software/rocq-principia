@@ -15,6 +15,7 @@ From Principia Require Import Tactic.Local.
  * too: nothing is put back that the line does not name.
  *)
 
+#[global]
 Ltac2 Notation "extros" hypotheses(list1(context_name)) :=
   Auxiliary.extro_names "extros" (Local.context_idents "extros" hypotheses).
 

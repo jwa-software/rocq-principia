@@ -35,7 +35,8 @@ From Principia Require Import Types.Typeclass.Sub.
 
 Import Nat.Fast.Bits.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* An unsigned integer of sixteen bits: a [Word.W16] read as a number from 0 to
  * 65535 (2^16 \sub 1), its arithmetic wrapping modulo 65536 (2^16). In this file
@@ -158,23 +159,31 @@ End Width. (* U16.Width *)
 
 Include Unsigned.Model Width.
 
+#[export]
 Abbreviation U16 := T.
 
+#[global]
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_u16_scope.
+#[global]
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : principia_u16_scope.
+#[global]
 Notation "x > y" := (LessThan y x) (only parsing)
   : principia_u16_scope.
+#[global]
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : principia_u16_scope.
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_u16_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_u16_scope.
 
 
-Local Open Scope principia_u16_scope.
+#[local]
+Open Scope principia_u16_scope.
 
 Module hash. (* U16.hash *)
 
@@ -188,15 +197,18 @@ Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} 
 
 End hash. (* U16.hash *)
 
+#[export]
 Instance U16_comparable
   : Comparable U16 :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := U16.Law.equality.reflection |}.
 
+#[export]
 Instance U16_hash
   : Hash U16 :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance U16_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -207,6 +219,7 @@ Instance U16_ordered
 
 End U16. (* U16 *)
 
+#[export]
 Abbreviation U16 := U16.T.
 
 Export (notations) U16.
@@ -214,57 +227,77 @@ Export (notations) U16.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%u16] or [0xFF%u16], and a closed one prints in decimal.
  *)
+#[global]
 Number Notation U16 U16.convert.from.numeral U16.convert.into.numeral
   : principia_u16_scope.
 
+#[global]
 Bind Scope principia_u16_scope with U16.
 
 (* A [U16] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.
  *)
+#[global]
 Coercion U16.convert.into.nat0.fast : U16 >-> Nat0.Fast.
+#[export]
 Add Printing Coercion U16.convert.into.nat0.fast.
 
+#[export]
 Existing Instance U16.T_add.
+#[export]
 Existing Instance U16.T_div.
+#[export]
 Existing Instance U16.T_modulo.
+#[export]
 Existing Instance U16.T_mul.
+#[export]
 Existing Instance U16.T_negate.
+#[export]
 Existing Instance U16.T_sub.
+#[export]
 Existing Instance U16.U16_comparable.
+#[export]
 Existing Instance U16.U16_hash.
+#[export]
 Existing Instance U16.U16_ordered.
 
+#[export]
 Instance U16_add_monoid
   : Monoid (\add) U16.Zero :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U16.Law.addition.associativity |} |}
    ; Monoid.identity := U16.Law.addition.identity |}.
 
+#[export]
 Instance U16_mul_monoid
   : Monoid (\mul) U16.One :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U16.Law.multiplication.associativity |} |}
    ; Monoid.identity := U16.Law.multiplication.identity |}.
 
+#[export]
 Instance U16_add_commutative
   : Commutative (A := U16) (\add) :=
   {| Commutative.commutativity := U16.Law.addition.commutativity |}.
 
+#[export]
 Instance U16_mul_commutative
   : Commutative (A := U16) (\mul) :=
   {| Commutative.commutativity := U16.Law.multiplication.commutativity |}.
 
+#[export]
 Instance U16_add_group
   : Group (\add) U16.Zero (\negate) :=
   {| Group.monoid := U16_add_monoid
    ; Group.inverse := U16.Law.addition.inverse |}.
 
+#[export]
 Instance U16_add_abelian_group
   : Group.Abelian (\add) U16.Zero (\negate) :=
   {| Group.Abelian.group := U16_add_group
    ; Group.Abelian.commutativity := U16_add_commutative |}.
 
+#[export]
 Instance U16_ring
   : Ring (\add) U16.Zero (\negate) (\mul) U16.One :=
   {| Ring.abelian_group := U16_add_abelian_group

@@ -23,7 +23,8 @@ From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A date of the ISO 8601 week calendar: an ISO year, a week of it and a day
  * of that week. Week 1 is the week, Monday first, that holds January 4.
@@ -31,11 +32,16 @@ Local Unset Elimination Schemes.
 Module IsoWeekDate. (* IsoWeekDate *)
 
 (* Numbers are written in decimal, as in [Date]. *)
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_nat_fast_decimal_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_nat_fast_decimal_scope.
 
+#[export]
 Abbreviation Year := Nat.Fast (only parsing).
+#[export]
 Abbreviation Week := Nat.Fast (only parsing).
+#[export]
 Abbreviation Days := Nat0.Fast (only parsing).
 
 (* The constructor takes only a week that its year has, so the checks it
@@ -97,6 +103,7 @@ Inductive T : \Universe :=
   | introduction
     : \forall (y : Year) (w : Week) (d : Weekday), Assert (test.valid y w) -> T.
 
+#[export]
 Abbreviation IsoWeekDate := T.
 
 (* IsoWeekDate.year *)
@@ -327,7 +334,8 @@ Module year. (* IsoWeekDate.Law.year *)
 
 (* A fact of the length of a week that the proofs below share. *)
 (* IsoWeekDate.Law.year.week_comparison_less *)
-Local Lemma week_comparison_less
+#[local]
+Lemma week_comparison_less
   : \forall (s : Nat0.Fast),
       (s <=> Weekday.days.in'.week) = Comparison.Less -> s < Weekday.days.in'.week.
 Proof.
@@ -751,7 +759,8 @@ End year. (* IsoWeekDate.Law.year *)
 
 (* A fact of the length of a week that the proofs below share. *)
 (* IsoWeekDate.Law.week_multiplication_succession *)
-Local Lemma week_multiplication_succession
+#[local]
+Lemma week_multiplication_succession
   : \forall (m : Nat0.Fast),
       (m \add (1 : Nat0.Fast)) \mul (Weekday.days.in'.week : Nat0.Fast) = m \mul (Weekday.days.in'.week : Nat0.Fast) \add (Weekday.days.in'.week : Nat0.Fast).
 Proof.
@@ -1562,15 +1571,18 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* IsoWeekDate.Law *)
 
+#[export]
 Instance IsoWeekDate_comparable
   : Comparable IsoWeekDate :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := IsoWeekDate.Law.equality.reflection |}.
 
+#[export]
 Instance IsoWeekDate_hash
   : Hash IsoWeekDate :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance IsoWeekDate_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -1581,8 +1593,12 @@ Instance IsoWeekDate_ordered
 
 End IsoWeekDate. (* IsoWeekDate *)
 
+#[export]
 Abbreviation IsoWeekDate := IsoWeekDate.T.
 
+#[export]
 Existing Instance IsoWeekDate.IsoWeekDate_comparable.
+#[export]
 Existing Instance IsoWeekDate.IsoWeekDate_hash.
+#[export]
 Existing Instance IsoWeekDate.IsoWeekDate_ordered.

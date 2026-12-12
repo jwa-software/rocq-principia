@@ -318,6 +318,7 @@ End Support. (* Support *)
 (* A semifield is integral once a value can be told from [zero], as
  * [Comparable] tells it; the law is [Semi.Field.Law.integrality].
  *)
+#[export]
 Instance Semi_Field_integral
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {C : Comparable A},

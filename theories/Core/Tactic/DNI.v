@@ -25,9 +25,11 @@ From Ltac2 Require Constr Control List Message Std.
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
+#[global]
 Notation "'dni' H" := (Negation.Law.double.introduction H)
   (only parsing).
 
+#[global]
 Ltac2 Notation "dni" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "dni" h;
@@ -56,13 +58,16 @@ Ltac2 dni_in_goal () :=
   | [ |- _ ] => Local.refuse [Message.of_string "dni: expects a goal of the shape ~ ~ A"]
   end.
 
+#[global]
 Ltac2 Notation "dni" "in" hypotheses(list1(context_name, ",")) :=
   Control.enter (fun () =>
     List.iter dni_in_hypothesis (Local.context_idents "dni" hypotheses)).
 
+#[global]
 Ltac2 Notation "dni" "in" "|-" "*" :=
   Control.enter dni_in_goal.
 
+#[global]
 Ltac2 Notation "dni" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
     List.iter dni_in_hypothesis (Local.context_idents "dni" hypotheses); dni_in_goal ()).

@@ -13,20 +13,26 @@ Module Implies. (* Implies *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { implies : L -> R -> O }.
 
+#[global]
 Arguments implies : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Implies := T.
 
 End Implies. (* Implies *)
 
+#[export]
 Abbreviation Implies := Implies.T.
 
 (* [a \implies b] is the implication of the type of [a] and [b]; [(\implies)] is the operation
  * by itself.
  *)
+#[global]
 Notation "( \implies )" := Implies.implies
   : principia_type_scope.
+#[global]
 Notation "a \implies b" := (Implies.implies a b)
   : principia_type_scope.

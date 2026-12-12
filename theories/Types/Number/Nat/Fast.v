@@ -30,7 +30,8 @@ From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
 From Principia Require Import Types.Typeclass.Sub.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Nat. (* Nat *)
 
@@ -48,6 +49,7 @@ Inductive T : \Universe :=
   | AppendZero : T -> T
   | AppendOne  : T -> T.
 
+#[export]
 Abbreviation Fast := T.
 
 (* A postfix that binds tighter than application, so a chain reads
@@ -57,8 +59,10 @@ Abbreviation Fast := T.
  *)
 Module Bits. (* Nat.Fast.Bits *)
 
+#[global]
 Notation "b :: 0" := (AppendZero b)
   : principia_nat_fast_scope.
+#[global]
 Notation "b :: 1" := (AppendOne b)
   : principia_nat_fast_scope.
 
@@ -66,7 +70,8 @@ End Bits. (* Nat.Fast.Bits *)
 
 Import Bits.
 
-Local Open Scope principia_nat_fast_scope.
+#[local]
+Open Scope principia_nat_fast_scope.
 
 (* Nat.Fast.induction *)
 Definition induction
@@ -95,6 +100,7 @@ Fixpoint increment (b : Fast) : Fast :=
   | b' :: 1 => (increment b') :: 0
   end.
 
+#[export]
 Instance Nat_Fast_increment
   : Increment Fast Fast :=
   {| Increment.increment := increment |}.
@@ -178,6 +184,7 @@ End add. (* Nat.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
 Definition add := fun (a : Fast) (b : Fast) . add.with'.carry false a b.
 
+#[export]
 Instance Nat_Fast_add
   : Add Fast Fast Fast :=
   {| Add.add := add |}.
@@ -192,6 +199,7 @@ Fixpoint mul (a : Fast) (b : Fast) : Fast :=
   | a' :: 1 => b \add ((mul a' b) :: 0)
   end.
 
+#[export]
 Instance Nat_Fast_mul
   : Mul Fast Fast Fast :=
   {| Mul.mul := mul |}.
@@ -212,6 +220,7 @@ Fixpoint power (a : Fast) (n : Fast) : Fast :=
   | n' :: 1 => a \mul square (power a n')
   end.
 
+#[export]
 Instance Nat_Fast_pow
   : Pow Fast Fast Fast :=
   {| Pow.pow := power |}.
@@ -227,6 +236,7 @@ Inductive T : \Universe :=
   | Equal : T
   | Greater : Fast -> T.
 
+#[export]
 Abbreviation Difference := T.
 
 Module append. (* Nat.Fast.Difference.append *)
@@ -266,6 +276,7 @@ End append. (* Nat.Fast.Difference.append *)
 
 End Difference. (* Nat.Fast.Difference *)
 
+#[export]
 Abbreviation Difference := Difference.T.
 
 Module difference. (* Nat.Fast.difference *)
@@ -319,9 +330,11 @@ Definition difference := fun (a : Fast) (b : Fast) . difference.with'.borrow fal
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThan := fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add k = b.
 
+#[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_fast_scope.
 
+#[global]
 Notation "a < b" := (LessThan a b) (only parsing)
   : principia_nat_fast_scope.
 
@@ -329,15 +342,19 @@ Notation "a < b" := (LessThan a b) (only parsing)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_nat_fast_scope.
 
+#[global]
 Notation "a <= b" := (LessThanOrEqualTo a b) (only parsing)
   : principia_nat_fast_scope.
 
+#[global]
 Notation "a > b" := (b < a) (only parsing)
   : principia_nat_fast_scope.
 
+#[global]
 Notation "a >= b" := (LessThanOrEqualTo b a) (only parsing)
   : principia_nat_fast_scope.
 
@@ -395,6 +412,7 @@ Definition sub := fun (a : Fast) (b : Fast) .
   | _                    => None
   end.
 
+#[export]
 Instance Nat_Fast_sub
   : Sub Fast Fast (Option Fast) :=
   {| Sub.sub := sub |}.
@@ -417,6 +435,7 @@ End sub. (* Nat.Fast.sub *)
 (* [Fast -> Option Fast] *)
 Definition decrement := fun (b : Fast) . b \sub Unity.
 
+#[export]
 Instance Nat_Fast_decrement
   : Decrement Fast (Option Fast) :=
   {| Decrement.decrement := decrement |}.
@@ -1642,12 +1661,14 @@ End reflexive. (* Nat.Fast.Law.conversion.reflexive *)
  * about [Nat.Fast] into [Nat], set at the end of [conversion], after the laws
  * they name, so that every later proof can use the tactic.
  *)
-#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
     (constr:(@Nat.Fast.convert.into.nat), constr:(@Nat.Fast.Law1.conversion.injectivity))
     :: known ().
 
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(@Nat.Fast.Law1.conversion.incrementation)
     :: constr:(@Nat.Fast.Law1.conversion.decrementation)
@@ -2130,15 +2151,18 @@ End dec. (* Nat.Fast.Law.dec *)
 End Law1. (* Nat.Fast.Law *)
 Import Law1.
 
+#[export]
 Instance Nat_Fast_comparable
   : Comparable Fast :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := equality.reflection |}.
 
+#[export]
 Instance Nat_Fast_hash
   : Hash Fast :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Nat_Fast_ordered
   : Ordered (<) :=
   {| Ordered.precedes      := less_than
@@ -2150,7 +2174,8 @@ Instance Nat_Fast_ordered
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Nat] by [mutatis mutandis] along [convert.into.nat], an order embedding.
  *)
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[global]
+Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(Comparable.Law.equality.injection
               (CA := Nat_Fast_comparable) (CB := Nat.Nat_comparable)
@@ -2224,6 +2249,7 @@ End order. (* Nat.Fast.order *)
 
 End Fast. (* Nat.Fast *)
 
+#[export]
 Abbreviation Fast := Fast.T.
 
 End Nat. (* Nat *)
@@ -2237,67 +2263,90 @@ Export (notations) Nat.Fast.
  * eleven. The binary notation is declared again last, so a closed number
  * prints in binary unless the decimal scope is open.
  *)
+#[global]
 Number Notation Nat.Fast Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
   : principia_nat_fast_scope.
+#[global]
 Number Notation Nat.Fast Nat.Fast.convert.from.numeral.dec Nat.Fast.convert.into.numeral.dec
   : principia_nat_fast_decimal_scope.
+#[global]
 Number Notation Nat.Fast Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
   : principia_nat_fast_scope.
 
+#[export]
 Instance Nat_Fast_less_than_well_founded
   : WF (<)%nat_fast :=
   {| WF.accessibility := Nat.Fast.order.strict.wellfoundedness |}.
 
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_add.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_decrement.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_increment.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_mul.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_pow.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_sub.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_comparable.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_hash.
+#[export]
 Existing Instance Nat.Fast.Nat_Fast_ordered.
 
+#[export]
 Instance Nat_Fast_add_semigroup
   : Semi.Group (A := Nat.Fast) (\add) :=
   {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.addition.associativity |} |}.
 
+#[export]
 Instance Nat_Fast_add_cancellative
   : Cancellative (A := Nat.Fast) (\add) :=
   {| Cancellative.cancellativity := Nat.Fast.Law.addition.cancellativity |}.
 
+#[export]
 Instance Nat_Fast_mul_cancellative
   : Cancellative (A := Nat.Fast) (\mul) :=
   {| Cancellative.cancellativity := Nat.Fast.Law.multiplication.cancellativity |}.
 
+#[export]
 Instance Nat_Fast_mul_monoid
   : Monoid (\mul) Nat.Fast.Unity :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.multiplication.identity |}.
 
+#[export]
 Instance Nat_Fast_add_commutative
   : Commutative (A := Nat.Fast) (\add) :=
   {| Commutative.commutativity := Nat.Fast.Law.addition.commutativity |}.
 
+#[export]
 Instance Nat_Fast_mul_commutative
   : Commutative (A := Nat.Fast) (\mul) :=
   {| Commutative.commutativity := Nat.Fast.Law.multiplication.commutativity |}.
 
+#[export]
 Instance Nat_Fast_min_semigroup
   : Semi.Group (A := Nat.Fast) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
+#[export]
 Instance Nat_Fast_max_monoid
   : Monoid (\max) Nat.Fast.Unity :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.maximum.identity |}.
 
+#[export]
 Instance Nat_Fast_min_commutative
   : Commutative (A := Nat.Fast) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
+#[export]
 Instance Nat_Fast_max_commutative
   : Commutative (A := Nat.Fast) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.

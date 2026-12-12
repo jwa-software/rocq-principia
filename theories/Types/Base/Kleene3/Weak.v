@@ -20,8 +20,10 @@ From Principia Require Import Types.Typeclass.Or.
 
 Module Kleene3. (* Kleene3 *)
 
-Local Open Scope principia_kleene3_scope.
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_kleene3_scope.
+#[local]
+Open Scope principia_list_scope.
 
 (* Kleene's weak logic: an [unknown] argument makes the result [unknown],
  * whatever the other argument is.
@@ -42,6 +44,7 @@ Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
       end
   end.
 
+#[global]
 Notation "v1 \and v2" := (and v1 v2)
   : principia_kleene3_weak_scope.
 
@@ -59,18 +62,24 @@ Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
   | Kleene3.false   => v2
   end.
 
+#[global]
 Notation "v1 \or v2" := (or v1 v2)
   : principia_kleene3_weak_scope.
 
 (* The orders once more, so that one scope writes a whole formula. *)
+#[global]
 Notation "v1 < v2" := (Kleene3.TruthPrecedes v1 v2) (only parsing)
   : principia_kleene3_weak_scope.
+#[global]
 Notation "v1 <= v2" := (Kleene3.TruthPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_weak_scope.
+#[global]
 Notation "v1 > v2" := (Kleene3.TruthPrecedes v2 v1) (only parsing)
   : principia_kleene3_weak_scope.
+#[global]
 Notation "v1 >= v2" := (Kleene3.TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_weak_scope.
+#[global]
 Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_weak_scope.
 
@@ -79,6 +88,7 @@ Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsin
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ((\not v1) \or v2)%k3_weak.
 
+#[global]
 Notation "v1 \implies v2" := (implies v1 v2)
   : principia_kleene3_weak_scope.
 
@@ -880,30 +890,36 @@ End Kleene3. (* Kleene3 *)
 
 Export (notations) Kleene3.Weak.
 
+#[export]
 Instance Kleene3_weak_and_monoid
   : Monoid Kleene3.Weak.and Kleene3.true :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Weak.Law.and.associativity |} |}
    ; Monoid.identity       := Kleene3.Weak.Law.and.identity |}.
 
+#[export]
 Instance Kleene3_weak_or_monoid
   : Monoid Kleene3.Weak.or Kleene3.false :=
   {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Weak.Law.or.associativity |} |}
    ; Monoid.identity       := Kleene3.Weak.Law.or.identity |}.
 
+#[export]
 Instance Kleene3_weak_and_commutative
   : Commutative Kleene3.Weak.and :=
   {| Commutative.commutativity := Kleene3.Weak.Law.and.commutativity |}.
 
+#[export]
 Instance Kleene3_weak_or_commutative
   : Commutative Kleene3.Weak.or :=
   {| Commutative.commutativity := Kleene3.Weak.Law.or.commutativity |}.
 
+#[export]
 Instance Kleene3_weak_and_idempotent
   : Idempotent Kleene3.Weak.and :=
   {| Idempotent.idempotence := Kleene3.Weak.Law.and.idempotence |}.
 
+#[export]
 Instance Kleene3_weak_or_idempotent
   : Idempotent Kleene3.Weak.or :=
   {| Idempotent.idempotence := Kleene3.Weak.Law.or.idempotence |}.

@@ -29,6 +29,7 @@ From Ltac2 Require Control Std.
 
 Ltac2 aequans_forms () := "A <-> B with A, or A <-> B with B".
 
+#[global]
 Notation "'modus' 'aequans' H1 , H2"
     := (ltac2:(Auxiliary.first_branch
                 (fun () => Auxiliary.refuse_premises "modus aequans" (aequans_forms ())
@@ -55,6 +56,7 @@ Ltac2 modus_aequans (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern) :=
             (Local.elaborate preterm:(Biconditional.Law.backward.elimination
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p)) ])).
 
+#[global]
 Ltac2 Notation "modus" "aequans" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   modus_aequans h1 h2 p.
 

@@ -22,14 +22,19 @@ Module Array. (* Array *)
  * module, so a law or an instance of the one is a law or an instance of the
  * other.
  *)
+#[export]
 Abbreviation T := List.Fixed.T.
 
+#[export]
 Abbreviation Array := T.
 
+#[export]
 Abbreviation map := List.Fixed.map.
 
+#[export]
 Abbreviation get := List.Fixed.get.
 
+#[export]
 Abbreviation equal_to := List.Fixed.equal_to.
 
 Module Plus := List.Fixed.Plus. (* Array.Plus *)
@@ -276,4 +281,5 @@ End Law. (* Array.Law *)
 
 End Array. (* Array *)
 
+#[export]
 Abbreviation Array := Array.T.

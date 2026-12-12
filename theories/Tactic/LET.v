@@ -417,34 +417,41 @@ Ltac2 let_at_typed
   let t := Local.checked "let" t in
   let_at x (Auxiliary.value "let" (Auxiliary.read_as "let" t e)) (Some t) n places.
 
+#[global]
 Ltac2 Notation "let" x(ident) ":=" e(thunk(lconstr)) : 5 :=
   Control.enter (fun () => let_definition x (Auxiliary.value "let" e)).
 
+#[global]
 Ltac2 Notation "let" x(ident) ":" t(thunk(lconstr)) ":=" e(lpreterm) : 5 :=
   Control.enter (fun () => let_typed x t e).
 
+#[global]
 Ltac2 Notation "let" x(ident) ":=" e(thunk(lconstr))
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*"))
   : 5 :=
   Control.enter (fun () =>
     let_in x (Auxiliary.value "let" e) None (let_places hypotheses goal everywhere)).
 
+#[global]
 Ltac2 Notation "let" x(ident) ":" t(thunk(lconstr)) ":=" e(lpreterm)
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*"))
   : 5 :=
   Control.enter (fun () => let_in_typed x t e (let_places hypotheses goal everywhere)).
 
+#[global]
 Ltac2 Notation "let" x(ident) ":=" e(thunk(lconstr)) "at" n(tactic(0))
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*"))
   : 5 :=
   Control.enter (fun () =>
     let_at x (Auxiliary.value "let" e) None n (let_places hypotheses goal everywhere)).
 
+#[global]
 Ltac2 Notation "let" x(ident) ":" t(thunk(lconstr)) ":=" e(lpreterm) "at" n(tactic(0))
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*"))
   : 5 :=
   Control.enter (fun () => let_at_typed x t e n (let_places hypotheses goal everywhere)).
 
+#[global]
 Ltac2 Notation "let" "&" x(ident)
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*"))
   : 5 :=

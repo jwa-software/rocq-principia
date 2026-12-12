@@ -13,20 +13,27 @@ Module Mul. (* Mul *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { mul : L -> R -> O }.
 
+#[global]
 Arguments mul : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Mul := T.
 
 End Mul. (* Mul *)
 
+#[export]
 Abbreviation Mul := Mul.T.
 
 (* [m \mul n] and [m * n] are the product of [m] and [n]; [(\mul)] is the operation by itself. *)
+#[global]
 Notation "( \mul )" := Mul.mul
   : principia_type_scope.
+#[global]
 Notation "m \mul n" := (Mul.mul m n) (only parsing)
   : principia_type_scope.
+#[global]
 Notation "m * n" := (Mul.mul m n)
   : principia_type_scope.

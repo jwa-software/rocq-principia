@@ -13,5 +13,6 @@ From Ltac2 Require Control Std.
  * [Q -> P]. A tactic notation, not a term notation, so [divide], [et] and
  * [impera] stay free as names.
  *)
+#[global]
 Ltac2 Notation "divide" "et" "impera" :=
   Control.enter (fun () => Std.split false Std.NoBindings).

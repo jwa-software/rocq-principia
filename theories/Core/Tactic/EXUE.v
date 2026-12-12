@@ -153,5 +153,6 @@ Ltac2 exue (h : unit -> constr) (names : ident list) :=
     | _ => not_an_identity ()
     end).
 
+#[global]
 Ltac2 Notation "exue" h(thunk(constr)) "|-" names(list1(ident)) :=
   exue h names.

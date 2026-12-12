@@ -22,8 +22,10 @@ Class T {A : \Universe}
   ; distributivity
     :: Distributive mul add }.
 
-#[global] Hint Mode T ! - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Ring := T.
 
 Module Law. (* Ring.Law *)
@@ -234,8 +236,10 @@ Class T {A : \Universe} {B : \Universe}
   { semi_ring_homomorphism
     :: Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f }.
 
-#[global] Hint Mode T ! - - - - - - - - - - - - : typeclass_instances.
+#[global]
+Hint Mode T ! - - - - - - - - - - - - : typeclass_instances.
 
+#[export]
 Abbreviation Homomorphism := T.
 
 Module Law. (* Ring.Homomorphism.Law *)
@@ -303,17 +307,24 @@ End Law. (* Ring.Homomorphism.Law *)
 
 End Homomorphism. (* Ring.Homomorphism *)
 
+#[export]
 Abbreviation Homomorphism := Homomorphism.T.
 
 End Ring. (* Ring *)
 
+#[export]
 Abbreviation Ring := Ring.T.
 
-#[export] Existing Instance Ring.abelian_group.
-#[export] Existing Instance Ring.monoid.
-#[export] Existing Instance Ring.distributivity.
-#[export] Existing Instance Ring.Homomorphism.semi_ring_homomorphism.
+#[export]
+Existing Instance Ring.abelian_group.
+#[export]
+Existing Instance Ring.monoid.
+#[export]
+Existing Instance Ring.distributivity.
+#[export]
+Existing Instance Ring.Homomorphism.semi_ring_homomorphism.
 
+#[export]
 Instance Ring_semiring
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A},

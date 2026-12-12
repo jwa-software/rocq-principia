@@ -15,7 +15,8 @@ From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Monad.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Option. (* Option *)
 
@@ -24,9 +25,12 @@ Inductive T (A : \Universe) : \Universe :=
   | None : T A
   | Some : A -> T A.
 
+#[global]
 Arguments None {A}.
+#[global]
 Arguments Some {A} a.
 
+#[export]
 Abbreviation Option := T.
 
 (* Option.map *)
@@ -490,12 +494,14 @@ End adjoining. (* Option.Law.adjoining *)
 End Law. (* Option.Law *)
 
 (* An option tells its values apart when the values it holds do. *)
+#[export]
 Instance Option_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Option A) :=
   fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Option.Law.equality.reflection |}).
 
+#[export]
 Instance Option_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Option A) :=
   fun (A : \Universe) (X : Hash A) .
@@ -503,23 +509,30 @@ Instance Option_hash
 
 End Option. (* Option *)
 
+#[export]
 Abbreviation Option := Option.T.
 
+#[export]
 Existing Instance Option.Option_comparable.
+#[export]
 Existing Instance Option.Option_hash.
 
 (* [Some] and [None] stay reachable unprefixed, as patterns too. A later
  * file declaring its own [Some] rebinds this one with no warning.
  *)
+#[export]
 Abbreviation None := Option.None.
+#[export]
 Abbreviation Some := Option.Some.
 
 (* A parsing function of [Number Notation] or [String Notation] answers [None]
  * to refuse a literal. The plugin finds [Option] by this name and tells [Some]
  * from [None] by their arguments, not their order.
  *)
+#[global]
 Register Option as core.option.type.
 
+#[export]
 Instance Option_functor
   : Functor Option :=
   {| Functor.map            := fun (A : \Universe) (B : \Universe) . Option.map
@@ -527,6 +540,7 @@ Instance Option_functor
    ; Functor.composition    := @Option.Law.mapping.composition
    ; Functor.extensionality := @Option.Law.mapping.extensionality |}.
 
+#[export]
 Instance Option_applicative
   : Applicative Option :=
   {| Applicative.functor      := Option_functor
@@ -538,6 +552,7 @@ Instance Option_applicative
    ; Applicative.interchange  := @Option.Law.application.interchange
    ; Applicative.mapping      := @Option.Law.application.mapping |}.
 
+#[export]
 Instance Option_monad
   : Monad Option :=
   {| Monad.applicative   := Option_applicative
@@ -549,6 +564,7 @@ Instance Option_monad
    ; Monad.application   := @Option.Law.binding.application |}.
 
 (* An associative operation with [None] adjoined is a monoid. *)
+#[export]
 Instance Option_adjoin_monoid
   : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
   fun (A : \Universe) (op : A -> A -> A) (S : Semi.Group op) .
@@ -559,11 +575,13 @@ Instance Option_adjoin_monoid
             (Option.Law.adjoining.left.identity op o) \conj
               (Option.Law.adjoining.right.identity op o) |}).
 
+#[export]
 Instance Option_adjoin_commutative
   : \forall {A : \Universe} {op : A -> A -> A} {C : Commutative op}, Commutative (Option.adjoin op) :=
   fun (A : \Universe) (op : A -> A -> A) (C : Commutative op) .
     ({| Commutative.commutativity := @Option.Law.adjoining.commutativity A op C |}).
 
+#[export]
 Instance Option_adjoin_abelian_monoid
   : \forall {A : \Universe} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op},
       Monoid.Abelian (Option.adjoin op) None :=
@@ -571,6 +589,7 @@ Instance Option_adjoin_abelian_monoid
     ({| Monoid.Abelian.monoid := Option_adjoin_monoid
       ; Monoid.Abelian.commutativity := Option_adjoin_commutative |}).
 
+#[export]
 Instance Option_adjoin_idempotent
   : \forall {A : \Universe} {op : A -> A -> A} {D : Idempotent op}, Idempotent (Option.adjoin op) :=
   fun (A : \Universe) (op : A -> A -> A) (D : Idempotent op) .

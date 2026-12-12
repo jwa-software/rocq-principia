@@ -19,8 +19,10 @@ Class T (F : \Universe -> \Universe -> \Universe) : \Universe :=
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> G) (x : F A B),
       map g1 g2 (map f1 f2 x) = map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) x }.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global]
+Hint Mode T ! : typeclass_instances.
 
+#[export]
 Abbreviation Bifunctor := T.
 
 Module Law. (* Bifunctor.Law *)
@@ -83,4 +85,5 @@ End Law. (* Bifunctor.Law *)
 
 End Bifunctor. (* Bifunctor *)
 
+#[export]
 Abbreviation Bifunctor := Bifunctor.T.

@@ -55,14 +55,20 @@ Ltac2 quod_est_absurdum (strict : bool) (verbose : bool) :=
       (says "quod est absurdum: the context holds no absurdity")
       strict verbose).
 
+#[global]
 Ltac2 Notation "quod" "est" "absurdum" := quod_est_absurdum true false.
 
+#[global]
 Ltac2 Notation "quod" "est" "absurdum" "?" := quod_est_absurdum false false.
 
+#[global]
 Ltac2 Notation "quod" "est" "absurdum" "," "sed" "fusius" := quod_est_absurdum true true.
 
+#[global]
 Ltac2 Notation "quod" "est" "absurdum" "sed" "fusius" := quod_est_absurdum true true.
 
+#[global]
 Ltac2 Notation "quod" "est" "absurdum" "?" "," "sed" "fusius" := quod_est_absurdum false true.
 
+#[global]
 Ltac2 Notation "quod" "est" "absurdum" "?" "sed" "fusius" := quod_est_absurdum false true.

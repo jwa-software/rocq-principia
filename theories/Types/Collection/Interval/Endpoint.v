@@ -10,7 +10,8 @@ From Principia Require Import Types.Former.Extended.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Interval. (* Interval *)
 
@@ -25,9 +26,12 @@ Inductive T (A : \Universe) : \Universe :=
   | Closed : A -> T A
   | Open   : Extended A -> T A.
 
+#[global]
 Arguments Closed {A} a.
+#[global]
 Arguments Open   {A} e.
 
+#[export]
 Abbreviation Endpoint := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -294,6 +298,7 @@ End Law. (* Interval.Endpoint.Law *)
 
 End Endpoint. (* Interval.Endpoint *)
 
+#[export]
 Abbreviation Endpoint := Endpoint.T.
 
 End Interval. (* Interval *)

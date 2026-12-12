@@ -33,8 +33,10 @@ Ltac2 is_strict () : bool :=
 
 Ltac2 Custom Entry context_name.
 
+#[global]
 Ltac2 Notation "&" x(ident) : context_name(0) := (true, x).
 
+#[global]
 Ltac2 Notation x(ident) : context_name(0) := (false, x).
 
 Ltac2 refuse (parts : message list) :=

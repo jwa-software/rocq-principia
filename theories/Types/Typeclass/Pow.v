@@ -13,20 +13,27 @@ Module Pow. (* Pow *)
 Class T (L : \Universe) (R : \Universe) (O : \Universe) : \Universe :=
   { pow : L -> R -> O }.
 
+#[global]
 Arguments pow : simpl never.
 
-#[global] Hint Mode T ! ! - : typeclass_instances.
+#[global]
+Hint Mode T ! ! - : typeclass_instances.
 
+#[export]
 Abbreviation Pow := T.
 
 End Pow. (* Pow *)
 
+#[export]
 Abbreviation Pow := Pow.T.
 
 (* [m \pow n] and [m ^ n] are [m] to the power [n]; [(\pow)] is the operation by itself. *)
+#[global]
 Notation "( \pow )" := Pow.pow
   : principia_type_scope.
+#[global]
 Notation "m \pow n" := (Pow.pow m n) (only parsing)
   : principia_type_scope.
+#[global]
 Notation "m ^ n" := (Pow.pow m n)
   : principia_type_scope.

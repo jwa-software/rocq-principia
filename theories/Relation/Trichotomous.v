@@ -11,10 +11,13 @@ Class T {A : \Universe} (R : A -> A -> \Prop) : \Prop :=
   { trichotomy
     : \forall (x : A) (y : A), R x y \Disjunction x = y \Disjunction R y x }.
 
-#[global] Hint Mode T ! - : typeclass_instances.
+#[global]
+Hint Mode T ! - : typeclass_instances.
 
+#[export]
 Abbreviation Trichotomous := T.
 
 End Trichotomous. (* Trichotomous *)
 
+#[export]
 Abbreviation Trichotomous := Trichotomous.T.

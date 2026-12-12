@@ -4,7 +4,8 @@
 
 From Principia Require Import Core.Notations.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* Verum is the true proposition, with [I] its one proof. [discriminate]
  * looks both of these up by registered name and reports
@@ -14,9 +15,12 @@ Local Unset Elimination Schemes.
 Inductive Verum : \Prop :=
   | I : Verum.
 
+#[global]
 Register Verum as core.True.type.
+#[global]
 Register I as core.True.I.
 
 (* [Verum] spelled as a word. *)
+#[global]
 Notation "\Verum" := Verum (only parsing)
   : principia_type_scope.

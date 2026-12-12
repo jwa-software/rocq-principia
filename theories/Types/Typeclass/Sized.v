@@ -20,10 +20,13 @@ Module Sized. (* Sized *)
 Class T (C : \Universe) : \Universe :=
   { cardinality : C -> Nat0.Fast }.
 
+#[global]
 Arguments cardinality : simpl never.
 
-#[global] Hint Mode T ! : typeclass_instances.
+#[global]
+Hint Mode T ! : typeclass_instances.
 
+#[export]
 Abbreviation Sized := T.
 
 Module test. (* Sized.test *)
@@ -89,11 +92,14 @@ End Law. (* Sized.Law *)
 
 End Sized. (* Sized *)
 
+#[export]
 Abbreviation Sized := Sized.T.
 
 (* [\cardinality c] counts the elements of [c]; [(\cardinality)] is the operation by itself. *)
+#[global]
 Notation "( \cardinality )" := Sized.cardinality
   : principia_type_scope.
+#[global]
 Notation "\cardinality c" := (Sized.cardinality c)
   (at level 10, c at level 9)
   : principia_type_scope.

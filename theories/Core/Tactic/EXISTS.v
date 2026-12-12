@@ -67,6 +67,7 @@ Ltac2 one_witness (w : preterm) :=
   | _ => not_forsome ()
   end.
 
+#[global]
 Ltac2 Notation "exists" ws(list1(preterm, ",")) :=
   Control.enter (fun () =>
     (Local.check_preterms "exists" ws;

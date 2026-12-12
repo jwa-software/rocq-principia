@@ -32,9 +32,11 @@ From Ltac2 Require Control Std.
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
+#[global]
 Notation "'hs' Hab , Hbc" := (Conditional.Law.transitivity Hab Hbc)
   (only parsing).
 
+#[global]
 Ltac2 Notation "hs" hab(preterm) "," hbc(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterms "hs" [hab; hbc];
@@ -43,10 +45,12 @@ Ltac2 Notation "hs" hab(preterm) "," hbc(preterm) "|-" p(intropattern) :=
       (Some p)).
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
+#[global]
 Notation "'hypothetical' 'syllogism' Hab , Hbc"
     := (Conditional.Law.transitivity Hab Hbc)
   (only parsing).
 
+#[global]
 Ltac2 Notation "hypothetical" "syllogism" hab(preterm) "," hbc(preterm)
     "|-" p(intropattern) :=
   Control.enter (fun () =>

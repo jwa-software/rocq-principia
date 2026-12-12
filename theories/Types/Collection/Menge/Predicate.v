@@ -17,6 +17,7 @@ Module Predicate. (* Menge.Predicate *)
 (* [\Universe -> \Universe] *)
 Definition T := fun (A : \Universe) . A -> \Prop.
 
+#[export]
 Abbreviation Predicate := T.
 
 (* [a] is in [s]. *)
@@ -148,10 +149,12 @@ End Law. (* Menge.Predicate.Law *)
 
 End Predicate. (* Menge.Predicate *)
 
+#[export]
 Abbreviation Predicate := Predicate.T.
 
 End Menge. (* Menge *)
 
+#[export]
 Instance Menge_Predicate_container
   : \forall {A : \Universe}, Container (Menge.Predicate A) A :=
   fun (A : \Universe) . ({| Container.Contains := @Menge.Predicate.Contains A |}).
@@ -159,7 +162,8 @@ Instance Menge_Predicate_container
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound. Two sets with the same members are equivalent, not equal.
  *)
-#[export] Instance Menge_Predicate_intersection_union_lattice
+#[export]
+Instance Menge_Predicate_intersection_union_lattice
   : \forall {A : \Universe},
       Lattice (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
         (@Menge.Predicate.union A) :=
@@ -175,7 +179,8 @@ Instance Menge_Predicate_container
 (* The infimum of a set of sets holds the elements in every member, and the supremum those
  * in some member.
  *)
-#[export] Instance Menge_Predicate_intersection_union_complete_lattice
+#[export]
+Instance Menge_Predicate_intersection_union_complete_lattice
   : \forall {A : \Universe},
       Lattice.Complete (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
         (@Menge.Predicate.union A) :=

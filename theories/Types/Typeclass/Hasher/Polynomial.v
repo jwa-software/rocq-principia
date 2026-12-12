@@ -12,7 +12,8 @@ From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Hasher. (* Hasher *)
 
@@ -244,10 +245,12 @@ Include Model Prime.
 
 End Mersenne. (* Hasher.Polynomial.Mersenne *)
 
+#[export]
 Abbreviation Mersenne := Mersenne.T.
 
 End Polynomial. (* Hasher.Polynomial *)
 
+#[export]
 Abbreviation Polynomial := Polynomial.T.
 
 End Hasher. (* Hasher *)
@@ -255,13 +258,15 @@ End Hasher. (* Hasher *)
 (* Declared outside [Module Hasher]: inside it, [Hasher] names that module,
  * not the class.
  *)
-#[export] Instance Hasher_Polynomial_hasher
+#[export]
+Instance Hasher_Polynomial_hasher
   : Hasher Hasher.Polynomial Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.hasher.squeeze |}.
 
-#[export] Instance Hasher_Polynomial_Mersenne_hasher
+#[export]
+Instance Hasher_Polynomial_Mersenne_hasher
   : Hasher Hasher.Polynomial.Mersenne Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.Mersenne.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.Mersenne.hasher.absorb

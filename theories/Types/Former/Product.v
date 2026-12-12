@@ -15,7 +15,8 @@ From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 Module Product. (* Product *)
 
@@ -26,13 +27,16 @@ Module Product. (* Product *)
 Inductive T (A : \Universe) (B : \Universe) : \Universe :=
   | introduction : A -> B -> T A B.
 
+#[global]
 Arguments Product.introduction {A} {B} a b.
 
+#[export]
 Abbreviation Product := T.
 
 (* The pair of [a] and [b]. It prints as well as parses: a pair reads the same in a goal as in
  * the source that built it.
  *)
+#[global]
 Notation "a \product b" := (Product.introduction a b).
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -680,6 +684,7 @@ End order. (* Product.Law.order *)
 End Law. (* Product.Law *)
 
 (* A product tells its values apart when both components do. *)
+#[export]
 Instance Product_comparable
   : \forall {A : \Universe} {B : \Universe} {CA : Comparable A} {CB : Comparable B},
       Comparable (Product A B) :=
@@ -687,6 +692,7 @@ Instance Product_comparable
     ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
       ; Setoid.Decidable.reflection := Product.Law.equality.reflection |}).
 
+#[export]
 Instance Product_hash
   : \forall {A : \Universe} {B : \Universe} {XA : Hash A} {XB : Hash B}, Hash (Product A B) :=
   fun (A : \Universe) (B : \Universe) (XA : Hash A) (XB : Hash B) .
@@ -694,6 +700,7 @@ Instance Product_hash
           hash.absorb (Hash.absorb \product Hash.absorb) |}).
 
 (* A product is ordered lexicographically when both components are ordered. *)
+#[export]
 Instance Product_ordered
   : \forall {A : \Universe} {B : \Universe}
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
@@ -710,31 +717,40 @@ Instance Product_ordered
 
 End Product. (* Product *)
 
+#[export]
 Abbreviation Product := Product.T.
 
+#[export]
 Existing Instance Product.Product_comparable.
+#[export]
 Existing Instance Product.Product_hash.
 
+#[export]
 Existing Instance Product.Product_ordered.
 
 Export (notations) Product.
 
 (* The type of the pairs of an [A] and a [B]. *)
+#[global]
 Notation "A \Product B" := (Product A B).
 
 (* The projections under their textbook names. Each is a keyword standing
  * for the function itself, so [\pi_1 p] is ordinary application and
  * [\pi_1 (a \product b)] computes as [Product.first (a \product b)] does.
  *)
+#[global]
 Notation "'\pi_1'" := Product.first (only parsing).
+#[global]
 Notation "'\pi_2'" := Product.second (only parsing).
 
+#[export]
 Instance Product_bifunctor
   : Bifunctor Product :=
   {| Bifunctor.map         := @Product.map
    ; Bifunctor.identity    := @Product.Law.mapping.identity
    ; Bifunctor.composition := @Product.Law.mapping.composition |}.
 
+#[export]
 Instance Product_semigroup
   : \forall (A : \Universe) (opA : A -> A -> A)
       (B : \Universe) (opB : B -> B -> B),
@@ -748,6 +764,7 @@ Instance Product_semigroup
     ({| Semi.Group.associativity :=
         {| Associative.associativity := Product.Law.direct.associativity SA SB |} |}).
 
+#[export]
 Instance Product_monoid
   : \forall (A : \Universe) (opA : A -> A -> A) (eA : A)
       (B : \Universe) (opB : B -> B -> B) (eB : B),
@@ -761,6 +778,7 @@ Instance Product_monoid
     ({| Monoid.semi_group := Product_semigroup A opA B opB _ _
       ; Monoid.identity  := Product.Law.direct.identity MA MB |}).
 
+#[export]
 Instance Product_commutative
   : \forall (A : \Universe) (opA : A -> A -> A)
       (B : \Universe) (opB : B -> B -> B),

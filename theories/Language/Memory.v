@@ -22,6 +22,7 @@ Module Heap. (* Memory.Heap *)
 (* [\Universe] *)
 Definition T := Map.Avl Integer Integer.
 
+#[export]
 Abbreviation Heap := T.
 
 (* The heap of no cell. *)
@@ -157,6 +158,7 @@ End Law. (* Memory.Heap.Law *)
 
 End Heap. (* Memory.Heap *)
 
+#[export]
 Abbreviation Heap := Heap.T.
 
 End Memory. (* Memory *)

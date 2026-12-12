@@ -57,20 +57,26 @@ Ltac2 close_either (c : preterm) :=
           Local.refuse
             [Message.of_string "disj: the proof fits neither side of the disjunction"])).
 
+#[global]
 Ltac2 Notation "disj" a(preterm) "," "_" :=
   Control.enter (fun () => close_left a).
 
+#[global]
 Ltac2 Notation "disj" "_" "," b(preterm) :=
   Control.enter (fun () => close_right b).
 
+#[global]
 Ltac2 Notation "disj" c(preterm) :=
   Control.enter (fun () => close_either c).
 
+#[global]
 Ltac2 Notation "disj?" a(preterm) "," "_" :=
   Control.enter (fun () => Control.once_plus (fun () => close_left a) (fun _ => ())).
 
+#[global]
 Ltac2 Notation "disj?" "_" "," b(preterm) :=
   Control.enter (fun () => Control.once_plus (fun () => close_right b) (fun _ => ())).
 
+#[global]
 Ltac2 Notation "disj?" c(preterm) :=
   Control.enter (fun () => Control.once_plus (fun () => close_either c) (fun _ => ())).

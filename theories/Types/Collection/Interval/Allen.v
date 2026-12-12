@@ -22,11 +22,14 @@ From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
-Local Open Scope principia_list_scope.
+#[local]
+Open Scope principia_list_scope.
 
-Local Open Scope principia_menge_ordered_scope.
+#[local]
+Open Scope principia_menge_ordered_scope.
 
 Module Interval. (* Interval *)
 
@@ -49,6 +52,7 @@ Inductive T : \Universe :=
   | met_by        : T
   | after         : T.
 
+#[export]
 Abbreviation Allen := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
@@ -131,7 +135,8 @@ Definition equal_to := fun (r : Allen) (s : Allen) .
 (* The place of [r] among the constructors, [before] at zero and [after] at twelve. *)
 (* Interval.Allen.index *)
 (* [Allen -> Nat0] *)
-Local Definition index := fun (r : Allen) .
+#[local]
+Definition index := fun (r : Allen) .
   match r with
   | Allen.before        => 0%n0
   | Allen.meets         => 1%n0
@@ -264,7 +269,8 @@ Definition Holds := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
 Module Law1. (* Interval.Allen.Law *)
 
 (* Interval.Allen.Law.index_injectivity *)
-Local Lemma index_injectivity
+#[local]
+Lemma index_injectivity
   : \forall (r : Allen) (s : Allen), index r = index s -> r = s.
 Proof.
   intros r s e.
@@ -352,15 +358,18 @@ End order. (* Interval.Allen.Law.order *)
 End Law1. (* Interval.Allen.Law *)
 Import Law1.
 
+#[export]
 Instance Interval_Allen_comparable
   : Comparable Allen :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Interval.Allen.Law1.equality.reflection |}.
 
+#[export]
 Instance Interval_Allen_hash
   : Hash Allen :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Interval_Allen_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -775,7 +784,8 @@ Module composition. (* Interval.Allen.composition *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Extended A -> \List[Extended A] -> Nat0]
  *)
-Local Fixpoint rank {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+#[local]
+Fixpoint rank {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
   (x : Extended A)
   (ps : \List[Extended A]) : Nat0 :=
   match ps with
@@ -790,7 +800,8 @@ Local Fixpoint rank {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O 
 (* The ranks a point can take among the elements of [l]: from zero to their number. *)
 (* Interval.Allen.composition.ranks *)
 (* [\forall {B : \Universe}, \List[B] -> \List[Nat0]] *)
-Local Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[Nat0] :=
+#[local]
+Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[Nat0] :=
   match l with
   | []      => 0%n0 :: []
   | _ :: l' => 0%n0 :: ((fun (n : Nat0) . (\increment n)) \map (ranks l'))
@@ -801,7 +812,8 @@ Local Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[Nat0] :=
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Interval A -> Interval A -> Interval A -> \List[Extended A]]
  *)
-Local Definition ends := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+#[local]
+Definition ends := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                           (i : Interval A) (j : Interval A) (k : Interval A) .
   Interval.start i :: Interval.finish i :: Interval.start j :: Interval.finish j
   :: Interval.start k :: Interval.finish k :: [].
@@ -809,7 +821,8 @@ Local Definition ends := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \
 (* The interval of [Nat0] closed at [m] and at [n]. *)
 (* Interval.Allen.composition.span *)
 (* [Nat0 -> Nat0 -> Interval Nat0] *)
-Local Definition span := fun (m : Nat0) (n : Nat0) .
+#[local]
+Definition span := fun (m : Nat0) (n : Nat0) .
   Interval.introduction (Interval.Endpoint.Closed m) (Interval.Endpoint.Closed n).
 
 (* The interval of [Nat0] closed at the ranks of the ends of [i] among [ps]. *)
@@ -817,7 +830,8 @@ Local Definition span := fun (m : Nat0) (n : Nat0) .
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> \List[Extended A] -> Interval A -> Interval Nat0]
  *)
-Local Definition ranking := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+#[local]
+Definition ranking := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                               (ps : \List[Extended A]) (i : Interval A) .
   composition.span
     (composition.rank (Interval.start i) ps)
@@ -826,7 +840,8 @@ Local Definition ranking := fun {A : \Universe} {E : Comparable A} {R : A -> A -
 (* The intervals of [Nat0] closed at two elements of [l], the first below the second. *)
 (* Interval.Allen.composition.spans *)
 (* [\List[Nat0] -> \List[Interval Nat0]] *)
-Local Definition spans := fun (l : \List[Nat0]) .
+#[local]
+Definition spans := fun (l : \List[Nat0]) .
   l
     \bind (fun (m : Nat0) .
       (composition.span m) \map (List.filter (fun (n : Nat0) . (m \precedes n)) l)).
@@ -834,7 +849,8 @@ Local Definition spans := fun (l : \List[Nat0]) .
 (* Whether [p] holds at every element of [l]. *)
 (* Interval.Allen.composition.every *)
 (* [\forall {B : \Universe}, (B -> Bool) -> \List[B] -> Bool] *)
-Local Fixpoint every {B : \Universe} (p : B -> Bool) (l : \List[B]) : Bool :=
+#[local]
+Fixpoint every {B : \Universe} (p : B -> Bool) (l : \List[B]) : Bool :=
   match l with
   | []      => true
   | b :: l' => (p b \and every p l')
@@ -845,7 +861,8 @@ Local Fixpoint every {B : \Universe} (p : B -> Bool) (l : \List[B]) : Bool :=
  *)
 (* Interval.Allen.composition.check *)
 (* [\List[Nat0] -> Bool] *)
-Local Definition check := fun (l : \List[Nat0]) .
+#[local]
+Definition check := fun (l : \List[Nat0]) .
   composition.every
     (fun (i : Interval Nat0) .
       composition.every
@@ -860,12 +877,14 @@ Local Definition check := fun (l : \List[Nat0]) .
 (* The ranks of six points in a row. *)
 (* Interval.Allen.composition.places *)
 (* [\List[Nat0]] *)
-Local Definition places := 0%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [].
+#[local]
+Definition places := 0%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [].
 
 (* Whether [p] holds at some element of [l]. *)
 (* Interval.Allen.composition.any *)
 (* [\forall {B : \Universe}, (B -> Bool) -> \List[B] -> Bool] *)
-Local Fixpoint any {B : \Universe} (p : B -> Bool) (l : \List[B]) : Bool :=
+#[local]
+Fixpoint any {B : \Universe} (p : B -> Bool) (l : \List[B]) : Bool :=
   match l with
   | []      => false
   | b :: l' => (p b \or any p l')
@@ -876,7 +895,8 @@ Local Fixpoint any {B : \Universe} (p : B -> Bool) (l : \List[B]) : Bool :=
  *)
 (* Interval.Allen.composition.realizable *)
 (* [\List[Nat0] -> Allen -> Allen -> Allen -> Bool] *)
-Local Definition realizable := fun (l : \List[Nat0]) (r : Allen) (s : Allen) (t : Allen) .
+#[local]
+Definition realizable := fun (l : \List[Nat0]) (r : Allen) (s : Allen) (t : Allen) .
   composition.any
     (fun (i : Interval Nat0) .
       composition.any
@@ -892,7 +912,8 @@ Local Definition realizable := fun (l : \List[Nat0]) (r : Allen) (s : Allen) (t 
 (* Whether every relation in [compose r s] is [realizable] with ends among six places. *)
 (* Interval.Allen.composition.complete *)
 (* [Allen -> Allen -> Bool] *)
-Local Definition complete := fun (r : Allen) (s : Allen) .
+#[local]
+Definition complete := fun (r : Allen) (s : Allen) .
   composition.every (composition.realizable composition.places r s)
     (Menge.Ordered.convert.into.list (compose r s)).
 
@@ -902,7 +923,8 @@ Local Definition complete := fun (r : Allen) (s : Allen) .
  *    Extended A -> Extended A -> Extended A -> Extended A -> Extended A -> Extended A -> Nat0 ->
  *    Extended A]
  *)
-Local Definition position := fun {A : \Universe} (q0 : Extended A) (q1 : Extended A)
+#[local]
+Definition position := fun {A : \Universe} (q0 : Extended A) (q1 : Extended A)
                               (q2 : Extended A) (q3 : Extended A) (q4 : Extended A)
                               (q5 : Extended A) (n : Nat0) .
   match n with
@@ -919,7 +941,8 @@ Local Definition position := fun {A : \Universe} (q0 : Extended A) (q1 : Extende
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> (Nat0 -> Extended A) -> Nat0 -> Nat0 -> Interval A]
  *)
-Local Definition lift
+#[local]
+Definition lift
   := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A)
       (m : Nat0) (n : Nat0) .
@@ -933,7 +956,8 @@ Module Law2. (* Interval.Allen.Law *)
  * shared by the two directions of [relation.specification].
  *)
 (* Interval.Allen.Law.reversal *)
-Local Lemma reversal
+#[local]
+Lemma reversal
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Less
@@ -949,7 +973,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.inversion *)
-Local Lemma inversion
+#[local]
+Lemma inversion
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Greater
@@ -965,7 +990,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.coincidence *)
-Local Lemma coincidence
+#[local]
+Lemma coincidence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         x = y -> (x <=> y) = Comparison.Equal.
@@ -976,7 +1002,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.identification *)
-Local Lemma identification
+#[local]
+Lemma identification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Equal -> x = y.
@@ -1222,7 +1249,8 @@ End relation. (* Interval.Allen.Law.relation *)
 Module composition. (* Interval.Allen.Law.composition *)
 
 (* Interval.Allen.Law.composition.increment_order *)
-Local Lemma increment_order
+#[local]
+Lemma increment_order
   : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
 Proof.
   intros a b h.
@@ -1234,7 +1262,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.increment_strict *)
-Local Lemma increment_strict
+#[local]
+Lemma increment_strict
   : \forall (a : Nat0) (b : Nat0), (a < b)%n0 -> ((\increment a) < (\increment b))%n0.
 Proof.
   intros a b h.
@@ -1246,7 +1275,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.increment_lift *)
-Local Lemma increment_lift
+#[local]
+Lemma increment_lift
   : \forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (a < (\increment b))%n0.
 Proof.
   intros a b h.
@@ -1259,7 +1289,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.rank_monotonicity *)
-Local Lemma rank_monotonicity
+#[local]
+Lemma rank_monotonicity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Less
@@ -1287,7 +1318,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.rank_strictness *)
-Local Lemma rank_strictness
+#[local]
+Lemma rank_strictness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
         (x <=> y) = Comparison.Less -> List.Contains x ps
@@ -1325,7 +1357,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.rank_preservation *)
-Local Lemma rank_preservation
+#[local]
+Lemma rank_preservation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
         List.Contains x ps -> List.Contains y ps
@@ -1347,7 +1380,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.ranks_widening *)
-Local Lemma ranks_widening
+#[local]
+Lemma ranks_widening
   : \forall {B : \Universe} (q : B) (l : \List[B]) (n : Nat0),
       List.Contains n (composition.ranks l) -> List.Contains n (composition.ranks (q :: l)).
 Proof.
@@ -1379,7 +1413,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.rank_boundedness *)
-Local Lemma rank_boundedness
+#[local]
+Lemma rank_boundedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A),
       List.Contains (composition.rank x ps) (composition.ranks ps).
@@ -1398,7 +1433,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.transfer *)
-Local Lemma transfer
+#[local]
+Lemma transfer
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {B : \Universe}
       {E2 : Comparable B} {R2 : B -> B -> \Prop} {O2 : Ordered R2}
       (i : Interval A) (j : Interval A) (i' : Interval B) (j' : Interval B),
@@ -1424,7 +1460,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.ranking_relation *)
-Local Lemma ranking_relation
+#[local]
+Lemma ranking_relation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (i : Interval A) (j : Interval A),
         List.Contains (Interval.start i) ps -> List.Contains (Interval.finish i) ps
@@ -1442,7 +1479,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.spans_membership *)
-Local Lemma spans_membership
+#[local]
+Lemma spans_membership
   : \forall (l : \List[Nat0]) (m : Nat0) (n : Nat0),
       List.Contains m l -> List.Contains n l -> (m <=> n) = Comparison.Less
       -> List.Contains (composition.span m n) (composition.spans l).
@@ -1468,7 +1506,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.ranking_membership *)
-Local Lemma ranking_membership
+#[local]
+Lemma ranking_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (i : Interval A),
         Proper i -> List.Contains (Interval.start i) ps -> List.Contains (Interval.finish i) ps
@@ -1489,7 +1528,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.every_specification *)
-Local Lemma every_specification
+#[local]
+Lemma every_specification
   : \forall {B : \Universe} (p : B -> Bool) (l : \List[B]) (x : B),
       composition.every p l = true -> List.Contains x l -> p x = true.
 Proof.
@@ -1508,7 +1548,8 @@ Qed.
 
 (* The ranks of the ends of any three intervals pass [check]. *)
 (* Interval.Allen.Law.composition.checking *)
-Local Lemma checking
+#[local]
+Lemma checking
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (i : Interval A) (j : Interval A) (k : Interval A),
       composition.check (composition.ranks (composition.ends i j k)) = true.
@@ -1575,7 +1616,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.any_specification *)
-Local Lemma any_specification
+#[local]
+Lemma any_specification
   : \forall {B : \Universe} (p : B -> Bool) (l : \List[B]),
       composition.any p l = true -> \forsome (x : B), List.Contains x l \Conjunction p x = true.
 Proof.
@@ -1595,7 +1637,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.spans_inversion *)
-Local Lemma spans_inversion
+#[local]
+Lemma spans_inversion
   : \forall (l : \List[Nat0]) (i : Interval Nat0),
       List.Contains i (composition.spans l)
       -> \forsome (m : Nat0) (n : Nat0),
@@ -1631,7 +1674,8 @@ Qed.
  * points [f] gives, where [f] keeps the order of six places.
  *)
 (* Interval.Allen.Law.composition.lifting_relation *)
-Local Lemma lifting_relation
+#[local]
+Lemma lifting_relation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A),
       (\forall (m : Nat0) (n : Nat0),
@@ -1652,7 +1696,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.completing *)
-Local Lemma completing : \forall (r : Allen) (s : Allen), composition.complete r s = true.
+#[local]
+Lemma completing : \forall (r : Allen) (s : Allen), composition.complete r s = true.
 Proof.
   intros r s.
   match &r with
@@ -1667,7 +1712,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.lifting_properness *)
-Local Lemma lifting_properness
+#[local]
+Lemma lifting_properness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A),
       (\forall (m : Nat0) (n : Nat0),
@@ -1686,7 +1732,8 @@ Qed.
  * every interval from a place to a later one is [P].
  *)
 (* Interval.Allen.Law.composition.realization *)
-Local Lemma realization
+#[local]
+Lemma realization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : Nat0 -> Extended A)
       (P : Interval A -> \Prop),
@@ -1755,7 +1802,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.places_cases *)
-Local Lemma places_cases
+#[local]
+Lemma places_cases
   : \forall (P : Nat0 -> \Prop),
       P 0%n0 -> P 1%n0 -> P 2%n0 -> P 3%n0 -> P 4%n0 -> P 5%n0
       -> \forall (n : Nat0), List.Contains n composition.places -> P n.
@@ -1768,7 +1816,8 @@ Proof.
 Qed.
 
 (* Interval.Allen.Law.composition.places_pairs *)
-Local Lemma places_pairs
+#[local]
+Lemma places_pairs
   : \forall (P : Nat0 -> Nat0 -> \Prop),
       P 0%n0 0%n0 -> P 0%n0 1%n0 -> P 0%n0 2%n0 -> P 0%n0 3%n0 -> P 0%n0 4%n0 -> P 0%n0 5%n0
       -> P 1%n0 0%n0 -> P 1%n0 1%n0 -> P 1%n0 2%n0 -> P 1%n0 3%n0 -> P 1%n0 4%n0 -> P 1%n0 5%n0
@@ -1795,7 +1844,8 @@ Qed.
 
 (* [position] keeps the order of six places when its six points stand in a row. *)
 (* Interval.Allen.Law.composition.placement *)
-Local Lemma placement
+#[local]
+Lemma placement
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (q0 : Extended A) (q1 : Extended A) (q2 : Extended A) (q3 : Extended A)
         (q4 : Extended A) (q5 : Extended A),
@@ -1975,10 +2025,14 @@ Module Law := Law1 <+ Law2. (* Interval.Allen.Law *)
 
 End Allen. (* Interval.Allen *)
 
+#[export]
 Abbreviation Allen := Allen.T.
 
 End Interval. (* Interval *)
 
+#[export]
 Existing Instance Interval.Allen.Interval_Allen_comparable.
+#[export]
 Existing Instance Interval.Allen.Interval_Allen_hash.
+#[export]
 Existing Instance Interval.Allen.Interval_Allen_ordered.

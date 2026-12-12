@@ -23,15 +23,18 @@ From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
 
-Local Unset Elimination Schemes.
+#[local]
+Unset Elimination Schemes.
 
 (* A time of day, counted in nanoseconds from midnight; every day has the
  * same length, so there is no leap second.
  *)
 Module Time. (* Time *)
 
-Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_nat_fast_decimal_scope.
+#[local]
+Open Scope principia_nat0_fast_scope.
+#[local]
+Open Scope principia_nat_fast_decimal_scope.
 
 (* The constructor asserts [test.valid], which reads the length of a day, so
  * the lengths of the units and the test come first. No length is zero, so
@@ -115,6 +118,7 @@ Inductive T : \Universe :=
   | introduction
     : \forall (n : Nat0.Fast), Assert (test.valid n) -> T.
 
+#[export]
 Abbreviation Time := T.
 
 Module convert. (* Time.convert *)
@@ -218,6 +222,7 @@ Definition precedes := fun (x1 : Time) (x2 : Time) .
 Definition Precedes := fun (x1 : Time) (x2 : Time) .
   convert.into.nanoseconds x1 < convert.into.nanoseconds x2.
 
+#[global]
 Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
   : principia_time_scope.
 
@@ -225,11 +230,14 @@ Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
 (* [Time -> Time -> \Prop] *)
 Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
+#[global]
 Notation "x1 <= x2" := (PrecedesOrEqualTo x1 x2) (only parsing)
   : principia_time_scope.
 
+#[global]
 Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
   : principia_time_scope.
+#[global]
 Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
   : principia_time_scope.
 
@@ -260,7 +268,8 @@ Qed.
  *)
 
 (* Time.Law.division_reconstruction *)
-Local Lemma division_reconstruction
+#[local]
+Lemma division_reconstruction
   : \forall (n : Nat0.Fast) (d : Nat.Fast), ((n \div d) \mul (d : Nat0.Fast)) \add (n \modulo d) = n.
 Proof.
   intros n d.
@@ -269,7 +278,8 @@ Proof.
 Qed.
 
 (* Time.Law.division_remainder_boundedness *)
-Local Lemma division_remainder_boundedness
+#[local]
+Lemma division_remainder_boundedness
   : \forall (n : Nat0.Fast) (d : Nat.Fast), n \modulo d < d.
 Proof.
   intros n d.
@@ -278,7 +288,8 @@ Proof.
 Qed.
 
 (* Time.Law.division_uniqueness *)
-Local Lemma division_uniqueness
+#[local]
+Lemma division_uniqueness
   : \forall (n : Nat0.Fast) (d : Nat.Fast) (q : Nat0.Fast) (r : Nat0.Fast),
       (q \mul (d : Nat0.Fast)) \add r = n -> r < d -> (n \div d = q) \Conjunction (n \modulo d = r).
 Proof.
@@ -293,7 +304,8 @@ Proof.
 Qed.
 
 (* Time.Law.division_nesting *)
-Local Lemma division_nesting
+#[local]
+Lemma division_nesting
   : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       (n \modulo (d \mul k)) \modulo d = n \modulo d.
 Proof.
@@ -306,7 +318,8 @@ Qed.
  * would fit in it.
  *)
 (* Time.Law.division_quotient_boundedness *)
-Local Lemma division_quotient_boundedness
+#[local]
+Lemma division_quotient_boundedness
   : \forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       n < ((d \mul k) : Nat.Fast) -> n \div d < k.
 Proof.
@@ -334,7 +347,8 @@ Qed.
  * [d \mul k].
  *)
 (* Time.Law.division_position *)
-Local Lemma division_position
+#[local]
+Lemma division_position
   : \forall (q : Nat0.Fast) (r : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       q < k -> r < d -> (q \mul (d : Nat0.Fast)) \add r < ((d \mul k) : Nat.Fast).
 Proof.
@@ -693,15 +707,18 @@ End order. (* Time.Law.order *)
 
 End Law. (* Time.Law *)
 
+#[export]
 Instance Time_comparable
   : Comparable Time :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Time.Law.equality.reflection |}.
 
+#[export]
 Instance Time_hash
   : Hash Time :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Time_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -720,6 +737,7 @@ Inductive T : \Universe :=
   | introduction
     : Bin.Signed -> T.
 
+#[export]
 Abbreviation Unix := T.
 
 Module convert. (* Time.Unix.convert *)
@@ -784,6 +802,7 @@ Definition precedes := fun (u1 : Unix) (u2 : Unix) .
 Definition Precedes := fun (u1 : Unix) (u2 : Unix) .
   (convert.into.nanoseconds u1 < convert.into.nanoseconds u2)%b.
 
+#[global]
 Notation "u1 < u2" := (Precedes u1 u2) (only parsing)
   : principia_unix_scope.
 
@@ -791,18 +810,22 @@ Notation "u1 < u2" := (Precedes u1 u2) (only parsing)
 (* [Unix -> Unix -> \Prop] *)
 Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
 
+#[global]
 Notation "u1 <= u2" := (PrecedesOrEqualTo u1 u2) (only parsing)
   : principia_unix_scope.
 
+#[global]
 Notation "u1 > u2" := (Precedes u2 u1) (only parsing)
   : principia_unix_scope.
+#[global]
 Notation "u1 >= u2" := (PrecedesOrEqualTo u2 u1) (only parsing)
   : principia_unix_scope.
 
 Module Law1. (* Time.Unix.Law *)
 
 (* Time.Unix.Law.floored_reconstruction *)
-Local Lemma floored_reconstruction
+#[local]
+Lemma floored_reconstruction
   : \forall (n : Bin.Signed) (d : Nat.Fast),
       ((Bin.Signed.divide.floored n d \mul (d : Bin.Signed)) \add (Bin.Signed.modulo.floored n d : Bin.Signed)) = n.
 Proof.
@@ -819,7 +842,8 @@ Proof.
 Qed.
 
 (* Time.Unix.Law.floored_remainder_boundedness *)
-Local Lemma floored_remainder_boundedness
+#[local]
+Lemma floored_remainder_boundedness
   : \forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
 Proof.
   intros n d.
@@ -828,7 +852,8 @@ Proof.
 Qed.
 
 (* Time.Unix.Law.floored_uniqueness *)
-Local Lemma floored_uniqueness
+#[local]
+Lemma floored_uniqueness
   : \forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
       ((q \mul (d : Bin.Signed)) \add (r : Bin.Signed)) = n -> r < d
       -> Bin.Signed.divide.floored n d = q \Conjunction Bin.Signed.modulo.floored n d = r.
@@ -997,15 +1022,18 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* Time.Unix.Law *)
 
+#[export]
 Instance Time_Unix_comparable
   : Comparable Unix :=
   {| Setoid.Decidable.equal_to   := equal_to
    ; Setoid.Decidable.reflection := Time.Unix.Law.equality.reflection |}.
 
+#[export]
 Instance Time_Unix_hash
   : Hash Unix :=
   {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
+#[export]
 Instance Time_Unix_ordered
   : Ordered Precedes :=
   {| Ordered.precedes      := precedes
@@ -1016,18 +1044,26 @@ Instance Time_Unix_ordered
 
 End Unix. (* Time.Unix *)
 
+#[export]
 Abbreviation Unix := Unix.T.
 
 End Time. (* Time *)
 
+#[export]
 Abbreviation Time := Time.T.
 
 Export (notations) Time.
 Export (notations) Time.Unix.
 
+#[export]
 Existing Instance Time.Time_comparable.
+#[export]
 Existing Instance Time.Time_hash.
+#[export]
 Existing Instance Time.Time_ordered.
+#[export]
 Existing Instance Time.Unix.Time_Unix_comparable.
+#[export]
 Existing Instance Time.Unix.Time_Unix_hash.
+#[export]
 Existing Instance Time.Unix.Time_Unix_ordered.

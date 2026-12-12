@@ -218,7 +218,7 @@ The page of [`try`](tactics/try.md) shows the twelve goals, the same proof witho
    A step that changes a statement by computing is written out, with `unfold` or `simpl`, or as the term `simpl &h`, which is `&h` with its type reduced: `leibniz (simpl &e) in |- *`.
 2. **Every refusal says what and where**, in the tactic's own words: `unfold: negate does not occur in h`, `rm: the goal depends on n, so it cannot be cleared`.
 3. **A name of the context may be written `&h`**: a hypothesis, a local definition or a type introduced by `intros`. By default the bare name is accepted as well. `Ltac2 Set Local.checking := Strict` makes the mark required: every tactic then refuses a bare name of the context with `<tactic>: h is in the context; write &h`. A name of the library, and a name being introduced, such as the `b` after `as`, never take the mark.
-4. **A type has one eliminator, its `induction`, written by hand.** A file that declares a type opens with `Local Unset Elimination Schemes.`, so Rocq generates none of its own: `Nat.T_ind` does not exist, and `match ... per Nat.induction` names the only one there is. The flag is local to the file, so your own types keep the eliminators Rocq generates for them.
+4. **A type has one eliminator, its `induction`, written by hand.** A file that declares a type opens with `Unset Elimination Schemes.` under `#[local]`, so Rocq generates none of its own: `Nat.T_ind` does not exist, and `match ... per Nat.induction` names the only one there is. The flag is local to the file, so your own types keep the eliminators Rocq generates for them.
 
 ---
 
