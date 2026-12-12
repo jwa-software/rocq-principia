@@ -20,6 +20,8 @@ Module Sized. (* Sized *)
 Class T (C : \Universe) : \Universe :=
   { cardinality : C -> Nat0.Fast }.
 
+Arguments cardinality : simpl never.
+
 #[global] Hint Mode T ! : typeclass_instances.
 
 Abbreviation Sized := T.

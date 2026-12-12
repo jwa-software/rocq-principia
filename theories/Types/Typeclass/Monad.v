@@ -24,6 +24,8 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (fs : F (A -> B)) (xs : F A),
       fs \ap xs = bind fs (fun (f : A -> B) . bind xs (fun (x : A) . \pure (f x))) }.
 
+Arguments bind : simpl never.
+
 #[global] Hint Mode T ! : typeclass_instances.
 
 Abbreviation Monad := T.

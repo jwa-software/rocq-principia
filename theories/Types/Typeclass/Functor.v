@@ -21,6 +21,8 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : F A),
       (\forall (a : A), f a = g a) -> map f x = map g x }.
 
+Arguments map : simpl never.
+
 #[global] Hint Mode T ! : typeclass_instances.
 
 Abbreviation Functor := T.

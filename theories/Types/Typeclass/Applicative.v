@@ -37,6 +37,9 @@ Class T (F : \Universe -> \Universe) : \Universe :=
     : \forall (A : \Universe) (B : \Universe) (f : A -> B) (x : F A),
       f \map x = ap (pure f) x }.
 
+Arguments pure : simpl never.
+Arguments ap : simpl never.
+
 #[global] Hint Mode T ! : typeclass_instances.
 
 Abbreviation Applicative := T.
