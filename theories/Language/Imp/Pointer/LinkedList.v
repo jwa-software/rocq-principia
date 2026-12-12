@@ -110,7 +110,8 @@ Proof.
   - ipso &l.
   - match &l with | n k end.
     match &k with | j b end.
-    unfold Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
+    apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &b |- *.
+    apply \beta-reduction to &b |- *.
     match &b with | h1 b1 end.
     match &b1 with | h2 b2 end.
     match &b2 with | d b3 end.
@@ -149,12 +150,14 @@ Proof.
   match &vs with | Nil | Cons v vs' end;
     unfold Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.
-    unfold Imp.Pointer.Assertion.Empty in &m |- *.
+    apply \delta-reduction Imp.Pointer.Assertion.Empty to &m |- *.
+    apply \beta-reduction to &m |- *.
     let proof facto := &z \conj (Map.Avl.Law.equivalence.transitivity _ _ _ &q' &m).
     ipso facto.
   - match &l with | n k end.
     match &k with | j b end.
-    unfold Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
+    apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &b |- *.
+    apply \beta-reduction to &b |- *.
     match &b with | h1 b1 end.
     match &b1 with | h2 b2 end.
     match &b2 with | d b3 end.
@@ -186,7 +189,8 @@ Proof.
     conj &z, &m.
   - match &l with | n k end.
     match &k with | j b end.
-    unfold Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
+    apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &b |- *.
+    apply \beta-reduction to &b |- *.
     match &b with | h1 b1 end.
     match &b1 with | h2 b2 end.
     match &b2 with | d b3 end.
@@ -199,7 +203,8 @@ Proof.
     match &c4 with | a' r end.
     let proof r' := &IH (Imp.Arithmetic.Number &j) (Imp.Arithmetic.Number &j) &s &t &h4
         (Identity.reflexivity &j) &r.
-    unfold Imp.Pointer.Assertion.PointsTo in &a, &a' |- *.
+    apply \delta-reduction Imp.Pointer.Assertion.PointsTo to &a, &a' |- *.
+    apply \beta-reduction to &a, &a' |- *.
     let proof q1
       : Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e (Imp.Arithmetic.Number 1%z)) &s
         = Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e' (Imp.Arithmetic.Number 1%z)) &t
@@ -318,7 +323,8 @@ Lemma transformation
       -> (p ** q) s h -> (p' ** q') t h.
 Proof.
   intros p q p' q' s t h f f' g.
-  unfold Imp.Pointer.Assertion.Conjunction.Separating in &g |- *.
+  apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &g |- *.
+  apply \beta-reduction to &g |- *.
   match &g with | h1 g1 end.
   match &g1 with | h2 g2 end.
   match &g2 with | d g3 end.
@@ -344,17 +350,20 @@ Lemma entry
           (Assignment.McCarthy.store s (j \assignment 0%z)) h.
 Proof.
   intros i j vs ij s h l.
-  unfold Imp.Pointer.Separation.reversal.invariant in |- *.
+  apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to |- *.
+  apply \beta-reduction to |- *.
   exists &vs.
   exists []%list.
   divide et impera.
   - ipso (symm (List.Law.concatenation.right.identity (List.reverse &vs))).
-  - unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+  - apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to |- *.
+    apply \beta-reduction to |- *.
     exists &h.
     exists Memory.Heap.empty.
     lemma d : Memory.Heap.Disjoint &h Memory.Heap.empty.
     {
-      unfold Memory.Heap.Disjoint in |- *.
+      apply \delta-reduction Memory.Heap.Disjoint to |- *.
+      apply \beta-reduction to |- *.
       intro a.
       ipso (_ \disj (Identity.reflexivity _)).
     }
@@ -399,7 +408,8 @@ Lemma exit
 Proof.
   intros i j vs s h g.
   match &g with | v b end.
-  unfold Imp.Pointer.Separation.reversal.invariant in &v.
+  apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to &v.
+  apply \beta-reduction to &v.
   match &v with | us v1 end.
   match &v1 with | ws v2 end.
   match &v2 with | r x end.
@@ -416,7 +426,8 @@ Proof.
     - ipso (modus aequans (Setoid.Decidable.reflection _ _), &c).
     - ex &b' quodlibet.
   }
-  unfold Imp.Pointer.Assertion.Conjunction.Separating in &x.
+  apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &x.
+  apply \beta-reduction to &x.
   match &x with | h1 x1 end.
   match &x1 with | h2 x2 end.
   match &x2 with | d x3 end.
@@ -459,7 +470,8 @@ Lemma opening
 Proof.
   intros i j vs s h g.
   match &g with | v b end.
-  unfold Imp.Pointer.Separation.reversal.invariant in &v.
+  apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to &v.
+  apply \beta-reduction to &v.
   match &v with | us v1 end.
   match &v1 with | ws v2 end.
   match &v2 with | r x end.
@@ -476,7 +488,8 @@ Proof.
     - ex &b' quodlibet.
     - ipso (modus aequans (Setoid.Decidable.Law.equality.refutation _ _), &c).
   }
-  unfold Imp.Pointer.Assertion.Conjunction.Separating in &x.
+  apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &x.
+  apply \beta-reduction to &x.
   match &x with | h1 x1 end.
   match &x1 with | h2 x2 end.
   match &x2 with | d x3 end.
@@ -496,7 +509,8 @@ Proof.
       ** Imp.Pointer.Assertion.LinkedList &ws (Imp.Arithmetic.Number (&s &j)))
       &s &h.
   {
-    unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+    apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to |- *.
+    apply \beta-reduction to |- *.
     exists &h1.
     exists &h2.
     let proof facto := &d \conj (&e \conj (&y \conj &l2')).
@@ -643,7 +657,8 @@ Proof.
         : Imp.Arithmetic.evaluate &e1 &s = (&p \add 1)%z
         := congru (\fun (y : \Integer) . (y \add 1)%z), &si.
       let proof x1 := reversal.exchange _ _ _ &s &h &x.
-      unfold Imp.Pointer.Assertion.Conjunction.Separating in &x1 |- *.
+      apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &x1 |- *.
+      apply \beta-reduction to &x1 |- *.
       match &x1 with | h1 x2 end.
       match &x2 with | h2 x3 end.
       match &x3 with | d x4 end.
@@ -669,7 +684,8 @@ Proof.
             \Conjunction (&pn ** (&pa ** (&lu ** &lw))) s h.
     {
       intros s h g.
-      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &g.
+      apply \beta-reduction to &g.
       match &g with | h1 g1 end.
       match &g1 with | h2 g2 end.
       match &g2 with | d g3 end.
@@ -680,7 +696,8 @@ Proof.
       match &y1 with | sj c end.
       lemma heap : (&pn ** (&pa ** (&lu ** &lw))) &s &h.
       {
-        unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+        apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to |- *.
+        apply \beta-reduction to |- *.
         exists &h1.
         exists &h2.
         let proof facto := &d \conj (&e \conj (&b \conj &c)).
@@ -750,7 +767,8 @@ Proof.
       let proof q
         : Imp.Arithmetic.evaluate &e1 &s = (&p \add 1)%z
         := congru (\fun (y : \Integer) . (y \add 1)%z), &si.
-      unfold Imp.Pointer.Assertion.Conjunction.Separating in &x |- *.
+      apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &x |- *.
+      apply \beta-reduction to &x |- *.
       match &x with | h1 x1 end.
       match &x1 with | h2 x2 end.
       match &x2 with | d x3 end.
@@ -785,7 +803,8 @@ Proof.
             \Conjunction (&pw ** (&pa ** (&lu ** &lw))) s h.
     {
       intros s h g.
-      unfold Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to &g.
+      apply \beta-reduction to &g.
       match &g with | h1 g1 end.
       match &g1 with | h2 g2 end.
       match &g2 with | d g3 end.
@@ -809,7 +828,8 @@ Proof.
         in &x'.
       lemma heap : (&pw ** (&pa ** (&lu ** &lw))) &s &h.
       {
-        unfold Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+        apply \delta-reduction Imp.Pointer.Assertion.Conjunction.Separating to |- *.
+        apply \beta-reduction to |- *.
         exists &h1.
         exists &h2.
         let proof facto := &d \conj (&e \conj (&x' \conj &c)).
@@ -876,7 +896,8 @@ Proof.
         := trans
             (Assignment.McCarthy.Law.preservation &s1 &i (&s1 &k) &j &ji),
             (trans (Assignment.McCarthy.Law.inverse &s &j (&s &i)), &si).
-      unfold Imp.Pointer.Separation.reversal.invariant in |- *.
+      apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to |- *.
+      apply \beta-reduction to |- *.
       exists &us.
       exists (&a :: &ws)%list.
       divide et impera.

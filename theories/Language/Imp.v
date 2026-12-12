@@ -577,7 +577,8 @@ Proof.
     match &y with | c2 s2 end.
     ipso (Step.sequence &c1 &c2 &d &s1 &s2 &k).
   }
-  unfold Reduction, Closure.Reflexive in &h |- *.
+  apply \delta-reduction Reduction, Closure.Reflexive to &h |- *.
+  apply \beta-reduction to &h |- *.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
     leibniz
@@ -790,7 +791,8 @@ Theorem execution
       Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
-  unfold Reduction, Closure.Reflexive in &h.
+  apply \delta-reduction Reduction, Closure.Reflexive to &h.
+  apply \beta-reduction to &h.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
     leibniz

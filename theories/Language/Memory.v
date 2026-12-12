@@ -61,7 +61,8 @@ Theorem symmetry
   : \forall (h1 : Heap) (h2 : Heap), Disjoint h1 h2 -> Disjoint h2 h1.
 Proof.
   intros h1 h2 d.
-  unfold Disjoint in &d |- *.
+  apply \delta-reduction Disjoint to &d |- *.
+  apply \beta-reduction to &d |- *.
   intro a.
   ipso (Disjunction.Law.commutativity (&d &a)).
 Qed.
@@ -91,7 +92,8 @@ Theorem commutativity
       Disjoint h1 h2 -> Map.Avl.Equivalent (union h1 h2) (union h2 h1).
 Proof.
   intros h1 h2 d.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
   let proof n := &d &a.
   leibniz
@@ -110,7 +112,8 @@ Theorem associativity
       Map.Avl.Equivalent (union (union h1 h2) h3) (union h1 (union h2 h3)).
 Proof.
   intros h1 h2 h3.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
   let proof g
     : Semi.Group (\fun (v1 : \Integer) (v2 : \Integer) . v1)
@@ -142,7 +145,8 @@ Theorem identity
       Map.Avl.Equivalent h empty -> Map.Avl.Equivalent (union h k) k.
 Proof.
   intros h k e.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find &a (union &h &k)
     = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)

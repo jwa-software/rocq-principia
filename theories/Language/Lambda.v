@@ -1464,7 +1464,8 @@ Lemma context
       -> \forall (x : Lambda) (y : Lambda), Reduction x y -> Reduction (F x) (F y).
 Proof.
   intros F c x y h.
-  unfold Reduction, Closure.Reflexive in &h |- *.
+  apply \delta-reduction Reduction, Closure.Reflexive to &h |- *.
+  apply \beta-reduction to &h |- *.
   match &h with | e | chain end.
   - ipso ((congru &F, &e) \disj _).
   - let proof facto
@@ -1552,7 +1553,8 @@ Proof.
         -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel z w.
   {
     intros x z r.
-    unfold Reduction, Closure.Reflexive in &r.
+    apply \delta-reduction Reduction, Closure.Reflexive to &r.
+    apply \beta-reduction to &r.
     match &r with | e | chain end.
     - intros y p.
       exists &y.
@@ -1602,7 +1604,8 @@ Proof.
           &base &more &x &z &chain.
       ipso facto.
   }
-  unfold Reduction, Closure.Reflexive in &h.
+  apply \delta-reduction Reduction, Closure.Reflexive to &h.
+  apply \beta-reduction to &h.
   match &h with | e | chain end.
   - exists &v.
     divide et impera.
@@ -2417,7 +2420,8 @@ Theorem reduction
       Typing c t a -> Reduction t u -> Typing c u a.
 Proof.
   intros c t u a h k.
-  unfold Reduction, Closure.Reflexive in &k.
+  apply \delta-reduction Reduction, Closure.Reflexive to &k.
+  apply \beta-reduction to &k.
   match &k with | e | chain end.
   - leibniz (symm &e) in |- *.
     ipso &h.

@@ -438,7 +438,8 @@ Lemma union_congruence
       -> Map.Avl.Equivalent (Memory.Heap.union h k) (Memory.Heap.union h' k').
 Proof.
   intros h h' k k' e f.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find &a (Memory.Heap.union &h &k)
     = Option.adjoin (\fun (v1 : \Integer) (v2 : \Integer) . v1)
@@ -456,7 +457,8 @@ Lemma disjointness_congruence
       Map.Avl.Equivalent h h' -> Memory.Heap.Disjoint h k -> Memory.Heap.Disjoint h' k.
 Proof.
   intros h h' k e d.
-  unfold Memory.Heap.Disjoint in &d |- *.
+  apply \delta-reduction Memory.Heap.Disjoint to &d |- *.
+  apply \beta-reduction to &d |- *.
   intro a.
   leibniz (symm (&e &a)) in |- *.
   ipso (&d &a).
@@ -471,7 +473,8 @@ Lemma disjointness_union
       \Biconditional Memory.Heap.Disjoint h1 k \Conjunction Memory.Heap.Disjoint h2 k.
 Proof.
   intros h1 h2 k.
-  unfold Memory.Heap.Disjoint in |- *.
+  apply \delta-reduction Memory.Heap.Disjoint to |- *.
+  apply \beta-reduction to |- *.
   divide et impera.
   - intro d.
     divide et impera.
@@ -529,7 +532,8 @@ Proof.
     - ipso &n0.
   }
   divide et impera.
-  - unfold Memory.Heap.Disjoint in |- *.
+  - apply \delta-reduction Memory.Heap.Disjoint to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -542,7 +546,8 @@ Proof.
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       leibniz (Map.Avl.Law.insertion.independence &b &a &v &h1 &q) in |- *.
       ipso (&d &b).
-  - unfold Map.Avl.Equivalent in |- *.
+  - apply \delta-reduction Map.Avl.Equivalent to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -590,7 +595,8 @@ Proof.
     - ipso &n0.
   }
   divide et impera.
-  - unfold Memory.Heap.Disjoint in |- *.
+  - apply \delta-reduction Memory.Heap.Disjoint to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -603,7 +609,8 @@ Proof.
             (Setoid.Decidable.Law.equality.refutation &b &a), &t.
       leibniz (Map.Avl.Law.removal.independence &b &a &h1 &q) in |- *.
       ipso (&d &b).
-  - unfold Map.Avl.Equivalent in |- *.
+  - apply \delta-reduction Map.Avl.Equivalent to |- *.
+    apply \beta-reduction to |- *.
     intro b.
     match (&b == &a) with | | end |- t.
     + let proof q
@@ -695,7 +702,8 @@ Lemma insertion_overwriting
       -> Map.Avl.Equivalent (Map.Avl.insert (a \product w) h) (Map.Avl.insert (a \product w) m).
 Proof.
   intros h m a v w e.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro b.
   match (&b == &a) with | | end |- t.
   - let proof q
@@ -723,7 +731,8 @@ Lemma removal_emptiness
       -> Map.Avl.Equivalent (Map.Avl.remove a h) Memory.Heap.empty.
 Proof.
   intros h a v e.
-  unfold Map.Avl.Equivalent in |- *.
+  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \beta-reduction to |- *.
   intro b.
   match (&b == &a) with | | end |- t.
   - let proof q
@@ -1443,7 +1452,8 @@ Theorem commutativity
       (p ** q) s h -> (q ** p) s h.
 Proof.
   intros p q s h k.
-  unfold Assertion.Conjunction.Separating in &k |- *.
+  apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+  apply \beta-reduction to &k |- *.
   match &k with | h1 k1 end.
   match &k1 with | h2 k2 end.
   match &k2 with | d k3 end.
@@ -1465,7 +1475,8 @@ Proof.
   intros p q r s h.
   divide et impera.
   - intro k.
-    unfold Assertion.Conjunction.Separating in &k |- *.
+    apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+    apply \beta-reduction to &k |- *.
     match &k with | h12 k1 end.
     match &k1 with | h3 k2 end.
     match &k2 with | d k3 end.
@@ -1502,7 +1513,8 @@ Proof.
     exists (Memory.Heap.union &h2 &h3).
     ipso (&d1 \conj (&e2 \conj (&a \conj &qr))).
   - intro k.
-    unfold Assertion.Conjunction.Separating in &k |- *.
+    apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+    apply \beta-reduction to &k |- *.
     match &k  with | h1  k1 end.
     match &k1 with | h23 k2 end.
     match &k2 with | d   k3 end.
@@ -1550,7 +1562,8 @@ Theorem monotonicity
       -> (p ** q) s h -> (p' ** q) s h.
 Proof.
   intros p p' q s h f k.
-  unfold Assertion.Conjunction.Separating in &k |- *.
+  apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
+  apply \beta-reduction to &k |- *.
   match &k  with | h1 k1 end.
   match &k1 with | h2 k2 end.
   match &k2 with | d  k3 end.
@@ -1587,7 +1600,8 @@ Lemma points_to_allocation
           (Memory.Heap.union h (Memory.Heap.block a vs)).
 Proof.
   intros h s x a vs e.
-  unfold Assertion.PointsTo in |- *.
+  apply \delta-reduction Assertion.PointsTo to |- *.
+  apply \beta-reduction to |- *.
   let proof l
     : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &x)
         (Assignment.McCarthy.store &s (&x \assignment &a)) = &a
@@ -1907,7 +1921,8 @@ Theorem frame
       -> Valid (p ** r) c (q ** r).
 Proof.
   intros p q r c v i s h g.
-  unfold Assertion.Conjunction.Separating in &g.
+  apply \delta-reduction Assertion.Conjunction.Separating to &g.
+  apply \beta-reduction to &g.
   match &g with | h1 g1 end.
   match &g1 with | h0 g2 end.
   match &g2 with | d g3 end.
@@ -1929,7 +1944,8 @@ Proof.
       match &n2 with | d1 e1 end.
       let proof qk := &post &t &k1 &f2.
       let proof rk := &i &s &t &h0 (Law1.unmodified &c &s &h1 _ &f2) &b.
-      unfold Assertion.Conjunction.Separating in |- *.
+      apply \delta-reduction Assertion.Conjunction.Separating to |- *.
+      apply \beta-reduction to |- *.
       exists &k1.
       exists &h0.
       ipso (&d1 \conj (&e1 \conj (&qk \conj &rk))).
