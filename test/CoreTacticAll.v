@@ -3130,3 +3130,73 @@ Proof.
 Qed.
 
 End strict.
+
+Definition core_tactic_all_twice : Prop -> Prop := fun (P : Prop) . P /\ P.
+
+Example core_tactic_all_delivers_beta_reduction
+  : forall (A : Prop), (fun (P : Prop) . P) A -> (fun (P : Prop) . P) A.
+Proof.
+  intros A h.
+  apply \beta-reduction to &h |- *.
+  refuses "beta-reduction: no beta-redex occurs in h" (apply \beta-reduction to &h).
+  refuses "beta-reduction: no beta-redex occurs anywhere" (apply \beta-reduction to *).
+  apply \beta-reduction? to &h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_delta_reduction
+  : forall (A : Prop), core_tactic_all_twice A -> A /\ A.
+Proof.
+  intros A h.
+  apply \delta-reduction core_tactic_all_twice to &h.
+  refuses "delta-reduction: core_tactic_all_twice does not occur in h"
+    (apply \delta-reduction core_tactic_all_twice to &h).
+  apply \beta-reduction to &h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_delta_reduction_at_an_occurrence
+  : forall (A : Prop), core_tactic_all_twice A -> core_tactic_all_twice A.
+Proof.
+  intros A.
+  apply \delta-reduction core_tactic_all_twice to |- * at 2.
+  refuses "delta-reduction: core_tactic_all_twice has no occurrence 2 in the goal"
+    (apply \delta-reduction core_tactic_all_twice to |- * at 2).
+  refuses "delta-reduction: an occurrence needs one definition"
+    (apply \delta-reduction core_tactic_all_twice, core_tactic_all_twice to |- * at 1).
+  apply \delta-reduction core_tactic_all_twice to |- *.
+  apply \beta-reduction to |- *.
+  intro h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_iota_reduction
+  : forall (A : Prop), match \verum with | Verum.introduction => A end -> A.
+Proof.
+  intros A h.
+  apply \iota-reduction to &h.
+  refuses "iota-reduction: no iota-redex occurs in h" (apply \iota-reduction to &h).
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_zeta_reduction
+  : forall (A : Prop), (let P := A in P) -> A.
+Proof.
+  intros A h.
+  apply \zeta-reduction to &h.
+  refuses "zeta-reduction: no let occurs in h" (apply \zeta-reduction to &h).
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_eta_expansion
+  : forall (f : Prop -> Prop) (A : Prop), f A -> f A.
+Proof.
+  intros f A.
+  apply \eta-expansion f to |- * at 1.
+  apply \beta-reduction to |- *.
+  apply \eta-expansion f to |- *.
+  refuses "eta-expansion: A is no function" (apply \eta-expansion A to |- *).
+  apply \beta-reduction to |- *.
+  intro h.
+  ipso &h.
+Qed.
