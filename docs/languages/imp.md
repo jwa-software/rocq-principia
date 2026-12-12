@@ -102,14 +102,14 @@ The notations have three limits:
 
 ## The state
 
-`Imp.State` gives each location an integer. `Imp.Arithmetic.evaluate a s` is the value of `a` in the state `s`, and `Imp.Boolean.evaluate` does the same for a boolean expression. `x := a` changes one location: the state after it is `Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]`.
+`Imp.State` gives each location an integer. `Imp.Arithmetic.evaluate a s` is the value of `a` in the state `s`, and `Imp.Boolean.evaluate` does the same for a boolean expression. `x := a` changes one location: the state after it is `Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)`.
 
 ```
 From Principia Require Import Language.All.
 
 Compute Imp.Arithmetic.evaluate
   (Imp.Arithmetic.Addition (Imp.Arithmetic.Number 2%z) (Imp.Arithmetic.Location 0%n0))
-  (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 3%z]%assignment).
+  (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 3%z)).
 (* 5 *)
 ```
 
@@ -171,7 +171,7 @@ To prove a triple for every input without looking at the runs, `Imp.Hoare.Deriva
 | `iteration` | from `{p and b} c {p}`: `{p} while b do c {p and not b}` |
 | `consequence` | from `p' -> p`, `{p} c {q}` and `q -> q'`: `{p'} c {q'}` |
 
-In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `fun s . q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s])`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
+In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `fun s . q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
 
 **`Imp.Hoare.Law.soundness`**: every triple the rules give holds.
 
