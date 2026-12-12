@@ -384,10 +384,10 @@ Proof.
   let post := fun (s : Imp.State) . s Z = (&m * &n)%z.
   let proof conditions
     : Imp.Hoare.Annotated.Conditions (annotated &m &n) &post
-    := I \conj
+    := \verum \conj
          ((fun (s : Imp.State) h .
              match h with Conjunction.introduction a _ => round &m &n s a end) \conj
-           ((I \conj I) \conj
+           ((\verum \conj \verum) \conj
              (fun (s : Imp.State) h .
                match h with Conjunction.introduction a b => finish &m &n s a b end))).
   let proof facto
@@ -400,7 +400,7 @@ Proof.
 Qed.
 ```
 
-`Conditions` computes to a conjunction of the conditions, so the proof of `conditions` is the conditions themselves, in the order the program has them: `I` stands for a part that asks nothing, an assignment's.
+`Conditions` computes to a conjunction of the conditions, so the proof of `conditions` is the conditions themselves, in the order the program has them: `\verum` stands for a part that asks nothing, an assignment's.
 
 ## What it does not say
 

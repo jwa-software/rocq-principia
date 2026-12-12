@@ -41,6 +41,7 @@ Check (\forall (A : \Prop) (B : \Prop), A \Conjunction B -> B \Conjunction A).
 | `\Prop` | `Prop` | 𝒰ₚ | U+1D4B0, U+209A |
 | `\Verum` | `Verum` | ⊤ | U+22A4 |
 | `\Falsum` | `Falsum` | ⊥ | U+22A5 |
+| `\verum` | `Verum.introduction` | ⋆ | U+22C6 |
 
 - **The arrow keeps its symbol.** `->` is written as it is, between propositions as between types.
 - **Proofs have words of their own.** `a \conj b` proves `A \Conjunction B`, `f \iff g` proves `A \Biconditional B`, etc. (see [`\conj`, `\disj`, `\sej`, `\abj`](tactics/join.md)).

@@ -59,7 +59,7 @@ Compute Assignment.McCarthy.store constant (true \assignment false) false.  (* t
 ## Assert
 
 - **The problem.** A test answers a `Bool`, and a law is a proposition. A statement about a test needs the proposition "this test answers `true`".
-- **The definition.** `Assert b` is that proposition: it is `Verum` for `true` and `Falsum` for `false`, by computation. A proof of `Assert true` is `I`, and there is no proof of `Assert false`.
+- **The definition.** `Assert b` is that proposition: it is `Verum` for `true` and `Falsum` for `false`, by computation. A proof of `Assert true` is `\verum`, and there is no proof of `Assert false`.
 - **A guard.** `Assert.guard b f` runs `f` with a proof of `Assert b` where `b` is `true`, and answers `None` where it is `false`. A value that exists only under a condition is built so.
 
 ---

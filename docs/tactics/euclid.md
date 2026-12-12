@@ -223,7 +223,7 @@ In the state `a, b, c : Nat0`, `lt : Nat0.LessThan a b`, `le : Nat0.LessThanOrEq
 
 ## Name
 
-Book I of Euclid's *Elements* (about 300 BC) starts with definitions, postulates and common notions. Euclid wrote in Greek. The first common notion:
+Book \verum of Euclid's *Elements* (about 300 BC) starts with definitions, postulates and common notions. Euclid wrote in Greek. The first common notion:
 
 > Τὰ τῷ αὐτῷ ἴσα καὶ ἀλλήλοις ἐστὶν ἴσα.
 
@@ -241,4 +241,4 @@ The header of [`theories/Core/Tactic/EUCLID.v`](../../theories/Core/Tactic/EUCLI
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

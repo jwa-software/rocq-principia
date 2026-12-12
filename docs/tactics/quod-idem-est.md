@@ -69,7 +69,7 @@ After `quod idem est.` the goal is closed.
 | `(~ A) = (A -> Falsum)` | Closed | `~ A` computes to `A -> Falsum`. |
 | `Nat.add n 1 = Nat.add 1 n` | Error | The two sides do not compute to the same term. |
 | `A` | Error | The goal is not an equation. |
-| `Verum` | Error | The goal is not an equation. `ipso I.` closes it, with the constructor `I`. |
+| `Verum` | Error | The goal is not an equation. `ipso \verum.` closes it, with the constructor `\verum`. |
 
 ---
 
@@ -88,4 +88,4 @@ The header of [`theories/Tactic/QUOD_IDEM_EST.v`](../../theories/Tactic/QUOD_IDE
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-12*

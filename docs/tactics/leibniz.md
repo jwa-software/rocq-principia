@@ -222,7 +222,7 @@ Gottfried Wilhelm Leibniz (1646-1716) wrote this definition in Latin:
 
 > Eadem sunt quorum unum potest substitui alteri salva veritate.
 
-In English: "Things are the same when one can be put in the place of the other and the truth is kept." The sentence is in C. I. Gerhardt (ed.), *Die philosophischen Schriften von Gottfried Wilhelm Leibniz*, volume 7 (1890), page 228.
+In English: "Things are the same when one can be put in the place of the other and the truth is kept." The sentence is in C. \verum. Gerhardt (ed.), *Die philosophischen Schriften von Gottfried Wilhelm Leibniz*, volume 7 (1890), page 228.
 
 Logic calls the rule **Leibniz's law**: if `a = b`, then a statement that is true of `a` is true of `b`. The tactic applies this rule. With `e : a = b`, `leibniz &e` writes `b` for `a` in a statement, and the statement stays true.
 
