@@ -42,33 +42,11 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 
 ---
 
-## List
+## Lists
 
 - **The problem.** Most data is a sequence: the digits of a number, the characters of a text, the steps of a path. A sequence has an order and may repeat an element.
-- **The type.** `\List[A]` is empty, `[]`, or an element before a list, `a :: l`, both under the key `%list`. The constructors are `List.Nil` and `List.Cons`.
-- **The operations.** `l1 ++ l2` joins two lists, `f \map l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `\cardinality l` counts the elements. `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file.
-- **An end is an `Option`.** `List.head`, `List.last` and `List.tail` answer `None` on the empty list, since it has no end.
-- **Sorting follows the order of the elements.** `List.sort.merge l` sorts by the `Ordered` instance of the element type, and `List.sort.insertion l` does the same more slowly; their laws take no premise. `List.insert`, `List.merge`, `List.maximum` and `List.minimum` go the same way.
-- **Another order is given by `.by'`.** `List.sort.merge.by' ordering l` sorts by a test `ordering : A -> A -> Bool`, for an order that is not the instance's (descending, by a key), and so do `List.insert.by'` and its kin. Their laws take the totality and the transitivity of `ordering` as premises. The prime is there because `by` is a keyword of Rocq.
-- **What it does not say.** That a list has an element; that is `List.Plus`. Nor that its elements are distinct or in order; those are the sorted collections below.
-
----
-
-## List.Plus
-
-- **The problem.** The greatest element of a list exists only when the list is not empty, so on a `List` it is an `Option`. Where a sequence is known to hold something, that `Option` is noise in every proof that uses it.
-- **The type.** `\List.Plus[A]`, also written `List.Plus A` or `List+ A`, is a list of one element or more: `[a]`, or an element before such a list, `a :: x`, under the key `%list_plus`. The name is that of the Kleene plus.
-- **The ends are total.** `List.Plus.head (5 :: 6 :: [7])` is `5`, with no `Option`, and so are `List.Plus.last`, `List.Plus.maximum` and `List.Plus.minimum`.
-- **Its length is a `Nat.Fast`**, the binary number with no zero.
-- **`List.Plus.convert.into.list`** gives the same elements as a `List`.
-
----
-
-## List.Heterogeneous and List.Fixed
-
-- **`List.Heterogeneous types`** holds one element of each type of the list `types`, in order: the product of any number of types. It is written `(1 :: true :: [])%list_heterogeneous`. Its places have different types, so it has no membership.
-- **`List.Fixed n A`** holds exactly `n` elements of type `A`. `List.Fixed.convert.from.list n l` answers `None` for a list of any other length.
-- **`Tuple` and `Array`** are the names a program knows for these two. They stand in `theories/Coding/Structure/`, repeat the names of their type, and add operations of their own, such as `Array.set`.
+- **The lists.** `\List[A]` holds any sequence, `\List.Plus[A]` one of one element or more, `\List.Fixed[n, A]` one of exactly `n` elements, and `List.Heterogeneous types` one whose places each have a type of their own.
+- **Where they are explained.** [Lists](types/collection/list.md) describes each list, its operations and what it promises, and sets them side by side in one table.
 
 ---
 
