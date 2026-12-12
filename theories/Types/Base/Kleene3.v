@@ -272,7 +272,6 @@ Qed.
 Theorem exclusion : \forall (b : \Bool), \neg (convert.from.bool b = unknown).
 Proof.
   intros b.
-  unfold (\neg _) in |- *.
   intro e.
   match b with | true | false end; ex &e quodlibet.
 Qed.

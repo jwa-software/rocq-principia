@@ -630,12 +630,10 @@ Proof.
   intros k n.
   match &n with | One | Successor (n' by IH) end per Nat.induction.
   -
-    unfold (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k 1) in e.
     ex e quodlibet.
   -
-    unfold (\neg _) in |- *.
     intro e.
     leibniz (addition.commutativity k (S n')) in e.
     let proof e'
@@ -1277,7 +1275,6 @@ Proof.
   - ipso ((modus aequans (equality.reflection &m &n), &e) \disj _).
   - lemma facto : \neg (&m = &n).
     {
-      unfold (\neg _) in |- *.
       intro h.
       let proof b := modus aequans (equality.reflection &m &n), &h.
       leibniz &e in &b.

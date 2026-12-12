@@ -594,9 +594,7 @@ Theorem conversion
 Proof.
   intros A d.
   match &d with | f r end.
-  match &f with | | a f' end.
-  - quod idem est.
-  - quod idem est.
+  match &f with | | a f' end; quod idem est.
 Qed.
 
 End front. (* Queue.DE.Law.retrieval.front *)
@@ -861,9 +859,7 @@ Theorem conversion
 Proof.
   intros A q.
   match &q with | front rear end.
-  match &front with | | a front' end.
-  - quod idem est.
-  - quod idem est.
+  match &front with | | a front' end; quod idem est.
 Qed.
 
 End retrieval. (* Queue.Law.retrieval *)

@@ -429,10 +429,8 @@ Proof.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
     }
     leibniz &cons in |- *.
-    match (Nat0.Fast.convert.into.nat0 (\cardinality &types')) with | | p end.
-    + simpl.
-      ipso (&IH &x').
-    + simpl.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &types')) with | | p end;
+      simpl;
       ipso (&IH &x').
 Qed.
 
@@ -551,11 +549,7 @@ Proof.
   - match &y with | e' | b y' end.
     + match &e with | end.
       match &e' with | end.
-      divide et impera.
-      * intro t.
-        quod idem est.
-      * intro t.
-        quod idem est.
+      divide et impera; intro t; quod idem est.
     + match &b with end.
   - match &a with end.
 Qed.

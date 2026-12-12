@@ -688,9 +688,7 @@ Proof.
   intros a.
   match &a with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &b7 with | Zero | One end.
-  - quod idem est.
-  - quod idem est.
+  match &b7 with | Zero | One end; quod idem est.
 Qed.
 
 (* The [Utf8] characters that read as [Ascii] are those [convert.from.ascii]

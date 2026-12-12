@@ -578,11 +578,7 @@ Proof.
     + intro h.
       ipso &h.
   - intros l1 v l2.
-    match &l1 with | | y l1' end.
-    + unfold List.concat in |- *.
-      quod est absurdum.
-    + unfold List.concat in |- *.
-      quod est absurdum.
+    match &l1 with | | y l1' end; unfold List.concat in |- *; quod est absurdum.
 Qed.
 
 (* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
@@ -640,8 +636,7 @@ Proof.
     leibniz (symm &sv) in |- *.
     leibniz (symm &rl) in |- *.
     divide et impera.
-    + unfold (\neg _) in |- *.
-      intro c.
+    + intro c.
       modus aequans (&covered &s), &c |- o.
       match (modus aequans (arranging.exclusion &s &l &s), &o) with | _ other end.
       ex (&other (refl &s)) quodlibet.
@@ -1007,7 +1002,6 @@ Proof.
   }
   unfold Graph.Directed.Acyclic in |- *.
   intro v.
-  unfold (\neg _) in |- *.
   intro t.
   lemma vertex : Graph.Directed.Contains &v &g.
   {
@@ -1079,7 +1073,6 @@ Proof.
   intros K E R O g.
   divide et impera.
   - intro e.
-    unfold (\neg _) in |- *.
     intro a.
     lemma start : List.Bounded (Graph.Directed.vertices &g)
       (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
@@ -1526,9 +1519,7 @@ Proof.
           * ex &bound quodlibet.
           * match &r' with | | x r'' end.
             --
-              match &p with | | p' end.
-              ++ ipso \verum.
-              ++ ipso \verum.
+              match &p with | | p' end; ipso \verum.
             --
               match &br with | _ rest'' end.
               match &rest'' with | exv' br' end.

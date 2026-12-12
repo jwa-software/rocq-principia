@@ -474,7 +474,7 @@ Proof.
       let proof falso := &nr (Symmetric.symmetry &b &a &rba).
       ex &falso quodlibet.
     }
-    ipso (&c \conj &nba).
+    conj &c, &nba.
   - intro h.
     match &h with | c nba end.
     lemma nab : \neg (&R &a &b).

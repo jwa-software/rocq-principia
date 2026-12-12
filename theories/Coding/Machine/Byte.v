@@ -1735,7 +1735,6 @@ Proof.
   let proof strict := Ordered.reflection (convert.into.nat0.fast &x) 10000000%nat0_fast.
   lemma above : \neg (convert.into.nat0.fast &x < 10000000)%nat0_fast.
   {
-    unfold (\neg _) in |- *.
     intro l.
     let proof e := modus aequans &strict, &l.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.

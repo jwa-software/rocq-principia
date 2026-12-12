@@ -603,22 +603,14 @@ Lemma division_characterization
       (m \mul (Nat0.Fast.Positive d) <= n \Biconditional m <= n \div d)%nat0_fast.
 Proof.
   intros m n d.
-  divide et impera.
-  - intro h.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
+  divide et impera;
+    intro h;
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *;
     let proof facto := modus aequans
       (Nat0.Law.division.characterization
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
         (Nat.Fast.convert.into.nat &d)),
-      &h.
-    ipso facto.
-  - intro h.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
-    let proof facto := modus aequans
-      (Nat0.Law.division.characterization
-        (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
-        (Nat.Fast.convert.into.nat &d)),
-      &h.
+      &h;
     ipso facto.
 Qed.
 
@@ -727,20 +719,13 @@ Lemma signed_order_discreteness
       (x < y \add (Bin.Signed.Positive Nat.Fast.Unity) \Biconditional x <= y)%b.
 Proof.
   intros x y.
-  divide et impera.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
+  divide et impera;
+    intro h;
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *;
     let proof facto := modus aequans
       (Integer.Law.order.discreteness
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
-    ipso facto.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
-    let proof facto := modus aequans
-      (Integer.Law.order.discreteness
-        (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
+      &h;
     ipso facto.
 Qed.
 
@@ -751,20 +736,13 @@ Lemma signed_order_incrementation_specification
       (x < y \Biconditional x \add (Bin.Signed.Positive Nat.Fast.Unity) <= y)%b.
 Proof.
   intros x y.
-  divide et impera.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
+  divide et impera;
+    intro h;
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *;
     let proof facto := modus aequans
       (Integer.Law.order.incrementation.specification
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
-    ipso facto.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
-    let proof facto := modus aequans
-      (Integer.Law.order.incrementation.specification
-        (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
+      &h;
     ipso facto.
 Qed.
 
@@ -774,20 +752,13 @@ Lemma signed_order_subtraction_positivity
   : \forall (x : Bin.Signed) (y : Bin.Signed), (x < y \Biconditional 0 < y \sub x)%b.
 Proof.
   intros x y.
-  divide et impera.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
+  divide et impera;
+    intro h;
+    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *;
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.positivity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
-    ipso facto.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
-    let proof facto := modus aequans
-      (Integer.Law.order.subtraction.positivity
-        (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
+      &h;
     ipso facto.
 Qed.
 
@@ -797,20 +768,13 @@ Lemma signed_order_subtraction_nonnegativity
   : \forall (x : Bin.Signed) (y : Bin.Signed), (x <= y \Biconditional 0 <= y \sub x)%b.
 Proof.
   intros x y.
-  divide et impera.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
+  divide et impera;
+    intro h;
+    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *;
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.nonnegativity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
-    ipso facto.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
-    let proof facto := modus aequans
-      (Integer.Law.order.subtraction.nonnegativity
-        (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
-      &h.
+      &h;
     ipso facto.
 Qed.
 
@@ -835,20 +799,13 @@ Lemma signed_order_embedding_preservation
       \Biconditional (Bin.Signed.convert.from.nat0.fast m < Bin.Signed.convert.from.nat0.fast n)%b.
 Proof.
   intros m n.
-  divide et impera.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &h |- *.
+  divide et impera;
+    intro h;
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &h |- *;
     let proof facto := modus aequans
       (Integer.Law.order.embedding.preservation
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
-      &h.
-    ipso facto.
-  - intro h.
-    mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &h |- *.
-    let proof facto := modus aequans
-      (Integer.Law.order.embedding.preservation
-        (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
-      &h.
+      &h;
     ipso facto.
 Qed.
 
@@ -898,7 +855,6 @@ Qed.
 Lemma conjunction_left_absurdity : \forall (A : \Prop), \neg (false = true \Conjunction A).
 Proof.
   intro A.
-  unfold (\neg _) in |- *.
   intro f.
   match &f with | g _ end.
   ex &g quodlibet.
@@ -909,7 +865,6 @@ Qed.
 Lemma conjunction_right_absurdity : \forall (A : \Prop), \neg (A \Conjunction false = true).
 Proof.
   intro A.
-  unfold (\neg _) in |- *.
   intro f.
   match &f with | _ g end.
   ex &g quodlibet.
@@ -2475,7 +2430,6 @@ Lemma nonvanishing
       \neg (value s (Nat0.Fast.Positive a) d e = Rational.Zero).
 Proof.
   intros s a d e.
-  unfold (\neg _) in |- *.
   intro h.
   match &s with | | end.
   - let proof p := value.positivity &a &d &e.
@@ -4475,7 +4429,6 @@ Proof.
         <= (F.convert.into.nat0.fast &x \div (10 \pow F.width.significand.trailing)%nat_fast)
           \div (10 \pow F.width.exponent)%nat_fast)%nat0_fast.
   {
-    unfold (\neg _) in |- *.
     intro h.
     let proof q
       := modus aequans
@@ -7958,9 +7911,7 @@ Theorem sign
       test.sign.minus (round m s a d e) = Bit.convert.into.bool s.
 Proof.
   intros m s a d e.
-  match &m with | | end.
-  - ipso (rounding.signing _ &s &a &d &e).
-  - ipso (rounding.signing _ &s &a &d &e).
+  match &m with | | end; ipso (rounding.signing _ &s &a &d &e).
 Qed.
 
 (* A value that a finite number already has is returned unchanged, the sign
@@ -8820,11 +8771,9 @@ Proof.
         match &hq with | qe | ql end.
         - lemma eqf : round &m &s1 &n1 &d1 &e1 = round &m &s2 &n2 &d2 &e2.
           {
-            match &m with | | end.
-            - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _
-              &qe)).
-            - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _
-              &qe)).
+            match &m with | | end;
+              ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _
+                &qe)).
           }
           leibniz
             -> &eqf,
@@ -9292,9 +9241,8 @@ Lemma coincidence
       value s1 n1 d1 e1 = value s2 n2 d2 e2 -> round m s1 n1 d1 e1 = round m s2 n2 d2 e2.
 Proof.
   intros m s1 n1 d1 e1 s2 n2 d2 e2 h.
-  match &m with | | end.
-  - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _ &h)).
-  - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _ &h)).
+  match &m with | | end;
+    ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _ &h)).
 Qed.
 
 Module addition. (* IEEE754.Model.Law.addition *)
@@ -11172,9 +11120,8 @@ Proof.
   - intro e.
     leibniz &e in |- *.
     unfold equal_to in |- *.
-    match (field.sign (convert.into.bits &y)) : Bit with | Zero | One end.
-    + ipso (Setoid.Decidable.Law.equality.reflexivity _).
-    + ipso (Setoid.Decidable.Law.equality.reflexivity _).
+    match (field.sign (convert.into.bits &y)) : Bit with | Zero | One end;
+      ipso (Setoid.Decidable.Law.equality.reflexivity _).
 Qed.
 
 End equality. (* IEEE754.Model.Law.equality *)
@@ -11351,7 +11298,6 @@ Proof.
           match (&injectivity _ _ _ _ _ _ &k) with | es en end.
           lemma differs : \neg ((&p <=> (F.bias :: 1)%nat_fast) = Comparison.Less).
           {
-            unfold (\neg _) in |- *.
             intro l.
             leibniz &c in &l.
             ex &l quodlibet.
@@ -11368,7 +11314,6 @@ Proof.
           match (&injectivity _ _ _ _ _ _ &k) with | es en end.
           lemma differs : \neg ((&p <=> (F.bias :: 1)%nat_fast) = Comparison.Less).
           {
-            unfold (\neg _) in |- *.
             intro l.
             leibniz &c in &l.
             ex &l quodlibet.
@@ -12024,9 +11969,8 @@ Proof.
   intro x.
   unfold (\neg _) in |- *.
   unfold totalOrder.LessThan in |- *.
-  match (field.sign (convert.into.bits &x)) : Bit with | Zero | One end.
-  - ipso (Ordered.irreflexivity _).
-  - ipso (Ordered.irreflexivity _).
+  match (field.sign (convert.into.bits &x)) : Bit with | Zero | One end;
+    ipso (Ordered.irreflexivity _).
 Qed.
 
 (* IEEE754.Model.Law.comparison.totalOrder.transitivity *)
@@ -12154,7 +12098,6 @@ Proof.
     := &ty.
   lemma unequal : \neg (&x = &y).
   {
-    unfold (\neg _) in |- *.
     intro e.
     leibniz &e in &hx.
     leibniz &hx in &hy.
@@ -12248,9 +12191,7 @@ Proof.
       -> &ee,
       -> &et
       in |- *.
-    match (field.sign (convert.into.bits &z)) with | | end.
-    - quod idem est.
-    - quod idem est.
+    match (field.sign (convert.into.bits &z)) with | | end; quod idem est.
   }
   lemma negative
     : \forall (z : T) (q : \Rational),
@@ -12557,9 +12498,7 @@ Proof.
   - leibniz &a in |- *.
     quod idem est.
   - leibniz &b in |- *.
-    match (test.nan &x) with | true | false end.
-    + quod idem est.
-    + quod idem est.
+    match (test.nan &x) with | true | false end; quod idem est.
 Qed.
 
 (* The tests of a pair in [totalOrder] answer as the order does. *)
@@ -12662,7 +12601,6 @@ Proof.
   - lemma bothless
       : \neg (test.zero &x = true \Conjunction test.zero &y = true).
     {
-      unfold (\neg _) in |- *.
       intro b.
       match &b with | zx zy end.
       leibniz
@@ -12861,9 +12799,7 @@ Proof.
       -> &si,
       -> &ei
       in |- *.
-    match &s with | | end.
-    + ipso (_ \disj (refl _)).
-    + ipso (_ \disj (refl _)).
+    match &s with | | end; ipso (_ \disj (refl _)).
   - let proof back := conversion.representation.section &x.
     leibniz &r in &back.
     match &s with | | end.
@@ -12887,9 +12823,7 @@ Proof.
     match &rest' with | sub | nor end.
     + match &sub with | ee rest'' end.
       leibniz &ee in |- *.
-      match &s with | | end.
-      * ipso (_ \disj (refl _)).
-      * ipso (_ \disj (refl _)).
+      match &s with | | end; ipso (_ \disj (refl _)).
     + match &nor with | p rest'' end.
       match &rest'' with | ee rest''' end.
       match &rest''' with | pl rest'''' end.
@@ -12973,9 +12907,7 @@ Proof.
       -> &ei,
       -> &ee
       in |- *.
-    match &s with | | end.
-    + ipso (_ \disj (refl _)).
-    + ipso (_ \disj (refl _)).
+    match &s with | | end; ipso (_ \disj (refl _)).
   - let proof back := conversion.representation.section &x.
     leibniz &r in &back.
     match &s with | | end.
@@ -12999,9 +12931,7 @@ Proof.
     match &rest' with | sub | nor end.
     + match &sub with | ee rest'' end.
       leibniz &ee in |- *.
-      match &s with | | end.
-      * ipso (_ \disj (refl _)).
-      * ipso (_ \disj (refl _)).
+      match &s with | | end; ipso (_ \disj (refl _)).
     + match &nor with | p rest'' end.
       match &rest'' with | ee rest''' end.
       match &rest''' with | pl rest'''' end.

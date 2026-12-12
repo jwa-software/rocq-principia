@@ -465,13 +465,11 @@ Proof.
   intros K E R O V p x l.
   match &l with | | q l' by IH end per List.induction.
   - simpl.
-    intro h.
-    ipso &h.
+    ut supra.
   - simpl.
     match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + simpl.
-      intro h.
-      ipso &h.
+      ut supra.
     + simpl.
       intro h.
       match &h with | xp | xl end.
@@ -514,7 +512,7 @@ Proof.
       ipso ((&pq' \conj &al) \conj (&ql \conj &sl)).
     + modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e |- pq.
       leibniz (symm &pq) in &ql.
-      ipso (&ql \conj &sl).
+      conj &ql, &sl.
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification (\pi_1 &p) (\pi_1 &q)), &e
         |- qp.
@@ -951,7 +949,7 @@ Proof.
                 &pl.
           let proof none := search.lower &k _ (bound &f &k (&p :: &l') &m' (&kp' \conj &rest)).
           modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &p)), &kp |- c'.
-          ipso (&none \conj &c').
+          conj &none, &c'.
         }
         match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
         -- modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &q)), &c |- kq.
@@ -1024,7 +1022,7 @@ Proof.
     simpl &a.
     match &a with | po as' end.
     match &o with | | q end.
-    + ipso (&kr \conj &as').
+    + conj &kr, &as'.
     + ipso (\verum \conj (&IH (merge (\fun (_ : &V) (b : &V) . b) &q &r)
                       (merging.order _ &q &r &po &kr) &as')).
 Qed.
@@ -1949,11 +1947,7 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - intro s.
     simpl.
-    divide et impera.
-    + intro h.
-      ex &h quodlibet.
-    + intro h.
-      ex &h quodlibet.
+    divide et impera; intro h; ex &h quodlibet.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | ql sl end.
@@ -2524,7 +2518,6 @@ Proof.
     match &q with | introduction j w end.
     lemma ne : \neg (&k = &j).
     {
-      unfold (\neg _) in |- *.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2537,7 +2530,6 @@ Proof.
     lemma h' : \forall (v : &V), \neg ((&k \product v) \in &l')%list.
     {
       intro v.
-      unfold (\neg _) in |- *.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2588,7 +2580,6 @@ Proof.
       lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
-        unfold (\neg _) in |- *.
         intro cu.
         let proof b
           : (&j \precedes &j) = true
@@ -2770,7 +2761,7 @@ Proof.
     leibniz (independence &j &k &m &jk) in |- *.
     divide et impera.
     + intro t.
-      ipso (&t \conj &jk).
+      conj &t, &jk.
     + intro w.
       match &w with | t _ end.
       ipso &t.
@@ -4833,7 +4824,7 @@ Proof.
       let proof cj := modus aequans (contained &j &w &m), &fj.
       ipso (modus aequans (lexical &k &v &j &w &m &fk &fj), (&least (&j \product &w) &cj)).
     }
-    ipso (&fk \conj &keys).
+    conj &fk, &keys.
   - intro h.
     match &h with | fk least end.
     lemma pairs
@@ -4911,7 +4902,7 @@ Proof.
       let proof cj := modus aequans (contained &j &w &m), &fj.
       ipso (modus aequans (lexical &j &w &k &v &m &fj &fk), (&greatest (&j \product &w) &cj)).
     }
-    ipso (&fk \conj &keys).
+    conj &fk, &keys.
   - intro h.
     match &h with | fk greatest end.
     lemma pairs

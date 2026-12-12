@@ -211,7 +211,7 @@ Proof.
   intros A B a1 b1 a2 b2 e.
   congru first,  e |- a. simpl a.
   congru second, e |- b. simpl b.
-  ipso (a \conj b).
+  conj a, b.
 Qed.
 
 (* Product.Law.introduction.surjectivity *)

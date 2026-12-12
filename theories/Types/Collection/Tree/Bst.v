@@ -1005,7 +1005,6 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              unfold (\neg _) in |- *.
               intro ba.
               leibniz (symm &ba) in &ac.
               leibniz &e in &ac.
@@ -1015,7 +1014,6 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              unfold (\neg _) in |- *.
               intro ba.
               let proof cb
                 : &R &c &b
@@ -1041,7 +1039,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof bc
               : &R &b &c
@@ -1054,7 +1051,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof cb
               : &R &c &b
@@ -1084,7 +1080,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof bc
               : &R &b &c
@@ -1098,7 +1093,6 @@ Proof.
           ++
             lemma differs : \neg (&b = &a).
             {
-              unfold (\neg _) in |- *.
               intro ba.
               leibniz (symm &ba) in &ca.
               leibniz &e in &ca.

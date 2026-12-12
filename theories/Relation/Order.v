@@ -72,7 +72,6 @@ Theorem asymmetry
       R x y -> \neg R y x.
 Proof.
   intros A R S x y forward.
-  unfold (\neg _) in |- *.
   intro backward.
   ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
     quodlibet.

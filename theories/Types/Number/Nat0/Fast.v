@@ -3441,7 +3441,6 @@ Qed.
 Theorem irreflexivity : \forall (n : Fast), \neg (n < n).
 Proof.
   intro n.
-  unfold (\neg _) in |- *.
   intro h.
   let proof falso
     := Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &n)

@@ -152,7 +152,6 @@ Proof.
       * ipso ((Identity.symmetry &e) \disj _).
       * disj _, &above.
   - intro h.
-    unfold (\neg _) in |- *.
     intro below.
     match &h with | e | above end.
     + leibniz &e in &below.

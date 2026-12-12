@@ -313,9 +313,7 @@ Lemma descent
       List.Bounded (v :: r)%list (\increment k) -> List.Bounded r k.
 Proof.
   intros K r v k h.
-  match &k with | | p end.
-  - ipso &h.
-  - ipso &h.
+  match &k with | | p end; ipso &h.
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.emptiness *)
@@ -460,9 +458,7 @@ Proof.
   intros K a x.
   match &a with | | y a' by IH end per List.induction.
   - intros k h.
-    match &k with | | p end.
-    + ipso \verum.
-    + ipso \verum.
+    match &k with | | p end; ipso \verum.
   - intros k h.
     match &k with | | j end.
     + ex &h quodlibet.
@@ -1120,7 +1116,6 @@ Proof.
     match (&f &q &inq) with | _ bq end.
     lemma missing : \neg List.Bounded &r (Nat0.Positive &j).
     {
-      unfold (\neg _) in |- *.
       intro b.
       let proof mem := &near &r &v &br &hr &botr &b.
       leibniz &nv in &mem.
@@ -1303,9 +1298,7 @@ Lemma emptiness
       layers g (Nat0.Positive p) List.Nil T = T.
 Proof.
   intros K E R O g p T.
-  match &p with | | p' end.
-  - quod idem est.
-  - quod idem est.
+  match &p with | | p' end; quod idem est.
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.unfolding.last *)
@@ -1806,7 +1799,6 @@ Proof.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - divide et impera.
     + intro e.
-      unfold (\neg _) in |- *.
       intro h.
       match &h with | introduction l h' end.
       match &h' with | w rest'' end.
@@ -1910,11 +1902,7 @@ Proof.
     leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.
     match (Map.Avl.find &v (reached &u &g)) with | | p end.
     - unfold (_ \map _), Option_functor, Option.map in |- *.
-      divide et impera.
-      + intro h.
-        quod idem est.
-      + intro h.
-        quod idem est.
+      divide et impera; intro h; quod idem est.
     - divide et impera.
       + quod est absurdum.
       + intro h.

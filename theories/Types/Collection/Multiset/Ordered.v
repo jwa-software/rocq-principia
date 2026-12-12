@@ -576,7 +576,6 @@ Proof.
       {
         lemma n : \neg ((\pi_1 &q) = &u).
         {
-          unfold (\neg _) in |- *.
           intro e.
           leibniz &e in &uq.
           ex (Ordered.irreflexivity &u &uq) quodlibet.
@@ -605,7 +604,6 @@ Proof.
       {
         lemma n : \neg ((\pi_1 &q) = &u).
         {
-          unfold (\neg _) in |- *.
           intro e.
           leibniz &e in &qu.
           ex (Ordered.irreflexivity &u &qu) quodlibet.

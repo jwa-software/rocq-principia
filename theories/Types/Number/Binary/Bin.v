@@ -668,10 +668,7 @@ Theorem negation
       convert.into.integer (\negate x) = \negate (convert.into.integer x).
 Proof.
   intro x.
-  match &x with | p | | p end.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
+  match &x with | p | | p end; quod idem est.
 Qed.
 
 (* Bin.Signed.Law.conversion.embedding *)
@@ -722,10 +719,7 @@ Proof.
     +
       ipso (conversion.difference &q &p).
   -
-    match &y with | q | | q end.
-    + quod idem est.
-    + quod idem est.
-    + quod idem est.
+    match &y with | q | | q end; quod idem est.
   -
     match &y with | q | | q end.
     +

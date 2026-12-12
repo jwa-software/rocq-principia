@@ -1496,7 +1496,6 @@ Module strict. (* Integer.Law.order.strict *)
 Theorem irreflexivity : \forall (n : \Integer), \neg (n < n).
 Proof.
   intros n.
-  unfold (\neg _) in |- *.
   intro h.
   unfold ( _ < _ ) in h.
   match h with | k e end.
@@ -1868,7 +1867,6 @@ Theorem adjacency : \forall (x : \Integer) (y : \Integer),
   \neg (x < y \Conjunction y < x \add (+ Nat.One)).
 Proof.
   intros x y.
-  unfold (\neg _) in |- *.
   intro h.
   match &h with | above below end.
   match (modus aequans (order.incrementation.specification &x &y), &above) with | e | later end.
@@ -3327,7 +3325,6 @@ End even. (* Integer.Law.parity.even *)
 Theorem exclusion : \forall (n : \Integer), \neg (Even n \Conjunction Odd n).
 Proof.
   intros n.
-  unfold (\neg _) in |- *.
   intro h.
   match h with | he ho end.
   unfold Even, Divides in he.
@@ -3467,9 +3464,7 @@ Theorem retraction
   : \forall (n : \Nat0), convert.into.nat0 (convert.from.nat0 n) = Some n.
 Proof.
   intro n.
-  match n with | Zero | Positive p end.
-  - quod idem est.
-  - quod idem est.
+  match n with | Zero | Positive p end; quod idem est.
 Qed.
 
 (* Integer.Law.narrowing.nat0.specification *)

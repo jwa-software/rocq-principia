@@ -70,7 +70,6 @@ Theorem conjunction
   : \forall {A : \Prop} {B : \Prop}, (\neg A) \Disjunction (\neg B) -> \neg (A \Conjunction B).
 Proof.
   intros A B.
-  unfold (\neg _) in |- *.
   intro h.
   intro ab.
   match ab with | a b end.
@@ -211,7 +210,6 @@ Theorem introduction : \forall {A : \Prop}, A -> \neg \neg A.
 Proof.
   intro A.
   intro a.
-  unfold (\neg _) in |- *.
   intro not_a.
   ipso (not_a a).
 Qed.
@@ -224,7 +222,6 @@ Module triple. (* Negation.Law.triple *)
 Theorem reduction : \forall {A : \Prop}, \neg \neg \neg A -> \neg A.
 Proof.
   intro A.
-  unfold (\neg _) in |- *.
   intro not_not_not_a.
   intro a.
   (* not_a                            : A -> \Falsum          (= \neg A)

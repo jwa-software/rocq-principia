@@ -1676,9 +1676,7 @@ Proof.
     -> (&general &l (\empty : Map.Avl Utf8.String Json)),
     -> (Map.Avl.Law.emptiness Json &name)
     in |- *.
-  match (member &name (Json.Object &l)) with | | v end.
-  - quod idem est.
-  - quod idem est.
+  match (member &name (Json.Object &l)) with | | v end; quod idem est.
 Qed.
 
 (* Json.Law.member.retrieval *)
@@ -1755,9 +1753,7 @@ Theorem name
 Proof.
   intros n j.
   unfold select, child in |- *.
-  match (member &n &j) with | | k end.
-  - quod idem est.
-  - quod idem est.
+  match (member &n &j) with | | k end; quod idem est.
 Qed.
 
 (* Json.Law.selection.index *)
@@ -1767,9 +1763,7 @@ Theorem index
 Proof.
   intros i l.
   unfold select, child in |- *.
-  match (List.nth &l &i) with | | k end.
-  - quod idem est.
-  - quod idem est.
+  match (List.nth &l &i) with | | k end; quod idem est.
 Qed.
 
 End selection. (* Json.Law.selection *)
@@ -2232,9 +2226,7 @@ Lemma refusal
          end = Result.Ok q).
 Proof.
   intros A m q e.
-  match &m with | | d l' end.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
+  match &m with | | d l' end; ex &e quodlibet.
 Qed.
 
 (* A reader that refuses no digits where the digit should be never refuses
@@ -2255,9 +2247,7 @@ Proof.
   intros A F m r e.
   match (read.digits &m) with | d' r' end.
   match &d' with | | t | t | t | t | t | t | t | t | t | t end; try? [ex &e quodlibet].
-  match &m with | | d l' end.
-  - ex (refusal.reason &e) quodlibet.
-  - ex (refusal.reason &e) quodlibet.
+  match &m with | | d l' end; ex (refusal.reason &e) quodlibet.
 Qed.
 
 End nonempty. (* Json.Law.reading.digits.nonempty *)
@@ -3027,12 +3017,9 @@ Proof.
       * match &q3 with | x l3 end.
         lemma er : &l3 = &r.
         {
-          match &f with | | f' end.
-          - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er
-              end.
-            ipso &er.
-          - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er
-              end.
+          match &f with | | f' end;
+            match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er
+              end;
             ipso &er.
         }
         leibniz (symm &er) in |- *.
@@ -3060,9 +3047,7 @@ Proof.
     + match &q2 with | f l2 end.
       match (read.exponent &l2) with | q3 | e3 end |- E3.
       * match &q3 with | x l3 end.
-        match &f with | | f' end.
-        -- ex &e quodlibet.
-        -- ex &e quodlibet.
+        match &f with | | f' end; ex &e quodlibet.
       * leibniz (Result.Law.error.injectivity &e) in &E3.
         ipso (reading.exponent.inexhaustibility &l2 &r &E3).
     + leibniz (Result.Law.error.injectivity &e) in &E2.
@@ -4320,9 +4305,7 @@ Proof.
     divide et impera.
     + intros l v r e.
       simpl &e.
-      match (List.drop.while test.whitespace &l) with | | c r0 end.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      match (List.drop.while test.whitespace &l) with | | c r0 end; ex &e quodlibet.
     + divide et impera.
       * quod est absurdum.
       * intros l ms r e.

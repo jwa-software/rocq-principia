@@ -210,7 +210,6 @@ Theorem conjunction
 Proof.
   intros A B.
   intro h.
-  unfold (\neg _) in |- *.
   intro ab.
   match ab with | a b end.
   match h  with | _ nb | na _ end.
@@ -224,7 +223,6 @@ Theorem biconditional
 Proof.
   intros A B.
   intro h.
-  unfold (\neg _) in |- *.
   intro e.
   match e with | ab ba end.
   match h with | a nb | na b end.
@@ -270,7 +268,6 @@ Proof.
   intros A B.
   intro e.
   match e with | ab ba end.
-  unfold (\neg _) in |- *.
   intro h.
   match h with | a nb | na b end.
   - unfold (\neg _) in nb.

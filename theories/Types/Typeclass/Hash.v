@@ -58,7 +58,6 @@ Theorem separation
       \neg (digest S a = digest S b) -> \neg (a = b).
 Proof.
   intros A S Code X H a b n.
-  unfold (\neg _) in |- *.
   intro e.
   ex (&n (congruence &S &a &b &e)) quodlibet.
 Qed.

@@ -69,7 +69,6 @@ Proof.
   match (excluded.middle &A) with | a | na end.
   - lemma nb : \neg &B.
     {
-      unfold (\neg _) in |- *.
       intro b.
       ipso (&h (&a \conj &b)).
     }
@@ -215,7 +214,6 @@ Proof.
     - lemma descent : Induction.Step Nat0.LessThan (\fun (k : \Nat0) . \neg &P k).
       {
         intros k below.
-        unfold (\neg _) in |- *.
         intro pk.
         ipso
           (&none
@@ -233,7 +231,6 @@ Proof.
     : \forall (d : \Nat0) (p : \Nat), Nat0.Divides d (Nat0.Positive p) -> \neg (d = Nat0.Zero).
   {
     intros d p h.
-    unfold (\neg _) in |- *.
     intro z.
     leibniz &z in &h.
     unfold Nat0.Divides in &h.

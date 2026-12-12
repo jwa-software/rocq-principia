@@ -966,7 +966,6 @@ Proof.
           + let proof ms := modus aequans (&sa &p), (&mu \conj &g).
             lemma ne : \neg (\pi_1 &p = &kq).
             {
-              unfold (\neg _) in |- *.
               intro f.
               leibniz
                 -> &f,
@@ -1275,7 +1274,6 @@ Proof.
           + let proof ms := modus aequans (&sb &p), (&mu \conj &g).
             lemma ne : \neg (\pi_1 &p = &kq).
             {
-              unfold (\neg _) in |- *.
               intro f.
               leibniz
                 -> &f,
@@ -2187,7 +2185,6 @@ Proof.
     match &q with | introduction j w end.
     lemma ne : \neg (&k = &j).
     {
-      unfold (\neg _) in |- *.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2200,7 +2197,6 @@ Proof.
     lemma h' : \forall (v : &V), \neg ((&k \product v) \in &l')%list.
     {
       intro v.
-      unfold (\neg _) in |- *.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
@@ -2254,7 +2250,6 @@ Proof.
       lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
       {
         intro u.
-        unfold (\neg _) in |- *.
         intro cu.
         let proof b
           : (&j \precedes &j) = true
@@ -3100,7 +3095,6 @@ Proof.
     let proof c := modus aequans (&search &k &v), &found.
     ex (&empty (&k \product &v) &c) quodlibet.
   - intros none b.
-    unfold (\neg _) in |- *.
     intro c.
     match &b with | introduction j w end.
     let proof found
@@ -3327,7 +3321,6 @@ Proof.
     {
       intros b cb g.
       match &b with | introduction j w end.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3419,7 +3412,6 @@ Proof.
     {
       intros b cb g.
       match &b with | introduction j w end.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fj
         : find &j &m = Some &w
@@ -3463,7 +3455,6 @@ Proof.
       match &q with | introduction j w end.
       lemma ne : \neg (&i = &j).
       {
-        unfold (\neg _) in |- *.
         intro e.
         lemma c
           : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
@@ -3477,7 +3468,6 @@ Proof.
       lemma h' : \forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        unfold (\neg _) in |- *.
         intro c.
         lemma c'
           : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
@@ -3527,7 +3517,6 @@ Proof.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          unfold (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \precedes &j) = true
@@ -3553,7 +3542,6 @@ Proof.
       : \forall (w : &V), \neg ((&k \product w) \in convert.into.list &m2)%list.
     {
       intro w.
-      unfold (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m2), &c |- e.
       leibniz &found in &e.
@@ -3728,7 +3716,6 @@ Proof.
       match &q with | introduction j w end.
       lemma ne : \neg (&i = &j).
       {
-        unfold (\neg _) in |- *.
         intro e.
         lemma c : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
@@ -3741,7 +3728,6 @@ Proof.
       lemma h' : \forall (u : &V), \neg ((&i \product u) \in &l')%list.
       {
         intro u.
-        unfold (\neg _) in |- *.
         intro c.
         lemma c' : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
@@ -3798,7 +3784,6 @@ Proof.
         lemma none : \forall (z : &V), \neg ((&j \product z) \in &l')%list.
         {
           intro z.
-          unfold (\neg _) in |- *.
           intro cz.
           let proof b
             : (&j \precedes &j) = true
@@ -3843,7 +3828,6 @@ Proof.
   - lemma h : \forall (w : &V), \neg ((&k \product w) \in convert.into.list &m1)%list.
     {
       intro w.
-      unfold (\neg _) in |- *.
       intro c.
       modus aequans (conversion.retrieval &k w &m1), &c |- e.
       leibniz &found in &e.
@@ -3986,7 +3970,7 @@ Proof.
     leibniz (emptiness &V &k) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
-  ipso (&left \conj &right).
+  conj &left, &right.
 Qed.
 
 End intersection. (* Map.Avl.Law.intersection *)

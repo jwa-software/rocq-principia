@@ -337,7 +337,6 @@ Qed.
 Lemma increment_absence : \forall (n : \Nat0.Fast), \neg ((\increment n) = 0).
 Proof.
   intro n.
-  unfold (\neg _) in |- *.
   intro e.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &e.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
@@ -350,7 +349,6 @@ Qed.
 Lemma increment_bottom : \forall (n : \Nat0.Fast), \neg ((\increment n) <= 0).
 Proof.
   intro n.
-  unfold (\neg _) in |- *.
   intro h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
   let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
@@ -526,9 +524,7 @@ Proof.
   - disj (refl Nat0.Fast.Zero), _.
   - lemma facto : \neg (Nat0.Fast.Positive &p = 0).
     {
-      unfold (\neg _) in |- *.
-      intro e.
-      ex &e quodlibet.
+      quod est absurdum.
     }
     disj _, &facto.
 Qed.

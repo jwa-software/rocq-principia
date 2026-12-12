@@ -438,9 +438,7 @@ Theorem identity
   : \forall {A : \Universe} (op : A -> A -> A) (o : Option A), adjoin op o None = o.
 Proof.
   intros A op o.
-  match &o with | | a end.
-  - quod idem est.
-  - quod idem est.
+  match &o with | | a end; quod idem est.
 Qed.
 
 End right. (* Option.Law.adjoining.right *)

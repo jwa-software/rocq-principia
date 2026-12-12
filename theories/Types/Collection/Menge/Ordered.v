@@ -827,7 +827,6 @@ Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
-    unfold (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -932,7 +931,6 @@ Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
   {
-    unfold (\neg _) in |- *.
     intro h.
     let proof t := modus aequans (conversion.membership &a &s), &h.
     leibniz &f in &t.
@@ -985,7 +983,6 @@ Proof.
           \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      unfold (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -1074,7 +1071,6 @@ Proof.
           \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &s)).
     {
       intro a.
-      unfold (\neg _) in |- *.
       intro c.
       let proof found
         : test.member &a &s = true
@@ -1207,7 +1203,6 @@ Proof.
           -> &R &b c -> \neg Closure.Reflexive &R c &a.
     {
       intros c cc g.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1296,7 +1291,6 @@ Proof.
           -> &R c &b -> \neg Closure.Reflexive &R &a c.
     {
       intros c cc g.
-      unfold (\neg _) in |- *.
       intro r.
       let proof fc
         : test.member &c &s = true
@@ -1671,7 +1665,6 @@ Proof.
     match &h with | bs bt end.
     lemma n : \neg (&b \in convert.into.list &t).
     {
-      unfold (\neg _) in |- *.
       intro inside.
       let proof found := modus aequans &mt, &inside.
       leibniz &bt in &found.

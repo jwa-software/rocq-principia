@@ -3645,7 +3645,6 @@ Proof.
   - let proof e := modus aequans (Ordered.Law.comparison.equality.specification &m &n), &c.
     lemma n' : \neg (&m < &n).
     {
-      unfold (\neg _) in |- *.
       intro g.
       leibniz &e in &g.
       ex (Ordered.irreflexivity &n &g) quodlibet.
@@ -3661,7 +3660,6 @@ Qed.
 Lemma zero_exclusion : \forall (n : \Nat0.Fast), \neg ((\increment n) < 0).
 Proof.
   intros n.
-  unfold (\neg _) in |- *.
   intro g.
   let proof z := Ordered.transitivity 0 (\increment &n) 0 (incrementation_order_positivity &n) &g.
   ex (Ordered.irreflexivity 0 &z) quodlibet.
@@ -4842,7 +4840,6 @@ Proof.
           + match &h' with | e | m end.
             * lemma differs : \neg (&b = &a).
               {
-                unfold (\neg _) in |- *.
                 intro ba.
                 leibniz (symm &ba) in &ac.
                 leibniz &e in &ac.
@@ -4851,7 +4848,6 @@ Proof.
               ipso ((_ \disj (&e \disj _)) \conj &differs).
             * lemma differs : \neg (&b = &a).
               {
-                unfold (\neg _) in |- *.
                 intro ba.
                 let proof cb
                   : &R &c &b
@@ -4878,7 +4874,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof bc
               : &R &b &c
@@ -4891,7 +4886,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             let proof cb
               : &R &c &b
@@ -4931,7 +4925,6 @@ Proof.
           match &h with | m | h' end.
           + lemma differs : \neg (&b = &a).
             {
-              unfold (\neg _) in |- *.
               intro ba.
               let proof bc
                 : &R &b &c
@@ -4943,7 +4936,6 @@ Proof.
           + match &h' with | e | m end.
             * lemma differs : \neg (&b = &a).
               {
-                unfold (\neg _) in |- *.
                 intro ba.
                 leibniz (symm &ba) in &ca.
                 leibniz &e in &ca.

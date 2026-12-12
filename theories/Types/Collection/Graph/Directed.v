@@ -849,8 +849,7 @@ Proof.
     + intro h.
       divide et impera.
       * ipso &h.
-      * unfold (\neg _) in |- *.
-        intro both.
+      * intro both.
         match &both with | xu _ end.
         leibniz &xu in &h.
         unfold successors in &h.
@@ -890,7 +889,6 @@ Proof.
         divide et impera.
         -- ipso &found.
         --
-          unfold (\neg _) in |- *.
           intro both.
           match &both with | _ ye end.
           ex (&yv &ye) quodlibet.
@@ -898,7 +896,6 @@ Proof.
         match &h with | found other end.
         lemma yv : \neg (&y = &v).
         {
-          unfold (\neg _) in |- *.
           intro ye.
           ex (&other ((refl &u) \conj &ye)) quodlibet.
         }
@@ -910,7 +907,6 @@ Proof.
         divide et impera.
         -- ipso &h.
         --
-          unfold (\neg _) in |- *.
           intro both.
           match &both with | xu _ end.
           ex (&different &xu) quodlibet.
@@ -1055,7 +1051,6 @@ Proof.
       lemma positive : \forall (n : \Nat0.Fast), \neg ((\increment n) = Nat0.Fast.Zero).
       {
         intro n.
-        unfold (\neg _) in |- *.
         intro e.
         match &n with | | p end; ex &e quodlibet.
       }

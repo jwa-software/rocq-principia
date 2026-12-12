@@ -432,9 +432,7 @@ Proof.
   intros A x.
   match x with | b | b x' by IH end per Plus.induction.
   - intros y e.
-    match &y with | a | a y' end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    match &y with | a | a y' end; ex &e quodlibet.
   - intros y e.
     match &y with | a | a y' end.
     + exue &e |- eb er.

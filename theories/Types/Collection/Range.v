@@ -355,7 +355,6 @@ Proof.
   lemma nothing : \forall (a : \Nat0), \neg (a < 0)%n0.
   {
     intro a.
-    unfold (\neg _) in |- *.
     intro h.
     unfold Nat0.LessThan in &h.
     match &h with | t e end.
@@ -810,12 +809,9 @@ Proof.
         \Biconditional (j \mul Nat0.Fast.Positive &d <= &steps &a &b)%nat0_fast.
   {
     intro j.
-    divide et impera.
-    - intro h.
-      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
-      ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
-    - intro h.
-      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
+    divide et impera;
+      intro h;
+      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *;
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
   }
   let proof walk

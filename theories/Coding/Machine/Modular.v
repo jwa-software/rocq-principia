@@ -242,7 +242,6 @@ Proof.
     quod idem est.
   - lemma above : \neg (s < Nat0.Fast.Positive d)%nat0_fast.
     {
-      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -250,7 +249,6 @@ Proof.
     ipso (&wrapped &above).
   - lemma above : \neg (s < Nat0.Fast.Positive d)%nat0_fast.
     {
-      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -396,7 +394,6 @@ Proof.
     ipso facto.
   - lemma above : \neg (x < t)%nat0_fast.
     {
-      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.
@@ -404,7 +401,6 @@ Proof.
     ipso (&returned &above).
   - lemma above : \neg (x < t)%nat0_fast.
     {
-      unfold (\neg _) in |- *.
       intro l.
       let proof e := modus aequans &strict, &l.
       ex &e quodlibet.

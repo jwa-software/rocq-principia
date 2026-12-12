@@ -76,8 +76,7 @@ Proof.
     intro a.
     intro nb.
     ipso (h (a \abj nb)).
-  - unfold (\neg _) in |- *.
-    intro f.
+  - intro f.
     intro h.
     match h with | a nb end.
     ipso (f a nb).
@@ -145,7 +144,6 @@ Theorem abjunction
 Proof.
   intros A B.
   intro ab.
-  unfold (\neg _) in |- *.
   intro h.
   match h with | a nb end.
   unfold (\neg _) in nb.

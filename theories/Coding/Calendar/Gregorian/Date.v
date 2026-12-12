@@ -831,7 +831,6 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  unfold (\neg _) in |- *.
   intro e.
   match (&pin 11 &below) with | eleven | below11 end.
   {
@@ -1005,9 +1004,7 @@ Proof.
     let proof a := &a.
     extro &a.
     intro a.
-    match &a with | One | Successor a' end.
-    - quod idem est.
-    - quod idem est.
+    match &a with | One | Successor a' end; quod idem est.
   }
   ipso (Nat0.Fast.Law.conversion.injectivity &facto).
 Qed.
@@ -1040,9 +1037,7 @@ Proof.
     let proof a := &a.
     extro &a.
     intro a.
-    match &a with | One | Successor a' end.
-    - quod idem est.
-    - quod idem est.
+    match &a with | One | Successor a' end; quod idem est.
   }
   ipso (Nat0.Fast.Law.conversion.injectivity &facto).
 Qed.
@@ -1711,7 +1706,6 @@ Proof.
           -> \neg ((a < b)%nat_fast).
   {
     intros a b ua lb.
-    unfold (\neg _) in |- *.
     intro h.
     match &h with | k e end.
     let proof m := year.monotonicity &a &k.
@@ -3333,9 +3327,7 @@ Theorem decomposition
 Proof.
   intro d.
   unfold day.of'.year in |- *.
-  match (days.before.month (year &d) (month &d)) with | | p end.
-  - quod idem est.
-  - quod idem est.
+  match (days.before.month (year &d) (month &d)) with | | p end; quod idem est.
 Qed.
 
 (* Date.Law.ordinal.boundedness *)
@@ -3850,7 +3842,6 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  unfold (\neg _) in |- *.
   intro e.
   match (&pin 6 &below) with | six | below6 end.
   {

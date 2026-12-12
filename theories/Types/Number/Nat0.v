@@ -560,9 +560,7 @@ Lemma absence
 Proof.
   intros m n.
   unfold (\neg _) in |- *.
-  match m with | | m' end.
-  - quod est absurdum.
-  - quod est absurdum.
+  match m with | | m' end; quod est absurdum.
 Qed.
 
 End identity. (* Nat0.Law.addition.right.identity *)
@@ -1124,7 +1122,6 @@ Module strict. (* Nat0.Law.order.strict *)
 Theorem irreflexivity : \forall (n : \Nat0), \neg (n < n).
 Proof.
   intros n.
-  unfold (\neg _) in |- *.
   intro h.
   unfold ( _ < _ ) in h.
   match h with | k e end.
@@ -1163,7 +1160,6 @@ Qed.
 Theorem distinction : \forall {m : \Nat0} {n : \Nat0}, m < n -> \neg (m = n).
 Proof.
   intros m n s.
-  unfold (\neg _) in |- *.
   intro e.
   leibniz &e in &s.
   ex (order.strict.irreflexivity &n &s) quodlibet.
@@ -2508,7 +2504,6 @@ Theorem positivity
   : \forall (d : \Nat) (g : \Nat), Divides (+ g) (+ d) -> \neg ((+ d) \div g = 0).
 Proof.
   intros d g h.
-  unfold (\neg _) in |- *.
   intro e.
   let proof reconstruction := division.nat.dividend.reconstruction d g.
   leibniz e in reconstruction.
@@ -5402,7 +5397,6 @@ End odd. (* Nat0.Law.parity.odd *)
 Theorem exclusion : \forall (n : \Nat0), \neg (Even n \Conjunction Odd n).
 Proof.
   intros n.
-  unfold (\neg _) in |- *.
   intro h.
   match h with | he ho end.
   unfold Even in he.

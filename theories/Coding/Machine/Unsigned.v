@@ -993,9 +993,7 @@ Proof.
         convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
   {
     intros n.
-    match &n with | Zero | Positive p end.
-    - quod idem est.
-    - quod idem est.
+    match &n with | Zero | Positive p end; quod idem est.
   }
   unfold convert.into.bin.signed in |- *.
   leibniz
@@ -1252,7 +1250,6 @@ Qed.
 Theorem irreflexivity : \forall (x : T), \neg (x < x).
 Proof.
   intro x.
-  unfold (\neg _) in |- *.
   intro h.
   let proof g := modus aequans (order.strict.specification &x &x), &h.
   ex (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nat0.fast &x) &g) quodlibet.
@@ -1442,7 +1439,6 @@ Proof.
   intro x.
   lemma above : \neg (convert.into.nat0.fast Max < convert.into.nat0.fast x)%nat0_fast.
   {
-    unfold (\neg _) in |- *.
     intro g.
     let proof spec := maximum.specification.
     let proof bound := conversion.boundedness &x.
@@ -1848,7 +1844,6 @@ Proof.
   let proof g := modus aequans (order.strict.specification &x &y), &h.
   lemma below : \neg (x = Max).
   {
-    unfold (\neg _) in |- *.
     intro e.
     leibniz &e in &g.
     let proof r := Closure.Reflexive.Law.right.absorption &g (bound.range &y).

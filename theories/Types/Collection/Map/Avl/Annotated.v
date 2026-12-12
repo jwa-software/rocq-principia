@@ -780,7 +780,6 @@ Lemma absence
       \forall (w : V), \neg ((k \product w) \in (p :: l)%list)%list.
 Proof.
   intros K E R O V k p l s below w.
-  unfold (\neg _) in |- *.
   intro c.
   match &c with | same | later end.
   - leibniz (symm &same) in &below.
@@ -975,7 +974,6 @@ Proof.
                 \neg ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
-            unfold (\neg _) in |- *.
             intro ca.
             match &ca with | same | later end.
             - match (Product.Law.introduction.injectivity &same) with | kk _ end.
@@ -1028,7 +1026,6 @@ Proof.
                 \neg ((k \product w) \in ((&k1 \product &v1) :: &l2')%list)%list.
           {
             intro w.
-            unfold (\neg _) in |- *.
             intro cb.
             match &cb with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
@@ -1053,7 +1050,6 @@ Proof.
                 \neg ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
-            unfold (\neg _) in |- *.
             intro ca.
             match &ca with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
@@ -1095,7 +1091,6 @@ Proof.
                 \neg ((k \product w) \in ((&k2 \product &v2) :: &l2')%list)%list.
           {
             intro w.
-            unfold (\neg _) in |- *.
             intro cb.
             match &cb with | same | later end.
             - match (Product.Law.introduction.injectivity &same) with | kk _ end.
@@ -3064,7 +3059,6 @@ Proof.
             (Map.Avl.convert.into.list &m))%list.
   {
     intro v.
-    unfold (\neg _) in |- *.
     intro c.
     match (modus aequans (normalization.membership &zero &m &k v), &c) with | a tv end.
     leibniz

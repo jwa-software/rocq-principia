@@ -4516,12 +4516,9 @@ Proof.
     - simpl.
       ipso (Biconditional.Law.reflexivity _).
     - simpl.
-      divide et impera.
-      + intro w.
-        match &w with | pa rest end.
-        ipso (&pa \conj (modus aequans &IH, &rest)).
-      + intro w.
-        match &w with | pa rest end.
+      divide et impera;
+        intro w;
+        match &w with | pa rest end;
         ipso (&pa \conj (modus aequans &IH, &rest)).
   }
   match &l with | | a l' by IH end per List.induction.
@@ -4529,12 +4526,9 @@ Proof.
     ipso (Biconditional.Law.reflexivity _).
   - simpl.
     let proof q := &under (\fun (b : &B) . &ordering (&f &a) b = true) &l'.
-    divide et impera.
-    + intro w.
-      match &w with | al sl end.
-      ipso ((modus aequans &q, &al) \conj (modus aequans &IH, &sl)).
-    + intro w.
-      match &w with | al sl end.
+    divide et impera;
+      intro w;
+      match &w with | al sl end;
       ipso ((modus aequans &q, &al) \conj (modus aequans &IH, &sl)).
 Qed.
 
@@ -4811,7 +4805,7 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - simpl.
     intro v.
-    ipso (pa \conj v).
+    conj pa, v.
   - simpl.
     intro c.
     match c with | pb all' end.
@@ -4837,7 +4831,7 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - simpl.
     intro v.
-    ipso (v \conj v).
+    conj v, v.
   - simpl.
     intro s.
     match s with | below sorted' end.
@@ -5970,7 +5964,7 @@ Proof.
               Ordered.Law.order.strict.transitivity &a &c x &ac' h)
             &cl.
       ipso ((&ac' \conj &al) \conj (&cl \conj &sl)).
-    + ipso (&cl \conj &sl).
+    + conj &cl, &sl.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
       modus aequans (Ordered.reflection &c &a), &ca |- ca'.
       lemma above : \forall (x : &A), x \in sorted.insert &a &l' -> (&c \precedes x) = true.
@@ -6011,7 +6005,6 @@ Proof.
       ex (&n &held) quodlibet.
     + lemma n' : \neg (&a \in &l').
       {
-        unfold (\neg _) in |- *.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
@@ -6093,7 +6086,6 @@ Proof.
       lemma differs : &b \in (&c :: &l') -> \neg (&b = &a).
       {
         intro h.
-        unfold (\neg _) in |- *.
         intro ba.
         simpl &h.
         match &h with | bc | bl end.
@@ -6118,7 +6110,6 @@ Proof.
       * intro h.
         lemma differs : \neg (&b = &a).
         {
-          unfold (\neg _) in |- *.
           intro ba.
           let proof cb
             : (&c \precedes &b) = true
@@ -6145,7 +6136,6 @@ Proof.
         --
           lemma differs : \neg (&b = &a).
           {
-            unfold (\neg _) in |- *.
             intro ba.
             leibniz &bc in &ba.
             leibniz &ba in &ca.
@@ -6177,7 +6167,7 @@ Proof.
     match &s0 with | cl sl end.
     simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
-    + ipso (&cl \conj &sl).
+    + conj &cl, &sl.
     + ipso &sl.
     + lemma above : \forall (x : &A), x \in sorted.remove &a &l' -> (&c \precedes x) = true.
       {
@@ -6253,7 +6243,6 @@ Proof.
       ex (&n &held) quodlibet.
     + lemma n' : \neg (&a \in &l').
       {
-        unfold (\neg _) in |- *.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
@@ -6605,7 +6594,7 @@ Proof.
       }
       divide et impera.
       * intro h.
-        ipso (&h \conj &absent).
+        conj &h, &absent.
       * intro h.
         match &h with | inside _ end.
         ipso &inside.
@@ -6621,7 +6610,6 @@ Proof.
         let proof r := &IH1 (&c :: &m') &b &rl &s2.
         lemma outside : \neg (&a \in (&c :: &m')).
         {
-          unfold (\neg _) in |- *.
           intro h.
           simpl &h.
           match &h with | ac' | am end.
@@ -6659,7 +6647,6 @@ Proof.
           match &both with | bl n end.
           lemma outside : \neg (&b = &c \Disjunction &b \in &m').
           {
-            unfold (\neg _) in |- *.
             intro d.
             match &d with | bc | bm end.
             - leibniz?
@@ -6684,7 +6671,6 @@ Proof.
           ++
             lemma n' : \neg (&b \in &m').
             {
-              unfold (\neg _) in |- *.
               intro bm.
               ex (&n (_ \disj &bm)) quodlibet.
             }
@@ -6698,7 +6684,6 @@ Proof.
           match &both with | bl n end.
           lemma outside : \neg (&b = &c \Disjunction &b \in &m').
           {
-            unfold (\neg _) in |- *.
             intro d.
             match &d with | bc | bm end.
             - leibniz &bc in &bl.
@@ -6713,13 +6698,12 @@ Proof.
                 ex (Order.Partial.Strict.Law.asymmetry &a &c &ac' &ca) quodlibet.
             - ex (&n &bm) quodlibet.
           }
-          ipso (&bl \conj &outside).
+          conj &bl, &outside.
         --
           intro h.
           match &h with | bl n end.
           lemma n' : \neg (&b \in &m').
           {
-            unfold (\neg _) in |- *.
             intro bm.
             ex (&n (_ \disj &bm)) quodlibet.
           }

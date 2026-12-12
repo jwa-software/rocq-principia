@@ -1398,7 +1398,7 @@ Proof.
     leibniz (independence &j &k &m &jk) in |- *.
     divide et impera.
     + intro t.
-      ipso (&t \conj &jk).
+      conj &t, &jk.
     + intro h.
       match &h with | t _ end.
       ipso &t.
@@ -1943,7 +1943,7 @@ Proof.
     leibniz (emptiness &V &k) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
-  ipso (&left \conj &right).
+  conj &left, &right.
 Qed.
 
 End intersection. (* Map.Law.intersection *)
@@ -1990,7 +1990,7 @@ Proof.
       := Identity.transitivity (conversion1.search &k &m)
           (Identity.transitivity (Law1.list.search.respect &k &k' _ &r)
             (Law1.list.search.membership (&k' \product &v) _ (conversion1.distinctness &m) &c')).
-    ipso (&f \conj &t').
+    conj &f, &t'.
   - intro e.
     match &e with | f t end.
     modus aequans (conversion1.retrieval &k &v &m), &f |- w.

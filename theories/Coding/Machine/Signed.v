@@ -2207,9 +2207,7 @@ Proof.
     -> &value,
     -> &sign
     in |- *.
-  match &n with | Zero | Positive p end.
-  - quod idem est.
-  - quod idem est.
+  match &n with | Zero | Positive p end; quod idem est.
 Qed.
 
 (* Signed.Model.Law.conversion.retraction.negative *)
@@ -2795,7 +2793,6 @@ Qed.
 Theorem irreflexivity : \forall (x : T), \neg (x < x).
 Proof.
   intro x.
-  unfold (\neg _) in |- *.
   intro h.
   let proof g := modus aequans (order.strict.specification &x &x), &h.
   ex (Bin.Signed.Law.order.strict.irreflexivity (convert.into.bin.signed &x) &g) quodlibet.
@@ -4228,7 +4225,6 @@ Proof.
           \Conjunction convert.into.bin.signed x \add convert.into.bin.signed y
             <= convert.into.bin.signed Max)%b).
   {
-    unfold (\neg _) in |- *.
     intro r.
     let proof c := modus aequans (overflow.addition.specification &x &y), &r.
     leibniz &f in &c.
@@ -5253,7 +5249,6 @@ Proof.
   let proof g := modus aequans (order.strict.specification &x &y), &h.
   lemma below : \neg (x = Max).
   {
-    unfold (\neg _) in |- *.
     intro e.
     leibniz &e in &g.
     match (bound.range &y) with | _ high end.

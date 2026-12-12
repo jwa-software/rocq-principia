@@ -206,8 +206,7 @@ Proof.
   match &k with | bc _ end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - unfold (\neg _) in |- *.
-    intro ca.
+  - intro ca.
     ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
 Qed.
 
@@ -227,8 +226,7 @@ Proof.
   match &k with | bc ncb end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - unfold (\neg _) in |- *.
-    intro ca.
+  - intro ca.
     ex (&ncb (Transitive.transitivity &c &a &b &ca &ab)) quodlibet.
 Qed.
 
@@ -250,8 +248,7 @@ Proof.
   match &h with | ab nba end.
   divide et impera.
   - ipso (Transitive.transitivity &a &b &c &ab &bc).
-  - unfold (\neg _) in |- *.
-    intro ca.
+  - intro ca.
     ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
 Qed.
 

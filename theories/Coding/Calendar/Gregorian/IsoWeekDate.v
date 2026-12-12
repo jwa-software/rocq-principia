@@ -568,7 +568,6 @@ Proof.
   intro y.
   lemma distinct : \neg ((52 : \Nat0.Fast) = 53).
   {
-    unfold (\neg _) in |- *.
     intro e.
     let proof f := Option.Law.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e).
     ex &f quodlibet.
@@ -579,7 +578,6 @@ Proof.
   -
     lemma ordinary : \neg (Date.test.leap y = true).
     {
-      unfold (\neg _) in |- *.
       intro l.
       let proof f := modus aequans (Date.Law.year.length.specification &y), &l.
       leibniz &common in &f.

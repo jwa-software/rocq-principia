@@ -614,9 +614,7 @@ Proof.
             end q.
     {
       intros b q.
-      match &b with | | end.
-      - ipso (&h _ _).
-      - ipso (&h _ _).
+      match &b with | | end; ipso (&h _ _).
     }
     ipso (&both _ (Identity.reflexivity _)).
 Qed.
