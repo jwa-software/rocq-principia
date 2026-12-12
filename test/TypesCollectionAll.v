@@ -93,11 +93,11 @@ Example types_collection_all_delivers_list_plus_conversion
 
 Example types_collection_all_delivers_list_heterogeneous
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
-  := (Nat0.Zero, Bool.true)%list_heterogeneous.
+  := (Nat0.Zero, true)%list_heterogeneous.
 
 Example types_collection_all_delivers_list_heterogeneous_convert_from_product
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
-  := List.Heterogeneous.convert.from.product (Nat0.Zero \product Bool.true).
+  := List.Heterogeneous.convert.from.product (Nat0.Zero \product true).
 
 Example types_collection_all_delivers_list_heterogeneous_get
   : forall (types : List Type) (x : List.Heterogeneous types) (i : Nat0),
@@ -139,7 +139,7 @@ Example types_collection_all_delivers_list_heterogeneous_sized
   := fun (types : List Type) (x : List.Heterogeneous types) . Sized.cardinality x.
 
 Example types_collection_all_computes_list_heterogeneous_cardinality
-  : Sized.cardinality ((Nat0.Zero, Bool.true)%list_heterogeneous : List.Heterogeneous (Nat0 :: Bool :: [])%list)
+  : Sized.cardinality ((Nat0.Zero, true)%list_heterogeneous : List.Heterogeneous (Nat0 :: Bool :: [])%list)
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
@@ -153,7 +153,7 @@ Example types_collection_all_delivers_list_heterogeneous_brackets
 
 Example types_collection_all_delivers_list_heterogeneous_nested
   : List.Heterogeneous (List.Heterogeneous (Nat0 :: [])%list :: Bool :: [])%list
-  := ((Nat0.Zero, )%list_heterogeneous, Bool.true)%list_heterogeneous.
+  := ((Nat0.Zero, )%list_heterogeneous, true)%list_heterogeneous.
 
 Fail Example types_collection_all_refuses_list_heterogeneous_as_product
   : List.Heterogeneous (Nat0 :: [])%list
@@ -239,8 +239,8 @@ Example types_collection_all_computes_list_split_at
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_replicate
-  : List.replicate 5%nat0_fast_decimal Bool.true
-    = (Bool.true :: Bool.true :: Bool.true :: Bool.true :: Bool.true :: [])%list
+  : List.replicate 5%nat0_fast_decimal true
+    = (true :: true :: true :: true :: true :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_replication_specification
