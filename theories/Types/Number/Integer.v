@@ -55,7 +55,7 @@ Definition induction
       P Zero ->
       (\forall (p : Nat), P (Positive p)) ->
       (\forall (x : Integer), P x)
-  := fun (P : Integer -> \Prop)
+  := \fun (P : Integer -> \Prop)
       (negative : \forall (p : Nat), P (Negative p))
       (zero : P Zero)
       (positive : \forall (p : Nat), P (Positive p))
@@ -81,7 +81,7 @@ Abbreviation two := (Nat.Successor Nat.One) (only parsing).
 
 (* Integer.negate *)
 (* [Integer -> Integer] *)
-Definition negate := fun (x : Integer) .
+Definition negate := \fun (x : Integer) .
   match x with
   | - p => + p
   | 0   => 0
@@ -95,7 +95,7 @@ Instance Integer_negate
 
 (* Integer.abs *)
 (* [Integer -> Nat0] *)
-Definition abs := fun (x : Integer) .
+Definition abs := \fun (x : Integer) .
   match x with
   | - p => Nat0.Positive p
   | 0   => Nat0.Zero
@@ -104,7 +104,7 @@ Definition abs := fun (x : Integer) .
 
 (* Integer.ramp *)
 (* [Integer -> Nat0] *)
-Definition ramp := fun (x : Integer) .
+Definition ramp := \fun (x : Integer) .
   match x with
   | - _ => Nat0.Zero
   | 0   => Nat0.Zero
@@ -120,7 +120,7 @@ Module into. (* Integer.convert.into *)
  *)
 (* Integer.convert.into.nat0 *)
 (* [Integer -> Option Nat0] *)
-Definition nat0 := fun (x : Integer) .
+Definition nat0 := \fun (x : Integer) .
   match x with
   | - _ => None
   | 0   => Some Nat0.Zero
@@ -129,7 +129,7 @@ Definition nat0 := fun (x : Integer) .
 
 (* Integer.convert.into.nat *)
 (* [Integer -> Option Nat] *)
-Definition nat := fun (x : Integer) .
+Definition nat := \fun (x : Integer) .
   match x with
   | - _ => None
   | 0   => None
@@ -139,7 +139,7 @@ Definition nat := fun (x : Integer) .
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
 (* Integer.convert.into.numeral *)
 (* [Integer -> Literal.Signed] *)
-Definition numeral := fun (x : Integer) .
+Definition numeral := \fun (x : Integer) .
   match x with
   | - p => Literal.Signed.DEC (Literal.DEC.Signed.Negative (Nat.convert.into.digits p))
   | 0 =>
@@ -155,11 +155,11 @@ Module from. (* Integer.convert.from *)
 
 (* Integer.convert.from.nat *)
 (* [Nat -> Integer] *)
-Definition nat := fun (n : Nat) . (+ n).
+Definition nat := \fun (n : Nat) . (+ n).
 
 (* Integer.convert.from.nat0 *)
 (* [Nat0 -> Integer] *)
-Definition nat0 := fun (n : Nat0) .
+Definition nat0 := \fun (n : Nat0) .
   match n return Integer with
   | Nat0.Zero       => 0
   | Nat0.Positive p => + p
@@ -172,7 +172,7 @@ Module numeral. (* Integer.convert.from.numeral *)
  *)
 (* Integer.convert.from.numeral.unsigned *)
 (* [Bool -> Literal.Unsigned -> Integer] *)
-Definition unsigned := fun (negative : Bool) (u : Literal.Unsigned) .
+Definition unsigned := \fun (negative : Bool) (u : Literal.Unsigned) .
   match Nat.convert.from.numeral u, negative with
   | None,   _     => 0
   | Some p, false => + p
@@ -184,7 +184,7 @@ End numeral. (* Integer.convert.from.numeral *)
 (* The number a signed literal spells, in decimal or hexadecimal. *)
 (* Integer.convert.from.numeral *)
 (* [Literal.Signed -> Integer] *)
-Definition numeral := fun (s : Literal.Signed) .
+Definition numeral := \fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
       convert.from.numeral.unsigned false (Literal.Unsigned.DEC d)
@@ -214,7 +214,7 @@ Fixpoint nat (p : Nat) (q : Nat) : Integer :=
 
 (* Integer.sub.nat0 *)
 (* [Nat0 -> Nat0 -> Integer] *)
-Definition nat0 := fun (a : Nat0) (b : Nat0) .
+Definition nat0 := \fun (a : Nat0) (b : Nat0) .
   match a, b with
   | Nat0.Zero, Nat0.Zero             => 0
   | Nat0.Zero, Nat0.Positive q       => - q
@@ -226,7 +226,7 @@ End sub. (* Integer.sub *)
 
 (* Integer.add *)
 (* [Integer -> Integer -> Integer] *)
-Definition add := fun (m : Integer) (n : Integer) .
+Definition add := \fun (m : Integer) (n : Integer) .
   sub.nat0 (ramp m \add ramp n)
                           (ramp (\negate m) \add ramp (\negate n)).
 
@@ -240,7 +240,7 @@ Open Scope principia_integer_scope.
 
 (* Integer.sub *)
 (* [Integer -> Integer -> Integer] *)
-Definition sub := fun (m : Integer) (n : Integer) . m \add (\negate n).
+Definition sub := \fun (m : Integer) (n : Integer) . m \add (\negate n).
 
 #[export]
 Instance Integer_sub
@@ -249,7 +249,7 @@ Instance Integer_sub
 
 (* Integer.mul *)
 (* [Integer -> Integer -> Integer] *)
-Definition mul := fun (m : Integer) (n : Integer) .
+Definition mul := \fun (m : Integer) (n : Integer) .
   match m with
   | - p =>
       match n with
@@ -276,7 +276,7 @@ Instance Integer_mul
  *)
 (* Integer.divide *)
 (* [Integer -> Nat -> Integer] *)
-Definition divide := fun (x : Integer) (d : Nat) .
+Definition divide := \fun (x : Integer) (d : Nat) .
   match x with
   | - p => \negate (convert.from.nat0 ((p : Nat0) \div d))
   | 0   => 0
@@ -293,7 +293,7 @@ Instance Integer_div
  *)
 (* Integer.modulo *)
 (* [Integer -> Nat -> Integer] *)
-Definition modulo := fun (x : Integer) (d : Nat) .
+Definition modulo := \fun (x : Integer) (d : Nat) .
   match x with
   | - p => \negate (convert.from.nat0 ((p : Nat0) \modulo d))
   | 0   => 0
@@ -317,7 +317,7 @@ Module divide. (* Integer.divide *)
 
 (* Integer.divide.floored *)
 (* [Integer -> Nat -> Integer] *)
-Definition floored := fun (x : Integer) (d : Nat) .
+Definition floored := \fun (x : Integer) (d : Nat) .
   sub.nat0
     ((ramp x
         \add (ramp (\negate x) \mul Nat0.sub.saturating (Nat0.Positive d) (Nat0.Positive Nat.One)))
@@ -330,7 +330,7 @@ Module modulo. (* Integer.modulo *)
 
 (* Integer.modulo.floored *)
 (* [Integer -> Nat -> Nat0] *)
-Definition floored := fun (x : Integer) (d : Nat) .
+Definition floored := \fun (x : Integer) (d : Nat) .
   ((ramp x
       \add (ramp (\negate x) \mul Nat0.sub.saturating (Nat0.Positive d) (Nat0.Positive Nat.One)))
     \modulo d).
@@ -339,7 +339,7 @@ End modulo. (* Integer.modulo *)
 
 (* Integer.LessThan *)
 (* [Integer -> Integer -> \Prop] *)
-Definition LessThan := fun (m : Integer) (n : Integer) .
+Definition LessThan := \fun (m : Integer) (n : Integer) .
   \forsome (k : Nat), m \add (+ k) = n.
 
 #[global]
@@ -373,7 +373,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* Integer.equal_to *)
 (* [Integer -> Integer -> Bool] *)
-Definition equal_to := fun (m : Integer) (n : Integer) .
+Definition equal_to := \fun (m : Integer) (n : Integer) .
   match m with
   | - p =>
       match n with
@@ -402,7 +402,7 @@ Module hash. (* Integer.hash *)
  *)
 (* Integer.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Integer -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Integer) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Integer) (s : S) .
   match z with
   | - p => Nat.hash.absorb p (Hasher.absorb true (Hasher.absorb true s))
   | 0   => Hasher.absorb false s
@@ -413,7 +413,7 @@ End hash. (* Integer.hash *)
 
 (* Integer.less_than *)
 (* [Integer -> Integer -> Bool] *)
-Definition less_than := fun (m : Integer) (n : Integer) .
+Definition less_than := \fun (m : Integer) (n : Integer) .
   match m with
   | - p =>
       match n with
@@ -438,15 +438,15 @@ Definition less_than := fun (m : Integer) (n : Integer) .
 
 (* Integer.Divides *)
 (* [Integer -> Integer -> \Prop] *)
-Definition Divides := fun (d : Integer) (n : Integer) . \forsome (k : Integer), d \mul k = n.
+Definition Divides := \fun (d : Integer) (n : Integer) . \forsome (k : Integer), d \mul k = n.
 
 (* Integer.Even *)
 (* [Integer -> \Prop] *)
-Definition Even := fun (n : Integer) . Divides (+ two) n.
+Definition Even := \fun (n : Integer) . Divides (+ two) n.
 
 (* Integer.Odd *)
 (* [Integer -> \Prop] *)
-Definition Odd := fun (n : Integer) .
+Definition Odd := \fun (n : Integer) .
   \forsome (k : Integer), ((+ two) \mul k) \add (+ Nat.One) = n.
 
 (* Divisibility and parity do not see the sign, so the deciders ask [Nat0]
@@ -454,28 +454,28 @@ Definition Odd := fun (n : Integer) .
  *)
 (* Integer.divides *)
 (* [Integer -> Integer -> Bool] *)
-Definition divides := fun (d : Integer) (n : Integer) . Nat0.divides (abs d) (abs n).
+Definition divides := \fun (d : Integer) (n : Integer) . Nat0.divides (abs d) (abs n).
 
 Module test. (* Integer.test *)
 
 (* Integer.test.even *)
 (* [Integer -> Bool] *)
-Definition even := fun (n : Integer) . Nat0.test.even (abs n).
+Definition even := \fun (n : Integer) . Nat0.test.even (abs n).
 
 (* Integer.test.odd *)
 (* [Integer -> Bool] *)
-Definition odd := fun (n : Integer) . Nat0.test.odd (abs n).
+Definition odd := \fun (n : Integer) . Nat0.test.odd (abs n).
 
 End test. (* Integer.test *)
 
 (* Integer.Coprime *)
 (* [Integer -> Integer -> \Prop] *)
-Definition Coprime := fun (a : Integer) (b : Integer) .
+Definition Coprime := \fun (a : Integer) (b : Integer) .
   Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
 
 (* Integer.coprime *)
 (* [Integer -> Integer -> Bool] *)
-Definition coprime := fun (a : Integer) (b : Integer) . Nat0.coprime (abs a) (abs b).
+Definition coprime := \fun (a : Integer) (b : Integer) . Nat0.coprime (abs a) (abs b).
 
 Module Law1. (* Integer.Law *)
 
@@ -488,7 +488,7 @@ Lemma injectivity
   : \forall {p : Nat} {q : Nat}, (- p) = - q -> p = q.
 Proof.
   intros p q e.
-  congru (fun (x : Integer) . match x with | - r => r | 0 => p | + _ => p end), e |- e'.
+  congru (\fun (x : Integer) . match x with | - r => r | 0 => p | + _ => p end), e |- e'.
   simpl e'.
   ipso e'.
 Qed.
@@ -502,7 +502,7 @@ Lemma injectivity
   : \forall {p : Nat} {q : Nat}, (+ p) = + q -> p = q.
 Proof.
   intros p q e.
-  congru (fun (x : Integer) . match x with | - _ => p | 0 => p | + r => r end), e |- e'.
+  congru (\fun (x : Integer) . match x with | - _ => p | 0 => p | + r => r end), e |- e'.
   simpl e'.
   ipso e'.
 Qed.
@@ -683,7 +683,7 @@ Proof.
   intros p q r s h.
   ipso
     (difference.nat.analysis
-      (fun (p : Nat) (q : Nat) (d : Integer) .
+      (\fun (p : Nat) (q : Nat) (d : Integer) .
         \forall (r : Nat) (s : Nat), (p \add s) = (r \add q) -> d = sub.nat r s)
       &below &same &above &p &q &r &s &h).
 Qed.
@@ -711,7 +711,7 @@ Proof.
     quod idem est.
   }
   ipso
-    (difference.nat.analysis (fun (p : Nat) (q : Nat) (d : Integer) . \negate d = sub.nat q p)
+    (difference.nat.analysis (\fun (p : Nat) (q : Nat) (d : Integer) . \negate d = sub.nat q p)
       &below &same &above).
 Qed.
 
@@ -742,7 +742,7 @@ Proof.
   }
   ipso
     (difference.nat.analysis
-      (fun (p : Nat) (q : Nat) (d : Integer) . (ramp d \add (q : Nat0)) = (ramp (\negate d) \add (p : Nat0)))
+      (\fun (p : Nat) (q : Nat) (d : Integer) . (ramp d \add (q : Nat0)) = (ramp (\negate d) \add (p : Nat0)))
       &below &same &above).
 Qed.
 
@@ -845,7 +845,7 @@ Proof.
   }
   ipso
     (difference.nat.analysis
-      (fun (p : Nat) (q : Nat) (d : Integer) . (+ &k) \mul d = sub.nat (&k \mul p) (&k \mul q))
+      (\fun (p : Nat) (q : Nat) (d : Integer) . (+ &k) \mul d = sub.nat (&k \mul p) (&k \mul q))
       &below &same &above).
 Qed.
 
@@ -2465,7 +2465,7 @@ Instance Integer_comparable
 #[export]
 Instance Integer_hash
   : Hash Integer :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Integer_ordered
@@ -2560,7 +2560,7 @@ Proof.
     - intro h.
       ipso (addition.order.strict.cancellation &z &a &b &h).
   }
-  let proof facto := Ordered.Law.minimum.embedding (fun (t : Integer) . &z \add t) &shift &x &y.
+  let proof facto := Ordered.Law.minimum.embedding (\fun (t : Integer) . &z \add t) &shift &x &y.
   ipso facto.
 Qed.
 
@@ -2655,7 +2655,7 @@ Proof.
     - intro h.
       ipso (addition.order.strict.cancellation &z &a &b &h).
   }
-  let proof facto := Ordered.Law.maximum.embedding (fun (t : Integer) . &z \add t) &shift &x &y.
+  let proof facto := Ordered.Law.maximum.embedding (\fun (t : Integer) . &z \add t) &shift &x &y.
   ipso facto.
 Qed.
 
@@ -3195,7 +3195,7 @@ Proof.
           match od with | k e end.
           unfold Even, Divides in |- *.
           exists k.
-          congru (fun (x : Integer) . x \add (- Nat.One)), e |- e'.
+          congru (\fun (x : Integer) . x \add (- Nat.One)), e |- e'.
           let proof e'
             : (((+ two) \mul k) \add (+ Nat.One)) \add (- Nat.One) = (- p') \add (- Nat.One)
             := e'.

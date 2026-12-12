@@ -38,7 +38,7 @@ Abbreviation Bool := T.
 
 (* Bool.not *)
 (* [Bool -> Bool] *)
-Definition not := fun (b : Bool) .
+Definition not := \fun (b : Bool) .
   match b with
   | true  => false
   | false => true
@@ -51,7 +51,7 @@ Instance Bool_not
 
 (* Bool.and *)
 (* [Bool -> Bool -> Bool] *)
-Definition and := fun (b1 : Bool) (b2 : Bool) .
+Definition and := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => b2
   | false => false
@@ -64,7 +64,7 @@ Instance Bool_and
 
 (* Bool.or *)
 (* [Bool -> Bool -> Bool] *)
-Definition or := fun (b1 : Bool) (b2 : Bool) .
+Definition or := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => true
   | false => b2
@@ -77,7 +77,7 @@ Instance Bool_or
 
 (* Bool.xor *)
 (* [Bool -> Bool -> Bool] *)
-Definition xor := fun (b1 : Bool) (b2 : Bool) .
+Definition xor := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => \not b2
   | false => b2
@@ -91,7 +91,7 @@ Instance Bool_xor
 (* [true] unless both are [true]. *)
 (* Bool.nand *)
 (* [Bool -> Bool -> Bool] *)
-Definition nand := fun (b1 : Bool) (b2 : Bool) .
+Definition nand := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => \not b2
   | false => true
@@ -105,7 +105,7 @@ Instance Bool_nand
 (* [true] when both are [false]. *)
 (* Bool.nor *)
 (* [Bool -> Bool -> Bool] *)
-Definition nor := fun (b1 : Bool) (b2 : Bool) .
+Definition nor := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => false
   | false => \not b2
@@ -119,7 +119,7 @@ Instance Bool_nor
 (* [true] when the two are the same. *)
 (* Bool.xnor *)
 (* [Bool -> Bool -> Bool] *)
-Definition xnor := fun (b1 : Bool) (b2 : Bool) .
+Definition xnor := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => b2
   | false => \not b2
@@ -133,7 +133,7 @@ Instance Bool_xnor
 (* [false] only when [b1] is [true] and [b2] is [false]. *)
 (* Bool.implies *)
 (* [Bool -> Bool -> Bool] *)
-Definition implies := fun (b1 : Bool) (b2 : Bool) .
+Definition implies := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => b2
   | false => true
@@ -147,7 +147,7 @@ Instance Bool_implies
 (* [true] only when [b1] is [true] and [b2] is [false]. *)
 (* Bool.nimplies *)
 (* [Bool -> Bool -> Bool] *)
-Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
+Definition nimplies := \fun (b1 : Bool) (b2 : Bool) .
   match b1 with
   | true  => \not b2
   | false => false
@@ -160,7 +160,7 @@ Instance Bool_nimplies
 
 (* Bool.equal_to *)
 (* [Bool -> Bool -> Bool] *)
-Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
+Definition equal_to := \fun (b1 : Bool) (b2 : Bool) .
   match b1, b2 with
   | true,  true  => true
   | false, false => true
@@ -170,7 +170,7 @@ Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
 (* [a] is below [b] when [a] true makes [b] true. *)
 (* Bool.PrecedesOrEqualTo *)
 (* [Bool -> Bool -> \Prop] *)
-Definition PrecedesOrEqualTo := fun (a : Bool) (b : Bool) . a = true -> b = true.
+Definition PrecedesOrEqualTo := \fun (a : Bool) (b : Bool) . a = true -> b = true.
 
 Module Law. (* Bool.Law *)
 
@@ -845,19 +845,19 @@ Instance Bool_or_idempotent
 
 #[export]
 Instance Bool_xor_group
-  : Group (\xor) false (fun (b : Bool) . b) :=
+  : Group (\xor) false (\fun (b : Bool) . b) :=
   {| Group.monoid  := Bool_xor_monoid
    ; Group.inverse := Bool.Law.xor.inverse |}.
 
 #[export]
 Instance Bool_xor_abelian_group
-  : Group.Abelian (\xor) false (fun (b : Bool) . b) :=
+  : Group.Abelian (\xor) false (\fun (b : Bool) . b) :=
   {| Group.Abelian.group       := Bool_xor_group
    ; Group.Abelian.commutativity := Bool_xor_commutative |}.
 
 #[export]
 Instance Bool_ring
-  : Ring (\xor) false (fun (b : Bool) . b) (\and) true :=
+  : Ring (\xor) false (\fun (b : Bool) . b) (\and) true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.and.distributivity.over.xor |} |}.
@@ -878,7 +878,7 @@ Instance Bool_or_and_semiring
 (* [true] is its own inverse; [false], which has none, is sent to itself. *)
 #[export]
 Instance Bool_or_and_semifield
-  : Semi.Field (\or) false (\and) true (fun (b : Bool) . b) :=
+  : Semi.Field (\or) false (\and) true (\fun (b : Bool) . b) :=
   {| Semi.Field.semi_ring      := Bool_or_and_semiring
    ; Semi.Field.commutativity := Bool_and_commutative
    ; Semi.Field.inversion     := Bool.Law.and.inversion
@@ -939,10 +939,10 @@ Instance Bool_and_or_lattice
   : Lattice Bool.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.pre_order :=
       {| Order.Pre.reflexivity :=
-          {| Reflexive.reflexivity := fun (b : Bool) (h : b = true) . h |}
+          {| Reflexive.reflexivity := \fun (b : Bool) (h : b = true) . h |}
       ; Order.Pre.transitivity :=
           {| Transitive.transitivity :=
-              fun (a : Bool) (b : Bool) (c : Bool)
+              \fun (a : Bool) (b : Bool) (c : Bool)
                 (ab : Bool.PrecedesOrEqualTo a b) (bc : Bool.PrecedesOrEqualTo b c)
                 (h : a = true) .
                 bc (ab h) |} |}
@@ -956,19 +956,19 @@ Instance Bool_and_or_bounded_lattice
   {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Bool_and_or_lattice
       ; Lattice.Bounded.Below.bottom :=
-          fun (b : Bool) (h : false = true) .
+          \fun (b : Bool) (h : false = true) .
             Falsum.Law.elimination (b = true) (Bool.Law.distinctness.backward h) |}
   ; Lattice.Bounded.bounded_above_lattice :=
       {| Lattice.Bounded.Above.lattice := Bool_and_or_lattice
       ; Lattice.Bounded.Above.top :=
-          fun (b : Bool) (_ : b = true) . Identity.reflexivity true |} |}.
+          \fun (b : Bool) (_ : b = true) . Identity.reflexivity true |} |}.
 
 #[export]
 Instance Bool_and_or_distributive_lattice
   : Lattice.Distributive Bool.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.Distributive.lattice := Bool_and_or_lattice
   ; Lattice.Distributive.distributivity :=
-      fun (a : Bool) (b : Bool) (c : Bool) .
-        Identity.Leibniz (fun (d : Bool) . Lattice.Equivalent (a \and (b \or c)) d)
+      \fun (a : Bool) (b : Bool) (c : Bool) .
+        Identity.Leibniz (\fun (d : Bool) . Lattice.Equivalent (a \and (b \or c)) d)
           (Bool.Law.and.left.distributivity.over.or a b c)
           (Lattice.Law.equivalence.reflexivity (a \and (b \or c))) |}.

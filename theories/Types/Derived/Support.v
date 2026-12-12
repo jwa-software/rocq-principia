@@ -22,7 +22,7 @@ Module Support. (* Support *)
 (* [true] when [x] is not [zero]. *)
 (* Support.test *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> A -> Bool] *)
-Definition test := fun {A : \Universe} {C : Comparable A}
+Definition test := \fun {A : \Universe} {C : Comparable A}
                     (zero : A) (x : A) .
   \not (x == zero).
 
@@ -31,7 +31,7 @@ Definition test := fun {A : \Universe} {C : Comparable A}
  *)
 (* Support.iverson *)
 (* [\forall {A : \Universe}, A -> A -> Bool -> A] *)
-Definition iverson := fun {A : \Universe} (zero : A) (one : A) (b : Bool) .
+Definition iverson := \fun {A : \Universe} (zero : A) (one : A) (b : Bool) .
   match b with
   | Bool.true  => one
   | Bool.false => zero
@@ -40,7 +40,7 @@ Definition iverson := fun {A : \Universe} (zero : A) (one : A) (b : Bool) .
 (* [one] where [x] is in the support, [zero] elsewhere. *)
 (* Support.Law.indicator *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> A -> A -> A] *)
-Definition indicator := fun {A : \Universe} {C : Comparable A}
+Definition indicator := \fun {A : \Universe} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (test zero x).
 
@@ -49,7 +49,7 @@ Module complement. (* Support.complement *)
 (* [zero] where [x] is in the support, [one] elsewhere. *)
 (* Support.complement.indicator *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> A -> A -> A] *)
-Definition indicator := fun {A : \Universe} {C : Comparable A}
+Definition indicator := \fun {A : \Universe} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (\not (test zero x)).
 
@@ -323,7 +323,7 @@ Instance Semi_Field_integral
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {inverse : A -> A} {C : Comparable A},
       Semi.Field add zero mul one inverse -> Semi.Ring.Integral add zero mul one :=
-  fun {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+  \fun {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
     {inverse : A -> A} {C : Comparable A} (F : Semi.Field add zero mul one inverse) .
     ({| Semi.Ring.Integral.semi_ring    := Semi.Field.semi_ring
       ; Semi.Ring.Integral.integrality :=

@@ -207,7 +207,7 @@ Module hash. (* F64.hash *)
  *)
 (* F64.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> F64 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : F64) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : F64) (s : S) .
   match x with
   | introduction u => U64.hash.absorb u s
   end.
@@ -223,7 +223,7 @@ Instance F64_comparable
 #[export]
 Instance F64_hash
   : Hash F64 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance F64_ordered

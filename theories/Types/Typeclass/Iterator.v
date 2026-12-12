@@ -21,7 +21,7 @@ Class T (S : \Universe) (A : \Universe) : \Universe :=
     : S -> Option (A \Product S)
     (* [next] cannot step forever, so [fold] terminates by [WF.recursion]. *)
   ; wf
-    : WF (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s')) }.
+    : WF (\fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s')) }.
 
 #[global]
 Hint Mode T ! - : typeclass_instances.
@@ -43,14 +43,14 @@ Module fold. (* Iterator.fold *)
 Definition step
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe},
       P -> (A -> P -> P) ->
-      Induction.Step (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s'))
-        (fun (_ : S) . P)
-  := fun {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe} (base : P) (combine : A -> P -> P)
+      Induction.Step (\fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s'))
+        (\fun (_ : S) . P)
+  := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe} (base : P) (combine : A -> P -> P)
       (s : S) (recurse : \forall (s' : S), (\forsome (a : A), next s = Some (a \product s')) -> P) .
       match next s as o return next s = o -> P with
-      | None                 => fun (_ : next s = None) . base
+      | None                 => \fun (_ : next s = None) . base
       | Some (a \product s') =>
-          fun (e : next s = Some (a \product s')) . combine a (recurse s' (Exists.introduction a e))
+          \fun (e : next s = Some (a \product s')) . combine a (recurse s' (Exists.introduction a e))
       end (Identity.reflexivity (next s)).
 
 Module with'. (* Iterator.fold.with' *)
@@ -96,9 +96,9 @@ End fold. (* Iterator.fold *)
 (* Iterator.fold *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}, (B -> A -> B) -> B -> S -> B] *)
 Definition fold :=
-  fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B) (s : S) .
+  \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B) (s : S) .
     WF.recursion (W := wf)
-      (fold.step (fun (b : B) . b) (fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
+      (fold.step (\fun (b : B) . b) (\fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
 
 Module Law. (* Iterator.Law *)
 
@@ -121,15 +121,15 @@ Proof.
     lemma general
       : \forall (o : Option (&A \Product &S)) (e : next &x = o),
           match o as o' return next &x = o' -> &P with
-          | None                 => fun (_ : next &x = None) . &base
+          | None                 => \fun (_ : next &x = None) . &base
           | Some (a \product s') =>
-              fun (e' : next &x = Some (a \product s')) . &combine a
+              \fun (e' : next &x = Some (a \product s')) . &combine a
                 (&f s' (Exists.introduction a e'))
           end e
         = match o as o' return next &x = o' -> &P with
-          | None                 => fun (_ : next &x = None) . &base
+          | None                 => \fun (_ : next &x = None) . &base
           | Some (a \product s') =>
-              fun (e' : next &x = Some (a \product s')) . &combine a
+              \fun (e' : next &x = Some (a \product s')) . &combine a
                 (&g s' (Exists.introduction a e'))
           end e.
     {
@@ -161,8 +161,8 @@ Theorem exhaustion
 Proof.
   intros S A I B f z s e.
   unfold fold in |- *.
-  congru (fun (k : &B -> &B) . k &z),
-    (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
+  congru (\fun (k : &B -> &B) . k &z),
+    (unfolding (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl &u.
   leibniz
     -> &u,
@@ -179,8 +179,8 @@ Theorem recurrence
 Proof.
   intros S A I B f z s a s' e.
   unfold fold in |- *.
-  congru (fun (k : &B -> &B) . k &z),
-    (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
+  congru (\fun (k : &B -> &B) . k &z),
+    (unfolding (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl &u.
   leibniz
     -> &u,

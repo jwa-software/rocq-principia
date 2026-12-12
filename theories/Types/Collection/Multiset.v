@@ -64,7 +64,7 @@ Open Scope principia_list_scope.
 (* The multiset with no element. *)
 (* Multiset.empty *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A] *)
-Definition empty := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} .
+Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} .
   @Multiset.introduction A R D [] I.
 
 (* How many times [a] occurs in [x]. *)
@@ -73,11 +73,11 @@ Definition empty := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decida
  *    Setoid.Decidable R -> A -> Multiset A -> Nat0.Fast]
  *)
 Definition count
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
   match x with
   | Multiset.introduction l _ =>
       List.summation (\add) Nat0.Fast.Zero
-        (fun (p : A \Product Multiplicity) .
+        (\fun (p : A \Product Multiplicity) .
           Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == a))
         l
   end.
@@ -88,7 +88,7 @@ Definition count
  *    Setoid.Decidable R -> A -> Nat0.Fast -> Multiset A -> Multiset A]
  *)
 Definition assign
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (n : Nat0.Fast)
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (n : Nat0.Fast)
       (x : T A) .
   match x with
   | Multiset.introduction l d =>
@@ -111,7 +111,7 @@ Definition assign
 (* Multiset.singleton *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Multiset A] *)
 Definition singleton
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) .
   @Multiset.introduction A R D ((a \product Nat.Fast.Unity) :: []) I.
 
 (* One occurrence more of [a]. *)
@@ -120,7 +120,7 @@ Definition singleton
  *    Setoid.Decidable R -> A -> Multiset A -> Multiset A]
  *)
 Definition insert
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
   assign a (\increment count a x) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
@@ -129,24 +129,24 @@ Definition insert
  *    Setoid.Decidable R -> A -> Multiset A -> Multiset A]
  *)
 Definition remove
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
   assign a (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity)) x.
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.size *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A -> Nat0.Fast] *)
 Definition size
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
   match x with
   | Multiset.introduction l _ =>
       List.summation (\add) Nat0.Fast.Zero
-        (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l
+        (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l
   end.
 
 #[export]
 Instance Multiset_sized
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Sized (T A) :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Sized.cardinality := @size A R D |}).
 
 (* Each element as often as in [x] and [y] together. *)
@@ -155,11 +155,11 @@ Instance Multiset_sized
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition union
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
   match y with
   | Multiset.introduction l _ =>
       List.fold.left
-        (fun (z : T A) (p : A \Product Multiplicity) .
+        (\fun (z : T A) (p : A \Product Multiplicity) .
           assign (\pi_1 p) (count (\pi_1 p) z \add (\pi_2 p : Nat0.Fast)) z)
         x l
   end.
@@ -170,12 +170,12 @@ Definition union
  *    Setoid.Decidable R -> (A -> Nat0.Fast) -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition tabulate
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (g : A -> Nat0.Fast)
       (y : T A) (x : T A) .
   match x with
   | Multiset.introduction l _ =>
       List.fold.left
-        (fun (z : T A) (p : A \Product Multiplicity) . assign (\pi_1 p) (g (\pi_1 p)) z) y l
+        (\fun (z : T A) (p : A \Product Multiplicity) . assign (\pi_1 p) (g (\pi_1 p)) z) y l
   end.
 
 (* Each element as often as in [x] or in [y], whichever is less. *)
@@ -184,8 +184,8 @@ Definition tabulate
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition intersection
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
-  tabulate (fun (k : A) . \min (count k x) (count k y)) empty x.
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  tabulate (\fun (k : A) . \min (count k x) (count k y)) empty x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
 (* Multiset.supremum *)
@@ -193,8 +193,8 @@ Definition intersection
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition supremum
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
-  tabulate (fun (k : A) . \max (count k x) (count k y)) x y.
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  tabulate (\fun (k : A) . \max (count k x) (count k y)) x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
 (* Multiset.difference *)
@@ -202,8 +202,8 @@ Definition supremum
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> Multiset A]
  *)
 Definition difference
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
-  tabulate (fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) empty x.
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  tabulate (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) empty x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
 (* Multiset.Included *)
@@ -211,7 +211,7 @@ Definition difference
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
  *)
 Definition Included
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
   \forall (a : A), count a x <= count a y.
 
 (* [a] occurs in [x] at least once. *)
@@ -220,7 +220,7 @@ Definition Included
  *    Setoid.Decidable R -> A -> Multiset A -> \Prop]
  *)
 Definition Contains
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
   \neg (count a x = Nat0.Fast.Zero).
 
 (* Every element occurs in [x] as often as in [y]. *)
@@ -229,7 +229,7 @@ Definition Contains
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
  *)
 Definition Equivalent
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
   \forall (a : A), count a x = count a y.
 
 Module test. (* Multiset.test *)
@@ -238,7 +238,7 @@ Module test. (* Multiset.test *)
 (* Multiset.test.member *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> A -> Multiset A -> Bool] *)
 Definition member
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (x : T A) .
   Support.test Nat0.Fast.Zero (count a x).
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
@@ -247,7 +247,7 @@ Definition member
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> Bool]
  *)
 Definition included
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
   match difference x y with
   | Multiset.introduction List.Nil _        => true
   | Multiset.introduction (List.Cons _ _) _ => false
@@ -261,7 +261,7 @@ End test. (* Multiset.test *)
  *    Setoid.Decidable R -> Multiset A -> Multiset A -> Bool]
  *)
 Definition equal_to
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (y : T A) .
   test.included x y \and test.included y x.
 
 (* Each element of [x] once. *)
@@ -270,9 +270,9 @@ Definition equal_to
  *    Setoid.Decidable R -> Multiset A -> Multiset A]
  *)
 Definition distinct
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
   tabulate
-    (fun (k : A) .
+    (\fun (k : A) .
       Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member k x))
     empty x.
 
@@ -282,8 +282,8 @@ Definition distinct
  *    Setoid.Decidable R -> (A -> Bool) -> Multiset A -> Multiset A]
  *)
 Definition filter
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (x : T A) .
-  tabulate (fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) empty x.
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (p : A -> Bool) (x : T A) .
+  tabulate (\fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) empty x.
 
 Module convert. (* Multiset.convert *)
 
@@ -293,10 +293,10 @@ Module into. (* Multiset.convert.into *)
 (* Multiset.convert.into.list *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Multiset A -> \List[A]] *)
 Definition list
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) .
   match x with
   | Multiset.introduction l _ =>
-      l \bind (fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+      l \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
   end.
 
 End into. (* Multiset.convert.into *)
@@ -307,8 +307,8 @@ Module from. (* Multiset.convert.from *)
 (* Multiset.convert.from.list *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> \List[A] -> Multiset A] *)
 Definition list
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) .
-  List.fold.left (fun (x : T A) (a : A) . insert a x) empty l.
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) .
+  List.fold.left (\fun (x : T A) (a : A) . insert a x) empty l.
 
 End from. (* Multiset.convert.from *)
 
@@ -318,11 +318,11 @@ End convert. (* Multiset.convert *)
 #[export]
 Instance Multiset_iterable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (x : T A) . convert.into.list x
+      ; Iterable.seed := \fun (x : T A) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Multiset.Law *)
 
@@ -362,12 +362,12 @@ Lemma removal
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A) (u : A)
       (l : \List[A \Product Multiplicity]),
       List.summation (\add) Nat0.Fast.Zero
-        (fun (p : A \Product Multiplicity) .
+        (\fun (p : A \Product Multiplicity) .
           Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
         (Map.list.remove k l)
       = Support.iverson
           (List.summation (\add) Nat0.Fast.Zero
-            (fun (p : A \Product Multiplicity) .
+            (\fun (p : A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
             l)
           Nat0.Fast.Zero (k == u).
@@ -417,7 +417,7 @@ Proof.
       : count &u (assign &k (Nat0.Fast.Positive &m) (Multiset.introduction &l &d))
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive &m) (&k == &u)
           \add List.summation (\add) Nat0.Fast.Zero
-                (fun (p : &A \Product Multiplicity) .
+                (\fun (p : &A \Product Multiplicity) .
                   Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == &u))
                 (Map.list.remove &k &l).
     {
@@ -441,9 +441,9 @@ Lemma folding
       (\forall (a : A) (b : A), R a b -> g a = g b) ->
       count u
         (List.fold.left
-          (fun (z : T A) (p : A \Product Multiplicity) . assign (\pi_1 p) (g (\pi_1 p)) z) y l)
+          (\fun (z : T A) (p : A \Product Multiplicity) . assign (\pi_1 p) (g (\pi_1 p)) z) y l)
       = Support.iverson (count u y) (g u)
-          (List.test.any (fun (p : A \Product Multiplicity) . (\pi_1 p) == u) l).
+          (List.test.any (\fun (p : A \Product Multiplicity) . (\pi_1 p) == u) l).
 Proof.
   intros A R D g l y u h.
   extro &y.
@@ -460,7 +460,7 @@ Proof.
     + let proof r := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), &e.
       leibniz (&h (\pi_1 &q) &u &r) in |- *.
       unfold (_ \or _) in |- *.
-      match (List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l') with | | end;
+      match (List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l') with | | end;
         quod idem est.
     + unfold (_ \or _) in |- *.
       quod idem est.
@@ -473,10 +473,10 @@ Lemma occurrence
       (l : \List[A \Product Multiplicity]),
       Support.test Nat0.Fast.Zero
         (List.summation (\add) Nat0.Fast.Zero
-          (fun (p : A \Product Multiplicity) .
+          (\fun (p : A \Product Multiplicity) .
             Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
           l)
-      = List.test.any (fun (p : A \Product Multiplicity) . (\pi_1 p) == u) l.
+      = List.test.any (\fun (p : A \Product Multiplicity) . (\pi_1 p) == u) l.
 Proof.
   intros A R D u l.
   lemma positivity
@@ -505,7 +505,7 @@ Proof.
   match &x : Multiset with | introduction l d end.
   let proof m
     : test.member &u (Multiset.introduction &l &d)
-      = List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l
+      = List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l
     := counting.occurrence &u &l.
   leibniz &m in |- *.
   ipso (counting.folding &g &l &y &u &h).
@@ -535,7 +535,7 @@ Proof.
     + quod est absurdum.
     + intro h.
       lemma a
-        : List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == (\pi_1 &q)) (&q :: &l')
+        : List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == (\pi_1 &q)) (&q :: &l')
           = true.
       {
         simpl.
@@ -690,12 +690,12 @@ Lemma accumulation
       (l : \List[A \Product Multiplicity]) (z : T A),
       count u
         (List.fold.left
-          (fun (w : T A) (p : A \Product Multiplicity) .
+          (\fun (w : T A) (p : A \Product Multiplicity) .
             assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : Nat0.Fast)) w)
           z l)
       = count u z
         \add List.summation (\add) Nat0.Fast.Zero
-              (fun (p : A \Product Multiplicity) .
+              (\fun (p : A \Product Multiplicity) .
                 Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == u))
               l.
 Proof.
@@ -770,7 +770,7 @@ Proof.
   }
   unfold intersection in |- *.
   leibniz
-    (counting.tabulation (fun (k : &A) . \min (count k &x) (count k &y)) empty &x &u &respect)
+    (counting.tabulation (\fun (k : &A) . \min (count k &x) (count k &y)) empty &x &u &respect)
     in |- *.
   match (test.member &u &x) with | | end |- m.
   - quod idem est.
@@ -859,7 +859,7 @@ Proof.
   }
   unfold supremum in |- *.
   leibniz
-    (counting.tabulation (fun (k : &A) . \max (count k &x) (count k &y)) &x &y &u &respect)
+    (counting.tabulation (\fun (k : &A) . \max (count k &x) (count k &y)) &x &y &u &respect)
     in |- *.
   match (test.member &u &y) with | | end |- m.
   - quod idem est.
@@ -1000,7 +1000,7 @@ Proof.
   unfold difference in |- *.
   leibniz
     (counting.tabulation
-      (fun (k : &A) . Nat0.Fast.sub.saturating (count k &x) (count k &y)) empty &x &u &respect)
+      (\fun (k : &A) . Nat0.Fast.sub.saturating (count k &x) (count k &y)) empty &x &u &respect)
     in |- *.
   match (test.member &u &x) with | | end |- m.
   - quod idem est.
@@ -1236,7 +1236,7 @@ Proof.
   unfold distinct in |- *.
   leibniz
     (counting.tabulation
-      (fun (k : &A) .
+      (\fun (k : &A) .
         Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member k &x))
       empty &x &u &respect)
     in |- *.
@@ -1290,7 +1290,7 @@ Proof.
   unfold filter in |- *.
   leibniz
     (counting.tabulation
-      (fun (k : &A) . Support.iverson Nat0.Fast.Zero (count k &x) (&p k)) empty &x &u &respect)
+      (\fun (k : &A) . Support.iverson Nat0.Fast.Zero (count k &x) (&p k)) empty &x &u &respect)
     in |- *.
   match (test.member &u &x) with | | end |- m.
   - quod idem est.
@@ -1337,13 +1337,13 @@ Lemma partition
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (k : A)
       (l : \List[A \Product Multiplicity]),
       List.summation (\add) Nat0.Fast.Zero
-        (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) (Map.list.remove k l)
+        (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) (Map.list.remove k l)
       \add List.summation (\add) Nat0.Fast.Zero
-            (fun (p : A \Product Multiplicity) .
+            (\fun (p : A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == k))
             l
       = List.summation (\add) Nat0.Fast.Zero
-          (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
+          (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
 Proof.
   intros A R D k l.
   lemma exchange
@@ -1457,12 +1457,12 @@ Proof.
     let proof d' := modus aequans (Assert.Law.specification _), &b'.
     modus aequans (Bool.Law.not.truth.specification _), &n |- f.
     let proof f'
-      : List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) &l' = false
+      : List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) &l' = false
       := &f.
     lemma flip
       : \forall (m : \List[&A \Product Multiplicity]),
-          List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 p) == (\pi_1 &q)) m
-          = List.test.any (fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) m.
+          List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == (\pi_1 &q)) m
+          = List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) m.
     {
       intro m.
       match &m with | | r m' by IHm end per List.induction.
@@ -1558,12 +1558,12 @@ Lemma accumulation
       (l : \List[A \Product Multiplicity]) (z : T A),
       size
         (List.fold.left
-          (fun (w : T A) (p : A \Product Multiplicity) .
+          (\fun (w : T A) (p : A \Product Multiplicity) .
             assign (\pi_1 p) (count (\pi_1 p) w \add (\pi_2 p : Nat0.Fast)) w)
           z l)
       = size z
         \add List.summation (\add) Nat0.Fast.Zero
-              (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
+              (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast)) l.
 Proof.
   intros A R D l.
   match &l with | | q l' by IH end per List.induction.
@@ -1631,8 +1631,8 @@ Module from. (* Multiset.Law.conversion.from *)
 Lemma accumulation
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (u : A)
       (l : \List[A]) (x : T A),
-      count u (List.fold.left (fun (y : T A) (a : A) . insert a y) x l)
-      = count u x \add List.count (fun (b : A) . (b == u)) l.
+      count u (List.fold.left (\fun (y : T A) (a : A) . insert a y) x l)
+      = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A R D u l.
   match &l with | | a l' by IH end per List.induction.
@@ -1642,16 +1642,16 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
+        = List.fold.left (\fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
-      : List.count (fun (b : &A) . (b == &u)) (&a :: &l')
-        = List.count (fun (b : &A) . (b == &u)) (&a :: [])
-          \add List.count (fun (b : &A) . (b == &u)) &l'
+      : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')
+        = List.count (\fun (b : &A) . (b == &u)) (&a :: [])
+          \add List.count (\fun (b : &A) . (b == &u)) &l'
       := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
-      : List.count (fun (b : &A) . (b == &u)) (&a :: [])
+      : List.count (\fun (b : &A) . (b == &u)) (&a :: [])
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u)
       := List.Law.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
     leibniz
@@ -1665,13 +1665,13 @@ Proof.
       (Nat0.Fast.Law.addition.associativity
         (count &u &x)
         (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u))
-        (List.count (fun (b : &A) . (b == &u)) &l')).
+        (List.count (\fun (b : &A) . (b == &u)) &l')).
 Qed.
 
 (* Multiset.Law.conversion.from.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) (u : A),
-      count u (convert.from.list l) = List.count (fun (b : A) . (b == u)) l.
+      count u (convert.from.list l) = List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A R D l u.
   unfold convert.from.list in |- *.
@@ -1679,7 +1679,7 @@ Proof.
     -> (conversion.from.accumulation &u &l empty),
     -> (emptiness.specification &u)
     in |- *.
-  match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &A) . (b == &u)) &l))
+  match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l))
     with | z _ end.
   ipso &z.
 Qed.
@@ -1691,16 +1691,16 @@ Module into. (* Multiset.Law.conversion.into *)
 (* Multiset.Law.conversion.into.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (x : T A) (u : A),
-      List.count (fun (b : A) . (b == u)) (convert.into.list x) = count u x.
+      List.count (\fun (b : A) . (b == u)) (convert.into.list x) = count u x.
 Proof.
   intros A R D x u.
   match &x : Multiset with | introduction l d end.
   lemma facto
     : \forall (k : \List[&A \Product Multiplicity]),
-        List.count (fun (b : &A) . (b == &u))
-          (k \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
+        List.count (\fun (b : &A) . (b == &u))
+          (k \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
         = List.summation (\add) Nat0.Fast.Zero
-            (fun (p : &A \Product Multiplicity) .
+            (\fun (p : &A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero (\pi_2 p) ((\pi_1 p) == &u))
             k.
   {
@@ -1709,22 +1709,22 @@ Proof.
     - quod idem est.
     - let proof b
         : (&q :: &k')
-            \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+            \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
           = List.replicate (\pi_2 &q) (\pi_1 &q)
             ++ (&k'
-                \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
+                \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
         := Identity.reflexivity _.
       leibniz &b in |- *.
       leibniz
         (List.Law.counting.additivity.over.concatenation
-          (fun (b : &A) . (b == &u))
+          (\fun (b : &A) . (b == &u))
           (List.replicate (\pi_2 &q) (\pi_1 &q))
           (&k'
-            \bind (fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
+            \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
         in |- *.
       leibniz &IH in |- *.
       let proof r
-        : List.count (fun (b : &A) . (b == &u)) (List.replicate (\pi_2 &q) (\pi_1 &q))
+        : List.count (\fun (b : &A) . (b == &u)) (List.replicate (\pi_2 &q) (\pi_1 &q))
           = Support.iverson Nat0.Fast.Zero (\pi_2 &q) ((\pi_1 &q) == &u)
         := List.Law.counting.replication _ (\pi_2 &q) (\pi_1 &q).
       leibniz &r in |- *.
@@ -1767,7 +1767,7 @@ Existing Instance Multiset.Multiset_sized.
 Instance Multiset_Equivalent_equivalence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Equivalence (@Multiset.Equivalent A R D) :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
@@ -1782,7 +1782,7 @@ Instance Multiset_Equivalent_equivalence
 Instance Multiset_Equivalent_setoid_decidable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Setoid.Decidable (@Multiset.Equivalent A R D) :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Setoid.Decidable.equal_to := @Multiset.equal_to A R D
       ; Setoid.Decidable.reflection := @Multiset.Law.equality.reflection A R D |}).
 
@@ -1790,7 +1790,7 @@ Instance Multiset_Equivalent_setoid_decidable
 Instance Multiset_container
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Container (Multiset A) A :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Container.Contains := @Multiset.Contains A R D |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
@@ -1801,7 +1801,7 @@ Instance Multiset_intersection_supremum_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice (@Multiset.Included A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Law.inclusion.reflexivity |}
@@ -1816,7 +1816,7 @@ Instance Multiset_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice.Bounded.Below (@Multiset.Included A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) Multiset.empty :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Law.inclusion.bottom |}).
 
@@ -1825,7 +1825,7 @@ Instance Multiset_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Lattice.Distributive (@Multiset.Included A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Lattice.Distributive.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
           @Multiset.Law.supremum.left.distributivity.intersection A R D |}).

@@ -55,7 +55,7 @@ Definition induction
       (\forall (inferior : A) (superior : A) (stride : Nat.Fast),
         P (Range.introduction step steps inferior superior stride)) ->
       \forall (r : Range step steps), P r
-  := fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+  := \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (P : Range step steps -> \Prop)
       (form : \forall (inferior : A) (superior : A) (stride : Nat.Fast),
         P (Range.introduction step steps inferior superior stride))
@@ -69,7 +69,7 @@ Definition induction
  *    Range step steps -> A]
  *)
 Definition inferior :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Range step steps) .
     match r with
     | Range.introduction _ _ a _ _ => a
@@ -80,7 +80,7 @@ Definition inferior :=
  *    Range step steps -> A]
  *)
 Definition superior :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Range step steps) .
     match r with
     | Range.introduction _ _ _ b _ => b
@@ -91,7 +91,7 @@ Definition superior :=
  *    Range step steps -> Nat.Fast]
  *)
 Definition stride :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Range step steps) .
     match r with
     | Range.introduction _ _ _ _ s => s
@@ -102,8 +102,8 @@ Definition stride :=
  *)
 (* Range.advance *)
 (* [\forall {A : \Universe}, (A -> A) -> Nat0.Fast -> A -> A] *)
-Definition advance := fun {A : \Universe} (step : A -> A) (n : Nat0.Fast) (a : A) .
-  Power.nat0.fast (fun (f : A -> A) (g : A -> A) (x : A) . f (g x)) (fun (x : A) . x) n step a.
+Definition advance := \fun {A : \Universe} (step : A -> A) (n : Nat0.Fast) (a : A) .
+  Power.nat0.fast (\fun (f : A -> A) (g : A -> A) (x : A) . f (g x)) (\fun (x : A) . x) n step a.
 
 (* A state of the walk holds the element to give next, the [step]s left, and the stride:
  * [next] sees the state alone, so the stride rides along to tell it how far to go. No
@@ -113,7 +113,7 @@ Definition advance := fun {A : \Universe} (step : A -> A) (n : Nat0.Fast) (a : A
 (* [\forall {A : \Universe}, (A -> A) -> A \Product Nat0.Fast \Product Nat.Fast
  *    -> Option (A \Product (A \Product Nat0.Fast \Product Nat.Fast))]
  *)
-Definition next := fun {A : \Universe} (step : A -> A) (s : A \Product Nat0.Fast \Product Nat.Fast) .
+Definition next := \fun {A : \Universe} (step : A -> A) (s : A \Product Nat0.Fast \Product Nat.Fast) .
   match s with
   | ((a \product Nat0.Fast.Zero) \product _) => None
   | ((a \product (Nat0.Fast.Positive k)) \product d) =>
@@ -129,7 +129,7 @@ Definition next := fun {A : \Universe} (step : A -> A) (s : A \Product Nat0.Fast
 (* Range.wf *)
 Theorem wf
   : \forall {A : \Universe} (step : A -> A),
-      WF (fun (s' : A \Product Nat0.Fast \Product Nat.Fast)
+      WF (\fun (s' : A \Product Nat0.Fast \Product Nat.Fast)
         (s : A \Product Nat0.Fast \Product Nat.Fast) .
             \forsome (a : A), next step s = Some (a \product s')).
 Proof.
@@ -182,25 +182,25 @@ Proof.
         \forall (s : &A \Product Nat0.Fast \Product Nat.Fast),
           (\pi_2 (\pi_1 s) < b)%nat0_fast ->
           Accessible
-            (fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
+            (\fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
               (s : &A \Product Nat0.Fast \Product Nat.Fast) .
               \forsome (a : &A), next &step s = Some (a \product s'))
             s.
   {
     lemma descent
       : Induction.Step (<)%nat0_fast
-          (fun (b : Nat0.Fast) .
+          (\fun (b : Nat0.Fast) .
             \forall (s : &A \Product Nat0.Fast \Product Nat.Fast),
               (\pi_2 (\pi_1 s) < b)%nat0_fast ->
               Accessible
-                (fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
+                (\fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
                   (s : &A \Product Nat0.Fast \Product Nat.Fast) .
                   \forsome (a : &A), next &step s = Some (a \product s'))
                 s).
     {
       intros b recurse s r.
       let proof facto := Accessible.introduction
-        (fun (y : A \Product Nat0.Fast \Product Nat.Fast)
+        (\fun (y : A \Product Nat0.Fast \Product Nat.Fast)
             (h : \forsome (a : A), next step s = Some (a \product y)) .
           recurse (\pi_2 (\pi_1 s)) r y (decrease y s h)).
       ipso facto.
@@ -209,9 +209,9 @@ Proof.
     ipso (Accessible.recursion &descent &b &a).
   }
   ipso {| WF.accessibility :=
-            fun (s : A \Product Nat0.Fast \Product Nat.Fast) .
+            \fun (s : A \Product Nat0.Fast \Product Nat.Fast) .
               Accessible.introduction
-                (fun (y : A \Product Nat0.Fast \Product Nat.Fast)
+                (\fun (y : A \Product Nat0.Fast \Product Nat.Fast)
                     (h : \forsome (a : A), next step s = Some (a \product y)) .
                   reach (\pi_2 (\pi_1 s)) (WF.accessibility (\pi_2 (\pi_1 s))) y
                     (decrease y s h)) |}.
@@ -222,7 +222,7 @@ Defined.
  *)
 (* Range.iterator *)
 (* [\forall {A : \Universe}, (A -> A) -> Iterator (A \Product Nat0.Fast \Product Nat.Fast) A] *)
-Definition iterator := fun {A : \Universe} (step : A -> A) .
+Definition iterator := \fun {A : \Universe} (step : A -> A) .
   ({| Iterator.next := next step ; Iterator.wf := wf step |}
     : Iterator (A \Product Nat0.Fast \Product Nat.Fast) A).
 
@@ -236,7 +236,7 @@ Module into. (* Range.convert.into *)
  *    Range step steps -> \List[A]]
  *)
 Definition list :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Range step steps) .
     List.convert.from.iterator (I := iterator step)
       (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r)).
@@ -253,7 +253,7 @@ End convert. (* Range.convert *)
  *    A -> Range step steps -> \Prop]
  *)
 Definition Contains :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Range step steps) .
     \forsome (j : Nat0.Fast),
       (j \mul Nat0.Fast.Positive (stride r) < steps (inferior r) (superior r))%nat0_fast
@@ -267,9 +267,9 @@ Module test. (* Range.test *)
  *    A -> Range step steps -> Bool]
  *)
 Definition member :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Range step steps) .
-    List.fold.right (fun (y : A) (b : Bool) . (x == y) \or b) false
+    List.fold.right (\fun (y : A) (b : Bool) . (x == y) \or b) false
       (convert.into.list r).
 
 End test. (* Range.test *)
@@ -279,10 +279,10 @@ End test. (* Range.test *)
 Instance Range_iterable
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Iterable (Range step steps) A :=
-  fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
-          fun (r : Range step steps) . (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r))
+          \fun (r : Range step steps) . (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r))
       ; Iterable.iterator := iterator step |}).
 
 Module Law. (* Range.Law *)
@@ -304,16 +304,16 @@ Theorem membership
 Proof.
   intros A step x bound.
   lemma composition
-    : Monoid (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y).
+    : Monoid (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y).
   {
     let proof associative
-      : Semi.Group (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
-      := @Semi.Group.Build_T (&A -> &A) (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) _
-          (@Associative.Build_T (&A -> &A) (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
-             (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
+      : Semi.Group (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
+      := @Semi.Group.Build_T (&A -> &A) (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) _
+          (@Associative.Build_T (&A -> &A) (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
+             (\fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
     ipso {| Monoid.semi_group := &associative
           ; Monoid.identity :=
-              fun (f : A -> A) . (Identity.reflexivity f) \conj (Identity.reflexivity f) |}.
+              \fun (f : A -> A) . (Identity.reflexivity f) \conj (Identity.reflexivity f) |}.
   }
   lemma additivity
     : \forall (m : Nat0.Fast) (n : Nat0.Fast) (a : &A),
@@ -322,14 +322,14 @@ Proof.
     lemma pointwise
       : \forall (k : Nat0.Fast) (a : &A),
           advance &step k a
-          = Power.nat0 (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
+          = Power.nat0 (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
               (Nat0.Fast.convert.into.nat0 k) &step a.
     {
       intros k a.
       unfold advance in |- *.
-      let proof facto := congru (fun (f : A -> A) . f a),
+      let proof facto := congru (\fun (f : A -> A) . f a),
         (@Power.Law.nat0.fast.conversion (&A -> &A)
-          (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
+          (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
           (Monoid.semi_group (T := &composition)) &step &k).
       ipso facto.
     }
@@ -340,9 +340,9 @@ Proof.
       -> (&pointwise (&m \add &n) &a),
       -> (Nat0.Fast.Law.conversion.addition &m &n)
       in |- *.
-    let proof facto := congru (fun (f : A -> A) . f a),
+    let proof facto := congru (\fun (f : A -> A) . f a),
       (@Power.Law.nat0.exponent.addition (&A -> &A)
-        (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
+        (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
         &composition &step
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)).
     ipso facto.
@@ -483,7 +483,7 @@ Proof.
   }
   lemma descent
     : Induction.Step (<)%nat0_fast
-        (fun (k : Nat0.Fast) .
+        (\fun (k : Nat0.Fast) .
           \forall (c : &A) (d : Nat.Fast),
             List.Contains &x
               (List.convert.from.iterator (I := iterator &step) ((c \product k) \product d))
@@ -599,7 +599,7 @@ Proof.
   intros A E step steps x r.
   lemma listed
     : \forall (l : \List[&A]),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
+        Assert (List.fold.right (\fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
         \Biconditional List.Contains &x l.
   {
     intro l.
@@ -665,7 +665,7 @@ Definition induction
       (\forall (inferior : A) (superior : A) (stride : Nat.Fast),
         P (Inclusive.introduction step steps inferior superior stride)) ->
       \forall (r : Inclusive step steps), P r
-  := fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+  := \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (P : Inclusive step steps -> \Prop)
       (form : \forall (inferior : A) (superior : A) (stride : Nat.Fast),
         P (Inclusive.introduction step steps inferior superior stride))
@@ -679,7 +679,7 @@ Definition induction
  *    Inclusive step steps -> A]
  *)
 Definition inferior :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Inclusive step steps) .
     match r with
     | Inclusive.introduction _ _ a _ _ => a
@@ -690,7 +690,7 @@ Definition inferior :=
  *    Inclusive step steps -> A]
  *)
 Definition superior :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Inclusive step steps) .
     match r with
     | Inclusive.introduction _ _ _ b _ => b
@@ -701,7 +701,7 @@ Definition superior :=
  *    Inclusive step steps -> Nat.Fast]
  *)
 Definition stride :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Inclusive step steps) .
     match r with
     | Inclusive.introduction _ _ _ _ s => s
@@ -719,7 +719,7 @@ Module into. (* Range.Inclusive.convert.into *)
  *    Inclusive step steps -> \List[A]]
  *)
 Definition list :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (r : Inclusive step steps) .
     List.convert.from.iterator (I := Range.iterator step)
       (((inferior r) \product (steps (inferior r) (superior r) \add 1)%nat0_fast) \product (stride r)).
@@ -736,7 +736,7 @@ End convert. (* Range.Inclusive.convert *)
  *    A -> Inclusive step steps -> \Prop]
  *)
 Definition Contains :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
     \forsome (j : Nat0.Fast),
       (j \mul Nat0.Fast.Positive (stride r) <= steps (inferior r) (superior r))%nat0_fast
@@ -750,9 +750,9 @@ Module test. (* Range.Inclusive.test *)
  *    A -> Inclusive step steps -> Bool]
  *)
 Definition member :=
-  fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
-    List.fold.right (fun (y : A) (b : Bool) . (x == y) \or b) false
+    List.fold.right (\fun (y : A) (b : Bool) . (x == y) \or b) false
       (convert.into.list r).
 
 End test. (* Range.Inclusive.test *)
@@ -762,10 +762,10 @@ End test. (* Range.Inclusive.test *)
 Instance Range_Inclusive_iterable
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Iterable (Inclusive step steps) A :=
-  fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
-          fun (r : Inclusive step steps) .
+          \fun (r : Inclusive step steps) .
             (((inferior r) \product (steps (inferior r) (superior r) \add 1)%nat0_fast) \product
               (stride r))
       ; Iterable.iterator := Range.iterator step |}).
@@ -837,7 +837,7 @@ Proof.
   intros A E step steps x r.
   lemma listed
     : \forall (l : \List[&A]),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
+        Assert (List.fold.right (\fun (y : &A) (b : Bool) . (&x == y) \or b) false l)
         \Biconditional List.Contains &x l.
   {
     intro l.
@@ -894,14 +894,14 @@ Abbreviation Range := Range.T.
 Instance Range_container
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Container (Range step steps) A :=
-  fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Container.Contains := @Range.Contains A E step steps |}).
 
 #[export]
 Instance Range_Inclusive_container
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
       Container (Range.Inclusive step steps) A :=
-  fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Container.Contains := @Range.Inclusive.Contains A E step steps |}).
 
 #[export]

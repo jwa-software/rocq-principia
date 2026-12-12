@@ -516,7 +516,7 @@ Ltac2 relation_of (l : link) : constr :=
   | Strict s _ => s
   | Weak _ r _ => r
   | Named r _ => r
-  | Implied _ => constr:(fun (a : \Prop) (b : \Prop) . \forall (_ : a), b)
+  | Implied _ => constr:(\fun (a : \Prop) (b : \Prop) . \forall (_ : a), b)
   | Equated _ => constr:(@Biconditional)
   end.
 
@@ -683,10 +683,10 @@ Ltac2 join
   (index : int) (ty : constr) (x : constr) (y : constr) (z : constr) (l1 : link) (l2 : link)
   : link :=
   let carried_down (r : constr) (e : constr) (p : constr) : constr :=
-    constr:(@Identity.Leibniz $ty $y $x (fun (w : $ty) . $r w $z)
+    constr:(@Identity.Leibniz $ty $y $x (\fun (w : $ty) . $r w $z)
               (@Identity.symmetry $ty $x $y $e) $p) in
   let carried_up (r : constr) (p : constr) (e : constr) : constr :=
-    constr:(@Identity.Leibniz $ty $y $z (fun (w : $ty) . $r $x w) $e $p) in
+    constr:(@Identity.Leibniz $ty $y $z (\fun (w : $ty) . $r $x w) $e $p) in
   let unjoined () :=
     Local.refuse [at_step index; says "the step does not join the ones before it: the ";
                   says "two relations are not one, or it has no Transitive instance"] in

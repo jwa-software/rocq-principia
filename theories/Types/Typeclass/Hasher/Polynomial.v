@@ -72,7 +72,7 @@ Definition modulus := R.modulus.
 (* The bit as a coefficient: [0] or [1]. *)
 (* Hasher.Polynomial.Model.digit *)
 (* [Bool -> Nat0.Fast] *)
-Definition digit := fun (b : Bool) .
+Definition digit := \fun (b : Bool) .
   match b with
   | false => 0%nat0_fast
   | true  => 1%nat0_fast
@@ -90,7 +90,7 @@ Definition initial := introduction 1%nat0_fast.
  *)
 (* Hasher.Polynomial.Model.hasher.absorb *)
 (* [Bool -> T -> T] *)
-Definition absorb := fun (b : Bool) (p : T) .
+Definition absorb := \fun (b : Bool) (p : T) .
   match p with
   | introduction h => introduction (R.reduce (h \mul radix \add digit b))
   end.
@@ -98,7 +98,7 @@ Definition absorb := fun (b : Bool) (p : T) .
 (* The value so far, modulo [modulus]. *)
 (* Hasher.Polynomial.Model.hasher.squeeze *)
 (* [T -> Nat0.Fast] *)
-Definition squeeze := fun (p : T) .
+Definition squeeze := \fun (p : T) .
   match p with
   | introduction h => R.reduce h
   end.
@@ -171,7 +171,7 @@ Definition mersenne := 111111111111111111111111111111111111111111111111111111111
  *)
 (* Hasher.Polynomial.Power.reduce *)
 (* [Nat0.Fast -> Nat0.Fast] *)
-Definition reduce := fun (n : Nat0.Fast) . (n \and mersenne).
+Definition reduce := \fun (n : Nat0.Fast) . (n \and mersenne).
 
 Module Law. (* Hasher.Polynomial.Power.Law *)
 
@@ -215,7 +215,7 @@ Definition modulus := 1111111111111111111111111111111111111111111111111111111111
  *)
 (* Hasher.Polynomial.Prime.reduce *)
 (* [Nat0.Fast -> Nat0.Fast] *)
-Definition reduce := fun (n : Nat0.Fast) .
+Definition reduce := \fun (n : Nat0.Fast) .
   (((n \and Nat0.Fast.Positive modulus) \add Nat0.Fast.shift.right n 111101%nat0_fast) \modulo modulus)%nat0_fast.
 
 Module Law. (* Hasher.Polynomial.Prime.Law *)

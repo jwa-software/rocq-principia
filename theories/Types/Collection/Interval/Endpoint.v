@@ -45,7 +45,7 @@ Definition induction
       (\forall (a : A), P (Endpoint.Closed a)) ->
       (\forall (e : Extended A), P (Endpoint.Open e)) ->
       \forall (b : Endpoint A), P b
-  := fun (A : \Universe) (P : Endpoint A -> \Prop)
+  := \fun (A : \Universe) (P : Endpoint A -> \Prop)
       (closed : \forall (a : A), P (Endpoint.Closed a))
       (open : \forall (e : Extended A), P (Endpoint.Open e))
       (b : Endpoint A) .
@@ -59,7 +59,7 @@ Definition induction
  *)
 (* Interval.Endpoint.Inferior *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
-Definition Inferior := fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
+Definition Inferior := \fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed a => \neg (R x a)
   | Endpoint.Open   e => Extended.Precedes R e (Finite x)
@@ -70,7 +70,7 @@ Definition Inferior := fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A
  *)
 (* Interval.Endpoint.Superior *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
-Definition Superior := fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
+Definition Superior := \fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed c => \neg (R c x)
   | Endpoint.Open   e => Extended.Precedes R (Finite x) e
@@ -84,7 +84,7 @@ Module test. (* Interval.Endpoint.test *)
  *    Ordered R -> Endpoint A -> A -> Bool]
  *)
 Definition inferior
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed a => (a \precedes_or_equal_to x)
@@ -97,7 +97,7 @@ Definition inferior
  *    Ordered R -> Endpoint A -> A -> Bool]
  *)
 Definition superior
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed c => (x \precedes_or_equal_to c)

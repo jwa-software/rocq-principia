@@ -60,14 +60,14 @@ Abbreviation Fast := T.
 
 (* Rational.Fast.numerator *)
 (* [Fast -> Bin.Signed] *)
-Definition numerator := fun (x : Fast) .
+Definition numerator := \fun (x : Fast) .
   match x with
   | Rational.Fast.introduction n _ _ => n
   end.
 
 (* Rational.Fast.denominator *)
 (* [Fast -> Nat.Fast] *)
-Definition denominator := fun (x : Fast) .
+Definition denominator := \fun (x : Fast) .
   match x with
   | Rational.Fast.introduction _ d _ => d
   end.
@@ -171,35 +171,35 @@ Import Law1.
  *)
 (* Rational.Fast.make *)
 (* [Bin.Signed -> Nat.Fast -> Fast] *)
-Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
+Definition make := \fun (n : Bin.Signed) (d : Nat.Fast) .
   match Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) as c
     return Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = c -> Fast
   with
   | Nat0.Fast.Zero       =>
-      fun (_ : Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Zero) .
+      \fun (_ : Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Zero) .
         Zero
   | Nat0.Fast.Positive g =>
-      fun (eg : Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g) .
+      \fun (eg : Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g) .
         match (Nat0.Fast.Positive d \div g) as c
           return (Nat0.Fast.Positive d \div g) = c -> Fast
         with
         | Nat0.Fast.Zero        =>
-            fun (_ : (Nat0.Fast.Positive d \div g) = Nat0.Fast.Zero) . Zero
+            \fun (_ : (Nat0.Fast.Positive d \div g) = Nat0.Fast.Zero) . Zero
         | Nat0.Fast.Positive d' =>
-            fun (ed : (Nat0.Fast.Positive d \div g) = Nat0.Fast.Positive d') .
+            \fun (ed : (Nat0.Fast.Positive d \div g) = Nat0.Fast.Positive d') .
               Rational.Fast.introduction (n \div g) d'
                 (match Nat0.Fast.coprime (Bin.Signed.abs (n \div g)) (Nat0.Fast.Positive d')
                   as b return Assert b -> Assert b
                 with
-                 | true  => fun (_ : Assert true) . I
-                 | false => fun (p : Assert false) . p
+                 | true  => \fun (_ : Assert true) . I
+                 | false => \fun (p : Assert false) . p
                  end (making.irreducibility n d g d' eg ed))
         end (Identity.reflexivity (Nat0.Fast.Positive d \div g))
   end (Identity.reflexivity (Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d))).
 
 (* Rational.Fast.negate *)
 (* [Fast -> Fast] *)
-Definition negate := fun (x : Fast) . make (\negate (numerator x)) (denominator x).
+Definition negate := \fun (x : Fast) . make (\negate (numerator x)) (denominator x).
 
 #[export]
 Instance Rational_Fast_negate
@@ -208,7 +208,7 @@ Instance Rational_Fast_negate
 
 (* Rational.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
-Definition add := fun (x : Fast) (y : Fast) .
+Definition add := \fun (x : Fast) (y : Fast) .
   make
     (numerator x \mul Bin.Signed.Positive (denominator y)
       \add numerator y \mul Bin.Signed.Positive (denominator x))
@@ -221,7 +221,7 @@ Instance Rational_Fast_add
 
 (* Rational.Fast.sub *)
 (* [Fast -> Fast -> Fast] *)
-Definition sub := fun (x : Fast) (y : Fast) . x \add (\negate y).
+Definition sub := \fun (x : Fast) (y : Fast) . x \add (\negate y).
 
 #[export]
 Instance Rational_Fast_sub
@@ -230,7 +230,7 @@ Instance Rational_Fast_sub
 
 (* Rational.Fast.mul *)
 (* [Fast -> Fast -> Fast] *)
-Definition mul := fun (x : Fast) (y : Fast) .
+Definition mul := \fun (x : Fast) (y : Fast) .
   make (numerator x \mul numerator y) ((denominator x) \mul (denominator y)).
 
 #[export]
@@ -243,7 +243,7 @@ Instance Rational_Fast_mul
  *)
 (* Rational.Fast.inverse *)
 (* [Fast -> Option Fast] *)
-Definition inverse := fun (x : Fast) .
+Definition inverse := \fun (x : Fast) .
   match numerator x with
   | Bin.Signed.Negative p => Some (make (Bin.Signed.Negative (denominator x)) p)
   | Bin.Signed.Zero       => None
@@ -255,7 +255,7 @@ Definition inverse := fun (x : Fast) .
  *)
 (* Rational.Fast.reciprocal *)
 (* [Fast -> Fast] *)
-Definition reciprocal := fun (x : Fast) .
+Definition reciprocal := \fun (x : Fast) .
   match inverse x with
   | Some y => y
   | None   => Zero
@@ -263,7 +263,7 @@ Definition reciprocal := fun (x : Fast) .
 
 (* Rational.Fast.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
-Definition LessThan := fun (x : Fast) (y : Fast) .
+Definition LessThan := \fun (x : Fast) (y : Fast) .
   (numerator x \mul Bin.Signed.Positive (denominator y)
     < numerator y \mul Bin.Signed.Positive (denominator x))%b.
 
@@ -297,7 +297,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* Rational.Fast.equal_to *)
 (* [Fast -> Fast -> Bool] *)
-Definition equal_to := fun (x : Fast) (y : Fast) .
+Definition equal_to := \fun (x : Fast) (y : Fast) .
   ((numerator x \mul Bin.Signed.Positive (denominator y)) ==
     (numerator y \mul Bin.Signed.Positive (denominator x))).
 
@@ -308,14 +308,14 @@ Module hash. (* Rational.Fast.hash *)
  *)
 (* Rational.Fast.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fast -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Fast) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Fast) (s : S) .
   Nat.Fast.hash.absorb (denominator x) (Bin.Signed.hash.absorb (numerator x) s).
 
 End hash. (* Rational.Fast.hash *)
 
 (* Rational.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
-Definition less_than := fun (x : Fast) (y : Fast) .
+Definition less_than := \fun (x : Fast) (y : Fast) .
   ((numerator x \mul Bin.Signed.Positive (denominator y)) \precedes
     (numerator y \mul Bin.Signed.Positive (denominator x))).
 
@@ -329,7 +329,7 @@ Module into. (* Rational.Fast.convert.into *)
  *)
 (* Rational.Fast.convert.into.rational *)
 (* [Fast -> Rational] *)
-Definition rational := fun (x : Fast) .
+Definition rational := \fun (x : Fast) .
   Rational.make
     (Bin.Signed.convert.into.integer (numerator x)) (Nat.Fast.convert.into.nat (denominator x)).
 
@@ -338,7 +338,7 @@ Module bin. (* Rational.Fast.convert.into.bin *)
 (* The numerator, when the denominator is one. *)
 (* Rational.Fast.convert.into.bin.signed *)
 (* [Fast -> Option Bin.Signed] *)
-Definition signed := fun (x : Fast) .
+Definition signed := \fun (x : Fast) .
   match denominator x with
   | Nat.Fast.Unity        => Some (numerator x)
   | Nat.Fast.AppendZero _ => None
@@ -355,7 +355,7 @@ End bin. (* Rational.Fast.convert.into.bin *)
  *)
 (* Rational.Fast.convert.into.numeral *)
 (* [Fast -> Option Literal.Fractional] *)
-Definition numeral := fun (x : Fast) .
+Definition numeral := \fun (x : Fast) .
   let power
     := (fix tens (b : Nat.Fast) : Nat.Fast :=
           match b with
@@ -416,7 +416,7 @@ Module bin. (* Rational.Fast.convert.from.bin *)
 
 (* Rational.Fast.convert.from.bin.signed *)
 (* [Bin.Signed -> Fast] *)
-Definition signed := fun (n : Bin.Signed) . make n Nat.Fast.Unity.
+Definition signed := \fun (n : Bin.Signed) . make n Nat.Fast.Unity.
 
 End bin. (* Rational.Fast.convert.from.bin *)
 
@@ -425,7 +425,7 @@ End bin. (* Rational.Fast.convert.from.bin *)
  *)
 (* Rational.Fast.convert.from.scientific *)
 (* [Bin.Signed -> Bin.Signed -> Fast] *)
-Definition scientific := fun (m : Bin.Signed) (e : Bin.Signed) .
+Definition scientific := \fun (m : Bin.Signed) (e : Bin.Signed) .
   match e with
   | Bin.Signed.Negative p => make m (1010 \pow p)%nat_fast
   | Bin.Signed.Zero       => convert.from.bin.signed m
@@ -439,18 +439,18 @@ Definition scientific := fun (m : Bin.Signed) (e : Bin.Signed) .
  *)
 (* Rational.Fast.convert.from.numeral *)
 (* [Literal.Fractional -> Option Fast] *)
-Definition numeral := fun (l : Literal.Fractional) .
-  let magnitude := fun (u : Literal.DEC.Unsigned) (f : Literal.DEC.Unsigned) .
+Definition numeral := \fun (l : Literal.Fractional) .
+  let magnitude := \fun (u : Literal.DEC.Unsigned) (f : Literal.DEC.Unsigned) .
     Bin.Signed.convert.from.nat0.fast
       (Nat0.Fast.convert.from.dec (Nat0.Fast.convert.from.dec Nat0.Fast.Zero u) f)
   in
-  let signed := fun (s : Literal.DEC.Signed) (f : Literal.DEC.Unsigned) .
+  let signed := \fun (s : Literal.DEC.Signed) (f : Literal.DEC.Unsigned) .
     match s with
     | Literal.DEC.Signed.Positive u => magnitude u f
     | Literal.DEC.Signed.Negative u => \negate (magnitude u f)
     end
   in
-  let scale := fun (f : Literal.DEC.Unsigned) .
+  let scale := \fun (f : Literal.DEC.Unsigned) .
     match Nat0.Fast.sub.saturating
             (Nat0.Fast.convert.from.dec (Nat0.Fast.Positive Nat.Fast.Unity) f)
             (Nat0.Fast.convert.from.dec Nat0.Fast.Zero f) with
@@ -583,26 +583,26 @@ Proof.
             return Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d) = c' -> Fast
           with
            | Nat0.Fast.Zero       =>
-              fun (_ : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
+              \fun (_ : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
                       = Nat0.Fast.Zero) .
                 Zero
            | Nat0.Fast.Positive g =>
-              fun (eg' : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
+              \fun (eg' : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
                         = Nat0.Fast.Positive g) .
                 match (Nat0.Fast.Positive &d \div g) as c'
                   return (Nat0.Fast.Positive &d \div g) = c' -> Fast
                 with
                 | Nat0.Fast.Zero        =>
-                    fun (_ : (Nat0.Fast.Positive &d \div g) = Nat0.Fast.Zero) . Zero
+                    \fun (_ : (Nat0.Fast.Positive &d \div g) = Nat0.Fast.Zero) . Zero
                 | Nat0.Fast.Positive d' =>
-                    fun (ed : (Nat0.Fast.Positive &d \div g) = Nat0.Fast.Positive d') .
+                    \fun (ed : (Nat0.Fast.Positive &d \div g) = Nat0.Fast.Positive d') .
                       Rational.Fast.introduction (&n \div g) d'
                         (match Nat0.Fast.coprime
                                 (Bin.Signed.abs (&n \div g)) (Nat0.Fast.Positive d')
                           as b return Assert b -> Assert b
                         with
-                         | true  => fun (_ : Assert true) . I
-                         | false => fun (p : Assert false) . p
+                         | true  => \fun (_ : Assert true) . I
+                         | false => \fun (p : Assert false) . p
                          end (making.irreducibility &n &d g d' eg' ed))
                 end (Identity.reflexivity (Nat0.Fast.Positive &d \div g))
            end eg)
@@ -643,16 +643,16 @@ Proof.
               return (Nat0.Fast.Positive &d \div &g) = c' -> Fast
             with
              | Nat0.Fast.Zero        =>
-                fun (_ : (Nat0.Fast.Positive &d \div &g) = Nat0.Fast.Zero) . Zero
+                \fun (_ : (Nat0.Fast.Positive &d \div &g) = Nat0.Fast.Zero) . Zero
              | Nat0.Fast.Positive d' =>
-                fun (ed' : (Nat0.Fast.Positive &d \div &g) = Nat0.Fast.Positive d') .
+                \fun (ed' : (Nat0.Fast.Positive &d \div &g) = Nat0.Fast.Positive d') .
                   Rational.Fast.introduction (&n \div &g) d'
                     (match Nat0.Fast.coprime
                             (Bin.Signed.abs (&n \div &g)) (Nat0.Fast.Positive d')
                       as b return Assert b -> Assert b
                     with
-                     | true  => fun (_ : Assert true) . I
-                     | false => fun (p : Assert false) . p
+                     | true  => \fun (_ : Assert true) . I
+                     | false => \fun (p : Assert false) . p
                      end (making.irreducibility &n &d &g d' &eg ed'))
              end ed)
           = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
@@ -1314,7 +1314,7 @@ Instance Rational_Fast_comparable
 #[export]
 Instance Rational_Fast_hash
   : Hash Rational.Fast :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.Fast.hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.Fast.hash.absorb |}.
 
 #[export]
 Instance Rational_Fast_ordered

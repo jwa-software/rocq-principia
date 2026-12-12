@@ -56,7 +56,7 @@ Open Scope principia_list_scope.
 (* The set with no element. *)
 (* Menge.Ordered.empty *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Menge.Ordered A] *)
-Definition empty := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
   @Menge.Ordered.introduction A E R O (Tree.Canonical.introduction Tree.Binary.Leaf I).
 
 (* The empty set. *)
@@ -74,7 +74,7 @@ Module into. (* Menge.Ordered.convert.into *)
  *    Ordered R -> Menge.Ordered A -> Tree.Canonical A]
  *)
 Definition tree
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   match s with
   | Menge.Ordered.introduction t => t
   end.
@@ -85,7 +85,7 @@ Definition tree
  *    Ordered R -> Menge.Ordered A -> \List[A]]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   Tree.Canonical.convert.into.list (convert.into.tree s).
 
 End into. (* Menge.Ordered.convert.into *)
@@ -98,7 +98,7 @@ Module from. (* Menge.Ordered.convert.from *)
  *    Ordered R -> \List[A] -> Menge.Ordered A]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
       (Tree.Canonical.build (List.sorted.deduplicate (List.sort.merge l)))
@@ -126,7 +126,7 @@ Notation "{ x , .. , y }" :=
  *    Ordered R -> A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition insert
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -143,7 +143,7 @@ Definition insert
  *    Ordered R -> A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition remove
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -160,14 +160,14 @@ Definition remove
  *    Ordered R -> Menge.Ordered A -> Nat0.Fast]
  *)
 Definition size
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   \cardinality (convert.into.tree s).
 
 #[export]
 Instance Menge_Ordered_sized
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Sized (T A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Sized.cardinality := @size A E R O |}).
 
 (* [f] folded over the elements of [s] in increasing order from [z], the accumulator first. *)
@@ -176,7 +176,7 @@ Instance Menge_Ordered_sized
  *    Ordered R -> \forall {B : \Universe}, (B -> A -> B) -> B -> Menge.Ordered A -> B]
  *)
 Definition fold
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {B : \Universe}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {B : \Universe}
       (f : B -> A -> B) (z : B) (s : T A) .
   List.fold.left f z (convert.into.list s).
 
@@ -188,7 +188,7 @@ Module test. (* Menge.Ordered.test *)
  *    Ordered R -> A -> Menge.Ordered A -> Bool]
  *)
 Definition member
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Tree.Canonical.test.member a (convert.into.tree s).
 
@@ -198,9 +198,9 @@ Definition member
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
  *)
 Definition included
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
-  fold (fun (b : Bool) (a : A) . b \and (test.member a t)) true s.
+  fold (\fun (b : Bool) (a : A) . b \and (test.member a t)) true s.
 
 End test. (* Menge.Ordered.test *)
 
@@ -210,7 +210,7 @@ End test. (* Menge.Ordered.test *)
  *    Ordered R -> A -> Menge.Ordered A -> \Prop]
  *)
 Definition Contains
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   test.member a s = true.
 
@@ -220,7 +220,7 @@ Definition Contains
  *    Ordered R -> Menge.Ordered A -> Option A]
  *)
 Definition minimum
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   Tree.Bst.minimum (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
 (* The greatest element; [None] on the empty set. *)
@@ -229,7 +229,7 @@ Definition minimum
  *    Ordered R -> Menge.Ordered A -> Option A]
  *)
 Definition maximum
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   Tree.Bst.maximum (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
 (* The greatest element at or below [a]; [None] where every element is above [a]. *)
@@ -238,7 +238,7 @@ Definition maximum
  *    Ordered R -> A -> Menge.Ordered A -> Option A]
  *)
 Definition floor
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Tree.Bst.floor a (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
@@ -248,7 +248,7 @@ Definition floor
  *    Ordered R -> A -> Menge.Ordered A -> Option A]
  *)
 Definition ceiling
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
   Tree.Bst.ceiling a (Tree.Canonical.convert.into.tree (convert.into.tree s)).
 
@@ -258,7 +258,7 @@ Definition ceiling
  *    Ordered R -> (A -> Bool) -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition filter
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> Bool)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> Bool)
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -275,7 +275,7 @@ Definition filter
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition union
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -303,7 +303,7 @@ Notation "s \union t" := (Menge.Ordered.union s t)
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition intersection
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -332,7 +332,7 @@ Notation "s \intersection t" := (Menge.Ordered.intersection s t)
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition difference
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -361,7 +361,7 @@ Notation "s \difference t" := (Menge.Ordered.difference s t)
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
  *)
 Definition Included
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   \forall (a : A), test.member a s = true -> test.member a t = true.
 
@@ -371,7 +371,7 @@ Definition Included
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
  *)
 Definition equal_to
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   (convert.into.tree s) == (convert.into.tree t).
 
@@ -383,7 +383,7 @@ Definition equal_to
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
  *)
 Definition Precedes
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   List.Precedes R (convert.into.list s) (convert.into.list t).
 
@@ -392,7 +392,7 @@ Definition Precedes
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
  *)
 Definition precedes
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   (convert.into.list s) \precedes (convert.into.list t).
 
@@ -405,7 +405,7 @@ Module hash. (* Menge.Ordered.hash *)
  *    Hasher S Code -> Hash A -> Menge.Ordered A -> S -> S]
  *)
 Definition absorb
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (s : T A) .
   Hash.absorb (H := H) (convert.into.tree s).
 
@@ -416,11 +416,11 @@ End hash. (* Menge.Ordered.hash *)
 Instance Menge_Ordered_iterable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Iterable (T A) A :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (s : T A) . convert.into.list s
+      ; Iterable.seed := \fun (s : T A) . convert.into.list s
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Menge.Ordered.Law *)
 
@@ -757,11 +757,11 @@ Module iteration. (* Menge.Ordered.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s0 : T A) (k : \List[A]),
-      test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
+      test.member a (List.fold.left (\fun (u : T A) (b : A) . insert b u) s0 k) = true
       \Biconditional test.member a s0 = true \Disjunction a \in k.
 Proof.
   intros A E R O a s0 k.
-  let ins := fun (u : T &A) (b : &A) . insert b u.
+  let ins := \fun (u : T &A) (b : &A) . insert b u.
   let &ins in |- *.
   extro &s0.
   match &k with | | b k' by IH end per List.induction.
@@ -1674,7 +1674,7 @@ Theorem reflection
       \Biconditional (\forall (x : A), test.member x s = true -> test.member x t = true).
 Proof.
   intros A E R O s t.
-  let all := fun (b : Bool) (a : &A) . b \and (test.member a &t).
+  let all := \fun (b : Bool) (a : &A) . b \and (test.member a &t).
   lemma general
     : \forall (k : \List[&A]) (b0 : Bool),
         List.fold.left &all b0 k = true
@@ -1917,7 +1917,7 @@ Existing Instance Menge.Ordered.Menge_Ordered_sized.
 Instance Menge_Ordered_comparable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Comparable (Menge.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Menge.Ordered.equal_to A E R O
       ; Setoid.Decidable.reflection := @Menge.Ordered.Law.equality.reflection A E R O |}).
 
@@ -1925,16 +1925,16 @@ Instance Menge_Ordered_comparable
 Instance Menge_Ordered_hash
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {X : Hash A},
       Hash (Menge.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
     ({| Hash.absorb :=
-          fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Menge.Ordered.hash.absorb |}).
+          \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Menge.Ordered.hash.absorb |}).
 
 (* Sets are ordered lexicographically by their elements in increasing order. *)
 #[export]
 Instance Menge_Ordered_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Ordered (@Menge.Ordered.Precedes A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := @Menge.Ordered.precedes A E R O
       ; Ordered.reflection    := Menge.Ordered.Law.order.strict.reflection
       ; Ordered.irreflexivity := Menge.Ordered.Law.order.strict.irreflexivity
@@ -1945,14 +1945,14 @@ Instance Menge_Ordered_ordered
 Instance Menge_Ordered_container
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Container (Menge.Ordered A) A :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Menge.Ordered.Contains A E R O |}).
 
 #[export]
 Instance Menge_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Order.Partial (@Menge.Ordered.Included A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Ordered.Law.inclusion.reflexivity |}
@@ -1969,7 +1969,7 @@ Instance Menge_Ordered_intersection_union_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice (@Menge.Ordered.Included A E R O) (@Menge.Ordered.intersection A E R O)
         (@Menge.Ordered.union A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Ordered.Law.inclusion.reflexivity |}
@@ -1985,7 +1985,7 @@ Instance Menge_Ordered_intersection_union_bounded_below_lattice
       Lattice.Bounded.Below (@Menge.Ordered.Included A E R O)
         (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O)
         Menge.Ordered.empty :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Menge_Ordered_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Ordered.Law.inclusion.bottom |}).
 
@@ -1994,10 +1994,10 @@ Instance Menge_Ordered_intersection_union_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Distributive (@Menge.Ordered.Included A E R O)
         (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Menge_Ordered_intersection_union_lattice
       ; Lattice.Distributive.distributivity :=
-          fun (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
+          \fun (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
             Identity.Leibniz
               (Lattice.Equivalent (Menge.Ordered.intersection s (Menge.Ordered.union t u)))
               (Menge.Ordered.Law.intersection.left.distributivity.over.union s t u)

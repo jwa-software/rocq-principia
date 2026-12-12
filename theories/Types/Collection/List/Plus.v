@@ -75,6 +75,11 @@ Arguments Cons {A} a x.
 #[export]
 Abbreviation Plus := T.
 
+(* [List.Plus A] with its argument in brackets. *)
+#[global]
+Notation "\List.Plus[ A ]" := (T A) (only parsing, A at level 200)
+  : principia_type_scope.
+
 (* [List] gives the same token its own meaning in [principia_list_scope]; a scope
  * or a delimiter says which is meant.
  *)
@@ -101,30 +106,30 @@ Open Scope principia_list_plus_scope.
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.Plus.induction *)
 Definition induction
-  : \forall (A : \Universe) (P : Plus A -> \Prop),
+  : \forall (A : \Universe) (P : \List.Plus[A] -> \Prop),
       (\forall (a : A), P (One a)) ->
-      (\forall (a : A) (x : Plus A), P x -> P (Cons a x)) ->
-      (\forall (x : Plus A), P x)
-  := fun (A : \Universe) (P : Plus A -> \Prop)
+      (\forall (a : A) (x : \List.Plus[A]), P x -> P (Cons a x)) ->
+      (\forall (x : \List.Plus[A]), P x)
+  := \fun (A : \Universe) (P : \List.Plus[A] -> \Prop)
       (base : \forall (a : A), P (One a))
-      (step : \forall (a : A) (x : Plus A), P x -> P (Cons a x)) .
-      fix go (x : Plus A) : P x :=
+      (step : \forall (a : A) (x : \List.Plus[A]), P x -> P (Cons a x)) .
+      fix go (x : \List.Plus[A]) : P x :=
         match x with
         | One a     => base a
         | Cons a x' => step a x' (go x')
         end.
 
 (* List.Plus.head *)
-(* [\forall {A : \Universe}, Plus A -> A] *)
-Definition head := fun {A : \Universe} (x : Plus A) .
+(* [\forall {A : \Universe}, \List.Plus[A] -> A] *)
+Definition head := \fun {A : \Universe} (x : \List.Plus[A]) .
   match x with
   | One  a   => a
   | Cons a _ => a
   end.
 
 (* List.Plus.last *)
-(* [\forall {A : \Universe}, Plus A -> A] *)
-Fixpoint last {A : \Universe} (x : Plus A) : A :=
+(* [\forall {A : \Universe}, \List.Plus[A] -> A] *)
+Fixpoint last {A : \Universe} (x : \List.Plus[A]) : A :=
   match x with
   | One  a    => a
   | Cons _ x' => last x'
@@ -134,8 +139,8 @@ Fixpoint last {A : \Universe} (x : Plus A) : A :=
  * holds nothing, so the zero would name a case that cannot arise.
  *)
 (* List.Plus.length *)
-(* [\forall {A : \Universe}, Plus A -> Nat.Fast] *)
-Fixpoint length {A : \Universe} (x : Plus A) : Nat.Fast :=
+(* [\forall {A : \Universe}, \List.Plus[A] -> Nat.Fast] *)
+Fixpoint length {A : \Universe} (x : \List.Plus[A]) : Nat.Fast :=
   match x with
   | One  _    => Nat.Fast.Unity
   | Cons _ x' => \increment (length x')
@@ -147,10 +152,10 @@ Fixpoint length {A : \Universe} (x : Plus A) : Nat.Fast :=
  *)
 #[export]
 Instance List_Plus_sized
-  : \forall {A : \Universe}, Sized (Plus A) :=
-  fun (A : \Universe) .
+  : \forall {A : \Universe}, Sized \List.Plus[A] :=
+  \fun (A : \Universe) .
     ({| Sized.cardinality :=
-          fun (x : Plus A) .
+          \fun (x : \List.Plus[A]) .
             length x |}).
 
 Module convert. (* List.Plus.convert *)
@@ -161,8 +166,8 @@ Module into. (* List.Plus.convert.into *)
  * through it, and a law proved there transports along it.
  *)
 (* List.Plus.convert.into.list *)
-(* [\forall {A : \Universe}, Plus A -> \List[A]] *)
-Fixpoint list {A : \Universe} (x : Plus A) : \List[A] :=
+(* [\forall {A : \Universe}, \List.Plus[A] -> \List[A]] *)
+Fixpoint list {A : \Universe} (x : \List.Plus[A]) : \List[A] :=
   match x with
   | One  a    => (a :: [])%list
   | Cons a x' => (a :: list x')%list
@@ -176,9 +181,9 @@ End convert. (* List.Plus.convert *)
  * at an element, which is put in front of the right one.
  *)
 (* List.Plus.concat *)
-(* [\forall {A : \Universe}, Plus A -> Plus A -> Plus A] *)
-Fixpoint concat {A : \Universe} (x : Plus A) (y : Plus A)
-  : Plus A :=
+(* [\forall {A : \Universe}, \List.Plus[A] -> \List.Plus[A] -> \List.Plus[A]] *)
+Fixpoint concat {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A])
+  : \List.Plus[A] :=
   match x with
   | One  a    => a :: y
   | Cons a x' => a :: concat x' y
@@ -189,8 +194,8 @@ Notation "x ++ y" := (concat x y)
   : principia_list_plus_scope.
 
 (* List.Plus.reverse *)
-(* [\forall {A : \Universe}, Plus A -> Plus A] *)
-Fixpoint reverse {A : \Universe} (x : Plus A) : Plus A :=
+(* [\forall {A : \Universe}, \List.Plus[A] -> \List.Plus[A]] *)
+Fixpoint reverse {A : \Universe} (x : \List.Plus[A]) : \List.Plus[A] :=
   match x with
   | One  a    => One a
   | Cons a x' => reverse x' ++ One a
@@ -201,8 +206,8 @@ Fixpoint reverse {A : \Universe} (x : Plus A) : Plus A :=
  * of the rest.
  *)
 (* List.Plus.Contains *)
-(* [\forall {A : \Universe}, A -> Plus A -> \Prop] *)
-Fixpoint Contains {A : \Universe} (a : A) (x : Plus A) : \Prop :=
+(* [\forall {A : \Universe}, A -> \List.Plus[A] -> \Prop] *)
+Fixpoint Contains {A : \Universe} (a : A) (x : \List.Plus[A]) : \Prop :=
   match x with
   | One  b    => a = b
   | Cons b x' => a = b \Disjunction Contains a x'
@@ -211,13 +216,13 @@ Fixpoint Contains {A : \Universe} (a : A) (x : Plus A) : \Prop :=
 (* As for [List], the laws below read membership through [Container]. *)
 #[export]
 Instance List_Plus_container
-  : \forall {A : \Universe}, Container (Plus A) A :=
-  fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
+  : \forall {A : \Universe}, Container \List.Plus[A] A :=
+  \fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
 
 (* List.Plus.map *)
-(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> Plus A -> Plus B] *)
-Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (x : Plus A)
-  : Plus B :=
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> \List.Plus[A] -> \List.Plus[B]] *)
+Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Plus[A])
+  : \List.Plus[B] :=
   match x with
   | One  a    => One (f a)
   | Cons a x' => f a :: map f x'
@@ -230,8 +235,8 @@ Module maximum. (* List.Plus.maximum *)
  * as it does for [List.insert.by'] and [List.sort.insertion.by'].
  *)
 (* List.Plus.maximum.by' *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> Plus A -> A] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : Plus A) : A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
+Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
   match x with
   | One  a    => a
   | Cons a x' =>
@@ -246,17 +251,17 @@ End maximum. (* List.Plus.maximum *)
 (* The greatest element of [x] by the order of the elements. *)
 (* List.Plus.maximum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Plus A -> A]
+ *    Ordered R -> \List.Plus[A] -> A]
  *)
 Definition maximum
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Plus A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : \List.Plus[A]) .
   maximum.by' (\precedes_or_equal_to) x.
 
 Module minimum. (* List.Plus.minimum *)
 
 (* List.Plus.minimum.by' *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> Plus A -> A] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : Plus A) : A :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
+Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
   match x with
   | One  a    => a
   | Cons a x' =>
@@ -271,10 +276,10 @@ End minimum. (* List.Plus.minimum *)
 (* The least element of [x] by the order of the elements. *)
 (* List.Plus.minimum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Plus A -> A]
+ *    Ordered R -> \List.Plus[A] -> A]
  *)
 Definition minimum
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Plus A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : \List.Plus[A]) .
   minimum.by' (\precedes_or_equal_to) x.
 
 (* [x] and [y] are as long as each other, and [tester] passes each element of
@@ -282,9 +287,9 @@ Definition minimum
  * [fix], so the recursion carries the two lists only.
  *)
 (* List.Plus.equal_to *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> Plus A -> Plus A -> Bool] *)
-Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool) .
-  fix go (x : Plus A) (y : Plus A) : Bool :=
+(* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> \List.Plus[A] -> Bool] *)
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
+  fix go (x : \List.Plus[A]) (y : \List.Plus[A]) : Bool :=
     match x, y with
     | One a,     One b     => tester a b
     | Cons a x', Cons b y' => (tester a b \and go x' y')
@@ -298,11 +303,11 @@ Module hash. (* List.Plus.hash *)
  *)
 (* List.Plus.hash.absorb *)
 (* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
- *    Hasher S Code -> (A -> S -> S) -> Plus A -> S -> S]
+ *    Hasher S Code -> (A -> S -> S) -> \List.Plus[A] -> S -> S]
  *)
-Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) .
-  fix go (x : Plus A) (s : S) : S :=
+  fix go (x : \List.Plus[A]) (s : S) : S :=
     match x with
     | One a     => Hasher.absorb false (absorber a (Hasher.absorb true s))
     | Cons a x' => go x' (absorber a (Hasher.absorb true s))
@@ -314,8 +319,8 @@ Module test. (* List.Plus.test *)
 
 (* Whether [a] is an element of [x], each element tested by [Comparable]. *)
 (* List.Plus.test.member *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> Plus A -> Bool] *)
-Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
+(* [\forall {A : \Universe} {C : Comparable A}, A -> \List.Plus[A] -> Bool] *)
+Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : Bool :=
   match x with
   | One  b    => (a == b)
   | Cons b x' => ((a == b) \or member a x')
@@ -326,12 +331,12 @@ End test. (* List.Plus.test *)
 (* A non-empty list walks as the list it forgets into. *)
 #[export]
 Instance List_Plus_iterable
-  : \forall {A : \Universe}, Iterable (Plus A) A :=
-  fun (A : \Universe) .
+  : \forall {A : \Universe}, Iterable \List.Plus[A] A :=
+  \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (x : Plus A) . convert.into.list x
+      ; Iterable.seed := \fun (x : \List.Plus[A]) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law1. (* List.Plus.Law *)
 
@@ -339,8 +344,8 @@ Module concatenation. (* List.Plus.Law.concatenation *)
 
 (* List.Plus.Law.concatenation.associativity *)
 Theorem associativity
-  : \forall {A : \Universe} (x : Plus A) (y : Plus A)
-      (z : Plus A),
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A])
+      (z : \List.Plus[A]),
       (x ++ y) ++ z = x ++ (y ++ z).
 Proof.
   intros A x y z.
@@ -360,7 +365,7 @@ Module over. (* List.Plus.Law.length.additivity.over *)
 
 (* List.Plus.Law.length.additivity.over.concatenation *)
 Theorem concatenation
-  : \forall {A : \Universe} (x : Plus A) (y : Plus A),
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
       length (x ++ y) = (length x \add length y).
 Proof.
   intros A x y.
@@ -388,7 +393,7 @@ Module over. (* List.Plus.Law.membership.distributivity.over *)
 
 (* List.Plus.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall {A : \Universe} (a : A) (x : Plus A) (y : Plus A),
+  : \forall {A : \Universe} (a : A) (x : \List.Plus[A]) (y : \List.Plus[A]),
       a \in (x ++ y) \Biconditional a \in x \Disjunction a \in y.
 Proof.
   intros A a x y.
@@ -424,7 +429,7 @@ End distributivity. (* List.Plus.Law.membership.distributivity *)
 
 (* List.Plus.Law.membership.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {C : Comparable A} (a : A) (x : Plus A),
+  : \forall {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]),
       Assert (test.member a x) \Biconditional a \in x.
 Proof.
   intros A C a x.
@@ -456,7 +461,7 @@ Module over. (* List.Plus.Law.reversal.antidistributivity.over *)
 
 (* List.Plus.Law.reversal.antidistributivity.over.concatenation *)
 Theorem concatenation
-  : \forall {A : \Universe} (x : Plus A) (y : Plus A),
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
       reverse (x ++ y) = reverse y ++ reverse x.
 Proof.
   intros A x y.
@@ -472,7 +477,7 @@ End antidistributivity. (* List.Plus.Law.reversal.antidistributivity *)
 
 (* List.Plus.Law.reversal.involution *)
 Theorem involution
-  : \forall {A : \Universe} (x : Plus A), reverse (reverse x) = x.
+  : \forall {A : \Universe} (x : \List.Plus[A]), reverse (reverse x) = x.
 Proof.
   intros A x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
@@ -489,7 +494,7 @@ Module mapping1. (* List.Plus.Law.mapping *)
 
 (* List.Plus.Law.mapping.identity *)
 Theorem identity
-  : \forall (A : \Universe) (x : Plus A), map (fun (a : A) . a) x = x.
+  : \forall (A : \Universe) (x : \List.Plus[A]), map (\fun (a : A) . a) x = x.
 Proof.
   intros A x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
@@ -501,8 +506,8 @@ Qed.
 (* List.Plus.Law.mapping.composition *)
 Theorem composition
   : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C)
-      (x : Plus A),
-      map g (map f x) = map (fun (a : A) . g (f a)) x.
+      (x : \List.Plus[A]),
+      map g (map f x) = map (\fun (a : A) . g (f a)) x.
 Proof.
   intros A B C f g x.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
@@ -513,7 +518,7 @@ Qed.
 
 (* List.Plus.Law.mapping.extensionality *)
 Theorem extensionality
-  : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : Plus A),
+  : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : \List.Plus[A]),
       (\forall (a : A), f a = g a) -> map f x = map g x.
 Proof.
   intros A B f g x h.
@@ -537,7 +542,7 @@ Import Law1.
 #[export]
 Instance List_Plus_functor
   : Functor Plus :=
-  {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
+  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . map
    ; Functor.identity       := @mapping1.identity
    ; Functor.composition    := @mapping1.composition
    ; Functor.extensionality := @mapping1.extensionality |}.
@@ -550,7 +555,7 @@ Module preservation. (* List.Plus.Law.mapping.preservation *)
 
 (* List.Plus.Law.mapping.preservation.membership *)
 Theorem membership
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (x : Plus A),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (x : \List.Plus[A]),
       a \in x -> f a \in f \map x.
 Proof.
   intros A B f a x.
@@ -592,7 +597,7 @@ Theorem bound
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      \forall (x : Plus A) (a : A),
+      \forall (x : \List.Plus[A]) (a : A),
         a \in x -> ordering a (maximum.by' ordering x) = true.
 Proof.
   intros A ordering total transitive x.
@@ -619,7 +624,7 @@ Qed.
 
 (* List.Plus.Law.maximum.by'.membership *)
 Theorem membership
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : Plus A),
+  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
       maximum.by' ordering x \in x.
 Proof.
   intros A ordering x.
@@ -635,7 +640,7 @@ End by'. (* List.Plus.Law.maximum.by' *)
 (* List.Plus.Law.maximum.bound *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Plus A) (a : A),
+      (x : \List.Plus[A]) (a : A),
       a \in x -> (a \precedes_or_equal_to (maximum x)) = true.
 Proof.
   intros A E R O x a.
@@ -645,7 +650,7 @@ Qed.
 (* List.Plus.Law.maximum.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Plus A),
+      (x : \List.Plus[A]),
       maximum x \in x.
 Proof.
   intros A E R O x.
@@ -664,7 +669,7 @@ Theorem bound
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      \forall (x : Plus A) (a : A),
+      \forall (x : \List.Plus[A]) (a : A),
         a \in x -> ordering (minimum.by' ordering x) a = true.
 Proof.
   intros A ordering total transitive x.
@@ -691,7 +696,7 @@ Qed.
 
 (* List.Plus.Law.minimum.by'.membership *)
 Theorem membership
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : Plus A),
+  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
       minimum.by' ordering x \in x.
 Proof.
   intros A ordering x.
@@ -707,7 +712,7 @@ End by'. (* List.Plus.Law.minimum.by' *)
 (* List.Plus.Law.minimum.bound *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Plus A) (a : A),
+      (x : \List.Plus[A]) (a : A),
       a \in x -> ((minimum x) \precedes_or_equal_to a) = true.
 Proof.
   intros A E R O x a.
@@ -717,7 +722,7 @@ Qed.
 (* List.Plus.Law.minimum.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Plus A),
+      (x : \List.Plus[A]),
       minimum x \in x.
 Proof.
   intros A E R O x.
@@ -738,7 +743,7 @@ Module over. (* List.Plus.Law.conversion.distributivity.over *)
 
 (* List.Plus.Law.conversion.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall {A : \Universe} (x : Plus A) (y : Plus A),
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
       convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
 Proof.
   intros A x y.
@@ -754,7 +759,7 @@ End distributivity. (* List.Plus.Law.conversion.distributivity *)
 
 (* List.Plus.Law.conversion.length *)
 Theorem length
-  : \forall {A : \Universe} (x : Plus A),
+  : \forall {A : \Universe} (x : \List.Plus[A]),
       \cardinality (convert.into.list x) = \cardinality x.
 Proof.
   intros A x.
@@ -767,7 +772,7 @@ Qed.
 
 (* List.Plus.Law.conversion.membership *)
 Theorem membership
-  : \forall {A : \Universe} (a : A) (x : Plus A),
+  : \forall {A : \Universe} (a : A) (x : \List.Plus[A]),
       a \in x \Biconditional List.Contains a (convert.into.list x).
 Proof.
   intros A a x.
@@ -801,7 +806,7 @@ Module maximum. (* List.Plus.Law.conversion.maximum *)
 
 (* List.Plus.Law.conversion.maximum.by' *)
 Theorem by'
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : Plus A),
+  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
       List.maximum.by' ordering (convert.into.list x) = Some (List.Plus.maximum.by' ordering x).
 Proof.
   intros A ordering x.
@@ -817,7 +822,7 @@ End maximum. (* List.Plus.Law.conversion.maximum *)
 (* List.Plus.Law.conversion.maximum *)
 Theorem maximum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Plus A),
+      (x : \List.Plus[A]),
       List.maximum (convert.into.list x) = Some (maximum x).
 Proof.
   intros A E R O x.
@@ -828,7 +833,7 @@ Module minimum. (* List.Plus.Law.conversion.minimum *)
 
 (* List.Plus.Law.conversion.minimum.by' *)
 Theorem by'
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : Plus A),
+  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
       List.minimum.by' ordering (convert.into.list x) = Some (List.Plus.minimum.by' ordering x).
 Proof.
   intros A ordering x.
@@ -844,7 +849,7 @@ End minimum. (* List.Plus.Law.conversion.minimum *)
 (* List.Plus.Law.conversion.minimum *)
 Theorem minimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Plus A),
+      (x : \List.Plus[A]),
       List.minimum (convert.into.list x) = Some (minimum x).
 Proof.
   intros A E R O x.
@@ -857,7 +862,7 @@ Module equality. (* List.Plus.Law.equality *)
 
 (* List.Plus.Law.equality.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} {C : Comparable A} (x : Plus A) (y : Plus A),
+  : \forall {A : \Universe} {C : Comparable A} (x : \List.Plus[A]) (y : \List.Plus[A]),
       equal_to (==) x y = true \Biconditional x = y.
 Proof.
   intros A C x y.
@@ -911,7 +916,7 @@ Module iteration. (* List.Plus.Law.iteration *)
 
 (* List.Plus.Law.iteration.specification *)
 Theorem specification
-  : \forall {A : \Universe} (x : Plus A),
+  : \forall {A : \Universe} (x : \List.Plus[A]),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros A x.
@@ -928,16 +933,16 @@ Module Law := Law1 <+ Law2. (* List.Plus.Law *)
 (* A list tells its values apart when its elements do. *)
 #[export]
 Instance List_Plus_comparable
-  : \forall {A : \Universe} {C : Comparable A}, Comparable (Plus A) :=
-  fun (A : \Universe) (C : Comparable A) .
+  : \forall {A : \Universe} {C : Comparable A}, Comparable \List.Plus[A] :=
+  \fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := List.Plus.Law.equality.reflection |}).
 
 #[export]
 Instance List_Plus_hash
-  : \forall {A : \Universe} {X : Hash A}, Hash (Plus A) :=
-  fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  : \forall {A : \Universe} {X : Hash A}, Hash \List.Plus[A] :=
+  \fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Plus. (* List.Plus *)
 
@@ -952,10 +957,6 @@ Notation "'List+'" := Plus (only parsing).
 #[global]
 Notation "'List.Plus' A" := (Plus A) (only printing, at level 10, A at level 9).
 
-(* [List.Plus A] with its argument in brackets. *)
-#[global]
-Notation "\List.Plus[ A ]" := (Plus A) (only parsing, A at level 200)
-  : principia_type_scope.
 
 End List. (* List *)
 
@@ -986,5 +987,5 @@ Export (notations) List.Plus.
 #[export]
 Instance List_Plus_concat_semigroup
   : \forall {A : \Universe}, Semi.Group (@List.Plus.concat A) :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Semi.Group.associativity := {| Associative.associativity := @List.Plus.Law.concatenation.associativity A |} |}).

@@ -45,7 +45,7 @@ Definition induction
   : \forall (A : \Universe) (B : \Universe) (P : Product A B -> \Prop),
     (\forall (a : A) (b : B), P (a \product b)) ->
     (\forall (p : Product A B), P p)
-  := fun (A : \Universe) (B : \Universe) (P : Product A B -> \Prop)
+  := \fun (A : \Universe) (B : \Universe) (P : Product A B -> \Prop)
       (step : \forall (a : A) (b : B),
       P (a \product b)) (p : Product A B) .
       match p with
@@ -54,21 +54,21 @@ Definition induction
 
 (* Product.first *)
 (* [\forall {A : \Universe} {B : \Universe}, Product A B -> A] *)
-Definition first := fun {A : \Universe} {B : \Universe} (p : Product A B) .
+Definition first := \fun {A : \Universe} {B : \Universe} (p : Product A B) .
   match p return A with
   | (a \product _) => a
   end.
 
 (* Product.second *)
 (* [\forall {A : \Universe} {B : \Universe}, Product A B -> B] *)
-Definition second := fun {A : \Universe} {B : \Universe} (p : Product A B) .
+Definition second := \fun {A : \Universe} {B : \Universe} (p : Product A B) .
   match p return B with
   | (_ \product b) => b
   end.
 
 (* Product.swap *)
 (* [\forall {A : \Universe} {B : \Universe}, Product A B -> Product B A] *)
-Definition swap := fun {A : \Universe} {B : \Universe} (p : Product A B) .
+Definition swap := \fun {A : \Universe} {B : \Universe} (p : Product A B) .
   match p return Product B A with
   | (a \product b) => (b \product a)
   end.
@@ -77,7 +77,7 @@ Definition swap := fun {A : \Universe} {B : \Universe} (p : Product A B) .
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe},
  *    (A -> C) -> (B -> D) -> Product A B -> Product C D]
  *)
-Definition map := fun {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
+Definition map := \fun {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
                     (f : A -> C) (g : B -> D)
                     (p : Product A B) .
   match p return Product C D with
@@ -90,7 +90,7 @@ Module map. (* Product.map *)
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
  *    (A -> C) -> Product A B -> Product C B]
  *)
-Definition first := fun {A : \Universe} {B : \Universe} {C : \Universe}
+Definition first := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : A -> C) (p : Product A B) .
   match p return Product C B with
   | (a \product b) => ((f a) \product b)
@@ -100,7 +100,7 @@ Definition first := fun {A : \Universe} {B : \Universe} {C : \Universe}
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
  *    (B -> C) -> Product A B -> Product A C]
  *)
-Definition second := fun {A : \Universe} {B : \Universe} {C : \Universe}
+Definition second := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : B -> C) (p : Product A B) .
   match p return Product A C with
   | (a \product b) => (a \product (f b))
@@ -110,13 +110,13 @@ End map. (* Product.map *)
 
 (* Product.curry *)
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (Product A B -> C) -> A -> B -> C] *)
-Definition curry := fun {A : \Universe} {B : \Universe} {C : \Universe}
+Definition curry := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : Product A B -> C) (a : A) (b : B) .
   f (a \product b).
 
 (* Product.uncurry *)
 (* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> B -> C) -> Product A B -> C] *)
-Definition uncurry := fun {A : \Universe} {B : \Universe} {C : \Universe}
+Definition uncurry := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                         (f : A -> B -> C) (p : Product A B) .
   match p return C with
   | (a \product b) => f a b
@@ -126,7 +126,7 @@ Definition uncurry := fun {A : \Universe} {B : \Universe} {C : \Universe}
 (* [\forall {A : \Universe} {B : \Universe},
  *    (A -> A -> A) -> (B -> B -> B) -> Product A B -> Product A B -> Product A B]
  *)
-Definition direct := fun {A : \Universe} {B : \Universe}
+Definition direct := \fun {A : \Universe} {B : \Universe}
                       (f1 : A -> A -> A) (f2 : B -> B -> B)
                       (p1 : Product A B) (p2 : Product A B) .
   match p1, p2 return Product A B with
@@ -140,7 +140,7 @@ Definition direct := fun {A : \Universe} {B : \Universe}
 (* [\forall {A : \Universe} {B : \Universe},
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
-Definition equal_to := fun {A : \Universe} {B : \Universe}
+Definition equal_to := \fun {A : \Universe} {B : \Universe}
                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
                     (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) \and second tester (second p) (second q)).
@@ -154,7 +154,7 @@ Module hash. (* Product.hash *)
 (* [\forall {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Product (A -> S -> S) (B -> S -> S) -> Product A B -> S -> S]
  *)
-Definition absorb := fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb := \fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : Product (A -> S -> S) (B -> S -> S))
                     (p : Product A B) (s : S) .
   second absorber (second p) (first absorber (first p) s).
@@ -170,7 +170,7 @@ End hash. (* Product.hash *)
  *    \forall {EB : Comparable B} {RB : B -> B -> \Prop},
  *    Ordered RB -> Product A B -> Product A B -> Bool]
  *)
-Definition precedes := fun {A : \Universe} {B : \Universe}
+Definition precedes := \fun {A : \Universe} {B : \Universe}
                         {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
                         {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
                         (p : Product A B) (q : Product A B) .
@@ -193,7 +193,7 @@ Definition precedes := fun {A : \Universe} {B : \Universe}
 (* [\forall {A : \Universe} {B : \Universe},
  *    (A -> A -> \Prop) -> (B -> B -> \Prop) -> Product A B -> Product A B -> \Prop]
  *)
-Definition Precedes := fun {A : \Universe} {B : \Universe}
+Definition Precedes := \fun {A : \Universe} {B : \Universe}
                       (RA : A -> A -> \Prop) (RB : B -> B -> \Prop)
                       (p : Product A B) (q : Product A B) .
   RA (first p) (first q) \Disjunction (first p = first q \Conjunction RB (second p) (second q)).
@@ -244,7 +244,7 @@ Module first. (* Product.Law.mapping.first *)
 
 (* Product.Law.mapping.first.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.first (fun (a : A) . a) p = p.
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.first (\fun (a : A) . a) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -254,7 +254,7 @@ Qed.
 (* Product.Law.mapping.first.composition *)
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C) (g : C -> D) (p : Product A B),
-      map.first g (map.first f p) = map.first (fun (a : A) . g (f a)) p.
+      map.first g (map.first f p) = map.first (\fun (a : A) . g (f a)) p.
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -267,7 +267,7 @@ Module second. (* Product.Law.mapping.second *)
 
 (* Product.Law.mapping.second.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.second (fun (b : B) . b) p = p.
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.second (\fun (b : B) . b) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -277,7 +277,7 @@ Qed.
 (* Product.Law.mapping.second.composition *)
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : B -> C) (g : C -> D) (p : Product A B),
-      map.second g (map.second f p) = map.second (fun (b : B) . g (f b)) p.
+      map.second g (map.second f p) = map.second (\fun (b : B) . g (f b)) p.
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -299,7 +299,7 @@ Qed.
 (* Product.Law.mapping.identity *)
 Theorem identity
   : \forall {A : \Universe} {B : \Universe} (p : Product A B),
-      map (fun (a : A) . a) (fun (b : B) . b) p = p.
+      map (\fun (a : A) . a) (\fun (b : B) . b) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -310,7 +310,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe} {F : \Universe}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
-      map g1 g2 (map f1 f2 p) = map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) p.
+      map g1 g2 (map f1 f2 p) = map (\fun (a : A) . g1 (f1 a)) (\fun (b : B) . g2 (f2 b)) p.
 Proof.
   intros A B C D E F f1 f2 g1 g2 p.
   match p with | a b end.
@@ -525,8 +525,8 @@ Proof.
   intros A B CA CB p q.
   ipso
     (equality.local.reflection ((==) \product (==)) &p
-      (fun (a : A) . Setoid.Decidable.reflection (first &p) a)
-      (fun (b : B) . Setoid.Decidable.reflection (second &p) b)
+      (\fun (a : A) . Setoid.Decidable.reflection (first &p) a)
+      (\fun (b : B) . Setoid.Decidable.reflection (second &p) b)
       &q).
 Qed.
 
@@ -688,15 +688,15 @@ End Law. (* Product.Law *)
 Instance Product_comparable
   : \forall {A : \Universe} {B : \Universe} {CA : Comparable A} {CB : Comparable B},
       Comparable (Product A B) :=
-  fun (A : \Universe) (B : \Universe) (CA : Comparable A) (CB : Comparable B) .
+  \fun (A : \Universe) (B : \Universe) (CA : Comparable A) (CB : Comparable B) .
     ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
       ; Setoid.Decidable.reflection := Product.Law.equality.reflection |}).
 
 #[export]
 Instance Product_hash
   : \forall {A : \Universe} {B : \Universe} {XA : Hash A} {XB : Hash B}, Hash (Product A B) :=
-  fun (A : \Universe) (B : \Universe) (XA : Hash A) (XB : Hash B) .
-    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+  \fun (A : \Universe) (B : \Universe) (XA : Hash A) (XB : Hash B) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
           hash.absorb (Hash.absorb \product Hash.absorb) |}).
 
 (* A product is ordered lexicographically when both components are ordered. *)
@@ -706,7 +706,7 @@ Instance Product_ordered
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
       {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB},
       Ordered (Precedes RA RB) :=
-  fun (A : \Universe) (B : \Universe)
+  \fun (A : \Universe) (B : \Universe)
     (EA : Comparable A) (RA : A -> A -> \Prop) (OA : Ordered RA)
     (EB : Comparable B) (RB : B -> B -> \Prop) (OB : Ordered RB) .
     ({| Ordered.precedes      := precedes
@@ -757,7 +757,7 @@ Instance Product_semigroup
       Semi.Group opA ->
       Semi.Group opB ->
       Semi.Group (Product.direct opA opB) :=
-  fun (A : \Universe) (opA : A -> A -> A)
+  \fun (A : \Universe) (opA : A -> A -> A)
     (B : \Universe) (opB : B -> B -> B)
     (SA : Semi.Group opA)
     (SB : Semi.Group opB) .
@@ -771,7 +771,7 @@ Instance Product_monoid
       Monoid opA eA ->
       Monoid opB eB ->
       Monoid (Product.direct opA opB) (eA \product eB) :=
-  fun (A : \Universe) (opA : A -> A -> A) (eA : A)
+  \fun (A : \Universe) (opA : A -> A -> A) (eA : A)
     (B : \Universe) (opB : B -> B -> B) (eB : B)
     (MA : Monoid opA eA)
     (MB : Monoid opB eB) .
@@ -785,7 +785,7 @@ Instance Product_commutative
       Commutative opA ->
       Commutative opB ->
       Commutative (Product.direct opA opB) :=
-  fun (A : \Universe) (opA : A -> A -> A)
+  \fun (A : \Universe) (opA : A -> A -> A)
     (B : \Universe) (opB : B -> B -> B)
     (CA : Commutative opA)
     (CB : Commutative opB) .

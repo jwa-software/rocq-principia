@@ -80,7 +80,7 @@ Definition induction
       (\forall (b : Fast), P b -> P (b :: 0)) ->
       (\forall (b : Fast), P b -> P (b :: 1)) ->
       \forall (b : Fast), P b
-  := fun (P : Fast -> \Prop)
+  := \fun (P : Fast -> \Prop)
       (unity : P Unity)
       (append_zero : \forall (b : Fast), P b -> P (b :: 0))
       (append_one : \forall (b : Fast), P b -> P (b :: 1)) .
@@ -123,7 +123,7 @@ Module append. (* Nat.Fast.append *)
 
 (* Nat.Fast.append.bit *)
 (* [Bool -> Fast -> Fast] *)
-Definition bit := fun (bit : Bool) (b : Fast) .
+Definition bit := \fun (bit : Bool) (b : Fast) .
   match bit with
   | true  => b :: 1
   | false => b :: 0
@@ -138,7 +138,7 @@ Module add. (* Nat.Fast.add *)
  *)
 (* Nat.Fast.add.bit *)
 (* [Bool -> Fast -> Fast] *)
-Definition bit := fun (bit : Bool) (b : Fast) .
+Definition bit := \fun (bit : Bool) (b : Fast) .
   match bit with
   | true  => \increment b
   | false => b
@@ -182,7 +182,7 @@ End add. (* Nat.Fast.add *)
 
 (* Nat.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
-Definition add := fun (a : Fast) (b : Fast) . add.with'.carry false a b.
+Definition add := \fun (a : Fast) (b : Fast) . add.with'.carry false a b.
 
 #[export]
 Instance Nat_Fast_add
@@ -206,7 +206,7 @@ Instance Nat_Fast_mul
 
 (* Nat.Fast.square *)
 (* [Fast -> Fast] *)
-Definition square := fun (b : Fast) . b \mul b.
+Definition square := \fun (b : Fast) . b \mul b.
 
 (* Squaring once per bit of the exponent: [a \pow 2n] squares [a \pow n] instead
  * of computing it twice, so a power costs as many steps as [n] has bits.
@@ -244,7 +244,7 @@ Module append. (* Nat.Fast.Difference.append *)
 (* [2d] for a difference [d]. *)
 (* Nat.Fast.Difference.append.zero *)
 (* [Difference -> Difference] *)
-Definition zero := fun (d : Difference) .
+Definition zero := \fun (d : Difference) .
   match d with
   | Less      => Less
   | Equal     => Equal
@@ -254,7 +254,7 @@ Definition zero := fun (d : Difference) .
 (* [2d \add 1]: from zero it reaches one. *)
 (* Nat.Fast.Difference.append.one *)
 (* [Difference -> Difference] *)
-Definition one := fun (d : Difference) .
+Definition one := \fun (d : Difference) .
   match d with
   | Less      => Less
   | Equal     => Greater Unity
@@ -266,7 +266,7 @@ Definition one := fun (d : Difference) .
  *)
 (* Nat.Fast.Difference.append.bit *)
 (* [Bool -> Difference -> Difference] *)
-Definition bit := fun (bit : Bool) (d : Difference) .
+Definition bit := \fun (bit : Bool) (d : Difference) .
   match bit with
   | true  => Difference.append.one d
   | false => Difference.append.zero d
@@ -324,11 +324,11 @@ End difference. (* Nat.Fast.difference *)
 
 (* Nat.Fast.difference *)
 (* [Fast -> Fast -> Difference] *)
-Definition difference := fun (a : Fast) (b : Fast) . difference.with'.borrow false a b.
+Definition difference := \fun (a : Fast) (b : Fast) . difference.with'.borrow false a b.
 
 (* Nat.Fast.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
-Definition LessThan := fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add k = b.
+Definition LessThan := \fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add k = b.
 
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
@@ -360,7 +360,7 @@ Notation "a >= b" := (LessThanOrEqualTo b a) (only parsing)
 
 (* Nat.Fast.equal_to *)
 (* [Fast -> Fast -> Bool] *)
-Definition equal_to := fun (a : Fast) (b : Fast) .
+Definition equal_to := \fun (a : Fast) (b : Fast) .
   match difference a b with
   | Difference.Equal => true
   | _                => false
@@ -389,14 +389,14 @@ End absorb. (* Nat.Fast.hash.absorb *)
  *)
 (* Nat.Fast.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fast -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (a : Fast) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (a : Fast) (s : S) .
   Hasher.absorb false (absorb.digits a s).
 
 End hash. (* Nat.Fast.hash *)
 
 (* Nat.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
-Definition less_than := fun (a : Fast) (b : Fast) .
+Definition less_than := \fun (a : Fast) (b : Fast) .
   match difference a b with
   | Difference.Less => true
   | _               => false
@@ -406,7 +406,7 @@ Definition less_than := fun (a : Fast) (b : Fast) .
 (* [a \sub b], [None] unless it is positive, as [Nat.sub] is. *)
 (* Nat.Fast.sub *)
 (* [Fast -> Fast -> Option Fast] *)
-Definition sub := fun (a : Fast) (b : Fast) .
+Definition sub := \fun (a : Fast) (b : Fast) .
   match difference a b with
   | Difference.Greater p => Some p
   | _                    => None
@@ -422,7 +422,7 @@ Module sub. (* Nat.Fast.sub *)
 (* [Unity] where [\sub] has nothing, as [Nat.sub.saturating] does. *)
 (* Nat.Fast.sub.saturating *)
 (* [Fast -> Fast -> Fast] *)
-Definition saturating := fun (a : Fast) (b : Fast) .
+Definition saturating := \fun (a : Fast) (b : Fast) .
   match a \sub b with
   | Some k => k
   | None   => Unity
@@ -433,7 +433,7 @@ End sub. (* Nat.Fast.sub *)
 (* One less than [b], [None] when [b] is [Unity]. *)
 (* Nat.Fast.decrement *)
 (* [Fast -> Option Fast] *)
-Definition decrement := fun (b : Fast) . b \sub Unity.
+Definition decrement := \fun (b : Fast) . b \sub Unity.
 
 #[export]
 Instance Nat_Fast_decrement
@@ -445,7 +445,7 @@ Module decrement. (* Nat.Fast.decrement *)
 (* One less than [b], and [Unity] when [b] is [Unity]. *)
 (* Nat.Fast.decrement.saturating *)
 (* [Fast -> Fast] *)
-Definition saturating := fun (b : Fast) . sub.saturating b Unity.
+Definition saturating := \fun (b : Fast) . sub.saturating b Unity.
 
 End decrement. (* Nat.Fast.decrement *)
 
@@ -458,7 +458,7 @@ Module select. (* Nat.Fast.select *)
  *   -> Literal.DEC.Unsigned -> Literal.DEC.Unsigned]
  *)
 Definition digit :=
-  fun (carry : Bool)
+  \fun (carry : Bool)
     (low : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
     (high : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
     (rest : Literal.DEC.Unsigned) .
@@ -560,7 +560,7 @@ Fixpoint digits (b : Fast) (rest : Literal.DEC.Unsigned) : Literal.DEC.Unsigned 
 
 (* Nat.Fast.convert.into.numeral *)
 (* [Fast -> Literal.Unsigned] *)
-Definition numeral := fun (b : Fast) .
+Definition numeral := \fun (b : Fast) .
   Literal.Unsigned.DEC (convert.into.digits b Literal.DEC.Unsigned.End).
 
 (* The decimal digits of [b], built bit by bit from the most significant: each
@@ -569,8 +569,8 @@ Definition numeral := fun (b : Fast) .
 (* Nat.Fast.convert.into.dec *)
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
-  let grow := fun (r : Product Bool Literal.DEC.Unsigned) .
-    (select.digit (\pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
+  let grow := \fun (r : Product Bool Literal.DEC.Unsigned) .
+    (select.digit (\pi_1 r) (\fun (rest : Literal.DEC.Unsigned) . rest)
       Literal.DEC.Unsigned.One (\pi_2 r)) in
   match b with
   | Unity   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
@@ -582,7 +582,7 @@ Module numeral. (* Nat.Fast.convert.into.numeral *)
 
 (* Nat.Fast.convert.into.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
-Definition dec := fun (b : Fast) .
+Definition dec := \fun (b : Fast) .
   Literal.Unsigned.DEC (convert.into.dec b).
 
 End numeral. (* Nat.Fast.convert.into.numeral *)
@@ -621,7 +621,7 @@ Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned) : Option Fast :=
  *)
 (* Nat.Fast.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Fast] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
@@ -661,7 +661,7 @@ Module numeral. (* Nat.Fast.convert.from.numeral *)
  *)
 (* Nat.Fast.convert.from.numeral.dec *)
 (* [Literal.Unsigned -> Option Fast] *)
-Definition dec := fun (u : Literal.Unsigned) .
+Definition dec := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
@@ -1681,11 +1681,11 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
      * does not match as written; computing [into] on them would double the term
      * at every bit.
      *)
-    :: constr:(((fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.false b)
+    :: constr:(((\fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.false b)
                 : \forall (b : Fast),
                     Nat.Fast.convert.into.nat (Nat.Fast.AppendZero b)
                     = Nat.append.bit Bool.false (Nat.Fast.convert.into.nat b)))
-    :: constr:(((fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.true b)
+    :: constr:(((\fun (b : Fast) . Nat.Fast.Law1.conversion.appending Bool.true b)
                 : \forall (b : Fast),
                     Nat.Fast.convert.into.nat (Nat.Fast.AppendOne b)
                     = Nat.append.bit Bool.true (Nat.Fast.convert.into.nat b)))
@@ -2160,7 +2160,7 @@ Instance Nat_Fast_comparable
 #[export]
 Instance Nat_Fast_hash
   : Hash Fast :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Nat_Fast_ordered
@@ -2229,11 +2229,11 @@ Theorem wellfoundedness : \forall (b : Fast), Accessible (<) b.
 Proof.
   intro b.
   lemma descent
-    : Induction.Step (Induced Nat.LessThan convert.into.nat) (fun (x : Fast) . Accessible (<) x).
+    : Induction.Step (Induced Nat.LessThan convert.into.nat) (\fun (x : Fast) . Accessible (<) x).
   {
     intros x recurse.
     let proof facto := Accessible.introduction
-      (fun (y : Fast) (h : y < &x) .
+      (\fun (y : Fast) (h : y < &x) .
         &recurse y (Induced.Law.introduction (modus aequans (Nat.Fast.Law.conversion.order y &x), h))).
     ipso facto.
   }

@@ -62,7 +62,7 @@ Module Law. (* Semi.Ring.Homomorphism.Law *)
 (* Semi.Ring.Homomorphism.Law.identity *)
 Theorem identity
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A},
-      Homomorphism add zero mul one add zero mul one (fun (x : A) . x).
+      Homomorphism add zero mul one add zero mul one (\fun (x : A) . x).
 Proof.
   intros A add zero mul one.
   ipso {| additivity := Additive.Law.identity
@@ -78,7 +78,7 @@ Theorem composition
       {f : A -> B} {g : B -> C},
       Homomorphism add zero mul one add' zero' mul' one' f
       -> Homomorphism add' zero' mul' one' add'' zero'' mul'' one'' g
-      -> Homomorphism add zero mul one add'' zero'' mul'' one'' (fun (x : A) . g (f x)).
+      -> Homomorphism add zero mul one add'' zero'' mul'' one'' (\fun (x : A) . g (f x)).
 Proof.
   intros A B C add zero mul one add' zero' mul' one' add'' zero'' mul'' one'' f g F G.
   match &F with | fa fm end.

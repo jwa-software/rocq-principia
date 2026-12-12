@@ -16,7 +16,7 @@ Module Induced. (* Induced *)
 (* Induced.T *)
 (* [\forall {A : \Universe} {B : \Universe}, (B -> B -> \Prop) -> (A -> B) -> A -> A -> \Prop] *)
 Definition T :=
-  fun {A : \Universe} {B : \Universe}
+  \fun {A : \Universe} {B : \Universe}
     (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A) .
     (R (f y) (f x)).
 
@@ -53,7 +53,7 @@ Theorem reflexivity
       Reflexive R -> Reflexive (Induced R f).
 Proof.
   intros A B R f P.
-  ipso {| Reflexive.reflexivity := fun (x : A) . Reflexive.reflexivity (f x) |}.
+  ipso {| Reflexive.reflexivity := \fun (x : A) . Reflexive.reflexivity (f x) |}.
 Qed.
 
 (* Induced.Law.irreflexivity *)
@@ -62,7 +62,7 @@ Theorem irreflexivity
       Irreflexive R -> Irreflexive (Induced R f).
 Proof.
   intros A B R f P.
-  ipso {| Irreflexive.irreflexivity := fun (x : A) . Irreflexive.irreflexivity (f x) |}.
+  ipso {| Irreflexive.irreflexivity := \fun (x : A) . Irreflexive.irreflexivity (f x) |}.
 Qed.
 
 (* Induced.Law.symmetry *)
@@ -72,7 +72,7 @@ Theorem symmetry
 Proof.
   intros A B R f P.
   ipso {| Symmetric.symmetry :=
-            fun (x : A) (y : A) (h : Induced R f x y) .
+            \fun (x : A) (y : A) (h : Induced R f x y) .
               Symmetric.symmetry (f x) (f y) (elimination h) |}.
 Qed.
 
@@ -83,7 +83,7 @@ Theorem transitivity
 Proof.
   intros A B R f P.
   ipso {| Transitive.transitivity :=
-            fun (x : A) (y : A) (z : A) (h : Induced R f x y) (k : Induced R f y z) .
+            \fun (x : A) (y : A) (z : A) (h : Induced R f x y) (k : Induced R f y z) .
               Transitive.transitivity (f x) (f y) (f z)
                 (elimination h) (elimination k) |}.
 Qed.

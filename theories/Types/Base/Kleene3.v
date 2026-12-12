@@ -32,7 +32,7 @@ Abbreviation Kleene3 := T.
 
 (* Kleene3.not *)
 (* [Kleene3 -> Kleene3] *)
-Definition not := fun (v : Kleene3) .
+Definition not := \fun (v : Kleene3) .
   match v with
   | true    => false
   | unknown => unknown
@@ -56,7 +56,7 @@ Module into. (* Kleene3.convert.into *)
  *)
 (* Kleene3.convert.into.bool *)
 (* [Kleene3 -> Option Bool] *)
-Definition bool := fun (v : Kleene3) .
+Definition bool := \fun (v : Kleene3) .
   match v with
   | true    => Some Bool.true
   | unknown => None
@@ -70,7 +70,7 @@ Module from. (* Kleene3.convert.from *)
 (* The known values, [Bool.true] to [true] and [Bool.false] to [false]. *)
 (* Kleene3.convert.from.bool *)
 (* [Bool -> Kleene3] *)
-Definition bool := fun (b : Bool) .
+Definition bool := \fun (b : Bool) .
   match b with
   | Bool.true  => true
   | Bool.false => false
@@ -87,7 +87,7 @@ Module test. (* Kleene3.test *)
 
 (* Kleene3.test.true *)
 (* [Kleene3 -> Bool] *)
-Definition true := fun (v : Kleene3) .
+Definition true := \fun (v : Kleene3) .
   match v with
   | Kleene3.true    => Bool.true
   | Kleene3.unknown => Bool.false
@@ -98,7 +98,7 @@ Module not. (* Kleene3.test.not *)
 
 (* Kleene3.test.not.false *)
 (* [Kleene3 -> Bool] *)
-Definition false := fun (v : Kleene3) .
+Definition false := \fun (v : Kleene3) .
   match v with
   | Kleene3.true    => Bool.true
   | Kleene3.unknown => Bool.true
@@ -111,7 +111,7 @@ End test. (* Kleene3.test *)
 
 (* Kleene3.equal_to *)
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Definition equal_to := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition equal_to := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1, v2 with
   | true,    true    => Bool.true
   | unknown, unknown => Bool.true
@@ -126,7 +126,7 @@ Module hash. (* Kleene3.hash *)
  *)
 (* Kleene3.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Kleene3 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (v : Kleene3) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (v : Kleene3) (s : S) .
   match v with
   | true    => Hasher.absorb Bool.false (Hasher.absorb Bool.false s)
   | unknown => Hasher.absorb Bool.true (Hasher.absorb Bool.false s)
@@ -138,7 +138,7 @@ End hash. (* Kleene3.hash *)
 (* Whether [v1] is below [v2] in the truth order, [false] below [unknown] below [true]. *)
 (* Kleene3.precedes *)
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Definition precedes := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition precedes := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1, v2 with
   | false,   unknown => Bool.true
   | false,   true    => Bool.true
@@ -150,7 +150,7 @@ Definition precedes := fun (v1 : Kleene3) (v2 : Kleene3) .
 (* The strict truth order, [false < unknown < true]. *)
 (* Kleene3.TruthPrecedes *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
-Definition TruthPrecedes := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition TruthPrecedes := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
   | true    => \Falsum
   | unknown =>
@@ -199,7 +199,7 @@ Notation "'(<=)'" := TruthPrecedesOrEqualTo (only parsing)
  *)
 (* Kleene3.InformationPrecedesOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
-Definition InformationPrecedesOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition InformationPrecedesOrEqualTo := \fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \Disjunction v1 = v2.
 
 #[global]
@@ -612,7 +612,7 @@ Instance Kleene3_comparable
 #[export]
 Instance Kleene3_hash
   : Hash Kleene3 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Kleene3_ordered

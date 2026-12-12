@@ -241,7 +241,7 @@ Module hash. (* I16.hash *)
 (* [x] read into a hasher as the bits of its word, by [Word.W16.hash.absorb]. *)
 (* I16.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> I16 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : I16) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : I16) (s : S) .
   match x with
   | introduction w => Word.W16.hash.absorb w s
   end.
@@ -257,7 +257,7 @@ Instance I16_comparable
 #[export]
 Instance I16_hash
   : Hash I16 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance I16_ordered

@@ -68,7 +68,7 @@ Definition induction
       (\forall (l : Avl A), P l ->
         \forall (a : A) (r : Avl A), P r -> \forall (h : Nat0.Fast), P (Node l a r h)) ->
       (\forall (t : Avl A), P t)
-  := fun (A : \Universe) (P : Avl A -> \Prop) (base : P Leaf)
+  := \fun (A : \Universe) (P : Avl A -> \Prop) (base : P Leaf)
       (step : \forall (l : Avl A), P l ->
         \forall (a : A) (r : Avl A), P r -> \forall (h : Nat0.Fast), P (Node l a r h)) .
       fix go (t : Avl A) : P t :=
@@ -80,7 +80,7 @@ Definition induction
 (* The stored height, read in one step; a leaf has height zero. *)
 (* Tree.Avl.height *)
 (* [\forall {A : \Universe}, Avl A -> Nat0.Fast] *)
-Definition height := fun {A : \Universe} (t : Avl A) .
+Definition height := \fun {A : \Universe} (t : Avl A) .
   match t with
   | Tree.Avl.Leaf         => Nat0.Fast.Zero
   | Tree.Avl.Node _ _ _ h => h
@@ -91,7 +91,7 @@ Definition height := fun {A : \Universe} (t : Avl A) .
  *)
 (* Tree.Avl.node *)
 (* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
-Definition node := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
+Definition node := \fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   Tree.Avl.Node l a r (\increment (\max (height l) (height r))).
 
 Module convert. (* Tree.Avl.convert *)
@@ -114,7 +114,7 @@ End convert. (* Tree.Avl.convert *)
 (* [a] is an element of [t], read on the tree without its heights. *)
 (* Tree.Avl.Contains *)
 (* [\forall {A : \Universe}, A -> Avl A -> \Prop] *)
-Definition Contains := fun {A : \Universe} (a : A) (t : Avl A) .
+Definition Contains := \fun {A : \Universe} (a : A) (t : Avl A) .
   Tree.Binary.Contains a (convert.into.tree t).
 
 (* Every stored height is right: at each node, one above the higher of the
@@ -151,7 +151,7 @@ Fixpoint Balanced {A : \Universe} (t : Avl A) : \Prop :=
  *)
 (* Tree.Avl.Ordered *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Avl A -> \Prop] *)
-Definition Ordered := fun {A : \Universe} (R : A -> A -> \Prop) (t : Avl A) .
+Definition Ordered := \fun {A : \Universe} (R : A -> A -> \Prop) (t : Avl A) .
   Tree.Bst.Ordered R (convert.into.tree t).
 
 Module test. (* Tree.Avl.test *)
@@ -185,7 +185,7 @@ Fixpoint balanced {A : \Universe} (t : Avl A) : Bool :=
  *    Ordered.Ordered R -> Avl A -> Bool]
  *)
 Definition ordered
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
   Tree.Bst.test.ordered (convert.into.tree t).
 
 (* The three tests at once: a tree that passes is one that [insert] and
@@ -196,7 +196,7 @@ Definition ordered
  *    Ordered.Ordered R -> Avl A -> Bool]
  *)
 Definition valid
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
   (test.measured t) \and ((test.balanced t) \and (test.ordered t)).
 
 (* [a <=> b] picks one subtree at each node, so the search follows one path
@@ -227,7 +227,7 @@ End test. (* Tree.Avl.test *)
  *)
 (* Tree.Avl.equal_to *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Avl A -> Avl A -> Bool] *)
-Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool) .
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
   fix go (t : Avl A) (u : Avl A) : Bool :=
     match t, u with
     | Leaf,             Leaf             => true
@@ -246,7 +246,7 @@ Module hash. (* Tree.Avl.hash *)
 (* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> Avl A -> S -> S]
  *)
-Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) .
   fix go (t : Avl A) (s : S) : S :=
     match t with
@@ -265,7 +265,7 @@ Module rotate. (* Tree.Avl.rotate *)
  *)
 (* Tree.Avl.rotate.right *)
 (* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
-Definition right := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
+Definition right := \fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match l with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node ll b lr _ =>
@@ -282,7 +282,7 @@ Definition right := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
 (* The mirror of [rotate.right], for a right subtree two above the left. *)
 (* Tree.Avl.rotate.left *)
 (* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
-Definition left := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
+Definition left := \fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match r with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node rl b rr _ =>
@@ -303,7 +303,7 @@ End rotate. (* Tree.Avl.rotate *)
  *)
 (* Tree.Avl.balance *)
 (* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
-Definition balance := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
+Definition balance := \fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match ((height l) == (\increment (\increment (height r)))) with
   | true  => rotate.right l a r
   | false =>
@@ -360,7 +360,7 @@ End pop. (* Tree.Avl.pop *)
  *)
 (* Tree.Avl.join *)
 (* [\forall {A : \Universe}, Avl A -> Avl A -> Avl A] *)
-Definition join := fun {A : \Universe} (l : Avl A) (r : Avl A) .
+Definition join := \fun {A : \Universe} (l : Avl A) (r : Avl A) .
   match pop.minimum r with
   | None                 => l
   | Some (m \product r') => balance l m r'
@@ -511,7 +511,7 @@ End link. (* Tree.Avl.link *)
  *)
 (* Tree.Avl.link *)
 (* [\forall {A : \Universe}, Avl A -> A -> Avl A -> Avl A] *)
-Definition link := fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
+Definition link := \fun {A : \Universe} (l : Avl A) (a : A) (r : Avl A) .
   match ((height l) <=> (height r)) with
   | Comparison.Less    => link.left l a r
   | Comparison.Equal   => link.right l a r
@@ -554,11 +554,11 @@ Fixpoint split {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K ->
 #[export]
 Instance Tree_Avl_iterable
   : \forall {A : \Universe}, Iterable (Avl A) A :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (t : Avl A) . Tree.Binary.convert.into.list (convert.into.tree t)
+      ; Iterable.seed := \fun (t : Avl A) . Tree.Binary.convert.into.list (convert.into.tree t)
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Tree.Avl.Law *)
 
@@ -1010,10 +1010,10 @@ Proof.
         match &d2 with | olrl olrr end.
         let proof dll
           := Tree.Binary.Law.quantification.all.monotonicity
-              (fun (x : &A) (h : &R x &c) . &tr x &c &d h &cd) &cll.
+              (\fun (x : &A) (h : &R x &c) . &tr x &c &d h &cd) &cll.
         let proof dr
           := Tree.Binary.Law.quantification.all.monotonicity
-              (fun (x : &A) (h : &R &a x) . &tr &d &a x &da h) &above.
+              (\fun (x : &A) (h : &R &a x) . &tr &d &a x &da h) &above.
         unfold node in |- *.
         simpl.
         let proof facto
@@ -1024,7 +1024,7 @@ Proof.
         ipso facto.
     + let proof cr
         := Tree.Binary.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &R &a x) . &tr &c &a x &ca h) &above.
+            (\fun (x : &A) (h : &R &a x) . &tr &c &a x &ca h) &above.
       unfold node in |- *.
       simpl.
       let proof facto
@@ -1453,10 +1453,10 @@ Proof.
         match &d2 with | orll orlr end.
         let proof dl
           := Tree.Binary.Law.quantification.all.monotonicity
-              (fun (x : &A) (h : &R x &a) . &tr x &a &d h &ad) &below.
+              (\fun (x : &A) (h : &R x &a) . &tr x &a &d h &ad) &below.
         let proof drr
           := Tree.Binary.Law.quantification.all.monotonicity
-              (fun (x : &A) (h : &R &c x) . &tr &d &c x &dc h) &crr.
+              (\fun (x : &A) (h : &R &c x) . &tr &d &c x &dc h) &crr.
         unfold node in |- *.
         simpl.
         let proof facto
@@ -1467,7 +1467,7 @@ Proof.
         ipso facto.
     + let proof cl
         := Tree.Binary.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &R x &a) . &tr x &a &c h &ac) &below.
+            (\fun (x : &A) (h : &R x &a) . &tr x &a &c h &ac) &below.
       unfold node in |- *.
       simpl.
       let proof facto
@@ -2369,14 +2369,14 @@ Proof.
         - leibniz &e in |- *.
           ipso &ab.
         - modus aequans
-            (Tree.Binary.Law.quantification.all.specification (fun (y : &A) . &R y &b) (convert.into.tree &l)),
+            (Tree.Binary.Law.quantification.all.specification (\fun (y : &A) . &R y &b) (convert.into.tree &l)),
             &below
             |- under.
           ipso (&under &x &m').
       }
       modus aequans
         (Tree.Binary.Law.quantification.all.specification
-          (fun (y : &A) . &R y &b) (convert.into.tree (insert &a &l))),
+          (\fun (y : &A) . &R y &b) (convert.into.tree (insert &a &l))),
         &each
         |- inserted.
       lemma on : Ordered &R (node (insert &a &l) &b &r).
@@ -2387,7 +2387,7 @@ Proof.
       }
       let proof facto
         := balancing.order
-            (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
+            (\fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
             (insert &a &l) &b &r &on.
       ipso facto.
     + ipso &o.
@@ -2404,14 +2404,14 @@ Proof.
         - leibniz &e in |- *.
           ipso &ba.
         - modus aequans
-            (Tree.Binary.Law.quantification.all.specification (fun (y : &A) . &R &b y) (convert.into.tree &r)),
+            (Tree.Binary.Law.quantification.all.specification (\fun (y : &A) . &R &b y) (convert.into.tree &r)),
             &above
             |- over.
           ipso (&over &x &m').
       }
       modus aequans
         (Tree.Binary.Law.quantification.all.specification
-          (fun (y : &A) . &R &b y) (convert.into.tree (insert &a &r))),
+          (\fun (y : &A) . &R &b y) (convert.into.tree (insert &a &r))),
         &each
         |- inserted.
       lemma on : Ordered &R (node &l &b (insert &a &r)).
@@ -2422,7 +2422,7 @@ Proof.
       }
       let proof facto
         := balancing.order
-            (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
+            (\fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
             &l &b (insert &a &r) &on.
       ipso facto.
 Qed.
@@ -3036,7 +3036,7 @@ Theorem minimality
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Avl A) (m : A) (rest : Avl A),
         Ordered R t -> pop.minimum t = Some (m \product rest) ->
-        Tree.Binary.All (fun (b : A) . R m b) (convert.into.tree rest).
+        Tree.Binary.All (\fun (b : A) . R m b) (convert.into.tree rest).
 Proof.
   intros A R transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -3076,20 +3076,20 @@ Proof.
         ipso &member.
       }
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &R b &a) (convert.into.tree &l)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) (convert.into.tree &l)),
         &below
         |- each.
       let proof ma
         : &R &m' &a
         := &each &m' &inside.
-      lemma beyond : Tree.Binary.All (fun (b : &A) . &R &m' b) (convert.into.tree &r).
+      lemma beyond : Tree.Binary.All (\fun (b : &A) . &R &m' b) (convert.into.tree &r).
       {
         let proof facto
           := Tree.Binary.Law.quantification.all.monotonicity
-              (fun (b : &A) (ab : &R &a b) . &transitive &m' &a b &ma ab) &above.
+              (\fun (b : &A) (ab : &R &a b) . &transitive &m' &a b &ma ab) &above.
         ipso facto.
       }
-      lemma whole : Tree.Binary.All (fun (b : &A) . &R &m' b) (convert.into.tree (node &l' &a &r)).
+      lemma whole : Tree.Binary.All (\fun (b : &A) . &R &m' b) (convert.into.tree (node &l' &a &r)).
       {
         unfold node in |- *.
         simpl.
@@ -3097,7 +3097,7 @@ Proof.
       }
       modus aequans
         (Tree.Binary.Law.quantification.all.specification
-          (fun (b : &A) . &R &m' b) (convert.into.tree (node &l' &a &r))),
+          (\fun (b : &A) . &R &m' b) (convert.into.tree (node &l' &a &r))),
         &whole
         |- every.
       lemma moved
@@ -3109,7 +3109,7 @@ Proof.
       }
       modus aequans
         (Tree.Binary.Law.quantification.all.specification
-          (fun (b : &A) . &R &m' b) (convert.into.tree (balance &l' &a &r))),
+          (\fun (b : &A) . &R &m' b) (convert.into.tree (balance &l' &a &r))),
         &moved
         |- done.
       ipso &done.
@@ -3147,7 +3147,7 @@ Proof.
       let proof kept
         := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &R b &a) (convert.into.tree &l)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) (convert.into.tree &l)),
         &below
         |- each.
       lemma every : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree &l') -> &R x &a.
@@ -3158,7 +3158,7 @@ Proof.
         ipso (&each &x &inside).
       }
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &R b &a) (convert.into.tree &l')),
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) (convert.into.tree &l')),
         &every
         |- smaller.
       lemma on : Ordered &R (node &l' &a &r).
@@ -3435,8 +3435,8 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (b : A) (l : Avl A) (r : Avl A),
-        Tree.Binary.All (fun (x : A) . R x b) (convert.into.tree l) ->
-        Tree.Binary.All (fun (x : A) . R b x) (convert.into.tree r) ->
+        Tree.Binary.All (\fun (x : A) . R x b) (convert.into.tree l) ->
+        Tree.Binary.All (\fun (x : A) . R b x) (convert.into.tree r) ->
         Ordered R l -> Ordered R r -> Ordered R (join l r).
 Proof.
   intros A R transitive b l r below above lower upper.
@@ -3452,17 +3452,17 @@ Proof.
       ipso &member.
     }
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &b x) (convert.into.tree &r)),
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &b x) (convert.into.tree &r)),
       &above
       |- each.
     let proof bm
       : &R &b &m
       := &each &m &inside.
-    lemma smaller : Tree.Binary.All (fun (x : &A) . &R x &m) (convert.into.tree &l).
+    lemma smaller : Tree.Binary.All (\fun (x : &A) . &R x &m) (convert.into.tree &l).
     {
       let proof facto
         := Tree.Binary.Law.quantification.all.monotonicity
-            (fun (x : &A) (xb : &R x &b) . &transitive x &b &m xb &bm) &below.
+            (\fun (x : &A) (xb : &R x &b) . &transitive x &b &m xb &bm) &below.
       ipso facto.
     }
     let proof larger := popping.minimum.minimality &transitive &r &m &r' &upper &found.
@@ -4690,11 +4690,11 @@ Proof.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R x &c) (convert.into.tree &l)),
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) (convert.into.tree &l)),
       &below
       |- under.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &c x) (convert.into.tree &r)),
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) (convert.into.tree &r)),
       &above
       |- over.
     simpl.
@@ -4867,7 +4867,7 @@ Proof.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + modus ponens &IHl, &lower |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R x &c) (convert.into.tree &l)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) (convert.into.tree &l)),
         &below
         |- under.
       lemma every
@@ -4880,7 +4880,7 @@ Proof.
       }
       modus aequans
         (Tree.Binary.Law.quantification.all.specification
-          (fun (x : &A) . &R x &c) (convert.into.tree (remove &a &l))),
+          (\fun (x : &A) . &R x &c) (convert.into.tree (remove &a &l))),
         &every
         |- smaller.
       lemma on : Ordered &R (node (remove &a &l) &c &r).
@@ -4891,18 +4891,18 @@ Proof.
       }
       let proof facto
         := balancing.order
-            (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
+            (\fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
             (remove &a &l) &c &r &on.
       ipso facto.
     + let proof facto
         := joining.preservation.order
-            (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
+            (\fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
             &c &l &r &below &above &lower &upper.
       ipso facto.
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + modus ponens &IHr, &upper |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &c x) (convert.into.tree &r)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) (convert.into.tree &r)),
         &above
         |- over.
       lemma every
@@ -4915,7 +4915,7 @@ Proof.
       }
       modus aequans
         (Tree.Binary.Law.quantification.all.specification
-          (fun (x : &A) . &R &c x) (convert.into.tree (remove &a &r))),
+          (\fun (x : &A) . &R &c x) (convert.into.tree (remove &a &r))),
         &every
         |- larger.
       lemma on : Ordered &R (node &l &c (remove &a &r)).
@@ -4926,7 +4926,7 @@ Proof.
       }
       let proof facto
         := balancing.order
-            (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
+            (\fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
             &l &c (remove &a &r) &on.
       ipso facto.
 Qed.
@@ -5521,7 +5521,7 @@ Theorem splitting
       {O : Ordered.Ordered R} (key : B -> K) (f : A -> B) (k : K) (t : Avl A),
       split key k (map f t)
       = Product.map (map f) (Product.map ((\map) f) (map f))
-          (split (fun (a : A) . key (f a)) k t).
+          (split (\fun (a : A) . key (f a)) k t).
 Proof.
   intros A B K E R O key f k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction;
@@ -5529,14 +5529,14 @@ Proof.
   simpl.
   match (&k <=> (&key (&f &x))) with | Less | Equal | Greater end.
   - leibniz &IHl in |- *.
-    match (split (fun (a : &A) . &key (&f a)) &k &l) with | introduction s1 rest end.
+    match (split (\fun (a : &A) . &key (&f a)) &k &l) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl.
     leibniz (mapping.commutation.linking &f &s2 &x &r) in |- *.
     quod idem est.
   - quod idem est.
   - leibniz &IHr in |- *.
-    match (split (fun (a : &A) . &key (&f a)) &k &r) with | introduction s1 rest end.
+    match (split (\fun (a : &A) . &key (&f a)) &k &r) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl.
     leibniz (mapping.commutation.linking &f &l &x &s1) in |- *.
@@ -5638,7 +5638,7 @@ End preservation. (* Tree.Avl.Law.mapping.preservation *)
 
 (* Tree.Avl.Law.mapping.identity *)
 Theorem identity
-  : \forall {A : \Universe} (t : Avl A), map (fun (a : A) . a) t = t.
+  : \forall {A : \Universe} (t : Avl A), map (\fun (a : A) . a) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -5654,7 +5654,7 @@ Qed.
 (* Tree.Avl.Law.mapping.composition *)
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (t : Avl A),
-      map g (map f t) = map (fun (a : A) . g (f a)) t.
+      map g (map f t) = map (\fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -7078,10 +7078,10 @@ Proof.
       match &ih with | o1 o2 end.
       leibniz (mapping.commutation.linking &key &s2 &x &r) in |- *.
       let proof left
-        := all_mapping &key (fun (y : &K) . &R y (&key &x)) &s2
-            (fun (c : &A) (m : Tree.Binary.Contains c (convert.into.tree &s2)) .
+        := all_mapping &key (\fun (y : &K) . &R y (&key &x)) &s2
+            (\fun (c : &A) (m : Tree.Binary.Contains c (convert.into.tree &s2)) .
               &below c (&sub c &m)).
-      let proof right := all_mapping &key (fun (y : &K) . &R (&key &x) y) &r &above.
+      let proof right := all_mapping &key (\fun (y : &K) . &R (&key &x) y) &r &above.
       let proof joined
         := linking.preservation.order
             &transitive (map &key &s2) (&key &x) (map &key &r)
@@ -7104,10 +7104,10 @@ Proof.
       simpl &ih, &sub |- *.
       match &ih with | o1 o2 end.
       leibniz (mapping.commutation.linking &key &l &x &s1) in |- *.
-      let proof left := all_mapping &key (fun (y : &K) . &R y (&key &x)) &l &below.
+      let proof left := all_mapping &key (\fun (y : &K) . &R y (&key &x)) &l &below.
       let proof right
-        := all_mapping &key (fun (y : &K) . &R (&key &x) y) &s1
-            (fun (c : &A) (m : Tree.Binary.Contains c (convert.into.tree &s1)) .
+        := all_mapping &key (\fun (y : &K) . &R (&key &x) y) &s1
+            (\fun (c : &A) (m : Tree.Binary.Contains c (convert.into.tree &s1)) .
               &above c (&sub c &m)).
       let proof joined
         := linking.preservation.order
@@ -7142,15 +7142,15 @@ End Law. (* Tree.Avl.Law *)
 #[export]
 Instance Avl_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Avl A) :=
-  fun (A : \Universe) (C : Comparable A) .
+  \fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Tree.Avl.Law.equality.reflection |}).
 
 #[export]
 Instance Avl_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Avl A) :=
-  fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  \fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Avl. (* Tree.Avl *)
 
@@ -7171,11 +7171,11 @@ Existing Instance Tree.Avl.Tree_Avl_iterable.
 #[export]
 Instance Tree_Avl_sized
   : \forall {A : \Universe}, Sized (Tree.Avl A) :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Sized.cardinality :=
-          fun (t : Tree.Avl A) . \cardinality (Tree.Avl.convert.into.tree t) |}).
+          \fun (t : Tree.Avl A) . \cardinality (Tree.Avl.convert.into.tree t) |}).
 
 #[export]
 Instance Tree_Avl_container
   : \forall {A : \Universe}, Container (Tree.Avl A) A :=
-  fun (A : \Universe) . ({| Container.Contains := @Tree.Avl.Contains A |}).
+  \fun (A : \Universe) . ({| Container.Contains := @Tree.Avl.Contains A |}).

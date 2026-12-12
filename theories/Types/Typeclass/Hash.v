@@ -27,7 +27,7 @@ Abbreviation Hash := T.
  *)
 (* Hash.digest *)
 (* [\forall {A : \Universe} (S : \Universe) {Code : \Universe}, Hash A -> Hasher S Code -> A -> Code] *)
-Definition digest := fun {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) .
+Definition digest := \fun {A : \Universe} (S : \Universe) {Code : \Universe} {X : Hash A} {H : Hasher S Code} (a : A) .
   Hasher.squeeze (absorb a (Hasher.initial (S := S))).
 
 Module Law. (* Hash.Law *)
@@ -70,4 +70,4 @@ Abbreviation Hash := Hash.T.
 #[export]
 Instance Bool_hash
   : Hash Bool :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Hasher.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Hasher.absorb |}.

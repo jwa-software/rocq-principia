@@ -106,7 +106,7 @@ Module test. (* Time.test *)
 (* [n] nanoseconds from midnight are still in the day. *)
 (* Time.test.valid *)
 (* [Nat0.Fast -> Bool] *)
-Definition valid := fun (n : Nat0.Fast) . (n \precedes nanoseconds.in'.day).
+Definition valid := \fun (n : Nat0.Fast) . (n \precedes nanoseconds.in'.day).
 
 End test. (* Time.test *)
 
@@ -128,7 +128,7 @@ Module into. (* Time.convert.into *)
 (* The nanoseconds from midnight to the time, midnight itself being 0. *)
 (* Time.convert.into.nanoseconds *)
 (* [Time -> Nat0.Fast] *)
-Definition nanoseconds := fun (x : Time) .
+Definition nanoseconds := \fun (x : Time) .
   match x with
   | Time.introduction n _ => n
   end.
@@ -142,7 +142,7 @@ Module from. (* Time.convert.from *)
  *)
 (* Time.convert.from.nanoseconds *)
 (* [Nat0.Fast -> Option Time] *)
-Definition nanoseconds := fun (n : Nat0.Fast) .
+Definition nanoseconds := \fun (n : Nat0.Fast) .
   Assert.guard (test.valid n) (Time.introduction n).
 
 End from. (* Time.convert.from *)
@@ -151,31 +151,31 @@ End convert. (* Time.convert *)
 
 (* Time.hour *)
 (* [Time -> Nat0.Fast] *)
-Definition hour := fun (x : Time) . (convert.into.nanoseconds x \div nanoseconds.in'.hour).
+Definition hour := \fun (x : Time) . (convert.into.nanoseconds x \div nanoseconds.in'.hour).
 
 (* The minute of the hour. *)
 (* Time.minute *)
 (* [Time -> Nat0.Fast] *)
-Definition minute := fun (x : Time) .
+Definition minute := \fun (x : Time) .
   ((convert.into.nanoseconds x \modulo nanoseconds.in'.hour) \div nanoseconds.in'.minute).
 
 (* The second of the minute. *)
 (* Time.second *)
 (* [Time -> Nat0.Fast] *)
-Definition second := fun (x : Time) .
+Definition second := \fun (x : Time) .
   ((convert.into.nanoseconds x \modulo nanoseconds.in'.minute) \div nanoseconds.in'.second).
 
 (* The nanosecond of the second. *)
 (* Time.nanosecond *)
 (* [Time -> Nat0.Fast] *)
-Definition nanosecond := fun (x : Time) . (convert.into.nanoseconds x \modulo nanoseconds.in'.second).
+Definition nanosecond := \fun (x : Time) . (convert.into.nanoseconds x \modulo nanoseconds.in'.second).
 
 (* The time [h] hours, [m] minutes, [s] seconds and [ns] nanoseconds after
  * midnight, [None] when a part is not less than what its unit holds.
  *)
 (* Time.make *)
 (* [Nat0.Fast -> Nat0.Fast -> Nat0.Fast -> Nat0.Fast -> Option Time] *)
-Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) .
+Definition make := \fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) .
   let n :=
     (h \mul (nanoseconds.in'.hour : Nat0.Fast)) \add (m \mul (nanoseconds.in'.minute : Nat0.Fast)) \add (s \mul (nanoseconds.in'.second : Nat0.Fast)) \add ns in
   match
@@ -194,7 +194,7 @@ Definition midnight : Time := Time.introduction 0%nat0_fast I.
 
 (* Time.equal_to *)
 (* [Time -> Time -> Bool] *)
-Definition equal_to := fun (x1 : Time) (x2 : Time) .
+Definition equal_to := \fun (x1 : Time) (x2 : Time) .
   ((convert.into.nanoseconds x1) == (convert.into.nanoseconds x2)).
 
 Module hash. (* Time.hash *)
@@ -204,7 +204,7 @@ Module hash. (* Time.hash *)
  *)
 (* Time.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Time -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Time) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Time) (s : S) .
   Nat0.Fast.hash.absorb (convert.into.nanoseconds x) s.
 
 End hash. (* Time.hash *)
@@ -212,14 +212,14 @@ End hash. (* Time.hash *)
 (* The order of time within the day. *)
 (* Time.precedes *)
 (* [Time -> Time -> Bool] *)
-Definition precedes := fun (x1 : Time) (x2 : Time) .
+Definition precedes := \fun (x1 : Time) (x2 : Time) .
   ((convert.into.nanoseconds x1) \precedes (convert.into.nanoseconds x2)).
 
 
 (* [x1] comes before [x2] in the day. *)
 (* Time.Precedes *)
 (* [Time -> Time -> \Prop] *)
-Definition Precedes := fun (x1 : Time) (x2 : Time) .
+Definition Precedes := \fun (x1 : Time) (x2 : Time) .
   convert.into.nanoseconds x1 < convert.into.nanoseconds x2.
 
 #[global]
@@ -716,7 +716,7 @@ Instance Time_comparable
 #[export]
 Instance Time_hash
   : Hash Time :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Time_ordered
@@ -746,7 +746,7 @@ Module into. (* Time.Unix.convert.into *)
 
 (* Time.Unix.convert.into.nanoseconds *)
 (* [Unix -> Bin.Signed] *)
-Definition nanoseconds := fun (u : Unix) .
+Definition nanoseconds := \fun (u : Unix) .
   match u with
   | Unix.introduction n => n
   end.
@@ -764,18 +764,18 @@ End convert. (* Time.Unix.convert *)
  *)
 (* Time.Unix.day *)
 (* [Unix -> Bin.Signed] *)
-Definition day := fun (u : Unix) .
+Definition day := \fun (u : Unix) .
   Bin.Signed.divide.floored (convert.into.nanoseconds u) nanoseconds.in'.day.
 
 (* The moment at time [t] of day [d]. *)
 (* Time.Unix.make *)
 (* [Bin.Signed -> Time -> Unix] *)
-Definition make := fun (d : Bin.Signed) (t : Time) .
+Definition make := \fun (d : Bin.Signed) (t : Time) .
   Unix.introduction ((d \mul (nanoseconds.in'.day : Bin.Signed)) \add (Time.convert.into.nanoseconds t : Bin.Signed)).
 
 (* Time.Unix.equal_to *)
 (* [Unix -> Unix -> Bool] *)
-Definition equal_to := fun (u1 : Unix) (u2 : Unix) .
+Definition equal_to := \fun (u1 : Unix) (u2 : Unix) .
   ((convert.into.nanoseconds u1) == (convert.into.nanoseconds u2)).
 
 Module hash. (* Time.Unix.hash *)
@@ -785,21 +785,21 @@ Module hash. (* Time.Unix.hash *)
  *)
 (* Time.Unix.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unix -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unix) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unix) (s : S) .
   Bin.Signed.hash.absorb (convert.into.nanoseconds u) s.
 
 End hash. (* Time.Unix.hash *)
 
 (* Time.Unix.precedes *)
 (* [Unix -> Unix -> Bool] *)
-Definition precedes := fun (u1 : Unix) (u2 : Unix) .
+Definition precedes := \fun (u1 : Unix) (u2 : Unix) .
   ((convert.into.nanoseconds u1) \precedes (convert.into.nanoseconds u2)).
 
 
 (* [u1] comes before [u2]. *)
 (* Time.Unix.Precedes *)
 (* [Unix -> Unix -> \Prop] *)
-Definition Precedes := fun (u1 : Unix) (u2 : Unix) .
+Definition Precedes := \fun (u1 : Unix) (u2 : Unix) .
   (convert.into.nanoseconds u1 < convert.into.nanoseconds u2)%b.
 
 #[global]
@@ -893,7 +893,7 @@ Import Law1.
 (* The time of day of the moment. *)
 (* Time.Unix.time *)
 (* [Unix -> Time] *)
-Definition time := fun (u : Unix) .
+Definition time := \fun (u : Unix) .
   Time.introduction
     (Bin.Signed.modulo.floored (convert.into.nanoseconds u) nanoseconds.in'.day)
     (validity (convert.into.nanoseconds u)).
@@ -1031,7 +1031,7 @@ Instance Time_Unix_comparable
 #[export]
 Instance Time_Unix_hash
   : Hash Unix :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Time_Unix_ordered

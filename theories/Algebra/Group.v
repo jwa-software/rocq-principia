@@ -364,7 +364,7 @@ Module Law. (* Group.Homomorphism.Law *)
 (* Group.Homomorphism.Law.identity *)
 Theorem identity
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
-      Homomorphism op e inv op e inv (fun (x : A) . x).
+      Homomorphism op e inv op e inv (\fun (x : A) . x).
 Proof.
   intros A op e inv.
   ipso {| monoid_homomorphism :=Monoid.Homomorphism.Law.identity |}.
@@ -379,7 +379,7 @@ Theorem composition
       {f : A -> B} {g : B -> C},
       Homomorphism op e inv op' e' inv' f
       -> Homomorphism op' e' inv' op'' e'' inv'' g
-      -> Homomorphism op e inv op'' e'' inv'' (fun (x : A) . g (f x)).
+      -> Homomorphism op e inv op'' e'' inv'' (\fun (x : A) . g (f x)).
 Proof.
   intros A B C op e inv op' e' inv' op'' e'' inv'' f g F G.
   match &F with | fh end.
@@ -440,13 +440,13 @@ Existing Instance Group.Homomorphism.monoid_homomorphism.
 Instance Group_cancellative
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group op e inv -> Cancellative op :=
-  fun {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
+  \fun {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
     ({| Cancellative.cancellativity := Group.Law.cancellativity |}).
 
 #[export]
 Instance Group_Abelian_abelian_monoid
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group.Abelian op e inv -> Monoid.Abelian op e :=
-  fun {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group.Abelian op e inv) .
+  \fun {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group.Abelian op e inv) .
     ({| Monoid.Abelian.monoid      := Group.monoid
       ; Monoid.Abelian.commutativity := Group.Abelian.commutativity |}).

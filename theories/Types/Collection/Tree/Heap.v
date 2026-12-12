@@ -62,7 +62,7 @@ Definition induction
       (\forall (l : Heap A), P l ->
         \forall (a : A) (r : Heap A), P r -> \forall (k : Nat0.Fast), P (Node l a r k)) ->
       (\forall (h : Heap A), P h)
-  := fun (A : \Universe) (P : Heap A -> \Prop) (base : P Leaf)
+  := \fun (A : \Universe) (P : Heap A -> \Prop) (base : P Leaf)
       (step : \forall (l : Heap A), P l ->
         \forall (a : A) (r : Heap A), P r -> \forall (k : Nat0.Fast), P (Node l a r k)) .
       fix go (h : Heap A) : P h :=
@@ -74,7 +74,7 @@ Definition induction
 (* The stored rank, read in one step; a leaf has rank zero. *)
 (* Tree.Heap.rank *)
 (* [\forall {A : \Universe}, Heap A -> Nat0.Fast] *)
-Definition rank := fun {A : \Universe} (h : Heap A) .
+Definition rank := \fun {A : \Universe} (h : Heap A) .
   match h with
   | Tree.Heap.Leaf         => Nat0.Fast.Zero
   | Tree.Heap.Node _ _ _ k => k
@@ -83,7 +83,7 @@ Definition rank := fun {A : \Universe} (h : Heap A) .
 (* A node over [l] and [r] that puts the subtree of higher rank on the left. *)
 (* Tree.Heap.node *)
 (* [\forall {A : \Universe}, Heap A -> A -> Heap A -> Heap A] *)
-Definition node := fun {A : \Universe} (l : Heap A) (a : A) (r : Heap A) .
+Definition node := \fun {A : \Universe} (l : Heap A) (a : A) (r : Heap A) .
   match ((rank l) <=> (rank r)) with
   | Comparison.Less    => Tree.Heap.Node r a l (\increment rank l)
   | Comparison.Equal   => Tree.Heap.Node l a r (\increment rank r)
@@ -93,7 +93,7 @@ Definition node := fun {A : \Universe} (l : Heap A) (a : A) (r : Heap A) .
 (* The element at the root, and [None] on a leaf. *)
 (* Tree.Heap.top *)
 (* [\forall {A : \Universe}, Heap A -> Option A] *)
-Definition top := fun {A : \Universe} (h : Heap A) .
+Definition top := \fun {A : \Universe} (h : Heap A) .
   match h with
   | Tree.Heap.Leaf         => None
   | Tree.Heap.Node _ a _ _ => Some a
@@ -121,7 +121,7 @@ End convert. (* Tree.Heap.convert *)
 (* [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.Contains *)
 (* [\forall {A : \Universe}, A -> Heap A -> \Prop] *)
-Definition Contains := fun {A : \Universe} (a : A) (h : Heap A) .
+Definition Contains := \fun {A : \Universe} (a : A) (h : Heap A) .
   List.Contains a (convert.into.list h).
 
 (* Tree.Heap.All *)
@@ -148,7 +148,7 @@ Module test. (* Tree.Heap.test *)
 (* Whether [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.test.member *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Heap A -> Bool] *)
-Definition member := fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A) .
+Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A) .
   List.test.member a (convert.into.list h).
 
 End test. (* Tree.Heap.test *)
@@ -157,11 +157,11 @@ End test. (* Tree.Heap.test *)
 #[export]
 Instance Tree_Heap_iterable
   : \forall {A : \Universe}, Iterable (Heap A) A :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (h : Heap A) . convert.into.list h
+      ; Iterable.seed := \fun (h : Heap A) . convert.into.list h
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Tree.Heap.Law *)
 
@@ -336,8 +336,8 @@ Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A) : \Prop :=
   match h with
   | Leaf         => \Verum
   | Node l a r _ =>
-      All (fun (b : A) . ordering a b = true) l
-      \Conjunction All (fun (b : A) . ordering a b = true) r
+      All (\fun (b : A) . ordering a b = true) l
+      \Conjunction All (\fun (b : A) . ordering a b = true) r
       \Conjunction by' ordering l
       \Conjunction by' ordering r
   end.
@@ -373,7 +373,7 @@ Module push. (* Tree.Heap.Min.push *)
 
 (* Tree.Heap.Min.push.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> A -> Heap A -> Heap A] *)
-Definition by' := fun {A : \Universe} (ordering : A -> A -> Bool) (a : A) (h : Heap A) .
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> Bool) (a : A) (h : Heap A) .
   merge.by' ordering (node Leaf a Leaf) h.
 
 End push. (* Tree.Heap.Min.push *)
@@ -383,7 +383,7 @@ Module pop. (* Tree.Heap.Min.pop *)
 (* The root, with the merge of its two subtrees, and [None] on a leaf. *)
 (* Tree.Heap.Min.pop.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
-Definition by' := fun {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A) .
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A) .
   match h return Option (A \Product Heap A) with
   | Leaf         => None
   | Node l a r _ => Some (a \product (merge.by' ordering l r))
@@ -397,7 +397,7 @@ End pop. (* Tree.Heap.Min.pop *)
  *    Ordered R -> Heap A -> Heap A -> Heap A]
  *)
 Definition merge
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h1 : Heap A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h1 : Heap A)
       (h2 : Heap A) .
   merge.by' (\precedes_or_equal_to) h1 h2.
 
@@ -407,7 +407,7 @@ Definition merge
  *    Ordered R -> A -> Heap A -> Heap A]
  *)
 Definition push
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (h : Heap A) .
   push.by' (\precedes_or_equal_to) a h.
 
@@ -417,7 +417,7 @@ Definition push
  *    Ordered R -> Heap A -> Option (A \Product Heap A)]
  *)
 Definition pop
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
   pop.by' (\precedes_or_equal_to) h.
 
 (* Heap order by the order of the elements. *)
@@ -426,7 +426,7 @@ Definition pop
  *    Ordered R -> Heap A -> \Prop]
  *)
 Definition Ordered
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
   Ordered.by' (\precedes_or_equal_to) h.
 
 Module Law. (* Tree.Heap.Min.Law *)
@@ -438,8 +438,8 @@ Module by'. (* Tree.Heap.Min.Law.construction.by' *)
 (* Tree.Heap.Min.Law.construction.by'.order *)
 Theorem order
   : \forall {A : \Universe} {ordering : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
-      All (fun (b : A) . ordering a b = true) l ->
-      All (fun (b : A) . ordering a b = true) r ->
+      All (\fun (b : A) . ordering a b = true) l ->
+      All (\fun (b : A) . ordering a b = true) r ->
       Ordered.by' ordering l -> Ordered.by' ordering r -> Ordered.by' ordering (node l a r).
 Proof.
   intros A ordering l a r al ar sl sr.
@@ -459,8 +459,8 @@ End by'. (* Tree.Heap.Min.Law.construction.by' *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (l : Heap A) (a : A) (r : Heap A),
-      All (fun (b : A) . (a \precedes_or_equal_to b) = true) l ->
-      All (fun (b : A) . (a \precedes_or_equal_to b) = true) r ->
+      All (\fun (b : A) . (a \precedes_or_equal_to b) = true) l ->
+      All (\fun (b : A) . (a \precedes_or_equal_to b) = true) r ->
       Ordered l -> Ordered r -> Ordered (node l a r).
 Proof.
   intros A E R O l a r.
@@ -478,7 +478,7 @@ Theorem minimality
   : \forall {A : \Universe} {ordering : A -> A -> Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       \forall (h : Heap A) (m : A),
-        Ordered.by' ordering h -> top h = Some m -> All (fun (b : A) . ordering m b = true) h.
+        Ordered.by' ordering h -> top h = Some m -> All (\fun (b : A) . ordering m b = true) h.
 Proof.
   intros A ordering total h m s e.
   match &h with | | l a r k end; try? [quod est absurdum].
@@ -502,7 +502,7 @@ End by'. (* Tree.Heap.Min.Law.top.by' *)
 Theorem minimality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (m : A),
-      Ordered h -> top h = Some m -> All (fun (b : A) . (m \precedes_or_equal_to b) = true) h.
+      Ordered h -> top h = Some m -> All (\fun (b : A) . (m \precedes_or_equal_to b) = true) h.
 Proof.
   intros A E R O h m.
   ipso (top.by'.minimality Ordered.Law.order.totality h m).
@@ -636,9 +636,9 @@ Proof.
       match (&ordering &a1 &a2) with | | end |- c.
       * leibniz (merging.by'.left.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
         let proof b2
-          : All (fun (b : &A) . &ordering &a1 b = true) (Node &l2 &a2 &r2 &k2)
+          : All (\fun (b : &A) . &ordering &a1 b = true) (Node &l2 &a2 &r2 &k2)
           := Tree.Heap.Law.quantification.all.monotonicity
-              (fun (b : &A) (t : &ordering &a2 b = true) . &transitive &a1 &a2 b &c t) &m2.
+              (\fun (b : &A) (t : &ordering &a2 b = true) . &transitive &a1 &a2 b &c t) &m2.
         let proof facto
           := construction.by'.order &l1 &a1 _
               &al1 (merging.by'.preservation.quantification &ordering _ &r1 _ &ar1 &b2)
@@ -653,9 +653,9 @@ Proof.
         }
         leibniz (merging.by'.right.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
         let proof b1
-          : All (fun (b : &A) . &ordering &a2 b = true) (Node &l1 &a1 &r1 &k1)
+          : All (\fun (b : &A) . &ordering &a2 b = true) (Node &l1 &a1 &r1 &k1)
           := Tree.Heap.Law.quantification.all.monotonicity
-              (fun (b : &A) (t : &ordering &a1 b = true) . &transitive &a2 &a1 b &d t) &m1.
+              (\fun (b : &A) (t : &ordering &a1 b = true) . &transitive &a2 &a1 b &d t) &m1.
         let proof facto
           := construction.by'.order &l2 &a2 _
               &al2 (merging.by'.preservation.quantification &ordering _ _ &r2 &b1 &ar2)
@@ -1008,7 +1008,7 @@ End preservation. (* Tree.Heap.Min.Law.popping.by'.preservation *)
 (* Tree.Heap.Min.Law.popping.by'.minimality *)
 Theorem minimality
   : \forall {A : \Universe} {ordering : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
-      Ordered.by' ordering h -> pop.by' ordering h = Some (a \product h') -> All (fun (b : A) . ordering a b = true) h'.
+      Ordered.by' ordering h -> pop.by' ordering h = Some (a \product h') -> All (\fun (b : A) . ordering a b = true) h'.
 Proof.
   intros A ordering h a h' s e.
   match &h with | | l b r k end; try? [quod est absurdum].
@@ -1093,7 +1093,7 @@ Theorem minimality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (a : A) (h' : Heap A),
       Ordered h -> pop h = Some (a \product h')
-      -> All (fun (b : A) . (a \precedes_or_equal_to b) = true) h'.
+      -> All (\fun (b : A) . (a \precedes_or_equal_to b) = true) h'.
 Proof.
   intros A E R O h a h'.
   ipso (popping.by'.minimality (ordering := (\precedes_or_equal_to)) h a h').
@@ -1125,8 +1125,8 @@ Module Ordered. (* Tree.Heap.Max.Ordered *)
 
 (* Tree.Heap.Max.Ordered.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> \Prop] *)
-Definition by' := fun {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A) .
-  Min.Ordered.by' (fun (x : A) (y : A) . ordering y x) h.
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A) .
+  Min.Ordered.by' (\fun (x : A) (y : A) . ordering y x) h.
 
 End Ordered. (* Tree.Heap.Max.Ordered *)
 
@@ -1134,8 +1134,8 @@ Module merge. (* Tree.Heap.Max.merge *)
 
 (* Tree.Heap.Max.merge.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> Heap A -> Heap A] *)
-Definition by' := fun {A : \Universe} (ordering : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A) .
-  Min.merge.by' (fun (x : A) (y : A) . ordering y x) h1 h2.
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A) .
+  Min.merge.by' (\fun (x : A) (y : A) . ordering y x) h1 h2.
 
 End merge. (* Tree.Heap.Max.merge *)
 
@@ -1143,8 +1143,8 @@ Module push. (* Tree.Heap.Max.push *)
 
 (* Tree.Heap.Max.push.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> A -> Heap A -> Heap A] *)
-Definition by' := fun {A : \Universe} (ordering : A -> A -> Bool) (a : A) (h : Heap A) .
-  Min.push.by' (fun (x : A) (y : A) . ordering y x) a h.
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> Bool) (a : A) (h : Heap A) .
+  Min.push.by' (\fun (x : A) (y : A) . ordering y x) a h.
 
 End push. (* Tree.Heap.Max.push *)
 
@@ -1152,8 +1152,8 @@ Module pop. (* Tree.Heap.Max.pop *)
 
 (* Tree.Heap.Max.pop.by' *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
-Definition by' := fun {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A) .
-  Min.pop.by' (fun (x : A) (y : A) . ordering y x) h.
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A) .
+  Min.pop.by' (\fun (x : A) (y : A) . ordering y x) h.
 
 End pop. (* Tree.Heap.Max.pop *)
 
@@ -1163,7 +1163,7 @@ End pop. (* Tree.Heap.Max.pop *)
  *    Ordered R -> Heap A -> Heap A -> Heap A]
  *)
 Definition merge
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h1 : Heap A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h1 : Heap A)
       (h2 : Heap A) .
   merge.by' (\precedes_or_equal_to) h1 h2.
 
@@ -1173,7 +1173,7 @@ Definition merge
  *    Ordered R -> A -> Heap A -> Heap A]
  *)
 Definition push
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (h : Heap A) .
   push.by' (\precedes_or_equal_to) a h.
 
@@ -1183,7 +1183,7 @@ Definition push
  *    Ordered R -> Heap A -> Option (A \Product Heap A)]
  *)
 Definition pop
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
   pop.by' (\precedes_or_equal_to) h.
 
 (* Heap order with the greatest element at the root, by the order of the elements. *)
@@ -1192,7 +1192,7 @@ Definition pop
  *    Ordered R -> Heap A -> \Prop]
  *)
 Definition Ordered
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
   Ordered.by' (\precedes_or_equal_to) h.
 
 Module Law. (* Tree.Heap.Max.Law *)
@@ -1204,13 +1204,13 @@ Module by'. (* Tree.Heap.Max.Law.construction.by' *)
 (* Tree.Heap.Max.Law.construction.by'.order *)
 Theorem order
   : \forall {A : \Universe} {ordering : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
-      All (fun (b : A) . ordering b a = true) l ->
-      All (fun (b : A) . ordering b a = true) r ->
+      All (\fun (b : A) . ordering b a = true) l ->
+      All (\fun (b : A) . ordering b a = true) r ->
       Ordered.by' ordering l -> Ordered.by' ordering r -> Ordered.by' ordering (node l a r).
 Proof.
   intros A ordering l a r al ar sl sr.
   let proof facto
-    := @Tree.Heap.Min.Law.construction.by'.order &A (fun (x : &A) (y : &A) . &ordering y x) &l &a &r &al &ar &sl &sr.
+    := @Tree.Heap.Min.Law.construction.by'.order &A (\fun (x : &A) (y : &A) . &ordering y x) &l &a &r &al &ar &sl &sr.
   ipso facto.
 Qed.
 
@@ -1220,8 +1220,8 @@ End by'. (* Tree.Heap.Max.Law.construction.by' *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (l : Heap A) (a : A) (r : Heap A),
-      All (fun (b : A) . (b \precedes_or_equal_to a) = true) l ->
-      All (fun (b : A) . (b \precedes_or_equal_to a) = true) r ->
+      All (\fun (b : A) . (b \precedes_or_equal_to a) = true) l ->
+      All (\fun (b : A) . (b \precedes_or_equal_to a) = true) r ->
       Ordered l -> Ordered r -> Ordered (node l a r).
 Proof.
   intros A E R O l a r.
@@ -1239,12 +1239,12 @@ Theorem maximality
   : \forall {A : \Universe} {ordering : A -> A -> Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       \forall (h : Heap A) (m : A),
-        Ordered.by' ordering h -> top h = Some m -> All (fun (b : A) . ordering b m = true) h.
+        Ordered.by' ordering h -> top h = Some m -> All (\fun (b : A) . ordering b m = true) h.
 Proof.
   intros A ordering total h m s e.
   let proof facto
-    := @Tree.Heap.Min.Law.top.by'.minimality &A (fun (x : &A) (y : &A) . &ordering y x)
-        (fun (x : &A) (y : &A) . &total y x) &h &m &s &e.
+    := @Tree.Heap.Min.Law.top.by'.minimality &A (\fun (x : &A) (y : &A) . &ordering y x)
+        (\fun (x : &A) (y : &A) . &total y x) &h &m &s &e.
   ipso facto.
 Qed.
 
@@ -1254,7 +1254,7 @@ End by'. (* Tree.Heap.Max.Law.top.by' *)
 Theorem maximality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (m : A),
-      Ordered h -> top h = Some m -> All (fun (b : A) . (b \precedes_or_equal_to m) = true) h.
+      Ordered h -> top h = Some m -> All (\fun (b : A) . (b \precedes_or_equal_to m) = true) h.
 Proof.
   intros A E R O h m.
   ipso (top.by'.maximality Ordered.Law.order.totality h m).
@@ -1273,7 +1273,7 @@ Theorem identity
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A), merge.by' ordering Leaf h = h.
 Proof.
   intros A ordering h.
-  ipso (Tree.Heap.Min.Law.merging.by'.left.identity (fun (x : &A) (y : &A) . &ordering y x) &h).
+  ipso (Tree.Heap.Min.Law.merging.by'.left.identity (\fun (x : &A) (y : &A) . &ordering y x) &h).
 Qed.
 
 (* Tree.Heap.Max.Law.merging.by'.left.specification *)
@@ -1287,7 +1287,7 @@ Theorem specification
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Tree.Heap.Min.Law.merging.by'.left.specification (fun (x : &A) (y : &A) . &ordering y x)
+    := Tree.Heap.Min.Law.merging.by'.left.specification (\fun (x : &A) (y : &A) . &ordering y x)
         &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
   ipso facto.
 Qed.
@@ -1301,7 +1301,7 @@ Theorem identity
   : \forall {A : \Universe} (ordering : A -> A -> Bool) (h : Heap A), merge.by' ordering h Leaf = h.
 Proof.
   intros A ordering h.
-  ipso (Tree.Heap.Min.Law.merging.by'.right.identity (fun (x : &A) (y : &A) . &ordering y x) &h).
+  ipso (Tree.Heap.Min.Law.merging.by'.right.identity (\fun (x : &A) (y : &A) . &ordering y x) &h).
 Qed.
 
 (* Tree.Heap.Max.Law.merging.by'.right.specification *)
@@ -1315,7 +1315,7 @@ Theorem specification
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Tree.Heap.Min.Law.merging.by'.right.specification (fun (x : &A) (y : &A) . &ordering y x)
+    := Tree.Heap.Min.Law.merging.by'.right.specification (\fun (x : &A) (y : &A) . &ordering y x)
         &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
   ipso facto.
 Qed.
@@ -1331,7 +1331,7 @@ Theorem quantification
 Proof.
   intros A ordering P h1 h2 p1 p2.
   let proof facto
-    := Tree.Heap.Min.Law.merging.by'.preservation.quantification (fun (x : &A) (y : &A) . &ordering y x)
+    := Tree.Heap.Min.Law.merging.by'.preservation.quantification (\fun (x : &A) (y : &A) . &ordering y x)
         &P &h1 &h2 &p1 &p2.
   ipso facto.
 Qed.
@@ -1346,9 +1346,9 @@ Theorem order
 Proof.
   intros A ordering total transitive h1 h2 s1 s2.
   let proof facto
-    := @Tree.Heap.Min.Law.merging.by'.preservation.order &A (fun (x : &A) (y : &A) . &ordering y x)
-        (fun (x : &A) (y : &A) . &total y x)
-        (fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
+    := @Tree.Heap.Min.Law.merging.by'.preservation.order &A (\fun (x : &A) (y : &A) . &ordering y x)
+        (\fun (x : &A) (y : &A) . &total y x)
+        (\fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
           &transitive z y x v u)
         &h1 &h2 &s1 &s2.
   ipso facto.
@@ -1361,7 +1361,7 @@ Theorem rank
 Proof.
   intros A ordering h1 h2 g1 g2.
   let proof facto
-    := Tree.Heap.Min.Law.merging.by'.preservation.rank (fun (x : &A) (y : &A) . &ordering y x) &h1 &h2 &g1 &g2.
+    := Tree.Heap.Min.Law.merging.by'.preservation.rank (\fun (x : &A) (y : &A) . &ordering y x) &h1 &h2 &g1 &g2.
   ipso facto.
 Qed.
 
@@ -1374,7 +1374,7 @@ Theorem counting
       = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
 Proof.
   intros A ordering p h1 h2.
-  ipso (Tree.Heap.Min.Law.merging.by'.counting (fun (x : &A) (y : &A) . &ordering y x) &p &h1 &h2).
+  ipso (Tree.Heap.Min.Law.merging.by'.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &h1 &h2).
 Qed.
 
 End by'. (* Tree.Heap.Max.Law.merging.by' *)
@@ -1495,9 +1495,9 @@ Theorem order
 Proof.
   intros A ordering total transitive a h s.
   let proof facto
-    := @Tree.Heap.Min.Law.pushing.by'.preservation.order &A (fun (x : &A) (y : &A) . &ordering y x)
-        (fun (x : &A) (y : &A) . &total y x)
-        (fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
+    := @Tree.Heap.Min.Law.pushing.by'.preservation.order &A (\fun (x : &A) (y : &A) . &ordering y x)
+        (\fun (x : &A) (y : &A) . &total y x)
+        (\fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
           &transitive z y x v u)
         &a &h &s.
   ipso facto.
@@ -1509,7 +1509,7 @@ Theorem rank
       Ranked h -> Ranked (push.by' ordering a h).
 Proof.
   intros A ordering a h g.
-  let proof facto := Tree.Heap.Min.Law.pushing.by'.preservation.rank (fun (x : &A) (y : &A) . &ordering y x) &a &h &g.
+  let proof facto := Tree.Heap.Min.Law.pushing.by'.preservation.rank (\fun (x : &A) (y : &A) . &ordering y x) &a &h &g.
   ipso facto.
 Qed.
 
@@ -1521,7 +1521,7 @@ Theorem counting
       List.count p (convert.into.list (push.by' ordering a h)) = List.count p (a :: convert.into.list h).
 Proof.
   intros A ordering p a h.
-  ipso (Tree.Heap.Min.Law.pushing.by'.counting (fun (x : &A) (y : &A) . &ordering y x) &p &a &h).
+  ipso (Tree.Heap.Min.Law.pushing.by'.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &a &h).
 Qed.
 
 End by'. (* Tree.Heap.Max.Law.pushing.by' *)
@@ -1579,9 +1579,9 @@ Theorem order
 Proof.
   intros A ordering total transitive h a h' s e.
   let proof facto
-    := @Tree.Heap.Min.Law.popping.by'.preservation.order &A (fun (x : &A) (y : &A) . &ordering y x)
-        (fun (x : &A) (y : &A) . &total y x)
-        (fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
+    := @Tree.Heap.Min.Law.popping.by'.preservation.order &A (\fun (x : &A) (y : &A) . &ordering y x)
+        (\fun (x : &A) (y : &A) . &total y x)
+        (\fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
           &transitive z y x v u)
         &h &a &h' &s &e.
   ipso facto.
@@ -1594,7 +1594,7 @@ Theorem rank
 Proof.
   intros A ordering h a h' g e.
   let proof facto
-    := Tree.Heap.Min.Law.popping.by'.preservation.rank (fun (x : &A) (y : &A) . &ordering y x) &h &a &h' &g &e.
+    := Tree.Heap.Min.Law.popping.by'.preservation.rank (\fun (x : &A) (y : &A) . &ordering y x) &h &a &h' &g &e.
   ipso facto.
 Qed.
 
@@ -1603,10 +1603,10 @@ End preservation. (* Tree.Heap.Max.Law.popping.by'.preservation *)
 (* Tree.Heap.Max.Law.popping.by'.maximality *)
 Theorem maximality
   : \forall {A : \Universe} {ordering : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
-      Ordered.by' ordering h -> pop.by' ordering h = Some (a \product h') -> All (fun (b : A) . ordering b a = true) h'.
+      Ordered.by' ordering h -> pop.by' ordering h = Some (a \product h') -> All (\fun (b : A) . ordering b a = true) h'.
 Proof.
   intros A ordering h a h' s e.
-  let proof facto := @Tree.Heap.Min.Law.popping.by'.minimality &A (fun (x : &A) (y : &A) . &ordering y x) &h &a &h' &s &e.
+  let proof facto := @Tree.Heap.Min.Law.popping.by'.minimality &A (\fun (x : &A) (y : &A) . &ordering y x) &h &a &h' &s &e.
   ipso facto.
 Qed.
 
@@ -1617,7 +1617,7 @@ Theorem counting
       List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
 Proof.
   intros A ordering p h a h' e.
-  ipso (Tree.Heap.Min.Law.popping.by'.counting (fun (x : &A) (y : &A) . &ordering y x) &p &h &a &h' &e).
+  ipso (Tree.Heap.Min.Law.popping.by'.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &h &a &h' &e).
 Qed.
 
 End by'. (* Tree.Heap.Max.Law.popping.by' *)
@@ -1653,7 +1653,7 @@ Theorem maximality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (a : A) (h' : Heap A),
       Ordered h -> pop h = Some (a \product h')
-      -> All (fun (b : A) . (b \precedes_or_equal_to a) = true) h'.
+      -> All (\fun (b : A) . (b \precedes_or_equal_to a) = true) h'.
 Proof.
   intros A E R O h a h'.
   ipso (popping.by'.maximality (ordering := (\precedes_or_equal_to)) h a h').
@@ -1689,11 +1689,11 @@ Existing Instance Tree.Heap.Tree_Heap_iterable.
 #[export]
 Instance Tree_Heap_sized
   : \forall {A : \Universe}, Sized (Tree.Heap A) :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Sized.cardinality :=
-          fun (h : Tree.Heap A) . \cardinality (Tree.Heap.convert.into.list h) |}).
+          \fun (h : Tree.Heap A) . \cardinality (Tree.Heap.convert.into.list h) |}).
 
 #[export]
 Instance Tree_Heap_container
   : \forall {A : \Universe}, Container (Tree.Heap A) A :=
-  fun (A : \Universe) . ({| Container.Contains := @Tree.Heap.Contains A |}).
+  \fun (A : \Universe) . ({| Container.Contains := @Tree.Heap.Contains A |}).

@@ -25,11 +25,11 @@ Module Law. (* Multiplicative.Law *)
 (* Multiplicative.Law.identity *)
 Theorem identity
   : \forall {A : \Universe} {mul : A -> A -> A} {one : A},
-      Multiplicative mul one mul one (fun (x : A) . x).
+      Multiplicative mul one mul one (\fun (x : A) . x).
 Proof.
   intros A mul one.
   ipso {| multiplicativity :=
-            (fun (x : A) (y : A) . Identity.reflexivity (mul x y)) \conj
+            (\fun (x : A) (y : A) . Identity.reflexivity (mul x y)) \conj
               (Identity.reflexivity one) |}.
 Qed.
 
@@ -40,7 +40,7 @@ Theorem composition
       {mul'' : C -> C -> C} {one'' : C} {f : A -> B} {g : B -> C},
       Multiplicative mul one mul' one' f
       -> Multiplicative mul' one' mul'' one'' g
-      -> Multiplicative mul one mul'' one'' (fun (x : A) . g (f x)).
+      -> Multiplicative mul one mul'' one'' (\fun (x : A) . g (f x)).
 Proof.
   intros A B C mul one mul' one' mul'' one'' f g F G.
   match &F with | fm end.

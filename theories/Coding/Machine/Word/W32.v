@@ -65,28 +65,28 @@ Module byte. (* Word.W32.byte *)
  *)
 (* Word.W32.byte.three *)
 (* [W32 -> Byte] *)
-Definition three := fun (x : W32) .
+Definition three := \fun (x : W32) .
   match x with
   | Word.W32.introduction b3 _ _ _ => b3
   end.
 
 (* Word.W32.byte.two *)
 (* [W32 -> Byte] *)
-Definition two := fun (x : W32) .
+Definition two := \fun (x : W32) .
   match x with
   | Word.W32.introduction _ b2 _ _ => b2
   end.
 
 (* Word.W32.byte.one *)
 (* [W32 -> Byte] *)
-Definition one := fun (x : W32) .
+Definition one := \fun (x : W32) .
   match x with
   | Word.W32.introduction _ _ b1 _ => b1
   end.
 
 (* Word.W32.byte.zero *)
 (* [W32 -> Byte] *)
-Definition zero := fun (x : W32) .
+Definition zero := \fun (x : W32) .
   match x with
   | Word.W32.introduction _ _ _ b0 => b0
   end.
@@ -98,7 +98,7 @@ Module bit. (* Word.W32.bit *)
 (* The most significant bit. *)
 (* Word.W32.bit.highest *)
 (* [W32 -> Bit] *)
-Definition highest := fun (x : W32) .
+Definition highest := \fun (x : W32) .
   match x with
   | Word.W32.introduction x3 _ _ _ => Byte.bit.highest x3
   end.
@@ -116,7 +116,7 @@ Definition modulus := 100000000000000000000000000000000%nat_fast.
 
 (* Word.W32.not *)
 (* [W32 -> W32] *)
-Definition not := fun (x : W32) .
+Definition not := \fun (x : W32) .
   Word.W32.introduction
     (\not (byte.three x)) (\not (byte.two x)) (\not (byte.one x)) (\not (byte.zero x)).
 
@@ -128,7 +128,7 @@ Instance W32_not
 (* Byte by byte. *)
 (* Word.W32.and *)
 (* [W32 -> W32 -> W32] *)
-Definition and := fun (x : W32) (y : W32) .
+Definition and := \fun (x : W32) (y : W32) .
   Word.W32.introduction
     ((byte.three x) \and (byte.three y)) ((byte.two x) \and (byte.two y))
     ((byte.one x) \and (byte.one y)) ((byte.zero x) \and (byte.zero y)).
@@ -140,7 +140,7 @@ Instance W32_and
 
 (* Word.W32.or *)
 (* [W32 -> W32 -> W32] *)
-Definition or := fun (x : W32) (y : W32) .
+Definition or := \fun (x : W32) (y : W32) .
   Word.W32.introduction
     ((byte.three x) \or (byte.three y)) ((byte.two x) \or (byte.two y))
     ((byte.one x) \or (byte.one y)) ((byte.zero x) \or (byte.zero y)).
@@ -152,7 +152,7 @@ Instance W32_or
 
 (* Word.W32.xor *)
 (* [W32 -> W32 -> W32] *)
-Definition xor := fun (x : W32) (y : W32) .
+Definition xor := \fun (x : W32) (y : W32) .
   Word.W32.introduction
     ((byte.three x) \xor (byte.three y)) ((byte.two x) \xor (byte.two y))
     ((byte.one x) \xor (byte.one y)) ((byte.zero x) \xor (byte.zero y)).
@@ -165,7 +165,7 @@ Instance W32_xor
 (* The other gates, bit by bit, by their meaning. *)
 (* Word.W32.nand *)
 (* [W32 -> W32 -> W32] *)
-Definition nand := fun (x : W32) (y : W32) . \not (x \and y).
+Definition nand := \fun (x : W32) (y : W32) . \not (x \and y).
 
 #[export]
 Instance W32_nand
@@ -174,7 +174,7 @@ Instance W32_nand
 
 (* Word.W32.nor *)
 (* [W32 -> W32 -> W32] *)
-Definition nor := fun (x : W32) (y : W32) . \not (x \or y).
+Definition nor := \fun (x : W32) (y : W32) . \not (x \or y).
 
 #[export]
 Instance W32_nor
@@ -183,7 +183,7 @@ Instance W32_nor
 
 (* Word.W32.xnor *)
 (* [W32 -> W32 -> W32] *)
-Definition xnor := fun (x : W32) (y : W32) . \not (x \xor y).
+Definition xnor := \fun (x : W32) (y : W32) . \not (x \xor y).
 
 #[export]
 Instance W32_xnor
@@ -192,7 +192,7 @@ Instance W32_xnor
 
 (* Word.W32.implies *)
 (* [W32 -> W32 -> W32] *)
-Definition implies := fun (x : W32) (y : W32) . (\not x) \or y.
+Definition implies := \fun (x : W32) (y : W32) . (\not x) \or y.
 
 #[export]
 Instance W32_implies
@@ -201,7 +201,7 @@ Instance W32_implies
 
 (* Word.W32.nimplies *)
 (* [W32 -> W32 -> W32] *)
-Definition nimplies := fun (x : W32) (y : W32) . x \and (\not y).
+Definition nimplies := \fun (x : W32) (y : W32) . x \and (\not y).
 
 #[export]
 Instance W32_nimplies
@@ -211,7 +211,7 @@ Instance W32_nimplies
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W32.double *)
 (* [W32 -> W32] *)
-Definition double := fun (x : W32) .
+Definition double := \fun (x : W32) .
   match x with
   | Word.W32.introduction
       (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
@@ -228,7 +228,7 @@ Definition double := fun (x : W32) .
 (* One place toward the least significant end, a [0] coming in at the other. *)
 (* Word.W32.halve *)
 (* [W32 -> W32] *)
-Definition halve := fun (x : W32) .
+Definition halve := \fun (x : W32) .
   match x with
   | Word.W32.introduction
       (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
@@ -249,7 +249,7 @@ Module halve. (* Word.W32.halve *)
  *)
 (* Word.W32.halve.signed *)
 (* [W32 -> W32] *)
-Definition signed := fun (x : W32) .
+Definition signed := \fun (x : W32) .
   match x with
   | Word.W32.introduction
       (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
@@ -273,7 +273,7 @@ Module append. (* Word.W32.append *)
  *)
 (* Word.W32.append.digit *)
 (* [Option W32 -> Bit -> Bit -> Bit -> Bit -> Option W32] *)
-Definition digit := fun (x : Option W32) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := \fun (x : Option W32) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
       (Word.W32.introduction
@@ -303,7 +303,7 @@ Module nat0. (* Word.W32.convert.into.nat0 *)
  *)
 (* Word.W32.convert.into.nat0.fast *)
 (* [W32 -> Nat0.Fast] *)
-Definition fast := fun (x : W32) .
+Definition fast := \fun (x : W32) .
   match x with
   | Word.W32.introduction x3 x2 x1 x0 =>
       Byte.append.nat0.fast
@@ -319,7 +319,7 @@ End nat0. (* Word.W32.convert.into.nat0 *)
  *)
 (* Word.W32.convert.into.bytes *)
 (* [Endian -> W32 -> \List[Byte]] *)
-Definition bytes := fun (e : Endian) (x : W32) .
+Definition bytes := \fun (e : Endian) (x : W32) .
   match e, x with
   | Endian.Little, Word.W32.introduction b3 b2 b1 b0 =>
       List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil)))
@@ -332,7 +332,7 @@ Definition bytes := fun (e : Endian) (x : W32) .
  *)
 (* Word.W32.convert.into.numeral *)
 (* [W32 -> Literal.Unsigned] *)
-Definition numeral := fun (x : W32) .
+Definition numeral := \fun (x : W32) .
   match x with
   | Word.W32.introduction
       (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
@@ -360,7 +360,7 @@ Module nat0. (* Word.W32.convert.from.nat0 *)
 (* The lowest thirty-two bits of [n]. *)
 (* Word.W32.convert.from.nat0.fast *)
 (* [Nat0.Fast -> W32] *)
-Definition fast := fun (n : Nat0.Fast) .
+Definition fast := \fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
   let s1 := Byte.split.nat0.fast (\pi_2 s0) in
   let s2 := Byte.split.nat0.fast (\pi_2 s1) in
@@ -374,7 +374,7 @@ End nat0. (* Word.W32.convert.from.nat0 *)
  *)
 (* Word.W32.convert.from.bytes *)
 (* [Endian -> \List[Byte] -> Option W32] *)
-Definition bytes := fun (e : Endian) (l : \List[Byte]) .
+Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little, List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil))) =>
       Some (Word.W32.introduction b3 b2 b1 b0)
@@ -430,7 +430,7 @@ Fixpoint hex (x : Option W32) (h : Literal.HEX.Unsigned) : Option W32 :=
  *)
 (* Word.W32.convert.from.numeral *)
 (* [Literal.Unsigned -> Option W32] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
@@ -443,7 +443,7 @@ End convert. (* Word.W32.convert *)
 (* The same bytes in the same places. *)
 (* Word.W32.equal_to *)
 (* [W32 -> W32 -> Bool] *)
-Definition equal_to := fun (x : W32) (y : W32) .
+Definition equal_to := \fun (x : W32) (y : W32) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 Module hash. (* Word.W32.hash *)
@@ -454,8 +454,8 @@ Module hash. (* Word.W32.hash *)
  *)
 (* Word.W32.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W32 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W32) (s : S) .
-  List.fold.left (fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W32) (s : S) .
+  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
 
 End hash. (* Word.W32.hash *)
 
@@ -521,7 +521,7 @@ Module left. (* Word.W32.Width.rotate.left *)
  *)
 (* Word.W32.Width.rotate.left.once *)
 (* [W32 -> W32] *)
-Definition once := fun (x : W32) .
+Definition once := \fun (x : W32) .
   match x with
   | Word.W32.introduction
       (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
@@ -541,7 +541,7 @@ Module right. (* Word.W32.Width.rotate.right *)
 
 (* Word.W32.Width.rotate.right.once *)
 (* [W32 -> W32] *)
-Definition once := fun (x : W32) .
+Definition once := \fun (x : W32) .
   match x with
   | Word.W32.introduction
       (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
@@ -734,7 +734,7 @@ Qed.
 (* Word.W32.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
+      convert.into.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x3 x2 x1 x0 end.
@@ -1149,7 +1149,7 @@ Instance W32_comparable
 #[export]
 Instance W32_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W32. (* Word.W32 *)
 
@@ -1242,20 +1242,20 @@ Instance W32_or_idempotent
 
 #[export]
 Instance W32_xor_group
-  : Group (\xor) Word.W32.Zero (fun (x : Word.W32) . x) :=
+  : Group (\xor) Word.W32.Zero (\fun (x : Word.W32) . x) :=
   {| Group.monoid := W32_xor_monoid
    ; Group.inverse := Word.W32.Law.xor.inverse |}.
 
 #[export]
 Instance W32_xor_abelian_group
-  : Group.Abelian (\xor) Word.W32.Zero (fun (x : Word.W32) . x) :=
+  : Group.Abelian (\xor) Word.W32.Zero (\fun (x : Word.W32) . x) :=
   {| Group.Abelian.group := W32_xor_group
    ; Group.Abelian.commutativity := W32_xor_commutative |}.
 
 #[export]
 Instance W32_ring
   : Ring
-      (\xor) Word.W32.Zero (fun (x : Word.W32) . x)
+      (\xor) Word.W32.Zero (\fun (x : Word.W32) . x)
       (\and) (\not Word.W32.Zero) :=
   {| Ring.abelian_group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid

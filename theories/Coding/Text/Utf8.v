@@ -50,7 +50,7 @@ Module bytes. (* Utf8.bytes *)
  *)
 (* Utf8.bytes.tail *)
 (* [Byte -> Bool] *)
-Definition tail := fun (x : Byte) .
+Definition tail := \fun (x : Byte) .
   match x with
   | Byte.introduction 1 0 _ _ _ _ _ _ => true
   | _ => false
@@ -62,7 +62,7 @@ Definition tail := fun (x : Byte) .
  *)
 (* Utf8.bytes.one *)
 (* [Byte -> Bool] *)
-Definition one := fun (x : Byte) .
+Definition one := \fun (x : Byte) .
   match x with
   | Byte.introduction 0 _ _ _ _ _ _ _ => true
   | _ => false
@@ -76,7 +76,7 @@ Definition one := fun (x : Byte) .
  *)
 (* Utf8.bytes.two *)
 (* [Byte -> Byte -> Bool] *)
-Definition two := fun (x : Byte) (y : Byte) .
+Definition two := \fun (x : Byte) (y : Byte) .
   match x with
   | Byte.introduction 1 1 0 0 0 0 0 _ => false
   | Byte.introduction 1 1 0 _ _ _ _ _ => bytes.tail y
@@ -93,7 +93,7 @@ Definition two := fun (x : Byte) (y : Byte) .
  *)
 (* Utf8.bytes.three *)
 (* [Byte -> Byte -> Byte -> Bool] *)
-Definition three := fun (x : Byte) (y : Byte) (z : Byte) .
+Definition three := \fun (x : Byte) (y : Byte) (z : Byte) .
   match x with
   | Byte.introduction 1 1 1 0 0 0 0 0 =>
       match y with
@@ -120,7 +120,7 @@ Definition three := fun (x : Byte) (y : Byte) (z : Byte) .
  *)
 (* Utf8.bytes.four *)
 (* [Byte -> Byte -> Byte -> Byte -> Bool] *)
-Definition four := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
+Definition four := \fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
   match x with
   | Byte.introduction 1 1 1 1 0 0 0 0 =>
       match y with
@@ -165,7 +165,7 @@ Open Scope principia_list_scope.
  *)
 (* Utf8.decode *)
 (* [\List[Byte] -> U32] *)
-Definition decode := fun (l : \List[Byte]) .
+Definition decode := \fun (l : \List[Byte]) .
   match l with
   | Byte.introduction _ a6 a5 a4 a3 a2 a1 a0 :: [] =>
       U32.introduction
@@ -213,7 +213,7 @@ Definition decode := fun (l : \List[Byte]) .
  *)
 (* Utf8.encode *)
 (* [U32 -> \List[Byte]] *)
-Definition encode := fun (u : U32) .
+Definition encode := \fun (u : U32) .
   match u with
   | U32.introduction
       (Word.W32.introduction
@@ -261,7 +261,7 @@ Module into. (* Utf8.convert.into *)
 
 (* Utf8.convert.into.bytes *)
 (* [Utf8 -> \List[Byte]] *)
-Definition bytes := fun (c : Utf8) .
+Definition bytes := \fun (c : Utf8) .
   match c with
   | Utf8.OneByte x _ => x :: []
   | Utf8.TwoBytes x y _ => x :: y :: []
@@ -274,7 +274,7 @@ Module literal. (* Utf8.convert.into.literal *)
 (* The UTF-8 bytes of [c], which are its own bytes. *)
 (* Utf8.convert.into.literal.bytes *)
 (* [Utf8 -> \List[Literal.Byte]] *)
-Definition bytes := fun (c : Utf8) .
+Definition bytes := \fun (c : Utf8) .
   Byte.convert.into.literal.byte \map (convert.into.bytes c).
 
 End literal. (* Utf8.convert.into.literal *)
@@ -284,7 +284,7 @@ End literal. (* Utf8.convert.into.literal *)
  *)
 (* Utf8.convert.into.ascii *)
 (* [Utf8 -> Option Ascii] *)
-Definition ascii := fun (c : Utf8) .
+Definition ascii := \fun (c : Utf8) .
   match c with
   | Utf8.OneByte x _ => Some (Ascii.introduction x)
   | Utf8.TwoBytes
@@ -300,7 +300,7 @@ Definition ascii := fun (c : Utf8) .
  *)
 (* Utf8.convert.into.dec *)
 (* [Utf8 -> Option (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)] *)
-Definition dec := fun (c : Utf8) .
+Definition dec := \fun (c : Utf8) .
   match c with
   | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some Literal.DEC.Unsigned.Zero
   | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some Literal.DEC.Unsigned.One
@@ -320,7 +320,7 @@ Definition dec := fun (c : Utf8) .
  *)
 (* Utf8.convert.into.hex *)
 (* [Utf8 -> Option Nat0.Fast] *)
-Definition hex := fun (c : Utf8) .
+Definition hex := \fun (c : Utf8) .
   match c with
   | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some 0%nat0_fast
   | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some 1%nat0_fast
@@ -350,7 +350,7 @@ Definition hex := fun (c : Utf8) .
 (* The code point of [c], U+0000 to U+10FFFF: the bits its bytes spell. *)
 (* Utf8.convert.into.u32 *)
 (* [Utf8 -> U32] *)
-Definition u32 := fun (c : Utf8) . decode (convert.into.bytes c).
+Definition u32 := \fun (c : Utf8) . decode (convert.into.bytes c).
 
 End into. (* Utf8.convert.into *)
 
@@ -359,7 +359,7 @@ Module from. (* Utf8.convert.from *)
 (* [Some c] when the bytes spell exactly one character [c], [None] otherwise. *)
 (* Utf8.convert.from.bytes *)
 (* [\List[Byte] -> Option Utf8] *)
-Definition bytes := fun (l : \List[Byte]) .
+Definition bytes := \fun (l : \List[Byte]) .
   match l with
   | x :: [] => Assert.guard (bytes.one x) (Utf8.OneByte x)
   | x :: y :: [] => Assert.guard (bytes.two x y) (Utf8.TwoBytes x y)
@@ -375,7 +375,7 @@ Module literal. (* Utf8.convert.from.literal *)
  *)
 (* Utf8.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option Utf8] *)
-Definition bytes := fun (l : \List[Literal.Byte]) .
+Definition bytes := \fun (l : \List[Literal.Byte]) .
   convert.from.bytes (Byte.convert.from.literal.byte \map l).
 
 End literal. (* Utf8.convert.from.literal *)
@@ -386,7 +386,7 @@ End literal. (* Utf8.convert.from.literal *)
  *)
 (* Utf8.convert.from.ascii *)
 (* [Ascii -> Utf8] *)
-Definition ascii := fun (a : Ascii) .
+Definition ascii := \fun (a : Ascii) .
   match a with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
       Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) I
@@ -403,7 +403,7 @@ Definition ascii := fun (a : Ascii) .
  *)
 (* Utf8.convert.from.u32 *)
 (* [U32 -> Option Utf8] *)
-Definition u32 := fun (u : U32) . convert.from.bytes (encode u).
+Definition u32 := \fun (u : U32) . convert.from.bytes (encode u).
 
 End from. (* Utf8.convert.from *)
 
@@ -412,7 +412,7 @@ End convert. (* Utf8.convert *)
 (* Characters are ordered by their codes. *)
 (* Utf8.Precedes *)
 (* [Utf8 -> Utf8 -> \Prop] *)
-Definition Precedes := fun (x : Utf8) (y : Utf8) . (convert.into.u32 x < convert.into.u32 y)%u32.
+Definition Precedes := \fun (x : Utf8) (y : Utf8) . (convert.into.u32 x < convert.into.u32 y)%u32.
 
 #[global]
 Notation "x < y" := (Precedes x y) (only parsing)
@@ -442,7 +442,7 @@ Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
 
 (* Utf8.equal_to *)
 (* [Utf8 -> Utf8 -> Bool] *)
-Definition equal_to := fun (x : Utf8) (y : Utf8) .
+Definition equal_to := \fun (x : Utf8) (y : Utf8) .
   ((convert.into.u32 x) == (convert.into.u32 y)).
 
 Module hash. (* Utf8.hash *)
@@ -450,14 +450,14 @@ Module hash. (* Utf8.hash *)
 (* [x] read into a hasher as its code point, by [U32.hash.absorb]. *)
 (* Utf8.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Utf8 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Utf8) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Utf8) (s : S) .
   U32.hash.absorb (convert.into.u32 x) s.
 
 End hash. (* Utf8.hash *)
 
 (* Utf8.precedes *)
 (* [Utf8 -> Utf8 -> Bool] *)
-Definition precedes := fun (x : Utf8) (y : Utf8) .
+Definition precedes := \fun (x : Utf8) (y : Utf8) .
   ((convert.into.u32 x) \precedes (convert.into.u32 y)).
 
 
@@ -468,7 +468,7 @@ Module bytes := bytes. (* Utf8.test.bytes *)
 (* The digits [0] to [9], U+0030 to U+0039. *)
 (* Utf8.test.digit *)
 (* [Utf8 -> Bool] *)
-Definition digit := fun (c : Utf8) .
+Definition digit := \fun (c : Utf8) .
   (\not (precedes c (Utf8.OneByte 0x30%byte I))) \and
     (\not (precedes (Utf8.OneByte 0x39%byte I) c)).
 
@@ -480,21 +480,21 @@ Module en. (* Utf8.test.en *)
 (* The upper case letters [A] to [Z], U+0041 to U+005A. *)
 (* Utf8.test.en.upper *)
 (* [Utf8 -> Bool] *)
-Definition upper := fun (c : Utf8) .
+Definition upper := \fun (c : Utf8) .
   (\not (precedes c (Utf8.OneByte 0x41%byte I))) \and
     (\not (precedes (Utf8.OneByte 0x5a%byte I) c)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* Utf8.test.en.lower *)
 (* [Utf8 -> Bool] *)
-Definition lower := fun (c : Utf8) .
+Definition lower := \fun (c : Utf8) .
   (\not (precedes c (Utf8.OneByte 0x61%byte I))) \and
     (\not (precedes (Utf8.OneByte 0x7a%byte I) c)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* Utf8.test.en.letter *)
 (* [Utf8 -> Bool] *)
-Definition letter := fun (c : Utf8) . (test.en.upper c) \or (test.en.lower c).
+Definition letter := \fun (c : Utf8) . (test.en.upper c) \or (test.en.lower c).
 
 End en. (* Utf8.test.en *)
 
@@ -503,7 +503,7 @@ End en. (* Utf8.test.en *)
  *)
 (* Utf8.test.whitespace *)
 (* [Utf8 -> Bool] *)
-Definition whitespace := fun (c : Utf8) .
+Definition whitespace := \fun (c : Utf8) .
   (equal_to c (Utf8.OneByte 0x20%byte I)) \or
     ((\not (precedes c (Utf8.OneByte 0x09%byte I))) \and
       (\not (precedes (Utf8.OneByte 0x0d%byte I) c))).
@@ -515,7 +515,7 @@ Module c0. (* Utf8.test.c0 *)
  *)
 (* Utf8.test.c0.control *)
 (* [Utf8 -> Bool] *)
-Definition control := fun (c : Utf8) .
+Definition control := \fun (c : Utf8) .
   match c with
   | Utf8.OneByte (Byte.introduction 0 0 0 _ _ _ _ _) _ => true
   | _                                                  => false
@@ -530,7 +530,7 @@ Module code. (* Utf8.test.code *)
  *)
 (* Utf8.test.code.unit *)
 (* [Utf8 -> Byte -> Bool] *)
-Definition unit := fun (c : Utf8) (b : Byte) .
+Definition unit := \fun (c : Utf8) (b : Byte) .
   match c with
   | Utf8.OneByte x _ => Byte.equal_to x b
   | _                => false
@@ -550,7 +550,7 @@ Module en. (* Utf8.case.en *)
  *)
 (* Utf8.case.en.upper *)
 (* [Utf8 -> Utf8] *)
-Definition upper := fun (c : Utf8) .
+Definition upper := \fun (c : Utf8) .
   match convert.into.ascii c with
   | None   => c
   | Some a => convert.from.ascii (Ascii.case.en.upper a)
@@ -561,7 +561,7 @@ Definition upper := fun (c : Utf8) .
  *)
 (* Utf8.case.en.lower *)
 (* [Utf8 -> Utf8] *)
-Definition lower := fun (c : Utf8) .
+Definition lower := \fun (c : Utf8) .
   match convert.into.ascii c with
   | None   => c
   | Some a => convert.from.ascii (Ascii.case.en.lower a)
@@ -700,7 +700,7 @@ Proof.
    * proof in [c] read.
    *)
   lemma agreement
-    : convert.from.ascii \map (convert.into.ascii &c) = (fun (_ : Ascii) . &c) \map (convert.into.ascii &c).
+    : convert.from.ascii \map (convert.into.ascii &c) = (\fun (_ : Ascii) . &c) \map (convert.into.ascii &c).
   {
     match &c with
     | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
@@ -1104,7 +1104,7 @@ Instance Utf8_comparable
 #[export]
 Instance Utf8_hash
   : Hash Utf8 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Utf8_ordered
@@ -1589,7 +1589,7 @@ Module into. (* Utf8.String.convert.into *)
 
 (* Utf8.String.convert.into.list *)
 (* [String -> \List[Utf8]] *)
-Definition list := fun (s : String) .
+Definition list := \fun (s : String) .
   match s with
   | Utf8.String.introduction l => l
   end.
@@ -1597,15 +1597,15 @@ Definition list := fun (s : String) .
 (* The UTF-8 bytes of [s], each character's bytes in turn. *)
 (* Utf8.String.convert.into.bytes *)
 (* [String -> \List[Byte]] *)
-Definition bytes := fun (s : String) .
-  List.fold.right (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
+Definition bytes := \fun (s : String) .
+  List.fold.right (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
 
 Module literal. (* Utf8.String.convert.into.literal *)
 
 (* The UTF-8 bytes of [s], which are its own bytes. *)
 (* Utf8.String.convert.into.literal.bytes *)
 (* [String -> \List[Literal.Byte]] *)
-Definition bytes := fun (s : String) .
+Definition bytes := \fun (s : String) .
   Byte.convert.into.literal.byte \map (convert.into.bytes s).
 
 End literal. (* Utf8.String.convert.into.literal *)
@@ -1617,7 +1617,7 @@ Module ascii. (* Utf8.String.convert.into.ascii *)
  *)
 (* Utf8.String.convert.into.ascii.string *)
 (* [String -> Option Ascii.String] *)
-Definition string := fun (s : String) .
+Definition string := \fun (s : String) .
   Ascii.String.introduction \map (list.into.ascii (convert.into.list s)).
 
 End ascii. (* Utf8.String.convert.into.ascii *)
@@ -1628,11 +1628,11 @@ Module from. (* Utf8.String.convert.from *)
 
 (* Utf8.String.convert.from.list *)
 (* [\List[Utf8] -> String] *)
-Definition list := fun (l : \List[Utf8]) . Utf8.String.introduction l.
+Definition list := \fun (l : \List[Utf8]) . Utf8.String.introduction l.
 
 (* Utf8.String.convert.from.bytes *)
 (* [\List[Byte] -> Option String] *)
-Definition bytes := fun (l : \List[Byte]) .
+Definition bytes := \fun (l : \List[Byte]) .
   Utf8.String.introduction \map (list.from.bytes l).
 
 Module literal. (* Utf8.String.convert.from.literal *)
@@ -1640,7 +1640,7 @@ Module literal. (* Utf8.String.convert.from.literal *)
 (* Reads the UTF-8 bytes of a string literal, by [convert.from.bytes]. *)
 (* Utf8.String.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option String] *)
-Definition bytes := fun (l : \List[Literal.Byte]) .
+Definition bytes := \fun (l : \List[Literal.Byte]) .
   convert.from.bytes (Byte.convert.from.literal.byte \map l).
 
 End literal. (* Utf8.String.convert.from.literal *)
@@ -1650,7 +1650,7 @@ Module ascii. (* Utf8.String.convert.from.ascii *)
 (* Every character of [s] by [Utf8.convert.from.ascii], read as Latin-1. *)
 (* Utf8.String.convert.from.ascii.string *)
 (* [Ascii.String -> String] *)
-Definition string := fun (s : Ascii.String) .
+Definition string := \fun (s : Ascii.String) .
   Utf8.String.introduction (Utf8.convert.from.ascii \map (Ascii.String.convert.into.list s)).
 
 End ascii. (* Utf8.String.convert.from.ascii *)
@@ -1658,7 +1658,7 @@ End ascii. (* Utf8.String.convert.from.ascii *)
 (* The digits as the characters [0] to [9], the most significant first. *)
 (* Utf8.String.convert.from.dec *)
 (* [Literal.DEC.Unsigned -> String] *)
-Definition dec := fun (d : Literal.DEC.Unsigned) .
+Definition dec := \fun (d : Literal.DEC.Unsigned) .
   Utf8.String.introduction
     ((fix go (d : Literal.DEC.Unsigned) : \List[Utf8] :=
         match d with
@@ -1685,7 +1685,7 @@ Definition empty := Utf8.String.introduction [].
 
 (* Utf8.String.concat *)
 (* [String -> String -> String] *)
-Definition concat := fun (s : String) (t : String) .
+Definition concat := \fun (s : String) (t : String) .
   Utf8.String.introduction (convert.into.list s ++ convert.into.list t).
 
 #[global]
@@ -1695,7 +1695,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* The number of characters, which is not the number of bytes. *)
 (* Utf8.String.length *)
 (* [String -> Nat0.Fast] *)
-Definition length := fun (s : String) . \cardinality (convert.into.list s).
+Definition length := \fun (s : String) . \cardinality (convert.into.list s).
 
 #[export]
 Instance Utf8_String_sized
@@ -1705,14 +1705,14 @@ Instance Utf8_String_sized
 (* [c] is a character of [s]. *)
 (* Utf8.String.Contains *)
 (* [Utf8 -> String -> \Prop] *)
-Definition Contains := fun (c : Utf8) (s : String) . List.Contains c (convert.into.list s).
+Definition Contains := \fun (c : Utf8) (s : String) . List.Contains c (convert.into.list s).
 
 Module test. (* Utf8.String.test *)
 
 (* Whether [c] is a character of [s]. *)
 (* Utf8.String.test.member *)
 (* [Utf8 -> String -> Bool] *)
-Definition member := fun (c : Utf8) (s : String) . List.test.member c (convert.into.list s).
+Definition member := \fun (c : Utf8) (s : String) . List.test.member c (convert.into.list s).
 
 End test. (* Utf8.String.test *)
 
@@ -1723,13 +1723,13 @@ Module en. (* Utf8.String.case.en *)
 (* Every character of [s] by [Utf8.case.en.upper]. *)
 (* Utf8.String.case.en.upper *)
 (* [String -> String] *)
-Definition upper := fun (s : String) .
+Definition upper := \fun (s : String) .
   Utf8.String.introduction (Utf8.case.en.upper \map (convert.into.list s)).
 
 (* Every character of [s] by [Utf8.case.en.lower]. *)
 (* Utf8.String.case.en.lower *)
 (* [String -> String] *)
-Definition lower := fun (s : String) .
+Definition lower := \fun (s : String) .
   Utf8.String.introduction (Utf8.case.en.lower \map (convert.into.list s)).
 
 End en. (* Utf8.String.case.en *)
@@ -1741,14 +1741,14 @@ End case. (* Utf8.String.case *)
  *)
 (* Utf8.String.get *)
 (* [String -> Nat0.Fast -> Option Utf8] *)
-Definition get := fun (s : String) (i : Nat0.Fast) . List.nth (convert.into.list s) i.
+Definition get := \fun (s : String) (i : Nat0.Fast) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], both counted in
  * characters, fewer where [s] ends sooner.
  *)
 (* Utf8.String.substring *)
 (* [String -> Nat0.Fast -> Nat0.Fast -> String] *)
-Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
+Definition substring := \fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
   Utf8.String.introduction (List.take len (List.drop start (convert.into.list s))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
@@ -1756,7 +1756,7 @@ Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
  *)
 (* Utf8.String.equal_to *)
 (* [String -> String -> Bool] *)
-Definition equal_to := fun (s : String) (t : String) .
+Definition equal_to := \fun (s : String) (t : String) .
   ((convert.into.list s) == (convert.into.list t)).
 
 Module hash. (* Utf8.String.hash *)
@@ -1766,19 +1766,19 @@ Module hash. (* Utf8.String.hash *)
  *)
 (* Utf8.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
   List.hash.absorb Utf8.hash.absorb (convert.into.list t) s.
 
 End hash. (* Utf8.String.hash *)
 
 (* Utf8.String.precedes *)
 (* [String -> String -> Bool] *)
-Definition precedes := fun (s : String) (t : String) .
+Definition precedes := \fun (s : String) (t : String) .
   ((convert.into.list s) \precedes (convert.into.list t)).
 
 (* Utf8.String.Precedes *)
 (* [String -> String -> \Prop] *)
-Definition Precedes := fun (s : String) (t : String) .
+Definition Precedes := \fun (s : String) (t : String) .
   List.Precedes Utf8.Precedes (convert.into.list s) (convert.into.list t).
 
 #[global]
@@ -1818,9 +1818,9 @@ Module dec. (* Utf8.String.Law.conversion.dec *)
 (* Utf8.String.conversion.dec.digits *)
 (* [String -> Literal.DEC.Unsigned] *)
 #[local]
-Definition digits := fun (s : String) .
+Definition digits := \fun (s : String) .
   List.fold.right
-    (fun (c : Utf8) (rest : Literal.DEC.Unsigned) .
+    (\fun (c : Utf8) (rest : Literal.DEC.Unsigned) .
       match Utf8.convert.into.dec c with
       | Some digit => digit rest
       | None       => rest
@@ -1837,9 +1837,9 @@ End conversion. (* Utf8.String.conversion *)
 Instance Utf8_String_iterable
   : Iterable String Utf8 :=
   {| Iterable.State := \List[Utf8]
-   ; Iterable.seed := fun (s : String) . convert.into.list s
+   ; Iterable.seed := \fun (s : String) . convert.into.list s
    ; Iterable.iterator :=
-      {| Iterator.next := fun (l : \List[Utf8]) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.next := \fun (l : \List[Utf8]) . List.pop l ; Iterator.wf := List.wf |} |}.
 
 Module Law. (* Utf8.String.Law *)
 
@@ -1996,7 +1996,7 @@ Proof.
   lemma characters
     : \forall (cs : \List[Utf8]),
         list.from.bytes
-          (List.fold.right (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] cs)
+          (List.fold.right (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] cs)
         = Some cs.
   {
     intros cs.
@@ -2004,10 +2004,10 @@ Proof.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
-            (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
+            (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
           = Utf8.convert.into.bytes &c
             ++ List.fold.right
-              (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
+              (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
       {
         quod idem est.
       }
@@ -2015,7 +2015,7 @@ Proof.
         -> &unfolding,
         -> (conversion.bytes.prefix &c
           (List.fold.right
-            (fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
+            (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
         -> &IH
         in |- *.
       quod idem est.
@@ -2540,7 +2540,7 @@ Instance Utf8_String_comparable
 #[export]
 Instance Utf8_String_hash
   : Hash String :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Utf8_String_ordered

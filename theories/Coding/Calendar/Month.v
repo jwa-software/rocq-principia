@@ -65,7 +65,7 @@ Module nat. (* Month.convert.into.nat *)
 (* The month's place in the year, [January] being 1. *)
 (* Month.convert.into.nat.fast *)
 (* [Month -> Nat.Fast] *)
-Definition fast := fun (m : Month) .
+Definition fast := \fun (m : Month) .
   match m with
   | January   =>  1
   | February  =>  2
@@ -88,7 +88,7 @@ Module nat0. (* Month.convert.into.nat0 *)
 (* The month's place in the year counted from 0, [January] being 0. *)
 (* Month.convert.into.nat0.fast *)
 (* [Month -> Nat0.Fast] *)
-Definition fast := fun (m : Month) .
+Definition fast := \fun (m : Month) .
   match m with
   | January   => Nat0.Fast.Zero
   | February  => Nat0.Fast.Positive  1
@@ -115,7 +115,7 @@ Module nat. (* Month.convert.from.nat *)
 (* The month at a place in the year, [None] past 12. *)
 (* Month.convert.from.nat.fast *)
 (* [Nat.Fast -> Option Month] *)
-Definition fast := fun (n : Nat.Fast) .
+Definition fast := \fun (n : Nat.Fast) .
   match n with
   |  1 => Some January
   |  2 => Some February
@@ -139,7 +139,7 @@ Module nat0. (* Month.convert.from.nat0 *)
 (* The month at a place in the year counted from 0, [None] past 11. *)
 (* Month.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Option Month] *)
-Definition fast := fun (k : Nat0.Fast) .
+Definition fast := \fun (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero        => Some January
   | Nat0.Fast.Positive  1 => Some February
@@ -165,7 +165,7 @@ End convert. (* Month.convert *)
 (* The month after, [January] after [December]. *)
 (* Month.next *)
 (* [Month -> Month] *)
-Definition next := fun (m : Month) .
+Definition next := \fun (m : Month) .
   match m with
   | January   => February
   | February  => March
@@ -184,7 +184,7 @@ Definition next := fun (m : Month) .
 (* The month before, [December] before [January]. *)
 (* Month.prev *)
 (* [Month -> Month] *)
-Definition prev := fun (m : Month) .
+Definition prev := \fun (m : Month) .
   match m with
   | January   => December
   | February  => January
@@ -202,7 +202,7 @@ Definition prev := fun (m : Month) .
 
 (* Month.equal_to *)
 (* [Month -> Month -> Bool] *)
-Definition equal_to := fun (m1 : Month) (m2 : Month) .
+Definition equal_to := \fun (m1 : Month) (m2 : Month) .
   ((convert.into.nat.fast m1) == (convert.into.nat.fast m2)).
 
 Module hash. (* Month.hash *)
@@ -212,7 +212,7 @@ Module hash. (* Month.hash *)
  *)
 (* Month.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Month -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
   Nat.Fast.hash.absorb (convert.into.nat.fast m) s.
 
 End hash. (* Month.hash *)
@@ -220,13 +220,13 @@ End hash. (* Month.hash *)
 (* The order of the year, read off the months' places. *)
 (* Month.precedes *)
 (* [Month -> Month -> Bool] *)
-Definition precedes := fun (m1 : Month) (m2 : Month) .
+Definition precedes := \fun (m1 : Month) (m2 : Month) .
   ((convert.into.nat.fast m1) \precedes (convert.into.nat.fast m2)).
 
 
 (* Month.Precedes *)
 (* [Month -> Month -> \Prop] *)
-Definition Precedes := fun (m1 : Month) (m2 : Month) .
+Definition Precedes := \fun (m1 : Month) (m2 : Month) .
   (convert.into.nat.fast m1 < convert.into.nat.fast m2)%nat_fast.
 
 Module Law. (* Month.Law *)
@@ -589,7 +589,7 @@ Instance Month_comparable
 #[export]
 Instance Month_hash
   : Hash Month :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Month_ordered

@@ -134,7 +134,7 @@ Module Hedberg. (* Identity.Hedberg *)
 #[local]
 Definition decided
   :=
-  fun {A : \Universe}
+  \fun {A : \Universe}
     (decide : \forall (x : A) (y : A), x = y \Disjunction (\neg (x = y)))
     (x : A) (y : A) (e : x = y) .
     match decide x y with
@@ -236,7 +236,7 @@ Proof.
   let base := Hedberg.decided decide x x (reflexivity x)
   in *.
 
-  let proof step := congruence (fun (e : x = y) . transitivity (symmetry base) e) c.
+  let proof step := congruence (\fun (e : x = y) . transitivity (symmetry base) e) c.
   let proof rp' := symmetry rp.
   ipso (transitivity rp' (transitivity step rq)).
 Qed.

@@ -84,7 +84,7 @@ Notation "+ p" := (Positive p)
 
 (* Nat0.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
-Definition add := fun (m : Fast) (n : Fast) .
+Definition add := \fun (m : Fast) (n : Fast) .
   match m with
   | 0   => n
   | + p =>
@@ -101,7 +101,7 @@ Instance Nat0_Fast_add
 
 (* Nat0.Fast.mul *)
 (* [Fast -> Fast -> Fast] *)
-Definition mul := fun (m : Fast) (n : Fast) .
+Definition mul := \fun (m : Fast) (n : Fast) .
   match m with
   | 0   => 0
   | + p =>
@@ -121,7 +121,7 @@ Open Scope principia_nat0_fast_scope.
 
 (* Nat0.Fast.increment *)
 (* [Fast -> Fast] *)
-Definition increment := fun (n : Fast) .
+Definition increment := \fun (n : Fast) .
   match n with
   | 0   => + Nat.Fast.Unity
   | + p => + (\increment p)
@@ -135,7 +135,7 @@ Instance Nat0_Fast_increment
 (* [n \add 1] as a [Nat.Fast], which it always is. *)
 (* Nat0.Fast.successor *)
 (* [Fast -> Nat.Fast] *)
-Definition successor := fun (n : Fast) .
+Definition successor := \fun (n : Fast) .
   match n with
   | 0   => Nat.Fast.Unity
   | + p => \increment p
@@ -143,7 +143,7 @@ Definition successor := fun (n : Fast) .
 
 (* Nat0.Fast.power *)
 (* [Fast -> Fast -> Fast] *)
-Definition power := fun (m : Fast) (n : Fast) .
+Definition power := \fun (m : Fast) (n : Fast) .
   match n with
   | 0   => + Nat.Fast.Unity
   | + q =>
@@ -160,7 +160,7 @@ Instance Nat0_Fast_pow
 
 (* Nat0.Fast.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
-Definition LessThan := fun (m : Fast) (n : Fast) .
+Definition LessThan := \fun (m : Fast) (n : Fast) .
   \forsome (k : Nat.Fast), m \add (+ k) = n.
 
 #[global]
@@ -191,7 +191,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* Nat0.Fast.equal_to *)
 (* [Fast -> Fast -> Bool] *)
-Definition equal_to := fun (m : Fast) (n : Fast) .
+Definition equal_to := \fun (m : Fast) (n : Fast) .
   match m, n with
   | 0,   0   => true
   | + p, + q => (p == q)
@@ -203,7 +203,7 @@ Module hash. (* Nat0.Fast.hash *)
 (* A bit for the constructor, then the [Nat.Fast] by [Nat.Fast.hash.absorb]. *)
 (* Nat0.Fast.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fast -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (n : Fast) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (n : Fast) (s : S) .
   match n with
   | 0   => Hasher.absorb false s
   | + p => Nat.Fast.hash.absorb p (Hasher.absorb true s)
@@ -213,7 +213,7 @@ End hash. (* Nat0.Fast.hash *)
 
 (* Nat0.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
-Definition less_than := fun (m : Fast) (n : Fast) .
+Definition less_than := \fun (m : Fast) (n : Fast) .
   match m, n with
   | 0,   + _ => true
   | + p, + q => (p \precedes q)
@@ -224,7 +224,7 @@ Definition less_than := fun (m : Fast) (n : Fast) .
 (* [m \sub n], [None] when [n] is the greater, as [Nat0.sub] is. *)
 (* Nat0.Fast.sub *)
 (* [Fast -> Fast -> Option Fast] *)
-Definition sub := fun (m : Fast) (n : Fast) .
+Definition sub := \fun (m : Fast) (n : Fast) .
   match m with
   | 0 =>
       match n with
@@ -253,7 +253,7 @@ Module sub. (* Nat0.Fast.sub *)
 (* [m \sub n], and [0] where [\sub] has nothing. *)
 (* Nat0.Fast.sub.saturating *)
 (* [Fast -> Fast -> Fast] *)
-Definition saturating := fun (m : Fast) (n : Fast) .
+Definition saturating := \fun (m : Fast) (n : Fast) .
   match m \sub n with
   | Some k => k
   | None   => 0
@@ -266,14 +266,14 @@ Module decrement. (* Nat0.Fast.decrement *)
 (* One less than [n], and [0] when [n] is [0]. *)
 (* Nat0.Fast.decrement.saturating *)
 (* [Fast -> Fast] *)
-Definition saturating := fun (n : Fast) . sub.saturating n (+ Nat.Fast.Unity).
+Definition saturating := \fun (n : Fast) . sub.saturating n (+ Nat.Fast.Unity).
 
 End decrement. (* Nat0.Fast.decrement *)
 
 (* One less than [n], [None] when [n] is [0]. *)
 (* Nat0.Fast.decrement *)
 (* [Fast -> Option Fast] *)
-Definition decrement := fun (n : Fast) .
+Definition decrement := \fun (n : Fast) .
   match n with
   | 0   => None
   | + _ => Some (decrement.saturating n)
@@ -291,7 +291,7 @@ Module append. (* Nat0.Fast.append *)
  *)
 (* Nat0.Fast.append.bit *)
 (* [Bool -> Fast -> Fast] *)
-Definition bit := fun (bit : Bool) (n : Fast) .
+Definition bit := \fun (bit : Bool) (n : Fast) .
   match n with
   | 0 =>
       match bit with
@@ -316,24 +316,24 @@ Definition induction
       P 0 ->
       (\forall (bit : Bool) (n : Fast), P n -> P (append.bit bit n)) ->
       \forall (n : Fast), P n
-  := fun (P : Fast -> \Prop)
+  := \fun (P : Fast -> \Prop)
       (zero : P 0)
       (step : \forall (bit : Bool) (n : Fast), P n -> P (append.bit bit n))
       (n : Fast) .
       match n with
       | 0   => zero
       | + p =>
-          Nat.Fast.induction (fun (q : Nat.Fast) . P (+ q))
+          Nat.Fast.induction (\fun (q : Nat.Fast) . P (+ q))
             (step true 0 zero)
-            (fun (q : Nat.Fast) (h : P (+ q)) . step false (+ q) h)
-            (fun (q : Nat.Fast) (h : P (+ q)) . step true (+ q) h)
+            (\fun (q : Nat.Fast) (h : P (+ q)) . step false (+ q) h)
+            (\fun (q : Nat.Fast) (h : P (+ q)) . step true (+ q) h)
             p
       end.
 
 (* [n] with its lowest bit dropped. *)
 (* Nat0.Fast.halve *)
 (* [Fast -> Fast] *)
-Definition halve := fun (n : Fast) .
+Definition halve := \fun (n : Fast) .
   match n with
   | 0              => 0
   | + Nat.Fast.Unity  => 0
@@ -351,7 +351,7 @@ Module euclidean. (* Nat0.Fast.divide.euclidean *)
  *)
 (* Nat0.Fast.divide.euclidean.step *)
 (* [Bool -> Product Fast Fast -> Nat.Fast -> Product Fast Fast] *)
-Definition step := fun (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) .
+Definition step := \fun (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) .
   match x with
   | (quotient \product remainder) =>
       match append.bit bit remainder \sub (+ d) with
@@ -383,7 +383,7 @@ End euclidean. (* Nat0.Fast.divide.euclidean *)
  *)
 (* Nat0.Fast.divide.euclidean *)
 (* [Fast -> Nat.Fast -> Product Fast Fast] *)
-Definition euclidean := fun (n : Fast) (d : Nat.Fast) .
+Definition euclidean := \fun (n : Fast) (d : Nat.Fast) .
   match n with
   | 0   => (0 \product 0)
   | + p => divide.euclidean.nat.fast p d
@@ -393,7 +393,7 @@ End divide. (* Nat0.Fast.divide *)
 
 (* Nat0.Fast.divide *)
 (* [Fast -> Nat.Fast -> Fast] *)
-Definition divide := fun (n : Fast) (d : Nat.Fast) . \pi_1 (divide.euclidean n d).
+Definition divide := \fun (n : Fast) (d : Nat.Fast) . \pi_1 (divide.euclidean n d).
 
 #[export]
 Instance Nat0_Fast_div
@@ -402,7 +402,7 @@ Instance Nat0_Fast_div
 
 (* Nat0.Fast.modulo *)
 (* [Fast -> Nat.Fast -> Fast] *)
-Definition modulo := fun (n : Fast) (d : Nat.Fast) . \pi_2 (divide.euclidean n d).
+Definition modulo := \fun (n : Fast) (d : Nat.Fast) . \pi_2 (divide.euclidean n d).
 
 #[export]
 Instance Nat0_Fast_modulo
@@ -418,7 +418,7 @@ Module square. (* Nat0.Fast.root.square *)
  *)
 (* Nat0.Fast.root.square.step *)
 (* [Product Fast Fast -> Fast -> Product Fast Fast] *)
-Definition step := fun (x : Product Fast Fast) (b : Fast) .
+Definition step := \fun (x : Product Fast Fast) (b : Fast) .
   match x with
   | (q \product rho) =>
       let remainder := (+ 100%nat_fast) \mul rho \add b in
@@ -455,7 +455,7 @@ End square. (* Nat0.Fast.root.square *)
 (* The integer square root [q] of [n] and the remainder [n \sub q \mul q]. *)
 (* Nat0.Fast.root.square *)
 (* [Fast -> Product Fast Fast] *)
-Definition square := fun (n : Fast) .
+Definition square := \fun (n : Fast) .
   match n with
   | 0   => (0 \product 0)
   | + p => root.square.nat.fast p
@@ -466,7 +466,7 @@ End root. (* Nat0.Fast.root *)
 (* [d] divides [n] when some multiple of [d] is [n]. *)
 (* Nat0.Fast.Divides *)
 (* [Fast -> Fast -> \Prop] *)
-Definition Divides := fun (d : Fast) (n : Fast) .
+Definition Divides := \fun (d : Fast) (n : Fast) .
   \forsome (k : Fast), d \mul k = n.
 
 Module Euclid. (* Nat0.Fast.Euclid *)
@@ -501,7 +501,7 @@ End Euclid. (* Nat0.Fast.Euclid *)
 (* The greatest common divisor, [b] itself serving as the fuel. *)
 (* Nat0.Fast.gcd *)
 (* [Fast -> Fast -> Fast] *)
-Definition gcd := fun (a : Fast) (b : Fast) .
+Definition gcd := \fun (a : Fast) (b : Fast) .
   match b with
   | 0   => a
   | + q => Euclid.with'.fuel q a (+ q)
@@ -510,7 +510,7 @@ Definition gcd := fun (a : Fast) (b : Fast) .
 (* Whether [a] and [b] share no divisor but one. *)
 (* Nat0.Fast.coprime *)
 (* [Fast -> Fast -> Bool] *)
-Definition coprime := fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
+Definition coprime := \fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
 
 Module and. (* Nat0.Fast.and *)
 
@@ -540,7 +540,7 @@ End and. (* Nat0.Fast.and *)
 
 (* Nat0.Fast.and *)
 (* [Fast -> Fast -> Fast] *)
-Definition and := fun (m : Fast) (n : Fast) .
+Definition and := \fun (m : Fast) (n : Fast) .
   match m with
   | 0   => 0
   | + p =>
@@ -581,7 +581,7 @@ End or. (* Nat0.Fast.or *)
 
 (* Nat0.Fast.or *)
 (* [Fast -> Fast -> Fast] *)
-Definition or := fun (m : Fast) (n : Fast) .
+Definition or := \fun (m : Fast) (n : Fast) .
   match m with
   | 0   => n
   | + p =>
@@ -622,7 +622,7 @@ End xor. (* Nat0.Fast.xor *)
 
 (* Nat0.Fast.xor *)
 (* [Fast -> Fast -> Fast] *)
-Definition xor := fun (m : Fast) (n : Fast) .
+Definition xor := \fun (m : Fast) (n : Fast) .
   match m with
   | 0   => n
   | + p =>
@@ -662,7 +662,7 @@ End left. (* Nat0.Fast.shift.left *)
 (* [n] with [k] 0s appended, [n \mul 2 \pow k]. *)
 (* Nat0.Fast.shift.left *)
 (* [Fast -> Fast -> Fast] *)
-Definition left := fun (n : Fast) (k : Fast) .
+Definition left := \fun (n : Fast) (k : Fast) .
   match k with
   | 0    => n
   | + k' => shift.left.nat.fast n k'
@@ -691,7 +691,7 @@ End right. (* Nat0.Fast.shift.right *)
 (* [n] with its [k] lowest bits dropped. *)
 (* Nat0.Fast.shift.right *)
 (* [Fast -> Fast -> Fast] *)
-Definition right := fun (n : Fast) (k : Fast) .
+Definition right := \fun (n : Fast) (k : Fast) .
   match k with
   | 0    => n
   | + k' => shift.right.nat.fast n k'
@@ -742,7 +742,7 @@ Module test. (* Nat0.Fast.test *)
 (* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
 (* Nat0.Fast.test.bit *)
 (* [Fast -> Fast -> Bool] *)
-Definition bit := fun (n : Fast) (i : Fast) .
+Definition bit := \fun (n : Fast) (i : Fast) .
   match shift.right n i with
   | 0              => false
   | + Nat.Fast.Unity  => true
@@ -755,7 +755,7 @@ Definition bit := fun (n : Fast) (i : Fast) .
  *)
 (* Nat0.Fast.test.prime *)
 (* [Fast -> Bool] *)
-Definition prime := fun (n : Fast) .
+Definition prime := \fun (n : Fast) .
   match n with
   | 0                => false
   | + Nat.Fast.Unity => false
@@ -772,7 +772,7 @@ Module nat. (* Nat0.Fast.convert.into.nat *)
 
 (* Nat0.Fast.convert.into.nat.fast *)
 (* [Fast -> Option Nat.Fast] *)
-Definition fast := fun (n : Fast) .
+Definition fast := \fun (n : Fast) .
   match n with
   | 0   => None
   | + p => Some p
@@ -782,7 +782,7 @@ End nat. (* Nat0.Fast.convert.into.nat *)
 
 (* Nat0.Fast.convert.into.numeral *)
 (* [Fast -> Literal.Unsigned] *)
-Definition numeral := fun (n : Fast) .
+Definition numeral := \fun (n : Fast) .
   match n with
   | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
   | + p => Nat.Fast.convert.into.numeral p
@@ -791,7 +791,7 @@ Definition numeral := fun (n : Fast) .
 (* [n] in decimal digits, the most significant first. *)
 (* Nat0.Fast.convert.into.dec *)
 (* [Fast -> Literal.DEC.Unsigned] *)
-Definition dec := fun (n : Fast) .
+Definition dec := \fun (n : Fast) .
   match n with
   | 0   => Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End
   | + p => Nat.Fast.convert.into.dec p
@@ -801,7 +801,7 @@ Module numeral. (* Nat0.Fast.convert.into.numeral *)
 
 (* Nat0.Fast.convert.into.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
-Definition dec := fun (n : Fast) .
+Definition dec := \fun (n : Fast) .
   Literal.Unsigned.DEC (convert.into.dec n).
 
 End numeral. (* Nat0.Fast.convert.into.numeral *)
@@ -812,7 +812,7 @@ End numeral. (* Nat0.Fast.convert.into.numeral *)
  *)
 (* Nat0.Fast.convert.into.nat0 *)
 (* [Fast -> Nat0] *)
-Definition nat0 := fun (n : Fast) .
+Definition nat0 := \fun (n : Fast) .
   match n with
   | 0   => Nat0.Zero
   | + p => Nat0.Positive (Nat.Fast.convert.into.nat p)
@@ -839,7 +839,7 @@ Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned)
 (* The number a literal's digits spell in binary. *)
 (* Nat0.Fast.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Fast] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d     => convert.from.digits 0 d
   | Literal.Unsigned.HEX _ => None
@@ -920,7 +920,7 @@ Module numeral. (* Nat0.Fast.convert.from.numeral *)
 (* The number a literal's digits spell in decimal. *)
 (* Nat0.Fast.convert.from.numeral.dec *)
 (* [Literal.Unsigned -> Option Fast] *)
-Definition dec := fun (u : Literal.Unsigned) .
+Definition dec := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d     => Some (convert.from.dec 0 d)
   | Literal.Unsigned.HEX _ => None
@@ -930,7 +930,7 @@ End numeral. (* Nat0.Fast.convert.from.numeral *)
 
 (* Nat0.Fast.convert.from.nat0 *)
 (* [Nat0 -> Fast] *)
-Definition nat0 := fun (n : Nat0) .
+Definition nat0 := \fun (n : Nat0) .
   match n with
   | Nat0.Zero       => 0
   | Nat0.Positive p => + Nat.Fast.convert.from.nat p
@@ -2301,7 +2301,7 @@ Proof.
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation (\and) false Fast.and (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\and) false Fast.and (\fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2335,7 +2335,7 @@ Proof.
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation (\or) true Fast.or (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\or) true Fast.or (\fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2369,7 +2369,7 @@ Proof.
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation (\xor) true Fast.xor (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\xor) true Fast.xor (\fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -3466,7 +3466,7 @@ Instance Nat0_Fast_comparable
 #[export]
 Instance Nat0_Fast_hash
   : Hash Fast :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Nat0_Fast_ordered
@@ -4428,12 +4428,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.written a 0 (+ 1%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.neither a 0 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4443,12 +4443,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 11%nat_fast) (+ 1%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 10%nat_fast) (+ 1%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4458,12 +4458,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 10%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 101%nat_fast) (+ 10%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 10%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 100%nat_fast) (+ 10%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4473,12 +4473,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 11%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 111%nat_fast) (+ 11%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 11%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 110%nat_fast) (+ 11%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4488,12 +4488,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 100%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 1001%nat_fast) (+ 100%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 100%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a 0 (+ 1000%nat_fast) (+ 100%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4503,12 +4503,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 101%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 1%nat_fast) (+ 101%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 101%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.read a (+ 1%nat_fast) (+ 101%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4518,12 +4518,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 110%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 11%nat_fast) (+ 110%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 110%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 10%nat_fast) (+ 110%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4533,12 +4533,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 111%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 101%nat_fast) (+ 111%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 111%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 100%nat_fast) (+ 111%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4548,12 +4548,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1000%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 111%nat_fast) (+ 1000%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1000%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 110%nat_fast) (+ 1000%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4563,12 +4563,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1001%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 1001%nat_fast) (+ 1001%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1001%nat_fast)))) in |- *.
       let proof facto
-        := congru (fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . convert.from.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 1000%nat_fast) (+ 1001%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
 Qed.
@@ -4622,11 +4622,11 @@ Proof.
   intro n.
   lemma descent
     : Induction.Step (Induced Nat0.LessThan convert.into.nat0)
-        (fun (x : Fast) . Accessible (<) x).
+        (\fun (x : Fast) . Accessible (<) x).
   {
     intros x recurse.
     let proof facto := Accessible.introduction
-      (fun (y : Fast) (h : y < &x) .
+      (\fun (y : Fast) (h : y < &x) .
         &recurse y (Induced.Law.introduction (modus aequans (Nat0.Fast.Law.conversion.order y &x), h))).
     ipso facto.
   }
@@ -4842,12 +4842,12 @@ Instance Nat0_Fast_xor_commutative
 
 #[export]
 Instance Nat0_Fast_xor_group
-  : Group (\xor) Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
+  : Group (\xor) Nat0.Fast.Zero (\fun (n : Nat0.Fast) . n) :=
   {| Group.monoid  := Nat0_Fast_xor_monoid
    ; Group.inverse := Nat0.Fast.Law.bitwise.xor.inverse |}.
 
 #[export]
 Instance Nat0_Fast_xor_abelian_group
-  : Group.Abelian (\xor) Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
+  : Group.Abelian (\xor) Nat0.Fast.Zero (\fun (n : Nat0.Fast) . n) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group
    ; Group.Abelian.commutativity := Nat0_Fast_xor_commutative |}.

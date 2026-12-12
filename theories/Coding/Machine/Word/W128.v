@@ -68,112 +68,112 @@ Module byte. (* Word.W128.byte *)
  *)
 (* Word.W128.byte.fifteen *)
 (* [W128 -> Byte] *)
-Definition fifteen := fun (x : W128) .
+Definition fifteen := \fun (x : W128) .
   match x with
   | Word.W128.introduction b15 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => b15
   end.
 
 (* Word.W128.byte.fourteen *)
 (* [W128 -> Byte] *)
-Definition fourteen := fun (x : W128) .
+Definition fourteen := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ b14 _ _ _ _ _ _ _ _ _ _ _ _ _ _ => b14
   end.
 
 (* Word.W128.byte.thirteen *)
 (* [W128 -> Byte] *)
-Definition thirteen := fun (x : W128) .
+Definition thirteen := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ b13 _ _ _ _ _ _ _ _ _ _ _ _ _ => b13
   end.
 
 (* Word.W128.byte.twelve *)
 (* [W128 -> Byte] *)
-Definition twelve := fun (x : W128) .
+Definition twelve := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ b12 _ _ _ _ _ _ _ _ _ _ _ _ => b12
   end.
 
 (* Word.W128.byte.eleven *)
 (* [W128 -> Byte] *)
-Definition eleven := fun (x : W128) .
+Definition eleven := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ b11 _ _ _ _ _ _ _ _ _ _ _ => b11
   end.
 
 (* Word.W128.byte.ten *)
 (* [W128 -> Byte] *)
-Definition ten := fun (x : W128) .
+Definition ten := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ b10 _ _ _ _ _ _ _ _ _ _ => b10
   end.
 
 (* Word.W128.byte.nine *)
 (* [W128 -> Byte] *)
-Definition nine := fun (x : W128) .
+Definition nine := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ b9 _ _ _ _ _ _ _ _ _ => b9
   end.
 
 (* Word.W128.byte.eight *)
 (* [W128 -> Byte] *)
-Definition eight := fun (x : W128) .
+Definition eight := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ b8 _ _ _ _ _ _ _ _ => b8
   end.
 
 (* Word.W128.byte.seven *)
 (* [W128 -> Byte] *)
-Definition seven := fun (x : W128) .
+Definition seven := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ b7 _ _ _ _ _ _ _ => b7
   end.
 
 (* Word.W128.byte.six *)
 (* [W128 -> Byte] *)
-Definition six := fun (x : W128) .
+Definition six := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ b6 _ _ _ _ _ _ => b6
   end.
 
 (* Word.W128.byte.five *)
 (* [W128 -> Byte] *)
-Definition five := fun (x : W128) .
+Definition five := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ b5 _ _ _ _ _ => b5
   end.
 
 (* Word.W128.byte.four *)
 (* [W128 -> Byte] *)
-Definition four := fun (x : W128) .
+Definition four := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ b4 _ _ _ _ => b4
   end.
 
 (* Word.W128.byte.three *)
 (* [W128 -> Byte] *)
-Definition three := fun (x : W128) .
+Definition three := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ b3 _ _ _ => b3
   end.
 
 (* Word.W128.byte.two *)
 (* [W128 -> Byte] *)
-Definition two := fun (x : W128) .
+Definition two := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ _ b2 _ _ => b2
   end.
 
 (* Word.W128.byte.one *)
 (* [W128 -> Byte] *)
-Definition one := fun (x : W128) .
+Definition one := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ _ _ b1 _ => b1
   end.
 
 (* Word.W128.byte.zero *)
 (* [W128 -> Byte] *)
-Definition zero := fun (x : W128) .
+Definition zero := \fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ b0 => b0
   end.
@@ -185,7 +185,7 @@ Module bit. (* Word.W128.bit *)
 (* The most significant bit. *)
 (* Word.W128.bit.highest *)
 (* [W128 -> Bit] *)
-Definition highest := fun (x : W128) .
+Definition highest := \fun (x : W128) .
   match x with
   | Word.W128.introduction x15 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => Byte.bit.highest x15
   end.
@@ -208,7 +208,7 @@ Definition modulus := (10 \pow 10000000)%nat_fast.
 
 (* Word.W128.not *)
 (* [W128 -> W128] *)
-Definition not := fun (x : W128) .
+Definition not := \fun (x : W128) .
   Word.W128.introduction
     (\not (byte.fifteen x)) (\not (byte.fourteen x)) (\not (byte.thirteen x)) (\not (byte.twelve x))
     (\not (byte.eleven x)) (\not (byte.ten x)) (\not (byte.nine x)) (\not (byte.eight x))
@@ -223,7 +223,7 @@ Instance W128_not
 (* Byte by byte. *)
 (* Word.W128.and *)
 (* [W128 -> W128 -> W128] *)
-Definition and := fun (x : W128) (y : W128) .
+Definition and := \fun (x : W128) (y : W128) .
   Word.W128.introduction
     ((byte.fifteen x) \and (byte.fifteen y)) ((byte.fourteen x) \and (byte.fourteen y))
     ((byte.thirteen x) \and (byte.thirteen y)) ((byte.twelve x) \and (byte.twelve y))
@@ -241,7 +241,7 @@ Instance W128_and
 
 (* Word.W128.or *)
 (* [W128 -> W128 -> W128] *)
-Definition or := fun (x : W128) (y : W128) .
+Definition or := \fun (x : W128) (y : W128) .
   Word.W128.introduction
     ((byte.fifteen x) \or (byte.fifteen y)) ((byte.fourteen x) \or (byte.fourteen y))
     ((byte.thirteen x) \or (byte.thirteen y)) ((byte.twelve x) \or (byte.twelve y))
@@ -259,7 +259,7 @@ Instance W128_or
 
 (* Word.W128.xor *)
 (* [W128 -> W128 -> W128] *)
-Definition xor := fun (x : W128) (y : W128) .
+Definition xor := \fun (x : W128) (y : W128) .
   Word.W128.introduction
     ((byte.fifteen x) \xor (byte.fifteen y)) ((byte.fourteen x) \xor (byte.fourteen y))
     ((byte.thirteen x) \xor (byte.thirteen y)) ((byte.twelve x) \xor (byte.twelve y))
@@ -278,7 +278,7 @@ Instance W128_xor
 (* The other gates, bit by bit, by their meaning. *)
 (* Word.W128.nand *)
 (* [W128 -> W128 -> W128] *)
-Definition nand := fun (x : W128) (y : W128) . \not (x \and y).
+Definition nand := \fun (x : W128) (y : W128) . \not (x \and y).
 
 #[export]
 Instance W128_nand
@@ -287,7 +287,7 @@ Instance W128_nand
 
 (* Word.W128.nor *)
 (* [W128 -> W128 -> W128] *)
-Definition nor := fun (x : W128) (y : W128) . \not (x \or y).
+Definition nor := \fun (x : W128) (y : W128) . \not (x \or y).
 
 #[export]
 Instance W128_nor
@@ -296,7 +296,7 @@ Instance W128_nor
 
 (* Word.W128.xnor *)
 (* [W128 -> W128 -> W128] *)
-Definition xnor := fun (x : W128) (y : W128) . \not (x \xor y).
+Definition xnor := \fun (x : W128) (y : W128) . \not (x \xor y).
 
 #[export]
 Instance W128_xnor
@@ -305,7 +305,7 @@ Instance W128_xnor
 
 (* Word.W128.implies *)
 (* [W128 -> W128 -> W128] *)
-Definition implies := fun (x : W128) (y : W128) . (\not x) \or y.
+Definition implies := \fun (x : W128) (y : W128) . (\not x) \or y.
 
 #[export]
 Instance W128_implies
@@ -314,7 +314,7 @@ Instance W128_implies
 
 (* Word.W128.nimplies *)
 (* [W128 -> W128 -> W128] *)
-Definition nimplies := fun (x : W128) (y : W128) . x \and (\not y).
+Definition nimplies := \fun (x : W128) (y : W128) . x \and (\not y).
 
 #[export]
 Instance W128_nimplies
@@ -324,7 +324,7 @@ Instance W128_nimplies
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W128.double *)
 (* [W128 -> W128] *)
-Definition double := fun (x : W128) .
+Definition double := \fun (x : W128) .
   match x with
   | Word.W128.introduction
       (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
@@ -365,7 +365,7 @@ Definition double := fun (x : W128) .
 (* One place toward the least significant end, a [0] coming in at the other. *)
 (* Word.W128.halve *)
 (* [W128 -> W128] *)
-Definition halve := fun (x : W128) .
+Definition halve := \fun (x : W128) .
   match x with
   | Word.W128.introduction
       (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
@@ -410,7 +410,7 @@ Module halve. (* Word.W128.halve *)
  *)
 (* Word.W128.halve.signed *)
 (* [W128 -> W128] *)
-Definition signed := fun (x : W128) .
+Definition signed := \fun (x : W128) .
   match x with
   | Word.W128.introduction
       (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
@@ -458,7 +458,7 @@ Module append. (* Word.W128.append *)
  *)
 (* Word.W128.append.digit *)
 (* [Option W128 -> Bit -> Bit -> Bit -> Bit -> Option W128] *)
-Definition digit := fun (x : Option W128) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := \fun (x : Option W128) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
       (Word.W128.introduction
@@ -512,7 +512,7 @@ Module nat0. (* Word.W128.convert.into.nat0 *)
  *)
 (* Word.W128.convert.into.nat0.fast *)
 (* [W128 -> Nat0.Fast] *)
-Definition fast := fun (x : W128) .
+Definition fast := \fun (x : W128) .
   match x with
   | Word.W128.introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 =>
       Byte.append.nat0.fast (Byte.append.nat0.fast (Byte.append.nat0.fast
@@ -534,7 +534,7 @@ End nat0. (* Word.W128.convert.into.nat0 *)
  *)
 (* Word.W128.convert.into.bytes *)
 (* [Endian -> W128 -> \List[Byte]] *)
-Definition bytes := fun (e : Endian) (x : W128) .
+Definition bytes := \fun (e : Endian) (x : W128) .
   match e, x with
   | Endian.Little,
       Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 =>
@@ -557,7 +557,7 @@ Definition bytes := fun (e : Endian) (x : W128) .
  *)
 (* Word.W128.convert.into.numeral *)
 (* [W128 -> Literal.Unsigned] *)
-Definition numeral := fun (x : W128) .
+Definition numeral := \fun (x : W128) .
   match x with
   | Word.W128.introduction
       (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
@@ -621,7 +621,7 @@ Module nat0. (* Word.W128.convert.from.nat0 *)
 (* The lowest 128 bits of [n]. *)
 (* Word.W128.convert.from.nat0.fast *)
 (* [Nat0.Fast -> W128] *)
-Definition fast := fun (n : Nat0.Fast) .
+Definition fast := \fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
   let s1 := Byte.split.nat0.fast (\pi_2 s0) in
   let s2 := Byte.split.nat0.fast (\pi_2 s1) in
@@ -649,7 +649,7 @@ End nat0. (* Word.W128.convert.from.nat0 *)
  *)
 (* Word.W128.convert.from.bytes *)
 (* [Endian -> \List[Byte] -> Option W128] *)
-Definition bytes := fun (e : Endian) (l : \List[Byte]) .
+Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little,
       List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
@@ -715,7 +715,7 @@ Fixpoint hex (x : Option W128) (h : Literal.HEX.Unsigned) : Option W128 :=
  *)
 (* Word.W128.convert.from.numeral *)
 (* [Literal.Unsigned -> Option W128] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
@@ -728,7 +728,7 @@ End convert. (* Word.W128.convert *)
 (* The same bytes in the same places. *)
 (* Word.W128.equal_to *)
 (* [W128 -> W128 -> Bool] *)
-Definition equal_to := fun (x : W128) (y : W128) .
+Definition equal_to := \fun (x : W128) (y : W128) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 Module hash. (* Word.W128.hash *)
@@ -739,8 +739,8 @@ Module hash. (* Word.W128.hash *)
  *)
 (* Word.W128.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W128 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W128) (s : S) .
-  List.fold.left (fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W128) (s : S) .
+  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
 
 End hash. (* Word.W128.hash *)
 
@@ -806,7 +806,7 @@ Module left. (* Word.W128.Width.rotate.left *)
  *)
 (* Word.W128.Width.rotate.left.once *)
 (* [W128 -> W128] *)
-Definition once := fun (x : W128) .
+Definition once := \fun (x : W128) .
   match x with
   | Word.W128.introduction
       (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
@@ -850,7 +850,7 @@ Module right. (* Word.W128.Width.rotate.right *)
 
 (* Word.W128.Width.rotate.right.once *)
 (* [W128 -> W128] *)
-Definition once := fun (x : W128) .
+Definition once := \fun (x : W128) .
   match x with
   | Word.W128.introduction
       (Byte.introduction y127 y126 y125 y124 y123 y122 y121 y120)
@@ -1067,7 +1067,7 @@ Qed.
 (* Word.W128.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
+      convert.into.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1803,7 +1803,7 @@ Instance W128_comparable
 #[export]
 Instance W128_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End W128. (* Word.W128 *)
 
@@ -1897,20 +1897,20 @@ Instance W128_or_idempotent
 
 #[export]
 Instance W128_xor_group
-  : Group (\xor) Word.W128.Zero (fun (x : Word.W128) . x) :=
+  : Group (\xor) Word.W128.Zero (\fun (x : Word.W128) . x) :=
   {| Group.monoid := W128_xor_monoid
    ; Group.inverse := Word.W128.Law.xor.inverse |}.
 
 #[export]
 Instance W128_xor_abelian_group
-  : Group.Abelian (\xor) Word.W128.Zero (fun (x : Word.W128) . x) :=
+  : Group.Abelian (\xor) Word.W128.Zero (\fun (x : Word.W128) . x) :=
   {| Group.Abelian.group := W128_xor_group
    ; Group.Abelian.commutativity := W128_xor_commutative |}.
 
 #[export]
 Instance W128_ring
   : Ring
-      (\xor) Word.W128.Zero (fun (x : Word.W128) . x)
+      (\xor) Word.W128.Zero (\fun (x : Word.W128) . x)
       (\and) (\not Word.W128.Zero) :=
   {| Ring.abelian_group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid

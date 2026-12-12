@@ -66,7 +66,7 @@ Definition modulus := 100000000%nat_fast.
 (* Bit by bit, the most significant first. *)
 (* Byte.equal_to *)
 (* [Byte -> Byte -> Bool] *)
-Definition equal_to := fun (x : Byte) (y : Byte) .
+Definition equal_to := \fun (x : Byte) (y : Byte) .
   match x, y with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0, Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
       (Bit.equal_to x7 y7 \and (Bit.equal_to x6 y6 \and (Bit.equal_to x5 y5
@@ -81,7 +81,7 @@ Module hash. (* Byte.hash *)
  *)
 (* Byte.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Byte) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Byte) (s : S) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Bit.hash.absorb x0 (Bit.hash.absorb x1 (Bit.hash.absorb x2 (Bit.hash.absorb x3
@@ -92,7 +92,7 @@ End hash. (* Byte.hash *)
 
 (* Byte.not *)
 (* [Byte -> Byte] *)
-Definition not := fun (x : Byte) .
+Definition not := \fun (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Byte.introduction
@@ -107,7 +107,7 @@ Instance Byte_not
 
 (* Byte.and *)
 (* [Byte -> Byte -> Byte] *)
-Definition and := fun (x : Byte) (y : Byte) .
+Definition and := \fun (x : Byte) (y : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       match y with
@@ -125,7 +125,7 @@ Instance Byte_and
 
 (* Byte.or *)
 (* [Byte -> Byte -> Byte] *)
-Definition or := fun (x : Byte) (y : Byte) .
+Definition or := \fun (x : Byte) (y : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       match y with
@@ -143,7 +143,7 @@ Instance Byte_or
 
 (* Byte.xor *)
 (* [Byte -> Byte -> Byte] *)
-Definition xor := fun (x : Byte) (y : Byte) .
+Definition xor := \fun (x : Byte) (y : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       match y with
@@ -162,7 +162,7 @@ Instance Byte_xor
 (* The other gates, bit by bit, by their meaning. *)
 (* Byte.nand *)
 (* [Byte -> Byte -> Byte] *)
-Definition nand := fun (x : Byte) (y : Byte) . \not (x \and y).
+Definition nand := \fun (x : Byte) (y : Byte) . \not (x \and y).
 
 #[export]
 Instance Byte_nand
@@ -171,7 +171,7 @@ Instance Byte_nand
 
 (* Byte.nor *)
 (* [Byte -> Byte -> Byte] *)
-Definition nor := fun (x : Byte) (y : Byte) . \not (x \or y).
+Definition nor := \fun (x : Byte) (y : Byte) . \not (x \or y).
 
 #[export]
 Instance Byte_nor
@@ -180,7 +180,7 @@ Instance Byte_nor
 
 (* Byte.xnor *)
 (* [Byte -> Byte -> Byte] *)
-Definition xnor := fun (x : Byte) (y : Byte) . \not (x \xor y).
+Definition xnor := \fun (x : Byte) (y : Byte) . \not (x \xor y).
 
 #[export]
 Instance Byte_xnor
@@ -189,7 +189,7 @@ Instance Byte_xnor
 
 (* Byte.implies *)
 (* [Byte -> Byte -> Byte] *)
-Definition implies := fun (x : Byte) (y : Byte) . (\not x) \or y.
+Definition implies := \fun (x : Byte) (y : Byte) . (\not x) \or y.
 
 #[export]
 Instance Byte_implies
@@ -198,7 +198,7 @@ Instance Byte_implies
 
 (* Byte.nimplies *)
 (* [Byte -> Byte -> Byte] *)
-Definition nimplies := fun (x : Byte) (y : Byte) . x \and (\not y).
+Definition nimplies := \fun (x : Byte) (y : Byte) . x \and (\not y).
 
 #[export]
 Instance Byte_nimplies
@@ -210,7 +210,7 @@ Module bit. (* Byte.bit *)
 (* The most significant bit. *)
 (* Byte.bit.highest *)
 (* [Byte -> Bit] *)
-Definition highest := fun (x : Byte) .
+Definition highest := \fun (x : Byte) .
   match x with
   | Byte.introduction x7 _ _ _ _ _ _ _ => x7
   end.
@@ -218,7 +218,7 @@ Definition highest := fun (x : Byte) .
 (* The least significant bit. *)
 (* Byte.bit.lowest *)
 (* [Byte -> Bit] *)
-Definition lowest := fun (x : Byte) .
+Definition lowest := \fun (x : Byte) .
   match x with
   | Byte.introduction _ _ _ _ _ _ _ x0 => x0
   end.
@@ -230,7 +230,7 @@ Module append. (* Byte.append *)
 (* [x] with [c] written after its lowest bit, the highest bit dropped. *)
 (* Byte.append.bit *)
 (* [Bit -> Byte -> Byte] *)
-Definition bit := fun (c : Bit) (x : Byte) .
+Definition bit := \fun (c : Bit) (x : Byte) .
   match x with
   | Byte.introduction _ x6 x5 x4 x3 x2 x1 x0 =>
       Byte.introduction x6 x5 x4 x3 x2 x1 x0 c
@@ -242,7 +242,7 @@ Definition bit := fun (c : Bit) (x : Byte) .
  *)
 (* Byte.append.digit *)
 (* [Option Byte -> Bit -> Bit -> Bit -> Bit -> Option Byte] *)
-Definition digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := \fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some (Byte.introduction 0 0 0 0 x3 x2 x1 x0) =>
       Some (Byte.introduction x3 x2 x1 x0 d3 d2 d1 d0)
@@ -256,7 +256,7 @@ Module nat0. (* Byte.append.nat0 *)
  *)
 (* Byte.append.nat0.fast *)
 (* [Nat0.Fast -> Byte -> Nat0.Fast] *)
-Definition fast := fun (n : Nat0.Fast) (x : Byte) .
+Definition fast := \fun (n : Nat0.Fast) (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Nat0.Fast.append.bit (Bit.convert.into.bool x0)
@@ -278,7 +278,7 @@ Module prepend. (* Byte.prepend *)
 (* [x] with [c] written before its highest bit, the lowest bit dropped. *)
 (* Byte.prepend.bit *)
 (* [Bit -> Byte -> Byte] *)
-Definition bit := fun (c : Bit) (x : Byte) .
+Definition bit := \fun (c : Bit) (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 _ =>
       Byte.introduction c x7 x6 x5 x4 x3 x2 x1
@@ -293,8 +293,8 @@ Module nat0. (* Byte.split.nat0 *)
 (* The lowest eight bits of [n] as a byte, and [n] without them. *)
 (* Byte.split.nat0.fast *)
 (* [Nat0.Fast -> Product Byte Nat0.Fast] *)
-Definition fast := fun (n : Nat0.Fast) .
-  let lowest := fun (m : Nat0.Fast) .
+Definition fast := \fun (n : Nat0.Fast) .
+  let lowest := \fun (m : Nat0.Fast) .
     match m with
     | Nat0.Fast.Zero                             => Bit.Zero
     | Nat0.Fast.Positive Nat.Fast.Unity          => Bit.One
@@ -325,7 +325,7 @@ Module digit. (* Byte.digit *)
 (* Byte.digit.hex *)
 (* [Bit -> Bit -> Bit -> Bit -> Literal.HEX.Unsigned -> Literal.HEX.Unsigned] *)
 Definition hex :=
-  fun (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) (rest : Literal.HEX.Unsigned) .
+  \fun (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) (rest : Literal.HEX.Unsigned) .
     match d3, d2, d1, d0 with
     | 0%bit, 0%bit, 0%bit, 0%bit => Literal.HEX.Unsigned.Zero     rest
     | 0%bit, 0%bit, 0%bit, 1%bit => Literal.HEX.Unsigned.One      rest
@@ -356,14 +356,14 @@ Module nat0. (* Byte.convert.into.nat0 *)
 (* The value of [x], from 0 to 255. *)
 (* Byte.convert.into.nat0.fast *)
 (* [Byte -> Nat0.Fast] *)
-Definition fast := fun (x : Byte) . append.nat0.fast Nat0.Fast.Zero x.
+Definition fast := \fun (x : Byte) . append.nat0.fast Nat0.Fast.Zero x.
 
 End nat0. (* Byte.convert.into.nat0 *)
 
 (* [x] as a literal of two hexadecimal digits. *)
 (* Byte.convert.into.numeral *)
 (* [Byte -> Literal.Unsigned] *)
-Definition numeral := fun (x : Byte) .
+Definition numeral := \fun (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Literal.Unsigned.HEX
@@ -376,7 +376,7 @@ Module literal. (* Byte.convert.into.literal *)
 (* The literal byte of [x], written in hexadecimal beside its bits. *)
 (* Byte.convert.into.literal.byte *)
 (* [Byte -> Literal.Byte] *)
-Definition byte := fun (x : Byte) .
+Definition byte := \fun (x : Byte) .
   match x with
   | Byte.introduction 0 0 0 0 0 0 0 0 => 0x00%literal_byte
   | Byte.introduction 0 0 0 0 0 0 0 1 => 0x01%literal_byte
@@ -647,7 +647,7 @@ Module nat0. (* Byte.convert.from.nat0 *)
 (* The lowest eight bits of [n]. *)
 (* Byte.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Byte] *)
-Definition fast := fun (n : Nat0.Fast) . (\pi_1 (split.nat0.fast n)).
+Definition fast := \fun (n : Nat0.Fast) . (\pi_1 (split.nat0.fast n)).
 
 End nat0. (* Byte.convert.from.nat0 *)
 
@@ -697,7 +697,7 @@ Fixpoint hex (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
  *)
 (* Byte.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Byte] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
@@ -708,7 +708,7 @@ Module literal. (* Byte.convert.from.literal *)
 (* The byte of the literal byte [s]. *)
 (* Byte.convert.from.literal.byte *)
 (* [Literal.Byte -> Byte] *)
-Definition byte := fun (s : Literal.Byte) .
+Definition byte := \fun (s : Literal.Byte) .
   match s with
   | 0x00%literal_byte => Byte.introduction 0 0 0 0 0 0 0 0
   | 0x01%literal_byte => Byte.introduction 0 0 0 0 0 0 0 1
@@ -2086,7 +2086,7 @@ Instance Byte_comparable
 #[export]
 Instance Byte_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Byte. (* Byte *)
 
@@ -2176,19 +2176,19 @@ Instance Byte_or_idempotent
 
 #[export]
 Instance Byte_xor_group
-  : Group (\xor) Byte.Zero (fun (x : Byte) . x) :=
+  : Group (\xor) Byte.Zero (\fun (x : Byte) . x) :=
   {| Group.monoid := Byte_xor_monoid
    ; Group.inverse := Byte.Law.xor.inverse |}.
 
 #[export]
 Instance Byte_xor_abelian_group
-  : Group.Abelian (\xor) Byte.Zero (fun (x : Byte) . x) :=
+  : Group.Abelian (\xor) Byte.Zero (\fun (x : Byte) . x) :=
   {| Group.Abelian.group := Byte_xor_group
    ; Group.Abelian.commutativity := Byte_xor_commutative |}.
 
 #[export]
 Instance Byte_ring
-  : Ring (\xor) Byte.Zero (fun (x : Byte) . x) (\and) (\not Byte.Zero) :=
+  : Ring (\xor) Byte.Zero (\fun (x : Byte) . x) (\and) (\not Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Byte.Law.and.distributivity.over.xor |} |}.

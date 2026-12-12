@@ -53,7 +53,7 @@ Abbreviation Ordered := T.
  *   Ordered R -> A -> A -> Comparison]
  *)
 Definition compare
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   match (m == n) with
   | true  => Comparison.Equal
   | false =>
@@ -66,25 +66,25 @@ Definition compare
 (* Ordered.precedes_or_equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
 Definition precedes_or_equal_to
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   \not (Ordered.precedes n m).
 
 (* Ordered.succeeds *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
 Definition succeeds
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   Ordered.precedes n m.
 
 (* Ordered.succeeds_or_equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> Bool] *)
 Definition succeeds_or_equal_to
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   precedes_or_equal_to n m.
 
 (* Ordered.min *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> A] *)
 Definition min
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   match Ordered.precedes n m with
   | true  => n
   | false => m
@@ -93,7 +93,7 @@ Definition min
 (* Ordered.max *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> A] *)
 Definition max
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
   match Ordered.precedes m n with
   | true  => n
   | false => m
@@ -1162,8 +1162,8 @@ Instance Ordered_min_max_lattice
   : Lattice (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
   {| Lattice.pre_order := Order.Partial.pre_order
   ; Lattice.infimum :=
-      fun (a : A) (b : A) (c : A) .
-          (fun (h : Closure.Reflexive R c (Ordered.min a b)) .
+      \fun (a : A) (b : A) (c : A) .
+          (\fun (h : Closure.Reflexive R c (Ordered.min a b)) .
             (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
                 (Ordered.Law.minimum.left.projection a b)) \conj
               (Closure.Reflexive.Law.transitivity c (Ordered.min a b) b h
@@ -1171,8 +1171,8 @@ Instance Ordered_min_max_lattice
           (Biconditional.Law.backward.elimination
             (Conjunction.Law.currying _ _ _) (Ordered.Law.minimum.universality c a b))
   ; Lattice.supremum :=
-      fun (a : A) (b : A) (c : A) .
-          (fun (h : Closure.Reflexive R (Ordered.max a b) c) .
+      \fun (a : A) (b : A) (c : A) .
+          (\fun (h : Closure.Reflexive R (Ordered.max a b) c) .
             (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
                 (Ordered.Law.maximum.left.injection a b) h) \conj
               (Closure.Reflexive.Law.transitivity b (Ordered.max a b) c
@@ -1188,9 +1188,9 @@ Instance Ordered_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
   {| Lattice.Distributive.lattice := Ordered_min_max_lattice
   ; Lattice.Distributive.distributivity :=
-      fun (a : A) (b : A) (c : A) .
+      \fun (a : A) (b : A) (c : A) .
         Identity.Leibniz
-          (fun (d : A) . Lattice.Equivalent (Ordered.min a (Ordered.max b c)) d)
+          (\fun (d : A) . Lattice.Equivalent (Ordered.min a (Ordered.max b c)) d)
           (Ordered.Law.maximum.left.distributivity.minimum a b c)
           (Lattice.Law.equivalence.reflexivity (Ordered.min a (Ordered.max b c))) |}.
 

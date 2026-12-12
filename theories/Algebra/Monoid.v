@@ -172,7 +172,7 @@ Module Law. (* Monoid.Homomorphism.Law *)
 
 (* Monoid.Homomorphism.Law.identity *)
 Theorem identity
-  : \forall {A : \Universe} {op : A -> A -> A} {e : A}, Homomorphism op e op e (fun (x : A) . x).
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A}, Homomorphism op e op e (\fun (x : A) . x).
 Proof.
   intros A op e.
   ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.identity
@@ -186,7 +186,7 @@ Theorem composition
       {f : A -> B} {g : B -> C},
       Homomorphism op e op' e' f
       -> Homomorphism op' e' op'' e'' g
-      -> Homomorphism op e op'' e'' (fun (x : A) . g (f x)).
+      -> Homomorphism op e op'' e'' (\fun (x : A) . g (f x)).
 Proof.
   intros A B C op e op' e' op'' e'' f g F G.
   match &F with | fh fu end.

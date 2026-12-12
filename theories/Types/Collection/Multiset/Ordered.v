@@ -66,7 +66,7 @@ Open Scope principia_list_scope.
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Multiset.Ordered A]
  *)
-Definition empty := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+Definition empty := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
   @Multiset.Ordered.introduction A E R O Map.Ordered.empty.
 
 (* How many times [a] occurs in [x]. *)
@@ -75,7 +75,7 @@ Definition empty := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
  *    Ordered R -> A -> Multiset.Ordered A -> Nat0.Fast]
  *)
 Definition count
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
@@ -91,7 +91,7 @@ Definition count
  *    Ordered R -> A -> Multiset.Ordered A]
  *)
 Definition singleton
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) .
   Multiset.Ordered.introduction (Map.Ordered.insert (a \product Nat.Fast.Unity) Map.Ordered.empty).
 
 (* One occurrence more of [a]. *)
@@ -100,7 +100,7 @@ Definition singleton
  *    Ordered R -> A -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition insert
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
@@ -120,7 +120,7 @@ Definition insert
  *    Ordered R -> A -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition remove
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
@@ -141,11 +141,11 @@ Definition remove
  *    Ordered R -> Multiset.Ordered A -> Nat0.Fast]
  *)
 Definition size
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
       List.summation (\add) Nat0.Fast.Zero
-        (fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast))
+        (\fun (p : A \Product Multiplicity) . (\pi_2 p : Nat0.Fast))
         (Map.Ordered.convert.into.list m)
   end.
 
@@ -153,7 +153,7 @@ Definition size
 Instance Multiset_Ordered_sized
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Sized (T A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Sized.cardinality := @size A E R O |}).
 
 (* Each element as often as in [x] and [y] together. *)
@@ -162,7 +162,7 @@ Instance Multiset_Ordered_sized
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition union
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 =>
@@ -175,7 +175,7 @@ Definition union
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition intersection
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 =>
@@ -188,7 +188,7 @@ Definition intersection
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition supremum
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 =>
@@ -201,13 +201,13 @@ Definition supremum
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition difference
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 =>
       Multiset.Ordered.introduction
         (Map.Ordered.filter
-          (fun (a : A) (_ : Multiplicity) .
+          (\fun (a : A) (_ : Multiplicity) .
             Support.test Nat0.Fast.Zero (Nat0.Fast.sub.saturating (count a x) (count a y)))
           (Map.Ordered.union Nat.Fast.sub.saturating m1 m2))
   end.
@@ -218,7 +218,7 @@ Definition difference
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Prop]
  *)
 Definition Included
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   \forall (a : A), count a x <= count a y.
 
@@ -228,7 +228,7 @@ Definition Included
  *    Ordered R -> A -> Multiset.Ordered A -> \Prop]
  *)
 Definition Contains
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   \neg (count a x = Nat0.Fast.Zero).
 
@@ -238,7 +238,7 @@ Definition Contains
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Bool]
  *)
 Definition equal_to
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => m1 == m2
@@ -252,7 +252,7 @@ Module test. (* Multiset.Ordered.test *)
  *    Ordered R -> A -> Multiset.Ordered A -> Bool]
  *)
 Definition member
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   match x with
   | Multiset.Ordered.introduction m => Map.Ordered.test.member a m
@@ -264,7 +264,7 @@ Definition member
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Bool]
  *)
 Definition included
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   equal_to (difference x y) empty.
 
@@ -276,10 +276,10 @@ End test. (* Multiset.Ordered.test *)
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition distinct
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
-      Multiset.Ordered.introduction (Map.Ordered.map (fun (_ : Multiplicity) . Nat.Fast.Unity) m)
+      Multiset.Ordered.introduction (Map.Ordered.map (\fun (_ : Multiplicity) . Nat.Fast.Unity) m)
   end.
 
 (* The occurrences of the elements [p] accepts. *)
@@ -288,11 +288,11 @@ Definition distinct
  *    Ordered R -> (A -> Bool) -> Multiset.Ordered A -> Multiset.Ordered A]
  *)
 Definition filter
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> Bool)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> Bool)
       (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
-      Multiset.Ordered.introduction (Map.Ordered.filter (fun (a : A) (_ : Multiplicity) . p a) m)
+      Multiset.Ordered.introduction (Map.Ordered.filter (\fun (a : A) (_ : Multiplicity) . p a) m)
   end.
 
 Module convert. (* Multiset.Ordered.convert *)
@@ -305,11 +305,11 @@ Module into. (* Multiset.Ordered.convert.into *)
  *    Ordered R -> Multiset.Ordered A -> \List[A]]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
       (Map.Ordered.convert.into.list m)
-        \bind (fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p : Nat0.Fast) (\pi_1 p))
+        \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p : Nat0.Fast) (\pi_1 p))
   end.
 
 End into. (* Multiset.Ordered.convert.into *)
@@ -322,8 +322,8 @@ Module from. (* Multiset.Ordered.convert.from *)
  *    Ordered R -> \List[A] -> Multiset.Ordered A]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (fun (x : T A) (a : A) . insert a x) empty l.
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
+  List.fold.left (\fun (x : T A) (a : A) . insert a x) empty l.
 
 End from. (* Multiset.Ordered.convert.from *)
 
@@ -334,11 +334,11 @@ End convert. (* Multiset.Ordered.convert *)
 Instance Multiset_Ordered_iterable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Iterable (T A) A :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (x : T A) . convert.into.list x
+      ; Iterable.seed := \fun (x : T A) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 (* [x] comes before [y] when its elements and their counts, in increasing order of the elements,
  * come before those of [y] lexicographically.
@@ -348,7 +348,7 @@ Instance Multiset_Ordered_iterable
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Prop]
  *)
 Definition Precedes
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => Map.Ordered.Precedes m1 m2
@@ -359,7 +359,7 @@ Definition Precedes
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> Bool]
  *)
 Definition precedes
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => m1 \precedes m2
@@ -374,7 +374,7 @@ Module hash. (* Multiset.Ordered.hash *)
  *    Hasher S Code -> Hash A -> Multiset.Ordered A -> S -> S]
  *)
 Definition absorb
-  := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m => Hash.absorb (H := H) m
@@ -517,7 +517,7 @@ Lemma expansion
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A \Product Multiplicity]),
       List.Sorted
-        (fun (a : A \Product Multiplicity) (b : A \Product Multiplicity) .
+        (\fun (a : A \Product Multiplicity) (b : A \Product Multiplicity) .
           (\pi_1 a) \precedes (\pi_1 b))
         l ->
       match Map.Ordered.list.find u l with
@@ -525,7 +525,7 @@ Lemma expansion
       | Some n => Nat0.Fast.Positive n
       end
       = List.summation (\add) Nat0.Fast.Zero
-          (fun (q : A \Product Multiplicity) .
+          (\fun (q : A \Product Multiplicity) .
             Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 q)) ((\pi_1 q) == u))
           l.
 Proof.
@@ -543,7 +543,7 @@ Proof.
       modus aequans (Ordered.reflection &u (\pi_1 &q)), &uq |- uq'.
       let proof ul
         := List.Law.quantification.all.monotonicity
-            (fun (x : &A \Product Multiplicity) (h : ((\pi_1 &q) \precedes (\pi_1 x)) = true) .
+            (\fun (x : &A \Product Multiplicity) (h : ((\pi_1 &q) \precedes (\pi_1 x)) = true) .
               Ordered.Law.order.strict.transitivity &u (\pi_1 &q) (\pi_1 x) &uq' h)
             &above.
       leibniz (Map.Ordered.Law.list.search.lower &u &l' &ul) in &r.
@@ -592,7 +592,7 @@ Proof.
       match
         (Nat0.Fast.Law.addition.identity
           (List.summation (\add) Nat0.Fast.Zero
-            (fun (q : &A \Product Multiplicity) .
+            (\fun (q : &A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 q)) ((\pi_1 q) == &u))
             &l')) : Conjunction with
       | introduction z _
@@ -607,12 +607,12 @@ Lemma merging
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l1 : \List[A \Product Multiplicity]) (l2 : \List[A \Product Multiplicity]),
       List.summation (\add) Nat0.Fast.Zero
-        (fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q))
+        (\fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q))
         (Map.Ordered.list.merge (\add) l1 l2)
       = (List.summation (\add) Nat0.Fast.Zero
-          (fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) l1)
+          (\fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) l1)
         \add (List.summation (\add) Nat0.Fast.Zero
-          (fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) l2).
+          (\fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) l2).
 Proof.
   intros A E R O l1.
   match &l1 with | Nil | Cons p (l1' by IH1) end per List.induction.
@@ -620,7 +620,7 @@ Proof.
     match
       (Nat0.Fast.Law.addition.identity
         (List.summation (\add) Nat0.Fast.Zero
-          (fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &l2))
+          (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &l2))
       : Conjunction with
     | introduction z _
     end.
@@ -630,7 +630,7 @@ Proof.
     + match
         (Nat0.Fast.Law.addition.identity
           (List.summation (\add) Nat0.Fast.Zero
-            (fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) (&p :: &l1')))
+            (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) (&p :: &l1')))
         : Conjunction with
       | introduction _ z
       end.
@@ -1020,7 +1020,7 @@ Proof.
   unfold difference in |- *.
   let proof r
     := filtered
-        (fun (a : &A) (_ : Multiplicity) .
+        (\fun (a : &A) (_ : Multiplicity) .
           Support.test Nat0.Fast.Zero
             (Nat0.Fast.sub.saturating
               (count a (Multiset.Ordered.introduction &m1))
@@ -1184,7 +1184,7 @@ Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
   unfold distinct, count, test.member, Map.Ordered.test.member in |- *.
-  leibniz (Map.Ordered.Law.mapping.search (fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
+  leibniz (Map.Ordered.Law.mapping.search (\fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Ordered.find &u &m) with | None | Some n end; quod idem est.
 Qed.
 
@@ -1201,7 +1201,7 @@ Proof.
   intros A E R O p x u.
   match &x : T with | introduction m end.
   unfold filter, count in |- *.
-  leibniz (filtered (fun (a : &A) (_ : Multiplicity) . &p a) &u &m) in |- *.
+  leibniz (filtered (\fun (a : &A) (_ : Multiplicity) . &p a) &u &m) in |- *.
   match (Map.Ordered.find &u &m) with | None | Some n end;
     match (&p &u) with | true | false end; quod idem est.
 Qed.
@@ -1279,8 +1279,8 @@ Module from. (* Multiset.Ordered.Law.conversion.from *)
 Lemma accumulation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : T A),
-      count u (List.fold.left (fun (y : T A) (a : A) . insert a y) x l)
-      = count u x \add List.count (fun (b : A) . (b == u)) l.
+      count u (List.fold.left (\fun (y : T A) (a : A) . insert a y) x l)
+      = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
@@ -1292,16 +1292,16 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
+        = List.fold.left (\fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
-      : List.count (fun (b : &A) . (b == &u)) (&a :: &l')
-        = List.count (fun (b : &A) . (b == &u)) (&a :: [])
-          \add List.count (fun (b : &A) . (b == &u)) &l'
+      : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')
+        = List.count (\fun (b : &A) . (b == &u)) (&a :: [])
+          \add List.count (\fun (b : &A) . (b == &u)) &l'
       := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
-      : List.count (fun (b : &A) . (b == &u)) (&a :: [])
+      : List.count (\fun (b : &A) . (b == &u)) (&a :: [])
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u)
       := List.Law.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
     leibniz
@@ -1315,14 +1315,14 @@ Proof.
       (Nat0.Fast.Law.addition.associativity
         (count &u &x)
         (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u))
-        (List.count (fun (b : &A) . (b == &u)) &l')).
+        (List.count (\fun (b : &A) . (b == &u)) &l')).
 Qed.
 
 (* Multiset.Ordered.Law.conversion.from.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (u : A),
-      count u (convert.from.list l) = List.count (fun (b : A) . (b == u)) l.
+      count u (convert.from.list l) = List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O l u.
   unfold convert.from.list in |- *.
@@ -1331,7 +1331,7 @@ Proof.
     -> (emptiness.specification &u)
     in |- *.
   match
-    (Nat0.Fast.Law.addition.identity (List.count (fun (b : &A) . (b == &u)) &l)) : Conjunction with
+    (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) : Conjunction with
   | introduction z _
   end.
   ipso &z.
@@ -1345,7 +1345,7 @@ Module into. (* Multiset.Ordered.Law.conversion.into *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (u : A),
-      List.count (fun (b : A) . (b == u)) (convert.into.list x) = count u x.
+      List.count (\fun (b : A) . (b == u)) (convert.into.list x) = count u x.
 Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
@@ -1363,25 +1363,25 @@ Proof.
   - quod idem est.
   - let proof b
       : (&q :: &ps')
-          \bind (fun (p : &A \Product Multiplicity) .
+          \bind (\fun (p : &A \Product Multiplicity) .
                   List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p))
         = List.replicate (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q)
           ++ (&ps'
-              \bind (fun (p : &A \Product Multiplicity) .
+              \bind (\fun (p : &A \Product Multiplicity) .
                       List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p)))
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
-        (fun (b : &A) . (b == &u))
+        (\fun (b : &A) . (b == &u))
         (List.replicate (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q))
         (&ps'
-          \bind (fun (p : &A \Product Multiplicity) .
+          \bind (\fun (p : &A \Product Multiplicity) .
                   List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
     let proof r
-      : List.count (fun (b : &A) . (b == &u))
+      : List.count (\fun (b : &A) . (b == &u))
           (List.replicate (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q))
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 &q)) ((\pi_1 &q) == &u)
       := List.Law.counting.replication _ (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q).
@@ -1490,7 +1490,7 @@ Existing Instance Multiset.Ordered.Multiset_Ordered_sized.
 Instance Multiset_Ordered_comparable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Comparable (Multiset.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Multiset.Ordered.equal_to A E R O
       ; Setoid.Decidable.reflection := @Multiset.Ordered.Law.equality.reflection A E R O |}).
 
@@ -1498,9 +1498,9 @@ Instance Multiset_Ordered_comparable
 Instance Multiset_Ordered_hash
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {X : Hash A},
       Hash (Multiset.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
     ({| Hash.absorb :=
-          fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+          \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
             Multiset.Ordered.hash.absorb |}).
 
 (* Multisets are ordered lexicographically by their elements and counts, the elements in
@@ -1510,7 +1510,7 @@ Instance Multiset_Ordered_hash
 Instance Multiset_Ordered_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Ordered (@Multiset.Ordered.Precedes A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := @Multiset.Ordered.precedes A E R O
       ; Ordered.reflection    := Multiset.Ordered.Law.order.strict.reflection
       ; Ordered.irreflexivity := Multiset.Ordered.Law.order.strict.irreflexivity
@@ -1522,14 +1522,14 @@ Instance Multiset_Ordered_ordered
 Instance Multiset_Ordered_container
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R}, Container (Multiset.Ordered A) A :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Multiset.Ordered.Contains A E R O |}).
 
 #[export]
 Instance Multiset_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Order.Partial (@Multiset.Ordered.Included A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Ordered.Law.inclusion.reflexivity |}
@@ -1546,7 +1546,7 @@ Instance Multiset_Ordered_intersection_supremum_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice (@Multiset.Ordered.Included A E R O) (@Multiset.Ordered.intersection A E R O)
         (@Multiset.Ordered.supremum A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Ordered.Law.inclusion.reflexivity |}
@@ -1562,7 +1562,7 @@ Instance Multiset_Ordered_intersection_supremum_bounded_below_lattice
       Lattice.Bounded.Below (@Multiset.Ordered.Included A E R O)
         (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O)
         Multiset.Ordered.empty :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_Ordered_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Ordered.Law.inclusion.bottom |}).
 
@@ -1571,10 +1571,10 @@ Instance Multiset_Ordered_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Distributive (@Multiset.Ordered.Included A E R O)
         (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Multiset_Ordered_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
-          fun (x : Multiset.Ordered A) (y : Multiset.Ordered A) (z : Multiset.Ordered A) .
+          \fun (x : Multiset.Ordered A) (y : Multiset.Ordered A) (z : Multiset.Ordered A) .
             Identity.Leibniz
               (Lattice.Equivalent
                 (Multiset.Ordered.intersection x (Multiset.Ordered.supremum y z)))

@@ -35,7 +35,7 @@ Definition induction
       P Equal ->
       P Greater ->
       \forall (c : Comparison), P c
-  := fun (P : Comparison -> \Prop)
+  := \fun (P : Comparison -> \Prop)
       (less : P Less)
       (equal : P Equal)
       (greater : P Greater)
@@ -48,7 +48,7 @@ Definition induction
 
 (* Comparison.transpose *)
 (* [Comparison -> Comparison] *)
-Definition transpose := fun (c : Comparison) .
+Definition transpose := \fun (c : Comparison) .
   match c with
   | Less    => Greater
   | Equal   => Equal
@@ -57,7 +57,7 @@ Definition transpose := fun (c : Comparison) .
 
 (* Comparison.equal_to *)
 (* [Comparison -> Comparison -> Bool] *)
-Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
+Definition equal_to := \fun (c1 : Comparison) (c2 : Comparison) .
   match c1, c2 with
   | Less,    Less    => true
   | Equal,   Equal   => true
@@ -72,7 +72,7 @@ Module hash. (* Comparison.hash *)
  *)
 (* Comparison.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Comparison -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (c : Comparison) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (c : Comparison) (s : S) .
   match c with
   | Less    => Hasher.absorb false (Hasher.absorb false s)
   | Equal   => Hasher.absorb true (Hasher.absorb false s)
@@ -127,7 +127,7 @@ Instance Comparison_comparable
 #[export]
 Instance Comparison_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Comparison. (* Comparison *)
 

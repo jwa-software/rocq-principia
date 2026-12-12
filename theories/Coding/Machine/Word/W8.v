@@ -71,12 +71,12 @@ Module bit := Byte.bit. (* Word.W8.bit *)
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W8.double *)
 (* [W8 -> W8] *)
-Definition double := fun (x : W8) . Byte.append.bit Bit.Zero x.
+Definition double := \fun (x : W8) . Byte.append.bit Bit.Zero x.
 
 (* One place toward the least significant end, a [0] coming in at the other. *)
 (* Word.W8.halve *)
 (* [W8 -> W8] *)
-Definition halve := fun (x : W8) . Byte.prepend.bit Bit.Zero x.
+Definition halve := \fun (x : W8) . Byte.prepend.bit Bit.Zero x.
 
 Module halve. (* Word.W8.halve *)
 
@@ -85,7 +85,7 @@ Module halve. (* Word.W8.halve *)
  *)
 (* Word.W8.halve.signed *)
 (* [W8 -> W8] *)
-Definition signed := fun (x : W8) . Byte.prepend.bit (Byte.bit.highest x) x.
+Definition signed := \fun (x : W8) . Byte.prepend.bit (Byte.bit.highest x) x.
 
 End halve. (* Word.W8.halve *)
 
@@ -98,7 +98,7 @@ Module nat0 := Byte.convert.into.nat0. (* Word.W8.convert.into.nat0 *)
 (* The one byte, which every order lays out alike. *)
 (* Word.W8.convert.into.bytes *)
 (* [Endian -> W8 -> \List[Byte]] *)
-Definition bytes := fun (e : Endian) (x : W8) . List.Cons x List.Nil.
+Definition bytes := \fun (e : Endian) (x : W8) . List.Cons x List.Nil.
 
 End into. (* Word.W8.convert.into *)
 
@@ -109,7 +109,7 @@ Module nat0 := Byte.convert.from.nat0. (* Word.W8.convert.from.nat0 *)
 (* The byte of [l], or [None] for a list of any length but one. *)
 (* Word.W8.convert.from.bytes *)
 (* [Endian -> \List[Byte] -> Option W8] *)
-Definition bytes := fun (e : Endian) (l : \List[Byte]) .
+Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match l with
   | List.Cons x List.Nil => Some x
   | _                    => None
@@ -177,7 +177,7 @@ Module left. (* Word.W8.Width.rotate.left *)
 
 (* Word.W8.Width.rotate.left.once *)
 (* [W8 -> W8] *)
-Definition once := fun (x : W8) .
+Definition once := \fun (x : W8) .
   match x with
   | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
       Byte.introduction y6 y5 y4 y3 y2 y1 y0 y7
@@ -189,7 +189,7 @@ Module right. (* Word.W8.Width.rotate.right *)
 
 (* Word.W8.Width.rotate.right.once *)
 (* [W8 -> W8] *)
-Definition once := fun (x : W8) .
+Definition once := \fun (x : W8) .
   match x with
   | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
       Byte.introduction y0 y7 y6 y5 y4 y3 y2 y1
@@ -373,7 +373,7 @@ Qed.
 (* Word.W8.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = (fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
+      convert.into.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
 Proof.
   intros e x.
   quod idem est.

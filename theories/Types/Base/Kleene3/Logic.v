@@ -283,7 +283,7 @@ Module truth. (* Kleene3.Logic.Law.all.truth *)
 (* Kleene3.Logic.Law.all.truth.specification *)
 Parameter specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.true \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.true) l.
+      all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 
 End truth. (* Kleene3.Logic.Law.all.truth *)
 
@@ -310,7 +310,7 @@ End De. (* Kleene3.Logic.Law.all.De *)
 (* Kleene3.Logic.Law.all.conversion *)
 Parameter conversion
   : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\and) Bool.true (\fun (b : Bool) . b) l)
       = all (Kleene3.convert.from.bool \map l).
 
 Module information. (* Kleene3.Logic.Law.all.information *)
@@ -318,7 +318,7 @@ Module information. (* Kleene3.Logic.Law.all.information *)
 (* Kleene3.Logic.Law.all.information.monotonicity *)
 Parameter monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
+      List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 
 End information. (* Kleene3.Logic.Law.all.information *)
 
@@ -331,7 +331,7 @@ Module falsity. (* Kleene3.Logic.Law.any.falsity *)
 (* Kleene3.Logic.Law.any.falsity.specification *)
 Parameter specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.false \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.false) l.
+      any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 
 End falsity. (* Kleene3.Logic.Law.any.falsity *)
 
@@ -358,7 +358,7 @@ End De. (* Kleene3.Logic.Law.any.De *)
 (* Kleene3.Logic.Law.any.conversion *)
 Parameter conversion
   : \forall (l : \List[Bool]),
-      Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\or) Bool.false (\fun (b : Bool) . b) l)
       = any (Kleene3.convert.from.bool \map l).
 
 Module information. (* Kleene3.Logic.Law.any.information *)
@@ -366,7 +366,7 @@ Module information. (* Kleene3.Logic.Law.any.information *)
 (* Kleene3.Logic.Law.any.information.monotonicity *)
 Parameter monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
+      List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 
 End information. (* Kleene3.Logic.Law.any.information *)
 

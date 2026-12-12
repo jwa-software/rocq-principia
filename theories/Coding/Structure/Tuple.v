@@ -35,15 +35,15 @@ Abbreviation split := List.Heterogeneous.split.
 Module convert := List.Heterogeneous.convert. (* Tuple.convert *)
 
 (* Tuple.first *)
-(* [\forall {A : \Universe} {types : List \Universe}, Tuple (A :: types) -> A] *)
-Definition first := fun {A : \Universe} {types : List \Universe} (x : Tuple (A :: types)%list) .
+(* [\forall {A : \Universe} {types : \List[\Universe]}, Tuple (A :: types) -> A] *)
+Definition first := \fun {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list) .
   match x with
   | a \product _ => a
   end.
 
 (* Tuple.rest *)
-(* [\forall {A : \Universe} {types : List \Universe}, Tuple (A :: types) -> Tuple types] *)
-Definition rest := fun {A : \Universe} {types : List \Universe} (x : Tuple (A :: types)%list) .
+(* [\forall {A : \Universe} {types : \List[\Universe]}, Tuple (A :: types) -> Tuple types] *)
+Definition rest := \fun {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list) .
   match x with
   | _ \product x' => x'
   end.
@@ -62,7 +62,7 @@ Module projection. (* Tuple.Law.projection *)
 
 (* Tuple.Law.projection.first *)
 Theorem first
-  : \forall {A : \Universe} {types : List \Universe} (a : A) (x : Tuple types),
+  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : Tuple types),
       Tuple.first (types := types) (a \product x) = a.
 Proof.
   intros A types a x.
@@ -71,7 +71,7 @@ Qed.
 
 (* Tuple.Law.projection.rest *)
 Theorem rest
-  : \forall {A : \Universe} {types : List \Universe} (a : A) (x : Tuple types),
+  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : Tuple types),
       Tuple.rest (A := A) (a \product x) = x.
 Proof.
   intros A types a x.
@@ -81,7 +81,7 @@ Qed.
 (* A tuple of one place or more is its first element in front of the rest. *)
 (* Tuple.Law.projection.surjectivity *)
 Theorem surjectivity
-  : \forall {A : \Universe} {types : List \Universe} (x : Tuple (A :: types)%list),
+  : \forall {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list),
       ((Tuple.first x) \product (Tuple.rest x)) = x.
 Proof.
   intros A types x.

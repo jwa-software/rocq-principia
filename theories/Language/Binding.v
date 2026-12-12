@@ -19,7 +19,7 @@ Module Bruijn. (* Binding.De.Bruijn *)
 (* [a] at [0], and the value of [s] at [n] moved to [n \add 1]. *)
 (* Binding.De.Bruijn.extend *)
 (* [\forall {A : \Universe}, A -> (Nat0 -> A) -> Nat0 -> A] *)
-Definition extend := fun {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0) .
+Definition extend := \fun {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0) .
   match n with
   | Nat0.Zero                     => a
   | Nat0.Positive Nat.One           => s Nat0.Zero
@@ -31,8 +31,8 @@ Definition extend := fun {A : \Universe} (a : A) (s : Nat0 -> A) (n : Nat0) .
  *)
 (* Binding.De.Bruijn.lift *)
 (* [(Nat0 -> Nat0) -> Nat0 -> Nat0] *)
-Definition lift := fun (r : Nat0 -> Nat0) .
-  extend Nat0.Zero (fun (n : Nat0) . \increment (r n)).
+Definition lift := \fun (r : Nat0 -> Nat0) .
+  extend Nat0.Zero (\fun (n : Nat0) . \increment (r n)).
 
 End Bruijn. (* Binding.De.Bruijn *)
 

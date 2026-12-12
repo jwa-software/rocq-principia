@@ -82,7 +82,7 @@ End in'. (* Date.years.in' *)
 (* The years before [y], the first year being 1. *)
 (* Date.years.before *)
 (* [Year -> Nat0.Fast] *)
-Definition before := fun (y : Year) . Nat0.Fast.sub.saturating y 1.
+Definition before := \fun (y : Year) . Nat0.Fast.sub.saturating y 1.
 
 End years. (* Date.years *)
 
@@ -93,7 +93,7 @@ End years. (* Date.years *)
  *)
 (* Date.leap *)
 (* [Year -> Bool] *)
-Definition leap := fun (y : Year) .
+Definition leap := \fun (y : Year) .
   ((((y : Nat0.Fast) \modulo years.in'.quadrennium) == 0%nat0_fast)
     \and (\not (((y : Nat0.Fast) \modulo years.in'.century) == 0%nat0_fast)
           \or (((y : Nat0.Fast) \modulo years.in'.quadricentennium) == 0%nat0_fast))).
@@ -104,7 +104,7 @@ Module in'. (* Date.days.in' *)
 
 (* Date.days.in'.month *)
 (* [Year -> Month -> Nat.Fast] *)
-Definition month := fun (y : Year) (m : Month) .
+Definition month := \fun (y : Year) (m : Month) .
   match m with
   | Month.January   => 31
   | Month.February  =>
@@ -142,7 +142,7 @@ End year. (* Date.days.in'.year *)
 
 (* Date.days.in'.year *)
 (* [Year -> Nat.Fast] *)
-Definition year := fun (y : Year) .
+Definition year := \fun (y : Year) .
   match leap y with
   | true  => days.in'.year.leap
   | false => days.in'.year.common
@@ -179,7 +179,7 @@ Module before. (* Date.days.before *)
  *)
 (* Date.days.before.year *)
 (* [Year -> Days] *)
-Definition year := fun (y : Year) .
+Definition year := \fun (y : Year) .
   let n := years.before y in
   let in_quadricentennium := n \modulo years.in'.quadricentennium in
   let in_century := in_quadricentennium \modulo years.in'.century in
@@ -193,7 +193,7 @@ Definition year := fun (y : Year) .
  *)
 (* Date.days.before.month *)
 (* [Year -> Month -> Days] *)
-Definition month := fun (y : Year) (m : Month) .
+Definition month := \fun (y : Year) (m : Month) .
   let january   := 0%nat0_fast in
   let february  := january \add (days.in'.month y Month.January : Nat0.Fast) in
   let march     := february \add (days.in'.month y Month.February : Nat0.Fast) in
@@ -234,7 +234,7 @@ Abbreviation leap := Date.leap.
 (* A day is a [Nat.Fast], never 0, so the only check is the length of its month. *)
 (* Date.test.valid *)
 (* [Year -> Month -> Day -> Bool] *)
-Definition valid := fun (y : Year) (m : Month) (d : Day) .
+Definition valid := \fun (y : Year) (m : Month) (d : Day) .
   (d \precedes_or_equal_to (days.in'.month y m)).
 
 End test. (* Date.test *)
@@ -252,21 +252,21 @@ Abbreviation Date := T.
 
 (* Date.year *)
 (* [Date -> Year] *)
-Definition year := fun (x : Date) .
+Definition year := \fun (x : Date) .
   match x with
   | Date.introduction y _ _ _ => y
   end.
 
 (* Date.month *)
 (* [Date -> Month] *)
-Definition month := fun (x : Date) .
+Definition month := \fun (x : Date) .
   match x with
   | Date.introduction _ m _ _ => m
   end.
 
 (* Date.day *)
 (* [Date -> Day] *)
-Definition day := fun (x : Date) .
+Definition day := \fun (x : Date) .
   match x with
   | Date.introduction _ _ d _ => d
   end.
@@ -274,7 +274,7 @@ Definition day := fun (x : Date) .
 (* The date, [None] when its month has no such day. *)
 (* Date.make *)
 (* [Year -> Month -> Day -> Option Date] *)
-Definition make := fun (y : Year) (m : Month) (d : Day) .
+Definition make := \fun (y : Year) (m : Month) (d : Day) .
   Assert.guard (test.valid y m d) (Date.introduction y m d).
 
 Module divide. (* Date.divide *)
@@ -290,7 +290,7 @@ Module at'. (* Date.divide.euclidean.clamped.at' *)
  *)
 (* Date.divide.euclidean.clamped.at'.three *)
 (* [Nat0.Fast -> Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
-Definition three := fun (r : Nat0.Fast) (d : Nat.Fast) .
+Definition three := \fun (r : Nat0.Fast) (d : Nat.Fast) .
   let quotient := \min (r \div d : Nat0.Fast) 3 in
   (quotient \product (Nat0.Fast.sub.saturating r (quotient \mul (d : Nat0.Fast)))).
 
@@ -304,7 +304,7 @@ End clamped. (* Date.divide.euclidean.clamped *)
  *)
 (* Date.divide.euclidean.year *)
 (* [Days -> Product Nat0.Fast Days] *)
-Definition year := fun (n : Days) .
+Definition year := \fun (n : Days) .
   let centuries := divide.euclidean.clamped.at'.three (n \modulo days.in'.quadricentennium) days.in'.century in
   let years := divide.euclidean.clamped.at'.three (\pi_2 centuries \modulo days.in'.quadrennium) days.in'.year.common in
   ((((years.in'.quadricentennium : Nat0.Fast) \mul (n \div days.in'.quadricentennium))
@@ -322,8 +322,8 @@ End divide. (* Date.divide *)
  *)
 (* Date.calendar *)
 (* [Year -> Days -> Product Month Day] *)
-Definition calendar := fun (y : Year) (days : Days) .
-  let begun := fun (m : Month) . ((days.before.month y m) \precedes_or_equal_to days) in
+Definition calendar := \fun (y : Year) (days : Days) .
+  let begun := \fun (m : Month) . ((days.before.month y m) \precedes_or_equal_to days) in
   let month :=
     match begun Month.December with
     | true  => Month.December
@@ -379,7 +379,7 @@ Module month. (* Date.month *)
  *)
 (* Date.month.number *)
 (* [Date -> Nat0.Fast] *)
-Definition number := fun (d : Date) .
+Definition number := \fun (d : Date) .
   years.before (year d) \mul (Month.months.in'.year : Nat0.Fast) \add Month.convert.into.nat0.fast (month d).
 
 Module after. (* Date.month.after *)
@@ -387,7 +387,7 @@ Module after. (* Date.month.after *)
 (* The month in year [y] that holds the date [days] days after January 1. *)
 (* Date.month.after.days *)
 (* [Year -> Days -> Month] *)
-Definition days := fun (y : Year) (days : Days) .
+Definition days := \fun (y : Year) (days : Days) .
   \pi_1 (calendar y days).
 
 End after. (* Date.month.after *)
@@ -401,7 +401,7 @@ Module of'. (* Date.day.of' *)
 (* The day's place in its year, January 1 being 1. *)
 (* Date.day.of'.year *)
 (* [Date -> Day] *)
-Definition year := fun (x : Date) .
+Definition year := \fun (x : Date) .
   match days.before.month (year x) (month x) with
   | Nat0.Fast.Zero       => day x
   | Nat0.Fast.Positive p => (p \add day x)
@@ -412,7 +412,7 @@ End of'. (* Date.day.of' *)
 (* The days from 0001-01-01 to the date, 0001-01-01 itself being 0. *)
 (* Date.day.number *)
 (* [Date -> Days] *)
-Definition number := fun (x : Date) .
+Definition number := \fun (x : Date) .
   days.before.year (year x)
     \add days.before.month (year x) (month x)
     \add Nat0.Fast.sub.saturating (day x) 1.
@@ -422,7 +422,7 @@ Module after. (* Date.day.after *)
 (* The day of the month of the date [days] days after January 1 of year [y]. *)
 (* Date.day.after.days *)
 (* [Year -> Days -> Day] *)
-Definition days := fun (y : Year) (days : Days) .
+Definition days := \fun (y : Year) (days : Days) .
   \pi_2 (calendar y days).
 
 End after. (* Date.day.after *)
@@ -440,7 +440,7 @@ Module day. (* Date.weekday.of'.day *)
  *)
 (* Date.weekday.of'.day.number *)
 (* [Days -> Weekday] *)
-Definition number := fun (n : Days) .
+Definition number := \fun (n : Days) .
   match Weekday.convert.from.nat0.fast (n \modulo Weekday.days.in'.week) with
   | Some w => w
   | None   => Weekday.Monday
@@ -454,11 +454,11 @@ End weekday. (* Date.weekday *)
 
 (* Date.weekday *)
 (* [Date -> Weekday] *)
-Definition weekday := fun (x : Date) . weekday.of'.day.number (day.number x).
+Definition weekday := \fun (x : Date) . weekday.of'.day.number (day.number x).
 
 (* Date.equal_to *)
 (* [Date -> Date -> Bool] *)
-Definition equal_to := fun (x1 : Date) (x2 : Date) .
+Definition equal_to := \fun (x1 : Date) (x2 : Date) .
   (((year x1) \product ((month x1) \product (day x1))) ==
     ((year x2) \product ((month x2) \product (day x2)))).
 
@@ -469,7 +469,7 @@ Module hash. (* Date.hash *)
  *)
 (* Date.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Date -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Date) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Date) (s : S) .
   Nat.Fast.hash.absorb (day x) (Month.hash.absorb (month x) (Nat.Fast.hash.absorb (year x) s)).
 
 End hash. (* Date.hash *)
@@ -477,7 +477,7 @@ End hash. (* Date.hash *)
 (* The order of time: by year, then by month, then by day. *)
 (* Date.precedes *)
 (* [Date -> Date -> Bool] *)
-Definition precedes := fun (x1 : Date) (x2 : Date) .
+Definition precedes := \fun (x1 : Date) (x2 : Date) .
   (((year x1) \product ((month x1) \product (day x1))) \precedes
     ((year x2) \product ((month x2) \product (day x2)))).
 
@@ -485,7 +485,7 @@ Definition precedes := fun (x1 : Date) (x2 : Date) .
 (* [x1] comes before [x2] in the order of time. *)
 (* Date.Precedes *)
 (* [Date -> Date -> \Prop] *)
-Definition Precedes := fun (x1 : Date) (x2 : Date) .
+Definition Precedes := \fun (x1 : Date) (x2 : Date) .
   Product.Precedes Nat.Fast.LessThan (Product.Precedes Month.Precedes Nat.Fast.LessThan)
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
@@ -1970,7 +1970,7 @@ Proof.
     }
     let proof f
       : Nat0.Fast.successor s = d
-      := congru (fun (z : Nat0.Fast) . match z with | Nat0.Fast.Zero => Nat.Fast.Unity | Nat0.Fast.Positive p => p end),
+      := congru (\fun (z : Nat0.Fast) . match z with | Nat0.Fast.Zero => Nat.Fast.Unity | Nat0.Fast.Positive p => p end),
           &lifted.
     ipso &f.
   }
@@ -2849,7 +2849,7 @@ Module between. (* Date.between *)
 (* The days from [d1] to [d2], negative when [d2] is the earlier. *)
 (* Date.between.days *)
 (* [Date -> Date -> Bin.Signed] *)
-Definition days := fun (d1 : Date) (d2 : Date) .
+Definition days := \fun (d1 : Date) (d2 : Date) .
   Bin.Signed.sub.nat0.fast (day.number d2) (day.number d1).
 
 End between. (* Date.between *)
@@ -2863,7 +2863,7 @@ Module unix. (* Date.convert.into.unix *)
 (* The days from 1970-01-01 to [d], negative before it. *)
 (* Date.convert.into.unix.day *)
 (* [Date -> Bin.Signed] *)
-Definition day := fun (d : Date) . between.days epoch.unix d.
+Definition day := \fun (d : Date) . between.days epoch.unix d.
 
 End unix. (* Date.convert.into.unix *)
 
@@ -2876,7 +2876,7 @@ Module from. (* Date.convert.from *)
  *)
 (* Date.convert.from.days *)
 (* [Days -> Date] *)
-Definition days := fun (n : Days) .
+Definition days := \fun (n : Days) .
   let y := Nat0.Fast.successor (\pi_1 (divide.euclidean.year n)) in
   let days := \pi_2 (divide.euclidean.year n) in
   Date.introduction y
@@ -2891,9 +2891,9 @@ Definition days := fun (n : Days) .
  *)
 (* Date.convert.from.ordinal *)
 (* [Year -> Day -> Option Date] *)
-Definition ordinal := fun (y : Year) (d : Day) .
+Definition ordinal := \fun (y : Year) (d : Day) .
   Assert.guard (d \precedes_or_equal_to (days.in'.year y))
-    (fun (a : Assert (d \precedes_or_equal_to (days.in'.year y))) .
+    (\fun (a : Assert (d \precedes_or_equal_to (days.in'.year y))) .
       let days := Nat0.Fast.sub.saturating d 1 in
       Date.introduction y (month.after.days y days) (day.after.days y days)
         (calendar.ordinal.validity y d a)).
@@ -2903,7 +2903,7 @@ Module unix. (* Date.convert.from.unix *)
 (* The date of Unix day [u], [None] before 0001-01-01. *)
 (* Date.convert.from.unix.day *)
 (* [Bin.Signed -> Option Date] *)
-Definition day := fun (u : Bin.Signed) .
+Definition day := \fun (u : Bin.Signed) .
   convert.from.days \map (Bin.Signed.convert.into.nat0.fast (u \add (day.number epoch.unix : Bin.Signed))).
 
 End unix. (* Date.convert.from.unix *)
@@ -2917,7 +2917,7 @@ Module add. (* Date.add *)
 (* The date [k] days after [x]. *)
 (* Date.add.days *)
 (* [Date -> Days -> Date] *)
-Definition days := fun (x : Date) (k : Days) . convert.from.days (day.number x \add k).
+Definition days := \fun (x : Date) (k : Days) . convert.from.days (day.number x \add k).
 
 (* The date [k] months after [d], its day held at the length of the month it
  * lands in. The remainder by 12 always has a month, so the [None] case never
@@ -2925,7 +2925,7 @@ Definition days := fun (x : Date) (k : Days) . convert.from.days (day.number x \
  *)
 (* Date.add.months *)
 (* [Date -> Nat0.Fast -> Date] *)
-Definition months := fun (d : Date) (k : Nat0.Fast) .
+Definition months := \fun (d : Date) (k : Nat0.Fast) .
   let n := month.number d \add k in
   let y := Nat0.Fast.successor (n \div Month.months.in'.year) in
   let m :=
@@ -2940,7 +2940,7 @@ Definition months := fun (d : Date) (k : Nat0.Fast) .
  *)
 (* Date.add.years *)
 (* [Date -> Nat0.Fast -> Date] *)
-Definition years := fun (d : Date) (k : Nat0.Fast) .
+Definition years := \fun (d : Date) (k : Nat0.Fast) .
   let y := Nat0.Fast.successor (years.before (year d) \add k) in
   Date.introduction y (month d) (\min (day d) (days.in'.month y (month d)))
     (months.validity.clamping y (month d) (day d)).
@@ -2952,7 +2952,7 @@ Module sub. (* Date.sub *)
 (* The date [k] days before [x], [None] when it would fall before 0001-01-01. *)
 (* Date.sub.days *)
 (* [Date -> Days -> Option Date] *)
-Definition days := fun (x : Date) (k : Days) .
+Definition days := \fun (x : Date) (k : Days) .
   match (k \precedes_or_equal_to (day.number x)) with
   | true  => Some (convert.from.days (Nat0.Fast.sub.saturating (day.number x) k))
   | false => None
@@ -2964,7 +2964,7 @@ Module next. (* Date.next *)
 
 (* Date.next.day *)
 (* [Date -> Date] *)
-Definition day := fun (d : Date) . add.days d 1.
+Definition day := \fun (d : Date) . add.days d 1.
 
 End next. (* Date.next *)
 
@@ -2972,7 +2972,7 @@ Module previous. (* Date.previous *)
 
 (* Date.previous.day *)
 (* [Date -> Option Date] *)
-Definition day := fun (d : Date) . sub.days d 1.
+Definition day := \fun (d : Date) . sub.days d 1.
 
 End previous. (* Date.previous *)
 
@@ -2982,7 +2982,7 @@ Module first. (* Date.month's.first *)
 
 (* Date.month's.first.day *)
 (* [Date -> Date] *)
-Definition day := fun (d : Date) .
+Definition day := \fun (d : Date) .
   Date.introduction (year d) (month d) 1 (months.validity.minimum (year d) (month d)).
 
 End first. (* Date.month's.first *)
@@ -2991,7 +2991,7 @@ Module last. (* Date.month's.last *)
 
 (* Date.month's.last.day *)
 (* [Date -> Date] *)
-Definition day := fun (d : Date) .
+Definition day := \fun (d : Date) .
   Date.introduction (year d) (month d) (days.in'.month (year d) (month d))
     (months.validity.maximum (year d) (month d)).
 
@@ -3005,7 +3005,7 @@ Module first. (* Date.year's.first *)
 
 (* Date.year's.first.day *)
 (* [Date -> Date] *)
-Definition day := fun (d : Date) .
+Definition day := \fun (d : Date) .
   Date.introduction (year d) Month.January 1 (months.validity.minimum (year d) Month.January).
 
 End first. (* Date.year's.first *)
@@ -3014,7 +3014,7 @@ Module last. (* Date.year's.last *)
 
 (* Date.year's.last.day *)
 (* [Date -> Date] *)
-Definition day := fun (d : Date) .
+Definition day := \fun (d : Date) .
   Date.introduction (year d) Month.December (days.in'.month (year d) Month.December)
     (months.validity.maximum (year d) Month.December).
 
@@ -4893,7 +4893,7 @@ Instance Date_comparable
 #[export]
 Instance Date_hash
   : Hash Date :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Date_ordered

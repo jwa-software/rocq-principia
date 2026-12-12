@@ -50,7 +50,7 @@ Instance Biconditional_equivalence
 #[export]
 Instance Identity_equivalence
   : \forall (A : \Universe), Equivalence (@Identity A) :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := @Identity.reflexivity A |}
       ; Equivalence.symmetry :=

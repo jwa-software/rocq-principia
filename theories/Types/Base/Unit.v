@@ -27,7 +27,7 @@ Abbreviation Unit := T.
 (* [\forall (P : Unit -> \Prop), P Unit.introduction -> \forall (u : Unit), P u] *)
 Definition induction
   : \forall (P : Unit -> \Prop), P Unit.introduction -> \forall (u : Unit), P u
-  := fun (P : Unit -> \Prop) (base : P Unit.introduction) (u : Unit) .
+  := \fun (P : Unit -> \Prop) (base : P Unit.introduction) (u : Unit) .
       match u with
       | Unit.introduction => base
       end.
@@ -35,14 +35,14 @@ Definition induction
 (* The one element is equal to itself, so the answer is always [true]. *)
 (* Unit.equal_to *)
 (* [Unit -> Unit -> Bool] *)
-Definition equal_to := fun (u1 : Unit) (u2 : Unit) . true.
+Definition equal_to := \fun (u1 : Unit) (u2 : Unit) . true.
 
 Module hash. (* Unit.hash *)
 
 (* The one element carries nothing, so no bit is read. *)
 (* Unit.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unit -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unit) (s : S) . s.
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unit) (s : S) . s.
 
 End hash. (* Unit.hash *)
 
@@ -81,7 +81,7 @@ Instance Unit_comparable
 #[export]
 Instance Unit_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unit. (* Unit *)
 

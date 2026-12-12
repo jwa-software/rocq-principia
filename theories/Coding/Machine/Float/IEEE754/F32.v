@@ -206,7 +206,7 @@ Module hash. (* F32.hash *)
  *)
 (* F32.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> F32 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : F32) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : F32) (s : S) .
   match x with
   | introduction u => U32.hash.absorb u s
   end.
@@ -222,7 +222,7 @@ Instance F32_comparable
 #[export]
 Instance F32_hash
   : Hash F32 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance F32_ordered

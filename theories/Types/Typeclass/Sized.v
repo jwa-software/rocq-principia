@@ -33,7 +33,7 @@ Module test. (* Sized.test *)
 
 (* Sized.test.empty *)
 (* [\forall {C : \Universe} {S : Sized C}, C -> Bool] *)
-Definition empty := fun {C : \Universe} {S : Sized C} (x : C) .
+Definition empty := \fun {C : \Universe} {S : Sized C} (x : C) .
   match cardinality x with
   | Nat0.Fast.Zero       => true
   | Nat0.Fast.Positive _ => false
@@ -43,7 +43,7 @@ Module not. (* Sized.test.not *)
 
 (* Sized.test.not.empty *)
 (* [\forall {C : \Universe} {S : Sized C}, C -> Bool] *)
-Definition empty := fun {C : \Universe} {S : Sized C} (x : C) . \not test.empty x.
+Definition empty := \fun {C : \Universe} {S : Sized C} (x : C) . \not test.empty x.
 
 End not. (* Sized.test.not *)
 

@@ -63,7 +63,7 @@ Definition induction
       (\forall (a : A), P (Extended.Finite a)) ->
       P Extended.PositiveInfinity ->
       \forall (e : Extended A), P e
-  := fun (A : \Universe) (P : Extended A -> \Prop)
+  := \fun (A : \Universe) (P : Extended A -> \Prop)
       (negative : P Extended.NegativeInfinity)
       (finite : \forall (a : A), P (Extended.Finite a))
       (positive : P Extended.PositiveInfinity)
@@ -81,7 +81,7 @@ Definition induction
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Extended A -> Extended A -> Bool]
  *)
-Definition precedes := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+Definition precedes := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
                         (p : Extended A) (q : Extended A) .
   match p, q with
   | \ninf, \ninf       => false
@@ -94,7 +94,7 @@ Definition precedes := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Pr
 
 (* Extended.Precedes *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Extended A -> Extended A -> \Prop] *)
-Definition Precedes := fun {A : \Universe} (R : A -> A -> \Prop)
+Definition Precedes := \fun {A : \Universe} (R : A -> A -> \Prop)
                       (p : Extended A) (q : Extended A) .
   match p, q with
   | \ninf, \ninf       => \Falsum
@@ -107,7 +107,7 @@ Definition Precedes := fun {A : \Universe} (R : A -> A -> \Prop)
 
 (* Extended.equal_to *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Extended A -> Extended A -> Bool] *)
-Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool)
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool)
                       (p : Extended A) (q : Extended A) .
   match p, q with
   | \ninf, \ninf       => true
@@ -125,7 +125,7 @@ Module hash. (* Extended.hash *)
 (* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> Extended A -> S -> S]
  *)
-Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) (p : Extended A) (s : S) .
   match p with
   | \ninf    => Hasher.absorb false (Hasher.absorb false s)
@@ -138,7 +138,7 @@ End hash. (* Extended.hash *)
 (* [f] applied to a finite value; the two infinities stay as they are. *)
 (* Extended.map *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> Extended A -> Extended B] *)
-Definition map := fun {A : \Universe} {B : \Universe} (f : A -> B) (e : Extended A) .
+Definition map := \fun {A : \Universe} {B : \Universe} (f : A -> B) (e : Extended A) .
   match e return Extended B with
   | \ninf    => \ninf
   | Finite a => Finite (f a)
@@ -164,7 +164,7 @@ Module mapping. (* Extended.Law.mapping *)
 
 (* Extended.Law.mapping.identity *)
 Theorem identity
-  : \forall {A : \Universe} (e : Extended A), map (fun (a : A) . a) e = e.
+  : \forall {A : \Universe} (e : Extended A), map (\fun (a : A) . a) e = e.
 Proof.
   intros A e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -173,7 +173,7 @@ Qed.
 (* Extended.Law.mapping.composition *)
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (e : Extended A),
-      map g (map f e) = map (fun (a : A) . g (f a)) e.
+      map g (map f e) = map (\fun (a : A) . g (f a)) e.
 Proof.
   intros A B C f g e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -348,22 +348,22 @@ Import Law1.
 #[export]
 Instance Extended_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Extended A) :=
-  fun (A : \Universe) (C : Comparable A) .
+  \fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to   := equal_to (==)
       ; Setoid.Decidable.reflection := Extended.Law1.equality.reflection |}).
 
 #[export]
 Instance Extended_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Extended A) :=
-  fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  \fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 (* The order of [A] with [\ninf] below it and [\pinf] above it. *)
 #[export]
 Instance Extended_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Ordered (Precedes R) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := precedes
       ; Ordered.reflection    := Extended.Law1.order.strict.reflection
       ; Ordered.irreflexivity := Extended.Law1.order.strict.irreflexivity
@@ -513,10 +513,10 @@ Instance Extended_min_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Monoid (Ordered.min (A := Extended A)) \pinf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.semi_group := Ordered_min_semigroup
       ; Monoid.identity :=
-          fun (e : Extended A) .
+          \fun (e : Extended A) .
             (Extended.Law.minimum.left.identity e) \conj
               (Extended.Law.minimum.right.identity e) |}).
 
@@ -526,10 +526,10 @@ Instance Extended_max_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Monoid (Ordered.max (A := Extended A)) \ninf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.semi_group := Ordered_max_semigroup
       ; Monoid.identity :=
-          fun (e : Extended A) .
+          \fun (e : Extended A) .
             (Extended.Law.maximum.left.identity e) \conj
               (Extended.Law.maximum.right.identity e) |}).
 
@@ -539,7 +539,7 @@ Instance Extended_min_annihilative
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Annihilative (Ordered.min (A := Extended A)) \ninf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Annihilative.annihilativity := Extended.Law.minimum.annihilativity |}).
 
 (* [\pinf] annihilates under [max]. *)
@@ -548,7 +548,7 @@ Instance Extended_max_annihilative
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Annihilative (Ordered.max (A := Extended A)) \pinf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Annihilative.annihilativity := Extended.Law.maximum.annihilativity |}).
 
 #[export]
@@ -556,7 +556,7 @@ Instance Extended_min_abelian_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Monoid.Abelian (Ordered.min (A := Extended A)) \pinf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.Abelian.monoid := Extended_min_monoid
       ; Monoid.Abelian.commutativity := Ordered_min_commutative |}).
 
@@ -565,7 +565,7 @@ Instance Extended_max_abelian_monoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Monoid.Abelian (Ordered.max (A := Extended A)) \ninf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Monoid.Abelian.monoid := Extended_max_monoid
       ; Monoid.Abelian.commutativity := Ordered_max_commutative |}).
 
@@ -577,7 +577,7 @@ Instance Extended_min_max_bounded_below_lattice
       Lattice.Bounded.Below
         (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \ninf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
       ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom R |}).
 
@@ -589,7 +589,7 @@ Instance Extended_min_max_bounded_above_lattice
       Lattice.Bounded.Above
         (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \pinf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
       ; Lattice.Bounded.Above.top := Extended.Law.order.top R |}).
 
@@ -601,7 +601,7 @@ Instance Extended_min_max_bounded_lattice
         (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A))
         \ninf \pinf :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.bounded_below_lattice := Extended_min_max_bounded_below_lattice
       ; Lattice.Bounded.bounded_above_lattice := Extended_min_max_bounded_above_lattice |}).
 
@@ -650,7 +650,7 @@ Export (notations) Extended.
 #[export]
 Instance Extended_functor
   : Functor Extended :=
-  {| Functor.map            := fun (A : \Universe) (B : \Universe) . Extended.map
+  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . Extended.map
    ; Functor.identity       := @Extended.Law.mapping.identity
    ; Functor.composition    := @Extended.Law.mapping.composition
    ; Functor.extensionality := @Extended.Law.mapping.extensionality |}.

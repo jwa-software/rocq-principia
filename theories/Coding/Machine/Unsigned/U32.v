@@ -190,7 +190,7 @@ Module hash. (* U32.hash *)
 (* [x] read into a hasher as the bits of its word, by [Word.W32.hash.absorb]. *)
 (* U32.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> U32 -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : U32) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : U32) (s : S) .
   match x with
   | introduction w => Word.W32.hash.absorb w s
   end.
@@ -206,7 +206,7 @@ Instance U32_comparable
 #[export]
 Instance U32_hash
   : Hash U32 :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance U32_ordered

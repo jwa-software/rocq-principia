@@ -40,14 +40,14 @@ Notation "[ k := v ]" := (Assignment.introduction k v)
 
 (* Assignment.key *)
 (* [\forall {K : \Universe} {V : \Universe}, Assignment K V -> K] *)
-Definition key := fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
+Definition key := \fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
   match a with
   | Assignment.introduction k _ => k
   end.
 
 (* Assignment.value *)
 (* [\forall {K : \Universe} {V : \Universe}, Assignment K V -> V] *)
-Definition value := fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
+Definition value := \fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
   match a with
   | Assignment.introduction _ v => v
   end.
@@ -57,7 +57,7 @@ Definition value := fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
 (* [\forall {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V},
  *    Assignment K V -> Assignment K V -> Bool]
  *)
-Definition equal_to := fun {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V}
+Definition equal_to := \fun {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V}
                         (a : Assignment K V) (b : Assignment K V) .
   (((key a) == (key b)) \and ((value a) == (value b))).
 
@@ -68,7 +68,7 @@ Module hash. (* Assignment.hash *)
 (* [\forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> Assignment K V -> S -> S]
  *)
-Definition absorb := fun {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}
+Definition absorb := \fun {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}
                     {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (a : Assignment K V) (s : S) .
   Hash.absorb (value a) (Hash.absorb (key a) s).
@@ -84,14 +84,14 @@ Module McCarthy. (* Assignment.McCarthy *)
 (* [select f k] reads [f] at [k]. *)
 (* Assignment.McCarthy.select *)
 (* [\forall {K : \Universe} {V : \Universe}, (K -> V) -> K -> V] *)
-Definition select := fun {K : \Universe} {V : \Universe} (f : K -> V) (k : K) . f k.
+Definition select := \fun {K : \Universe} {V : \Universe} (f : K -> V) (k : K) . f k.
 
 (* [ store f [k := v] ] is [f] with [v] at [k]. *)
 (* Assignment.McCarthy.store *)
 (* [\forall {K : \Universe} {V : \Universe} {C : Comparable K},
  *    (K -> V) -> Assignment K V -> K -> V]
  *)
-Definition store := fun {K : \Universe} {V : \Universe} {C : Comparable K}
+Definition store := \fun {K : \Universe} {V : \Universe} {C : Comparable K}
                       (f : K -> V) (a : Assignment K V) (j : K) .
   match (j == (key a)) with
   | true  => value a
@@ -233,15 +233,15 @@ End Law. (* Assignment.Law *)
 Instance Assignment_comparable
   : \forall {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V},
       Comparable (Assignment K V) :=
-  fun (K : \Universe) (V : \Universe) (CK : Comparable K) (CV : Comparable V) .
+  \fun (K : \Universe) (V : \Universe) (CK : Comparable K) (CV : Comparable V) .
     ({| Setoid.Decidable.equal_to := equal_to
       ; Setoid.Decidable.reflection := Assignment.Law.equality.reflection |}).
 
 #[export]
 Instance Assignment_hash
   : \forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}, Hash (Assignment K V) :=
-  fun (K : \Universe) (V : \Universe) (XK : Hash K) (XV : Hash V) .
-    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}).
+  \fun (K : \Universe) (V : \Universe) (XK : Hash K) (XV : Hash V) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}).
 
 End Assignment. (* Assignment *)
 

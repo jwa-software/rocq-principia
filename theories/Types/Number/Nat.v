@@ -52,7 +52,7 @@ Definition induction
       P One ->
       (\forall (n : Nat), P n -> P (Successor n)) ->
       \forall (n : Nat), P n
-  := fun (P : Nat -> \Prop)
+  := \fun (P : Nat -> \Prop)
       (base : P One)
       (step : \forall (n : Nat), P n -> P (Successor n)) .
       fix go (n : Nat) : P n :=
@@ -95,11 +95,11 @@ Instance Nat_mul
 
 (* Nat.square *)
 (* [Nat -> Nat] *)
-Definition square := fun (n : Nat) . n \mul n.
+Definition square := \fun (n : Nat) . n \mul n.
 
 (* Nat.increment *)
 (* [Nat -> Nat] *)
-Definition increment := fun (n : Nat) . S n.
+Definition increment := \fun (n : Nat) . S n.
 
 #[export]
 Instance Nat_increment
@@ -108,7 +108,7 @@ Instance Nat_increment
 
 (* Nat.LessThan *)
 (* [Nat -> Nat -> \Prop] *)
-Definition LessThan := fun (m : Nat) (n : Nat) . \forsome (k : Nat), m \add k = n.
+Definition LessThan := \fun (m : Nat) (n : Nat) . \forsome (k : Nat), m \add k = n.
 
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
@@ -207,7 +207,7 @@ Module sub. (* Nat.sub *)
 
 (* Nat.sub.saturating *)
 (* [Nat -> Nat -> Nat] *)
-Definition saturating := fun (m : Nat) (n : Nat) .
+Definition saturating := \fun (m : Nat) (n : Nat) .
   match m \sub n with
   | Some k => k
   | None   => 1
@@ -218,7 +218,7 @@ End sub. (* Nat.sub *)
 (* One less than [n], [None] when [n] is [1]. *)
 (* Nat.decrement *)
 (* [Nat -> Option Nat] *)
-Definition decrement := fun (n : Nat) . n \sub 1.
+Definition decrement := \fun (n : Nat) . n \sub 1.
 
 #[export]
 Instance Nat_decrement
@@ -230,7 +230,7 @@ Module decrement. (* Nat.decrement *)
 (* One less than [n], and [1] when [n] is [1]. *)
 (* Nat.decrement.saturating *)
 (* [Nat -> Nat] *)
-Definition saturating := fun (n : Nat) . sub.saturating n 1.
+Definition saturating := \fun (n : Nat) . sub.saturating n 1.
 
 End decrement. (* Nat.decrement *)
 
@@ -247,7 +247,7 @@ Module append. (* Nat.append *)
  *)
 (* Nat.append.digit *)
 (* [Nat -> Option Nat -> Option Nat -> Option Nat] *)
-Definition digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
+Definition digit := \fun (base : Nat) (n : Option Nat) (d : Option Nat) .
   match n, d with
   | None,   _      => d
   | Some m, None   => Some (m \mul base)
@@ -259,7 +259,7 @@ Definition digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
  *)
 (* Nat.append.bit *)
 (* [Bool -> Nat -> Nat] *)
-Definition bit := fun (bit : Bool) (n : Nat) .
+Definition bit := \fun (bit : Bool) (n : Nat) .
   match bit with
   | true  => S (n \add n)
   | false => n \add n
@@ -274,7 +274,7 @@ Module value. (* Nat.digit's.value *)
 (* The value of the leading digit of [d], [None] for 0 and for no digit. *)
 (* Nat.digit's.value.dec *)
 (* [Literal.DEC.Unsigned -> Option Nat] *)
-Definition dec := fun (d : Literal.DEC.Unsigned) .
+Definition dec := \fun (d : Literal.DEC.Unsigned) .
   match d with
   | Literal.DEC.Unsigned.End     => None
   | Literal.DEC.Unsigned.Zero _  => None
@@ -292,7 +292,7 @@ Definition dec := fun (d : Literal.DEC.Unsigned) .
 (* The value of the leading digit of [h], [None] for 0 and for no digit. *)
 (* Nat.digit's.value.hex *)
 (* [Literal.HEX.Unsigned -> Option Nat] *)
-Definition hex := fun (h : Literal.HEX.Unsigned) .
+Definition hex := \fun (h : Literal.HEX.Unsigned) .
   match h with
   | Literal.HEX.Unsigned.End        => None
   | Literal.HEX.Unsigned.Zero _     => None
@@ -345,7 +345,7 @@ Fixpoint zeros (d : Literal.DEC.Unsigned) : Literal.DEC.Unsigned :=
  *  Literal.DEC.Unsigned -> Option Literal.DEC.Unsigned -> Literal.DEC.Unsigned]
  *)
 Definition carry :=
-  fun (keep : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
+  \fun (keep : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
     (next : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
     (d' : Literal.DEC.Unsigned)
     (r : Option Literal.DEC.Unsigned) .
@@ -414,7 +414,7 @@ Fixpoint digits (n : Nat) : Literal.DEC.Unsigned :=
 (* [n] as a literal, in decimal. *)
 (* Nat.convert.into.numeral *)
 (* [Nat -> Literal.Unsigned] *)
-Definition numeral := fun (n : Nat) . Literal.Unsigned.DEC (convert.into.digits n).
+Definition numeral := \fun (n : Nat) . Literal.Unsigned.DEC (convert.into.digits n).
 
 End into. (* Nat.convert.into *)
 
@@ -483,7 +483,7 @@ Fixpoint hex (n : Option Nat) (h : Literal.HEX.Unsigned) : Option Nat :=
  *)
 (* Nat.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Nat] *)
-Definition numeral := fun (u : Literal.Unsigned) .
+Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d     => convert.from.dec None d
   | Literal.Unsigned.HEX h => convert.from.hex None h
@@ -1448,7 +1448,7 @@ Instance Nat_comparable
 #[export]
 Instance Nat_hash
   : Hash Nat :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 #[export]
 Instance Nat_ordered
@@ -1526,11 +1526,11 @@ Proof.
     - intros y h.
       let proof facto
         := Accessible.introduction
-            (fun (z : Nat) (s : z < &y) . &IH z (&narrowing z &y &n' s &h)).
+            (\fun (z : Nat) (s : z < &y) . &IH z (&narrowing z &y &n' s &h)).
       ipso facto.
   }
   intros n.
-  ipso (Accessible.introduction (fun (z : Nat) (s : z < &n) . &below &n z s)).
+  ipso (Accessible.introduction (\fun (z : Nat) (s : z < &n) . &below &n z s)).
 Defined.
 
 End strict. (* Nat.order.strict *)

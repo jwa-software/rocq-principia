@@ -44,7 +44,7 @@ Definition induction
   : \forall (A : \Universe) (P : Queue A -> \Prop),
       (\forall (front : \List[A]) (rear : \List[A]), P (Queue.introduction front rear)) ->
       (\forall (q : Queue A), P q)
-  := fun (A : \Universe) (P : Queue A -> \Prop)
+  := \fun (A : \Universe) (P : Queue A -> \Prop)
       (step : \forall (front : \List[A]) (rear : \List[A]), P (Queue.introduction front rear))
       (q : Queue A) .
       match q with
@@ -53,14 +53,14 @@ Definition induction
 
 (* Queue.empty *)
 (* [\forall {A : \Universe}, Queue A] *)
-Definition empty := fun {A : \Universe} . Queue.introduction (A := A) [] [].
+Definition empty := \fun {A : \Universe} . Queue.introduction (A := A) [] [].
 
 (* A front list left empty takes the rear list, reversed, so that the front
  * is empty only when the whole queue is.
  *)
 (* Queue.balance *)
 (* [\forall {A : \Universe}, Queue A -> Queue A] *)
-Definition balance := fun {A : \Universe} (q : Queue A) .
+Definition balance := \fun {A : \Universe} (q : Queue A) .
   match q with
   | Queue.introduction [] rear => Queue.introduction (List.reverse.fast rear) []
   | Queue.introduction _ _     => q
@@ -69,7 +69,7 @@ Definition balance := fun {A : \Universe} (q : Queue A) .
 (* [a] goes onto the rear list, at its head. *)
 (* Queue.push *)
 (* [\forall {A : \Universe}, A -> Queue A -> Queue A] *)
-Definition push := fun {A : \Universe} (a : A) (q : Queue A) .
+Definition push := \fun {A : \Universe} (a : A) (q : Queue A) .
   match q with
   | Queue.introduction front rear => balance (Queue.introduction front (a :: rear))
   end.
@@ -79,7 +79,7 @@ Definition push := fun {A : \Universe} (a : A) (q : Queue A) .
  *)
 (* Queue.pop *)
 (* [\forall {A : \Universe}, Queue A -> Option (A \Product Queue A)] *)
-Definition pop := fun {A : \Universe} (q : Queue A) .
+Definition pop := \fun {A : \Universe} (q : Queue A) .
   match q return Option (A \Product Queue A) with
   | Queue.introduction (a :: front) rear =>
       Some (a \product (balance (Queue.introduction front rear)))
@@ -93,7 +93,7 @@ Definition pop := fun {A : \Universe} (q : Queue A) .
 (* The element [pop] would take, read in place. *)
 (* Queue.top *)
 (* [\forall {A : \Universe}, Queue A -> Option A] *)
-Definition top := fun {A : \Universe} (q : Queue A) .
+Definition top := \fun {A : \Universe} (q : Queue A) .
   match q with
   | Queue.introduction (a :: _) _ => Some a
   | Queue.introduction [] rear    => List.head (List.reverse.fast rear)
@@ -106,7 +106,7 @@ Module into. (* Queue.convert.into *)
 (* The elements in the order [pop] takes them. *)
 (* Queue.convert.into.list *)
 (* [\forall {A : \Universe}, Queue A -> \List[A]] *)
-Definition list := fun {A : \Universe} (q : Queue A) .
+Definition list := \fun {A : \Universe} (q : Queue A) .
   match q with
   | Queue.introduction front rear => front ++ List.reverse.fast rear
   end.
@@ -118,7 +118,7 @@ End convert. (* Queue.convert *)
 (* [a] is an element of [q], read on the list of its elements. *)
 (* Queue.Contains *)
 (* [\forall {A : \Universe}, A -> Queue A -> \Prop] *)
-Definition Contains := fun {A : \Universe} (a : A) (q : Queue A) .
+Definition Contains := \fun {A : \Universe} (a : A) (q : Queue A) .
   List.Contains a (convert.into.list q).
 
 Module test. (* Queue.test *)
@@ -126,7 +126,7 @@ Module test. (* Queue.test *)
 (* Whether [a] is an element of [q], read on the list of its elements. *)
 (* Queue.test.member *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Queue A -> Bool] *)
-Definition member := fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
+Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
   List.test.member a (convert.into.list q).
 
 End test. (* Queue.test *)
@@ -135,11 +135,11 @@ End test. (* Queue.test *)
 #[export]
 Instance Queue_iterable
   : \forall {A : \Universe}, Iterable (Queue A) A :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (q : Queue A) . convert.into.list q
+      ; Iterable.seed := \fun (q : Queue A) . convert.into.list q
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 (* [DE] is the double-ended queue, the deque: a front list and a rear list,
  * held reversed, so that both ends are reached at a head.
@@ -162,7 +162,7 @@ Definition induction
   : \forall (A : \Universe) (P : DE A -> \Prop),
       (\forall (front : \List[A]) (rear : \List[A]), P (DE.introduction front rear)) ->
       (\forall (d : DE A), P d)
-  := fun (A : \Universe) (P : DE A -> \Prop)
+  := \fun (A : \Universe) (P : DE A -> \Prop)
       (step : \forall (front : \List[A]) (rear : \List[A]), P (DE.introduction front rear))
       (d : DE A) .
       match d with
@@ -171,14 +171,14 @@ Definition induction
 
 (* Queue.DE.empty *)
 (* [\forall {A : \Universe}, DE A] *)
-Definition empty := fun {A : \Universe} . DE.introduction (A := A) [] [].
+Definition empty := \fun {A : \Universe} . DE.introduction (A := A) [] [].
 
 (* A side left empty while the other holds two or more elements takes half
  * of the other, so that each end is again at a head of a list.
  *)
 (* Queue.DE.balance *)
 (* [\forall {A : \Universe}, DE A -> DE A] *)
-Definition balance := fun {A : \Universe} (d : DE A) .
+Definition balance := \fun {A : \Universe} (d : DE A) .
   match d with
   | DE.introduction front rear =>
       match front, rear with
@@ -196,14 +196,14 @@ Module push. (* Queue.DE.push *)
 
 (* Queue.DE.push.front *)
 (* [\forall {A : \Universe}, A -> DE A -> DE A] *)
-Definition front := fun {A : \Universe} (a : A) (d : DE A) .
+Definition front := \fun {A : \Universe} (a : A) (d : DE A) .
   match d with
   | DE.introduction f r => balance (DE.introduction (a :: f) r)
   end.
 
 (* Queue.DE.push.rear *)
 (* [\forall {A : \Universe}, A -> DE A -> DE A] *)
-Definition rear := fun {A : \Universe} (a : A) (d : DE A) .
+Definition rear := \fun {A : \Universe} (a : A) (d : DE A) .
   match d with
   | DE.introduction f r => balance (DE.introduction f (a :: r))
   end.
@@ -217,7 +217,7 @@ Module pop. (* Queue.DE.pop *)
  *)
 (* Queue.DE.pop.front *)
 (* [\forall {A : \Universe}, DE A -> Option (A \Product DE A)] *)
-Definition front := fun {A : \Universe} (d : DE A) .
+Definition front := \fun {A : \Universe} (d : DE A) .
   match d return Option (A \Product DE A) with
   | DE.introduction (a :: f) r => Some (a \product (balance (DE.introduction f r)))
   | DE.introduction [] r       =>
@@ -229,7 +229,7 @@ Definition front := fun {A : \Universe} (d : DE A) .
 
 (* Queue.DE.pop.rear *)
 (* [\forall {A : \Universe}, DE A -> Option (A \Product DE A)] *)
-Definition rear := fun {A : \Universe} (d : DE A) .
+Definition rear := \fun {A : \Universe} (d : DE A) .
   match d return Option (A \Product DE A) with
   | DE.introduction f (a :: r) => Some (a \product (balance (DE.introduction f r)))
   | DE.introduction f []       =>
@@ -245,7 +245,7 @@ Module top. (* Queue.DE.top *)
 
 (* Queue.DE.top.front *)
 (* [\forall {A : \Universe}, DE A -> Option A] *)
-Definition front := fun {A : \Universe} (d : DE A) .
+Definition front := \fun {A : \Universe} (d : DE A) .
   match d with
   | DE.introduction (a :: _) _ => Some a
   | DE.introduction [] r       => List.head (List.reverse.fast r)
@@ -253,7 +253,7 @@ Definition front := fun {A : \Universe} (d : DE A) .
 
 (* Queue.DE.top.rear *)
 (* [\forall {A : \Universe}, DE A -> Option A] *)
-Definition rear := fun {A : \Universe} (d : DE A) .
+Definition rear := \fun {A : \Universe} (d : DE A) .
   match d with
   | DE.introduction _ (a :: _) => Some a
   | DE.introduction f []       => List.head (List.reverse.fast f)
@@ -268,7 +268,7 @@ Module into. (* Queue.DE.convert.into *)
 (* The elements from the front end to the rear end. *)
 (* Queue.DE.convert.into.list *)
 (* [\forall {A : \Universe}, DE A -> \List[A]] *)
-Definition list := fun {A : \Universe} (d : DE A) .
+Definition list := \fun {A : \Universe} (d : DE A) .
   match d with
   | DE.introduction f r => f ++ List.reverse.fast r
   end.
@@ -280,7 +280,7 @@ End convert. (* Queue.DE.convert *)
 (* [a] is an element of [d], read on the list of its elements. *)
 (* Queue.DE.Contains *)
 (* [\forall {A : \Universe}, A -> DE A -> \Prop] *)
-Definition Contains := fun {A : \Universe} (a : A) (d : DE A) .
+Definition Contains := \fun {A : \Universe} (a : A) (d : DE A) .
   List.Contains a (convert.into.list d).
 
 Module test. (* Queue.DE.test *)
@@ -288,7 +288,7 @@ Module test. (* Queue.DE.test *)
 (* Whether [a] is an element of [d], read on the list of its elements. *)
 (* Queue.DE.test.member *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> DE A -> Bool] *)
-Definition member := fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
+Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
   List.test.member a (convert.into.list d).
 
 End test. (* Queue.DE.test *)
@@ -297,11 +297,11 @@ End test. (* Queue.DE.test *)
 #[export]
 Instance Queue_DE_iterable
   : \forall {A : \Universe}, Iterable (DE A) A :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (d : DE A) . convert.into.list d
+      ; Iterable.seed := \fun (d : DE A) . convert.into.list d
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Queue.DE.Law *)
 
@@ -500,7 +500,7 @@ Module rear. (* Queue.DE.Law.popping.rear *)
 (* Queue.DE.Law.popping.rear.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (d : DE A),
-      (Product.map.second (fun (d' : DE A) . List.reverse (convert.into.list d')))
+      (Product.map.second (\fun (d' : DE A) . List.reverse (convert.into.list d')))
         \map (pop.rear d)
       = List.pop (List.reverse (convert.into.list d)).
 Proof.
@@ -530,7 +530,7 @@ Proof.
     match (List.reverse &f) with | | a r end.
     + quod idem est.
     + let proof g
-        : (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+        : (Product.map.second (\fun (d' : DE &A) . List.reverse (convert.into.list d')))
             \map (Some (&a \product (balance (DE.introduction [] &r))))
           = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction [] &r)))))
         := Identity.reflexivity _.
@@ -543,7 +543,7 @@ Proof.
         in |- *.
       quod idem est.
   - let proof g
-      : (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+      : (Product.map.second (\fun (d' : DE &A) . List.reverse (convert.into.list d')))
           \map (pop.rear (DE.introduction &f (&a :: &r')))
         = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction &f &r')))))
       := Identity.reflexivity _.
@@ -910,21 +910,21 @@ Existing Instance Queue.DE.Queue_DE_iterable.
 #[export]
 Instance Queue_sized
   : \forall {A : \Universe}, Sized (Queue A) :=
-  fun (A : \Universe) .
-    ({| Sized.cardinality := fun (q : Queue A) . \cardinality (Queue.convert.into.list q) |}).
+  \fun (A : \Universe) .
+    ({| Sized.cardinality := \fun (q : Queue A) . \cardinality (Queue.convert.into.list q) |}).
 
 #[export]
 Instance Queue_container
   : \forall {A : \Universe}, Container (Queue A) A :=
-  fun (A : \Universe) . ({| Container.Contains := @Queue.Contains A |}).
+  \fun (A : \Universe) . ({| Container.Contains := @Queue.Contains A |}).
 
 #[export]
 Instance Queue_DE_sized
   : \forall {A : \Universe}, Sized (Queue.DE A) :=
-  fun (A : \Universe) .
-    ({| Sized.cardinality := fun (d : Queue.DE A) . \cardinality (Queue.DE.convert.into.list d) |}).
+  \fun (A : \Universe) .
+    ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality (Queue.DE.convert.into.list d) |}).
 
 #[export]
 Instance Queue_DE_container
   : \forall {A : \Universe}, Container (Queue.DE A) A :=
-  fun (A : \Universe) . ({| Container.Contains := @Queue.DE.Contains A |}).
+  \fun (A : \Universe) . ({| Container.Contains := @Queue.DE.Contains A |}).

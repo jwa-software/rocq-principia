@@ -69,7 +69,7 @@ Definition induction
       (\forall (d : Unsigned), P d -> P (Unsigned.Fourteen d)) ->
       (\forall (d : Unsigned), P d -> P (Unsigned.Fifteen d)) ->
       (\forall (d : Unsigned), P d)
-  := fun (P : Unsigned -> \Prop) (base : P Unsigned.End)
+  := \fun (P : Unsigned -> \Prop) (base : P Unsigned.End)
       (zero : \forall (d : Unsigned), P d -> P (Unsigned.Zero d))
       (one : \forall (d : Unsigned), P d -> P (Unsigned.One d))
       (two : \forall (d : Unsigned), P d -> P (Unsigned.Two d))
@@ -609,7 +609,7 @@ Instance Unsigned_comparable
 #[export]
 Instance Unsigned_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Unsigned. (* Literal.HEX.Unsigned *)
 
@@ -629,7 +629,7 @@ Abbreviation Signed := T.
 (* The same sign and the same digits. *)
 (* Literal.HEX.Signed.equal_to *)
 (* [Signed -> Signed -> Bool] *)
-Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
+Definition equal_to := \fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
   | Signed.Positive d1, Signed.Positive d2 => Unsigned.equal_to d1 d2
   | Signed.Negative d1, Signed.Negative d2 => Unsigned.equal_to d1 d2
@@ -643,7 +643,7 @@ Module hash. (* Literal.HEX.Signed.hash *)
  *)
 (* Literal.HEX.Signed.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
   match z with
   | Signed.Positive d => Unsigned.hash.absorb d (Hasher.absorb false s)
   | Signed.Negative d => Unsigned.hash.absorb d (Hasher.absorb true s)
@@ -690,7 +690,7 @@ Instance Signed_comparable
 #[export]
 Instance Signed_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Signed. (* Literal.HEX.Signed *)
 
@@ -711,7 +711,7 @@ Abbreviation Fractional := T.
 (* The same form, and the same parts in it. *)
 (* Literal.HEX.Fractional.equal_to *)
 (* [Fractional -> Fractional -> Bool] *)
-Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
+Definition equal_to := \fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.Point s1 d1, Fractional.Point s2 d2 =>
       (Signed.equal_to s1 s2 \and Unsigned.equal_to d1 d2)
@@ -727,7 +727,7 @@ Module hash. (* Literal.HEX.Fractional.hash *)
  *)
 (* Literal.HEX.Fractional.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fractional -> S -> S] *)
-Definition absorb := fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
   match f with
   | Fractional.Point z d =>
       Unsigned.hash.absorb d (Signed.hash.absorb z (Hasher.absorb false s))
@@ -800,7 +800,7 @@ Instance Fractional_comparable
 #[export]
 Instance Fractional_hash
   : Hash T :=
-  {| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
+  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Fractional. (* Literal.HEX.Fractional *)
 

@@ -40,8 +40,8 @@ Fixpoint Ordered {A : \Universe} (R : A -> A -> \Prop) (t : Tree.Binary A) : \Pr
   match t with
   | Tree.Binary.Leaf       => \Verum
   | Tree.Binary.Node l a r =>
-      Tree.Binary.All (fun (b : A) . R b a) l
-      \Conjunction Tree.Binary.All (fun (b : A) . R a b) r
+      Tree.Binary.All (\fun (b : A) . R b a) l
+      \Conjunction Tree.Binary.All (\fun (b : A) . R a b) r
       \Conjunction Ordered R l
       \Conjunction Ordered R r
   end.
@@ -62,10 +62,10 @@ Fixpoint ordered {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : O
   | Tree.Binary.Leaf       => true
   | Tree.Binary.Node l a r =>
       (Tree.Binary.all
-          (fun (b : A) . (b \precedes a))
+          (\fun (b : A) . (b \precedes a))
           l) \and
         ((Tree.Binary.all
-            (fun (b : A) . (a \precedes b))
+            (\fun (b : A) . (a \precedes b))
             r) \and
           ((ordered l) \and (ordered r)))
   end.
@@ -139,7 +139,7 @@ End pop. (* Tree.Bst.pop *)
  *)
 (* Tree.Bst.join *)
 (* [\forall {A : \Universe}, Tree.Binary A -> Tree.Binary A -> Tree.Binary A] *)
-Definition join := fun {A : \Universe} (l : Tree.Binary A) (r : Tree.Binary A) .
+Definition join := \fun {A : \Universe} (l : Tree.Binary A) (r : Tree.Binary A) .
   match pop.minimum r with
   | None                 => l
   | Some (m \product r') => Tree.Binary.Node l m r'
@@ -268,9 +268,9 @@ Proof.
       modus aequans (Tree.Binary.Law.quantification.all.reflection _ &r), &ha |- ar.
       let proof facto
         := (Tree.Binary.Law.quantification.all.monotonicity
-              (fun (x : &A) . Biconditional.Law.forward.elimination (&equal x &a)) &bl) \conj
+              (\fun (x : &A) . Biconditional.Law.forward.elimination (&equal x &a)) &bl) \conj
             ((Tree.Binary.Law.quantification.all.monotonicity
-                (fun (x : &A) . Biconditional.Law.forward.elimination (&equal &a x)) &ar) \conj
+                (\fun (x : &A) . Biconditional.Law.forward.elimination (&equal &a x)) &ar) \conj
               ((modus aequans &IHl, &ol) \conj (modus aequans &IHr, &or))).
       ipso facto.
     + intro h.
@@ -279,10 +279,10 @@ Proof.
       match &h3 with | ol or end.
       let proof bl'
         := Tree.Binary.Law.quantification.all.monotonicity
-            (fun (x : &A) . Biconditional.Law.backward.elimination (&equal x &a)) &bl.
+            (\fun (x : &A) . Biconditional.Law.backward.elimination (&equal x &a)) &bl.
       let proof ar'
         := Tree.Binary.Law.quantification.all.monotonicity
-            (fun (x : &A) . Biconditional.Law.backward.elimination (&equal &a x)) &ar.
+            (\fun (x : &A) . Biconditional.Law.backward.elimination (&equal &a x)) &ar.
       modus aequans (Tree.Binary.Law.quantification.all.reflection _ &l), &bl' |- hb.
       modus aequans (Tree.Binary.Law.quantification.all.reflection _ &r), &ar' |- ha.
       modus aequans &IHl, &ol |- il.
@@ -313,21 +313,21 @@ Proof.
     modus aequans (Tree.Binary.Law.conversion.all _ _), &ar |- ar'.
     lemma below
       : List.All
-          (fun (x : &A) . (x \precedes &a) = true) (Tree.Binary.convert.into.list &l).
+          (\fun (x : &A) . (x \precedes &a) = true) (Tree.Binary.convert.into.list &l).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &R x &a) . modus aequans (Ordered.reflection x &a), h)
+            (\fun (x : &A) (h : &R x &a) . modus aequans (Ordered.reflection x &a), h)
             &al'.
       ipso facto.
     }
     lemma above
       : List.All
-          (fun (x : &A) . (&a \precedes x) = true) (Tree.Binary.convert.into.list &r).
+          (\fun (x : &A) . (&a \precedes x) = true) (Tree.Binary.convert.into.list &r).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &R &a x) . modus aequans (Ordered.reflection &a x), h)
+            (\fun (x : &A) (h : &R &a x) . modus aequans (Ordered.reflection &a x), h)
             &ar'.
       ipso facto.
     }
@@ -364,11 +364,11 @@ Proof.
       match &rest' with | al ar end.
       let proof al'
         := List.Law.quantification.all.monotonicity
-            (fun (b : &A) (h : (b \precedes &a) = true) . modus aequans (Ordered.reflection b &a), h)
+            (\fun (b : &A) (h : (b \precedes &a) = true) . modus aequans (Ordered.reflection b &a), h)
             &al.
       let proof ar'
         := List.Law.quantification.all.monotonicity
-            (fun (b : &A) (h : (&a \precedes b) = true) . modus aequans (Ordered.reflection &a b), h)
+            (\fun (b : &A) (h : (&a \precedes b) = true) . modus aequans (Ordered.reflection &a b), h)
             &ar.
       modus aequans (Tree.Binary.Law.conversion.all _ &l), &al' |- below.
       modus aequans (Tree.Binary.Law.conversion.all _ &r), &ar' |- above.
@@ -421,7 +421,7 @@ Proof.
             ex (Ordered.irreflexivity &b &ab) quodlibet.
           ++
             modus aequans
-              (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &b x) &r),
+              (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &b x) &r),
               &above
               |- each.
             let proof ba
@@ -446,7 +446,7 @@ Proof.
         match &h with | m | h' end.
         --
           modus aequans
-          (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R x &b) &l),
+          (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &b) &l),
           &below
           |- each.
           let proof ab
@@ -636,9 +636,9 @@ Proof.
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
       simpl.
       let proof spec
-        : Tree.Binary.All (fun (x : &A) . &R x &b) (insert &a &l)
-          \Biconditional &R &a &b \Conjunction Tree.Binary.All (fun (x : &A) . &R x &b) &l
-        := insertion.all (fun (x : &A) . &R x &b) &a &l.
+        : Tree.Binary.All (\fun (x : &A) . &R x &b) (insert &a &l)
+          \Biconditional &R &a &b \Conjunction Tree.Binary.All (\fun (x : &A) . &R x &b) &l
+        := insertion.all (\fun (x : &A) . &R x &b) &a &l.
       modus aequans &spec, (&ab \conj &below) |- inserted.
       modus ponens &IHl, &lower |- kept.
       ipso (&inserted \conj (&above \conj (&kept \conj &upper))).
@@ -649,9 +649,9 @@ Proof.
         (Ordered.Law.comparison.strict.transposition.specification &a &b), &c |- ba.
       simpl.
       let proof spec
-        : Tree.Binary.All (fun (x : &A) . &R &b x) (insert &a &r)
-          \Biconditional &R &b &a \Conjunction Tree.Binary.All (fun (x : &A) . &R &b x) &r
-        := insertion.all (fun (x : &A) . &R &b x) &a &r.
+        : Tree.Binary.All (\fun (x : &A) . &R &b x) (insert &a &r)
+          \Biconditional &R &b &a \Conjunction Tree.Binary.All (\fun (x : &A) . &R &b x) &r
+        := insertion.all (\fun (x : &A) . &R &b x) &a &r.
       modus aequans &spec, (&ba \conj &above) |- inserted.
       modus ponens &IHr, &upper |- kept.
       ipso (&below \conj (&inserted \conj (&lower \conj &kept))).
@@ -756,7 +756,7 @@ Theorem minimality
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
         Ordered R t -> pop.minimum t = Some (m \product rest) ->
-        Tree.Binary.All (fun (b : A) . R m b) rest.
+        Tree.Binary.All (\fun (b : A) . R m b) rest.
 Proof.
   intros A R transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -795,16 +795,16 @@ Proof.
         ipso &member.
       }
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &R b &a) &l), &below
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l), &below
         |- each.
       let proof ma
         : &R &m' &a
         := &each &m' &inside.
-      lemma beyond : Tree.Binary.All (fun (b : &A) . &R &m' b) &r.
+      lemma beyond : Tree.Binary.All (\fun (b : &A) . &R &m' b) &r.
       {
         let proof facto
           := Tree.Binary.Law.quantification.all.monotonicity
-              (fun (b : &A) (ab : &R &a b) . &transitive &m' &a b &ma ab) &above.
+              (\fun (b : &A) (ab : &R &a b) . &transitive &m' &a b &ma ab) &above.
         ipso facto.
       }
       ipso (&smaller \conj (&ma \conj &beyond)).
@@ -837,7 +837,7 @@ Proof.
       simpl.
       let proof kept := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &R b &a) &l), &below
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l), &below
         |- each.
       lemma every : \forall (x : &A), Tree.Binary.Contains x &l' -> &R x &a.
       {
@@ -846,9 +846,9 @@ Proof.
         ipso (&each &x &inside).
       }
       let proof after
-        : Tree.Binary.All (fun (b : &A) . &R b &a) &l'
+        : Tree.Binary.All (\fun (b : &A) . &R b &a) &l'
           \Biconditional (\forall (x : &A), Tree.Binary.Contains x &l' -> &R x &a)
-        := Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &R b &a) &l'.
+        := Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l'.
       modus aequans &after, &every |- smaller.
       ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
 Qed.
@@ -899,8 +899,8 @@ Theorem preservation
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (b : A) (l : Tree.Binary A) (r : Tree.Binary A),
-        Tree.Binary.All (fun (x : A) . R x b) l ->
-        Tree.Binary.All (fun (x : A) . R b x) r ->
+        Tree.Binary.All (\fun (x : A) . R x b) l ->
+        Tree.Binary.All (\fun (x : A) . R b x) r ->
         Ordered R l -> Ordered R r -> Ordered R (join l r).
 Proof.
   intros A R transitive b l r below above lower upper.
@@ -917,16 +917,16 @@ Proof.
       ipso &member.
     }
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &b x) &r), &above
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &b x) &r), &above
       |- each.
     let proof bm
       : &R &b &m
       := &each &m &inside.
-    lemma smaller : Tree.Binary.All (fun (x : &A) . &R x &m) &l.
+    lemma smaller : Tree.Binary.All (\fun (x : &A) . &R x &m) &l.
     {
       let proof facto
         := Tree.Binary.Law.quantification.all.monotonicity
-            (fun (x : &A) (xb : &R x &b) . &transitive x &b &m xb &bm) &below.
+            (\fun (x : &A) (xb : &R x &b) . &transitive x &b &m xb &bm) &below.
       ipso facto.
     }
     let proof larger := popping.minimum.minimality &transitive &r &m &r' &upper &found.
@@ -962,10 +962,10 @@ Proof.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R x &c) &l), &below
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) &l), &below
       |- under.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &c x) &r), &above
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) &r), &above
       |- over.
     simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- k.
@@ -1121,7 +1121,7 @@ Proof.
     + simpl.
       modus ponens &IHl, &lower |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R x &c) &l), &below
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) &l), &below
         |- under.
       lemma every : \forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &R x &c.
       {
@@ -1131,22 +1131,22 @@ Proof.
         ipso (&under &x &inside).
       }
       let proof after
-        : Tree.Binary.All (fun (x : &A) . &R x &c) (remove &a &l)
+        : Tree.Binary.All (\fun (x : &A) . &R x &c) (remove &a &l)
           \Biconditional (\forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &R x &c)
         := Tree.Binary.Law.quantification.all.specification
-          (fun (x : &A) . &R x &c) (remove &a &l).
+          (\fun (x : &A) . &R x &c) (remove &a &l).
       modus aequans &after, &every |- smaller.
       ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
     + let proof facto
         := joining.preservation
-            (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
+            (\fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
             &c &l &r &below &above &lower &upper.
       ipso facto.
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + simpl.
       modus ponens &IHr, &upper |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &R &c x) &r), &above
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) &r), &above
         |- over.
       lemma every : \forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &R &c x.
       {
@@ -1156,10 +1156,10 @@ Proof.
         ipso (&over &x &inside).
       }
       let proof after
-        : Tree.Binary.All (fun (x : &A) . &R &c x) (remove &a &r)
+        : Tree.Binary.All (\fun (x : &A) . &R &c x) (remove &a &r)
           \Biconditional (\forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &R &c x)
         := Tree.Binary.Law.quantification.all.specification
-          (fun (x : &A) . &R &c x) (remove &a &r).
+          (\fun (x : &A) . &R &c x) (remove &a &r).
       modus aequans &after, &every |- larger.
       ipso (&below \conj (&larger \conj (&lower \conj &kept))).
 Qed.

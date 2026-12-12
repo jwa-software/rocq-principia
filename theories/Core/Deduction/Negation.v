@@ -14,7 +14,7 @@ From Principia Require Import Tactic.All.
 (* Negation: a proof of [A] leads to [\Falsum]. *)
 (* Negation *)
 (* [\Prop -> \Prop] *)
-Definition Negation := fun (A : \Prop) . A -> \Falsum.
+Definition Negation := \fun (A : \Prop) . A -> \Falsum.
 
 #[global]
 Notation "~ A" := (Negation A)
@@ -238,7 +238,7 @@ Proof.
    *)
   let proof not_not_a
     : \neg \neg A
-    := fun (not_a : \neg A) . not_a a.
+    := \fun (not_a : \neg A) . not_a a.
   ipso (not_not_not_a not_not_a).
 Qed.
 

@@ -65,7 +65,7 @@ Definition induction
       (\forall (l : Binary A), P l ->
         \forall (a : A) (r : Binary A), P r -> P (Node l a r)) ->
       (\forall (t : Binary A), P t)
-  := fun (A : \Universe) (P : Binary A -> \Prop) (base : P Leaf)
+  := \fun (A : \Universe) (P : Binary A -> \Prop) (base : P Leaf)
       (step : \forall (l : Binary A), P l ->
         \forall (a : A) (r : Binary A), P r -> P (Node l a r)) .
       fix go (t : Binary A) : P t :=
@@ -86,7 +86,7 @@ Fixpoint size {A : \Universe} (t : Binary A) : Nat0.Fast :=
 #[export]
 Instance Tree_Binary_sized
   : \forall {A : \Universe}, Sized (Binary A) :=
-  fun (A : \Universe) . ({| Sized.cardinality := @size A |}).
+  \fun (A : \Universe) . ({| Sized.cardinality := @size A |}).
 
 (* The height of a leaf is zero, so a tree of one element has height one. *)
 (* Tree.Binary.height *)
@@ -183,7 +183,7 @@ Fixpoint all {A : \Universe} (p : A -> Bool) (t : Binary A) : Bool :=
  *)
 (* Tree.Binary.equal_to *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> Binary A -> Binary A -> Bool] *)
-Definition equal_to := fun {A : \Universe} (tester : A -> A -> Bool) .
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
   fix go (t : Binary A) (u : Binary A) : Bool :=
     match t, u with
     | Leaf,         Leaf         => true
@@ -201,7 +201,7 @@ Module hash. (* Tree.Binary.hash *)
 (* [\forall {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> Binary A -> S -> S]
  *)
-Definition absorb := fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) .
   fix go (t : Binary A) (s : S) : S :=
     match t with
@@ -230,11 +230,11 @@ End test. (* Tree.Binary.test *)
 #[export]
 Instance Tree_Binary_iterable
   : \forall {A : \Universe}, Iterable (Binary A) A :=
-  fun (A : \Universe) .
+  \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := fun (t : Binary A) . convert.into.list t
+      ; Iterable.seed := \fun (t : Binary A) . convert.into.list t
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law1. (* Tree.Binary.Law *)
 
@@ -291,7 +291,7 @@ Module mapping1. (* Tree.Binary.Law.mapping *)
 
 (* Tree.Binary.Law.mapping.identity *)
 Theorem identity
-  : \forall (A : \Universe) (t : Binary A), map (fun (a : A) . a) t = t.
+  : \forall (A : \Universe) (t : Binary A), map (\fun (a : A) . a) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
@@ -308,7 +308,7 @@ Qed.
 Theorem composition
   : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C)
       (t : Binary A),
-      map g (map f t) = map (fun (a : A) . g (f a)) t.
+      map g (map f t) = map (\fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
@@ -346,7 +346,7 @@ Import Law1.
 #[export]
 Instance Tree_Binary_functor
   : Functor Binary :=
-  {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
+  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . map
    ; Functor.identity       := mapping1.identity
    ; Functor.composition    := mapping1.composition
    ; Functor.extensionality := mapping1.extensionality |}.
@@ -758,7 +758,7 @@ Qed.
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
   : \forall {A : \Universe} (p : A -> Bool) (t : Binary A),
-      Assert (all p t) \Biconditional All (fun (a : A) . Assert (p a)) t.
+      Assert (all p t) \Biconditional All (\fun (a : A) . Assert (p a)) t.
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -928,15 +928,15 @@ Module Law := Law1 <+ Law2. (* Tree.Binary.Law *)
 #[export]
 Instance Binary_comparable
   : \forall {A : \Universe} {C : Comparable A}, Comparable (Binary A) :=
-  fun (A : \Universe) (C : Comparable A) .
+  \fun (A : \Universe) (C : Comparable A) .
     ({| Setoid.Decidable.equal_to := equal_to (==)
       ; Setoid.Decidable.reflection := Tree.Binary.Law.equality.reflection |}).
 
 #[export]
 Instance Binary_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Binary A) :=
-  fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+  \fun (A : \Universe) (X : Hash A) .
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Binary. (* Tree.Binary *)
 
@@ -963,4 +963,4 @@ Existing Instance Tree.Binary.Tree_Binary_functor.
 #[export]
 Instance Tree_Binary_container
   : \forall {A : \Universe}, Container (Tree.Binary A) A :=
-  fun (A : \Universe) . ({| Container.Contains := @Tree.Binary.Contains A |}).
+  \fun (A : \Universe) . ({| Container.Contains := @Tree.Binary.Contains A |}).
