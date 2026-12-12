@@ -64,11 +64,11 @@ Module Plus. (* List.Plus *)
  *)
 (* List.Plus.T *)
 Inductive T (A : \Universe) : \Universe :=
-  | One  : A -> T A
+  | Singleton : A -> T A
   | Cons : A -> T A -> T A.
 
 #[global]
-Arguments One  {A} a.
+Arguments Singleton {A} a.
 #[global]
 Arguments Cons {A} a x.
 
@@ -92,7 +92,7 @@ Notation "a :: x" := (Cons a x)
  * brackets are a closed token and take no level, as [ [] ] does not.
  *)
 #[global]
-Notation "[ a ]" := (One a)
+Notation "[ a ]" := (Singleton a)
   : principia_list_plus_scope.
 
 (* Both scopes are open; this type's own, opened later, wins where a token is
@@ -107,15 +107,15 @@ Open Scope principia_list_plus_scope.
 (* List.Plus.induction *)
 Definition induction
   : \forall (A : \Universe) (P : \List.Plus[A] -> \Prop),
-      (\forall (a : A), P (One a)) ->
+      (\forall (a : A), P (Singleton a)) ->
       (\forall (a : A) (x : \List.Plus[A]), P x -> P (Cons a x)) ->
       (\forall (x : \List.Plus[A]), P x)
   := \fun (A : \Universe) (P : \List.Plus[A] -> \Prop)
-      (base : \forall (a : A), P (One a))
+      (base : \forall (a : A), P (Singleton a))
       (step : \forall (a : A) (x : \List.Plus[A]), P x -> P (Cons a x)) .
       fix go (x : \List.Plus[A]) : P x :=
         match x with
-        | One a     => base a
+        | Singleton a     => base a
         | Cons a x' => step a x' (go x')
         end.
 
@@ -123,7 +123,7 @@ Definition induction
 (* [\forall {A : \Universe}, \List.Plus[A] -> A] *)
 Definition head := \fun {A : \Universe} (x : \List.Plus[A]) .
   match x with
-  | One  a   => a
+  | Singleton a   => a
   | Cons a _ => a
   end.
 
@@ -131,7 +131,7 @@ Definition head := \fun {A : \Universe} (x : \List.Plus[A]) .
 (* [\forall {A : \Universe}, \List.Plus[A] -> A] *)
 Fixpoint last {A : \Universe} (x : \List.Plus[A]) : A :=
   match x with
-  | One  a    => a
+  | Singleton a    => a
   | Cons _ x' => last x'
   end.
 
@@ -142,7 +142,7 @@ Fixpoint last {A : \Universe} (x : \List.Plus[A]) : A :=
 (* [\forall {A : \Universe}, \List.Plus[A] -> Nat.Fast] *)
 Fixpoint length {A : \Universe} (x : \List.Plus[A]) : Nat.Fast :=
   match x with
-  | One  _    => Nat.Fast.Unity
+  | Singleton _    => Nat.Fast.Unity
   | Cons _ x' => \increment (length x')
   end.
 
@@ -169,7 +169,7 @@ Module into. (* List.Plus.convert.into *)
 (* [\forall {A : \Universe}, \List.Plus[A] -> \List[A]] *)
 Fixpoint list {A : \Universe} (x : \List.Plus[A]) : \List[A] :=
   match x with
-  | One  a    => (a :: [])%list
+  | Singleton a    => (a :: [])%list
   | Cons a x' => (a :: list x')%list
   end.
 
@@ -185,7 +185,7 @@ End convert. (* List.Plus.convert *)
 Fixpoint concat {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A])
   : \List.Plus[A] :=
   match x with
-  | One  a    => a :: y
+  | Singleton a    => a :: y
   | Cons a x' => a :: concat x' y
   end.
 
@@ -197,11 +197,11 @@ Notation "x ++ y" := (concat x y)
 (* [\forall {A : \Universe}, \List.Plus[A] -> \List.Plus[A]] *)
 Fixpoint reverse {A : \Universe} (x : \List.Plus[A]) : \List.Plus[A] :=
   match x with
-  | One  a    => One a
-  | Cons a x' => reverse x' ++ One a
+  | Singleton a    => Singleton a
+  | Cons a x' => reverse x' ++ Singleton a
   end.
 
-(* Membership, defined by recursion into [\Prop]: at [One b] there is one
+(* Membership, defined by recursion into [\Prop]: at [Singleton b] there is one
  * element to be equal to, and at [Cons b x'] either that one or a member
  * of the rest.
  *)
@@ -209,7 +209,7 @@ Fixpoint reverse {A : \Universe} (x : \List.Plus[A]) : \List.Plus[A] :=
 (* [\forall {A : \Universe}, A -> \List.Plus[A] -> \Prop] *)
 Fixpoint Contains {A : \Universe} (a : A) (x : \List.Plus[A]) : \Prop :=
   match x with
-  | One  b    => a = b
+  | Singleton b    => a = b
   | Cons b x' => a = b \Disjunction Contains a x'
   end.
 
@@ -224,7 +224,7 @@ Instance List_Plus_container
 Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Plus[A])
   : \List.Plus[B] :=
   match x with
-  | One  a    => One (f a)
+  | Singleton a    => Singleton (f a)
   | Cons a x' => f a :: map f x'
   end.
 
@@ -238,7 +238,7 @@ Module maximum. (* List.Plus.maximum *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
 Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
   match x with
-  | One  a    => a
+  | Singleton a    => a
   | Cons a x' =>
       match ordering a (by' ordering x') with
       | true  => by' ordering x'
@@ -263,7 +263,7 @@ Module minimum. (* List.Plus.minimum *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
 Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
   match x with
-  | One  a    => a
+  | Singleton a    => a
   | Cons a x' =>
       match ordering a (by' ordering x') with
       | true  => a
@@ -291,7 +291,7 @@ Definition minimum
 Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
   fix go (x : \List.Plus[A]) (y : \List.Plus[A]) : Bool :=
     match x, y with
-    | One a,     One b     => tester a b
+    | Singleton a,     Singleton b     => tester a b
     | Cons a x', Cons b y' => (tester a b \and go x' y')
     | _,         _         => false
     end.
@@ -309,7 +309,7 @@ Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H 
                     (absorber : A -> S -> S) .
   fix go (x : \List.Plus[A]) (s : S) : S :=
     match x with
-    | One a     => Hasher.absorb false (absorber a (Hasher.absorb true s))
+    | Singleton a     => Hasher.absorb false (absorber a (Hasher.absorb true s))
     | Cons a x' => go x' (absorber a (Hasher.absorb true s))
     end.
 
@@ -322,7 +322,7 @@ Module test. (* List.Plus.test *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> \List.Plus[A] -> Bool] *)
 Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : Bool :=
   match x with
-  | One  b    => (a == b)
+  | Singleton b    => (a == b)
   | Cons b x' => ((a == b) \or member a x')
   end.
 
@@ -522,7 +522,7 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f x = map g x.
 Proof.
   intros A B f g x h.
-  match &x with | One a | Cons a (x' by IH) end per Plus.induction.
+  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
   - simpl.
     leibniz (&h &a) in |- *.
     quod idem est.
@@ -868,7 +868,7 @@ Proof.
   intros A C x y.
   divide et impera.
   - extro &y.
-    match &x with | One a | Cons a (x' by IH) end per Plus.induction.
+    match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl &e.
@@ -893,7 +893,7 @@ Proof.
   - intro e.
     leibniz (symm &e) in |- *.
     rm &e.
-    match &x with | One a | Cons a (x' by IH) end per Plus.induction.
+    match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
     + let proof ra
         : (&a == &a) = true \Biconditional &a = &a
         := Setoid.Decidable.reflection &a &a.

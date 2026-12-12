@@ -47,8 +47,8 @@ Definition union := \fun (h1 : Heap) (h2 : Heap) .
 (* [Integer -> \List.Plus[Integer] -> Heap] *)
 Fixpoint block (a : Integer) (vs : \List.Plus[Integer]) : Heap :=
   match vs with
-  | List.Plus.One v      => Map.Avl.insert (a \product v) empty
-  | List.Plus.Cons v vs' => Map.Avl.insert (a \product v) (block (a \add 1)%z vs')
+  | List.Plus.Singleton v => Map.Avl.insert (a \product v) empty
+  | List.Plus.Cons v vs'   => Map.Avl.insert (a \product v) (block (a \add 1)%z vs')
   end.
 
 Module Law. (* Memory.Heap.Law *)
