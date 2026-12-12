@@ -36,6 +36,7 @@ Check (\forall (A : \Prop) (B : \Prop), A \Conjunction B -> B \Conjunction A).
 | `\Sigma` | `Sigma A B`, written `\Sigma (a : A), B a` | Σ | U+03A3 |
 | `\List[A]` | `List A` | ℒ, the brackets kept | U+2112 |
 | `\List.Plus[A]` | `List.Plus A`, `List+ A` | ℒ⁺, the brackets kept | U+2112, U+207A |
+| `\List.Fixed[n, A]` | `List.Fixed n A` | ℒ, the brackets kept | U+2112 |
 | `\Universe` | `Type` | 𝒰 | U+1D4B0 |
 | `\Prop` | `Prop` | 𝒰ₚ | U+1D4B0, U+209A |
 | `\Verum` | `Verum` | ⊤ | U+22A4 |
