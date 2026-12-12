@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.43.1 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.44.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.44.0 -- 2026-12-12
+
+- refactor!: write map and bind infix, build Monad on Applicative and state the laws with the words (#356)
 
 ## 0.43.1 -- 2026-12-11
 
