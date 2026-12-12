@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Cancellative.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
@@ -115,7 +116,7 @@ Definition induction
       (step : \forall (a : A) (x : \List.Plus[A]), P x -> P (Cons a x)) .
       fix go (x : \List.Plus[A]) : P x :=
         match x with
-        | Singleton a     => base a
+        | Singleton a => base a
         | Cons a x' => step a x' (go x')
         end.
 
@@ -123,7 +124,7 @@ Definition induction
 (* [\forall {A : \Universe}, \List.Plus[A] -> A] *)
 Definition head := \fun {A : \Universe} (x : \List.Plus[A]) .
   match x with
-  | Singleton a   => a
+  | Singleton a => a
   | Cons a _ => a
   end.
 
@@ -131,7 +132,7 @@ Definition head := \fun {A : \Universe} (x : \List.Plus[A]) .
 (* [\forall {A : \Universe}, \List.Plus[A] -> A] *)
 Fixpoint last {A : \Universe} (x : \List.Plus[A]) : A :=
   match x with
-  | Singleton a    => a
+  | Singleton a => a
   | Cons _ x' => last x'
   end.
 
@@ -142,7 +143,7 @@ Fixpoint last {A : \Universe} (x : \List.Plus[A]) : A :=
 (* [\forall {A : \Universe}, \List.Plus[A] -> Nat.Fast] *)
 Fixpoint length {A : \Universe} (x : \List.Plus[A]) : Nat.Fast :=
   match x with
-  | Singleton _    => Nat.Fast.Unity
+  | Singleton _ => Nat.Fast.Unity
   | Cons _ x' => \increment (length x')
   end.
 
@@ -169,7 +170,7 @@ Module into. (* List.Plus.convert.into *)
 (* [\forall {A : \Universe}, \List.Plus[A] -> \List[A]] *)
 Fixpoint list {A : \Universe} (x : \List.Plus[A]) : \List[A] :=
   match x with
-  | Singleton a    => (a :: [])%list
+  | Singleton a => (a :: [])%list
   | Cons a x' => (a :: list x')%list
   end.
 
@@ -185,7 +186,7 @@ End convert. (* List.Plus.convert *)
 Fixpoint concat {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A])
   : \List.Plus[A] :=
   match x with
-  | Singleton a    => a :: y
+  | Singleton a => a :: y
   | Cons a x' => a :: concat x' y
   end.
 
@@ -197,7 +198,7 @@ Notation "x ++ y" := (concat x y)
 (* [\forall {A : \Universe}, \List.Plus[A] -> \List.Plus[A]] *)
 Fixpoint reverse {A : \Universe} (x : \List.Plus[A]) : \List.Plus[A] :=
   match x with
-  | Singleton a    => Singleton a
+  | Singleton a => Singleton a
   | Cons a x' => reverse x' ++ Singleton a
   end.
 
@@ -209,7 +210,7 @@ Fixpoint reverse {A : \Universe} (x : \List.Plus[A]) : \List.Plus[A] :=
 (* [\forall {A : \Universe}, A -> \List.Plus[A] -> \Prop] *)
 Fixpoint Contains {A : \Universe} (a : A) (x : \List.Plus[A]) : \Prop :=
   match x with
-  | Singleton b    => a = b
+  | Singleton b => a = b
   | Cons b x' => a = b \Disjunction Contains a x'
   end.
 
@@ -224,8 +225,34 @@ Instance List_Plus_container
 Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Plus[A])
   : \List.Plus[B] :=
   match x with
-  | Singleton a    => Singleton (f a)
+  | Singleton a => Singleton (f a)
   | Cons a x' => f a :: map f x'
+  end.
+
+(* Each element handed to [f], and the non-empty lists [f] gives joined in order. *)
+(* List.Plus.bind *)
+(* [\forall {A : \Universe} {B : \Universe},
+ *    \List.Plus[A] -> (A -> \List.Plus[B]) -> \List.Plus[B]]
+ *)
+Fixpoint bind {A : \Universe} {B : \Universe} (x : \List.Plus[A]) (f : A -> \List.Plus[B])
+  : \List.Plus[B] :=
+  match x with
+  | Singleton a => f a
+  | Cons a x'   => f a ++ bind x' f
+  end.
+
+(* Each function of [fs] applied to every element of [x], the non-empty lists it gives
+ * joined in the order of [fs].
+ *)
+(* List.Plus.ap *)
+(* [\forall {A : \Universe} {B : \Universe},
+ *    \List.Plus[A -> B] -> \List.Plus[A] -> \List.Plus[B]]
+ *)
+Fixpoint ap {A : \Universe} {B : \Universe} (fs : \List.Plus[A -> B]) (x : \List.Plus[A])
+  : \List.Plus[B] :=
+  match fs with
+  | Singleton f => map f x
+  | Cons f fs'  => map f x ++ ap fs' x
   end.
 
 Module maximum. (* List.Plus.maximum *)
@@ -238,7 +265,7 @@ Module maximum. (* List.Plus.maximum *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
 Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
   match x with
-  | Singleton a    => a
+  | Singleton a => a
   | Cons a x' =>
       match ordering a (by' ordering x') with
       | true  => by' ordering x'
@@ -263,7 +290,7 @@ Module minimum. (* List.Plus.minimum *)
 (* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
 Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
   match x with
-  | Singleton a    => a
+  | Singleton a => a
   | Cons a x' =>
       match ordering a (by' ordering x') with
       | true  => a
@@ -282,6 +309,23 @@ Definition minimum
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : \List.Plus[A]) .
   minimum.by' (\precedes_or_equal_to) x.
 
+(* Whether [x] precedes [y] lexicographically, read on the lists of their elements. *)
+(* List.Plus.precedes *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A] -> Bool]
+ *)
+Definition precedes
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) (y : \List.Plus[A]) .
+  (convert.into.list x) \precedes (convert.into.list y).
+
+(* [x] precedes [y] lexicographically, read on the lists of their elements. *)
+(* List.Plus.Precedes *)
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List.Plus[A] -> \List.Plus[A] -> \Prop] *)
+Definition Precedes
+  := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) (y : \List.Plus[A]) .
+  List.Precedes R (convert.into.list x) (convert.into.list y).
+
 (* [x] and [y] are as long as each other, and [tester] passes each element of
  * [x] with the element of [y] at its place. [tester] is bound outside the
  * [fix], so the recursion carries the two lists only.
@@ -291,7 +335,7 @@ Definition minimum
 Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
   fix go (x : \List.Plus[A]) (y : \List.Plus[A]) : Bool :=
     match x, y with
-    | Singleton a,     Singleton b     => tester a b
+    | Singleton a, Singleton b => tester a b
     | Cons a x', Cons b y' => (tester a b \and go x' y')
     | _,         _         => false
     end.
@@ -309,7 +353,7 @@ Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H 
                     (absorber : A -> S -> S) .
   fix go (x : \List.Plus[A]) (s : S) : S :=
     match x with
-    | Singleton a     => Hasher.absorb false (absorber a (Hasher.absorb true s))
+    | Singleton a => Hasher.absorb false (absorber a (Hasher.absorb true s))
     | Cons a x' => go x' (absorber a (Hasher.absorb true s))
     end.
 
@@ -322,7 +366,7 @@ Module test. (* List.Plus.test *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> \List.Plus[A] -> Bool] *)
 Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : Bool :=
   match x with
-  | Singleton b    => (a == b)
+  | Singleton b => (a == b)
   | Cons b x' => ((a == b) \or member a x')
   end.
 
@@ -353,6 +397,89 @@ Proof.
   simpl.
   leibniz IH in |- *.
   quod idem est.
+Qed.
+
+Module left. (* List.Plus.Law.concatenation.left *)
+
+(* List.Plus.Law.concatenation.left.cancellation *)
+Theorem cancellation
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]) (z : \List.Plus[A]),
+      x ++ y = x ++ z -> y = z.
+Proof.
+  intros A x.
+  match x with | a | a x' by IH end per Plus.induction.
+  - intros y z e.
+    exue &e |- ea er.
+    ipso &er.
+  - intros y z e.
+    exue &e |- ea er.
+    ipso (&IH &y &z &er).
+Qed.
+
+End left. (* List.Plus.Law.concatenation.left *)
+
+Module right. (* List.Plus.Law.concatenation.right *)
+
+(* No list is itself with one element or more in front of it. *)
+#[local]
+Lemma proper_extension
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]), \neg (x = y ++ x).
+Proof.
+  intros A x.
+  match x with | b | b x' by IH end per Plus.induction.
+  - intros y e.
+    match &y with | a | a y' end.
+    + ex &e quodlibet.
+    + ex &e quodlibet.
+  - intros y e.
+    match &y with | a | a y' end.
+    + exue &e |- eb er.
+      ipso (&IH (Singleton &b) &er).
+    + exue &e |- eb er.
+      lemma h
+        : &x' = (&y' ++ Singleton &b) ++ &x'.
+      {
+        leibniz (concatenation.associativity &y' (Singleton &b) &x') in |- *.
+        ipso &er.
+      }
+      ipso (&IH (&y' ++ Singleton &b) &h).
+Qed.
+
+(* List.Plus.Law.concatenation.right.cancellation *)
+Theorem cancellation
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]) (z : \List.Plus[A]),
+      y ++ x = z ++ x -> y = z.
+Proof.
+  intros A x y.
+  match y with | a | a y' by IH end per Plus.induction.
+  - intros z e.
+    match &z with | c | c z' end.
+    + exue &e |- ea er.
+      leibniz &ea in |- *.
+      quod idem est.
+    + exue &e |- ea er.
+      ex (concatenation.right.proper_extension &x &z' &er) quodlibet.
+  - intros z e.
+    match &z with | c | c z' end.
+    + exue &e |- ea er.
+      ex (concatenation.right.proper_extension &x &y' (symm &er)) quodlibet.
+    + exue &e |- ea er.
+      leibniz &ea in |- *.
+      leibniz (&IH &z' &er) in |- *.
+      quod idem est.
+Qed.
+
+End right. (* List.Plus.Law.concatenation.right *)
+
+(* List.Plus.Law.concatenation.cancellativity *)
+Theorem cancellativity
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]) (z : \List.Plus[A]),
+      (x ++ y = x ++ z -> y = z) \Conjunction (x ++ y = z ++ y -> x = z).
+Proof.
+  intros A x y z.
+  divide et impera.
+  - ipso (concatenation.left.cancellation &x &y &z).
+  - ipso (concatenation.right.cancellation &y &x &z).
 Qed.
 
 End concatenation. (* List.Plus.Law.concatenation *)
@@ -534,6 +661,26 @@ Proof.
     quod idem est.
 Qed.
 
+Module distributivity. (* List.Plus.Law.mapping.distributivity *)
+
+Module over. (* List.Plus.Law.mapping.distributivity.over *)
+
+(* List.Plus.Law.mapping.distributivity.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Plus[A]) (y : \List.Plus[A]),
+      map f (x ++ y) = map f x ++ map f y.
+Proof.
+  intros A B f x y.
+  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction; try? [quod idem est].
+  simpl.
+  leibniz &IH in |- *.
+  quod idem est.
+Qed.
+
+End over. (* List.Plus.Law.mapping.distributivity.over *)
+
+End distributivity. (* List.Plus.Law.mapping.distributivity *)
+
 End mapping1. (* List.Plus.Law.mapping *)
 
 End Law1. (* List.Plus.Law *)
@@ -582,6 +729,211 @@ End preservation. (* List.Plus.Law.mapping.preservation *)
 End mapping2. (* List.Plus.Law.mapping *)
 
 Module mapping := mapping1 <+ mapping2. (* List.Plus.Law.mapping *)
+
+Module binding. (* List.Plus.Law.binding *)
+
+Module left. (* List.Plus.Law.binding.left *)
+
+(* List.Plus.Law.binding.left.identity *)
+Theorem identity
+  : \forall {A : \Universe} {B : \Universe} (a : A) (f : A -> \List.Plus[B]), bind [a] f = f a.
+Proof.
+  intros A B a f.
+  quod idem est.
+Qed.
+
+End left. (* List.Plus.Law.binding.left *)
+
+Module right. (* List.Plus.Law.binding.right *)
+
+(* List.Plus.Law.binding.right.identity *)
+Theorem identity
+  : \forall {A : \Universe} (x : \List.Plus[A]), bind x (\fun (a : A) . [a]) = x.
+Proof.
+  intros A x.
+  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction; try? [quod idem est].
+  simpl.
+  leibniz &IH in |- *.
+  quod idem est.
+Qed.
+
+End right. (* List.Plus.Law.binding.right *)
+
+Module distributivity. (* List.Plus.Law.binding.distributivity *)
+
+Module over. (* List.Plus.Law.binding.distributivity.over *)
+
+(* List.Plus.Law.binding.distributivity.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} {B : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A])
+      (f : A -> \List.Plus[B]),
+      bind (x ++ y) f = bind x f ++ bind y f.
+Proof.
+  intros A B x y f.
+  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction; try? [quod idem est].
+  simpl.
+  leibniz
+    -> &IH,
+    -> (concatenation.associativity (&f &a) (bind &x' &f) (bind &y &f))
+    in |- *.
+  quod idem est.
+Qed.
+
+End over. (* List.Plus.Law.binding.distributivity.over *)
+
+End distributivity. (* List.Plus.Law.binding.distributivity *)
+
+(* List.Plus.Law.binding.associativity *)
+Theorem associativity
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (x : \List.Plus[A])
+      (f : A -> \List.Plus[B]) (g : B -> \List.Plus[C]),
+      bind (bind x f) g = bind x (\fun (a : A) . bind (f a) g).
+Proof.
+  intros A B C x f g.
+  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction; try? [quod idem est].
+  simpl.
+  leibniz
+    -> (binding.distributivity.over.concatenation (&f &a) (bind &x' &f) &g),
+    -> &IH
+    in |- *.
+  quod idem est.
+Qed.
+
+(* List.Plus.Law.binding.application *)
+Theorem application
+  : \forall {A : \Universe} {B : \Universe} (fs : \List.Plus[A -> B]) (x : \List.Plus[A]),
+      ap fs x = bind fs (\fun (f : A -> B) . bind x (\fun (a : A) . [f a])).
+Proof.
+  intros A B fs x.
+  lemma mapped
+    : \forall (f : &A -> &B) (x' : \List.Plus[&A]), map f x' = bind x' (\fun (a : &A) . [f a]).
+  {
+    intros f x'.
+    match &x' with | Singleton a | Cons a (x'' by IH) end per Plus.induction;
+      try? [quod idem est].
+    simpl.
+    leibniz &IH in |- *.
+    quod idem est.
+  }
+  match &fs with | Singleton f | Cons f (fs' by IH) end per Plus.induction.
+  - ipso (&mapped &f &x).
+  - simpl.
+    leibniz
+      -> &IH,
+      -> (&mapped &f &x)
+      in |- *.
+    quod idem est.
+Qed.
+
+End binding. (* List.Plus.Law.binding *)
+
+Module application. (* List.Plus.Law.application *)
+
+(* List.Plus.Law.application.mapping *)
+Theorem mapping
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Plus[A]), map f x = ap [f] x.
+Proof.
+  intros A B f x.
+  quod idem est.
+Qed.
+
+Module distributivity. (* List.Plus.Law.application.distributivity *)
+
+Module over. (* List.Plus.Law.application.distributivity.over *)
+
+(* List.Plus.Law.application.distributivity.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} {B : \Universe} (fs : \List.Plus[A -> B]) (gs : \List.Plus[A -> B])
+      (x : \List.Plus[A]),
+      ap (fs ++ gs) x = ap fs x ++ ap gs x.
+Proof.
+  intros A B fs gs x.
+  match &fs with | Singleton f | Cons f (fs' by IH) end per Plus.induction;
+    try? [quod idem est].
+  simpl.
+  leibniz
+    -> &IH,
+    -> (concatenation.associativity (map &f &x) (ap &fs' &x) (ap &gs &x))
+    in |- *.
+  quod idem est.
+Qed.
+
+End over. (* List.Plus.Law.application.distributivity.over *)
+
+End distributivity. (* List.Plus.Law.application.distributivity *)
+
+(* List.Plus.Law.application.identity *)
+Theorem identity
+  : \forall {A : \Universe} (x : \List.Plus[A]), ap [\fun (a : A) . a] x = x.
+Proof.
+  intros A x.
+  leibniz (symm (application.mapping (\fun (a : &A) . a) &x)) in |- *.
+  ipso (mapping.identity &A &x).
+Qed.
+
+(* List.Plus.Law.application.composition *)
+Theorem composition
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (u : \List.Plus[B -> C])
+      (v : \List.Plus[A -> B]) (w : \List.Plus[A]),
+      ap (ap (ap [\fun (g : B -> C) (f : A -> B) (a : A) . g (f a)] u) v) w = ap u (ap v w).
+Proof.
+  intros A B C u v w.
+  let proof composed
+    := application.mapping (\fun (g : &B -> &C) (f : &A -> &B) (a : &A) . g (f a)) &u.
+  leibniz (symm &composed) in |- *.
+  rm &composed.
+  lemma natural
+    : \forall (g : &B -> &C) (v' : \List.Plus[&A -> &B]),
+        ap (map (\fun (f : &A -> &B) (a : &A) . g (f a)) v') &w = map g (ap v' &w).
+  {
+    intros g v'.
+    match &v' with | Singleton f | Cons f (v'' by IH) end per Plus.induction.
+    - ipso (mapping.composition &A &B &C &f &g &w).
+    - simpl.
+      leibniz
+        -> &IH,
+        -> (mapping.distributivity.over.concatenation &g (map &f &w) (ap &v'' &w)),
+        -> (mapping.composition &A &B &C &f &g &w)
+        in |- *.
+      quod idem est.
+  }
+  match &u with | Singleton g | Cons g (u' by IH) end per Plus.induction.
+  - ipso (&natural &g &v).
+  - simpl.
+    let proof joined
+      := application.distributivity.over.concatenation
+          (map (\fun (f : &A -> &B) (a : &A) . &g (f a)) &v)
+          (ap (map (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v) &w.
+    leibniz
+      -> &joined,
+      -> (&natural &g &v),
+      -> &IH
+      in |- *.
+    quod idem est.
+Qed.
+
+(* List.Plus.Law.application.homomorphism *)
+Theorem homomorphism
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A), ap [f] [a] = [f a].
+Proof.
+  intros A B f a.
+  quod idem est.
+Qed.
+
+(* List.Plus.Law.application.interchange *)
+Theorem interchange
+  : \forall {A : \Universe} {B : \Universe} (u : \List.Plus[A -> B]) (a : A),
+      ap u [a] = ap [\fun (f : A -> B) . f a] u.
+Proof.
+  intros A B u a.
+  leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
+  match &u with | Singleton f | Cons f (u' by IH) end per Plus.induction; try? [quod idem est].
+  simpl.
+  leibniz &IH in |- *.
+  quod idem est.
+Qed.
+
+End application. (* List.Plus.Law.application *)
 
 Module maximum. (* List.Plus.Law.maximum *)
 
@@ -798,6 +1150,33 @@ Proof.
         ipso (_ \disj m').
 Qed.
 
+(* List.Plus.Law.conversion.injectivity *)
+Theorem injectivity
+  : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
+      convert.into.list x = convert.into.list y -> x = y.
+Proof.
+  intros A x.
+  lemma nonempty : \forall (z : \List.Plus[&A]), \neg ([]%list = convert.into.list z).
+  {
+    intro z.
+    match &z with | Singleton c | Cons c z' end; quod est absurdum.
+  }
+  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
+  - intros y e.
+    match &y with | Singleton b | Cons b y' end; exue &e |- ea er.
+    + leibniz &ea in |- *.
+      quod idem est.
+    + ex (&nonempty &y' &er) quodlibet.
+  - intros y e.
+    match &y with | Singleton b | Cons b y' end; exue &e |- ea er.
+    + ex (&nonempty &x' (symm &er)) quodlibet.
+    + leibniz
+        -> &ea,
+        -> (&IH &y' &er)
+        in |- *.
+      quod idem est.
+Qed.
+
 (* The [Option] that [List]'s extrema carry is about emptiness and nothing
  * else: on a list that came from here it is always a [Some], and what it
  * wraps is the answer this type gives outright.
@@ -857,6 +1236,66 @@ Proof.
 Qed.
 
 End conversion. (* List.Plus.Law.conversion *)
+
+Module order. (* List.Plus.Law.order *)
+
+Module strict. (* List.Plus.Law.order.strict *)
+
+(* List.Plus.Law.order.strict.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) (y : \List.Plus[A]),
+      precedes x y = true \Biconditional Precedes R x y.
+Proof.
+  intros A E R O x y.
+  unfold precedes, Precedes in |- *.
+  ipso (List.Law.order.strict.reflection (convert.into.list &x) (convert.into.list &y)).
+Qed.
+
+(* List.Plus.Law.order.strict.irreflexivity *)
+Theorem irreflexivity
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]),
+      \neg (Precedes R x x).
+Proof.
+  intros A E R O x.
+  unfold Precedes in |- *.
+  ipso (List.Law.order.strict.irreflexivity (convert.into.list &x)).
+Qed.
+
+(* List.Plus.Law.order.strict.transitivity *)
+Theorem transitivity
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) (y : \List.Plus[A]) (z : \List.Plus[A]),
+      Precedes R x y -> Precedes R y z -> Precedes R x z.
+Proof.
+  intros A E R O x y z.
+  unfold Precedes in |- *.
+  let proof facto
+    := List.Law.order.strict.transitivity
+        (convert.into.list &x) (convert.into.list &y) (convert.into.list &z).
+  ipso facto.
+Qed.
+
+(* List.Plus.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) (y : \List.Plus[A]),
+      Precedes R x y \Disjunction x = y \Disjunction Precedes R y x.
+Proof.
+  intros A E R O x y.
+  unfold Precedes in |- *.
+  let proof t := List.Law.order.strict.trichotomy (convert.into.list &x) (convert.into.list &y).
+  match &t : Disjunction with | introduction_left l | introduction_right rest end.
+  - disj &l, _.
+  - match &rest : Disjunction with | introduction_left e | introduction_right g end.
+    + ipso (_ \disj ((conversion.injectivity &x &y &e) \disj _)).
+    + ipso (_ \disj (_ \disj &g)).
+Qed.
+
+End strict. (* List.Plus.Law.order.strict *)
+
+End order. (* List.Plus.Law.order *)
 
 Module equality. (* List.Plus.Law.equality *)
 
@@ -944,6 +1383,41 @@ Instance List_Plus_hash
   \fun (A : \Universe) (X : Hash A) .
     ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
+(* A non-empty list is ordered lexicographically when its elements are ordered. *)
+#[export]
+Instance List_Plus_ordered
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Ordered (Precedes R) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Ordered.precedes      := precedes
+      ; Ordered.reflection    := List.Plus.Law.order.strict.reflection
+      ; Ordered.irreflexivity := List.Plus.Law.order.strict.irreflexivity
+      ; Ordered.transitivity  := List.Plus.Law.order.strict.transitivity
+      ; Ordered.trichotomy    := List.Plus.Law.order.strict.trichotomy |}).
+
+#[export]
+Instance List_Plus_applicative
+  : Applicative Plus :=
+  {| Applicative.functor      := List_Plus_functor
+   ; Applicative.pure         := \fun (A : \Universe) (a : A) . [a]
+   ; Applicative.ap           := \fun (A : \Universe) (B : \Universe) . ap
+   ; Applicative.identity     := @List.Plus.Law.application.identity
+   ; Applicative.composition  := @List.Plus.Law.application.composition
+   ; Applicative.homomorphism := @List.Plus.Law.application.homomorphism
+   ; Applicative.interchange  := @List.Plus.Law.application.interchange
+   ; Applicative.mapping      := @List.Plus.Law.application.mapping |}.
+
+#[export]
+Instance List_Plus_monad
+  : Monad Plus :=
+  {| Monad.applicative   := List_Plus_applicative
+   ; Monad.bind          := \fun (A : \Universe) (B : \Universe) . bind
+   ; Monad.identity      :=
+      \fun (A : \Universe) (B : \Universe) (a : A) (f : A -> \List.Plus[B]) (x : \List.Plus[A]) .
+        (List.Plus.Law.binding.left.identity a f) \conj (List.Plus.Law.binding.right.identity x)
+   ; Monad.associativity := @List.Plus.Law.binding.associativity
+   ; Monad.application   := @List.Plus.Law.binding.application |}.
+
 End Plus. (* List.Plus *)
 
 #[export]
@@ -967,6 +1441,9 @@ Existing Instance List.Plus.List_Plus_comparable.
 Existing Instance List.Plus.List_Plus_hash.
 
 #[export]
+Existing Instance List.Plus.List_Plus_ordered.
+
+#[export]
 Existing Instance List.Plus.List_Plus_container.
 
 #[export]
@@ -977,6 +1454,12 @@ Existing Instance List.Plus.List_Plus_sized.
 
 #[export]
 Existing Instance List.Plus.List_Plus_functor.
+
+#[export]
+Existing Instance List.Plus.List_Plus_applicative.
+
+#[export]
+Existing Instance List.Plus.List_Plus_monad.
 
 Export (notations) List.
 Export (notations) List.Plus.
@@ -989,3 +1472,10 @@ Instance List_Plus_concat_semigroup
   : \forall {A : \Universe}, Semi.Group (@List.Plus.concat A) :=
   \fun (A : \Universe) .
     ({| Semi.Group.associativity := {| Associative.associativity := @List.Plus.Law.concatenation.associativity A |} |}).
+
+(* Concatenation cancels a list on either side. *)
+#[export]
+Instance List_Plus_concat_cancellative
+  : \forall {A : \Universe}, Cancellative (@List.Plus.concat A) :=
+  \fun (A : \Universe) .
+    ({| Cancellative.cancellativity := @List.Plus.Law.concatenation.cancellativity A |}).
