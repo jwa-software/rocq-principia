@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.50.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.51.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.51.0 -- 2026-12-12
+
+- refactor!: split the directed graph, write the proof of Verum as \verum, add the reduction tactics (#384)
 
 ## 0.50.0 -- 2026-12-12
 
