@@ -28,6 +28,58 @@ Class T (F : \Universe -> \Universe) : \Universe :=
 
 Abbreviation Monad := T.
 
+Module Law. (* Monad.Law *)
+
+Module binding. (* Monad.Law.binding *)
+
+Module left. (* Monad.Law.binding.left *)
+
+(* Monad.Law.binding.left.identity *)
+Theorem identity
+  : \forall {F : \Universe -> \Universe} {T : Monad F} {A : \Universe} {B : \Universe} (a : A)
+      (f : A -> F B),
+      bind (\pure a) f = f a.
+Proof.
+  intros F T A B a f.
+  let proof both
+    := Monad.identity &A &B &a &f (\pure &a).
+  match &both with | l _ end.
+  ipso &l.
+Qed.
+
+End left. (* Monad.Law.binding.left *)
+
+(* Mapping [f] is binding each value to [pure] of its image. *)
+(* Monad.Law.binding.mapping *)
+Theorem mapping
+  : \forall {F : \Universe -> \Universe} {T : Monad F} {A : \Universe} {B : \Universe} (f : A -> B)
+      (m : F A),
+      f \map m = bind m (fun (a : A) . \pure (f a)).
+Proof.
+  intros F T A B f m.
+  leibniz (Applicative.mapping &A &B &f &m), (Monad.application &A &B (\pure &f) &m),
+    (binding.left.identity &f (fun (h : &A -> &B) . bind &m (fun (a : &A) . \pure (h a))))
+    in |- *.
+  quod idem est.
+Qed.
+
+Module right. (* Monad.Law.binding.right *)
+
+(* Monad.Law.binding.right.identity *)
+Theorem identity
+  : \forall {F : \Universe -> \Universe} {T : Monad F} {A : \Universe} (m : F A),
+      bind m (fun (a : A) . \pure a) = m.
+Proof.
+  intros F T A m.
+  ipso (trans (symm (binding.mapping (fun (a : &A) . a) &m)), (Functor.identity &A &m)).
+Qed.
+
+End right. (* Monad.Law.binding.right *)
+
+End binding. (* Monad.Law.binding *)
+
+End Law. (* Monad.Law *)
+
 End Monad. (* Monad *)
 
 Abbreviation Monad := Monad.T.
