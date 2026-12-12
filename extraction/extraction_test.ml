@@ -228,28 +228,28 @@ let () =
   check "Menge.Ordered.test.included" (Menge.Ordered.Coq_test.included e o t u);
   check "Menge.Ordered.test.included, not" (not (Menge.Ordered.Coq_test.included e o v u));
   let m =
-    Map.Avl.insert
+    Coq_Map.Avl.insert
       e
       o
       (nat0 2, false)
-      (Map.Avl.insert
+      (Coq_Map.Avl.insert
          e
          o
          (nat0 3, true)
-         (Map.Avl.insert
+         (Coq_Map.Avl.insert
             e
             o
             (nat0 1, true)
-            (Map.Avl.insert e o (nat0 2, true) (Map.Avl.empty e o))))
+            (Coq_Map.Avl.insert e o (nat0 2, true) (Coq_Map.Avl.empty e o))))
   in
   let pairs m =
     Stdlib.List.map
       (fun (k, v) -> int_of_nat0 k, v)
-      (Map.Avl.Coq_convert.Coq_into.list e o m)
+      (Coq_Map.Avl.Coq_convert.Coq_into.list e o m)
   in
   check "Map.Avl.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
-  check "Map.Avl.find" (Map.Avl.find e o (nat0 2) m = Some false);
-  check "Map.Avl.find, absent" (Map.Avl.find e o (nat0 4) m = None);
+  check "Map.Avl.find" (Coq_Map.Avl.find e o (nat0 2) m = Some false);
+  check "Map.Avl.find, absent" (Coq_Map.Avl.find e o (nat0 4) m = None);
   let g =
     Graph.Directed.Coq_insert.edge
       e
@@ -260,30 +260,32 @@ let () =
   in
   check "Graph.Directed.vertices" (ints (Graph.Directed.vertices e o g) = [ 1; 2; 3 ]);
   check
-    "Graph.Directed.test.reachable"
-    (Graph.Directed.Coq_test.reachable e o (nat0 1) (nat0 3) g);
+    "Graph.Directed.Search.Depth.test.reachable"
+    (Coq0_Graph.Directed.Search.Depth.Coq_test.reachable e o (nat0 1) (nat0 3) g);
   check
-    "Graph.Directed.test.reachable, against the edges"
-    (not (Graph.Directed.Coq_test.reachable e o (nat0 3) (nat0 1) g));
-  check "Map.Avl.test.member" (Map.Avl.Coq_test.member e o (nat0 3) m);
-  check "Map.Avl.test.member, absent" (not (Map.Avl.Coq_test.member e o (nat0 4) m));
-  let n = Map.Avl.remove e o (nat0 2) m in
+    "Graph.Directed.Search.Depth.test.reachable, against the edges"
+    (not (Coq0_Graph.Directed.Search.Depth.Coq_test.reachable e o (nat0 3) (nat0 1) g));
+  check "Map.Avl.test.member" (Coq_Map.Avl.Coq_test.member e o (nat0 3) m);
+  check "Map.Avl.test.member, absent" (not (Coq_Map.Avl.Coq_test.member e o (nat0 4) m));
+  let n = Coq_Map.Avl.remove e o (nat0 2) m in
   check "Map.Avl.remove" (pairs n = [ 1, true; 3, true ]);
-  check "Map.Avl.size" (int_of_bin0 (Map.Avl.size e o n) = 2);
-  check "Map.Avl.keys.list" (ints (Map.Avl.Coq_keys.list e o m) = [ 1; 2; 3 ]);
-  check "Map.Avl.values" (Map.Avl.values e o m = [ true; false; true ]);
+  check "Map.Avl.size" (int_of_bin0 (Coq_Map.Avl.size e o n) = 2);
+  check "Map.Avl.keys.list" (ints (Coq_Map.Avl.Coq_keys.list e o m) = [ 1; 2; 3 ]);
+  check "Map.Avl.values" (Coq_Map.Avl.values e o m = [ true; false; true ]);
   check
     "Map.Avl.fold"
-    (int_of_nat0 (Map.Avl.fold e o (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
-  let negated = Map.Avl.map e o not m in
-  check "Map.Avl.map" (Map.Avl.find e o (nat0 2) negated = Some true);
-  check "Map.Avl.map, the keys" (ints (Map.Avl.Coq_keys.list e o negated) = [ 1; 2; 3 ]);
-  check "Map.Avl.map, the values" (Map.Avl.values e o negated = [ false; true; false ]);
-  check "Map.Avl.map, the size" (int_of_bin0 (Map.Avl.size e o negated) = 3);
-  let kept = Map.Avl.filter e o (fun _ b -> b) negated in
-  check "Map.Avl.filter" (ints (Map.Avl.Coq_keys.list e o kept) = [ 2 ]);
+    (int_of_nat0 (Coq_Map.Avl.fold e o (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
+  let negated = Coq_Map.Avl.map e o not m in
+  check "Map.Avl.map" (Coq_Map.Avl.find e o (nat0 2) negated = Some true);
+  check
+    "Map.Avl.map, the keys"
+    (ints (Coq_Map.Avl.Coq_keys.list e o negated) = [ 1; 2; 3 ]);
+  check "Map.Avl.map, the values" (Coq_Map.Avl.values e o negated = [ false; true; false ]);
+  check "Map.Avl.map, the size" (int_of_bin0 (Coq_Map.Avl.size e o negated) = 3);
+  let kept = Coq_Map.Avl.filter e o (fun _ b -> b) negated in
+  check "Map.Avl.filter" (ints (Coq_Map.Avl.Coq_keys.list e o kept) = [ 2 ]);
   let counts =
-    Map.Avl.Coq_convert.Coq_from.list
+    Coq_Map.Avl.Coq_convert.Coq_from.list
       e
       o
       [ nat0 1, nat0 3; nat0 2, nat0 5; nat0 3, nat0 7 ]
@@ -291,7 +293,7 @@ let () =
   let numbers m =
     Stdlib.List.map
       (fun (k, v) -> int_of_nat0 k, int_of_nat0 v)
-      (Map.Avl.Coq_convert.Coq_into.list e o m)
+      (Coq_Map.Avl.Coq_convert.Coq_into.list e o m)
   in
   check
     "Map.Avl.Annotated.annotation"
@@ -655,7 +657,7 @@ let () =
      | None -> check "Json.object" false
      | Some l ->
        let m =
-         Map.Avl.Coq_convert.Coq_from.list
+         Coq_Map.Avl.Coq_convert.Coq_from.list
            Utf8.String.coq_Utf8_String_comparable
            Utf8.String.coq_Utf8_String_ordered
            l
@@ -664,14 +666,14 @@ let () =
          "Map.Avl.convert.from.list"
          (Stdlib.List.map
             (fun (k, _) -> string_of_utf8_string k)
-            (Map.Avl.Coq_convert.Coq_into.list
+            (Coq_Map.Avl.Coq_convert.Coq_into.list
                Utf8.String.coq_Utf8_String_comparable
                Utf8.String.coq_Utf8_String_ordered
                m)
           = [ "a"; "b" ]);
        check
          "Map.Avl.convert.from.list, the later value"
-         (Map.Avl.find
+         (Coq_Map.Avl.find
             Utf8.String.coq_Utf8_String_comparable
             Utf8.String.coq_Utf8_String_ordered
             (utf8_string "b")

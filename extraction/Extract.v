@@ -105,7 +105,10 @@ Extraction "Principia.ml"
   Principia.Types.Collection.Menge.Ordered.Menge
   Principia.Types.Collection.Map.Avl.Map
   Principia.Types.Collection.Map.Avl.Annotated.Map
-  Principia.Types.Collection.Graph.Graph
+  Principia.Types.Collection.Graph.Directed.Graph
+  Principia.Types.Collection.Graph.Directed.Search.Breadth.Graph
+  Principia.Types.Collection.Graph.Directed.Search.Depth.Graph
+  Principia.Types.Collection.Graph.Directed.Topological.Graph
   Principia.Coding.Text.Ascii.Ascii
   Principia.Coding.Text.Utf8.Utf8
   Principia.Coding.Serialization.Json.Json.
