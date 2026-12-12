@@ -37,15 +37,17 @@ Module convert := List.Heterogeneous.convert. (* Tuple.convert *)
 (* Tuple.first *)
 (* [\forall {A : \Universe} {types : \List[\Universe]}, Tuple (A :: types) -> A] *)
 Definition first := \fun {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list) .
-  match x with
-  | a \product _ => a
+  match x return A with
+  | List.Heterogeneous.Nil e    => match e with end
+  | List.Heterogeneous.Cons a _ => a
   end.
 
 (* Tuple.rest *)
 (* [\forall {A : \Universe} {types : \List[\Universe]}, Tuple (A :: types) -> Tuple types] *)
 Definition rest := \fun {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list) .
-  match x with
-  | _ \product x' => x'
+  match x return Tuple types with
+  | List.Heterogeneous.Nil e     => match e with end
+  | List.Heterogeneous.Cons _ x' => x'
   end.
 
 Module Law. (* Tuple.Law *)
@@ -63,7 +65,7 @@ Module projection. (* Tuple.Law.projection *)
 (* Tuple.Law.projection.first *)
 Theorem first
   : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : Tuple types),
-      Tuple.first (types := types) (a \product x) = a.
+      Tuple.first (types := types) (a :: x)%list_heterogeneous = a.
 Proof.
   intros A types a x.
   quod idem est.
@@ -72,7 +74,7 @@ Qed.
 (* Tuple.Law.projection.rest *)
 Theorem rest
   : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : Tuple types),
-      Tuple.rest (A := A) (a \product x) = x.
+      Tuple.rest (A := A) (a :: x)%list_heterogeneous = x.
 Proof.
   intros A types a x.
   quod idem est.
@@ -82,15 +84,13 @@ Qed.
 (* Tuple.Law.projection.surjectivity *)
 Theorem surjectivity
   : \forall {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list),
-      ((Tuple.first x) \product (Tuple.rest x)) = x.
+      List.Heterogeneous.Cons (types := (A :: types)%list) (Tuple.first x) (Tuple.rest x) = x.
 Proof.
   intros A types x.
-  match &x with | a x' end.
-  unfold Tuple.first, Tuple.rest in |- *.
-  (* The two pairs differ only in how their second type is written,
-   * [Tuple types] against its unfolding.
-   *)
-  quod idem est.
+  match &x with | e | a x' end.
+  - match &e with end.
+  - unfold Tuple.first, Tuple.rest in |- *.
+    quod idem est.
 Qed.
 
 End projection. (* Tuple.Law.projection *)
