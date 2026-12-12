@@ -11035,7 +11035,7 @@ Proof.
     mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
     let proof w
       := Nat.Law.exponentiation.order.extensivity
-          (Nat.append.bit Bool.false Nat.One) (Nat.Fast.convert.into.nat &r).
+          (Nat.append.bit false Nat.One) (Nat.Fast.convert.into.nat &r).
     match &w with | same | less end.
     - leibniz (symm &same) in |- *.
       ipso (Closure.Reflexive.Law.reflexivity _).

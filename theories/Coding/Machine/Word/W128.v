@@ -1343,7 +1343,7 @@ Proof.
     quod idem est.
   }
   lemma twice
-    : \forall (n : Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+    : \forall (n : Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit false n.
   {
     intro n.
     match &n with | | p end; quod idem est.

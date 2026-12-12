@@ -674,7 +674,7 @@ Theorem propagation
         = (10 \mul m) \mul o
           \add (10 \mul s \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))))%nat0_fast.
 Proof.
-  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
+  lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
   {
     quod idem est.
   }
@@ -772,7 +772,7 @@ Theorem propagation
           \add (10 \mul s
             \add convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b))))%nat0_fast.
 Proof.
-  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
+  lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
   {
     quod idem est.
   }
@@ -835,7 +835,7 @@ Theorem propagation
   : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (h < m -> 10 \mul h \add convert.into.nat0.fast b < 10 \mul m)%nat0_fast.
 Proof.
-  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
+  lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
   {
     quod idem est.
   }
@@ -882,7 +882,7 @@ Theorem propagation
   : \forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (m <= h -> 10 \mul m <= 10 \mul h \add convert.into.nat0.fast b)%nat0_fast.
 Proof.
-  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
+  lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
   {
     quod idem est.
   }
@@ -927,7 +927,7 @@ Theorem halving
   : \forall (h : Nat0.Fast) (b : Bit),
       Nat0.Fast.halve (10 \mul h \add convert.into.nat0.fast b)%nat0_fast = h.
 Proof.
-  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
+  lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
   {
     quod idem est.
   }

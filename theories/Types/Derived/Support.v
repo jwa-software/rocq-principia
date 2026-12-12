@@ -33,8 +33,8 @@ Definition test := \fun {A : \Universe} {C : Comparable A}
 (* [\forall {A : \Universe}, A -> A -> Bool -> A] *)
 Definition iverson := \fun {A : \Universe} (zero : A) (one : A) (b : Bool) .
   match b with
-  | Bool.true  => one
-  | Bool.false => zero
+  | true  => one
+  | false => zero
   end.
 
 (* [one] where [x] is in the support, [zero] elsewhere. *)
