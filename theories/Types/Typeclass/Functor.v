@@ -16,19 +16,70 @@ Class T (F : \Universe -> \Universe) : \Universe :=
       map (fun (a : A) . a) x = x
   ; composition
     : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C) (x : F A),
-      map g (map f x) = map (fun (a : A) . g (f a)) x }.
+      map g (map f x) = map (fun (a : A) . g (f a)) x
+  ; extensionality
+    : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : F A),
+      (\forall (a : A), f a = g a) -> map f x = map g x }.
+
+Arguments map : simpl never.
 
 #[global] Hint Mode T ! : typeclass_instances.
 
 Abbreviation Functor := T.
 
+Module Law. (* Functor.Law *)
+
+Module mapping. (* Functor.Law.mapping *)
+
+(* A function that leaves every value as it is leaves every holder as it is. *)
+(* Functor.Law.mapping.identity *)
+Theorem identity
+  : \forall {F : \Universe -> \Universe} {T : Functor F} {A : \Universe} (f : A -> A) (x : F A),
+      (\forall (a : A), f a = a) -> map f x = x.
+Proof.
+  intros F T A f x h.
+  let proof same
+    := Functor.extensionality &A &A &f (fun (a : &A) . a) &x &h.
+  leibniz &same in |- *.
+  ipso (Functor.identity &A &x).
+Qed.
+
+(* Two maps in a row are one map by a function that agrees with their composite. *)
+(* Functor.Law.mapping.composition *)
+Theorem composition
+  : \forall {F : \Universe -> \Universe} {T : Functor F} {A : \Universe} {B : \Universe}
+      {C : \Universe} (f : A -> B) (g : B -> C) (h : A -> C) (x : F A),
+      (\forall (a : A), h a = g (f a)) -> map g (map f x) = map h x.
+Proof.
+  intros F T A B C f g h x e.
+  let proof same
+    := Functor.extensionality &A &C &h (fun (a : &A) . &g (&f a)) &x &e.
+  leibniz &same in |- *.
+  ipso (Functor.composition &A &B &C &f &g &x).
+Qed.
+
+(* A function that undoes itself, mapped twice, gives the holder back. *)
+(* Functor.Law.mapping.involution *)
+Theorem involution
+  : \forall {F : \Universe -> \Universe} {T : Functor F} {A : \Universe} (f : A -> A) (x : F A),
+      (\forall (a : A), f (f a) = a) -> map f (map f x) = x.
+Proof.
+  intros F T A f x h.
+  leibniz (Functor.composition &A &A &A &f &f &x) in |- *.
+  ipso (mapping.identity (fun (a : &A) . &f (&f a)) &x &h).
+Qed.
+
+End mapping. (* Functor.Law.mapping *)
+
+End Law. (* Functor.Law *)
+
 End Functor. (* Functor *)
 
 Abbreviation Functor := Functor.T.
 
-(* [\map f x] applies [f] to every value [x] holds; [(\map)] is the operation by itself. *)
+(* [f \map x] applies [f] to every value [x] holds; [(\map)] is the operation by itself. *)
 Notation "( \map )" := Functor.map
   : principia_type_scope.
-Notation "\map f x" := (Functor.map f x)
-  (at level 10, f at level 9, x at level 9)
+Notation "f \map x" := (Functor.map f x)
+  (at level 65, left associativity)
   : principia_type_scope.

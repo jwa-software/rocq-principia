@@ -1443,10 +1443,10 @@ Module mapping. (* Byte.Law.conversion.literal.byte.mapping *)
 (* Byte.Law.conversion.literal.byte.mapping.section *)
 Theorem section
   : \forall (l : \List[Byte]),
-      \map convert.from.literal.byte (\map convert.into.literal.byte l) = l.
+      convert.from.literal.byte \map (convert.into.literal.byte \map l) = l.
 Proof.
   intros l.
-  unfold (\map _ _), List_functor in |- *.
+  unfold (_ \map _), List.List_functor in |- *.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - quod idem est.
   - simpl.

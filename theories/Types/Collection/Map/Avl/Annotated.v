@@ -134,7 +134,7 @@ Theorem search
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (g : K -> V -> W) (k : K) (t : Tree.Avl (Product K V)),
       Map.Avl.tree.find k (Tree.Avl.map (revalue g) t)
-      = \map (g k) (Map.Avl.tree.find k t).
+      = (g k) \map (Map.Avl.tree.find k t).
 Proof.
   intros K E R O V W g k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
@@ -625,15 +625,15 @@ Theorem conversion
       (times : A -> A -> A) (f : K -> A)
       (m : Map.Avl K A),
       Map.Avl.convert.into.list (scale times f m)
-      = \map (tree.revalue (fun (k : K) (a : A) . times (f k) a))
-          (Map.Avl.convert.into.list m).
+      = (tree.revalue (fun (k : K) (a : A) . times (f k) a))
+          \map (Map.Avl.convert.into.list m).
 Proof.
   intros K E R O A times f m.
   match &m with | introduction t p end.
   unfold Map.Avl.convert.into.list, scale, Map.Avl.convert.into.avl in |- *.
   leibniz
-    (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree
-      (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t)),
+    (Tree.Avl.Law.mapping.commutation.conversion.tree
+      (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t),
     (Tree.Binary.Law.conversion.mapping
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Tree.Avl.convert.into.tree &t))
     in |- *.
@@ -1126,7 +1126,7 @@ Local Lemma pairing
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           ((\pi_1 p) \precedes (\pi_1 q)))
-        (\map (fun (k : K) . (k \product (a k))) L).
+        ((fun (k : K) . (k \product (a k))) \map L).
 Proof.
   intros K E R O V a L.
   lemma all
@@ -1134,7 +1134,7 @@ Proof.
         List.All (fun (b : &K) . (x \precedes b) = true) l ->
         List.All
           (fun (q : Product &K &V) . (x \precedes (\pi_1 q)) = true)
-          (\map (fun (k : &K) . (k \product (&a k))) l).
+          ((fun (k : &K) . (k \product (&a k))) \map l).
   {
     intros x l.
     match &l with | | y l' by IH end per List.induction.
@@ -1356,7 +1356,7 @@ Proof.
   lemma origin
     : \forall (k : &K) (b : &A),
         ((k \product b)
-          \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
+          \in (fun (j : &K) . (j \product (annotation &zero j &m))) \map &L)%list ->
         b = annotation &zero k &m.
   {
     intros k b cb.
@@ -1374,7 +1374,7 @@ Proof.
     : \forall (k : &K) (a : &A) (b : &A),
         ((k \product a) \in Map.Avl.convert.into.list &m)%list ->
         ((k \product b)
-          \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
+          \in (fun (j : &K) . (j \product (annotation &zero j &m))) \map &L)%list ->
         a = b.
   {
     intros k a b ca cb.
@@ -1386,8 +1386,8 @@ Proof.
         ((k \product a) \in Map.Avl.convert.into.list &m)%list ->
         (\forall (w : &A),
           \neg ((k \product w)
-            \in \map (fun (j : &K) . (j \product (annotation &zero j &m)))
-              &L)%list) ->
+            \in (fun (j : &K) . (j \product (annotation &zero j &m)))
+              \map &L)%list) ->
         a = &zero.
   {
     intros k a ca n.
@@ -1405,7 +1405,7 @@ Proof.
   lemma h3
     : \forall (k : &K) (b : &A),
         ((k \product b)
-          \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
+          \in (fun (j : &K) . (j \product (annotation &zero j &m))) \map &L)%list ->
         (\forall (w : &A),
           \neg ((k \product w) \in Map.Avl.convert.into.list &m)%list) ->
         b = &zero.
@@ -1419,7 +1419,7 @@ Proof.
         (sum.expansion &m)
         (Identity.transitivity
           (accumulation.merging &zero \pi_2 (Map.Avl.convert.into.list &m)
-            (\map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)
+            ((fun (j : &K) . (j \product (annotation &zero j &m))) \map &L)
             (fun (k : &K) . Identity.reflexivity &zero) (Map.Avl.Law.conversion.order &m)
             (accumulation.pairing (fun (j : &K) . annotation &zero j &m) &L &sL) &h1 &h2 &h3)
           (List.Law.summation.mapping &plus &zero \pi_2
@@ -2215,7 +2215,6 @@ Proof.
     in |- *.
   unfold map in |- *.
   leibniz (Map.Avl.Law.mapping.values &f &m) in |- *.
-  unfold (\map _ _), List_functor in |- *.
   leibniz (List.Law.summation.mapping &plus' &zero' (fun (b : &B) . b) &f (Map.Avl.values &m)) in |- *.
   let proof facto
     := Identity.symmetry

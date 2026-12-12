@@ -131,6 +131,17 @@ Fixpoint length {A : \Universe} (x : Plus A) : Nat.Fast :=
   | Cons _ x' => \increment (length x')
   end.
 
+(* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
+ * [Nat0.Fast]: the class has to admit an empty container, this type
+ * never is one.
+ *)
+Instance List_Plus_sized
+  : \forall {A : \Universe}, Sized (Plus A) :=
+  fun (A : \Universe) .
+    ({| Sized.cardinality :=
+          fun (x : Plus A) .
+            length x |}).
+
 Module convert. (* List.Plus.convert *)
 
 Module into. (* List.Plus.convert.into *)
@@ -308,7 +319,7 @@ Instance List_Plus_iterable
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module Law. (* List.Plus.Law *)
+Module Law1. (* List.Plus.Law *)
 
 Module concatenation. (* List.Plus.Law.concatenation *)
 
@@ -460,7 +471,7 @@ Qed.
 
 End reversal. (* List.Plus.Law.reversal *)
 
-Module mapping. (* List.Plus.Law.mapping *)
+Module mapping1. (* List.Plus.Law.mapping *)
 
 (* List.Plus.Law.mapping.identity *)
 Theorem identity
@@ -486,14 +497,46 @@ Proof.
   quod idem est.
 Qed.
 
+(* List.Plus.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : Plus A),
+      (\forall (a : A), f a = g a) -> map f x = map g x.
+Proof.
+  intros A B f g x h.
+  match &x with | One a | Cons a (x' by IH) end per Plus.induction.
+  - simpl.
+    leibniz (&h &a) in |- *.
+    quod idem est.
+  - simpl.
+    leibniz (&h &a), &IH in |- *.
+    quod idem est.
+Qed.
+
+End mapping1. (* List.Plus.Law.mapping *)
+
+End Law1. (* List.Plus.Law *)
+Import Law1.
+
+Instance List_Plus_functor
+  : Functor Plus :=
+  {| Functor.map            := fun (A : \Universe) (B : \Universe) . map
+   ; Functor.identity       := @mapping1.identity
+   ; Functor.composition    := @mapping1.composition
+   ; Functor.extensionality := @mapping1.extensionality |}.
+
+Module Law2. (* List.Plus.Law *)
+
+Module mapping2. (* List.Plus.Law.mapping *)
+
 Module preservation. (* List.Plus.Law.mapping.preservation *)
 
 (* List.Plus.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (x : Plus A),
-      a \in x -> f a \in (map f x).
+      a \in x -> f a \in f \map x.
 Proof.
   intros A B f a x.
+  unfold (_ \map _), List_Plus_functor in |- *.
   match x with | b | b x' by IH end per Plus.induction.
   - simpl.
     intro e.
@@ -513,7 +556,9 @@ Qed.
 
 End preservation. (* List.Plus.Law.mapping.preservation *)
 
-End mapping. (* List.Plus.Law.mapping *)
+End mapping2. (* List.Plus.Law.mapping *)
+
+Module mapping := mapping1 <+ mapping2. (* List.Plus.Law.mapping *)
 
 Module maximum. (* List.Plus.Law.maximum *)
 
@@ -692,10 +737,10 @@ End distributivity. (* List.Plus.Law.conversion.distributivity *)
 (* List.Plus.Law.conversion.length *)
 Theorem length
   : \forall {A : \Universe} (x : Plus A),
-      \cardinality (convert.into.list x) = length x.
+      \cardinality (convert.into.list x) = \cardinality x.
 Proof.
   intros A x.
-  unfold (\cardinality _), List_sized in |- *.
+  unfold (\cardinality _), List.List_sized, List_Plus_sized in |- *.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
   simpl.
   leibniz IH in |- *.
@@ -854,7 +899,10 @@ Qed.
 
 End iteration. (* List.Plus.Law.iteration *)
 
-End Law. (* List.Plus.Law *)
+End Law2. (* List.Plus.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* List.Plus.Law *)
 
 (* A list tells its values apart when its elements do. *)
 Instance List_Plus_comparable
@@ -892,6 +940,10 @@ Existing Instance List.Plus.List_Plus_container.
 
 Existing Instance List.Plus.List_Plus_iterable.
 
+Existing Instance List.Plus.List_Plus_sized.
+
+Existing Instance List.Plus.List_Plus_functor.
+
 Export (notations) List.
 Export (notations) List.Plus.
 
@@ -902,20 +954,3 @@ Instance List_Plus_concat_semigroup
   : \forall {A : \Universe}, Semi.Group (@List.Plus.concat A) :=
   fun (A : \Universe) .
     ({| Semi.Group.associativity := {| Associative.associativity := @List.Plus.Law.concatenation.associativity A |} |}).
-
-Instance List_Plus_functor
-  : Functor List.Plus :=
-  {| Functor.map         := fun (A : \Universe) (B : \Universe) . List.Plus.map
-   ; Functor.identity    := @List.Plus.Law.mapping.identity
-   ; Functor.composition := @List.Plus.Law.mapping.composition |}.
-
-(* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
- * [Nat0.Fast]: the class has to admit an empty container, this type
- * never is one.
- *)
-Instance List_Plus_sized
-  : \forall {A : \Universe}, Sized (List+ A) :=
-  fun (A : \Universe) .
-    ({| Sized.cardinality :=
-          fun (x : List+ A) .
-            List.Plus.length x |}).

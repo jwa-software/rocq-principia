@@ -155,6 +155,12 @@ Definition size
   := fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
   \cardinality (convert.into.tree s).
 
+Instance Menge_Ordered_sized
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, Sized (T A) :=
+  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @size A E R O |}).
+
 (* [f] folded over the elements of [s] in increasing order from [z], the accumulator first. *)
 (* Menge.Ordered.fold *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -514,7 +520,7 @@ Qed.
 (* Menge.Ordered.Law.conversion.size *)
 Theorem size
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      \cardinality (convert.into.list s) = size s.
+      \cardinality (convert.into.list s) = \cardinality s.
 Proof.
   intros A E R O s.
   ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &s))).
@@ -787,7 +793,7 @@ Module size. (* Menge.Ordered.Law.insertion.size *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      test.member a s = false -> size (insert a s) = (\increment (size s)).
+      test.member a s = false -> \cardinality (insert a s) = (\increment (\cardinality s)).
 Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
@@ -809,7 +815,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      test.member a s = true -> size (insert a s) = size s.
+      test.member a s = true -> \cardinality (insert a s) = \cardinality s.
 Proof.
   intros A E R O a s h.
   modus aequans (conversion.membership &a &s), &h |- present.
@@ -862,7 +868,7 @@ Module size. (* Menge.Ordered.Law.removal.size *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      test.member a s = true -> (\increment (size (remove a s))) = size s.
+      test.member a s = true -> (\increment (\cardinality (remove a s))) = \cardinality s.
 Proof.
   intros A E R O a s h.
   modus aequans (conversion.membership &a &s), &h |- present.
@@ -879,7 +885,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      test.member a s = false -> size (remove a s) = size s.
+      test.member a s = false -> \cardinality (remove a s) = \cardinality s.
 Proof.
   intros A E R O a s f.
   lemma absent : \neg (&a \in convert.into.list &s).
@@ -1290,7 +1296,7 @@ Module size. (* Menge.Ordered.Law.filtering.size *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> Bool) (s : T A),
-      size (filter p s) <= size s.
+      \cardinality (filter p s) <= \cardinality s.
 Proof.
   intros A E R O p s.
   let proof listed
@@ -1379,7 +1385,7 @@ Module size. (* Menge.Ordered.Law.union.size *)
 Theorem extensivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      size s <= size (union s t).
+      \cardinality s <= \cardinality (union s t).
 Proof.
   intros A E R O s t.
   let proof listed
@@ -1529,7 +1535,7 @@ Module size. (* Menge.Ordered.Law.intersection.size *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      size (intersection s t) <= size s.
+      \cardinality (intersection s t) <= \cardinality s.
 Proof.
   intros A E R O s t.
   let proof listed
@@ -1855,6 +1861,8 @@ Export (notations) Menge.Ordered.
 
 Existing Instance Menge.Ordered.Menge_Ordered_iterable.
 
+Existing Instance Menge.Ordered.Menge_Ordered_sized.
+
 (* Two sets are equal when they hold the same elements, which [==] decides. *)
 Instance Menge_Ordered_comparable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
@@ -1886,12 +1894,6 @@ Instance Menge_Ordered_container
       {O : Ordered R}, Container (Menge.Ordered A) A :=
   fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Container.Contains := @Menge.Ordered.Contains A E R O |}).
-
-Instance Menge_Ordered_sized
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Sized (Menge.Ordered A) :=
-  fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Sized.cardinality := @Menge.Ordered.size A E R O |}).
 
 Instance Menge_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},

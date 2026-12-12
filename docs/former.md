@@ -82,7 +82,7 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 - **The type.** `Extended A` holds each value `a` of `A` as `Finite a`, and two more values: `\ninf` below every other value and `\pinf` above every other value. `Finite` is written bare, as `Some` is. `\ninf` and `\pinf` are written so in every scope, patterns included.
 - **The order.** `Extended.precedes` puts `\ninf` first and `\pinf` last, and orders two finite values as the type does. Where the type is `Ordered`, the instance `Extended_ordered` makes `Extended A` `Ordered` too, so every law of `Ordered` holds for it. `Finite` keeps the order of the type and adds no other (`Extended.Law.order.embedding`).
 - **The structures of the two ends.** `\pinf` is the identity of `min` and `\ninf` the identity of `max`, so each is a commutative monoid. Under the order, `\ninf` is the bottom and `\pinf` the top of the lattice of `min` and `max`, a bounded lattice. `Search _ inside Extended.Law.` lists the laws.
-- **Without an order.** `Extended.map f` applies `f` to a finite value and leaves the infinities, which makes `Extended` a `Functor`, written `\map f e` outside `Extended.v`. Extended values can be told apart where the values of the type can (`Comparable`).
+- **Without an order.** `Extended.map f` applies `f` to a finite value and leaves the infinities, which makes `Extended` a `Functor`, written `f \map e` outside `Extended.v`. Extended values can be told apart where the values of the type can (`Comparable`).
 - **What it does not say.** Arithmetic. `Extended` adds the two infinities to the order of a type, and `\ninf + \pinf` has no value.
 
 ```

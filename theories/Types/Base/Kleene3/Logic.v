@@ -301,7 +301,7 @@ Module De. (* Kleene3.Logic.Law.all.De *)
 
 (* Kleene3.Logic.Law.all.De.Morgan *)
 Parameter Morgan
-  : \forall (l : \List[Kleene3]), \not (all l) = any (\map (\not) l).
+  : \forall (l : \List[Kleene3]), \not (all l) = any ((\not) \map l).
 
 End De. (* Kleene3.Logic.Law.all.De *)
 
@@ -309,14 +309,14 @@ End De. (* Kleene3.Logic.Law.all.De *)
 Parameter conversion
   : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
-      = all (\map Kleene3.convert.from.bool l).
+      = all (Kleene3.convert.from.bool \map l).
 
 Module information. (* Kleene3.Logic.Law.all.information *)
 
 (* Kleene3.Logic.Law.all.information.monotonicity *)
 Parameter monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> all (\map f l) [= all (\map g l).
+      List.All (fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 
 End information. (* Kleene3.Logic.Law.all.information *)
 
@@ -349,7 +349,7 @@ Module De. (* Kleene3.Logic.Law.any.De *)
 
 (* Kleene3.Logic.Law.any.De.Morgan *)
 Parameter Morgan
-  : \forall (l : \List[Kleene3]), \not (any l) = all (\map (\not) l).
+  : \forall (l : \List[Kleene3]), \not (any l) = all ((\not) \map l).
 
 End De. (* Kleene3.Logic.Law.any.De *)
 
@@ -357,14 +357,14 @@ End De. (* Kleene3.Logic.Law.any.De *)
 Parameter conversion
   : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
-      = any (\map Kleene3.convert.from.bool l).
+      = any (Kleene3.convert.from.bool \map l).
 
 Module information. (* Kleene3.Logic.Law.any.information *)
 
 (* Kleene3.Logic.Law.any.information.monotonicity *)
 Parameter monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> any (\map f l) [= any (\map g l).
+      List.All (fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 
 End information. (* Kleene3.Logic.Law.any.information *)
 

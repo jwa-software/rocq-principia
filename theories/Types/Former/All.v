@@ -13,6 +13,7 @@ From Principia Require Export Core.All.
  * umbrella can write down what they take and return.
  *)
 From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Typeclass.Applicative.
 From Principia Require Export Types.Typeclass.Comparable.
 From Principia Require Export Types.Typeclass.Functor.
 From Principia Require Export Types.Typeclass.Monad.

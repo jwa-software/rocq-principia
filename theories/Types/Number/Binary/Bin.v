@@ -217,10 +217,10 @@ End nat0. (* Bin.Signed.convert.from.nat0 *)
 Definition numeral := fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      \map convert.from.nat0.fast (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
+      convert.from.nat0.fast \map (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      \map (fun (n : Nat0.Fast) . \negate (convert.from.nat0.fast n))
-        (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
+      (fun (n : Nat0.Fast) . \negate (convert.from.nat0.fast n))
+        \map (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.HEX _ => None
   end.
 

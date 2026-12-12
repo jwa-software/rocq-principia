@@ -2225,7 +2225,7 @@ Module division. (* Signed.Model.Law.conversion.division *)
 (* Signed.Model.Law.conversion.division.positive *)
 Theorem positive
   : \forall (x : T) (y : T) (d : Nat.Fast),
-      convert.into.bin.signed y = Bin.Signed.Positive d -> \map convert.into.bin.signed (x \div y) = Some ((x : Bin.Signed) \div d).
+      convert.into.bin.signed y = Bin.Signed.Positive d -> convert.into.bin.signed \map (x \div y) = Some ((x : Bin.Signed) \div d).
 Proof.
   intros x y d e.
   lemma origin : convert.into.bin.signed (convert.from.bin.signed 0%b) = 0%b.
@@ -2281,11 +2281,11 @@ Proof.
           (Closure.Reflexive.Law.left.absorption &b &r)).
   }
   lemma facto
-    : \map convert.into.bin.signed (divide &x &y) = Some ((x : Bin.Signed) \div d).
+    : convert.into.bin.signed \map (divide &x &y) = Some ((x : Bin.Signed) \div d).
   {
     unfold divide in |- *.
     leibniz &e in |- *.
-    unfold (\map _ _), Option_functor, Option.map in |- *.
+    unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz &fits in |- *.
     quod idem est.
   }
@@ -2297,7 +2297,7 @@ Theorem negative
   : \forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Negative d
       -> \neg (convert.into.bin.signed x = (Bin.Signed.Negative half) \Conjunction d = Nat.Fast.Unity)
-      -> \map convert.into.bin.signed (x \div y) = Some (\negate ((x : Bin.Signed) \div d)).
+      -> convert.into.bin.signed \map (x \div y) = Some (\negate ((x : Bin.Signed) \div d)).
 Proof.
   intros x y d e h.
   lemma origin : convert.into.bin.signed (convert.from.bin.signed 0%b) = 0%b.
@@ -2409,11 +2409,11 @@ Proof.
         ipso (conversion.retraction.negative &q &bounded).
   }
   lemma facto
-    : \map convert.into.bin.signed (divide &x &y) = Some (\negate ((x : Bin.Signed) \div d)).
+    : convert.into.bin.signed \map (divide &x &y) = Some (\negate ((x : Bin.Signed) \div d)).
   {
     unfold divide in |- *.
     leibniz &e in |- *.
-    unfold (\map _ _), Option_functor, Option.map in |- *.
+    unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz &fits in |- *.
     quod idem est.
   }
@@ -2478,7 +2478,7 @@ Qed.
 (* Signed.Model.Law.conversion.modulo.positive *)
 Theorem positive
   : \forall (x : T) (y : T) (d : Nat.Fast),
-      convert.into.bin.signed y = Bin.Signed.Positive d -> \map convert.into.bin.signed (x \modulo y) = Some ((x : Bin.Signed) \modulo d).
+      convert.into.bin.signed y = Bin.Signed.Positive d -> convert.into.bin.signed \map (x \modulo y) = Some ((x : Bin.Signed) \modulo d).
 Proof.
   intros x y d e.
   let proof r := conversion.boundedness.positive &y &d &e.
@@ -2488,11 +2488,11 @@ Proof.
     disj _, &r.
   }
   lemma facto
-    : \map convert.into.bin.signed (modulo &x &y) = Some ((x : Bin.Signed) \modulo d).
+    : convert.into.bin.signed \map (modulo &x &y) = Some ((x : Bin.Signed) \modulo d).
   {
     unfold modulo in |- *.
     leibniz &e in |- *.
-    unfold (\map _ _), Option_functor, Option.map in |- *.
+    unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz (remainder_fitting &x &d &bounded) in |- *.
     quod idem est.
   }
@@ -2502,15 +2502,15 @@ Qed.
 (* Signed.Model.Law.conversion.modulo.negative *)
 Theorem negative
   : \forall (x : T) (y : T) (d : Nat.Fast),
-      convert.into.bin.signed y = Bin.Signed.Negative d -> \map convert.into.bin.signed (x \modulo y) = Some ((x : Bin.Signed) \modulo d).
+      convert.into.bin.signed y = Bin.Signed.Negative d -> convert.into.bin.signed \map (x \modulo y) = Some ((x : Bin.Signed) \modulo d).
 Proof.
   intros x y d e.
   lemma facto
-    : \map convert.into.bin.signed (modulo &x &y) = Some ((x : Bin.Signed) \modulo d).
+    : convert.into.bin.signed \map (modulo &x &y) = Some ((x : Bin.Signed) \modulo d).
   {
     unfold modulo in |- *.
     leibniz &e in |- *.
-    unfold (\map _ _), Option_functor, Option.map in |- *.
+    unfold (_ \map _), Option_functor, Option.map in |- *.
     leibniz (remainder_fitting &x &d (conversion.boundedness.negative &y &d &e)) in |- *.
     quod idem est.
   }

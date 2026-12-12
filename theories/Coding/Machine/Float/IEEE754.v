@@ -11529,7 +11529,7 @@ Qed.
 (* IEEE754.Model.Law.comparison.numeric.antisymmetry *)
 Theorem antisymmetry
   : \forall (x : T) (y : T),
-      numeric.compare x y = \map Comparison.transpose (numeric.compare y x).
+      numeric.compare x y = Comparison.transpose \map (numeric.compare y x).
 Proof.
   intros x y.
   unfold numeric.compare in |- *.

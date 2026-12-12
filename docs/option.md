@@ -21,16 +21,16 @@ From Principia Require Import Coding.All.
 Compute Ascii.String.get "abc" 1%nat0_fast_decimal.       (* Some "b"%ac *)
 Compute Ascii.String.get "abc" 3%nat0_fast_decimal.       (* None *)
 
-Compute \map (\not) (Some true).                          (* Some false *)
-Compute \map (\not) None.                                 (* None *)
+Compute (\not) \map (Some true).                          (* Some false *)
+Compute (\not) \map None.                                 (* None *)
 Compute Option.unwrap.or false None.                      (* false *)
 Compute Option.test.some (Some true).                     (* true *)
 Compute Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0).   (* Some 5%n0 *)
 Compute Option.adjoin Nat0.add (Some 2%n0) None.          (* Some 2%n0 *)
 ```
 
-- **`\map f o`** applies `f` to the value, and `None` stays `None`.
-- **`\bind o f`** hands the value to `f`, which may answer `None` in turn, so a chain of `\bind` stops at the first `None`.
+- **`f \map o`** applies `f` to the value, and `None` stays `None`.
+- **`o \bind f`** hands the value to `f`, which may answer `None` in turn, so a chain of `\bind` stops at the first `None`.
 - **`Option.unwrap.or d o`** is the value, or `d` when there is none. `Option.unwrap o h` needs no `d`: it takes a proof `h` of `~ (o = None)`.
 
 The other operations, `Option.test.some`, `Option.adjoin`, etc., stand in the same file.
@@ -39,7 +39,7 @@ The other operations, `Option.test.some`, `Option.adjoin`, etc., stand in the sa
 
 ## The classes it is an instance of
 
-- **`Functor` and `Monad`.** `Option.map` and `Option.bind` are their operations, by the instances `Option_functor` and `Option_monad`; outside `Option.v` they are written `\map f o` and `\bind o f`.
+- **`Functor`, `Applicative` and `Monad`.** `Option.map`, `Option.ap` and `Option.bind` are their operations and `Some` their `\pure`, by the instances `Option_functor`, `Option_applicative` and `Option_monad`; outside `Option.v` they are written `f \map o`, `fs \ap o` and `o \bind f`.
 - **`Comparable`.** Where the values have a `Comparable` instance, so have the options: `Some true == None` is `false`.
 - **`Monoid`.** `Option.adjoin op` makes a monoid of any semigroup `op`, with `None` as its identity. See [Algebra](algebra.md#monoid).
 
@@ -51,4 +51,4 @@ The laws of each operation stand in `theories/Types/Former/Option.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-12*

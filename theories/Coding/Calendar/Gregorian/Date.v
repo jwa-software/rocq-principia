@@ -2739,7 +2739,7 @@ Module unix. (* Date.convert.from.unix *)
 (* Date.convert.from.unix.day *)
 (* [Bin.Signed -> Option Date] *)
 Definition day := fun (u : Bin.Signed) .
-  \map convert.from.days (Bin.Signed.convert.into.nat0.fast (u \add (day.number epoch.unix : Bin.Signed))).
+  convert.from.days \map (Bin.Signed.convert.into.nat0.fast (u \add (day.number epoch.unix : Bin.Signed))).
 
 End unix. (* Date.convert.from.unix *)
 

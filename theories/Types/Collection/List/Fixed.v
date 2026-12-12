@@ -115,7 +115,7 @@ Fixpoint list {A : \Universe} (k : Nat) (l : \List[A]) : Option (Plus k A) :=
   | Nat.Successor k' =>
       match l with
       | []      => None
-      | a :: l' => \map (Product.introduction a) (list k' l')
+      | a :: l' => (Product.introduction a) \map (list k' l')
       end
   end.
 
@@ -152,6 +152,7 @@ Proof.
     match &x with | a x' end.
     simpl.
     leibniz (&IH &x') in |- *.
+    unfold (_ \map _) in |- *.
     simpl.
     (* The two pairs differ only in how their second type is written,
      * [Plus k' A] against its unfolding.
@@ -165,7 +166,7 @@ Theorem length
       \cardinality (convert.into.list x) = Nat.Fast.convert.from.nat k.
 Proof.
   intros A k.
-  unfold (\cardinality _), List_sized in |- *.
+  unfold (\cardinality _), List.List_sized in |- *.
   match k with | | k' by IH end per Nat.induction.
   - intro x.
     match &x with | a u end.
@@ -180,7 +181,7 @@ Qed.
 (* List.Fixed.Plus.Law.conversion.list.naturality *)
 Theorem naturality
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) {k : Nat} (x : Plus k A),
-      convert.into.list (map f x) = \map f (convert.into.list x).
+      convert.into.list (map f x) = f \map (convert.into.list x).
 Proof.
   intros A B f k.
   match k with | | k' by IH end per Nat.induction.
@@ -376,7 +377,7 @@ Qed.
 (* List.Fixed.Law.conversion.list.naturality *)
 Theorem naturality
   : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : Fixed n A),
-      convert.into.list (map f x) = \map f (convert.into.list x).
+      convert.into.list (map f x) = f \map (convert.into.list x).
 Proof.
   intros n A B f x.
   match &n with | | k end; try? [quod idem est].
@@ -425,6 +426,18 @@ Proof.
   leibniz (conversion.list.naturality &f &x) in &h.
   leibniz (Functor.composition _ _ _ &f &g (convert.into.list &x)) in &h.
   leibniz <- (conversion.list.naturality (fun (a : A) . &g (&f a)) &x) in &h.
+  ipso (conversion.list.injectivity _ _ &h).
+Qed.
+
+(* List.Fixed.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall {n : Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (x : Fixed n A),
+      (\forall (a : A), f a = g a) -> map f x = map g x.
+Proof.
+  intros n A B f g x e.
+  let proof h := conversion.list.naturality &f &x.
+  leibniz (Functor.extensionality _ _ &f &g (convert.into.list &x) &e) in &h.
+  leibniz <- (conversion.list.naturality &g &x) in &h.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
@@ -494,9 +507,10 @@ Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 Instance List_Fixed_functor
   : \forall {n : Nat0}, Functor (List.Fixed n) :=
   fun (n : Nat0) .
-    ({| Functor.map         := fun (A : \Universe) (B : \Universe) . @List.Fixed.map n A B
-      ; Functor.identity    := @List.Fixed.Law.mapping.identity n
-      ; Functor.composition := @List.Fixed.Law.mapping.composition n |}).
+    ({| Functor.map            := fun (A : \Universe) (B : \Universe) . @List.Fixed.map n A B
+      ; Functor.identity       := @List.Fixed.Law.mapping.identity n
+      ; Functor.composition    := @List.Fixed.Law.mapping.composition n
+      ; Functor.extensionality := @List.Fixed.Law.mapping.extensionality n |}).
 
 (* The count is the length the type fixes, in binary. *)
 Instance List_Fixed_sized

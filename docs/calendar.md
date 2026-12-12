@@ -18,12 +18,12 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat_fast_decimal_scope.
 
-Compute \map Date.weekday (Date.make 2024 Month.February 29).         (* Some Weekday.Thursday *)
-Compute \map Date.weekday (Date.make 2023 Month.February 29).         (* None *)
+Compute Date.weekday \map (Date.make 2024 Month.February 29).         (* Some Weekday.Thursday *)
+Compute Date.weekday \map (Date.make 2023 Month.February 29).         (* None *)
 Compute Date.test.leap 1900.                                          (* false *)
 Compute Date.day.number (Date.introduction 2024 Month.February 29 I). (* day 738944, in binary *)
 Compute Month.next Month.December.                                    (* Month.January *)
-Compute \map Time.hour (Time.make 13 45 30 5).                        (* Some 13, in binary *)
+Compute Time.hour \map (Time.make 13 45 30 5).                        (* Some 13, in binary *)
 Compute Time.make 13 61 30 5.                                         (* None *)
 Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 *)
 ```
@@ -89,4 +89,4 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-11*

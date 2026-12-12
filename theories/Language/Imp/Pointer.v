@@ -176,13 +176,13 @@ Inductive T : Pointer -> Imp.State -> Memory.Heap -> Outcome -> \Prop :=
           (a : Integer),
           Memory.Heap.Disjoint h
             (Memory.Heap.block a
-              (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+              ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
           -> T (Imp.Pointer.Allocation x es) s h
               (Imp.Pointer.Outcome.Normal
                 (Assignment.McCarthy.store s [x := a]%assignment)
                 (Memory.Heap.union h
                   (Memory.Heap.block a
-                    (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))))
+                    ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))))
   | deallocation
       : \forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
           Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
@@ -247,14 +247,13 @@ Definition induction
           (a : Integer),
         Memory.Heap.Disjoint h
           (Memory.Heap.block a
-            (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+            ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
         -> P (Imp.Pointer.Allocation x es) s h
             (Imp.Pointer.Outcome.Normal
               (Assignment.McCarthy.store s [x := a]%assignment)
               (Memory.Heap.union h
                 (Memory.Heap.block a
-                  (\map
-                    (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))))) ->
+                  ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))))) ->
       (\forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
         Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
         -> P (Imp.Pointer.Deallocation e) s h
@@ -313,14 +312,13 @@ Definition induction
             (a : Integer),
             Memory.Heap.Disjoint h
               (Memory.Heap.block a
-                (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+                ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
             -> P (Imp.Pointer.Allocation x es) s h
                 (Imp.Pointer.Outcome.Normal
                   (Assignment.McCarthy.store s [x := a]%assignment)
                   (Memory.Heap.union h
                     (Memory.Heap.block a
-                      (\map
-                        (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))))
+                      ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))))
       (at_deallocation
         : \forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer),
             Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
@@ -770,14 +768,13 @@ Proof.
         (a : Integer),
         Memory.Heap.Disjoint h
           (Memory.Heap.block a
-            (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+            ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
         -> &P (Imp.Pointer.Allocation y es) s h
             (Imp.Pointer.Outcome.Normal
               (Assignment.McCarthy.store s [y := a]%assignment)
               (Memory.Heap.union h
                 (Memory.Heap.block a
-                  (\map
-                    (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))).
+                  ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))).
   {
     intros y es s' h' a g x n.
     ipso (symm (Assignment.McCarthy.Law.preservation &s' &y &a &x &n)).
@@ -987,14 +984,13 @@ Proof.
         (a : Integer),
         Memory.Heap.Disjoint h
           (Memory.Heap.block a
-            (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+            ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
         -> &P (Imp.Pointer.Allocation y es) s h
             (Imp.Pointer.Outcome.Normal
               (Assignment.McCarthy.store s [y := a]%assignment)
               (Memory.Heap.union h
                 (Memory.Heap.block a
-                  (\map
-                    (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))).
+                  ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))).
   {
     intros y es s' h' a b h1 h0 d g.
     let proof parts := union_allocation &h' &h1 &h0 _ &d &g &b.
@@ -1174,13 +1170,12 @@ Local Lemma execution_inversion
             \forsome (a : Integer),
               Memory.Heap.Disjoint h
                 (Memory.Heap.block a
-                  (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+                  ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
               \Conjunction o = Imp.Pointer.Outcome.Normal
                                 (Assignment.McCarthy.store s [x := a]%assignment)
                                 (Memory.Heap.union h
                                   (Memory.Heap.block a
-                                    (\map
-                                      (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))
+                                    ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))
          | Imp.Pointer.Deallocation e =>
             (\forsome (v : Integer),
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
@@ -1228,13 +1223,12 @@ Proof.
             \forsome (a : Integer),
               Memory.Heap.Disjoint h
                 (Memory.Heap.block a
-                  (\map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+                  ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
               \Conjunction o = Imp.Pointer.Outcome.Normal
                                 (Assignment.McCarthy.store s [x := a]%assignment)
                                 (Memory.Heap.union h
                                   (Memory.Heap.block a
-                                    (\map
-                                      (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))
+                                    ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))
         | Imp.Pointer.Deallocation e =>
             (\forsome (v : Integer),
               Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
@@ -1294,8 +1288,7 @@ Proof.
             (a : Integer)
             (d : Memory.Heap.Disjoint h
                   (Memory.Heap.block a
-                    (\map
-                      (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))) .
+                    ((fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))) .
           Exists.introduction a (d \conj (refl _)))
         (fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer)
             (f : Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v) .
@@ -1350,7 +1343,7 @@ Definition PointsTo : Imp.Arithmetic -> \List.Plus[Imp.Arithmetic] -> Assertion
   := fun (e : Imp.Arithmetic) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap) .
     Map.Avl.Equivalent h
       (Memory.Heap.block (Imp.Arithmetic.evaluate e s)
-        (\map (fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' s) es)).
+        ((fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' s) \map es)).
 
 Notation "e |-> es" := (Assertion.PointsTo e es)
   (at level 30, no associativity)
@@ -1534,7 +1527,7 @@ Module Law2. (* Imp.Pointer.Law *)
 Local Lemma points_to_allocation
   : \forall (h : Memory.Heap) (s : Imp.State) (x : Nat0) (a : Integer) (vs : \List.Plus[Integer]),
       Map.Avl.Equivalent h Memory.Heap.empty
-      -> (Imp.Arithmetic.Location x |-> (\map Imp.Arithmetic.Number vs))
+      -> (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs))
           (Assignment.McCarthy.store s [x := a]%assignment)
           (Memory.Heap.union h (Memory.Heap.block a vs)).
 Proof.
@@ -1545,9 +1538,8 @@ Proof.
         (Assignment.McCarthy.store &s [&x := &a]%assignment) = &a
     := Assignment.McCarthy.Law.inverse &s &x &a.
   let proof m
-    : \map
-        (fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s [&x := &a]%assignment))
-        (\map Imp.Arithmetic.Number &vs)
+    : (fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s [&x := &a]%assignment))
+        \map (Imp.Arithmetic.Number \map &vs)
       = &vs
     := trans
         (List.Plus.Law.mapping.composition _ _ _ Imp.Arithmetic.Number
@@ -1617,9 +1609,9 @@ Inductive T : Assertion -> Pointer -> Assertion -> \Prop :=
       : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[Integer]),
           T (fun (s : Imp.State) (h : Memory.Heap) .
               Assertion.Empty s h
-              \Conjunction \map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+              \Conjunction (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es = vs)
             (Imp.Pointer.Allocation x es)
-            (Imp.Arithmetic.Location x |-> (\map Imp.Arithmetic.Number vs))
+            (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs))
   | deallocation
       : \forall (e : Imp.Arithmetic),
           T (fun (s : Imp.State) (h : Memory.Heap) .
@@ -1681,9 +1673,9 @@ Definition induction
       (\forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[Integer]),
         P (fun (s : Imp.State) (h : Memory.Heap) .
             Assertion.Empty s h
-            \Conjunction \map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+            \Conjunction (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es = vs)
           (Imp.Pointer.Allocation x es)
-          (Imp.Arithmetic.Location x |-> (\map Imp.Arithmetic.Number vs))) ->
+          (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs))) ->
       (\forall (e : Imp.Arithmetic),
         P (fun (s : Imp.State) (h : Memory.Heap) .
             \forsome (v : Integer),
@@ -1739,9 +1731,9 @@ Definition induction
       (at_allocation : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[Integer]),
         P (fun (s : Imp.State) (h : Memory.Heap) .
             Assertion.Empty s h
-            \Conjunction \map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+            \Conjunction (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es = vs)
           (Imp.Pointer.Allocation x es)
-          (Imp.Arithmetic.Location x |-> (\map Imp.Arithmetic.Number vs)))
+          (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs)))
       (at_deallocation : \forall (e : Imp.Arithmetic),
         P (fun (s : Imp.State) (h : Memory.Heap) .
             \forsome (v : Integer),
@@ -2090,9 +2082,9 @@ Proof.
         Valid
           (fun (s : Imp.State) (h : Memory.Heap) .
             Assertion.Empty s h
-            \Conjunction \map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+            \Conjunction (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es = vs)
           (Imp.Pointer.Allocation x es)
-          (Imp.Arithmetic.Location x |-> (\map Imp.Arithmetic.Number vs)).
+          (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs)).
   {
     intros x es vs s h g.
     match &g with | em ev end.

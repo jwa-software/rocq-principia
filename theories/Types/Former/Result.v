@@ -6,6 +6,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -58,6 +59,20 @@ End map. (* Result.map *)
 Definition bind := fun {E : \Universe} {A : \Universe} {B : \Universe} (r : Result E A) (f : A -> Result E B) .
   match r with
   | Ok a    => f a
+  | Error e => Error e
+  end.
+
+(* The function [fs] holds applied to the value [r] holds; an error of [fs] comes first,
+ * then one of [r].
+ *)
+(* Result.ap *)
+(* [\forall {E : \Universe} {A : \Universe} {B : \Universe},
+ *    Result E (A -> B) -> Result E A -> Result E B]
+ *)
+Definition ap
+  := fun {E : \Universe} {A : \Universe} {B : \Universe} (fs : Result E (A -> B)) (r : Result E A) .
+  match fs with
+  | Ok f    => map f r
   | Error e => Error e
   end.
 
@@ -214,6 +229,19 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
+(* Result.Law.mapping.extensionality *)
+Theorem extensionality
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B)
+      (r : Result E A),
+      (\forall (a : A), f a = g a) -> map f r = map g r.
+Proof.
+  intros E A B f g r h.
+  match &r with | Ok a | Error e end; try? [quod idem est].
+  simpl.
+  leibniz (&h &a) in |- *.
+  quod idem est.
+Qed.
+
 Module error. (* Result.Law.mapping.error *)
 
 (* Result.Law.mapping.error.identity *)
@@ -275,7 +303,67 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
+(* Result.Law.binding.application *)
+Theorem application
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} (fs : Result E (A -> B))
+      (r : Result E A),
+      ap fs r = bind fs (fun (f : A -> B) . bind r (fun (a : A) . Ok (f a))).
+Proof.
+  intros E A B fs r.
+  match &fs with | Ok f | Error e end; match &r with | Ok a | Error d end; quod idem est.
+Qed.
+
 End binding. (* Result.Law.binding *)
+
+Module application. (* Result.Law.application *)
+
+(* Result.Law.application.mapping *)
+Theorem mapping
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} (f : A -> B) (r : Result E A),
+      map f r = ap (Ok f) r.
+Proof.
+  intros E A B f r.
+  quod idem est.
+Qed.
+
+(* Result.Law.application.identity *)
+Theorem identity
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A), ap (Ok (fun (a : A) . a)) r = r.
+Proof.
+  intros E A r.
+  match &r with | Ok a | Error e end; quod idem est.
+Qed.
+
+(* Result.Law.application.composition *)
+Theorem composition
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} {C : \Universe} (u : Result E (B -> C))
+      (v : Result E (A -> B)) (w : Result E A),
+      ap (ap (ap (Ok (fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v) w = ap u (ap v w).
+Proof.
+  intros E A B C u v w.
+  match &u with | Ok g | Error e end; match &v with | Ok f | Error d end;
+    match &w with | Ok a | Error c end; quod idem est.
+Qed.
+
+(* Result.Law.application.homomorphism *)
+Theorem homomorphism
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} (f : A -> B) (a : A),
+      ap (E := E) (Ok f) (Ok a) = Ok (f a).
+Proof.
+  intros E A B f a.
+  quod idem est.
+Qed.
+
+(* Result.Law.application.interchange *)
+Theorem interchange
+  : \forall {E : \Universe} {A : \Universe} {B : \Universe} (u : Result E (A -> B)) (a : A),
+      ap u (Ok a) = ap (Ok (fun (f : A -> B) . f a)) u.
+Proof.
+  intros E A B u a.
+  match &u with | Ok f | Error e end; quod idem est.
+Qed.
+
+End application. (* Result.Law.application *)
 
 Module unwrapping. (* Result.Law.unwrapping *)
 
@@ -449,18 +537,39 @@ Abbreviation Error := Result.Error.
 Instance Result_functor
   : \forall (E : \Universe), Functor (Result E) :=
   fun (E : \Universe) .
-    ({| Functor.map         := fun (A : \Universe) (B : \Universe) . @Result.map E A B
-      ; Functor.identity    := fun (A : \Universe) . @Result.Law.mapping.identity E A
-      ; Functor.composition :=
-          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.mapping.composition E A B C |}).
+    ({| Functor.map            := fun (A : \Universe) (B : \Universe) . @Result.map E A B
+      ; Functor.identity       := fun (A : \Universe) . @Result.Law.mapping.identity E A
+      ; Functor.composition    :=
+          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.mapping.composition E A B C
+      ; Functor.extensionality :=
+          fun (A : \Universe) (B : \Universe) . @Result.Law.mapping.extensionality E A B |}).
+
+Instance Result_applicative
+  : \forall (E : \Universe), Applicative (Result E) :=
+  fun (E : \Universe) .
+    ({| Applicative.functor      := Result_functor E
+      ; Applicative.pure         := fun (A : \Universe) (a : A) . @Ok E A a
+      ; Applicative.ap           := fun (A : \Universe) (B : \Universe) . @Result.ap E A B
+      ; Applicative.identity     := fun (A : \Universe) . @Result.Law.application.identity E A
+      ; Applicative.composition  :=
+          fun (A : \Universe) (B : \Universe) (C : \Universe) .
+            @Result.Law.application.composition E A B C
+      ; Applicative.homomorphism :=
+          fun (A : \Universe) (B : \Universe) . @Result.Law.application.homomorphism E A B
+      ; Applicative.interchange  :=
+          fun (A : \Universe) (B : \Universe) . @Result.Law.application.interchange E A B
+      ; Applicative.mapping      :=
+          fun (A : \Universe) (B : \Universe) . @Result.Law.application.mapping E A B |}).
 
 Instance Result_monad
   : \forall (E : \Universe), Monad (Result E) :=
   fun (E : \Universe) .
-    ({| Monad.unit          := fun (A : \Universe) (a : A) . @Ok E A a
+    ({| Monad.applicative   := Result_applicative E
       ; Monad.bind          := fun (A : \Universe) (B : \Universe) . @Result.bind E A B
       ; Monad.identity      :=
           fun (A : \Universe) (B : \Universe) (a : A) (f : A -> Result E B) (r : Result E A) .
             (Result.Law.binding.left.identity a f) \conj (Result.Law.binding.right.identity r)
       ; Monad.associativity :=
-          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.binding.associativity E A B C |}).
+          fun (A : \Universe) (B : \Universe) (C : \Universe) . @Result.Law.binding.associativity E A B C
+      ; Monad.application   :=
+          fun (A : \Universe) (B : \Universe) . @Result.Law.binding.application E A B |}).

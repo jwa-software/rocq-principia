@@ -433,7 +433,7 @@ Module front. (* Queue.DE.Law.popping.front *)
 (* Queue.DE.Law.popping.front.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (d : DE A),
-      \map (Product.map.second convert.into.list) (pop.front d)
+      (Product.map.second convert.into.list) \map (pop.front d)
       = List.pop (convert.into.list d).
 Proof.
   intros A d.
@@ -453,8 +453,8 @@ Proof.
     match (List.reverse.fast &r) with | | a f end.
     + quod idem est.
     + let proof g
-        : \map (Product.map.second convert.into.list)
-            (Some (&a \product (balance (DE.introduction &f []))))
+        : (Product.map.second convert.into.list)
+            \map (Some (&a \product (balance (DE.introduction &f []))))
           = Some (&a \product (convert.into.list (balance (DE.introduction &f []))))
         := Identity.reflexivity _.
       leibniz &g in |- *.
@@ -466,8 +466,8 @@ Proof.
       leibniz &z, (List.Law.concatenation.right.identity &f) in |- *.
       quod idem est.
   - let proof g
-      : \map (Product.map.second convert.into.list)
-          (pop.front (DE.introduction (&a :: &f') &r))
+      : (Product.map.second convert.into.list)
+          \map (pop.front (DE.introduction (&a :: &f') &r))
         = Some (&a \product (convert.into.list (balance (DE.introduction &f' &r))))
       := Identity.reflexivity _.
     leibniz &g in |- *.
@@ -483,9 +483,8 @@ Module rear. (* Queue.DE.Law.popping.rear *)
 (* Queue.DE.Law.popping.rear.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (d : DE A),
-      \map
-        (Product.map.second (fun (d' : DE A) . List.reverse (convert.into.list d')))
-        (pop.rear d)
+      (Product.map.second (fun (d' : DE A) . List.reverse (convert.into.list d')))
+        \map (pop.rear d)
       = List.pop (List.reverse (convert.into.list d)).
 Proof.
   intros A d.
@@ -509,9 +508,8 @@ Proof.
     match (List.reverse &f) with | | a r end.
     + quod idem est.
     + let proof g
-        : \map
-            (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
-            (Some (&a \product (balance (DE.introduction [] &r))))
+        : (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+            \map (Some (&a \product (balance (DE.introduction [] &r))))
           = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction [] &r)))))
         := Identity.reflexivity _.
       leibniz &g in |- *.
@@ -520,9 +518,8 @@ Proof.
       leibniz (List.Law.reversal.fast.specification &r), (List.Law.reversal.involution &r) in |- *.
       quod idem est.
   - let proof g
-      : \map
-          (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
-          (pop.rear (DE.introduction &f (&a :: &r')))
+      : (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+          \map (pop.rear (DE.introduction &f (&a :: &r')))
         = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction &f &r')))))
       := Identity.reflexivity _.
     leibniz &g in |- *.
@@ -773,13 +770,15 @@ Module popping. (* Queue.Law.popping *)
 (* Queue.Law.popping.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (q : Queue A),
-      \map (Product.map.second convert.into.list) (pop q)
+      (Product.map.second convert.into.list) \map (pop q)
       = List.pop (convert.into.list q).
 Proof.
   intros A q.
   match &q with | front rear end.
   match &front with | | a front' end.
-  - simpl.
+  -
+    unfold (_ \map _) in |- *.
+    simpl.
     match (List.reverse.fast &rear) with | | a front end.
     + quod idem est.
     + simpl.
@@ -789,8 +788,8 @@ Proof.
       quod idem est.
   - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
     let proof e
-      : \map (Product.map.second convert.into.list)
-          (pop (Queue.introduction (&a :: &front') &rear))
+      : (Product.map.second convert.into.list)
+          \map (pop (Queue.introduction (&a :: &front') &rear))
         = Some (&a \product (convert.into.list (balance (Queue.introduction &front' &rear))))
       := Identity.reflexivity _.
     leibniz &e in |- *.

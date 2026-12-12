@@ -272,7 +272,7 @@ Module literal. (* Utf8.convert.into.literal *)
 (* Utf8.convert.into.literal.bytes *)
 (* [Utf8 -> \List[Literal.Byte]] *)
 Definition bytes := fun (c : Utf8) .
-  \map Byte.convert.into.literal.byte (convert.into.bytes c).
+  Byte.convert.into.literal.byte \map (convert.into.bytes c).
 
 End literal. (* Utf8.convert.into.literal *)
 
@@ -373,7 +373,7 @@ Module literal. (* Utf8.convert.from.literal *)
 (* Utf8.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option Utf8] *)
 Definition bytes := fun (l : \List[Literal.Byte]) .
-  convert.from.bytes (\map Byte.convert.from.literal.byte l).
+  convert.from.bytes (Byte.convert.from.literal.byte \map l).
 
 End literal. (* Utf8.convert.from.literal *)
 
@@ -687,7 +687,7 @@ Proof.
    * proof in [c] read.
    *)
   lemma agreement
-    : \map convert.from.ascii (convert.into.ascii &c) = \map (fun (_ : Ascii) . &c) (convert.into.ascii &c).
+    : convert.from.ascii \map (convert.into.ascii &c) = (fun (_ : Ascii) . &c) \map (convert.into.ascii &c).
   {
     match &c with
     | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
@@ -721,6 +721,7 @@ Proof.
     - quod idem est.
   }
   leibniz &h in &agreement.
+  unfold (_ \map _) in &agreement.
   simpl &agreement.
   ipso (Option.Law.some.injectivity &agreement).
 Qed.
@@ -1495,25 +1496,25 @@ Fixpoint bytes (l : \List[Byte]) : Option (\List[Utf8]) :=
   | [] => Some []
   | x :: l1 =>
       match Utf8.convert.from.bytes (x :: []) with
-      | Some c => \map (List.Cons c) (bytes l1)
+      | Some c => (List.Cons c) \map (bytes l1)
       | None =>
           match l1 with
           | [] => None
           | y :: l2 =>
               match Utf8.convert.from.bytes (x :: y :: []) with
-              | Some c => \map (List.Cons c) (bytes l2)
+              | Some c => (List.Cons c) \map (bytes l2)
               | None =>
                   match l2 with
                   | [] => None
                   | z :: l3 =>
                       match Utf8.convert.from.bytes (x :: y :: z :: []) with
-                      | Some c => \map (List.Cons c) (bytes l3)
+                      | Some c => (List.Cons c) \map (bytes l3)
                       | None =>
                           match l3 with
                           | [] => None
                           | w :: l4 =>
                               match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
-                              | Some c => \map (List.Cons c) (bytes l4)
+                              | Some c => (List.Cons c) \map (bytes l4)
                               | None => None
                               end
                           end
@@ -1538,7 +1539,7 @@ Fixpoint ascii (l : \List[Utf8]) : Option (\List[Ascii]) :=
   | [] => Some []
   | c :: rest =>
       match Utf8.convert.into.ascii c with
-      | Some a => \map (List.Cons a) (ascii rest)
+      | Some a => (List.Cons a) \map (ascii rest)
       | None => None
       end
   end.
@@ -1570,7 +1571,7 @@ Module literal. (* Utf8.String.convert.into.literal *)
 (* Utf8.String.convert.into.literal.bytes *)
 (* [String -> \List[Literal.Byte]] *)
 Definition bytes := fun (s : String) .
-  \map Byte.convert.into.literal.byte (convert.into.bytes s).
+  Byte.convert.into.literal.byte \map (convert.into.bytes s).
 
 End literal. (* Utf8.String.convert.into.literal *)
 
@@ -1582,7 +1583,7 @@ Module ascii. (* Utf8.String.convert.into.ascii *)
 (* Utf8.String.convert.into.ascii.string *)
 (* [String -> Option Ascii.String] *)
 Definition string := fun (s : String) .
-  \map Ascii.String.introduction (list.into.ascii (convert.into.list s)).
+  Ascii.String.introduction \map (list.into.ascii (convert.into.list s)).
 
 End ascii. (* Utf8.String.convert.into.ascii *)
 
@@ -1597,7 +1598,7 @@ Definition list := fun (l : \List[Utf8]) . Utf8.String.introduction l.
 (* Utf8.String.convert.from.bytes *)
 (* [\List[Byte] -> Option String] *)
 Definition bytes := fun (l : \List[Byte]) .
-  \map Utf8.String.introduction (list.from.bytes l).
+  Utf8.String.introduction \map (list.from.bytes l).
 
 Module literal. (* Utf8.String.convert.from.literal *)
 
@@ -1605,7 +1606,7 @@ Module literal. (* Utf8.String.convert.from.literal *)
 (* Utf8.String.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option String] *)
 Definition bytes := fun (l : \List[Literal.Byte]) .
-  convert.from.bytes (\map Byte.convert.from.literal.byte l).
+  convert.from.bytes (Byte.convert.from.literal.byte \map l).
 
 End literal. (* Utf8.String.convert.from.literal *)
 
@@ -1615,7 +1616,7 @@ Module ascii. (* Utf8.String.convert.from.ascii *)
 (* Utf8.String.convert.from.ascii.string *)
 (* [Ascii.String -> String] *)
 Definition string := fun (s : Ascii.String) .
-  Utf8.String.introduction (\map Utf8.convert.from.ascii (Ascii.String.convert.into.list s)).
+  Utf8.String.introduction (Utf8.convert.from.ascii \map (Ascii.String.convert.into.list s)).
 
 End ascii. (* Utf8.String.convert.from.ascii *)
 
@@ -1660,6 +1661,10 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* [String -> Nat0.Fast] *)
 Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
+Instance Utf8_String_sized
+  : Sized String :=
+  {| Sized.cardinality := length |}.
+
 (* [c] is a character of [s]. *)
 (* Utf8.String.Contains *)
 (* [Utf8 -> String -> \Prop] *)
@@ -1682,13 +1687,13 @@ Module en. (* Utf8.String.case.en *)
 (* Utf8.String.case.en.upper *)
 (* [String -> String] *)
 Definition upper := fun (s : String) .
-  Utf8.String.introduction (\map Utf8.case.en.upper (convert.into.list s)).
+  Utf8.String.introduction (Utf8.case.en.upper \map (convert.into.list s)).
 
 (* Every character of [s] by [Utf8.case.en.lower]. *)
 (* Utf8.String.case.en.lower *)
 (* [String -> String] *)
 Definition lower := fun (s : String) .
-  Utf8.String.introduction (\map Utf8.case.en.lower (convert.into.list s)).
+  Utf8.String.introduction (Utf8.case.en.lower \map (convert.into.list s)).
 
 End en. (* Utf8.String.case.en *)
 
@@ -1826,7 +1831,7 @@ Module bytes. (* Utf8.String.Law.conversion.bytes *)
 Lemma prefix
   : \forall (c : Utf8) (rest : \List[Byte]),
       list.from.bytes (Utf8.convert.into.bytes c ++ rest)
-      = \map (List.Cons c) (list.from.bytes rest).
+      = (List.Cons c) \map (list.from.bytes rest).
 Proof.
   intros c rest.
   match &c with
@@ -2003,10 +2008,10 @@ Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : \forall (cs : \List[Ascii]), list.into.ascii (\map Utf8.convert.from.ascii cs) = Some cs.
+    : \forall (cs : \List[Ascii]), list.into.ascii (Utf8.convert.from.ascii \map cs) = Some cs.
   {
     intros cs.
-    unfold (\map _ _), List_functor in |- *.
+    unfold (_ \map _), List.List_functor in |- *.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
     - quod idem est.
     - simpl.
@@ -2032,10 +2037,10 @@ Proof.
   match &s with | introduction m end.
   lemma characters
     : \forall (cs : \List[Utf8]) (bs : \List[Ascii]),
-        list.into.ascii cs = Some bs -> \map Utf8.convert.from.ascii bs = cs.
+        list.into.ascii cs = Some bs -> Utf8.convert.from.ascii \map bs = cs.
   {
     intros cs.
-    unfold (\map _ _), List_functor in |- *.
+    unfold (_ \map _), List.List_functor in |- *.
     match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
     - intros bs k.
       simpl &k.
@@ -2051,7 +2056,9 @@ Proof.
         (* The case split wrote [Some bs'] for [list.into.ascii cs'] in [IH]
          * too, so its premise is now met by reflexivity.
          *)
-        * simpl &k.
+        *
+          unfold (_ \map _) in &k.
+          simpl &k.
           let proof e := Option.Law.some.injectivity &k.
           leibniz <- &e in |- *.
           simpl.
@@ -2061,7 +2068,7 @@ Proof.
             in |- *.
           quod idem est.
   }
-  unfold convert.into.ascii.string, convert.into.list in &h.
+  unfold convert.into.ascii.string, convert.into.list, (_ \map _) in &h.
   match (list.into.ascii &l) with | | bs end |- e.
   - ex &h quodlibet.
   - simpl &h.
@@ -2076,9 +2083,10 @@ Qed.
 Module preservation. (* Utf8.String.Law.conversion.ascii.string.preservation *)
 
 (* Utf8.String.Law.conversion.ascii.string.preservation.length *)
-Theorem length : \forall (s : Ascii.String), length (convert.from.ascii.string s) = \cardinality s.
+Theorem length : \forall (s : Ascii.String), \cardinality (convert.from.ascii.string s) = \cardinality s.
 Proof.
   intros s.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   unfold length, convert.from.ascii.string, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.convert.from.ascii (Ascii.String.convert.into.list &s)).
 Qed.
@@ -2184,9 +2192,10 @@ Module over. (* Utf8.String.Law.length.additivity.over *)
 (* Utf8.String.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall (s : String) (t : String),
-      length (s ++ t)%utf8 = (length s \add length t).
+      \cardinality (s ++ t)%utf8 = (\cardinality s \add \cardinality t).
 Proof.
   intros s t.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   unfold length, concat, convert.into.list in |- *.
@@ -2208,9 +2217,10 @@ Module upper. (* Utf8.String.Law.casing.en.upper *)
 Module preservation. (* Utf8.String.Law.casing.en.upper.preservation *)
 
 (* Utf8.String.Law.casing.en.upper.preservation.length *)
-Theorem length : \forall (s : String), length (case.en.upper s) = length s.
+Theorem length : \forall (s : String), \cardinality (case.en.upper s) = \cardinality s.
 Proof.
   intros s.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
   unfold length, case.en.upper, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.case.en.upper &l).
@@ -2246,9 +2256,10 @@ Module lower. (* Utf8.String.Law.casing.en.lower *)
 Module preservation. (* Utf8.String.Law.casing.en.lower.preservation *)
 
 (* Utf8.String.Law.casing.en.lower.preservation.length *)
-Theorem length : \forall (s : String), length (case.en.lower s) = length s.
+Theorem length : \forall (s : String), \cardinality (case.en.lower s) = \cardinality s.
 Proof.
   intros s.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
   unfold length, case.en.lower, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.case.en.lower &l).
@@ -2288,9 +2299,10 @@ Module indexing. (* Utf8.String.indexing *)
 (* Utf8.String.Law.indexing.specification *)
 Theorem specification
   : \forall (s : String) (i : Nat0.Fast),
-      (\forsome (c : Utf8), get s i = Some c) \Biconditional (i < length s)%nat0_fast.
+      (\forsome (c : Utf8), get s i = Some c) \Biconditional (i < \cardinality s)%nat0_fast.
 Proof.
   intros s i.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
   unfold get, length, convert.into.list in |- *.
   ipso (List.Law.indexing.specification &l &i).
@@ -2301,12 +2313,12 @@ Module left. (* Utf8.String.Law.indexing.left *)
 (* Utf8.String.Law.indexing.left.invariance *)
 Theorem invariance
   : \forall (s : String) (t : String) (i : Nat0.Fast),
-      (i < length s)%nat0_fast -> get (s ++ t)%utf8 i = get s i.
+      (i < \cardinality s)%nat0_fast -> get (s ++ t)%utf8 i = get s i.
 Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold length, convert.into.list in &h.
+  unfold (\cardinality _), Utf8_String_sized, length, convert.into.list in &h.
   unfold get, concat, convert.into.list in |- *.
   ipso (List.Law.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
@@ -2318,9 +2330,10 @@ Module right. (* Utf8.String.Law.indexing.right *)
 (* Utf8.String.Law.indexing.right.translation *)
 Theorem translation
   : \forall (s : String) (t : String) (i : Nat0.Fast),
-      get (s ++ t)%utf8 (length s \add i) = get t i.
+      get (s ++ t)%utf8 (\cardinality s \add i) = get t i.
 Proof.
   intros s t i.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   unfold get, length, concat, convert.into.list in |- *.
@@ -2334,11 +2347,12 @@ End indexing. (* Utf8.String.indexing *)
 Module substring. (* Utf8.String.substring *)
 
 (* Utf8.String.Law.substring.identity *)
-Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (length s) = s.
+Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (\cardinality s) = s.
 Proof.
   intros s.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
-  unfold substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold substring, length, convert.into.list in |- *.
   leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -2346,12 +2360,13 @@ Qed.
 (* Utf8.String.Law.substring.length *)
 Theorem length
   : \forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
-      length (substring s start len)
-      = \min len (Nat0.Fast.sub.saturating (length s) start).
+      \cardinality (substring s start len)
+      = \min len (Nat0.Fast.sub.saturating (\cardinality s) start).
 Proof.
   intros s start len.
+  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold length, substring, convert.into.list in |- *.
   leibniz
     (List.Law.taking.length (List.drop &start &l) &len),
     (List.Law.dropping.length &l &start)
@@ -2501,16 +2516,13 @@ Existing Instance Utf8.String.Utf8_String_hash.
 Existing Instance Utf8.String.Utf8_String_ordered.
 
 Existing Instance Utf8.String.Utf8_String_iterable.
+Existing Instance Utf8.String.Utf8_String_sized.
 
 Instance Utf8_String_concat_monoid
   : Monoid Utf8.String.concat Utf8.String.empty :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Utf8.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
-
-Instance Utf8_String_sized
-  : Sized Utf8.String :=
-  {| Sized.cardinality := Utf8.String.length |}.
 
 Instance Utf8_String_container
   : Container Utf8.String Utf8 :=

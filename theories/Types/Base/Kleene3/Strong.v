@@ -850,7 +850,7 @@ End distributivity. (* Kleene3.Strong.Law.all.distributivity *)
 Module De. (* Kleene3.Strong.Law.all.De *)
 
 (* Kleene3.Strong.Law.all.De.Morgan *)
-Theorem Morgan : \forall (l : \List[Kleene3]), \not (all l) = any (\map (\not) l).
+Theorem Morgan : \forall (l : \List[Kleene3]), \not (all l) = any ((\not) \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -866,7 +866,7 @@ End De. (* Kleene3.Strong.Law.all.De *)
 Theorem conversion
   : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
-      = all (\map Kleene3.convert.from.bool l).
+      = all (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
@@ -882,7 +882,7 @@ Module information. (* Kleene3.Strong.Law.all.information *)
 (* Kleene3.Strong.Law.all.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> all (\map f l) [= all (\map g l).
+      List.All (fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 Proof.
   intros X f g l.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
@@ -975,7 +975,7 @@ End distributivity. (* Kleene3.Strong.Law.any.distributivity *)
 Module De. (* Kleene3.Strong.Law.any.De *)
 
 (* Kleene3.Strong.Law.any.De.Morgan *)
-Theorem Morgan : \forall (l : \List[Kleene3]), \not (any l) = all (\map (\not) l).
+Theorem Morgan : \forall (l : \List[Kleene3]), \not (any l) = all ((\not) \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons v (l' by IH) end per List.induction.
@@ -991,7 +991,7 @@ End De. (* Kleene3.Strong.Law.any.De *)
 Theorem conversion
   : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
-      = any (\map Kleene3.convert.from.bool l).
+      = any (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
@@ -1007,7 +1007,7 @@ Module information. (* Kleene3.Strong.Law.any.information *)
 (* Kleene3.Strong.Law.any.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (fun (x : X) . f x [= g x) l -> any (\map f l) [= any (\map g l).
+      List.All (fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 Proof.
   intros X f g l.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.

@@ -755,13 +755,13 @@ Fixpoint bytes (l : \List[Literal.Byte]) : Option (\List[Ascii]) :=
   | [] => Some []
   | s :: rest =>
       match Ascii.convert.from.literal.bytes (s :: []) with
-      | Some c => \map (List.Cons c) (bytes rest)
+      | Some c => (List.Cons c) \map (bytes rest)
       | None =>
           match rest with
           | [] => None
           | s2 :: rest' =>
               match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
-              | Some c => \map (List.Cons c) (bytes rest')
+              | Some c => (List.Cons c) \map (bytes rest')
               | None => None
               end
           end
@@ -813,7 +813,7 @@ Module literal. (* Ascii.String.convert.from.literal *)
 (* Ascii.String.convert.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option String] *)
 Definition bytes := fun (l : \List[Literal.Byte]) .
-  \map Ascii.String.introduction (list.from.literal.bytes l).
+  Ascii.String.introduction \map (list.from.literal.bytes l).
 
 End literal. (* Ascii.String.convert.from.literal *)
 
@@ -857,6 +857,10 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* [String -> Nat0.Fast] *)
 Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
+Instance Ascii_String_sized
+  : Sized String :=
+  {| Sized.cardinality := length |}.
+
 (* [c] is a character of [s]. *)
 (* Ascii.String.Contains *)
 (* [Ascii -> String -> \Prop] *)
@@ -879,13 +883,13 @@ Module en. (* Ascii.String.case.en *)
 (* Ascii.String.case.en.upper *)
 (* [String -> String] *)
 Definition upper := fun (s : String) .
-  Ascii.String.introduction (\map Ascii.case.en.upper (convert.into.list s)).
+  Ascii.String.introduction (Ascii.case.en.upper \map (convert.into.list s)).
 
 (* Every character of [s] by [Ascii.case.en.lower]. *)
 (* Ascii.String.case.en.lower *)
 (* [String -> String] *)
 Definition lower := fun (s : String) .
-  Ascii.String.introduction (\map Ascii.case.en.lower (convert.into.list s)).
+  Ascii.String.introduction (Ascii.case.en.lower \map (convert.into.list s)).
 
 End en. (* Ascii.String.case.en *)
 
@@ -1034,7 +1038,7 @@ Module bytes. (* Ascii.String.Law.conversion.literal.bytes *)
 Lemma prefix
   : \forall (c : Ascii) (rest : \List[Literal.Byte]),
       list.from.literal.bytes (Ascii.convert.into.literal.bytes c ++ rest)
-      = \map (List.Cons c) (list.from.literal.bytes rest).
+      = (List.Cons c) \map (list.from.literal.bytes rest).
 Proof.
   intros c rest.
   match &c with | introduction b end.
@@ -1216,9 +1220,10 @@ Module over. (* Ascii.String.Law.length.additivity.over *)
 (* Ascii.String.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : \forall (s : String) (t : String),
-      length (s ++ t)%a = (length s \add length t).
+      \cardinality (s ++ t)%a = (\cardinality s \add \cardinality t).
 Proof.
   intros s t.
+  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   unfold length, concat, convert.into.list in |- *.
@@ -1240,9 +1245,10 @@ Module upper. (* Ascii.String.Law.casing.en.upper *)
 Module preservation. (* Ascii.String.Law.casing.en.upper.preservation *)
 
 (* Ascii.String.Law.casing.en.upper.preservation.length *)
-Theorem length : \forall (s : String), length (case.en.upper s) = length s.
+Theorem length : \forall (s : String), \cardinality (case.en.upper s) = \cardinality s.
 Proof.
   intros s.
+  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
   unfold length, case.en.upper, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.upper &l).
@@ -1278,9 +1284,10 @@ Module lower. (* Ascii.String.Law.casing.en.lower *)
 Module preservation. (* Ascii.String.Law.casing.en.lower.preservation *)
 
 (* Ascii.String.Law.casing.en.lower.preservation.length *)
-Theorem length : \forall (s : String), length (case.en.lower s) = length s.
+Theorem length : \forall (s : String), \cardinality (case.en.lower s) = \cardinality s.
 Proof.
   intros s.
+  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
   unfold length, case.en.lower, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.lower &l).
@@ -1320,9 +1327,10 @@ Module indexing. (* Ascii.String.indexing *)
 (* Ascii.String.Law.indexing.specification *)
 Theorem specification
   : \forall (s : String) (i : Nat0.Fast),
-      (\forsome (c : Ascii), get s i = Some c) \Biconditional (i < length s)%nat0_fast.
+      (\forsome (c : Ascii), get s i = Some c) \Biconditional (i < \cardinality s)%nat0_fast.
 Proof.
   intros s i.
+  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
   unfold get, length, convert.into.list in |- *.
   ipso (List.Law.indexing.specification &l &i).
@@ -1333,12 +1341,12 @@ Module left. (* Ascii.String.Law.indexing.left *)
 (* Ascii.String.Law.indexing.left.invariance *)
 Theorem invariance
   : \forall (s : String) (t : String) (i : Nat0.Fast),
-      (i < length s)%nat0_fast -> get (s ++ t)%a i = get s i.
+      (i < \cardinality s)%nat0_fast -> get (s ++ t)%a i = get s i.
 Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold length, convert.into.list in &h.
+  unfold (\cardinality _), Ascii_String_sized, length, convert.into.list in &h.
   unfold get, concat, convert.into.list in |- *.
   ipso (List.Law.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
@@ -1350,9 +1358,10 @@ Module right. (* Ascii.String.Law.indexing.right *)
 (* Ascii.String.Law.indexing.right.translation *)
 Theorem translation
   : \forall (s : String) (t : String) (i : Nat0.Fast),
-      get (s ++ t)%a (length s \add i) = get t i.
+      get (s ++ t)%a (\cardinality s \add i) = get t i.
 Proof.
   intros s t i.
+  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   unfold get, length, concat, convert.into.list in |- *.
@@ -1366,11 +1375,12 @@ End indexing. (* Ascii.String.indexing *)
 Module substring. (* Ascii.String.substring *)
 
 (* Ascii.String.Law.substring.identity *)
-Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (length s) = s.
+Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (\cardinality s) = s.
 Proof.
   intros s.
+  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold substring, length, convert.into.list in |- *.
   leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -1378,12 +1388,13 @@ Qed.
 (* Ascii.String.Law.substring.length *)
 Theorem length
   : \forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
-      length (substring s start len)
-      = \min len (Nat0.Fast.sub.saturating (length s) start).
+      \cardinality (substring s start len)
+      = \min len (Nat0.Fast.sub.saturating (\cardinality s) start).
 Proof.
   intros s start len.
+  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
+  unfold length, substring, convert.into.list in |- *.
   leibniz
     (List.Law.taking.length (List.drop &start &l) &len),
     (List.Law.dropping.length &l &start)
@@ -1533,16 +1544,13 @@ Existing Instance Ascii.String.Ascii_String_hash.
 Existing Instance Ascii.String.Ascii_String_ordered.
 
 Existing Instance Ascii.String.Ascii_String_iterable.
+Existing Instance Ascii.String.Ascii_String_sized.
 
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
   {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
-
-Instance Ascii_String_sized
-  : Sized Ascii.String :=
-  {| Sized.cardinality := Ascii.String.length |}.
 
 Instance Ascii_String_container
   : Container Ascii.String Ascii :=

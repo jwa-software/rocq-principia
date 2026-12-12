@@ -6,6 +6,7 @@
  * so anything it fails to re-export is a build failure here.
  *)
 From Principia Require Import Types.Former.All.
+From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Not.
 
 Example types_former_all_delivers_types
@@ -102,6 +103,26 @@ Example types_former_all_computes_sigma_witness
 Example types_former_all_delivers_option_functor
   : Option Bool
   := Functor.map (\not) (Some true).
+
+Example types_former_all_computes_option_map_infix
+  : (\not) \map (Some true) = Some false
+  := Identity.reflexivity _.
+
+Example types_former_all_computes_option_bind_infix
+  : (Some true) \bind (fun (b : Bool) . Some b) \bind (fun (b : Bool) . Some (\not b)) = Some false
+  := Identity.reflexivity _.
+
+Example types_former_all_computes_option_pure
+  : (\pure true : Option Bool) = Some true
+  := Identity.reflexivity _.
+
+Example types_former_all_computes_option_map_ap
+  : (fun (a : Bool) (b : Bool) . a \and b) \map (Some true) \ap (Some false) = Some false
+  := Identity.reflexivity _.
+
+Example types_former_all_computes_result_ap_error
+  : (Ok (\not) : Result Bool (Bool -> Bool)) \ap (Error false) = Error false
+  := Identity.reflexivity _.
 
 Example types_former_all_delivers_option_comparable
   : Bool

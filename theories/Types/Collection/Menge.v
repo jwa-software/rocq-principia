@@ -146,6 +146,11 @@ Definition size
   := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) .
   \cardinality (convert.into.list s).
 
+Instance Menge_sized
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Sized (T A) :=
+  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
+    ({| Sized.cardinality := @size A R D |}).
+
 (* [f] folded over the elements of [s] from [z], the accumulator first. *)
 (* Menge.fold *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
@@ -906,6 +911,8 @@ Export (notations) Menge.
 
 Existing Instance Menge.Menge_iterable.
 
+Existing Instance Menge.Menge_sized.
+
 Instance Menge_Equivalent_equivalence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R},
       Equivalence (@Menge.Equivalent A R D) :=
@@ -929,11 +936,6 @@ Instance Menge_container
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Container (Menge A) A :=
   fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
     ({| Container.Contains := @Menge.Contains A R D |}).
-
-Instance Menge_sized
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Sized (Menge A) :=
-  fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
-    ({| Sized.cardinality := @Menge.size A R D |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound.

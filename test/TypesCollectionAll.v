@@ -738,7 +738,12 @@ Example types_collection_all_computes_list_bind
 
 Example types_collection_all_delivers_list_monad
   : List Nat0
-  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Monad.unit (Nat0.increment n)).
+  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Applicative.pure (Nat0.increment n)).
+
+Example types_collection_all_computes_list_ap
+  : ((\not) :: (fun (b : Bool) . b) :: [])%list \ap (true :: false :: [])%list
+    = (false :: true :: true :: false :: [])%list
+  := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_conversion_option_membership
   : forall (A : Type) (o : Option A) (a : A),

@@ -141,9 +141,9 @@ Definition vertices
  *)
 Definition edges
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  \bind (vertices g)
-    (fun (u : K) .
-      \map (Product.introduction u) (Menge.Ordered.convert.into.list (successors u g))).
+  (vertices g)
+    \bind (fun (u : K) .
+      (Product.introduction u) \map (Menge.Ordered.convert.into.list (successors u g))).
 
 Module count. (* Graph.Directed.count *)
 
@@ -166,6 +166,13 @@ Definition edges
   \cardinality (Graph.Directed.edges g).
 
 End count. (* Graph.Directed.count *)
+
+(* A graph counts its vertices. *)
+Instance Graph_Directed_sized
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+      {O : Ordered R}, Sized (Directed K) :=
+  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Sized.cardinality := @count.vertices K E R O |}).
 
 Module convert. (* Graph.Directed.convert *)
 
@@ -417,34 +424,34 @@ Proof.
     : \forall (l : \List[&K]) (f : &K -> \List[Product &K &K]) (y : &K),
         y \in l ->
         (Nat0.Fast.convert.into.nat0 (\cardinality (f y))
-        <= Nat0.Fast.convert.into.nat0 (\cardinality (\bind l f)))%n0.
+        <= Nat0.Fast.convert.into.nat0 (\cardinality (l \bind f)))%n0.
   {
     intros l f y.
     match &l with | | a l' by IH end per List.induction.
     - quod est absurdum.
     - intro c.
       let proof bd
-        : \bind (List.Cons &a &l') &f = List.concat (&f &a) (\bind &l' &f)
+        : (List.Cons &a &l') \bind &f = List.concat (&f &a) (&l' \bind &f)
         := Identity.reflexivity _.
       let proof additivity
-        : \cardinality (List.concat (&f &a) (\bind &l' &f))
-          = ((\cardinality (&f &a)) \add (\cardinality (\bind &l' &f)))
-        := List.Law.length.additivity.over.concatenation (&f &a) (\bind &l' &f).
+        : \cardinality (List.concat (&f &a) (&l' \bind &f))
+          = ((\cardinality (&f &a)) \add (\cardinality (&l' \bind &f)))
+        := List.Law.length.additivity.over.concatenation (&f &a) (&l' \bind &f).
       leibniz
         &bd,
         &additivity,
-        (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (\bind &l' &f)))
+        (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (&l' \bind &f)))
         in |- *.
       unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz &same in |- *.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
-              (Nat0.Fast.convert.into.nat0 (\cardinality (\bind &l' &f)))
+              (Nat0.Fast.convert.into.nat0 (\cardinality (&l' \bind &f)))
               (Nat0.Fast.convert.into.nat0 (\cardinality (&f &a))).
         leibniz
           (Nat0.Law.addition.commutativity
-            (Nat0.Fast.convert.into.nat0 (\cardinality (\bind &l' &f)))
+            (Nat0.Fast.convert.into.nat0 (\cardinality (&l' \bind &f)))
             (Nat0.Fast.convert.into.nat0 (\cardinality (&f &a))))
           in &z.
         ipso &z.
@@ -452,7 +459,7 @@ Proof.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
               (Nat0.Fast.convert.into.nat0 (\cardinality (&f &a)))
-              (Nat0.Fast.convert.into.nat0 (\cardinality (\bind &l' &f))).
+              (Nat0.Fast.convert.into.nat0 (\cardinality (&l' \bind &f))).
         ipso (Closure.Reflexive.Law.transitivity _ _ _ &below &z).
   }
   lemma kept
@@ -515,14 +522,13 @@ Proof.
       let proof within
         : (Nat0.Fast.convert.into.nat0
             (\cardinality
-              (\map (Product.introduction &x)
-                (Menge.Ordered.convert.into.list (successors &x &g))))
+              ((Product.introduction &x)
+                \map (Menge.Ordered.convert.into.list (successors &x &g))))
           <= Nat0.Fast.convert.into.nat0 (count.edges &g))%n0
         := &included (vertices &g)
             (fun (w : &K) .
-              \map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
+              (Product.introduction w) \map (Menge.Ordered.convert.into.list (successors w &g)))
             &x &inside.
-      unfold (\map _ _), List_functor, (\cardinality _), List_sized in &within.
       leibniz
         (List.Law.mapping.preservation.length (Product.introduction &x)
           (Menge.Ordered.convert.into.list (successors &x &g)))
@@ -757,7 +763,7 @@ Module sort. (* Graph.Directed.sort *)
  *)
 Definition topological
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  arrange g (Nat0.Fast.convert.into.nat0 (count.vertices g)) (vertices g).
+  arrange g (Nat0.Fast.convert.into.nat0 (\cardinality g)) (vertices g).
 
 End sort. (* Graph.Directed.sort *)
 
@@ -771,13 +777,13 @@ End sort. (* Graph.Directed.sort *)
 Local Definition candidates
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
       (frontier : \List[\List[K]]) .
-  \bind frontier
-    (fun (p : \List[K]) .
+  frontier
+    \bind (fun (p : \List[K]) .
       match p with
       | List.Nil      => List.Nil
       | List.Cons x _ =>
-          \map (fun (y : K) . List.Cons y p)
-            (Menge.Ordered.convert.into.list (successors x g))
+          (fun (y : K) . List.Cons y p)
+            \map (Menge.Ordered.convert.into.list (successors x g))
       end).
 
 (* The walks of [c], read backward, that end at a vertex not yet in [table], put
@@ -852,7 +858,7 @@ Local Definition reached
   match Map.Ordered.test.member u g with
   | false => Map.Avl.empty
   | true  =>
-      layers g (Nat0.Fast.convert.into.nat0 (count.vertices g))
+      layers g (Nat0.Fast.convert.into.nat0 (\cardinality g))
         (List.Cons (List.Cons u List.Nil) List.Nil)
         (Map.Avl.insert (u \product (List.Cons u List.Nil)) Map.Avl.empty)
   end.
@@ -959,7 +965,7 @@ Module path. (* Graph.Directed.path *)
 Definition shortest
   := fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (v : K) (g : Directed K) .
-  \map List.reverse (Map.Avl.find v (reached u g)).
+  List.reverse \map (Map.Avl.find v (reached u g)).
 
 (* A walk with the most edges, the critical path of [g], [None] exactly where
  * [g] has a cycle; found by taking the vertices in topological order, each with
@@ -1507,7 +1513,7 @@ Proof.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Ordered.Law.removal.absence &v &g) in |- *.
-    unfold (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
     leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
     divide et impera.
     + quod est absurdum.
@@ -1518,14 +1524,14 @@ Proof.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Ordered.Law.removal.independence &x &v &g &different) in |- *.
     match (Map.Ordered.find &x &g) with | | s end.
-    + unfold (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
       leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
-    + unfold (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
       let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
@@ -1723,7 +1729,7 @@ Proof.
   let proof b
     := List.Law.binding.membership (vertices &g)
         (fun (w : &K) .
-          \map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
+          (Product.introduction w) \map (Menge.Ordered.convert.into.list (successors w &g)))
         (&u \product &v).
   divide et impera.
   - intro h.
@@ -1767,9 +1773,10 @@ Module vertices. (* Graph.Directed.Law.counting.vertices *)
 (* Graph.Directed.Law.counting.vertices.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K),
-      count.vertices g = \cardinality (vertices g).
+      \cardinality g = \cardinality (vertices g).
 Proof.
   intros K E R O g.
+  unfold (\cardinality _), Graph_Directed_sized in |- *.
   unfold count.vertices, vertices in |- *.
   ipso (symm (Map.Ordered.Law.keys.list.length &g)).
 Qed.
@@ -1778,7 +1785,7 @@ Qed.
 Theorem emptiness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K),
-      count.vertices g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
+      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
 Proof.
   intros K E R O g.
   leibniz (counting.vertices.specification &g) in |- *.
@@ -3286,7 +3293,7 @@ Theorem soundness
 Proof.
   intros K E R O g l e.
   match
-    (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g) &l &e)
+    (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (\cardinality &g)) (vertices &g) &l &e)
     with | covered ordered end.
   unfold Topological in |- *.
   divide et impera.
@@ -3310,13 +3317,13 @@ Proof.
   - intro e.
     unfold (\neg _) in |- *.
     intro a.
-    lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
+    lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
     {
       leibniz (counting.vertices.specification &g) in |- *.
       ipso (arranging.bounding.length (vertices &g)).
     }
     ipso
-      (arranging.completeness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g)
+      (arranging.completeness &g (Nat0.Fast.convert.into.nat0 (\cardinality &g)) (vertices &g)
         &a &start &e).
   - intro n.
     match (sort.topological &g) with | | l end |- e.
@@ -4217,8 +4224,8 @@ Proof.
         match q with
         | List.Nil      => List.Nil
         | List.Cons x _ =>
-            \map (fun (y : &K) . List.Cons y q)
-              (Menge.Ordered.convert.into.list (successors x &g))
+            (fun (y : &K) . List.Cons y q)
+              \map (Menge.Ordered.convert.into.list (successors x &g))
         end)
       &p), &h |- d.
   match &d with | introduction q h' end.
@@ -4263,8 +4270,8 @@ Proof.
       := modus aequans (Menge.Ordered.Law.conversion.membership &y (successors &x &g)), &f.
     let proof mapped
       : (&y :: &x :: &s)%list
-          \in \map (fun (z : &K) . List.Cons z (&x :: &s)%list)
-            (Menge.Ordered.convert.into.list (successors &x &g))
+          \in (fun (z : &K) . List.Cons z (&x :: &s)%list)
+            \map (Menge.Ordered.convert.into.list (successors &x &g))
       := List.Law.mapping.preservation.membership (fun (z : &K) . List.Cons z (&x :: &s)%list) &y
           (Menge.Ordered.convert.into.list (successors &x &g)) &listed.
     ipso
@@ -4274,8 +4281,8 @@ Proof.
             match q with
             | List.Nil      => List.Nil
             | List.Cons x _ =>
-                \map (fun (y : &K) . List.Cons y q)
-                  (Menge.Ordered.convert.into.list (successors x &g))
+                (fun (y : &K) . List.Cons y q)
+                  \map (Menge.Ordered.convert.into.list (successors x &g))
             end)
           (&y :: &x :: &s)%list),
         (Exists.introduction (&x :: &s)%list (&inside \conj &mapped))).
@@ -4768,7 +4775,7 @@ Proof.
   intros K E R O u g.
   unfold reached in |- *.
   match (Map.Ordered.test.member &u &g) with | | end |- m.
-  - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
+  - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
     {
       leibniz (counting.vertices.specification &g) in |- *.
       ipso (arranging.bounding.length (vertices &g)).
@@ -4777,7 +4784,7 @@ Proof.
     {
       ipso (modus aequans (vertices.membership &u &g), &m).
     }
-    match (Nat0.Fast.convert.into.nat0 (count.vertices &g)) with | | p end |- ev.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &g)) with | | p end |- ev.
     + ex (layering.bounding.emptiness (vertices &g) &u &start &inu) quodlibet.
     + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) Map.Avl.empty).
       {
@@ -4955,7 +4962,7 @@ Proof.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (\map _ _), Option_functor, Option.map in &e.
+  - unfold (_ \map _), Option_functor, Option.map in &e.
     let proof dp := Option.Law.some.injectivity &e.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
@@ -4993,7 +5000,7 @@ Proof.
   match &rest with | least _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (\map _ _), Option_functor, Option.map in &e.
+  - unfold (_ \map _), Option_functor, Option.map in &e.
     let proof dp := Option.Law.some.injectivity &e.
     match (walking.backward &g &l &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
@@ -5508,7 +5515,7 @@ Proof.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (\map _ _), Option_functor, Option.map in &e.
+  - unfold (_ \map _), Option_functor, Option.map in &e.
     leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
@@ -5530,7 +5537,7 @@ Proof.
   match &rest with | least _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (\map _ _), Option_functor, Option.map in &e.
+  - unfold (_ \map _), Option_functor, Option.map in &e.
     leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (walking.backward &g &l' &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
@@ -5561,7 +5568,7 @@ Proof.
     unfold path.shortest, distances in |- *.
     leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.
     match (Map.Avl.find &v (reached &u &g)) with | | p end.
-    - unfold (\map _ _), Option_functor, Option.map in |- *.
+    - unfold (_ \map _), Option_functor, Option.map in |- *.
       divide et impera.
       + intro h.
         quod idem est.
@@ -5788,16 +5795,12 @@ Abbreviation Directed := Directed.T.
 
 End Graph. (* Graph *)
 
+Existing Instance Graph.Directed.Graph_Directed_sized.
+
 (* A graph finds the instances of a graph, not those of the map it is. *)
 #[export] Typeclasses Opaque Graph.Directed.
 
-(* A graph contains its vertices, and counts them. *)
-Instance Graph_Directed_sized
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Sized (Graph.Directed K) :=
-  fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Sized.cardinality := @Graph.Directed.count.vertices K E R O |}).
-
+(* A graph contains its vertices. *)
 Instance Graph_Directed_container
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R}, Container (Graph.Directed K) K :=
