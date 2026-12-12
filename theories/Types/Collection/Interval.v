@@ -116,7 +116,7 @@ Module test. (* Interval.test *)
 (* Whether [x] lies in [i]. *)
 (* Interval.test.member *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Interval A -> Bool]
+ *    Ordered R -> A -> Interval A -> \Bool]
  *)
 Definition member
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}

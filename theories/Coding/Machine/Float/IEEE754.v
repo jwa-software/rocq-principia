@@ -143,7 +143,7 @@ Module from. (* IEEE754.Format.convert.from *)
 Module nat0. (* IEEE754.Format.convert.from.nat0 *)
 
 (* IEEE754.Format.convert.from.nat0.fast *)
-Parameter Inline fast : Nat0.Fast -> Bits.
+Parameter Inline fast : \Nat0.Fast -> Bits.
 
 End nat0. (* IEEE754.Format.convert.from.nat0 *)
 
@@ -207,7 +207,7 @@ Parameter boundedness
 
 (* IEEE754.Format.Law.conversion.reduction *)
 Parameter reduction
-  : \forall (n : Nat0.Fast),
+  : \forall (n : \Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 
 (* IEEE754.Format.Law.conversion.section *)
@@ -222,7 +222,7 @@ End Format. (* IEEE754.Format *)
 
 (* [2^u] for a positive [u], and [1] otherwise. *)
 (* IEEE754.scale *)
-(* [Bin.Signed -> Nat.Fast] *)
+(* [Bin.Signed -> \Nat.Fast] *)
 #[local]
 Definition scale := \fun (u : Bin.Signed) .
   match u with
@@ -234,11 +234,11 @@ Definition scale := \fun (u : Bin.Signed) .
  * denominator by the sign of [e].
  *)
 (* IEEE754.value *)
-(* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> Rational] *)
-Definition value := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+(* [Bit -> \Nat0.Fast -> \Nat.Fast -> Bin.Signed -> \Rational] *)
+Definition value := \fun (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) .
   let magnitude :=
     Rational.make
-      (Nat0.Fast.convert.into.nat0 ((scale e : Nat0.Fast) \mul n))
+      (Nat0.Fast.convert.into.nat0 ((scale e : \Nat0.Fast) \mul n))
       (Nat.Fast.convert.into.nat (scale (\negate e) \mul d))
   in
   match s with
@@ -250,41 +250,41 @@ Definition value := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signe
 (* IEEE754.nat_fast_incrementation_specification *)
 #[local]
 Lemma nat_fast_incrementation_specification
-  : \forall (b : Nat.Fast), ((\increment b) = b \add Nat.Fast.Unity).
+  : \forall (b : \Nat.Fast), ((\increment b) = b \add Nat.Fast.Unity).
 Proof.
   intro b.
-  mutatis mutandis (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat.Fast -> \Nat) in |- *.
   leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) Nat.One) in |- *.
   quod idem est.
 Qed.
 
 (* IEEE754.nat_fast_addition_doubling *)
 #[local]
-Lemma nat_fast_addition_doubling : \forall (b : Nat.Fast), (b \add b = b :: 0)%nat_fast.
+Lemma nat_fast_addition_doubling : \forall (b : \Nat.Fast), (b \add b = b :: 0)%nat_fast.
 Proof.
   intro b.
-  mutatis mutandis (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat.Fast -> \Nat) in |- *.
   quod idem est.
 Qed.
 
 (* IEEE754.nat_fast_exponentiation_doubling *)
 #[local]
 Lemma nat_fast_exponentiation_doubling
-  : \forall (l : Nat.Fast),
+  : \forall (l : \Nat.Fast),
       ((Nat.Fast.Unity :: 0) \pow (\increment l) = ((Nat.Fast.Unity :: 0) \pow l) :: 0)%nat_fast.
 Proof.
   intro l.
-  mutatis mutandis (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat.Fast -> \Nat) in |- *.
   quod idem est.
 Qed.
 
 (* IEEE754.nat_fast_exponentiation_order_extensivity *)
 #[local]
 Lemma nat_fast_exponentiation_order_extensivity
-  : \forall (b : Nat.Fast) (r : Nat.Fast), (b <= b \pow r)%nat_fast.
+  : \forall (b : \Nat.Fast) (r : \Nat.Fast), (b <= b \pow r)%nat_fast.
 Proof.
   intros b r.
-  mutatis mutandis (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat.Fast -> \Nat) in |- *.
   let proof facto := Nat.Law.exponentiation.order.extensivity
     (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &r).
   ipso facto.
@@ -294,30 +294,30 @@ Qed.
 (* IEEE754.positive_injectivity *)
 #[local]
 Lemma positive_injectivity
-  : \forall (x : Nat.Fast) (y : Nat.Fast), Nat0.Fast.Positive x = Nat0.Fast.Positive y -> x = y.
+  : \forall (x : \Nat.Fast) (y : \Nat.Fast), Nat0.Fast.Positive x = Nat0.Fast.Positive y -> x = y.
 Proof.
   intros x y e.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &e |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
   ipso (Nat0.Law.positive.injectivity &e).
 Qed.
 
 (* IEEE754.positive_order_positivity *)
 #[local]
 Lemma positive_order_positivity
-  : \forall (x : Nat.Fast), (0 < Nat0.Fast.Positive x)%nat0_fast.
+  : \forall (x : \Nat.Fast), (0 < Nat0.Fast.Positive x)%nat0_fast.
 Proof.
   intro x.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.positive.order.positivity (Nat.Fast.convert.into.nat &x)).
 Qed.
 
 (* IEEE754.incrementation_specification *)
 #[local]
 Lemma incrementation_specification
-  : \forall (n : Nat0.Fast), ((\increment n) = n \add (Nat0.Fast.Positive Nat.Fast.Unity)).
+  : \forall (n : \Nat0.Fast), ((\increment n) = n \add (Nat0.Fast.Positive Nat.Fast.Unity)).
 Proof.
   intro n.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   leibniz
     -> (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)),
     -> (Nat0.Law.addition.commutativity (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &n))
@@ -327,20 +327,20 @@ Qed.
 
 (* IEEE754.incrementation_order_positivity *)
 #[local]
-Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), (0 < (\increment n))%nat0_fast.
+Lemma incrementation_order_positivity : \forall (n : \Nat0.Fast), (0 < (\increment n))%nat0_fast.
 Proof.
   intro n.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 (* IEEE754.addition_right_order_extensivity *)
 #[local]
 Lemma addition_right_order_extensivity
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast), (n <= m \add n)%nat0_fast.
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), (n <= m \add n)%nat0_fast.
 Proof.
   intros m n.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   let proof facto := Nat0.Law.addition.right.order.extensivity
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n).
   ipso facto.
@@ -349,10 +349,10 @@ Qed.
 (* IEEE754.addition_order_monotonicity *)
 #[local]
 Lemma addition_order_monotonicity
-  : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> k \add m <= k \add n)%nat0_fast.
+  : \forall (k : \Nat0.Fast) (m : \Nat0.Fast) (n : \Nat0.Fast), (m <= n -> k \add m <= k \add n)%nat0_fast.
 Proof.
   intros k m n h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
   let proof facto := Nat0.Law.addition.order.monotonicity
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
@@ -362,10 +362,10 @@ Qed.
 (* IEEE754.addition_order_cancellation *)
 #[local]
 Lemma addition_order_cancellation
-  : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (k \add m <= k \add n -> m <= n)%nat0_fast.
+  : \forall (k : \Nat0.Fast) (m : \Nat0.Fast) (n : \Nat0.Fast), (k \add m <= k \add n -> m <= n)%nat0_fast.
 Proof.
   intros k m n h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
   let proof facto := Nat0.Law.addition.order.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
@@ -375,11 +375,11 @@ Qed.
 (* IEEE754.addition_order_accumulation *)
 #[local]
 Lemma addition_order_accumulation
-  : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+  : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast) (d : \Nat0.Fast),
       (a <= c -> b <= d -> a \add b <= c \add d)%nat0_fast.
 Proof.
   intros a b c d h k.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &k |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h, &k |- *.
   let proof facto := Nat0.Law.addition.order.accumulation
     (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
     (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &d) &h &k.
@@ -389,11 +389,11 @@ Qed.
 (* IEEE754.addition_order_strict_monotonicity *)
 #[local]
 Lemma addition_order_strict_monotonicity
-  : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+  : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast) (d : \Nat0.Fast),
       (a <= c -> b < d -> a \add b < c \add d)%nat0_fast.
 Proof.
   intros a b c d h k.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &k |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h, &k |- *.
   let proof right
     := Nat0.Law.addition.order.strict.monotonicity
         (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
@@ -413,21 +413,21 @@ Qed.
 
 (* IEEE754.order_strict_irreflexivity *)
 #[local]
-Lemma order_strict_irreflexivity : \forall (n : Nat0.Fast), \neg (n < n)%nat0_fast.
+Lemma order_strict_irreflexivity : \forall (n : \Nat0.Fast), \neg (n < n)%nat0_fast.
 Proof.
   intro n.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.order.strict.irreflexivity (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 (* IEEE754.order_succession *)
 #[local]
 Lemma order_succession
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast),
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast),
       (m < n -> m \add (Nat0.Fast.Positive Nat.Fast.Unity) <= n)%nat0_fast.
 Proof.
   intros m n h.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
   let proof facto := Nat0.Law.order.succession
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n) &h.
   ipso facto.
@@ -436,21 +436,21 @@ Qed.
 (* IEEE754.subtraction_saturating_specification *)
 #[local]
 Lemma subtraction_saturating_specification
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast),
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast),
       (n <= m)%nat0_fast -> (n \add Nat0.Fast.sub.saturating m n = m).
 Proof.
   intros m n h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
   ipso (Nat0.Law.subtraction.saturating.specification &h).
 Qed.
 
 (* IEEE754.subtraction_saturating_inversion_addition *)
 #[local]
 Lemma subtraction_saturating_inversion_addition
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast), Nat0.Fast.sub.saturating (m \add n) n = m.
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), Nat0.Fast.sub.saturating (m \add n) n = m.
 Proof.
   intros m n.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   let proof facto := Nat0.Law.subtraction.saturating.inversion.addition
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n).
   ipso facto.
@@ -459,11 +459,11 @@ Qed.
 (* IEEE754.multiplication_interchange *)
 #[local]
 Lemma multiplication_interchange
-  : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+  : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast) (d : \Nat0.Fast),
       ((a \mul b) \mul (c \mul d) = (a \mul c) \mul (b \mul d)).
 Proof.
   intros a b c d.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   let proof facto := Nat0.Law.multiplication.interchange
     (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
     (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &d).
@@ -473,21 +473,21 @@ Qed.
 (* IEEE754.multiplication_left_doubling *)
 #[local]
 Lemma multiplication_left_doubling
-  : \forall (n : Nat0.Fast), ((Nat0.Fast.Positive 10%nat_fast) \mul n = n \add n)%nat0_fast.
+  : \forall (n : \Nat0.Fast), ((Nat0.Fast.Positive 10%nat_fast) \mul n = n \add n)%nat0_fast.
 Proof.
   intro n.
-  mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   ipso (Nat0.Law.multiplication.left.doubling (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 (* IEEE754.multiplication_left_cancellation *)
 #[local]
 Lemma multiplication_left_cancellation
-  : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
+  : \forall (k : \Nat0.Fast) (m : \Nat0.Fast) (n : \Nat0.Fast),
       (0 < k)%nat0_fast -> (k \mul m = k \mul n) -> m = n.
 Proof.
   intros k m n h e.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &e |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h, &e |- *.
   let proof facto := Nat0.Law.multiplication.left.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h &e.
@@ -497,10 +497,10 @@ Qed.
 (* IEEE754.multiplication_left_order_monotonicity *)
 #[local]
 Lemma multiplication_left_order_monotonicity
-  : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> k \mul m <= k \mul n)%nat0_fast.
+  : \forall (k : \Nat0.Fast) (m : \Nat0.Fast) (n : \Nat0.Fast), (m <= n -> k \mul m <= k \mul n)%nat0_fast.
 Proof.
   intros k m n h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
   let proof facto := Nat0.Law.multiplication.left.order.monotonicity
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
@@ -510,11 +510,11 @@ Qed.
 (* IEEE754.multiplication_left_order_cancellation *)
 #[local]
 Lemma multiplication_left_order_cancellation
-  : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
+  : \forall (k : \Nat0.Fast) (m : \Nat0.Fast) (n : \Nat0.Fast),
       (0 < k -> k \mul m <= k \mul n -> m <= n)%nat0_fast.
 Proof.
   intros k m n h l.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h, &l |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h, &l |- *.
   let proof facto := Nat0.Law.multiplication.left.order.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h &l.
@@ -524,14 +524,14 @@ Qed.
 (* IEEE754.multiplication_left_order_strict_monotonicity *)
 #[local]
 Lemma multiplication_left_order_strict_monotonicity
-  : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
+  : \forall (k : \Nat0.Fast) (m : \Nat0.Fast) (n : \Nat0.Fast),
       (0 < k -> m < n -> k \mul m < k \mul n)%nat0_fast.
 Proof.
   intros k m n h l.
   match &k with | | c end.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in &h.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
     ex (Nat0.Law.order.strict.irreflexivity _ &h) quodlibet.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in &l |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in &l |- *.
     let proof facto := Nat0.Law.multiplication.left.order.strict.monotonicity
       (Nat.Fast.convert.into.nat &c) (Nat0.Fast.convert.into.nat0 &m)
       (Nat0.Fast.convert.into.nat0 &n) &l.
@@ -541,10 +541,10 @@ Qed.
 (* IEEE754.multiplication_left_order_strict_cancellation *)
 #[local]
 Lemma multiplication_left_order_strict_cancellation
-  : \forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (k \mul m < k \mul n -> m < n)%nat0_fast.
+  : \forall (k : \Nat0.Fast) (m : \Nat0.Fast) (n : \Nat0.Fast), (k \mul m < k \mul n -> m < n)%nat0_fast.
 Proof.
   intros k m n l.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &l |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &l |- *.
   let proof facto := Nat0.Law.multiplication.left.order.strict.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &l.
@@ -554,7 +554,7 @@ Qed.
 (* IEEE754.division_specification *)
 #[local]
 Lemma division_specification
-  : \forall (n : Nat0.Fast) (d : Nat.Fast),
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast),
       (((n \div d) \mul (Nat0.Fast.Positive d)) \add (n \modulo d) = n
       \Conjunction (n \modulo d) < Nat0.Fast.Positive d)%nat0_fast.
 Proof.
@@ -563,44 +563,44 @@ Proof.
     (Nat0.Law.division.specification (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d))
     with | e l end.
   divide et impera.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso &e.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso &l.
 Qed.
 
 (* IEEE754.division_uniqueness *)
 #[local]
 Lemma division_uniqueness
-  : \forall (n : Nat0.Fast) (d : Nat.Fast) (m : Nat0.Fast) (r : Nat0.Fast),
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast) (m : \Nat0.Fast) (r : \Nat0.Fast),
       ((m \mul (Nat0.Fast.Positive d)) \add r = n \Conjunction r < (Nat0.Fast.Positive d)
       -> (n \div d) = m \Conjunction (n \modulo d) = r)%nat0_fast.
 Proof.
   intros n d m r h.
   match &h with | e l end.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &e, &l.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e, &l.
   match
     (Nat0.Law.division.uniqueness
       (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d)
       (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &r) (&e \conj &l))
     with | q s end.
   divide et impera.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso &q.
-  - mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso &s.
 Qed.
 
 (* IEEE754.division_characterization *)
 #[local]
 Lemma division_characterization
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast) (d : Nat.Fast),
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast) (d : \Nat.Fast),
       (m \mul (Nat0.Fast.Positive d) <= n \Biconditional m <= n \div d)%nat0_fast.
 Proof.
   intros m n d.
   divide et impera.
   - intro h.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
     let proof facto := modus aequans
       (Nat0.Law.division.characterization
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
@@ -608,7 +608,7 @@ Proof.
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
     let proof facto := modus aequans
       (Nat0.Law.division.characterization
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
@@ -623,7 +623,7 @@ Qed.
 Lemma signed_addition_left_identity : \forall (x : Bin.Signed), (0 \add x = x)%b.
 Proof.
   intro x.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   ipso (Integer.Law.addition.left.identity (Bin.Signed.convert.into.integer &x)).
 Qed.
 
@@ -633,7 +633,7 @@ Lemma signed_addition_inversion_subtraction
   : \forall (x : Bin.Signed) (y : Bin.Signed), ((x \sub y) \add y = x).
 Proof.
   intros x y.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   let proof facto := Integer.Law.addition.inversion.subtraction
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -645,7 +645,7 @@ Lemma signed_addition_order_monotonicity
   : \forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed), (y <= z -> x \add y <= x \add z)%b.
 Proof.
   intros x y z h.
-  mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
   let proof facto := Integer.Law.addition.order.monotonicity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z) &h.
@@ -658,7 +658,7 @@ Lemma signed_subtraction_specification
   : \forall (x : Bin.Signed) (y : Bin.Signed), (x \sub y = x \add (\negate) y).
 Proof.
   intros x y.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   let proof facto := Integer.Law.subtraction.specification
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -670,7 +670,7 @@ Lemma signed_subtraction_inversion_addition
   : \forall (x : Bin.Signed) (y : Bin.Signed), ((x \add y) \sub y = x).
 Proof.
   intros x y.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   let proof facto := Integer.Law.subtraction.inversion.addition
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -682,7 +682,7 @@ Lemma signed_subtraction_anticommutativity
   : \forall (x : Bin.Signed) (y : Bin.Signed), \negate (x \sub y) = (y \sub x).
 Proof.
   intros x y.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   let proof facto := Integer.Law.subtraction.anticommutativity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
@@ -693,25 +693,25 @@ Qed.
 Lemma signed_order_strict_irreflexivity : \forall (x : Bin.Signed), \neg (x < x)%b.
 Proof.
   intro x.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   ipso (Integer.Law.order.strict.irreflexivity (Bin.Signed.convert.into.integer &x)).
 Qed.
 
 (* IEEE754.signed_order_sign_positivity *)
 #[local]
-Lemma signed_order_sign_positivity : \forall (p : Nat.Fast), (0 < Bin.Signed.Positive p)%b.
+Lemma signed_order_sign_positivity : \forall (p : \Nat.Fast), (0 < Bin.Signed.Positive p)%b.
 Proof.
   intro p.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   ipso (Integer.Law.order.sign.positivity (Nat.Fast.convert.into.nat &p)).
 Qed.
 
 (* IEEE754.signed_order_sign_negativity *)
 #[local]
-Lemma signed_order_sign_negativity : \forall (p : Nat.Fast), (Bin.Signed.Negative p < 0)%b.
+Lemma signed_order_sign_negativity : \forall (p : \Nat.Fast), (Bin.Signed.Negative p < 0)%b.
 Proof.
   intro p.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   ipso (Integer.Law.order.sign.negativity (Nat.Fast.convert.into.nat &p)).
 Qed.
 
@@ -724,14 +724,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.discreteness
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.discreteness
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -748,14 +748,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.incrementation.specification
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.incrementation.specification
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -771,14 +771,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.positivity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.positivity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -794,14 +794,14 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.nonnegativity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.subtraction.nonnegativity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
@@ -815,7 +815,7 @@ Lemma signed_order_subtraction_left_monotonicity
   : \forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed), (y < z -> y \sub x < z \sub x)%b.
 Proof.
   intros x y z h.
-  mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
   let proof facto := Integer.Law.order.subtraction.left.monotonicity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z) &h.
@@ -825,21 +825,21 @@ Qed.
 (* IEEE754.signed_order_embedding_preservation *)
 #[local]
 Lemma signed_order_embedding_preservation
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast),
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast),
       (m < n)%nat0_fast
       \Biconditional (Bin.Signed.convert.from.nat0.fast m < Bin.Signed.convert.from.nat0.fast n)%b.
 Proof.
   intros m n.
   divide et impera.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.embedding.preservation
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
       &h.
     ipso facto.
   - intro h.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &h |- *.
     let proof facto := modus aequans
       (Integer.Law.order.embedding.preservation
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
@@ -854,7 +854,7 @@ Lemma signed_comparison_right_translation
       ((x \add z) <=> (y \add z)) = (x <=> y).
 Proof.
   intros x y z.
-  mutatis mutandis (Bin.Signed -> Integer) in |- *.
+  mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   let proof facto := Integer.Law.comparison.right.translation
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z).
@@ -929,7 +929,7 @@ Qed.
 (* IEEE754.option_unwrapping_or_guard *)
 #[local]
 Lemma option_unwrapping_or_guard
-  : \forall (c : Bool) (R : \Universe) (f : Assert c -> R) (d : R) (r : R),
+  : \forall (c : \Bool) (R : \Universe) (f : Assert c -> R) (d : R) (r : R),
       Option.unwrap.or d (Assert.guard c f) = r -> d = r \Disjunction \forsome (p : Assert c), f p = r.
 Proof.
   intros c R f d r h.
@@ -961,22 +961,22 @@ Lemma addition
       = scale (\negate (u \add v)) \mul (scale u \mul scale v))%nat_fast.
 Proof.
   lemma signed_difference_specification
-    : \forall (a : Nat0.Fast) (b : Nat0.Fast),
+    : \forall (a : \Nat0.Fast) (b : \Nat0.Fast),
         (Bin.Signed.ramp (Bin.Signed.sub.nat0.fast a b) \add b
         = Bin.Signed.ramp (\negate (Bin.Signed.sub.nat0.fast a b)) \add a).
   {
     intros a b.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in |- *.
     let proof facto := Integer.Law.difference.nat0.specification
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b).
     ipso facto.
   }
   lemma exponentiation_addition_homomorphism
-    : \forall (b : Nat0.Fast) (i : Nat0.Fast) (j : Nat0.Fast),
+    : \forall (b : \Nat0.Fast) (i : \Nat0.Fast) (j : \Nat0.Fast),
         (b \pow (i \add j) = b \pow i \mul b \pow j).
   {
     intros b i j.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let proof facto := Nat0.Law.exponentiation.addition.homomorphism
       (Nat0.Fast.convert.into.nat0 &b) (Nat0.Fast.convert.into.nat0 &i)
       (Nat0.Fast.convert.into.nat0 &j).
@@ -995,7 +995,7 @@ Proof.
           (scale (\negate (&u \add &v)) \mul (scale &u \mul scale &v))%nat_fast.
   {
     lemma product
-      : \forall (x : Nat.Fast) (y : Nat.Fast),
+      : \forall (x : \Nat.Fast) (y : \Nat.Fast),
           Nat0.Fast.Positive (x \mul y)
           = (Nat0.Fast.Positive x \mul Nat0.Fast.Positive y).
     {
@@ -1034,13 +1034,13 @@ Qed.
 (* IEEE754.scaling.difference *)
 #[local]
 Lemma difference
-  : \forall (x : Nat.Fast) (y : Nat.Fast),
+  : \forall (x : \Nat.Fast) (y : \Nat.Fast),
       (scale ((x : Bin.Signed) \sub (y : Bin.Signed)) \mul 10 \pow y = scale ((y : Bin.Signed) \sub (x : Bin.Signed)) \mul 10 \pow x)%nat_fast.
 Proof.
   intros x y.
   lemma negation : \negate ((x : Bin.Signed) \sub (y : Bin.Signed)) = ((y : Bin.Signed) \sub (x : Bin.Signed)).
   {
-    mutatis mutandis (Bin.Signed -> Integer) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     ipso (Integer.Law.subtraction.anticommutativity _ _).
   }
   let proof a := scaling.addition ((x : Bin.Signed) \sub (y : Bin.Signed)) (Bin.Signed.Positive &y).
@@ -1068,7 +1068,7 @@ Lemma negation
 Proof.
   intros j h.
   match &j with | r | | r end.
-  - mutatis mutandis (Bin.Signed -> Integer) in &h.
+  - mutatis mutandis (Bin.Signed -> \Integer) in &h.
     ex
       (Integer.Law.order.strict.irreflexivity _
         (Closure.Reflexive.Law.left.absorption &h (Integer.Law.order.sign.negativity _)))
@@ -1088,23 +1088,23 @@ Module exponent. (* IEEE754.exponent *)
 (* IEEE754.exponent.estimation *)
 #[local]
 Lemma estimation
-  : \forall (a : Nat.Fast) (d : Nat.Fast) (x : Nat.Fast) (y : Nat.Fast)
-      (s : Nat.Fast) (t : Nat.Fast),
-      ((s : Nat0.Fast) \mul (y : Nat0.Fast) = (t : Nat0.Fast) \mul (x : Nat0.Fast))
+  : \forall (a : \Nat.Fast) (d : \Nat.Fast) (x : \Nat.Fast) (y : \Nat.Fast)
+      (s : \Nat.Fast) (t : \Nat.Fast),
+      ((s : \Nat0.Fast) \mul (y : \Nat0.Fast) = (t : \Nat0.Fast) \mul (x : \Nat0.Fast))
       -> (a < x)%nat0_fast
-      -> (x <= (10%nat_fast : Nat0.Fast) \mul (a : Nat0.Fast))%nat0_fast
+      -> (x <= (10%nat_fast : \Nat0.Fast) \mul (a : \Nat0.Fast))%nat0_fast
       -> (d < y)%nat0_fast
-      -> (y <= (10%nat_fast : Nat0.Fast) \mul (d : Nat0.Fast))%nat0_fast
-      -> (((y : Nat0.Fast) \mul (a : Nat0.Fast) < (x : Nat0.Fast) \mul (d : Nat0.Fast))%nat0_fast
-          -> ((s : Nat0.Fast) \mul (d : Nat0.Fast) <= (10%nat_fast : Nat0.Fast) \mul ((t : Nat0.Fast) \mul (a : Nat0.Fast)))%nat0_fast \Conjunction ((t : Nat0.Fast) \mul (a : Nat0.Fast) < (s : Nat0.Fast) \mul (d : Nat0.Fast))%nat0_fast)
-        \Conjunction (((x : Nat0.Fast) \mul (d : Nat0.Fast) <= (y : Nat0.Fast) \mul (a : Nat0.Fast))%nat0_fast
-                      -> ((s : Nat0.Fast) \mul (d : Nat0.Fast) <= (t : Nat0.Fast) \mul (a : Nat0.Fast))%nat0_fast \Conjunction ((t : Nat0.Fast) \mul (a : Nat0.Fast) < (10%nat_fast : Nat0.Fast) \mul ((s : Nat0.Fast) \mul (d : Nat0.Fast)))%nat0_fast).
+      -> (y <= (10%nat_fast : \Nat0.Fast) \mul (d : \Nat0.Fast))%nat0_fast
+      -> (((y : \Nat0.Fast) \mul (a : \Nat0.Fast) < (x : \Nat0.Fast) \mul (d : \Nat0.Fast))%nat0_fast
+          -> ((s : \Nat0.Fast) \mul (d : \Nat0.Fast) <= (10%nat_fast : \Nat0.Fast) \mul ((t : \Nat0.Fast) \mul (a : \Nat0.Fast)))%nat0_fast \Conjunction ((t : \Nat0.Fast) \mul (a : \Nat0.Fast) < (s : \Nat0.Fast) \mul (d : \Nat0.Fast))%nat0_fast)
+        \Conjunction (((x : \Nat0.Fast) \mul (d : \Nat0.Fast) <= (y : \Nat0.Fast) \mul (a : \Nat0.Fast))%nat0_fast
+                      -> ((s : \Nat0.Fast) \mul (d : \Nat0.Fast) <= (t : \Nat0.Fast) \mul (a : \Nat0.Fast))%nat0_fast \Conjunction ((t : \Nat0.Fast) \mul (a : \Nat0.Fast) < (10%nat_fast : \Nat0.Fast) \mul ((s : \Nat0.Fast) \mul (d : \Nat0.Fast)))%nat0_fast).
 Proof.
   lemma multiplication_left_commutativity
-    : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast), (a \mul (b \mul c) = b \mul (a \mul c)).
+    : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat0.Fast), (a \mul (b \mul c) = b \mul (a \mul c)).
   {
     intros a b c.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let proof facto := Nat0.Law.multiplication.left.commutativity
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
       (Nat0.Fast.convert.into.nat0 &c).
@@ -1114,7 +1114,7 @@ Proof.
   let proof positive_y := positive_order_positivity &y.
   let proof positive_t := positive_order_positivity &t.
   lemma shifted
-    : \forall (z : Nat0.Fast),
+    : \forall (z : \Nat0.Fast),
         (Nat0.Fast.Positive &y \mul (Nat0.Fast.Positive &s \mul z)
         = Nat0.Fast.Positive &t \mul (Nat0.Fast.Positive &x \mul z)).
   {
@@ -1240,9 +1240,9 @@ Module fraction. (* IEEE754.fraction *)
 (* IEEE754.fraction.embedding *)
 #[local]
 Lemma embedding
-  : \forall (u : Nat0.Fast) (v : Nat.Fast),
-      ((Nat0.Fast.convert.into.nat0 u : Integer) \mul (Nat.Fast.convert.into.nat v : Integer))
-      = (Nat0.Fast.convert.into.nat0 (u \mul Nat0.Fast.Positive v) : Integer).
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast),
+      ((Nat0.Fast.convert.into.nat0 u : \Integer) \mul (Nat.Fast.convert.into.nat v : \Integer))
+      = (Nat0.Fast.convert.into.nat0 (u \mul Nat0.Fast.Positive v) : \Integer).
 Proof.
   intros u v.
   match &u with | | p end.
@@ -1255,8 +1255,8 @@ Qed.
 (* IEEE754.fraction.comparison *)
 #[local]
 Lemma comparison
-  : \forall (x : Nat0.Fast) (y : Nat0.Fast),
-      ((Nat0.Fast.convert.into.nat0 x : Integer) <=> (Nat0.Fast.convert.into.nat0 y : Integer))
+  : \forall (x : \Nat0.Fast) (y : \Nat0.Fast),
+      ((Nat0.Fast.convert.into.nat0 x : \Integer) <=> (Nat0.Fast.convert.into.nat0 y : \Integer))
       = (x <=> y).
 Proof.
   intros x y.
@@ -1272,7 +1272,7 @@ Qed.
 (* IEEE754.fraction.equality *)
 #[local]
 Lemma equality
-  : \forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast),
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast) (u' : \Nat0.Fast) (v' : \Nat.Fast),
       Rational.make (Nat0.Fast.convert.into.nat0 u) (Nat.Fast.convert.into.nat v)
       = Rational.make (Nat0.Fast.convert.into.nat0 u') (Nat.Fast.convert.into.nat v')
       \Biconditional (u \mul Nat0.Fast.Positive v' = u' \mul Nat0.Fast.Positive v).
@@ -1306,7 +1306,7 @@ Qed.
 (* IEEE754.fraction.order *)
 #[local]
 Lemma order
-  : \forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast),
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast) (u' : \Nat0.Fast) (v' : \Nat.Fast),
       (Rational.make (Nat0.Fast.convert.into.nat0 u) (Nat.Fast.convert.into.nat v)
       < Rational.make (Nat0.Fast.convert.into.nat0 u') (Nat.Fast.convert.into.nat v'))%q
       \Biconditional (u \mul Nat0.Fast.Positive v' < u' \mul Nat0.Fast.Positive v)%nat0_fast.
@@ -1322,8 +1322,8 @@ Proof.
     in &c.
   let proof i
     := Ordered.Law.comparison.strict.specification
-      (Nat0.Fast.convert.into.nat0 (&u \mul Nat0.Fast.Positive &v') : Integer)
-      (Nat0.Fast.convert.into.nat0 (&u' \mul Nat0.Fast.Positive &v) : Integer).
+      (Nat0.Fast.convert.into.nat0 (&u \mul Nat0.Fast.Positive &v') : \Integer)
+      (Nat0.Fast.convert.into.nat0 (&u' \mul Nat0.Fast.Positive &v) : \Integer).
   let proof n
     := Ordered.Law.comparison.strict.specification
       (&u \mul Nat0.Fast.Positive &v') (&u' \mul Nat0.Fast.Positive &v).
@@ -1348,7 +1348,7 @@ Module value. (* IEEE754.value *)
 (* IEEE754.value.order *)
 #[local]
 Lemma order
-  : \forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast) (g : Bin.Signed),
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast) (u' : \Nat0.Fast) (v' : \Nat.Fast) (g : Bin.Signed),
       (value 0%bit u v g < value 0%bit u' v' g)%q
       \Biconditional (u \mul Nat0.Fast.Positive v' < u' \mul Nat0.Fast.Positive v)%nat0_fast.
 Proof.
@@ -1384,7 +1384,7 @@ Qed.
 (* IEEE754.value.equality *)
 #[local]
 Lemma equality
-  : \forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast) (g : Bin.Signed),
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast) (u' : \Nat0.Fast) (v' : \Nat.Fast) (g : Bin.Signed),
       value 0%bit u v g = value 0%bit u' v' g
       \Biconditional (u \mul Nat0.Fast.Positive v' = u' \mul Nat0.Fast.Positive v).
 Proof.
@@ -1432,7 +1432,7 @@ Qed.
 (* IEEE754.value.scaling *)
 #[local]
 Lemma scaling
-  : \forall (n : Nat0.Fast) (d : Nat.Fast) (t : Bin.Signed) (g : Bin.Signed),
+  : \forall (n : \Nat0.Fast) (d : \Nat.Fast) (t : Bin.Signed) (g : Bin.Signed),
       value 0%bit n d (t \add g)
       = value 0%bit
           (Nat0.Fast.Positive (scale t) \mul n) (scale (\negate t) \mul d) g.
@@ -1524,7 +1524,7 @@ Qed.
 (* IEEE754.value.zero *)
 #[local]
 Lemma zero
-  : \forall (s : Bit) (d : Nat.Fast) (e : Bin.Signed), value s 0%nat0_fast d e = Rational.Zero.
+  : \forall (s : Bit) (d : \Nat.Fast) (e : Bin.Signed), value s 0%nat0_fast d e = Rational.Zero.
 Proof.
   intros s d e.
   match &s with | | end.
@@ -1547,16 +1547,16 @@ Qed.
 (* IEEE754.value.positivity *)
 #[local]
 Lemma positivity
-  : \forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed), (Rational.Zero < value 0%bit a d e)%q.
+  : \forall (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed), (Rational.Zero < value 0%bit a d e)%q.
 Proof.
   intros a d e.
   let proof f
     := fraction.order
       0%nat0_fast Nat.Fast.Unity
-      (Nat0.Fast.Positive (scale &e) \mul (a : Nat0.Fast)) (scale (\negate &e) \mul &d).
+      (Nat0.Fast.Positive (scale &e) \mul (a : \Nat0.Fast)) (scale (\negate &e) \mul &d).
   let proof p
     : (0%nat0_fast \mul Nat0.Fast.Positive (scale (\negate &e) \mul &d)
-      < (Nat0.Fast.Positive (scale &e) \mul (a : Nat0.Fast)) \mul Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast
+      < (Nat0.Fast.Positive (scale &e) \mul (a : \Nat0.Fast)) \mul Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast
     := positive_order_positivity ((scale &e \mul &a) \mul Nat.Fast.Unity).
   let proof g
     : (Rational.make Integer.Zero Nat.One < value 0%bit a &d &e)%q
@@ -1568,7 +1568,7 @@ Qed.
 (* IEEE754.value.negativity *)
 #[local]
 Lemma negativity
-  : \forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed), (value 1%bit a d e < Rational.Zero)%q.
+  : \forall (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed), (value 1%bit a d e < Rational.Zero)%q.
 Proof.
   intros a d e.
   let proof g
@@ -1586,8 +1586,8 @@ Qed.
 (* IEEE754.value.sign *)
 #[local]
 Lemma sign
-  : \forall (s1 : Bit) (a1 : Nat.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
-      (s2 : Bit) (a2 : Nat.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
+  : \forall (s1 : Bit) (a1 : \Nat.Fast) (d1 : \Nat.Fast) (e1 : Bin.Signed)
+      (s2 : Bit) (a2 : \Nat.Fast) (d2 : \Nat.Fast) (e2 : Bin.Signed),
       value s1 a1 d1 e1 = value s2 a2 d2 e2
       -> s1 = s2 \Conjunction value 0%bit a1 d1 e1 = value 0%bit a2 d2 e2.
 Proof.
@@ -1635,7 +1635,7 @@ Proof.
   lemma signed_addition_right_inverse : \forall (x : Bin.Signed), (x \add (\negate) x = 0)%b.
   {
     intro x.
-    mutatis mutandis (Bin.Signed -> Integer) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     ipso (Integer.Law.addition.right.inverse (Bin.Signed.convert.into.integer &x)).
   }
   intros u v h.
@@ -1715,11 +1715,11 @@ Module leading. (* IEEE754.leading *)
 (* IEEE754.leading.bounds *)
 #[local]
 Lemma bounds
-  : \forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) (E : Bin.Signed),
+  : \forall (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed) (E : Bin.Signed),
       E
       = match
-          ((((10 \pow Nat.Fast.length d \mul a)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes
-            (((10 \pow Nat.Fast.length a \mul d)%nat_fast : Nat.Fast) : Nat0.Fast))
+          ((((10 \pow Nat.Fast.length d \mul a)%nat_fast : \Nat.Fast) : \Nat0.Fast) \precedes
+            (((10 \pow Nat.Fast.length a \mul d)%nat_fast : \Nat.Fast) : \Nat0.Fast))
         with
         | true  => ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e \sub 1)%b
         | false => ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)
@@ -1731,7 +1731,7 @@ Proof.
   lemma moved
     : value 0%bit a &d &e
       = value 0%bit
-          (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+          (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
           (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
           ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e).
   {
@@ -1750,7 +1750,7 @@ Proof.
   }
   leibniz &moved in |- *.
   lemma lifted
-    : \forall (x : Nat.Fast) (y : Nat.Fast),
+    : \forall (x : \Nat.Fast) (y : \Nat.Fast),
         (x < y)%nat_fast -> (Nat0.Fast.Positive x < Nat0.Fast.Positive y)%nat0_fast.
   {
     intros x y l.
@@ -1760,7 +1760,7 @@ Proof.
     ipso (congru Nat0.Fast.Positive, &f).
   }
   lemma kept
-    : \forall (x : Nat.Fast) (y : Nat.Fast),
+    : \forall (x : \Nat.Fast) (y : \Nat.Fast),
         (x <= y)%nat_fast -> (Nat0.Fast.Positive x <= Nat0.Fast.Positive y)%nat0_fast.
   {
     intros x y l.
@@ -1789,18 +1789,18 @@ Proof.
     with | short long end.
   match
     (Nat0.Fast.Law.multiplication.identity
-      (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast)
+      (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast)
     with | _ unit end.
   match
-    ((((10 \pow Nat.Fast.length &d \mul &a)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes
-      (((10 \pow Nat.Fast.length &a \mul &d)%nat_fast : Nat.Fast) : Nat0.Fast))
+    ((((10 \pow Nat.Fast.length &d \mul &a)%nat_fast : \Nat.Fast) : \Nat0.Fast) \precedes
+      (((10 \pow Nat.Fast.length &a \mul &d)%nat_fast : \Nat.Fast) : \Nat0.Fast))
     with | true | false end |- c.
   - leibniz &h in |- *.
     let proof less
       := modus aequans
         (Ordered.reflection
-          (((10 \pow Nat.Fast.length &d \mul &a)%nat_fast : Nat.Fast) : Nat0.Fast)
-          (((10 \pow Nat.Fast.length &a \mul &d)%nat_fast : Nat.Fast) : Nat0.Fast)),
+          (((10 \pow Nat.Fast.length &d \mul &a)%nat_fast : \Nat.Fast) : \Nat0.Fast)
+          (((10 \pow Nat.Fast.length &a \mul &d)%nat_fast : \Nat.Fast) : \Nat0.Fast)),
         &c.
     match (&short &less) with | lower upper end.
     divide et impera.
@@ -1826,12 +1826,12 @@ Proof.
       match &lower with | same | below end.
       * lemma facto
           : (1%nat0_fast \mul Nat0.Fast.Positive (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
-            = (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))
+            = (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))
               \mul Nat0.Fast.Positive 10%nat_fast)%nat0_fast.
         {
           leibniz
             (Nat0.Fast.Law.multiplication.commutativity
-              (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+              (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
               (Nat0.Fast.Positive 10%nat_fast))
             in |- *.
           ipso &same.
@@ -1840,19 +1840,19 @@ Proof.
           ((modus aequans
               (value.equality
                 1%nat0_fast 10%nat_fast
-                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
                 (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
                 ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)),
               &facto) \disj
             _).
       * lemma facto
           : (1%nat0_fast \mul Nat0.Fast.Positive (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
-            < (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))
+            < (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))
               \mul Nat0.Fast.Positive 10%nat_fast)%nat0_fast.
         {
           leibniz
             (Nat0.Fast.Law.multiplication.commutativity
-              (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+              (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
               (Nat0.Fast.Positive 10%nat_fast))
             in |- *.
           ipso &below.
@@ -1862,7 +1862,7 @@ Proof.
             (modus aequans
               (value.order
                 1%nat0_fast 10%nat_fast
-                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
                 (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
                 ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)),
               &facto)).
@@ -1870,7 +1870,7 @@ Proof.
         (signed_addition_inversion_subtraction ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e) 1%b)
         in |- *.
       lemma facto
-        : ((Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))
+        : ((Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))
             \mul Nat0.Fast.Positive Nat.Fast.Unity
           < 1%nat0_fast
             \mul Nat0.Fast.Positive (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast)%nat0_fast.
@@ -1881,7 +1881,7 @@ Proof.
       ipso
         (modus aequans
           (value.order
-            (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+            (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
             (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
             1%nat0_fast Nat.Fast.Unity
             ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)),
@@ -1890,8 +1890,8 @@ Proof.
     let proof more
       := modus aequans
         (Ordered.Law.order.strict.refutation
-          (((10 \pow Nat.Fast.length &d \mul &a)%nat_fast : Nat.Fast) : Nat0.Fast)
-          (((10 \pow Nat.Fast.length &a \mul &d)%nat_fast : Nat.Fast) : Nat0.Fast)),
+          (((10 \pow Nat.Fast.length &d \mul &a)%nat_fast : \Nat.Fast) : \Nat0.Fast)
+          (((10 \pow Nat.Fast.length &a \mul &d)%nat_fast : \Nat.Fast) : \Nat0.Fast)),
         &c.
     match (&long &more) with | lower upper end.
     divide et impera.
@@ -1900,7 +1900,7 @@ Proof.
       match &lower with | same | below end.
       * lemma facto
           : (1%nat0_fast \mul Nat0.Fast.Positive (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
-            = (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))
+            = (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))
               \mul Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
         {
           leibniz &unit in |- *.
@@ -1910,14 +1910,14 @@ Proof.
           ((modus aequans
               (value.equality
                 1%nat0_fast Nat.Fast.Unity
-                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
                 (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
                 ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)),
               &facto) \disj
             _).
       * lemma facto
           : (1%nat0_fast \mul Nat0.Fast.Positive (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
-            < (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))
+            < (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))
               \mul Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
         {
           leibniz &unit in |- *.
@@ -1928,7 +1928,7 @@ Proof.
             (modus aequans
               (value.order
                 1%nat0_fast Nat.Fast.Unity
-                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+                (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
                 (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
                 ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)),
               &facto)).
@@ -1945,7 +1945,7 @@ Proof.
       }
       leibniz &up in |- *.
       lemma facto
-        : ((Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))
+        : ((Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))
             \mul Nat0.Fast.Positive Nat.Fast.Unity
           < 10%nat0_fast
             \mul Nat0.Fast.Positive (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast)%nat0_fast.
@@ -1956,7 +1956,7 @@ Proof.
       ipso
         (modus aequans
           (value.order
-            (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : Nat0.Fast))%nat0_fast
+            (Nat0.Fast.Positive (scale ((Nat.Fast.length d : Bin.Signed) \sub (Nat.Fast.length a : Bin.Signed))) \mul (a : \Nat0.Fast))%nat0_fast
             (scale ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed)) \mul &d)%nat_fast
             10%nat0_fast Nat.Fast.Unity
             ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)),
@@ -1967,7 +1967,7 @@ Qed.
 (* IEEE754.leading.uniqueness *)
 #[local]
 Lemma uniqueness
-  : \forall (E : Bin.Signed) (E' : Bin.Signed) (M : Rational),
+  : \forall (E : Bin.Signed) (E' : Bin.Signed) (M : \Rational),
       (value 0%bit 1%nat0_fast Nat.Fast.Unity E <= M)%q
       -> (M < value 0%bit 1%nat0_fast Nat.Fast.Unity (E \add 1)%b)%q
       -> (value 0%bit 1%nat0_fast Nat.Fast.Unity E' <= M)%q
@@ -2007,7 +2007,7 @@ Module combination. (* IEEE754.combination *)
 (* IEEE754.combination.negation *)
 #[local]
 Lemma negation
-  : \forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       value (\not s)%bit n d e = \negate (value s n d e).
 Proof.
   intros s n d e.
@@ -2027,7 +2027,7 @@ Qed.
 (* IEEE754.combination.sum *)
 #[local]
 Lemma sum
-  : \forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
+  : \forall (s : Bit) (u : \Nat0.Fast) (u' : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed),
       (value s u v g \add value s u' v g) = value s (u \add u') v g.
 Proof.
   intros s u u' v g.
@@ -2035,9 +2035,9 @@ Proof.
     : (value 0%bit &u &v &g \add value 0%bit &u' &v &g)%q = value 0%bit (&u \add &u') &v &g.
   {
     lemma plus
-      : \forall (p : Nat0.Fast) (q : Nat0.Fast),
-          ((Nat0.Fast.convert.into.nat0 p : Integer) \add (Nat0.Fast.convert.into.nat0 q : Integer))
-          = (Nat0.Fast.convert.into.nat0 (p \add q) : Integer).
+      : \forall (p : \Nat0.Fast) (q : \Nat0.Fast),
+          ((Nat0.Fast.convert.into.nat0 p : \Integer) \add (Nat0.Fast.convert.into.nat0 q : \Integer))
+          = (Nat0.Fast.convert.into.nat0 (p \add q) : \Integer).
     {
       intros p q.
       leibniz (Nat0.Fast.Law.conversion.addition &p &q) in |- *.
@@ -2141,7 +2141,7 @@ Qed.
 (* IEEE754.combination.cancellation *)
 #[local]
 Lemma cancellation
-  : \forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast)
+  : \forall (s : Bit) (u : \Nat0.Fast) (u' : \Nat0.Fast) (c : \Nat0.Fast) (v : \Nat.Fast)
       (g : Bin.Signed),
       u = (u' \add c) -> (value s u v g \add value (\not s)%bit u' v g)%q = value s c v g.
 Proof.
@@ -2162,13 +2162,13 @@ Qed.
 (* IEEE754.combination.closure *)
 #[local]
 Lemma closure
-  : \forall (s1 : Bit) (u1 : Nat0.Fast) (s2 : Bit) (u2 : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
-      \forsome (s : Bit) (u : Nat0.Fast), (value s1 u1 v g \add value s2 u2 v g) = value s u v g.
+  : \forall (s1 : Bit) (u1 : \Nat0.Fast) (s2 : Bit) (u2 : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed),
+      \forsome (s : Bit) (u : \Nat0.Fast), (value s1 u1 v g \add value s2 u2 v g) = value s u v g.
 Proof.
   intros s1 u1 s2 u2 v g.
   lemma opposite
-    : \forall (s : Bit) (a : Nat0.Fast) (b : Nat0.Fast),
-        \forsome (t : Bit) (u : Nat0.Fast),
+    : \forall (s : Bit) (a : \Nat0.Fast) (b : \Nat0.Fast),
+        \forsome (t : Bit) (u : \Nat0.Fast),
           (value s a &v &g \add value (\not s)%bit b &v &g)%q = value t u &v &g.
   {
     intros s a b.
@@ -2208,8 +2208,8 @@ Qed.
 (* IEEE754.combination.product *)
 #[local]
 Lemma product
-  : \forall (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
-      (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
+  : \forall (s1 : Bit) (n1 : \Nat0.Fast) (d1 : \Nat.Fast) (e1 : Bin.Signed)
+      (s2 : Bit) (n2 : \Nat0.Fast) (d2 : \Nat.Fast) (e2 : Bin.Signed),
       (value s1 n1 d1 e1 \mul value s2 n2 d2 e2)
       = value (s1 \xor s2)%bit (n1 \mul n2) (d1 \mul d2) (e1 \add e2).
 Proof.
@@ -2219,7 +2219,7 @@ Proof.
       = value 0%bit (&n1 \mul &n2) (&d1 \mul &d2) (&e1 \add &e2).
   {
     lemma integer
-      : \forall (a : Nat0.Fast) (b : Nat0.Fast),
+      : \forall (a : \Nat0.Fast) (b : \Nat0.Fast),
           (Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 a)
             \mul Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 b))
           = Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 (a \mul b)).
@@ -2357,7 +2357,7 @@ Qed.
 (* IEEE754.combination.nonvanishing *)
 #[local]
 Lemma nonvanishing
-  : \forall (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       \neg (value s (Nat0.Fast.Positive a) d e = Rational.Zero).
 Proof.
   intros s a d e.
@@ -2382,7 +2382,7 @@ Module distance. (* IEEE754.distance *)
 (* IEEE754.distance.nonnegativity *)
 #[local]
 Lemma nonnegativity
-  : \forall (u : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed), (Rational.Zero <= value 0%bit u v g)%q.
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed), (Rational.Zero <= value 0%bit u v g)%q.
 Proof.
   intros u v g.
   match &u with | | p end.
@@ -2394,7 +2394,7 @@ Qed.
 (* IEEE754.distance.forward *)
 #[local]
 Lemma forward
-  : \forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast) (g :
+  : \forall (s : Bit) (u : \Nat0.Fast) (u' : \Nat0.Fast) (c : \Nat0.Fast) (v : \Nat.Fast) (g :
     Bin.Signed),
       u = (u' \add c) -> Rational.abs (value s u v g \sub value s u' v g) = value 0%bit c v g.
 Proof.
@@ -2447,7 +2447,7 @@ Qed.
 (* IEEE754.distance.backward *)
 #[local]
 Lemma backward
-  : \forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast) (g :
+  : \forall (s : Bit) (u : \Nat0.Fast) (u' : \Nat0.Fast) (c : \Nat0.Fast) (v : \Nat.Fast) (g :
     Bin.Signed),
       u = (u' \add c) -> Rational.abs (value s u' v g \sub value s u v g) = value 0%bit c v g.
 Proof.
@@ -2462,7 +2462,7 @@ Qed.
 (* IEEE754.distance.opposite *)
 #[local]
 Lemma opposite
-  : \forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
+  : \forall (s : Bit) (u : \Nat0.Fast) (u' : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed),
       Rational.abs (value s u v g \sub value (\not s) u' v g) = value 0%bit (u \add u') v g.
 Proof.
   intros s u u' v g.
@@ -2518,7 +2518,7 @@ Qed.
 (* IEEE754.distance.order *)
 #[local]
 Lemma order
-  : \forall (c : Nat0.Fast) (c' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
+  : \forall (c : \Nat0.Fast) (c' : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed),
       (c <= c')%nat0_fast -> (value 0%bit c v g <= value 0%bit c' v g)%q.
 Proof.
   intros c c' v g h.
@@ -2540,7 +2540,7 @@ Qed.
 (* IEEE754.distance.equality *)
 #[local]
 Lemma equality
-  : \forall (c : Nat0.Fast) (c' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
+  : \forall (c : \Nat0.Fast) (c' : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed),
       value 0%bit c v g = value 0%bit c' v g -> c = c'.
 Proof.
   intros c c' v g h.
@@ -2556,7 +2556,7 @@ Qed.
 (* IEEE754.distance.rescaling *)
 #[local]
 Lemma rescaling
-  : \forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (t : Bin.Signed) (g : Bin.Signed),
+  : \forall (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (t : Bin.Signed) (g : Bin.Signed),
       value s n d (t \add g)
       = value s (Nat0.Fast.Positive (scale t) \mul n) (scale (\negate t) \mul
         d) g.
@@ -2571,7 +2571,7 @@ Qed.
 (* IEEE754.distance.expansion *)
 #[local]
 Lemma expansion
-  : \forall (s : Bit) (n : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed) (c : Nat.Fast),
+  : \forall (s : Bit) (n : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed) (c : \Nat.Fast),
       value s n v g = value s (n \mul Nat0.Fast.Positive c) (v \mul c) g.
 Proof.
   intros s n v g c.
@@ -2602,7 +2602,7 @@ Qed.
 (* IEEE754.distance.magnitude *)
 #[local]
 Lemma magnitude
-  : \forall (s : Bit) (u : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
+  : \forall (s : Bit) (u : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed),
       Rational.abs (value s u v g) = value 0%bit u v g.
 Proof.
   intros s u v g.
@@ -2616,7 +2616,7 @@ Qed.
 (* IEEE754.distance.comparison *)
 #[local]
 Lemma comparison
-  : \forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast) (g : Bin.Signed),
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast) (u' : \Nat0.Fast) (v' : \Nat.Fast) (g : Bin.Signed),
       (u \mul Nat0.Fast.Positive v' <= u' \mul Nat0.Fast.Positive v)%nat0_fast
       -> (value 0%bit u v g <= value 0%bit u' v' g)%q.
 Proof.
@@ -2632,7 +2632,7 @@ Qed.
 (* IEEE754.distance.contraction *)
 #[local]
 Lemma contraction
-  : \forall (u : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed) (c : Nat.Fast),
+  : \forall (u : \Nat0.Fast) (v : \Nat.Fast) (g : Bin.Signed) (c : \Nat.Fast),
       (value 0%bit u v g
         \mul value 0%bit 1%nat0_fast Nat.Fast.Unity (\negate (Bin.Signed.Positive c)))%q
       = value 0%bit u (v \mul 10 \pow c)%nat_fast g.
@@ -2642,8 +2642,8 @@ Proof.
     : (value 0%bit &u &v &g
         \mul value 0%bit 1%nat0_fast Nat.Fast.Unity (\negate (Bin.Signed.Positive &c)))%q
       = Rational.make
-          ((Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &g) \mul &u) : Integer)
-            \mul (Nat.Fast.convert.into.nat Nat.Fast.Unity : Integer))%z
+          ((Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &g) \mul &u) : \Integer)
+            \mul (Nat.Fast.convert.into.nat Nat.Fast.Unity : \Integer))%z
           (Nat.Fast.convert.into.nat (scale (\negate &g) \mul &v)
             \mul Nat.Fast.convert.into.nat (10 \pow &c \mul Nat.Fast.Unity)%nat_fast)%n
     := Rational.Law.making.multiplication.homomorphism
@@ -2680,8 +2680,8 @@ Module closeness. (* IEEE754.closeness *)
 (* IEEE754.closeness.specification *)
 #[local]
 Lemma specification
-  : \forall (s : Bit) (sz : Bit) (y : Nat.Fast) (g : Bin.Signed) (t : Nat.Fast)
-      (q : Nat0.Fast) (r : Nat0.Fast) (r' : Nat.Fast) (m : Nat0.Fast) (w : Nat0.Fast),
+  : \forall (s : Bit) (sz : Bit) (y : \Nat.Fast) (g : Bin.Signed) (t : \Nat.Fast)
+      (q : \Nat0.Fast) (r : \Nat0.Fast) (r' : \Nat.Fast) (m : \Nat0.Fast) (w : \Nat0.Fast),
       (r \add Nat0.Fast.Positive r' = Nat0.Fast.Positive y)
       -> ((m = q \Conjunction (r <= Nat0.Fast.Positive r')%nat0_fast)
         \Disjunction (m = (\increment q) \Conjunction (Nat0.Fast.Positive r' <= r)%nat0_fast))
@@ -2757,14 +2757,14 @@ Proof.
     quod idem est.
   }
   lemma zero
-    : \forall (n : Nat0.Fast) (c : Nat0.Fast), n = (c \add n) -> c = 0%nat0_fast.
+    : \forall (n : \Nat0.Fast) (c : \Nat0.Fast), n = (c \add n) -> c = 0%nat0_fast.
   {
     intros n c h.
     match (Nat0.Fast.Law.addition.cancellativity 0%nat0_fast &n &c) with | _ right end.
     ipso (symm (&right &h)).
   }
   lemma unit
-    : \forall (n : Nat0.Fast) (c : Nat.Fast),
+    : \forall (n : \Nat0.Fast) (c : \Nat.Fast),
         (n \mul Nat0.Fast.Positive c) = 0%nat0_fast -> n = 0%nat0_fast.
   {
     intros n c h.
@@ -3088,12 +3088,12 @@ Module nearness. (* IEEE754.nearness *)
 (* IEEE754.nearness.midpoint *)
 #[local]
 Lemma midpoint
-  : \forall (c : Rational) (r : Rational) (w : Rational),
+  : \forall (c : \Rational) (r : \Rational) (w : \Rational),
       (Rational.abs (c \sub r) <= Rational.abs (c \sub w))%q
       -> ((w < r)%q -> (r \add w <= c \add c)%q) \Conjunction ((r < w)%q -> (c \add c <= r \add w)%q).
 Proof.
   intros c r w near.
-  lemma lift : \forall (x : Rational) (y : Rational) (z : Rational), (x < y)%q -> (x \add z < y \add z)%q.
+  lemma lift : \forall (x : \Rational) (y : \Rational) (z : \Rational), (x < y)%q -> (x \add z < y \add z)%q.
   {
     intros x y z h.
     let proof s := Rational.Law.addition.order.strict.monotonicity &z &x &y &h.
@@ -3104,7 +3104,7 @@ Proof.
     ipso &s.
   }
   lemma shift
-    : \forall (x : Rational) (y : Rational) (z : Rational), (x <= y)%q -> (x \add z <= y \add z)%q.
+    : \forall (x : \Rational) (y : \Rational) (z : \Rational), (x <= y)%q -> (x \add z <= y \add z)%q.
   {
     intros x y z h.
     unfold Rational.LessThanOrEqualTo, Closure.Reflexive in &h.
@@ -3252,28 +3252,28 @@ Module bounds. (* IEEE754.Model.Representation.bounds *)
 
 (* A payload is not zero and has at most [t] bits. *)
 (* IEEE754.Model.Representation.bounds.payload *)
-(* [Nat0.Fast -> Bool] *)
-Definition payload := \fun (n : Nat0.Fast) .
+(* [\Nat0.Fast -> \Bool] *)
+Definition payload := \fun (n : \Nat0.Fast) .
   ((0%nat0_fast \precedes n)
-    \and (n \precedes ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))).
+    \and (n \precedes ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))).
 
 (* [m] has exactly [p] bits and [e] runs from [emin \sub (p \sub 1)] to
  * [emax \sub (p \sub 1)], [p \sub 1] being [t].
  *)
 (* IEEE754.Model.Representation.bounds.normal *)
-(* [Nat0.Fast -> Bin.Signed -> Bool] *)
-Definition normal := \fun (m : Nat0.Fast) (e : Bin.Signed) .
-  (((((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes_or_equal_to m)
-    \and (m \precedes ((10 \pow F.precision)%nat_fast : Nat.Fast))
+(* [\Nat0.Fast -> Bin.Signed -> \Bool] *)
+Definition normal := \fun (m : \Nat0.Fast) (e : Bin.Signed) .
+  (((((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast) \precedes_or_equal_to m)
+    \and (m \precedes ((10 \pow F.precision)%nat_fast : \Nat.Fast))
     \and ((F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)) \precedes_or_equal_to e)
     \and (e \precedes_or_equal_to (F.exponent.maximum \sub (F.width.significand.trailing : Bin.Signed)))).
 
 (* [m] is positive with fewer than [p] bits and [e] is [emin \sub (p \sub 1)]. *)
 (* IEEE754.Model.Representation.bounds.subnormal *)
-(* [Nat0.Fast -> Bin.Signed -> Bool] *)
-Definition subnormal := \fun (m : Nat0.Fast) (e : Bin.Signed) .
+(* [\Nat0.Fast -> Bin.Signed -> \Bool] *)
+Definition subnormal := \fun (m : \Nat0.Fast) (e : Bin.Signed) .
   ((0%nat0_fast \precedes m)
-    \and (m \precedes ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))
+    \and (m \precedes ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))
     \and (e == (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))).
 
 End bounds. (* IEEE754.Model.Representation.bounds *)
@@ -3283,10 +3283,10 @@ Inductive T : \Universe :=
   | Zero     : Bit -> T
   | Infinity : Bit -> T
   | NaN
-    : \forall (s : Bit) (payload : Nat0.Fast),
+    : \forall (s : Bit) (payload : \Nat0.Fast),
         Assert (bounds.payload payload) -> T
   | Finite
-    : \forall (s : Bit) (m : Nat0.Fast) (e : Bin.Signed),
+    : \forall (s : Bit) (m : \Nat0.Fast) (e : Bin.Signed),
         Assert (bounds.normal m e \or bounds.subnormal m e) -> T.
 
 #[export]
@@ -3300,9 +3300,9 @@ Module bounds := bounds. (* IEEE754.Model.Representation.test.bounds *)
  * [2^t].
  *)
 (* IEEE754.Model.Representation.test.quiet *)
-(* [Nat0.Fast -> Bool] *)
-Definition quiet := \fun (n : Nat0.Fast) .
-  ((((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes_or_equal_to (10 \mul n)%nat0_fast).
+(* [\Nat0.Fast -> \Bool] *)
+Definition quiet := \fun (n : \Nat0.Fast) .
+  ((((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast) \precedes_or_equal_to (10 \mul n)%nat0_fast).
 
 End test. (* IEEE754.Model.Representation.test *)
 
@@ -3326,7 +3326,7 @@ Definition sign := \fun (x : F.Bits) .
 
 (* The biased exponent, the [w] bits below the sign bit. *)
 (* IEEE754.Model.field.exponent *)
-(* [F.Bits -> Nat0.Fast] *)
+(* [F.Bits -> \Nat0.Fast] *)
 #[local]
 Definition exponent := \fun (x : F.Bits) .
   ((F.convert.into.nat0.fast x \div (10 \pow F.width.significand.trailing)%nat_fast)
@@ -3336,7 +3336,7 @@ Module significand. (* IEEE754.Model.field.significand *)
 
 (* The [t] lowest bits. *)
 (* IEEE754.Model.field.significand.trailing *)
-(* [F.Bits -> Nat0.Fast] *)
+(* [F.Bits -> \Nat0.Fast] *)
 #[local]
 Definition trailing := \fun (x : F.Bits) .
   (F.convert.into.nat0.fast x \modulo (10 \pow F.width.significand.trailing)%nat_fast)%nat0_fast.
@@ -3349,12 +3349,12 @@ End field. (* IEEE754.Model.field *)
  * significand [trailing].
  *)
 (* IEEE754.Model.assemble *)
-(* [Bit -> Nat0.Fast -> Nat0.Fast -> F.Bits] *)
+(* [Bit -> \Nat0.Fast -> \Nat0.Fast -> F.Bits] *)
 #[local]
-Definition assemble := \fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
+Definition assemble := \fun (s : Bit) (exponent : \Nat0.Fast) (trailing : \Nat0.Fast) .
   F.convert.from.nat0.fast
-    ((Bit.convert.into.nat0.fast s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add exponent)
-      \mul (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
+    ((Bit.convert.into.nat0.fast s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add exponent)
+      \mul (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
       \add trailing)%nat0_fast.
 
 (* The three fields read as IEEE 754 reads them; a biased exponent of all
@@ -3363,9 +3363,9 @@ Definition assemble := \fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fa
  * answer a zero or an infinity of the same sign.
  *)
 (* IEEE754.Model.decode *)
-(* [Bit -> Nat0.Fast -> Nat0.Fast -> Representation] *)
+(* [Bit -> \Nat0.Fast -> \Nat0.Fast -> Representation] *)
 #[local]
-Definition decode := \fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
+Definition decode := \fun (s : Bit) (exponent : \Nat0.Fast) (trailing : \Nat0.Fast) .
   match exponent with
   | Nat0.Fast.Zero =>
       match trailing with
@@ -3386,14 +3386,14 @@ Definition decode := \fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast
           Option.unwrap.or (Representation.Zero s)
             (Assert.guard
               (Representation.test.bounds.normal
-                (trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                (trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                 ((exponent : Bin.Signed) \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))
                 \or Representation.test.bounds.subnormal
-                  (trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                  (trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                   ((exponent : Bin.Signed) \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)))
               (Representation.Finite
                 s
-                (trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                (trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                 ((exponent : Bin.Signed) \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))))
       | Comparison.Equal   =>
           match trailing with
@@ -3437,7 +3437,7 @@ Definition representation := \fun (x : T) .
  * The value is unary inside, so this states laws and is not for computing.
  *)
 (* IEEE754.Model.convert.into.rational *)
-(* [T -> Option Rational] *)
+(* [T -> Option \Rational] *)
 Definition rational := \fun (x : T) .
   match convert.into.representation x with
   | Representation.Zero _         => Some Rational.Zero
@@ -3452,7 +3452,7 @@ Definition rational := \fun (x : T) .
         | Bin.Signed.Zero =>
             Rational.make (Nat0.Fast.convert.into.nat0 m) Nat.One
         | Bin.Signed.Positive k =>
-            Rational.make (Nat0.Fast.convert.into.nat0 (m \mul (((10 \pow k)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast) Nat.One
+            Rational.make (Nat0.Fast.convert.into.nat0 (m \mul (((10 \pow k)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast) Nat.One
         end
       in
       match s with
@@ -3489,7 +3489,7 @@ Definition representation := \fun (r : Representation) .
               (Option.unwrap.or 0%nat0_fast
                 (Bin.Signed.convert.into.nat0.fast
                   (e \add (F.width.significand.trailing : Bin.Signed) \add (F.bias : Bin.Signed))))
-              (Nat0.Fast.sub.saturating m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)))
+              (Nat0.Fast.sub.saturating m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)))
       | false => convert.from.bits (assemble s 0%nat0_fast m)
       end
   end.
@@ -3529,7 +3529,7 @@ Definition classify := \fun (x : T) .
 Module test. (* IEEE754.Model.test *)
 
 (* IEEE754.Model.test.zero *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition zero := \fun (x : T) .
   match classify x with
   | Classification.PositiveZero => true
@@ -3538,7 +3538,7 @@ Definition zero := \fun (x : T) .
   end.
 
 (* IEEE754.Model.test.subnormal *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition subnormal := \fun (x : T) .
   match classify x with
   | Classification.PositiveSubnormal => true
@@ -3547,7 +3547,7 @@ Definition subnormal := \fun (x : T) .
   end.
 
 (* IEEE754.Model.test.normal *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition normal := \fun (x : T) .
   match classify x with
   | Classification.PositiveNormal => true
@@ -3557,7 +3557,7 @@ Definition normal := \fun (x : T) .
 
 (* Zero, subnormal or normal. *)
 (* IEEE754.Model.test.finite *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition finite := \fun (x : T) .
   match classify x with
   | Classification.PositiveZero      => true
@@ -3570,7 +3570,7 @@ Definition finite := \fun (x : T) .
   end.
 
 (* IEEE754.Model.test.infinite *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition infinite := \fun (x : T) .
   match classify x with
   | Classification.PositiveInfinity => true
@@ -3579,7 +3579,7 @@ Definition infinite := \fun (x : T) .
   end.
 
 (* IEEE754.Model.test.nan *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition nan := \fun (x : T) .
   match classify x with
   | Classification.SignalingNaN => true
@@ -3590,7 +3590,7 @@ Definition nan := \fun (x : T) .
 Module nan. (* IEEE754.Model.test.nan *)
 
 (* IEEE754.Model.test.nan.signaling *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition signaling := \fun (x : T) .
   match classify x with
   | Classification.SignalingNaN => true
@@ -3598,7 +3598,7 @@ Definition signaling := \fun (x : T) .
   end.
 
 (* IEEE754.Model.test.nan.quiet *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition quiet := \fun (x : T) .
   match classify x with
   | Classification.QuietNaN => true
@@ -3611,7 +3611,7 @@ Module sign. (* IEEE754.Model.test.sign *)
 
 (* The sign bit is 1, a NaN's included, as IEEE 754's isSignMinus reads it. *)
 (* IEEE754.Model.test.sign.minus *)
-(* [T -> Bool] *)
+(* [T -> \Bool] *)
 Definition minus := \fun (x : T) .
   match convert.into.representation x with
   | Representation.Zero s         => Bit.convert.into.bool s
@@ -3656,7 +3656,7 @@ Module nan. (* IEEE754.Model.nan *)
 Definition quiet :=
   convert.from.bits
     (assemble 0%bit (F.bias :: 1)%nat_fast
-      (Nat0.Fast.halve ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))).
+      (Nat0.Fast.halve ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))).
 
 End nan. (* IEEE754.Model.nan *)
 
@@ -3664,7 +3664,7 @@ End nan. (* IEEE754.Model.nan *)
  * trailing significand. So -0 and +0 differ, and a NaN equals itself.
  *)
 (* IEEE754.Model.equal_to *)
-(* [T -> T -> Bool] *)
+(* [T -> T -> \Bool] *)
 Definition equal_to := \fun (x : T) (y : T) .
   let a := convert.into.bits x in
   let b := convert.into.bits y in
@@ -3707,7 +3707,7 @@ Definition LessThan := \fun (x : T) (y : T) .
   end.
 
 (* IEEE754.Model.totalOrder.less_than *)
-(* [T -> T -> Bool] *)
+(* [T -> T -> \Bool] *)
 Definition less_than := \fun (x : T) (y : T) .
   let a := convert.into.bits x in
   let b := convert.into.bits y in
@@ -3773,12 +3773,12 @@ Module round. (* IEEE754.Model.round *)
  * comparison tells which side of [2^c] it is on.
  *)
 (* IEEE754.Model.round.exponent *)
-(* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
+(* [\Nat.Fast -> \Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 #[local]
-Definition exponent := \fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+Definition exponent := \fun (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed) .
   match
-    ((((10 \pow Nat.Fast.length d \mul a)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes
-      (((10 \pow Nat.Fast.length a \mul d)%nat_fast : Nat.Fast) : Nat0.Fast))
+    ((((10 \pow Nat.Fast.length d \mul a)%nat_fast : \Nat.Fast) : \Nat0.Fast) \precedes
+      (((10 \pow Nat.Fast.length a \mul d)%nat_fast : \Nat.Fast) : \Nat0.Fast))
   with
   | true  => ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e \sub 1)%b
   | false => ((Nat.Fast.length a : Bin.Signed) \sub (Nat.Fast.length d : Bin.Signed) \add e)
@@ -3788,9 +3788,9 @@ Definition exponent := \fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
  * [p] bits from the leading one, and never below the least exponent.
  *)
 (* IEEE754.Model.round.quantum *)
-(* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
+(* [\Nat.Fast -> \Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 #[local]
-Definition quantum := \fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+Definition quantum := \fun (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed) .
   \max (round.exponent a d e \sub (F.width.significand.trailing : Bin.Signed))
     (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)).
 
@@ -3798,27 +3798,27 @@ Definition quantum := \fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
  * so of the integer below.
  *)
 (* IEEE754.Model.round.division *)
-(* [(Nat0.Fast -> Bool) -> Nat.Fast -> Nat.Fast -> Nat0.Fast] *)
+(* [(\Nat0.Fast -> \Bool) -> \Nat.Fast -> \Nat.Fast -> \Nat0.Fast] *)
 #[local]
-Definition division := \fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) .
-  match (((x : Nat0.Fast) \modulo y \add (x : Nat0.Fast) \modulo y) <=> (y : Nat0.Fast)) with
-  | Comparison.Less    => ((x : Nat0.Fast) \div y)
+Definition division := \fun (up : \Nat0.Fast -> \Bool) (x : \Nat.Fast) (y : \Nat.Fast) .
+  match (((x : \Nat0.Fast) \modulo y \add (x : \Nat0.Fast) \modulo y) <=> (y : \Nat0.Fast)) with
+  | Comparison.Less    => ((x : \Nat0.Fast) \div y)
   | Comparison.Equal   =>
-      match up ((x : Nat0.Fast) \div y) with
-      | true  => (\increment ((x : Nat0.Fast) \div y))
-      | false => ((x : Nat0.Fast) \div y)
+      match up ((x : \Nat0.Fast) \div y) with
+      | true  => (\increment ((x : \Nat0.Fast) \div y))
+      | false => ((x : \Nat0.Fast) \div y)
       end
-  | Comparison.Greater => (\increment ((x : Nat0.Fast) \div y))
+  | Comparison.Greater => (\increment ((x : \Nat0.Fast) \div y))
   end.
 
 (* [a / d \mul 2^t] rounded to the nearest integer, the power of two in the
  * numerator or the denominator.
  *)
 (* IEEE754.Model.round.quotient *)
-(* [(Nat0.Fast -> Bool) -> Nat.Fast -> Nat.Fast -> Bin.Signed -> Nat0.Fast] *)
+(* [(\Nat0.Fast -> \Bool) -> \Nat.Fast -> \Nat.Fast -> Bin.Signed -> \Nat0.Fast] *)
 #[local]
 Definition quotient :=
-  \fun (up : Nat0.Fast -> Bool) (a : Nat.Fast) (d : Nat.Fast) (t : Bin.Signed) .
+  \fun (up : \Nat0.Fast -> \Bool) (a : \Nat.Fast) (d : \Nat.Fast) (t : Bin.Signed) .
   round.division up (scale t \mul a) (scale (\negate t) \mul d).
 
 (* The representation of [m \mul 2^k] with the sign [s], for [m] at most [2^p]:
@@ -3826,17 +3826,17 @@ Definition quotient :=
  * the largest exponent, or the finite value.
  *)
 (* IEEE754.Model.round.representation *)
-(* [Bit -> Nat0.Fast -> Bin.Signed -> Representation] *)
+(* [Bit -> \Nat0.Fast -> Bin.Signed -> Representation] *)
 #[local]
-Definition representation := \fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) .
+Definition representation := \fun (s : Bit) (m : \Nat0.Fast) (k : Bin.Signed) .
   let significand :=
-    match (m \precedes ((10 \pow F.precision)%nat_fast : Nat.Fast)) with
+    match (m \precedes ((10 \pow F.precision)%nat_fast : \Nat.Fast)) with
     | true  => m
     | false => Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast
     end
   in
   let exponent :=
-    match (m \precedes ((10 \pow F.precision)%nat_fast : Nat.Fast)) with
+    match (m \precedes ((10 \pow F.precision)%nat_fast : \Nat.Fast)) with
     | true  => k
     | false => (k \add 1)%b
     end
@@ -3859,10 +3859,10 @@ Definition representation := \fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) .
 
 (* The value [a / d \mul 2^e], rounded at its quantum. *)
 (* IEEE754.Model.round.nearest *)
-(* [(Nat0.Fast -> Bool) -> Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> Representation] *)
+(* [(\Nat0.Fast -> \Bool) -> Bit -> \Nat0.Fast -> \Nat.Fast -> Bin.Signed -> Representation] *)
 #[local]
 Definition nearest :=
-  \fun (up : Nat0.Fast -> Bool) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+  \fun (up : \Nat0.Fast -> \Bool) (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) .
   match n with
   | Nat0.Fast.Zero       => Representation.Zero 0%bit
   | Nat0.Fast.Positive a =>
@@ -3874,11 +3874,11 @@ Module ties. (* IEEE754.Model.round.ties *)
 
 (* A tie goes up exactly when the integer below is odd. *)
 (* IEEE754.Model.round.ties.even *)
-(* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
-Definition even := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
+(* [Bit -> \Nat0.Fast -> \Nat.Fast -> Bin.Signed -> T] *)
+Definition even := \fun (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) .
   convert.from.representation
     (round.nearest
-      (\fun (q : Nat0.Fast) .
+      (\fun (q : \Nat0.Fast) .
         match q with
         | Nat0.Fast.Zero                             => false
         | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -3889,16 +3889,16 @@ Definition even := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed
 
 (* A tie always goes up, away from zero. *)
 (* IEEE754.Model.round.ties.away *)
-(* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
-Definition away := \fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
-  convert.from.representation (round.nearest (\fun (_ : Nat0.Fast) . true) s n d e).
+(* [Bit -> \Nat0.Fast -> \Nat.Fast -> Bin.Signed -> T] *)
+Definition away := \fun (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) .
+  convert.from.representation (round.nearest (\fun (_ : \Nat0.Fast) . true) s n d e).
 
 End ties. (* IEEE754.Model.round.ties *)
 
 End round. (* IEEE754.Model.round *)
 
 (* IEEE754.Model.round *)
-(* [Rounding -> Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
+(* [Rounding -> Bit -> \Nat0.Fast -> \Nat.Fast -> Bin.Signed -> T] *)
 Definition round := \fun (m : Rounding) .
   match m with
   | Rounding.TiesToEven => round.ties.even
@@ -3941,10 +3941,10 @@ Module add. (* IEEE754.Model.add *)
  * [+0].
  *)
 (* IEEE754.Model.add.finite *)
-(* [Rounding -> Bit -> Nat0.Fast -> Bin.Signed -> Bit -> Nat0.Fast -> Bin.Signed -> T] *)
+(* [Rounding -> Bit -> \Nat0.Fast -> Bin.Signed -> Bit -> \Nat0.Fast -> Bin.Signed -> T] *)
 #[local]
 Definition finite :=
-  \fun (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+  \fun (m : Rounding) (sx : Bit) (mx : \Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : \Nat0.Fast)
     (ey : Bin.Signed) .
   let e  := \min ex ey in
   let ax := (Nat0.Fast.Positive (scale (ex \sub e)) \mul mx)%nat0_fast in
@@ -4095,7 +4095,7 @@ Lemma doubling
 Proof.
   leibniz F.Law.precision.specification in |- *.
   (* Stated for every [t], so that no step computes with the width itself. *)
-  lemma general : \forall (t : Nat.Fast), (10 \pow (\increment t) = (10 \pow t) :: 0)%nat_fast.
+  lemma general : \forall (t : \Nat.Fast), (10 \pow (\increment t) = (10 \pow t) :: 0)%nat_fast.
   {
     intro t.
     lemma facto
@@ -4130,28 +4130,28 @@ Module assembly. (* IEEE754.Model.Law.assembly *)
 (* IEEE754.Model.Law.assembly.retraction *)
 #[local]
 Lemma retraction
-  : \forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
-      (exponent < ((10 \pow F.width.exponent)%nat_fast : Nat.Fast))%nat0_fast
-      -> (trailing < ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))%nat0_fast
+  : \forall (s : Bit) (exponent : \Nat0.Fast) (trailing : \Nat0.Fast),
+      (exponent < ((10 \pow F.width.exponent)%nat_fast : \Nat.Fast))%nat0_fast
+      -> (trailing < ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))%nat0_fast
       -> field.sign (assemble s exponent trailing) = s
         \Conjunction field.exponent (assemble s exponent trailing) = exponent
         \Conjunction field.significand.trailing (assemble s exponent trailing) = trailing.
 Proof.
   lemma modulo_identity
-    : \forall (n : Nat0.Fast) (d : Nat.Fast), (n < Nat0.Fast.Positive d -> n \modulo d = n)%nat0_fast.
+    : \forall (n : \Nat0.Fast) (d : \Nat.Fast), (n < Nat0.Fast.Positive d -> n \modulo d = n)%nat0_fast.
   {
     intros n d h.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
     let proof facto := Nat0.Law.modulo.identity
       (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d) &h.
     ipso facto.
   }
   lemma order_positional_boundedness
-    : \forall (k : Nat0.Fast) (q : Nat0.Fast) (b : Nat0.Fast) (r : Nat0.Fast),
+    : \forall (k : \Nat0.Fast) (q : \Nat0.Fast) (b : \Nat0.Fast) (r : \Nat0.Fast),
         (q < b -> r < k -> k \mul q \add r < k \mul b)%nat0_fast.
   {
     intros k q b r h l.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &h, &l |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h, &l |- *.
     let proof facto := Nat0.Law.order.positional.boundedness
       (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &q)
       (Nat0.Fast.convert.into.nat0 &b) (Nat0.Fast.convert.into.nat0 &r) &h &l.
@@ -4167,7 +4167,7 @@ Proof.
     ipso (congru Nat0.Fast.Positive, (nat_fast_addition_doubling (10 \pow F.width.exponent)%nat_fast)).
   }
   lemma high
-    : (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent
+    : (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent
       < Nat0.Fast.Positive (10 \mul 10 \pow F.width.exponent)%nat_fast)%nat0_fast.
   {
     match &s with | | end.
@@ -4188,8 +4188,8 @@ Proof.
       ipso &sum.
   }
   lemma below
-    : ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)
-        \mul (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
+    : ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)
+        \mul (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
       \add &trailing
       < F.modulus)%nat0_fast.
   {
@@ -4198,25 +4198,25 @@ Proof.
       -> (Nat.Fast.Law.multiplication.commutativity
         (10 \mul 10 \pow F.width.exponent)%nat_fast (10 \pow F.width.significand.trailing)%nat_fast),
       -> (Nat0.Fast.Law.multiplication.commutativity
-        (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)%nat0_fast
+        (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)%nat0_fast
         (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast))
       in |- *.
     ipso
       (&order_positional_boundedness
         (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)
-        (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)%nat0_fast
+        (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)%nat0_fast
         (Nat0.Fast.Positive (10 \mul 10 \pow F.width.exponent)%nat_fast)
         &trailing &high &k).
   }
   let proof r
     := F.Law.conversion.reduction
-      ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)
-          \mul (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
+      ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)
+          \mul (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
         \add &trailing)%nat0_fast.
   leibniz
     (&modulo_identity
-      ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)
-          \mul (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
+      ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)
+          \mul (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
         \add &trailing)%nat0_fast
       F.modulus &below)
     in &r.
@@ -4224,11 +4224,11 @@ Proof.
   leibniz &r in |- *.
   match
     (division_uniqueness
-      ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)
-          \mul (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
+      ((Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)
+          \mul (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
         \add &trailing)%nat0_fast
       (10 \pow F.width.significand.trailing)%nat_fast
-      (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)%nat0_fast
+      (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)%nat0_fast
       &trailing
       ((refl _) \conj &k))
     with | quotient remainder end.
@@ -4238,7 +4238,7 @@ Proof.
     in |- *.
   match
     (division_uniqueness
-      (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast) \add &exponent)%nat0_fast
+      (Bit.convert.into.nat0.fast &s \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast) \add &exponent)%nat0_fast
       (10 \pow F.width.exponent)%nat_fast
       (Bit.convert.into.nat0.fast &s)
       &exponent
@@ -4265,11 +4265,11 @@ Lemma section
       assemble (field.sign x) (field.exponent x) (field.significand.trailing x) = x.
 Proof.
   lemma order_discreteness
-    : \forall (n : Nat0.Fast),
+    : \forall (n : \Nat0.Fast),
         (n < (Nat0.Fast.Positive Nat.Fast.Unity))%nat0_fast -> n = Nat0.Fast.Zero.
   {
     intros n h.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
     let proof below
       := modus aequans
           (Nat0.Law.order.discreteness (Nat0.Fast.convert.into.nat0 &n) Nat0.Zero), &h.
@@ -4299,7 +4299,7 @@ Proof.
     let proof n
       := modus aequans
         (division_characterization
-          (Nat0.Fast.Positive 10%nat_fast \mul (((10 \pow F.width.exponent)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+          (Nat0.Fast.Positive 10%nat_fast \mul (((10 \pow F.width.exponent)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
           (F.convert.into.nat0.fast &x)
           (10 \pow F.width.significand.trailing)%nat_fast),
         &q.
@@ -4457,9 +4457,9 @@ Module representation. (* IEEE754.Model.Law.conversion.representation *)
 (* IEEE754.Model.Law.conversion.representation.reading *)
 #[local]
 Lemma reading
-  : \forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
-      (exponent < ((10 \pow F.width.exponent)%nat_fast : Nat.Fast))%nat0_fast
-      -> (trailing < ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))%nat0_fast
+  : \forall (s : Bit) (exponent : \Nat0.Fast) (trailing : \Nat0.Fast),
+      (exponent < ((10 \pow F.width.exponent)%nat_fast : \Nat.Fast))%nat0_fast
+      -> (trailing < ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))%nat0_fast
       -> convert.into.representation (convert.from.bits (assemble s exponent trailing))
         = decode s exponent trailing.
 Proof.
@@ -4479,9 +4479,9 @@ Qed.
 (* IEEE754.Model.Law.conversion.representation.decoding *)
 #[local]
 Lemma decoding
-  : \forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
-      (exponent < ((10 \pow F.width.exponent)%nat_fast : Nat.Fast))%nat0_fast
-      -> (trailing < ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))%nat0_fast
+  : \forall (s : Bit) (exponent : \Nat0.Fast) (trailing : \Nat0.Fast),
+      (exponent < ((10 \pow F.width.exponent)%nat_fast : \Nat.Fast))%nat0_fast
+      -> (trailing < ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))%nat0_fast
       -> convert.from.representation (decode s exponent trailing)
         = convert.from.bits (assemble s exponent trailing).
 Proof.
@@ -4551,8 +4551,8 @@ Proof.
       quod idem est.
   - match (&q <=> (F.bias :: 1)%nat_fast) with | Less | Equal | Greater end |- c.
     + lemma above
-        : (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
-          < ((10 \pow F.precision)%nat_fast : Nat.Fast))%nat0_fast.
+        : (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
+          < ((10 \pow F.precision)%nat_fast : \Nat.Fast))%nat0_fast.
       {
         leibniz precision.doubling in |- *.
         let proof m
@@ -4567,7 +4567,7 @@ Proof.
             (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast) &trailing)
           in &m.
         let proof sum
-          : (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
+          : (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
             < Nat0.Fast.Positive
               (10 \pow F.width.significand.trailing
                 \add 10 \pow F.width.significand.trailing)%nat_fast)%nat0_fast
@@ -4598,7 +4598,7 @@ Proof.
           &below.
       lemma normal
         : Representation.test.bounds.normal
-            (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+            (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
             (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))
           = true.
       {
@@ -4614,12 +4614,12 @@ Proof.
           -> (modus aequans
             (Ordered.Law.order.reflection
               (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)
-              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast),
+              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast),
             (addition_right_order_extensivity
               &trailing (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast))),
           -> (modus aequans
             (Ordered.reflection
-              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
               (Nat0.Fast.Positive (10 \pow F.precision)%nat_fast)),
             &above),
           -> (modus aequans
@@ -4636,10 +4636,10 @@ Proof.
       lemma a
         : Assert
             (Representation.test.bounds.normal
-              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
               (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))
             \or Representation.test.bounds.subnormal
-              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
               (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))).
       {
         leibniz &normal in |- *.
@@ -4651,14 +4651,14 @@ Proof.
           = Option.unwrap.or (Representation.Zero &s)
               (Assert.guard
                 (Representation.test.bounds.normal
-                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                   (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))
                 \or Representation.test.bounds.subnormal
-                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                   (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)))
                 (Representation.Finite
                   &s
-                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                   (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)))).
       {
         unfold decode in |- *.
@@ -4669,7 +4669,7 @@ Proof.
         : convert.from.representation
             (Representation.Finite
               &s
-              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+              (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
               (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))
               &a)
           = convert.from.bits
@@ -4679,8 +4679,8 @@ Proof.
                     (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)
                       \add (F.width.significand.trailing : Bin.Signed) \add (F.bias : Bin.Signed))))
                 (Nat0.Fast.sub.saturating
-                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
-                  ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))).
+                  (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
+                  ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))).
       {
         unfold convert.from.representation in |- *.
         leibniz &normal in |- *.
@@ -4691,7 +4691,7 @@ Proof.
         -> (Assert.Law.guarding.evaluation _
           (Representation.Finite
             &s
-            (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+            (&trailing \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
             (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)))
           &a)
         in |- *.
@@ -4790,20 +4790,20 @@ Theorem retraction
   : \forall (r : Representation), convert.into.representation (convert.from.representation r) = r.
 Proof.
   intro r.
-  lemma zero_exponent : (0 < ((10 \pow F.width.exponent)%nat_fast : Nat.Fast))%nat0_fast.
+  lemma zero_exponent : (0 < ((10 \pow F.width.exponent)%nat_fast : \Nat.Fast))%nat0_fast.
   {
     unfold Nat0.Fast.LessThan in |- *.
     exists (10 \pow F.width.exponent)%nat_fast.
     quod idem est.
   }
-  lemma zero_trailing : (0 < ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))%nat0_fast.
+  lemma zero_trailing : (0 < ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))%nat0_fast.
   {
     unfold Nat0.Fast.LessThan in |- *.
     exists (10 \pow F.width.significand.trailing)%nat_fast.
     quod idem est.
   }
   lemma all_ones
-    : (Nat0.Fast.Positive (F.bias :: 1)%nat_fast < ((10 \pow F.width.exponent)%nat_fast : Nat.Fast))%nat0_fast.
+    : (Nat0.Fast.Positive (F.bias :: 1)%nat_fast < ((10 \pow F.width.exponent)%nat_fast : \Nat.Fast))%nat0_fast.
   {
     leibniz (symm F.Law.bias.specification) in |- *.
     unfold Nat0.Fast.LessThan in |- *.
@@ -4829,7 +4829,7 @@ Proof.
     quod idem est.
   - let proof t
       : ((0%nat0_fast \precedes &payload)
-        \and (&payload \precedes ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)))
+        \and (&payload \precedes ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)))
         = true
       := modus aequans (Assert.Law.specification (Representation.test.bounds.payload &payload)), &a.
     modus aequans (Bool.Law.and.truth.specification _ _), &t |- parts.
@@ -4882,7 +4882,7 @@ Proof.
                 (Option.unwrap.or 0%nat0_fast
                   (Bin.Signed.convert.into.nat0.fast
                     (&e \add (F.width.significand.trailing : Bin.Signed) \add (F.bias : Bin.Signed))))
-                (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))).
+                (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))).
       {
         unfold convert.from.representation in |- *.
         leibniz &n in |- *.
@@ -4910,8 +4910,8 @@ Proof.
           &narrow.
       let proof whole := subtraction_saturating_specification _ _ &least.
       lemma rest
-        : (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)
-          < ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))%nat0_fast.
+        : (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)
+          < ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))%nat0_fast.
       {
         leibniz?
           precision.doubling,
@@ -4919,26 +4919,26 @@ Proof.
           &whole
           in &most.
         let proof sum
-          : ((((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast)
-              \add Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)
+          : ((((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast)
+              \add Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)
             < Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast
               \add Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)%nat0_fast
           := &most.
         match
-          ((((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast) \precedes_or_equal_to
-            (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)))
+          ((((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast) \precedes_or_equal_to
+            (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)))
           with | | end |- f.
         - let proof g
             := modus aequans
               (Ordered.Law.order.reflection
                 (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)
-                (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))),
+                (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))),
               &f.
           let proof raised
             := addition_order_monotonicity
               (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)
               (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)
-              (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))
+              (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))
               &g.
           ex (order_strict_irreflexivity
                 (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast
@@ -4949,7 +4949,7 @@ Proof.
             (modus aequans
               (Ordered.Law.order.refutation
                 (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)
-                (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))),
+                (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))),
               &f).
       }
       match ((&e \add (F.width.significand.trailing : Bin.Signed) \add (F.bias : Bin.Signed))) with | p | | q end |- y.
@@ -4996,21 +4996,21 @@ Proof.
           in |- *.
         lemma facto
           : decode &s (Nat0.Fast.Positive &q)
-              (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))
+              (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))
             = Option.unwrap.or (Representation.Zero &s)
                 (Assert.guard
                   (Representation.test.bounds.normal
-                    (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)
-                      \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                    (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)
+                      \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                     (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed))
                   \or Representation.test.bounds.subnormal
-                    (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)
-                      \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                    (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)
+                      \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                     (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)))
                   (Representation.Finite
                     &s
-                    (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast)
-                      \add (((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast) : Nat0.Fast))%nat0_fast
+                    (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast)
+                      \add (((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast) : \Nat0.Fast))%nat0_fast
                     (Bin.Signed.Positive &q \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)))).
         {
           unfold decode in |- *.
@@ -5020,7 +5020,7 @@ Proof.
         leibniz?
           &facto,
           (Nat0.Fast.Law.addition.commutativity
-            (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : Nat.Fast))
+            (Nat0.Fast.sub.saturating &m ((10 \pow F.width.significand.trailing)%nat_fast : \Nat.Fast))
             (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)),
           &whole,
           &y,
@@ -5237,7 +5237,7 @@ Module nan. (* IEEE754.Model.Law.classification.nan *)
 Theorem quiet
   : \forall (x : T),
       classify x = Classification.QuietNaN
-      \Biconditional \forsome (s : Bit) (p : Nat0.Fast) (a : Assert (Representation.test.bounds.payload p)),
+      \Biconditional \forsome (s : Bit) (p : \Nat0.Fast) (a : Assert (Representation.test.bounds.payload p)),
             convert.into.representation x = Representation.NaN s p a
             \Conjunction Representation.test.quiet p = true.
 Proof.
@@ -5282,7 +5282,7 @@ Qed.
 Theorem signaling
   : \forall (x : T),
       classify x = Classification.SignalingNaN
-      \Biconditional \forsome (s : Bit) (p : Nat0.Fast) (a : Assert (Representation.test.bounds.payload p)),
+      \Biconditional \forsome (s : Bit) (p : \Nat0.Fast) (a : Assert (Representation.test.bounds.payload p)),
             convert.into.representation x = Representation.NaN s p a
             \Conjunction Representation.test.quiet p = false.
 Proof.
@@ -5331,7 +5331,7 @@ Module normal. (* IEEE754.Model.Law.classification.normal *)
 Theorem positive
   : \forall (x : T),
       classify x = Classification.PositiveNormal
-      \Biconditional \forsome (m : Nat0.Fast) (e : Bin.Signed)
+      \Biconditional \forsome (m : \Nat0.Fast) (e : Bin.Signed)
             (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 0%bit m e a
             \Conjunction Representation.test.bounds.normal m e = true.
@@ -5379,7 +5379,7 @@ Qed.
 Theorem negative
   : \forall (x : T),
       classify x = Classification.NegativeNormal
-      \Biconditional \forsome (m : Nat0.Fast) (e : Bin.Signed)
+      \Biconditional \forsome (m : \Nat0.Fast) (e : Bin.Signed)
             (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 1%bit m e a
             \Conjunction Representation.test.bounds.normal m e = true.
@@ -5431,7 +5431,7 @@ Module subnormal. (* IEEE754.Model.Law.classification.subnormal *)
 Theorem positive
   : \forall (x : T),
       classify x = Classification.PositiveSubnormal
-      \Biconditional \forsome (m : Nat0.Fast) (e : Bin.Signed)
+      \Biconditional \forsome (m : \Nat0.Fast) (e : Bin.Signed)
             (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 0%bit m e a
             \Conjunction Representation.test.bounds.normal m e = false.
@@ -5479,7 +5479,7 @@ Qed.
 Theorem negative
   : \forall (x : T),
       classify x = Classification.NegativeSubnormal
-      \Biconditional \forsome (m : Nat0.Fast) (e : Bin.Signed)
+      \Biconditional \forsome (m : \Nat0.Fast) (e : Bin.Signed)
             (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 1%bit m e a
             \Conjunction Representation.test.bounds.normal m e = false.
@@ -5548,7 +5548,7 @@ Qed.
 
 (* IEEE754.Model.Law.narrowing.rational.finite *)
 Theorem finite
-  : \forall (x : T) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
+  : \forall (x : T) (s : Bit) (m : \Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
       convert.into.representation x = Representation.Finite s m e a
       -> convert.into.rational x = Some (value s m Nat.Fast.Unity e).
@@ -5588,7 +5588,7 @@ End narrowing. (* IEEE754.Model.Law.narrowing *)
 (* IEEE754.Model.Law.guarding *)
 #[local]
 Lemma guarding
-  : \forall {X : \Universe} (x : X) (b : Bool) (f : Assert b -> X),
+  : \forall {X : \Universe} (x : X) (b : \Bool) (f : Assert b -> X),
       Option.unwrap.or x (Assert.guard b f) = x
       \Disjunction \forsome (p : Assert b), Option.unwrap.or x (Assert.guard b f) = f p.
 Proof.
@@ -5607,7 +5607,7 @@ Module rounding. (* IEEE754.Model.Law.rounding *)
 (* IEEE754.Model.Law.rounding.representation *)
 #[local]
 Lemma representation
-  : \forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed),
+  : \forall (s : Bit) (m : \Nat0.Fast) (k : Bin.Signed),
       test.sign.minus (convert.from.representation (round.representation s m k))
       = Bit.convert.into.bool s.
 Proof.
@@ -5616,13 +5616,13 @@ Proof.
   leibniz (conversion.representation.retraction (round.representation &s &m &k)) in |- *.
   unfold round.representation in |- *.
   let m' :=
-    match (&m \precedes ((10 \pow F.precision)%nat_fast : Nat.Fast)) with
+    match (&m \precedes ((10 \pow F.precision)%nat_fast : \Nat.Fast)) with
     | true  => &m
     | false => Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast
     end
     in |- *.
   let k' :=
-    match (&m \precedes ((10 \pow F.precision)%nat_fast : Nat.Fast)) with
+    match (&m \precedes ((10 \pow F.precision)%nat_fast : \Nat.Fast)) with
     | true  => &k
     | false => (&k \add 1)%b
     end
@@ -5652,7 +5652,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.signing *)
 #[local]
 Lemma signing
-  : \forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (up : \Nat0.Fast -> \Bool) (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       test.sign.minus (convert.from.representation (round.nearest up s a d e))
       = Bit.convert.into.bool s.
 Proof.
@@ -5679,7 +5679,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.quantum *)
 #[local]
 Lemma quantum
-  : \forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       (round.quantum a d e = (round.exponent a d e \sub (F.width.significand.trailing : Bin.Signed))
         \Conjunction (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)
                       <= round.exponent a d e \sub (F.width.significand.trailing : Bin.Signed))%b)
@@ -5704,8 +5704,8 @@ Qed.
 (* IEEE754.Model.Law.rounding.range *)
 #[local]
 Lemma range
-  : \forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
-      ((Nat0.Fast.Positive (scale (e \sub round.quantum a d e)) \mul (a : Nat0.Fast))
+  : \forall (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
+      ((Nat0.Fast.Positive (scale (e \sub round.quantum a d e)) \mul (a : \Nat0.Fast))
         < Nat0.Fast.Positive (10 \pow F.precision)%nat_fast
           \mul Nat0.Fast.Positive
               (scale (\negate (e \sub round.quantum a d e)) \mul d)%nat_fast)%nat0_fast
@@ -5713,7 +5713,7 @@ Lemma range
                     \Disjunction (Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast
                                   \mul Nat0.Fast.Positive
                                       (scale (\negate (e \sub round.quantum a d e)) \mul d)%nat_fast
-                                  <= Nat0.Fast.Positive (scale (e \sub round.quantum a d e)) \mul (a : Nat0.Fast))%nat0_fast).
+                                  <= Nat0.Fast.Positive (scale (e \sub round.quantum a d e)) \mul (a : \Nat0.Fast))%nat0_fast).
 Proof.
   intros a d e.
   match (leading.bounds &a &d &e (round.exponent &a &d &e) (refl _)) with | lower upper end.
@@ -5721,7 +5721,7 @@ Proof.
     := value.scaling a &d (e \sub round.quantum &a &d &e) (round.quantum &a &d &e).
   leibniz (signed_addition_inversion_subtraction &e (round.quantum &a &d &e)) in &s.
   leibniz &s in &lower, &upper.
-  let x := (Nat0.Fast.Positive (scale (e \sub round.quantum &a &d &e)) \mul (a : Nat0.Fast))%nat0_fast
+  let x := (Nat0.Fast.Positive (scale (e \sub round.quantum &a &d &e)) \mul (a : \Nat0.Fast))%nat0_fast
     in &lower, &upper |- *.
   let y := (scale (\negate (e \sub round.quantum &a &d &e)) \mul &d)%nat_fast
     in &lower, &upper |- *.
@@ -5896,7 +5896,7 @@ Proof.
     : \forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed), (y < z -> x \add y < x \add z)%b.
   {
     intros x y z h.
-    mutatis mutandis (Bin.Signed -> Integer) in &h |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in &h |- *.
     let proof facto := Integer.Law.addition.order.strict.monotonicity
       (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
       (Bin.Signed.convert.into.integer &z) &h.
@@ -5954,7 +5954,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.unpacking *)
 #[local]
 Lemma unpacking
-  : \forall (m : Nat0.Fast) (e : Bin.Signed),
+  : \forall (m : \Nat0.Fast) (e : Bin.Signed),
       Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)
       -> (0 < m)%nat0_fast
         \Conjunction (m < Nat0.Fast.Positive (10 \pow F.precision)%nat_fast)%nat0_fast
@@ -6021,7 +6021,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.floor *)
 #[local]
 Lemma floor
-  : \forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed) <= round.quantum a d e)%b.
 Proof.
   intros a d e.
@@ -6038,7 +6038,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.encoding *)
 #[local]
 Lemma encoding
-  : \forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed)
+  : \forall (s : Bit) (m : \Nat0.Fast) (k : Bin.Signed)
       (h : Assert (Representation.test.bounds.normal m k \or Representation.test.bounds.subnormal m k)),
       round.representation s m k = Representation.Finite s m k h.
 Proof.
@@ -6096,7 +6096,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.infinity *)
 #[local]
 Lemma infinity
-  : \forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed),
+  : \forall (s : Bit) (m : \Nat0.Fast) (k : Bin.Signed),
       (0 < m)%nat0_fast
       -> (F.exponent.maximum \sub (F.width.significand.trailing : Bin.Signed) <= k)%b
       -> (m = Nat0.Fast.Positive (10 \pow F.precision)%nat_fast
@@ -6107,7 +6107,7 @@ Proof.
     : \forall (x : Bin.Signed), (x < x \add (Bin.Signed.Positive Nat.Fast.Unity))%b.
   {
     intro x.
-    mutatis mutandis (Bin.Signed -> Integer), (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in |- *.
     ipso (Integer.Law.order.incrementation.extensivity (Bin.Signed.convert.into.integer &x)).
   }
   intros s m k p h c.
@@ -6201,7 +6201,7 @@ Proof.
         \negate (x \add y) = ((\negate x) \add (\negate) y).
   {
     intros x y.
-    mutatis mutandis (Bin.Signed -> Integer) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     let proof facto := Integer.Law.negation.additivity
       (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
     ipso facto.
@@ -6265,10 +6265,10 @@ Qed.
 (* IEEE754.Model.Law.rounding.saturation *)
 #[local]
 Lemma saturation
-  : \forall (up : Nat0.Fast -> Bool),
-      (\forall (q : Nat0.Fast),
+  : \forall (up : \Nat0.Fast -> \Bool),
+      (\forall (q : \Nat0.Fast),
         (\increment q) = Nat0.Fast.Positive (10 \pow F.precision)%nat_fast -> up q = true)
-      -> \forall (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+      -> \forall (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
             (value 0%bit
               (Nat0.Fast.sub.saturating
                 (Nat0.Fast.Positive ((10 \pow F.precision) :: 0)%nat_fast) 1%nat0_fast)
@@ -6279,7 +6279,7 @@ Proof.
   lemma signed_addition_left_inverse : \forall (x : Bin.Signed), ((\negate x) \add x = 0)%b.
   {
     intro x.
-    mutatis mutandis (Bin.Signed -> Integer) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     ipso (Integer.Law.addition.left.inverse (Bin.Signed.convert.into.integer &x)).
   }
   intros up tie s a d e h.
@@ -6604,9 +6604,9 @@ Qed.
 (* IEEE754.Model.Law.rounding.oddness *)
 #[local]
 Lemma oddness
-  : \forall (q : Nat0.Fast),
+  : \forall (q : \Nat0.Fast),
       (\increment q) = Nat0.Fast.Positive (10 \pow F.precision)%nat_fast
-      -> (\fun (q : Nat0.Fast) .
+      -> (\fun (q : \Nat0.Fast) .
             match q with
             | Nat0.Fast.Zero                             => false
             | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -6641,7 +6641,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.exactness *)
 #[local]
 Lemma exactness
-  : \forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
+  : \forall (up : \Nat0.Fast -> \Bool) (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed)
       (x : T),
       convert.into.rational x = Some (value s a d e)
       -> convert.into.rational (convert.from.representation (round.nearest up s a d e))
@@ -6692,7 +6692,7 @@ Proof.
       let proof same := modus aequans (value.equality _ _ _ _ _), &magnitude.
       let k := round.quantum &a &d &e in &same, &upper, &lower, &floor |- *.
       let proof k := &k.
-      let num := (Nat0.Fast.Positive (scale (e \sub k)) \mul (a : Nat0.Fast))%nat0_fast
+      let num := (Nat0.Fast.Positive (scale (e \sub k)) \mul (a : \Nat0.Fast))%nat0_fast
         in &same, &upper, &lower.
       let den := (scale (\negate (e \sub k)) \mul &d)%nat_fast
         in &same, &upper, &lower.
@@ -6894,7 +6894,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.reading *)
 #[local]
 Lemma reading
-  : \forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) (r : Rational),
+  : \forall (s : Bit) (m : \Nat0.Fast) (k : Bin.Signed) (r : \Rational),
       (m <= Nat0.Fast.Positive (10 \pow F.precision)%nat_fast)%nat0_fast
       -> convert.into.rational (convert.from.representation (round.representation s m k)) = Some r
       -> r = value s m Nat.Fast.Unity k.
@@ -6908,7 +6908,7 @@ Proof.
     quod idem est.
   }
   lemma guarded
-    : \forall (m' : Nat0.Fast) (k' : Bin.Signed),
+    : \forall (m' : \Nat0.Fast) (k' : Bin.Signed),
         convert.into.rational
           (convert.from.representation
             (Option.unwrap.or (Representation.Infinity &s)
@@ -7036,14 +7036,14 @@ Qed.
 (* IEEE754.Model.Law.rounding.choice *)
 #[local]
 Lemma choice
-  : \forall (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) (r' : Nat.Fast),
-      (((x : Nat0.Fast) \modulo y) \add Nat0.Fast.Positive r' = Nat0.Fast.Positive y)
-      -> (round.division up x y = ((x : Nat0.Fast) \div y)
-          \Conjunction (((x : Nat0.Fast) \modulo y) <= Nat0.Fast.Positive r')%nat0_fast
-          \Conjunction (((x : Nat0.Fast) \modulo y) = Nat0.Fast.Positive r' -> up ((x : Nat0.Fast) \div y) = false))
-        \Disjunction (round.division up x y = (\increment ((x : Nat0.Fast) \div y))
-                      \Conjunction (Nat0.Fast.Positive r' <= ((x : Nat0.Fast) \modulo y))%nat0_fast
-                      \Conjunction (((x : Nat0.Fast) \modulo y) = Nat0.Fast.Positive r' -> up ((x : Nat0.Fast) \div y) = true)).
+  : \forall (up : \Nat0.Fast -> \Bool) (x : \Nat.Fast) (y : \Nat.Fast) (r' : \Nat.Fast),
+      (((x : \Nat0.Fast) \modulo y) \add Nat0.Fast.Positive r' = Nat0.Fast.Positive y)
+      -> (round.division up x y = ((x : \Nat0.Fast) \div y)
+          \Conjunction (((x : \Nat0.Fast) \modulo y) <= Nat0.Fast.Positive r')%nat0_fast
+          \Conjunction (((x : \Nat0.Fast) \modulo y) = Nat0.Fast.Positive r' -> up ((x : \Nat0.Fast) \div y) = false))
+        \Disjunction (round.division up x y = (\increment ((x : \Nat0.Fast) \div y))
+                      \Conjunction (Nat0.Fast.Positive r' <= ((x : \Nat0.Fast) \modulo y))%nat0_fast
+                      \Conjunction (((x : \Nat0.Fast) \modulo y) = Nat0.Fast.Positive r' -> up ((x : \Nat0.Fast) \div y) = true)).
 Proof.
   intros up x y r' h.
   unfold round.division in |- *.
@@ -7111,7 +7111,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.ceiling *)
 #[local]
 Lemma ceiling
-  : \forall (up : Nat0.Fast -> Bool) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (up : \Nat0.Fast -> \Bool) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       (round.quotient up a d (e \sub round.quantum a d e)
         <= Nat0.Fast.Positive (10 \pow F.precision)%nat_fast)%nat0_fast.
 Proof.
@@ -7163,8 +7163,8 @@ Qed.
 (* IEEE754.Model.Law.rounding.result *)
 #[local]
 Lemma result
-  : \forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
-      (r : Rational),
+  : \forall (up : \Nat0.Fast -> \Bool) (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed)
+      (r : \Rational),
       convert.into.rational (convert.from.representation (round.nearest up s a d e)) = Some r
       -> r
         = value s (round.quotient up a d (e \sub round.quantum a d e)) Nat.Fast.Unity
@@ -7181,9 +7181,9 @@ Qed.
 (* IEEE754.Model.Law.rounding.finiteness *)
 #[local]
 Lemma finiteness
-  : \forall (z : T) (w : Rational),
+  : \forall (z : T) (w : \Rational),
       convert.into.rational z = Some w
-      -> \forsome (sz : Bit) (mz : Nat0.Fast) (ez : Bin.Signed),
+      -> \forsome (sz : Bit) (mz : \Nat0.Fast) (ez : Bin.Signed),
             w = value sz mz Nat.Fast.Unity ez
             \Conjunction (mz < Nat0.Fast.Positive (10 \pow F.precision)%nat_fast)%nat0_fast
             \Conjunction (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed) <= ez)%b
@@ -7227,8 +7227,8 @@ Qed.
 (* IEEE754.Model.Law.rounding.proximity *)
 #[local]
 Lemma proximity
-  : \forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
-      (z : T) (r : Rational) (w : Rational),
+  : \forall (up : \Nat0.Fast -> \Bool) (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed)
+      (z : T) (r : \Rational) (w : \Rational),
       convert.into.rational (convert.from.representation (round.nearest up s a d e)) = Some r
       -> convert.into.rational z = Some w
       -> (Rational.abs (value s a d e \sub r) <= Rational.abs (value s a d e \sub w))%q
@@ -7328,7 +7328,7 @@ Proof.
       ipso (_ \disj (&h1 \conj &h3)).
   }
   lemma normal
-    : \forsome (g : Bin.Signed) (t : Nat.Fast) (v : Nat0.Fast),
+    : \forsome (g : Bin.Signed) (t : \Nat.Fast) (v : \Nat0.Fast),
         value &s (Nat0.Fast.Positive &x) &y &k
           = value &s (Nat0.Fast.Positive &t \mul (&Q \mul Nat0.Fast.Positive &y \add &R)) &y &g
         \Conjunction value &s &m Nat.Fast.Unity &k
@@ -7351,7 +7351,7 @@ Proof.
           quodlibet.
       + ex (signed_order_strict_irreflexivity _ &gap0) quodlibet.
       + lemma move
-          : \forall (s' : Bit) (n : Nat0.Fast) (u : Nat.Fast),
+          : \forall (s' : Bit) (n : \Nat0.Fast) (u : \Nat.Fast),
               value s' n u &k
               = value s' (Nat0.Fast.Positive (10 \pow &j)%nat_fast \mul n)%nat0_fast
                   (Nat.Fast.Unity \mul u) &ez.
@@ -7555,7 +7555,7 @@ Qed.
 (* An exact zero rounds to [+0] whatever its sign. *)
 (* IEEE754.Model.Law.rounding.zero *)
 Theorem zero
-  : \forall (m : Rounding) (s : Bit) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (m : Rounding) (s : Bit) (d : \Nat.Fast) (e : Bin.Signed),
       round m s 0%nat0_fast d e = zero.positive.
 Proof.
   intros m s d e.
@@ -7567,7 +7567,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.rounding.sign *)
 Theorem sign
-  : \forall (m : Rounding) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (m : Rounding) (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       test.sign.minus (round m s a d e) = Bit.convert.into.bool s.
 Proof.
   intros m s a d e.
@@ -7581,7 +7581,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.rounding.representability *)
 Theorem representability
-  : \forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (x : T),
+  : \forall (m : Rounding) (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) (x : T),
       convert.into.rational x = Some (value s n d e)
       -> convert.into.rational (round m s n d e) = Some (value s n d e).
 Proof.
@@ -7602,7 +7602,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.rounding.overflow *)
 Theorem overflow
-  : \forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (m : Rounding) (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       (value 0%bit
         (Nat0.Fast.sub.saturating
           (Nat0.Fast.Positive ((10 \pow F.precision) :: 0)%nat_fast) 1%nat0_fast)
@@ -7635,8 +7635,8 @@ Proof.
     + ipso
         (congru convert.from.representation,
           (rounding.saturation
-            (\fun (_ : Nat0.Fast) . true)
-            (\fun (q : Nat0.Fast)
+            (\fun (_ : \Nat0.Fast) . true)
+            (\fun (q : \Nat0.Fast)
                 (_ : (\increment q) = Nat0.Fast.Positive (10 \pow F.precision)%nat_fast) .
               refl true)
             &s &a &d &e &t)).
@@ -7645,7 +7645,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.null *)
 #[local]
 Lemma null
-  : \forall (m : Rounding) (s : Bit) (d : Nat.Fast) (e : Bin.Signed) (r : Rational),
+  : \forall (m : Rounding) (s : Bit) (d : \Nat.Fast) (e : Bin.Signed) (r : \Rational),
       convert.into.rational (round m s 0%nat0_fast d e) = Some r -> r = Rational.Zero.
 Proof.
   intros m s d e r v.
@@ -7659,7 +7659,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.encoded *)
 #[local]
 Lemma encoded
-  : \forall (r : Representation) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
+  : \forall (r : Representation) (s : Bit) (m : \Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
       convert.into.representation (convert.from.representation r) = Representation.Finite s m e a
       -> r = Representation.Finite s m e a.
@@ -7675,7 +7675,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.significand *)
 #[local]
 Lemma significand
-  : \forall (s : Bit) (m0 : Nat0.Fast) (k : Bin.Signed) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
+  : \forall (s : Bit) (m0 : \Nat0.Fast) (k : Bin.Signed) (s' : Bit) (m : \Nat0.Fast) (e' : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e' \or Representation.test.bounds.subnormal m e')),
       round.representation s m0 k = Representation.Finite s' m e' a
       -> m = m0 \Disjunction m = Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast.
@@ -7694,7 +7694,7 @@ Proof.
     quod idem est.
   }
   lemma guarded
-    : \forall (m1 : Nat0.Fast) (k1 : Bin.Signed),
+    : \forall (m1 : \Nat0.Fast) (k1 : Bin.Signed),
         Option.unwrap.or (Representation.Infinity &s)
           (Assert.guard
             (Representation.test.bounds.normal m1 k1 \or Representation.test.bounds.subnormal m1 k1)
@@ -7788,8 +7788,8 @@ Qed.
 (* IEEE754.Model.Law.rounding.evenness *)
 #[local]
 Lemma evenness
-  : \forall (b : Nat.Fast),
-      \forsome (h : Nat0.Fast),
+  : \forall (b : \Nat.Fast),
+      \forsome (h : \Nat0.Fast),
         Nat0.Fast.Positive (10 \pow b)%nat_fast = (Nat0.Fast.Positive 10%nat_fast \mul h)%nat0_fast.
 Proof.
   intro b.
@@ -7819,9 +7819,9 @@ Qed.
 (* IEEE754.Model.Law.rounding.balance *)
 #[local]
 Lemma balance
-  : \forall (q : Nat0.Fast) (m : Nat0.Fast),
+  : \forall (q : \Nat0.Fast) (m : \Nat0.Fast),
       (m = q
-        \Conjunction (\fun (q : Nat0.Fast) .
+        \Conjunction (\fun (q : \Nat0.Fast) .
                         match q with
                         | Nat0.Fast.Zero                             => false
                         | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -7830,7 +7830,7 @@ Lemma balance
                         end) q
                       = false)
       \Disjunction (m = (\increment q)
-                    \Conjunction (\fun (q : Nat0.Fast) .
+                    \Conjunction (\fun (q : \Nat0.Fast) .
                                     match q with
                                     | Nat0.Fast.Zero                             => false
                                     | Nat0.Fast.Positive Nat.Fast.Unity          => true
@@ -7839,7 +7839,7 @@ Lemma balance
                                     end) q
                                   = true)
       -> (0 < m)%nat0_fast
-      -> \forsome (h : Nat0.Fast), m = (Nat0.Fast.Positive 10%nat_fast \mul h)%nat0_fast.
+      -> \forsome (h : \Nat0.Fast), m = (Nat0.Fast.Positive 10%nat_fast \mul h)%nat0_fast.
 Proof.
   intros q m c p.
   match &q with | | t end.
@@ -7888,8 +7888,8 @@ Qed.
 (* The result, when finite, is a finite value nearest to the exact value. *)
 (* IEEE754.Model.Law.rounding.nearest *)
 Theorem nearest
-  : \forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T)
-      (r : Rational) (w : Rational),
+  : \forall (m : Rounding) (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) (z : T)
+      (r : \Rational) (w : \Rational),
       convert.into.rational (round m s n d e) = Some r
       -> convert.into.rational z = Some w
       -> (Rational.abs (value s n d e \sub r) <= Rational.abs (value s n d e \sub w))%q.
@@ -7920,8 +7920,8 @@ Qed.
 (* IEEE754.Model.Law.rounding.bound *)
 #[local]
 Lemma bound
-  : \forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
-      (r : Rational),
+  : \forall (up : \Nat0.Fast -> \Bool) (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed)
+      (r : \Rational),
       (value 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum <= Rational.abs (value s a d e))%q
       -> convert.into.rational (convert.from.representation (round.nearest up s a d e)) = Some r
       -> (Rational.abs (r \sub value s a d e)
@@ -8044,7 +8044,7 @@ Proof.
     - ipso &wide.
   }
   lemma finish
-    : \forall (c : Nat0.Fast),
+    : \forall (c : \Nat0.Fast),
         (c \add c <= Nat0.Fast.Positive &y)%nat0_fast
         -> (value 0%bit c &y &k
           <= value 0%bit (Nat0.Fast.Positive &x) (&y \mul 10 \pow F.precision)%nat_fast &k)%q.
@@ -8124,7 +8124,7 @@ Proof.
         : (((Nat0.Fast.Positive &x \div &y) \mul Nat0.Fast.Positive &y \add (Nat0.Fast.Positive &x \modulo &y))
             \add Nat0.Fast.Positive &r'
           = Nat0.Fast.Positive &x \add Nat0.Fast.Positive &r')
-        := congru (\fun (n : Nat0.Fast) . (n \add Nat0.Fast.Positive &r')), &whole.
+        := congru (\fun (n : \Nat0.Fast) . (n \add Nat0.Fast.Positive &r')), &whole.
       leibniz
         -> (Nat0.Fast.Law.addition.associativity
           ((Nat0.Fast.Positive &x \div &y) \mul Nat0.Fast.Positive &y)
@@ -8155,7 +8155,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.rounding.error *)
 Theorem error
-  : \forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (r : Rational),
+  : \forall (m : Rounding) (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) (r : \Rational),
       (value 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum <= Rational.abs (value s n d e))%q
       -> convert.into.rational (round m s n d e) = Some r
       -> (Rational.abs (r \sub value s n d e)
@@ -8182,19 +8182,19 @@ Qed.
 (* IEEE754.Model.Law.rounding.proportion *)
 #[local]
 Lemma proportion
-  : \forall (up : Nat0.Fast -> Bool) (x1 : Nat.Fast) (y1 : Nat.Fast) (x2 : Nat.Fast) (y2 : Nat.Fast),
+  : \forall (up : \Nat0.Fast -> \Bool) (x1 : \Nat.Fast) (y1 : \Nat.Fast) (x2 : \Nat.Fast) (y2 : \Nat.Fast),
       (Nat0.Fast.Positive x1 \mul Nat0.Fast.Positive y2
       = Nat0.Fast.Positive x2 \mul Nat0.Fast.Positive y1)
       -> round.division up x1 y1 = round.division up x2 y2.
 Proof.
   lemma comparison_right_scaling
-    : \forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat.Fast),
+    : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (c : \Nat.Fast),
         ((a \mul (Nat0.Fast.Positive c)) <=>
           (b \mul (Nat0.Fast.Positive c)))
         = (a <=> b).
   {
     intros a b c.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let proof facto := Nat0.Law.comparison.right.scaling
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
       (Nat.Fast.convert.into.nat &c).
@@ -8207,7 +8207,7 @@ Proof.
     : (((Nat0.Fast.Positive &x1 \div &y1) \mul Nat0.Fast.Positive &y1 \add (Nat0.Fast.Positive &x1 \modulo &y1))
         \mul Nat0.Fast.Positive &y2
       = Nat0.Fast.Positive &x1 \mul Nat0.Fast.Positive &y2)
-    := congru (\fun (n : Nat0.Fast) . (n \mul Nat0.Fast.Positive &y2)), &w1.
+    := congru (\fun (n : \Nat0.Fast) . (n \mul Nat0.Fast.Positive &y2)), &w1.
   match
     (Nat0.Fast.Law.multiplication.distributivity.over.addition
       (Nat0.Fast.Positive &y2)
@@ -8223,7 +8223,7 @@ Proof.
     : (((Nat0.Fast.Positive &x2 \div &y2) \mul Nat0.Fast.Positive &y2 \add (Nat0.Fast.Positive &x2 \modulo &y2))
         \mul Nat0.Fast.Positive &y1
       = Nat0.Fast.Positive &x2 \mul Nat0.Fast.Positive &y1)
-    := congru (\fun (n : Nat0.Fast) . (n \mul Nat0.Fast.Positive &y1)), &w2.
+    := congru (\fun (n : \Nat0.Fast) . (n \mul Nat0.Fast.Positive &y1)), &w2.
   match
     (Nat0.Fast.Law.multiplication.distributivity.over.addition
       (Nat0.Fast.Positive &y1)
@@ -8312,14 +8312,14 @@ Qed.
 (* IEEE754.Model.Law.rounding.coincidence *)
 #[local]
 Lemma coincidence
-  : \forall (up : Nat0.Fast -> Bool) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
-      (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
+  : \forall (up : \Nat0.Fast -> \Bool) (s1 : Bit) (n1 : \Nat0.Fast) (d1 : \Nat.Fast) (e1 : Bin.Signed)
+      (s2 : Bit) (n2 : \Nat0.Fast) (d2 : \Nat.Fast) (e2 : Bin.Signed),
       value s1 n1 d1 e1 = value s2 n2 d2 e2
       -> round.nearest up s1 n1 d1 e1 = round.nearest up s2 n2 d2 e2.
 Proof.
   intros up s1 n1 d1 e1 s2 n2 d2 e2 h.
   lemma nonzero
-    : \forall (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+    : \forall (s : Bit) (a : \Nat.Fast) (d : \Nat.Fast) (e : Bin.Signed),
         Rational.Zero = value s a d e -> \Falsum.
   {
     intros s a d e z.
@@ -8383,9 +8383,9 @@ Qed.
 
 (* IEEE754.Model.Law.rounding.monotonicity *)
 Theorem monotonicity
-  : \forall (m : Rounding) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
-      (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed) (r1 : Rational)
-      (r2 : Rational),
+  : \forall (m : Rounding) (s1 : Bit) (n1 : \Nat0.Fast) (d1 : \Nat.Fast) (e1 : Bin.Signed)
+      (s2 : Bit) (n2 : \Nat0.Fast) (d2 : \Nat.Fast) (e2 : Bin.Signed) (r1 : \Rational)
+      (r2 : \Rational),
       (value s1 n1 d1 e1 <= value s2 n2 d2 e2)%q
       -> convert.into.rational (round m s1 n1 d1 e1) = Some r1
       -> convert.into.rational (round m s2 n2 d2 e2) = Some r2
@@ -8533,15 +8533,15 @@ Module even. (* IEEE754.Model.Law.rounding.ties.even *)
  *)
 (* IEEE754.Model.Law.rounding.ties.even.parity *)
 Theorem parity
-  : \forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T) (r : Rational)
-      (w : Rational) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
+  : \forall (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) (z : T) (r : \Rational)
+      (w : \Rational) (s' : Bit) (m : \Nat0.Fast) (e' : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e' \or Representation.test.bounds.subnormal m e')),
       convert.into.representation (round.ties.even s n d e) = Representation.Finite s' m e' a
       -> convert.into.rational (round.ties.even s n d e) = Some r
       -> convert.into.rational z = Some w
       -> \neg (w = r)
       -> Rational.abs (value s n d e \sub r) = Rational.abs (value s n d e \sub w)
-      -> \forsome (h : Nat0.Fast), m = (Nat0.Fast.Positive 10%nat_fast \mul h)%nat0_fast.
+      -> \forsome (h : \Nat0.Fast), m = (Nat0.Fast.Positive 10%nat_fast \mul h)%nat0_fast.
 Proof.
   intros s n d e z r w s' m e' a hrep hr hw ne h.
   match &n with | | b end.
@@ -8574,17 +8574,17 @@ Module away. (* IEEE754.Model.Law.rounding.ties.away *)
 (* At a tie, every value as near as the result is of no larger magnitude. *)
 (* IEEE754.Model.Law.rounding.ties.away.magnitude *)
 Theorem magnitude
-  : \forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T) (r : Rational)
-      (w : Rational),
+  : \forall (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) (z : T) (r : \Rational)
+      (w : \Rational),
       convert.into.rational (round.ties.away s n d e) = Some r
       -> convert.into.rational z = Some w
       -> Rational.abs (value s n d e \sub r) = Rational.abs (value s n d e \sub w)
       -> (Rational.abs w <= Rational.abs r)%q.
 Proof.
-  lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), (n < (\increment n))%nat0_fast.
+  lemma incrementation_order_extensivity : \forall (n : \Nat0.Fast), (n < (\increment n))%nat0_fast.
   {
     intro n.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &n)).
   }
   intros s n d e z r w hr hw h.
@@ -8811,7 +8811,7 @@ Qed.
 (* IEEE754.Model.Law.negation.rational *)
 #[local]
 Lemma rational
-  : \forall (x : T) (v : Rational),
+  : \forall (x : T) (v : \Rational),
       convert.into.rational x = Some v
       -> convert.into.rational (\negate x) = Some (\negate v).
 Proof.
@@ -8823,7 +8823,7 @@ Proof.
     leibniz?
       &w,
       (narrowing.rational.zero (\negate &x) (\not &s)%bit &r),
-      (Group.Law.inversion.identity (A := Rational) (op := (\add)) (inv := (\negate)))
+      (Group.Law.inversion.identity (A := \Rational) (op := (\add)) (inv := (\negate)))
       in |- *.
     quod idem est.
   - unfold convert.into.rational in &h.
@@ -8848,8 +8848,8 @@ End negation. (* IEEE754.Model.Law.negation *)
 (* IEEE754.Model.Law.coincidence *)
 #[local]
 Lemma coincidence
-  : \forall (m : Rounding) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
-      (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
+  : \forall (m : Rounding) (s1 : Bit) (n1 : \Nat0.Fast) (d1 : \Nat.Fast) (e1 : Bin.Signed)
+      (s2 : Bit) (n2 : \Nat0.Fast) (d2 : \Nat.Fast) (e2 : Bin.Signed),
       value s1 n1 d1 e1 = value s2 n2 d2 e2 -> round m s1 n1 d1 e1 = round m s2 n2 d2 e2.
 Proof.
   intros m s1 n1 d1 e1 s2 n2 d2 e2 h.
@@ -8865,7 +8865,7 @@ Module finite. (* IEEE754.Model.Law.addition.finite *)
 (* IEEE754.Model.Law.addition.finite.unfolding *)
 #[local]
 Lemma unfolding
-  : \forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+  : \forall (m : Rounding) (sx : Bit) (mx : \Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : \Nat0.Fast)
       (ey : Bin.Signed),
       add.finite m sx mx ex sy my ey
       = match Bit.equal_to sx sy with
@@ -8913,16 +8913,16 @@ Qed.
 (* IEEE754.Model.Law.addition.finite.alignment *)
 #[local]
 Lemma alignment
-  : \forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+  : \forall (m : Rounding) (sx : Bit) (mx : \Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : \Nat0.Fast)
       (ey : Bin.Signed),
-      \forsome (s : Bit) (n : Nat0.Fast),
+      \forsome (s : Bit) (n : \Nat0.Fast),
         add.finite m sx mx ex sy my ey = round m s n Nat.Fast.Unity (\min ex ey)
         \Conjunction value s n Nat.Fast.Unity (\min ex ey)
                       = (value sx mx Nat.Fast.Unity ex \add value sy my Nat.Fast.Unity ey).
 Proof.
   intros m sx mx ex sy my ey.
   lemma rescale
-    : \forall (s : Bit) (k : Nat0.Fast) (f : Bin.Signed),
+    : \forall (s : Bit) (k : \Nat0.Fast) (f : Bin.Signed),
         (\min &ex &ey <= f)%b
         -> value s k Nat.Fast.Unity f
           = value s (Nat0.Fast.Positive (scale (f \sub (\min) &ex &ey)) \mul k)%nat0_fast
@@ -9014,7 +9014,7 @@ Qed.
 (* IEEE754.Model.Law.addition.finite.commutativity *)
 #[local]
 Lemma commutativity
-  : \forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+  : \forall (m : Rounding) (sx : Bit) (mx : \Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : \Nat0.Fast)
       (ey : Bin.Signed),
       add.finite m sx mx ex sy my ey = add.finite m sy my ey sx mx ex.
 Proof.
@@ -9076,8 +9076,8 @@ End finite. (* IEEE754.Model.Law.addition.finite *)
  *)
 (* IEEE754.Model.Law.addition.specification *)
 Theorem specification
-  : \forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
-      (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (m : Rounding) (x : T) (y : T) (vx : \Rational) (vy : \Rational) (s : Bit) (n : \Nat0.Fast)
+      (d : \Nat.Fast) (e : Bin.Signed),
       convert.into.rational x = Some vx
       -> convert.into.rational y = Some vy
       -> value s n d e = (vx \add vy)
@@ -9233,7 +9233,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.addition.zero *)
 Theorem zero
-  : \forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
+  : \forall (m : Rounding) (x : T) (y : T) (vx : \Rational) (vy : \Rational),
       convert.into.rational x = Some vx
       -> convert.into.rational y = Some vy
       -> (vx \add vy) = Rational.Zero
@@ -9371,8 +9371,8 @@ Module subtraction. (* IEEE754.Model.Law.subtraction *)
  *)
 (* IEEE754.Model.Law.subtraction.specification *)
 Theorem specification
-  : \forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
-      (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (m : Rounding) (x : T) (y : T) (vx : \Rational) (vy : \Rational) (s : Bit) (n : \Nat0.Fast)
+      (d : \Nat.Fast) (e : Bin.Signed),
       convert.into.rational x = Some vx
       -> convert.into.rational y = Some vy
       -> value s n d e = (vx \sub vy)
@@ -9410,7 +9410,7 @@ Proof.
     + ipso (addition.nan &m &x (\negate &y) (_ \disj (&ny \disj _))).
     + match &both with | ix rest' end.
       match &rest' with | iy same end.
-      lemma contrary : \forall (b : Bool), \neg (b = \not b).
+      lemma contrary : \forall (b : \Bool), \neg (b = \not b).
       {
         intro b.
         unfold (\neg _) in |- *.
@@ -9473,7 +9473,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.subtraction.zero *)
 Theorem zero
-  : \forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
+  : \forall (m : Rounding) (x : T) (y : T) (vx : \Rational) (vy : \Rational),
       convert.into.rational x = Some vx
       -> convert.into.rational y = Some vy
       -> (vx \sub vy) = Rational.Zero
@@ -9501,8 +9501,8 @@ Module multiplication. (* IEEE754.Model.Law.multiplication *)
  *)
 (* IEEE754.Model.Law.multiplication.specification *)
 Theorem specification
-  : \forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
-      (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (m : Rounding) (x : T) (y : T) (vx : \Rational) (vy : \Rational) (s : Bit) (n : \Nat0.Fast)
+      (d : \Nat.Fast) (e : Bin.Signed),
       convert.into.rational x = Some vx
       -> convert.into.rational y = Some vy
       -> value s n d e = (vx \mul vy)
@@ -9751,8 +9751,8 @@ Module division. (* IEEE754.Model.Law.division *)
  *)
 (* IEEE754.Model.Law.division.specification *)
 Theorem specification
-  : \forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (iy : Rational) (s : Bit)
-      (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
+  : \forall (m : Rounding) (x : T) (y : T) (vx : \Rational) (vy : \Rational) (iy : \Rational) (s : Bit)
+      (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed),
       convert.into.rational x = Some vx
       -> convert.into.rational y = Some vy
       -> Rational.inverse vy = Some iy
@@ -9985,9 +9985,9 @@ Module square. (* IEEE754.Model.Law.radication.square *)
 (* IEEE754.Model.Law.radication.square.grid *)
 #[local]
 Lemma grid
-  : \forall (z : T) (w : Rational),
+  : \forall (z : T) (w : \Rational),
       convert.into.rational z = Some w
-      -> \forsome (s : Bit) (u : Nat0.Fast),
+      -> \forsome (s : Bit) (u : \Nat0.Fast),
             w
             = value s u Nat.Fast.Unity (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)).
 Proof.
@@ -10092,7 +10092,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.radication.square.specification *)
 Theorem specification
-  : \forall (m : Rounding) (x : T) (vx : Rational) (r : Rational) (z : T) (w : Rational),
+  : \forall (m : Rounding) (x : T) (vx : \Rational) (r : \Rational) (z : T) (w : \Rational),
       convert.into.rational x = Some vx
       -> (Rational.Zero <= vx)%q
       -> convert.into.rational (root.square m x) = Some r
@@ -10105,7 +10105,7 @@ Theorem specification
 Proof.
   intros m x vx r z w hx hn hr hz.
   lemma compare
-    : \forall (a : Nat0.Fast) (b : Nat0.Fast) (g : Bin.Signed),
+    : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (g : Bin.Signed),
         (a <= b)%nat0_fast -> (value 0%bit a Nat.Fast.Unity g <= value 0%bit b Nat.Fast.Unity g)%q.
   {
     intros a b g h.
@@ -10124,7 +10124,7 @@ Proof.
     ipso (distance.comparison &a Nat.Fast.Unity &b Nat.Fast.Unity &g &p).
   }
   lemma reading
-    : \forall (a : Nat0.Fast) (b : Nat0.Fast) (g : Bin.Signed),
+    : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (g : Bin.Signed),
         (value 0%bit a Nat.Fast.Unity g <= value 0%bit b Nat.Fast.Unity g)%q -> (a <= b)%nat0_fast.
   {
     intros a b g h.
@@ -10322,7 +10322,7 @@ Proof.
         match (Nat0.Fast.root.square.nat.fast (scale (&ex \sub &k \sub &k) \mul &b)%nat_fast) with | q rho end |- c.
         match (Nat0.Fast.Law.radication.square.nat.fast.specification _ &q &rho &c) with | hq hb end.
         lemma bracket
-          : \forsome (cc : Rational) (A : Nat0.Fast),
+          : \forsome (cc : \Rational) (A : \Nat0.Fast),
               (Rational.abs (cc \sub &r) <= Rational.abs (cc \sub &w))%q
               \Conjunction (cc \add cc) = value 0%bit A Nat.Fast.Unity &k
               \Conjunction (0 < A)%nat0_fast
@@ -10735,7 +10735,7 @@ Qed.
 (* IEEE754.Model.Law.comparison.reading.finite *)
 #[local]
 Lemma finite
-  : \forall (x : T) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
+  : \forall (x : T) (s : Bit) (m : \Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e
                     \or Representation.test.bounds.subnormal m e)),
       convert.into.representation x = Representation.Finite s m e a
@@ -10743,7 +10743,7 @@ Lemma finite
         \Conjunction ((field.exponent (convert.into.bits x) = 0%nat0_fast
                         \Conjunction m = field.significand.trailing (convert.into.bits x)
                         \Conjunction e = (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))
-                      \Disjunction (\forsome (p : Nat.Fast),
+                      \Disjunction (\forsome (p : \Nat.Fast),
                                       field.exponent (convert.into.bits x) = Nat0.Fast.Positive p
                                       \Conjunction (p <=> (F.bias :: 1)%nat_fast) = Comparison.Less
                                       \Conjunction m
@@ -10752,10 +10752,10 @@ Lemma finite
                                       \Conjunction e = ((Nat0.Fast.Positive p : Bin.Signed) \sub (F.bias : Bin.Signed) \sub (F.width.significand.trailing : Bin.Signed)))).
 Proof.
   lemma injectivity
-    : \forall (s1 : Bit) (m1 : Nat0.Fast) (e1 : Bin.Signed)
+    : \forall (s1 : Bit) (m1 : \Nat0.Fast) (e1 : Bin.Signed)
         (a1 : Assert (Representation.test.bounds.normal m1 e1
                       \or Representation.test.bounds.subnormal m1 e1))
-        (s2 : Bit) (m2 : Nat0.Fast) (e2 : Bin.Signed)
+        (s2 : Bit) (m2 : \Nat0.Fast) (e2 : Bin.Signed)
         (a2 : Assert (Representation.test.bounds.normal m2 e2
                       \or Representation.test.bounds.subnormal m2 e2)),
         Representation.Finite s1 m1 e1 a1 = Representation.Finite s2 m2 e2 a2
@@ -10824,17 +10824,17 @@ Qed.
 (* IEEE754.Model.Law.comparison.reading.nan *)
 #[local]
 Lemma nan
-  : \forall (x : T) (s : Bit) (n : Nat0.Fast) (a : Assert (Representation.test.bounds.payload n)),
+  : \forall (x : T) (s : Bit) (n : \Nat0.Fast) (a : Assert (Representation.test.bounds.payload n)),
       convert.into.representation x = Representation.NaN s n a
       -> field.sign (convert.into.bits x) = s
         \Conjunction field.significand.trailing (convert.into.bits x) = n
-        \Conjunction \forsome (q : Nat.Fast),
+        \Conjunction \forsome (q : \Nat.Fast),
                       field.exponent (convert.into.bits x) = Nat0.Fast.Positive q
                       \Conjunction (\neg ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less)).
 Proof.
   lemma injectivity
-    : \forall (s1 : Bit) (n1 : Nat0.Fast) (a1 : Assert (Representation.test.bounds.payload n1))
-        (s2 : Bit) (n2 : Nat0.Fast) (a2 : Assert (Representation.test.bounds.payload n2)),
+    : \forall (s1 : Bit) (n1 : \Nat0.Fast) (a1 : Assert (Representation.test.bounds.payload n1))
+        (s2 : Bit) (n2 : \Nat0.Fast) (a2 : Assert (Representation.test.bounds.payload n2)),
         Representation.NaN s1 n1 a1 = Representation.NaN s2 n2 a2 -> s1 = s2 \Conjunction n1 = n2.
   {
     intros s1 n1 a1 s2 n2 a2 h.
@@ -10945,14 +10945,14 @@ Module magnitude. (* IEEE754.Model.Law.comparison.magnitude *)
 (* IEEE754.Model.Law.comparison.magnitude.order *)
 #[local]
 Lemma order
-  : \forall (E1 : Nat0.Fast) (T1 : Nat0.Fast) (q1 : Rational)
-      (E2 : Nat0.Fast) (T2 : Nat0.Fast) (q2 : Rational),
+  : \forall (E1 : \Nat0.Fast) (T1 : \Nat0.Fast) (q1 : \Rational)
+      (E2 : \Nat0.Fast) (T2 : \Nat0.Fast) (q2 : \Rational),
       (T1 < Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)%nat0_fast
       -> (E1 = 0%nat0_fast
           \Conjunction q1
                         = value 0%bit T1 Nat.Fast.Unity
                             (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))
-        \Disjunction (\forsome (p : Nat.Fast),
+        \Disjunction (\forsome (p : \Nat.Fast),
                         E1 = Nat0.Fast.Positive p
                         \Conjunction q1
                                       = value 0%bit
@@ -10964,7 +10964,7 @@ Lemma order
           \Conjunction q2
                         = value 0%bit T2 Nat.Fast.Unity
                             (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))
-        \Disjunction (\forsome (p : Nat.Fast),
+        \Disjunction (\forsome (p : \Nat.Fast),
                         E2 = Nat0.Fast.Positive p
                         \Conjunction q2
                                       = value 0%bit
@@ -10976,7 +10976,7 @@ Lemma order
       -> (q1 < q2)%q.
 Proof.
   lemma integer_rearrangement
-    : \forall (a : Integer) (b : Integer) (c : Integer), ((a \sub b) \sub c = a \add ((0 \sub b) \sub c))%z.
+    : \forall (a : \Integer) (b : \Integer) (c : \Integer), ((a \sub b) \sub c = a \add ((0 \sub b) \sub c))%z.
   {
     intros a b c.
     leibniz
@@ -10994,11 +10994,11 @@ Proof.
         ((a \sub b) \sub c = a \add ((0 \sub b) \sub c))%b.
   {
     intros a b c.
-    mutatis mutandis (Bin.Signed -> Integer) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     ipso (&integer_rearrangement _ _ _).
   }
   lemma integer_regrouping
-    : \forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
+    : \forall (a : \Integer) (b : \Integer) (c : \Integer) (d : \Integer),
         ((a \sub c) \sub d = (a \sub b) \add ((b \sub c) \sub d)).
   {
     intros a b c d.
@@ -11024,15 +11024,15 @@ Proof.
         ((a \sub c) \sub d = (a \sub b) \add ((b \sub c) \sub d)).
   {
     intros a b c d.
-    mutatis mutandis (Bin.Signed -> Integer) in |- *.
+    mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     ipso (&integer_regrouping _ _ _ _).
   }
   lemma power
-    : \forall (r : Nat.Fast),
+    : \forall (r : \Nat.Fast),
         (Nat0.Fast.Positive 10%nat_fast <= Nat0.Fast.Positive (10 \pow r)%nat_fast)%nat0_fast.
   {
     intro r.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     let proof w
       := Nat.Law.exponentiation.order.extensivity
           (Nat.append.bit false Nat.One) (Nat.Fast.convert.into.nat &r).
@@ -11044,14 +11044,14 @@ Proof.
           (modus aequans (Nat0.Law.positive.order.embedding _ _), &less)).
   }
   lemma identity
-    : \forall (n : Nat0.Fast), (n \mul Nat0.Fast.Positive Nat.Fast.Unity = n).
+    : \forall (n : \Nat0.Fast), (n \mul Nat0.Fast.Positive Nat.Fast.Unity = n).
   {
     intro n.
     match (Nat0.Fast.Law.multiplication.identity &n) with | _ right end.
     ipso &right.
   }
   lemma doubled
-    : \forall (t : Nat0.Fast) (x : Nat0.Fast),
+    : \forall (t : \Nat0.Fast) (x : \Nat0.Fast),
         (t < x -> t \add x < Nat0.Fast.Positive 10%nat_fast \mul x)%nat0_fast.
   {
     intros t x h.
@@ -11062,7 +11062,7 @@ Proof.
     ipso (addition_order_strict_monotonicity &x &t &x &x (Closure.Reflexive.Law.reflexivity &x) &h).
   }
   lemma widened
-    : \forall (r : Nat.Fast) (x : Nat0.Fast) (y : Nat0.Fast),
+    : \forall (r : \Nat.Fast) (x : \Nat0.Fast) (y : \Nat0.Fast),
         (x <= y
         -> Nat0.Fast.Positive 10%nat_fast \mul x
             <= Nat0.Fast.Positive (10 \pow r)%nat_fast \mul y)%nat0_fast.
@@ -11293,14 +11293,14 @@ Qed.
 (* IEEE754.Model.Law.comparison.magnitude.reversal *)
 #[local]
 Lemma reversal
-  : \forall (E1 : Nat0.Fast) (T1 : Nat0.Fast) (q1 : Rational)
-      (E2 : Nat0.Fast) (T2 : Nat0.Fast) (q2 : Rational),
+  : \forall (E1 : \Nat0.Fast) (T1 : \Nat0.Fast) (q1 : \Rational)
+      (E2 : \Nat0.Fast) (T2 : \Nat0.Fast) (q2 : \Rational),
       (T1 < Nat0.Fast.Positive (10 \pow F.width.significand.trailing)%nat_fast)%nat0_fast
       -> (E1 = 0%nat0_fast
           \Conjunction q1
                         = value 1%bit T1 Nat.Fast.Unity
                             (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))
-        \Disjunction (\forsome (p : Nat.Fast),
+        \Disjunction (\forsome (p : \Nat.Fast),
                         E1 = Nat0.Fast.Positive p
                         \Conjunction q1
                                       = value 1%bit
@@ -11312,7 +11312,7 @@ Lemma reversal
           \Conjunction q2
                         = value 1%bit T2 Nat.Fast.Unity
                             (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))
-        \Disjunction (\forsome (p : Nat.Fast),
+        \Disjunction (\forsome (p : \Nat.Fast),
                         E2 = Nat0.Fast.Positive p
                         \Conjunction q2
                                       = value 1%bit
@@ -11405,14 +11405,14 @@ Qed.
 (* IEEE754.Model.Law.comparison.magnitude.reading *)
 #[local]
 Lemma reading
-  : \forall (x : T) (q : Rational),
+  : \forall (x : T) (q : \Rational),
       convert.into.rational x = Some q
       -> (field.exponent (convert.into.bits x) = 0%nat0_fast
           \Conjunction q
                         = value (field.sign (convert.into.bits x))
                             (field.significand.trailing (convert.into.bits x)) Nat.Fast.Unity
                             (F.exponent.minimum \sub (F.width.significand.trailing : Bin.Signed)))
-        \Disjunction (\forsome (p : Nat.Fast),
+        \Disjunction (\forsome (p : \Nat.Fast),
                         field.exponent (convert.into.bits x) = Nat0.Fast.Positive p
                         \Conjunction q
                                       = value (field.sign (convert.into.bits x))
@@ -11565,14 +11565,14 @@ Qed.
 (* Two finite numbers in the numeric order are in this order too. *)
 (* IEEE754.Model.Law.comparison.totalOrder.agreement *)
 Theorem agreement
-  : \forall (x : T) (y : T) (qx : Rational) (qy : Rational),
+  : \forall (x : T) (y : T) (qx : \Rational) (qy : \Rational),
       convert.into.rational x = Some qx
       -> convert.into.rational y = Some qy
       -> (qx < qy)%q
       -> totalOrder.LessThan x y.
 Proof.
   lemma nonnegative
-    : \forall (m : Nat0.Fast) (e : Bin.Signed), (Rational.Zero <= value 0%bit m Nat.Fast.Unity e)%q.
+    : \forall (m : \Nat0.Fast) (e : Bin.Signed), (Rational.Zero <= value 0%bit m Nat.Fast.Unity e)%q.
   {
     intros m e.
     match &m with | | a end.
@@ -11581,7 +11581,7 @@ Proof.
     - ipso (Closure.Reflexive.Law.inclusion _ _ (value.positivity &a Nat.Fast.Unity &e)).
   }
   lemma nonpositive
-    : \forall (m : Nat0.Fast) (e : Bin.Signed), (value 1%bit m Nat.Fast.Unity e <= Rational.Zero)%q.
+    : \forall (m : \Nat0.Fast) (e : Bin.Signed), (value 1%bit m Nat.Fast.Unity e <= Rational.Zero)%q.
   {
     intros m e.
     match &m with | | a end.
@@ -11687,7 +11687,7 @@ Qed.
  *)
 (* IEEE754.Model.Law.comparison.totalOrder.monotonicity *)
 Theorem monotonicity
-  : \forall (x : T) (y : T) (qx : Rational) (qy : Rational),
+  : \forall (x : T) (y : T) (qx : \Rational) (qy : \Rational),
       convert.into.rational x = Some qx
       -> convert.into.rational y = Some qy
       -> totalOrder.LessThan x y
@@ -11710,7 +11710,7 @@ Proof.
     - quod idem est.
   }
   lemma negative
-    : \forall (z : T) (q : Rational),
+    : \forall (z : T) (q : \Rational),
         convert.into.rational z = Some q
         -> field.sign (convert.into.bits z) = 1%bit
         -> (q < Rational.Zero)%q \Disjunction (q = Rational.Zero \Conjunction test.zero z = true).
@@ -11739,7 +11739,7 @@ Proof.
             _).
   }
   lemma positive
-    : \forall (z : T) (q : Rational),
+    : \forall (z : T) (q : \Rational),
         convert.into.rational z = Some q
         -> field.sign (convert.into.bits z) = 0%bit
         -> (Rational.Zero < q)%q \Disjunction (q = Rational.Zero \Conjunction test.zero z = true).
@@ -11847,7 +11847,7 @@ Theorem positive
       -> totalOrder.LessThan infinity.positive x.
 Proof.
   lemma beyond
-    : \forall (q : Nat.Fast) (n : Nat0.Fast),
+    : \forall (q : \Nat.Fast) (n : \Nat0.Fast),
         Assert (Representation.test.bounds.payload n)
         -> \neg ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less)
         -> Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
@@ -11922,7 +11922,7 @@ Theorem negative
       -> totalOrder.LessThan x infinity.negative.
 Proof.
   lemma beyond
-    : \forall (q : Nat.Fast) (n : Nat0.Fast),
+    : \forall (q : \Nat.Fast) (n : \Nat0.Fast),
         Assert (Representation.test.bounds.payload n)
         -> \neg ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less)
         -> Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
@@ -12056,13 +12056,13 @@ Qed.
  *)
 (* IEEE754.Model.Law.comparison.numeric.agreement *)
 Theorem agreement
-  : \forall (x : T) (y : T) (qx : Rational) (qy : Rational),
+  : \forall (x : T) (y : T) (qx : \Rational) (qy : \Rational),
       convert.into.rational x = Some qx
       -> convert.into.rational y = Some qy
       -> numeric.compare x y = Some (qx <=> qy).
 Proof.
   lemma finite
-    : \forall (z : T) (q : Rational), convert.into.rational z = Some q -> test.nan z = false.
+    : \forall (z : T) (q : \Rational), convert.into.rational z = Some q -> test.nan z = false.
   {
     intros z q h.
     leibniz (testing.nan &z) in |- *.
@@ -12076,7 +12076,7 @@ Proof.
     - quod idem est.
   }
   lemma zeroed
-    : \forall (z : T) (q : Rational),
+    : \forall (z : T) (q : \Rational),
         convert.into.rational z = Some q -> test.zero z = true -> q = Rational.Zero.
   {
     intros z q h t.
@@ -12258,7 +12258,7 @@ Proof.
     ipso ((refl _) \conj (refl _)).
   }
   lemma below
-    : \forall (p : Nat.Fast) (t : Nat0.Fast) (u : Nat0.Fast),
+    : \forall (p : \Nat.Fast) (t : \Nat0.Fast) (u : \Nat0.Fast),
         (p <=> (F.bias :: 1)%nat_fast) = Comparison.Less
         -> (((Nat0.Fast.Positive p) \product t) <=>
             ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u))
@@ -12369,7 +12369,7 @@ Proof.
     ipso ((refl _) \conj (refl _)).
   }
   lemma below
-    : \forall (p : Nat.Fast) (t : Nat0.Fast) (u : Nat0.Fast),
+    : \forall (p : \Nat.Fast) (t : \Nat0.Fast) (u : \Nat0.Fast),
         (p <=> (F.bias :: 1)%nat_fast) = Comparison.Less
         -> (((Nat0.Fast.Positive p) \product t) <=>
             ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u))

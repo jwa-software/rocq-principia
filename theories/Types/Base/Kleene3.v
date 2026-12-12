@@ -55,7 +55,7 @@ Module into. (* Kleene3.convert.into *)
  * [convert.from.bool].
  *)
 (* Kleene3.convert.into.bool *)
-(* [Kleene3 -> Option Bool] *)
+(* [Kleene3 -> Option \Bool] *)
 Definition bool := \fun (v : Kleene3) .
   match v with
   | true    => Some Bool.true
@@ -69,8 +69,8 @@ Module from. (* Kleene3.convert.from *)
 
 (* The known values, [Bool.true] to [true] and [Bool.false] to [false]. *)
 (* Kleene3.convert.from.bool *)
-(* [Bool -> Kleene3] *)
-Definition bool := \fun (b : Bool) .
+(* [\Bool -> Kleene3] *)
+Definition bool := \fun (b : \Bool) .
   match b with
   | Bool.true  => true
   | Bool.false => false
@@ -86,7 +86,7 @@ End convert. (* Kleene3.convert *)
 Module test. (* Kleene3.test *)
 
 (* Kleene3.test.true *)
-(* [Kleene3 -> Bool] *)
+(* [Kleene3 -> \Bool] *)
 Definition true := \fun (v : Kleene3) .
   match v with
   | Kleene3.true    => Bool.true
@@ -97,7 +97,7 @@ Definition true := \fun (v : Kleene3) .
 Module not. (* Kleene3.test.not *)
 
 (* Kleene3.test.not.false *)
-(* [Kleene3 -> Bool] *)
+(* [Kleene3 -> \Bool] *)
 Definition false := \fun (v : Kleene3) .
   match v with
   | Kleene3.true    => Bool.true
@@ -110,7 +110,7 @@ End not. (* Kleene3.test.not *)
 End test. (* Kleene3.test *)
 
 (* Kleene3.equal_to *)
-(* [Kleene3 -> Kleene3 -> Bool] *)
+(* [Kleene3 -> Kleene3 -> \Bool] *)
 Definition equal_to := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1, v2 with
   | true,    true    => Bool.true
@@ -137,7 +137,7 @@ End hash. (* Kleene3.hash *)
 
 (* Whether [v1] is below [v2] in the truth order, [false] below [unknown] below [true]. *)
 (* Kleene3.precedes *)
-(* [Kleene3 -> Kleene3 -> Bool] *)
+(* [Kleene3 -> Kleene3 -> \Bool] *)
 Definition precedes := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1, v2 with
   | false,   unknown => Bool.true
@@ -258,7 +258,7 @@ End not. (* Kleene3.Law.not *)
 Module conversion. (* Kleene3.Law.conversion *)
 
 (* Kleene3.Law.conversion.injectivity *)
-Theorem injectivity : \forall {b1 : Bool} {b2 : Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
+Theorem injectivity : \forall {b1 : \Bool} {b2 : \Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
 Proof.
   intros b1 b2 falso.
   match b1 with | true | false end; match b2 with | true | false end;
@@ -266,7 +266,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.conversion.exclusion *)
-Theorem exclusion : \forall (b : Bool), \neg (convert.from.bool b = unknown).
+Theorem exclusion : \forall (b : \Bool), \neg (convert.from.bool b = unknown).
 Proof.
   intros b.
   unfold (\neg _) in |- *.
@@ -275,7 +275,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.conversion.not *)
-Theorem not : \forall (b : Bool), convert.from.bool (\not b) = \not convert.from.bool b.
+Theorem not : \forall (b : \Bool), convert.from.bool (\not b) = \not convert.from.bool b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -284,7 +284,7 @@ Qed.
 Module truth. (* Kleene3.Law.conversion.truth *)
 
 (* Kleene3.Law.conversion.truth.specification *)
-Theorem specification : \forall (b : Bool), convert.from.bool b = true \Biconditional b = Bool.true.
+Theorem specification : \forall (b : \Bool), convert.from.bool b = true \Biconditional b = Bool.true.
 Proof.
   intros b.
   match b with | true | false end;
@@ -299,7 +299,7 @@ End truth. (* Kleene3.Law.conversion.truth *)
 Module falsity. (* Kleene3.Law.conversion.falsity *)
 
 (* Kleene3.Law.conversion.falsity.specification *)
-Theorem specification : \forall (b : Bool), convert.from.bool b = false \Biconditional b = Bool.false.
+Theorem specification : \forall (b : \Bool), convert.from.bool b = false \Biconditional b = Bool.false.
 Proof.
   intros b.
   match b with | true | false end;
@@ -312,7 +312,7 @@ Qed.
 End falsity. (* Kleene3.Law.conversion.falsity *)
 
 (* Kleene3.Law.conversion.retraction *)
-Theorem retraction : \forall (b : Bool), convert.into.bool (convert.from.bool b) = Some b.
+Theorem retraction : \forall (b : \Bool), convert.into.bool (convert.from.bool b) = Some b.
 Proof.
   intros b.
   match &b with | true | false end; quod idem est.
@@ -323,7 +323,7 @@ Qed.
  *)
 (* Kleene3.Law.conversion.inversion *)
 Theorem inversion
-  : \forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b \Biconditional v = convert.from.bool b.
+  : \forall (v : Kleene3) (b : \Bool), convert.into.bool v = Some b \Biconditional v = convert.from.bool b.
 Proof.
   intros v b.
   divide et impera.
@@ -368,7 +368,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.truth.conversion *)
-Theorem conversion : \forall (b : Bool), test.true (convert.from.bool b) = b.
+Theorem conversion : \forall (b : \Bool), test.true (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | true | false end; quod idem est.
@@ -394,7 +394,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.falsity.conversion *)
-Theorem conversion : \forall (b : Bool), test.not.false (convert.from.bool b) = b.
+Theorem conversion : \forall (b : \Bool), test.not.false (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | true | false end; quod idem est.

@@ -116,7 +116,7 @@ Qed.
 
 (* U16.Width.Law.conversion.reduction *)
 Theorem reduction
-  : \forall (n : Nat0.Fast),
+  : \forall (n : \Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   ipso Word.W16.Law.conversion.nat0.fast.reduction.
@@ -133,7 +133,7 @@ Module shifting. (* U16.Width.Law.conversion.shifting *)
 
 (* U16.Width.Law.conversion.shifting.left *)
 Theorem left
-  : \forall (x : Bits) (k : Nat0.Fast),
+  : \forall (x : Bits) (k : \Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k)
         = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
 Proof.
@@ -142,7 +142,7 @@ Qed.
 
 (* U16.Width.Law.conversion.shifting.right *)
 Theorem right
-  : \forall (x : Bits) (k : Nat0.Fast),
+  : \forall (x : Bits) (k : \Nat0.Fast),
       convert.into.nat0.fast (shift.right x k)
       = Nat0.Fast.shift.right (convert.into.nat0.fast x) k.
 Proof.

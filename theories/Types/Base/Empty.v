@@ -22,33 +22,38 @@ Inductive T : \Universe := .
 #[export]
 Abbreviation Empty := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Empty" := T (only parsing)
+  : principia_type_scope.
+
 (* The eliminator that [match ... per] takes, written out: with no
  * constructor the [match] has no branch.
  *)
 (* Empty.induction *)
-(* [\forall (P : Empty -> \Prop) (e : Empty), P e] *)
+(* [\forall (P : \Empty -> \Prop) (e : \Empty), P e] *)
 Definition induction
-  : \forall (P : Empty -> \Prop) (e : Empty), P e
-  := \fun (P : Empty -> \Prop) (e : Empty) .
+  : \forall (P : \Empty -> \Prop) (e : \Empty), P e
+  := \fun (P : \Empty -> \Prop) (e : \Empty) .
       match e with | end.
 
 (* From nothing, anything: [Falsum.Law.elimination] for [\Universe]. *)
 (* Empty.elimination *)
-(* [\forall (A : \Universe), Empty -> A] *)
-Definition elimination := \fun (A : \Universe) (e : Empty) .
+(* [\forall (A : \Universe), \Empty -> A] *)
+Definition elimination := \fun (A : \Universe) (e : \Empty) .
   match e return A with | end.
 
 (* There is no element to compare, so no answer is ever given. *)
 (* Empty.equal_to *)
-(* [Empty -> Empty -> Bool] *)
-Definition equal_to := \fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
+(* [\Empty -> \Empty -> \Bool] *)
+Definition equal_to := \fun (e1 : \Empty) (e2 : \Empty) . elimination \Bool e1.
 
 Module hash. (* Empty.hash *)
 
 (* There is no element to read. *)
 (* Empty.hash.absorb *)
-(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Empty -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Empty) (s : S) .
+(* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> \Empty -> S -> S] *)
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : \Empty) (s : S) .
   elimination S e.
 
 End hash. (* Empty.hash *)
@@ -59,7 +64,7 @@ Module equality. (* Empty.Law.equality *)
 
 (* Empty.Law.equality.reflection *)
 Theorem reflection
-  : \forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true \Biconditional e1 = e2.
+  : \forall (e1 : \Empty) (e2 : \Empty), equal_to e1 e2 = true \Biconditional e1 = e2.
 Proof.
   quod est absurdum.
 Qed.
@@ -80,6 +85,8 @@ Instance Empty_hash
   {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}.
 
 End Empty. (* Empty *)
+
+Export (notations) Empty.
 
 #[export]
 Abbreviation Empty := Empty.T.

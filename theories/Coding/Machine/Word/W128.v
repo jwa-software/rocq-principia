@@ -203,7 +203,7 @@ Definition Zero :=
  * digits.
  *)
 (* Word.W128.modulus *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition modulus := (10 \pow 10000000)%nat_fast.
 
 (* Word.W128.not *)
@@ -511,7 +511,7 @@ Module nat0. (* Word.W128.convert.into.nat0 *)
  * to 2^128 \sub 1.
  *)
 (* Word.W128.convert.into.nat0.fast *)
-(* [W128 -> Nat0.Fast] *)
+(* [W128 -> \Nat0.Fast] *)
 Definition fast := \fun (x : W128) .
   match x with
   | Word.W128.introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 =>
@@ -620,8 +620,8 @@ Module nat0. (* Word.W128.convert.from.nat0 *)
 
 (* The lowest 128 bits of [n]. *)
 (* Word.W128.convert.from.nat0.fast *)
-(* [Nat0.Fast -> W128] *)
-Definition fast := \fun (n : Nat0.Fast) .
+(* [\Nat0.Fast -> W128] *)
+Definition fast := \fun (n : \Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
   let s1 := Byte.split.nat0.fast (\pi_2 s0) in
   let s2 := Byte.split.nat0.fast (\pi_2 s1) in
@@ -727,7 +727,7 @@ End convert. (* Word.W128.convert *)
 
 (* The same bytes in the same places. *)
 (* Word.W128.equal_to *)
-(* [W128 -> W128 -> Bool] *)
+(* [W128 -> W128 -> \Bool] *)
 Definition equal_to := \fun (x : W128) (y : W128) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
@@ -1150,8 +1150,8 @@ Proof.
     quod idem est.
   }
   lemma grown
-    : \forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
-        (m < k -> Byte.append.nat0.fast m y < k \mul (Byte.modulus : Nat0.Fast))%nat0_fast.
+    : \forall (m : \Nat0.Fast) (k : \Nat0.Fast) (y : Byte),
+        (m < k -> Byte.append.nat0.fast m y < k \mul (Byte.modulus : \Nat0.Fast))%nat0_fast.
   {
     intros m k y h.
     ipso (Byte.Law.conversion.nat0.fast.boundedness.propagation &m &k &y &h).
@@ -1166,12 +1166,12 @@ Qed.
 
 (* Word.W128.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
-  : \forall (n : Nat0.Fast),
+  : \forall (n : \Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
   lemma step
-    : \forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
+    : \forall (m : \Nat0.Fast) (k : \Nat.Fast) (t : \Nat0.Fast),
         t = ((\pi_2 (Byte.split.nat0.fast m)) \modulo k) ->
         Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
         = (m \modulo (k \mul Byte.modulus))%nat0_fast.
@@ -1267,10 +1267,10 @@ Proof.
     quod idem est.
   }
   lemma small
-    : \forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m \modulo modulus = m)%nat0_fast.
+    : \forall (m : \Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m \modulo modulus = m)%nat0_fast.
   {
     intros m h.
-    mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
     ipso (Nat0.Law.modulo.identity _ _ &h).
   }
   lemma fixed
@@ -1343,15 +1343,15 @@ Proof.
     quod idem est.
   }
   lemma twice
-    : \forall (n : Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit false n.
+    : \forall (n : \Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit false n.
   {
     intro n.
     match &n with | | p end; quod idem est.
   }
-  lemma unit : \forall (n : Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
+  lemma unit : \forall (n : \Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
-    mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     let w := Nat0.Fast.convert.into.nat0 &n in |- *.
     lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
     {
@@ -1372,7 +1372,7 @@ Proof.
     -> (&twice (convert.into.nat0.fast &whole))
     in |- *.
   lemma step
-    : \forall (m : Nat0.Fast) (y : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
+    : \forall (m : \Nat0.Fast) (y : Byte) (c : Bit) (t : \Nat0.Fast) (k : \Nat.Fast),
         t = (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest y)) m \modulo k) ->
         Byte.append.nat0.fast t (Byte.append.bit c y)
         = (Nat0.Fast.append.bit (Bit.convert.into.bool c) (Byte.append.nat0.fast m y)
@@ -1486,7 +1486,7 @@ Proof.
   }
   leibniz &same in |- *.
   lemma step
-    : \forall (m : Nat0.Fast) (z : Byte) (y : Byte) (t : Nat0.Fast),
+    : \forall (m : \Nat0.Fast) (z : Byte) (y : Byte) (t : \Nat0.Fast),
         t = Nat0.Fast.halve (Byte.append.nat0.fast m z) ->
         Byte.append.nat0.fast t (Byte.prepend.bit (Byte.bit.lowest z) y)
         = Nat0.Fast.halve (Byte.append.nat0.fast (Byte.append.nat0.fast m z) y).
@@ -1538,8 +1538,8 @@ Proof.
   intros x h.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma grown
-    : \forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
-        (m < k -> Byte.append.nat0.fast m y < k \mul (Byte.modulus : Nat0.Fast))%nat0_fast.
+    : \forall (m : \Nat0.Fast) (k : \Nat0.Fast) (y : Byte),
+        (m < k -> Byte.append.nat0.fast m y < k \mul (Byte.modulus : \Nat0.Fast))%nat0_fast.
   {
     intros m k y l.
     ipso (Byte.Law.conversion.nat0.fast.boundedness.propagation &m &k &y &l).
@@ -1571,8 +1571,8 @@ Proof.
   intros x h.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma raised
-    : \forall (m : Nat0.Fast) (k : Nat0.Fast) (y : Byte),
-        (k <= m -> k \mul (Byte.modulus : Nat0.Fast) <= Byte.append.nat0.fast m y)%nat0_fast.
+    : \forall (m : \Nat0.Fast) (k : \Nat0.Fast) (y : Byte),
+        (k <= m -> k \mul (Byte.modulus : \Nat0.Fast) <= Byte.append.nat0.fast m y)%nat0_fast.
   {
     intros m k y l.
     ipso (Byte.Law.conversion.nat0.fast.boundedness.lower.propagation &m &k &y &l).
@@ -1684,9 +1684,9 @@ Proof.
     -> &halved
     in |- *.
   lemma carried
-    : \forall (n : Nat0.Fast) (c : Nat0.Fast) (y : Byte) (t : Nat0.Fast),
+    : \forall (n : \Nat0.Fast) (c : \Nat0.Fast) (y : Byte) (t : \Nat0.Fast),
         t = (n \add c) ->
-        (Byte.append.nat0.fast t y = Byte.append.nat0.fast n y \add c \mul (Byte.modulus : Nat0.Fast)).
+        (Byte.append.nat0.fast t y = Byte.append.nat0.fast n y \add c \mul (Byte.modulus : \Nat0.Fast)).
   {
     intros n c y t e.
     ipso (Byte.Law.conversion.nat0.fast.appending.additivity.propagation &n &c &y &t &e).

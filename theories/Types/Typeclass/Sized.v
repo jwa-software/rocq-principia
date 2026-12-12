@@ -18,7 +18,7 @@ Module Sized. (* Sized *)
  *)
 (* Sized.T *)
 Class T (C : \Universe) : \Universe :=
-  { cardinality : C -> Nat0.Fast }.
+  { cardinality : C -> \Nat0.Fast }.
 
 #[global]
 Arguments cardinality : simpl never.
@@ -32,7 +32,7 @@ Abbreviation Sized := T.
 Module test. (* Sized.test *)
 
 (* Sized.test.empty *)
-(* [\forall {C : \Universe} {S : Sized C}, C -> Bool] *)
+(* [\forall {C : \Universe} {S : Sized C}, C -> \Bool] *)
 Definition empty := \fun {C : \Universe} {S : Sized C} (x : C) .
   match cardinality x with
   | Nat0.Fast.Zero       => true
@@ -42,7 +42,7 @@ Definition empty := \fun {C : \Universe} {S : Sized C} (x : C) .
 Module not. (* Sized.test.not *)
 
 (* Sized.test.not.empty *)
-(* [\forall {C : \Universe} {S : Sized C}, C -> Bool] *)
+(* [\forall {C : \Universe} {S : Sized C}, C -> \Bool] *)
 Definition empty := \fun {C : \Universe} {S : Sized C} (x : C) . \not test.empty x.
 
 End not. (* Sized.test.not *)

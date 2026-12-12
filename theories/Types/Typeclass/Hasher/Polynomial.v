@@ -32,7 +32,7 @@ Parameter Inline radix : Nat0.Fast.
 Parameter Inline modulus : Nat.Fast.
 
 (* Hasher.Polynomial.Ring.reduce *)
-Parameter Inline reduce : Nat0.Fast -> Nat0.Fast.
+Parameter Inline reduce : \Nat0.Fast -> Nat0.Fast.
 
 Module Law. (* Hasher.Polynomial.Ring.Law *)
 
@@ -40,7 +40,7 @@ Module reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
 (* Hasher.Polynomial.Ring.Law.reduction.specification *)
 Parameter specification
-  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
+  : \forall (n : \Nat0.Fast), reduce n = (n \modulo modulus).
 
 End reduction. (* Hasher.Polynomial.Ring.Law.reduction *)
 
@@ -59,20 +59,20 @@ Module Model (R : Ring). (* Hasher.Polynomial.Model *)
  *)
 (* Hasher.Polynomial.Model.T *)
 Inductive T : \Universe :=
-  | introduction : Nat0.Fast -> T.
+  | introduction : \Nat0.Fast -> T.
 
 (* Hasher.Polynomial.Model.radix *)
-(* [Nat0.Fast] *)
+(* [\Nat0.Fast] *)
 Definition radix := R.radix.
 
 (* Hasher.Polynomial.Model.modulus *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition modulus := R.modulus.
 
 (* The bit as a coefficient: [0] or [1]. *)
 (* Hasher.Polynomial.Model.digit *)
-(* [Bool -> Nat0.Fast] *)
-Definition digit := \fun (b : Bool) .
+(* [\Bool -> \Nat0.Fast] *)
+Definition digit := \fun (b : \Bool) .
   match b with
   | false => 0%nat0_fast
   | true  => 1%nat0_fast
@@ -89,15 +89,15 @@ Definition initial := introduction 1%nat0_fast.
  * modulo [modulus], the remainder taken by [R.reduce].
  *)
 (* Hasher.Polynomial.Model.hasher.absorb *)
-(* [Bool -> T -> T] *)
-Definition absorb := \fun (b : Bool) (p : T) .
+(* [\Bool -> T -> T] *)
+Definition absorb := \fun (b : \Bool) (p : T) .
   match p with
   | introduction h => introduction (R.reduce (h \mul radix \add digit b))
   end.
 
 (* The value so far, modulo [modulus]. *)
 (* Hasher.Polynomial.Model.hasher.squeeze *)
-(* [T -> Nat0.Fast] *)
+(* [T -> \Nat0.Fast] *)
 Definition squeeze := \fun (p : T) .
   match p with
   | introduction h => R.reduce h
@@ -112,7 +112,7 @@ Module absorbing. (* Hasher.Polynomial.Model.Law.absorbing *)
 (* Reading a bit is one step of Horner's rule. *)
 (* Hasher.Polynomial.Model.Law.absorbing.specification *)
 Theorem specification
-  : \forall (b : Bool) (h : Nat0.Fast),
+  : \forall (b : \Bool) (h : \Nat0.Fast),
       hasher.absorb b (introduction h) = introduction ((h \mul radix \add digit b) \modulo modulus).
 Proof.
   intros b h.
@@ -150,19 +150,19 @@ Module Power <: Ring. (* Hasher.Polynomial.Power *)
 
 (* 1000003, a prime. *)
 (* Hasher.Polynomial.Power.radix *)
-(* [Nat0.Fast] *)
+(* [\Nat0.Fast] *)
 Definition radix := 11110100001001000011%nat0_fast.
 
 (* 2^64. *)
 (* Hasher.Polynomial.Power.modulus *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition modulus := 10000000000000000000000000000000000000000000000000000000000000000%nat_fast.
 
 (* 2^64 \sub 1, the Mersenne number whose 64 binary digits are all [1]: a value
  * with only these bits kept is its remainder modulo [modulus].
  *)
 (* Hasher.Polynomial.Power.mersenne *)
-(* [Nat0.Fast] *)
+(* [\Nat0.Fast] *)
 Definition mersenne := 1111111111111111111111111111111111111111111111111111111111111111%nat0_fast.
 
 (* The remainder taken by keeping the bits of [mersenne]: exactly the
@@ -170,8 +170,8 @@ Definition mersenne := 111111111111111111111111111111111111111111111111111111111
  * twice as fast as the division, which it replaces.
  *)
 (* Hasher.Polynomial.Power.reduce *)
-(* [Nat0.Fast -> Nat0.Fast] *)
-Definition reduce := \fun (n : Nat0.Fast) . (n \and mersenne).
+(* [\Nat0.Fast -> \Nat0.Fast] *)
+Definition reduce := \fun (n : \Nat0.Fast) . (n \and mersenne).
 
 Module Law. (* Hasher.Polynomial.Power.Law *)
 
@@ -179,7 +179,7 @@ Module reduction. (* Hasher.Polynomial.Power.Law.reduction *)
 
 (* Hasher.Polynomial.Power.Law.reduction.specification *)
 Theorem specification
-  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
+  : \forall (n : \Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
   ipso (Nat0.Fast.Law.bitwise.and.remainder 1000000%nat_fast mersenne &n (Identity.reflexivity _)).
@@ -200,12 +200,12 @@ Module Prime <: Ring. (* Hasher.Polynomial.Prime *)
 
 (* 1000003, a prime. *)
 (* Hasher.Polynomial.Prime.radix *)
-(* [Nat0.Fast] *)
+(* [\Nat0.Fast] *)
 Definition radix := 11110100001001000011%nat0_fast.
 
 (* 2^61 \sub 1, whose 61 binary digits are all [1]. *)
 (* Hasher.Polynomial.Prime.modulus *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition modulus := 1111111111111111111111111111111111111111111111111111111111111%nat_fast.
 
 (* The remainder of a number of the bits above the lowest 61 folded onto
@@ -214,8 +214,8 @@ Definition modulus := 1111111111111111111111111111111111111111111111111111111111
  * that follows is short.
  *)
 (* Hasher.Polynomial.Prime.reduce *)
-(* [Nat0.Fast -> Nat0.Fast] *)
-Definition reduce := \fun (n : Nat0.Fast) .
+(* [\Nat0.Fast -> \Nat0.Fast] *)
+Definition reduce := \fun (n : \Nat0.Fast) .
   (((n \and Nat0.Fast.Positive modulus) \add Nat0.Fast.shift.right n 111101%nat0_fast) \modulo modulus)%nat0_fast.
 
 Module Law. (* Hasher.Polynomial.Prime.Law *)
@@ -224,7 +224,7 @@ Module reduction. (* Hasher.Polynomial.Prime.Law.reduction *)
 
 (* Hasher.Polynomial.Prime.Law.reduction.specification *)
 Theorem specification
-  : \forall (n : Nat0.Fast), reduce n = (n \modulo modulus).
+  : \forall (n : \Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
   let proof f := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).
@@ -260,14 +260,14 @@ End Hasher. (* Hasher *)
  *)
 #[export]
 Instance Hasher_Polynomial_hasher
-  : Hasher Hasher.Polynomial Nat0.Fast :=
+  : Hasher Hasher.Polynomial \Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.hasher.squeeze |}.
 
 #[export]
 Instance Hasher_Polynomial_Mersenne_hasher
-  : Hasher Hasher.Polynomial.Mersenne Nat0.Fast :=
+  : Hasher Hasher.Polynomial.Mersenne \Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.Mersenne.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.Mersenne.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.Mersenne.hasher.squeeze |}.

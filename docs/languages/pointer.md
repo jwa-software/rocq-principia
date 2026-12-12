@@ -112,7 +112,7 @@ Example run
                Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
              (Imp.Pointer.Execution.lookup
                Y (Imp.Arithmetic.Location X)
-               (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [X := 5%z]%assignment)
+               (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (X \assignment 5%z))
                (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
                7%z (Identity.reflexivity _))) \conj
            (Identity.reflexivity _))).
@@ -246,4 +246,4 @@ The loop keeps two lists apart: the list at `i`, not yet reversed, and the list 
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-12*

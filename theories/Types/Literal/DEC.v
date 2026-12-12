@@ -86,8 +86,8 @@ Definition induction
 
 (* The same digits in the same order: [007] and [7] differ. *)
 (* Literal.DEC.Unsigned.equal_to *)
-(* [Unsigned -> Unsigned -> Bool] *)
-Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : Bool :=
+(* [Unsigned -> Unsigned -> \Bool] *)
+Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : \Bool :=
   match d1, d2 with
   | Unsigned.End,       Unsigned.End       => true
   | Unsigned.Zero d1',  Unsigned.Zero d2'  => equal_to d1' d2'
@@ -110,10 +110,10 @@ Module absorb. (* Literal.DEC.Unsigned.hash.absorb *)
 (* A [1], then the four bits of a digit, the most significant first. *)
 (* Literal.DEC.Unsigned.hash.absorb.digit *)
 (* [\forall {S : \Universe} {Code : \Universe},
- *    Hasher S Code -> Bool -> Bool -> Bool -> Bool -> S -> S]
+ *    Hasher S Code -> \Bool -> \Bool -> \Bool -> \Bool -> S -> S]
  *)
 Definition digit := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
-                    (b3 : Bool) (b2 : Bool) (b1 : Bool) (b0 : Bool) (s : S) .
+                    (b3 : \Bool) (b2 : \Bool) (b1 : \Bool) (b0 : \Bool) (s : S) .
   Hasher.absorb b0 (Hasher.absorb b1 (Hasher.absorb b2 (Hasher.absorb b3 (Hasher.absorb true s)))).
 
 End absorb. (* Literal.DEC.Unsigned.hash.absorb *)
@@ -383,7 +383,7 @@ Abbreviation Signed := T.
 
 (* The same sign and the same digits. *)
 (* Literal.DEC.Signed.equal_to *)
-(* [Signed -> Signed -> Bool] *)
+(* [Signed -> Signed -> \Bool] *)
 Definition equal_to := \fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
   | Signed.Positive d1, Signed.Positive d2 => Unsigned.equal_to d1 d2
@@ -465,7 +465,7 @@ Abbreviation Fractional := T.
 
 (* The same form, and the same parts in it. *)
 (* Literal.DEC.Fractional.equal_to *)
-(* [Fractional -> Fractional -> Bool] *)
+(* [Fractional -> Fractional -> \Bool] *)
 Definition equal_to := \fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.Point s1 d1, Fractional.Point s2 d2 =>

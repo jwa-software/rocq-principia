@@ -33,14 +33,14 @@ Module Model (R : Hasher.Polynomial.Ring). (* Hasher.Polynomial.Octet.Model *)
  *)
 (* Hasher.Polynomial.Octet.Model.T *)
 Inductive T : \Universe :=
-  | introduction : Nat0.Fast -> Nat0.Fast -> T.
+  | introduction : \Nat0.Fast -> \Nat0.Fast -> T.
 
 (* Hasher.Polynomial.Octet.Model.radix *)
-(* [Nat0.Fast] *)
+(* [\Nat0.Fast] *)
 Definition radix := R.radix.
 
 (* Hasher.Polynomial.Octet.Model.modulus *)
-(* [Nat.Fast] *)
+(* [\Nat.Fast] *)
 Definition modulus := R.modulus.
 
 Module hasher. (* Hasher.Polynomial.Octet.Model.hasher *)
@@ -56,8 +56,8 @@ Definition initial := introduction 1%nat0_fast 1%nat0_fast.
  * [R.reduce], and the bits start again from [1].
  *)
 (* Hasher.Polynomial.Octet.Model.hasher.absorb *)
-(* [Bool -> T -> T] *)
-Definition absorb := \fun (b : Bool) (p : T) .
+(* [\Bool -> T -> T] *)
+Definition absorb := \fun (b : \Bool) (p : T) .
   match p with
   | introduction h buffer =>
       match Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast with
@@ -73,7 +73,7 @@ Definition absorb := \fun (b : Bool) (p : T) .
  * coefficient, so that bits short of an octet still count.
  *)
 (* Hasher.Polynomial.Octet.Model.hasher.squeeze *)
-(* [T -> Nat0.Fast] *)
+(* [T -> \Nat0.Fast] *)
 Definition squeeze := \fun (p : T) .
   match p with
   | introduction h buffer => R.reduce (h \mul radix \add buffer)
@@ -88,7 +88,7 @@ Module absorbing. (* Hasher.Polynomial.Octet.Model.Law.absorbing *)
 (* A completed octet is one step of Horner's rule. *)
 (* Hasher.Polynomial.Octet.Model.Law.absorbing.completion *)
 Theorem completion
-  : \forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
+  : \forall (b : \Bool) (h : \Nat0.Fast) (buffer : \Nat0.Fast),
       Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = true
       -> hasher.absorb b (introduction h buffer)
          = introduction
@@ -116,7 +116,7 @@ Qed.
 (* A bit short of an octet is only kept. *)
 (* Hasher.Polynomial.Octet.Model.Law.absorbing.accumulation *)
 Theorem accumulation
-  : \forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
+  : \forall (b : \Bool) (h : \Nat0.Fast) (buffer : \Nat0.Fast),
       Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = false
       -> hasher.absorb b (introduction h buffer) = introduction h (Nat0.Fast.append.bit b buffer).
 Proof.
@@ -178,14 +178,14 @@ End Hasher. (* Hasher *)
  *)
 #[export]
 Instance Hasher_Polynomial_Octet_hasher
-  : Hasher Hasher.Polynomial.Octet Nat0.Fast :=
+  : Hasher Hasher.Polynomial.Octet \Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.Octet.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.Octet.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.Octet.hasher.squeeze |}.
 
 #[export]
 Instance Hasher_Polynomial_Mersenne_Octet_hasher
-  : Hasher Hasher.Polynomial.Mersenne.Octet Nat0.Fast :=
+  : Hasher Hasher.Polynomial.Mersenne.Octet \Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.Mersenne.Octet.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.Mersenne.Octet.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.Mersenne.Octet.hasher.squeeze |}.

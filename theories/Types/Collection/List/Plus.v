@@ -140,8 +140,8 @@ Fixpoint last {A : \Universe} (x : \List.Plus[A]) : A :=
  * holds nothing, so the zero would name a case that cannot arise.
  *)
 (* List.Plus.length *)
-(* [\forall {A : \Universe}, \List.Plus[A] -> Nat.Fast] *)
-Fixpoint length {A : \Universe} (x : \List.Plus[A]) : Nat.Fast :=
+(* [\forall {A : \Universe}, \List.Plus[A] -> \Nat.Fast] *)
+Fixpoint length {A : \Universe} (x : \List.Plus[A]) : \Nat.Fast :=
   match x with
   | Singleton _ => Nat.Fast.Unity
   | Cons _ x' => \increment (length x')
@@ -262,8 +262,8 @@ Module maximum. (* List.Plus.maximum *)
  * as it does for [List.insert.by'] and [List.sort.insertion.by'].
  *)
 (* List.Plus.maximum.by' *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> A] *)
+Fixpoint by' {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) : A :=
   match x with
   | Singleton a => a
   | Cons a x' =>
@@ -287,8 +287,8 @@ Definition maximum
 Module minimum. (* List.Plus.minimum *)
 
 (* List.Plus.minimum.by' *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> A] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]) : A :=
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> A] *)
+Fixpoint by' {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) : A :=
   match x with
   | Singleton a => a
   | Cons a x' =>
@@ -312,7 +312,7 @@ Definition minimum
 (* Whether [x] precedes [y] lexicographically, read on the lists of their elements. *)
 (* List.Plus.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> \List.Plus[A] -> \List.Plus[A] -> Bool]
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A] -> \Bool]
  *)
 Definition precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -331,9 +331,9 @@ Definition Precedes
  * [fix], so the recursion carries the two lists only.
  *)
 (* List.Plus.equal_to *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> \List.Plus[A] -> \List.Plus[A] -> Bool] *)
-Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
-  fix go (x : \List.Plus[A]) (y : \List.Plus[A]) : Bool :=
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> \List.Plus[A] -> \Bool] *)
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) .
+  fix go (x : \List.Plus[A]) (y : \List.Plus[A]) : \Bool :=
     match x, y with
     | Singleton a, Singleton b => tester a b
     | Cons a x', Cons b y' => (tester a b \and go x' y')
@@ -363,8 +363,8 @@ Module test. (* List.Plus.test *)
 
 (* Whether [a] is an element of [x], each element tested by [Comparable]. *)
 (* List.Plus.test.member *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> \List.Plus[A] -> Bool] *)
-Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : Bool :=
+(* [\forall {A : \Universe} {C : Comparable A}, A -> \List.Plus[A] -> \Bool] *)
+Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : \Bool :=
   match x with
   | Singleton b => (a == b)
   | Cons b x' => ((a == b) \or member a x')
@@ -498,11 +498,11 @@ Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.
   - simpl.
-    mutatis mutandis (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat.Fast -> \Nat) in |- *.
     quod idem est.
   - simpl.
     leibniz IH in |- *.
-    mutatis mutandis (Nat.Fast -> Nat) in |- *.
+    mutatis mutandis (\Nat.Fast -> \Nat) in |- *.
     quod idem est.
 Qed.
 
@@ -945,7 +945,7 @@ Module by'. (* List.Plus.Law.maximum.by' *)
  *)
 (* List.Plus.Law.maximum.by'.bound *)
 Theorem bound
-  : \forall {A : \Universe} {ordering : A -> A -> Bool},
+  : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
@@ -976,7 +976,7 @@ Qed.
 
 (* List.Plus.Law.maximum.by'.membership *)
 Theorem membership
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
       maximum.by' ordering x \in x.
 Proof.
   intros A ordering x.
@@ -1017,7 +1017,7 @@ Module by'. (* List.Plus.Law.minimum.by' *)
 
 (* List.Plus.Law.minimum.by'.bound *)
 Theorem bound
-  : \forall {A : \Universe} {ordering : A -> A -> Bool},
+  : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
@@ -1048,7 +1048,7 @@ Qed.
 
 (* List.Plus.Law.minimum.by'.membership *)
 Theorem membership
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
       minimum.by' ordering x \in x.
 Proof.
   intros A ordering x.
@@ -1185,7 +1185,7 @@ Module maximum. (* List.Plus.Law.conversion.maximum *)
 
 (* List.Plus.Law.conversion.maximum.by' *)
 Theorem by'
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
       List.maximum.by' ordering (convert.into.list x) = Some (List.Plus.maximum.by' ordering x).
 Proof.
   intros A ordering x.
@@ -1212,7 +1212,7 @@ Module minimum. (* List.Plus.Law.conversion.minimum *)
 
 (* List.Plus.Law.conversion.minimum.by' *)
 Theorem by'
-  : \forall {A : \Universe} (ordering : A -> A -> Bool) (x : \List.Plus[A]),
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
       List.minimum.by' ordering (convert.into.list x) = Some (List.Plus.minimum.by' ordering x).
 Proof.
   intros A ordering x.

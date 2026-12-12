@@ -49,8 +49,8 @@ Module months. (* Month.months *)
 Module in'. (* Month.months.in' *)
 
 (* Month.months.in'.year *)
-(* [Nat.Fast] *)
-Definition year : Nat.Fast := 12.
+(* [\Nat.Fast] *)
+Definition year : \Nat.Fast := 12.
 
 End in'. (* Month.months.in' *)
 
@@ -64,7 +64,7 @@ Module nat. (* Month.convert.into.nat *)
 
 (* The month's place in the year, [January] being 1. *)
 (* Month.convert.into.nat.fast *)
-(* [Month -> Nat.Fast] *)
+(* [Month -> \Nat.Fast] *)
 Definition fast := \fun (m : Month) .
   match m with
   | January   =>  1
@@ -87,7 +87,7 @@ Module nat0. (* Month.convert.into.nat0 *)
 
 (* The month's place in the year counted from 0, [January] being 0. *)
 (* Month.convert.into.nat0.fast *)
-(* [Month -> Nat0.Fast] *)
+(* [Month -> \Nat0.Fast] *)
 Definition fast := \fun (m : Month) .
   match m with
   | January   => Nat0.Fast.Zero
@@ -114,8 +114,8 @@ Module nat. (* Month.convert.from.nat *)
 
 (* The month at a place in the year, [None] past 12. *)
 (* Month.convert.from.nat.fast *)
-(* [Nat.Fast -> Option Month] *)
-Definition fast := \fun (n : Nat.Fast) .
+(* [\Nat.Fast -> Option Month] *)
+Definition fast := \fun (n : \Nat.Fast) .
   match n with
   |  1 => Some January
   |  2 => Some February
@@ -138,8 +138,8 @@ Module nat0. (* Month.convert.from.nat0 *)
 
 (* The month at a place in the year counted from 0, [None] past 11. *)
 (* Month.convert.from.nat0.fast *)
-(* [Nat0.Fast -> Option Month] *)
-Definition fast := \fun (k : Nat0.Fast) .
+(* [\Nat0.Fast -> Option Month] *)
+Definition fast := \fun (k : \Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero        => Some January
   | Nat0.Fast.Positive  1 => Some February
@@ -201,7 +201,7 @@ Definition prev := \fun (m : Month) .
   end.
 
 (* Month.equal_to *)
-(* [Month -> Month -> Bool] *)
+(* [Month -> Month -> \Bool] *)
 Definition equal_to := \fun (m1 : Month) (m2 : Month) .
   ((convert.into.nat.fast m1) == (convert.into.nat.fast m2)).
 
@@ -219,7 +219,7 @@ End hash. (* Month.hash *)
 
 (* The order of the year, read off the months' places. *)
 (* Month.precedes *)
-(* [Month -> Month -> Bool] *)
+(* [Month -> Month -> \Bool] *)
 Definition precedes := \fun (m1 : Month) (m2 : Month) .
   ((convert.into.nat.fast m1) \precedes (convert.into.nat.fast m2)).
 
@@ -252,7 +252,7 @@ Qed.
  *)
 (* Month.Law.conversion.nat.fast.specification *)
 Theorem specification
-  : \forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
+  : \forall (n : \Nat.Fast) (m : Month), convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -373,7 +373,7 @@ Qed.
  *)
 (* Month.Law.conversion.nat0.fast.specification *)
 Theorem specification
-  : \forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
+  : \forall (k : \Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
 Proof.
   intros k m.
   divide et impera.

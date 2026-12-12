@@ -21,7 +21,7 @@ Module Support. (* Support *)
 
 (* [true] when [x] is not [zero]. *)
 (* Support.test *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> A -> Bool] *)
+(* [\forall {A : \Universe} {C : Comparable A}, A -> A -> \Bool] *)
 Definition test := \fun {A : \Universe} {C : Comparable A}
                     (zero : A) (x : A) .
   \not (x == zero).
@@ -30,8 +30,8 @@ Definition test := \fun {A : \Universe} {C : Comparable A}
  * semiring.
  *)
 (* Support.iverson *)
-(* [\forall {A : \Universe}, A -> A -> Bool -> A] *)
-Definition iverson := \fun {A : \Universe} (zero : A) (one : A) (b : Bool) .
+(* [\forall {A : \Universe}, A -> A -> \Bool -> A] *)
+Definition iverson := \fun {A : \Universe} (zero : A) (one : A) (b : \Bool) .
   match b with
   | true  => one
   | false => zero

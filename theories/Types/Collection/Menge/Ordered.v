@@ -157,7 +157,7 @@ Definition remove
 (* The number of elements. *)
 (* Menge.Ordered.size *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Menge.Ordered A -> Nat0.Fast]
+ *    Ordered R -> Menge.Ordered A -> \Nat0.Fast]
  *)
 Definition size
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
@@ -185,7 +185,7 @@ Module test. (* Menge.Ordered.test *)
 (* Whether [a] is an element of [s]. *)
 (* Menge.Ordered.test.member *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Menge.Ordered A -> Bool]
+ *    Ordered R -> A -> Menge.Ordered A -> \Bool]
  *)
 Definition member
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
@@ -195,12 +195,12 @@ Definition member
 (* Whether every element of [s] is in [t]. *)
 (* Menge.Ordered.test.included *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Bool]
  *)
 Definition included
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
-  fold (\fun (b : Bool) (a : A) . b \and (test.member a t)) true s.
+  fold (\fun (b : \Bool) (a : A) . b \and (test.member a t)) true s.
 
 End test. (* Menge.Ordered.test *)
 
@@ -255,10 +255,10 @@ Definition ceiling
 (* The elements of [s] that pass [p]. *)
 (* Menge.Ordered.filter *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> (A -> Bool) -> Menge.Ordered A -> Menge.Ordered A]
+ *    Ordered R -> (A -> \Bool) -> Menge.Ordered A -> Menge.Ordered A]
  *)
 Definition filter
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> Bool)
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (p : A -> \Bool)
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
@@ -368,7 +368,7 @@ Definition Included
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.Ordered.equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Bool]
  *)
 Definition equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
@@ -389,7 +389,7 @@ Definition Precedes
 
 (* Menge.Ordered.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Bool]
  *)
 Definition precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
@@ -1300,7 +1300,7 @@ Module filtering. (* Menge.Ordered.Law.filtering *)
 (* Menge.Ordered.Law.filtering.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (p : A -> Bool) (b : A) (s : T A),
+      (p : A -> \Bool) (b : A) (s : T A),
       test.member b (filter p s) = true \Biconditional test.member b s = true \Conjunction p b = true.
 Proof.
   intros A E R O p b s.
@@ -1329,7 +1329,7 @@ Module size. (* Menge.Ordered.Law.filtering.size *)
 (* Menge.Ordered.Law.filtering.size.bound *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (p : A -> Bool) (s : T A),
+      (p : A -> \Bool) (s : T A),
       \cardinality (filter p s) <= \cardinality s.
 Proof.
   intros A E R O p s.
@@ -1674,9 +1674,9 @@ Theorem reflection
       \Biconditional (\forall (x : A), test.member x s = true -> test.member x t = true).
 Proof.
   intros A E R O s t.
-  let all := \fun (b : Bool) (a : &A) . b \and (test.member a &t).
+  let all := \fun (b : \Bool) (a : &A) . b \and (test.member a &t).
   lemma general
-    : \forall (k : \List[&A]) (b0 : Bool),
+    : \forall (k : \List[&A]) (b0 : \Bool),
         List.fold.left &all b0 k = true
         \Biconditional b0 = true \Conjunction (\forall (x : &A), x \in k -> test.member x &t = true).
   {

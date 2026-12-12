@@ -12,14 +12,14 @@ Example language_all_delivers_imp
 Example language_all_computes_imp_arithmetic_evaluate
   : Imp.Arithmetic.evaluate
       (Imp.Arithmetic.Addition (Imp.Arithmetic.Number 2%z) (Imp.Arithmetic.Location 0%n0))
-      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 3%z]%assignment)
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 3%z))
     = 5%z
   := Identity.reflexivity _.
 
 Example language_all_computes_imp_boolean_evaluate
   : Imp.Boolean.evaluate
       (Imp.Boolean.LessOrEqual (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 2%z))
-      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 3%z]%assignment)
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 3%z))
     = false
   := Identity.reflexivity _.
 
@@ -181,7 +181,7 @@ Example language_all_delivers_imp_pointer
 Example language_all_computes_imp_pointer_address
   : Imp.Pointer.address
       (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))
-      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 5%z]%assignment)
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 5%z))
     = Some 5%z
   := Identity.reflexivity _.
 
@@ -210,7 +210,7 @@ Example language_all_delivers_imp_pointer_execution
               Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
             (Imp.Pointer.Execution.lookup
               1%n0 (Imp.Arithmetic.Location 0%n0)
-              (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 5%z]%assignment)
+              (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 5%z))
               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
               7%z (Identity.reflexivity _))) \conj
           (Identity.reflexivity _))).

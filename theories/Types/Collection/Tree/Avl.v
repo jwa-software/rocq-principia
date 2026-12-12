@@ -45,7 +45,7 @@ Module Avl. (* Tree.Avl *)
 (* Tree.Avl.T *)
 Inductive T (A : \Universe) : \Universe :=
   | Leaf : T A
-  | Node : T A -> A -> T A -> Nat0.Fast -> T A.
+  | Node : T A -> A -> T A -> \Nat0.Fast -> T A.
 
 #[global]
 Arguments Leaf {A}.
@@ -66,11 +66,11 @@ Definition induction
   : \forall (A : \Universe) (P : Avl A -> \Prop),
       P Leaf ->
       (\forall (l : Avl A), P l ->
-        \forall (a : A) (r : Avl A), P r -> \forall (h : Nat0.Fast), P (Node l a r h)) ->
+        \forall (a : A) (r : Avl A), P r -> \forall (h : \Nat0.Fast), P (Node l a r h)) ->
       (\forall (t : Avl A), P t)
   := \fun (A : \Universe) (P : Avl A -> \Prop) (base : P Leaf)
       (step : \forall (l : Avl A), P l ->
-        \forall (a : A) (r : Avl A), P r -> \forall (h : Nat0.Fast), P (Node l a r h)) .
+        \forall (a : A) (r : Avl A), P r -> \forall (h : \Nat0.Fast), P (Node l a r h)) .
       fix go (t : Avl A) : P t :=
         match t with
         | Leaf         => base
@@ -79,7 +79,7 @@ Definition induction
 
 (* The stored height, read in one step; a leaf has height zero. *)
 (* Tree.Avl.height *)
-(* [\forall {A : \Universe}, Avl A -> Nat0.Fast] *)
+(* [\forall {A : \Universe}, Avl A -> \Nat0.Fast] *)
 Definition height := \fun {A : \Universe} (t : Avl A) .
   match t with
   | Tree.Avl.Leaf         => Nat0.Fast.Zero
@@ -158,8 +158,8 @@ Module test. (* Tree.Avl.test *)
 
 (* The test that a tree is [Measured], answered as a [Bool]. *)
 (* Tree.Avl.test.measured *)
-(* [\forall {A : \Universe}, Avl A -> Bool] *)
-Fixpoint measured {A : \Universe} (t : Avl A) : Bool :=
+(* [\forall {A : \Universe}, Avl A -> \Bool] *)
+Fixpoint measured {A : \Universe} (t : Avl A) : \Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r h =>
@@ -169,8 +169,8 @@ Fixpoint measured {A : \Universe} (t : Avl A) : Bool :=
 
 (* The test that a tree is [Balanced], answered as a [Bool]. *)
 (* Tree.Avl.test.balanced *)
-(* [\forall {A : \Universe}, Avl A -> Bool] *)
-Fixpoint balanced {A : \Universe} (t : Avl A) : Bool :=
+(* [\forall {A : \Universe}, Avl A -> \Bool] *)
+Fixpoint balanced {A : \Universe} (t : Avl A) : \Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r _ =>
@@ -182,7 +182,7 @@ Fixpoint balanced {A : \Universe} (t : Avl A) : Bool :=
 (* The test that a tree is ordered, read on the tree without its heights. *)
 (* Tree.Avl.test.ordered *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered.Ordered R -> Avl A -> Bool]
+ *    Ordered.Ordered R -> Avl A -> \Bool]
  *)
 Definition ordered
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
@@ -193,7 +193,7 @@ Definition ordered
  *)
 (* Tree.Avl.test.valid *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered.Ordered R -> Avl A -> Bool]
+ *    Ordered.Ordered R -> Avl A -> \Bool]
  *)
 Definition valid
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
@@ -205,10 +205,10 @@ Definition valid
  *)
 (* Tree.Avl.test.member *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered.Ordered R -> A -> Avl A -> Bool]
+ *    Ordered.Ordered R -> A -> Avl A -> \Bool]
  *)
 Fixpoint member {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-  (a : A) (t : Avl A) : Bool :=
+  (a : A) (t : Avl A) : \Bool :=
   match t with
   | Tree.Avl.Leaf         => false
   | Tree.Avl.Node l b r _ =>
@@ -226,9 +226,9 @@ End test. (* Tree.Avl.test *)
  * recursion carries the two trees only.
  *)
 (* Tree.Avl.equal_to *)
-(* [\forall {A : \Universe}, (A -> A -> Bool) -> Avl A -> Avl A -> Bool] *)
-Definition equal_to := \fun {A : \Universe} (tester : A -> A -> Bool) .
-  fix go (t : Avl A) (u : Avl A) : Bool :=
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Avl A -> Avl A -> \Bool] *)
+Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) .
+  fix go (t : Avl A) (u : Avl A) : \Bool :=
     match t, u with
     | Leaf,             Leaf             => true
     | Node l1 a1 r1 h1, Node l2 a2 r2 h2 =>
@@ -649,7 +649,7 @@ Theorem reflection
 Proof.
   intros A t.
   lemma equation
-    : \forall (m : Nat0.Fast) (n : Nat0.Fast), Assert (m == n) \Biconditional m = n.
+    : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), Assert (m == n) \Biconditional m = n.
   {
     intros m n.
     let proof facto
@@ -804,43 +804,43 @@ End search. (* Tree.Avl.Law.search *)
 (* Tree.Avl.Law.incrementation_injectivity *)
 #[local]
 Lemma incrementation_injectivity
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) = (\increment n) -> m = n.
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), (\increment m) = (\increment n) -> m = n.
 Proof.
   intros m n e.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
   ipso (Nat0.Law.incrementation.injectivity &e).
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_extensivity *)
 #[local]
-Lemma incrementation_order_extensivity : \forall (n : Nat0.Fast), n < (\increment n).
+Lemma incrementation_order_extensivity : \forall (n : \Nat0.Fast), n < (\increment n).
 Proof.
   intros n.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.incrementation.order.extensivity _).
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_positivity *)
 #[local]
-Lemma incrementation_order_positivity : \forall (n : Nat0.Fast), 0 < (\increment n).
+Lemma incrementation_order_positivity : \forall (n : \Nat0.Fast), 0 < (\increment n).
 Proof.
   intros n.
-  mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.incrementation.order.positivity _).
 Qed.
 
 (* Tree.Avl.Law.order_strict_distinction *)
 #[local]
-Lemma order_strict_distinction : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> \neg (m = n).
+Lemma order_strict_distinction : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), m < n -> \neg (m = n).
 Proof.
   intros m n lt.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &lt |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &lt |- *.
   ipso (Nat0.Law.order.strict.distinction &lt).
 Qed.
 
 (* Tree.Avl.Law.incrementation_order_twice *)
 #[local]
-Lemma incrementation_order_twice : \forall (n : Nat0.Fast), n < (\increment (\increment n)).
+Lemma incrementation_order_twice : \forall (n : \Nat0.Fast), n < (\increment (\increment n)).
 Proof.
   intros n.
   let proof facto
@@ -851,7 +851,7 @@ Qed.
 
 (* Tree.Avl.Law.incrementation_order_thrice *)
 #[local]
-Lemma incrementation_order_thrice : \forall (n : Nat0.Fast), n < (\increment (\increment (\increment n))).
+Lemma incrementation_order_thrice : \forall (n : \Nat0.Fast), n < (\increment (\increment (\increment n))).
 Proof.
   intros n.
   let proof facto
@@ -863,7 +863,7 @@ Qed.
 (* Tree.Avl.Law.maximum_incrementation_left *)
 #[local]
 Lemma maximum_incrementation_left
-  : \forall (n : Nat0.Fast), \max (\increment n) n = (\increment n).
+  : \forall (n : \Nat0.Fast), \max (\increment n) n = (\increment n).
 Proof.
   intros n.
   lemma r : Closure.Reflexive Nat0.Fast.LessThan &n (\increment &n).
@@ -877,7 +877,7 @@ Qed.
 (* Tree.Avl.Law.maximum_incrementation_right *)
 #[local]
 Lemma maximum_incrementation_right
-  : \forall (n : Nat0.Fast), \max n (\increment n) = (\increment n).
+  : \forall (n : \Nat0.Fast), \max n (\increment n) = (\increment n).
 Proof.
   intros n.
   leibniz (Ordered.Law.maximum.commutativity &n (\increment &n)) in |- *.
@@ -1912,7 +1912,7 @@ Module shrinkage. (* Tree.Avl.Law.balancing.shrinkage *)
  *)
 (* Tree.Avl.Law.balancing.shrinkage.left *)
 Lemma left
-  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
       Measured r -> Balanced r ->
       h = height r \Disjunction h = (\increment (height r)) \Disjunction height r = (\increment h) ->
       height l = h \Disjunction (\increment (height l)) = h ->
@@ -2064,7 +2064,7 @@ Qed.
 (* The mirror of [balancing.shrinkage.left], for the right subtree. *)
 (* Tree.Avl.Law.balancing.shrinkage.right *)
 Lemma right
-  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : Nat0.Fast),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
       Measured l -> Balanced l ->
       height l = h \Disjunction height l = (\increment h) \Disjunction h = (\increment (height l)) ->
       height r = h \Disjunction (\increment (height r)) = h ->
@@ -2861,7 +2861,7 @@ Proof.
       unfold node in |- *.
       simpl.
       leibniz (&IHl &e) in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
@@ -2880,7 +2880,7 @@ Proof.
       unfold node in |- *.
       simpl.
       leibniz (&IHr &e) in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
@@ -3328,7 +3328,7 @@ Proof.
       unfold node in |- *.
       simpl.
       leibniz (symm &spec) in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l')).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
@@ -3411,7 +3411,7 @@ Proof.
     unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
     simpl.
     leibniz (symm &spec) in |- *.
-    mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
     let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r')).
     unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
@@ -3544,10 +3544,10 @@ End joining. (* Tree.Avl.Law.joining *)
 (* Tree.Avl.Law.incrementation_order_discreteness *)
 #[local]
 Lemma incrementation_order_discreteness
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < (\increment n) -> m <= n.
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), m < (\increment n) -> m <= n.
 Proof.
   intros m n h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
   let n' := Nat0.Fast.convert.into.nat0 &n in *.
   let m' := Nat0.Fast.convert.into.nat0 &m in *.
   leibniz
@@ -3559,7 +3559,7 @@ Qed.
 
 (* Tree.Avl.Law.strict_decision *)
 #[local]
-Lemma strict_decision : \forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \Disjunction (\neg (m < n)).
+Lemma strict_decision : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), m < n \Disjunction (\neg (m < n)).
 Proof.
   intros m n.
   match (&m <=> &n) with | Less | Equal | Greater end |- c.
@@ -3579,7 +3579,7 @@ Qed.
 
 (* Tree.Avl.Law.zero_exclusion *)
 #[local]
-Lemma zero_exclusion : \forall (n : Nat0.Fast), \neg ((\increment n) < 0).
+Lemma zero_exclusion : \forall (n : \Nat0.Fast), \neg ((\increment n) < 0).
 Proof.
   intros n.
   unfold (\neg _) in |- *.
@@ -3592,7 +3592,7 @@ Qed.
 (* Tree.Avl.Law.closeness *)
 #[local]
 Lemma closeness
-  : \forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> \neg ((\increment z) < w) -> w = z \Disjunction w = (\increment z).
+  : \forall (z : \Nat0.Fast) (w : \Nat0.Fast), z <= w -> \neg ((\increment z) < w) -> w = z \Disjunction w = (\increment z).
 Proof.
   intros z w le n.
   match ((\increment &z) <=> &w) with | Less | Equal | Greater end |- c.
@@ -3617,7 +3617,7 @@ Qed.
 (* Tree.Avl.Law.descent_bound *)
 #[local]
 Lemma descent_bound
-  : \forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
+  : \forall (x : \Nat0.Fast) (y : \Nat0.Fast) (z : \Nat0.Fast),
       x = y \Disjunction x = (\increment y) \Disjunction y = (\increment x) -> (\increment z) < (\increment (\max x y)) -> z <= y.
 Proof.
   intros x y z rel g.
@@ -3656,7 +3656,7 @@ Qed.
 (* Tree.Avl.Law.gap_exclusion *)
 #[local]
 Lemma gap_exclusion
-  : \forall (m : Nat0.Fast) (n : Nat0.Fast),
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast),
       m = (\increment (\increment n)) -> m = n \Disjunction m = (\increment n) \Disjunction n = (\increment m) -> \Falsum.
 Proof.
   intros m n e rel.
@@ -3763,7 +3763,7 @@ Qed.
 (* Tree.Avl.Law.rebalance_right *)
 #[local]
 Lemma rebalance_right
-  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : \Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
       height p = y \Disjunction height p = (\increment y) \Disjunction y = (\increment (height p)) ->
       height q = y \Disjunction height q = (\increment y) ->
@@ -3899,7 +3899,7 @@ Qed.
 (* Tree.Avl.Law.rebalance_left *)
 #[local]
 Lemma rebalance_left
-  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
+  : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : \Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
       y = height q \Disjunction y = (\increment (height q)) \Disjunction height q = (\increment y) ->
       height p = y \Disjunction height p = (\increment y) ->
@@ -4029,7 +4029,7 @@ Qed.
 (* Tree.Avl.Law.link_right_descent *)
 #[local]
 Lemma link_right_descent
-  : \forall {A : \Universe} (ll : Avl A) (b : A) (lr : Avl A) (h : Nat0.Fast) (a : A) (r : Avl A),
+  : \forall {A : \Universe} (ll : Avl A) (b : A) (lr : Avl A) (h : \Nat0.Fast) (a : A) (r : Avl A),
       (\increment (height r)) < h
       -> link.right (Tree.Avl.Node ll b lr h) a r = Tree.Avl.balance ll b (link.right lr a r).
 Proof.
@@ -4061,7 +4061,7 @@ Qed.
 (* Tree.Avl.Law.link_left_descent *)
 #[local]
 Lemma link_left_descent
-  : \forall {A : \Universe} (l : Avl A) (a : A) (rl : Avl A) (b : A) (rr : Avl A) (h : Nat0.Fast),
+  : \forall {A : \Universe} (l : Avl A) (a : A) (rl : Avl A) (b : A) (rr : Avl A) (h : \Nat0.Fast),
       (\increment (height l)) < h
       -> link.left l a (Tree.Avl.Node rl b rr h) = Tree.Avl.balance (link.left l a rl) b rr.
 Proof.
@@ -5120,7 +5120,7 @@ Proof.
       unfold node in |- *.
       simpl.
       leibniz (symm (&IHl &e)) in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &l))).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
@@ -5142,7 +5142,7 @@ Proof.
       unfold node in |- *.
       simpl.
       leibniz (symm (&IHr &e)) in |- *.
-      mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
       let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &r))).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &x, &y.
@@ -5763,7 +5763,7 @@ End equality. (* Tree.Avl.Law.equality *)
 #[local]
 Lemma order_decomposition
   : \forall {A : \Universe} {K : \Universe} {R : K -> K -> \Prop} (key : A -> K) (l : Avl A) (b : A)
-      (r : Avl A) (h : Nat0.Fast),
+      (r : Avl A) (h : \Nat0.Fast),
       Ordered R (map key (Tree.Avl.Node l b r h))
       -> (\forall (c : A), Tree.Binary.Contains c (convert.into.tree l) -> R (key c) (key b))
         \Conjunction (\forall (c : A), Tree.Binary.Contains c (convert.into.tree r) -> R (key b) (key c))

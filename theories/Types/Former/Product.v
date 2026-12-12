@@ -138,10 +138,10 @@ Definition direct := \fun {A : \Universe} {B : \Universe}
  *)
 (* Product.equal_to *)
 (* [\forall {A : \Universe} {B : \Universe},
- *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
+ *    Product (A -> A -> \Bool) (B -> B -> \Bool) -> Product A B -> Product A B -> \Bool]
  *)
 Definition equal_to := \fun {A : \Universe} {B : \Universe}
-                    (tester : Product (A -> A -> Bool) (B -> B -> Bool))
+                    (tester : Product (A -> A -> \Bool) (B -> B -> \Bool))
                     (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) \and second tester (second p) (second q)).
 
@@ -168,13 +168,13 @@ End hash. (* Product.hash *)
 (* [\forall {A : \Universe} {B : \Universe} {EA : Comparable A} {RA : A -> A -> \Prop},
  *    Ordered RA ->
  *    \forall {EB : Comparable B} {RB : B -> B -> \Prop},
- *    Ordered RB -> Product A B -> Product A B -> Bool]
+ *    Ordered RB -> Product A B -> Product A B -> \Bool]
  *)
 Definition precedes := \fun {A : \Universe} {B : \Universe}
                         {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
                         {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
                         (p : Product A B) (q : Product A B) .
-  match p, q return Bool with
+  match p, q return \Bool with
   | (a1 \product b1), (a2 \product b2) =>
       match (a1 \precedes a2) with
       | true  => true
@@ -476,7 +476,7 @@ Module local. (* Product.Law.equality.local *)
 (* Product.Law.equality.local.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {B : \Universe}
-      (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
+      (tester : Product (A -> A -> \Bool) (B -> B -> \Bool)) (p : Product A B),
       (\forall (a : A), first tester (first p) a = true \Biconditional first p = a) ->
       (\forall (b : B), second tester (second p) b = true \Biconditional second p = b) ->
       \forall (q : Product A B), equal_to tester p q = true \Biconditional p = q.

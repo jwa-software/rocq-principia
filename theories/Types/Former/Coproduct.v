@@ -112,10 +112,10 @@ End map. (* Coproduct.map *)
  *)
 (* Coproduct.equal_to *)
 (* [\forall {A : \Universe} {B : \Universe},
- *    (A -> A -> Bool) \Product (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
+ *    (A -> A -> \Bool) \Product (B -> B -> \Bool) -> Coproduct A B -> Coproduct A B -> \Bool]
  *)
 Definition equal_to := \fun {A : \Universe} {B : \Universe}
-                    (tester : (A -> A -> Bool) \Product (B -> B -> Bool))
+                    (tester : (A -> A -> \Bool) \Product (B -> B -> \Bool))
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
   | (a1 \coproduct _), (a2 \coproduct _) =>

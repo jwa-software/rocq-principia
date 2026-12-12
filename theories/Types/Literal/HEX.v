@@ -109,8 +109,8 @@ Definition induction
 
 (* The same digits in the same order: [0x0F] and [0xF] differ. *)
 (* Literal.HEX.Unsigned.equal_to *)
-(* [Unsigned -> Unsigned -> Bool] *)
-Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : Bool :=
+(* [Unsigned -> Unsigned -> \Bool] *)
+Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : \Bool :=
   match d1, d2 with
   | Unsigned.End,          Unsigned.End          => true
   | Unsigned.Zero d1',     Unsigned.Zero d2'     => equal_to d1' d2'
@@ -628,7 +628,7 @@ Abbreviation Signed := T.
 
 (* The same sign and the same digits. *)
 (* Literal.HEX.Signed.equal_to *)
-(* [Signed -> Signed -> Bool] *)
+(* [Signed -> Signed -> \Bool] *)
 Definition equal_to := \fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
   | Signed.Positive d1, Signed.Positive d2 => Unsigned.equal_to d1 d2
@@ -710,7 +710,7 @@ Abbreviation Fractional := T.
 
 (* The same form, and the same parts in it. *)
 (* Literal.HEX.Fractional.equal_to *)
-(* [Fractional -> Fractional -> Bool] *)
+(* [Fractional -> Fractional -> \Bool] *)
 Definition equal_to := \fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.Point s1 d1, Fractional.Point s2 d2 =>

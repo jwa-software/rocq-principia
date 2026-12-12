@@ -56,7 +56,7 @@ Definition transpose := \fun (c : Comparison) .
   end.
 
 (* Comparison.equal_to *)
-(* [Comparison -> Comparison -> Bool] *)
+(* [Comparison -> Comparison -> \Bool] *)
 Definition equal_to := \fun (c1 : Comparison) (c2 : Comparison) .
   match c1, c2 with
   | Less,    Less    => true

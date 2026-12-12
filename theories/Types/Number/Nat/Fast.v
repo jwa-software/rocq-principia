@@ -52,6 +52,11 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Fast := T.
 
+(* The type written as a word. *)
+#[global]
+Notation "\Nat.Fast" := T (only parsing)
+  : principia_type_scope.
+
 (* A postfix that binds tighter than application, so a chain reads
  * [b :: 1 :: 0] and an application is written [(f b) :: 0]. It stays out of
  * [Export (notations) Nat.Fast]: where it is imported, a list [x :: 1 :: l]
@@ -122,8 +127,8 @@ Fixpoint length (b : Fast) : Fast :=
 Module append. (* Nat.Fast.append *)
 
 (* Nat.Fast.append.bit *)
-(* [Bool -> Fast -> Fast] *)
-Definition bit := \fun (bit : Bool) (b : Fast) .
+(* [\Bool -> Fast -> Fast] *)
+Definition bit := \fun (bit : \Bool) (b : Fast) .
   match bit with
   | true  => b :: 1
   | false => b :: 0
@@ -137,8 +142,8 @@ Module add. (* Nat.Fast.add *)
  * a carry added to a number, where [append.bit] writes a bit beside one.
  *)
 (* Nat.Fast.add.bit *)
-(* [Bool -> Fast -> Fast] *)
-Definition bit := \fun (bit : Bool) (b : Fast) .
+(* [\Bool -> Fast -> Fast] *)
+Definition bit := \fun (bit : \Bool) (b : Fast) .
   match bit with
   | true  => \increment b
   | false => b
@@ -162,8 +167,8 @@ Module with'. (* Nat.Fast.add.with' *)
  * its length instead of its length.
  *)
 (* Nat.Fast.add.with'.carry *)
-(* [Bool -> Fast -> Fast -> Fast] *)
-Fixpoint carry (carried : Bool) (a : Fast) (b : Fast) : Fast :=
+(* [\Bool -> Fast -> Fast -> Fast] *)
+Fixpoint carry (carried : \Bool) (a : Fast) (b : Fast) : Fast :=
   match a, b with
   | Unity, Unity     => append.bit carried Unity
   | Unity, b' :: 0   => append.bit (\not carried) (add.bit carried b')
@@ -265,8 +270,8 @@ Definition one := \fun (d : Difference) .
  * [Fast], and what lets one arm below answer for both borrows.
  *)
 (* Nat.Fast.Difference.append.bit *)
-(* [Bool -> Difference -> Difference] *)
-Definition bit := \fun (bit : Bool) (d : Difference) .
+(* [\Bool -> Difference -> Difference] *)
+Definition bit := \fun (bit : \Bool) (d : Difference) .
   match bit with
   | true  => Difference.append.one d
   | false => Difference.append.zero d
@@ -296,8 +301,8 @@ Module with'. (* Nat.Fast.difference.with' *)
  * bits. Those two keep a [match borrowed] of their own.
  *)
 (* Nat.Fast.difference.with'.borrow *)
-(* [Bool -> Fast -> Fast -> Difference] *)
-Fixpoint borrow (borrowed : Bool) (a : Fast) (b : Fast) : Difference :=
+(* [\Bool -> Fast -> Fast -> Difference] *)
+Fixpoint borrow (borrowed : \Bool) (a : Fast) (b : Fast) : Difference :=
   match a, b with
   | Unity, Unity     =>
       match borrowed with
@@ -359,7 +364,7 @@ Notation "a >= b" := (LessThanOrEqualTo b a) (only parsing)
   : principia_nat_fast_scope.
 
 (* Nat.Fast.equal_to *)
-(* [Fast -> Fast -> Bool] *)
+(* [Fast -> Fast -> \Bool] *)
 Definition equal_to := \fun (a : Fast) (b : Fast) .
   match difference a b with
   | Difference.Equal => true
@@ -395,7 +400,7 @@ Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
 End hash. (* Nat.Fast.hash *)
 
 (* Nat.Fast.less_than *)
-(* [Fast -> Fast -> Bool] *)
+(* [Fast -> Fast -> \Bool] *)
 Definition less_than := \fun (a : Fast) (b : Fast) .
   match difference a b with
   | Difference.Less => true
@@ -453,12 +458,12 @@ Module select. (* Nat.Fast.select *)
 
 (* The digit [high] before [rest] when [carry] is set, [low] otherwise. *)
 (* Nat.Fast.select.digit *)
-(* [Bool -> (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
+(* [\Bool -> (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
  *   -> (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
  *   -> Literal.DEC.Unsigned -> Literal.DEC.Unsigned]
  *)
 Definition digit :=
-  \fun (carry : Bool)
+  \fun (carry : \Bool)
     (low : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
     (high : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
     (rest : Literal.DEC.Unsigned) .
@@ -480,8 +485,8 @@ Module with'. (* Nat.Fast.double.dec.with' *)
  * digit passes its own carry up.
  *)
 (* Nat.Fast.double.dec.with'.carry *)
-(* [Bool -> Literal.DEC.Unsigned -> Bool \Product Literal.DEC.Unsigned] *)
-Fixpoint carry (carried : Bool) (d : Literal.DEC.Unsigned) : Bool \Product Literal.DEC.Unsigned :=
+(* [\Bool -> Literal.DEC.Unsigned -> \Bool \Product Literal.DEC.Unsigned] *)
+Fixpoint carry (carried : \Bool) (d : Literal.DEC.Unsigned) : \Bool \Product Literal.DEC.Unsigned :=
   match d with
   | Literal.DEC.Unsigned.End
     =>
@@ -569,7 +574,7 @@ Definition numeral := \fun (b : Fast) .
 (* Nat.Fast.convert.into.dec *)
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
-  let grow := \fun (r : Bool \Product Literal.DEC.Unsigned) .
+  let grow := \fun (r : \Bool \Product Literal.DEC.Unsigned) .
     (select.digit (\pi_1 r) (\fun (rest : Literal.DEC.Unsigned) . rest)
       Literal.DEC.Unsigned.One (\pi_2 r)) in
   match b with
@@ -591,8 +596,8 @@ End numeral. (* Nat.Fast.convert.into.numeral *)
  * [convert.into.nat] is unary, so it is for proofs, not for computing.
  *)
 (* Nat.Fast.convert.into.nat *)
-(* [Fast -> Nat] *)
-Fixpoint nat (b : Fast) : Nat :=
+(* [Fast -> \Nat] *)
+Fixpoint nat (b : Fast) : \Nat :=
   match b with
   | Unity   => Nat.One
   | b' :: 0 => (nat b' \add nat b')
@@ -682,8 +687,8 @@ Definition dec := \fun (u : Literal.Unsigned) .
 End numeral. (* Nat.Fast.convert.from.numeral *)
 
 (* Nat.Fast.convert.from.nat *)
-(* [Nat -> Fast] *)
-Fixpoint nat (n : Nat) : Fast :=
+(* [\Nat -> Fast] *)
+Fixpoint nat (n : \Nat) : Fast :=
   match n with
   | Nat.One          => Unity
   | Nat.Successor n' => \increment nat n'
@@ -716,7 +721,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.retraction *)
 Theorem retraction
-  : \forall (n : Nat), convert.into.nat (convert.from.nat n) = n.
+  : \forall (n : \Nat), convert.into.nat (convert.from.nat n) = n.
 Proof.
   intro n.
   match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
@@ -728,7 +733,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.doubling *)
 Lemma doubling
-  : \forall (n : Nat), convert.from.nat (n \add n) = (convert.from.nat n) :: 0.
+  : \forall (n : \Nat), convert.from.nat (n \add n) = (convert.from.nat n) :: 0.
 Proof.
   intro n.
   match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
@@ -764,7 +769,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.carry *)
 Lemma carry
-  : \forall (carry : Bool) (a : Fast) (b : Fast),
+  : \forall (carry : \Bool) (a : Fast) (b : Fast),
       convert.into.nat (add.with'.carry carry a b)
       = match carry with
         | true  => Nat.Successor (convert.into.nat a \add convert.into.nat b)
@@ -989,7 +994,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.appending *)
 Theorem appending
-  : \forall (bit : Bool) (b : Fast),
+  : \forall (bit : \Bool) (b : Fast),
       convert.into.nat (append.bit bit b) = Nat.append.bit bit (convert.into.nat b).
 Proof.
   intros bit b.
@@ -1001,7 +1006,7 @@ Theorem exponentiation
   : \forall (a : Fast) (n : Fast), convert.into.nat (a \pow n) = (convert.into.nat a \pow convert.into.nat n).
 Proof.
   intros a n.
-  lemma split : \forall (x : Nat) (k : Nat) (l : Nat), (x \pow k \mul x \pow l = x \pow (k \add l)).
+  lemma split : \forall (x : \Nat) (k : \Nat) (l : \Nat), (x \pow k \mul x \pow l = x \pow (k \add l)).
   {
     intros x k l.
     match k with | One | Successor (k' by IH') end per Nat.induction; try? [quod idem est].
@@ -1051,7 +1056,7 @@ Module difference. (* Nat.Fast.Law.conversion.difference *)
  *)
 (* Nat.Fast.Law.conversion.difference.doubling *)
 Lemma doubling
-  : \forall (d : Difference) (m : Nat) (n : Nat),
+  : \forall (d : Difference) (m : \Nat) (n : \Nat),
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
@@ -1093,7 +1098,7 @@ Module doubling. (* Nat.Fast.Law.conversion.difference.doubling *)
 
 (* Nat.Fast.Law.conversion.difference.doubling.successor *)
 Lemma successor
-  : \forall (d : Difference) (m : Nat) (n : Nat),
+  : \forall (d : Difference) (m : \Nat) (n : \Nat),
       match d with
       | Difference.Less      => (m < n)%n
       | Difference.Equal     => m = n
@@ -1147,7 +1152,7 @@ End doubling. (* Nat.Fast.Law.conversion.difference.doubling *)
 
 (* Nat.Fast.Law.conversion.difference.cancellation *)
 Lemma cancellation
-  : \forall (d : Difference) (m : Nat) (n : Nat),
+  : \forall (d : Difference) (m : \Nat) (n : \Nat),
       match d with
       | Difference.Less      => (Nat.Successor m < Nat.Successor n)%n
       | Difference.Equal     => Nat.Successor m = Nat.Successor n
@@ -1189,7 +1194,7 @@ End difference. (* Nat.Fast.Law.conversion.difference *)
 
 (* Nat.Fast.Law.conversion.borrow *)
 Lemma borrow
-  : \forall (borrow : Bool) (a : Fast) (b : Fast),
+  : \forall (borrow : \Bool) (a : Fast) (b : Fast),
       match borrow with
       | true  =>
           match difference.with'.borrow true a b with
@@ -1868,7 +1873,7 @@ Qed.
 Theorem irreflexivity : \forall (b : Fast), \neg (b < b).
 Proof.
   intro b.
-  mutatis mutandis (Fast -> Nat) in |- *.
+  mutatis mutandis (Fast -> \Nat) in |- *.
   ipso (Nat.Law.order.strict.irreflexivity (convert.into.nat &b)).
 Qed.
 
@@ -1932,7 +1937,7 @@ Proof.
   lemma doubling : \forall (l : Fast), (Unity :: 0) \pow (\increment l) = ((Unity :: 0) \pow l) :: 0.
   {
     intro l.
-    mutatis mutandis (Fast -> Nat) in |- *.
+    mutatis mutandis (Fast -> \Nat) in |- *.
     quod idem est.
   }
   lemma doubled : \forall (x : Fast) (y : Fast), x < y -> (x :: 0) < (y :: 0).
@@ -2042,7 +2047,7 @@ Proof.
   {
     unfold LessThan in |- *.
     exists Unity.
-    mutatis mutandis (Fast -> Nat) in |- *.
+    mutatis mutandis (Fast -> \Nat) in |- *.
     leibniz (Nat.Law.addition.commutativity (convert.into.nat &b) Nat.One) in |- *.
     quod idem est.
   }
@@ -2299,17 +2304,17 @@ Existing Instance Nat.Fast.Nat_Fast_ordered.
 
 #[export]
 Instance Nat_Fast_add_semigroup
-  : Semi.Group (A := Nat.Fast) (\add) :=
+  : Semi.Group (A := \Nat.Fast) (\add) :=
   {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.addition.associativity |} |}.
 
 #[export]
 Instance Nat_Fast_add_cancellative
-  : Cancellative (A := Nat.Fast) (\add) :=
+  : Cancellative (A := \Nat.Fast) (\add) :=
   {| Cancellative.cancellativity := Nat.Fast.Law.addition.cancellativity |}.
 
 #[export]
 Instance Nat_Fast_mul_cancellative
-  : Cancellative (A := Nat.Fast) (\mul) :=
+  : Cancellative (A := \Nat.Fast) (\mul) :=
   {| Cancellative.cancellativity := Nat.Fast.Law.multiplication.cancellativity |}.
 
 #[export]
@@ -2321,17 +2326,17 @@ Instance Nat_Fast_mul_monoid
 
 #[export]
 Instance Nat_Fast_add_commutative
-  : Commutative (A := Nat.Fast) (\add) :=
+  : Commutative (A := \Nat.Fast) (\add) :=
   {| Commutative.commutativity := Nat.Fast.Law.addition.commutativity |}.
 
 #[export]
 Instance Nat_Fast_mul_commutative
-  : Commutative (A := Nat.Fast) (\mul) :=
+  : Commutative (A := \Nat.Fast) (\mul) :=
   {| Commutative.commutativity := Nat.Fast.Law.multiplication.commutativity |}.
 
 #[export]
 Instance Nat_Fast_min_semigroup
-  : Semi.Group (A := Nat.Fast) (\min) :=
+  : Semi.Group (A := \Nat.Fast) (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export]
@@ -2343,10 +2348,10 @@ Instance Nat_Fast_max_monoid
 
 #[export]
 Instance Nat_Fast_min_commutative
-  : Commutative (A := Nat.Fast) (\min) :=
+  : Commutative (A := \Nat.Fast) (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 #[export]
 Instance Nat_Fast_max_commutative
-  : Commutative (A := Nat.Fast) (\max) :=
+  : Commutative (A := \Nat.Fast) (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.

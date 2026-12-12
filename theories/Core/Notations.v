@@ -75,15 +75,6 @@ Declare Scope principia_map_ordered_scope.
 #[global]
 Delimit Scope principia_map_ordered_scope with map_ordered.
 
-(* The assignment [ [k := v] ], delimited but not opened; [Assignment] binds
- * it to its type, so an argument that takes an assignment needs no
- * delimiter. The brackets keep [:=] apart from the [: T :=] of a typed
- * definition, which a bare [k := v] would capture.
- *)
-Declare Scope principia_assignment_scope.
-#[global]
-Delimit Scope principia_assignment_scope with assignment.
-
 (* The orders of [Kleene3], delimited but not opened: a [Kleene3] is a truth value too, with
  * one more value between.
  *)
@@ -500,6 +491,9 @@ Reserved Notation "a \product b"
 #[global]
 Reserved Notation "k \mapsto v"
   (at level 55, left associativity).
+#[global]
+Reserved Notation "k \assignment v"
+  (at level 55, left associativity).
 #[warnings="-postfix-notation-not-level-1"]
 #[global]
 Reserved Notation "a \coproduct '_'"
@@ -509,6 +503,9 @@ Reserved Notation "'_' \coproduct b"
   (at level 55, left associativity).
 #[global]
 Reserved Notation "A \Product B"
+  (at level 40, left associativity).
+#[global]
+Reserved Notation "K \Assignment V"
   (at level 40, left associativity).
 #[global]
 Reserved Notation "A \Coproduct B"

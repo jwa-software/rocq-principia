@@ -273,7 +273,7 @@ Module test. (* Map.Avl.Annotated.test *)
 (* Map.Avl.Annotated.test.coincident *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {A : \Universe},
- *   Comparable A -> A -> Avl K A -> Avl K A -> Bool]
+ *   Comparable A -> A -> Avl K A -> Avl K A -> \Bool]
  *)
 Definition coincident
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1600,7 +1600,7 @@ Qed.
 Theorem splitting
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
-      {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (p : K -> Bool)
+      {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (p : K -> \Bool)
       (m : Map.Avl K A),
       sum plus zero m
       = plus (sum plus zero (scale times (\fun (k : K) . Support.iverson zero one (p k)) m))
@@ -2727,7 +2727,7 @@ Proof.
     ipso (Identity.transitivity &g &z).
   }
   lemma cell
-    : \forall (a1 : &A) (b2 : &A) (b : Bool),
+    : \forall (a1 : &A) (b2 : &A) (b : \Bool),
         &times (&times (Support.iverson &zero &one b) a1) b2
         = Support.iverson &zero (&times a1 b2) b.
   {

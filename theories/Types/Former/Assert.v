@@ -17,8 +17,8 @@ From Principia Require Import Types.Typeclass.Xor.
  * directions.
  *)
 (* Assert *)
-(* [Bool -> \Prop] *)
-Definition Assert := \fun (b : Bool) .
+(* [\Bool -> \Prop] *)
+Definition Assert := \fun (b : \Bool) .
   match b with
   | true  => \Verum
   | false => \Falsum
@@ -34,8 +34,8 @@ Module Assert. (* Assert *)
  * built from a [b] computed at run time.
  *)
 (* Assert.guard *)
-(* [\forall {X : \Universe} (b : Bool), (Assert b -> X) -> Option X] *)
-Definition guard := \fun {X : \Universe} (b : Bool) (f : Assert b -> X) .
+(* [\forall {X : \Universe} (b : \Bool), (Assert b -> X) -> Option X] *)
+Definition guard := \fun {X : \Universe} (b : \Bool) (f : Assert b -> X) .
   match b as r return (Assert r -> X) -> Option X with
   | true => \fun (g : Assert true -> X) . Some (g I)
   | false => \fun (_ : Assert false -> X) . None
@@ -45,7 +45,7 @@ Module Law. (* Assert.Law *)
 
 (* Assert.Law.conjunction *)
 Theorem conjunction
-  : \forall (b1 : Bool) (b2 : Bool),
+  : \forall (b1 : \Bool) (b2 : \Bool),
       Assert (b1 \and b2) \Biconditional Assert b1 \Conjunction Assert b2.
 Proof.
   intros b1 b2.
@@ -65,7 +65,7 @@ Qed.
 
 (* Assert.Law.disjunction *)
 Theorem disjunction
-  : \forall (b1 : Bool) (b2 : Bool),
+  : \forall (b1 : \Bool) (b2 : \Bool),
       Assert (b1 \or b2) \Biconditional Assert b1 \Disjunction Assert b2.
 Proof.
   intros b1 b2.
@@ -82,7 +82,7 @@ Qed.
 
 (* Assert.Law.sejunction *)
 Theorem sejunction
-  : \forall (b1 : Bool) (b2 : Bool),
+  : \forall (b1 : \Bool) (b2 : \Bool),
       Assert (b1 \xor b2) \Biconditional Assert b1 \Sejunction Assert b2.
 Proof.
   intros b1 b2.
@@ -99,7 +99,7 @@ Qed.
 
 (* Assert.Law.negation *)
 Theorem negation
-  : \forall (b : Bool), Assert (\not b) \Biconditional \neg Assert b.
+  : \forall (b : \Bool), Assert (\not b) \Biconditional \neg Assert b.
 Proof.
   intros b.
   unfold (\neg _) in |- *.
@@ -112,7 +112,7 @@ Proof.
 Qed.
 
 (* Assert.Law.specification *)
-Theorem specification : \forall (b : Bool), Assert b \Biconditional b = true.
+Theorem specification : \forall (b : \Bool), Assert b \Biconditional b = true.
 Proof.
   intros b.
   match b with | | end; simpl; divide et impera; intro h.
@@ -124,7 +124,7 @@ Qed.
 
 (* Two proofs of one [Assert b] are equal: [\Verum] has one, [\Falsum] none. *)
 (* Assert.Law.uniqueness *)
-Theorem uniqueness : \forall (b : Bool) (p : Assert b) (q : Assert b), p = q.
+Theorem uniqueness : \forall (b : \Bool) (p : Assert b) (q : Assert b), p = q.
 Proof.
   intros b p q.
   match &b with | | end.
@@ -139,7 +139,7 @@ Module guarding. (* Assert.Law.guarding *)
 
 (* Assert.Law.guarding.evaluation *)
 Theorem evaluation
-  : \forall {X : \Universe} (b : Bool) (f : Assert b -> X) (p : Assert b), guard b f = Some (f p).
+  : \forall {X : \Universe} (b : \Bool) (f : Assert b -> X) (p : Assert b), guard b f = Some (f p).
 Proof.
   intros X b f p.
   match &b with | | end.
@@ -151,7 +151,7 @@ Qed.
 
 (* Assert.Law.guarding.inversion *)
 Theorem inversion
-  : \forall {X : \Universe} (b : Bool) (f : Assert b -> X) (x : X),
+  : \forall {X : \Universe} (b : \Bool) (f : Assert b -> X) (x : X),
       guard b f = Some x -> \forsome (p : Assert b), f p = x.
 Proof.
   intros X b f x h.

@@ -62,10 +62,10 @@ Module with'. (* Iterator.fold.with' *)
  *)
 (* Iterator.fold.with'.fuel *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
- *    Nat.Fast -> (B -> A -> B) -> B -> S -> B \Product Option S]
+ *    \Nat.Fast -> (B -> A -> B) -> B -> S -> B \Product Option S]
  *)
 Fixpoint fuel {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
-  (bound : Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B \Product Option S :=
+  (bound : \Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B \Product Option S :=
   match bound with
   | Nat.Fast.Unity =>
       match next s with
@@ -194,7 +194,7 @@ Module fuel. (* Iterator.Law.folding.fuel *)
 (* Iterator.Law.folding.fuel.resumption *)
 Theorem resumption
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
-      (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
+      (fuel : \Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       fold f z s
     = match fold.with'.fuel fuel f z s with
       | (z' \product None)      => z'

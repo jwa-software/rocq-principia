@@ -12,12 +12,9 @@ From Principia Require Import Types.Typeclass.Hasher.
 #[local]
 Unset Elimination Schemes.
 
-#[local]
-Open Scope principia_assignment_scope.
-
 Module Assignment. (* Assignment *)
 
-(* An assignment gives the key [k] the value [v], written [ [k := v] ]. *)
+(* An assignment gives the key [k] the value [v], written [k \assignment v]. *)
 (* Assignment.T *)
 Inductive T (K : \Universe) (V : \Universe) : \Universe :=
   | introduction : K -> V -> T K V.
@@ -29,25 +26,23 @@ Arguments Assignment.introduction {K} {V} k v.
 Abbreviation Assignment := T.
 
 #[global]
-Bind Scope principia_assignment_scope with T.
+Notation "K \Assignment V" := (T K V)
+  : principia_type_scope.
 
-(* No level on [k] or [v]: with one, this notation and [ [ a ] ] of [List.Plus]
- * would read the start [ [ x ] differently, and one of them would stop parsing.
- *)
 #[global]
-Notation "[ k := v ]" := (Assignment.introduction k v)
-  : principia_assignment_scope.
+Notation "k \assignment v" := (Assignment.introduction k v)
+  : principia_type_scope.
 
 (* Assignment.key *)
-(* [\forall {K : \Universe} {V : \Universe}, Assignment K V -> K] *)
-Definition key := \fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
+(* [\forall {K : \Universe} {V : \Universe}, K \Assignment V -> K] *)
+Definition key := \fun {K : \Universe} {V : \Universe} (a : K \Assignment V) .
   match a with
   | Assignment.introduction k _ => k
   end.
 
 (* Assignment.value *)
-(* [\forall {K : \Universe} {V : \Universe}, Assignment K V -> V] *)
-Definition value := \fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
+(* [\forall {K : \Universe} {V : \Universe}, K \Assignment V -> V] *)
+Definition value := \fun {K : \Universe} {V : \Universe} (a : K \Assignment V) .
   match a with
   | Assignment.introduction _ v => v
   end.
@@ -55,10 +50,10 @@ Definition value := \fun {K : \Universe} {V : \Universe} (a : Assignment K V) .
 (* The same key and the same value. *)
 (* Assignment.equal_to *)
 (* [\forall {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V},
- *    Assignment K V -> Assignment K V -> Bool]
+ *    K \Assignment V -> K \Assignment V -> \Bool]
  *)
 Definition equal_to := \fun {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V}
-                        (a : Assignment K V) (b : Assignment K V) .
+                        (a : K \Assignment V) (b : K \Assignment V) .
   (((key a) == (key b)) \and ((value a) == (value b))).
 
 Module hash. (* Assignment.hash *)
@@ -66,11 +61,11 @@ Module hash. (* Assignment.hash *)
 (* [a] read into a hasher: its key, then its value. *)
 (* Assignment.hash.absorb *)
 (* [\forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V} {S : \Universe} {Code : \Universe},
- *    Hasher S Code -> Assignment K V -> S -> S]
+ *    Hasher S Code -> K \Assignment V -> S -> S]
  *)
 Definition absorb := \fun {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}
                     {S : \Universe} {Code : \Universe} {H : Hasher S Code}
-                    (a : Assignment K V) (s : S) .
+                    (a : K \Assignment V) (s : S) .
   Hash.absorb (value a) (Hash.absorb (key a) s).
 
 End hash. (* Assignment.hash *)
@@ -86,13 +81,13 @@ Module McCarthy. (* Assignment.McCarthy *)
 (* [\forall {K : \Universe} {V : \Universe}, (K -> V) -> K -> V] *)
 Definition select := \fun {K : \Universe} {V : \Universe} (f : K -> V) (k : K) . f k.
 
-(* [ store f [k := v] ] is [f] with [v] at [k]. *)
+(* [ store f (k \assignment v) ] is [f] with [v] at [k]. *)
 (* Assignment.McCarthy.store *)
 (* [\forall {K : \Universe} {V : \Universe} {C : Comparable K},
- *    (K -> V) -> Assignment K V -> K -> V]
+ *    (K -> V) -> K \Assignment V -> K -> V]
  *)
 Definition store := \fun {K : \Universe} {V : \Universe} {C : Comparable K}
-                      (f : K -> V) (a : Assignment K V) (j : K) .
+                      (f : K -> V) (a : K \Assignment V) (j : K) .
   match (j == (key a)) with
   | true  => value a
   | false => f j
@@ -104,7 +99,7 @@ Module Law. (* Assignment.McCarthy.Law *)
 (* Assignment.McCarthy.Law.inverse *)
 Theorem inverse
   : \forall {K : \Universe} {V : \Universe} {C : Comparable K} (f : K -> V) (k : K) (v : V),
-      select (store f [k := v]) k = v.
+      select (store f (k \assignment v)) k = v.
 Proof.
   intros K V C f k v.
   unfold select, store, key, value in |- *.
@@ -116,7 +111,7 @@ Qed.
 (* Assignment.McCarthy.Law.preservation *)
 Theorem preservation
   : \forall {K : \Universe} {V : \Universe} {C : Comparable K} (f : K -> V) (k : K) (v : V) (j : K),
-      \neg (j = k) -> select (store f [k := v]) j = select f j.
+      \neg (j = k) -> select (store f (k \assignment v)) j = select f j.
 Proof.
   intros K V C f k v j h.
   unfold select, store, key, value in |- *.
@@ -133,7 +128,7 @@ Qed.
 (* Assignment.McCarthy.Law.absorption *)
 Theorem absorption
   : \forall {K : \Universe} {V : \Universe} {C : Comparable K} (f : K -> V) (k : K) (a : V) (b : V) (j : K),
-      select (store (store f [k := a]) [k := b]) j = select (store f [k := b]) j.
+      select (store (store f (k \assignment a)) (k \assignment b)) j = select (store f (k \assignment b)) j.
 Proof.
   intros K V C f k a b j.
   unfold select, store, key, value in |- *.
@@ -146,8 +141,8 @@ Theorem commutativity
   : \forall {K : \Universe} {V : \Universe} {C : Comparable K}
       (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
       \neg (k1 = k2) ->
-      select (store (store f [k1 := v1]) [k2 := v2]) j
-      = select (store (store f [k2 := v2]) [k1 := v1]) j.
+      select (store (store f (k1 \assignment v1)) (k2 \assignment v2)) j
+      = select (store (store f (k2 \assignment v2)) (k1 \assignment v1)) j.
 Proof.
   intros K V C f k1 v1 k2 v2 j h.
   unfold select, store, key, value in |- *.
@@ -172,7 +167,7 @@ Qed.
 (* Assignment.McCarthy.Law.identity *)
 Theorem identity
   : \forall {K : \Universe} {V : \Universe} {C : Comparable K} (f : K -> V) (k : K) (j : K),
-      select (store f [k := select f k]) j = select f j.
+      select (store f (k \assignment select f k)) j = select f j.
 Proof.
   intros K V C f k j.
   unfold select, store, key, value in |- *.
@@ -197,7 +192,7 @@ Module equality. (* Assignment.Law.equality *)
 (* Assignment.Law.equality.reflection *)
 Theorem reflection
   : \forall {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V}
-      (a : Assignment K V) (b : Assignment K V),
+      (a : K \Assignment V) (b : K \Assignment V),
       equal_to a b = true \Biconditional a = b.
 Proof.
   intros K V CK CV a b.
@@ -232,14 +227,14 @@ End Law. (* Assignment.Law *)
 #[export]
 Instance Assignment_comparable
   : \forall {K : \Universe} {V : \Universe} {CK : Comparable K} {CV : Comparable V},
-      Comparable (Assignment K V) :=
+      Comparable (K \Assignment V) :=
   \fun (K : \Universe) (V : \Universe) (CK : Comparable K) (CV : Comparable V) .
     ({| Setoid.Decidable.equal_to := equal_to
       ; Setoid.Decidable.reflection := Assignment.Law.equality.reflection |}).
 
 #[export]
 Instance Assignment_hash
-  : \forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}, Hash (Assignment K V) :=
+  : \forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}, Hash (K \Assignment V) :=
   \fun (K : \Universe) (V : \Universe) (XK : Hash K) (XV : Hash V) .
     ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}).
 

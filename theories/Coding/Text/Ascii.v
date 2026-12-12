@@ -163,7 +163,7 @@ Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
   : principia_ascii_scope.
 
 (* Ascii.equal_to *)
-(* [Ascii -> Ascii -> Bool] *)
+(* [Ascii -> Ascii -> \Bool] *)
 Definition equal_to := \fun (x : Ascii) (y : Ascii) .
   ((convert.into.u8 x) == (convert.into.u8 y)).
 
@@ -178,7 +178,7 @@ Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
 End hash. (* Ascii.hash *)
 
 (* Ascii.precedes *)
-(* [Ascii -> Ascii -> Bool] *)
+(* [Ascii -> Ascii -> \Bool] *)
 Definition precedes := \fun (x : Ascii) (y : Ascii) .
   ((convert.into.u8 x) \precedes (convert.into.u8 y)).
 
@@ -187,7 +187,7 @@ Module test. (* Ascii.test *)
 
 (* The digits [0] to [9], codes 0x30 to 0x39. *)
 (* Ascii.test.digit *)
-(* [Ascii -> Bool] *)
+(* [Ascii -> \Bool] *)
 Definition digit := \fun (c : Ascii) .
   (\not (precedes c (convert.from.byte 0x30%byte))) \and
     (\not (precedes (convert.from.byte 0x39%byte) c)).
@@ -199,21 +199,21 @@ Module en. (* Ascii.test.en *)
 
 (* The upper case letters [A] to [Z], codes 0x41 to 0x5a. *)
 (* Ascii.test.en.upper *)
-(* [Ascii -> Bool] *)
+(* [Ascii -> \Bool] *)
 Definition upper := \fun (c : Ascii) .
   (\not (precedes c (convert.from.byte 0x41%byte))) \and
     (\not (precedes (convert.from.byte 0x5a%byte) c)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* Ascii.test.en.lower *)
-(* [Ascii -> Bool] *)
+(* [Ascii -> \Bool] *)
 Definition lower := \fun (c : Ascii) .
   (\not (precedes c (convert.from.byte 0x61%byte))) \and
     (\not (precedes (convert.from.byte 0x7a%byte) c)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* Ascii.test.en.letter *)
-(* [Ascii -> Bool] *)
+(* [Ascii -> \Bool] *)
 Definition letter := \fun (c : Ascii) . (test.en.upper c) \or (test.en.lower c).
 
 End en. (* Ascii.test.en *)
@@ -222,7 +222,7 @@ End en. (* Ascii.test.en *)
  * feed and carriage return, codes 0x09 to 0x0d.
  *)
 (* Ascii.test.whitespace *)
-(* [Ascii -> Bool] *)
+(* [Ascii -> \Bool] *)
 Definition whitespace := \fun (c : Ascii) .
   (equal_to c (convert.from.byte 0x20%byte)) \or
     ((\not (precedes c (convert.from.byte 0x09%byte))) \and
@@ -874,7 +874,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
   : principia_ascii_string_scope.
 
 (* Ascii.String.length *)
-(* [String -> Nat0.Fast] *)
+(* [String -> \Nat0.Fast] *)
 Definition length := \fun (s : String) . \cardinality (convert.into.list s).
 
 #[export]
@@ -891,7 +891,7 @@ Module test. (* Ascii.String.test *)
 
 (* Whether [c] is a character of [s]. *)
 (* Ascii.String.test.member *)
-(* [Ascii -> String -> Bool] *)
+(* [Ascii -> String -> \Bool] *)
 Definition member := \fun (c : Ascii) (s : String) . List.test.member c (convert.into.list s).
 
 End test. (* Ascii.String.test *)
@@ -920,22 +920,22 @@ End case. (* Ascii.String.case *)
  * on.
  *)
 (* Ascii.String.get *)
-(* [String -> Nat0.Fast -> Option Ascii] *)
-Definition get := \fun (s : String) (i : Nat0.Fast) . List.nth (convert.into.list s) i.
+(* [String -> \Nat0.Fast -> Option Ascii] *)
+Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
  *)
 (* Ascii.String.substring *)
-(* [String -> Nat0.Fast -> Nat0.Fast -> String] *)
-Definition substring := \fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
+(* [String -> \Nat0.Fast -> \Nat0.Fast -> String] *)
+Definition substring := \fun (s : String) (start : \Nat0.Fast) (len : \Nat0.Fast) .
   Ascii.String.introduction (List.take len (List.drop start (convert.into.list s))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
  *)
 (* Ascii.String.equal_to *)
-(* [String -> String -> Bool] *)
+(* [String -> String -> \Bool] *)
 Definition equal_to := \fun (s : String) (t : String) .
   ((convert.into.list s) == (convert.into.list t)).
 
@@ -952,7 +952,7 @@ Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code}
 End hash. (* Ascii.String.hash *)
 
 (* Ascii.String.precedes *)
-(* [String -> String -> Bool] *)
+(* [String -> String -> \Bool] *)
 Definition precedes := \fun (s : String) (t : String) .
   ((convert.into.list s) \precedes (convert.into.list t)).
 
@@ -1362,7 +1362,7 @@ Module indexing. (* Ascii.String.indexing *)
 
 (* Ascii.String.Law.indexing.specification *)
 Theorem specification
-  : \forall (s : String) (i : Nat0.Fast),
+  : \forall (s : String) (i : \Nat0.Fast),
       (\forsome (c : Ascii), get s i = Some c) \Biconditional (i < \cardinality s)%nat0_fast.
 Proof.
   intros s i.
@@ -1376,7 +1376,7 @@ Module left. (* Ascii.String.Law.indexing.left *)
 
 (* Ascii.String.Law.indexing.left.invariance *)
 Theorem invariance
-  : \forall (s : String) (t : String) (i : Nat0.Fast),
+  : \forall (s : String) (t : String) (i : \Nat0.Fast),
       (i < \cardinality s)%nat0_fast -> get (s ++ t)%a i = get s i.
 Proof.
   intros s t i h.
@@ -1393,7 +1393,7 @@ Module right. (* Ascii.String.Law.indexing.right *)
 
 (* Ascii.String.Law.indexing.right.translation *)
 Theorem translation
-  : \forall (s : String) (t : String) (i : Nat0.Fast),
+  : \forall (s : String) (t : String) (i : \Nat0.Fast),
       get (s ++ t)%a (\cardinality s \add i) = get t i.
 Proof.
   intros s t i.
@@ -1426,7 +1426,7 @@ Qed.
 
 (* Ascii.String.Law.substring.length *)
 Theorem length
-  : \forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
+  : \forall (s : String) (start : \Nat0.Fast) (len : \Nat0.Fast),
       \cardinality (substring s start len)
       = \min len (Nat0.Fast.sub.saturating (\cardinality s) start).
 Proof.

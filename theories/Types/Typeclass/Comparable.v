@@ -14,7 +14,7 @@ Module Comparable. (* Comparable *)
 (* Comparable.T *)
 (* [\Universe -> \Universe] *)
 #[export]
-Abbreviation T A := (Setoid.Decidable (@Identity A)).
+Abbreviation T A := (\Setoid.Decidable (@Identity A)).
 
 #[export]
 Abbreviation Comparable A := (T A).
@@ -64,6 +64,6 @@ Abbreviation Comparable A := (Comparable.T A).
 (* Declared here and not in [Bool.v], which this file imports. *)
 #[export]
 Instance Bool_comparable
-  : Comparable Bool :=
+  : Comparable \Bool :=
   {| Setoid.Decidable.equal_to := Bool.equal_to
    ; Setoid.Decidable.reflection := Bool.Law.equality.reflection |}.

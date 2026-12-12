@@ -24,8 +24,8 @@ Compute Assert.guard true (fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
 Compute Assert.guard false (fun (_ : Assert false) . 3%n0).  (* None *)
 
 Definition constant : Bool -> Bool := fun (_ : Bool) . true.
-Compute Assignment.McCarthy.store constant [true := false] true.   (* false *)
-Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
+Compute Assignment.McCarthy.store constant (true \assignment false) true.   (* false *)
+Compute Assignment.McCarthy.store constant (true \assignment false) false.  (* true *)
 ```
 
 ---
@@ -67,11 +67,10 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 ## Assignment
 
 - **The problem.** A program changes one entry of a table and leaves the others as they were. A proof about it needs the key and the new value as one thing, and the two operations of McCarthy's theory of arrays: read at a key, and write at a key.
-- **The type.** `Assignment K V` is a key of `K` given a value of `V`. `Assignment.introduction k v` is written `[k := v]`, the brackets of substitution in the lambda calculus. `Assignment.key` and `Assignment.value` give the two parts.
-- **Why brackets.** A bare `k := v` cannot be a notation: Rocq would read the `:=` of every definition as one. Inside the brackets `:=` means the assignment and nothing else. The notation lives under the key `%assignment`, and an argument that takes an assignment needs no key.
+- **The type.** `K \Assignment V` is a key of `K` given a value of `V`, and `Assignment.introduction k v` is written `k \assignment v`, the type and the value by one word, as `\Product` and `\product` are. `Assignment.key` and `Assignment.value` give the two parts.
 - **`select` and `store`.** They stand under `Assignment.McCarthy`, after the theory they come from, and act on a function:
   - `Assignment.McCarthy.select f k` is `f k`, the value of `f` at `k`.
-  - `Assignment.McCarthy.store f [k := v]` is `f` with `v` at `k` and every other key left as it was. Whether a key is `k` is decided by the `Comparable` instance of the keys.
+  - `Assignment.McCarthy.store f (k \assignment v)` is `f` with `v` at `k` and every other key left as it was. Whether a key is `k` is decided by the `Comparable` instance of the keys.
 - **What it does not say.** That two functions are equal. Two functions that agree at every key are not thereby equal in Rocq, so the laws of `store` compare the two sides at a key.
 
 ---
@@ -108,4 +107,4 @@ Two formers have a guide of their own:
 
 ---
 
-*Last revision: 2026-12-11*
+*Last revision: 2026-12-12*

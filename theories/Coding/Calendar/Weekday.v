@@ -44,8 +44,8 @@ Module days. (* Weekday.days *)
 Module in'. (* Weekday.days.in' *)
 
 (* Weekday.days.in'.week *)
-(* [Nat.Fast] *)
-Definition week : Nat.Fast := 7.
+(* [\Nat.Fast] *)
+Definition week : \Nat.Fast := 7.
 
 End in'. (* Weekday.days.in' *)
 
@@ -59,7 +59,7 @@ Module nat. (* Weekday.convert.into.nat *)
 
 (* The weekday's place in the week, [Monday] being 1. *)
 (* Weekday.convert.into.nat.fast *)
-(* [Weekday -> Nat.Fast] *)
+(* [Weekday -> \Nat.Fast] *)
 Definition fast := \fun (w : Weekday) .
   match w with
   | Monday    => 1
@@ -77,7 +77,7 @@ Module nat0. (* Weekday.convert.into.nat0 *)
 
 (* The weekday's place in the week counted from 0, [Monday] being 0. *)
 (* Weekday.convert.into.nat0.fast *)
-(* [Weekday -> Nat0.Fast] *)
+(* [Weekday -> \Nat0.Fast] *)
 Definition fast := \fun (w : Weekday) .
   match w with
   | Monday    => Nat0.Fast.Zero
@@ -99,8 +99,8 @@ Module nat. (* Weekday.convert.from.nat *)
 
 (* The weekday at a place in the week, [None] past 7. *)
 (* Weekday.convert.from.nat.fast *)
-(* [Nat.Fast -> Option Weekday] *)
-Definition fast := \fun (n : Nat.Fast) .
+(* [\Nat.Fast -> Option Weekday] *)
+Definition fast := \fun (n : \Nat.Fast) .
   match n with
   | 1 => Some Monday
   | 2 => Some Tuesday
@@ -118,8 +118,8 @@ Module nat0. (* Weekday.convert.from.nat0 *)
 
 (* The weekday at a place in the week counted from 0, [None] past 6. *)
 (* Weekday.convert.from.nat0.fast *)
-(* [Nat0.Fast -> Option Weekday] *)
-Definition fast := \fun (k : Nat0.Fast) .
+(* [\Nat0.Fast -> Option Weekday] *)
+Definition fast := \fun (k : \Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => Some Monday
   | Nat0.Fast.Positive 1 => Some Tuesday
@@ -166,7 +166,7 @@ Definition prev := \fun (w : Weekday) .
   end.
 
 (* Weekday.equal_to *)
-(* [Weekday -> Weekday -> Bool] *)
+(* [Weekday -> Weekday -> \Bool] *)
 Definition equal_to := \fun (w1 : Weekday) (w2 : Weekday) .
   ((convert.into.nat.fast w1) == (convert.into.nat.fast w2)).
 
@@ -184,7 +184,7 @@ End hash. (* Weekday.hash *)
 
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
 (* Weekday.precedes *)
-(* [Weekday -> Weekday -> Bool] *)
+(* [Weekday -> Weekday -> \Bool] *)
 Definition precedes := \fun (w1 : Weekday) (w2 : Weekday) .
   ((convert.into.nat.fast w1) \precedes (convert.into.nat.fast w2)).
 
@@ -216,7 +216,7 @@ Qed.
  *)
 (* Weekday.Law.conversion.nat.fast.specification *)
 Theorem specification
-  : \forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w \Biconditional convert.into.nat.fast w = n.
+  : \forall (n : \Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w \Biconditional convert.into.nat.fast w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -301,7 +301,7 @@ Qed.
  *)
 (* Weekday.Law.conversion.nat0.fast.specification *)
 Theorem specification
-  : \forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w \Biconditional convert.into.nat0.fast w = k.
+  : \forall (k : \Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w \Biconditional convert.into.nat0.fast w = k.
 Proof.
   intros k w.
   divide et impera.

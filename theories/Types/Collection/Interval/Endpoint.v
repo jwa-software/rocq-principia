@@ -81,7 +81,7 @@ Module test. (* Interval.Endpoint.test *)
 (* Whether the inferior end [b] admits [x]. *)
 (* Interval.Endpoint.test.inferior *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Endpoint A -> A -> Bool]
+ *    Ordered R -> Endpoint A -> A -> \Bool]
  *)
 Definition inferior
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -94,7 +94,7 @@ Definition inferior
 (* Whether the superior end [b] admits [x]. *)
 (* Interval.Endpoint.test.superior *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Endpoint A -> A -> Bool]
+ *    Ordered R -> Endpoint A -> A -> \Bool]
  *)
 Definition superior
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
