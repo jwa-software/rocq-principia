@@ -26,7 +26,7 @@ Example coding_structure_all_delivers_tuple_shared_law
 
 Example coding_structure_all_delivers_tuple_projection
   : forall (A : Type) (types : List Type) (x : Tuple (A :: types)%list),
-      ((Tuple.first x) \product (Tuple.rest x)) = x
+      List.Heterogeneous.Cons (types := (A :: types)%list) (Tuple.first x) (Tuple.rest x) = x
   := @Tuple.Law.projection.surjectivity.
 
 Example coding_structure_all_delivers_array

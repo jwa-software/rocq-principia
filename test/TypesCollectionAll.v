@@ -45,7 +45,7 @@ Example types_collection_all_delivers_container
 
 Example types_collection_all_delivers_list_plus
   : forall (A : Type) (a : A), List+ A
-  := fun (A : Type) (a : A) . List.Plus.Cons a (List.Plus.One a).
+  := fun (A : Type) (a : A) . List.Plus.Cons a (List.Plus.Singleton a).
 
 Example types_collection_all_delivers_list_plus_head
   : forall (A : Type) (x : List+ A), A
@@ -74,7 +74,7 @@ Example types_collection_all_delivers_list_plus_sized
 
 Example types_collection_all_delivers_list_plus_container
   : forall (A : Type) (a : A), Prop
-  := fun (A : Type) (a : A) . Container.Contains a (List.Plus.One a).
+  := fun (A : Type) (a : A) . Container.Contains a (List.Plus.Singleton a).
 
 Example types_collection_all_delivers_list_plus_functor
   : forall (A : Type) (x : List+ A), List+ A
@@ -134,9 +134,30 @@ Example types_collection_all_delivers_list_heterogeneous_concatenation
       = z
   := @List.Heterogeneous.Law.concatenation.inversion.splitting.
 
+Example types_collection_all_delivers_list_heterogeneous_sized
+  : forall (types : List Type), List.Heterogeneous types -> Nat0.Fast
+  := fun (types : List Type) (x : List.Heterogeneous types) . Sized.cardinality x.
+
+Example types_collection_all_computes_list_heterogeneous_cardinality
+  : Sized.cardinality ((Nat0.Zero :: Bool.true :: [])%list_heterogeneous : List.Heterogeneous (Nat0 :: Bool :: [])%list)
+    = 2%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_heterogeneous_nested
+  : List.Heterogeneous (List.Heterogeneous (Nat0 :: [])%list :: Bool :: [])%list
+  := ((Nat0.Zero :: [])%list_heterogeneous :: Bool.true :: [])%list_heterogeneous.
+
+Fail Example types_collection_all_refuses_list_heterogeneous_as_product
+  : List.Heterogeneous (Nat0 :: [])%list
+  := (Nat0.Zero \product Unit.introduction).
+
+Fail Example types_collection_all_refuses_list_fixed_as_product
+  : List.Fixed (Nat0.Positive Nat.One) Nat0
+  := (Nat0.Zero \product Unit.introduction).
+
 Example types_collection_all_delivers_list_fixed
   : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0
-  := (Nat0.Zero :: Nat0.Zero :: [])%list_heterogeneous.
+  := List.Fixed.Cons I Nat0.Zero (List.Fixed.Cons I Nat0.Zero (List.Fixed.Nil I)).
 
 Example types_collection_all_delivers_list_fixed_get
   : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0.Fast -> Option A
@@ -888,7 +909,7 @@ Example types_collection_all_delivers_list_iteration_specification
   := @List.Law.iteration.specification.
 
 Example types_collection_all_computes_list_plus_iterable
-  : List.convert.from.iterator (Iterable.seed (List.Plus.Cons 1%n0 (List.Plus.One 2%n0)))
+  : List.convert.from.iterator (Iterable.seed (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0)))
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -901,11 +922,6 @@ Example types_collection_all_delivers_list_fixed_iteration_specification
   : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
       List.convert.from.iterator (Iterable.seed x) = List.Fixed.convert.into.list x
   := @List.Fixed.Law.iteration.specification.
-
-Example types_collection_all_delivers_list_fixed_plus_iteration_specification
-  : forall (k : Nat) (A : Type) (x : List.Fixed.Plus k A),
-      List.convert.from.iterator (Iterable.seed x) = List.Fixed.Plus.convert.into.list x
-  := @List.Fixed.Plus.Law.iteration.specification.
 
 Example types_collection_all_delivers_list_folding_right_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
@@ -4870,8 +4886,8 @@ Example types_collection_all_delivers_list_membership_reflection
   := List.Law.membership.reflection.
 
 Example types_collection_all_computes_list_plus_test_member
-  : List.Plus.test.member 3%n0 (List.Plus.Cons 1%n0 (List.Plus.One 3%n0)) = true
-    /\ List.Plus.test.member 2%n0 (List.Plus.Cons 1%n0 (List.Plus.One 3%n0)) = false
+  : List.Plus.test.member 3%n0 (List.Plus.Cons 1%n0 (List.Plus.Singleton 3%n0)) = true
+    /\ List.Plus.test.member 2%n0 (List.Plus.Cons 1%n0 (List.Plus.Singleton 3%n0)) = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_plus_membership_reflection
