@@ -480,7 +480,8 @@ Proof.
         : (&bn ** &am)%imp_pointer &s &h
         := Exists.introduction &h1
             (Exists.introduction &h2 (&j \conj (&e \conj (&x1 \conj &y5)))).
-      let proof ab := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
+      let proof ab
+        := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
       ipso (&y0 \conj (&y2 \conj (&y4 \conj (&x0 \conj &ab)))).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre

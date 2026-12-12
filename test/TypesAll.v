@@ -726,14 +726,16 @@ Example types_all_computes_nat0_tropical_add
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_all_computes_nat0_tropical_mul
-  : Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
+  : Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.Finite 3%n0)
+    (Tropical.Semi.Ring.Finite 5%n0)
     = Tropical.Semi.Ring.Finite 8%n0
     /\ Tropical.Semi.Ring.mul Nat0.add Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
         = Tropical.Semi.Ring.Infinity
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_all_delivers_nat0_tropical_semiring
-  : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0) (z : Tropical.Semi.Ring Nat0),
+  : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0)
+    (z : Tropical.Semi.Ring Nat0),
       Tropical.Semi.Ring.mul Nat0.add x (Tropical.Semi.Ring.add (\min) y z)
       = Tropical.Semi.Ring.add (\min)
           (Tropical.Semi.Ring.mul Nat0.add x y) (Tropical.Semi.Ring.mul Nat0.add x z)
@@ -883,10 +885,14 @@ Example types_all_delivers_nat0_lattice_divisibility_bounded
   := fun (a : Nat0) .
       (Lattice.Law.equivalence.antisymmetry (Nat0.gcd a 1%n0) 1%n0
           (Lattice.Bounded.Below.Law.meeting.right.annihilation
-            (B := Lattice.Bounded.bounded_below_lattice (T := Nat0.Law.lattice.divisibility.bounded)) a)) \conj
+            (B
+              := Lattice.Bounded.bounded_below_lattice (T := Nat0.Law.lattice.divisibility.bounded))
+              a)) \conj
         (Lattice.Law.equivalence.antisymmetry (Nat0.lcm a 0%n0) 0%n0
           (Lattice.Bounded.Above.Law.joining.right.annihilation
-            (B := Lattice.Bounded.bounded_above_lattice (T := Nat0.Law.lattice.divisibility.bounded)) a)).
+            (B
+              := Lattice.Bounded.bounded_above_lattice (T := Nat0.Law.lattice.divisibility.bounded))
+              a)).
 
 Example types_all_delivers_nat0_lattice_divisibility_distributive
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -1037,7 +1043,8 @@ Example types_all_computes_power_nat_fast
   := Identity.reflexivity _.
 
 Example types_all_computes_power_nat0_fast
-  : Power.nat0.fast Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal = 3000000%nat0_fast_decimal
+  : Power.nat0.fast Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal
+    = 3000000%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_all_delivers_power_nat0_exponent_addition
@@ -1074,12 +1081,14 @@ Example types_all_delivers_power_nat0_replication
   := Power.Law.nat0.replication.
 
 Example types_all_delivers_power_nat_fast_conversion
-  : forall (x : Nat) (k : Nat.Fast), Power.nat.fast Nat.add k x = Power.nat Nat.add (Nat.Fast.convert.into.nat k) x
+  : forall (x : Nat) (k : Nat.Fast), Power.nat.fast Nat.add k x
+    = Power.nat Nat.add (Nat.Fast.convert.into.nat k) x
   := Power.Law.nat.fast.conversion.
 
 Example types_all_delivers_power_nat0_fast_conversion
   : forall (x : Nat0) (k : Nat0.Fast),
-      Power.nat0.fast Nat0.add Nat0.Zero k x = Power.nat0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
+      Power.nat0.fast Nat0.add Nat0.Zero k x
+        = Power.nat0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
   := Power.Law.nat0.fast.conversion.
 
 Example types_all_delivers_power_nat_specialization
@@ -1095,7 +1104,9 @@ Example types_all_delivers_power_nat_fast_specialization
   := Power.Law.nat.fast.specialization.
 
 Example types_all_delivers_power_nat0_fast_specialization
-  : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.nat0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k
+  : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.nat0.fast Nat0.Fast.mul
+    (Nat0.Fast.Positive Nat.Fast.Unity) k m
+    = Nat0.Fast.power m k
   := Power.Law.nat0.fast.specialization.
 
 Example types_all_delivers_power_nat0_support
@@ -1115,7 +1126,8 @@ Example types_all_delivers_power_nat0_fast_idempotence
 Example types_all_delivers_power_nat0_fast_support
   : forall (x : Bool) (a : Nat0.Fast),
       Power.nat0.fast (\or) false a x
-      = Power.nat0.fast (\or) false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
+      = Power.nat0.fast (\or) false
+        (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
   := Power.Law.nat0.fast.support.
 
 Example types_all_computes_support_test
@@ -1175,7 +1187,8 @@ Example types_all_delivers_map_avl_annotated_mapping_homomorphism
       Map.Avl.Annotated.sum (\or) false (Map.Avl.Annotated.map (Support.test Nat0.Zero) m)
       = Support.test Nat0.Zero (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m)
   := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Avl Nat0 Nat0) .
-      Map.Avl.Annotated.Law.mapping.homomorphism (Support.test Nat0.Zero) m (Support.Law.testing.homomorphism n).
+      Map.Avl.Annotated.Law.mapping.homomorphism (Support.test Nat0.Zero) m
+        (Support.Law.testing.homomorphism n).
 
 Example types_all_delivers_group
   : forall (x : Integer),
@@ -1401,7 +1414,8 @@ Example types_all_delivers_bifunctor_mapping_commutation
   := @Bifunctor.Law.mapping.commutation.
 
 Example types_all_delivers_ordered_transitivity
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : A) (m : A) (n : A),
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : A) (m : A)
+    (n : A),
       R l m -> R m n -> R l n
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       Ordered.transitivity.
@@ -1800,7 +1814,8 @@ Example types_all_computes_map_avl_equal
   : ((Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)) ==
       (Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)))
     = true
-    /\ ((Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)) ==
+    /\ ((Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty))
+      ==
         (Map.Avl.insert (2%n0 \product false) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -1848,7 +1863,9 @@ Example types_all_delivers_numeral_hexadecimal_digits_equality_reflection
   := Literal.HEX.Unsigned.Law.equality.reflection.
 
 Example types_all_computes_numeral_equal_of_one_number
-  : ((Nat0.Fast.convert.into.numeral 111%nat0_fast) == (Nat0.Fast.convert.into.numeral 111%nat0_fast)) = true
+  : ((Nat0.Fast.convert.into.numeral 111%nat0_fast) ==
+    (Nat0.Fast.convert.into.numeral 111%nat0_fast))
+    = true
   := Identity.reflexivity _.
 
 Example types_all_computes_numeral_equal_of_two_spellings
@@ -2119,7 +2136,8 @@ Example types_all_delivers_rational_hash
   := fun (x : Rational) . Identity.reflexivity _.
 
 Example types_all_computes_tree_binary_hash
-  : Hash.digest Hasher.Polynomial (Tree.Binary.Leaf (A := Nat0)) = Hash.digest Hasher.Polynomial false
+  : Hash.digest Hasher.Polynomial (Tree.Binary.Leaf (A := Nat0))
+    = Hash.digest Hasher.Polynomial false
   := Identity.reflexivity _.
 
 Example types_all_delivers_the_type_words

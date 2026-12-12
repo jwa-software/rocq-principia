@@ -2307,7 +2307,8 @@ Proof.
   intros c s.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   leibniz
-    (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &s))
+    (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &c)
+      (Nat0.Fast.convert.into.nat0 &s))
     in |- *.
   ipso (Nat0.Law.addition.right.order.extensivity
           (Nat0.Fast.convert.into.nat0 &s) (Nat0.Fast.convert.into.nat0 &c)).
@@ -2318,7 +2319,8 @@ Example core_tactic_all_delivers_mutatis_mutandis_in_a_hypothesis_and_the_goal
 Proof.
   intros a b c e.
   mutatis mutandis (Nat.Fast -> Nat) in &e |- *.
-  leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
+  leibniz
+    (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
     in |- *.
   ipso &e.
 Qed.
@@ -2407,7 +2409,9 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
 Proof.
   intros n k.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-  ipso (Nat0.Law.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &k)).
+  ipso
+    (Nat0.Law.shifting.retraction (Nat0.Fast.convert.into.nat0 &n)
+      (Nat0.Fast.convert.into.nat0 &k)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
@@ -2453,7 +2457,8 @@ Proof.
   refuses "mutatis mutandis: y is a local definition, which mutatis mutandis does not move"
     mutatis mutandis (Nat0.Fast -> Nat0) in &y.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-  refuses "mutatis mutandis: the goal has nothing to move" mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
+  refuses "mutatis mutandis: the goal has nothing to move" mutatis mutandis (Nat0.Fast -> Nat0) in
+    |- *.
   refuses "mutatis mutandis: nothing moves, neither in the context nor in the goal"
     mutatis mutandis (Nat0.Fast -> Nat0) in *.
   quod idem est.
@@ -2957,7 +2962,8 @@ Example core_tactic_all_delivers_per_reflexionem_lenient_leaving_what_it_refuses
       -> (A /\ Nat0.Prime 6%n0) /\ (Nat0.Prime n /\ Nat0.Prime 7%n0).
 Proof.
   intros A n a s p.
-  divide et impera; divide et impera; per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.
+  divide et impera; divide et impera; per reflexionem?
+    Nat0.Fast.Law.conversion.primality.reflection.
   - ipso &a.
   - ipso &s.
   - ipso &p.
@@ -3099,7 +3105,8 @@ Example core_tactic_all_delivers_strict_checking_of_mutatis_mutandis
   : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
 Proof.
   intros m n e.
-  refuses "mutatis mutandis: e is in the context; write &e" mutatis mutandis (Nat0.Fast -> Nat0) in e.
+  refuses "mutatis mutandis: e is in the context; write &e" mutatis mutandis (Nat0.Fast -> Nat0) in
+    e.
   mutatis mutandis (Nat0.Fast -> Nat0) in &e |- *.
   ipso (symm &e).
 Qed.

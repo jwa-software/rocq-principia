@@ -179,9 +179,13 @@ Example relation_all_delivers_lattice_bounds
       /\ ((a [= c)%lattice -> (b [= c)%lattice -> (join a b [= c)%lattice)
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A) (c : A) .
-      ((Lattice.Law.meeting.left.intensivity a b) \conj (Lattice.Law.meeting.right.intensivity a b)) \conj
-        (((Lattice.Law.joining.left.extensivity a b) \conj (Lattice.Law.joining.right.extensivity a b)) \conj
-          ((Lattice.Law.meeting.universality a b c) \conj (Lattice.Law.joining.universality a b c))).
+      ((Lattice.Law.meeting.left.intensivity a b) \conj (Lattice.Law.meeting.right.intensivity a b))
+        \conj
+        (((Lattice.Law.joining.left.extensivity a b)
+          \conj (Lattice.Law.joining.right.extensivity a b))
+          \conj
+          ((Lattice.Law.meeting.universality a b c)
+            \conj (Lattice.Law.joining.universality a b c))).
 
 Example relation_all_delivers_lattice_meeting_laws
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
