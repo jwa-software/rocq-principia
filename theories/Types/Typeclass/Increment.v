@@ -27,7 +27,9 @@ End Increment. (* Increment *)
 #[export]
 Abbreviation Increment := Increment.T.
 
-(* [\increment n] is one more than [n] in the type of [n]; [(\increment)] is the operation by itself. *)
+(* [\increment n] is one more than [n] in the type of [n]; [(\increment)] is the operation by
+ *   itself.
+ *)
 #[global]
 Notation "( \increment )" := Increment.increment
   : principia_type_scope.

@@ -45,7 +45,8 @@ Module Breadth. (* Graph.Directed.Search.Breadth *)
  *)
 #[local]
 Definition candidates
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Graph.Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K)
       (frontier : \List[\List[K]]) .
   frontier
     \bind (\fun (p : \List[K]) .
@@ -185,7 +186,10 @@ Definition Sound
       (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]),
-    Map.Avl.find v T = Some p -> List.head p = Some v \Conjunction Graph.Directed.Walk.Reverse p g \Conjunction List.last p = Some u.
+    Map.Avl.find v T = Some p
+      -> List.head p = Some v
+        \Conjunction Graph.Directed.Walk.Reverse p g
+        \Conjunction List.last p = Some u.
 
 (* No walk from [u] to a key of [T] is shorter than the entry of the key. *)
 (* Graph.Directed.Search.Breadth.Least *)
@@ -212,11 +216,13 @@ Definition Least
  *)
 #[local]
 Definition Front
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (F : \List[\List[K]])
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (k : \Nat0) .
   \forall (q : \List[K]),
     q \in F ->
-    (\forsome (v : K), List.head q = Some v \Conjunction Map.Avl.find v T = Some q) \Conjunction List.Bounded q k.
+    (\forsome (v : K), List.head q = Some v \Conjunction Map.Avl.find v T = Some q)
+      \Conjunction List.Bounded q k.
 
 (* Every vertex with a walk to it from [u] of at most [k] vertices is a key of
  * [T].
@@ -231,7 +237,10 @@ Definition Near
       (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) (k : \Nat0) .
   \forall (r : \List[K]) (v : K),
-    Graph.Directed.Walk.Reverse r g -> List.head r = Some v -> List.last r = Some u -> List.Bounded r k ->
+    Graph.Directed.Walk.Reverse r g
+      -> List.head r = Some v
+      -> List.last r = Some u
+      -> List.Bounded r k ->
     Map.Avl.test.member v T = true.
 
 (* A vertex that a key of [T] has an edge to is a key too, or the key ends a
@@ -243,7 +252,8 @@ Definition Near
  *)
 #[local]
 Definition Open
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Graph.Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K)
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> Graph.Directed.Contains y g ->
@@ -257,7 +267,8 @@ Definition Open
  *)
 #[local]
 Definition Closed
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Graph.Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> Graph.Directed.Contains y g ->
@@ -270,7 +281,8 @@ Definition Closed
  *)
 #[local]
 Definition unreached
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Graph.Directed K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) .
   List.filter (\fun (v : K) . \not (Map.Avl.test.member v T)) (Graph.Directed.vertices g).
 
@@ -462,7 +474,9 @@ Qed.
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.reversal *)
 #[local]
 Lemma reversal
-  : \forall {K : \Universe} (l : \List[K]) (n : \Nat0), List.Bounded l n -> List.Bounded (List.reverse l) n.
+  : \forall {K : \Universe} (l : \List[K]) (n : \Nat0),
+      List.Bounded l n
+      -> List.Bounded (List.reverse l) n.
 Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
@@ -488,7 +502,8 @@ End bounding. (* Graph.Directed.Search.Breadth.Law.layering.bounding *)
 (* Graph.Directed.Search.Breadth.Law.layering.membership *)
 #[local]
 Lemma membership
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} (k : K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+    (k : K)
       (m : Map.Avl K V),
       Map.Avl.test.member k m = true \Biconditional \forsome (v : V), Map.Avl.find k m = Some v.
 Proof.
@@ -600,7 +615,9 @@ Lemma origin
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g c N T)) = Some p ->
       Map.Avl.find v T = Some p
-      \Disjunction (p \in c \Conjunction List.head p = Some v \Conjunction Graph.Directed.Contains v g
+      \Disjunction (p \in c
+        \Conjunction List.head p = Some v
+        \Conjunction Graph.Directed.Contains v g
                     \Conjunction Map.Avl.test.member v T = false).
 Proof.
   intros K E R O g c.
@@ -611,7 +628,9 @@ Proof.
     lemma shift
       : (&p \in &c' \Conjunction List.head &p = Some &v \Conjunction Graph.Directed.Contains &v &g
           \Conjunction Map.Avl.test.member &v &T = false) ->
-        &p \in (&q :: &c')%list \Conjunction List.head &p = Some &v \Conjunction Graph.Directed.Contains &v &g
+        &p \in (&q :: &c')%list
+          \Conjunction List.head &p = Some &v
+          \Conjunction Graph.Directed.Contains &v &g
         \Conjunction Map.Avl.test.member &v &T = false.
     {
       intro h.
@@ -630,7 +649,8 @@ Proof.
           ++ disj &old, _.
           ++ ipso (_ \disj (&shift &new)).
         --
-          match (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &v &p &e)
+          match
+            (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &v &p &e)
           with | old | new end.
           ++
             match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
@@ -725,7 +745,8 @@ Proof.
             match &new with | inside rest end.
             ipso (_ \disj ((_ \disj &inside) \conj &rest)).
         --
-          match (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &q &h)
+          match
+            (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &q &h)
           with | old | new end.
           ++
             match &old with | same | older end.
@@ -878,10 +899,12 @@ Proof.
             leibniz (symm &pe) in |- *.
             ipso
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
-                (Map.Avl.insert (&y \product (&y :: &s)%list) &T) (&y :: &s)%list ((refl _) \disj _)).
+                (Map.Avl.insert (&y \product (&y :: &s)%list) &T) (&y :: &s)%list
+                  ((refl _) \disj _)).
           ++
             let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
-            lemma n' : Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)%list) &T) = false.
+            lemma n'
+              : Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)%list) &T) = false.
             {
               match (Bool.Law.dichotomy
                       (Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)%list) &T)))
@@ -894,7 +917,8 @@ Proof.
               - ipso &f'.
             }
             ipso
-              (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &v &p &e
+              (&IH ((&y :: &s) :: &N)%list (Map.Avl.insert (&y \product (&y :: &s)%list) &T) &v &p
+                &e
                 &n').
       * ipso (&IH &N &T &v &p &e &n).
 Qed.
@@ -910,7 +934,9 @@ Lemma candidacy
       \forsome (q : \List[K]),
         q \in F
         \Conjunction \forsome (y : K),
-                      p = (y :: q)%list \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Graph.Directed.Edge x y g.
+                      p = (y :: q)%list
+                        \Conjunction \forsome (x : K), List.head q = Some x
+                        \Conjunction Graph.Directed.Edge x y g.
 Proof.
   intros K E R O g F p h.
   unfold candidates in &h.
@@ -944,7 +970,9 @@ Proof.
         -- quod idem est.
         --
           unfold Graph.Directed.Edge, Graph.Directed.test.edge in |- *.
-          ipso (modus aequans (Menge.Ordered.Law.conversion.membership &y (Graph.Directed.successors &x &g)), &iny).
+          ipso
+            (modus aequans
+              (Menge.Ordered.Law.conversion.membership &y (Graph.Directed.successors &x &g)), &iny).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.offering *)
@@ -964,7 +992,8 @@ Proof.
     leibniz &same in &inside |- *.
     unfold Graph.Directed.Edge, Graph.Directed.test.edge in &f.
     let proof listed
-      := modus aequans (Menge.Ordered.Law.conversion.membership &y (Graph.Directed.successors &x &g)), &f.
+      := modus aequans
+        (Menge.Ordered.Law.conversion.membership &y (Graph.Directed.successors &x &g)), &f.
     let proof mapped
       : (&y :: &x :: &s)%list
           \in (\fun (z : &K) . List.Cons z (&x :: &s)%list)
@@ -1321,7 +1350,8 @@ Lemma loop
       Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Open g F T ->
       (\forall (q : \List[K]), q \in F -> List.Bounded (unreached g T) (Nat0.Positive p)) ->
-      Sound u g (layers g (Nat0.Positive p) F T) \Conjunction Least u g (layers g (Nat0.Positive p) F T)
+      Sound u g (layers g (Nat0.Positive p) F T)
+      \Conjunction Least u g (layers g (Nat0.Positive p) F T)
       \Conjunction Closed g (layers g (Nat0.Positive p) F T)
       \Conjunction (\forall (v : K),
                       Map.Avl.test.member v T = true ->
@@ -1388,7 +1418,8 @@ Proof.
                           (\pi_2
                             (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
                     &y (Graph.Directed.vertices &g)),
-                  ((modus aequans (Graph.Directed.Law.vertices.membership &y &g), &cy) \conj &kept)).
+                  ((modus aequans (Graph.Directed.Law.vertices.membership &y &g), &cy)
+                    \conj &kept)).
             }
             ex
               (layering.bounding.emptiness
@@ -1481,13 +1512,16 @@ Qed.
 Lemma result
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (g : Graph.Directed K),
-      Sound u g (reached u g) \Conjunction Least u g (reached u g) \Conjunction Closed g (reached u g)
+      Sound u g (reached u g)
+        \Conjunction Least u g (reached u g)
+        \Conjunction Closed g (reached u g)
       \Conjunction (Graph.Directed.Contains u g -> Map.Avl.test.member u (reached u g) = true).
 Proof.
   intros K E R O u g.
   unfold reached in |- *.
   match (Graph.Directed.test.member &u &g) with | | end |- m.
-  - lemma start : List.Bounded (Graph.Directed.vertices &g) (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
+  - lemma start
+      : List.Bounded (Graph.Directed.vertices &g) (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification &g) in |- *.
       ipso (List.Law.bounding.length (Graph.Directed.vertices &g)).
@@ -1640,7 +1674,10 @@ Lemma completeness
       (T : Map.Avl K (\List[K])),
       Closed g T -> (Graph.Directed.Contains u g -> Map.Avl.test.member u T = true) ->
       \forall (r : \List[K]) (v : K),
-        Graph.Directed.Walk.Reverse r g -> List.head r = Some v -> List.last r = Some u -> Map.Avl.test.member v T = true.
+        Graph.Directed.Walk.Reverse r g
+          -> List.head r = Some v
+          -> List.last r = Some u
+          -> Map.Avl.test.member v T = true.
 Proof.
   intros K E R O u g T closed start r.
   match &r with | | x r' by IH end per List.induction.
@@ -1756,7 +1793,9 @@ Theorem failure
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (g : Graph.Directed K),
       Map.Avl.find v (distances u g) = None
-      \Biconditional \neg (\forsome (l : \List[K]), Graph.Directed.Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v).
+      \Biconditional \neg (\forsome (l : \List[K]), Graph.Directed.Walk l g
+        \Conjunction List.head l = Some u
+        \Conjunction List.last l = Some v).
 Proof.
   intros K E R O u v g.
   unfold distances in |- *.
@@ -1788,7 +1827,10 @@ Proof.
     + intro n.
       match (&sound &v &p &f) with | hp rest3 end.
       match &rest3 with | bp botp end.
-      ex (&n (Exists.introduction (List.reverse &p) (Graph.Directed.Law.walking.forward &g &p &u &v &bp &hp &botp)))
+      ex
+        (&n
+          (Exists.introduction (List.reverse &p)
+            (Graph.Directed.Law.walking.forward &g &p &u &v &bp &hp &botp)))
         quodlibet.
 Qed.
 
@@ -1846,7 +1888,8 @@ Proof.
           (layering.bounding.reversal &p (Nat0.Fast.convert.into.nat0 (\cardinality &l')) &bound).
     ipso
       (modus aequans
-        (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (List.reverse &p)) (\cardinality &l')),
+        (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (List.reverse &p))
+          (\cardinality &l')),
         &order).
 Qed.
 
@@ -1855,10 +1898,13 @@ Theorem failure
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (g : Graph.Directed K),
       path.shortest u v g = None
-      \Biconditional \neg (\forsome (l : \List[K]), Graph.Directed.Walk l g \Conjunction List.head l = Some u \Conjunction List.last l = Some v).
+      \Biconditional \neg (\forsome (l : \List[K]), Graph.Directed.Walk l g
+        \Conjunction List.head l = Some u
+        \Conjunction List.last l = Some v).
 Proof.
   intros K E R O u v g.
-  lemma same : path.shortest &u &v &g = None \Biconditional Map.Avl.find &v (distances &u &g) = None.
+  lemma same
+    : path.shortest &u &v &g = None \Biconditional Map.Avl.find &v (distances &u &g) = None.
   {
     unfold path.shortest, distances in |- *.
     leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.

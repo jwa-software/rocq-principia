@@ -57,7 +57,9 @@ Open Scope principia_list_scope.
  * level per element, and suffices where [n] is at most its length.
  *)
 (* Tree.Canonical.fill *)
-(* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast -> \List[A] -> Tree.Binary A \Product \List[A]] *)
+(* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast -> \List[A] -> Tree.Binary A \Product
+ *   \List[A]]
+ *)
 Fixpoint fill {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
   : Tree.Binary A \Product \List[A] :=
   match fuel with
@@ -222,13 +224,15 @@ Module Law. (* Tree.Canonical.Law *)
 #[local]
 Lemma halving_partition
   : \forall (n : \Nat0.Fast),
-      \neg (n = 0) -> (\increment (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) \add Nat0.Fast.halve n)) = n.
+      \neg (n = 0)
+        -> (\increment (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) \add Nat0.Fast.halve n)) = n.
 Proof.
   intros n h.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
   lemma facto
     : \forall (m : \Nat0),
-        \neg (m = 0%n0) -> ((\increment (Nat0.halve (Nat0.sub.saturating m 1) \add Nat0.halve m)) = m)%n0.
+        \neg (m = 0%n0)
+          -> ((\increment (Nat0.halve (Nat0.sub.saturating m 1) \add Nat0.halve m)) = m)%n0.
   {
     intros m z.
     match &m : Nat0 with | Zero | Positive q end.
@@ -250,11 +254,13 @@ Qed.
 #[local]
 Lemma summand_bounds
   : \forall (k : \Nat0.Fast) (j : \Nat0.Fast) (n : \Nat0.Fast) (f : \Nat0.Fast) (l : \Nat0.Fast),
-      (\increment (k \add j)) = n -> n <= (\increment f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l.
+      (\increment (k \add j)) = n -> n <= (\increment f) -> n <= l
+        -> k <= f \Conjunction j <= f \Conjunction k <= l.
 Proof.
   lemma facto
     : \forall (k : \Nat0) (j : \Nat0) (n : \Nat0) (f : \Nat0) (l : \Nat0),
-        ((\increment (k \add j)) = n -> n <= (\increment f) -> n <= l -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
+        ((\increment (k \add j)) = n -> n <= (\increment f) -> n <= l
+          -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
   {
     intros k j n f l e hf hl.
     let proof below := Nat0.Law.incrementation.order.extensivity (&k \add &j).
@@ -354,7 +360,8 @@ Qed.
 
 (* Tree.Canonical.Law.increment_cancellation *)
 #[local]
-Lemma increment_cancellation : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), (\increment m) <= (\increment n) -> m <= n.
+Lemma increment_cancellation
+  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), (\increment m) <= (\increment n) -> m <= n.
 Proof.
   intros m n h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
@@ -418,11 +425,13 @@ Qed.
 #[local]
 Lemma power_doubling
   : \forall (n : \Nat0.Fast) (x : \Nat0.Fast) (h : \Nat0.Fast),
-      \neg (n = 0) -> x \add x <= n -> (h = 0 \Disjunction 2%nat0_fast_decimal \pow h <= x \add x) -> 2%nat0_fast_decimal \pow (\increment h) <= n \add n.
+      \neg (n = 0) -> x \add x <= n -> (h = 0 \Disjunction 2%nat0_fast_decimal \pow h <= x \add x)
+        -> 2%nat0_fast_decimal \pow (\increment h) <= n \add n.
 Proof.
   lemma facto
     : \forall (n : \Nat0) (h : \Nat0),
-        \neg (n = 0%n0) -> (h = 0 \Disjunction 2 \pow h <= n)%n0 -> (2 \pow (\increment h) <= n \add n)%n0.
+        \neg (n = 0%n0) -> (h = 0 \Disjunction 2 \pow h <= n)%n0
+          -> (2 \pow (\increment h) <= n \add n)%n0.
   {
     intros n h z c.
     lemma one : (1 <= n)%n0.
@@ -457,10 +466,13 @@ Qed.
 (* Tree.Canonical.Law.power_bound *)
 #[local]
 Lemma power_bound
-  : \forall (n : \Nat0.Fast) (h : \Nat0.Fast), (h = 0 \Disjunction 2%nat0_fast_decimal \pow h <= n \add n) -> 2%nat0_fast_decimal \pow h <= 2%nat0_fast_decimal \mul n \add 1.
+  : \forall (n : \Nat0.Fast) (h : \Nat0.Fast),
+    (h = 0 \Disjunction 2%nat0_fast_decimal \pow h <= n \add n)
+    -> 2%nat0_fast_decimal \pow h <= 2%nat0_fast_decimal \mul n \add 1.
 Proof.
   lemma facto
-    : \forall (n : \Nat0) (h : \Nat0), (h = 0 \Disjunction 2 \pow h <= n \add n -> 2 \pow h <= 2 \mul n \add 1)%n0.
+    : \forall (n : \Nat0) (h : \Nat0),
+      (h = 0 \Disjunction 2 \pow h <= n \add n -> 2 \pow h <= 2 \mul n \add 1)%n0.
   {
     intros n h c.
     let proof d
@@ -485,7 +497,8 @@ Qed.
 (* Tree.Canonical.Law.maximum_selection *)
 #[local]
 Lemma maximum_selection
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (b : A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+    (b : A),
       \max a b = a \Disjunction \max a b = b.
 Proof.
   intros A E R O a b.
@@ -622,7 +635,8 @@ Lemma height
   : \forall {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A]),
       n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.height (\pi_1 (fill fuel n l)) = 0
-        \Disjunction 2%nat0_fast_decimal \pow Tree.Binary.height (\pi_1 (fill fuel n l)) <= n \add n.
+        \Disjunction 2%nat0_fast_decimal \pow Tree.Binary.height (\pi_1 (fill fuel n l))
+          <= n \add n.
 Proof.
   intros A fuel.
   unfold (\cardinality _), List.List_sized in |- *.
@@ -745,7 +759,8 @@ Qed.
 (* Tree.Canonical.Law.building.height *)
 Theorem height
   : \forall {A : \Universe} (l : \List[A]),
-      2%nat0_fast_decimal \pow Tree.Binary.height (build l) <= 2%nat0_fast_decimal \mul (\cardinality l) \add 1.
+      2%nat0_fast_decimal \pow Tree.Binary.height (build l)
+        <= 2%nat0_fast_decimal \mul (\cardinality l) \add 1.
 Proof.
   intros A l.
   let proof whole
@@ -762,7 +777,8 @@ Module conversion. (* Tree.Canonical.Law.conversion *)
 
 (* Tree.Canonical.Law.conversion.order *)
 Theorem order
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (t : Canonical A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (t : Canonical A),
       Tree.Bst.Ordered R (convert.into.tree t).
 Proof.
   intros A E R O t.
@@ -775,7 +791,8 @@ Qed.
 
 (* Tree.Canonical.Law.conversion.sortedness *)
 Theorem sortedness
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (t : Canonical A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (t : Canonical A),
       List.Sorted (\precedes) (convert.into.list t).
 Proof.
   intros A E R O t.
@@ -927,4 +944,5 @@ Instance Tree_Canonical_hash
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} {X : Hash A},
       Hash (Tree.Canonical A) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Tree.Canonical.hash.absorb |}).
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+      Tree.Canonical.hash.absorb |}).

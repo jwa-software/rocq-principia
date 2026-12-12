@@ -126,7 +126,8 @@ Module hash. (* Kleene3.hash *)
  *)
 (* Kleene3.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Kleene3 -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (v : Kleene3) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (v : Kleene3) (s : S) .
   match v with
   | true    => Hasher.absorb Bool.false (Hasher.absorb Bool.false s)
   | unknown => Hasher.absorb Bool.true (Hasher.absorb Bool.false s)
@@ -258,7 +259,9 @@ End not. (* Kleene3.Law.not *)
 Module conversion. (* Kleene3.Law.conversion *)
 
 (* Kleene3.Law.conversion.injectivity *)
-Theorem injectivity : \forall {b1 : \Bool} {b2 : \Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
+Theorem injectivity
+  : \forall {b1 : \Bool} {b2 : \Bool},
+      convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
 Proof.
   intros b1 b2 falso.
   match b1 with | true | false end; match b2 with | true | false end;
@@ -284,7 +287,9 @@ Qed.
 Module truth. (* Kleene3.Law.conversion.truth *)
 
 (* Kleene3.Law.conversion.truth.specification *)
-Theorem specification : \forall (b : \Bool), convert.from.bool b = true \Biconditional b = Bool.true.
+Theorem specification
+  : \forall (b : \Bool),
+      convert.from.bool b = true \Biconditional b = Bool.true.
 Proof.
   intros b.
   match b with | true | false end;
@@ -299,7 +304,9 @@ End truth. (* Kleene3.Law.conversion.truth *)
 Module falsity. (* Kleene3.Law.conversion.falsity *)
 
 (* Kleene3.Law.conversion.falsity.specification *)
-Theorem specification : \forall (b : \Bool), convert.from.bool b = false \Biconditional b = Bool.false.
+Theorem specification
+  : \forall (b : \Bool),
+      convert.from.bool b = false \Biconditional b = Bool.false.
 Proof.
   intros b.
   match b with | true | false end;
@@ -323,7 +330,9 @@ Qed.
  *)
 (* Kleene3.Law.conversion.inversion *)
 Theorem inversion
-  : \forall (v : Kleene3) (b : \Bool), convert.into.bool v = Some b \Biconditional v = convert.from.bool b.
+  : \forall (v : Kleene3) (b : \Bool),
+      convert.into.bool v = Some b
+      \Biconditional v = convert.from.bool b.
 Proof.
   intros v b.
   divide et impera.
@@ -344,7 +353,9 @@ Qed.
 Module unknown. (* Kleene3.Law.conversion.unknown *)
 
 (* Kleene3.Law.conversion.unknown.specification *)
-Theorem specification : \forall (v : Kleene3), convert.into.bool v = None \Biconditional v = unknown.
+Theorem specification
+  : \forall (v : Kleene3),
+      convert.into.bool v = None \Biconditional v = unknown.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl;
@@ -386,7 +397,9 @@ End truth. (* Kleene3.Law.testing.truth *)
 Module falsity. (* Kleene3.Law.testing.falsity *)
 
 (* Kleene3.Law.testing.falsity.specification *)
-Theorem specification : \forall (v : Kleene3), test.not.false v = Bool.false \Biconditional v = false.
+Theorem specification
+  : \forall (v : Kleene3),
+      test.not.false v = Bool.false \Biconditional v = false.
 Proof.
   intros v.
   match v with | true | unknown | false end; simpl;

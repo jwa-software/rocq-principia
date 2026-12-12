@@ -79,9 +79,10 @@ Module list. (* Map.Ordered.list *)
 (* The pairs of [l] with [p] added, in place of the pair with its key if there is one. *)
 (* Map.Ordered.list.insert *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *    Ordered R -> \forall {V : \Universe}, K \Product V -> \List[K \Product V] -> \List[K \Product V]]
+ * Ordered R -> \forall {V : \Universe}, K \Product V -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint insert {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint insert {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (p : K \Product V) (l : \List[K \Product V]) : \List[K \Product V] :=
   match l with
   | []      => p :: []
@@ -98,7 +99,8 @@ Fixpoint insert {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Or
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe}, K -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint remove {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint remove {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (k : K) (l : \List[K \Product V]) : \List[K \Product V] :=
   match l with
   | []      => []
@@ -118,7 +120,8 @@ Fixpoint remove {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Or
  *    Ordered R -> \forall {V : \Universe},
  *    (V -> V -> V) -> \List[K \Product V] -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint merge {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint merge {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]) : \List[K \Product V] :=
   match l with
   | []      => m
@@ -144,7 +147,8 @@ Fixpoint merge {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ord
  *    Ordered R -> \forall {V : \Universe},
  *    (V -> V -> V) -> \List[K \Product V] -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint intersect {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint intersect {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]) : \List[K \Product V] :=
   match l with
   | []      => []
@@ -172,7 +176,8 @@ Fixpoint intersect {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O :
  *    \List[K \Product V] -> \List[Option (\List[K \Product V])]
  *    -> \List[Option (\List[K \Product V])]]
  *)
-Fixpoint push {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint push {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (r : \List[K \Product V]) (s : \List[Option (\List[K \Product V])])
   : \List[Option (\List[K \Product V])] :=
   match s with
@@ -187,7 +192,8 @@ Fixpoint push {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Orde
  *    Ordered R -> \forall {V : \Universe},
  *    \List[Option (\List[K \Product V])] -> \List[K \Product V]]
  *)
-Fixpoint flush {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint flush {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (s : \List[Option (\List[K \Product V])]) : \List[K \Product V] :=
   match s with
   | []           => []
@@ -200,7 +206,8 @@ Fixpoint flush {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ord
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe}, K -> \List[K \Product V] -> Option V]
  *)
-Fixpoint find {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint find {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (k : K) (l : \List[K \Product V]) : Option V :=
   match l with
   | []      => None
@@ -222,7 +229,8 @@ Module tree. (* Map.Ordered.tree *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option V]
  *)
-Fixpoint find {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint find {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (k : K) (t : Tree.Binary (K \Product V)) : Option V :=
   match t with
   | Tree.Binary.Leaf       => None
@@ -237,9 +245,10 @@ Fixpoint find {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Orde
 (* The pair whose key is the greatest at or below [k]. *)
 (* Map.Ordered.tree.floor *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *    Ordered R -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
+ * Ordered R -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
  *)
-Fixpoint floor {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint floor {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (k : K) (t : Tree.Binary (K \Product V)) : Option (K \Product V) :=
   match t with
   | Tree.Binary.Leaf       => None
@@ -258,9 +267,10 @@ Fixpoint floor {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ord
 (* The pair whose key is the least at or above [k]. *)
 (* Map.Ordered.tree.ceiling *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *    Ordered R -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
+ * Ordered R -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
  *)
-Fixpoint ceiling {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+Fixpoint ceiling {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  {V : \Universe}
   (k : K) (t : Tree.Binary (K \Product V)) : Option (K \Product V) :=
   match t with
   | Tree.Binary.Leaf       => None
@@ -510,7 +520,8 @@ Proof.
         |- qp.
       modus aequans (Ordered.reflection (\pi_1 &q) (\pi_1 &p)), &qp |- qp'.
       lemma above
-        : \forall (x : &K \Product &V), x \in insert &p &l' -> ((\pi_1 &q) \precedes (\pi_1 x)) = true.
+        : \forall (x : &K \Product &V),
+              x \in insert &p &l' -> ((\pi_1 &q) \precedes (\pi_1 x)) = true.
       {
         intros x m.
         match (inclusion &p x &l' &m) with | xp | xl end.
@@ -633,7 +644,8 @@ Proof.
     + ipso &s.
     + ipso &sl.
     + lemma above
-        : \forall (x : &K \Product &V), x \in remove &k &l' -> ((\pi_1 &q) \precedes (\pi_1 x)) = true.
+        : \forall (x : &K \Product &V),
+              x \in remove &k &l' -> ((\pi_1 &q) \precedes (\pi_1 x)) = true.
       {
         intros x m.
         ipso (List.Law.quantification.all.forward.specification &ql &x (inclusion &k &x &l' &m)).
@@ -1090,8 +1102,10 @@ Proof.
   intros K E R O V k r s.
   lemma assoc
     : \forall (a : Option &V) (b : Option &V) (c : Option &V),
-        Option.adjoin (\fun (_ : &V) (y : &V) . y) (Option.adjoin (\fun (_ : &V) (y : &V) . y) a b) c
-        = Option.adjoin (\fun (_ : &V) (y : &V) . y) a (Option.adjoin (\fun (_ : &V) (y : &V) . y) b c).
+        Option.adjoin (\fun (_ : &V) (y : &V) . y) (Option.adjoin (\fun (_ : &V) (y : &V) . y) a b)
+          c
+        = Option.adjoin (\fun (_ : &V) (y : &V) . y) a
+          (Option.adjoin (\fun (_ : &V) (y : &V) . y) b c).
   {
     intros a b c.
     match &a with | | x end; match &b with | | y end; match &c with | | z end; quod idem est.
@@ -1125,7 +1139,8 @@ Theorem extensionality
       -> l = m.
 Proof.
   intros K E R O V l.
-  lemma at_key : \forall (n : \List[&K \Product &V]) (p : &K \Product &V), find (\pi_1 p) (p :: n) = Some (\pi_2 p).
+  lemma at_key : \forall (n : \List[&K \Product &V]) (p : &K \Product &V),
+    find (\pi_1 p) (p :: n) = Some (\pi_2 p).
   {
     intros n p.
     simpl.
@@ -1205,9 +1220,11 @@ Proof.
           leibniz (symm &pq) in &hk.
           match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
           - leibniz (symm &pq) in &qm.
-            ipso (trans (&tail &l' &p &k &pl (&c \disj _)), (symm (&tail &m' &p &k &qm (&c \disj _)))).
+            ipso
+              (trans (&tail &l' &p &k &pl (&c \disj _)), (symm (&tail &m' &p &k &qm (&c \disj _)))).
           - leibniz (symm &pq) in &qm.
-            ipso (trans (&tail &l' &p &k &pl (_ \disj &c)), (symm (&tail &m' &p &k &qm (_ \disj &c)))).
+            ipso
+              (trans (&tail &l' &p &k &pl (_ \disj &c)), (symm (&tail &m' &p &k &qm (_ \disj &c)))).
           - ipso &hk.
         }
         leibniz &heads in |- *.
@@ -1286,7 +1303,8 @@ Proof.
     {
       intros q m.
       modus aequans (Tree.Binary.Law.conversion.membership _ _), &m |- c.
-      let proof lq := &below (\pi_1 &q) (Tree.Binary.Law.mapping.preservation.membership \pi_1 &q &l &c).
+      let proof lq :=
+        &below (\pi_1 &q) (Tree.Binary.Law.mapping.preservation.membership \pi_1 &q &l &c).
       ipso (modus aequans (Ordered.reflection (\pi_1 &q) (\pi_1 &b)), &lq).
     }
     let proof front := List.Law.quantification.all.backward.specification &inside.
@@ -1894,7 +1912,8 @@ Module hash. (* Map.Ordered.hash *)
 Definition absorb
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      {S : \Universe} {Code : \Universe} {H : Hasher S Code} {XK : Hash K} {XV : Hash V} (m : T K V) .
+      {S : \Universe} {Code : \Universe} {H : Hasher S Code} {XK : Hash K} {XV : Hash V}
+        (m : T K V) .
   Hash.absorb (H := H) (convert.into.tree m).
 
 End hash. (* Map.Ordered.hash *)
@@ -2371,7 +2390,8 @@ Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (j : K) (k : K) (v : V) (m : T K V),
-      test.member j (insert (k \product v) m) = true \Biconditional j = k \Disjunction test.member j m = true.
+      test.member j (insert (k \product v) m) = true
+        \Biconditional j = k \Disjunction test.member j m = true.
 Proof.
   intros K E R O V EV RV OV j k v m.
   unfold test.member in |- *.
@@ -2445,7 +2465,8 @@ Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
+      test.member k m = false
+        -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E R O V EV RV OV k v m t.
   unfold test.member in &t.
@@ -2657,7 +2678,8 @@ Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
+      test.member k m = false
+        -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E R O V EV RV OV k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
@@ -2730,7 +2752,8 @@ Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true \Biconditional test.member j m = true \Conjunction (\neg (j = k)).
+      test.member j (remove k m) = true
+        \Biconditional test.member j m = true \Conjunction (\neg (j = k)).
 Proof.
   intros K E R O V EV RV OV j k m.
   unfold test.member in |- *.
@@ -2835,7 +2858,8 @@ Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
+      test.member k (union f m1 m2) = true
+        \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
 Proof.
   intros K E R O V EV RV OV f k m1 m2.
   unfold test.member in |- *.
@@ -3194,7 +3218,8 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (i : Interval K) (k : K) (v : V) (m : T K V),
-      find k (restrict i m) = Some v \Biconditional find k m = Some v \Conjunction Interval.Contains k i.
+      find k (restrict i m) = Some v
+        \Biconditional find k m = Some v \Conjunction Interval.Contains k i.
 Proof.
   intros K E R O V EV RV OV i k v m.
   let proof r := filtering.retrieval (\fun (j : &K) (_ : &V) . Interval.test.member j &i) &k &v &m.
@@ -3217,7 +3242,8 @@ End restriction. (* Map.Ordered.Law.restriction *)
 Lemma mapped
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (f : V -> W) (k : K) (l : \List[K \Product V]),
-      Map.Ordered.list.find k ((\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
+      Map.Ordered.list.find k
+        ((\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
       = f \map (Map.Ordered.list.find k l).
 Proof.
   intros K E R O V W f k l.
@@ -3356,7 +3382,8 @@ Proof.
     modus aequans (membership.specification &k &m), &t |- w.
     match &w with | introduction v f end.
     let proof c := modus aequans (Law2.conversion1.retrieval &k &v &m), &f.
-    lemma pair : \forsome (a : &K \Product &V), (a \in convert.into.list &m) \Conjunction &k = \pi_1 a.
+    lemma pair : \forsome (a : &K \Product &V),
+      (a \in convert.into.list &m) \Conjunction &k = \pi_1 a.
     {
       exists (&k \product &v).
       ipso (&c \conj (Identity.reflexivity _)).
@@ -3570,7 +3597,8 @@ Theorem emptiness
       @convert.from.list K E R O V EV RV OV []%list = \empty.
 Proof.
   intros K E R O V EV RV OV.
-  lemma same : \forall (k : &K), find k (@convert.from.list &K &E &R &O &V &EV &RV &OV []%list) = find k \empty.
+  lemma same : \forall (k : &K),
+    find k (@convert.from.list &K &E &R &O &V &EV &RV &OV []%list) = find k \empty.
   {
     intro k.
     quod idem est.
@@ -3663,7 +3691,8 @@ Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]) (p : K \Product V) (j : K),
-      \neg (j = \pi_1 p) -> find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+      \neg (j = \pi_1 p)
+        -> find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
   intros K E R O V EV RV OV l p j n.
   leibniz (appending &l &p) in |- *.
@@ -4130,7 +4159,9 @@ Lemma floor_specification
            \Biconditional Map.Ordered.tree.find k' t = Some v
                \Conjunction Closure.Reflexive R k' k
                \Conjunction (\forall (j : K),
-                               R k' j -> Closure.Reflexive R j k -> Map.Ordered.tree.find j t = None)).
+                               R k' j
+                                  -> Closure.Reflexive R j k
+                                  -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E R O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4277,14 +4308,16 @@ Proof.
               let proof g := &gaps (\pi_1 &b) &kb' (_ \disj &bk).
               leibniz &root in &g.
               ex &g quodlibet.
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)), &d |- kb'.
+           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
+              &d |- kb'.
               leibniz &kb' in &f |- *.
               leibniz &root in &f.
               let proof bv := Option.Law.some.injectivity &f.
               leibniz (symm &bv) in |- *.
               ipso (congru Some, (eta &b)).
            ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d |- bk'.
+                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
+                  |- bk'.
               leibniz (node_right &k' &l &b &r &bk') in &f.
               let proof kk := &above &k' &v &f.
               match &le with | x | x end.
@@ -4321,7 +4354,8 @@ Proof.
               let proof g := &gaps (\pi_1 &b) &kb' (_ \disj &bk).
               leibniz &root in &g.
               ex &g quodlibet.
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)), &d |- kb'.
+           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
+              &d |- kb'.
               let proof kc := &bc.
               leibniz (symm &kb') in &kc.
               let proof g := &gaps (\pi_1 &e) &kc &cle.
@@ -4329,7 +4363,8 @@ Proof.
               leibniz &fc in &g.
               ex &g quodlibet.
            ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d |- bk'.
+                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
+                  |- bk'.
               leibniz (node_right &k' &l &b &r &bk') in &f.
               lemma gaps'
                 : \forall (j : &K),
@@ -4484,7 +4519,9 @@ Lemma ceiling_specification
            \Biconditional Map.Ordered.tree.find k' t = Some v
                \Conjunction Closure.Reflexive R k k'
                \Conjunction (\forall (j : K),
-                               R j k' -> Closure.Reflexive R k j -> Map.Ordered.tree.find j t = None)).
+                               R j k'
+                                  -> Closure.Reflexive R k j
+                                  -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E R O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -4547,14 +4584,16 @@ Proof.
               ** leibniz &z in &kk.
                  ex (Ordered.irreflexivity _ &kk) quodlibet.
               ** ex (Order.Partial.Strict.Law.asymmetry _ _ &z &kk) quodlibet.
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)), &d |- kb'.
+           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
+              &d |- kb'.
               leibniz &kb' in &f |- *.
               leibniz &root in &f.
               let proof bv := Option.Law.some.injectivity &f.
               leibniz (symm &bv) in |- *.
               ipso (congru Some, (eta &b)).
            ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d |- bk'.
+                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
+                  |- bk'.
               let proof g := &gaps (\pi_1 &b) &bk' (_ \disj &kb).
               leibniz &root in &g.
               ex &g quodlibet.
@@ -4596,7 +4635,8 @@ Proof.
                 ipso (&gaps &j &a &kj).
               }
               ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)), &d |- kb'.
+           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
+              &d |- kb'.
               let proof ck := &cb.
               leibniz (symm &kb') in &ck.
               let proof g := &gaps (\pi_1 &x) &ck &cle.
@@ -4604,7 +4644,8 @@ Proof.
               leibniz &fc in &g.
               ex &g quodlibet.
            ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d |- bk'.
+                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
+                  |- bk'.
               let proof g := &gaps (\pi_1 &b) &bk' (_ \disj &kb).
               leibniz &root in &g.
               ex &g quodlibet.

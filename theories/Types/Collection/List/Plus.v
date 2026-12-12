@@ -281,7 +281,9 @@ End maximum. (* List.Plus.maximum *)
  *    Ordered R -> \List.Plus[A] -> A]
  *)
 Definition maximum
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : \List.Plus[A]) .
+  :=
+    \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) .
   maximum.by' (\precedes_or_equal_to) x.
 
 Module minimum. (* List.Plus.minimum *)
@@ -306,7 +308,9 @@ End minimum. (* List.Plus.minimum *)
  *    Ordered R -> \List.Plus[A] -> A]
  *)
 Definition minimum
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : \List.Plus[A]) .
+  :=
+    \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) .
   minimum.by' (\precedes_or_equal_to) x.
 
 (* Whether [x] precedes [y] lexicographically, read on the lists of their elements. *)
@@ -564,7 +568,9 @@ Proof.
   {
     intro b.
     let proof facto
-      := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
+      :=
+        Biconditional.Law.transitivity (Assert.Law.specification _)
+          (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
   unfold (_ \in _), List_Plus_container in |- *.
@@ -1381,7 +1387,8 @@ Instance List_Plus_comparable
 Instance List_Plus_hash
   : \forall {A : \Universe} {X : Hash A}, Hash \List.Plus[A] :=
   \fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) .
+      hash.absorb Hash.absorb |}).
 
 (* A non-empty list is ordered lexicographically when its elements are ordered. *)
 #[export]
@@ -1471,7 +1478,8 @@ Export (notations) List.Plus.
 Instance List_Plus_concat_semigroup
   : \forall {A : \Universe}, Semi.Group (@List.Plus.concat A) :=
   \fun (A : \Universe) .
-    ({| Semi.Group.associativity := {| Associative.associativity := @List.Plus.Law.concatenation.associativity A |} |}).
+    ({| Semi.Group.associativity :=
+      {| Associative.associativity := @List.Plus.Law.concatenation.associativity A |} |}).
 
 (* Concatenation cancels a list on either side. *)
 #[export]

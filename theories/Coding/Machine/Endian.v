@@ -38,7 +38,8 @@ Module hash. (* Endian.hash *)
 (* [e] read into a hasher as one bit: [Little] as [false], [Big] as [true]. *)
 (* Endian.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Endian -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Endian) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : Endian) (s : S) .
   match e with
   | Little => Hasher.absorb false s
   | Big    => Hasher.absorb true s

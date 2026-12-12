@@ -68,7 +68,8 @@ Qed.
 
 (* Disjunction.Law.associativity *)
 Theorem associativity
-  : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A \Disjunction B) \Disjunction C \Biconditional A \Disjunction (B \Disjunction C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop),
+        (A \Disjunction B) \Disjunction C \Biconditional A \Disjunction (B \Disjunction C).
 Proof.
   intros A B C.
   divide et impera.
@@ -92,7 +93,9 @@ Module over. (* Disjunction.Law.distributivity.over *)
 
 (* Disjunction.Law.distributivity.over.conjunction *)
 Theorem conjunction
-  : \forall (A : \Prop) (B : \Prop) (C : \Prop), A \Disjunction (B \Conjunction C) \Biconditional (A \Disjunction B) \Conjunction (A \Disjunction C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop),
+        A \Disjunction (B \Conjunction C)
+          \Biconditional (A \Disjunction B) \Conjunction (A \Disjunction C).
 Proof.
   intros A B C.
   divide et impera.
@@ -120,7 +123,8 @@ End distributivity. (* Disjunction.Law.distributivity *)
 
 (* Disjunction.Law.universality *)
 Theorem universality
-  : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A \Disjunction B -> C) \Biconditional (A -> C) \Conjunction (B -> C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop),
+        (A \Disjunction B -> C) \Biconditional (A -> C) \Conjunction (B -> C).
 Proof.
   intros A B C.
   divide et impera.
@@ -141,7 +145,9 @@ Qed.
 (* Disjunction.Law.congruence *)
 Theorem congruence
   : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
-      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Disjunction B1 \Biconditional A2 \Disjunction B2).
+      (A1 \Biconditional A2)
+        -> (B1 \Biconditional B2)
+        -> (A1 \Disjunction B1 \Biconditional A2 \Disjunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro a.
@@ -185,7 +191,9 @@ Module over. (* Conjunction.Law.distributivity.over *)
 
 (* Conjunction.Law.distributivity.over.disjunction *)
 Theorem disjunction
-  : \forall (A : \Prop) (B : \Prop) (C : \Prop), A \Conjunction (B \Disjunction C) \Biconditional (A \Conjunction B) \Disjunction (A \Conjunction C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop),
+        A \Conjunction (B \Disjunction C)
+          \Biconditional (A \Conjunction B) \Disjunction (A \Conjunction C).
 Proof.
   intros A B C.
   divide et impera.

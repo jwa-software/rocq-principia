@@ -53,7 +53,8 @@ Module hash. (* Void.hash *)
 (* There is no element to read. *)
 (* Void.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> \Void -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : \Void) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (e : \Void) (s : S) .
   elimination S e.
 
 End hash. (* Void.hash *)

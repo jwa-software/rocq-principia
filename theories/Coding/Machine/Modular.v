@@ -132,7 +132,8 @@ Parameter subtraction
 (* Modular.Width.Law.conversion.negation *)
 Parameter negation
   : \forall (x : T),
-      ((convert.into.nat0.fast (negate x) \add convert.into.nat0.fast x) \modulo modulus = 0)%nat0_fast.
+      ((convert.into.nat0.fast (negate x) \add convert.into.nat0.fast x) \modulo modulus
+        = 0)%nat0_fast.
 (* Modular.Width.Law.conversion.multiplication *)
 Parameter multiplication
   : \forall (x : T) (y : T),
@@ -420,7 +421,8 @@ Module predecessor. (* Modular.Law.predecessor *)
 Theorem specification
   : \forall (d : \Nat.Fast),
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
-      \Conjunction Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 \add 1 = Nat0.Fast.Positive d)%nat0_fast.
+      \Conjunction Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 \add 1
+        = Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
   lemma unary
@@ -433,7 +435,9 @@ Proof.
     intro k.
     let proof least
       : (Nat0.Positive Nat.One <= Nat0.Positive &k)%n0
-      := Nat0.Law.order.succession Nat0.Zero (Nat0.Positive &k) (Nat0.Law.positive.order.positivity &k).
+      :=
+        Nat0.Law.order.succession Nat0.Zero (Nat0.Positive &k)
+          (Nat0.Law.positive.order.positivity &k).
     let proof split := Nat0.Law.subtraction.saturating.specification &least.
     leibniz
       (Nat0.Law.addition.commutativity
@@ -485,7 +489,8 @@ Theorem associativity
   : \forall (x : W.T) (y : W.T) (z : W.T), (x \add y) \add z = x \add (y \add z).
 Proof.
   intros x y z.
-  lemma facto : W.convert.into.nat0.fast ((&x \add &y) \add &z) = W.convert.into.nat0.fast (&x \add (&y \add &z)).
+  lemma facto : W.convert.into.nat0.fast ((&x \add &y) \add &z)
+    = W.convert.into.nat0.fast (&x \add (&y \add &z)).
   {
     leibniz
       -> (W.Law.addition.specification &x &y),
@@ -523,7 +528,9 @@ Proof.
       -> (W.Law.addition.specification &y &x),
       -> (W.Law.conversion.addition &x &y),
       -> (W.Law.conversion.addition &y &x),
-      -> (Nat0.Fast.Law.addition.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
+      ->
+        (Nat0.Fast.Law.addition.commutativity (W.convert.into.nat0.fast &x)
+          (W.convert.into.nat0.fast &y))
       in |- *.
     quod idem est.
   }
@@ -561,7 +568,8 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.addition.inverse *)
-Theorem inverse : \forall (x : W.T), ((\negate x) \add x = W.Zero) \Conjunction (x \add (\negate x) = W.Zero).
+Theorem inverse : \forall (x : W.T),
+  ((\negate x) \add x = W.Zero) \Conjunction (x \add (\negate x) = W.Zero).
 Proof.
   intros x.
   lemma left : (\negate &x) \add &x = W.Zero.
@@ -670,7 +678,8 @@ Theorem associativity
   : \forall (x : W.T) (y : W.T) (z : W.T), (x \mul y) \mul z = x \mul (y \mul z).
 Proof.
   intros x y z.
-  lemma facto : W.convert.into.nat0.fast ((&x \mul &y) \mul &z) = W.convert.into.nat0.fast (&x \mul (&y \mul &z)).
+  lemma facto : W.convert.into.nat0.fast ((&x \mul &y) \mul &z)
+    = W.convert.into.nat0.fast (&x \mul (&y \mul &z)).
   {
     leibniz
       -> (W.Law.multiplication.specification &x &y),
@@ -708,7 +717,9 @@ Proof.
       -> (W.Law.multiplication.specification &y &x),
       -> (W.Law.conversion.multiplication &x &y),
       -> (W.Law.conversion.multiplication &y &x),
-      -> (Nat0.Fast.Law.multiplication.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
+      ->
+        (Nat0.Fast.Law.multiplication.commutativity (W.convert.into.nat0.fast &x)
+          (W.convert.into.nat0.fast &y))
       in |- *.
     quod idem est.
   }
@@ -746,14 +757,16 @@ Proof.
 Qed.
 
 (* Modular.Law.arithmetic.multiplication.annihilativity *)
-Theorem annihilativity : \forall (x : W.T), (W.Zero \mul x = W.Zero) \Conjunction (x \mul W.Zero = W.Zero).
+Theorem annihilativity : \forall (x : W.T),
+  (W.Zero \mul x = W.Zero) \Conjunction (x \mul W.Zero = W.Zero).
 Proof.
   intros x.
   lemma right : &x \mul W.Zero = W.Zero.
   {
     lemma facto : W.convert.into.nat0.fast (&x \mul W.Zero) = W.convert.into.nat0.fast W.Zero.
     {
-      match (Nat0.Fast.Law.multiplication.annihilativity (W.convert.into.nat0.fast &x)) with | _ r end.
+      match (Nat0.Fast.Law.multiplication.annihilativity (W.convert.into.nat0.fast &x)) with | _ r
+        end.
       lemma positive : (0 < Nat0.Fast.Positive W.modulus)%nat0_fast.
       {
         unfold Nat0.Fast.LessThan in |- *.
@@ -788,7 +801,8 @@ Theorem addition
   : \forall (x : W.T) (y : W.T) (z : W.T), x \mul (y \add z) = (x \mul y) \add (x \mul z).
 Proof.
   intros x y z.
-  lemma facto : W.convert.into.nat0.fast (&x \mul (&y \add &z)) = W.convert.into.nat0.fast ((&x \mul &y) \add (&x \mul &z)).
+  lemma facto : W.convert.into.nat0.fast (&x \mul (&y \add &z))
+    = W.convert.into.nat0.fast ((&x \mul &y) \add (&x \mul &z)).
   {
     leibniz
       -> (W.Law.addition.specification &y &z),
@@ -823,8 +837,8 @@ End over. (* Modular.Law.arithmetic.multiplication.left.distributivity.over *)
 
 End distributivity. (* Modular.Law.arithmetic.multiplication.left.distributivity *)
 
-(* [(\negate x) \mul y \add x \mul y] is [y \mul ((\negate x) \add x)], which is zero, so [(\negate x) \mul y] is
- * the inverse of [x \mul y].
+(* [(\negate x) \mul y \add x \mul y] is [y \mul ((\negate x) \add x)], which is zero, so
+ * [(\negate x) \mul y] is the inverse of [x \mul y].
  *)
 (* Modular.Law.arithmetic.multiplication.left.negation *)
 Theorem negation : \forall (x : W.T) (y : W.T), (\negate x) \mul y = \negate (x \mul y).
@@ -900,7 +914,8 @@ Module over. (* Modular.Law.arithmetic.multiplication.distributivity.over *)
 (* Modular.Law.arithmetic.multiplication.distributivity.over.addition *)
 Theorem addition
   : \forall (x : W.T) (y : W.T) (z : W.T),
-      (x \mul (y \add z) = (x \mul y) \add (x \mul z)) \Conjunction ((y \add z) \mul x = (y \mul x) \add (z \mul x)).
+      (x \mul (y \add z) = (x \mul y) \add (x \mul z))
+        \Conjunction ((y \add z) \mul x = (y \mul x) \add (z \mul x)).
 Proof.
   intros x y z.
   divide et impera.

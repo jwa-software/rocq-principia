@@ -21,7 +21,8 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   ; infimum
     : \forall (a : A) (b : A) (c : A), le c (meet a b) \Biconditional (le c a \Conjunction le c b)
   ; supremum
-    : \forall (a : A) (b : A) (c : A), le (join a b) c \Biconditional (le a c \Conjunction le b c) }.
+    : \forall (a : A) (b : A) (c : A),
+      le (join a b) c \Biconditional (le a c \Conjunction le b c) }.
 
 #[global]
 Hint Mode T ! - - - : typeclass_instances.
@@ -406,7 +407,8 @@ Proof.
   divide et impera.
   - ipso (meeting.left.intensivity &a (&join &a &b)).
   - let proof bounds
-      := modus aequans (Lattice.supremum &a &b (&join &a &b)), (Reflexive.reflexivity (&join &a &b)).
+      := modus aequans (Lattice.supremum &a &b (&join &a &b)),
+        (Reflexive.reflexivity (&join &a &b)).
     match &bounds with | above_a _ end.
     ipso (meeting.universality &a (&join &a &b) &a (Reflexive.reflexivity &a) &above_a).
 Qed.
@@ -773,7 +775,8 @@ Proof.
         (Lattice.Law.meeting.universality (&join &a &b) (&join &a &c) &a
           (Lattice.Law.joining.left.extensivity &a &b) (Lattice.Law.joining.left.extensivity &a &c))
         (Lattice.Law.meeting.monotonicity &b (&join &a &b) &c (&join &a &c)
-          (Lattice.Law.joining.right.extensivity &a &b) (Lattice.Law.joining.right.extensivity &a &c))).
+          (Lattice.Law.joining.right.extensivity &a &b)
+            (Lattice.Law.joining.right.extensivity &a &c))).
   - let proof outer
       := meeting.left.distributivity.over.joining (&join &a &b) &a &c.
     unfold Equivalent in &outer.
@@ -796,7 +799,8 @@ Proof.
       := Lattice.Law.joining.monotonicity (&meet &c &a) &a (&meet &c &b) (&meet &b &c)
         (Lattice.Law.meeting.right.intensivity &c &a)
         (Lattice.Law.meeting.universality &b &c (&meet &c &b)
-          (Lattice.Law.meeting.right.intensivity &c &b) (Lattice.Law.meeting.left.intensivity &c &b)).
+          (Lattice.Law.meeting.right.intensivity &c &b)
+            (Lattice.Law.meeting.left.intensivity &c &b)).
     let proof term_c
       : &meet (&join &a &b) &c [= &join &a (&meet &b &c)
       := euclid &meet (&join &a &b) &c

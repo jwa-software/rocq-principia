@@ -55,7 +55,8 @@ Qed.
 
 (* Conjunction.Law.associativity *)
 Theorem associativity
-  : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A \Conjunction B) \Conjunction C \Biconditional A \Conjunction (B \Conjunction C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop),
+      (A \Conjunction B) \Conjunction C \Biconditional A \Conjunction (B \Conjunction C).
 Proof.
   intros A B C.
   divide et impera.
@@ -78,7 +79,8 @@ Qed.
  *)
 (* Conjunction.Law.currying *)
 Theorem currying
-  : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A \Conjunction B -> C) \Biconditional (A -> B -> C).
+  : \forall (A : \Prop) (B : \Prop) (C : \Prop),
+      (A \Conjunction B -> C) \Biconditional (A -> B -> C).
 Proof.
   intros A B C.
   divide et impera.
@@ -115,14 +117,17 @@ Qed.
 (* Conjunction.Law.congruence *)
 Theorem congruence
   : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
-      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Conjunction B1 \Biconditional A2 \Conjunction B2).
+      (A1 \Biconditional A2)
+        -> (B1 \Biconditional B2)
+        -> (A1 \Conjunction B1 \Biconditional A2 \Conjunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intros a b.
   match a with | a12 a21 end.
   match b with | b12 b21 end.
   (* [Biconditional] has one ctor with two fields, so the goal splits into two
-   * goals: [|- A1 \Conjunction B1 -> A2 \Conjunction B2] and [|- A2 \Conjunction B2 -> A1 \Conjunction B1].
+   * goals: [|- A1 \Conjunction B1 -> A2 \Conjunction B2] and [|- A2 \Conjunction B2 -> A1
+   * \Conjunction B1].
    *)
   divide et impera.
   - (* [h : A1 \Conjunction B1]: [|- A2 \Conjunction B2] *)

@@ -643,7 +643,8 @@ Proof.
       -> (List.Law.reversal.fast.specification (&a :: &r')),
       -> &s
       in |- *.
-    leibniz (List.Law.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
+    leibniz (List.Law.reversal.fast.specification
+      (&f ++ List.append (List.reverse &r') &a)) in |- *.
     leibniz
       (List.Law.reversal.antidistributivity.over.concatenation
         &f (List.append (List.reverse &r') &a))
@@ -922,7 +923,8 @@ Instance Queue_container
 Instance Queue_DE_sized
   : \forall {A : \Universe}, Sized (Queue.DE A) :=
   \fun (A : \Universe) .
-    ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality (Queue.DE.convert.into.list d) |}).
+    ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality
+      (Queue.DE.convert.into.list d) |}).
 
 #[export]
 Instance Queue_DE_container

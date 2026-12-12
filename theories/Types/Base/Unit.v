@@ -47,7 +47,8 @@ Module hash. (* Unit.hash *)
 (* The one element carries nothing, so no bit is read. *)
 (* Unit.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> \Unit -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : \Unit) (s : S) . s.
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : \Unit) (s : S) . s.
 
 End hash. (* Unit.hash *)
 

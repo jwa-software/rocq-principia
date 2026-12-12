@@ -670,9 +670,11 @@ Theorem propagation
       (s : \Nat0.Fast),
       (convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b)) \add x \add y
         = m \mul o \add s) ->
-      (convert.into.nat0.fast carry \add (10 \mul x \add convert.into.nat0.fast a) \add (10 \mul y \add convert.into.nat0.fast b)
+      (convert.into.nat0.fast carry \add (10 \mul x \add convert.into.nat0.fast a)
+        \add (10 \mul y \add convert.into.nat0.fast b)
         = (10 \mul m) \mul o
-          \add (10 \mul s \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))))%nat0_fast.
+          \add (10 \mul s
+            \add convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))))%nat0_fast.
 Proof.
   lemma two : Nat.append.bit false 1 = Nat.Successor Nat.One.
   {
@@ -683,7 +685,8 @@ Proof.
         (x : \Nat0) (y : \Nat0) (m : \Nat0) (o : \Nat0) (s : \Nat0),
         (c \add p \add q = 2 \mul c' \add r)%n0 ->
         (c' \add x \add y = m \mul o \add s) ->
-        (c \add (2 \mul x \add p) \add (2 \mul y \add q) = (2 \mul m) \mul o \add (2 \mul s \add r))%n0.
+        (c \add (2 \mul x \add p) \add (2 \mul y \add q)
+          = (2 \mul m) \mul o \add (2 \mul s \add r))%n0.
   {
     intros c p q c' r x y m o s e h.
     leibniz?
@@ -741,7 +744,8 @@ End carry. (* Bit.Law.conversion.binary.carry *)
 (* Bit.Law.conversion.binary.borrow *)
 Theorem borrow
   : \forall (borrow : Bit) (a : Bit) (b : Bit),
-      (convert.into.nat0.fast a \add 10 \mul convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b))
+      (convert.into.nat0.fast a \add 10
+        \mul convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b))
         = convert.into.nat0.fast b \add convert.into.nat0.fast borrow
           \add convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b)))%nat0_fast.
 Proof.
@@ -841,7 +845,8 @@ Proof.
   }
   lemma arithmetic
     : \forall (g : \Nat0) (n : \Nat0) (c : Bit),
-        (g < n -> 2 \mul g \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c) < 2 \mul n)%n0.
+        (g < n -> 2 \mul g \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c)
+          < 2 \mul n)%n0.
   {
     intros g n c f.
     unfold Nat0.LessThan in &f.
@@ -937,7 +942,8 @@ Proof.
   leibniz &two in &bound |- *.
   unfold Nat0.halve in |- *.
   lemma witness
-    : (Nat0.Fast.convert.into.nat0 &h \mul 2 \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
+    : (Nat0.Fast.convert.into.nat0 &h \mul 2
+      \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
         = 2 \mul Nat0.Fast.convert.into.nat0 &h
           \add Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
       \Conjunction Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b) < 2)%n0.
@@ -963,7 +969,8 @@ Module halving. (* Bit.Law.conversion.binary.halving *)
 (* Bit.Law.conversion.binary.halving.injectivity *)
 Theorem injectivity
   : \forall {h : \Nat0.Fast} {k : \Nat0.Fast} {a : Bit} {b : Bit},
-      (10 \mul h \add convert.into.nat0.fast a = 10 \mul k \add convert.into.nat0.fast b)%nat0_fast ->
+      (10 \mul h \add convert.into.nat0.fast a
+        = 10 \mul k \add convert.into.nat0.fast b)%nat0_fast ->
       h = k \Conjunction a = b.
 Proof.
   intros h k a b e.
@@ -997,7 +1004,8 @@ Module appending. (* Bit.Law.conversion.binary.appending *)
 Theorem propagation
   : \forall (v : \Nat0.Fast) (c : \Nat0.Fast) (p : \Nat0.Fast) (t : \Nat0.Fast) (a : Bit),
       v = (c \mul p \add t) ->
-      (10 \mul v \add convert.into.nat0.fast a = c \mul (10 \mul p) \add (10 \mul t \add convert.into.nat0.fast a))%nat0_fast.
+      (10 \mul v \add convert.into.nat0.fast a
+        = c \mul (10 \mul p) \add (10 \mul t \add convert.into.nat0.fast a))%nat0_fast.
 Proof.
   intros v c p t a e.
   match (Nat0.Fast.Law.multiplication.distributivity.over.addition
@@ -1164,4 +1172,5 @@ Instance Bit_ring
   : Ring (\xor) 0%bit (\fun (b : Bit) . b) (\and) 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.and.distributivity.over.xor |} |}.
+   ; Ring.distributivity
+      := {| Distributive.distributivity := Bit.Law.and.distributivity.over.xor |} |}.

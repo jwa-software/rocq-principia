@@ -128,7 +128,8 @@ Definition Contains := \fun {A : \Universe} (a : A) (t : Avl A) .
 Fixpoint Measured {A : \Universe} (t : Avl A) : \Prop :=
   match t with
   | Tree.Avl.Leaf         => \Verum
-  | Tree.Avl.Node l _ r h => h = (\increment (\max (height l) (height r))) \Conjunction Measured l \Conjunction Measured r
+  | Tree.Avl.Node l _ r h => h = (\increment (\max (height l) (height r))) \Conjunction Measured l
+    \Conjunction Measured r
   end.
 
 (* At each node the heights of the two subtrees are equal or one apart. Each
@@ -140,7 +141,8 @@ Fixpoint Balanced {A : \Universe} (t : Avl A) : \Prop :=
   match t with
   | Tree.Avl.Leaf         => \Verum
   | Tree.Avl.Node l _ r _ =>
-      (height l = height r \Disjunction height l = (\increment (height r)) \Disjunction height r = (\increment (height l)))
+      (height l = height r \Disjunction height l = (\increment (height r))
+        \Disjunction height r = (\increment (height l)))
       \Conjunction Balanced l
       \Conjunction Balanced r
   end.
@@ -175,7 +177,8 @@ Fixpoint balanced {A : \Universe} (t : Avl A) : \Bool :=
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r _ =>
       (((height l) == (height r)) \or
-          (((height l) == (\increment (height r))) \or ((height r) == (\increment (height l))))) \and
+          (((height l) == (\increment (height r)))
+            \or ((height r) == (\increment (height l))))) \and
         ((balanced l) \and (balanced r))
   end.
 
@@ -185,7 +188,8 @@ Fixpoint balanced {A : \Universe} (t : Avl A) : \Bool :=
  *    Ordered.Ordered R -> Avl A -> \Bool]
  *)
 Definition ordered
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
+    (t : Avl A) .
   Tree.Bst.test.ordered (convert.into.tree t).
 
 (* The three tests at once: a tree that passes is one that [insert] and
@@ -196,7 +200,8 @@ Definition ordered
  *    Ordered.Ordered R -> Avl A -> \Bool]
  *)
 Definition valid
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R} (t : Avl A) .
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
+    (t : Avl A) .
   (test.measured t) \and ((test.balanced t) \and (test.ordered t)).
 
 (* [a <=> b] picks one subtree at each node, so the search follows one path
@@ -581,7 +586,8 @@ Module measurement. (* Tree.Avl.Law.measurement *)
 
 (* Tree.Avl.Law.measurement.specification *)
 Theorem specification
-  : \forall {A : \Universe} (t : Avl A), Measured t -> height t = Tree.Binary.height (convert.into.tree t).
+  : \forall {A : \Universe} (t : Avl A),
+    Measured t -> height t = Tree.Binary.height (convert.into.tree t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -745,7 +751,8 @@ Module validity. (* Tree.Avl.Law.validity *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Avl A),
-        Assert (test.valid t) \Biconditional Measured t \Conjunction Balanced t \Conjunction Ordered R t.
+        Assert (test.valid t)
+          \Biconditional Measured t \Conjunction Balanced t \Conjunction Ordered R t.
 Proof.
   intros A E R O t.
   let proof qm := measurement.reflection &t.
@@ -780,7 +787,8 @@ Module search. (* Tree.Avl.Law.search *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-        Ordered R t -> (test.member a t = true \Biconditional Tree.Binary.Contains a (convert.into.tree t)).
+        Ordered R t
+          -> (test.member a t = true \Biconditional Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A E R O a t.
   lemma same : test.member &a &t = Tree.Bst.test.member &a (convert.into.tree &t).
@@ -851,7 +859,8 @@ Qed.
 
 (* Tree.Avl.Law.incrementation_order_thrice *)
 #[local]
-Lemma incrementation_order_thrice : \forall (n : \Nat0.Fast), n < (\increment (\increment (\increment n))).
+Lemma incrementation_order_thrice : \forall (n : \Nat0.Fast),
+  n < (\increment (\increment (\increment n))).
 Proof.
   intros n.
   let proof facto
@@ -949,7 +958,8 @@ Theorem membership
       \Biconditional Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
-  let proof here := Tree.Binary.Law.conversion.membership &b (convert.into.tree (rotate.right &l &a &r)).
+  let proof here
+    := Tree.Binary.Law.conversion.membership &b (convert.into.tree (rotate.right &l &a &r)).
   let proof there := Tree.Binary.Law.conversion.membership &b (convert.into.tree (node &l &a &r)).
   leibniz (rotation.right.sequence &l &a &r) in &here.
   ipso (Biconditional.Law.transitivity &here (Biconditional.Law.symmetry &there)).
@@ -958,7 +968,8 @@ Qed.
 (* Tree.Avl.Law.rotation.right.size *)
 Theorem size
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      \cardinality (convert.into.tree (rotate.right l a r)) = \cardinality (convert.into.tree (node l a r)).
+      \cardinality (convert.into.tree (rotate.right l a r))
+        = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   leibniz
@@ -1213,7 +1224,8 @@ Qed.
 Theorem growth
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> height l = (\increment (\increment (height r))) ->
-      height (rotate.right l a r) = height l \Disjunction height (rotate.right l a r) = (\increment (height l)).
+      height (rotate.right l a r) = height l
+        \Disjunction height (rotate.right l a r) = (\increment (height l)).
 Proof.
   intros A l a r ml bl h.
   match &l with | Leaf | Node ll b lr hl end.
@@ -1244,7 +1256,8 @@ Proof.
         leibniz &mx in |- *.
         leibniz (maximum_incrementation_left (height &r)) in |- *.
         leibniz (Ordered.Law.maximum.idempotence (\increment (height &r))) in |- *.
-        leibniz (Ordered.Law.maximum.commutativity (\increment (height &r)) (\increment (\increment (height &r)))) in |- *.
+        leibniz (Ordered.Law.maximum.commutativity (\increment (height &r))
+          (\increment (\increment (height &r)))) in |- *.
         leibniz (maximum_incrementation_left (\increment (height &r))) in |- *.
         ipso (_ \disj (refl _)).
     + match &rel' with | e | e end.
@@ -1290,7 +1303,8 @@ Proof.
             leibniz &hm in |- *.
             simpl.
             leibniz &e in |- *.
-            leibniz (Ordered.Law.maximum.commutativity (height &ll) (\increment (height &ll))) in |- *.
+            leibniz (Ordered.Law.maximum.commutativity (height &ll)
+              (\increment (height &ll))) in |- *.
             leibniz (maximum_incrementation_left (height &ll)) in |- *.
             leibniz &hm2 in &e.
             let proof mx3 := incrementation_injectivity _ _ &e.
@@ -1319,7 +1333,8 @@ Proof.
                     (Ordered.Law.maximum.commutativity (height &lrr) (\increment (height &lrr)))
                     in |- *.
                   leibniz (maximum_incrementation_left (height &lrr)) in |- *.
-                  leibniz (Ordered.Law.maximum.idempotence (\increment (\increment (height &lrr)))) in |- *.
+                  leibniz (Ordered.Law.maximum.idempotence
+                    (\increment (\increment (height &lrr)))) in |- *.
                   ipso ((refl _) \disj _).
               --- leibniz &e3 in &mx3.
                   leibniz
@@ -1334,7 +1349,8 @@ Proof.
                   leibniz &hr in |- *.
                   leibniz (maximum_incrementation_left (height &lrl)) in |- *.
                   leibniz (Ordered.Law.maximum.idempotence (\increment (height &lrl))) in |- *.
-                  leibniz (Ordered.Law.maximum.idempotence (\increment (\increment (height &lrl)))) in |- *.
+                  leibniz (Ordered.Law.maximum.idempotence
+                    (\increment (\increment (height &lrl)))) in |- *.
                   ipso ((refl _) \disj _).
         --
           modus aequans
@@ -1395,7 +1411,8 @@ Theorem membership
       \Biconditional Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
-  let proof here := Tree.Binary.Law.conversion.membership &b (convert.into.tree (rotate.left &l &a &r)).
+  let proof here
+    := Tree.Binary.Law.conversion.membership &b (convert.into.tree (rotate.left &l &a &r)).
   let proof there := Tree.Binary.Law.conversion.membership &b (convert.into.tree (node &l &a &r)).
   leibniz (rotation.left.sequence &l &a &r) in &here.
   ipso (Biconditional.Law.transitivity &here (Biconditional.Law.symmetry &there)).
@@ -1404,7 +1421,8 @@ Qed.
 (* Tree.Avl.Law.rotation.left.size *)
 Theorem size
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      \cardinality (convert.into.tree (rotate.left l a r)) = \cardinality (convert.into.tree (node l a r)).
+      \cardinality (convert.into.tree (rotate.left l a r))
+        = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   leibniz
@@ -1650,7 +1668,8 @@ Qed.
 Theorem growth
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced r -> height r = (\increment (\increment (height l))) ->
-      height (rotate.left l a r) = height r \Disjunction height (rotate.left l a r) = (\increment (height r)).
+      height (rotate.left l a r) = height r
+        \Disjunction height (rotate.left l a r) = (\increment (height r)).
 Proof.
   intros A l a r mr br h.
   match &r with | Leaf | Node rl b rr hr end.
@@ -1732,7 +1751,8 @@ Proof.
                     (Ordered.Law.maximum.commutativity (height &rlr) (\increment (height &rlr)))
                     in |- *.
                   leibniz (maximum_incrementation_left (height &rlr)) in |- *.
-                  leibniz (Ordered.Law.maximum.idempotence (\increment (\increment (height &rlr)))) in |- *.
+                  leibniz (Ordered.Law.maximum.idempotence
+                    (\increment (\increment (height &rlr)))) in |- *.
                   ipso ((refl _) \disj _).
               --- leibniz &e3 in &mx3.
                   leibniz
@@ -1747,7 +1767,8 @@ Proof.
                   leibniz &hx in |- *.
                   leibniz (maximum_incrementation_left (height &rll)) in |- *.
                   leibniz (Ordered.Law.maximum.idempotence (\increment (height &rll))) in |- *.
-                  leibniz (Ordered.Law.maximum.idempotence (\increment (\increment (height &rll)))) in |- *.
+                  leibniz (Ordered.Law.maximum.idempotence
+                    (\increment (\increment (height &rll)))) in |- *.
                   ipso ((refl _) \disj _).
         --
           modus aequans
@@ -1828,7 +1849,8 @@ Proof.
         |- e.
       ipso (rotation.left.balance &l &a &r &mr &bl &br &e).
     + lemma rel
-      : height &l = height &r \Disjunction height &l = (\increment (height &r)) \Disjunction height &r = (\increment (height &l)).
+      : height &l = height &r \Disjunction height &l = (\increment (height &r))
+        \Disjunction height &r = (\increment (height &l)).
       {
         match &near with | e | n1 end.
         - disj &e, _.
@@ -1893,7 +1915,8 @@ Qed.
 (* Tree.Avl.Law.balancing.size *)
 Theorem size
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      \cardinality (convert.into.tree (Tree.Avl.balance l a r)) = \cardinality (convert.into.tree (node l a r)).
+      \cardinality (convert.into.tree (Tree.Avl.balance l a r))
+        = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   unfold Tree.Avl.balance in |- *.
@@ -1914,10 +1937,12 @@ Module shrinkage. (* Tree.Avl.Law.balancing.shrinkage *)
 Lemma left
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
       Measured r -> Balanced r ->
-      h = height r \Disjunction h = (\increment (height r)) \Disjunction height r = (\increment h) ->
+      h = height r \Disjunction h = (\increment (height r))
+        \Disjunction height r = (\increment h) ->
       height l = h \Disjunction (\increment (height l)) = h ->
       height (Tree.Avl.balance l a r) = (\increment (\max h (height r)))
-      \Disjunction (\increment (height (Tree.Avl.balance l a r))) = (\increment (\max h (height r))).
+      \Disjunction (\increment (height (Tree.Avl.balance l a r)))
+        = (\increment (\max h (height r))).
 Proof.
   intros A l a r h mr br rel g.
   unfold Tree.Avl.balance in |- *.
@@ -2066,10 +2091,12 @@ Qed.
 Lemma right
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
       Measured l -> Balanced l ->
-      height l = h \Disjunction height l = (\increment h) \Disjunction h = (\increment (height l)) ->
+      height l = h \Disjunction height l = (\increment h)
+        \Disjunction h = (\increment (height l)) ->
       height r = h \Disjunction (\increment (height r)) = h ->
       height (Tree.Avl.balance l a r) = (\increment (\max (height l) h))
-      \Disjunction (\increment (height (Tree.Avl.balance l a r))) = (\increment (\max (height l) h)).
+      \Disjunction (\increment (height (Tree.Avl.balance l a r)))
+        = (\increment (\max (height l) h)).
 Proof.
   intros A l a r h ml bl rel g.
   unfold Tree.Avl.balance in |- *.
@@ -2199,7 +2226,8 @@ Proof.
             leibniz &yl in |- *.
             leibniz &q in |- *.
             leibniz (Ordered.Law.maximum.idempotence (height &l)) in |- *.
-            leibniz (Ordered.Law.maximum.commutativity (height &l) (\increment (height &l))) in |- *.
+            leibniz (Ordered.Law.maximum.commutativity (height &l)
+              (\increment (height &l))) in |- *.
             leibniz (maximum_incrementation_left (height &l)) in |- *.
             ipso (_ \disj (refl _)).
 Qed.
@@ -2369,7 +2397,8 @@ Proof.
         - leibniz &e in |- *.
           ipso &ab.
         - modus aequans
-            (Tree.Binary.Law.quantification.all.specification (\fun (y : &A) . &R y &b) (convert.into.tree &l)),
+            (Tree.Binary.Law.quantification.all.specification (\fun (y : &A) . &R y &b)
+              (convert.into.tree &l)),
             &below
             |- under.
           ipso (&under &x &m').
@@ -2404,7 +2433,8 @@ Proof.
         - leibniz &e in |- *.
           ipso &ba.
         - modus aequans
-            (Tree.Binary.Law.quantification.all.specification (\fun (y : &A) . &R &b y) (convert.into.tree &r)),
+            (Tree.Binary.Law.quantification.all.specification (\fun (y : &A) . &R &b y)
+              (convert.into.tree &r)),
             &above
             |- over.
           ipso (&over &x &m').
@@ -2438,7 +2468,8 @@ Lemma invariance
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
         Balanced (insert a t)
-        \Conjunction (height (insert a t) = height t \Disjunction height (insert a t) = (\increment (height t))).
+        \Conjunction (height (insert a t) = height t
+                      \Disjunction height (insert a t) = (\increment (height t))).
 Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -2488,7 +2519,10 @@ Proof.
         ipso facto.
       * leibniz &e in |- *.
         unfold balance in |- *.
-        match ((height (insert &a &l)) == (\increment (\increment (height &r)))) with | true | false end |- t1.
+        match ((height (insert &a &l)) == (\increment (\increment (height &r)))) with
+        | true
+        | false
+        end |- t1.
         --
           modus aequans
           (Setoid.Decidable.reflection
@@ -2539,7 +2573,10 @@ Proof.
                   leibniz &q in &e1'.
                   ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1') quodlibet.
         --
-          match ((height &r) == (\increment (\increment (height (insert &a &l))))) with | true | false end |- t2.
+          match ((height &r) == (\increment (\increment (height (insert &a &l))))) with
+          | true
+          | false
+          end |- t2.
           ++
             modus aequans
               (Setoid.Decidable.reflection
@@ -2667,7 +2704,10 @@ Proof.
         ipso facto.
       * leibniz &e in |- *.
         unfold balance in |- *.
-        match ((height &l) == (\increment (\increment (height (insert &a &r))))) with | true | false end |- t1.
+        match ((height &l) == (\increment (\increment (height (insert &a &r))))) with
+        | true
+        | false
+        end |- t1.
         --
           modus aequans
           (Setoid.Decidable.reflection
@@ -2721,7 +2761,10 @@ Proof.
                       &e1)
                     quodlibet.
         --
-          match ((height (insert &a &r)) == (\increment (\increment (height &l)))) with | true | false end |- t2.
+          match ((height (insert &a &r)) == (\increment (\increment (height &l)))) with
+          | true
+          | false
+          end |- t2.
           ++
             modus aequans
               (Setoid.Decidable.reflection
@@ -2844,7 +2887,8 @@ Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
       test.member a t = false ->
-      \cardinality (convert.into.tree (insert a t)) = (\increment (\cardinality (convert.into.tree t))).
+      \cardinality (convert.into.tree (insert a t))
+        = (\increment (\cardinality (convert.into.tree t))).
 Proof.
   intros A E R O a t.
   unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
@@ -2965,7 +3009,8 @@ Theorem membership
   : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       pop.minimum t = Some (m \product rest) ->
       \forall (b : A),
-        Tree.Binary.Contains b (convert.into.tree t) \Biconditional b = m \Disjunction Tree.Binary.Contains b (convert.into.tree rest).
+        Tree.Binary.Contains b (convert.into.tree t)
+          \Biconditional b = m \Disjunction Tree.Binary.Contains b (convert.into.tree rest).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
@@ -2975,7 +3020,9 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz &empty in |- *.
       leibniz
         <- &am,
@@ -2990,7 +3037,9 @@ Proof.
         disj _, &h.
     + match &p with | m' l' end.
       intros e b.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       leibniz
         <- &mm,
         <- &nr
@@ -3050,7 +3099,9 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz
         <- &am,
         <- &rr
@@ -3061,7 +3112,9 @@ Proof.
      *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       leibniz
         <- &mm,
         <- &nr
@@ -3076,7 +3129,8 @@ Proof.
         ipso &member.
       }
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) (convert.into.tree &l)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a)
+          (convert.into.tree &l)),
         &below
         |- each.
       let proof ma
@@ -3101,7 +3155,8 @@ Proof.
         &whole
         |- every.
       lemma moved
-        : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree (balance &l' &a &r)) -> &R &m' x.
+        : \forall (x : &A),
+          Tree.Binary.Contains x (convert.into.tree (balance &l' &a &r)) -> &R &m' x.
       {
         intros x member.
         modus aequans (balancing.membership &l' &a &r &x), &member |- there.
@@ -3137,17 +3192,22 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz (symm &rr) in |- *.
       ipso &upper.
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       leibniz (symm &nr) in |- *.
       let proof kept
         := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) (convert.into.tree &l)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a)
+          (convert.into.tree &l)),
         &below
         |- each.
       lemma every : \forall (x : &A), Tree.Binary.Contains x (convert.into.tree &l') -> &R x &a.
@@ -3158,7 +3218,8 @@ Proof.
         ipso (&each &x &inside).
       }
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) (convert.into.tree &l')),
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a)
+          (convert.into.tree &l')),
         &every
         |- smaller.
       lemma on : Ordered &R (node &l' &a &r).
@@ -3185,12 +3246,16 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz (symm &rr) in |- *.
       ipso &mr.
     + match &p with | m'' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       leibniz (symm &nr) in |- *.
       let proof ml'
         := &IHl &m'' &l' &ml (refl (Some (&m'' \product &l'))).
@@ -3205,7 +3270,8 @@ Qed.
 Lemma invariance
   : \forall {A : \Universe} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop.minimum t = Some (m \product rest) ->
-      Balanced rest \Conjunction (height rest = height t \Disjunction (\increment (height rest)) = height t).
+      Balanced rest
+        \Conjunction (height rest = height t \Disjunction (\increment (height rest)) = height t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -3221,7 +3287,9 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e'.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with
+      | am rr
+      end.
       leibniz (symm &rr) in |- *.
       divide et impera.
       * ipso &br.
@@ -3236,7 +3304,9 @@ Proof.
         ipso (_ \disj (refl _)).
     + match &p with | m'' l' end.
       intro e'.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with
+      | mm nr
+      end.
       leibniz (symm &nr) in |- *.
       let proof ml' := popping.minimum.preservation.measurement &l &m'' &l' &ml &found.
       let proof ih
@@ -3308,7 +3378,9 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | am rr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | am rr
+      end.
       leibniz?
         &empty,
         &rr
@@ -3316,7 +3388,9 @@ Proof.
       quod idem est.
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      | mm nr
+      end.
       let proof spec
         := &IHl &m' &l' (refl (Some (&m' \product &l'))).
       let proof s := balancing.size &l' &a &r.
@@ -3352,7 +3426,8 @@ Module joining. (* Tree.Avl.Law.joining *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (join l r))
-      \Biconditional Tree.Binary.Contains b (convert.into.tree l) \Disjunction Tree.Binary.Contains b (convert.into.tree r).
+      \Biconditional Tree.Binary.Contains b (convert.into.tree l)
+        \Disjunction Tree.Binary.Contains b (convert.into.tree r).
 Proof.
   intros A l r b.
   unfold join in |- *.
@@ -3452,7 +3527,8 @@ Proof.
       ipso &member.
     }
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &b x) (convert.into.tree &r)),
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &b x)
+        (convert.into.tree &r)),
       &above
       |- each.
     let proof bm
@@ -3499,7 +3575,8 @@ Qed.
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
-      height l = height r \Disjunction height l = (\increment (height r)) \Disjunction height r = (\increment (height l)) ->
+      height l = height r \Disjunction height l = (\increment (height r))
+        \Disjunction height r = (\increment (height l)) ->
       Balanced (join l r).
 Proof.
   intros A l r ml mr bl br rel.
@@ -3559,7 +3636,8 @@ Qed.
 
 (* Tree.Avl.Law.strict_decision *)
 #[local]
-Lemma strict_decision : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), m < n \Disjunction (\neg (m < n)).
+Lemma strict_decision : \forall (m : \Nat0.Fast) (n : \Nat0.Fast),
+  m < n \Disjunction (\neg (m < n)).
 Proof.
   intros m n.
   match (&m <=> &n) with | Less | Equal | Greater end |- c.
@@ -3573,7 +3651,8 @@ Proof.
       ex (Ordered.irreflexivity &n &g) quodlibet.
     }
     disj _, &n'.
-  - let proof g' := modus aequans (Ordered.Law.comparison.strict.transposition.specification &m &n), &c.
+  - let proof g'
+      := modus aequans (Ordered.Law.comparison.strict.transposition.specification &m &n), &c.
     ipso (_ \disj (Order.Partial.Strict.Law.asymmetry &n &m &g')).
 Qed.
 
@@ -3592,16 +3671,20 @@ Qed.
 (* Tree.Avl.Law.closeness *)
 #[local]
 Lemma closeness
-  : \forall (z : \Nat0.Fast) (w : \Nat0.Fast), z <= w -> \neg ((\increment z) < w) -> w = z \Disjunction w = (\increment z).
+  : \forall (z : \Nat0.Fast) (w : \Nat0.Fast),
+    z <= w -> \neg ((\increment z) < w) -> w = z \Disjunction w = (\increment z).
 Proof.
   intros z w le n.
   match ((\increment &z) <=> &w) with | Less | Equal | Greater end |- c.
-  - let proof g := modus aequans (Ordered.Law.comparison.strict.specification (\increment &z) &w), &c.
+  - let proof g
+      := modus aequans (Ordered.Law.comparison.strict.specification (\increment &z) &w), &c.
     ex (&n &g) quodlibet.
-  - let proof e := modus aequans (Ordered.Law.comparison.equality.specification (\increment &z) &w), &c.
+  - let proof e
+      := modus aequans (Ordered.Law.comparison.equality.specification (\increment &z) &w), &c.
     ipso (_ \disj (symm &e)).
   - let proof g
-      := modus aequans (Ordered.Law.comparison.strict.transposition.specification (\increment &z) &w), &c.
+      := modus aequans
+        (Ordered.Law.comparison.strict.transposition.specification (\increment &z) &w), &c.
     let proof wz := incrementation_order_discreteness &w &z &g.
     unfold (_ <= _), Closure.Reflexive in &wz, &le.
     match &wz with | e | s end.
@@ -3618,7 +3701,8 @@ Qed.
 #[local]
 Lemma descent_bound
   : \forall (x : \Nat0.Fast) (y : \Nat0.Fast) (z : \Nat0.Fast),
-      x = y \Disjunction x = (\increment y) \Disjunction y = (\increment x) -> (\increment z) < (\increment (\max x y)) -> z <= y.
+      x = y \Disjunction x = (\increment y) \Disjunction y = (\increment x)
+        -> (\increment z) < (\increment (\max x y)) -> z <= y.
 Proof.
   intros x y z rel g.
   let proof g' := incrementation_order_discreteness (\increment &z) (\max &x &y) &g.
@@ -3657,21 +3741,25 @@ Qed.
 #[local]
 Lemma gap_exclusion
   : \forall (m : \Nat0.Fast) (n : \Nat0.Fast),
-      m = (\increment (\increment n)) -> m = n \Disjunction m = (\increment n) \Disjunction n = (\increment m) -> \Falsum.
+      m = (\increment (\increment n))
+        -> m = n \Disjunction m = (\increment n) \Disjunction n = (\increment m) -> \Falsum.
 Proof.
   intros m n e rel.
   match &rel with | f | rel' end.
   - leibniz &f in &e.
-    ex (order_strict_distinction &n (\increment (\increment &n)) (incrementation_order_twice &n) &e) quodlibet.
+    ex (order_strict_distinction &n (\increment (\increment &n)) (incrementation_order_twice &n)
+      &e) quodlibet.
   - match &rel' with | f | f end.
     + leibniz &f in &e.
       let proof e' := incrementation_injectivity &n (\increment &n) &e.
-      ex (order_strict_distinction &n (\increment &n) (incrementation_order_extensivity &n) &e') quodlibet.
+      ex (order_strict_distinction &n (\increment &n) (incrementation_order_extensivity &n)
+        &e') quodlibet.
     + leibniz &f in &e.
       let proof three
         := Ordered.transitivity &m (\increment &m) (\increment (\increment (\increment &m)))
             (incrementation_order_extensivity &m) (incrementation_order_twice (\increment &m)).
-      ex (order_strict_distinction &m (\increment (\increment (\increment &m))) &three &e) quodlibet.
+      ex (order_strict_distinction &m (\increment (\increment (\increment &m))) &three
+        &e) quodlibet.
 Qed.
 
 (* Tree.Avl.Law.node_height *)
@@ -3688,7 +3776,8 @@ Qed.
 #[local]
 Lemma balance_as_node
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
-      height p = height q \Disjunction height p = (\increment (height q)) \Disjunction height q = (\increment (height p))
+      height p = height q \Disjunction height p = (\increment (height q))
+        \Disjunction height q = (\increment (height p))
       -> Tree.Avl.balance p b q = node p b q.
 Proof.
   intros A p b q rel.
@@ -3704,7 +3793,8 @@ Proof.
       := modus aequans
           (Setoid.Decidable.reflection (height &q) (\increment (\increment (height &p)))), &t2.
     lemma flipped
-      : height &q = height &p \Disjunction height &q = (\increment (height &p)) \Disjunction height &p = (\increment (height &q)).
+      : height &q = height &p \Disjunction height &q = (\increment (height &p))
+        \Disjunction height &p = (\increment (height &q)).
     {
       match &rel with | f | rel' end.
       - ipso ((symm &f) \disj _).
@@ -3736,7 +3826,8 @@ Proof.
       try? [quod idem est].
     let proof n
       := modus aequans
-          (Setoid.Decidable.Law.equality.refutation (height &q) (\increment (\increment (height &p)))), &t2.
+          (Setoid.Decidable.Law.equality.refutation (height &q)
+            (\increment (\increment (height &p)))), &t2.
     ex (&n &e) quodlibet.
 Qed.
 
@@ -3744,7 +3835,8 @@ Qed.
 #[local]
 Lemma balance_as_rotation_right
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A),
-      height p = (\increment (\increment (height q))) -> Tree.Avl.balance p b q = rotate.right p b q.
+      height p = (\increment (\increment (height q)))
+        -> Tree.Avl.balance p b q = rotate.right p b q.
 Proof.
   intros A p b q e.
   unfold Tree.Avl.balance in |- *.
@@ -3752,7 +3844,8 @@ Proof.
     try? [quod idem est].
   let proof n
     := modus aequans
-        (Setoid.Decidable.Law.equality.refutation (height &p) (\increment (\increment (height &q)))), &t1.
+        (Setoid.Decidable.Law.equality.refutation (height &p)
+          (\increment (\increment (height &q)))), &t1.
   ex (&n &e) quodlibet.
 Qed.
 
@@ -3765,11 +3858,13 @@ Qed.
 Lemma rebalance_right
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : \Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
-      height p = y \Disjunction height p = (\increment y) \Disjunction y = (\increment (height p)) ->
+      height p = y \Disjunction height p = (\increment y)
+        \Disjunction y = (\increment (height p)) ->
       height q = y \Disjunction height q = (\increment y) ->
       Balanced (Tree.Avl.balance p b q)
       \Conjunction (height (Tree.Avl.balance p b q) = (\increment (\max (height p) y))
-                    \Disjunction height (Tree.Avl.balance p b q) = (\increment (\increment (\max (height p) y)))).
+                    \Disjunction height (Tree.Avl.balance p b q)
+                      = (\increment (\increment (\max (height p) y)))).
 Proof.
   intros A p b q y mp mq bp bq rp rq.
   let proof m1 := maximum_incrementation_left (height &p).
@@ -3800,7 +3895,8 @@ Proof.
       }
       let proof bal
         := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (_ \disj (&rel \disj _))).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\increment (\max (height &p) &y))).
+      lemma hb : height (Tree.Avl.balance &p &b &q)
+        = (\increment (\increment (\max (height &p) &y))).
       {
         leibniz
           -> (balance_as_node &p &b &q (_ \disj (_ \disj &rel))),
@@ -3901,11 +3997,13 @@ Qed.
 Lemma rebalance_left
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : \Nat0.Fast),
       Measured p -> Measured q -> Balanced p -> Balanced q ->
-      y = height q \Disjunction y = (\increment (height q)) \Disjunction height q = (\increment y) ->
+      y = height q \Disjunction y = (\increment (height q))
+        \Disjunction height q = (\increment y) ->
       height p = y \Disjunction height p = (\increment y) ->
       Balanced (Tree.Avl.balance p b q)
       \Conjunction (height (Tree.Avl.balance p b q) = (\increment (\max y (height q)))
-                    \Disjunction height (Tree.Avl.balance p b q) = (\increment (\increment (\max y (height q))))).
+                    \Disjunction height (Tree.Avl.balance p b q)
+                      = (\increment (\increment (\max y (height q))))).
 Proof.
   intros A p b q y mp mq bp bq rq rp.
   let proof m1 := maximum_incrementation_left (height &q).
@@ -3935,7 +4033,8 @@ Proof.
         quod idem est.
       }
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (_ \disj (&rel \disj _)).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = (\increment (\increment (\max &y (height &q)))).
+      lemma hb : height (Tree.Avl.balance &p &b &q)
+        = (\increment (\increment (\max &y (height &q)))).
       {
         leibniz
           -> (balance_as_node &p &b &q (_ \disj (&rel \disj _))),
@@ -4034,7 +4133,8 @@ Lemma link_right_descent
       -> link.right (Tree.Avl.Node ll b lr h) a r = Tree.Avl.balance ll b (link.right lr a r).
 Proof.
   intros A ll b lr h a r g.
-  let proof c := modus aequans (Ordered.Law.comparison.strict.specification (\increment (height &r)) &h), &g.
+  let proof c
+    := modus aequans (Ordered.Law.comparison.strict.specification (\increment (height &r)) &h), &g.
   simpl.
   leibniz &c in |- *.
   quod idem est.
@@ -4054,7 +4154,8 @@ Proof.
     match ((\increment (height &r)) <=> &h) with | Less | Equal | Greater end |- c;
       try? [quod idem est].
     let proof g
-      := modus aequans (Ordered.Law.comparison.strict.specification (\increment (height &r)) &h), &c.
+      := modus aequans
+        (Ordered.Law.comparison.strict.specification (\increment (height &r)) &h), &c.
     ex (&n &g) quodlibet.
 Qed.
 
@@ -4066,7 +4167,8 @@ Lemma link_left_descent
       -> link.left l a (Tree.Avl.Node rl b rr h) = Tree.Avl.balance (link.left l a rl) b rr.
 Proof.
   intros A l a rl b rr h g.
-  let proof c := modus aequans (Ordered.Law.comparison.strict.specification (\increment (height &l)) &h), &g.
+  let proof c
+    := modus aequans (Ordered.Law.comparison.strict.specification (\increment (height &l)) &h), &g.
   simpl.
   leibniz &c in |- *.
   quod idem est.
@@ -4086,7 +4188,8 @@ Proof.
     match ((\increment (height &l)) <=> &h) with | Less | Equal | Greater end |- c;
       try? [quod idem est].
     let proof g
-      := modus aequans (Ordered.Law.comparison.strict.specification (\increment (height &l)) &h), &c.
+      := modus aequans
+        (Ordered.Law.comparison.strict.specification (\increment (height &l)) &h), &c.
     ex (&n &g) quodlibet.
 Qed.
 
@@ -4095,13 +4198,16 @@ Qed.
 #[local]
 Lemma link_base_right
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Balanced l -> Balanced r -> height r <= height l -> \neg ((\increment (height r)) < height l) ->
+      Balanced l -> Balanced r -> height r <= height l
+        -> \neg ((\increment (height r)) < height l) ->
       Balanced (node l a r)
-      \Conjunction (height (node l a r) = height l \Disjunction height (node l a r) = (\increment (height l))).
+      \Conjunction (height (node l a r) = height l
+                    \Disjunction height (node l a r) = (\increment (height l))).
 Proof.
   intros A l a r bl br le n.
   let proof rel := closeness (height &r) (height &l) &le &n.
-  lemma rel3 : height &l = height &r \Disjunction height &l = (\increment (height &r)) \Disjunction height &r = (\increment (height &l)).
+  lemma rel3 : height &l = height &r \Disjunction height &l = (\increment (height &r))
+    \Disjunction height &r = (\increment (height &l)).
   {
     match &rel with | e | e end.
     - disj &e, _.
@@ -4123,13 +4229,16 @@ Qed.
 #[local]
 Lemma link_base_left
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Balanced l -> Balanced r -> height l <= height r -> \neg ((\increment (height l)) < height r) ->
+      Balanced l -> Balanced r -> height l <= height r
+        -> \neg ((\increment (height l)) < height r) ->
       Balanced (node l a r)
-      \Conjunction (height (node l a r) = height r \Disjunction height (node l a r) = (\increment (height r))).
+      \Conjunction (height (node l a r) = height r
+                    \Disjunction height (node l a r) = (\increment (height r))).
 Proof.
   intros A l a r bl br le n.
   let proof rel := closeness (height &l) (height &r) &le &n.
-  lemma rel3 : height &l = height &r \Disjunction height &l = (\increment (height &r)) \Disjunction height &r = (\increment (height &l)).
+  lemma rel3 : height &l = height &r \Disjunction height &l = (\increment (height &r))
+    \Disjunction height &r = (\increment (height &l)).
   {
     match &rel with | e | e end.
     - ipso ((symm &e) \disj _).
@@ -4155,7 +4264,8 @@ Qed.
 #[local]
 Lemma regrouping
   : \forall (P : \Prop) (Q : \Prop) (R : \Prop) (S : \Prop) (T : \Prop),
-      P \Disjunction Q \Disjunction (R \Disjunction S \Disjunction T) \Biconditional (P \Disjunction Q \Disjunction R) \Disjunction S \Disjunction T.
+      P \Disjunction Q \Disjunction (R \Disjunction S \Disjunction T)
+        \Biconditional (P \Disjunction Q \Disjunction R) \Disjunction S \Disjunction T.
 Proof.
   intros P Q R S T.
   divide et impera.
@@ -4181,7 +4291,8 @@ Qed.
 #[local]
 Lemma disjunction_last_congruence
   : \forall (P : \Prop) (Q : \Prop) (R : \Prop) (R' : \Prop),
-      (R \Biconditional R') -> (P \Disjunction Q \Disjunction R \Biconditional P \Disjunction Q \Disjunction R').
+      (R \Biconditional R')
+        -> (P \Disjunction Q \Disjunction R \Biconditional P \Disjunction Q \Disjunction R').
 Proof.
   intros P Q R R' e.
   divide et impera.
@@ -4203,7 +4314,8 @@ Qed.
 #[local]
 Lemma disjunction_first_congruence
   : \forall (P : \Prop) (P' : \Prop) (Q : \Prop) (R : \Prop),
-      (P \Biconditional P') -> (P \Disjunction Q \Disjunction R \Biconditional P' \Disjunction Q \Disjunction R).
+      (P \Biconditional P')
+        -> (P \Disjunction Q \Disjunction R \Biconditional P' \Disjunction Q \Disjunction R).
 Proof.
   intros P P' Q R e.
   divide et impera.
@@ -4245,7 +4357,8 @@ Proof.
             (Tree.Binary.Contains &c (convert.into.tree &lr)) (&c = &a)
             (Tree.Binary.Contains &c (convert.into.tree &r)).
       let proof facto
-        := Biconditional.Law.transitivity &outer (Biconditional.Law.transitivity &middle &regrouped).
+        := Biconditional.Law.transitivity &outer
+          (Biconditional.Law.transitivity &middle &regrouped).
       ipso facto.
     + leibniz (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n) in |- *.
       ipso (Biconditional.Law.reflexivity _).
@@ -4284,7 +4397,8 @@ Lemma invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r -> height r <= height l ->
       Balanced (link.right l a r)
-      \Conjunction (height (link.right l a r) = height l \Disjunction height (link.right l a r) = (\increment (height l))).
+      \Conjunction (height (link.right l a r) = height l
+                    \Disjunction height (link.right l a r) = (\increment (height l))).
 Proof.
   intros A l a r.
   match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
@@ -4361,7 +4475,8 @@ Proof.
             ipso &ba.
           + ipso (&transitive &b &a &c &ba (&above' &c &mr)).
       }
-      let proof after' := modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &after.
+      let proof after'
+        := modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &after.
       let proof facto
         := balancing.order
             &transitive &ll &b (link.right &lr &a &r)
@@ -4400,7 +4515,8 @@ Proof.
               (Tree.Binary.Contains &c (convert.into.tree &rl)) (&c = &b)
               (Tree.Binary.Contains &c (convert.into.tree &rr))).
       let proof facto
-        := Biconditional.Law.transitivity &outer (Biconditional.Law.transitivity &middle &regrouped).
+        := Biconditional.Law.transitivity &outer
+          (Biconditional.Law.transitivity &middle &regrouped).
       ipso facto.
     + leibniz (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n) in |- *.
       ipso (Biconditional.Law.reflexivity _).
@@ -4437,7 +4553,8 @@ Lemma invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r -> height l <= height r ->
       Balanced (link.left l a r)
-      \Conjunction (height (link.left l a r) = height r \Disjunction height (link.left l a r) = (\increment (height r))).
+      \Conjunction (height (link.left l a r) = height r
+                    \Disjunction height (link.left l a r) = (\increment (height r))).
 Proof.
   intros A l a r.
   match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
@@ -4459,7 +4576,8 @@ Proof.
         -> (Ordered.Law.maximum.commutativity (height &rl) (height &rr))
         in &g.
       lemma flipped
-        : height &rr = height &rl \Disjunction height &rr = (\increment (height &rl)) \Disjunction height &rl = (\increment (height &rr)).
+        : height &rr = height &rl \Disjunction height &rr = (\increment (height &rl))
+          \Disjunction height &rl = (\increment (height &rr)).
       {
         match &rel with | e | rel' end.
         - ipso ((symm &e) \disj _).
@@ -4690,11 +4808,13 @@ Proof.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) (convert.into.tree &l)),
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c)
+        (convert.into.tree &l)),
       &below
       |- under.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) (convert.into.tree &r)),
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x)
+        (convert.into.tree &r)),
       &above
       |- over.
     simpl.
@@ -4867,7 +4987,8 @@ Proof.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + modus ponens &IHl, &lower |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) (convert.into.tree &l)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c)
+          (convert.into.tree &l)),
         &below
         |- under.
       lemma every
@@ -4902,7 +5023,8 @@ Proof.
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + modus ponens &IHr, &upper |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) (convert.into.tree &r)),
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x)
+          (convert.into.tree &r)),
         &above
         |- over.
       lemma every
@@ -4964,7 +5086,8 @@ Lemma invariance
       (a : A) (t : Avl A),
       Measured t -> Balanced t ->
         Balanced (remove a t)
-        \Conjunction (height (remove a t) = height t \Disjunction (\increment (height (remove a t))) = height t).
+        \Conjunction (height (remove a t) = height t
+                      \Disjunction (\increment (height (remove a t))) = height t).
 Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) h end per Tree.Avl.induction.
@@ -5104,7 +5227,8 @@ Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
       test.member a t = true ->
-      (\increment (\cardinality (convert.into.tree (remove a t)))) = \cardinality (convert.into.tree t).
+      (\increment (\cardinality (convert.into.tree (remove a t))))
+        = \cardinality (convert.into.tree t).
 Proof.
   intros A E R O a t.
   unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
@@ -5569,7 +5693,8 @@ Module preservation. (* Tree.Avl.Law.mapping.preservation *)
 
 (* Tree.Avl.Law.mapping.preservation.measurement *)
 Theorem measurement
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A), Measured t -> Measured (map f t).
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
+    Measured t -> Measured (map f t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -5590,7 +5715,8 @@ Qed.
 
 (* Tree.Avl.Law.mapping.preservation.balance *)
 Theorem balance
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A), Balanced t -> Balanced (map f t).
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
+    Balanced t -> Balanced (map f t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -5630,7 +5756,8 @@ Theorem membership
 Proof.
   intros A B f a t c.
   leibniz (mapping.commutation.conversion.tree &f &t) in |- *.
-  let proof facto := Tree.Binary.Law.mapping.preservation.membership &f &a (convert.into.tree &t) &c.
+  let proof facto
+    := Tree.Binary.Law.mapping.preservation.membership &f &a (convert.into.tree &t) &c.
   ipso facto.
 Qed.
 
@@ -5766,7 +5893,8 @@ Lemma order_decomposition
       (r : Avl A) (h : \Nat0.Fast),
       Ordered R (map key (Tree.Avl.Node l b r h))
       -> (\forall (c : A), Tree.Binary.Contains c (convert.into.tree l) -> R (key c) (key b))
-        \Conjunction (\forall (c : A), Tree.Binary.Contains c (convert.into.tree r) -> R (key b) (key c))
+        \Conjunction (\forall (c : A), Tree.Binary.Contains c (convert.into.tree r)
+                      -> R (key b) (key c))
         \Conjunction Ordered R (map key l)
         \Conjunction Ordered R (map key r).
 Proof.
@@ -5837,7 +5965,8 @@ Module absence. (* Tree.Avl.Law.minimum.absence *)
 (* Tree.Avl.Law.minimum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
-      minimum t = None \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a (convert.into.tree t)).
+      minimum t = None
+        \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r h end.
@@ -5857,7 +5986,8 @@ End absence. (* Tree.Avl.Law.minimum.absence *)
 
 (* Tree.Avl.Law.minimum.specification *)
 Theorem specification
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (a : A) (t : Avl A),
         Ordered R (map key t)
         -> (minimum t = Some a
@@ -5974,7 +6104,8 @@ Module absence. (* Tree.Avl.Law.maximum.absence *)
 (* Tree.Avl.Law.maximum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
-      maximum t = None \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a (convert.into.tree t)).
+      maximum t = None
+        \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r h end.
@@ -5994,7 +6125,8 @@ End absence. (* Tree.Avl.Law.maximum.absence *)
 
 (* Tree.Avl.Law.maximum.specification *)
 Theorem specification
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (a : A) (t : Avl A),
         Ordered R (map key t)
         -> (maximum t = Some a
@@ -6110,11 +6242,13 @@ Module absence. (* Tree.Avl.Law.floor.absence *)
 
 (* Tree.Avl.Law.floor.absence.specification *)
 Theorem specification
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A),
         Ordered R (map key t)
         -> (floor key k t = None
-            \Biconditional (\forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> R k (key a))).
+            \Biconditional (\forall (a : A), Tree.Binary.Contains a (convert.into.tree t)
+              -> R k (key a))).
 Proof.
   intros A K E R O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6152,7 +6286,8 @@ Proof.
           ipso (&every &a (&m \disj _)).
         }
         ipso (modus aequans (&IHl &ol), &left).
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
       divide et impera.
       * quod est absurdum.
       * intro every.
@@ -6160,7 +6295,8 @@ Proof.
         leibniz (symm &kx) in &g.
         ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
+        := modus aequans
+          (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
       divide et impera.
       * match (floor &key &k &r) with | None | Some y end |- found;
           intro e; ex &e quodlibet.
@@ -6173,7 +6309,8 @@ End absence. (* Tree.Avl.Law.floor.absence *)
 
 (* Tree.Avl.Law.floor.specification *)
 Theorem specification
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (a : A) (t : Avl A),
         Ordered R (map key t)
         -> (floor key k t = Some a
@@ -6242,7 +6379,8 @@ Proof.
           ++
             let proof ka := Ordered.transitivity &k (&key &x) (&key &a) &kx (&above &a &mr).
             ex (closure_exclusion &k (&key &a) &ka &ak) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
       lemma xk : Closure.Reflexive &R (&key &x) &k.
       {
         unfold Closure.Reflexive in |- *.
@@ -6276,7 +6414,8 @@ Proof.
             leibniz &kx in &ak.
             ex (closure_exclusion (&key &x) (&key &a) (&above &a &mr) &ak) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
+        := modus aequans
+          (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
       divide et impera.
       * match (floor &key &k &r) with | None | Some y end |- found.
         --
@@ -6367,11 +6506,13 @@ Module absence. (* Tree.Avl.Law.ceiling.absence *)
 
 (* Tree.Avl.Law.ceiling.absence.specification *)
 Theorem specification
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A),
         Ordered R (map key t)
         -> (ceiling key k t = None
-            \Biconditional (\forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> R (key a) k)).
+            \Biconditional (\forall (a : A), Tree.Binary.Contains a (convert.into.tree t)
+              -> R (key a) k)).
 Proof.
   intros A K E R O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6393,7 +6534,8 @@ Proof.
       * intro every.
         let proof g := &every &x (_ \disj ((refl &x) \disj _)).
         ex (Order.Partial.Strict.Law.asymmetry &k (&key &x) &kx &g) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
       divide et impera.
       * quod est absurdum.
       * intro every.
@@ -6401,7 +6543,8 @@ Proof.
         leibniz (symm &kx) in &g.
         ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
+        := modus aequans
+          (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
       divide et impera.
       * intros e a m.
         match &m with | ml | m' end.
@@ -6430,7 +6573,8 @@ End absence. (* Tree.Avl.Law.ceiling.absence *)
 
 (* Tree.Avl.Law.ceiling.specification *)
 Theorem specification
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (a : A) (t : Avl A),
         Ordered R (map key t)
         -> (ceiling key k t = Some a
@@ -6535,7 +6679,8 @@ Proof.
           ++
             let proof kx' := &between &x (_ \disj ((refl &x) \disj _)) (&above &a &mr).
             ex (&kx' (_ \disj &kx)) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
       lemma kx' : Closure.Reflexive &R &k (&key &x).
       {
         unfold Closure.Reflexive in |- *.
@@ -6569,7 +6714,8 @@ Proof.
             quod idem est.
           ++ ex (&between &x (_ \disj ((refl &x) \disj _)) (&above &a &mr) &kx') quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
+        := modus aequans
+          (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
       divide et impera.
       * intro e.
         modus aequans (&IHr &or), &e |- inner.
@@ -6651,7 +6797,8 @@ Module splitting. (* Tree.Avl.Law.splitting *)
 
 (* Tree.Avl.Law.splitting.below *)
 Theorem below
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered R (map key t)
         -> (Tree.Binary.Contains c (convert.into.tree (\pi_1 (split key k t)))
@@ -6671,7 +6818,8 @@ Proof.
     match &rest' with | ol or end.
     simpl.
     match (&k <=> (&key &x)) with | Less | Equal | Greater end |- cmp.
-    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
       let proof ih := &IHl &ol.
       match (split &key &k &l) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6693,7 +6841,8 @@ Proof.
           ++
             let proof kc := Ordered.transitivity &k (&key &x) (&key &c) &kx (&above &c &mr).
             ex (Order.Partial.Strict.Law.asymmetry (&key &c) &k &g &kc) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &cmp.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &cmp.
       divide et impera.
       * intro ml.
         let proof cx := &below &c &ml.
@@ -6713,9 +6862,11 @@ Proof.
             ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
           ++
             leibniz &kx in &g.
-            ex (Order.Partial.Strict.Law.asymmetry (&key &c) (&key &x) &g (&above &c &mr)) quodlibet.
+            ex (Order.Partial.Strict.Law.asymmetry (&key &c) (&key &x) &g
+              (&above &c &mr)) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
+        := modus aequans
+          (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
       let proof ih := &IHr &or.
       match (split &key &k &r) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6755,7 +6906,8 @@ Qed.
 
 (* Tree.Avl.Law.splitting.middle *)
 Theorem middle
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (b : A),
         Ordered R (map key t)
         -> (\pi_1 (\pi_2 (split key k t)) = Some b
@@ -6775,7 +6927,8 @@ Proof.
     match &rest' with | ol or end.
     simpl.
     match (&k <=> (&key &x)) with | Less | Equal | Greater end |- cmp.
-    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
       let proof ih := &IHl &ol.
       match (split &key &k &l) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6799,7 +6952,8 @@ Proof.
             let proof xb := &above &b &mr.
             leibniz &f in &xb.
             ex (Order.Partial.Strict.Law.asymmetry &k (&key &x) &kx &xb) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &cmp.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &cmp.
       divide et impera.
       * intro e.
         let proof xb := Option.Law.some.injectivity &e.
@@ -6828,7 +6982,8 @@ Proof.
               in &xb.
             ex (Ordered.irreflexivity (&key &x) &xb) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
+        := modus aequans
+          (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
       let proof ih := &IHr &or.
       match (split &key &k &r) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6856,7 +7011,8 @@ Qed.
 
 (* Tree.Avl.Law.splitting.above *)
 Theorem above
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered R (map key t)
         -> (Tree.Binary.Contains c
@@ -6877,7 +7033,8 @@ Proof.
     match &rest' with | ol or end.
     simpl.
     match (&k <=> (&key &x)) with | Less | Equal | Greater end |- cmp.
-    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
       let proof ih := &IHl &ol.
       match (split &key &k &l) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6915,7 +7072,8 @@ Proof.
             let proof facto
               := Biconditional.Law.backward.elimination &lm (_ \disj (_ \disj &mr)).
             ipso facto.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &cmp.
+    + let proof kx
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &cmp.
       divide et impera.
       * intro mr.
         let proof xc := &above &c &mr.
@@ -6937,7 +7095,8 @@ Proof.
             ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
           ++ ipso &mr.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
+        := modus aequans
+          (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
       let proof ih := &IHr &or.
       match (split &key &k &r) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6965,7 +7124,8 @@ Module preservation. (* Tree.Avl.Law.splitting.preservation *)
 
 (* Tree.Avl.Law.splitting.preservation.measurement *)
 Theorem measurement
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K)
       (t : Avl A),
       Measured t
@@ -6999,7 +7159,8 @@ Qed.
 
 (* Tree.Avl.Law.splitting.preservation.balance *)
 Theorem balance
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K)
       (t : Avl A),
       Measured t -> Balanced t
@@ -7041,7 +7202,8 @@ Qed.
 
 (* Tree.Avl.Law.splitting.preservation.order *)
 Theorem order
-  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered.Ordered R}
+  : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
+    {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A),
         Ordered R (map key t)
         -> Ordered R (map key (\pi_1 (split key k t)))
@@ -7150,7 +7312,8 @@ Instance Avl_comparable
 Instance Avl_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Avl A) :=
   \fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb
+      := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 End Avl. (* Tree.Avl *)
 

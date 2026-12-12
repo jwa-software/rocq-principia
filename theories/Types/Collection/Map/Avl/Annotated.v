@@ -65,7 +65,8 @@ Definition Coincident
  *   Ordered R -> \forall {A : \Universe}, K -> A -> Avl K A]
  *)
 Definition singleton
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe} (k : K)
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
+    (k : K)
       (a : A) .
   Map.Avl.insert (k \product a) \empty.
 
@@ -75,7 +76,8 @@ Definition singleton
  *   Ordered R -> \forall {A : \Universe} {B : \Universe}, (A -> B) -> Avl K A -> Avl K B]
  *)
 Definition map
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe} {B : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
+    {B : \Universe}
       (g : A -> B) (m : Map.Avl K A) .
   Map.Avl.map g m.
 
@@ -83,8 +85,11 @@ Module tree. (* Map.Avl.Annotated.tree *)
 
 (* The pair [q] with its value replaced by [g] of its key and value. *)
 (* Map.Avl.Annotated.tree.revalue *)
-(* [\forall {K : \Universe} {V : \Universe} {W : \Universe}, (K -> V -> W) -> K \Product V -> K \Product W] *)
-Definition revalue := \fun {K : \Universe} {V : \Universe} {W : \Universe} (g : K -> V -> W) (q : K \Product V) .
+(* [\forall {K : \Universe} {V : \Universe} {W : \Universe}, (K -> V -> W) -> K \Product V -> K
+ *   \Product W]
+ *)
+Definition revalue := \fun {K : \Universe} {V : \Universe} {W : \Universe} (g : K -> V -> W)
+  (q : K \Product V) .
   ((\pi_1 q) \product (g (\pi_1 q) (\pi_2 q))).
 
 End tree. (* Map.Avl.Annotated.tree *)
@@ -99,7 +104,8 @@ Module revaluation. (* Map.Avl.Annotated.Law.tree.revaluation *)
 
 (* Map.Avl.Annotated.Law.tree.revaluation.projection *)
 Theorem projection
-  : \forall {K : \Universe} {V : \Universe} {W : \Universe} (g : K -> V -> W) (t : Tree.Avl (K \Product V)),
+  : \forall {K : \Universe} {V : \Universe} {W : \Universe} (g : K -> V -> W)
+    (t : Tree.Avl (K \Product V)),
       Tree.Avl.map \pi_1 (Tree.Avl.map (revalue g) t) = Tree.Avl.map \pi_1 t.
 Proof.
   intros K V W g t.
@@ -191,7 +197,8 @@ Definition sum
  *   Avl K V -> Avl K' A -> Avl K' A]
  *)
 Definition accumulate
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} {A : \Universe}
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+    {A : \Universe}
       {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop} {O' : Ordered R'}
       (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
       (m : Map.Avl K V) (init : Map.Avl K' A) .
@@ -235,14 +242,16 @@ End push. (* Map.Avl.Annotated.push *)
  * [h k1 k2].
  *)
 (* Map.Avl.Annotated.convolve *)
-(* [\forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1} {K2 : \Universe}
+(* [\forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1}
+ *   {K2 : \Universe}
  *   {E2 : Comparable K2} {R2 : K2 -> K2 -> \Prop},
  *   Ordered R2 -> \forall {A : \Universe}, (A -> A -> A) -> A -> (A -> A -> A) ->
  *   \forall {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop},
  *   Ordered R' -> (K1 -> K2 -> K') -> Avl K1 A -> Avl K2 A -> Avl K' A]
  *)
 Definition convolve
-  := \fun {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1} {K2 : \Universe}
+  := \fun {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1}
+    {K2 : \Universe}
       {E2 : Comparable K2} {R2 : K2 -> K2 -> \Prop} {O2 : Ordered R2} {A : \Universe}
       (plus : A -> A -> A) (zero : A)
       (times : A -> A -> A) {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop}
@@ -503,7 +512,8 @@ Proof.
       + leibniz &pq in &e.
         let proof facto
           := &kept &l'
-              (Map.Avl.insert ((&h (\pi_1 &q)) \product (&plus (annotation &zero (&h (\pi_1 &q)) acc)
+              (Map.Avl.insert ((&h (\pi_1 &q)) \product
+                (&plus (annotation &zero (&h (\pi_1 &q)) acc)
                   (&g (\pi_1 &q) (\pi_2 &q))))
                 acc)
               (membership.insertion &u (&h (\pi_1 &q))
@@ -519,7 +529,8 @@ Proof.
         }
         let proof facto
           := &IH
-              (Map.Avl.insert ((&h (\pi_1 &q)) \product (&plus (annotation &zero (&h (\pi_1 &q)) acc)
+              (Map.Avl.insert ((&h (\pi_1 &q)) \product
+                (&plus (annotation &zero (&h (\pi_1 &q)) acc)
                   (&g (\pi_1 &q) (\pi_2 &q))))
                 acc)
               &w'.
@@ -1576,7 +1587,8 @@ Proof.
             (\fun (k : &K) . &plus (annotation &zero k &m1) (annotation &zero k &m2))
             (Map.Avl.keys.list (add &plus &zero &m1 &m2)) &pointwise)
           (List.Law.summation.additivity (\fun (k : &K) . annotation &zero k &m1)
-            (\fun (k : &K) . annotation &zero k &m2) (Map.Avl.keys.list (add &plus &zero &m1 &m2)))).
+            (\fun (k : &K) . annotation &zero k &m2)
+              (Map.Avl.keys.list (add &plus &zero &m1 &m2)))).
   ipso facto.
 Qed.
 
@@ -1671,16 +1683,19 @@ Theorem insertion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (u : K) (w : A) (acc : Map.Avl K A),
-      sum plus zero (scale times f (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))
+      sum plus zero
+        (scale times f (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))
       = plus (sum plus zero (scale times f acc)) (times (f u) w).
 Proof.
   intros K E R O A plus zero times one S f u w acc.
   let proof sL
-    := Map.Avl.Law.keys.list.order (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc).
+    := Map.Avl.Law.keys.list.order
+      (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc).
   lemma inN
     : \forall (k : &K),
         Map.Avl.test.member k
-          (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (scale &times &f
+            (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
         = true ->
         (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
@@ -1728,7 +1743,8 @@ Proof.
         (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list ->
         annotation &zero k
-          (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (scale &times &f
+            (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
         = &plus (annotation &zero k (scale &times &f &acc))
             (Support.iverson &zero (&times (&f k) &w) (&u == k)).
   {
@@ -1763,13 +1779,15 @@ Proof.
   lemma sel
     : List.summation &plus &zero
         (\fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (&u == k))
-        (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+        (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w))
+          &acc))
       = &times (&f &u) &w.
   {
     let proof facto
       := List.Law.summation.selection (plus := &plus) (\fun (j : &K) . j) &u
           (\fun (k : &K) . (&u == k)) (\fun (k : &K) . &times (&f k) &w)
-          (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w))
+            &acc))
           &u &ht &sL &inu (Identity.reflexivity &u).
     ipso facto.
   }
@@ -1782,24 +1800,29 @@ Proof.
   let proof facto
     := Identity.transitivity
         (sum.representation
-          (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
-          (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (scale &times &f
+            (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+          (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w))
+            &acc))
           &sL &inN)
         (Identity.transitivity
           (List.Law.summation.extensionality &plus &zero
             (\fun (k : &K) .
               annotation &zero k
-                (scale &times &f (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)))
+                (scale &times &f
+                  (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)))
             (\fun (k : &K) .
               &plus (annotation &zero k (scale &times &f &acc))
                 (Support.iverson &zero (&times (&f k) &w) (&u == k)))
-            (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
+            (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w))
+              &acc))
             &point)
           (List.Law.summation.additivity
             (\fun (k : &K) . annotation &zero k (scale &times &f &acc))
             (\fun (k : &K) .
               Support.iverson &zero (&times (&f k) &w) (&u == k))
-            (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc)))).
+            (Map.Avl.keys.list (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w))
+              &acc)))).
   ipso facto.
 Qed.
 
@@ -1828,7 +1851,8 @@ Proof.
           (scale &times &f
             (List.fold.left
               (\fun (acc0 : Map.Avl &K' &A) (p : &K \Product &V) .
-                Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                Map.Avl.insert ((&h (\pi_1 p)) \product
+                  (&plus (annotation &zero (&h (\pi_1 p)) acc0)
                     (&g (\pi_1 p) (\pi_2 p))))
                   acc0)
               acc l))
@@ -1908,7 +1932,8 @@ Qed.
 
 (* Map.Avl.Annotated.Law.sum.multiplicativity *)
 Theorem multiplicativity
-  : \forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1} {K2 : \Universe}
+  : \forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1}
+    {K2 : \Universe}
       {E2 : Comparable K2} {R2 : K2 -> K2 -> \Prop} {O2 : Ordered R2} {A : \Universe}
       {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop}
       {O' : Ordered R'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -2024,7 +2049,8 @@ Module weighting. (* Map.Avl.Annotated.Law.sum.weighting *)
  *)
 (* Map.Avl.Annotated.Law.sum.weighting.convolution *)
 Theorem convolution
-  : \forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1} {K2 : \Universe}
+  : \forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1}
+    {K2 : \Universe}
       {E2 : Comparable K2} {R2 : K2 -> K2 -> \Prop} {O2 : Ordered R2} {A : \Universe}
       {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop}
       {O' : Ordered R'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -2199,7 +2225,8 @@ Proof.
     intros j c.
     ipso (modus aequans (Map.Avl.Law.keys.list.membership j &m), &c).
   }
-  leibniz (sum.representation &m (Map.Avl.keys.list &m) (Map.Avl.Law.keys.list.order &m) &listed) in |- *.
+  leibniz (sum.representation &m (Map.Avl.keys.list &m) (Map.Avl.Law.keys.list.order &m)
+    &listed) in |- *.
   match (Bool.Law.dichotomy (Map.Avl.test.member &k &m)) with | present | absent end.
   - ipso (&bounded (Map.Avl.keys.list &m) (&listed &k &present)).
   - lemma vanishing : annotation &zero &k &m = &zero.
@@ -2270,10 +2297,12 @@ Proof.
     in |- *.
   unfold map in |- *.
   leibniz (Map.Avl.Law.mapping.values &f &m) in |- *.
-  leibniz (List.Law.summation.mapping &plus' &zero' (\fun (b : &B) . b) &f (Map.Avl.values &m)) in |- *.
+  leibniz (List.Law.summation.mapping &plus' &zero' (\fun (b : &B) . b) &f
+    (Map.Avl.values &m)) in |- *.
   let proof facto
     := Identity.symmetry
-        (List.Law.summation.homomorphism &plus &zero &plus' &zero' &f (\fun (a : &A) . a) (Map.Avl.values &m)
+        (List.Law.summation.homomorphism &plus &zero &plus' &zero' &f (\fun (a : &A) . a)
+          (Map.Avl.values &m)
           &sums).
   ipso facto.
 Qed.
@@ -2652,7 +2681,8 @@ Module convolution. (* Map.Avl.Annotated.Law.convolution *)
 
 (* Map.Avl.Annotated.Law.convolution.specification *)
 Theorem specification
-  : \forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1} {K2 : \Universe}
+  : \forall {K1 : \Universe} {E1 : Comparable K1} {R1 : K1 -> K1 -> \Prop} {O1 : Ordered R1}
+    {K2 : \Universe}
       {E2 : Comparable K2} {R2 : K2 -> K2 -> \Prop} {O2 : Ordered R2} {A : \Universe}
       {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop}
       {O' : Ordered R'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -3265,7 +3295,8 @@ Instance Map_Avl_Annotated_Coincident_equivalence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A),
       Equivalence (@Map.Avl.Annotated.Coincident K E R O A zero) :=
-  \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe} (zero : A) .
+  \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
+    (zero : A) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Annotated.Law.coincidence.reflexivity zero |}
       ; Equivalence.symmetry :=

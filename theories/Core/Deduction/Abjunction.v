@@ -88,7 +88,9 @@ End negation. (* Abjunction.Law.negation *)
 (* Abjunction.Law.congruence *)
 Theorem congruence
   : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
-      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Abjunction B1 \Biconditional A2 \Abjunction B2).
+      (A1 \Biconditional A2)
+        -> (B1 \Biconditional B2)
+        -> (A1 \Abjunction B1 \Biconditional A2 \Abjunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro ea.

@@ -153,7 +153,8 @@ End remove. (* Graph.Directed.remove *)
  *   Ordered R -> Directed K -> \List[K]]
  *)
 Definition vertices
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  :=
+    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   match g with
   | Graph.Directed.introduction m => Map.Ordered.keys.list m
   end.
@@ -166,7 +167,8 @@ Definition vertices
  *   Ordered R -> Directed K -> \List[K \Product K]]
  *)
 Definition edges
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  :=
+    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   (vertices g)
     \bind (\fun (u : K) .
       (Product.introduction u) \map (Menge.Ordered.convert.into.list (successors u g))).
@@ -179,7 +181,8 @@ Module count. (* Graph.Directed.count *)
  *   Ordered R -> Directed K -> \Nat0.Fast]
  *)
 Definition vertices
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  :=
+    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   match g with
   | Graph.Directed.introduction m => \cardinality m
   end.
@@ -190,7 +193,8 @@ Definition vertices
  *   Ordered R -> Directed K -> \Nat0.Fast]
  *)
 Definition edges
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  :=
+    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \cardinality (Graph.Directed.edges g).
 
 End count. (* Graph.Directed.count *)
@@ -286,7 +290,8 @@ Definition Reachable
  *   Ordered R -> Directed K -> \Prop]
  *)
 Definition Acyclic
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  :=
+    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \forall (v : K), \neg Closure.Transitive (\fun (x : K) (y : K) . Edge x y g) v v.
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
@@ -339,7 +344,8 @@ End Walk. (* Graph.Directed.Walk *)
  *   Ordered R -> Directed K -> \Prop]
  *)
 Definition Valid
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  :=
+    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   \forall (u : K) (v : K), Edge u v g -> Contains v g.
 
 (* Whether [g1] and [g2] have the same vertices and the same edges. *)
@@ -441,7 +447,8 @@ Qed.
 
 (* Graph.Directed.Law.emptiness.adjacency *)
 Theorem adjacency
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
+      (v : K),
       test.edge u v \empty = false.
 Proof.
   intros K E R O u v.
@@ -453,7 +460,8 @@ Qed.
 
 (* Graph.Directed.Law.emptiness.validity *)
 Theorem validity
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}, Valid ((\empty : T K)).
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Valid ((\empty : T K)).
 Proof.
   intros K E R O u v h.
   unfold Edge in &h.
@@ -471,7 +479,8 @@ Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      test.member x (insert.vertex v g) = true \Biconditional x = v \Disjunction test.member x g = true.
+      test.member x (insert.vertex v g) = true
+        \Biconditional x = v \Disjunction test.member x g = true.
 Proof.
   intros K E R O v x g.
   match &g : Directed with | introduction m end.
@@ -533,7 +542,8 @@ Module edge. (* Graph.Directed.Law.insertion.edge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
-      test.member x (insert.edge u v g) = true \Biconditional x = u \Disjunction x = v \Disjunction test.member x g = true.
+      test.member x (insert.edge u v g) = true
+        \Biconditional x = u \Disjunction x = v \Disjunction test.member x g = true.
 Proof.
   intros K E R O u v x g.
   match (insert.vertex &v &g) : Directed with | introduction inner end |- f.
@@ -561,7 +571,8 @@ Qed.
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
-      test.edge x y (insert.edge u v g) = true \Biconditional (x = u \Conjunction y = v) \Disjunction test.edge x y g = true.
+      test.edge x y (insert.edge u v g) = true
+        \Biconditional (x = u \Conjunction y = v) \Disjunction test.edge x y g = true.
 Proof.
   intros K E R O u v x y g.
   lemma here
@@ -606,7 +617,8 @@ Proof.
     leibniz
       (&here &u (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g))) &inner)
       in |- *.
-    let proof m := Menge.Ordered.Law.insertion.membership &v &y (successors &u (insert.vertex &v &g)).
+    let proof m :=
+      Menge.Ordered.Law.insertion.membership &v &y (successors &u (insert.vertex &v &g)).
     leibniz &kept in &m.
     divide et impera.
     + intro h.
@@ -667,12 +679,14 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      test.member x (remove.vertex v g) = true \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
+      test.member x (remove.vertex v g) = true
+        \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
 Proof.
   intros K E R O v x g.
   match &g : Directed with | introduction m end.
   unfold test.member, remove.vertex in |- *.
-  leibniz (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &m))
+  leibniz
+    (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &m))
     in |- *.
   ipso (Map.Ordered.Law.removal.membership &x &v &m).
 Qed.
@@ -687,7 +701,8 @@ Proof.
   intros K E R O v x y g.
   match &g : Directed with | introduction m end.
   unfold test.edge, remove.vertex, successors in |- *.
-  leibniz (Map.Ordered.Law.mapping.search (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &m)) in |- *.
+  leibniz (Map.Ordered.Law.mapping.search (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &m))
+    in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
@@ -785,7 +800,8 @@ Proof.
       quod idem est.
     + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
       unfold Map.Ordered.test.member in |- *.
-      leibniz (Map.Ordered.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &m &different)
+      leibniz
+        (Map.Ordered.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &m &different)
         in |- *.
       quod idem est.
 Qed.
@@ -794,7 +810,8 @@ Qed.
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
-      test.edge x y (remove.edge u v g) = true \Biconditional test.edge x y g = true \Conjunction (\neg (x = u \Conjunction y = v)).
+      test.edge x y (remove.edge u v g) = true
+        \Biconditional test.edge x y g = true \Conjunction (\neg (x = u \Conjunction y = v)).
 Proof.
   intros K E R O u v x y g.
   lemma here
@@ -1000,7 +1017,8 @@ Module vertices. (* Graph.Directed.Law.counting.vertices *)
 
 (* Graph.Directed.Law.counting.vertices.specification *)
 Theorem specification
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (g : Directed K),
       \cardinality g = \cardinality (vertices g).
 Proof.
   intros K E R O g.
@@ -1243,7 +1261,8 @@ Qed.
 (* Graph.Directed.Law.walking.extension *)
 #[local]
 Lemma extension
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (g : Directed K)
       (r : \List[K]) (x : K),
       Walk.Reverse (r ++ x :: [])%list g
       \Biconditional Walk.Reverse r g \Conjunction Contains x g
@@ -1292,7 +1311,8 @@ Qed.
 
 (* Graph.Directed.Law.walking.reversal *)
 Theorem reversal
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (g : Directed K)
       (l : \List[K]),
       Walk l g \Biconditional Walk.Reverse (List.reverse l) g.
 Proof.
@@ -1333,7 +1353,8 @@ Qed.
 (* A walk read backward, turned around, is a walk from its last vertex to its first. *)
 (* Graph.Directed.Law.walking.forward *)
 Theorem forward
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (g : Directed K)
       (p : \List[K])
       (u : K) (v : K),
       Walk.Reverse p g -> List.head p = Some v -> List.last p = Some u ->
@@ -1363,7 +1384,8 @@ Qed.
 (* A walk turned around is a walk read backward, from its last vertex to its first. *)
 (* Graph.Directed.Law.walking.backward *)
 Theorem backward
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (g : Directed K)
       (l : \List[K])
       (u : K) (v : K),
       Walk l g -> List.head l = Some u -> List.last l = Some v ->
@@ -1400,7 +1422,8 @@ Qed.
 
 (* Graph.Directed.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K),
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (g : Directed K),
       \neg (Precedes g g).
 Proof.
   intros K E R O g.

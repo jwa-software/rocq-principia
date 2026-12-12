@@ -50,7 +50,8 @@ Module popping. (* Stack.Law.popping *)
 Module inversion. (* Stack.Law.popping.inversion *)
 
 (* Stack.Law.popping.inversion.pushing *)
-Theorem pushing : \forall {A : \Universe} (a : A) (s : Stack A), pop (push a s) = Some (a \product s).
+Theorem pushing
+  : \forall {A : \Universe} (a : A) (s : Stack A), pop (push a s) = Some (a \product s).
 Proof.
   intros A a s.
   quod idem est.

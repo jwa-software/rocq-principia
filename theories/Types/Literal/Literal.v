@@ -52,7 +52,8 @@ Module hash. (* Literal.Unsigned.hash *)
 (* [u] read into a hasher: [0] for [DEC] or [1] for [HEX], then the digits. *)
 (* Literal.Unsigned.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unsigned -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unsigned) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unsigned)
+  (s : S) .
   match u with
   | Unsigned.DEC d => Literal.DEC.Unsigned.hash.absorb d (Hasher.absorb false s)
   | Unsigned.HEX h => Literal.HEX.Unsigned.hash.absorb h (Hasher.absorb true s)
@@ -83,7 +84,8 @@ Proof.
     rm &e.
     match &u1 with | d1 | h1 end; simpl.
     + ipso
-        (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
+        (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d1),
+          (Identity.reflexivity &d1)).
     + ipso
         (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
@@ -136,7 +138,8 @@ Module hash. (* Literal.Signed.hash *)
  *)
 (* Literal.Signed.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed)
+  (s : S) .
   match z with
   | Signed.DEC d => Literal.DEC.Signed.hash.absorb d (Hasher.absorb false s)
   | Signed.HEX h => Literal.HEX.Signed.hash.absorb h (Hasher.absorb true s)
@@ -167,7 +170,8 @@ Proof.
     rm &e.
     match &s1 with | d1 | h1 end; simpl.
     + ipso
-        (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
+        (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d1),
+          (Identity.reflexivity &d1)).
     + ipso
         (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
@@ -218,7 +222,8 @@ Module hash. (* Literal.Fractional.hash *)
 (* [f] read into a hasher: [0] for [DEC] or [1] for [HEX], then its parts. *)
 (* Literal.Fractional.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fractional -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional)
+  (s : S) .
   match f with
   | Fractional.DEC d => Literal.DEC.Fractional.hash.absorb d (Hasher.absorb false s)
   | Fractional.HEX h => Literal.HEX.Fractional.hash.absorb h (Hasher.absorb true s)
@@ -1182,7 +1187,8 @@ Module hash. (* Literal.Byte.hash *)
 (* [b] read into a hasher as its two hexadecimal digits. *)
 (* Literal.Byte.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Byte) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Byte)
+  (s : S) .
   Literal.HEX.Unsigned.hash.absorb (convert.into.hex b) s.
 
 End hash. (* Literal.Byte.hash *)
@@ -1233,7 +1239,10 @@ Proof.
   - intro e.
     unfold equal_to in &e.
     let proof same
-      := modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b2)), &e.
+      := modus aequans
+        (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1)
+          (convert.into.hex &b2)),
+        &e.
     congru convert.from.hex, &same |- f.
     leibniz
       -> (conversion.hex.section &b1),
@@ -1244,7 +1253,9 @@ Proof.
     leibniz (symm &e) in |- *.
     unfold equal_to in |- *.
     ipso
-      (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b1)),
+      (modus aequans
+        (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1)
+          (convert.into.hex &b1)),
         (Identity.reflexivity (convert.into.hex &b1))).
 Qed.
 

@@ -739,8 +739,10 @@ Module hash. (* Word.W128.hash *)
  *)
 (* Word.W128.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W128 -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W128) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W128) (s : S) .
+  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+    (convert.into.bytes Endian.Big x).
 
 End hash. (* Word.W128.hash *)
 
@@ -1295,7 +1297,8 @@ Qed.
 (* Word.W128.Width.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
   : \forall (x : T),
-      (convert.into.nat0.fast (double x) = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
+      (convert.into.nat0.fast (double x)
+        = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
 Proof.
   intro x.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1686,7 +1689,8 @@ Proof.
   lemma carried
     : \forall (n : \Nat0.Fast) (c : \Nat0.Fast) (y : Byte) (t : \Nat0.Fast),
         t = (n \add c) ->
-        (Byte.append.nat0.fast t y = Byte.append.nat0.fast n y \add c \mul (Byte.modulus : \Nat0.Fast)).
+        (Byte.append.nat0.fast t y
+          = Byte.append.nat0.fast n y \add c \mul (Byte.modulus : \Nat0.Fast)).
   {
     intros n c y t e.
     ipso (Byte.Law.conversion.nat0.fast.appending.additivity.propagation &n &c &y &t &e).
@@ -1853,21 +1857,24 @@ Bind Scope principia_w128_scope with Word.W128.
 Instance W128_and_monoid
   : Monoid (\and) (\not Word.W128.Zero) :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.and.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Word.W128.Law.and.associativity |} |}
    ; Monoid.identity := Word.W128.Law.and.identity |}.
 
 #[export]
 Instance W128_or_monoid
   : Monoid (\or) Word.W128.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.or.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Word.W128.Law.or.associativity |} |}
    ; Monoid.identity := Word.W128.Law.or.identity |}.
 
 #[export]
 Instance W128_xor_monoid
   : Monoid (\xor) Word.W128.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.xor.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Word.W128.Law.xor.associativity |} |}
    ; Monoid.identity := Word.W128.Law.xor.identity |}.
 
 #[export]
@@ -1914,4 +1921,5 @@ Instance W128_ring
       (\and) (\not Word.W128.Zero) :=
   {| Ring.abelian_group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Word.W128.Law.and.distributivity.over.xor |} |}.
+   ; Ring.distributivity :=
+      {| Distributive.distributivity := Word.W128.Law.and.distributivity.over.xor |} |}.

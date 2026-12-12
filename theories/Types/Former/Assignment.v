@@ -60,7 +60,8 @@ Module hash. (* Assignment.hash *)
 
 (* [a] read into a hasher: its key, then its value. *)
 (* Assignment.hash.absorb *)
-(* [\forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V} {S : \Universe} {Code : \Universe},
+(* [\forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V} {S : \Universe}
+      {Code : \Universe},
  *    Hasher S Code -> K \Assignment V -> S -> S]
  *)
 Definition absorb := \fun {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}
@@ -127,8 +128,10 @@ Qed.
 (* A second store at the same key absorbs the first. *)
 (* Assignment.McCarthy.Law.absorption *)
 Theorem absorption
-  : \forall {K : \Universe} {V : \Universe} {C : Comparable K} (f : K -> V) (k : K) (a : V) (b : V) (j : K),
-      select (store (store f (k \assignment a)) (k \assignment b)) j = select (store f (k \assignment b)) j.
+  : \forall {K : \Universe} {V : \Universe} {C : Comparable K} (f : K -> V) (k : K) (a : V)
+    (b : V) (j : K),
+      select (store (store f (k \assignment a)) (k \assignment b)) j
+        = select (store f (k \assignment b)) j.
 Proof.
   intros K V C f k a b j.
   unfold select, store, key, value in |- *.
@@ -236,7 +239,8 @@ Instance Assignment_comparable
 Instance Assignment_hash
   : \forall {K : \Universe} {V : \Universe} {XK : Hash K} {XV : Hash V}, Hash (K \Assignment V) :=
   \fun (K : \Universe) (V : \Universe) (XK : Hash K) (XV : Hash V) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}).
+    ({| Hash.absorb
+      := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb |}).
 
 End Assignment. (* Assignment *)
 

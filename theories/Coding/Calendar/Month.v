@@ -212,7 +212,8 @@ Module hash. (* Month.hash *)
  *)
 (* Month.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Month -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
+Definition absorb :=
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
   Nat.Fast.hash.absorb (convert.into.nat.fast m) s.
 
 End hash. (* Month.hash *)
@@ -252,7 +253,8 @@ Qed.
  *)
 (* Month.Law.conversion.nat.fast.specification *)
 Theorem specification
-  : \forall (n : \Nat.Fast) (m : Month), convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
+  : \forall (n : \Nat.Fast) (m : Month),
+        convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -339,7 +341,8 @@ Qed.
 
 (* Month.Law.conversion.nat.fast.injectivity *)
 Theorem injectivity
-  : \forall {m1 : Month} {m2 : Month}, convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
+  : \forall {m1 : Month} {m2 : Month},
+        convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru convert.from.nat.fast, &e |- f.
@@ -359,7 +362,8 @@ Module nat0. (* Month.Law.conversion.nat0 *)
 Module fast. (* Month.Law.conversion.nat0.fast *)
 
 (* Month.Law.conversion.nat0.fast.retraction *)
-Theorem retraction : \forall (m : Month), convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
+Theorem retraction : \forall (m : Month),
+  convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -373,7 +377,8 @@ Qed.
  *)
 (* Month.Law.conversion.nat0.fast.specification *)
 Theorem specification
-  : \forall (k : \Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
+  : \forall (k : \Nat0.Fast) (m : Month),
+        convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
 Proof.
   intros k m.
   divide et impera.
@@ -463,7 +468,8 @@ Qed.
 
 (* Month.Law.conversion.nat0.fast.injectivity *)
 Theorem injectivity
-  : \forall {m1 : Month} {m2 : Month}, convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
+  : \forall {m1 : Month} {m2 : Month},
+        convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru convert.from.nat0.fast, &e |- f.
@@ -515,11 +521,13 @@ End succession. (* Month.Law.succession *)
 Module equality. (* Month.Law.equality *)
 
 (* Month.Law.equality.reflection *)
-Theorem reflection : \forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true \Biconditional m1 = m2.
+Theorem reflection : \forall (m1 : Month) (m2 : Month),
+  equal_to m1 m2 = true \Biconditional m1 = m2.
 Proof.
   intros m1 m2.
   unfold equal_to in |- *.
-  let proof r := Setoid.Decidable.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
+  let proof r :=
+    Setoid.Decidable.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
   divide et impera.
   - intro c.
     ipso (conversion.nat.fast.injectivity (modus aequans &r, &c)).
@@ -554,7 +562,8 @@ Qed.
 
 (* Month.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (m1 : Month) (m2 : Month), Precedes m1 m2 \Disjunction m1 = m2 \Disjunction Precedes m2 m1.
+  : \forall (m1 : Month) (m2 : Month),
+        Precedes m1 m2 \Disjunction m1 = m2 \Disjunction Precedes m2 m1.
 Proof.
   intros m1 m2.
   let proof t
@@ -567,7 +576,8 @@ Proof.
 Qed.
 
 (* Month.Law.order.strict.reflection *)
-Theorem reflection : \forall (m1 : Month) (m2 : Month), precedes m1 m2 = true \Biconditional Precedes m1 m2.
+Theorem reflection : \forall (m1 : Month) (m2 : Month),
+  precedes m1 m2 = true \Biconditional Precedes m1 m2.
 Proof.
   intros m1 m2.
   unfold precedes, Precedes in |- *.

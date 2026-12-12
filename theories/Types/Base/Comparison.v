@@ -72,7 +72,8 @@ Module hash. (* Comparison.hash *)
  *)
 (* Comparison.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Comparison -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (c : Comparison) (s : S) .
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (c : Comparison)
+  (s : S) .
   match c with
   | Less    => Hasher.absorb false (Hasher.absorb false s)
   | Equal   => Hasher.absorb true (Hasher.absorb false s)

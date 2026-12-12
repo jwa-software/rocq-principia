@@ -134,7 +134,9 @@ Definition induction
         end.
 
 (* List.Fixed.map *)
-(* [\forall {n : \Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> \List.Fixed[n, A] -> \List.Fixed[n, B]] *)
+(* [\forall {n : \Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> \List.Fixed[n, A] ->
+ *   \List.Fixed[n, B]]
+ *)
 Fixpoint map {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A])
   {struct x} : \List.Fixed[n, B] :=
   match x with
@@ -211,7 +213,8 @@ Fixpoint list (n : \Nat0) {A : \Universe} (l : \List[A]) {struct l} : Option \Li
       match l with
       | []      => None
       | a :: l' =>
-          (Cons (n := Nat0.Positive k) \verum a) \map (list (Nat0.decrement.saturating (Nat0.Positive k)) l')
+          (Cons (n := Nat0.Positive k) \verum a) \map
+            (list (Nat0.decrement.saturating (Nat0.Positive k)) l')
       end
   end.
 
@@ -225,8 +228,11 @@ Definition get := \fun {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]) (i : 
   List.nth (convert.into.list x) i.
 
 (* List.Fixed.equal_to *)
-(* [\forall {n : \Nat0} {A : \Universe}, (A -> A -> \Bool) -> \List.Fixed[n, A] -> \List.Fixed[n, A] -> \Bool] *)
-Definition equal_to := \fun {n : \Nat0} {A : \Universe} (tester : A -> A -> \Bool) (x : \List.Fixed[n, A])
+(* [\forall {n : \Nat0} {A : \Universe}, (A -> A -> \Bool) -> \List.Fixed[n, A] -> \List.Fixed[n, A]
+ *   -> \Bool]
+ *)
+Definition equal_to
+  := \fun {n : \Nat0} {A : \Universe} (tester : A -> A -> \Bool) (x : \List.Fixed[n, A])
                         (y : \List.Fixed[n, A]) .
   List.equal_to tester (convert.into.list x) (convert.into.list y).
 
@@ -256,7 +262,8 @@ Module hash. (* List.Fixed.hash *)
 (* [\forall {n : \Nat0} {A : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) -> \List.Fixed[n, A] -> S -> S]
  *)
-Definition absorb := \fun {n : \Nat0} {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb
+  := \fun {n : \Nat0} {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : A -> S -> S) (x : \List.Fixed[n, A]) (s : S) .
   List.hash.absorb absorber (convert.into.list x) s.
 
@@ -273,7 +280,8 @@ Module test. (* List.Fixed.test *)
 (* Whether [a] is an element of [x], read on the list of its elements. *)
 (* List.Fixed.test.member *)
 (* [\forall {n : \Nat0} {A : \Universe} {C : Comparable A}, A -> \List.Fixed[n, A] -> \Bool] *)
-Definition member := \fun {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]) .
+Definition member
+  := \fun {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]) .
   List.test.member a (convert.into.list x).
 
 End test. (* List.Fixed.test *)
@@ -403,7 +411,8 @@ Qed.
 
 (* List.Fixed.Law.mapping.extensionality *)
 Theorem extensionality
-  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B) (x : \List.Fixed[n, A]),
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (g : A -> B)
+    (x : \List.Fixed[n, A]),
       (\forall (a : A), f a = g a) -> map f x = map g x.
 Proof.
   intros n A B f g x e.
@@ -586,7 +595,8 @@ Module equality. (* List.Fixed.Law.equality *)
 
 (* List.Fixed.Law.equality.reflection *)
 Theorem reflection
-  : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]),
+  : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (x : \List.Fixed[n, A])
+    (y : \List.Fixed[n, A]),
       equal_to (==) x y = true \Biconditional x = y.
 Proof.
   intros n A C x y.
@@ -684,7 +694,8 @@ Instance List_Fixed_comparable
 Instance List_Fixed_hash
   : \forall {n : \Nat0} {A : \Universe} {X : Hash A}, Hash \List.Fixed[n, A] :=
   \fun (n : \Nat0) (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb
+      := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
 
 (* A list of a fixed length is ordered lexicographically when its elements are ordered. *)
 #[export]

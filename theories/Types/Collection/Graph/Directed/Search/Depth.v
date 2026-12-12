@@ -75,7 +75,8 @@ Module measure. (* Graph.Directed.Search.Depth.Law.measure *)
 (* Graph.Directed.Search.Depth.Law.measure.skipping *)
 #[local]
 Lemma skipping
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Graph.Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K)
       (x : K)
       (rest : \List[K]) (s : Menge.Ordered K),
       Induced (<)%n0 (measure g) (rest \product s)
@@ -94,7 +95,8 @@ Proof.
       -> &one,
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest))
       in |- *.
-    ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity _)).
+    ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _
+      (Nat0.Law.incrementation.order.extensivity _)).
   }
   ipso (Induced.Law.introduction &less).
 Qed.
@@ -111,7 +113,8 @@ Lemma visiting
       (s : Menge.Ordered K),
       Menge.Ordered.test.member x s = false ->
       Induced (<)%n0 (measure g)
-        ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors x g)) rest) \product
+        ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors x g))
+          rest) \product
           (Menge.Ordered.insert x s))
         ((List.Cons x rest) \product s).
 Proof.
@@ -154,7 +157,8 @@ Proof.
     lemma c : (&W \mul &U' \add (&W \add &Q) = &W \mul (&U' \add (Nat0.Positive Nat.One)) \add &Q).
     {
       leibniz
-        -> (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)),
+        -> (Nat0.Law.multiplication.left.distributivity.over.addition &W &U'
+          (Nat0.Positive Nat.One)),
         -> (Nat0.Law.multiplication.right.identity &W)
         in |- *.
       leibniz (Nat0.Law.addition.associativity (&W \mul &U') &W &Q) in |- *.
@@ -170,7 +174,8 @@ Proof.
       := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &Q).
     let proof i
       : (&W \mul &U \add &Q < &W \mul &U \add (\increment &Q))%n0
-      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &Q).
+      := Nat0.Law.addition.order.strict.monotonicity _ _ _
+        (Nat0.Law.incrementation.order.extensivity &Q).
     ipso (Nat0.Law.order.strict.transitivity (Closure.Reflexive.Law.right.absorption &b &h) &i).
   }
   lemma weak
@@ -186,7 +191,8 @@ Proof.
       := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &Q).
     let proof i
       : (&W \mul &U \add &Q < &W \mul &U \add (\increment &Q))%n0
-      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &Q).
+      := Nat0.Law.addition.order.strict.monotonicity _ _ _
+        (Nat0.Law.incrementation.order.extensivity &Q).
     ipso (Closure.Reflexive.Law.left.absorption &h &i).
   }
   lemma monotone
@@ -236,7 +242,8 @@ Proof.
             -> &f',
             -> &t
             in |- *.
-          ipso (Closure.Reflexive.Law.inclusion _ _ (Closure.Reflexive.Law.left.absorption &IH &up)).
+          ipso (Closure.Reflexive.Law.inclusion _ _
+            (Closure.Reflexive.Law.left.absorption &IH &up)).
         * leibniz
             -> &f',
             -> &f
@@ -368,7 +375,8 @@ Proof.
   }
   lemma less
     : (measure &g
-        ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest) \product
+        ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))
+          &rest) \product
           (Menge.Ordered.insert &x &s))
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
@@ -377,7 +385,8 @@ Proof.
       : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
       := Identity.reflexivity _.
     let proof additivity
-      : \cardinality (List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest)
+      : \cardinality (List.concat
+        (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest)
         = ((\cardinality (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)))
           \add (\cardinality &rest))
       := List.Law.length.additivity.over.concatenation
@@ -387,9 +396,11 @@ Proof.
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
       -> &additivity,
       -> (Nat0.Fast.Law.conversion.addition
-        (\cardinality (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))) (\cardinality &rest))
+        (\cardinality (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)))
+          (\cardinality &rest))
       in |- *.
-    lemma side : &x \in Graph.Directed.vertices &g \Disjunction Graph.Directed.successors &x &g = {}%menge_ordered.
+    lemma side : &x \in Graph.Directed.vertices &g
+      \Disjunction Graph.Directed.successors &x &g = {}%menge_ordered.
     {
       match &g : Graph.Directed with | introduction m end.
       match (Bool.Law.dichotomy (Map.Ordered.test.member &x &m)) with | t | f end.
@@ -426,7 +437,8 @@ Proof.
           <= Nat0.Fast.convert.into.nat0 (Graph.Directed.count.edges &g))%n0
         := &included (Graph.Directed.vertices &g)
             (\fun (w : &K) .
-              (Product.introduction w) \map (Menge.Ordered.convert.into.list (Graph.Directed.successors w &g)))
+              (Product.introduction w)
+                \map (Menge.Ordered.convert.into.list (Graph.Directed.successors w &g)))
             &x &inside.
       leibniz
         (List.Law.mapping.preservation.length (Product.introduction &x)
@@ -435,10 +447,12 @@ Proof.
       let proof small
         : (Nat0.Fast.convert.into.nat0
             (\cardinality (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)))
-          < (\increment (\increment (Nat0.Fast.convert.into.nat0 (Graph.Directed.count.edges &g)))))%n0
+          < (\increment
+            (\increment (Nat0.Fast.convert.into.nat0 (Graph.Directed.count.edges &g)))))%n0
         := Closure.Reflexive.Law.left.absorption &within
             (Nat0.Law.order.strict.transitivity
-              (Nat0.Law.incrementation.order.extensivity _) (Nat0.Law.incrementation.order.extensivity _)).
+              (Nat0.Law.incrementation.order.extensivity _)
+                (Nat0.Law.incrementation.order.extensivity _)).
       ipso (&strict _ _ _ _ _ &fewer &small).
     - leibniz &none in |- *.
       let proof fewer
@@ -503,7 +517,8 @@ Definition explore
             | false =>
                 \fun (e : Menge.Ordered.test.member x s = false) .
                   recurse'
-                    ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors x g)) rest) \product
+                    ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors x g))
+                      rest) \product
                       (Menge.Ordered.insert x s))
                     (Law1.measure.visiting g x rest s e)
             end (Identity.reflexivity (Menge.Ordered.test.member x s))
@@ -580,7 +595,8 @@ Proof.
           | false =>
               \fun (e : Menge.Ordered.test.member &x &s = false) .
                 &f1
-                  ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest) \product
+                  ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))
+                    &rest) \product
                     (Menge.Ordered.insert &x &s))
                   (Law1.measure.visiting &g &x &rest &s e)
           end q
@@ -592,7 +608,8 @@ Proof.
                 \fun (e : Menge.Ordered.test.member &x &s = false) .
                   &f2
                     ((List.concat (Menge.Ordered.convert.into.list
-                      (Graph.Directed.successors &x &g)) &rest) \product (Menge.Ordered.insert &x &s))
+                      (Graph.Directed.successors &x &g)) &rest)
+                        \product (Menge.Ordered.insert &x &s))
                     (Law1.measure.visiting &g &x &rest &s e)
             end q.
     {
@@ -654,7 +671,8 @@ Proof.
             search &g (&rest \product &s)
         | false => \fun (_ : Menge.Ordered.test.member &x &s = false) .
             search &g
-              ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest) \product
+              ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))
+                &rest) \product
                 (Menge.Ordered.insert &x &s))
         end q
         = search &g (&rest \product &s).
@@ -676,7 +694,8 @@ Lemma visiting
       Menge.Ordered.test.member x s = false ->
       search g ((List.Cons x rest) \product s)
       = search g
-          ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors x g)) rest) \product
+          ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors x g))
+            rest) \product
             (Menge.Ordered.insert x s)).
 Proof.
   intros K E R O g x rest s f.
@@ -690,11 +709,13 @@ Proof.
             search &g (&rest \product &s)
         | false => \fun (_ : Menge.Ordered.test.member &x &s = false) .
             search &g
-              ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest) \product
+              ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))
+                &rest) \product
                 (Menge.Ordered.insert &x &s))
         end q
         = search &g
-            ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest) \product
+            ((List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))
+              &rest) \product
               (Menge.Ordered.insert &x &s)).
   {
     intros b q bf.
@@ -709,7 +730,8 @@ Qed.
 (* Graph.Directed.Search.Depth.Law.searching.extension *)
 #[local]
 Lemma extension
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Graph.Directed K)
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K)
       (u : K) (x : K)
       (w : K),
       Graph.Directed.Reachable u x g -> Graph.Directed.Edge x w g -> Graph.Directed.Reachable u w g.
@@ -733,9 +755,11 @@ Lemma soundness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (u : K)
       (p : (\List[K]) \Product (Menge.Ordered K)),
-      (\forall (v : K), Menge.Ordered.test.member v (\pi_2 p) = true -> Graph.Directed.Reachable u v g) ->
+      (\forall (v : K), Menge.Ordered.test.member v (\pi_2 p) = true
+        -> Graph.Directed.Reachable u v g) ->
       (\forall (v : K), v \in \pi_1 p -> Graph.Directed.Reachable u v g) ->
-      \forall (v : K), Menge.Ordered.test.member v (search g p) = true -> Graph.Directed.Reachable u v g.
+      \forall (v : K),
+        Menge.Ordered.test.member v (search g p) = true -> Graph.Directed.Reachable u v g.
 Proof.
   intros K E R O g u p.
   lemma step
@@ -745,11 +769,14 @@ Proof.
           (\forall (v : &K),
             Menge.Ordered.test.member v (\pi_2 q') = true -> Graph.Directed.Reachable &u v &g) ->
           (\forall (v : &K), v \in \pi_1 q' -> Graph.Directed.Reachable &u v &g) ->
-          \forall (v : &K), Menge.Ordered.test.member v (search &g q') = true -> Graph.Directed.Reachable &u v &g) ->
+          \forall (v : &K),
+            Menge.Ordered.test.member v (search &g q') = true
+            -> Graph.Directed.Reachable &u v &g) ->
         (\forall (v : &K),
           Menge.Ordered.test.member v (\pi_2 q) = true -> Graph.Directed.Reachable &u v &g) ->
         (\forall (v : &K), v \in \pi_1 q -> Graph.Directed.Reachable &u v &g) ->
-        \forall (v : &K), Menge.Ordered.test.member v (search &g q) = true -> Graph.Directed.Reachable &u v &g.
+        \forall (v : &K),
+          Menge.Ordered.test.member v (search &g q) = true -> Graph.Directed.Reachable &u v &g.
   {
     intros q IH visited listed v m.
     match &q with | introduction todo s end.
@@ -767,7 +794,8 @@ Proof.
       + leibniz (searching.visiting &g &x &rest &s &e) in &m.
         lemma visited'
           : \forall (w : &K),
-              Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true -> Graph.Directed.Reachable &u w &g.
+              Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true
+                -> Graph.Directed.Reachable &u w &g.
         {
           intros w z.
           modus aequans (Menge.Ordered.Law.insertion.membership &x &w &s), &z |- d.
@@ -778,7 +806,8 @@ Proof.
         }
         lemma listed'
           : \forall (w : &K),
-              w \in List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest
+              w \in List.concat
+                (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest
               -> Graph.Directed.Reachable &u w &g.
         {
           intros w c.
@@ -789,7 +818,8 @@ Proof.
           - let proof edge
               : Graph.Directed.Edge &x &w &g
               := modus aequans
-                  (Menge.Ordered.Law.conversion.membership &w (Graph.Directed.successors &x &g)), &next.
+                  (Menge.Ordered.Law.conversion.membership &w
+                    (Graph.Directed.successors &x &g)), &next.
             ipso (searching.extension &g &u &x &w (&listed &x ((refl &x) \disj _)) &edge).
           - ipso (&later &w &old).
         }
@@ -801,7 +831,8 @@ Proof.
         (\forall (v : &K),
           Menge.Ordered.test.member v (\pi_2 q) = true -> Graph.Directed.Reachable &u v &g) ->
         (\forall (v : &K), v \in \pi_1 q -> Graph.Directed.Reachable &u v &g) ->
-        \forall (v : &K), Menge.Ordered.test.member v (search &g q) = true -> Graph.Directed.Reachable &u v &g)
+        \forall (v : &K),
+          Menge.Ordered.test.member v (search &g q) = true -> Graph.Directed.Reachable &u v &g)
       (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       &step &p).
 Qed.
@@ -826,7 +857,8 @@ Lemma completeness
       \Conjunction (\forall (v : K),
                       v \in \pi_1 p -> Menge.Ordered.test.member v (search g p) = true)
       \Conjunction (\forall (w : K) (y : K),
-                      Menge.Ordered.test.member w (search g p) = true -> Graph.Directed.Edge w y g ->
+                      Menge.Ordered.test.member w (search g p) = true
+                        -> Graph.Directed.Edge w y g ->
                       Menge.Ordered.test.member y (search g p) = true).
 Proof.
   intros K E R O g p.
@@ -845,7 +877,8 @@ Proof.
                           v \in \pi_1 q'
                           -> Menge.Ordered.test.member v (search &g q') = true)
           \Conjunction (\forall (w : &K) (y : &K),
-                          Menge.Ordered.test.member w (search &g q') = true -> Graph.Directed.Edge w y &g ->
+                          Menge.Ordered.test.member w (search &g q') = true
+                            -> Graph.Directed.Edge w y &g ->
                           Menge.Ordered.test.member y (search &g q') = true)) ->
         (\forall (w : &K) (y : &K),
           Menge.Ordered.test.member w (\pi_2 q) = true -> Graph.Directed.Edge w y &g ->
@@ -858,7 +891,8 @@ Proof.
                         v \in \pi_1 q
                         -> Menge.Ordered.test.member v (search &g q) = true)
         \Conjunction (\forall (w : &K) (y : &K),
-                        Menge.Ordered.test.member w (search &g q) = true -> Graph.Directed.Edge w y &g ->
+                        Menge.Ordered.test.member w (search &g q) = true
+                          -> Graph.Directed.Edge w y &g ->
                         Menge.Ordered.test.member y (search &g q) = true).
   {
     intros q IH closed.
@@ -917,7 +951,8 @@ Proof.
         }
         lemma joined
           : \forall (w : &K),
-              w \in List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest
+              w \in List.concat
+                (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest
               \Biconditional w \in Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)
                   \Disjunction w \in &rest.
         {
@@ -928,16 +963,19 @@ Proof.
         }
         lemma closed'
           : \forall (w : &K) (y : &K),
-              Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true -> Graph.Directed.Edge w y &g ->
+              Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true
+                -> Graph.Directed.Edge w y &g ->
               Menge.Ordered.test.member y (Menge.Ordered.insert &x &s) = true
-              \Disjunction y \in List.concat (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest.
+              \Disjunction y \in List.concat
+                (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest.
         {
           intros w y z f.
           modus aequans (&inserted &w), &z |- d.
           match &d with | same | old end.
           - leibniz &same in &f.
             let proof next
-              := modus aequans (Menge.Ordered.Law.conversion.membership &y (Graph.Directed.successors &x &g)), &f.
+              := modus aequans
+                (Menge.Ordered.Law.conversion.membership &y (Graph.Directed.successors &x &g)), &f.
             ipso (_ \disj (modus aequans (&joined &y), (&next \disj _))).
           - let proof d' := &closed &w &y &old &f.
             match &d' with | inside | c end.
@@ -978,7 +1016,8 @@ Proof.
                         v \in \pi_1 q
                         -> Menge.Ordered.test.member v (search &g q) = true)
         \Conjunction (\forall (w : &K) (y : &K),
-                        Menge.Ordered.test.member w (search &g q) = true -> Graph.Directed.Edge w y &g ->
+                        Menge.Ordered.test.member w (search &g q) = true
+                          -> Graph.Directed.Edge w y &g ->
                         Menge.Ordered.test.member y (search &g q) = true))
       (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       &step &p).

@@ -41,7 +41,8 @@ Module Morgan. (* Negation.Law.De.Morgan *)
  *)
 (* Negation.Law.De.Morgan.disjunction *)
 Theorem disjunction
-  : \forall (A : \Prop) (B : \Prop), \neg (A \Disjunction B) \Biconditional (\neg A) \Conjunction (\neg B).
+  : \forall (A : \Prop) (B : \Prop),
+        \neg (A \Disjunction B) \Biconditional (\neg A) \Conjunction (\neg B).
 Proof.
   intros A B.
   unfold (\neg _) in |- *.
@@ -83,7 +84,8 @@ Qed.
  *)
 (* Negation.Law.De.Morgan.existential *)
 Theorem existential
-  : \forall (A : \Universe) (P : A -> \Prop), \neg (\forsome (x : A), P x) \Biconditional \forall (x : A), \neg P x.
+  : \forall (A : \Universe) (P : A -> \Prop),
+        \neg (\forsome (x : A), P x) \Biconditional \forall (x : A), \neg P x.
 Proof.
   intros A P.
   unfold (\neg _) in |- *.
@@ -234,7 +236,8 @@ Proof.
    *                                  = \neg \neg A
    *
    * [let proof] keeps the type alone, [not_not_a : \neg \neg A].
-   * [let] works here too, but keeps the body as well, [not_not_a := fun (not_a : \neg A) . not_a a : \neg \neg A].
+   * [let] works here too, but keeps the body as well, [not_not_a := fun (not_a : \neg A) . not_a a
+   * : \neg \neg A].
    *)
   let proof not_not_a
     : \neg \neg A

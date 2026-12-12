@@ -149,7 +149,9 @@ Definition remove
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.size *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Multiset A -> \Nat0.Fast] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Multiset A ->
+ *   \Nat0.Fast]
+ *)
 Definition size
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) .
   match x with
@@ -251,7 +253,9 @@ Module test. (* Multiset.test *)
 
 (* Whether [a] occurs in [x] at least once. *)
 (* Multiset.test.member *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Multiset A -> \Bool] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Multiset A ->
+ *   \Bool]
+ *)
 Definition member
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   Support.test Nat0.Fast.Zero (count a x).
@@ -297,7 +301,8 @@ Definition distinct
  *    \Setoid.Decidable R -> (A -> \Bool) -> Multiset A -> Multiset A]
  *)
 Definition filter
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool) (x : T A) .
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool)
+    (x : T A) .
   tabulate (\fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) \empty x.
 
 Module convert. (* Multiset.convert *)
@@ -483,7 +488,9 @@ Proof.
     + let proof r := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), &e.
       leibniz (&h (\pi_1 &q) &u &r) in |- *.
       unfold (_ \or _) in |- *.
-      match (List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l') with | | end;
+      match (List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l') with
+      | |
+      end;
         quod idem est.
     + unfold (_ \or _) in |- *.
       quod idem est.

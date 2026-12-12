@@ -196,7 +196,8 @@ Ltac2 let_in
         (if Constr.equal goal_before (Control.goal ())
           then
             if List.for_all
-                (fun h => match h with (y, body, type) => same_entry (Some (body, type)) (entry y) end)
+                (fun h => match h with (y, body, type) =>
+                  same_entry (Some (body, type)) (entry y) end)
                 context_before
             then
               Local.refuse [Message.of_string "let: "; Message.of_constr e;

@@ -1007,9 +1007,12 @@ Proof.
   euclid S l' \mul (m \add n)
     = (m \add n) \add (l' \mul (m \add n))           per definitionem
     = (m \add n) \add ((l' \mul m) \add (l' \mul n)) per IH
-    = m \add (n \add ((l' \mul m) \add (l' \mul n))) per addition.associativity m n ((l' \mul m) \add (l' \mul n))
-    = m \add ((l' \mul m) \add (n \add (l' \mul n))) per addition.left.commutativity n (l' \mul m) (l' \mul n)
-    = (m \add (l' \mul m)) \add (n \add (l' \mul n)) per addition.associativity m (l' \mul m) (n \add (l' \mul n))
+    = m \add (n \add ((l' \mul m) \add (l' \mul n)))
+      per addition.associativity m n ((l' \mul m) \add (l' \mul n))
+    = m \add ((l' \mul m) \add (n \add (l' \mul n)))
+      per addition.left.commutativity n (l' \mul m) (l' \mul n)
+    = (m \add (l' \mul m)) \add (n \add (l' \mul n))
+      per addition.associativity m (l' \mul m) (n \add (l' \mul n))
     = (S l' \mul m) \add (S l' \mul n)               per definitionem.
 Qed.
 
@@ -1026,7 +1029,8 @@ Proof.
   euclid S l' \mul (m \mul n)
     = (m \mul n) \add (l' \mul (m \mul n)) per definitionem
     = (m \mul n) \add (m \mul (l' \mul n)) per IH
-    = m \mul (n \add (l' \mul n))          per multiplication.left.distributivity.over.addition m n (l' \mul n)
+    = m \mul (n \add (l' \mul n))          per multiplication.left.distributivity.over.addition
+      m n (l' \mul n)
     = m \mul (S l' \mul n)                 per definitionem.
 Qed.
 
@@ -1143,7 +1147,8 @@ Proof.
   match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
   euclid (S l' \mul m) \mul n
     = (m \add (l' \mul m)) \mul n          per definitionem
-    = (m \mul n) \add ((l' \mul m) \mul n) per multiplication.right.distributivity.over.addition n m (l' \mul m)
+    = (m \mul n) \add ((l' \mul m) \mul n)
+      per multiplication.right.distributivity.over.addition n m (l' \mul m)
     = (m \mul n) \add (l' \mul (m \mul n)) per IH
     = S l' \mul (m \mul n)                 per definitionem.
 Qed.
@@ -1588,7 +1593,8 @@ Existing Instance Nat.Nat_ordered.
 #[export]
 Instance Nat_add_semigroup
   : Semi.Group (A := \Nat) (\add) :=
-  {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.addition.associativity |} |}.
+  {| Semi.Group.associativity
+    := {| Associative.associativity := Nat.Law.addition.associativity |} |}.
 
 #[export]
 Instance Nat_add_cancellative
@@ -1604,7 +1610,8 @@ Instance Nat_mul_cancellative
 Instance Nat_mul_monoid
   : Monoid (\mul) Nat.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Law.multiplication.identity |}.
 
 #[export]
@@ -1620,13 +1627,15 @@ Instance Nat_mul_commutative
 #[export]
 Instance Nat_min_semigroup
   : Semi.Group (A := \Nat) (\min) :=
-  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
+  {| Semi.Group.associativity
+    := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export]
 Instance Nat_max_monoid
   : Monoid (\max) Nat.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Law.maximum.identity |}.
 
 #[export]

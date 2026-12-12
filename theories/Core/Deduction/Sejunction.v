@@ -88,7 +88,8 @@ Module into. (* Sejunction.Law.decomposition.into *)
  *)
 (* Sejunction.Law.decomposition.into.abjunction *)
 Theorem abjunction
-  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Abjunction B) \Disjunction (B \Abjunction A).
+  : \forall (A : \Prop) (B : \Prop),
+      A \Sejunction B \Biconditional (A \Abjunction B) \Disjunction (B \Abjunction A).
 Proof.
   intros A B.
   divide et impera.
@@ -113,7 +114,8 @@ End decomposition. (* Sejunction.Law.decomposition *)
  *)
 (* Sejunction.Law.specification *)
 Theorem specification
-  : \forall (A : \Prop) (B : \Prop), A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction (\neg (A \Conjunction B)).
+  : \forall (A : \Prop) (B : \Prop),
+      A \Sejunction B \Biconditional (A \Disjunction B) \Conjunction (\neg (A \Conjunction B)).
 Proof.
   intros A B.
   divide et impera.
@@ -146,7 +148,8 @@ Qed.
 (* Sejunction.Law.congruence *)
 Theorem congruence
   : \forall {A1 : \Prop} {A2 : \Prop} {B1 : \Prop} {B2 : \Prop},
-      (A1 \Biconditional A2) -> (B1 \Biconditional B2) -> (A1 \Sejunction B1 \Biconditional A2 \Sejunction B2).
+      (A1 \Biconditional A2) -> (B1 \Biconditional B2)
+        -> (A1 \Sejunction B1 \Biconditional A2 \Sejunction B2).
 Proof.
   intros A1 A2 B1 B2.
   intro ea.

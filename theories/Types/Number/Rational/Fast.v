@@ -313,7 +313,8 @@ Module hash. (* Rational.Fast.hash *)
  *)
 (* Rational.Fast.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fast -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Fast) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Fast) (s : S) .
   Nat.Fast.hash.absorb (denominator x) (Bin.Signed.hash.absorb (numerator x) s).
 
 End hash. (* Rational.Fast.hash *)
@@ -944,7 +945,8 @@ End comparison. (* Rational.Fast.Law.conversion.comparison *)
 (* Rational.Fast.Law.conversion.order *)
 Theorem order
   : \forall (x : Fast) (y : Fast),
-      LessThan x y \Biconditional Rational.LessThan (convert.into.rational x) (convert.into.rational y).
+      LessThan x y
+      \Biconditional Rational.LessThan (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
   unfold LessThan, Rational.LessThan in |- *.
@@ -1024,7 +1026,8 @@ Proof.
       ex (n (conversion.injectivity z)) quodlibet.
     - unfold (_ \map _), Option_functor, Option.map in c.
       symm in c.
-      ipso (Rational.Law.inverse.specification (convert.into.rational x) (convert.into.rational y) c).
+      ipso
+        (Rational.Law.inverse.specification (convert.into.rational x) (convert.into.rational y) c).
   }
   ipso (conversion.injectivity image).
 Qed.
@@ -1049,7 +1052,8 @@ Qed.
 #[local]
 Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
-    (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.Law2.conversion.injectivity))
+    (constr:(@Rational.Fast.convert.into.rational),
+      constr:(@Rational.Fast.Law2.conversion.injectivity))
     :: known ().
 #[local]
 Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
@@ -1163,7 +1167,8 @@ Module over. (* Rational.Fast.Law.multiplication.distributivity.over *)
 (* Rational.Fast.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : \forall (x : Fast) (y : Fast) (z : Fast),
-      (x \mul (y \add z) = (x \mul y) \add (x \mul z)) \Conjunction ((y \add z) \mul x = (y \mul x) \add (z \mul x)).
+      (x \mul (y \add z) = (x \mul y) \add (x \mul z))
+      \Conjunction ((y \add z) \mul x = (y \mul x) \add (z \mul x)).
 Proof.
   intros x y z.
   divide et impera.
@@ -1259,7 +1264,8 @@ Import Law2.
 #[global]
 Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
-    (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.Law2.conversion.injectivity))
+    (constr:(@Rational.Fast.convert.into.rational),
+      constr:(@Rational.Fast.Law2.conversion.injectivity))
     :: known ().
 
 #[global]
@@ -1319,7 +1325,8 @@ Instance Rational_Fast_comparable
 #[export]
 Instance Rational_Fast_hash
   : Hash \Rational.Fast :=
-  {| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.Fast.hash.absorb |}.
+  {| Hash.absorb :=
+      \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Rational.Fast.hash.absorb |}.
 
 #[export]
 Instance Rational_Fast_ordered
@@ -1356,7 +1363,8 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
 #[export]
 Instance Rational_Fast_add_monoid : Monoid (\add) Rational.Fast.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.addition.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := Rational.Fast.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.addition.identity |}.
 
 #[export]
@@ -1366,7 +1374,8 @@ Instance Rational_Fast_add_commutative : Commutative (A := \Rational.Fast) (\add
 #[export]
 Instance Rational_Fast_mul_monoid : Monoid (\mul) Rational.Fast.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := Rational.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.multiplication.identity |}.
 
 #[export]
@@ -1392,7 +1401,8 @@ Instance Rational_Fast_ring
   {| Ring.abelian_group  := Rational_Fast_add_abelian_group
    ; Ring.monoid         := Rational_Fast_mul_monoid
    ; Ring.distributivity :=
-      {| Distributive.distributivity := Rational.Fast.Law.multiplication.distributivity.over.addition |} |}.
+      {| Distributive.distributivity :=
+          Rational.Fast.Law.multiplication.distributivity.over.addition |} |}.
 
 #[export]
 Instance Rational_Fast_field

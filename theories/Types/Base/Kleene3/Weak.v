@@ -136,7 +136,8 @@ End De. (* Kleene3.Weak.Law.not.De *)
  * [unknown], so the first is never above the second in the truth order.
  *)
 (* Kleene3.Weak.Law.not.normality *)
-Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3), ((v1 \and (\not v1)) <= (v2 \or (\not v2)))%k3_weak.
+Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3),
+  ((v1 \and (\not v1)) <= (v2 \or (\not v2)))%k3_weak.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; unfold (_ <= _) in |- *;
@@ -167,7 +168,8 @@ Qed.
 
 (* Kleene3.Weak.Law.and.identity *)
 Theorem identity
-  : \forall (v : Kleene3), ((Kleene3.true \and v = v) \Conjunction (v \and Kleene3.true = v))%k3_weak.
+  : \forall (v : Kleene3),
+    ((Kleene3.true \and v = v) \Conjunction (v \and Kleene3.true = v))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
@@ -184,7 +186,8 @@ Qed.
 (* Kleene3.Weak.Law.and.annihilativity *)
 Theorem annihilativity
   : \forall (v : Kleene3),
-      ((Kleene3.unknown \and v = Kleene3.unknown) \Conjunction (v \and Kleene3.unknown = Kleene3.unknown))%k3_weak.
+      ((Kleene3.unknown \and v = Kleene3.unknown)
+        \Conjunction (v \and Kleene3.unknown = Kleene3.unknown))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
@@ -259,7 +262,8 @@ Module truth. (* Kleene3.Weak.Law.and.truth *)
 (* Kleene3.Weak.Law.and.truth.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      (v1 \and v2)%k3_weak = Kleene3.true \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
+      (v1 \and v2)%k3_weak = Kleene3.true
+        \Biconditional v1 = Kleene3.true \Conjunction v2 = Kleene3.true.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -282,7 +286,8 @@ Module unknown. (* Kleene3.Weak.Law.and.unknown *)
 (* Kleene3.Weak.Law.and.unknown.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      (v1 \and v2)%k3_weak = Kleene3.unknown \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
+      (v1 \and v2)%k3_weak = Kleene3.unknown
+        \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -325,7 +330,8 @@ Qed.
 
 (* Kleene3.Weak.Law.or.identity *)
 Theorem identity
-  : \forall (v : Kleene3), ((Kleene3.false \or v = v) \Conjunction (v \or Kleene3.false = v))%k3_weak.
+  : \forall (v : Kleene3),
+    ((Kleene3.false \or v = v) \Conjunction (v \or Kleene3.false = v))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
@@ -342,7 +348,8 @@ Qed.
 (* Kleene3.Weak.Law.or.annihilativity *)
 Theorem annihilativity
   : \forall (v : Kleene3),
-      ((Kleene3.unknown \or v = Kleene3.unknown) \Conjunction (v \or Kleene3.unknown = Kleene3.unknown))%k3_weak.
+      ((Kleene3.unknown \or v = Kleene3.unknown)
+        \Conjunction (v \or Kleene3.unknown = Kleene3.unknown))%k3_weak.
 Proof.
   intros v.
   match &v with | | | end; divide et impera; quod idem est.
@@ -417,7 +424,8 @@ Module falsity. (* Kleene3.Weak.Law.or.falsity *)
 (* Kleene3.Weak.Law.or.falsity.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      (v1 \or v2)%k3_weak = Kleene3.false \Biconditional v1 = Kleene3.false \Conjunction v2 = Kleene3.false.
+      (v1 \or v2)%k3_weak = Kleene3.false
+        \Biconditional v1 = Kleene3.false \Conjunction v2 = Kleene3.false.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -440,7 +448,8 @@ Module unknown. (* Kleene3.Weak.Law.or.unknown *)
 (* Kleene3.Weak.Law.or.unknown.specification *)
 Theorem specification
   : \forall (v1 : Kleene3) (v2 : Kleene3),
-      (v1 \or v2)%k3_weak = Kleene3.unknown \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
+      (v1 \or v2)%k3_weak = Kleene3.unknown
+        \Biconditional v1 = Kleene3.unknown \Disjunction v2 = Kleene3.unknown.
 Proof.
   intros v1 v2.
   divide et impera.
@@ -695,12 +704,14 @@ Module over. (* Kleene3.Weak.Law.all.distributivity.over *)
 
 (* Kleene3.Weak.Law.all.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = (all l1 \and all l2)%k3_weak.
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]),
+    all (l1 ++ l2) = (all l1 \and all l2)%k3_weak.
 Proof.
   intros l1 l2.
   let proof m
     : Monoid and Kleene3.true
-    := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
+    := {| Monoid.semi_group
+      := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
      ; Monoid.identity  := and.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -818,12 +829,14 @@ Module over. (* Kleene3.Weak.Law.any.distributivity.over *)
 
 (* Kleene3.Weak.Law.any.distributivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), any (l1 ++ l2) = (any l1 \or any l2)%k3_weak.
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]),
+    any (l1 ++ l2) = (any l1 \or any l2)%k3_weak.
 Proof.
   intros l1 l2.
   let proof m
     : Monoid or Kleene3.false
-    := {| Monoid.semi_group := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
+    := {| Monoid.semi_group
+      := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
      ; Monoid.identity  := or.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -894,14 +907,16 @@ Export (notations) Kleene3.Weak.
 Instance Kleene3_weak_and_monoid
   : Monoid Kleene3.Weak.and Kleene3.true :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Weak.Law.and.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Kleene3.Weak.Law.and.associativity |} |}
    ; Monoid.identity       := Kleene3.Weak.Law.and.identity |}.
 
 #[export]
 Instance Kleene3_weak_or_monoid
   : Monoid Kleene3.Weak.or Kleene3.false :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Weak.Law.or.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Kleene3.Weak.Law.or.associativity |} |}
    ; Monoid.identity       := Kleene3.Weak.Law.or.identity |}.
 
 #[export]

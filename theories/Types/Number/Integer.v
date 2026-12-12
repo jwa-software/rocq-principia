@@ -407,7 +407,8 @@ Module hash. (* Integer.hash *)
  *)
 (* Integer.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> \Integer -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : \Integer) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : \Integer) (s : S) .
   match z with
   | - p => Nat.hash.absorb p (Hasher.absorb true (Hasher.absorb true s))
   | 0   => Hasher.absorb false s
@@ -728,26 +729,30 @@ Lemma specification
 Proof.
   lemma below
     : \forall (k : \Nat) (p : \Nat),
-        (ramp (- k) \add ((k \add p : \Nat) : \Nat0))%n0 = (ramp (\negate (- k)) \add (p : \Nat0))%n0.
+        (ramp (- k) \add ((k \add p : \Nat) : \Nat0))%n0
+          = (ramp (\negate (- k)) \add (p : \Nat0))%n0.
   {
     intros k p.
     quod idem est.
   }
-  lemma same : \forall (p : \Nat), (ramp Zero \add (p : \Nat0)) = (ramp (\negate Zero) \add (p : \Nat0)).
+  lemma same : \forall (p : \Nat),
+    (ramp Zero \add (p : \Nat0)) = (ramp (\negate Zero) \add (p : \Nat0)).
   {
     intro p.
     quod idem est.
   }
   lemma above
     : \forall (k : \Nat) (q : \Nat),
-        (ramp (+ k) \add (q : \Nat0))%n0 = (ramp (\negate (+ k)) \add ((k \add q : \Nat) : \Nat0))%n0.
+        (ramp (+ k) \add (q : \Nat0))%n0
+          = (ramp (\negate (+ k)) \add ((k \add q : \Nat) : \Nat0))%n0.
   {
     intros k q.
     quod idem est.
   }
   ipso
     (difference.nat.analysis
-      (\fun (p : \Nat) (q : \Nat) (d : \Integer) . (ramp d \add (q : \Nat0)) = (ramp (\negate d) \add (p : \Nat0)))
+      (\fun (p : \Nat) (q : \Nat) (d : \Integer) . (ramp d \add (q : \Nat0))
+        = (ramp (\negate d) \add (p : \Nat0)))
       &below &same &above).
 Qed.
 
@@ -1341,7 +1346,8 @@ Qed.
 
 (* Adding [\negate x] to both sides takes [x] away again. *)
 (* Integer.Law.addition.order.strict.cancellation *)
-Theorem cancellation : \forall (x : \Integer) (y : \Integer) (z : \Integer), x \add y < x \add z -> y < z.
+Theorem cancellation : \forall (x : \Integer) (y : \Integer) (z : \Integer),
+  x \add y < x \add z -> y < z.
 Proof.
   intros x y z h.
   let proof s := addition.order.strict.monotonicity (\negate &x) (&x \add &y) (&x \add &z) &h.
@@ -1358,7 +1364,8 @@ Qed.
 End strict. (* Integer.Law.addition.order.strict *)
 
 (* Integer.Law.addition.order.monotonicity *)
-Theorem monotonicity : \forall (x : \Integer) (y : \Integer) (z : \Integer), y <= z -> x \add y <= x \add z.
+Theorem monotonicity : \forall (x : \Integer) (y : \Integer) (z : \Integer),
+  y <= z -> x \add y <= x \add z.
 Proof.
   intros x y z h.
   match &h with | e | smaller end.
@@ -1389,7 +1396,8 @@ Proof.
     lemma facto : (&a \add &b) \add ((+ &q) \add (+ &p)) = &c \add &d.
     {
       euclid (&a \add &b) \add ((+ &q) \add (+ &p))
-        = ((&a \add &b) \add (+ &q)) \add (+ &p)   per addition.associativity (&a \add &b) (+ &q) (+ &p)
+        = ((&a \add &b) \add (+ &q))
+          \add (+ &p)   per addition.associativity (&a \add &b) (+ &q) (+ &p)
         = (&a \add &d) \add (+ &p)              per &eq
         = &a \add (&d \add (+ &p))              per addition.associativity &a &d (+ &p)
         = &a \add ((+ &p) \add &d)              per addition.commutativity &d (+ &p)
@@ -1666,7 +1674,8 @@ Module strict. (* Integer.Law.order.negation.strict *)
  * [(\negate y) < (\negate x)].
  *)
 (* Integer.Law.order.negation.strict.reversal *)
-Theorem reversal : \forall (x : \Integer) (y : \Integer), x < y \Biconditional \negate y < \negate x.
+Theorem reversal : \forall (x : \Integer) (y : \Integer),
+  x < y \Biconditional \negate y < \negate x.
 Proof.
   intros x y.
   lemma forward : \forall (a : \Integer) (b : \Integer), a < b -> \negate b < \negate a.
@@ -1718,7 +1727,8 @@ Module subtraction. (* Integer.Law.order.subtraction *)
 Module left. (* Integer.Law.order.subtraction.left *)
 
 (* Integer.Law.order.subtraction.left.monotonicity *)
-Theorem monotonicity : \forall (x : \Integer) (y : \Integer) (z : \Integer), y < z -> y \sub x < z \sub x.
+Theorem monotonicity : \forall (x : \Integer) (y : \Integer) (z : \Integer),
+  y < z -> y \sub x < z \sub x.
 Proof.
   intros x y z h.
   leibniz
@@ -1737,7 +1747,8 @@ End left. (* Integer.Law.order.subtraction.left *)
 Module right. (* Integer.Law.order.subtraction.right *)
 
 (* Integer.Law.order.subtraction.right.antitonicity *)
-Theorem antitonicity : \forall (x : \Integer) (y : \Integer) (z : \Integer), y < z -> x \sub z < x \sub y.
+Theorem antitonicity : \forall (x : \Integer) (y : \Integer) (z : \Integer),
+  y < z -> x \sub z < x \sub y.
 Proof.
   intros x y z h.
   leibniz
@@ -1823,7 +1834,8 @@ Qed.
  * [x \add 1 = y], the successor gives [(x \add 1) \add j = y].
  *)
 (* Integer.Law.order.incrementation.specification *)
-Theorem specification : \forall (x : \Integer) (y : \Integer), x < y \Biconditional x \add (+ Nat.One) <= y.
+Theorem specification : \forall (x : \Integer) (y : \Integer),
+  x < y \Biconditional x \add (+ Nat.One) <= y.
 Proof.
   intros x y.
   divide et impera.
@@ -1852,7 +1864,8 @@ Proof.
 Qed.
 
 (* Integer.Law.order.incrementation.adjacency *)
-Theorem adjacency : \forall (x : \Integer) (y : \Integer), \neg (x < y \Conjunction y < x \add (+ Nat.One)).
+Theorem adjacency : \forall (x : \Integer) (y : \Integer),
+  \neg (x < y \Conjunction y < x \add (+ Nat.One)).
 Proof.
   intros x y.
   unfold (\neg _) in |- *.
@@ -1875,7 +1888,8 @@ Proof.
   unfold ( _ < _ ) in |- *.
   exists Nat.One.
   euclid (&x \sub (+ Nat.One)) \add (+ Nat.One)
-    = (&x \add (\negate (+ Nat.One))) \add (+ Nat.One)   per subtraction.specification &x (+ Nat.One)
+    = (&x \add (\negate (+ Nat.One)))
+      \add (+ Nat.One)   per subtraction.specification &x (+ Nat.One)
     = &x \add ((\negate (+ Nat.One)) \add (+ Nat.One))
         per addition.associativity &x (\negate (+ Nat.One)) (+ Nat.One)
     = &x \add 0                                    per addition.left.inverse (+ Nat.One)
@@ -1886,7 +1900,8 @@ End decrementation. (* Integer.Law.order.decrementation *)
 
 (* [x < y \add 1] is [x \add 1 <= y \add 1], and [1] cancels from both sides. *)
 (* Integer.Law.order.discreteness *)
-Theorem discreteness : \forall (x : \Integer) (y : \Integer), x < y \add (+ Nat.One) \Biconditional x <= y.
+Theorem discreteness : \forall (x : \Integer) (y : \Integer),
+  x < y \add (+ Nat.One) \Biconditional x <= y.
 Proof.
   intros x y.
   divide et impera.
@@ -2144,7 +2159,8 @@ Proof.
   intros l m n.
   match l with | p | | p end.
   - lemma facto
-      : (\negate (+ &p)) \mul (&m \add &n) = ((\negate (+ &p)) \mul &m) \add ((\negate (+ &p)) \mul &n).
+      : (\negate (+ &p)) \mul (&m \add &n)
+        = ((\negate (+ &p)) \mul &m) \add ((\negate (+ &p)) \mul &n).
     {
       leibniz (multiplication.left.negation (+ p) (m \add n)) in |- *.
       leibniz (multiplication.left.negation (+ p) m) in |- *.
@@ -2792,10 +2808,13 @@ Proof.
       = \negate (convert.from.nat0 ((p : \Nat0) \div &d) \mul (+ &d))
           \add (\negate (convert.from.nat0 ((p : \Nat0) \modulo &d)))
           per multiplication.left.negation (convert.from.nat0 ((p : \Nat0) \div &d)) (+ &d)
-      = \negate ((convert.from.nat0 ((p : \Nat0) \div &d) \mul (+ &d)) \add convert.from.nat0 ((p : \Nat0) \modulo &d))
+      = \negate ((convert.from.nat0 ((p : \Nat0) \div &d) \mul (+ &d))
+        \add convert.from.nat0 ((p : \Nat0) \modulo &d))
           per negation.additivity
-                (convert.from.nat0 ((p : \Nat0) \div &d) \mul (+ &d)) (convert.from.nat0 ((p : \Nat0) \modulo &d))
-      = \negate (convert.from.nat0 ((((p : \Nat0) \div &d) \mul Nat0.Positive &d) \add ((p : \Nat0) \modulo &d)))
+                (convert.from.nat0 ((p : \Nat0) \div &d) \mul (+ &d))
+                  (convert.from.nat0 ((p : \Nat0) \modulo &d))
+      = \negate (convert.from.nat0
+        ((((p : \Nat0) \div &d) \mul Nat0.Positive &d) \add ((p : \Nat0) \modulo &d)))
           per &embedded ((p : \Nat0) \div &d) ((p : \Nat0) \modulo &d)
       = \negate (convert.from.nat0 (Nat0.Positive &p))
           per &whole
@@ -2804,9 +2823,11 @@ Proof.
   - quod idem est.
   - let proof whole := Nat0.Law.division.dividend.reconstruction (Nat0.Positive &p) &d.
     euclid (((+ &p) \div &d) \mul (+ &d)) \add ((+ &p) \modulo &d)
-      = (convert.from.nat0 ((p : \Nat0) \div &d) \mul (+ &d)) \add convert.from.nat0 ((p : \Nat0) \modulo &d)
+      = (convert.from.nat0 ((p : \Nat0) \div &d) \mul (+ &d))
+        \add convert.from.nat0 ((p : \Nat0) \modulo &d)
           per definitionem
-      = convert.from.nat0 ((((p : \Nat0) \div &d) \mul Nat0.Positive &d) \add ((p : \Nat0) \modulo &d))
+      = convert.from.nat0
+        ((((p : \Nat0) \div &d) \mul Nat0.Positive &d) \add ((p : \Nat0) \modulo &d))
           per &embedded ((p : \Nat0) \div &d) ((p : \Nat0) \modulo &d)
       = convert.from.nat0 (Nat0.Positive &p)
           per &whole
@@ -2871,7 +2892,8 @@ Proof.
   {
     leibniz (symm &unit) in |- *.
     leibniz
-      -> (Nat0.Law.multiplication.left.distributivity.over.addition &below &less (Nat0.Positive Nat.One)),
+      -> (Nat0.Law.multiplication.left.distributivity.over.addition &below &less
+        (Nat0.Positive Nat.One)),
       -> (Nat0.Law.multiplication.right.identity &below)
       in |- *.
     quod idem est.
@@ -2906,7 +2928,8 @@ Proof.
       (sub.nat0 ((&above \add (&below \mul &less)) \div &d) &below) (+ &d)),
     -> (difference.nat0.scaling &d ((&above \add (&below \mul &less)) \div &d) &below)
     in |- *.
-  leibniz (symm (difference.nat0.right.identity ((&above \add (&below \mul &less)) \modulo &d))) in |- *.
+  leibniz (symm
+    (difference.nat0.right.identity ((&above \add (&below \mul &less)) \modulo &d))) in |- *.
   leibniz
     (difference.nat0.additivity
       (Nat0.Positive &d \mul ((&above \add (&below \mul &less)) \div &d))
@@ -3586,7 +3609,8 @@ Export (notations) Integer.
  * digits, until something computes it.
  *)
 #[global]
-Number Notation Integer Integer.convert.from.numeral Integer.convert.into.numeral (abstract after 5000)
+Number Notation Integer Integer.convert.from.numeral Integer.convert.into.numeral
+  (abstract after 5000)
   : principia_integer_scope.
 
 #[global]
@@ -3629,7 +3653,8 @@ Existing Instance Integer.Integer_ordered.
 #[export]
 Instance Integer_add_monoid : Monoid (\add) Integer.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.addition.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Integer.Law.addition.associativity |} |}
    ; Monoid.identity := Integer.Law.addition.identity |}.
 
 #[export]
@@ -3639,7 +3664,8 @@ Instance Integer_add_commutative : Commutative (A := \Integer) (\add) :=
 #[export]
 Instance Integer_mul_monoid : Monoid (A := \Integer) (\mul) Nat.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Integer.Law.multiplication.associativity |} |}
    ; Monoid.identity := Integer.Law.multiplication.identity |}.
 
 #[export]
@@ -3672,4 +3698,6 @@ Instance Integer_ring
       Nat.One :=
   {| Ring.abelian_group  := Integer_add_abelian_group
    ; Ring.monoid         := Integer_mul_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Integer.Law.multiplication.distributivity.over.addition |} |}.
+   ; Ring.distributivity
+      := {| Distributive.distributivity
+        := Integer.Law.multiplication.distributivity.over.addition |} |}.

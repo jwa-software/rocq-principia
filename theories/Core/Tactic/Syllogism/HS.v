@@ -41,7 +41,8 @@ Ltac2 Notation "hs" hab(preterm) "," hbc(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterms "hs" [hab; hbc];
     Std.specialize
-      (Local.elaborate preterm:(Conditional.Law.transitivity $preterm:hab $preterm:hbc), Std.NoBindings)
+      (Local.elaborate preterm:(Conditional.Law.transitivity $preterm:hab $preterm:hbc),
+        Std.NoBindings)
       (Some p)).
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
@@ -56,5 +57,6 @@ Ltac2 Notation "hypothetical" "syllogism" hab(preterm) "," hbc(preterm)
   Control.enter (fun () =>
     Local.check_preterms "hypothetical syllogism" [hab; hbc];
     Std.specialize
-      (Local.elaborate preterm:(Conditional.Law.transitivity $preterm:hab $preterm:hbc), Std.NoBindings)
+      (Local.elaborate preterm:(Conditional.Law.transitivity $preterm:hab $preterm:hbc),
+        Std.NoBindings)
       (Some p)).

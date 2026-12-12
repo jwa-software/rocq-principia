@@ -34,7 +34,8 @@ Ltac2 Notation "dni" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "dni" h;
     Std.specialize
-      (Local.elaborate preterm:(Negation.Law.double.introduction $preterm:h), Std.NoBindings) (Some p)).
+      (Local.elaborate preterm:(Negation.Law.double.introduction $preterm:h), Std.NoBindings)
+        (Some p)).
 
 (* In place, adding nothing; <hypotheses> is a comma-separated list of names,
  * one or more:

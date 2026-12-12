@@ -391,14 +391,17 @@ Lemma execution_inversion
          | Imp.Skip               => u = s
          | Imp.Assignment x a     =>
             u = Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)
-         | Imp.Sequence c1 c2     => \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
+         | Imp.Sequence c1 c2 =>
+            \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
          | Imp.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s u)
             \Disjunction (Imp.Boolean.evaluate b s = false \Conjunction Execution c2 s u)
          | Imp.While b c1         =>
             (Imp.Boolean.evaluate b s = false \Conjunction u = s)
             \Disjunction (Imp.Boolean.evaluate b s = true
-                          \Conjunction \forsome (t : State), Execution c1 s t \Conjunction Execution (Imp.While b c1) t u)
+                          \Conjunction \forsome (t : State),
+                                        Execution c1 s t
+                                          \Conjunction Execution (Imp.While b c1) t u)
          end.
 Proof.
   intros c s u h.
@@ -409,14 +412,17 @@ Proof.
         | Imp.Skip               => u = s
         | Imp.Assignment x a     =>
             u = Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)
-        | Imp.Sequence c1 c2     => \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
+        | Imp.Sequence c1 c2 =>
+          \forsome (t : State), Execution c1 s t \Conjunction Execution c2 t u
         | Imp.Conditional b c1 c2 =>
             (Imp.Boolean.evaluate b s = true \Conjunction Execution c1 s u)
             \Disjunction (Imp.Boolean.evaluate b s = false \Conjunction Execution c2 s u)
         | Imp.While b c1         =>
             (Imp.Boolean.evaluate b s = false \Conjunction u = s)
             \Disjunction (Imp.Boolean.evaluate b s = true
-                          \Conjunction \forsome (t : State), Execution c1 s t \Conjunction Execution (Imp.While b c1) t u)
+                          \Conjunction \forsome (t : State),
+                                        Execution c1 s t
+                                          \Conjunction Execution (Imp.While b c1) t u)
         end)
       (\fun (s : State) . refl s)
       (\fun (x : \Nat0) (a : Arithmetic) (s : State) . refl _)
@@ -685,7 +691,8 @@ Proof.
   }
   let proof facto
     := Execution.induction
-      (\fun (c' : Imp) (s' : State) (t' : State) . Reduction (c' \product s') (Imp.Skip \product t'))
+      (\fun (c' : Imp) (s' : State) (t' : State) .
+        Reduction (c' \product s') (Imp.Skip \product t'))
       (\fun (s' : State) . Closure.Reflexive.Law.reflexivity (Imp.Skip \product s'))
       (\fun (x : \Nat0) (a : Arithmetic) (s' : State) . &one _ _ (Step.assignment x a s'))
       &at_sequence &at_then &at_else &at_exit &at_iteration
@@ -857,7 +864,8 @@ Inductive T : Assertion -> Imp -> Assertion -> \Prop :=
   | iteration
       : \forall (p : Assertion) (b : Boolean) (c : Imp),
           T (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
-          -> T p (Imp.While b c) (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false)
+          -> T p (Imp.While b c)
+            (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false)
   | consequence
       : \forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
           (\forall (s : State), p' s -> p s) -> T p c q
@@ -885,7 +893,8 @@ Definition induction
       (\forall (p : Assertion) (b : Boolean) (c : Imp),
         T (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
         -> P (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
-        -> P p (Imp.While b c) (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false)) ->
+        -> P p (Imp.While b c)
+          (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false)) ->
       (\forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
         (\forall (s : State), p' s -> p s) -> T p c q -> P p c q
         -> (\forall (s : State), q s -> q' s) -> P p' c q') ->
@@ -985,7 +994,8 @@ Definition induction
         : \forall (x : \Nat0) (a : Arithmetic), P (Imp.Hoare.Annotated.Assignment x a))
       (at_sequence : \forall (c : Annotated), P c -> \forall (d : Annotated), P d ->
         P (Imp.Hoare.Annotated.Sequence c d))
-      (at_conditional : \forall (b : Boolean) (c : Annotated), P c -> \forall (d : Annotated), P d ->
+      (at_conditional : \forall (b : Boolean) (c : Annotated),
+        P c -> \forall (d : Annotated), P d ->
         P (Imp.Hoare.Annotated.Conditional b c d))
       (at_while : \forall (i : Assertion) (b : Boolean) (c : Annotated), P c ->
         P (Imp.Hoare.Annotated.While i b c)) .
@@ -1039,7 +1049,8 @@ Fixpoint Conditions (c : Annotated) (q : Assertion) : \Prop :=
   match c with
   | Imp.Hoare.Annotated.Skip              => \Verum
   | Imp.Hoare.Annotated.Assignment x a    => \Verum
-  | Imp.Hoare.Annotated.Sequence c d      => Conditions c (Precondition d q) \Conjunction Conditions d q
+  | Imp.Hoare.Annotated.Sequence c d =>
+    Conditions c (Precondition d q) \Conjunction Conditions d q
   | Imp.Hoare.Annotated.Conditional b c d => Conditions c q \Conjunction Conditions d q
   | Imp.Hoare.Annotated.While i b c       =>
       (\forall (s : State), i s \Conjunction Imp.Boolean.evaluate b s = true -> Precondition c i s)
@@ -1161,10 +1172,14 @@ Proof.
         (\fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
             (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
             (IH : (\forall (u' : State) (v' : State),
-                    &r u' \Conjunction Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+                    &r u' \Conjunction Imp.Boolean.evaluate b u' = true
+                      -> Execution d u' v'
+                      -> &r v')
                   -> &r v -> &r w \Conjunction Imp.Boolean.evaluate b w = false)
             (body : \forall (u' : State) (v' : State),
-                      &r u' \Conjunction Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+                      &r u' \Conjunction Imp.Boolean.evaluate b u' = true
+                        -> Execution d u' v'
+                        -> &r v')
             (g : &r u) .
           IH body (body u v (g \conj e) j))
         &x &s &t &k.
@@ -1224,7 +1239,8 @@ Proof.
     : \forall (p : Assertion) (b : Boolean) (c : Imp),
         Derivable (\fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true) c p
         -> {{ \fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = true }} c {{ p }}
-        -> {{ p }} (Imp.While b c) {{ \fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false }}.
+        -> {{ p }} (Imp.While b c)
+          {{ \fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false }}.
   {
     intros p' b c' k IH s t g j.
     ipso (&loop &p' (Imp.While &b &c') &s &t &j &IH &g).

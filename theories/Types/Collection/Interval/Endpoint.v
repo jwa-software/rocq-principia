@@ -142,7 +142,8 @@ Module closed. (* Interval.Endpoint.Law.inferiority.closed *)
 
 (* Interval.Endpoint.Law.inferiority.closed.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (x : A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (a : A) (x : A),
       Inferior R (Endpoint.Closed a) x \Biconditional Closure.Reflexive R a x.
 Proof.
   intros A E R O a x.
@@ -235,7 +236,8 @@ Module closed. (* Interval.Endpoint.Law.superiority.closed *)
 
 (* Interval.Endpoint.Law.superiority.closed.specification *)
 Theorem specification
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (c : A) (x : A),
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+    (c : A) (x : A),
       Superior R (Endpoint.Closed c) x \Biconditional Closure.Reflexive R x c.
 Proof.
   intros A E R O c x.

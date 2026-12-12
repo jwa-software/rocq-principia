@@ -265,14 +265,16 @@ Existing Instance U16.U16_ordered.
 Instance U16_add_monoid
   : Monoid (\add) U16.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := U16.Law.addition.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := U16.Law.addition.associativity |} |}
    ; Monoid.identity := U16.Law.addition.identity |}.
 
 #[export]
 Instance U16_mul_monoid
   : Monoid (\mul) U16.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := U16.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := U16.Law.multiplication.associativity |} |}
    ; Monoid.identity := U16.Law.multiplication.identity |}.
 
 #[export]
@@ -302,4 +304,5 @@ Instance U16_ring
   : Ring (\add) U16.Zero (\negate) (\mul) U16.One :=
   {| Ring.abelian_group := U16_add_abelian_group
    ; Ring.monoid := U16_mul_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := U16.Law.multiplication.distributivity.over.addition |} |}.
+   ; Ring.distributivity :=
+     {| Distributive.distributivity := U16.Law.multiplication.distributivity.over.addition |} |}.

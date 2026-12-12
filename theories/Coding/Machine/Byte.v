@@ -81,7 +81,8 @@ Module hash. (* Byte.hash *)
  *)
 (* Byte.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Byte) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Byte) (s : S) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Bit.hash.absorb x0 (Bit.hash.absorb x1 (Bit.hash.absorb x2 (Bit.hash.absorb x3
@@ -1655,7 +1656,8 @@ Proof.
     ipso (Bit.Law.conversion.binary.boundedness.propagation &g &n &b &e).
   }
   lemma shape
-    : (&k \mul (modulus : \Nat0.Fast) = 10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul &k))))))))%nat0_fast.
+    : (&k \mul (modulus : \Nat0.Fast)
+      = 10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul &k))))))))%nat0_fast.
   {
     leibniz (Nat0.Fast.Law.multiplication.commutativity &k (Nat0.Fast.Positive modulus)) in |- *.
     match &k with | | q end; quod idem est.
@@ -1787,7 +1789,8 @@ Proof.
     -> &spread,
     -> (Nat0.Fast.Law.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
     -> (Nat0.Fast.Law.addition.associativity
-      (&c \mul (&p \mul (modulus : \Nat0.Fast))) (&t \mul (modulus : \Nat0.Fast)) (convert.into.nat0.fast &x))
+      (&c \mul (&p \mul (modulus : \Nat0.Fast))) (&t \mul (modulus : \Nat0.Fast))
+        (convert.into.nat0.fast &x))
     in |- *.
   quod idem est.
 Qed.
@@ -2132,7 +2135,8 @@ Bind Scope principia_byte_scope with Byte.
 Instance Byte_and_monoid
   : Monoid (\and) (\not Byte.Zero) :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.and.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Byte.Law.and.associativity |} |}
    ; Monoid.identity := Byte.Law.and.identity |}.
 
 #[export]
@@ -2146,7 +2150,8 @@ Instance Byte_or_monoid
 Instance Byte_xor_monoid
   : Monoid (\xor) Byte.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.xor.associativity |} |}
+      {| Semi.Group.associativity
+        := {| Associative.associativity := Byte.Law.xor.associativity |} |}
    ; Monoid.identity := Byte.Law.xor.identity |}.
 
 #[export]
@@ -2191,4 +2196,5 @@ Instance Byte_ring
   : Ring (\xor) Byte.Zero (\fun (x : Byte) . x) (\and) (\not Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Byte.Law.and.distributivity.over.xor |} |}.
+   ; Ring.distributivity
+      := {| Distributive.distributivity := Byte.Law.and.distributivity.over.xor |} |}.

@@ -357,7 +357,9 @@ Module truth. (* Bool.Law.and.truth *)
 
 (* Bool.Law.and.truth.specification *)
 Theorem specification
-  : \forall (b1 : \Bool) (b2 : \Bool), b1 \and b2 = true \Biconditional b1 = true \Conjunction b2 = true.
+  : \forall (b1 : \Bool) (b2 : \Bool),
+      b1 \and b2 = true
+      \Biconditional b1 = true \Conjunction b2 = true.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; unfold (_ \and _) in |- *.
@@ -390,7 +392,8 @@ End truth. (* Bool.Law.and.truth *)
 #[local]
 Lemma infimum
   : \forall (b1 : \Bool) (b2 : \Bool) (c : \Bool),
-      PrecedesOrEqualTo c (b1 \and b2) \Biconditional (PrecedesOrEqualTo c b1 \Conjunction PrecedesOrEqualTo c b2).
+      PrecedesOrEqualTo c (b1 \and b2)
+      \Biconditional (PrecedesOrEqualTo c b1 \Conjunction PrecedesOrEqualTo c b2).
 Proof.
   intros b1 b2 c.
   unfold PrecedesOrEqualTo in |- *.
@@ -560,7 +563,8 @@ Qed.
 #[local]
 Lemma supremum
   : \forall (b1 : \Bool) (b2 : \Bool) (c : \Bool),
-      PrecedesOrEqualTo (b1 \or b2) c \Biconditional (PrecedesOrEqualTo b1 c \Conjunction PrecedesOrEqualTo b2 c).
+      PrecedesOrEqualTo (b1 \or b2) c
+      \Biconditional (PrecedesOrEqualTo b1 c \Conjunction PrecedesOrEqualTo b2 c).
 Proof.
   intros b1 b2 c.
   unfold PrecedesOrEqualTo in |- *.
@@ -594,7 +598,9 @@ Module truth. (* Bool.Law.or.truth *)
 
 (* Bool.Law.or.truth.specification *)
 Theorem specification
-  : \forall (b1 : \Bool) (b2 : \Bool), b1 \or b2 = true \Biconditional b1 = true \Disjunction b2 = true.
+  : \forall (b1 : \Bool) (b2 : \Bool),
+      b1 \or b2 = true
+      \Biconditional b1 = true \Disjunction b2 = true.
 Proof.
   intros b1 b2.
   match &b1 with | true | false end; match &b2 with | true | false end; unfold (_ \or _) in |- *.
@@ -806,7 +812,8 @@ Export (notations) Bool.
 Instance Bool_and_monoid
   : Monoid (\and) true :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.and.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := Bool.Law.and.associativity |} |}
    ; Monoid.identity       := Bool.Law.and.identity |}.
 
 #[export]
@@ -820,7 +827,8 @@ Instance Bool_or_monoid
 Instance Bool_xor_monoid
   : Monoid (\xor) false :=
   {| Monoid.semi_group      :=
-      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.xor.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := Bool.Law.xor.associativity |} |}
    ; Monoid.identity       := Bool.Law.xor.identity |}.
 
 #[export]
@@ -865,7 +873,8 @@ Instance Bool_ring
   : Ring (\xor) false (\fun (b : \Bool) . b) (\and) true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.and.distributivity.over.xor |} |}.
+   ; Ring.distributivity :=
+        {| Distributive.distributivity := Bool.Law.and.distributivity.over.xor |} |}.
 
 (* The sum is [or] here, where [Bool_ring] takes [xor]: the two share the
  * product [and].
@@ -877,8 +886,10 @@ Instance Bool_or_and_semiring
       {| Monoid.Abelian.monoid      := Bool_or_monoid
        ; Monoid.Abelian.commutativity := Bool_or_commutative |}
    ; Semi.Ring.monoid         := Bool_and_monoid
-   ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.and.distributivity.over.or |}
-   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.and.annihilativity |} |}.
+   ; Semi.Ring.distributivity :=
+        {| Distributive.distributivity := Bool.Law.and.distributivity.over.or |}
+   ; Semi.Ring.annihilativity :=
+        {| Annihilative.annihilativity := Bool.Law.and.annihilativity |} |}.
 
 (* [true] is its own inverse; [false], which has none, is sent to itself. *)
 #[export]

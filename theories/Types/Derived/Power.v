@@ -218,7 +218,8 @@ Proof.
   - simpl.
     unfold square in |- *.
     leibniz &IH in |- *.
-    leibniz (nat.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k'))
+    leibniz
+      (nat.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k'))
       in |- *.
     quod idem est.
 Qed.
@@ -406,7 +407,8 @@ Module fast. (* Power.Law.nat0.fast *)
 
 (* Power.Law.nat0.fast.conversion *)
 Theorem conversion
-  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A) (k : \Nat0.Fast),
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A)
+      (k : \Nat0.Fast),
       nat0.fast op e k x = nat0 op e (Nat0.Fast.convert.into.nat0 k) x.
 Proof.
   intros A op e Sg x k.
@@ -433,7 +435,8 @@ Qed.
 (* Power.Law.nat0.fast.support *)
 Theorem support
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : \Nat0.Fast),
-      nat0.fast op e a x = nat0.fast op e (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x.
+      nat0.fast op e a x
+        = nat0.fast op e (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x.
 Proof.
   intros A op e I x a.
   match a with | | p end.

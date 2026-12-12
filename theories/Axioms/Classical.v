@@ -62,7 +62,8 @@ Module Morgan. (* Classical.Law.De.Morgan *)
 
 (* The half of De Morgan for a conjunction that needs the axiom. *)
 (* Classical.Law.De.Morgan.conjunction *)
-Theorem conjunction : \forall {A : \Prop} {B : \Prop}, \neg (A \Conjunction B) -> (\neg A) \Disjunction (\neg B).
+Theorem conjunction : \forall {A : \Prop} {B : \Prop},
+  \neg (A \Conjunction B) -> (\neg A) \Disjunction (\neg B).
 Proof.
   intros A B h.
   match (excluded.middle &A) with | a | na end.
@@ -79,7 +80,8 @@ Qed.
 (* De Morgan for [\forall]: if not every [x] satisfies [P], some [x] fails it. *)
 (* Classical.Law.De.Morgan.universal *)
 Theorem universal
-  : \forall (A : \Universe) (P : A -> \Prop), \neg (\forall (x : A), P x) -> \forsome (x : A), \neg P x.
+  : \forall (A : \Universe) (P : A -> \Prop),
+    \neg (\forall (x : A), P x) -> \forsome (x : A), \neg P x.
 Proof.
   intros A P h.
   match (excluded.middle (\forsome (x : &A), \neg &P x)) with | e | n end.
@@ -112,7 +114,8 @@ End contraposition. (* Classical.Law.contraposition *)
 Module conditional. (* Classical.Law.conditional *)
 
 (* Classical.Law.conditional.disjunction *)
-Theorem disjunction : \forall {A : \Prop} {B : \Prop}, (A -> B) \Biconditional (\neg A) \Disjunction B.
+Theorem disjunction : \forall {A : \Prop} {B : \Prop},
+  (A -> B) \Biconditional (\neg A) \Disjunction B.
 Proof.
   intros A B.
   divide et impera.
@@ -199,12 +202,14 @@ Theorem divisibility : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm.
 Proof.
   lemma least
     : \forall (P : \Nat0 -> \Prop) (n : \Nat0),
-        P n -> \forsome (g : \Nat0), P g \Conjunction (\forall (h : \Nat0), P h -> \neg Nat0.LessThan h g).
+        P n -> \forsome (g : \Nat0),
+          P g \Conjunction (\forall (h : \Nat0), P h -> \neg Nat0.LessThan h g).
   {
     intros P n pn.
     match
       (excluded.middle
-        (\forsome (g : \Nat0), &P g \Conjunction (\forall (h : \Nat0), &P h -> \neg Nat0.LessThan h g)))
+        (\forsome (g : \Nat0), &P g
+          \Conjunction (\forall (h : \Nat0), &P h -> \neg Nat0.LessThan h g)))
     with | found | none end.
     - ipso &found.
     - lemma descent : Induction.Step Nat0.LessThan (\fun (k : \Nat0) . \neg &P k).
@@ -313,13 +318,15 @@ Proof.
     unfold Lattice.Below in |- *.
     match
       (excluded.middle
-        (\forsome (u : \Nat0), (\forall (a : \Nat0), &S a -> Nat0.Divides a u) \Conjunction (\neg (u = Nat0.Zero))))
+        (\forsome (u : \Nat0), (\forall (a : \Nat0), &S a -> Nat0.Divides a u)
+          \Conjunction (\neg (u = Nat0.Zero))))
     with | some | none end.
     - match &some with | u0 h0 end.
       match &h0 with | upper0 positive0 end.
       match
         (&least
-          (\fun (g : \Nat0) . (\neg (g = Nat0.Zero)) \Conjunction (\forall (a : \Nat0), &S a -> Nat0.Divides a g))
+          (\fun (g : \Nat0) . (\neg (g = Nat0.Zero))
+            \Conjunction (\forall (a : \Nat0), &S a -> Nat0.Divides a g))
           &u0 (&positive0 \conj &upper0))
       with | g hg end.
       match &hg with | pg minimal end.

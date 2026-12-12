@@ -398,7 +398,8 @@ Module hash. (* Literal.DEC.Signed.hash *)
  *)
 (* Literal.DEC.Signed.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Signed -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (z : Signed) (s : S) .
   match z with
   | Signed.Positive d => Unsigned.hash.absorb d (Hasher.absorb false s)
   | Signed.Negative d => Unsigned.hash.absorb d (Hasher.absorb true s)
@@ -482,7 +483,8 @@ Module hash. (* Literal.DEC.Fractional.hash *)
  *)
 (* Literal.DEC.Fractional.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Fractional -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (f : Fractional) (s : S) .
   match f with
   | Fractional.Point z d =>
       Unsigned.hash.absorb d (Signed.hash.absorb z (Hasher.absorb false s))

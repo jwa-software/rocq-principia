@@ -266,14 +266,16 @@ Existing Instance U64.U64_ordered.
 Instance U64_add_monoid
   : Monoid (\add) U64.Zero :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := U64.Law.addition.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := U64.Law.addition.associativity |} |}
    ; Monoid.identity := U64.Law.addition.identity |}.
 
 #[export]
 Instance U64_mul_monoid
   : Monoid (\mul) U64.One :=
   {| Monoid.semi_group :=
-      {| Semi.Group.associativity := {| Associative.associativity := U64.Law.multiplication.associativity |} |}
+      {| Semi.Group.associativity :=
+          {| Associative.associativity := U64.Law.multiplication.associativity |} |}
    ; Monoid.identity := U64.Law.multiplication.identity |}.
 
 #[export]
@@ -303,4 +305,6 @@ Instance U64_ring
   : Ring (\add) U64.Zero (\negate) (\mul) U64.One :=
   {| Ring.abelian_group := U64_add_abelian_group
    ; Ring.monoid := U64_mul_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := U64.Law.multiplication.distributivity.over.addition |} |}.
+   ; Ring.distributivity
+      := {| Distributive.distributivity := U64.Law.multiplication.distributivity.over.addition |}
+        |}.

@@ -36,14 +36,16 @@ Definition Included := \fun {A : \Universe} (s : Predicate A) (t : Predicate A) 
 (* [\forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A] *)
 Definition union
   : \forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A
-  := \fun {A : \Universe} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \Disjunction Contains a t.
+  := \fun {A : \Universe} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s
+    \Disjunction Contains a t.
 
 (* The elements in both [s] and [t]. *)
 (* Menge.Predicate.intersection *)
 (* [\forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A] *)
 Definition intersection
   : \forall {A : \Universe}, Predicate A -> Predicate A -> Predicate A
-  := \fun {A : \Universe} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \Conjunction Contains a t.
+  := \fun {A : \Universe} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s
+    \Conjunction Contains a t.
 
 Module Law. (* Menge.Predicate.Law *)
 
@@ -201,16 +203,19 @@ Instance Menge_Predicate_intersection_union_complete_lattice
       ; Lattice.Complete.supremum :=
           \fun (S : Menge.Predicate A -> \Prop) .
             Exists.introduction (P := \fun (m : Menge.Predicate A) . Lattice.Supremum S m)
-              (\fun (a : A) . \forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s)
+              (\fun (a : A) . \forsome (s : Menge.Predicate A), S s
+                \Conjunction Menge.Predicate.Contains a s)
               (\fun (c : Menge.Predicate A) .
                   (\fun (h : \forall (a : A),
-                          (\forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s)
+                          (\forsome (s : Menge.Predicate A), S s
+                            \Conjunction Menge.Predicate.Contains a s)
                           -> Menge.Predicate.Contains a c)
                       (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a s) .
                     h a (Exists.introduction s (e \conj m))) \iff
                   (\fun (h : \forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
                       (a : A)
-                      (m : \forsome (s : Menge.Predicate A), S s \Conjunction Menge.Predicate.Contains a s) .
+                      (m : \forsome (s : Menge.Predicate A), S s
+                        \Conjunction Menge.Predicate.Contains a s) .
                     match m with
                     | Exists.introduction s (Conjunction.introduction e n) => h s e a n
                     end)) |}).

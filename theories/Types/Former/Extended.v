@@ -172,7 +172,8 @@ Qed.
 
 (* Extended.Law.mapping.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (e : Extended A),
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
+    (e : Extended A),
       map g (map f e) = map (\fun (a : A) . g (f a)) e.
 Proof.
   intros A B C f g e.
@@ -356,7 +357,8 @@ Instance Extended_comparable
 Instance Extended_hash
   : \forall {A : \Universe} {X : Hash A}, Hash (Extended A) :=
   \fun (A : \Universe) (X : Hash A) .
-    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+    ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . hash.absorb
+      Hash.absorb |}).
 
 (* The order of [A] with [\ninf] below it and [\pinf] above it. *)
 #[export]

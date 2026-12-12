@@ -933,8 +933,10 @@ Proof.
         match x with
         | Lambda.Application g a =>
             (\forsome (b : Lambda), g = Lambda.Abstraction b \Conjunction y = instantiate a b)
-            \Disjunction (\forsome (g' : Lambda), Step g g' \Conjunction y = Lambda.Application g' a)
-            \Disjunction (\forsome (a' : Lambda), Step a a' \Conjunction y = Lambda.Application g a')
+            \Disjunction
+              (\forsome (g' : Lambda), Step g g' \Conjunction y = Lambda.Application g' a)
+            \Disjunction
+              (\forsome (a' : Lambda), Step a a' \Conjunction y = Lambda.Application g a')
         | _ => \Verum
         end)
       (\fun (b : Lambda) (a : Lambda) .
@@ -961,7 +963,8 @@ Proof.
     := Step.induction
       (\fun (x : Lambda) (y : Lambda) .
         match x with
-        | Lambda.Abstraction c => \forsome (c' : Lambda), Step c c' \Conjunction y = Lambda.Abstraction c'
+        | Lambda.Abstraction c =>
+            \forsome (c' : Lambda), Step c c' \Conjunction y = Lambda.Abstraction c'
         | _                    => \Verum
         end)
       (\fun (c : Lambda) (a : Lambda) . \verum)
@@ -989,7 +992,8 @@ Proof.
   }
   let proof facto
     := Step.induction
-      (\fun (x : Lambda) (y : Lambda) . \forall (q : \Nat0 -> \Nat0), Step (rename q x) (rename q y))
+      (\fun (x : Lambda) (y : Lambda) . \forall (q : \Nat0 -> \Nat0),
+        Step (rename q x) (rename q y))
       &contracting
       (\fun (f : Lambda) (f' : Lambda) (a : Lambda) _
           (IH : \forall (q : \Nat0 -> \Nat0), Step (rename q f) (rename q f'))
@@ -1535,7 +1539,8 @@ Qed.
 (* Lambda.Law.reduction.confluence *)
 Theorem confluence
   : \forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Reduction t u -> Reduction t v -> \forsome (w : Lambda), Reduction u w \Conjunction Reduction v w.
+      Reduction t u -> Reduction t v -> \forsome (w : Lambda),
+        Reduction u w \Conjunction Reduction v w.
 Proof.
   intros t u v h k.
   (* A reduction and a parallel step from one term join, the parallel step
@@ -1824,7 +1829,8 @@ Lemma normalization_neutrality
   : \forall (a : Simple),
       (\forall (t : Lambda), Reducible a t -> Normalizing.Strong t)
       \Conjunction (\forall (t : Lambda),
-                      Neutral t -> (\forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t).
+                      Neutral t -> (\forall (u : Lambda), Step t u -> Reducible a u)
+                        -> Reducible a t).
 Proof.
   intros a.
   match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
@@ -1971,7 +1977,8 @@ Proof.
               intros v r.
               let proof facto
                 := reducibility.step &b (instantiate &v &t') (instantiate &v &t'') (&k &v &r)
-                  (Lambda.Law.step.substitution (Binding.De.Bruijn.extend &v Lambda.Index) &t' &t'' &i1).
+                  (Lambda.Law.step.substitution (Binding.De.Bruijn.extend &v Lambda.Index) &t' &t''
+                    &i1).
               ipso facto.
             }
             ipso (&outer &t'' &i1 &later &x &q).
@@ -1980,7 +1987,9 @@ Proof.
             leibniz &j2 in |- *.
             ipso (&recurse &x' &j1 (reducibility.step &a &x &x' &q &j1)).
       }
-      ipso (reducibility.neutrality &b (Lambda.Application (Lambda.Abstraction &t') &x) \verum &reducts).
+      ipso
+        (reducibility.neutrality &b (Lambda.Application (Lambda.Abstraction &t') &x) \verum
+          &reducts).
     }
     ipso (Accessible.recursion &descent &u &nu).
   }
@@ -2433,7 +2442,8 @@ End preservation. (* Lambda.Simple.Law.typing.preservation *)
 Theorem progress
   : \forall (t : Lambda) (a : Simple),
       Typing (\fun (n : \Nat0) . None) t a
-      -> (\forsome (b : Lambda), t = Lambda.Abstraction b) \Disjunction (\forsome (u : Lambda), Step t u).
+      -> (\forsome (b : Lambda), t = Lambda.Abstraction b)
+        \Disjunction (\forsome (u : Lambda), Step t u).
 Proof.
   intros t a h.
   lemma at_index
@@ -2486,7 +2496,8 @@ Proof.
     := Typing.induction
       (\fun (c : Context) (x : Lambda) (d : Simple) .
         (\forall (m : \Nat0), c m = None)
-        -> (\forsome (g : Lambda), x = Lambda.Abstraction g) \Disjunction (\forsome (y : Lambda), Step x y))
+        -> (\forsome (g : Lambda), x = Lambda.Abstraction g)
+          \Disjunction (\forsome (y : Lambda), Step x y))
       &at_index &at_application &at_abstraction
       (\fun (n : \Nat0) . None) &t &a &h (\fun (n : \Nat0) . refl _).
   ipso facto.

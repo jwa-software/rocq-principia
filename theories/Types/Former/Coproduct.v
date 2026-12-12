@@ -58,7 +58,9 @@ Definition induction
       end.
 
 (* Coproduct.copair *)
-(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> C) -> (B -> C) -> Coproduct A B -> C] *)
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
+ *    (A -> C) -> (B -> C) -> Coproduct A B -> C]
+ *)
 Definition copair := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
   match cp return C with
@@ -88,7 +90,9 @@ Definition map := \fun {A : \Universe} {B : \Universe} {C : \Universe} {D : \Uni
 Module map. (* Coproduct.map *)
 
 (* Coproduct.map.left *)
-(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> C) -> Coproduct A B -> Coproduct C B] *)
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
+ *    (A -> C) -> Coproduct A B -> Coproduct C B]
+ *)
 Definition left := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                     (f : A -> C) (cp : Coproduct A B) .
   match cp return Coproduct C B with
@@ -97,7 +101,9 @@ Definition left := \fun {A : \Universe} {B : \Universe} {C : \Universe}
   end.
 
 (* Coproduct.map.right *)
-(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (B -> C) -> Coproduct A B -> Coproduct A C] *)
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
+ *    (B -> C) -> Coproduct A B -> Coproduct A C]
+ *)
 Definition right := \fun {A : \Universe} {B : \Universe} {C : \Universe}
                       (f : B -> C) (cp : Coproduct A B) .
   match cp return Coproduct A C with
@@ -132,7 +138,8 @@ Module hash. (* Coproduct.hash *)
 (* [\forall {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe},
  *    Hasher S Code -> (A -> S -> S) \Product (B -> S -> S) -> Coproduct A B -> S -> S]
  *)
-Definition absorb := \fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+Definition absorb :=
+  \fun {A : \Universe} {B : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
                     (absorber : (A -> S -> S) \Product (B -> S -> S))
                     (c : Coproduct A B) (s : S) .
   match c with
@@ -207,7 +214,8 @@ Module left. (* Coproduct.Law.mapping.left *)
 
 (* Coproduct.Law.mapping.left.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B), map.left (\fun (a : A) . a) cp = cp.
+  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B),
+      map.left (\fun (a : A) . a) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -229,7 +237,8 @@ Module right. (* Coproduct.Law.mapping.right *)
 
 (* Coproduct.Law.mapping.right.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B), map.right (\fun (b : B) . b) cp = cp.
+  : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B),
+      map.right (\fun (b : B) . b) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -268,7 +277,8 @@ Qed.
 
 (* Coproduct.Law.mapping.composition *)
 Theorem composition
-  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe} {F : \Universe}
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe}
+      {F : \Universe}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (cp : Coproduct A B),
       map g1 g2 (map f1 f2 cp)
       = map (\fun (a : A) . g1 (f1 a)) (\fun (b : B) . g2 (f2 b)) cp.
