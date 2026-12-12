@@ -350,8 +350,8 @@ Module euclidean. (* Nat0.Fast.divide.euclidean *)
  * gaining a 1 in that case and a 0 otherwise.
  *)
 (* Nat0.Fast.divide.euclidean.step *)
-(* [Bool -> Product Fast Fast -> Nat.Fast -> Product Fast Fast] *)
-Definition step := \fun (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) .
+(* [Bool -> Fast \Product Fast -> Nat.Fast -> Fast \Product Fast] *)
+Definition step := \fun (bit : Bool) (x : Fast \Product Fast) (d : Nat.Fast) .
   match x with
   | (quotient \product remainder) =>
       match append.bit bit remainder \sub (+ d) with
@@ -366,8 +366,8 @@ Module nat. (* Nat0.Fast.divide.euclidean.nat *)
  * leading one.
  *)
 (* Nat0.Fast.divide.euclidean.nat.fast *)
-(* [Nat.Fast -> Nat.Fast -> Product Fast Fast] *)
-Fixpoint fast (p : Nat.Fast) (d : Nat.Fast) : Product Fast Fast :=
+(* [Nat.Fast -> Nat.Fast -> Fast \Product Fast] *)
+Fixpoint fast (p : Nat.Fast) (d : Nat.Fast) : Fast \Product Fast :=
   match p with
   | Nat.Fast.Unity     => divide.euclidean.step true (0 \product 0) d
   | (p' :: 0)%nat_fast => divide.euclidean.step false (fast p' d) d
@@ -382,7 +382,7 @@ End euclidean. (* Nat0.Fast.divide.euclidean *)
  * it is never zero.
  *)
 (* Nat0.Fast.divide.euclidean *)
-(* [Fast -> Nat.Fast -> Product Fast Fast] *)
+(* [Fast -> Nat.Fast -> Fast \Product Fast] *)
 Definition euclidean := \fun (n : Fast) (d : Nat.Fast) .
   match n with
   | 0   => (0 \product 0)
@@ -417,8 +417,8 @@ Module square. (* Nat0.Fast.root.square *)
  * twice [q], plus one when [4 \mul q \add 1] fits in [4 \mul rho \add b].
  *)
 (* Nat0.Fast.root.square.step *)
-(* [Product Fast Fast -> Fast -> Product Fast Fast] *)
-Definition step := \fun (x : Product Fast Fast) (b : Fast) .
+(* [Fast \Product Fast -> Fast -> Fast \Product Fast] *)
+Definition step := \fun (x : Fast \Product Fast) (b : Fast) .
   match x with
   | (q \product rho) =>
       let remainder := (+ 100%nat_fast) \mul rho \add b in
@@ -436,8 +436,8 @@ Module nat. (* Nat0.Fast.root.square.nat *)
  * of [n] at a time from its leading ones.
  *)
 (* Nat0.Fast.root.square.nat.fast *)
-(* [Nat.Fast -> Product Fast Fast] *)
-Fixpoint fast (n : Nat.Fast) : Product Fast Fast :=
+(* [Nat.Fast -> Fast \Product Fast] *)
+Fixpoint fast (n : Nat.Fast) : Fast \Product Fast :=
   match n with
   | Nat.Fast.Unity                 => ((+ Nat.Fast.Unity) \product 0)
   | (Nat.Fast.Unity :: 0)%nat_fast => ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity))
@@ -454,7 +454,7 @@ End square. (* Nat0.Fast.root.square *)
 
 (* The integer square root [q] of [n] and the remainder [n \sub q \mul q]. *)
 (* Nat0.Fast.root.square *)
-(* [Fast -> Product Fast Fast] *)
+(* [Fast -> Fast \Product Fast] *)
 Definition square := \fun (n : Fast) .
   match n with
   | 0   => (0 \product 0)
@@ -1544,7 +1544,7 @@ Module division. (* Nat0.Fast.Law.conversion.division *)
 
 (* Nat0.Fast.Law.conversion.division.step *)
 Lemma step
-  : \forall (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) (n : Fast),
+  : \forall (bit : Bool) (x : Fast \Product Fast) (d : Nat.Fast) (n : Fast),
       ((convert.into.nat0 (\pi_1 x) \mul (Nat.Fast.convert.into.nat d : Nat0)) \add convert.into.nat0 (\pi_2 x)
         = convert.into.nat0 n)
       \Conjunction (convert.into.nat0 (\pi_2 x) < Nat.Fast.convert.into.nat d)%n0 ->

@@ -247,7 +247,7 @@ Module with'. (* Unsigned.Model.add.with' *)
  * sum of the numbers is not below the modulus.
  *)
 (* Unsigned.Model.add.with'.carry *)
-(* [Bit -> T -> T -> Product Bit T] *)
+(* [Bit -> T -> T -> Bit \Product T] *)
 Definition carry := \fun (carried : Bit) (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
@@ -290,7 +290,7 @@ Module with'. (* Unsigned.Model.sub.with' *)
  * lent to [x] before the subtraction.
  *)
 (* Unsigned.Model.sub.with'.borrow *)
-(* [Bit -> T -> T -> Product Bit T] *)
+(* [Bit -> T -> T -> Bit \Product T] *)
 Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
@@ -476,7 +476,7 @@ Module with'. (* Unsigned.Model.mul.with' *)
  * then not zero.
  *)
 (* Unsigned.Model.mul.with'.overflow *)
-(* [T -> T -> Product Bit T] *)
+(* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   (match ((convert.into.nat0.fast x \mul convert.into.nat0.fast y) <=>
           (Nat0.Fast.Positive modulus)) with

@@ -310,7 +310,7 @@ Definition list
   match x with
   | Multiset.Avl.introduction m =>
       (Map.Avl.convert.into.list m)
-        \bind (\fun (p : Product A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+        \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
   end.
 
 End into. (* Multiset.Avl.convert.into *)
@@ -425,12 +425,12 @@ Qed.
 Lemma fold_absence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (f : Map.Avl A W -> A -> V -> Map.Avl A W) (u : A)
-      (l : \List[Product A V]) (acc : Map.Avl A W),
+      (l : \List[A \Product V]) (acc : Map.Avl A W),
       (\forall (b : Map.Avl A W) (k : A) (v : V),
         \neg (k = u) -> Map.Avl.find u (f b k v) = Map.Avl.find u b) ->
-      (\forall (p : Product A V), p \in l -> \neg (\pi_1 p = u)) ->
+      (\forall (p : A \Product V), p \in l -> \neg (\pi_1 p = u)) ->
       Map.Avl.find u
-        (List.fold.left (\fun (b : Map.Avl A W) (p : Product A V) . f b (\pi_1 p) (\pi_2 p)) acc l)
+        (List.fold.left (\fun (b : Map.Avl A W) (p : A \Product V) . f b (\pi_1 p) (\pi_2 p)) acc l)
       = Map.Avl.find u acc.
 Proof.
   intros A E R O V W f u l.
@@ -442,7 +442,7 @@ Proof.
     {
       ipso (&absent &q (Identity.reflexivity &q \disj _)).
     }
-    lemma rest : \forall (p : Product &A &V), p \in &l' -> \neg (\pi_1 p = &u).
+    lemma rest : \forall (p : &A \Product &V), p \in &l' -> \neg (\pi_1 p = &u).
     {
       intros p c.
       ipso (&absent p (_ \disj &c)).
@@ -462,16 +462,16 @@ Qed.
 Lemma fold_presence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (f : Map.Avl A W -> A -> V -> Map.Avl A W) (u : A) (v : V)
-      (l : \List[Product A V]) (acc : Map.Avl A W),
+      (l : \List[A \Product V]) (acc : Map.Avl A W),
       (\forall (b : Map.Avl A W) (k : A) (w : V),
         \neg (k = u) -> Map.Avl.find u (f b k w) = Map.Avl.find u b) ->
       (\forall (b : Map.Avl A W) (b' : Map.Avl A W) (w : V),
         Map.Avl.find u b = Map.Avl.find u b' ->
         Map.Avl.find u (f b u w) = Map.Avl.find u (f b' u w)) ->
-      List.Sorted (\fun (p : Product A V) (q : Product A V) . ((\pi_1 p) \precedes (\pi_1 q))) l ->
+      List.Sorted (\fun (p : A \Product V) (q : A \Product V) . ((\pi_1 p) \precedes (\pi_1 q))) l ->
       (u \product v) \in l ->
       Map.Avl.find u
-        (List.fold.left (\fun (b : Map.Avl A W) (p : Product A V) . f b (\pi_1 p) (\pi_2 p)) acc l)
+        (List.fold.left (\fun (b : Map.Avl A W) (p : A \Product V) . f b (\pi_1 p) (\pi_2 p)) acc l)
       = Map.Avl.find u (f acc u v).
 Proof.
   intros A E R O V W f u v l.
@@ -483,7 +483,7 @@ Proof.
     simpl &c.
     match &c with | e | c' end.
     + leibniz (symm &e) in &head |- *.
-      lemma rest : \forall (p : Product &A &V), p \in &l' -> \neg (\pi_1 p = &u).
+      lemma rest : \forall (p : &A \Product &V), p \in &l' -> \neg (\pi_1 p = &u).
       {
         intros p cp d.
         let proof up := List.Law.quantification.all.forward.specification &head p &cp.
@@ -974,7 +974,7 @@ Proof.
   leibniz &c in |- *.
   match (Map.Avl.find &u &m) with | | v end |- g.
   - lemma absent
-      : \forall (p : Product &A Multiplicity), p \in Map.Avl.convert.into.list &m ->
+      : \forall (p : &A \Product Multiplicity), p \in Map.Avl.convert.into.list &m ->
           \neg (\pi_1 p = &u).
     {
       intros p cp d.
@@ -1494,7 +1494,7 @@ Proof.
         (Map.Avl.map Nat0.Fast.Positive &m).
   let proof s
     := List.Law.summation.mapping (\add) 0
-        (\fun (p : Product &A Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
+        (\fun (p : &A \Product Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
         (Product.map.second Nat0.Fast.Positive) (Map.Avl.convert.into.list &m).
   leibniz
     -> &e,
@@ -1511,16 +1511,16 @@ Proof.
   - match &q with | introduction k n end.
     let proof b
       : ((&k \product &n) :: &ps')
-          \bind (\fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
+          \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
         = List.replicate n &k
-          ++ (&ps' \bind (\fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
+          ++ (&ps' \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
         (\fun (b : &A) . (b == &u))
         (List.replicate n &k)
-        (&ps' \bind (\fun (p : Product &A Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
+        (&ps' \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
     leibniz (List.Law.counting.replication (\fun (b : &A) . (b == &u)) n &k) in |- *.

@@ -36,12 +36,17 @@ Declare Scope principia_list_plus_scope.
 #[global]
 Delimit Scope principia_list_plus_scope with list_plus.
 
-(* The same [::] and [ [] ] for the heterogeneous list, whose places each have
- * a type of their own.
+(* The values of the heterogeneous list, whose places each have a type of their own,
+ * written as tuples: [(a, b)], [(a, )], [( )], and [a :: x].
  *)
 Declare Scope principia_list_heterogeneous_scope.
 #[global]
 Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
+
+(* The values of the list of a fixed length, written as tuples: [(a, b)], [(a, )], [( )]. *)
+Declare Scope principia_list_fixed_scope.
+#[global]
+Delimit Scope principia_list_fixed_scope with list_fixed.
 
 (* The notations of [Menge], delimited but not opened: [({ a, b } ++ s)%menge]. *)
 Declare Scope principia_menge_scope.

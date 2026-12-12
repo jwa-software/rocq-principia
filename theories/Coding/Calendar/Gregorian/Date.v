@@ -289,7 +289,7 @@ Module at'. (* Date.divide.euclidean.clamped.at' *)
  * longer than [d], and its last day stays in it.
  *)
 (* Date.divide.euclidean.clamped.at'.three *)
-(* [Nat0.Fast -> Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
+(* [Nat0.Fast -> Nat.Fast -> Nat0.Fast \Product Nat0.Fast] *)
 Definition three := \fun (r : Nat0.Fast) (d : Nat.Fast) .
   let quotient := \min (r \div d : Nat0.Fast) 3 in
   (quotient \product (Nat0.Fast.sub.saturating r (quotient \mul (d : Nat0.Fast)))).
@@ -303,7 +303,7 @@ End clamped. (* Date.divide.euclidean.clamped *)
  * years.
  *)
 (* Date.divide.euclidean.year *)
-(* [Days -> Product Nat0.Fast Days] *)
+(* [Days -> Nat0.Fast \Product Days] *)
 Definition year := \fun (n : Days) .
   let centuries := divide.euclidean.clamped.at'.three (n \modulo days.in'.quadricentennium) days.in'.century in
   let years := divide.euclidean.clamped.at'.three (\pi_2 centuries \modulo days.in'.quadrennium) days.in'.year.common in
@@ -321,7 +321,7 @@ End divide. (* Date.divide *)
  * January 1 of year [y].
  *)
 (* Date.calendar *)
-(* [Year -> Days -> Product Month Day] *)
+(* [Year -> Days -> Month \Product Day] *)
 Definition calendar := \fun (y : Year) (days : Days) .
   let begun := \fun (m : Month) . ((days.before.month y m) \precedes_or_equal_to days) in
   let month :=

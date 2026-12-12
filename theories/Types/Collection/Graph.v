@@ -165,7 +165,7 @@ Definition vertices
  *)
 (* Graph.Directed.edges *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Directed K -> \List[Product K K]]
+ *   Ordered R -> Directed K -> \List[K \Product K]]
  *)
 Definition edges
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
@@ -212,13 +212,13 @@ Module from. (* Graph.Directed.convert.from *)
 (* The edges of [l] inserted from the left, with their ends as vertices. *)
 (* Graph.Directed.convert.from.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \List[Product K K] -> Directed K]
+ *   Ordered R -> \List[K \Product K] -> Directed K]
  *)
 Definition list
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (l : \List[Product K K]) .
+      (l : \List[K \Product K]) .
   List.fold.left
-    (\fun (g : Directed K) (p : Product K K) .
+    (\fun (g : Directed K) (p : K \Product K) .
       insert.edge (\pi_1 p) (\pi_2 p) g)
     empty l.
 
@@ -241,12 +241,12 @@ Definition unvisited
 (* What every step of the search lowers. *)
 (* Graph.Directed.measure *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Directed K -> Product (\List[K]) (Menge.Ordered K) -> Nat0]
+ *   Ordered R -> Directed K -> (\List[K]) \Product (Menge.Ordered K) -> Nat0]
  *)
 #[local]
 Definition measure := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
                               (g : Directed K)
-                              (p : Product (\List[K]) (Menge.Ordered K)) .
+                              (p : (\List[K]) \Product (Menge.Ordered K)) .
   (\increment (\increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
     \mul unvisited g (\pi_2 p)
   \add Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p))).
@@ -495,7 +495,7 @@ Proof.
             ipso &less.
   }
   lemma included
-    : \forall (l : \List[&K]) (f : &K -> \List[Product &K &K]) (y : &K),
+    : \forall (l : \List[&K]) (f : &K -> \List[&K \Product &K]) (y : &K),
         y \in l ->
         (Nat0.Fast.convert.into.nat0 (\cardinality (f y))
         <= Nat0.Fast.convert.into.nat0 (\cardinality (l \bind f)))%n0.
@@ -645,37 +645,37 @@ Import Law1.
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall (g : Directed K),
  *   Induction.Step (Induced (<)%n0 (measure g))
- *     (fun (_ : Product (\List[K]) (Menge.Ordered K)) . Menge.Ordered K)]
+ *     (fun (_ : (\List[K]) \Product (Menge.Ordered K)) . Menge.Ordered K)]
  *)
 #[local]
 Definition explore
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K))
+      (g : Directed K) (p : (\List[K]) \Product (Menge.Ordered K))
       (recurse
-        : \forall (q : Product (\List[K]) (Menge.Ordered K)),
+        : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
             Induced (<)%n0 (measure g) q p -> Menge.Ordered K) .
   match p as p0
     return
-      (\forall (q : Product (\List[K]) (Menge.Ordered K)),
+      (\forall (q : (\List[K]) \Product (Menge.Ordered K)),
         Induced (<)%n0 (measure g) q p0 -> Menge.Ordered K)
       -> Menge.Ordered K
   with
   | todo \product s =>
       match todo as t0
         return
-          (\forall (q : Product (\List[K]) (Menge.Ordered K)),
+          (\forall (q : (\List[K]) \Product (Menge.Ordered K)),
             Induced (<)%n0 (measure g) q (t0 \product s) -> Menge.Ordered K)
           -> Menge.Ordered K
       with
       | List.Nil =>
           \fun (_
-            : \forall (q : Product (\List[K]) (Menge.Ordered K)),
+            : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
                 Induced (<)%n0 (measure g) q (List.Nil \product s)
                 -> Menge.Ordered K) .
             s
       | List.Cons x rest =>
           \fun (recurse'
-            : \forall (q : Product (\List[K]) (Menge.Ordered K)),
+            : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
                 Induced (<)%n0 (measure g) q ((List.Cons x rest) \product s)
                 -> Menge.Ordered K) .
             match Menge.Ordered.test.member x s as b
@@ -698,14 +698,14 @@ Definition explore
 (* Graph.Directed.search *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> Directed K ->
- *   Product (\List[K]) (Menge.Ordered K) -> Menge.Ordered K]
+ *   (\List[K]) \Product (Menge.Ordered K) -> Menge.Ordered K]
  *)
 #[local]
 Definition search
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K)) .
-  @WF.recursion (Product (\List[K]) (Menge.Ordered K)) (Induced (<)%n0 (measure g))
-    (\fun (_ : Product (\List[K]) (Menge.Ordered K)) . Menge.Ordered K)
+      (g : Directed K) (p : (\List[K]) \Product (Menge.Ordered K)) .
+  @WF.recursion ((\List[K]) \Product (Menge.Ordered K)) (Induced (<)%n0 (measure g))
+    (\fun (_ : (\List[K]) \Product (Menge.Ordered K)) . Menge.Ordered K)
     (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
     (explore g) p.
 
@@ -920,13 +920,13 @@ Definition candidates
 (* Graph.Directed.admit *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> Directed K -> \List[\List[K]] -> \List[\List[K]] ->
- *   Map.Avl K (\List[K]) -> Product (\List[\List[K]]) (Map.Avl K (\List[K]))]
+ *   Map.Avl K (\List[K]) -> (\List[\List[K]]) \Product (Map.Avl K (\List[K]))]
  *)
 #[local]
 Fixpoint admit {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
   (g : Directed K) (c : \List[\List[K]]) (next : \List[\List[K]])
   (table : Map.Avl K (\List[K]))
-  : Product (\List[\List[K]]) (Map.Avl K (\List[K])) :=
+  : (\List[\List[K]]) \Product (Map.Avl K (\List[K])) :=
   match c with
   | List.Nil       => (next \product table)
   | List.Cons q c' =>
@@ -2059,16 +2059,16 @@ Module list. (* Graph.Directed.Law.conversion.list *)
 (* Graph.Directed.Law.conversion.list.adjacency *)
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R} (l : \List[Product K K]) (x : K) (y : K),
+      {O : Ordered R} (l : \List[K \Product K]) (x : K) (y : K),
       test.edge x y (convert.from.list l) = true
       \Biconditional (x \product y) \in l.
 Proof.
   intros K E R O l x y.
   lemma folded
-    : \forall (l' : \List[Product &K &K]) (g0 : Directed &K),
+    : \forall (l' : \List[&K \Product &K]) (g0 : Directed &K),
         test.edge &x &y
           (List.fold.left
-            (\fun (g : Directed &K) (p : Product &K &K) .
+            (\fun (g : Directed &K) (p : &K \Product &K) .
               insert.edge (\pi_1 p) (\pi_2 p) g)
             g0 l')
         = true
@@ -2134,16 +2134,16 @@ Qed.
 (* Graph.Directed.Law.conversion.list.validity *)
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R} (l : \List[Product K K]),
+      {O : Ordered R} (l : \List[K \Product K]),
       Valid (convert.from.list l).
 Proof.
   intros K E R O l.
   lemma folded
-    : \forall (l' : \List[Product &K &K]) (g0 : Directed &K),
+    : \forall (l' : \List[&K \Product &K]) (g0 : Directed &K),
         Valid g0
         -> Valid
             (List.fold.left
-              (\fun (g : Directed &K) (p : Product &K &K) .
+              (\fun (g : Directed &K) (p : &K \Product &K) .
                 insert.edge (\pi_1 p) (\pi_2 p) g)
               g0 l').
   {
@@ -2272,10 +2272,10 @@ Qed.
 #[local]
 Lemma unfolding
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R} (g : Directed K) (p : Product (\List[K]) (Menge.Ordered K)),
+      {O : Ordered R} (g : Directed K) (p : (\List[K]) \Product (Menge.Ordered K)),
       search g p
       = explore g p
-          (\fun (q : Product (\List[K]) (Menge.Ordered K))
+          (\fun (q : (\List[K]) \Product (Menge.Ordered K))
               (_ : Induced (<)%n0 (measure g) q p) .
             search g q).
 Proof.
@@ -2396,15 +2396,15 @@ Qed.
 Lemma soundness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K) (u : K)
-      (p : Product (\List[K]) (Menge.Ordered K)),
+      (p : (\List[K]) \Product (Menge.Ordered K)),
       (\forall (v : K), Menge.Ordered.test.member v (\pi_2 p) = true -> Reachable u v g) ->
       (\forall (v : K), v \in \pi_1 p -> Reachable u v g) ->
       \forall (v : K), Menge.Ordered.test.member v (search g p) = true -> Reachable u v g.
 Proof.
   intros K E R O g u p.
   lemma step
-    : \forall (q : Product (\List[&K]) (Menge.Ordered &K)),
-        (\forall (q' : Product (\List[&K]) (Menge.Ordered &K)),
+    : \forall (q : (\List[&K]) \Product (Menge.Ordered &K)),
+        (\forall (q' : (\List[&K]) \Product (Menge.Ordered &K)),
           Induced (<)%n0 (measure &g) q' q ->
           (\forall (v : &K),
             Menge.Ordered.test.member v (\pi_2 q') = true -> Reachable &u v &g) ->
@@ -2460,8 +2460,8 @@ Proof.
         ipso (&IH _ (Law1.measure.visiting &g &x &rest &s &e) &visited' &listed' &v &m).
   }
   ipso
-    (@WF.recursion (Product (\List[&K]) (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
-      (\fun (q : Product (\List[&K]) (Menge.Ordered &K)) .
+    (@WF.recursion ((\List[&K]) \Product (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
+      (\fun (q : (\List[&K]) \Product (Menge.Ordered &K)) .
         (\forall (v : &K),
           Menge.Ordered.test.member v (\pi_2 q) = true -> Reachable &u v &g) ->
         (\forall (v : &K), v \in \pi_1 q -> Reachable &u v &g) ->
@@ -2479,7 +2479,7 @@ Qed.
 Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K)
-      (p : Product (\List[K]) (Menge.Ordered K)),
+      (p : (\List[K]) \Product (Menge.Ordered K)),
       (\forall (w : K) (y : K),
         Menge.Ordered.test.member w (\pi_2 p) = true -> Edge w y g ->
         Menge.Ordered.test.member y (\pi_2 p) = true
@@ -2495,8 +2495,8 @@ Lemma completeness
 Proof.
   intros K E R O g p.
   lemma step
-    : \forall (q : Product (\List[&K]) (Menge.Ordered &K)),
-        (\forall (q' : Product (\List[&K]) (Menge.Ordered &K)),
+    : \forall (q : (\List[&K]) \Product (Menge.Ordered &K)),
+        (\forall (q' : (\List[&K]) \Product (Menge.Ordered &K)),
           Induced (<)%n0 (measure &g) q' q ->
           (\forall (w : &K) (y : &K),
             Menge.Ordered.test.member w (\pi_2 q') = true -> Edge w y &g ->
@@ -2629,8 +2629,8 @@ Proof.
           -- ipso &closure.
   }
   ipso
-    (@WF.recursion (Product (\List[&K]) (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
-      (\fun (q : Product (\List[&K]) (Menge.Ordered &K)) .
+    (@WF.recursion ((\List[&K]) \Product (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
+      (\fun (q : (\List[&K]) \Product (Menge.Ordered &K)) .
         (\forall (w : &K) (y : &K),
           Menge.Ordered.test.member w (\pi_2 q) = true -> Edge w y &g ->
           Menge.Ordered.test.member y (\pi_2 q) = true

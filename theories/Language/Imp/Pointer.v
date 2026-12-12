@@ -2342,7 +2342,7 @@ Notation "\pointer<{ c }>" := c (c custom imp_pointer at level 99)
   : principia_type_scope.
 
 #[global]
-Notation "e" := (List.Plus.One e)
+Notation "e" := (List.Plus.Singleton e)
   (in custom imp_pointer_cells at level 1, e custom imp_expression at level 99).
 
 #[global]

@@ -8,7 +8,7 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Example coding_structure_all_delivers_tuple
   : Tuple (Nat0 :: Bool :: [])%list
-  := (Nat0.Zero :: Bool.true :: [])%list_heterogeneous.
+  := (Nat0.Zero, Bool.true)%list_heterogeneous.
 
 Example coding_structure_all_delivers_tuple_is_the_heterogeneous_list
   : forall (types : List Type), Tuple types = List.Heterogeneous types
@@ -26,7 +26,7 @@ Example coding_structure_all_delivers_tuple_shared_law
 
 Example coding_structure_all_delivers_tuple_projection
   : forall (A : Type) (types : List Type) (x : Tuple (A :: types)%list),
-      ((Tuple.first x) \product (Tuple.rest x)) = x
+      List.Heterogeneous.Cons (types := (A :: types)%list) (Tuple.first x) (Tuple.rest x) = x
   := @Tuple.Law.projection.surjectivity.
 
 Example coding_structure_all_delivers_array

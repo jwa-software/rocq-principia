@@ -519,7 +519,7 @@ Module with'. (* Signed.Model.add.with' *)
  * carry is set when the sum of the numbers is not below the modulus.
  *)
 (* Signed.Model.add.with'.carry *)
-(* [Bit -> T -> T -> Product Bit T] *)
+(* [Bit -> T -> T -> Bit \Product T] *)
 Definition carry := \fun (carried : Bit) (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
@@ -538,7 +538,7 @@ Definition carry := \fun (carried : Bit) (x : T) (y : T) .
  * range.
  *)
 (* Signed.Model.add.with'.overflow *)
-(* [T -> T -> Product Bit T] *)
+(* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   let flag :=
     (\not ((bit.sign x) \xor (bit.sign y))) \and
@@ -573,7 +573,7 @@ Module with'. (* Signed.Model.sub.with' *)
  * it, and the modulus is lent to [x] before the subtraction.
  *)
 (* Signed.Model.sub.with'.borrow *)
-(* [Bit -> T -> T -> Product Bit T] *)
+(* [Bit -> T -> T -> Bit \Product T] *)
 Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
   match x, y with
   | Model.introduction a, Model.introduction b =>
@@ -595,7 +595,7 @@ Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
  * true difference lying outside the range.
  *)
 (* Signed.Model.sub.with'.overflow *)
-(* [T -> T -> Product Bit T] *)
+(* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   let flag :=
     ((bit.sign x) \xor (bit.sign y)) \and
@@ -785,7 +785,7 @@ Module with'. (* Signed.Model.mul.with' *)
  * signed values lies outside the range, below [Min] or above [Max].
  *)
 (* Signed.Model.mul.with'.overflow *)
-(* [T -> T -> Product Bit T] *)
+(* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   (match ((convert.into.bin.signed x \mul convert.into.bin.signed y) <=> (convert.into.bin.signed Min)) with
    | Comparison.Less    => 1%bit
