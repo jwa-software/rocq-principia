@@ -2047,6 +2047,25 @@ Qed.
 
 End fuel. (* Json.Law.fuel *)
 
+Module quotation. (* Json.Law.quotation *)
+
+(* The text of [quote s]: a quote, the characters of [s] escaped, and a quote. *)
+(* Json.Law.quotation.unfolding *)
+Theorem unfolding
+  : \forall (s : Utf8.String),
+      Utf8.String.convert.into.list (quote s)
+      = """"%utf8c
+        :: (Utf8.String.convert.into.list
+              (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+                Utf8.String.empty (Utf8.String.convert.into.list s))
+            ++ """"%utf8c :: []).
+Proof.
+  intro s.
+  quod idem est.
+Qed.
+
+End quotation. (* Json.Law.quotation *)
+
 (* A reader that does not refuse hands back a suffix of what it was given,
  * [\forsome (p : \List[Utf8]), l = p ++ r]; the laws named [consumption] say
  * so for each reader.
@@ -4945,16 +4964,6 @@ Proof.
       apply \delta-reduction read.value to |- *.
       apply \beta-reduction to |- *.
       leibniz &e in |- *.
-      lemma quoted
-        : Utf8.String.convert.into.list (quote &s)
-          = """"%utf8c
-            :: (Utf8.String.convert.into.list
-                  (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-                    Utf8.String.empty (Utf8.String.convert.into.list &s))
-                ++ """"%utf8c :: []).
-      {
-        quod idem est.
-      }
       let proof generated
         : Utf8.String.convert.into.list (generator.utf8.string (Json.String &s))
           = """"%utf8c
@@ -4962,10 +4971,10 @@ Proof.
                   (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                     Utf8.String.empty (Utf8.String.convert.into.list &s))
                 ++ """"%utf8c :: [])
-        := &quoted.
+        := quotation.unfolding &s.
       leibniz
         -> &generated,
-        -> &quoted,
+        -> (quotation.unfolding &s),
         -> (List.Law.concatenation.unfolding """"%utf8c
               (Utf8.String.convert.into.list
                   (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
