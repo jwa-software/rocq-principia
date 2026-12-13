@@ -650,6 +650,132 @@ Example types_collection_all_delivers_tree_bst_order_sortedness
         Tree.Bst.Ordered R t -> List.Sorted (\precedes) (Tree.Binary.convert.into.list t)
   := @Tree.Bst.Law.order.sortedness.
 
+Example types_collection_all_delivers_tree_bst_order_case_base
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
+      Tree.Bst.test.ordered (@Tree.Binary.Leaf A) = true
+  := @Tree.Bst.Law.order.case.base.
+
+Example types_collection_all_delivers_tree_bst_order_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Bst.test.ordered (Tree.Binary.Node l a r)
+      = And.and (Tree.Binary.all (fun (b : A) . b \precedes a) l)
+          (And.and (Tree.Binary.all (fun (b : A) . a \precedes b) r)
+            (And.and (Tree.Bst.test.ordered l) (Tree.Bst.test.ordered r)))
+  := @Tree.Bst.Law.order.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_insertion_case_base
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
+      Tree.Bst.insert a (@Tree.Binary.Leaf A)
+      = Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf
+  := @Tree.Bst.Law.insertion.case.base.
+
+Example types_collection_all_delivers_tree_bst_insertion_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
+      Tree.Bst.insert a (Tree.Binary.Node l b r)
+      = match a <=> b with
+        | Comparison.Less    => Tree.Binary.Node (Tree.Bst.insert a l) b r
+        | Comparison.Equal   => Tree.Binary.Node l b r
+        | Comparison.Greater => Tree.Binary.Node l b (Tree.Bst.insert a r)
+        end
+  := @Tree.Bst.Law.insertion.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_popping_minimum_case_base
+  : forall (A : Type), Tree.Bst.pop.minimum (@Tree.Binary.Leaf A) = None
+  := @Tree.Bst.Law.popping.minimum.case.base.
+
+Example types_collection_all_delivers_tree_bst_popping_minimum_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Bst.pop.minimum (Tree.Binary.Node l a r)
+      = match Tree.Bst.pop.minimum l with
+        | None                 => Some (a \product r)
+        | Some (m \product l') => Some (m \product Tree.Binary.Node l' a r)
+        end
+  := @Tree.Bst.Law.popping.minimum.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_removal_case_base
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
+      Tree.Bst.remove a (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
+  := @Tree.Bst.Law.removal.case.base.
+
+Example types_collection_all_delivers_tree_bst_removal_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
+      Tree.Bst.remove a (Tree.Binary.Node l b r)
+      = match a <=> b with
+        | Comparison.Less    => Tree.Binary.Node (Tree.Bst.remove a l) b r
+        | Comparison.Equal   => Tree.Bst.join l r
+        | Comparison.Greater => Tree.Binary.Node l b (Tree.Bst.remove a r)
+        end
+  := @Tree.Bst.Law.removal.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_minimum_case_base
+  : forall (A : Type), Tree.Bst.minimum (@Tree.Binary.Leaf A) = None
+  := @Tree.Bst.Law.minimum.case.base.
+
+Example types_collection_all_delivers_tree_bst_minimum_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Bst.minimum (Tree.Binary.Node l a r)
+      = match Tree.Bst.minimum l with
+        | None   => Some a
+        | Some m => Some m
+        end
+  := @Tree.Bst.Law.minimum.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_maximum_case_base
+  : forall (A : Type), Tree.Bst.maximum (@Tree.Binary.Leaf A) = None
+  := @Tree.Bst.Law.maximum.case.base.
+
+Example types_collection_all_delivers_tree_bst_maximum_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Bst.maximum (Tree.Binary.Node l a r)
+      = match Tree.Bst.maximum r with
+        | None   => Some a
+        | Some m => Some m
+        end
+  := @Tree.Bst.Law.maximum.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_floor_case_base
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
+      Tree.Bst.floor a (@Tree.Binary.Leaf A) = None
+  := @Tree.Bst.Law.floor.case.base.
+
+Example types_collection_all_delivers_tree_bst_floor_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
+      Tree.Bst.floor a (Tree.Binary.Node l b r)
+      = match a <=> b with
+        | Comparison.Less    => Tree.Bst.floor a l
+        | Comparison.Equal   => Some b
+        | Comparison.Greater =>
+            match Tree.Bst.floor a r with
+            | None   => Some b
+            | Some c => Some c
+            end
+        end
+  := @Tree.Bst.Law.floor.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_ceiling_case_base
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
+      Tree.Bst.ceiling a (@Tree.Binary.Leaf A) = None
+  := @Tree.Bst.Law.ceiling.case.base.
+
+Example types_collection_all_delivers_tree_bst_ceiling_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
+      Tree.Bst.ceiling a (Tree.Binary.Node l b r)
+      = match a <=> b with
+        | Comparison.Less    =>
+            match Tree.Bst.ceiling a l with
+            | None   => Some b
+            | Some c => Some c
+            end
+        | Comparison.Equal   => Some b
+        | Comparison.Greater => Tree.Bst.ceiling a r
+        end
+  := @Tree.Bst.Law.ceiling.case.recurrence.
+
 Example types_collection_all_computes_list_tests
   : List.test.any (fun (n : Nat0) . (n == 2%n0)) (1%n0 :: 2%n0 :: [])%list = true
     /\ List.test.all (fun (n : Nat0) . (n == 2%n0)) (1%n0 :: 2%n0 :: [])%list = false
@@ -2303,6 +2429,16 @@ Example types_collection_all_delivers_tree_heap_min_merging_counting
       = (List.count p (Tree.Heap.convert.into.list h1)
           + List.count p (Tree.Heap.convert.into.list h2))%nat0_fast
   := @Tree.Heap.Min.Law.merging.by'.counting.
+
+Example types_collection_all_delivers_tree_heap_conversion_case_base
+  : forall (A : Type), Tree.Heap.convert.into.list (@Tree.Heap.Leaf A) = []%list
+  := @Tree.Heap.Law.conversion.case.base.
+
+Example types_collection_all_delivers_tree_heap_conversion_case_recurrence
+  : forall (A : Type) (l : Tree.Heap A) (a : A) (r : Tree.Heap A) (n : Nat0.Fast),
+      Tree.Heap.convert.into.list (Tree.Heap.Node l a r n)
+      = (Tree.Heap.convert.into.list l ++ a :: Tree.Heap.convert.into.list r)%list
+  := @Tree.Heap.Law.conversion.case.recurrence.
 
 Example types_collection_all_delivers_tree_heap_min_top_minimality
   : forall (A : Type) (ordering : A -> A -> Bool),
