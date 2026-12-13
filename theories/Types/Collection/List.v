@@ -1267,7 +1267,11 @@ Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) .
   fix go (l : \List[A]) (m : \List[A]) : \Bool :=
     match l, m with
     | [],      []      => true
-    | a :: l', b :: m' => tester a b \and go l' m'
+    | a :: l', b :: m' =>
+        match tester a b with
+        | true  => go l' m'
+        | false => false
+        end
     | _,       _       => false
     end.
 
@@ -1319,7 +1323,11 @@ Module test. (* List.test *)
 Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]) : \Bool :=
   match l with
   | []      => false
-  | b :: l' => ((a == b) \or member a l')
+  | b :: l' =>
+      match (a == b) with
+      | true  => true
+      | false => member a l'
+      end
   end.
 
 (* Whether some element of [l] passes [p]. *)
@@ -1328,7 +1336,11 @@ Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]) : \Boo
 Fixpoint any {A : \Universe} (p : A -> \Bool) (l : \List[A]) : \Bool :=
   match l with
   | []      => false
-  | a :: l' => p a \or any p l'
+  | a :: l' =>
+      match p a with
+      | true  => true
+      | false => any p l'
+      end
   end.
 
 (* Whether every element of [l] passes [p]. *)
@@ -1337,7 +1349,11 @@ Fixpoint any {A : \Universe} (p : A -> \Bool) (l : \List[A]) : \Bool :=
 Fixpoint all {A : \Universe} (p : A -> \Bool) (l : \List[A]) : \Bool :=
   match l with
   | []      => true
-  | a :: l' => p a \and all p l'
+  | a :: l' =>
+      match p a with
+      | true  => all p l'
+      | false => false
+      end
   end.
 
 (* Whether no two elements of [l] are related by the equivalence that [==] decides. *)
@@ -1347,7 +1363,11 @@ Fixpoint distinct {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R
   : \Bool :=
   match l with
   | []      => true
-  | a :: l' => (\not (test.any (\fun (b : A) . a == b) l')) \and distinct l'
+  | a :: l' =>
+      match \not (test.any (\fun (b : A) . a == b) l') with
+      | true  => distinct l'
+      | false => false
+      end
   end.
 
 End test. (* List.test *)
@@ -8926,22 +8946,27 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - intros all m.
     match &m with | | b m' end.
-    + simpl.
+    + apply \delta-reduction equal_to to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       divide et impera; intro e; quod idem est.
-    + simpl.
+    + apply \delta-reduction equal_to to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       divide et impera; intro e; ex &e quodlibet.
   - intros all m.
     simpl &all.
     match &all with | head rest end.
     match &m with | | b m' end.
-    + simpl.
+    + apply \delta-reduction equal_to to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       divide et impera; intro e; ex &e quodlibet.
     + simpl.
       let proof first := &head &b.
       let proof others := &IH &rest &m'.
       match (tester &a &b) with | | end.
-      * unfold (_ \and _) in |- *.
-        let proof ab := modus aequans &first, (Identity.reflexivity true).
+      * let proof ab := modus aequans &first, (Identity.reflexivity true).
         divide et impera.
         --
           intro e.
@@ -8955,8 +8980,7 @@ Proof.
           intro e.
           match (cons.injectivity &e) with | _ lm end.
           ipso (modus aequans &others, &lm).
-      * unfold (_ \and _) in |- *.
-        divide et impera.
+      * divide et impera.
         --
           quod est absurdum.
         --

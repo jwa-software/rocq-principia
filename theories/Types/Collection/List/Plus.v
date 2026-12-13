@@ -367,7 +367,11 @@ Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) .
   fix go (x : \List.Plus[A]) (y : \List.Plus[A]) : \Bool :=
     match x, y with
     | Singleton a, Singleton b => tester a b
-    | Cons a x', Cons b y' => (tester a b \and go x' y')
+    | Cons a x', Cons b y' =>
+        match tester a b with
+        | true  => go x' y'
+        | false => false
+        end
     | _,         _         => false
     end.
 

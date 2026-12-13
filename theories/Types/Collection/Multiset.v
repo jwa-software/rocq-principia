@@ -493,13 +493,11 @@ Proof.
     match ((\pi_1 &q) == &u) with | | end |- e.
     + let proof r := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), &e.
       leibniz (&h (\pi_1 &q) &u &r) in |- *.
-      unfold (_ \or _) in |- *.
       match (List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == &u) &l') with
       | |
       end;
         quod idem est.
-    + unfold (_ \or _) in |- *.
-      quod idem est.
+    + quod idem est.
 Qed.
 
 (* An element occurs in a multiset exactly when one of its elements is related to it. *)
