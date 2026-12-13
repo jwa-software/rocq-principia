@@ -1043,6 +1043,21 @@ Example types_collection_all_delivers_list_filtering_accumulation
       = (List.reverse (List.filter p l) ++ k)%list
   := @List.Law.filtering.accumulation.
 
+Example types_collection_all_computes_list_fold_right
+  : List.fold.right (fun (a : Nat0) (r : List Nat0) . (a :: r)%list) []%list
+      (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_folding_right_emptiness
+  : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B), List.fold.right f z []%list = z
+  := @List.Law.folding.right.emptiness.
+
+Example types_collection_all_delivers_list_folding_right_unfolding
+  : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (a : A) (l : List A),
+      List.fold.right f z (a :: l)%list = f a (List.fold.right f z l)
+  := @List.Law.folding.right.unfolding.
+
 Example types_collection_all_delivers_list_counting_replication
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
       List.count p (List.replicate n a) = Support.iverson Nat0.Fast.Zero n (p a)
