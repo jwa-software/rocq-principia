@@ -6627,6 +6627,69 @@ Example types_collection_all_delivers_list_fixed_order_strict_trichotomy
       List.Fixed.Precedes R x y \/ x = y \/ List.Fixed.Precedes R y x
   := @List.Fixed.Law.order.strict.trichotomy.
 
+Example types_collection_all_delivers_list_fixed_mapping_case_base
+  : forall (n : Nat0) (A : Type) (B : Type) (f : A -> B) (e : List.Fixed.Ended n),
+      List.Fixed.map f (List.Fixed.Nil (A := A) e) = List.Fixed.Nil e
+  := @List.Fixed.Law.mapping.case.base.
+
+Example types_collection_all_delivers_list_fixed_mapping_case_recurrence
+  : forall (n : Nat0) (A : Type) (B : Type) (f : A -> B) (c : List.Fixed.Continued n) (a : A)
+      (x : List.Fixed (Nat0.decrement.saturating n) A),
+      List.Fixed.map f (List.Fixed.Cons c a x) = List.Fixed.Cons c (f a) (List.Fixed.map f x)
+  := @List.Fixed.Law.mapping.case.recurrence.
+
+Example types_collection_all_delivers_list_fixed_conversion_list_into_case_base
+  : forall (n : Nat0) (A : Type) (e : List.Fixed.Ended n),
+      List.Fixed.convert.into.list (List.Fixed.Nil (A := A) e) = []%list
+  := @List.Fixed.Law.conversion.list.into.case.base.
+
+Example types_collection_all_delivers_list_fixed_conversion_list_into_case_recurrence
+  : forall (n : Nat0) (A : Type) (c : List.Fixed.Continued n) (a : A)
+      (x : List.Fixed (Nat0.decrement.saturating n) A),
+      List.Fixed.convert.into.list (List.Fixed.Cons c a x) = (a :: List.Fixed.convert.into.list x)%list
+  := @List.Fixed.Law.conversion.list.into.case.recurrence.
+
+Example types_collection_all_delivers_list_fixed_conversion_list_from_case_recurrence
+  : forall (A : Type) (j : Nat) (a : A) (l : List A),
+      List.Fixed.convert.from.list (Nat0.Positive j) (a :: l)%list
+      = Option.map (List.Fixed.Cons (n := Nat0.Positive j) Verum.introduction a)
+          (List.Fixed.convert.from.list (Nat0.decrement.saturating (Nat0.Positive j)) l)
+  := @List.Fixed.Law.conversion.list.from.case.recurrence.
+
+Example types_collection_all_delivers_list_fixed_replication_nat_case_base
+  : forall (A : Type) (a : A),
+      List.Fixed.replicate.nat Nat.One a = List.Fixed.Cons Verum.introduction a (List.Fixed.Nil Verum.introduction)
+  := @List.Fixed.Law.replication.nat.case.base.
+
+Example types_collection_all_delivers_list_fixed_replication_nat_case_recurrence
+  : forall (A : Type) (k : Nat) (a : A),
+      List.Fixed.replicate.nat (Nat.Successor k) a
+      = List.Fixed.Cons Verum.introduction a (List.Fixed.replicate.nat k a)
+  := @List.Fixed.Law.replication.nat.case.recurrence.
+
+Example types_collection_all_delivers_list_fixed_application_case_base
+  : forall (n : Nat0) (A : Type) (B : Type) (fs : List.Fixed n (A -> B)) (e : List.Fixed.Ended n),
+      List.Fixed.ap fs (List.Fixed.Nil e) = List.Fixed.Nil e
+  := @List.Fixed.Law.application.case.base.
+
+Example types_collection_all_delivers_list_fixed_application_case_recurrence
+  : forall (n : Nat0) (A : Type) (B : Type) (c' : List.Fixed.Continued n) (f : A -> B)
+      (fs : List.Fixed (Nat0.decrement.saturating n) (A -> B)) (c : List.Fixed.Continued n) (a : A)
+      (x : List.Fixed (Nat0.decrement.saturating n) A),
+      List.Fixed.ap (List.Fixed.Cons c' f fs) (List.Fixed.Cons c a x)
+      = List.Fixed.Cons c (f a) (List.Fixed.ap fs x)
+  := @List.Fixed.Law.application.case.recurrence.
+
+Example types_collection_all_computes_list_fixed_map_and_ap
+  : List.Fixed.convert.into.list
+      (List.Fixed.map (fun (k : Nat0) . (k + 1)%n0) ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0))
+    = (2%n0 :: 3%n0 :: 4%n0 :: [])%list
+    /\ List.Fixed.convert.into.list
+         (List.Fixed.ap (List.Fixed.replicate 2 (fun (k : Nat0) . (k * 2)%n0))
+           ((5%n0, 6%n0)%list_fixed : List.Fixed 2 Nat0))
+       = (10%n0 :: 12%n0 :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
 Example types_collection_all_computes_menge_avl_empty
   : Menge.Avl.convert.into.list (Menge.Avl.empty : Menge.Avl Nat0) = []%list
   := Identity.reflexivity _.
