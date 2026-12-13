@@ -113,9 +113,19 @@ Notation "\List.Heterogeneous[ ]" := (T [])
   (only parsing)
   : principia_type_scope.
 
+#[global]
+Notation "[]" := List.Nil
+  (only parsing)
+  : principia_list_heterogeneous_types_scope.
+
+#[global]
+Notation "a :: l" := (List.Cons a l)
+  (only parsing)
+  : principia_list_heterogeneous_types_scope.
+
 (* [types] itself, a list of types. *)
 #[global]
-Notation "\List.Heterogeneous[ types ]" := (T (types)%list)
+Notation "\List.Heterogeneous[ types ]" := (T (types)%list_heterogeneous_types)
   (only parsing, types at level 200)
   : principia_type_scope.
 
@@ -187,6 +197,23 @@ Fixpoint get {types : \List[\Universe]}
         end
   end.
 
+Module concat. (* List.Heterogeneous.concat *)
+
+(* The types of a concatenation: those of [types1], then those of [types2]. *)
+(* List.Heterogeneous.concat.types *)
+(* [\List[\Universe] -> \List[\Universe] -> \List[\Universe]] *)
+Fixpoint types (types1 : \List[\Universe]) (types2 : \List[\Universe]) : \List[\Universe] :=
+  match types1 with
+  | []           => types2
+  | A :: types1' => A :: types types1' types2
+  end.
+
+End concat. (* List.Heterogeneous.concat *)
+
+#[global]
+Notation "types1 ++ types2" := (concat.types types1 types2)
+  : principia_list_heterogeneous_types_scope.
+
 (* List.Heterogeneous.concat *)
 (* [\forall {types1 : \List[\Universe]} {types2 : \List[\Universe]},
  *    \List.Heterogeneous[types1] -> \List.Heterogeneous[types2] -> \List.Heterogeneous[types1 ++
@@ -205,7 +232,8 @@ Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
       \fun (x : \List.Heterogeneous[A :: types1']) (y : \List.Heterogeneous[types2]) .
         match x with
         | Nil e     => match e with end
-        | Cons a x' => Cons (types := A :: (types1' ++ types2)) a (concat (types1 := types1') x' y)
+        | Cons a x' =>
+            Cons (types := (A :: (types1' ++ types2))%list_heterogeneous_types) a (concat (types1 := types1') x' y)
         end
   end.
 

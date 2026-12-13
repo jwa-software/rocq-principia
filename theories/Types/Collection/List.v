@@ -112,16 +112,61 @@ Definition induction
 #[local]
 Open Scope principia_nat0_fast_scope.
 
-(* Recursion is on the first list: [concat Nil l2] is [l2], and each [Cons]
- * of [l1] is put back in front of the result.
+Module fold. (* List.fold *)
+
+(* [fold.right f z] replaces every [Cons] by [f] and the final [Nil] by [z],
+ * working from the right: [Cons a (Cons b Nil)] becomes [f a (f b z)].
+ *)
+(* List.fold.right *)
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> \List[A] -> B] *)
+Fixpoint right {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l : \List[A]) : B :=
+  match l with
+  | []      => z
+  | a :: l' => f a (right f z l')
+  end.
+
+(* [fold.left f z] works from the left, the accumulator first: [Cons a (Cons
+ * b Nil)] becomes [f (f z a) b].
+ *)
+(* List.fold.left *)
+(* [\forall {A : \Universe} {B : \Universe}, (B -> A -> B) -> B -> \List[A] -> B] *)
+Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \List[A]) : B :=
+  match l with
+  | []      => z
+  | a :: l' => left f (f z a) l'
+  end.
+
+End fold. (* List.fold *)
+
+(* Each element adds one to a count, so one pass of [fold.left] counts the
+ * list without a stack that grows with it.
+ *)
+(* List.length *)
+(* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast] *)
+Definition length := \fun {A : \Universe} (l : \List[A]) .
+  fold.left (\fun (n : \Nat0.Fast) (_ : A) . \increment n) Nat0.Fast.Zero l.
+
+#[export]
+Instance List_sized
+  : \forall {A : \Universe}, Sized \List[A] :=
+  \fun (A : \Universe) . ({| Sized.cardinality := @length A |}).
+
+(* Each element is put in front of an accumulator, so one pass of
+ * [fold.left] reverses the list, in linear time and without a stack that
+ * grows with the list.
+ *)
+(* List.reverse *)
+(* [\forall {A : \Universe}, \List[A] -> \List[A]] *)
+Definition reverse := \fun {A : \Universe} (l : \List[A]) .
+  fold.left (\fun (r : \List[A]) (a : A) . a :: r) [] l.
+
+(* The elements of [l1], reversed, are put one by one in front of [l2], so two
+ * passes of [fold.left] concatenate without a stack that grows with [l1].
  *)
 (* List.concat *)
 (* [\forall {A : \Universe}, \List[A] -> \List[A] -> \List[A]] *)
-Fixpoint concat {A : \Universe} (l1 : \List[A]) (l2 : \List[A]) : \List[A] :=
-  match l1 with
-  | []       => l2
-  | a :: l1' => a :: concat l1' l2
-  end.
+Definition concat := \fun {A : \Universe} (l1 : \List[A]) (l2 : \List[A]) .
+  fold.left (\fun (r : \List[A]) (a : A) . a :: r) l2 (reverse l1).
 
 #[global]
 Notation "l1 ++ l2" := (concat l1 l2)
@@ -190,54 +235,6 @@ Fixpoint ap {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : \List[A]) 
   | []       => []
   | f :: fs' => map f l ++ ap fs' l
   end.
-
-Module fold. (* List.fold *)
-
-(* [fold.right f z] replaces every [Cons] by [f] and the final [Nil] by [z],
- * working from the right: [Cons a (Cons b Nil)] becomes [f a (f b z)].
- *)
-(* List.fold.right *)
-(* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> \List[A] -> B] *)
-Fixpoint right {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l : \List[A]) : B :=
-  match l with
-  | []      => z
-  | a :: l' => f a (right f z l')
-  end.
-
-(* [fold.left f z] works from the left, the accumulator first: [Cons a (Cons
- * b Nil)] becomes [f (f z a) b].
- *)
-(* List.fold.left *)
-(* [\forall {A : \Universe} {B : \Universe}, (B -> A -> B) -> B -> \List[A] -> B] *)
-Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \List[A]) : B :=
-  match l with
-  | []      => z
-  | a :: l' => left f (f z a) l'
-  end.
-
-End fold. (* List.fold *)
-
-(* Each element adds one to a count, so one pass of [fold.left] counts the
- * list without a stack that grows with it.
- *)
-(* List.length *)
-(* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast] *)
-Definition length := \fun {A : \Universe} (l : \List[A]) .
-  fold.left (\fun (n : \Nat0.Fast) (_ : A) . \increment n) Nat0.Fast.Zero l.
-
-#[export]
-Instance List_sized
-  : \forall {A : \Universe}, Sized \List[A] :=
-  \fun (A : \Universe) . ({| Sized.cardinality := @length A |}).
-
-(* Each element is put in front of an accumulator, so one pass of
- * [fold.left] reverses the list, in linear time and without a stack that
- * grows with the list.
- *)
-(* List.reverse *)
-(* [\forall {A : \Universe}, \List[A] -> \List[A]] *)
-Definition reverse := \fun {A : \Universe} (l : \List[A]) .
-  fold.left (\fun (r : \List[A]) (a : A) . a :: r) [] l.
 
 (* Membership, defined by recursion into [\Prop]: [Contains a Nil] computes
  * to [\Falsum] and [Contains a (Cons b l)] to [a = b \Disjunction Contains a l], so
@@ -331,6 +328,59 @@ Definition pop := \fun {A : \Universe} (l : \List[A]) .
 
 Module Law1. (* List.Law *)
 
+Module concatenation1. (* List.Law.concatenation *)
+
+(* Reversing [l] onto [m] and the result onto [k] reverses [m] onto [l ++ k]. *)
+(* List.Law.concatenation.accumulation *)
+Theorem accumulation
+  : \forall {A : \Universe} (k : \List[A]) (m : \List[A]) (l : \List[A]),
+      fold.left (\fun (r : \List[A]) (a : A) . a :: r) k
+        (fold.left (\fun (r : \List[A]) (a : A) . a :: r) m l)
+      = fold.left (\fun (r : \List[A]) (a : A) . a :: r) (l ++ k) m.
+Proof.
+  intros A k m l.
+  extro &m.
+  match &l with | | a l' by IH end per List.induction.
+  - intro m.
+    quod idem est.
+  - intro m.
+    euclid fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k
+             (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &m (&a :: &l'))
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k
+          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: &m) &l')
+          per definitionem
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&l' ++ &k) (&a :: &m)
+          per &IH (&a :: &m)
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r)
+          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&l' ++ &k) (&a :: [])) &m
+          per definitionem
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r)
+          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k
+            (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l'))
+          &m
+          per &IH (&a :: [])
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) ((&a :: &l') ++ &k) &m
+          per definitionem.
+Qed.
+
+(* List.Law.concatenation.unfolding *)
+Theorem unfolding
+  : \forall {A : \Universe} (a : A) (l1 : \List[A]) (l2 : \List[A]),
+      (a :: l1) ++ l2 = a :: (l1 ++ l2).
+Proof.
+  intros A a l1 l2.
+  euclid (&a :: &l1) ++ &l2
+    = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &l2
+        (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l1)
+        per definitionem
+    = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&l1 ++ &l2) (&a :: [])
+        per concatenation1.accumulation &l2 (&a :: []) &l1
+    = &a :: (&l1 ++ &l2)
+        per definitionem.
+Qed.
+
+End concatenation1. (* List.Law.concatenation *)
+
 Module length. (* List.Law.length *)
 
 (* Counting onto [k] adds the length of the list to [k]. *)
@@ -418,7 +468,7 @@ Proof.
       = (1%n0 \add &x) \add &y  per Nat0.Law.addition.associativity 1%n0 &x &y
       = (\increment &x) \add &y per Nat0.Law.incrementation.specification &x. }
   euclid \cardinality ((&a :: &l1') ++ &l2)
-    = \cardinality (&a :: (&l1' ++ &l2))                        per definitionem
+    = \cardinality (&a :: (&l1' ++ &l2))                        per concatenation1.unfolding &a &l1' &l2
     = \increment (\cardinality (&l1' ++ &l2))                   per length.unfolding &a (&l1' ++ &l2)
     = \increment ((\cardinality &l1') \add (\cardinality &l2)) per &IH
     = (\increment (\cardinality &l1')) \add (\cardinality &l2) per &shift
@@ -1316,7 +1366,7 @@ Qed.
 
 End cons. (* List.Law.cons *)
 
-Module concatenation. (* List.Law.concatenation *)
+Module concatenation2. (* List.Law.concatenation *)
 
 (* List.Law.concatenation.associativity *)
 Theorem associativity
@@ -1324,10 +1374,12 @@ Theorem associativity
       (l1 ++ l2) ++ l3 = l1 ++ (l2 ++ l3).
 Proof.
   intros A l1 l2 l3.
-  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  euclid ((&a :: &l1') ++ &l2) ++ &l3
+    = (&a :: (&l1' ++ &l2)) ++ &l3 per concatenation1.unfolding &a &l1' &l2
+    = &a :: ((&l1' ++ &l2) ++ &l3) per concatenation1.unfolding &a (&l1' ++ &l2) &l3
+    = &a :: (&l1' ++ (&l2 ++ &l3)) per &IH
+    = (&a :: &l1') ++ (&l2 ++ &l3) per concatenation1.unfolding &a &l1' (&l2 ++ &l3).
 Qed.
 
 Module left. (* List.Law.concatenation.left *)
@@ -1349,6 +1401,10 @@ Proof.
   - intros l1 l2 e.
     ipso &e.
   - intros l1 l2 e.
+    leibniz
+      -> (concatenation1.unfolding &a &l' &l1),
+      -> (concatenation1.unfolding &a &l' &l2)
+      in &e.
     exue &e |- ea el.
     ipso (&IH &l1 &l2 &el).
 Qed.
@@ -1361,9 +1417,11 @@ Module right. (* List.Law.concatenation.right *)
 Lemma identity : \forall {A : \Universe} (l : \List[A]), l ++ [] = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz
+    -> (concatenation1.unfolding &a &l' []),
+    -> &IH
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1380,10 +1438,11 @@ Proof.
     exue &e |- eb el.
     match &p with | | c p' end.
     + ipso (&IH &b [] &el).
-    + lemma h
+    + leibniz (concatenation1.unfolding &c &p' (&b :: &l')) in &el.
+      lemma h
         : &l' = &c :: ((&p' ++ (&b :: [])) ++ &l').
       {
-        leibniz (concatenation.associativity &p' (&b :: []) &l') in |- *.
+        leibniz (concatenation2.associativity &p' (&b :: []) &l') in |- *.
         ipso &el.
       }
       ipso (&IH &c (&p' ++ (&b :: [])) &h).
@@ -1399,11 +1458,17 @@ Proof.
   - intros l2 e.
     match &l2 with | | b l2' end.
     + quod idem est.
-    + ex (concatenation.right.proper_extension &l &b &l2' &e) quodlibet.
+    + leibniz (concatenation1.unfolding &b &l2' &l) in &e.
+      ex (concatenation2.right.proper_extension &l &b &l2' &e) quodlibet.
   - intros l2 e.
     match &l2 with | | b l2' end.
-    + ex (concatenation.right.proper_extension &l &a &l1' (symm &e)) quodlibet.
-    + exue &e |- ea el.
+    + leibniz (concatenation1.unfolding &a &l1' &l) in &e.
+      ex (concatenation2.right.proper_extension &l &a &l1' (symm &e)) quodlibet.
+    + leibniz
+        -> (concatenation1.unfolding &a &l1' &l),
+        -> (concatenation1.unfolding &b &l2' &l)
+        in &e.
+      exue &e |- ea el.
       leibniz &ea in |- *.
       leibniz (&IH &l2' &el) in |- *.
       quod idem est.
@@ -1417,8 +1482,8 @@ Theorem identity
 Proof.
   intros A l.
   divide et impera.
-  - ipso (concatenation.left.identity  l).
-  - ipso (concatenation.right.identity l).
+  - ipso (concatenation2.left.identity  l).
+  - ipso (concatenation2.right.identity l).
 Qed.
 
 (* List.Law.concatenation.cancellativity *)
@@ -1428,8 +1493,8 @@ Theorem cancellativity
 Proof.
   intros A x y z.
   divide et impera.
-  - ipso (concatenation.left.cancellation &x &y &z).
-  - ipso (concatenation.right.cancellation &y &x &z).
+  - ipso (concatenation2.left.cancellation &x &y &z).
+  - ipso (concatenation2.right.cancellation &y &x &z).
 Qed.
 
 (* List.Law.concatenation.catamorphism *)
@@ -1438,10 +1503,11 @@ Theorem catamorphism
       l1 ++ l2 = fold.right Cons l2 l1.
 Proof.
   intros A l1 l2.
-  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  euclid (&a :: &l1') ++ &l2
+    = &a :: (&l1' ++ &l2)              per concatenation1.unfolding &a &l1' &l2
+    = &a :: fold.right Cons &l2 &l1'   per &IH
+    = fold.right Cons &l2 (&a :: &l1') per definitionem.
 Qed.
 
 (* [r] is a suffix of [l] when [l] is [p ++ r] for some [p]. *)
@@ -1461,7 +1527,7 @@ Proof.
     -> &e1,
     -> &e2
     in |- *.
-  leibniz (symm (concatenation.associativity &p &q &r)) in |- *.
+  leibniz (symm (concatenation2.associativity &p &q &r)) in |- *.
   quod idem est.
 Qed.
 
@@ -1476,23 +1542,24 @@ Proof.
   intros A a l b r h.
   match &h with | introduction q e end.
   match &q with | | x q' end.
-  - simpl &e.
-    match (cons.injectivity &e) with | _ e' end.
+  - match (cons.injectivity &e) with | _ e' end.
     exists [].
     ipso &e'.
-  - simpl &e.
+  - leibniz (concatenation1.unfolding &x &q' (&b :: &r)) in &e.
     match (cons.injectivity &e) with | _ e' end.
     exists (&q' ++ &b :: []).
     leibniz
       -> &e',
-      -> (concatenation.associativity &q' (&b :: []) &r)
+      -> (concatenation2.associativity &q' (&b :: []) &r)
       in |- *.
     quod idem est.
 Qed.
 
 End suffix. (* List.Law.concatenation.suffix *)
 
-End concatenation. (* List.Law.concatenation *)
+End concatenation2. (* List.Law.concatenation *)
+
+Module concatenation := concatenation1 <+ concatenation2. (* List.Law.concatenation *)
 
 Module bounding. (* List.Law.bounding *)
 
@@ -1649,10 +1716,14 @@ Theorem concatenation
       map f (l1 ++ l2) = map f l1 ++ map f l2.
 Proof.
   intros A B f l1 l2.
-  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  euclid map &f ((&a :: &l1') ++ &l2)
+    = map &f (&a :: (&l1' ++ &l2))         per concatenation.unfolding &a &l1' &l2
+    = &f &a :: map &f (&l1' ++ &l2)        per definitionem
+    = &f &a :: (map &f &l1' ++ map &f &l2) per &IH
+    = (&f &a :: map &f &l1') ++ map &f &l2
+        per concatenation.unfolding (&f &a) (map &f &l1') (map &f &l2)
+    = map &f (&a :: &l1') ++ map &f &l2    per definitionem.
 Qed.
 
 End over. (* List.Law.mapping.distributivity.over *)
@@ -1834,11 +1905,14 @@ Theorem concatenation
       bind (l1 ++ l2) f = bind l1 f ++ bind l2 f.
 Proof.
   intros A B l1 l2 f.
-  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  leibniz (concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)) in |- *.
-  quod idem est.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  euclid bind ((&a :: &l1') ++ &l2) &f
+    = bind (&a :: (&l1' ++ &l2)) &f            per concatenation.unfolding &a &l1' &l2
+    = &f &a ++ bind (&l1' ++ &l2) &f           per definitionem
+    = &f &a ++ (bind &l1' &f ++ bind &l2 &f)   per &IH
+    = (&f &a ++ bind &l1' &f) ++ bind &l2 &f
+        per concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)
+    = bind (&a :: &l1') &f ++ bind &l2 &f      per definitionem.
 Qed.
 
 End over. (* List.Law.binding.distributivity.over *)
@@ -1909,12 +1983,13 @@ Theorem concatenation
 Proof.
   intros A B fs gs l.
   match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz
-    -> &IH,
-    -> (concatenation.associativity (map &f &l) (ap &fs' &l) (ap &gs &l))
-    in |- *.
-  quod idem est.
+  euclid ap ((&f :: &fs') ++ &gs) &l
+    = ap (&f :: (&fs' ++ &gs)) &l                per concatenation.unfolding &f &fs' &gs
+    = map &f &l ++ ap (&fs' ++ &gs) &l           per definitionem
+    = map &f &l ++ (ap &fs' &l ++ ap &gs &l)     per &IH
+    = (map &f &l ++ ap &fs' &l) ++ ap &gs &l
+        per concatenation.associativity (map &f &l) (ap &fs' &l) (ap &gs &l)
+    = ap (&f :: &fs') &l ++ ap &gs &l            per definitionem.
 Qed.
 
 End over. (* List.Law.application.distributivity.over *)
@@ -2028,7 +2103,10 @@ Theorem membership
       \Biconditional \forsome (a : A), a \in l \Conjunction b \in f a.
 Proof.
   intros A B l f b.
-  unfold (_ \bind _), List_monad in |- *.
+  apply \delta-reduction (_ \bind _), List_monad to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end per List.induction.
   - simpl.
     divide et impera.
@@ -2043,7 +2121,9 @@ Proof.
           &b \in l1 ++ l2 \Biconditional &b \in l1 \Disjunction &b \in l2.
     {
       intros l1 l2.
-      unfold (_ \in _), List_container in |- *.
+      apply \delta-reduction (_ \in _), List_container to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       match &l1 with | | c l1' by IHc end per List.induction.
       - simpl.
         divide et impera.
@@ -2052,7 +2132,8 @@ Proof.
         + intro h.
           match &h with | z | h' end; try? [quod est absurdum].
           ipso &h'.
-      - simpl.
+      - leibniz (concatenation.unfolding &c &l1' &l2) in |- *.
+        simpl.
         divide et impera.
         + intro h.
           match &h with | e | h' end.
@@ -2135,7 +2216,7 @@ Theorem unfolding
   : \forall {A : \Universe} (a : A) (l : \List[A]), reverse (a :: l) = reverse l ++ a :: [].
 Proof.
   intros A a l.
-  ipso (accumulation (&a :: []) &l).
+  ipso (reversal1.accumulation (&a :: []) &l).
 Qed.
 
 End reversal1. (* List.Law.reversal *)
@@ -2155,10 +2236,12 @@ Theorem concatenation
       fold.right f z (l1 ++ l2) = fold.right f (fold.right f z l2) l1.
 Proof.
   intros A B f z l1 l2.
-  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  euclid fold.right &f &z ((&a :: &l1') ++ &l2)
+    = fold.right &f &z (&a :: (&l1' ++ &l2))            per concatenation.unfolding &a &l1' &l2
+    = &f &a (fold.right &f &z (&l1' ++ &l2))            per definitionem
+    = &f &a (fold.right &f (fold.right &f &z &l2) &l1') per &IH
+    = fold.right &f (fold.right &f &z &l2) (&a :: &l1') per definitionem.
 Qed.
 
 End over. (* List.Law.folding.right.composition.over *)
@@ -2185,7 +2268,7 @@ Proof.
   - intro z.
     quod idem est.
   - intro z.
-    simpl.
+    leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
     ipso (&IH (&f &z &a)).
 Qed.
 
@@ -2249,7 +2332,8 @@ Proof.
   - simpl.
     intro h.
     ipso (_ \disj h).
-  - simpl.
+  - leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
+    simpl.
     intro h.
     match h with | e | h' end.
     + ipso ((e \disj _) \disj _).
@@ -2281,7 +2365,8 @@ Proof.
     intro h.
     match h with | f | h2 end; try? [quod est absurdum].
     ipso h2.
-  - simpl.
+  - leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
+    simpl.
     intro h.
     match h with | h1 | h2 end.
     + match h1 with | e | h1' end.
@@ -2372,16 +2457,14 @@ Theorem concatenation
 Proof.
   intros A l1 l2.
   match l1 with | | a l1' by IH end per List.induction.
-  - simpl.
-    leibniz
+  - leibniz
+      -> (concatenation.left.identity &l2),
       -> (@reversal1.emptiness &A),
       -> (concatenation.right.identity (reverse &l2))
       in |- *.
     quod idem est.
-  - lemma c : (&a :: &l1') ++ &l2 = &a :: (&l1' ++ &l2).
-    { quod idem est. }
-    leibniz
-      -> &c,
+  - leibniz
+      -> (concatenation.unfolding &a &l1' &l2),
       -> (reversal1.unfolding &a (&l1' ++ &l2)),
       -> (reversal1.unfolding &a &l1'),
       -> &IH,
@@ -2404,7 +2487,6 @@ Proof.
     -> (reversal1.unfolding &a &l'),
     -> (reversal2.antidistributivity.over.concatenation (reverse &l') (&a :: []))
     in |- *.
-  simpl.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
@@ -2586,11 +2668,14 @@ Theorem concatenation
       filter p (l1 ++ l2) = filter p l1 ++ filter p l2.
 Proof.
   intros A p l1 l2.
-  match l1 with | | b l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | b l1' by IH end per List.induction; try? [quod idem est].
+  leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
   simpl.
   match (p b) with | | end.
-  - simpl.
-    leibniz IH in |- *.
+  - leibniz
+      -> (concatenation.unfolding &b (filter &p &l1') (filter &p &l2)),
+      -> &IH
+      in |- *.
     quod idem est.
   - ipso IH.
 Qed.
@@ -2745,7 +2830,8 @@ Proof.
     divide et impera.
     + ipso \verum.
     + ipso h.
-  - simpl.
+  - leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
+    simpl.
     intro h.
     match h with | pb h' end.
     match (IH h') with | h1 h2 end.
@@ -2796,7 +2882,8 @@ Proof.
     intro h.
     match h with | _ h2 end.
     ipso h2.
-  - simpl.
+  - leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
+    simpl.
     intro h.
     match h with | h1 h2 end.
     match h1 with | pb h1' end.
@@ -2938,7 +3025,8 @@ Proof.
   - simpl.
     intro h.
     ipso (_ \disj h).
-  - simpl.
+  - leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
+    simpl.
     intro h.
     match h with | pb | h' end.
     + ipso ((pb \disj _) \disj _).
@@ -2994,7 +3082,8 @@ Proof.
     intro h.
     match h with | f | h2 end; try? [quod est absurdum].
     ipso h2.
-  - simpl.
+  - leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
+    simpl.
     intro h.
     match h with | h1 | h2 end.
     + match h1 with | pb | h1' end.
@@ -3289,7 +3378,13 @@ Proof.
     -> (reversal.unfolding &a (&b :: &l)),
     -> (reversal.unfolding &b &l)
     in |- *.
-  match (reverse &l) with | | z t end; quod idem est.
+  match (reverse &l) with | | z t end.
+  - quod idem est.
+  - leibniz
+      -> (concatenation.unfolding &z &t (&b :: [])),
+      -> (concatenation.unfolding &z (&t ++ (&b :: [])) (&a :: []))
+      in |- *.
+    quod idem est.
 Qed.
 
 End last. (* List.Law.last *)
@@ -3951,6 +4046,7 @@ Proof.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
+    leibniz (concatenation.unfolding &b &l' &l2) in |- *.
     match i with | | p end; try? [quod idem est].
     leibniz (positive_predecessor &p) in &h.
     leibniz (length.unfolding &b &l') in &h.
@@ -3982,16 +4078,13 @@ Proof.
         (Nat0.Positive Nat.One) &x &y
       = (\increment (&x \add &y))          per Nat0.Law.incrementation.specification (&x \add &y).
   }
-  lemma facto : nth ((\cardinality (&a :: &l')) \add &i) (&a :: (&l' ++ &l2)) = nth &i &l2.
-  {
-    leibniz
-      -> (length.unfolding &a &l'),
-      -> &shift,
-      -> (indexing.increment &a ((\cardinality &l') \add &i) (&l' ++ &l2))
-      in |- *.
-    ipso &IH.
-  }
-  ipso facto.
+  leibniz
+    -> (concatenation.unfolding &a &l' &l2),
+    -> (length.unfolding &a &l'),
+    -> &shift,
+    -> (indexing.increment &a ((\cardinality &l') \add &i) (&l' ++ &l2))
+    in |- *.
+  ipso &IH.
 Qed.
 
 End right. (* List.Law.indexing.right *)
@@ -4194,7 +4287,7 @@ Proof.
     match (&p &a) with | | end.
     + match &IH with | introduction q e end.
       exists (&a :: &q).
-      simpl.
+      leibniz (concatenation.unfolding &a &q (drop.while &p &l')) in |- *.
       leibniz (symm &e) in |- *.
       quod idem est.
     + exists [].
@@ -4217,10 +4310,18 @@ Proof.
   - intros n.
     quod idem est.
   - intros n.
-    match n with | | p end; try? [quod idem est].
-    simpl.
-    leibniz (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) in |- *.
-    quod idem est.
+    match &n with | | p end; try? [quod idem est].
+    euclid take (Nat0.Fast.Positive &p) (&a :: &l') ++ drop (Nat0.Fast.Positive &p) (&a :: &l')
+      = (&a :: take (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1) &l')
+          ++ drop (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1) &l'
+          per definitionem
+      = &a :: (take (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1) &l'
+               ++ drop (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1) &l')
+          per concatenation.unfolding &a
+                (take (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1) &l')
+                (drop (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1) &l')
+      = &a :: &l'
+          per &IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
 Qed.
 
 End splitting. (* List.Law.splitting *)
@@ -4240,7 +4341,10 @@ Proof.
   {
     intros m k.
     match m with | | m' by IH end per Nat.induction; try? [quod idem est].
-    ipso (congru (List.Cons &a), &IH).
+    ipso
+      (trans
+        (congru (List.Cons &a), &IH),
+        (symm (concatenation.unfolding &a (replicate.nat &m' &a) (replicate.nat &k &a)))).
   }
   unfold replicate in |- *.
   match q with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end
@@ -4317,8 +4421,10 @@ Theorem concatenation
       sum (l1 ++ l2) = sum l1 \add sum l2.
 Proof.
   intros l1 l2.
-  unfold sum in |- *.
+  apply \delta-reduction sum to |- *.
+  apply \beta-reduction to |- *.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
   simpl.
   leibniz IH in |- *.
   ipso (Nat0.Fast.Law.addition.associativity
@@ -4344,7 +4450,8 @@ Theorem concatenation
       product (l1 ++ l2) = product l1 \mul product l2.
 Proof.
   intros l1 l2.
-  unfold product in |- *.
+  apply \delta-reduction product to |- *.
+  apply \beta-reduction to |- *.
   match l1 with | | a l1' by IH end per List.induction.
   - leibniz (concatenation.left.identity l2) in |- *.
     lemma facto
@@ -4357,7 +4464,8 @@ Proof.
       quod idem est.
     }
     ipso facto.
-  - simpl.
+  - leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
+    simpl.
     leibniz IH in |- *.
     leibniz (Nat0.Fast.Law.multiplication.associativity
               a (fold.right (\mul) 1 l1')
@@ -4400,6 +4508,7 @@ Theorem concatenation
 Proof.
   intros A p l1 l2.
   match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
   simpl.
   match (&p &a) with | | end.
   - leibniz &IH in |- *.
@@ -4572,6 +4681,7 @@ Proof.
     match &sl0 with | bl sl' end.
     let proof al0 := simpl &al.
     match &al0 with | ba al' end.
+    leibniz (concatenation.unfolding &b &l' (&a :: &m)) in |- *.
     simpl.
     divide et impera.
     + lemma bm : All (\fun (c : &A) . &ordering &b c = true) &m.
@@ -4608,6 +4718,7 @@ Proof.
     match &s0 with | am sm end.
     ipso (\verum \conj &sm \conj \verum \conj &am).
   - intro s.
+    leibniz (concatenation.unfolding &b &l' (&a :: &m)) in &s.
     let proof s0 := simpl &s.
     match &s0 with | bl sl end.
     let proof parts := &IH &sl.
@@ -8572,7 +8683,8 @@ Proof.
   - simpl.
     match (Monoid.identity (summation &plus &zero &g &l2)) with | z _ end.
     ipso &z.
-  - simpl.
+  - leibniz (concatenation.unfolding &x &l' &l2) in |- *.
+    simpl.
     leibniz &IH in |- *.
     let proof facto
       := Associative.associativity
