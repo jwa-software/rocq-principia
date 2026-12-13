@@ -111,7 +111,7 @@ The laws of the library are named `reflection`: the tests of the numbers, the me
 | `Nat0.Law.parity.even.reflection` | `Nat0.Even 90` |
 | `List.Law.membership.reflection` | `2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `5%n0 \notin (1%n0 :: 2%n0 :: 3%n0 :: [])%list` |
 | `Comparable.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `\neg (Comparison.Less = Comparison.Equal)` |
-| `Sized.Law.emptiness.reflection` | `\cardinality ([] : \List[Nat0])%list = 0%nat0_fast` |
+| `Sized.Law.empty.reflection` | `\cardinality ([] : \List[Nat0])%list = 0%nat0_fast` |
 | `Tree.Avl.Law.order.reflection` | `Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf)` |
 
 - `Comparable.Law.equality.reflection` reflects the equality of every type with an instance of `Comparable`.
@@ -215,4 +215,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*
