@@ -136,6 +136,17 @@ Example language_all_computes_memory_heap_block
     = Some 8%z
   := Identity.reflexivity _.
 
+Example language_all_delivers_memory_heap_block_case_base
+  : forall (a : Integer) (v : Integer),
+      Memory.Heap.block a (List.Plus.Singleton v) = Map.Avl.insert (a \product v) Memory.Heap.empty
+  := Memory.Heap.Law.block.case.base.
+
+Example language_all_delivers_memory_heap_block_case_recurrence
+  : forall (a : Integer) (v : Integer) (vs : List+ Integer),
+      Memory.Heap.block a (List.Plus.Cons v vs)
+      = Map.Avl.insert (a \product v) (Memory.Heap.block (a + 1)%z vs)
+  := Memory.Heap.Law.block.case.recurrence.
+
 Example language_all_computes_memory_heap_union
   : Map.Avl.find 6%z
       (Memory.Heap.union

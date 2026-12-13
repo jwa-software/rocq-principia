@@ -7,6 +7,7 @@ From Principia Require Import Algebra.Absorptive.
 From Principia Require Import Algebra.Annihilative.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Equivalence.
@@ -5871,6 +5872,124 @@ Example types_collection_all_computes_map_ordered_convert_from_list_runs
           :: (1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list)
     = ((1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list
   := Identity.reflexivity _.
+
+Example types_collection_all_delivers_map_ordered_list_insertion_case_base
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (p : K \Product V),
+      Map.Ordered.list.insert p []%list = (p :: [])%list
+  := @Map.Ordered.Law.list.insertion.case.base.
+
+Example types_collection_all_delivers_map_ordered_list_insertion_case_recurrence
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (p : K \Product V) (q : K \Product V) (l : List (K \Product V)),
+      Map.Ordered.list.insert p (q :: l)%list
+      = match Product.first p <=> Product.first q with
+        | Comparison.Less    => (p :: q :: l)%list
+        | Comparison.Equal   => (p :: l)%list
+        | Comparison.Greater => (q :: Map.Ordered.list.insert p l)%list
+        end
+  := @Map.Ordered.Law.list.insertion.case.recurrence.
+
+Example types_collection_all_delivers_map_ordered_list_removal_case_base
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K),
+      Map.Ordered.list.remove k (@List.Nil (K \Product V)) = []%list
+  := @Map.Ordered.Law.list.removal.case.base.
+
+Example types_collection_all_delivers_map_ordered_list_removal_case_recurrence
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
+      (q : K \Product V) (l : List (K \Product V)),
+      Map.Ordered.list.remove k (q :: l)%list
+      = match k <=> Product.first q with
+        | Comparison.Less    => (q :: l)%list
+        | Comparison.Equal   => l
+        | Comparison.Greater => (q :: Map.Ordered.list.remove k l)%list
+        end
+  := @Map.Ordered.Law.list.removal.case.recurrence.
+
+Example types_collection_all_delivers_map_ordered_list_merging_case_base_left
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (f : V -> V -> V) (m : List (K \Product V)),
+      Map.Ordered.list.merge f []%list m = m
+  := @Map.Ordered.Law.list.merging.case.base.left.
+
+Example types_collection_all_delivers_map_ordered_list_merging_case_base_right
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (f : V -> V -> V) (l : List (K \Product V)),
+      Map.Ordered.list.merge f l []%list = l
+  := @Map.Ordered.Law.list.merging.case.base.right.
+
+Example types_collection_all_delivers_map_ordered_list_merging_case_recurrence
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (f : V -> V -> V) (p : K \Product V) (q : K \Product V) (l : List (K \Product V))
+      (m : List (K \Product V)),
+      Map.Ordered.list.merge f (p :: l)%list (q :: m)%list
+      = match Product.first p <=> Product.first q with
+        | Comparison.Less    => (p :: Map.Ordered.list.merge f l (q :: m))%list
+        | Comparison.Equal   =>
+            ((Product.first p \product f (Product.second p) (Product.second q))
+              :: Map.Ordered.list.merge f l m)%list
+        | Comparison.Greater => (q :: Map.Ordered.list.merge f (p :: l) m)%list
+        end
+  := @Map.Ordered.Law.list.merging.case.recurrence.
+
+Example types_collection_all_delivers_map_ordered_list_intersecting_case_base_left
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (f : V -> V -> V) (m : List (K \Product V)),
+      Map.Ordered.list.intersect f []%list m = []%list
+  := @Map.Ordered.Law.list.intersecting.case.base.left.
+
+Example types_collection_all_delivers_map_ordered_list_intersecting_case_base_right
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (f : V -> V -> V) (l : List (K \Product V)),
+      Map.Ordered.list.intersect f l []%list = []%list
+  := @Map.Ordered.Law.list.intersecting.case.base.right.
+
+Example types_collection_all_delivers_map_ordered_list_intersecting_case_recurrence
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (f : V -> V -> V) (p : K \Product V) (q : K \Product V) (l : List (K \Product V))
+      (m : List (K \Product V)),
+      Map.Ordered.list.intersect f (p :: l)%list (q :: m)%list
+      = match Product.first p <=> Product.first q with
+        | Comparison.Less    => Map.Ordered.list.intersect f l (q :: m)%list
+        | Comparison.Equal   =>
+            ((Product.first p \product f (Product.second p) (Product.second q))
+              :: Map.Ordered.list.intersect f l m)%list
+        | Comparison.Greater => Map.Ordered.list.intersect f (p :: l)%list m
+        end
+  := @Map.Ordered.Law.list.intersecting.case.recurrence.
+
+Example types_collection_all_delivers_map_ordered_list_stacking_push_case_base
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (r : List (K \Product V)),
+      Map.Ordered.list.push r []%list = (Some r :: [])%list
+  := @Map.Ordered.Law.list.stacking.push.case.base.
+
+Example types_collection_all_delivers_map_ordered_list_stacking_push_case_recurrence
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (r : List (K \Product V)) (o : Option (List (K \Product V)))
+      (s : List (Option (List (K \Product V)))),
+      Map.Ordered.list.push r (o :: s)%list
+      = match o with
+        | None   => (Some r :: s)%list
+        | Some q =>
+            (None :: Map.Ordered.list.push (Map.Ordered.list.merge (\right) q r) s)%list
+        end
+  := @Map.Ordered.Law.list.stacking.push.case.recurrence.
+
+Example types_collection_all_delivers_map_ordered_list_stacking_flush_case_base
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type),
+      Map.Ordered.list.flush (@List.Nil (Option (List (K \Product V)))) = []%list
+  := @Map.Ordered.Law.list.stacking.flush.case.base.
+
+Example types_collection_all_delivers_map_ordered_list_stacking_flush_case_recurrence
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (o : Option (List (K \Product V))) (s : List (Option (List (K \Product V)))),
+      Map.Ordered.list.flush (o :: s)%list
+      = match o with
+        | None   => Map.Ordered.list.flush s
+        | Some r => Map.Ordered.list.merge (\right) (Map.Ordered.list.flush s) r
+        end
+  := @Map.Ordered.Law.list.stacking.flush.case.recurrence.
 
 Example types_collection_all_computes_map_avl_intersection_inclusion
   : Map.Avl.convert.into.list
