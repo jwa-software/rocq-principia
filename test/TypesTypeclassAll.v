@@ -384,3 +384,38 @@ Fail Definition types_typeclass_all_refuses_nimplies_of_unknown_type
 
 Fail Definition types_typeclass_all_refuses_decrement_of_unknown_type
   := fun x . \decrement x.
+
+Example types_typeclass_all_delivers_into_classes
+  : forall (A : Type) (B : Type) (I : A \Into B) (J : B \Into A),
+      Into.Injection A B -> Into.Retraction A B -> Into.Section A B -> A \Isomorphic B -> Verum
+  := fun (A : Type) (B : Type) (I : A \Into B) (J : B \Into A) (_ : Into.Injection A B)
+      (_ : Into.Retraction A B) (_ : Into.Section A B) (_ : A \Isomorphic B) . \verum.
+
+Example types_typeclass_all_delivers_into_section
+  : forall (A : Type) (B : Type) (I : A \Into B) (a : A), ( \into B) a = a \into B
+  := fun (A : Type) (B : Type) (I : A \Into B) (a : A) . Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_into_injection_of_a_section
+  : forall (A : Type) (B : Type) (I : A \Into B) (J : B \Into A) (S : Into.Section A B)
+      (x : A) (y : A),
+      x \into B = y \into B -> x = y
+  := fun (A : Type) (B : Type) (I : A \Into B) (J : B \Into A) (S : Into.Section A B) .
+    Into.Injection.injectivity.
+
+Example types_typeclass_all_delivers_into_retraction_of_an_isomorphism
+  : forall (A : Type) (B : Type) (I : A \Into B) (J : B \Into A) (H : A \Isomorphic B) (b : B),
+      (b \into A) \into B = b
+  := fun (A : Type) (B : Type) (I : A \Into B) (J : B \Into A) (H : A \Isomorphic B) .
+    Into.Retraction.retraction.
+
+Example types_typeclass_all_delivers_mutatis_mutandis_along_into
+  : forall (A : Type) (B : Type) (I : A \Into B) (N : Into.Injection A B) (x : A) (y : A),
+      x \into B = y \into B -> x = y.
+Proof.
+  intros A B I N x y e.
+  mutatis mutandis (A -> B) in |- *.
+  ipso &e.
+Qed.
+
+Fail Definition types_typeclass_all_refuses_into_without_instance
+  := fun (x : Nat0) . x \into Bool.
