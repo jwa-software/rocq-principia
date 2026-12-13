@@ -1710,10 +1710,14 @@ Example types_all_computes_well_founded_recursion_on_the_length
               Nat0.increment
                 (r l'
                   (Identity.Leibniz
-                    (fun (n : Nat0) . (Nat0.Fast.convert.into.nat0 (List.length l') < n)%n0)
-                    (Identity.symmetry (Nat0.Fast.Law.conversion.incrementation (List.length l')))
-                    (Nat0.Law.incrementation.order.extensivity
-                      (Nat0.Fast.convert.into.nat0 (List.length l')))))
+                    (fun (n : Nat0.Fast) .
+                      (Nat0.Fast.convert.into.nat0 (List.length l') < Nat0.Fast.convert.into.nat0 n)%n0)
+                    (Identity.symmetry (List.Law.length.unfolding c l'))
+                    (Identity.Leibniz
+                      (fun (n : Nat0) . (Nat0.Fast.convert.into.nat0 (List.length l') < n)%n0)
+                      (Identity.symmetry (Nat0.Fast.Law.conversion.incrementation (List.length l')))
+                      (Nat0.Law.incrementation.order.extensivity
+                        (Nat0.Fast.convert.into.nat0 (List.length l'))))))
         end recurse)
       (Nat.One :: Nat.One :: Nat.One :: [])%list
     = 3%n0
