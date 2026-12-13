@@ -10,8 +10,8 @@ From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
  * match <H> with | <b1> | ... | <bn> end      destruct <H> as [<b1> | ... | <bn>]
  * match <H> with end |- <E>                   destruct <H> eqn:<E>
  * match <H> with | <b1> | ... end |- <E>      destruct <H> as [...] eqn:<E>
- * match <H> with | ... end per <I>            induction <H> as [...] using <I>
- * match <H> with | ... end per <I> for <P>    induction <H> as [...] using <I> with (P := <P>)
+ * match <H> with | ... end by <I>             induction <H> as [...] using <I>
+ * match <H> with | ... end by <I> for <P>     induction <H> as [...] using <I> with (P := <P>)
  * match <H> : <T> with ...                    any form above, <T> the type of <H>
  *
  * Case analysis on <H>, one goal per constructor of its type; the proof term
@@ -25,18 +25,19 @@ From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
  * that goal's constructor. A branch takes one constructor apart and no more:
  * an argument to be taken apart in turn is named, then matched again.
  *
- * [per <I>], with <I> an eliminator such as [Nat.induction], makes it an
- * induction on the variable <H>. Each recursive argument is written
+ * [by <I>] after [end], with <I> an eliminator such as [Nat.induction], makes
+ * it an induction on the variable <H>. Each recursive argument is written
  * [<x> by <IH>], or [(<x> by <IH>)], naming the hypothesis that the goal
- * holds of <x>, or [<x> by _] to drop it; [by] goes on recursive arguments
- * only. [for <P>] states the motive: <P> applied to <H> must be the goal as
- * written. <I> must list each hypothesis right after its argument, as the
- * eliminators of this library do. [|- <E>] and [per] do not go together.
+ * holds of <x>, or [<x> by _] to drop it; inside a branch [by] goes on
+ * recursive arguments only. [for <P>] states the motive: <P> applied to <H>
+ * must be the goal as written. <I> must list each hypothesis right after its
+ * argument, as the eliminators of this library do. [|- <E>] and [by <I>] do
+ * not go together.
  *
  *   match n with
  *   | One
  *   | Successor (n' by IH)
- *   end per Nat.induction.
+ *   end by Nat.induction.
  *
  * [: <T>] states the type whose constructors the branches name, as
  * [match &h : Exists with | introduction k e end]; <T> is refused unless it
@@ -160,7 +161,7 @@ Ltac2 destruct_pattern (branch : match_item list) : Std.intro_pattern list :=
       | Named x (Some _) =>
           Local.refuse
             [Message.of_string "match: "; name_message x;
-              Message.of_string " by names an induction hypothesis; add per <eliminator> after end"]
+              Message.of_string " by names an induction hypothesis; add by <eliminator> after end"]
       | Nested => refuse_nested ()
       end)
     branch.
@@ -456,7 +457,7 @@ Ltac2 match_run
         | Constr.Unsafe.Var x => induction_run x h names branches i motive
         | _ =>
             Local.refuse
-              [Message.of_string "match: per takes apart a variable, and ";
+              [Message.of_string "match: an induction takes apart a variable, and ";
                 Message.of_constr h;
                 Message.of_string " is not one; state the law for a variable, then apply it"]
         end
@@ -465,6 +466,6 @@ Ltac2 match_run
 #[global]
 Ltac2 Notation "match" h(thunk(constr)) t(opt(seq(":", thunk(open_constr)))) "with"
   branches(list0(seq("|", list0(match_item)))) "end"
-  i(opt(seq("per", thunk(constr), opt(seq("for", thunk(constr))))))
+  i(opt(seq("by", thunk(constr), opt(seq("for", thunk(constr))))))
   e(opt(seq("|-", ident))) : 5 :=
   match_run h t branches i e.

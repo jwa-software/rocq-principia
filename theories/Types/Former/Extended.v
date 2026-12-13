@@ -52,7 +52,7 @@ Notation "-inf" := Extended.NegativeInfinity (only parsing).
 #[global]
 Notation "+inf" := Extended.PositiveInfinity (only parsing).
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Extended.induction *)
 (* [\forall (A : \Universe) (P : Extended A -> \Prop),
  *    P \ninf -> (\forall (a : A), P (Finite a)) -> P \pinf -> \forall (e : Extended A), P e]

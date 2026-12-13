@@ -1084,7 +1084,7 @@ Proof.
     : \forall (x : \Nat) (i : \Nat) (j : \Nat), (x \pow (i \add j) = x \pow i \mul x \pow j).
   {
     intros x i j.
-    match i with | | i' by IH end per Nat.induction; try? [quod idem est].
+    match i with | | i' by IH end by Nat.induction; try? [quod idem est].
     euclid &x \pow (Nat.Successor &i' \add &j)
       = &x \mul &x \pow (&i' \add &j)         per definitionem
       = &x \mul (&x \pow &i' \mul &x \pow &j) per &IH
@@ -1500,7 +1500,7 @@ Proof.
   lemma below : \forall (p : \Nat) (y : \Nat0), y < (+ p) -> Accessible (<) y.
   {
     intro p.
-    match &p with | | p' by IH end per Nat.induction.
+    match &p with | | p' by IH end by Nat.induction.
     - intros y h.
       let proof facto
         := Accessible.introduction
@@ -2399,7 +2399,7 @@ Proof.
   unfold (_ \div _), (_ \modulo _) in |- *.
   simpl.
   unfold divide, modulo, divide.euclidean in |- *.
-  match p with | | p' by IH end per Nat.induction.
+  match p with | | p' by IH end by Nat.induction.
   - match d with | | d' end; divide et impera; simpl.
     * quod idem est.
     * unfold ( _ < _ ) in |- *.
@@ -3849,7 +3849,7 @@ Lemma sufficiency
       b <= + f -> b <= + g -> Euclid.with'.fuel f a b = Euclid.with'.fuel g a b.
 Proof.
   intros f.
-  match f with | | f' by IH end per Nat.induction.
+  match f with | | f' by IH end by Nat.induction.
   -
     intros g a b hf hg.
     match b with | | q end.
@@ -4792,7 +4792,7 @@ Theorem specification
       \Biconditional \forsome (e : \Nat), (e <= d)%n \Conjunction Divides (+ (Nat.Successor e)) n.
 Proof.
   intros n d.
-  match d with | | d' by IH end per Nat.induction.
+  match d with | | d' by IH end by Nat.induction.
   - unfold trial in |- *.
     divide et impera.
     + intro h.
@@ -5238,7 +5238,7 @@ Proof.
       per reflexionem divisibility.reflection.
     }
     disj &side, _.
-  - match p with | | p' by IH end per Nat.induction.
+  - match p with | | p' by IH end by Nat.induction.
     + lemma side : Odd (+ Nat.One).
       {
         unfold Odd in |- *.
@@ -5493,7 +5493,7 @@ Proof.
       -> Divides d (+ Nat.One).
   {
     intros p.
-    match p with | | q by IH end per Nat.induction.
+    match p with | | q by IH end by Nat.induction.
     - ut supra.
     - intros d h1 h2.
       simpl h1, h2.
@@ -5539,7 +5539,7 @@ Proof.
           \add (fibonacci a \mul fibonacci (+ q)).
     {
       intros q.
-      match q with | | q' by IH end per Nat.induction.
+      match q with | | q' by IH end by Nat.induction.
       - intro a.
         lemma shift : a \add (+ Nat.One) = (\increment a).
         {
@@ -5619,7 +5619,7 @@ Proof.
       leibniz none in |- *.
       leibniz fibonacci.zero in |- *.
       ipso (divisibility.top (fibonacci (\increment c))).
-    - match q with | | q' by IH end per Nat.induction.
+    - match q with | | q' by IH end by Nat.induction.
       + leibniz (multiplication.right.identity (\increment c)) in |- *.
         ipso (divisibility.reflexivity (fibonacci (\increment c))).
       + lemma index : (\increment c) \mul (+ (Nat.Successor q'))
@@ -5912,7 +5912,7 @@ Proof.
   intro n.
   match &n with | Zero | Positive p end.
   - quod idem est.
-  - match &p with | One | Successor (p' by IH) end per Nat.induction.
+  - match &p with | One | Successor (p' by IH) end by Nat.induction.
     + quod idem est.
     + lemma shift : \increment (\increment (+ &p')) = (+ &p') \add (+ two).
       {
@@ -6345,7 +6345,7 @@ Lemma every_operation
         = combine.bitwise.with_fuel op keep g m n.
 Proof.
   intros op keep f.
-  match &f with | One | Successor (f' by IH) end per Nat.induction.
+  match &f with | One | Successor (f' by IH) end by Nat.induction.
   -
     intros g m n hf hg.
     match &m with | | p end.
@@ -6569,7 +6569,7 @@ Theorem zero
       \forall (n : \Nat0), combine.bitwise op keep n 0 = combine.bitwise.rest keep n.
 Proof.
   intros op keep left right n.
-  match &n with | | b n' by IH end per appending.induction.
+  match &n with | | b n' by IH end by appending.induction.
   - ipso (bitwise_left_zero &op &keep 0).
   -
     lemma zero : append.bit false 0 = 0.
@@ -6610,7 +6610,7 @@ Lemma bitwise_commutativity
       \forall (m : \Nat0) (n : \Nat0), combine.bitwise op keep m n = combine.bitwise op keep n m.
 Proof.
   intros op keep left right commutes m.
-  match &m with | | b m' by IH end per appending.induction.
+  match &m with | | b m' by IH end by appending.induction.
   -
     intro n.
     leibniz
@@ -6620,7 +6620,7 @@ Proof.
     quod idem est.
   -
     intro n.
-    match &n with | | c n' by _ end per appending.induction.
+    match &n with | | c n' by _ end by appending.induction.
     +
       leibniz
         -> (bitwise_left_zero &op &keep (append.bit &b &m')),
@@ -6651,7 +6651,7 @@ Lemma bitwise_associativity
         = combine.bitwise op keep m (combine.bitwise op keep n o).
 Proof.
   intros op keep left right associates m.
-  match &m with | | b m' by IH end per appending.induction.
+  match &m with | | b m' by IH end by appending.induction.
   -
     intros n o.
     leibniz
@@ -6664,7 +6664,7 @@ Proof.
       ipso (bitwise_left_zero &op false &o).
   -
     intros n o.
-    match &n with | | c n' by _ end per appending.induction.
+    match &n with | | c n' by _ end by appending.induction.
     +
       leibniz
         -> (combination.bitwise.right.zero &op &keep &left &right (append.bit &b &m')),
@@ -6678,7 +6678,7 @@ Proof.
         in |- *.
       quod idem est.
     +
-      match &o with | | d o' by _ end per appending.induction.
+      match &o with | | d o' by _ end by appending.induction.
       *
         leibniz
           -> (combination.bitwise.right.zero &op &keep &left &right
@@ -6716,7 +6716,7 @@ Lemma bitwise_idempotence
       \forall (n : \Nat0), combine.bitwise op keep n n = n.
 Proof.
   intros op keep left idempotent n.
-  match &n with | | b n' by IH end per appending.induction.
+  match &n with | | b n' by IH end by appending.induction.
   -
     leibniz (bitwise_left_zero &op &keep 0) in |- *.
     match &keep with | | end; quod idem est.
@@ -6739,7 +6739,7 @@ Lemma bitwise_nilpotence
       \forall (n : \Nat0), combine.bitwise op keep n n = 0.
 Proof.
   intros op keep left nilpotent n.
-  match &n with | | b n' by IH end per appending.induction.
+  match &n with | | b n' by IH end by appending.induction.
   -
     leibniz (bitwise_left_zero &op &keep 0) in |- *.
     match &keep with | | end; quod idem est.
@@ -6816,7 +6816,7 @@ Lemma succession
   : \forall (k : \Nat), mersenne k \add (+ Nat.One) = + (two \pow k).
 Proof.
   intros k.
-  match k with | | k' by IH end per Nat.induction.
+  match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - lemma next : mersenne (Nat.Successor &k') = append.bit true (mersenne &k').
     { quod idem est. }
@@ -6965,7 +6965,7 @@ Lemma characterization
   : \forall (k : \Nat) (n : \Nat0), n \and mersenne k = n \modulo (two \pow k).
 Proof.
   intros k.
-  match k with | | k' by IH end per Nat.induction.
+  match k with | | k' by IH end by Nat.induction.
   - intros n.
     leibniz (symm (appending.decomposition &n)) in |- *.
     lemma one : mersenne Nat.One = append.bit true 0.

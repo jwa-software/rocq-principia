@@ -284,7 +284,7 @@ Lemma loop
       = k (test.ordered t).
 Proof.
   intros A E R O t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
@@ -326,7 +326,7 @@ Proof.
     intros x y.
     ipso (Biconditional.Law.transitivity (Assert.Law.specification _) (Ordered.reflection &x &y)).
   }
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - leibniz (@order.case.base &A &E &R &O) in |- *.
     simpl.
     ipso (Biconditional.Law.reflexivity _).
@@ -376,7 +376,7 @@ Theorem sortedness
         Ordered R t -> List.Sorted (\precedes) (Tree.Binary.convert.into.list t).
 Proof.
   intros A E R O t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - intro o.
     simpl.
     ipso \verum.
@@ -428,7 +428,7 @@ Proof.
         List.Sorted (\precedes) (Tree.Binary.convert.into.list u) -> Ordered &R u.
   {
     intro u.
-    match &u with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+    match &u with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
     - intro s.
       apply \delta-reduction Ordered to |- *.
       apply \iota-reduction to |- *.
@@ -470,7 +470,7 @@ Theorem specification
         Ordered R t -> (test.member a t = true \Biconditional Tree.Binary.Contains a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     simpl.
     divide et impera.
@@ -565,7 +565,7 @@ Lemma loop
       = k (insert a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   apply \delta-reduction insert to |- *.
   apply \beta-reduction to |- *.
@@ -625,7 +625,7 @@ Theorem all
         Tree.Binary.All P (insert a t) \Biconditional P a \Conjunction Tree.Binary.All P t.
 Proof.
   intros A E R O P a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - leibniz (insertion.case.base &a) in |- *.
     apply \delta-reduction Tree.Binary.All to |- *.
     apply \iota-reduction to |- *.
@@ -699,7 +699,7 @@ Theorem membership
           \Biconditional b = a \Disjunction Tree.Binary.Contains b t.
 Proof.
   intros A E R O a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - leibniz (insertion.case.base &a) in |- *.
     apply \delta-reduction Tree.Binary.Contains to |- *.
     apply \iota-reduction to |- *.
@@ -786,7 +786,7 @@ Theorem preservation
       (a : A) (t : Tree.Binary A), Ordered R t -> Ordered R (insert a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     leibniz (insertion.case.base &a) in |- *.
     apply \delta-reduction Ordered, Tree.Binary.All to |- *.
@@ -855,7 +855,7 @@ Lemma loop
       = k (pop.minimum t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (&IHl _), (symm (congru &k, (&IHl _)))).
 Qed.
@@ -919,7 +919,7 @@ Theorem membership
         Tree.Binary.Contains b t \Biconditional b = m \Disjunction Tree.Binary.Contains b rest.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest.
     leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
@@ -987,7 +987,7 @@ Theorem minimality
         Tree.Binary.All (\fun (b : A) . R m b) rest.
 Proof.
   intros A R transitive t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest o.
     simpl &o.
@@ -1049,7 +1049,7 @@ Theorem preservation
       Ordered R t -> pop.minimum t = Some (m \product rest) -> Ordered R rest.
 Proof.
   intros A R t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest o.
     simpl &o.
@@ -1196,7 +1196,7 @@ Lemma loop
       = k (remove a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   apply \delta-reduction remove to |- *.
   apply \beta-reduction to |- *.
@@ -1255,7 +1255,7 @@ Theorem membership
           \Biconditional Tree.Binary.Contains b t \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - intro o.
     simpl.
     divide et impera.
@@ -1410,7 +1410,7 @@ Theorem preservation
       (a : A) (t : Tree.Binary A), Ordered R t -> Ordered R (remove a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - intro o.
     leibniz (removal.case.base &a) in |- *.
     apply \delta-reduction Ordered to |- *.
@@ -1550,7 +1550,7 @@ Lemma loop
         end.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction minimum to |- *.
   apply \beta-reduction to |- *.
@@ -1624,7 +1624,7 @@ Theorem specification
 Proof.
   intros A E R O a t.
   extro &a.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intros a o.
     divide et impera.
     + quod est absurdum.
@@ -1737,7 +1737,7 @@ Lemma loop
         end.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction maximum to |- *.
   apply \beta-reduction to |- *.
@@ -1811,7 +1811,7 @@ Theorem specification
 Proof.
   intros A E R O a t.
   extro &a.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intros a o.
     divide et impera.
     + quod est absurdum.
@@ -1929,7 +1929,7 @@ Lemma loop
         end.
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction floor to |- *.
   apply \beta-reduction to |- *.
@@ -1996,7 +1996,7 @@ Theorem specification
         -> (floor k t = None \Biconditional (\forall (a : A), Tree.Binary.Contains a t -> R k a)).
 Proof.
   intros A E R O k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -2062,7 +2062,7 @@ Theorem specification
                                 Tree.Binary.Contains b t -> R a b -> \neg Closure.Reflexive R b k)).
 Proof.
   intros A E R O k a t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -2263,7 +2263,7 @@ Lemma loop
         end.
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction ceiling to |- *.
   apply \beta-reduction to |- *.
@@ -2330,7 +2330,7 @@ Theorem specification
         -> (ceiling k t = None \Biconditional (\forall (a : A), Tree.Binary.Contains a t -> R a k)).
 Proof.
   intros A E R O k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -2396,7 +2396,7 @@ Theorem specification
                                 Tree.Binary.Contains b t -> R b a -> \neg Closure.Reflexive R k b)).
 Proof.
   intros A E R O k a t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.

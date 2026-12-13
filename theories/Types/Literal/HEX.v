@@ -47,7 +47,7 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Unsigned := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Literal.HEX.Unsigned.induction *)
 Definition induction
   : \forall (P : Unsigned -> \Prop),
@@ -193,7 +193,7 @@ Proof.
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH
-    end per Unsigned.induction.
+    end by Unsigned.induction.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
@@ -591,7 +591,7 @@ Proof.
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH
-    end per Unsigned.induction; simpl.
+    end by Unsigned.induction; simpl.
     + quod idem est.
     + ipso &IH.
     + ipso &IH.

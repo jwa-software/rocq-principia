@@ -54,7 +54,7 @@ Open Scope principia_nat0_fast_scope.
 #[local]
 Open Scope principia_list_scope.
 
-(* The eliminator that [match ... per] takes, written out. A node has two
+(* The eliminator that [match ... by] takes, written out. A node has two
  * subtrees, so its step takes two hypotheses, each stated right after the
  * subtree it is about.
  *)
@@ -296,7 +296,7 @@ Lemma loop
       = k (size t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
@@ -338,7 +338,7 @@ Lemma loop
       = k (height t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
@@ -372,7 +372,7 @@ Theorem bound
 Proof.
   intros A t.
   unfold (\cardinality _), Tree_Binary_sized in |- *.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
   - leibniz
       -> (height.case.recurrence &l &a &r),
@@ -427,7 +427,7 @@ Lemma loop
       = k (map f t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
@@ -457,7 +457,7 @@ Theorem identity
   : \forall (A : \Universe) (t : Binary A), map (\fun (a : A) . a) t = t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence (\fun (a : A) . a) &l &a &r),
@@ -474,7 +474,7 @@ Theorem composition
       map g (map f t) = map (\fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence &f &l &a &r),
@@ -492,7 +492,7 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f t = map g t.
 Proof.
   intros A B f g t h.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence &f &l &a &r),
@@ -530,7 +530,7 @@ Theorem size
 Proof.
   intros A B f t.
   unfold (\cardinality _), Tree_Binary_sized, (_ \map _), Tree_Binary_functor in |- *.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence &f &l &a &r),
@@ -549,7 +549,7 @@ Theorem height
 Proof.
   intros A B f t.
   unfold (_ \map _), Tree_Binary_functor in |- *.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence &f &l &a &r),
@@ -571,7 +571,7 @@ Theorem membership
 Proof.
   intros A B f a t.
   unfold (_ \map _), Tree_Binary_functor in |- *.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - ut supra.
   - leibniz (mapping1.case.recurrence &f &l &b &r) in |- *.
     simpl.
@@ -611,7 +611,7 @@ Lemma loop
       = k (mirror t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
@@ -641,7 +641,7 @@ Theorem involution
   : \forall {A : \Universe} (t : Binary A), mirror (mirror t) = t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mirroring.case.recurrence &l &a &r),
@@ -660,7 +660,7 @@ Theorem size
 Proof.
   intros A t.
   unfold (\cardinality _), Tree_Binary_sized in |- *.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mirroring.case.recurrence &l &a &r),
@@ -678,7 +678,7 @@ Theorem height
   : \forall {A : \Universe} (t : Binary A), height (mirror t) = height t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mirroring.case.recurrence &l &a &r),
@@ -697,7 +697,7 @@ Theorem membership
       Contains a (mirror t) \Biconditional Contains a t.
 Proof.
   intros A a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
   - leibniz (mirroring.case.recurrence &l &b &r) in |- *.
     simpl.
@@ -748,7 +748,7 @@ Lemma loop
       = k (convert.into.list t ++ acc).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intros acc k; try? [quod idem est].
   lemma text
     : convert.into.list (Node &l &a &r)
@@ -800,7 +800,7 @@ Proof.
   apply \delta-reduction (\cardinality _), List.List_sized, Tree_Binary_sized to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (conversion.case.recurrence &l &a &r),
@@ -842,7 +842,7 @@ Theorem mapping
 Proof.
   intros A B f t.
   unfold (_ \map _), Tree_Binary_functor, List.List_functor in |- *.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping.case.recurrence &f &l &a &r),
@@ -865,7 +865,7 @@ Theorem mirroring
       convert.into.list (mirror t) = List.reverse (convert.into.list t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mirroring.case.recurrence &l &a &r),
@@ -891,7 +891,7 @@ Theorem membership
       Contains a t \Biconditional List.Contains a (convert.into.list t).
 Proof.
   intros A a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
   - leibniz (conversion.case.recurrence &l &b &r) in |- *.
     simpl.
@@ -934,7 +934,7 @@ Theorem all
       All P t \Biconditional List.All P (convert.into.list t).
 Proof.
   intros A P t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
   - leibniz (conversion.case.recurrence &l &a &r) in |- *.
     simpl.
@@ -966,7 +966,7 @@ Theorem any
       Any P t \Biconditional List.Any P (convert.into.list t).
 Proof.
   intros A P t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
   - leibniz (conversion.case.recurrence &l &a &r) in |- *.
     simpl.
@@ -1026,7 +1026,7 @@ Lemma loop
       = k (all p t).
 Proof.
   intros A p t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
@@ -1097,7 +1097,7 @@ Theorem reflection
       Assert (all p t) \Biconditional All (\fun (a : A) . Assert (p a)) t.
 Proof.
   intros A p t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - ipso (Biconditional.Law.reflexivity _).
   - leibniz (quantification.all.case.recurrence &p &l &a &r) in |- *.
     let proof c1 := Assert.Law.conjunction (all &p &l) ((&p &a) \and (all &p &r)).
@@ -1173,7 +1173,7 @@ Lemma loop
       = k (test.member a t).
 Proof.
   intros A C a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
@@ -1212,7 +1212,7 @@ Proof.
         (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - simpl.
     divide et impera; intro h; ex &h quodlibet.
   - leibniz (membership.case.recurrence &a &l &b &r) in |- *.
@@ -1244,7 +1244,7 @@ Lemma loop
       = k (equal_to tester t u).
 Proof.
   intros A tester t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intros u k; match &u with | | l2 a2 r2 end; try? [quod idem est].
   ipso (trans (trans (&IHl _ _), (&IHr _ _)), (symm (congru &k, (trans (&IHl _ _), (&IHr _ _))))).
 Qed.
@@ -1302,7 +1302,7 @@ Proof.
   intros A C t u.
   divide et impera.
   - extro &u.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
     + intros u e.
       match &u with | | l2 a2 r2 end; try? [quod est absurdum].
       quod idem est.
@@ -1325,7 +1325,7 @@ Proof.
   - intro e.
     leibniz (symm &e) in |- *.
     rm &e.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
       try? [quod idem est].
     let proof ra
       : (&a == &a) = true \Biconditional &a = &a
@@ -1364,7 +1364,7 @@ Lemma loop
       = k (hash.absorb absorber t s).
 Proof.
   intros A S Code H absorber t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intros s k; try? [quod idem est].
   ipso (trans (trans (&IHl _ _), (&IHr _ _)), (symm (congru &k, (trans (&IHl _ _), (&IHr _ _))))).
 Qed.

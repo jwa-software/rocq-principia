@@ -596,7 +596,7 @@ Theorem associativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \add m) \add n = l \add (m \add n).
 Proof.
   intros l m n.
-  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end by Nat.induction; try? [quod idem est].
   ipso (congru Successor, IH).
 Qed.
 
@@ -604,11 +604,11 @@ Qed.
 Theorem commutativity : \forall (m : \Nat) (n : \Nat), m \add n = n \add m.
 Proof.
   intros m n.
-  match &m with | One | Successor (m' by IH) end per Nat.induction.
+  match &m with | One | Successor (m' by IH) end by Nat.induction.
   -
     unfold (_ \add _) in |- *.
     simpl.
-    match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
+    match &n with | One | Successor (n' by IH2) end by Nat.induction; try? [quod idem est].
     simpl.
     leibniz (symm IH2) in |- *.
     quod idem est.
@@ -618,7 +618,7 @@ Proof.
       := congru Successor, &IH.
     leibniz &e in |- *.
     rm e IH.
-    match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
+    match &n with | One | Successor (n' by IH2) end by Nat.induction; try? [quod idem est].
     ipso (congru Successor, &IH2).
 Qed.
 
@@ -628,7 +628,7 @@ Module identity. (* Nat.Law.addition.identity *)
 Theorem absence : \forall (k : \Nat) (n : \Nat), \neg (k \add n = n).
 Proof.
   intros k n.
-  match &n with | One | Successor (n' by IH) end per Nat.induction.
+  match &n with | One | Successor (n' by IH) end by Nat.induction.
   -
     intro e.
     leibniz (addition.commutativity k 1) in e.
@@ -653,7 +653,7 @@ Theorem cancellation
   : \forall {m : \Nat} {n : \Nat} {k : \Nat}, m \add n = m \add k -> n = k.
 Proof.
   intros m n k.
-  match &m with | One | Successor (m' by IH) end per Nat.induction.
+  match &m with | One | Successor (m' by IH) end by Nat.induction.
   - intro e.
     ipso (successor.injectivity e).
   - intro e.
@@ -832,7 +832,7 @@ Theorem trichotomy
   : \forall (m : \Nat) (n : \Nat), (m < n) \Disjunction (m = n) \Disjunction (n < m).
 Proof.
   intro m.
-  match m with | One | Successor (m' by IH) end per Nat.induction;
+  match m with | One | Successor (m' by IH) end by Nat.induction;
   intro n; match n with | One | Successor n' end.
   -
     let proof id
@@ -878,7 +878,7 @@ Theorem reflection
   : \forall (m : \Nat) (n : \Nat), less_than m n = true \Biconditional m < n.
 Proof.
   intro m.
-  match &m with | One | Successor (m' by IH) end per Nat.induction;
+  match &m with | One | Successor (m' by IH) end by Nat.induction;
   intro n; match &n with | One | Successor n' end; unfold less_than in |- *.
   - divide et impera.
     + quod est absurdum.
@@ -953,10 +953,10 @@ Theorem commutativity : \forall (m : \Nat) (n : \Nat), m \mul n = n \mul m.
 Proof.
   intros m n.
   match m with | One | Successor (m' by IH) end
-      per Nat.induction.
+      by Nat.induction.
   -
     match n with | One | Successor (n' by IH2) end
-        per Nat.induction.
+        by Nat.induction.
     +
       quod idem est.
     +
@@ -966,7 +966,7 @@ Proof.
     {
       rm IH.
       match n with | One | Successor (n' by IH2) end
-          per Nat.induction.
+          by Nat.induction.
       +
         quod idem est.
       +
@@ -1001,7 +1001,7 @@ Theorem addition
       l \mul (m \add n) = (l \mul m) \add (l \mul n).
 Proof.
   intros l m n.
-  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end by Nat.induction; try? [quod idem est].
   euclid S l' \mul (m \add n)
     = (m \add n) \add (l' \mul (m \add n))           per definitionem
     = (m \add n) \add ((l' \mul m) \add (l' \mul n)) per IH
@@ -1023,7 +1023,7 @@ Lemma commutativity
   : \forall (l : \Nat) (m : \Nat) (n : \Nat), l \mul (m \mul n) = m \mul (l \mul n).
 Proof.
   intros l m n.
-  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end by Nat.induction; try? [quod idem est].
   euclid S l' \mul (m \mul n)
     = (m \mul n) \add (l' \mul (m \mul n)) per definitionem
     = (m \mul n) \add (m \mul (l' \mul n)) per IH
@@ -1142,7 +1142,7 @@ Theorem associativity
     (l \mul m) \mul n = l \mul (m \mul n).
 Proof.
   intros l m n.
-  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end by Nat.induction; try? [quod idem est].
   euclid (S l' \mul m) \mul n
     = (m \add (l' \mul m)) \mul n          per definitionem
     = (m \mul n) \add ((l' \mul m) \mul n)
@@ -1256,7 +1256,7 @@ Theorem reflection
   : \forall (m : \Nat) (n : \Nat), equal_to m n = true \Biconditional m = n.
 Proof.
   intro m.
-  match &m with | One | Successor (m' by IH) end per Nat.induction;
+  match &m with | One | Successor (m' by IH) end by Nat.induction;
   intro n; match &n with | One | Successor n' end; unfold equal_to in |- *.
   - divide et impera; intro e; quod idem est.
   - divide et impera; quod est absurdum.
@@ -1309,7 +1309,7 @@ Proof.
     leibniz e in |- *.
     rm e.
     match n with | One | Successor (n' by IH) end
-        per Nat.induction.
+        by Nat.induction.
     + quod idem est.
     + ipso IH.
   -
@@ -1319,7 +1319,7 @@ Proof.
     leibniz e' in |- *.
     rm e e'.
     match m with | One | Successor (m' by IH) end
-        per Nat.induction.
+        by Nat.induction.
     + quod idem est.
     + ipso IH.
 Qed.
@@ -1331,7 +1331,7 @@ Theorem addition
   : \forall (m : \Nat) (n : \Nat), (m \add n) \sub n = Some m.
 Proof.
   intros m n.
-  match n with | One | Successor (n' by IH) end per Nat.induction.
+  match n with | One | Successor (n' by IH) end by Nat.induction.
   - leibniz (addition.commutativity m 1) in |- *.
     quod idem est.
   - leibniz (addition.commutativity m (S n')) in |- *.
@@ -1346,7 +1346,7 @@ Theorem cancellation
   : \forall (k : \Nat) (m : \Nat) (n : \Nat), (k \add m) \sub (k \add n) = m \sub n.
 Proof.
   intros k m n.
-  match k with | One | Successor (k' by IH) end per Nat.induction;
+  match k with | One | Successor (k' by IH) end by Nat.induction;
     try? [quod idem est].
   ipso IH.
 Qed.
@@ -1358,7 +1358,7 @@ Lemma specification
   : \forall {m : \Nat} {n : \Nat} {k : \Nat}, m \sub n = Some k -> n \add k = m.
 Proof.
   intros m.
-  match &m with | One | Successor (m' by IH) end per Nat.induction.
+  match &m with | One | Successor (m' by IH) end by Nat.induction.
   -
     quod est absurdum.
   -
@@ -1530,7 +1530,7 @@ Proof.
   lemma below : \forall (n : \Nat) (y : \Nat), y < n -> Accessible (<) y.
   {
     intro n.
-    match &n with | One | Successor (n' by IH) end per Nat.induction.
+    match &n with | One | Successor (n' by IH) end by Nat.induction.
     - intros y h.
       ipso (match &empty &y &h return Accessible (<) &y with end).
     - intros y h.

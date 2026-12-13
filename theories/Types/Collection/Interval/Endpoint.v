@@ -34,7 +34,7 @@ Arguments Open   {A} e.
 #[export]
 Abbreviation Endpoint := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Interval.Endpoint.induction *)
 (* [\forall (A : \Universe) (P : Endpoint A -> \Prop),
  *    (\forall (a : A), P (Closed a)) -> (\forall (e : Extended A), P (Open e)) ->

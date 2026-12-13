@@ -403,7 +403,7 @@ Proof.
   intros A R D k u l.
   apply \delta-reduction Map.list.remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - match (&k == &u) with | | end; quod idem est.
   - leibniz
       (List.Law.filtering.case.recurrence (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
@@ -497,7 +497,7 @@ Lemma folding
 Proof.
   intros A R D g l y u h.
   extro &y.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro y.
     quod idem est.
   - intro y.
@@ -536,7 +536,7 @@ Proof.
     intros m s.
     match &s : Nat0.Fast with | Zero | Positive t end; quod idem est.
   }
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
       (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
@@ -758,7 +758,7 @@ Lemma generality
               l.
 Proof.
   intros A R D u l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro z.
     match (Nat0.Fast.Law.addition.identity (count &u &z)) with | _ r end.
     ipso &r.
@@ -1423,7 +1423,7 @@ Proof.
   }
   apply \delta-reduction Map.list.remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
       (List.Law.filtering.case.recurrence (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
@@ -1522,7 +1522,7 @@ Proof.
   match &x : Multiset with | introduction l d end.
   extro &x'.
   extro &d.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros d x' e.
     apply \delta-reduction Equivalent to &e.
     apply \beta-reduction to &e.
@@ -1554,7 +1554,7 @@ Proof.
           = List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) m.
     {
       intro m.
-      match &m with | | r m' by IHm end per List.induction.
+      match &m with | | r m' by IHm end by List.induction.
       + quod idem est.
       + simpl.
         leibniz
@@ -1663,7 +1663,7 @@ Lemma generality
               (\fun (p : A \Product Multiplicity) . (\pi_2 p : \Nat0.Fast)) l.
 Proof.
   intros A R D l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro z.
     match (Nat0.Fast.Law.addition.identity (size &z)) with | _ r end.
     ipso &r.
@@ -1740,7 +1740,7 @@ Lemma generality
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A R D u l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro x.
     unfold List.fold.left, List.count in |- *.
     match (Nat0.Fast.Law.addition.identity (count &u &x)) with | _ r end.
@@ -1812,7 +1812,7 @@ Proof.
             k.
   {
     intro k.
-    match &k with | | q k' by IH end per List.induction.
+    match &k with | | q k' by IH end by List.induction.
     - quod idem est.
     - let proof b
         : (&q :: &k')

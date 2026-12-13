@@ -59,7 +59,7 @@ Notation "f u" := (Lambda.Application f u) (in custom lambda at level 10, left a
 Notation "'lambda' '.' b" := (Lambda.Abstraction b)
   (in custom lambda at level 90, b custom lambda at level 99).
 
-(* The eliminator that [match ... per] takes, written out. An application has
+(* The eliminator that [match ... by] takes, written out. An application has
  * two subterms, so its step takes two hypotheses, each stated right after the
  * subterm it is about.
  *)
@@ -157,7 +157,7 @@ Inductive T : Lambda -> Lambda -> \Prop :=
       : \forall (b : Lambda) (b' : Lambda),
           T b b' -> T (Lambda.Abstraction b) (Lambda.Abstraction b').
 
-(* The eliminator that [match ... per] takes, written out. Each step inside
+(* The eliminator that [match ... by] takes, written out. Each step inside
  * a term is followed by the hypothesis about it.
  *)
 (* Lambda.Step.induction *)
@@ -218,7 +218,7 @@ Inductive T : Lambda -> Lambda -> \Prop :=
       : \forall (b : Lambda) (b' : Lambda) (u : Lambda) (u' : Lambda),
           T b b' -> T u u' -> T (Lambda.Application (Lambda.Abstraction b) u) (instantiate u' b').
 
-(* The eliminator that [match ... per] takes, written out. Each parallel step
+(* The eliminator that [match ... by] takes, written out. Each parallel step
  * of a part is followed by the hypothesis about it.
  *)
 (* Lambda.Parallel.induction *)
@@ -374,7 +374,7 @@ Lemma loop
 Proof.
   intro t.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction;
+    by Lambda.induction;
     intros s k.
   - quod idem est.
   - ipso (trans (trans (&IHf _ _), (&IHu _ _)), (symm (congru &k, (trans (&IHf _ _), (&IHu _ _))))).
@@ -436,7 +436,7 @@ Lemma loop
 Proof.
   intro t.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction;
+    by Lambda.induction;
     intros r k.
   - quod idem est.
   - ipso (trans (trans (&IHf _ _), (&IHu _ _)), (symm (congru &k, (trans (&IHf _ _), (&IHu _ _))))).
@@ -486,7 +486,7 @@ Proof.
   intros r r' e t.
   extros &r &r' &e.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction.
+    by Lambda.induction.
   - intros r r' e.
     ipso (congru Lambda.Index, (&e &n)).
   - intros r r' e.
@@ -525,7 +525,7 @@ Theorem identity : \forall (t : Lambda), rename (\fun (n : \Nat0) . n) t = t.
 Proof.
   intros t.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction.
+    by Lambda.induction.
   - quod idem est.
   - leibniz (renaming.case.recurrence.application (\fun (n : \Nat0) . n) &f &u) in |- *.
     leibniz
@@ -558,7 +558,7 @@ Proof.
   intros r r' t.
   extros &r &r'.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction.
+    by Lambda.induction.
   - intros r r'.
     quod idem est.
   - intros r r'.
@@ -613,7 +613,7 @@ Proof.
   {
     intros t.
     match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-      per Lambda.induction.
+      by Lambda.induction.
     - intros r s z e.
       ipso (&e &n).
     - intros r s z e.
@@ -691,7 +691,7 @@ Proof.
   intros s s' e t.
   extros &s &s' &e.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction.
+    by Lambda.induction.
   - intros s s' e.
     ipso (&e &n).
   - intros s s' e.
@@ -726,7 +726,7 @@ Theorem identity : \forall (t : Lambda), substitute Lambda.Index t = t.
 Proof.
   intros t.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction.
+    by Lambda.induction.
   - quod idem est.
   - leibniz (substitution1.case.recurrence.application Lambda.Index &f &u) in |- *.
     leibniz
@@ -762,7 +762,7 @@ Proof.
   {
     intros t.
     match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-      per Lambda.induction.
+      by Lambda.induction.
     - intros s r z e.
       ipso (&e &n).
     - intros s r z e.
@@ -825,7 +825,7 @@ Proof.
   {
     intros t.
     match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-      per Lambda.induction.
+      by Lambda.induction.
     - intros s s' z e.
       ipso (&e &n).
     - intros s s' z e.
@@ -1399,7 +1399,7 @@ Lemma loop
 Proof.
   intro t.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction;
+    by Lambda.induction;
     intro k.
   - quod idem est.
   - ipso (trans (trans (&IHf _), (&IHu _)), (symm (congru &k, (trans (&IHf _), (&IHu _))))).
@@ -1463,7 +1463,7 @@ Theorem reflexivity : \forall (t : Lambda), Parallel t t.
 Proof.
   intros t.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
-    per Lambda.induction.
+    by Lambda.induction.
   - ipso (Parallel.index &n).
   - ipso (Parallel.application &f &f &u &u &IHf &IHu).
   - ipso (Parallel.abstraction &b &b &IHb).
@@ -2057,7 +2057,7 @@ Notation "n" := (Lambda.Simple.Base n%n0) (in custom lambda_type at level 0, n b
 Notation "a -> b" := (Lambda.Simple.Arrow a b)
   (in custom lambda_type at level 99, right associativity).
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Lambda.Simple.induction *)
 Definition induction
   : \forall (P : Simple -> \Prop),
@@ -2100,7 +2100,7 @@ Inductive T : Context -> Lambda -> Simple -> \Prop :=
           T (Binding.De.Bruijn.extend (Some a) c) t b
           -> T c (Lambda.Abstraction t) (Lambda.Simple.Arrow a b).
 
-(* The eliminator that [match ... per] takes, written out. Each typing of a
+(* The eliminator that [match ... by] takes, written out. Each typing of a
  * part is followed by the hypothesis about it.
  *)
 (* Lambda.Simple.Typing.induction *)
@@ -2161,7 +2161,7 @@ Module left. (* Lambda.Simple.Law.arrow.left *)
 Theorem acyclicity : \forall (a : Simple) (b : Simple), \neg (Lambda.Simple.Arrow a b = a).
 Proof.
   intros a.
-  match &a with | Base n | Arrow (a1 by IH1) (a2 by IH2) end per Lambda.Simple.induction.
+  match &a with | Base n | Arrow (a1 by IH1) (a2 by IH2) end by Lambda.Simple.induction.
   - quod est absurdum.
   - intros b e.
     exue &e |- e1 e2.
@@ -2179,7 +2179,7 @@ Theorem step
   : \forall (a : Simple) (t : Lambda) (u : Lambda), Reducible a t -> Step t u -> Reducible a u.
 Proof.
   intros a.
-  match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
+  match &a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
   - intros t u h s.
     ipso (Lambda.Law.normalization.strong_step &t &u &h &s).
   - intros t u h s v r.
@@ -2202,7 +2202,7 @@ Lemma normalization_neutrality
                         -> Reducible a t).
 Proof.
   intros a.
-  match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
+  match &a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
   - divide et impera.
     + ut supra.
     + intros t g k.

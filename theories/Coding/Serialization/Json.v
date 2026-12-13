@@ -64,7 +64,7 @@ Abbreviation Json := T.
 #[local]
 Open Scope principia_list_scope.
 
-(* The eliminator that [match ... per] takes, written out. An array's step
+(* The eliminator that [match ... by] takes, written out. An array's step
  * takes [P] of every element and an object's step [P] of every member's
  * value, each as one [List.All] stated right after the list.
  *)
@@ -1781,7 +1781,7 @@ Proof.
           end.
   {
     intro k.
-    match &k with | | p k' by IH end per List.induction.
+    match &k with | | p k' by IH end by List.induction.
     - intro m0.
       quod idem est.
     - intro m0.
@@ -1915,7 +1915,7 @@ Theorem concatenation
 Proof.
   intros p q j.
   extro &j.
-  match &p with | | s p' by IH end per List.induction.
+  match &p with | | s p' by IH end by List.induction.
   - intro j.
     quod idem est.
   - intro j.
@@ -2016,7 +2016,7 @@ Proof.
   intro j1.
   match &j1 with
   | Null | Boolean b | Number m x | String s | Array l all | Object l all
-  end per Json.induction.
+  end by Json.induction.
   - intros j2 k.
     match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
   - intros j2 k.
@@ -2026,7 +2026,7 @@ Proof.
   - intros j2 k.
     match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
   - extro &all.
-    match &l with | Nil | Cons a (l1 by IH) end per List.induction.
+    match &l with | Nil | Cons a (l1 by IH) end by List.induction.
     + intros all j2 k.
       match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
       match &l' with | Nil | Cons a' l1' end; quod idem est.
@@ -2039,7 +2039,7 @@ Proof.
           (trans (equality.stop _ _ _ _ (&IH &all1 (Json.Array &l1') &k)),
             (symm (congru &k, (&at_a &a' _))))).
   - extro &all.
-    match &l with | Nil | Cons p (l1 by IH) end per List.induction.
+    match &l with | Nil | Cons p (l1 by IH) end by List.induction.
     + intros all j2 k.
       match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
       match &l' with | Nil | Cons p' l1' end; quod idem est.
@@ -2102,7 +2102,7 @@ Theorem array
       equal_to (Json.Array l1) (Json.Array l2) = List.equal_to equal_to l1 l2.
 Proof.
   intro l1.
-  match &l1 with | Nil | Cons a (l by IH) end per List.induction;
+  match &l1 with | Nil | Cons a (l by IH) end by List.induction;
     intro l2;
     match &l2 with | Nil | Cons b m end; try? [quod idem est].
   let proof facto
@@ -2122,7 +2122,7 @@ Theorem object
       = List.equal_to (Product.equal_to ((==) \product equal_to)) l1 l2.
 Proof.
   intro l1.
-  match &l1 with | Nil | Cons p (l by IH) end per List.induction;
+  match &l1 with | Nil | Cons p (l by IH) end by List.induction;
     intro l2.
   - match &l2 with | Nil | Cons q m end; quod idem est.
   - match &p with | introduction n v end.
@@ -2149,7 +2149,7 @@ Proof.
   intro j.
   match &j with
   | Null | Boolean b | Number significand exponent | String s | Array l all | Object l all
-  end per Json.induction.
+  end by Json.induction.
   - intro k.
     match &k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; quod idem est.
@@ -2305,7 +2305,7 @@ Lemma elements
         = k (List.hash.absorb hash.absorb l s).
 Proof.
   intros S Code H g l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction;
+  match &l with | Nil | Cons a (l' by IH) end by List.induction;
     intros all s k.
   - quod idem est.
   - match &all with | at_a all' end.
@@ -2334,7 +2334,7 @@ Lemma members
               (Product.hash.absorb (Utf8.String.hash.absorb \product hash.absorb)) l s).
 Proof.
   intros S Code H g l.
-  match &l with | Nil | Cons q (l' by IH) end per List.induction;
+  match &l with | Nil | Cons q (l' by IH) end by List.induction;
     intros all s k.
   - quod idem est.
   - match &all with | at_q all' end.
@@ -2378,7 +2378,7 @@ Proof.
   intros S Code H j.
   match &j with
   | Null | Boolean b | Number m x | String t | Array l all | Object l all
-  end per Json.induction;
+  end by Json.induction;
     intros s k; try? [quod idem est].
   - ipso (trans (absorbing.elements _ &l &all _ _),
       (symm (congru &k, (absorbing.elements _ &l &all _ _)))).
@@ -2491,7 +2491,7 @@ Theorem successor
       fuel (\increment f) l = (\increment (fuel f l)).
 Proof.
   intros f l.
-  match &l with | | c l' by IH end per List.induction.
+  match &l with | | c l' by IH end by List.induction.
   - quod idem est.
   - leibniz
       -> (fuel.case.recurrence (\increment &f) &c &l'),
@@ -2507,7 +2507,7 @@ Theorem concatenation
       fuel f (p ++ r) = fuel (fuel f p) r.
 Proof.
   intros f p r.
-  match &p with | | c p' by IH end per List.induction.
+  match &p with | | c p' by IH end by List.induction.
   - quod idem est.
   - lemma step
       : fuel &f ((&c :: &p') ++ &r)
@@ -2539,7 +2539,7 @@ Proof.
         read.iterate b (read.step R) = read.step (read.iterate b R).
   {
     intro b.
-    match &b with | | b' by IH | b' by IH end per Nat.Fast.induction.
+    match &b with | | b' by IH | b' by IH end by Nat.Fast.induction.
     - intro R.
       quod idem est.
     - intro R.
@@ -2572,7 +2572,7 @@ Proof.
         read.iterate (\increment f) R = read.step (read.iterate f R).
   {
     intro f.
-    match &f with | | f' by IH | f' by IH end per Nat.Fast.induction.
+    match &f with | | f' by IH | f' by IH end by Nat.Fast.induction.
     - intro R.
       quod idem est.
     - intro R.
@@ -2602,7 +2602,7 @@ Theorem decomposition
       \forsome (R' : Readers X), read.iterate g R = read.step R'.
 Proof.
   intros X g.
-  match &g with | | g' by IH | g' by IH end per Nat.Fast.induction.
+  match &g with | | g' by IH | g' by IH end by Nat.Fast.induction.
   - intro R.
     exists &R.
     quod idem est.
@@ -2714,7 +2714,7 @@ Proof.
         * match (Utf8.test.code.unit &d 0x7d%byte) with | | end; quod idem est.
   }
   intro g.
-  match &g with | | g' by IH | g' by IH end per Nat.Fast.induction.
+  match &g with | | g' by IH | g' by IH end by Nat.Fast.induction.
   - intros R h.
     ipso (&stepping &R &h).
   - intros R h.
@@ -2952,7 +2952,7 @@ Lemma elements
              ++ acc)%utf8.
 Proof.
   intros g l.
-  match &l with | Nil | Cons b (l' by IH) end per List.induction;
+  match &l with | Nil | Cons b (l' by IH) end by List.induction;
     intros all acc k.
   - quod idem est.
   - match &all with | at_b all' end.
@@ -2998,7 +2998,7 @@ Lemma members
              ++ acc)%utf8.
 Proof.
   intros g l.
-  match &l with | Nil | Cons q (l' by IH) end per List.induction;
+  match &l with | Nil | Cons q (l' by IH) end by List.induction;
     intros all acc k.
   - quod idem est.
   - match &all with | at_q all' end.
@@ -3071,7 +3071,7 @@ Proof.
   intro j.
   match &j with
   | Null | Boolean b | Number m x | String s | Array l all | Object l all
-  end per Json.induction;
+  end by Json.induction;
     intros acc k; try? [quod idem est].
   - match &b with | | end; quod idem est.
   - ipso (congru &k, (symm (generation.utf8.string.emptied _ _))).
@@ -3270,7 +3270,7 @@ Theorem consumption
       read.literal w l = Result.Ok r -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intro w.
-  match &w with | | x w' by IH end per List.induction.
+  match &w with | | x w' by IH end by List.induction.
   - intros l r e.
     simpl &e.
     exists [].
@@ -3296,7 +3296,7 @@ Theorem inexhaustibility
       \neg (read.literal w l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intro w.
-  match &w with | | x w' by IH end per List.induction.
+  match &w with | | x w' by IH end by List.induction.
   - quod est absurdum.
   - intros l r e.
     match &l with | | c l' end.
@@ -3342,7 +3342,7 @@ Lemma loop
           (read.digits m).
 Proof.
   intro m.
-  match &m with | Nil | Cons c (m' by IH) end per List.induction; intro ds.
+  match &m with | Nil | Cons c (m' by IH) end by List.induction; intro ds.
   - quod idem est.
   - apply \delta-reduction read.digits to |- *.
     apply \beta-reduction to |- *.
@@ -3422,7 +3422,7 @@ Proof.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Literal.DEC.Unsigned.induction.
+  end by Literal.DEC.Unsigned.induction.
   - ipso &h.
   - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.zero &d') in |- *.
     ipso (trans (&step "0"%utf8c &d'), (congru (Product.map.first _), &IH)).
@@ -3451,7 +3451,7 @@ Theorem consumption
   : \forall (l : \List[Utf8]), \forsome (p : \List[Utf8]), l = p ++ \pi_2 (read.digits l).
 Proof.
   intro l.
-  match &l with | | c l' by IH end per List.induction.
+  match &l with | | c l' by IH end by List.induction.
   - exists [].
     quod idem est.
   - leibniz (reading.digits.case.recurrence &c &l') in |- *.
@@ -4655,7 +4655,7 @@ Lemma loop
             \map (read.characters s).
 Proof.
   intro l.
-  match &l with | | c0 l0 by IH end per List.induction.
+  match &l with | | c0 l0 by IH end by List.induction.
   - intros s h r.
     match &h with | introduction q eq end.
     match &q with | | x q' end.
@@ -4950,7 +4950,7 @@ Theorem inversion
       = Result.Ok (cs \product l).
 Proof.
   intros cs l.
-  match &cs with | | c cs' by IH end per List.induction.
+  match &cs with | | c cs' by IH end by List.induction.
   - quod idem est.
   - lemma step
       : read.characters
@@ -5171,7 +5171,7 @@ Proof.
           read.characters s = Result.Ok (cs \product r) -> \forsome (p : \List[Utf8]), s = p ++ r.
   {
     intro l.
-    match &l with | | c0 l0 by IH end per List.induction.
+    match &l with | | c0 l0 by IH end by List.induction.
     - intros s h cs r e.
       match &h with | introduction q eq end.
       match &q with | | x q' end.
@@ -5333,7 +5333,7 @@ Proof.
           \neg (read.characters s = Result.Error (Error.OutOfFuel \product r)).
   {
     intro l.
-    match &l with | | c0 l0 by IH end per List.induction.
+    match &l with | | c0 l0 by IH end by List.induction.
     - intros s h r e.
       match &h with | introduction q eq end.
       match &q with | | x q' end.
@@ -5708,7 +5708,7 @@ Lemma inversion
           = Result.Ok ((a :: vs) \product l).
 Proof.
   intro vs.
-  match &vs with | | b vs' by IH end per List.induction.
+  match &vs with | | b vs' by IH end by List.induction.
   - intros all a Pa f l X H.
     leibniz (generation.utf8.string.case.recurrence.array &a []) in &H.
     simpl &H.
@@ -5974,7 +5974,7 @@ Lemma inversion
           = Result.Ok (((n \product w) :: ms) \product l).
 Proof.
   intro ms.
-  match &ms with | | q ms' by IH end per List.induction.
+  match &ms with | | q ms' by IH end by List.induction.
   - intros all n w Pw f l X H.
     leibniz (generation.utf8.string.case.recurrence.object &n &w []) in &H.
     simpl &H.
@@ -6519,7 +6519,7 @@ Proof.
                         \forsome (p : \List[Utf8]), l = p ++ r).
   {
     intro g.
-    match &g with | | g' by IH | g' by IH end per Nat.Fast.induction.
+    match &g with | | g' by IH | g' by IH end by Nat.Fast.induction.
     - intros R u h.
       ipso (&step &R &u &h).
     - intros R u h.
@@ -7034,7 +7034,7 @@ Theorem inversion
       = Result.Ok (v \product l).
 Proof.
   intro v.
-  match &v with | | b | m x | s | vs all | ms all end per Json.induction.
+  match &v with | | b | m x | s | vs all | ms all end by Json.induction.
   - intros f l hd hf he.
     match
       (fuel.decomposition
@@ -7415,7 +7415,7 @@ Lemma invariance
                       = read.members (\increment (fuel g s)) s).
 Proof.
   intro l.
-  match &l with | | c0 l0 by IH end per List.induction.
+  match &l with | | c0 l0 by IH end by List.induction.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.
@@ -7735,7 +7735,7 @@ Lemma inexhaustibility
                         = Result.Error (Error.OutOfFuel \product r))).
 Proof.
   intro l.
-  match &l with | | c0 l0 by IH end per List.induction.
+  match &l with | | c0 l0 by IH end by List.induction.
   - intros s h.
     match &h with | introduction q e end.
     match &q with | | x q' end.

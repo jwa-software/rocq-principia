@@ -48,7 +48,7 @@ Arguments introduction {A} {E} step steps inferior superior stride.
 #[export]
 Abbreviation Range := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Range.induction *)
 Definition induction
   : \forall (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast)
@@ -614,7 +614,7 @@ Proof.
         \Biconditional List.Contains &x l.
   {
     intro l.
-    match &l with | | y l' by IH end per List.induction.
+    match &l with | | y l' by IH end by List.induction.
     - simpl.
       divide et impera.
       + quod est absurdum.
@@ -677,7 +677,7 @@ Arguments introduction {A} {E} step steps inferior superior stride.
 #[export]
 Abbreviation Inclusive := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Range.Inclusive.induction *)
 Definition induction
   : \forall (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast)
@@ -859,7 +859,7 @@ Proof.
         \Biconditional List.Contains &x l.
   {
     intro l.
-    match &l with | | y l' by IH end per List.induction.
+    match &l with | | y l' by IH end by List.induction.
     - simpl.
       divide et impera.
       + quod est absurdum.

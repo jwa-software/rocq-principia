@@ -84,7 +84,7 @@ Lemma loop
         ++ r)%list.
 Proof.
   intro vs.
-  match &vs with | Singleton v | Cons v (vs' by IH) end per List.Plus.induction.
+  match &vs with | Singleton v | Cons v (vs' by IH) end by List.Plus.induction.
   - intros a r.
     quod idem est.
   - intros a r.

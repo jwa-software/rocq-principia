@@ -135,7 +135,7 @@ Lemma anywhere
       a \in l -> p a = true -> List.test.any p l = true.
 Proof.
   intros A p a l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intro c.
     ex &c quodlibet.
   - intros c t.
@@ -157,7 +157,7 @@ Theorem respect
       R j k -> find j l = find k l.
 Proof.
   intros K R D V j k l jk.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - simpl.
     leibniz (Setoid.Decidable.Law.equality.respect &j &k (\pi_1 &q) &jk) in |- *.
@@ -173,7 +173,7 @@ Theorem provenance
       find k l = Some v -> \forsome (k' : K), R k k' \Conjunction ((k' \product v) \in l).
 Proof.
   intros K R D V k v l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro h.
     ex &h quodlibet.
   - simpl.
@@ -206,7 +206,7 @@ Theorem membership
       -> (q \in l) -> find (\pi_1 q) l = Some (\pi_2 q).
 Proof.
   intros K R D V q l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intros d c.
     ex &c quodlibet.
   - intros d c.
@@ -255,7 +255,7 @@ Proof.
   intros K R D V k l.
   apply \delta-reduction remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
       (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
@@ -279,7 +279,7 @@ Proof.
   intros K R D V j k l jk.
   apply \delta-reduction remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
       (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
@@ -369,7 +369,7 @@ Lemma any
       List.test.any p (g \map l) = List.test.any (\fun (x : A) . p (g x)) l.
 Proof.
   intros A B p g l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - quod idem est.
   - ipso
       (trans
@@ -389,7 +389,7 @@ Theorem distinctness
          = true.
 Proof.
   intros K R D V W g l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro d.
     quod idem est.
   - intro d.
@@ -803,7 +803,7 @@ Proof.
   intros K R D V k l.
   apply \delta-reduction Map.list.remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro h.
     quod idem est.
   - leibniz
@@ -830,7 +830,7 @@ Lemma dropped
       -> (\increment (\cardinality (Map.list.remove k l))) = \cardinality l.
 Proof.
   intros K R D V k w l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros d h.
     ex &h quodlibet.
   - intro d.
@@ -1210,7 +1210,7 @@ Theorem absence
 Proof.
   intros K R D V k m0 l.
   extro &m0.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros m0 h.
     quod idem est.
   - intros m0 h.
@@ -1247,7 +1247,7 @@ Theorem presence
 Proof.
   intros K R D V k k' v m0 l.
   extro &m0.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros m0 d c.
     ex &c quodlibet.
   - intros m0 d c r.
@@ -1529,7 +1529,7 @@ Lemma fused
 Proof.
   intros K R D V g m0 l.
   extro &m0.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro m0.
     quod idem est.
   - intro m0.
@@ -2084,7 +2084,7 @@ Lemma mapped
       = f \map (Map.list.find k l).
 Proof.
   intros K R D V W f k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - unfold (_ \map _) at 1 in |- *.
     unfold List.List_functor in |- *.

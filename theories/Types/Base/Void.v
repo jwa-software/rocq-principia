@@ -27,7 +27,7 @@ Abbreviation Void := T.
 Notation "\Void" := T (only parsing)
   : principia_type_scope.
 
-(* The eliminator that [match ... per] takes, written out: with no
+(* The eliminator that [match ... by] takes, written out: with no
  * constructor the [match] has no branch.
  *)
 (* Void.induction *)

@@ -145,7 +145,7 @@ Theorem search
       = (g k) \map (Map.Avl.tree.find k t).
 Proof.
   intros K E R O V W g k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   match &b with | introduction bk bv end.
   simpl.
@@ -473,7 +473,7 @@ Proof.
         = true.
   {
     intro l.
-    match &l with | | p l' by IH end per List.induction.
+    match &l with | | p l' by IH end by List.induction.
     - ut supra.
     - intros acc c.
       let proof facto
@@ -500,7 +500,7 @@ Proof.
         = true.
   {
     intro l.
-    match &l with | | q l' by IH end per List.induction.
+    match &l with | | q l' by IH end by List.induction.
     - intros acc w.
       match &w with | p pw end.
       match &pw with | c _ end.
@@ -724,7 +724,7 @@ Proof.
               l).
   {
     intro l.
-    match &l with | | p l' by IH end per List.induction.
+    match &l with | | p l' by IH end by List.induction.
     - intro acc.
       simpl.
       match (Monoid.identity (annotation &zero &u acc)) with | _ r end.
@@ -855,9 +855,9 @@ Lemma merging
       List.fold.map plus zero f l1 = List.fold.map plus zero f l2.
 Proof.
   intros K E R O V zeroV A plus zero M f l1.
-  match &l1 with | | p1 l1' by IH1 end per List.induction.
+  match &l1 with | | p1 l1' by IH1 end by List.induction.
   - intro l2.
-    match &l2 with | | p2 l2' by IH2 end per List.induction.
+    match &l2 with | | p2 l2' by IH2 end by List.induction.
     + intros z s1 s2 h1 h2 h3.
       quod idem est.
     + intros z s1 s2 h1 h2 h3.
@@ -900,7 +900,7 @@ Proof.
       ipso (&IH2 &z &s1 &s2' &h1' &h2' &h3').
   - intro l2.
     match &p1 with | introduction k1 v1 end.
-    match &l2 with | | p2 l2' by IH2 end per List.induction.
+    match &l2 with | | p2 l2' by IH2 end by List.induction.
     + intros z s1 s2 h1 h2 h3.
       lemma none
         : \forall (w : &V),
@@ -1177,7 +1177,7 @@ Proof.
           ((\fun (k : &K) . (k \product (&a k))) \map l).
   {
     intros x l.
-    match &l with | | y l' by IH end per List.induction.
+    match &l with | | y l' by IH end by List.induction.
     - intro h.
       ipso \verum.
     - intro h.
@@ -1186,7 +1186,7 @@ Proof.
       leibniz (List.Law.mapping.case.recurrence (\fun (k : &K) . (k \product (&a k))) &y &l') in |- *.
       ipso (&hy \conj (&IH &hl)).
   }
-  match &L with | | x L' by IH end per List.induction.
+  match &L with | | x L' by IH end by List.induction.
   - intro s.
     ipso \verum.
   - intro s.
@@ -1871,7 +1871,7 @@ Proof.
               l).
   {
     intro l.
-    match &l with | | p l' by IH end per List.induction.
+    match &l with | | p l' by IH end by List.induction.
     - intro acc.
       match (Monoid.identity (op := &plus) (sum &plus &zero (scale &times &f acc))) with
       | _ r end.
@@ -2015,7 +2015,7 @@ Proof.
               (\fun (p : &K1 \Product &A) . &times (\pi_2 p) (sum &plus &zero &m2)) l).
   {
     intro l.
-    match &l with | | p l' by IH end per List.induction.
+    match &l with | | p l' by IH end by List.induction.
     - intro acc.
       match (Monoid.identity (op := &plus) (sum &plus &zero acc)) with | _ r end.
       ipso &r.
@@ -2103,7 +2103,7 @@ Proof.
               l).
   {
     intro l.
-    match &l with | | p l' by IH end per List.induction.
+    match &l with | | p l' by IH end by List.induction.
     - intro acc.
       match (Monoid.identity (op := &plus) (sum &plus &zero (scale &times &f &acc))) with | _ r end.
       ipso &r.
@@ -2178,7 +2178,7 @@ Proof.
           (List.fold.map &plus &zero (\fun (k : &K) . annotation &zero k &m2) L).
   {
     intro L.
-    match &L with | | k L' by IH end per List.induction.
+    match &L with | | k L' by IH end by List.induction.
     - ipso &base.
     - leibniz
         -> (List.Law.folding.map.case.recurrence &plus &zero (\fun (k : &K) . annotation &zero k &m1) &k &L'),
@@ -2218,7 +2218,7 @@ Proof.
           (List.fold.map &plus &zero (\fun (j : &K) . annotation &zero j &m) L).
   {
     intro L.
-    match &L with | | j L' by IH end per List.induction.
+    match &L with | | j L' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
       unfold (_ \in _), List.List_container, List.Contains in &c.
@@ -2741,7 +2741,7 @@ Proof.
               l).
   {
     intro l.
-    match &l with | | p l' by IH end per List.induction.
+    match &l with | | p l' by IH end by List.induction.
     - intro acc.
       match (Monoid.identity (op := &plus) (annotation &zero &u acc)) with | _ r end.
       ipso &r.

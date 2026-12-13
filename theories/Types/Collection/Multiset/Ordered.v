@@ -555,7 +555,7 @@ Lemma expansion
           l.
 Proof.
   intros A E R O u l.
-  match &l with | Nil | Cons q (l' by IH) end per List.induction.
+  match &l with | Nil | Cons q (l' by IH) end by List.induction.
   - intro s.
     quod idem est.
   - intro s.
@@ -645,7 +645,7 @@ Lemma merging
           (\fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) l2).
 Proof.
   intros A E R O l1.
-  match &l1 with | Nil | Cons p (l1' by IH1) end per List.induction.
+  match &l1 with | Nil | Cons p (l1' by IH1) end by List.induction.
   - intro l2.
     match
       (Nat0.Fast.Law.addition.identity
@@ -656,7 +656,7 @@ Proof.
     end.
     ipso (symm &z).
   - intro l2.
-    match &l2 with | Nil | Cons q (l2' by IH2) end per List.induction.
+    match &l2 with | Nil | Cons q (l2' by IH2) end by List.induction.
     + match
         (Nat0.Fast.Law.addition.identity
           (List.fold.map (\add) Nat0.Fast.Zero
@@ -1327,7 +1327,7 @@ Lemma generality
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro x.
     unfold List.fold.left, List.count in |- *.
     match (Nat0.Fast.Law.addition.identity (count &u &x)) : Conjunction with
@@ -1409,7 +1409,7 @@ Proof.
   let proof ps := &ps.
   extro &ps.
   intro ps.
-  match &ps with | Nil | Cons q (ps' by IH) end per List.induction.
+  match &ps with | Nil | Cons q (ps' by IH) end by List.induction.
   - quod idem est.
   - let proof b
       : (&q :: &ps')

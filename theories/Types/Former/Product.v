@@ -39,7 +39,7 @@ Abbreviation Product := T.
 #[global]
 Notation "a \product b" := (Product.introduction a b).
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Product.induction *)
 Definition induction
   : \forall (A : \Universe) (B : \Universe) (P : Product A B -> \Prop),

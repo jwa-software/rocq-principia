@@ -672,7 +672,7 @@ Theorem specification
       all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
     + ipso \verum.
     + quod idem est.
@@ -698,7 +698,7 @@ Theorem specification
       all l = Kleene3.unknown \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
     + ex &h quodlibet.
     + ex &h quodlibet.
@@ -745,7 +745,7 @@ Module De. (* Kleene3.Weak.Law.all.De *)
 Theorem Morgan : \forall (l : \List[Kleene3]), \not (all l) = any ((\not) \map l).
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | | v l' by IH end by List.induction.
   - quod idem est.
   - leibniz (all.case.recurrence &v &l') in |- *.
     let proof c := not.De.Morgan.and &v (all &l').
@@ -773,7 +773,7 @@ Theorem conversion
       = all (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | | b l' by IH end by List.induction.
   - quod idem est.
   - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\fun (b : \Bool) . b) &b &l') in |- *.
     let proof c
@@ -796,7 +796,7 @@ Theorem monotonicity
       List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 Proof.
   intros X f g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.true).
   - intro h.
@@ -847,7 +847,7 @@ Theorem specification
       any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
     + ipso \verum.
     + quod idem est.
@@ -873,7 +873,7 @@ Theorem specification
       any l = Kleene3.unknown \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
     + ex &h quodlibet.
     + ex &h quodlibet.
@@ -920,7 +920,7 @@ Module De. (* Kleene3.Weak.Law.any.De *)
 Theorem Morgan : \forall (l : \List[Kleene3]), \not (any l) = all ((\not) \map l).
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | | v l' by IH end by List.induction.
   - quod idem est.
   - leibniz (any.case.recurrence &v &l') in |- *.
     let proof c := not.De.Morgan.or &v (any &l').
@@ -943,7 +943,7 @@ Theorem conversion
       = any (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | | b l' by IH end by List.induction.
   - quod idem est.
   - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\fun (b : \Bool) . b) &b &l') in |- *.
     let proof c
@@ -966,7 +966,7 @@ Theorem monotonicity
       List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 Proof.
   intros X f g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.false).
   - intro h.

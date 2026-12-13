@@ -444,7 +444,7 @@ Theorem boundary
       get (Nat0.Fast.convert.into.nat0 (\cardinality types)) x = None.
 Proof.
   intro types.
-  match types with | | A types' by IH end per List.induction.
+  match types with | | A types' by IH end by List.induction.
   - intro x.
     quod idem est.
   - intro x.
@@ -476,7 +476,7 @@ Theorem splitting
       concat (\pi_1 (split z)) (\pi_2 (split z)) = z.
 Proof.
   intros types1 types2.
-  match types1 with | | A types1' by IH end per List.induction.
+  match types1 with | | A types1' by IH end by List.induction.
   - intro z.
     quod idem est.
   - intro z.
@@ -505,7 +505,7 @@ Theorem concatenation
       split (concat x y) = (x \product y).
 Proof.
   intros types1 types2.
-  match types1 with | | A types1' by IH end per List.induction.
+  match types1 with | | A types1' by IH end by List.induction.
   - intros x y.
     match &x with | e | a x' end.
     + match &e with | end.

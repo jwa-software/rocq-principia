@@ -104,7 +104,7 @@ Theorem invariance
           (Imp.Arithmetic.Number (Imp.Arithmetic.evaluate e s)) t h.
 Proof.
   intros vs.
-  match &vs with | Nil | Cons v (vs' by IH) end per List.induction;
+  match &vs with | Nil | Cons v (vs' by IH) end by List.induction;
     intros e s t h l;
     unfold Imp.Pointer.Assertion.LinkedList in &l |- *.
   - ipso &l.
@@ -181,7 +181,7 @@ Theorem transfer
       -> Imp.Pointer.Assertion.LinkedList vs e' t h.
 Proof.
   intros vs.
-  match &vs with | Nil | Cons v (vs' by IH) end per List.induction;
+  match &vs with | Nil | Cons v (vs' by IH) end by List.induction;
     intros e e' s t h q l;
     unfold Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.

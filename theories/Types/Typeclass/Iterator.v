@@ -212,7 +212,7 @@ Theorem resumption
       end.
 Proof.
   intros S A I B fuel f.
-  match &fuel with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
+  match &fuel with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
   - intros z s.
     simpl.
     match (next &s) with | | p end |- e.

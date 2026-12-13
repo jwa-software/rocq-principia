@@ -1622,7 +1622,7 @@ Proof.
   let proof n := &n.
   extro &n.
   intro n.
-  match &n with | One | Successor (n' by IH) end per Nat.induction.
+  match &n with | One | Successor (n' by IH) end by Nat.induction.
   - lemma facto
       : days.before.year y \add (days.in'.year y : \Nat0.Fast)
         <= days.before.year (y \add 1)%nat_fast.

@@ -8143,7 +8143,7 @@ Lemma evenness
         Nat0.Fast.Positive (10 \pow b)%nat_fast = (Nat0.Fast.Positive 10%nat_fast \mul h)%nat0_fast.
 Proof.
   intro b.
-  match &b with | | c by IH | c by IH end per Nat.Fast.induction.
+  match &b with | | c by IH | c by IH end by Nat.Fast.induction.
   - exists (Nat0.Fast.Positive Nat.Fast.Unity).
     quod idem est.
   - match &IH with | h0 e0 end.

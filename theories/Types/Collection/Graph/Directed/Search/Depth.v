@@ -201,7 +201,7 @@ Proof.
         <= Nat0.Fast.convert.into.nat0 (List.count p l))%n0.
   {
     intros p p' l imp.
-    match &l with | | a l' by IH end per List.induction.
+    match &l with | | a l' by IH end by List.induction.
     - ipso (Closure.Reflexive.Law.reflexivity _).
     - let proof cp
         : List.count &p (List.Cons &a &l')
@@ -257,7 +257,7 @@ Proof.
         < Nat0.Fast.convert.into.nat0 (List.count p l))%n0.
   {
     intros p p' l w imp.
-    match &l with | | a l' by IH end per List.induction.
+    match &l with | | a l' by IH end by List.induction.
     - quod est absurdum.
     - intros c pw pw'.
       let proof cp
@@ -324,7 +324,7 @@ Proof.
         <= Nat0.Fast.convert.into.nat0 (\cardinality (l \bind f)))%n0.
   {
     intros l f y.
-    match &l with | | a l' by IH end per List.induction.
+    match &l with | | a l' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
       let proof bd

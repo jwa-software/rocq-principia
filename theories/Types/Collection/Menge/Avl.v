@@ -508,7 +508,7 @@ Proof.
   let ins := \fun (u : Avl &A) (b : &A) . insert b u.
   let &ins in |- *.
   extro &s0.
-  match &k with | | b k' by IH end per List.induction.
+  match &k with | | b k' by IH end by List.induction.
   - intro s0.
     simpl.
     divide et impera.

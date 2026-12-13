@@ -26,7 +26,7 @@ Notation "\Falsum" := Falsum (only parsing)
 
 Module Falsum. (* Falsum *)
 
-(* The eliminator that [match ... per] takes, written out. With no ctor the
+(* The eliminator that [match ... by] takes, written out. With no ctor the
  * [match] has no branch, and that is the whole proof.
  *)
 (* Falsum.induction *)
