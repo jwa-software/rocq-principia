@@ -718,6 +718,88 @@ Example coding_all_delivers_json_reading_character_inversion
           (Json.read.characters l)
   := Json.Law.reading.character.inversion.
 
+Example coding_all_delivers_json_reading_characters_case_base
+  : Json.read.characters []%list = Error (Json.Error.UnexpectedEnd \product []%list)
+  := Json.Law.reading.characters.case.base.
+
+Example coding_all_delivers_json_reading_characters_case_recurrence
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      Json.read.characters (c0 :: l0)%list
+      = let prepend := fun (c : Utf8) (l' : List Utf8) .
+          Result.map (Product.map.first (fun (s : List Utf8) . (c :: s)%list))
+            (Json.read.characters l') in
+        let unit := fun (u : Nat0.Fast) (l' : List Utf8) .
+          match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
+          | Some c => prepend c l'
+          | None   => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+          end in
+        let pair := fun (high : Nat0.Fast) (l' : List Utf8) .
+          match l' with
+          | List.Cons b (List.Cons u (List.Cons k3 (List.Cons k2 (List.Cons k1 (List.Cons k0 l''))))) =>
+              match (Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte) with
+              | false => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+              | true  =>
+                  match Json.unescape.code.unit k3 k2 k1 k0 with
+                  | None     => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+                  | Some low =>
+                      match
+                        ((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                          \and (low \precedes_or_equal_to 1101111111111111%nat0_fast))
+                      with
+                      | false => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+                      | true  =>
+                          unit
+                            (10000000000000000
+                              + Nat0.Fast.sub.saturating high 1101100000000000 * 10000000000
+                              + Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
+                            l''
+                      end
+                  end
+              end
+          | _ => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+          end in
+        match Utf8.test.code.unit c0 0x22%byte with
+        | true  => Ok ([]%list \product l0)
+        | false =>
+            match Utf8.test.code.unit c0 0x5c%byte with
+            | false =>
+                match Utf8.test.c0.control c0 with
+                | true  => Error (Json.Error.ControlCharacter \product (c0 :: l0)%list)
+                | false => prepend c0 l0
+                end
+            | true  =>
+                match l0 with
+                | List.Nil       => Error (Json.Error.UnexpectedEnd \product []%list)
+                | List.Cons e l'' =>
+                    match Json.unescape e with
+                    | Some c' => prepend c' l''
+                    | None    =>
+                        match Utf8.test.code.unit e 0x75%byte with
+                        | false => Error (Json.Error.InvalidEscape \product (c0 :: l0)%list)
+                        | true  =>
+                            match l'' with
+                            | List.Cons h3 (List.Cons h2 (List.Cons h1 (List.Cons h0 l'''))) =>
+                                match Json.unescape.code.unit h3 h2 h1 h0 with
+                                | None      =>
+                                    Error (Json.Error.InvalidEscape \product (c0 :: l0)%list)
+                                | Some high =>
+                                    match
+                                      ((1101100000000000%nat0_fast \precedes_or_equal_to high)
+                                        \and (high \precedes_or_equal_to 1101101111111111%nat0_fast))
+                                    with
+                                    | false => unit high l'''
+                                    | true  => pair high l'''
+                                    end
+                                end
+                            | _ => Error (Json.Error.InvalidEscape \product (c0 :: l0)%list)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+  := Json.Law.reading.characters.case.recurrence.
+
 Example coding_all_delivers_json_reading_characters_inversion
   : forall (cs : List Utf8) (l : List Utf8),
       Json.read.characters
