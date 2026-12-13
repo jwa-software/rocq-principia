@@ -87,12 +87,11 @@ Proof.
     : (measure &g (&rest \product &s)
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    unfold measure, \pi_1, \pi_2 in |- *.
-    let proof one
-      : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
-      := Identity.reflexivity _.
+    apply \delta-reduction measure, \pi_1, \pi_2 to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     leibniz
-      -> &one,
+      -> (List.Law.length.unfolding &x &rest),
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest))
       in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _
@@ -380,10 +379,9 @@ Proof.
           (Menge.Ordered.insert &x &s))
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    unfold measure, unvisited, \pi_1, \pi_2 in |- *.
-    let proof one
-      : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
-      := Identity.reflexivity _.
+    apply \delta-reduction measure, unvisited, \pi_1, \pi_2 to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     let proof additivity
       : \cardinality (List.concat
         (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest)
@@ -392,7 +390,7 @@ Proof.
       := List.Law.length.additivity.over.concatenation
           (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest.
     leibniz
-      -> &one,
+      -> (List.Law.length.unfolding &x &rest),
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
       -> &additivity,
       -> (Nat0.Fast.Law.conversion.addition
@@ -405,8 +403,11 @@ Proof.
       match &g : Graph.Directed with | introduction m end.
       match (Bool.Law.dichotomy (Map.Ordered.test.member &x &m)) with | t | f end.
       - disj (modus aequans (Map.Ordered.Law.keys.list.membership &x &m), &t), _.
-      - unfold Map.Ordered.test.member in &f.
-        unfold Graph.Directed.successors in |- *.
+      - apply \delta-reduction Map.Ordered.test.member to &f.
+        apply \beta-reduction to &f.
+        apply \delta-reduction Graph.Directed.successors to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
         match (Map.Ordered.find &x &m) with | | z end.
         + disj _, (refl _).
         + ex &f quodlibet.

@@ -525,16 +525,26 @@ Theorem size
   : \forall {A : \Universe} (t : Binary A), \cardinality (convert.into.list t) = \cardinality t.
 Proof.
   intros A t.
-  unfold (\cardinality _), List.List_sized, Tree_Binary_sized in |- *.
+  apply \delta-reduction (\cardinality _), List.List_sized, Tree_Binary_sized to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl.
   let proof c
     := List.Law.length.additivity.over.concatenation
         (convert.into.list &l) (&a :: convert.into.list &r).
-  unfold (\cardinality _), List.List_sized in &c.
-  leibniz &c in |- *.
-  simpl.
+  apply \delta-reduction (\cardinality _), List.List_sized to &c.
+  apply \beta-reduction to &c.
+  apply \iota-reduction to &c.
+  let proof u := List.Law.length.unfolding &a (convert.into.list &r).
+  apply \delta-reduction (\cardinality _), List.List_sized to &u.
+  apply \beta-reduction to &u.
+  apply \iota-reduction to &u.
+  leibniz
+    -> &c,
+    -> &u
+    in |- *.
   leibniz
     -> &IHl,
     -> &IHr

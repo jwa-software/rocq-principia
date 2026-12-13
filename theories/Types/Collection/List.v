@@ -143,19 +143,6 @@ Definition prepend := \fun {A : \Universe} (a : A) (l : \List[A]) . a :: l.
 (* [\forall {A : \Universe}, A -> \List[A] -> \List[A]] *)
 Definition append := \fun {A : \Universe} (a : A) (l : \List[A]) . l ++ (a :: []).
 
-(* List.length *)
-(* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast] *)
-Fixpoint length {A : \Universe} (l : \List[A]) : \Nat0.Fast :=
-  match l with
-  | []      => Nat0.Fast.Zero
-  | _ :: l' => \increment length l'
-  end.
-
-#[export]
-Instance List_sized
-  : \forall {A : \Universe}, Sized \List[A] :=
-  \fun (A : \Universe) . ({| Sized.cardinality := @length A |}).
-
 (* [l] has at most [n] elements. *)
 (* List.Bounded *)
 (* [\forall {A : \Universe}, \Nat0 -> \List[A] -> \Prop] *)
@@ -229,6 +216,19 @@ Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \Li
   end.
 
 End fold. (* List.fold *)
+
+(* Each element adds one to a count, so one pass of [fold.left] counts the
+ * list without a stack that grows with it.
+ *)
+(* List.length *)
+(* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast] *)
+Definition length := \fun {A : \Universe} (l : \List[A]) .
+  fold.left (\fun (n : \Nat0.Fast) (_ : A) . \increment n) Nat0.Fast.Zero l.
+
+#[export]
+Instance List_sized
+  : \forall {A : \Universe}, Sized \List[A] :=
+  \fun (A : \Universe) . ({| Sized.cardinality := @length A |}).
 
 (* Each element is put in front of an accumulator, so one pass of
  * [fold.left] reverses the list, in linear time and without a stack that
@@ -329,6 +329,157 @@ Definition pop := \fun {A : \Universe} (l : \List[A]) .
   | a :: l' => Some (a \product l')
   end.
 
+Module Law1. (* List.Law *)
+
+Module length. (* List.Law.length *)
+
+(* Counting onto [k] adds the length of the list to [k]. *)
+(* List.Law.length.accumulation *)
+Theorem accumulation
+  : \forall {A : \Universe} (k : \Nat0.Fast) (l : \List[A]),
+      fold.left (\fun (n : \Nat0.Fast) (_ : A) . \increment n) k l = (\cardinality l) \add k.
+Proof.
+  intros A k l.
+  extro &k.
+  match &l with | | a l' by IH end per List.induction.
+  - intro k.
+    quod idem est.
+  - intro k.
+    lemma shift
+      : (\cardinality &l') \add (\increment &k)
+        = ((\cardinality &l') \add (\increment Nat0.Fast.Zero)) \add &k.
+    { mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
+      let y := Nat0.Fast.convert.into.nat0 &k in |- *.
+      euclid &x \add (\increment &y)
+        = &x \add (1%n0 \add &y)              per Nat0.Law.incrementation.specification &y
+        = (&x \add 1%n0) \add &y              per Nat0.Law.addition.associativity &x 1%n0 &y
+        = (&x \add (1%n0 \add 0%n0)) \add &y  per Nat0.Law.addition.right.identity 1%n0
+        = (&x \add (\increment 0%n0)) \add &y per Nat0.Law.incrementation.specification 0%n0. }
+    euclid fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) &k (&a :: &l')
+      = fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) (\increment &k) &l'
+          per definitionem
+      = (\cardinality &l') \add (\increment &k)                       per &IH (\increment &k)
+      = ((\cardinality &l') \add (\increment Nat0.Fast.Zero)) \add &k per &shift
+      = (fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) (\increment Nat0.Fast.Zero) &l')
+          \add &k
+          per &IH (\increment Nat0.Fast.Zero)
+      = (\cardinality (&a :: &l')) \add &k                            per definitionem.
+Qed.
+
+(* List.Law.length.emptiness *)
+Theorem emptiness : \forall {A : \Universe}, \cardinality (@List.Nil A) = Nat0.Fast.Zero.
+Proof.
+  intro A.
+  quod idem est.
+Qed.
+
+(* The length of [a :: l] is one more than the length of [l]. *)
+(* List.Law.length.unfolding *)
+Theorem unfolding
+  : \forall {A : \Universe} (a : A) (l : \List[A]), \cardinality (a :: l) = \increment (\cardinality l).
+Proof.
+  intros A a l.
+  lemma one : (\cardinality &l) \add (\increment Nat0.Fast.Zero) = \increment (\cardinality &l).
+  { mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (\cardinality &l) in |- *.
+    euclid &x \add (\increment 0%n0)
+      = &x \add (1%n0 \add 0%n0) per Nat0.Law.incrementation.specification 0%n0
+      = &x \add 1%n0            per Nat0.Law.addition.right.identity 1%n0
+      = 1%n0 \add &x            per Nat0.Law.addition.commutativity &x 1%n0
+      = \increment &x           per Nat0.Law.incrementation.specification &x. }
+  euclid \cardinality (&a :: &l)
+    = fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) (\increment Nat0.Fast.Zero) &l
+        per definitionem
+    = (\cardinality &l) \add (\increment Nat0.Fast.Zero)
+        per length.accumulation (\increment Nat0.Fast.Zero) &l
+    = \increment (\cardinality &l) per &one.
+Qed.
+
+Module additivity. (* List.Law.length.additivity *)
+
+Module over. (* List.Law.length.additivity.over *)
+
+(* List.Law.length.additivity.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} (l1 : \List[A]) (l2 : \List[A]),
+      \cardinality (l1 ++ l2) = \cardinality l1 \add \cardinality l2.
+Proof.
+  intros A l1 l2.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  lemma shift
+    : \increment ((\cardinality &l1') \add (\cardinality &l2))
+      = (\increment (\cardinality &l1')) \add (\cardinality &l2).
+  { mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (\cardinality &l1') in |- *.
+    let y := Nat0.Fast.convert.into.nat0 (\cardinality &l2) in |- *.
+    euclid \increment (&x \add &y)
+      = 1%n0 \add (&x \add &y)  per Nat0.Law.incrementation.specification (&x \add &y)
+      = (1%n0 \add &x) \add &y  per Nat0.Law.addition.associativity 1%n0 &x &y
+      = (\increment &x) \add &y per Nat0.Law.incrementation.specification &x. }
+  euclid \cardinality ((&a :: &l1') ++ &l2)
+    = \cardinality (&a :: (&l1' ++ &l2))                        per definitionem
+    = \increment (\cardinality (&l1' ++ &l2))                   per length.unfolding &a (&l1' ++ &l2)
+    = \increment ((\cardinality &l1') \add (\cardinality &l2)) per &IH
+    = (\increment (\cardinality &l1')) \add (\cardinality &l2) per &shift
+    = (\cardinality (&a :: &l1')) \add (\cardinality &l2)       per length.unfolding &a &l1'.
+Qed.
+
+End over. (* List.Law.length.additivity.over *)
+
+End additivity. (* List.Law.length.additivity *)
+
+(* List.Law.length.catamorphism *)
+Theorem catamorphism
+  : \forall {A : \Universe} (l : \List[A]),
+      \cardinality l
+      = fold.right (\fun (_ : A) (n : \Nat0.Fast) . (\increment n))
+                  Nat0.Fast.Zero
+                  l.
+Proof.
+  intros A l.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz
+    -> (length.unfolding &a &l'),
+    -> &IH
+    in |- *.
+  quod idem est.
+Qed.
+
+Module suffix. (* List.Law.length.suffix *)
+
+(* A suffix that leaves out at least the element before it is shorter. *)
+(* List.Law.length.suffix.strictness *)
+Theorem strictness
+  : \forall {A : \Universe} (l : \List[A]) (a : A) (r : \List[A]),
+      (\forsome (q : \List[A]), l = q ++ a :: r) -> \cardinality r < \cardinality l.
+Proof.
+  intros A l a r h.
+  match &h with | introduction q e end.
+  leibniz &e in |- *.
+  leibniz
+    -> (length.additivity.over.concatenation &q (&a :: &r)),
+    -> (length.unfolding &a &r)
+    in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+  let x := Nat0.Fast.convert.into.nat0 (\cardinality &r) in |- *.
+  let y := Nat0.Fast.convert.into.nat0 (\cardinality &q) in |- *.
+  let proof below := Nat0.Law.incrementation.order.extensivity &x.
+  let proof within := Nat0.Law.addition.right.order.extensivity &y (\increment &x).
+  apply \delta-reduction ( _ <= _ )%n0 to &within.
+  match &within with | same | smaller end.
+  - leibniz (symm &same) in |- *.
+    ipso &below.
+  - ipso (Nat0.Law.order.strict.transitivity &below &smaller).
+Qed.
+
+End suffix. (* List.Law.length.suffix *)
+
+End length. (* List.Law.length *)
+
+End Law1. (* List.Law *)
+Import Law1.
+
 (* The well-foundedness of the walk by [pop]: each [pop] leaves a shorter list, and
  * [Nat0.Fast]'s [<] is well founded. It ends in [Defined] so that a walk computes.
  *)
@@ -340,17 +491,21 @@ Proof.
   intros A.
   lemma decrease
     : \forall (l' : \List[&A]) (l : \List[&A]),
-        (\forsome (a : &A), pop l = Some (a \product l')) -> (length l' < length l)%nat0_fast.
+        (\forsome (a : &A), pop l = Some (a \product l')) -> (\cardinality l' < \cardinality l)%nat0_fast.
   {
     intros l' l h.
     match &h with | a e end.
     match &l with | | b m end; try? [quod est absurdum].
-    unfold pop in &e.
+    apply \delta-reduction pop to &e.
+    apply \beta-reduction to &e.
+    apply \iota-reduction to &e.
     let proof same := Option.Law.some.injectivity &e.
     congru \pi_2, &same |- later.
-    simpl &later.
+    apply \delta-reduction \pi_2 to &later.
+    apply \beta-reduction to &later.
+    apply \iota-reduction to &later.
     leibniz (symm &later) in |- *.
-    unfold length in |- *.
+    leibniz (Law1.length.unfolding &b &m) in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso (Nat0.Law.incrementation.order.extensivity _).
   }
@@ -1135,7 +1290,7 @@ Instance List_iterable
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . pop l ; Iterator.wf := wf |} |}).
 
-Module Law1. (* List.Law *)
+Module Law2. (* List.Law *)
 
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
@@ -1339,85 +1494,6 @@ End suffix. (* List.Law.concatenation.suffix *)
 
 End concatenation. (* List.Law.concatenation *)
 
-Module length. (* List.Law.length *)
-
-Module additivity. (* List.Law.length.additivity *)
-
-Module over. (* List.Law.length.additivity.over *)
-
-(* List.Law.length.additivity.over.concatenation *)
-Theorem concatenation
-  : \forall {A : \Universe} (l1 : \List[A]) (l2 : \List[A]),
-      \cardinality (l1 ++ l2) = \cardinality l1 \add \cardinality l2.
-Proof.
-  intros A l1 l2.
-  unfold (\cardinality _), List_sized in |- *.
-  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
-  let y := Nat0.Fast.convert.into.nat0 (length &l2) in |- *.
-  leibniz
-    -> (Nat0.Law.incrementation.specification (&x \add &y)),
-    -> (Nat0.Law.incrementation.specification &x),
-    -> (Nat0.Law.addition.associativity Nat.One &x &y)
-    in |- *.
-  quod idem est.
-Qed.
-
-End over. (* List.Law.length.additivity.over *)
-
-End additivity. (* List.Law.length.additivity *)
-
-(* List.Law.length.catamorphism *)
-Theorem catamorphism
-  : \forall {A : \Universe} (l : \List[A]),
-      \cardinality l
-      = fold.right (\fun (_ : A) (n : \Nat0.Fast) . (\increment n))
-                  Nat0.Fast.Zero
-                  l.
-Proof.
-  intros A l.
-  unfold (\cardinality _), List_sized in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
-Qed.
-
-Module suffix. (* List.Law.length.suffix *)
-
-(* A suffix that leaves out at least the element before it is shorter. *)
-(* List.Law.length.suffix.strictness *)
-Theorem strictness
-  : \forall {A : \Universe} (l : \List[A]) (a : A) (r : \List[A]),
-      (\forsome (q : \List[A]), l = q ++ a :: r) -> \cardinality r < \cardinality l.
-Proof.
-  intros A l a r h.
-  match &h with | introduction q e end.
-  leibniz &e in |- *.
-  leibniz (length.additivity.over.concatenation &q (&a :: &r)) in |- *.
-  unfold (\cardinality _), List_sized in |- *.
-  lemma cons : length (&a :: &r) = (\increment length &r).
-  { quod idem est. }
-  leibniz &cons in |- *.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let x := Nat0.Fast.convert.into.nat0 (length &r) in |- *.
-  let y := Nat0.Fast.convert.into.nat0 (length &q) in |- *.
-  let proof below := Nat0.Law.incrementation.order.extensivity &x.
-  let proof within := Nat0.Law.addition.right.order.extensivity &y (\increment &x).
-  unfold ( _ <= _ )%n0 in &within.
-  match &within with | same | smaller end.
-  - leibniz (symm &same) in |- *.
-    ipso &below.
-  - ipso (Nat0.Law.order.strict.transitivity &below &smaller).
-Qed.
-
-End suffix. (* List.Law.length.suffix *)
-
-End length. (* List.Law.length *)
-
 Module bounding. (* List.Law.bounding *)
 
 (* List.Law.bounding.length *)
@@ -1432,6 +1508,7 @@ Proof.
       : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
         = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
     {
+      leibniz (length.unfolding &x &l') in |- *.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
     leibniz &step in |- *.
@@ -1498,6 +1575,7 @@ Proof.
       : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
         = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
     {
+      leibniz (length.unfolding &x &l') in |- *.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
     leibniz &step in |- *.
@@ -1583,8 +1661,8 @@ End distributivity. (* List.Law.mapping.distributivity *)
 
 End mapping1. (* List.Law.mapping *)
 
-End Law1. (* List.Law *)
-Import Law1.
+End Law2. (* List.Law *)
+Import Law2.
 
 #[export]
 Instance List_functor
@@ -1594,7 +1672,7 @@ Instance List_functor
    ; Functor.composition    := @mapping1.composition
    ; Functor.extensionality := @mapping1.extensionality |}.
 
-Module Law2. (* List.Law *)
+Module Law3. (* List.Law *)
 
 Module mapping2. (* List.Law.mapping *)
 
@@ -1665,11 +1743,12 @@ Theorem length
       \cardinality (f \map l) = \cardinality l.
 Proof.
   intros A B f l.
-  unfold (\cardinality _), List_sized, (_ \map _), List_functor in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid \cardinality (&f \map (&a :: &l'))
+    = \cardinality ((&f &a) :: (&f \map &l')) per definitionem
+    = \increment (\cardinality (&f \map &l'))  per length.unfolding (&f &a) (&f \map &l')
+    = \increment (\cardinality &l')            per &IH
+    = \cardinality (&a :: &l')                 per length.unfolding &a &l'.
 Qed.
 
 End preservation. (* List.Law.mapping.preservation *)
@@ -1912,8 +1991,8 @@ Qed.
 
 End application. (* List.Law.application *)
 
-End Law2. (* List.Law *)
-Import Law2.
+End Law3. (* List.Law *)
+Import Law3.
 
 #[export]
 Instance List_applicative
@@ -1938,7 +2017,7 @@ Instance List_monad
    ; Monad.associativity := @binding1.associativity
    ; Monad.application   := @binding1.application |}.
 
-Module Law3. (* List.Law *)
+Module Law4. (* List.Law *)
 
 Module binding2. (* List.Law.binding *)
 
@@ -2410,26 +2489,15 @@ Theorem length
 Proof.
   intros A l.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
-  leibniz
-    -> (reversal1.unfolding &a &l'),
-    -> (length.additivity.over.concatenation (reverse &l') (&a :: [])),
-    -> &IH
-    in |- *.
-  lemma one : \cardinality (&a :: &l') = (\increment (\cardinality &l')).
-  { quod idem est. }
-  lemma single : \cardinality (&a :: []) = (\increment Nat0.Fast.Zero).
-  { quod idem est. }
-  leibniz
-    -> &one,
-    -> &single
-    in |- *.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let n := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
-  leibniz
-    -> (Nat0.Law.incrementation.specification &n),
-    -> (Nat0.Law.addition.commutativity &n (\increment Nat0.Zero))
-    in |- *.
-  quod idem est.
+  euclid \cardinality (reverse (&a :: &l'))
+    = \cardinality (reverse &l' ++ (&a :: []))                   per reversal1.unfolding &a &l'
+    = (\cardinality (reverse &l')) \add (\cardinality (&a :: []))
+        per length.additivity.over.concatenation (reverse &l') (&a :: [])
+    = (\cardinality &l') \add (\cardinality (&a :: []))          per &IH
+    = (\cardinality &l') \add (\increment Nat0.Fast.Zero)         per definitionem
+    = fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) (\increment Nat0.Fast.Zero) &l'
+        per length.accumulation (\increment Nat0.Fast.Zero) &l'
+    = \cardinality (&a :: &l')                                   per definitionem.
 Qed.
 
 End preservation. (* List.Law.reversal.preservation *)
@@ -2454,15 +2522,15 @@ Theorem length
         \cardinality (append a l) = (\increment \cardinality l).
 Proof.
   intros A a l.
-  leibniz (appending.specification a l) in |- *.
-  leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
-  unfold (\cardinality _), List_sized in |- *.
-  simpl.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let x := Nat0.Fast.convert.into.nat0 (length &l) in |- *.
-  leibniz (Nat0.Law.incrementation.specification &x) in |- *.
-  leibniz (Nat0.Law.addition.commutativity Nat.One &x) in |- *.
-  quod idem est.
+  euclid \cardinality (append &a &l)
+    = \cardinality (&l ++ (&a :: []))                     per appending.specification &a &l
+    = (\cardinality &l) \add (\cardinality (&a :: []))
+        per length.additivity.over.concatenation &l (&a :: [])
+    = (\cardinality &l) \add (\increment Nat0.Fast.Zero)  per definitionem
+    = fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) (\increment Nat0.Fast.Zero) &l
+        per length.accumulation (\increment Nat0.Fast.Zero) &l
+    = \cardinality (&a :: &l)                            per definitionem
+    = \increment (\cardinality &l)                       per length.unfolding &a &l.
 Qed.
 
 (* List.Law.appending.membership *)
@@ -3402,27 +3470,39 @@ Theorem length
       \cardinality (zip l1 l2) = \min (\cardinality l1) (\cardinality l2).
 Proof.
   intros A B l1.
-  unfold (\cardinality _), List_sized in |- *.
-  match l1 with | | a l1' by IH end per List.induction.
+  match &l1 with | | a l1' by IH end per List.induction.
   - intros l2.
-    match l2 with | | b l2' end; try? [quod idem est].
-    simpl.
+    match &l2 with | | b l2' end; try? [quod idem est].
+    leibniz
+      -> (length.emptiness (A := &A)),
+      -> (length.unfolding &b &l2')
+      in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     leibniz (Nat0.Law.minimum.left.annihilation
-              (\increment Nat0.Fast.convert.into.nat0 (length l2'))) in |- *.
+              (\increment Nat0.Fast.convert.into.nat0 (\cardinality &l2'))) in |- *.
     quod idem est.
   - intros l2.
-    match l2 with | | b l2' end.
-    + simpl.
+    match &l2 with | | b l2' end.
+    + leibniz
+        -> (length.unfolding &a &l1'),
+        -> (length.emptiness (A := &B))
+        in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       leibniz (Nat0.Law.minimum.right.annihilation
-                (\increment Nat0.Fast.convert.into.nat0 (length l1'))) in |- *.
+                (\increment Nat0.Fast.convert.into.nat0 (\cardinality &l1'))) in |- *.
       quod idem est.
-    + simpl.
-      leibniz (IH l2') in |- *.
+    + lemma zipped
+        : \cardinality (zip (&a :: &l1') (&b :: &l2')) = \increment (\cardinality (zip &l1' &l2')).
+      { ipso (length.unfolding (&a \product &b) (zip &l1' &l2')). }
+      leibniz
+        -> &zipped,
+        -> (&IH &l2'),
+        -> (length.unfolding &a &l1'),
+        -> (length.unfolding &b &l2')
+        in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality &l1') in |- *.
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality &l2') in |- *.
       euclid \increment (\min &x &y)
         = (Nat.One : \Nat0) \add (\min &x &y)
           per Nat0.Law.incrementation.specification (\min &x &y)
@@ -3609,44 +3689,56 @@ Theorem zipping
       \cardinality l1 = \cardinality l2 -> unzip (zip l1 l2) = (l1 \product l2).
 Proof.
   intros A B l1.
-  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2 e.
     match l2 with | | b l2' end; try? [quod idem est].
-    simpl e.
+    leibniz
+      -> (length.emptiness (A := &A)),
+      -> (length.unfolding &b &l2')
+      in &e.
     let proof e' := symm e.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &e'.
-    let y := Nat0.Fast.convert.into.nat0 (length &l2') in &e'.
+    let y := Nat0.Fast.convert.into.nat0 (\cardinality &l2') in &e'.
     leibniz (Nat0.Law.incrementation.specification &y) in e'.
     leibniz (Nat0.Law.addition.commutativity Nat.One &y) in e'.
     let proof h := Nat0.Law.addition.right.identity.absence &y Nat.One.
-    unfold (\neg _) in h.
+    apply \delta-reduction (\neg _) to &h.
+    apply \beta-reduction to &h.
     modus ponens h, e' |- f.
     ex f quodlibet.
   - intros l2 e.
     match l2 with | | b l2' end.
-    + simpl e.
+    + leibniz
+        -> (length.unfolding &a &l1'),
+        -> (length.emptiness (A := &B))
+        in &e.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &e.
-      let x := Nat0.Fast.convert.into.nat0 (length &l1') in &e.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality &l1') in &e.
       leibniz (Nat0.Law.incrementation.specification &x) in e.
       leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
       let proof h := Nat0.Law.addition.right.identity.absence &x Nat.One.
-      unfold (\neg _) in h.
+      apply \delta-reduction (\neg _) to &h.
+      apply \beta-reduction to &h.
       modus ponens h, e |- f.
       ex f quodlibet.
-    + simpl e.
+    + leibniz
+        -> (length.unfolding &a &l1'),
+        -> (length.unfolding &b &l2')
+        in &e.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &e.
-      leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (length l1')))
-        in e.
-      leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (length l2')))
-        in e.
+      leibniz
+        -> (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (\cardinality &l1'))),
+        -> (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (\cardinality &l2')))
+        in &e.
       let proof e' := Nat0.Law.addition.left.cancellation e.
       let proof e' := Nat0.Fast.Law.conversion.injectivity &e'.
       let proof IH' := IH l2' e'.
-      unfold unzip in IH'.
+      apply \delta-reduction unzip to &IH'.
+      apply \beta-reduction to &IH'.
       let proof e'' := Product.Law.introduction.injectivity IH'.
       match e'' with | e1 e2 end.
-      unfold unzip in |- *.
+      apply \delta-reduction unzip to |- *.
+      apply \beta-reduction to |- *.
       simpl.
       leibniz e1 in |- *.
       leibniz e2 in |- *.
@@ -3732,17 +3824,16 @@ Lemma specification
 Proof.
   intros A i l.
   extro &i.
-  unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
     match h with | a e end.
     ex e quodlibet.
   - intros i h.
     match i with | | p end.
-    + simpl.
+    + leibniz (length.unfolding &b &l') in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let proof facto
-        := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l')).
+        := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
       ipso facto.
     + lemma lift : \forall (m : \Nat0.Fast) (n : \Nat0.Fast),
       m < n -> (\increment m) < (\increment n).
@@ -3758,7 +3849,7 @@ Proof.
       simpl h.
       let proof lt := IH _ h.
       leibniz (positive_predecessor &p) in |- *.
-      simpl.
+      leibniz (length.unfolding &b &l') in |- *.
       ipso (&lift _ _ &lt).
 Qed.
 
@@ -3773,15 +3864,16 @@ Lemma specification
 Proof.
   intros A i l.
   extro &i.
-  unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
-    simpl h.
+    leibniz (length.emptiness (A := &A)) in &h.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
-    unfold ( _ < _ )%n0 in h.
+    apply \delta-reduction ( _ < _ )%n0 to &h.
+    apply \beta-reduction to &h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
-    unfold (\neg _) in r.
+    apply \delta-reduction (\neg _) to &r.
+    apply \beta-reduction to &r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
@@ -3790,7 +3882,7 @@ Proof.
       exists b.
       quod idem est.
     + leibniz (positive_predecessor &p) in &h.
-      simpl h.
+      leibniz (length.unfolding &b &l') in &h.
       let proof lt := incrementation_order_strict_cancellation _ _ &h.
       simpl.
       ipso (IH _ lt).
@@ -3846,21 +3938,22 @@ Theorem invariance
 Proof.
   intros A i l1 l2.
   extro &i.
-  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | b l' by IH end per List.induction.
   - intros i h.
-    simpl h.
+    leibniz (length.emptiness (A := &A)) in &h.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
-    unfold ( _ < _ )%n0 in h.
+    apply \delta-reduction ( _ < _ )%n0 to &h.
+    apply \beta-reduction to &h.
     match h with | k e end.
     let proof r := Nat0.Law.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
-    unfold (\neg _) in r.
+    apply \delta-reduction (\neg _) to &r.
+    apply \beta-reduction to &r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
     match i with | | p end; try? [quod idem est].
     leibniz (positive_predecessor &p) in &h.
-    simpl h.
+    leibniz (length.unfolding &b &l') in &h.
     let proof lt := incrementation_order_strict_cancellation _ _ &h.
     simpl.
     ipso (IH _ lt).
@@ -3877,12 +3970,11 @@ Theorem translation
       nth (\cardinality l1 \add i) (l1 ++ l2) = nth i l2.
 Proof.
   intros A i l1 l2.
-  unfold (\cardinality _), List_sized in |- *.
   match l1 with | | a l' by IH end per List.induction; try? [quod idem est].
-  lemma shift : (\increment length &l') \add &i = (\increment (length &l' \add &i)).
+  lemma shift : (\increment (\cardinality &l')) \add &i = (\increment ((\cardinality &l') \add &i)).
   {
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-    let x := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
     let y := Nat0.Fast.convert.into.nat0 &i in |- *.
     euclid ((\increment &x) \add &y)
       = ((Nat.One : \Nat0) \add &x \add &y)     per Nat0.Law.incrementation.specification &x
@@ -3890,11 +3982,12 @@ Proof.
         (Nat0.Positive Nat.One) &x &y
       = (\increment (&x \add &y))          per Nat0.Law.incrementation.specification (&x \add &y).
   }
-  lemma facto : nth ((\increment length &l') \add &i) (&a :: (&l' ++ &l2)) = nth &i &l2.
+  lemma facto : nth ((\cardinality (&a :: &l')) \add &i) (&a :: (&l' ++ &l2)) = nth &i &l2.
   {
     leibniz
+      -> (length.unfolding &a &l'),
       -> &shift,
-      -> (indexing.increment a (length l' \add i) (l' ++ l2))
+      -> (indexing.increment &a ((\cardinality &l') \add &i) (&l' ++ &l2))
       in |- *.
     ipso &IH.
   }
@@ -3958,29 +4051,33 @@ Theorem length
       \cardinality (take n l) = \min n (\cardinality l).
 Proof.
   intros A l.
-  unfold (\cardinality _), List_sized in |- *.
   match l with | | a l' by IH end per List.induction.
   - intros n.
-    simpl.
+    leibniz (length.emptiness (A := &A)) in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     leibniz (Nat0.Law.minimum.right.annihilation (Nat0.Fast.convert.into.nat0 n)) in |- *.
     quod idem est.
   - intros n.
     match (incrementation_exhaustion &n) with | zero | positive end.
-    + leibniz &zero in |- *.
-      simpl.
+    + leibniz
+        -> &zero,
+        -> (length.unfolding &a &l')
+        in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       leibniz (Nat0.Law.minimum.left.annihilation
-                (\increment Nat0.Fast.convert.into.nat0 (length l'))) in |- *.
+                (\increment Nat0.Fast.convert.into.nat0 (\cardinality &l'))) in |- *.
       quod idem est.
     + match &positive with | introduction j e end.
       leibniz &e in |- *.
-      leibniz (taking.increment &a &l' &j) in |- *.
-      simpl.
-      leibniz (IH &j) in |- *.
+      leibniz
+        -> (taking.increment &a &l' &j),
+        -> (length.unfolding &a (take &j &l')),
+        -> (length.unfolding &a &l'),
+        -> (IH &j)
+        in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
       euclid (\increment (\min) &x &y)
         = ((Nat.One : \Nat0) \add (\min) &x &y)
             per Nat0.Law.incrementation.specification (\min &x &y)
@@ -3997,17 +4094,11 @@ Qed.
 Theorem identity : \forall {A : \Universe} (l : \List[A]), take (\cardinality l) l = l.
 Proof.
   intros A l.
-  unfold (\cardinality _), List_sized in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  lemma facto : take (\increment List.length &l') (&a :: &l') = &a :: &l'.
-  {
-    leibniz
-      -> (taking.increment a l' (List.length l')),
-      -> IH
-      in |- *.
-    quod idem est.
-  }
-  ipso facto.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid take (\cardinality (&a :: &l')) (&a :: &l')
+    = take (\increment (\cardinality &l')) (&a :: &l') per length.unfolding &a &l'
+    = &a :: take (\cardinality &l') &l'               per taking.increment &a &l' (\cardinality &l')
+    = &a :: &l'                                      per &IH.
 Qed.
 
 End taking. (* List.Law.taking *)
@@ -4020,7 +4111,6 @@ Theorem length
       \cardinality (drop n l) = Nat0.Fast.sub.saturating (\cardinality l) n.
 Proof.
   intros A l.
-  unfold (\cardinality _), List_sized in |- *.
   lemma past : \forall (b : A) (m : \List[A]) (k : \Nat0.Fast),
     drop (\increment k) (b :: m) = drop k m.
   {
@@ -4051,19 +4141,27 @@ Proof.
   - intros n.
     match (incrementation_exhaustion &n) with | zero | positive end.
     + leibniz &zero in |- *.
-      simpl.
+      lemma dropped
+        : \cardinality (drop Nat0.Fast.Zero (&a :: &l')) = \increment (\cardinality &l').
+      { ipso (length.unfolding &a &l'). }
+      leibniz
+        -> &dropped,
+        -> (length.unfolding &a &l')
+        in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       leibniz (Nat0.Law.subtraction.saturating.right.identity
-                (\increment Nat0.Fast.convert.into.nat0 (length l'))) in |- *.
+                (\increment Nat0.Fast.convert.into.nat0 (\cardinality &l'))) in |- *.
       quod idem est.
     + match &positive with | introduction j e end.
       leibniz &e in |- *.
-      leibniz (&past &a &l' &j) in |- *.
-      leibniz (IH &j) in |- *.
-      simpl.
+      leibniz
+        -> (&past &a &l' &j),
+        -> (IH &j),
+        -> (length.unfolding &a &l')
+        in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
       leibniz
         -> (Nat0.Law.incrementation.specification &x),
         -> (Nat0.Law.incrementation.specification &y),
@@ -4170,17 +4268,14 @@ Theorem length
   : \forall {A : \Universe} (n : \Nat0.Fast) (a : A), \cardinality (replicate n a) = n.
 Proof.
   intros A n a.
-  unfold (\cardinality _), List_sized in |- *.
   lemma even
     : \forall (r : \List[A]) (q : \Nat.Fast),
-        length r = Nat0.Fast.Positive q
-        -> length (r ++ r) = Nat0.Fast.Positive (Nat.Fast.AppendZero q).
+        \cardinality r = Nat0.Fast.Positive q
+        -> \cardinality (r ++ r) = Nat0.Fast.Positive (Nat.Fast.AppendZero q).
   {
     intros r q e.
-    let proof c := length.additivity.over.concatenation &r &r.
-    unfold (\cardinality _), List_sized in &c.
     leibniz
-      -> &c,
+      -> (length.additivity.over.concatenation &r &r),
       -> &e
       in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
@@ -4188,15 +4283,13 @@ Proof.
   }
   lemma odd
     : \forall (r : \List[A]) (q : \Nat.Fast),
-        length r = Nat0.Fast.Positive q
-        -> length (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
+        \cardinality r = Nat0.Fast.Positive q
+        -> \cardinality (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
   {
     intros r q e.
-    simpl.
-    let proof c := length.additivity.over.concatenation &r &r.
-    unfold (\cardinality _), List_sized in &c.
     leibniz
-      -> &c,
+      -> (length.unfolding &a (&r ++ &r)),
+      -> (length.additivity.over.concatenation &r &r),
       -> &e
       in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
@@ -4285,12 +4378,13 @@ Theorem specification
   : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]), count p l = \cardinality (filter p l).
 Proof.
   intros A p l.
-  unfold (\cardinality _), List_sized in |- *.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
   match (p a) with | | end.
-  - simpl.
-    leibniz IH in |- *.
+  - leibniz
+    -> (length.unfolding &a (filter &p &l')),
+    -> IH
+    in |- *.
     quod idem est.
   - ipso IH.
 Qed.
@@ -4713,7 +4807,6 @@ Theorem monotonicity
           -> \cardinality l <= \cardinality m.
 Proof.
   intros A ordering irreflexive transitive l m.
-  unfold (\cardinality _), List_sized in |- *.
   lemma bottom : \forall (x : \Nat0.Fast), 0 <= x.
   {
     intro x.
@@ -4787,6 +4880,10 @@ Proof.
             ex &ax quodlibet.
           - ipso &xm'.
         }
+        leibniz
+          -> (length.unfolding &a &l'),
+          -> (length.unfolding &b &m')
+          in |- *.
         ipso (&lift _ _ (&IH &l' &rl &rm &within)).
       * let proof ba
           : &ordering &b &a = true
@@ -4812,6 +4909,7 @@ Proof.
               ex &aa quodlibet.
           - ipso &xm'.
         }
+        leibniz (length.unfolding &b &m') in |- *.
         ipso (&step _ _ (&IH (&a :: &l') &sl &rm &within)).
 Qed.
 
@@ -4954,13 +5052,17 @@ Lemma length
       \cardinality (insert.by' ordering a l) = (\increment \cardinality l).
 Proof.
   intros A ordering a l.
-  unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
   simpl.
-  match (ordering a b) with | | end; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match (ordering a b) with | | end.
+  - leibniz (length.unfolding &a (&b :: &l')) in |- *.
+    quod idem est.
+  - leibniz
+      -> (length.unfolding &b (insert.by' &ordering &a &l')),
+      -> IH,
+      -> (length.unfolding &b &l')
+      in |- *.
+    quod idem est.
 Qed.
 
 (* List.Law.insertion.by'.count *)
@@ -5101,25 +5203,26 @@ Theorem length
       \cardinality (merge.by' ordering l1 l2) = \cardinality l1 \add \cardinality l2.
 Proof.
   intros A ordering l1.
-  unfold (\cardinality _), List_sized in |- *.
   match &l1 with | | a l1' by IH1 end per List.induction.
   - intros l2.
     quod idem est.
   - intros l2.
     match &l2 with | | c l2' by IH2 end per List.induction.
-    + simpl.
-      match (Nat0.Fast.Law.addition.identity (\increment length &l1')) with | _ r end.
+    + leibniz (length.emptiness (A := &A)) in |- *.
+      match (Nat0.Fast.Law.addition.identity (\cardinality (&a :: &l1'))) with | _ r end.
       leibniz &r in |- *.
       quod idem est.
     + simpl.
       match (&ordering &a &c) with | | end.
-      * simpl.
-        let proof h := &IH1 (&c :: &l2').
-        simpl &h.
-        leibniz &h in |- *.
+      * leibniz
+          -> (length.unfolding &a (merge.by' &ordering &l1' (&c :: &l2'))),
+          -> (&IH1 (&c :: &l2')),
+          -> (length.unfolding &a &l1'),
+          -> (length.unfolding &c &l2')
+          in |- *.
         mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-        let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
-        let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
+        let x := Nat0.Fast.convert.into.nat0 (\cardinality &l1') in |- *.
+        let y := Nat0.Fast.convert.into.nat0 (\cardinality &l2') in |- *.
         euclid (\increment (&x \add (\increment &y)))
           = ((Nat.One : \Nat0) \add (&x \add (\increment &y))) per
             Nat0.Law.incrementation.specification (&x \add (\increment &y))
@@ -5127,18 +5230,30 @@ Proof.
               per Nat0.Law.addition.associativity (Nat0.Positive Nat.One) &x (\increment &y)
           = ((\increment &x)
             \add (\increment &y))            per Nat0.Law.incrementation.specification &x.
-      * simpl &IH2 |- *.
-        leibniz &IH2 in |- *.
-        mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-        let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
-        let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
-        leibniz
-          -> (Nat0.Law.incrementation.specification ((\increment &x) \add &y)),
-          -> (Nat0.Law.incrementation.specification &y)
-          in |- *.
-        let proof facto :=
-          Nat0.Law.addition.left.commutativity (Nat0.Positive Nat.One) (\increment &x) &y.
-        ipso facto.
+      * lemma shift
+          : \increment ((\increment (\cardinality &l1')) \add (\cardinality &l2'))
+            = (\increment (\cardinality &l1')) \add (\increment (\cardinality &l2')).
+        {
+          mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+          let x := Nat0.Fast.convert.into.nat0 (\cardinality &l1') in |- *.
+          let y := Nat0.Fast.convert.into.nat0 (\cardinality &l2') in |- *.
+          leibniz
+            -> (Nat0.Law.incrementation.specification ((\increment &x) \add &y)),
+            -> (Nat0.Law.incrementation.specification &y)
+            in |- *.
+          let proof facto :=
+            Nat0.Law.addition.left.commutativity (Nat0.Positive Nat.One) (\increment &x) &y.
+          ipso facto.
+        }
+        euclid \cardinality (&c :: merge.by' &ordering (&a :: &l1') &l2')
+          = \increment (\cardinality (merge.by' &ordering (&a :: &l1') &l2'))
+              per length.unfolding &c (merge.by' &ordering (&a :: &l1') &l2')
+          = \increment ((\cardinality (&a :: &l1')) \add (\cardinality &l2')) per &IH2
+          = \increment ((\increment (\cardinality &l1')) \add (\cardinality &l2'))
+              per length.unfolding &a &l1'
+          = (\increment (\cardinality &l1')) \add (\increment (\cardinality &l2')) per &shift
+          = (\cardinality (&a :: &l1')) \add (\cardinality (&c :: &l2'))
+              per length.unfolding &a &l1', length.unfolding &c &l2'.
 Qed.
 
 (* List.Law.merging.by'.count *)
@@ -5408,11 +5523,13 @@ Theorem length
       \cardinality (sort.insertion.by' ordering l) = \cardinality l.
 Proof.
   intros A ordering l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz (insertion.by'.length ordering a (sort.insertion.by' ordering l')) in |- *.
-  leibniz IH in |- *.
-  quod idem est.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid \cardinality (sort.insertion.by' &ordering (&a :: &l'))
+    = \cardinality (insert.by' &ordering &a (sort.insertion.by' &ordering &l')) per definitionem
+    = \increment (\cardinality (sort.insertion.by' &ordering &l'))
+        per insertion.by'.length &ordering &a (sort.insertion.by' &ordering &l')
+    = \increment (\cardinality &l') per &IH
+    = \cardinality (&a :: &l')      per length.unfolding &a &l'.
 Qed.
 
 (* List.Law.sorting.insertion.by'.preservation.count *)
@@ -5826,7 +5943,8 @@ Theorem length
       \cardinality (sort.merge.by' ordering l) = \cardinality l.
 Proof.
   intros A ordering l.
-  unfold sort.merge.by' in |- *.
+  apply \delta-reduction sort.merge.by' to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   leibniz (sort_unfolding &ordering &a &l') in |- *.
   leibniz (sorting.merge.push.by'.length &ordering
@@ -5836,18 +5954,15 @@ Proof.
             (&a :: []))
     in |- *.
   leibniz &IH in |- *.
-  unfold (\cardinality _), List_sized in |- *.
-  lemma one : length (&a :: []) = 1.
-  { quod idem est. }
-  lemma cons : length (&a :: &l') = (\increment length &l').
+  lemma one : \cardinality (&a :: []) = 1.
   { quod idem est. }
   leibniz
     -> &one,
-    -> &cons
+    -> (length.unfolding &a &l')
     in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   let proof facto
-    := symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (length &l'))).
+    := symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (\cardinality &l'))).
   ipso facto.
 Qed.
 
@@ -6017,14 +6132,13 @@ Theorem growth
       \neg (a \in l) -> \cardinality (sorted.insert a l) = (\increment \cardinality l).
 Proof.
   intros A E R O a l.
-  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intro n.
     quod idem est.
   - intro n.
     simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
-    + quod idem est.
+    + ipso (length.unfolding &a (&c :: &l')).
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       lemma held : &a \in (&c :: &l').
       {
@@ -6042,8 +6156,11 @@ Proof.
         }
         ex (&n &held) quodlibet.
       }
-      simpl.
-      leibniz (&IH &n') in |- *.
+      leibniz
+        -> (length.unfolding &c (sorted.insert &a &l')),
+        -> (&IH &n'),
+        -> (length.unfolding &c &l')
+        in |- *.
       quod idem est.
 Qed.
 
@@ -6054,7 +6171,6 @@ Theorem invariance
       Sorted (\precedes) l -> a \in l -> \cardinality (sorted.insert a l) = \cardinality l.
 Proof.
   intros A E R O a l.
-  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intros s h.
     ex &h quodlibet.
@@ -6078,8 +6194,11 @@ Proof.
       match &h with | ac' | al end.
       * leibniz &ac' in &ca.
         ex (Ordered.irreflexivity &c &ca) quodlibet.
-      * simpl.
-        leibniz (&IH &sl &al) in |- *.
+      * leibniz
+          -> (length.unfolding &c (sorted.insert &a &l')),
+          -> (&IH &sl &al),
+          -> (length.unfolding &c &l')
+          in |- *.
         quod idem est.
 Qed.
 
@@ -6219,7 +6338,6 @@ Theorem shrinkage
         -> (\increment \cardinality (sorted.remove a l)) = \cardinality l.
 Proof.
   intros A E R O a l.
-  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intros s h.
     ex &h quodlibet.
@@ -6238,13 +6356,16 @@ Proof.
           := quantification.all.forward.specification &cl &a &al.
         modus aequans (Ordered.reflection &c &a), &ca |- ca'.
         ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
-    + quod idem est.
+    + ipso (length.unfolding &c &l').
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
       match &h with | ac' | al end.
       * leibniz &ac' in &ca.
         ex (Ordered.irreflexivity &c &ca) quodlibet.
-      * simpl.
-        leibniz (&IH &sl &al) in |- *.
+      * leibniz
+          -> (length.unfolding &c (sorted.remove &a &l')),
+          -> (&IH &sl &al),
+          -> (length.unfolding &c &l')
+          in |- *.
         quod idem est.
 Qed.
 
@@ -6255,7 +6376,6 @@ Theorem invariance
       \neg (a \in l) -> \cardinality (sorted.remove a l) = \cardinality l.
 Proof.
   intros A E R O a l.
-  unfold (\cardinality _), List_sized in |- *.
   match &l with | Nil | Cons c (l' by IH) end per List.induction.
   - intro n.
     quod idem est.
@@ -6280,8 +6400,11 @@ Proof.
         }
         ex (&n &held) quodlibet.
       }
-      simpl.
-      leibniz (&IH &n') in |- *.
+      leibniz
+        -> (length.unfolding &c (sorted.remove &a &l')),
+        -> (&IH &n'),
+        -> (length.unfolding &c &l')
+        in |- *.
       quod idem est.
 Qed.
 
@@ -7111,28 +7234,28 @@ Theorem length
       \cardinality (range start stop) = Nat0.Fast.sub.saturating stop start.
 Proof.
   intros start stop.
-  unfold (\cardinality _), List_sized in |- *.
   lemma walk
     : \forall (l : \List[\Unit]) (n : \Nat0.Fast),
-        length
+        \cardinality
           ((fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
             match l with
             | []      => []
             | _ :: l' => n :: go l' (\increment n)
             end)
             l n)
-        = length l.
+        = \cardinality l.
   {
     intros l.
     match &l with | | u l' by IH end per List.induction.
     - intros n.
       quod idem est.
     - intros n.
-      simpl.
-      leibniz (&IH (\increment &n)) in |- *.
-      quod idem est.
+      leibniz (length.unfolding &u &l') in |- *.
+      leibniz (symm (&IH (\increment &n))) in |- *.
+      ipso (length.unfolding &n _).
   }
-  unfold range in |- *.
+  apply \delta-reduction range to |- *.
+  apply \beta-reduction to |- *.
   leibniz (&walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start)
     in |- *.
   let proof facto := replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction.
@@ -7189,7 +7312,7 @@ Proof.
           | _ :: l' => n :: go l' (\increment n)
           end)
           l n
-        \Biconditional n <= j \Conjunction j < n \add List.length l.
+        \Biconditional n <= j \Conjunction j < n \add \cardinality l.
   {
     intros l.
     match &l with | | u l' by IH end per List.induction.
@@ -7199,6 +7322,7 @@ Proof.
       + quod est absurdum.
       + intro c.
         match &c with | low high end.
+        leibniz (length.emptiness (A := \Unit)) in &high.
         mutatis mutandis (\Nat0.Fast -> \Nat0) in &low, &high.
         let proof r := Nat0.Law.addition.right.identity (Nat0.Fast.convert.into.nat0 &n).
         leibniz &r in &high.
@@ -7206,15 +7330,16 @@ Proof.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
     - intros n j.
       simpl.
+      leibniz (length.unfolding &u &l') in |- *.
       divide et impera.
       + intro h.
         match &h with | e | m end.
         * leibniz &e in |- *.
-          lemma above : &n < &n \add (\increment List.length &l').
+          lemma above : &n < &n \add (\increment (\cardinality &l')).
           {
             mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
             let x := Nat0.Fast.convert.into.nat0 &n in |- *.
-            let k := Nat0.Fast.convert.into.nat0 (List.length &l') in |- *.
+            let k := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
             let proof up := Nat0.Law.addition.order.strict.monotonicity
                               &x Nat0.Zero (\increment &k)
                                 (Nat0.Law.incrementation.order.positivity &k).
@@ -7230,21 +7355,21 @@ Proof.
               (Closure.Reflexive.Law.right.absorption (&next &n) &low).
             ipso facto.
           --
-            leibniz (&shift &n (List.length &l')) in &high.
+            leibniz (&shift &n (\cardinality &l')) in &high.
             ipso &high.
       + intro c.
         match &c with | low high end.
         match &low with | e | lt end.
         * ipso ((symm &e) \disj _).
-        * leibniz (symm (&shift &n (List.length &l'))) in &high.
+        * leibniz (symm (&shift &n (\cardinality &l'))) in &high.
           ipso
             (_ \disj (modus aequans (&IH (\increment &n) &j), ((&succession _ _ &lt) \conj &high))).
   }
-  unfold range in |- *.
+  apply \delta-reduction range to |- *.
+  apply \beta-reduction to |- *.
   let proof w
     := &walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start &i.
   let proof count := replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction.
-  unfold (\cardinality _), List_sized in &count.
   leibniz &count in &w.
   match (Closure.Reflexive.Law.totality &start &stop) with | below | above end.
   - lemma reach : &start \add Nat0.Fast.sub.saturating &stop &start = &stop.
@@ -7333,7 +7458,7 @@ Proof.
       &double
       in |- *.
     leibniz (Nat0.Law.addition.interchange &x &f &x &f) in |- *.
-    unfold &e in |- *.
+    apply \delta-reduction &e to |- *.
     leibniz
       -> (Nat0.Law.addition.associativity (&x \add &x) (&f \add &f) ((Nat.One : \Nat0) \add &k)),
       -> (Nat0.Law.addition.associativity (&x \add &x) ((Nat.One : \Nat0) \add &k) (&f \add &f)),
@@ -7357,8 +7482,8 @@ Proof.
               | _ :: l' => n :: go l' (\increment n)
               end)
               l n)
-        \add List.length l
-        = List.length l \mul ((n \add n) \add List.length l).
+        \add \cardinality l
+        = \cardinality l \mul ((n \add n) \add \cardinality l).
   {
     intros l.
     match &l with | | u l' by IH end per List.induction.
@@ -7367,6 +7492,7 @@ Proof.
     - intros n.
       let proof h := &IH (\increment &n).
       simpl.
+      leibniz (length.unfolding &u &l') in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       ipso (&arithmetic _ _ _ &h).
   }
@@ -7413,11 +7539,11 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity _).
   }
-  unfold sum, range in |- *.
+  apply \delta-reduction sum, range to |- *.
+  apply \beta-reduction to |- *.
   leibniz &whole in |- *.
   let proof g := &gauss (replicate (\increment &p : \Nat.Fast) Unit.introduction) 0.
   let proof count := replication.length (\increment &p : \Nat.Fast) Unit.introduction.
-  unfold (\cardinality _), List_sized in &count.
   leibniz &count in &g.
   match (Nat0.Fast.Law.addition.identity 0) with | zero _ end.
   match (Nat0.Fast.Law.addition.identity (\increment &p : \Nat.Fast)) with | left _ end.
@@ -8091,19 +8217,21 @@ Theorem sufficiency
       Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None).
 Proof.
   intros S A I B fuel f z s h.
-  unfold (\cardinality _), List_sized in &h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
   lemma step
     : \forall (x : &S) (a : &A) (x' : &S),
         Iterator.next x = Some (a \product x') ->
-        Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
-        = ((Nat.One : \Nat0) \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x'))).
+        Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x))
+        = ((Nat.One : \Nat0) \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x'))).
   {
     intros x a x' e.
-    leibniz (conversion.iterator.recurrence &x &a &x' &e) in |- *.
+    leibniz
+      -> (conversion.iterator.recurrence &x &a &x' &e),
+      -> (length.unfolding &a (convert.from.iterator &x'))
+      in |- *.
     leibniz (symm (Nat0.Law.incrementation.specification
-                  (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x'))))) in |- *.
-    let proof facto := Nat0.Fast.Law.conversion.incrementation (length (convert.from.iterator &x')).
+                  (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x'))))) in |- *.
+    let proof facto := Nat0.Fast.Law.conversion.incrementation (\cardinality (convert.from.iterator &x')).
     ipso facto.
   }
   lemma doubling
@@ -8138,8 +8266,8 @@ Proof.
     : \forall (n : \Nat.Fast) (y : &B) (x : &S) (y' : &B) (x' : &S),
         Iterator.fold.with'.fuel n &f y x = (y' \product (Some x')) ->
         ((Nat.Fast.convert.into.nat n : \Nat0)
-          \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x')))
-        = Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x)).
+          \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x')))
+        = Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x)).
   {
     intros n.
     match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
@@ -8164,20 +8292,20 @@ Proof.
       + let proof h1 := &IH &y &x &y1 &x1 &e1.
         let proof h2 := &IH &y1 &x1 &y' &x' &e.
         euclid ((Nat.Fast.convert.into.nat (Nat.Fast.AppendZero &b) : \Nat0)
-                \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))
+                \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))
           = ((Nat.Fast.convert.into.nat &b : \Nat0) \add (Nat.Fast.convert.into.nat &b : \Nat0)
-                \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))
+                \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))
               per &doubling &b
           = ((Nat.Fast.convert.into.nat &b : \Nat0) \add ((Nat.Fast.convert.into.nat &b : \Nat0)
-                \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x'))))
+                \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x'))))
               per Nat0.Law.addition.associativity
                     (Nat.Fast.convert.into.nat &b)
                     (Nat.Fast.convert.into.nat &b)
-                    (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))
+                    (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))
           = ((Nat.Fast.convert.into.nat &b : \Nat0)
-                \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
+                \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x1)))
               per &h2
-          = Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x))   per &h1.
+          = Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x))   per &h1.
     - intros y x y' x' e.
       simpl &e.
       match (Iterator.next &x) with | | p end |- en.
@@ -8191,41 +8319,41 @@ Proof.
         * let proof h1 := &IH (&f &y &a) &x0 &y1 &x1 &e1.
           let proof h2 := &IH &y1 &x1 &y' &x' &e.
           euclid ((Nat.Fast.convert.into.nat (Nat.Fast.AppendOne &b) : \Nat0)
-                  \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))
+                  \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))
             = ((Nat.One : \Nat0)
                   \add ((Nat.Fast.convert.into.nat &b : \Nat0)
                     \add (Nat.Fast.convert.into.nat &b : \Nat0))
-                  \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))
+                  \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))
                 per &succession &b
             = ((Nat.One : \Nat0)
                   \add ((Nat.Fast.convert.into.nat &b : \Nat0)
                     \add (Nat.Fast.convert.into.nat &b : \Nat0)
-                  \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x'))))
+                  \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x'))))
                 per Nat0.Law.addition.associativity
                       Nat.One
                       ((Nat.Fast.convert.into.nat &b : \Nat0)
                         \add (Nat.Fast.convert.into.nat &b : \Nat0))
-                      (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))
+                      (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))
             = ((Nat.One : \Nat0)
                   \add ((Nat.Fast.convert.into.nat &b : \Nat0)
                     \add ((Nat.Fast.convert.into.nat &b : \Nat0)
-                  \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))))
+                  \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))))
                 per Nat0.Law.addition.associativity
                       (Nat.Fast.convert.into.nat &b)
                       (Nat.Fast.convert.into.nat &b)
-                      (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))
+                      (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x')))
             = ((Nat.One : \Nat0) \add ((Nat.Fast.convert.into.nat &b : \Nat0)
-                  \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1))))
+                  \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x1))))
                 per &h2
             = ((Nat.One : \Nat0)
-              \add Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x0)))
+              \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x0)))
                 per &h1
-            = Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x))
+            = Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x))
                 per &step &x &a &x0 &en.
   }
   lemma main
     : \forall (n : \Nat.Fast) (y : &B) (x : &S),
-        (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
+        (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x))
           < Nat.Fast.convert.into.nat n)%n0 ->
         Iterator.fold.with'.fuel n &f y x = ((Iterator.fold &f y x) \product None).
   {
@@ -8241,12 +8369,13 @@ Proof.
         let proof below
           := Nat0.Law.addition.order.strict.cancellation
                 Nat.One
-                (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
+                (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x1)))
                 0%n0
                 &hx.
-        unfold ( _ < _ )%n0 in &below.
+        apply \delta-reduction ( _ < _ )%n0 to &below.
+        apply \beta-reduction to &below.
         match &below with | k e end.
-        match (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1))) with | | q end;
+        match (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x1))) with | | q end;
           ex &e quodlibet.
     - intros y x hx.
       simpl.
@@ -8262,7 +8391,7 @@ Proof.
         let proof below
           := Nat0.Law.addition.order.strict.cancellation
                 (Nat.Fast.convert.into.nat &b)
-                (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
+                (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x1)))
                 (Nat.Fast.convert.into.nat &b)
                 &hx.
         leibniz &r in |- *.
@@ -8280,7 +8409,7 @@ Proof.
         let proof hx0
           := Nat0.Law.addition.order.strict.cancellation
                 Nat.One
-                (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x0)))
+                (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x0)))
                 ((Nat.Fast.convert.into.nat &b : \Nat0) \add (Nat.Fast.convert.into.nat &b : \Nat0))
                 &hx.
         leibniz (Iterator.Law.folding.recurrence &f &y &x &a &x0 &en) in |- *.
@@ -8295,7 +8424,7 @@ Proof.
           let proof below
             := Nat0.Law.addition.order.strict.cancellation
                   (Nat.Fast.convert.into.nat &b)
-                  (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
+                  (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x1)))
                   (Nat.Fast.convert.into.nat &b)
                   &hx0.
           leibniz &r in |- *.
@@ -8736,10 +8865,10 @@ End specialization. (* List.Law.summation.specialization *)
 
 End summation. (* List.Law.summation *)
 
-End Law3. (* List.Law *)
-Import Law3.
+End Law4. (* List.Law *)
+Import Law4.
 
-Module Law := Law1 <+ Law2 <+ Law3. (* List.Law *)
+Module Law := Law1 <+ Law2 <+ Law3 <+ Law4. (* List.Law *)
 
 (* A list tells its values apart when its elements do. *)
 #[export]

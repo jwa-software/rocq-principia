@@ -1054,6 +1054,7 @@ Proof.
         intro e.
         match &n with | | p end; ex &e quodlibet.
       }
+      leibniz (List.Law.length.unfolding &b &l) in &h.
       ex (&positive _ &h) quodlibet.
     + intro h.
       lemma first : &b \in (&b :: &l)%list.

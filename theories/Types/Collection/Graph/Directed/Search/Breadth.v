@@ -1700,7 +1700,8 @@ Theorem soundness
         \Conjunction \cardinality l = (\increment d).
 Proof.
   intros K E R O u v g d e.
-  unfold distances in &e.
+  apply \delta-reduction distances to &e.
+  apply \beta-reduction to &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
@@ -1724,6 +1725,7 @@ Proof.
           ++ ex &hp quodlibet.
           ++
             leibniz (symm &dp) in |- *.
+            leibniz (List.Law.length.unfolding &x &p') in |- *.
             quod idem est.
 Qed.
 
@@ -1737,7 +1739,8 @@ Theorem minimality
       (d < \cardinality l)%nat0_fast.
 Proof.
   intros K E R O u v g d l e w hl ll.
-  unfold distances in &e.
+  apply \delta-reduction distances to &e.
+  apply \beta-reduction to &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound rest end.
   match &rest with | least _ end.
@@ -1762,6 +1765,7 @@ Proof.
           = \increment (Nat0.Fast.convert.into.nat0 &d).
       {
         leibniz (symm &dp) in |- *.
+        leibniz (List.Law.length.unfolding &x &p') in |- *.
         ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &p')).
       }
       leibniz &step in &order.

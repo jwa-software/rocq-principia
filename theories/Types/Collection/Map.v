@@ -811,7 +811,6 @@ Lemma dropped
       -> (\increment (\cardinality (Map.list.remove k l))) = \cardinality l.
 Proof.
   intros K R D V k w l.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intros d h.
     ex &h quodlibet.
@@ -847,7 +846,8 @@ Proof.
       }
       lemma kept : Map.list.remove &k (&q :: &l') = &l'.
       {
-        unfold Map.list.remove in |- *.
+        apply \delta-reduction Map.list.remove to |- *.
+        apply \beta-reduction to |- *.
         simpl.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
@@ -855,19 +855,23 @@ Proof.
         ipso (untouched &k &l' &none).
       }
       leibniz &kept in |- *.
-      quod idem est.
+      ipso (List.Law.length.unfolding &q &l').
     + intro h.
       lemma kept : Map.list.remove &k (&q :: &l') = &q :: Map.list.remove &k &l'.
       {
-        unfold Map.list.remove in |- *.
+        apply \delta-reduction Map.list.remove to |- *.
+        apply \beta-reduction to |- *.
         simpl.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
-      leibniz &kept in |- *.
-      simpl.
-      leibniz (&IH &d' &h) in |- *.
+      leibniz
+        -> &kept,
+        -> (List.Law.length.unfolding &q (Map.list.remove &k &l')),
+        -> (&IH &d' &h),
+        -> (List.Law.length.unfolding &q &l')
+        in |- *.
       quod idem est.
 Qed.
 
@@ -1126,7 +1130,8 @@ Theorem growth
       -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
-  unfold test.member in &t.
+  apply \delta-reduction test.member to &t.
+  apply \beta-reduction to &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz
     <- (conversion1.size (insert (&k \product &v) &m)),
@@ -1135,7 +1140,10 @@ Proof.
   leibniz (conversion (&k \product &v) &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - let proof u := untouched &k (convert.into.list &m) &f.
-    ipso (congru (\fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u).
+    ipso
+      (trans
+        (congru (\fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u),
+        (List.Law.length.unfolding (&k \product &v) (convert.into.list &m))).
   - ex &t quodlibet.
 Qed.
 
@@ -1146,7 +1154,8 @@ Theorem invariance
       test.member k m = true -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
-  unfold test.member in &t.
+  apply \delta-reduction test.member to &t.
+  apply \beta-reduction to &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz
     <- (conversion1.size (insert (&k \product &v) &m)),
@@ -1155,7 +1164,10 @@ Proof.
   leibniz (conversion (&k \product &v) &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - ex &t quodlibet.
-  - ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
+  - ipso
+      (trans
+        (List.Law.length.unfolding (&k \product &v) (Map.list.remove &k (convert.into.list &m))),
+        (dropped &k &w _ (conversion1.distinctness &m) &f)).
 Qed.
 
 End size. (* Map.Law.insertion.size *)

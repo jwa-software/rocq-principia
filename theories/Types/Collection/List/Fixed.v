@@ -326,7 +326,6 @@ Theorem length
       \cardinality (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
 Proof.
   intros n A x.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
   - match &m with | | k end.
     + quod idem est.
@@ -334,8 +333,8 @@ Proof.
   - match &m with | | k end.
     + match &c with end.
     + match &k with | | k' end.
-      * ipso (congru (\increment), &IH).
-      * ipso (congru (\increment), &IH).
+      * ipso (trans (List.Law.length.unfolding &a (convert.into.list &x')), (congru (\increment), &IH)).
+      * ipso (trans (List.Law.length.unfolding &a (convert.into.list &x')), (congru (\increment), &IH)).
 Qed.
 
 (* List.Fixed.Law.conversion.list.injectivity *)

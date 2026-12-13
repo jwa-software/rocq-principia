@@ -2248,19 +2248,21 @@ Lemma lengthened
       -> \cardinality (Map.Ordered.list.insert (k \product v) l) = (\increment (\cardinality l)).
 Proof.
   intros K E R O V k v l.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     quod idem est.
   - simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + intro h.
-      quod idem est.
+      ipso (List.Law.length.unfolding (&k \product &v) (&q :: &l')).
     + intro h.
       ex &h quodlibet.
     + intro h.
-      simpl.
-      leibniz (&IH &h) in |- *.
+      leibniz
+        -> (List.Law.length.unfolding &q (Map.Ordered.list.insert (&k \product &v) &l')),
+        -> (&IH &h),
+        -> (List.Law.length.unfolding &q &l')
+        in |- *.
       quod idem est.
 Qed.
 
@@ -2273,7 +2275,6 @@ Lemma kept
       -> \cardinality (Map.Ordered.list.insert (k \product v) l) = \cardinality l.
 Proof.
   intros K E R O V k v w l.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     ex &h quodlibet.
@@ -2284,8 +2285,11 @@ Proof.
     + intro h.
       quod idem est.
     + intro h.
-      simpl.
-      leibniz (&IH &h) in |- *.
+      leibniz
+        -> (List.Law.length.unfolding &q (Map.Ordered.list.insert (&k \product &v) &l')),
+        -> (&IH &h),
+        -> (List.Law.length.unfolding &q &l')
+        in |- *.
       quod idem est.
 Qed.
 
@@ -2298,7 +2302,6 @@ Lemma shortened
       -> (\increment (\cardinality (Map.Ordered.list.remove k l))) = \cardinality l.
 Proof.
   intros K E R O V k w l.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     ex &h quodlibet.
@@ -2307,10 +2310,13 @@ Proof.
     + intro h.
       ex &h quodlibet.
     + intro h.
-      quod idem est.
+      ipso (List.Law.length.unfolding &q &l').
     + intro h.
-      simpl.
-      leibniz (&IH &h) in |- *.
+      leibniz
+        -> (List.Law.length.unfolding &q (Map.Ordered.list.remove &k &l')),
+        -> (&IH &h),
+        -> (List.Law.length.unfolding &q &l')
+        in |- *.
       quod idem est.
 Qed.
 
@@ -2323,7 +2329,6 @@ Lemma unshortened
       -> \cardinality (Map.Ordered.list.remove k l) = \cardinality l.
 Proof.
   intros K E R O V k l.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     quod idem est.
@@ -2334,8 +2339,11 @@ Proof.
     + intro h.
       ex &h quodlibet.
     + intro h.
-      simpl.
-      leibniz (&IH &h) in |- *.
+      leibniz
+        -> (List.Law.length.unfolding &q (Map.Ordered.list.remove &k &l')),
+        -> (&IH &h),
+        -> (List.Law.length.unfolding &q &l')
+        in |- *.
       quod idem est.
 Qed.
 

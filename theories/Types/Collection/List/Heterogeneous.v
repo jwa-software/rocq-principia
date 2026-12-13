@@ -426,6 +426,7 @@ Proof.
       : Nat0.Fast.convert.into.nat0 (\cardinality (&A :: &types'))
         = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &types')).
     {
+      leibniz (List.Law.length.unfolding &A &types') in |- *.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
     }
     leibniz &cons in |- *.

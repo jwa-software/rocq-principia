@@ -1119,11 +1119,13 @@ Theorem length
       \cardinality (convert.into.list x) = \cardinality x.
 Proof.
   intros A x.
-  unfold (\cardinality _), List.List_sized, List_Plus_sized in |- *.
-  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  euclid \cardinality (convert.into.list (&a :: &x'))
+    = \cardinality ((&a :: convert.into.list &x')%list) per definitionem
+    = \increment (\cardinality (convert.into.list &x'))
+        per List.Law.length.unfolding &a (convert.into.list &x')
+    = \increment (\cardinality &x')                      per &IH
+    = \cardinality (&a :: &x')                           per definitionem.
 Qed.
 
 (* List.Plus.Law.conversion.membership *)
