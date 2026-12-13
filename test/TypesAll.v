@@ -578,9 +578,9 @@ Example types_all_delivers_replicate
   : List Bool
   := List.replicate 1%nat0_fast true.
 
-Example types_all_delivers_list_sum
+Example types_all_delivers_list_sum_nat0_fast
   : Nat0.Fast
-  := Nat0.Fast.add (List.sum (List.Cons 1%nat0_fast List.Nil)) (List.product List.Nil).
+  := Nat0.Fast.add (List.sum.nat0.fast (List.Cons 1%nat0_fast List.Nil)) (List.product.nat0.fast List.Nil).
 
 Example types_all_delivers_count
   : Nat0.Fast
@@ -644,7 +644,7 @@ Example types_all_delivers_extrema
     \product (List.minimum (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
-  : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
+  : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum.nat0.fast (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
     = Nat0.Fast.mul 1%nat0_fast 2%nat0_fast_decimal
   := List.Law.enumeration.sum.closed.form Nat.Fast.Unity.
 
@@ -1020,7 +1020,7 @@ Example types_all_delivers_kleene3_weak_any_de_morgan
 
 Example types_all_delivers_kleene3_strong_all_conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation (\and) true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.fold.map (\and) true (fun (b : Bool) . b) l)
       = Kleene3.Strong.all (List.map Kleene3.convert.from.bool l)
   := Kleene3.Strong.Law.all.conversion.
 
