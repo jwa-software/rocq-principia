@@ -83,7 +83,7 @@ Example types_typeclass_all_delivers_sized_test_not_empty
 Example types_typeclass_all_delivers_sized_emptiness_reflection
   : forall (C : Type) (S : Sized C) (x : C),
       Assert (Sized.test.empty x) <-> Sized.cardinality x = Nat0.Fast.Zero
-  := fun (C : Type) (S : Sized C) . @Sized.Law.emptiness.reflection C S.
+  := fun (C : Type) (S : Sized C) . @Sized.Law.empty.reflection C S.
 
 Example types_typeclass_all_delivers_sized_inhabitation_reflection
   : forall (C : Type) (S : Sized C) (x : C),

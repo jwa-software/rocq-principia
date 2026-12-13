@@ -3066,7 +3066,7 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_on_a_cardinality
   : Sized.cardinality ([] : List Nat0)%list = 0%nat0_fast.
 Proof.
-  per reflexionem Sized.Law.emptiness.reflection.
+  per reflexionem Sized.Law.empty.reflection.
 Qed.
 
 Module strict.
