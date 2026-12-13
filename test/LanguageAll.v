@@ -97,6 +97,33 @@ Example language_all_computes_imp_hoare_annotated_erase
     = \imp<{ while true do skip end }>
   := Identity.reflexivity _.
 
+Example language_all_delivers_imp_hoare_annotated_erasure_case_base_skip
+  : Imp.Hoare.Annotated.erase Imp.Hoare.Annotated.Skip = Imp.Skip
+  := Imp.Hoare.Annotated.Law.erasure.case.base.skip.
+
+Example language_all_delivers_imp_hoare_annotated_erasure_case_base_assignment
+  : forall (x : Nat0) (a : Imp.Arithmetic),
+      Imp.Hoare.Annotated.erase (Imp.Hoare.Annotated.Assignment x a) = Imp.Assignment x a
+  := Imp.Hoare.Annotated.Law.erasure.case.base.assignment.
+
+Example language_all_delivers_imp_hoare_annotated_erasure_case_recurrence_sequence
+  : forall (c : Imp.Hoare.Annotated) (d : Imp.Hoare.Annotated),
+      Imp.Hoare.Annotated.erase (Imp.Hoare.Annotated.Sequence c d)
+      = Imp.Sequence (Imp.Hoare.Annotated.erase c) (Imp.Hoare.Annotated.erase d)
+  := Imp.Hoare.Annotated.Law.erasure.case.recurrence.sequence.
+
+Example language_all_delivers_imp_hoare_annotated_erasure_case_recurrence_conditional
+  : forall (b : Imp.Boolean) (c : Imp.Hoare.Annotated) (d : Imp.Hoare.Annotated),
+      Imp.Hoare.Annotated.erase (Imp.Hoare.Annotated.Conditional b c d)
+      = Imp.Conditional b (Imp.Hoare.Annotated.erase c) (Imp.Hoare.Annotated.erase d)
+  := Imp.Hoare.Annotated.Law.erasure.case.recurrence.conditional.
+
+Example language_all_delivers_imp_hoare_annotated_erasure_case_recurrence_while
+  : forall (i : Imp.Assertion) (b : Imp.Boolean) (c : Imp.Hoare.Annotated),
+      Imp.Hoare.Annotated.erase (Imp.Hoare.Annotated.While i b c)
+      = Imp.While b (Imp.Hoare.Annotated.erase c)
+  := Imp.Hoare.Annotated.Law.erasure.case.recurrence.while.
+
 Example language_all_delivers_imp_hoare_annotated_conditions_soundness
   : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
       Imp.Hoare.Annotated.Conditions c q
@@ -856,6 +883,55 @@ Example language_all_delivers_lambda_renaming_extensionality
 Example language_all_delivers_lambda_renaming_identity
   : forall (t : Lambda), Lambda.rename (fun (n : Nat0) . n) t = t
   := Lambda.Law.renaming.identity.
+
+Example language_all_delivers_lambda_renaming_case_base
+  : forall (r : Nat0 -> Nat0) (n : Nat0), Lambda.rename r (Lambda.Index n) = Lambda.Index (r n)
+  := Lambda.Law.renaming.case.base.
+
+Example language_all_delivers_lambda_renaming_case_recurrence_application
+  : forall (r : Nat0 -> Nat0) (f : Lambda) (u : Lambda),
+      Lambda.rename r (Lambda.Application f u)
+      = Lambda.Application (Lambda.rename r f) (Lambda.rename r u)
+  := Lambda.Law.renaming.case.recurrence.application.
+
+Example language_all_delivers_lambda_renaming_case_recurrence_abstraction
+  : forall (r : Nat0 -> Nat0) (b : Lambda),
+      Lambda.rename r (Lambda.Abstraction b)
+      = Lambda.Abstraction (Lambda.rename (Binding.De.Bruijn.lift r) b)
+  := Lambda.Law.renaming.case.recurrence.abstraction.
+
+Example language_all_delivers_lambda_substitution_case_base
+  : forall (s : Nat0 -> Lambda) (n : Nat0), Lambda.substitute s (Lambda.Index n) = s n
+  := Lambda.Law.substitution.case.base.
+
+Example language_all_delivers_lambda_substitution_case_recurrence_application
+  : forall (s : Nat0 -> Lambda) (f : Lambda) (u : Lambda),
+      Lambda.substitute s (Lambda.Application f u)
+      = Lambda.Application (Lambda.substitute s f) (Lambda.substitute s u)
+  := Lambda.Law.substitution.case.recurrence.application.
+
+Example language_all_delivers_lambda_substitution_case_recurrence_abstraction
+  : forall (s : Nat0 -> Lambda) (b : Lambda),
+      Lambda.substitute s (Lambda.Abstraction b)
+      = Lambda.Abstraction (Lambda.substitute (Lambda.lift s) b)
+  := Lambda.Law.substitution.case.recurrence.abstraction.
+
+Example language_all_delivers_lambda_development_case_base
+  : forall (n : Nat0), Lambda.develop (Lambda.Index n) = Lambda.Index n
+  := Lambda.Law.development.case.base.
+
+Example language_all_delivers_lambda_development_case_recurrence_abstraction
+  : forall (b : Lambda), Lambda.develop (Lambda.Abstraction b) = Lambda.Abstraction (Lambda.develop b)
+  := Lambda.Law.development.case.recurrence.abstraction.
+
+Example language_all_delivers_lambda_development_case_recurrence_application
+  : forall (f : Lambda) (u : Lambda),
+      Lambda.develop (Lambda.Application f u)
+      = match f with
+        | Lambda.Abstraction b => Lambda.instantiate (Lambda.develop u) (Lambda.develop b)
+        | _                    => Lambda.Application (Lambda.develop f) (Lambda.develop u)
+        end
+  := Lambda.Law.development.case.recurrence.application.
 
 Example language_all_delivers_lambda_renaming_composition
   : forall (r : Nat0 -> Nat0) (r' : Nat0 -> Nat0) (t : Lambda),

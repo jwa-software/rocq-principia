@@ -600,6 +600,134 @@ Example coding_all_delivers_json_equality_reflection
   : forall (j : Json) (k : Json), Json.equal_to j k = true <-> j = k
   := Json.Law.equality.reflection.
 
+Example coding_all_delivers_json_equality_case_base_null
+  : Json.equal_to Json.Null Json.Null = true
+  := Json.Law.equality.case.base.null.
+
+Example coding_all_delivers_json_equality_case_base_boolean
+  : forall (b1 : Bool) (b2 : Bool),
+      Json.equal_to (Json.Boolean b1) (Json.Boolean b2) = Bool.equal_to b1 b2
+  := Json.Law.equality.case.base.boolean.
+
+Example coding_all_delivers_json_equality_case_base_number
+  : forall (m1 : Bin.Signed) (x1 : Bin.Signed) (m2 : Bin.Signed) (x2 : Bin.Signed),
+      Json.equal_to (Json.Number m1 x1) (Json.Number m2 x2) = And.and (m1 == m2) (x1 == x2)
+  := Json.Law.equality.case.base.number.
+
+Example coding_all_delivers_json_equality_case_base_string
+  : forall (s1 : Utf8.String) (s2 : Utf8.String),
+      Json.equal_to (Json.String s1) (Json.String s2) = (s1 == s2)
+  := Json.Law.equality.case.base.string.
+
+Example coding_all_delivers_json_equality_case_recurrence_array
+  : forall (l1 : List Json) (l2 : List Json),
+      Json.equal_to (Json.Array l1) (Json.Array l2) = List.equal_to Json.equal_to l1 l2
+  := Json.Law.equality.case.recurrence.array.
+
+Example coding_all_delivers_json_equality_case_recurrence_object
+  : forall (l1 : List (Utf8.String \Product Json)) (l2 : List (Utf8.String \Product Json)),
+      Json.equal_to (Json.Object l1) (Json.Object l2)
+      = List.equal_to (Product.equal_to ((==) \product Json.equal_to)) l1 l2
+  := Json.Law.equality.case.recurrence.object.
+
+Example coding_all_delivers_json_absorbing_case_base_null
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (s : S),
+      Json.hash.absorb Json.Null s
+      = Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s))
+  := @Json.Law.absorbing.case.base.null.
+
+Example coding_all_delivers_json_absorbing_case_base_boolean
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (b : Bool) (s : S),
+      Json.hash.absorb (Json.Boolean b) s
+      = Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s)))
+  := @Json.Law.absorbing.case.base.boolean.
+
+Example coding_all_delivers_json_absorbing_case_base_number
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (m : Bin.Signed) (x : Bin.Signed) (s : S),
+      Json.hash.absorb (Json.Number m x) s
+      = Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
+          (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s))))
+  := @Json.Law.absorbing.case.base.number.
+
+Example coding_all_delivers_json_absorbing_case_base_string
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (t : Utf8.String) (s : S),
+      Json.hash.absorb (Json.String t) s
+      = Utf8.String.hash.absorb t (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s)))
+  := @Json.Law.absorbing.case.base.string.
+
+Example coding_all_delivers_json_absorbing_case_recurrence_array
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (l : List Json) (s : S),
+      Json.hash.absorb (Json.Array l) s
+      = List.hash.absorb Json.hash.absorb l
+          (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s)))
+  := @Json.Law.absorbing.case.recurrence.array.
+
+Example coding_all_delivers_json_absorbing_case_recurrence_object
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (l : List (Utf8.String \Product Json))
+      (s : S),
+      Json.hash.absorb (Json.Object l) s
+      = List.hash.absorb (Product.hash.absorb (Utf8.String.hash.absorb \product Json.hash.absorb)) l
+          (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s)))
+  := @Json.Law.absorbing.case.recurrence.object.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_null
+  : Json.generator.utf8.string Json.Null = "null"%utf8
+  := Json.Law.generation.utf8.string.case.base.null.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_string
+  : forall (s : Utf8.String), Json.generator.utf8.string (Json.String s) = Json.quote s
+  := Json.Law.generation.utf8.string.case.base.string.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_array
+  : Json.generator.utf8.string (Json.Array []%list) = "[]"%utf8
+  := Json.Law.generation.utf8.string.case.base.array.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_object
+  : Json.generator.utf8.string (Json.Object []%list) = "{}"%utf8
+  := Json.Law.generation.utf8.string.case.base.object.
+
+Example coding_all_delivers_json_generation_utf8_string_case_recurrence_array
+  : forall (a : Json) (l : List Json),
+      Json.generator.utf8.string (Json.Array (a :: l)%list)
+      = ("[" ++ Json.generator.utf8.string a ++
+          (fix others (l : List Json) : Utf8.String :=
+            match l with
+            | List.Nil       => "]"%utf8
+            | List.Cons b l' => ("," ++ Json.generator.utf8.string b ++ others l')%utf8
+            end) l)%utf8
+  := Json.Law.generation.utf8.string.case.recurrence.array.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_boolean
+  : forall (b : Bool),
+      Json.generator.utf8.string (Json.Boolean b)
+      = match b with
+        | true  => "true"%utf8
+        | false => "false"%utf8
+        end
+  := Json.Law.generation.utf8.string.case.base.boolean.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_number
+  : Json.generator.utf8.string (Json.Number (Bin.Signed.Negative 3%nat_fast_decimal) Bin.Signed.Zero)
+    = "-3"%utf8
+  := Json.Law.generation.utf8.string.case.base.number _ _.
+
+Example coding_all_delivers_json_generation_utf8_string_case_recurrence_object
+  : forall (n : Utf8.String) (v : Json) (l : List (Utf8.String \Product Json)),
+      Json.generator.utf8.string (Json.Object ((n \product v) :: l)%list)
+      = ("{" ++
+          (Json.quote n ++ ":" ++ Json.generator.utf8.string v)%utf8 ++
+          (fix others (l : List (Utf8.String \Product Json)) : Utf8.String :=
+            match l with
+            | List.Nil       => "}"%utf8
+            | List.Cons q l' =>
+                ("," ++
+                  match q with
+                  | n \product v => (Json.quote n ++ ":" ++ Json.generator.utf8.string v)%utf8
+                  end ++
+                  others l')%utf8
+            end) l)%utf8
+  := Json.Law.generation.utf8.string.case.recurrence.object.
+
 Example coding_all_delivers_json_comparable
   : forall (a : Json) (b : Json),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
