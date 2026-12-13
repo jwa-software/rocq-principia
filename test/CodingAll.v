@@ -733,6 +733,16 @@ Example coding_all_delivers_json_reading_string_inversion
       Json.read.string (Utf8.String.convert.into.list (Json.quote s) ++ l)%list = Ok (s \product l)
   := Json.Law.reading.string.inversion.
 
+Example coding_all_delivers_json_quotation_unfolding
+  : forall (s : Utf8.String),
+      Utf8.String.convert.into.list (Json.quote s)
+      = (""""%utf8c
+          :: (Utf8.String.convert.into.list
+                (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
+                  Utf8.String.empty (Utf8.String.convert.into.list s))
+              ++ """"%utf8c :: []))%list
+  := Json.Law.quotation.unfolding.
+
 Example coding_all_delivers_json_fuel_unfolding
   : forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
       Json.fuel f (c :: l)%list = (\increment (\increment (Json.fuel f l)))%nat_fast
