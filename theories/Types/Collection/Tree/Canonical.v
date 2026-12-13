@@ -60,26 +60,37 @@ Open Scope principia_list_scope.
 (* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast -> \List[A] -> Tree.Binary A \Product
  *   \List[A]]
  *)
-Fixpoint fill {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
-  : Tree.Binary A \Product \List[A] :=
-  match fuel with
-  | []         => Tree.Binary.Leaf \product l
-  | _ :: fuel' =>
-      match n with
-      | Nat0.Fast.Zero       => Tree.Binary.Leaf \product l
-      | Nat0.Fast.Positive _ =>
-          match fill fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l with
-          | left \product rest =>
-              match rest with
-              | []         => left \product []
-              | a :: rest' =>
-                  match fill fuel' (Nat0.Fast.halve n) rest' with
-                  | right \product rest'' => (Tree.Binary.Node left a right) \product rest''
-                  end
-              end
-          end
-      end
-  end.
+Definition fill := \fun {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A]) .
+  (fix go (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
+    (k : Tree.Binary A \Product \List[A] -> Tree.Binary A \Product \List[A])
+    : Tree.Binary A \Product \List[A] :=
+    match fuel with
+    | []         => k (Tree.Binary.Leaf \product l)
+    | _ :: fuel' =>
+        match n with
+        | Nat0.Fast.Zero       => k (Tree.Binary.Leaf \product l)
+        | Nat0.Fast.Positive _ =>
+            go fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l
+              (\fun (p : Tree.Binary A \Product \List[A]) .
+                match p with
+                | left \product rest =>
+                    match rest with
+                    | []         => k (left \product [])
+                    | a :: rest' =>
+                        go fuel' (Nat0.Fast.halve n) rest'
+                          (\fun (q : Tree.Binary A \Product \List[A]) .
+                            match q with
+                            | right \product rest'' =>
+                                k ((Tree.Binary.Node left a right) \product rest'')
+                            end)
+                    end
+                end)
+        end
+    end)
+    fuel n l (\fun (p : Tree.Binary A \Product \List[A]) . p).
+
+#[global]
+Arguments fill : simpl never.
 
 (* The tree that lists the elements of [l] in their order, each root the
  * lower middle of its subtree; it is canonical where [l] is sorted.
@@ -531,6 +542,56 @@ Qed.
 
 Module filling. (* Tree.Canonical.Law.filling *)
 
+(* The loop of [fill] hands the pair [fill] gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
+      (k : Tree.Binary A \Product \List[A] -> Tree.Binary A \Product \List[A]),
+      (fix go (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
+        (k : Tree.Binary A \Product \List[A] -> Tree.Binary A \Product \List[A])
+        : Tree.Binary A \Product \List[A] :=
+        match fuel with
+        | []         => k (Tree.Binary.Leaf \product l)
+        | _ :: fuel' =>
+            match n with
+            | Nat0.Fast.Zero       => k (Tree.Binary.Leaf \product l)
+            | Nat0.Fast.Positive _ =>
+                go fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l
+                  (\fun (p : Tree.Binary A \Product \List[A]) .
+                    match p with
+                    | left \product rest =>
+                        match rest with
+                        | []         => k (left \product [])
+                        | a :: rest' =>
+                            go fuel' (Nat0.Fast.halve n) rest'
+                              (\fun (q : Tree.Binary A \Product \List[A]) .
+                                match q with
+                                | right \product rest'' =>
+                                    k ((Tree.Binary.Node left a right) \product rest'')
+                                end)
+                        end
+                    end)
+            end
+        end)
+        fuel n l k
+      = k (fill fuel n l).
+Proof.
+  intros A fuel.
+  match &fuel with | Nil | Cons b (fuel' by IH) end per List.induction;
+    intros n l k; try? [quod idem est].
+  match &n : Nat0.Fast with | Zero | Positive p end; try? [quod idem est].
+  let proof first := &IH (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l.
+  match (fill &fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l)
+    with | introduction left rest end.
+  match &rest with | Nil | Cons a rest' end.
+  - ipso (trans (&first _), (symm (congru &k, (&first _)))).
+  - let proof second := &IH (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest'.
+    match (fill &fuel' (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest')
+      with | introduction right rest'' end.
+    ipso (trans (&first _),
+      (trans (&second _), (symm (congru &k, (trans (&first _), (&second _)))))).
+Qed.
+
 Module case. (* Tree.Canonical.Law.filling.case *)
 
 (* [fill] one step unfolded, on a count other than [0] kept as it is. *)
@@ -554,7 +615,17 @@ Proof.
   intros A b fuel n l z.
   match &n : Nat0.Fast with | Zero | Positive p end.
   - ex (&z (refl Nat0.Fast.Zero)) quodlibet.
-  - quod idem est.
+  - let proof first
+      := filling.loop &fuel
+          (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l.
+    match (fill &fuel (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l)
+      with | introduction left rest end.
+    match &rest with | Nil | Cons a rest' end.
+    + ipso (&first _).
+    + let proof second := filling.loop &fuel (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest'.
+      match (fill &fuel (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest')
+        with | introduction right rest'' end.
+      ipso (trans (&first _), (&second _)).
 Qed.
 
 End case. (* Tree.Canonical.Law.filling.case *)

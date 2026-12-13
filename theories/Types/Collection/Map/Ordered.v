@@ -274,44 +274,48 @@ Fixpoint find {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Orde
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  * Ordered R -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
  *)
-Fixpoint floor {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (k : K) (t : Tree.Binary (K \Product V)) : Option (K \Product V) :=
-  match t with
-  | Tree.Binary.Leaf       => None
-  | Tree.Binary.Node l b r =>
-      match (k <=> (\pi_1 b)) with
-      | Comparison.Less    => floor k l
-      | Comparison.Equal   => Some b
-      | Comparison.Greater =>
-          match floor k r with
-          | None   => Some b
-          | Some c => Some c
-          end
-      end
-  end.
+Definition floor
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (k : K) (t : Tree.Binary (K \Product V)) .
+  (fix go (t : Tree.Binary (K \Product V)) (best : Option (K \Product V))
+    : Option (K \Product V) :=
+    match t with
+    | Tree.Binary.Leaf       => best
+    | Tree.Binary.Node l b r =>
+        match (k <=> (\pi_1 b)) with
+        | Comparison.Less    => go l best
+        | Comparison.Equal   => Some b
+        | Comparison.Greater => go r (Some b)
+        end
+    end)
+    t None.
+
+#[global]
+Arguments floor : simpl never.
 
 (* The pair whose key is the least at or above [k]. *)
 (* Map.Ordered.tree.ceiling *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  * Ordered R -> \forall {V : \Universe}, K -> Tree.Binary (K \Product V) -> Option (K \Product V)]
  *)
-Fixpoint ceiling {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (k : K) (t : Tree.Binary (K \Product V)) : Option (K \Product V) :=
-  match t with
-  | Tree.Binary.Leaf       => None
-  | Tree.Binary.Node l b r =>
-      match (k <=> (\pi_1 b)) with
-      | Comparison.Less    =>
-          match ceiling k l with
-          | None   => Some b
-          | Some c => Some c
-          end
-      | Comparison.Equal   => Some b
-      | Comparison.Greater => ceiling k r
-      end
-  end.
+Definition ceiling
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (k : K) (t : Tree.Binary (K \Product V)) .
+  (fix go (t : Tree.Binary (K \Product V)) (best : Option (K \Product V))
+    : Option (K \Product V) :=
+    match t with
+    | Tree.Binary.Leaf       => best
+    | Tree.Binary.Node l b r =>
+        match (k <=> (\pi_1 b)) with
+        | Comparison.Less    => go l (Some b)
+        | Comparison.Equal   => Some b
+        | Comparison.Greater => go r best
+        end
+    end)
+    t None.
+
+#[global]
+Arguments ceiling : simpl never.
 
 End tree. (* Map.Ordered.tree *)
 
@@ -4642,6 +4646,50 @@ Proof.
   quod idem est.
 Qed.
 
+(* The loop of [tree.floor] answers what [tree.floor] answers, and [best] where [tree.floor]
+ * finds nothing.
+ *)
+(* Map.Ordered.Law.floor_loop *)
+#[local]
+Lemma floor_loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+      (k : K) (t : Tree.Binary (K \Product V)) (best : Option (K \Product V)),
+      (fix go (t : Tree.Binary (K \Product V)) (best : Option (K \Product V))
+        : Option (K \Product V) :=
+        match t with
+        | Tree.Binary.Leaf       => best
+        | Tree.Binary.Node l b r =>
+            match (k <=> (\pi_1 b)) with
+            | Comparison.Less    => go l best
+            | Comparison.Equal   => Some b
+            | Comparison.Greater => go r (Some b)
+            end
+        end)
+        t best
+      = match Map.Ordered.tree.floor k t with
+        | None   => best
+        | Some c => Some c
+        end.
+Proof.
+  intros K E R O V k t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+    intro best; try? [quod idem est].
+  apply \delta-reduction Map.Ordered.tree.floor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (&k <=> (\pi_1 &b)) with | | | end.
+  - leibniz
+      -> (&IHl &best),
+      -> (&IHl None)
+      in |- *.
+    match (Map.Ordered.tree.floor &k &l) with | None | Some c end; quod idem est.
+  - quod idem est.
+  - leibniz (&IHr (Some &b)) in |- *.
+    match (Map.Ordered.tree.floor &k &r) with | None | Some c end; quod idem est.
+Qed.
+
 (* Map.Ordered.Law.floor_node *)
 #[local]
 Lemma floor_node
@@ -4659,7 +4707,13 @@ Lemma floor_node
         end.
 Proof.
   intros K E R O V k l b r.
-  quod idem est.
+  apply \delta-reduction Map.Ordered.tree.floor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (&k <=> (\pi_1 &b)) with | | | end; try? [quod idem est].
+  ipso (floor_loop &k &r (Some &b)).
 Qed.
 
 (* Map.Ordered.Law.floor_absence *)
@@ -5008,6 +5062,50 @@ Qed.
 
 End floor. (* Map.Ordered.Law.floor *)
 
+(* The loop of [tree.ceiling] answers what [tree.ceiling] answers, and [best] where
+ * [tree.ceiling] finds nothing.
+ *)
+(* Map.Ordered.Law.ceiling_loop *)
+#[local]
+Lemma ceiling_loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+      (k : K) (t : Tree.Binary (K \Product V)) (best : Option (K \Product V)),
+      (fix go (t : Tree.Binary (K \Product V)) (best : Option (K \Product V))
+        : Option (K \Product V) :=
+        match t with
+        | Tree.Binary.Leaf       => best
+        | Tree.Binary.Node l b r =>
+            match (k <=> (\pi_1 b)) with
+            | Comparison.Less    => go l (Some b)
+            | Comparison.Equal   => Some b
+            | Comparison.Greater => go r best
+            end
+        end)
+        t best
+      = match Map.Ordered.tree.ceiling k t with
+        | None   => best
+        | Some c => Some c
+        end.
+Proof.
+  intros K E R O V k t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+    intro best; try? [quod idem est].
+  apply \delta-reduction Map.Ordered.tree.ceiling to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (&k <=> (\pi_1 &b)) with | | | end.
+  - leibniz (&IHl (Some &b)) in |- *.
+    match (Map.Ordered.tree.ceiling &k &l) with | None | Some c end; quod idem est.
+  - quod idem est.
+  - leibniz
+      -> (&IHr &best),
+      -> (&IHr None)
+      in |- *.
+    match (Map.Ordered.tree.ceiling &k &r) with | None | Some c end; quod idem est.
+Qed.
+
 (* Map.Ordered.Law.ceiling_node *)
 #[local]
 Lemma ceiling_node
@@ -5025,7 +5123,13 @@ Lemma ceiling_node
         end.
 Proof.
   intros K E R O V k l b r.
-  quod idem est.
+  apply \delta-reduction Map.Ordered.tree.ceiling to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (&k <=> (\pi_1 &b)) with | | | end; try? [quod idem est].
+  ipso (ceiling_loop &k &l (Some &b)).
 Qed.
 
 (* Map.Ordered.Law.ceiling_absence *)
