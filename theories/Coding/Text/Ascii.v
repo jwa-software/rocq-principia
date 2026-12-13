@@ -789,23 +789,25 @@ Module literal. (* Ascii.String.list.from.literal *)
  *)
 (* Ascii.String.list.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option (\List[Ascii])] *)
-Fixpoint bytes (l : \List[Literal.Byte]) : Option (\List[Ascii]) :=
-  match l with
-  | [] => Some []
-  | s :: rest =>
-      match Ascii.convert.from.literal.bytes (s :: []) with
-      | Some c => (List.Cons c) \map (bytes rest)
-      | None =>
-          match rest with
-          | [] => None
-          | s2 :: rest' =>
-              match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
-              | Some c => (List.Cons c) \map (bytes rest')
-              | None => None
-              end
-          end
-      end
-  end.
+Definition bytes := \fun (l : \List[Literal.Byte]) .
+  (fix go (m : \List[Literal.Byte]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+    match m with
+    | [] => Some (List.reverse r)
+    | s :: rest =>
+        match Ascii.convert.from.literal.bytes (s :: []) with
+        | Some c => go rest (c :: r)
+        | None =>
+            match rest with
+            | [] => None
+            | s2 :: rest' =>
+                match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                | Some c => go rest' (c :: r)
+                | None => None
+                end
+            end
+        end
+    end)
+    l [].
 
 End literal. (* Ascii.String.list.from.literal *)
 
@@ -1081,6 +1083,138 @@ Module literal. (* Ascii.String.Law.conversion.literal *)
 
 Module bytes. (* Ascii.String.Law.conversion.literal.bytes *)
 
+(* The loop of [list.from.literal.bytes] puts its accumulator, reversed, in front of what
+ * [list.from.literal.bytes] reads; stated at [l] and at one byte before [l], since a character
+ * takes one byte or two.
+ *)
+#[local]
+Lemma loop
+  : \forall (l : \List[Literal.Byte]),
+      (\forall (r : \List[Ascii]),
+        (fix go (m : \List[Literal.Byte]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | s :: rest =>
+              match Ascii.convert.from.literal.bytes (s :: []) with
+              | Some c => go rest (c :: r)
+              | None =>
+                  match rest with
+                  | [] => None
+                  | s2 :: rest' =>
+                      match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                      | Some c => go rest' (c :: r)
+                      | None => None
+                      end
+                  end
+              end
+          end)
+          l r
+        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+            \map (list.from.literal.bytes l))
+      \Conjunction
+      (\forall (y : Literal.Byte) (r : \List[Ascii]),
+        (fix go (m : \List[Literal.Byte]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | s :: rest =>
+              match Ascii.convert.from.literal.bytes (s :: []) with
+              | Some c => go rest (c :: r)
+              | None =>
+                  match rest with
+                  | [] => None
+                  | s2 :: rest' =>
+                      match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                      | Some c => go rest' (c :: r)
+                      | None => None
+                      end
+                  end
+              end
+          end)
+          (y :: l) r
+        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+            \map (list.from.literal.bytes (y :: l))).
+Proof.
+  intro l.
+  match &l with | Nil | Cons w (l' by IH) end per List.induction.
+  - divide et impera.
+    + intro r.
+      quod idem est.
+    + intros y r.
+      apply \delta-reduction list.from.literal.bytes to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      match (Ascii.convert.from.literal.bytes (&y :: [])) with | None | Some c end;
+        quod idem est.
+  - match &IH with | first second end.
+    divide et impera.
+    + intro r.
+      ipso (&second &w &r).
+    + intros y r.
+      apply \delta-reduction list.from.literal.bytes to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      match (Ascii.convert.from.literal.bytes (&y :: [])) with | None | Some c end.
+      * match (Ascii.convert.from.literal.bytes (&y :: &w :: [])) with | None | Some c end;
+          try? [quod idem est].
+        leibniz
+          -> (&first (&c :: &r)),
+          -> (&first (&c :: []))
+          in |- *.
+        match (list.from.literal.bytes &l') with | None | Some k end; quod idem est.
+      * leibniz
+          -> (&second &w (&c :: &r)),
+          -> (&second &w (&c :: []))
+          in |- *.
+        match (list.from.literal.bytes (&w :: &l')) with | None | Some k end; quod idem est.
+Qed.
+
+Module case. (* Ascii.String.Law.conversion.literal.bytes.case *)
+
+(* Ascii.String.Law.conversion.literal.bytes.case.base *)
+Theorem base : list.from.literal.bytes [] = Some [].
+Proof.
+  quod idem est.
+Qed.
+
+(* Ascii.String.Law.conversion.literal.bytes.case.recurrence *)
+Theorem recurrence
+  : \forall (s : Literal.Byte) (rest : \List[Literal.Byte]),
+      list.from.literal.bytes (s :: rest)
+      = match Ascii.convert.from.literal.bytes (s :: []) with
+        | Some c => (List.Cons c) \map (list.from.literal.bytes rest)
+        | None =>
+            match rest with
+            | [] => None
+            | s2 :: rest' =>
+                match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                | Some c => (List.Cons c) \map (list.from.literal.bytes rest')
+                | None => None
+                end
+            end
+        end.
+Proof.
+  intros s rest.
+  match (conversion.literal.bytes.loop &rest) with | first second end.
+  apply \delta-reduction list.from.literal.bytes to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (Ascii.convert.from.literal.bytes (&s :: [])) with | None | Some c end.
+  - match &rest with | Nil | Cons s2 rest' end; try? [quod idem est].
+    match (conversion.literal.bytes.loop &rest') with | first' second' end.
+    match (Ascii.convert.from.literal.bytes (&s :: &s2 :: [])) with | None | Some c end;
+      try? [quod idem est].
+    ipso (&first' (&c :: [])).
+  - ipso (&first (&c :: [])).
+Qed.
+
+End case. (* Ascii.String.Law.conversion.literal.bytes.case *)
+
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
@@ -1094,7 +1228,9 @@ Proof.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - unfold Ascii.convert.into.literal.bytes in |- *.
+  - apply \delta-reduction Ascii.convert.into.literal.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     let x := Byte.convert.into.literal.byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx
@@ -1102,10 +1238,18 @@ Proof.
       := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
+    lemma head : (&x :: []) ++ &rest = &x :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.literal.bytes.case.recurrence &x &rest)
+      in |- *.
     simpl.
     leibniz &hx in |- *.
     quod idem est.
-  - unfold Ascii.convert.into.literal.bytes in |- *.
+  - apply \delta-reduction Ascii.convert.into.literal.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     let x1 :=
       Byte.convert.into.literal.byte
         (Byte.introduction 1 1 0 0 0 0 1 &b6)
@@ -1123,6 +1267,12 @@ Proof.
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
     let proof x2 := &x2.
+    lemma head : (&x1 :: &x2 :: []) ++ &rest = &x1 :: &x2 :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.literal.bytes.case.recurrence &x1 (&x2 :: &rest))
+      in |- *.
     simpl.
     leibniz
       -> &hx1,
