@@ -1644,14 +1644,34 @@ Proof.
                 end
             end.
       {
+        let proof u
+          := List.Law.folding.right.unfolding
+              (\fun (q : Utf8.String \Product Json) (later : Option Json) .
+                match later with
+                | Some _ => later
+                | None   =>
+                    match (&name == (\pi_1 q)) with
+                    | true  => Some (\pi_2 q)
+                    | false => None
+                    end
+                end)
+              None &p &k'.
         match (member &name (Json.Object &k')) with | | v end |- e.
-        + unfold member in &e |- *.
-          simpl.
-          leibniz &e in |- *.
+        + apply \delta-reduction member to &e |- *.
+          apply \beta-reduction to &e |- *.
+          apply \iota-reduction to &e |- *.
+          leibniz
+            -> &u,
+            -> &e
+            in |- *.
           quod idem est.
-        + unfold member in &e |- *.
-          simpl.
-          leibniz &e in |- *.
+        + apply \delta-reduction member to &e |- *.
+          apply \beta-reduction to &e |- *.
+          apply \iota-reduction to &e |- *.
+          leibniz
+            -> &u,
+            -> &e
+            in |- *.
           quod idem est.
       }
       leibniz &cons in |- *.
@@ -1670,7 +1690,8 @@ Proof.
               &name (\pi_1 &p) (\pi_2 &p) &m0 &ne).
       + quod idem est.
   }
-  unfold Map.Avl.convert.from.list in |- *.
+  apply \delta-reduction Map.Avl.convert.from.list to |- *.
+  apply \beta-reduction to |- *.
   let &ins in |- *.
   leibniz
     -> (&general &l (\empty : Map.Avl Utf8.String Json)),
@@ -1916,7 +1937,7 @@ Theorem unfolding
       fuel f (c :: l) = (\increment (\increment (fuel f l))).
 Proof.
   intros f c l.
-  quod idem est.
+  ipso (List.Law.folding.right.unfolding _ _ _ _).
 Qed.
 
 (* Json.Law.fuel.successor *)
@@ -1948,7 +1969,7 @@ Proof.
         = (\increment (\increment (fuel &f (&p' ++ &r)))).
     {
       leibniz (List.Law.concatenation.unfolding &c &p' &r) in |- *.
-      quod idem est.
+      ipso (fuel.unfolding &f &c (&p' ++ &r)).
     }
     leibniz
       -> &step,
@@ -2066,6 +2087,64 @@ Qed.
 
 End quotation. (* Json.Law.quotation *)
 
+(* The characters of a numeral [K k] that open with [c], written before [l],
+ * are [c] before the characters of [k] and [l].
+ *)
+(* Json.Law.dec_prefix *)
+#[local]
+Lemma dec_prefix
+  : \forall (c : Utf8) (K : Literal.DEC.Unsigned -> Literal.DEC.Unsigned) (k : Literal.DEC.Unsigned)
+        (l : \List[Utf8]),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (K k))
+      = c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)
+      -> Utf8.String.convert.into.list (Utf8.String.convert.from.dec (K k)) ++ l
+         = c :: (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k) ++ l).
+Proof.
+  intros c K k l e.
+  leibniz
+    -> &e,
+    -> (List.Law.concatenation.unfolding &c
+          (Utf8.String.convert.into.list (Utf8.String.convert.from.dec &k)) &l)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* A list that is [c :: t], before [l], is [c] before [t] and [l]. *)
+(* Json.Law.head_exposure *)
+#[local]
+Lemma head_exposure
+  : \forall (x : \List[Utf8]) (t : \List[Utf8]) (l : \List[Utf8]) (c : Utf8),
+      x = c :: t -> x ++ l = c :: (t ++ l).
+Proof.
+  intros x t l c e.
+  leibniz &e in |- *.
+  ipso (List.Law.concatenation.unfolding &c &t &l).
+Qed.
+
+(* A text [t] of the one character [c], before [s] and [l], is [c] before the
+ * characters of [s] and [l].
+ *)
+(* Json.Law.character_prefix *)
+#[local]
+Lemma character_prefix
+  : \forall (t : Utf8.String) (c : Utf8) (s : Utf8.String) (l : \List[Utf8]),
+      Utf8.String.convert.into.list t = c :: []
+      -> Utf8.String.convert.into.list (t ++ s)%utf8 ++ l
+         = c :: (Utf8.String.convert.into.list s ++ l).
+Proof.
+  intros t c s l e.
+  let proof d
+    : Utf8.String.convert.into.list (&t ++ &s)%utf8 ++ &l
+      = (Utf8.String.convert.into.list &t ++ Utf8.String.convert.into.list &s) ++ &l
+    := Identity.reflexivity _.
+  leibniz
+    -> &d,
+    -> &e,
+    -> (List.Law.concatenation.unfolding &c [] (Utf8.String.convert.into.list &s))
+    in |- *.
+  ipso (List.Law.concatenation.unfolding &c (Utf8.String.convert.into.list &s) &l).
+Qed.
+
 (* A reader that does not refuse hands back a suffix of what it was given,
  * [\forsome (p : \List[Utf8]), l = p ++ r]; the laws named [consumption] say
  * so for each reader.
@@ -2145,26 +2224,32 @@ Theorem inversion
         = (d \product l).
 Proof.
   intros d l h.
-  leibniz
-    (List.Law.concatenation.catamorphism
-      (Utf8.String.convert.into.list (Utf8.String.convert.from.dec &d)) &l)
-    in |- *.
+  lemma step
+    : \forall (c : Utf8) (k : Literal.DEC.Unsigned),
+        read.digits ((c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)) ++ &l)
+        = read.digits (c :: (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k) ++ &l)).
+  {
+    intros c k.
+    ipso
+      (congru read.digits,
+        (List.Law.concatenation.unfolding c
+          (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)) &l)).
+  }
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
-  - simpl.
-    ipso &h.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
-  - simpl &IH |- *. leibniz &IH in |- *. simpl. quod idem est.
+  - ipso &h.
+  - ipso (trans (&step "0"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "1"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "2"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "3"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "4"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "5"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "6"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "7"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "8"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso (trans (&step "9"%utf8c &d'), (congru (Product.map.first _), &IH)).
 Qed.
 
 (* Json.Law.reading.digits.consumption *)
@@ -2299,25 +2384,28 @@ Proof.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &p) &l &h.
   apply \delta-reduction read.integer to |- *.
   apply \beta-reduction to |- *.
-  leibniz
-    -> &digits,
-    -> (List.Law.concatenation.catamorphism
-          (Utf8.String.convert.into.list
-            (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
-          &l)
-    in |- *.
+  leibniz &digits in |- *.
   match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
+  - leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &l (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &l (refl _)) in |- *.
+    quod idem est.
 Qed.
 
 (* Json.Law.reading.integer.consumption *)
@@ -2501,18 +2589,39 @@ Proof.
                 \product l')
         end.
   {
-    leibniz
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-              ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
-            &l),
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-              (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))
-            &l)
-      in |- *.
-    match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end;
-      try [ex &positive quodlibet | quod idem est].
+    let proof u
+      : Utf8.String.convert.into.list
+          ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8
+          ++ &l
+        = "e"%utf8c
+          :: (Utf8.String.convert.into.list
+                (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))
+              ++ &l)
+      := List.Law.concatenation.unfolding "e"%utf8c
+          (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))
+          &l.
+    leibniz &u in |- *.
+    match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
+    - ex &positive quodlibet.
+    - ex &positive quodlibet.
+    - leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &l (refl _)) in |- *.
+      quod idem est.
+    - leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &l (refl _)) in |- *.
+      quod idem est.
   }
   leibniz
     -> &unfolded,
@@ -2571,15 +2680,16 @@ Proof.
                 \product l')
         end.
   {
+    let x := Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) in |- *.
+    let proof u
+      : Utf8.String.convert.into.list
+          ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
+          ++ &l
+        = "e"%utf8c :: (("-"%utf8c :: &x) ++ &l)
+      := List.Law.concatenation.unfolding "e"%utf8c ("-"%utf8c :: &x) &l.
     leibniz
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-              ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
-            &l),
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-              (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))
-            &l)
+      -> &u,
+      -> (List.Law.concatenation.unfolding "-"%utf8c &x &l)
       in |- *.
     quod idem est.
   }
@@ -2730,14 +2840,27 @@ Lemma positivity
 Proof.
   intros p r.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
-  leibniz
-    (List.Law.concatenation.catamorphism
-      (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
-      &r)
-    in |- *.
-  simpl;
-    match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-    try [ex &positive quodlibet | quod idem est].
+  match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex &positive quodlibet.
+  - ex &positive quodlibet.
+  - leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &r (refl _)) in |- *.
+    quod idem est.
+  - leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &r (refl _)) in |- *.
+    quod idem est.
 Qed.
 
 (* A [0] is read as the magnitude 0. *)
@@ -2788,16 +2911,15 @@ Proof.
                 (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
                 ++ &r)).
   {
-    leibniz
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-              ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8)
-            &r),
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-              (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
-            &r)
+    let t := Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
       in |- *.
+    let proof u
+      : Utf8.String.convert.into.list
+          ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
+          ++ &r
+        = "-"%utf8c :: (&t ++ &r)
+      := List.Law.concatenation.unfolding "-"%utf8c &t &r.
+    leibniz &u in |- *.
     quod idem est.
   }
   leibniz
@@ -2890,7 +3012,8 @@ Proof.
               ++ &l)).
     {
       leibniz
-        (List.Law.concatenation.catamorphism (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8) &l)
+        (character_prefix "e"%utf8 "e"%utf8c
+          ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 &l (refl _))
         in |- *.
       quod idem est.
     }
@@ -2906,7 +3029,8 @@ Proof.
                 ++ &l)).
     {
       leibniz
-        (List.Law.concatenation.catamorphism (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8) &l)
+        (character_prefix "e"%utf8 "e"%utf8c
+          ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 &l (refl _))
         in |- *.
       quod idem est.
     }
@@ -3014,7 +3138,8 @@ Proof.
               ++ &l)).
     {
       leibniz
-        (List.Law.concatenation.catamorphism (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8) &l)
+        (character_prefix "e"%utf8 "e"%utf8c
+          (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) &l (refl _))
         in |- *.
       quod idem est.
     }
@@ -3030,7 +3155,8 @@ Proof.
                 ++ &l)).
     {
       leibniz
-        (List.Law.concatenation.catamorphism (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8) &l)
+        (character_prefix "e"%utf8 "e"%utf8c
+          (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) &l (refl _))
         in |- *.
       quod idem est.
     }
@@ -3292,6 +3418,10 @@ Proof.
               (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                 Utf8.String.empty &cs')
               (Utf8.String.convert.into.list """"%utf8 ++ &l))) in |- *.
+      leibniz
+        (List.Law.folding.right.unfolding
+          (\fun (b : Utf8) (rest : Utf8.String) . (escape b ++ rest)%utf8) Utf8.String.empty &c &cs')
+        in |- *.
       quod idem est.
     }
     leibniz
@@ -3691,15 +3821,14 @@ Proof.
                 ++ Utf8.String.convert.into.list """"%utf8)
               ++ &l)).
   {
+    apply \delta-reduction quote to |- *.
+    apply \beta-reduction to |- *.
     leibniz
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list (quote (Utf8.String.introduction &cs))) &l),
-      -> (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-                (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-                  Utf8.String.empty &cs)
-              ++ Utf8.String.convert.into.list """"%utf8)
-            &l)
+      (character_prefix """"%utf8 """"%utf8c
+        (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . escape c ++ rest) Utf8.String.empty
+            (Utf8.String.convert.into.list (Utf8.String.introduction &cs))
+          ++ """")%utf8
+        &l (refl _))
       in |- *.
     quod idem est.
   }
@@ -4016,11 +4145,9 @@ Proof.
     match (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&b :: &vs'))) ++ &l)
       with
     | | c X' end |- H'.
-    + leibniz
-        (List.Law.concatenation.catamorphism
-          (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&b :: &vs')))) &l)
-        in &H'.
-      ex &H' quodlibet.
+    + let proof opened
+        := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H'.
+      ex &opened quodlibet.
     + let proof H0 := &H'.
       simpl &H, &H'.
       let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
@@ -4152,10 +4279,16 @@ Proof.
       = Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c
         :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ &R).
   {
-    leibniz
-      (List.Law.concatenation.catamorphism (Utf8.String.convert.into.list (quote &n))
-        (":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ &R)))
-      in |- *.
+    let proof e
+      := symm
+          (trans
+            (symm
+              (List.Law.concatenation.unfolding _ _
+                (":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ &R)))),
+            (Identity.reflexivity
+              (Utf8.String.convert.into.list (quote &n)
+                ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ &R)))).
+    leibniz &e in |- *.
     quod idem est.
   }
   leibniz &skipped in |- *.
@@ -4255,13 +4388,9 @@ Proof.
       ++ &l)
       with
     | | c X'' end |- H'.
-    + leibniz
-        (List.Law.concatenation.catamorphism
-          (Utf8.String.convert.into.list
-            (generator.utf8.string (Json.Object ((&k \product &u) :: &ms'))))
-          &l)
-        in &H'.
-      ex &H' quodlibet.
+    + let proof opened
+        := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H'.
+      ex &opened quodlibet.
     + let proof H0 := &H'.
       simpl &H, &H'.
       let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
@@ -4704,9 +4833,6 @@ Proof.
       (Utf8.OneByte 0x5b%byte \verum
         :: (Utf8.String.convert.into.list (generator.utf8.string &v) ++ &Y)))
     in |- *.
-  leibniz
-    (List.Law.concatenation.catamorphism (Utf8.String.convert.into.list (generator.utf8.string &v)) &Y)
-    in |- *.
   match &v with | | b | m x | s | l | l end.
   - quod idem est.
   - match &b with | | end; quod idem est.
@@ -4726,9 +4852,16 @@ Proof.
               (Utf8.String.convert.into.list
                   ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)).
         }
-        leibniz &regroup in |- *.
+        let proof e := head_exposure _ _ &Y _ &regroup.
+        leibniz &e in |- *.
         quod idem est.
-      * quod idem est.
+      *
+        let proof e
+          := head_exposure
+              (Utf8.String.convert.into.list (generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)))
+              _ &Y _ (refl _).
+        leibniz &e in |- *.
+        quod idem est.
       * lemma regroup
           : Utf8.String.convert.into.list
               (generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)))
@@ -4743,55 +4876,176 @@ Proof.
               (Utf8.String.convert.into.list
                   ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)).
         }
-        leibniz &regroup in |- *.
+        let proof e := head_exposure _ _ &Y _ &regroup.
+        leibniz &e in |- *.
         quod idem est.
-    + match &x with | q | | q end; quod idem est.
+    + match &x with | q | | q end.
+      *
+        let proof e
+          := head_exposure
+              (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))))
+              _ &Y _ (refl _).
+        leibniz &e in |- *.
+        quod idem est.
+      * quod idem est.
+      *
+        let proof e
+          := head_exposure
+              (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))))
+              _ &Y _ (refl _).
+        leibniz &e in |- *.
+        quod idem est.
     + let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
       match &x with | q | | q end.
       * lemma regroup
           : Utf8.String.convert.into.list
               (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)))
-            = List.fold.right List.Cons
-                (Utf8.String.convert.into.list
-                  ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
-                (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))).
+              ++ &Y
+            = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
+              ++ ((Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
+                    ++ &Y).
         {
-          ipso
-            (List.Law.concatenation.catamorphism
-              (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
-              (Utf8.String.convert.into.list
-                  ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)).
+          ipso (List.Law.concatenation.associativity
+            (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
+            (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
+            &Y).
         }
         leibniz &regroup in |- *.
-        simpl;
-          match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-          try [ex &positive quodlibet | quod idem est].
-      * simpl;
-          match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-          try [ex &positive quodlibet | quod idem est].
+        let t := (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8) ++ &Y in |- *.
+        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+        -- ex &positive quodlibet.
+        -- ex &positive quodlibet.
+        --
+          leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+          quod idem est.
+      * let proof regroup
+          : Utf8.String.convert.into.list
+              (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero))
+              ++ &Y
+            = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &Y
+          := Identity.reflexivity _.
+        leibniz &regroup in |- *.
+        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+        -- ex &positive quodlibet.
+        -- ex &positive quodlibet.
+        --
+          leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &Y (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &Y (refl _)) in |- *.
+          quod idem est.
       * lemma regroup
           : Utf8.String.convert.into.list
               (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)))
-            = List.fold.right List.Cons
-                (Utf8.String.convert.into.list
-                  ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
-                (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))).
+              ++ &Y
+            = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
+              ++ ((Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
+                    ++ &Y).
         {
-          ipso
-            (List.Law.concatenation.catamorphism
-              (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
-              (Utf8.String.convert.into.list
-                  ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)).
+          ipso (List.Law.concatenation.associativity
+            (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
+            (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
+            &Y).
         }
         leibniz &regroup in |- *.
-        simpl;
-          match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-          try [ex &positive quodlibet | quod idem est].
-  - quod idem est.
-  - match &l with | | a l' end; quod idem est.
+        let t := (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8) ++ &Y in |- *.
+        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+        -- ex &positive quodlibet.
+        -- ex &positive quodlibet.
+        --
+          leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+          quod idem est.
+        --
+          leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+          quod idem est.
+  - let proof e
+      := head_exposure (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)))
+          _ &Y _ (refl _).
+    leibniz &e in |- *.
+    quod idem est.
+  - match &l with | | a l' end.
+    + quod idem est.
+    + let proof e
+        := head_exposure
+            (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&a :: &l'))))
+            _ &Y _ (refl _).
+      leibniz &e in |- *.
+      quod idem est.
   - match &l with | | a l' end.
     + quod idem est.
     + match &a with | k w end.
+      let proof e
+        := head_exposure
+            (Utf8.String.convert.into.list
+              (generator.utf8.string (Json.Object ((&k \product &w) :: &l'))))
+            _ &Y _ (refl _).
+      leibniz &e in |- *.
       quod idem est.
 Qed.
 
@@ -4832,10 +5086,6 @@ Proof.
   apply \beta-reduction to |- *.
   leibniz &e in |- *.
   rm &e.
-  leibniz
-    (List.Law.concatenation.catamorphism
-      (Utf8.String.convert.into.list (generator.utf8.string (Json.Number &m &x))) &l)
-    in |- *.
   match &m with | p | | p end.
   - match &x with | q | | q end.
     * lemma regroup
@@ -4849,9 +5099,16 @@ Proof.
             (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
             (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)).
       }
-      leibniz &regroup in |- *.
+      let proof e := head_exposure _ _ &l _ &regroup.
+      leibniz &e in |- *.
       quod idem est.
-    * quod idem est.
+    *
+      let proof e
+        := head_exposure
+            (Utf8.String.convert.into.list (generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)))
+            _ &l _ (refl _).
+      leibniz &e in |- *.
+      quod idem est.
     * lemma regroup
         : Utf8.String.convert.into.list
             (generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)))
@@ -4863,46 +5120,154 @@ Proof.
             (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
             (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)).
       }
-      leibniz &regroup in |- *.
+      let proof e := head_exposure _ _ &l _ &regroup.
+      leibniz &e in |- *.
       quod idem est.
-  - match &x with | q | | q end; quod idem est.
+  - match &x with | q | | q end.
+    *
+      let proof e
+        := head_exposure
+            (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))))
+            _ &l _ (refl _).
+      leibniz &e in |- *.
+      quod idem est.
+    * quod idem est.
+    *
+      let proof e
+        := head_exposure
+            (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))))
+            _ &l _ (refl _).
+      leibniz &e in |- *.
+      quod idem est.
   - let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
     match &x with | q | | q end.
     * lemma regroup
         : Utf8.String.convert.into.list
             (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)))
-          = List.fold.right List.Cons
-              (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
-              (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))).
+            ++ &l
+          = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
+            ++ ((Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
+                  ++ &l).
       {
-        ipso
-          (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
-            (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)).
+        ipso (List.Law.concatenation.associativity
+          (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
+          (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
+          &l).
       }
       leibniz &regroup in |- *.
-      simpl;
-        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-        try [ex &positive quodlibet | quod idem est].
-    * simpl;
-        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-        try [ex &positive quodlibet | quod idem est].
+      let t := (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8) ++ &l in |- *.
+      match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+      -- ex &positive quodlibet.
+      -- ex &positive quodlibet.
+      --
+        leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+        quod idem est.
+    * let proof regroup
+        : Utf8.String.convert.into.list
+            (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero))
+            ++ &l
+          = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &l
+        := Identity.reflexivity _.
+      leibniz &regroup in |- *.
+      match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+      -- ex &positive quodlibet.
+      -- ex &positive quodlibet.
+      --
+        leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &l (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &l (refl _)) in |- *.
+        quod idem est.
     * lemma regroup
         : Utf8.String.convert.into.list
             (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)))
-          = List.fold.right List.Cons
-              (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
-              (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))).
+            ++ &l
+          = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
+            ++ ((Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
+                  ++ &l).
       {
-        ipso
-          (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
-            (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)).
+        ipso (List.Law.concatenation.associativity
+          (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
+          (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
+          &l).
       }
       leibniz &regroup in |- *.
-      simpl;
-        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-        try [ex &positive quodlibet | quod idem est].
+      let t := (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8) ++ &l in |- *.
+      match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+      -- ex &positive quodlibet.
+      -- ex &positive quodlibet.
+      --
+        leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+        quod idem est.
+      --
+        leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+        quod idem est.
 Qed.
 
 (* [read.value] reads back every value [generator.utf8.string] writes, on
@@ -5004,11 +5369,9 @@ Proof.
       match (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&a :: &vs'))) ++ &l)
         with
       | | c X end |- H.
-      * leibniz
-          (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&a :: &vs')))) &l)
-          in &H.
-        ex &H quodlibet.
+      * let proof opened
+          := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H.
+        ex &opened quodlibet.
       * let proof H0 := &H.
         simpl &H.
         let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
@@ -5046,13 +5409,9 @@ Proof.
         (generator.utf8.string (Json.Object ((&n \product &w) :: &ms')))
         ++ &l)
       with | | c X end |- H.
-      * leibniz
-          (List.Law.concatenation.catamorphism
-            (Utf8.String.convert.into.list
-              (generator.utf8.string (Json.Object ((&n \product &w) :: &ms'))))
-            &l)
-          in &H.
-        ex &H quodlibet.
+      * let proof opened
+          := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H.
+        ex &opened quodlibet.
       * let proof H0 := &H.
         simpl &H.
         let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.

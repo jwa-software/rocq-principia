@@ -2030,7 +2030,7 @@ Proof.
             ++ List.fold.right
               (\fun (c : Utf8) (bytes : \List[Byte]) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
       {
-        quod idem est.
+        ipso (List.Law.folding.right.unfolding _ _ _ _).
       }
       leibniz
         -> &unfolding,
@@ -2041,7 +2041,9 @@ Proof.
         in |- *.
       quod idem est.
   }
-  unfold convert.from.bytes, convert.into.bytes, convert.into.list in |- *.
+  apply \delta-reduction convert.from.bytes, convert.into.bytes, convert.into.list to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   leibniz (&characters &l) in |- *.
   quod idem est.
 Qed.
@@ -2211,22 +2213,24 @@ Lemma retraction
   : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
-  unfold conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
+  apply \delta-reduction conversion.dec.digits, convert.from.dec, convert.into.list to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Zero, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.One, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Two, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Three, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Four, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Five, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Six, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Seven, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Eight, &IH)).
+  - ipso (trans (List.Law.folding.right.unfolding _ _ _ _), (congru Literal.DEC.Unsigned.Nine, &IH)).
 Qed.
 
 (* Two numerals written with the same characters have the same digits. *)
