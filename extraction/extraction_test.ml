@@ -482,11 +482,11 @@ let () =
      && from_ordinal 2024 366 = Some (2024, Month.December, 31)
      && from_ordinal 2023 366 = None);
   check
-    "Date.weekday.of'.day.number"
-    (Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 0) = Weekday.Monday
-     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 719162) = Weekday.Thursday
-     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 146096) = Weekday.Sunday
-     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 739940) = Weekday.Saturday);
+    "Date.day's.weekday.number"
+    (Date.Coq_day's.Coq_weekday.number (bin0 0) = Weekday.Monday
+     && Date.Coq_day's.Coq_weekday.number (bin0 719162) = Weekday.Thursday
+     && Date.Coq_day's.Coq_weekday.number (bin0 146096) = Weekday.Sunday
+     && Date.Coq_day's.Coq_weekday.number (bin0 739940) = Weekday.Saturday);
   check
     "Date.days.before.year 2001"
     (int_of_bin0 (Date.Coq_days.Coq_before.year (bin 2001)) = 730485);
@@ -528,11 +528,11 @@ let () =
     (iso_week_date_round_trip 2024 Month.December 30 = Some (2024, Month.December, 30)
      && iso_week_date_round_trip 2021 Month.January 3 = Some (2021, Month.January, 3));
   check
-    "IsoWeekDate.weeks.in'.year"
-    (int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2015)) = 53
-     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2020)) = 53
-     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2024)) = 52
-     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2026)) = 53);
+    "IsoWeekDate.year's.weeks"
+    (int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2015)) = 53
+     && int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2020)) = 53
+     && int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2024)) = 52
+     && int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2026)) = 53);
   check
     "I8.add.avec.overflow 100 27"
     (i8_flagged (I8.Coq_add.Coq_avec.overflow (i8 100) (i8 27)) = (false, 127));
