@@ -104,24 +104,25 @@ Definition arrange
   match fuel with
   | Nat0.Zero       => finish l
   | Nat0.Positive p =>
-      (fix go (fuel : \Nat) (l : \List[K]) {struct fuel} : Option (\List[K]) :=
+      (fix go (fuel : \Nat) (l : \List[K]) (acc : \List[K]) {struct fuel} : Option (\List[K]) :=
         match l with
-        | List.Nil      => Some List.Nil
+        | List.Nil      => Some (List.reverse acc)
         | List.Cons _ _ =>
             match source g l l with
             | None   => None
             | Some s =>
-                match
-                  match fuel with
-                  | Nat.One             => finish (others s l)
-                  | Nat.Successor fuel' => go fuel' (others s l)
-                  end
-                with
-                | None       => None
-                | Some order => Some (List.Cons s order)
+                match fuel with
+                | Nat.One             =>
+                    match finish (others s l) with
+                    | None       => None
+                    | Some order =>
+                        Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u)
+                          (List.Cons s order) acc)
+                    end
+                | Nat.Successor fuel' => go fuel' (others s l) (List.Cons s acc)
                 end
             end
-        end) p l
+        end) p l List.Nil
   end.
 
 (* The vertices, each before its successors, [None] exactly where [g] has a
@@ -506,6 +507,56 @@ End finishing. (* Graph.Directed.Topological.Law.arranging.finishing *)
 
 Module stepping. (* Graph.Directed.Topological.Law.arranging.stepping *)
 
+(* The loop of [arrange] puts its accumulator, reversed, in front of the order [arrange]
+ * finds.
+ *)
+#[local]
+Lemma loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K) (p : \Nat) (l : \List[K]) (acc : \List[K]),
+      (fix go (fuel : \Nat) (l : \List[K]) (acc : \List[K]) {struct fuel} : Option (\List[K]) :=
+        match l with
+        | List.Nil      => Some (List.reverse acc)
+        | List.Cons _ _ =>
+            match source g l l with
+            | None   => None
+            | Some s =>
+                match fuel with
+                | Nat.One             =>
+                    match finish (others s l) with
+                    | None       => None
+                    | Some order =>
+                        Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u)
+                          (List.Cons s order) acc)
+                    end
+                | Nat.Successor fuel' => go fuel' (others s l) (List.Cons s acc)
+                end
+            end
+        end)
+        p l acc
+      = match arrange g (Nat0.Positive p) l with
+        | None       => None
+        | Some order => Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u) order acc)
+        end.
+Proof.
+  intros K E R O g p.
+  match &p with | One | Successor (p' by IH) end per Nat.induction;
+    intros l acc; match &l with | Nil | Cons x l' end; try? [quod idem est];
+    apply \delta-reduction arrange to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *;
+    match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end; try? [quod idem est].
+  - match (finish (others &s (&x :: &l')%list)) with | | order end; quod idem est.
+  - leibniz
+      -> (&IH (others &s (&x :: &l')%list) (List.Cons &s &acc)),
+      -> (&IH (others &s (&x :: &l')%list) (List.Cons &s List.Nil))
+      in |- *.
+    match (arrange &g (Nat0.Positive &p') (others &s (&x :: &l')%list)) with | | order end;
+      quod idem est.
+Qed.
+
 Module case. (* Graph.Directed.Topological.Law.arranging.stepping.case *)
 
 (* Graph.Directed.Topological.Law.arranging.stepping.case.base *)
@@ -563,7 +614,13 @@ Lemma recurrence
         end.
 Proof.
   intros K E R O g fuel x l.
-  quod idem est.
+  apply \delta-reduction arrange to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (source &g (&x :: &l)%list (&x :: &l)%list) with | | s end; try? [quod idem est].
+  ipso (arranging.stepping.loop &g &fuel (others &s (&x :: &l)%list) (List.Cons &s List.Nil)).
 Qed.
 
 End case. (* Graph.Directed.Topological.Law.arranging.stepping.case *)

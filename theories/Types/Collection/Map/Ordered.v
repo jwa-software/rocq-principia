@@ -1831,7 +1831,10 @@ Proof.
   - intro o.
     quod idem est.
   - intro o.
-    let proof o0 := simpl &o.
+    let proof o1 := &o.
+    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
+    let proof o0 := simpl &o1.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
@@ -1848,6 +1851,7 @@ Proof.
     }
     let proof front := List.Law.quantification.all.backward.specification &inside.
     simpl.
+    leibniz (Tree.Binary.Law.conversion.case.recurrence &l &b &r) in |- *.
     match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
     + lemma none : Map.Ordered.list.find &k (&b :: Tree.Binary.convert.into.list &r) = None.
       {
@@ -4597,7 +4601,10 @@ Lemma key_left
       -> Map.Ordered.tree.find j l = Some w -> R j (\pi_1 b).
 Proof.
   intros K E R O V j w l b r o f.
-  let proof o0 := simpl &o.
+  let proof o1 := &o.
+  unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
+  leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
+  let proof o0 := simpl &o1.
   match &o0 with | al _ end.
   modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
   let proof c := Law1.tree.membership &j &w &l &f.
@@ -4614,7 +4621,10 @@ Lemma key_right
       -> Map.Ordered.tree.find j r = Some w -> R (\pi_1 b) j.
 Proof.
   intros K E R O V j w l b r o f.
-  let proof o0 := simpl &o.
+  let proof o1 := &o.
+  unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
+  leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
+  let proof o0 := simpl &o1.
   match &o0 with | _ rest end.
   match &rest with | ar _ end.
   modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
@@ -4670,7 +4680,10 @@ Proof.
     + intro h.
       quod idem est.
   - intro o.
-    let proof o0 := simpl &o.
+    let proof o1 := &o.
+    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
+    let proof o0 := simpl &o1.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
@@ -4752,7 +4765,10 @@ Proof.
       match &h with | f _ end.
       ex &f quodlibet.
   - intros o k' v.
-    let proof o0 := simpl &o.
+    let proof o1 := &o.
+    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
+    let proof o0 := simpl &o1.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
@@ -5030,7 +5046,10 @@ Proof.
     + intro h.
       quod idem est.
   - intro o.
-    let proof o0 := simpl &o.
+    let proof o1 := &o.
+    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
+    let proof o0 := simpl &o1.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
@@ -5112,7 +5131,10 @@ Proof.
       match &h with | f _ end.
       ex &f quodlibet.
   - intros o k' v.
-    let proof o0 := simpl &o.
+    let proof o1 := &o.
+    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
+    let proof o0 := simpl &o1.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.

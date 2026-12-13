@@ -623,6 +623,7 @@ Proof.
         match &second with | ur uj end.
         divide et impera.
         --
+          leibniz (Tree.Binary.Law.conversion.case.recurrence &t &a &u) in |- *.
           leibniz
             (List.Law.concatenation.associativity
               (Tree.Binary.convert.into.list &t) (&a :: Tree.Binary.convert.into.list &u) &rest'')
@@ -634,6 +635,7 @@ Proof.
           ipso &tl.
         --
           leibniz
+            -> (Tree.Binary.Law.size.case.recurrence &t &a &u),
             -> &tk,
             -> &uj
             in |- *.
@@ -691,7 +693,11 @@ Proof.
         let proof jr := increment_cancellation &j _ &r.
         let proof high := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
-        simpl &high |- *.
+        apply \delta-reduction Product.first to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
+        leibniz (Tree.Binary.Law.height.case.recurrence &t &a &u) in |- *.
+        simpl &high.
         match (maximum_selection (Tree.Binary.height &t) (Tree.Binary.height &u)) with | m | m end.
         --
           leibniz &m in |- *.

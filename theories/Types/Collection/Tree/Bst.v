@@ -331,7 +331,7 @@ Proof.
             &ar'.
       ipso facto.
     }
-    simpl.
+    leibniz (Tree.Binary.Law.conversion.case.recurrence &l &a &r) in |- *.
     let proof facto
       := List.Law.sortedness.concatenation
           (\precedes) Ordered.Law.order.strict.transitivity (Tree.Binary.convert.into.list &l) &a
@@ -354,11 +354,14 @@ Proof.
     intro u.
     match &u with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
     - intro s.
-      simpl.
+      apply \delta-reduction Ordered to |- *.
+      apply \iota-reduction to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       ipso \verum.
     - intro s.
-      let proof s0 := simpl &s.
-      let proof parts := List.Law.sortedness.decomposition (\precedes) _ &a _ &s0.
+      leibniz (Tree.Binary.Law.conversion.case.recurrence &l &a &r) in &s.
+      let proof parts := List.Law.sortedness.decomposition (\precedes) _ &a _ &s.
       match &parts with | sl rest end.
       match &rest with | sr rest' end.
       match &rest' with | al ar end.
