@@ -236,7 +236,7 @@ Example types_collection_all_computes_list_nth
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_list_split_at
-  : List.split.at' 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
+  : List.split.index 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
     = ((7%n0 :: 8%n0 :: [])%list \product (9%n0 :: [])%list)
   := Identity.reflexivity _.
 
@@ -993,7 +993,7 @@ Example types_collection_all_computes_list_fold_left
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_zip_with
-  : List.zip.with' Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
+  : List.zip.avec Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
     = (11%n0 :: 22%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1001,14 +1001,14 @@ Example types_collection_all_delivers_list_zipping_with_associativity
   : forall (A : Type) (f : A -> A -> A),
       (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
       forall (l : List A) (m : List A) (n : List A),
-        List.zip.with' f (List.zip.with' f l m) n = List.zip.with' f l (List.zip.with' f m n)
-  := @List.Law.zipping.with'.associativity.
+        List.zip.avec f (List.zip.avec f l m) n = List.zip.avec f l (List.zip.avec f m n)
+  := @List.Law.zipping.avec.associativity.
 
 Example types_collection_all_delivers_list_zipping_with_left_identity
   : forall (A : Type) (f : A -> A -> A) (g : A -> A),
       (forall (a : A), f (g a) a = a) ->
-      forall (l : List A), List.zip.with' f (List.map g l) l = l
-  := @List.Law.zipping.with'.left.identity.
+      forall (l : List A), List.zip.avec f (List.map g l) l = l
+  := @List.Law.zipping.avec.left.identity.
 
 Example types_collection_all_delivers_list_mapping_involution
   : forall (A : Type) (f : A -> A),
@@ -1155,7 +1155,7 @@ Example types_collection_all_delivers_list_conversion_iterator_fuel_sufficiency
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       (List.length (List.convert.from.iterator s) < fuel)%nat0_fast
-      -> Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None)
+      -> Iterator.fold.avec.fuel fuel f z s = ((Iterator.fold f z s) \product None)
   := @List.Law.conversion.iterator.fuel.sufficiency.
 
 Example types_collection_all_delivers_list_wf
@@ -1454,19 +1454,19 @@ Example types_collection_all_delivers_list_zipping_case_recurrence
 
 Example types_collection_all_delivers_list_zipping_with_case_base_left
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l2 : List B),
-      List.zip.with' f []%list l2 = []%list
-  := @List.Law.zipping.with'.case.base.left.
+      List.zip.avec f []%list l2 = []%list
+  := @List.Law.zipping.avec.case.base.left.
 
 Example types_collection_all_delivers_list_zipping_with_case_base_right
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l1 : List A),
-      List.zip.with' f l1 []%list = []%list
-  := @List.Law.zipping.with'.case.base.right.
+      List.zip.avec f l1 []%list = []%list
+  := @List.Law.zipping.avec.case.base.right.
 
 Example types_collection_all_delivers_list_zipping_with_case_recurrence
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (a : A) (b : B) (l1 : List A)
       (l2 : List B),
-      List.zip.with' f (a :: l1)%list (b :: l2)%list = (f a b :: List.zip.with' f l1 l2)%list
-  := @List.Law.zipping.with'.case.recurrence.
+      List.zip.avec f (a :: l1)%list (b :: l2)%list = (f a b :: List.zip.avec f l1 l2)%list
+  := @List.Law.zipping.avec.case.recurrence.
 
 Example types_collection_all_delivers_list_taking_case_base_left
   : forall (A : Type) (l : List A), List.take Nat0.Fast.Zero l = []%list

@@ -572,7 +572,7 @@ Example types_all_delivers_nth
 
 Example types_all_delivers_split_at
   : List Bool \Product List Bool
-  := List.split.at' 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
+  := List.split.index 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
 
 Example types_all_delivers_replicate
   : List Bool

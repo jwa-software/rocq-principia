@@ -2436,12 +2436,12 @@ Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_keeping_a_term_with_no_law
   : forall (k : Nat.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.Euclid.with'.fuel k m n = Nat0.Fast.Euclid.with'.fuel k m n.
+      Nat0.Fast.Euclid.avec.fuel k m n = Nat0.Fast.Euclid.avec.fuel k m n.
 Proof.
   intros k m n.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   lazy_match! goal with
-  | [ |- Nat0.Fast.convert.into.nat0 (Nat0.Fast.Euclid.with'.fuel _ _ _) = _ ] => ()
+  | [ |- Nat0.Fast.convert.into.nat0 (Nat0.Fast.Euclid.avec.fuel _ _ _) = _ ] => ()
   end.
   quod idem est.
 Qed.

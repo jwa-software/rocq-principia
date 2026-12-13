@@ -877,8 +877,8 @@ Example coding_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
       (Bit.convert.into.nat0.fast carry + Bit.convert.into.nat0.fast a
         + Bit.convert.into.nat0.fast b
-        = 10 * Bit.convert.into.nat0.fast (\pi_1 (Bit.add.with'.carry carry a b))
-          + Bit.convert.into.nat0.fast (\pi_2 (Bit.add.with'.carry carry a b)))%nat0_fast
+        = 10 * Bit.convert.into.nat0.fast (\pi_1 (Bit.add.avec.carry carry a b))
+          + Bit.convert.into.nat0.fast (\pi_2 (Bit.add.avec.carry carry a b)))%nat0_fast
   := Bit.Law.conversion.binary.carry.
 
 Example coding_machine_all_delivers_u8
@@ -893,8 +893,8 @@ Example coding_machine_all_delivers_u8_carry
   : forall (carry : Bit) (x : U8) (y : U8),
       (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
         = (U8.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U8.add.with'.carry carry x y))
-          + (\pi_2 (U8.add.with'.carry carry x y) : Nat0.Fast))%nat0_fast
+          * Bit.convert.into.nat0.fast (\pi_1 (U8.add.avec.carry carry x y))
+          + (\pi_2 (U8.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
   := U8.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u8_addition
@@ -955,7 +955,7 @@ Example coding_machine_all_computes_u8_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_carry_out
-  : (\pi_1 (U8.add.with'.carry 0 255 1)) = 1%bit
+  : (\pi_1 (U8.add.avec.carry 0 255 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_comparison
@@ -1073,7 +1073,7 @@ Example coding_machine_all_computes_i8_modulus
 
 Example coding_machine_all_delivers_i8_addition
   : forall (x : I8) (y : I8),
-      (\pi_1 (I8.add.with'.overflow x y)) = 0%bit ->
+      (\pi_1 (I8.add.avec.overflow x y)) = 0%bit ->
       I8.convert.into.bin.signed (x + y)%i8 = ((x : Bin.Signed) + (y : Bin.Signed))%b
   := I8.Law.conversion.addition.
 
@@ -1186,11 +1186,11 @@ Example coding_machine_all_computes_i8_wrap
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_overflow
-  : (\pi_1 (I8.add.with'.overflow 127 1)) = 1%bit
+  : (\pi_1 (I8.add.avec.overflow 127 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_no_overflow
-  : (\pi_1 (I8.add.with'.overflow 100 (-50))) = 0%bit
+  : (\pi_1 (I8.add.avec.overflow 100 (-50))) = 0%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_minimum
@@ -1202,15 +1202,15 @@ Example coding_machine_all_computes_i8_maximum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_addition_clear
-  : I8.add.with'.overflow 100 27 = (0%bit \product 127%i8)
+  : I8.add.avec.overflow 100 27 = (0%bit \product 127%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_addition_past_maximum
-  : I8.add.with'.overflow 127 1 = (1%bit \product (-128)%i8)
+  : I8.add.avec.overflow 127 1 = (1%bit \product (-128)%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_addition_past_minimum
-  : I8.add.with'.overflow (-128) (-1) = (1%bit \product 127%i8)
+  : I8.add.avec.overflow (-128) (-1) = (1%bit \product 127%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_negation_minimum
@@ -1218,15 +1218,15 @@ Example coding_machine_all_computes_i8_negation_minimum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_subtraction_past_maximum
-  : I8.sub.with'.overflow (-128) 1 = (1%bit \product 127%i8)
+  : I8.sub.avec.overflow (-128) 1 = (1%bit \product 127%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_subtraction_past_minimum
-  : I8.sub.with'.overflow 0 (-128) = (1%bit \product (-128)%i8)
+  : I8.sub.avec.overflow 0 (-128) = (1%bit \product (-128)%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_subtraction_clear
-  : I8.sub.with'.overflow 100 27 = (0%bit \product 73%i8)
+  : I8.sub.avec.overflow 100 27 = (0%bit \product 73%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i8_negation_minimum
@@ -1277,7 +1277,7 @@ Example coding_machine_all_delivers_i8_decrementation_exactness
 
 Example coding_machine_all_delivers_i8_overflow_addition_wrapping
   : forall (x : I8) (y : I8),
-      (\pi_1 (I8.add.with'.overflow x y)) = 1%bit
+      (\pi_1 (I8.add.avec.overflow x y)) = 1%bit
       -> I8.convert.into.bin.signed (x + y)%i8
         = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y - 100000000)%b
         \/ I8.convert.into.bin.signed (x + y)%i8
@@ -1286,36 +1286,36 @@ Example coding_machine_all_delivers_i8_overflow_addition_wrapping
 
 Example coding_machine_all_delivers_i8_overflow_addition_monotonicity
   : forall (x : I8) (y : I8) (z : I8),
-      (\pi_1 (I8.add.with'.overflow x y)) = 0%bit
-      -> (\pi_1 (I8.add.with'.overflow x z)) = 0%bit
+      (\pi_1 (I8.add.avec.overflow x y)) = 0%bit
+      -> (\pi_1 (I8.add.avec.overflow x z)) = 0%bit
       -> (y < z -> x + y < x + z)%i8
   := I8.Law.overflow.addition.monotonicity.
 
 Example coding_machine_all_delivers_i8_overflow_subtraction_specification
   : forall (x : I8) (y : I8),
-      (\pi_1 (I8.sub.with'.overflow x y)) = 0%bit
+      (\pi_1 (I8.sub.avec.overflow x y)) = 0%bit
       <-> ((-10000000) <= (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)
           /\ (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y) <= 1111111)%b
   := I8.Law.overflow.subtraction.specification.
 
 Example coding_machine_all_delivers_i8_overflow_subtraction_exactness
   : forall (x : I8) (y : I8),
-      (\pi_1 (I8.sub.with'.overflow x y)) = 0%bit
+      (\pi_1 (I8.sub.avec.overflow x y)) = 0%bit
       -> I8.convert.into.bin.signed (x - y)%i8
         = (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)%b
   := I8.Law.overflow.subtraction.exactness.
 
 Example coding_machine_all_delivers_i8_overflow_subtraction_left_monotonicity
   : forall (x : I8) (y : I8) (z : I8),
-      (\pi_1 (I8.sub.with'.overflow y x)) = 0%bit
-      -> (\pi_1 (I8.sub.with'.overflow z x)) = 0%bit
+      (\pi_1 (I8.sub.avec.overflow y x)) = 0%bit
+      -> (\pi_1 (I8.sub.avec.overflow z x)) = 0%bit
       -> (y < z -> y - x < z - x)%i8
   := I8.Law.overflow.subtraction.left.monotonicity.
 
 Example coding_machine_all_delivers_i8_overflow_subtraction_right_antitonicity
   : forall (x : I8) (y : I8) (z : I8),
-      (\pi_1 (I8.sub.with'.overflow x z)) = 0%bit
-      -> (\pi_1 (I8.sub.with'.overflow x y)) = 0%bit
+      (\pi_1 (I8.sub.avec.overflow x z)) = 0%bit
+      -> (\pi_1 (I8.sub.avec.overflow x y)) = 0%bit
       -> (y < z -> x - z < x - y)%i8
   := I8.Law.overflow.subtraction.right.antitonicity.
 
@@ -1341,12 +1341,12 @@ Example coding_machine_all_delivers_i8_decrementation_extensivity
   := I8.Law.decrementation.extensivity.
 
 Example coding_machine_all_computes_i64_addition_past_maximum
-  : I64.add.with'.overflow 9223372036854775807 1
+  : I64.add.avec.overflow 9223372036854775807 1
     = (1%bit \product (-9223372036854775808)%i64)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_addition_to_maximum
-  : I64.add.with'.overflow 9223372036854775806 1 = (0%bit \product 9223372036854775807%i64)
+  : I64.add.avec.overflow 9223372036854775806 1 = (0%bit \product 9223372036854775807%i64)
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i16_bound_lower
@@ -1355,7 +1355,7 @@ Example coding_machine_all_delivers_i16_bound_lower
 
 Example coding_machine_all_delivers_i16_overflow_subtraction_exactness
   : forall (x : I16) (y : I16),
-      (\pi_1 (I16.sub.with'.overflow x y)) = 0%bit
+      (\pi_1 (I16.sub.avec.overflow x y)) = 0%bit
       -> I16.convert.into.bin.signed (x - y)%i16
         = (I16.convert.into.bin.signed x - I16.convert.into.bin.signed y)%b
   := I16.Law.overflow.subtraction.exactness.
@@ -1370,8 +1370,8 @@ Example coding_machine_all_delivers_i32_bound_upper
 
 Example coding_machine_all_delivers_i32_overflow_addition_monotonicity
   : forall (x : I32) (y : I32) (z : I32),
-      (\pi_1 (I32.add.with'.overflow x y)) = 0%bit
-      -> (\pi_1 (I32.add.with'.overflow x z)) = 0%bit
+      (\pi_1 (I32.add.avec.overflow x y)) = 0%bit
+      -> (\pi_1 (I32.add.avec.overflow x z)) = 0%bit
       -> (y < z -> x + y < x + z)%i32
   := I32.Law.overflow.addition.monotonicity.
 
@@ -1381,7 +1381,7 @@ Example coding_machine_all_delivers_i32_negation_minimum
 
 Example coding_machine_all_delivers_i64_overflow_addition_specification
   : forall (x : I64) (y : I64),
-      (\pi_1 (I64.add.with'.overflow x y)) = 0%bit
+      (\pi_1 (I64.add.avec.overflow x y)) = 0%bit
       <-> ((-1000000000000000000000000000000000000000000000000000000000000000)
             <= (I64.convert.into.bin.signed x + I64.convert.into.bin.signed y)
           /\ (I64.convert.into.bin.signed x + I64.convert.into.bin.signed y)
@@ -1398,11 +1398,11 @@ Example coding_machine_all_computes_u8_maximum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_addition_past_maximum
-  : U8.add.with'.carry 0 200 100 = (1%bit \product 44%u8)
+  : U8.add.avec.carry 0 200 100 = (1%bit \product 44%u8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_subtraction_below_zero
-  : U8.sub.with'.borrow 0 3 5 = (1%bit \product 254%u8)
+  : U8.sub.avec.borrow 0 3 5 = (1%bit \product 254%u8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u8_bound_range
@@ -1420,33 +1420,33 @@ Example coding_machine_all_delivers_u8_bound_upper
 
 Example coding_machine_all_delivers_u8_overflow_addition_specification
   : forall (x : U8) (y : U8),
-      (\pi_1 (U8.add.with'.carry 0 x y)) = 0%bit
+      (\pi_1 (U8.add.avec.carry 0 x y)) = 0%bit
       <-> (U8.convert.into.nat0.fast x + U8.convert.into.nat0.fast y
           < Nat0.Fast.Positive U8.modulus)%nat0_fast
   := U8.Law.overflow.addition.specification.
 
 Example coding_machine_all_delivers_u8_overflow_addition_exactness
   : forall (x : U8) (y : U8),
-      (\pi_1 (U8.add.with'.carry 0 x y)) = 0%bit
+      (\pi_1 (U8.add.avec.carry 0 x y)) = 0%bit
       -> (U8.convert.into.nat0.fast (x + y)%u8
           = U8.convert.into.nat0.fast x + U8.convert.into.nat0.fast y)%nat0_fast
   := U8.Law.overflow.addition.exactness.
 
 Example coding_machine_all_delivers_u8_overflow_addition_monotonicity
   : forall (x : U8) (y : U8) (z : U8),
-      (\pi_1 (U8.add.with'.carry 0 x y)) = 0%bit
-      -> (\pi_1 (U8.add.with'.carry 0 x z)) = 0%bit
+      (\pi_1 (U8.add.avec.carry 0 x y)) = 0%bit
+      -> (\pi_1 (U8.add.avec.carry 0 x z)) = 0%bit
       -> (y < z -> x + y < x + z)%u8
   := U8.Law.overflow.addition.monotonicity.
 
 Example coding_machine_all_delivers_u8_overflow_subtraction_specification
   : forall (x : U8) (y : U8),
-      (\pi_1 (U8.sub.with'.borrow 0 x y)) = 0%bit <-> (y <= x)%u8
+      (\pi_1 (U8.sub.avec.borrow 0 x y)) = 0%bit <-> (y <= x)%u8
   := U8.Law.overflow.subtraction.specification.
 
 Example coding_machine_all_delivers_u8_overflow_subtraction_exactness
   : forall (x : U8) (y : U8),
-      (\pi_1 (U8.sub.with'.borrow 0 x y)) = 0%bit
+      (\pi_1 (U8.sub.avec.borrow 0 x y)) = 0%bit
       -> (U8.convert.into.nat0.fast y + U8.convert.into.nat0.fast (x - y)%u8
           = U8.convert.into.nat0.fast x)%nat0_fast
   := U8.Law.overflow.subtraction.exactness.
@@ -1496,7 +1496,7 @@ Example coding_machine_all_computes_u16_maximum
 
 Example coding_machine_all_delivers_u16_overflow_subtraction_specification
   : forall (x : U16) (y : U16),
-      (\pi_1 (U16.sub.with'.borrow 0 x y)) = 0%bit <-> (y <= x)%u16
+      (\pi_1 (U16.sub.avec.borrow 0 x y)) = 0%bit <-> (y <= x)%u16
   := U16.Law.overflow.subtraction.specification.
 
 Example coding_machine_all_delivers_u16_incrementation_specification
@@ -1513,8 +1513,8 @@ Example coding_machine_all_delivers_u32_bound_upper
 
 Example coding_machine_all_delivers_u32_overflow_addition_monotonicity
   : forall (x : U32) (y : U32) (z : U32),
-      (\pi_1 (U32.add.with'.carry 0 x y)) = 0%bit
-      -> (\pi_1 (U32.add.with'.carry 0 x z)) = 0%bit
+      (\pi_1 (U32.add.avec.carry 0 x y)) = 0%bit
+      -> (\pi_1 (U32.add.avec.carry 0 x z)) = 0%bit
       -> (y < z -> x + y < x + z)%u32
   := U32.Law.overflow.addition.monotonicity.
 
@@ -1523,12 +1523,12 @@ Example coding_machine_all_computes_u64_maximum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u64_addition_past_maximum
-  : U64.add.with'.carry 0 18446744073709551615 1 = (1%bit \product 0%u64)
+  : U64.add.avec.carry 0 18446744073709551615 1 = (1%bit \product 0%u64)
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u64_overflow_addition_specification
   : forall (x : U64) (y : U64),
-      (\pi_1 (U64.add.with'.carry 0 x y)) = 0%bit
+      (\pi_1 (U64.add.avec.carry 0 x y)) = 0%bit
       <-> (U64.convert.into.nat0.fast x + U64.convert.into.nat0.fast y
           < Nat0.Fast.Positive U64.modulus)%nat0_fast
   := U64.Law.overflow.addition.specification.
@@ -1541,71 +1541,71 @@ Example coding_machine_all_delivers_u64_decrementation_exactness
   := U64.Law.decrementation.exactness.
 
 Example coding_machine_all_computes_u8_multiplication_past_maximum
-  : U8.mul.with'.overflow 16 16 = (1%bit \product 0%u8)
+  : U8.mul.avec.overflow 16 16 = (1%bit \product 0%u8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_multiplication_to_maximum
-  : U8.mul.with'.overflow 15 17 = (0%bit \product 255%u8)
+  : U8.mul.avec.overflow 15 17 = (0%bit \product 255%u8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u8_overflow_multiplication_specification
   : forall (x : U8) (y : U8),
-      (\pi_1 (U8.mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (U8.mul.avec.overflow x y)) = 0%bit
       <-> (U8.convert.into.nat0.fast x * U8.convert.into.nat0.fast y
           < Nat0.Fast.Positive U8.modulus)%nat0_fast
   := U8.Law.overflow.multiplication.specification.
 
 Example coding_machine_all_delivers_u8_overflow_multiplication_exactness
   : forall (x : U8) (y : U8),
-      (\pi_1 (U8.mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (U8.mul.avec.overflow x y)) = 0%bit
       -> (U8.convert.into.nat0.fast (x * y)%u8
           = U8.convert.into.nat0.fast x * U8.convert.into.nat0.fast y)%nat0_fast
   := U8.Law.overflow.multiplication.exactness.
 
 Example coding_machine_all_delivers_u8_overflow_multiplication_monotonicity
   : forall (x : U8) (y : U8) (z : U8),
-      (\pi_1 (U8.mul.with'.overflow x y)) = 0%bit
-      -> (\pi_1 (U8.mul.with'.overflow x z)) = 0%bit
+      (\pi_1 (U8.mul.avec.overflow x y)) = 0%bit
+      -> (\pi_1 (U8.mul.avec.overflow x z)) = 0%bit
       -> (U8.Zero < x -> y < z -> x * y < x * z)%u8
   := U8.Law.overflow.multiplication.monotonicity.
 
 Example coding_machine_all_delivers_u64_overflow_multiplication_exactness
   : forall (x : U64) (y : U64),
-      (\pi_1 (U64.mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (U64.mul.avec.overflow x y)) = 0%bit
       -> (U64.convert.into.nat0.fast (x * y)%u64
           = U64.convert.into.nat0.fast x * U64.convert.into.nat0.fast y)%nat0_fast
   := U64.Law.overflow.multiplication.exactness.
 
 Example coding_machine_all_computes_i8_multiplication_past_maximum
-  : I8.mul.with'.overflow 16 8 = (1%bit \product (-128)%i8)
+  : I8.mul.avec.overflow 16 8 = (1%bit \product (-128)%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_multiplication_to_minimum
-  : I8.mul.with'.overflow (-16) 8 = (0%bit \product (-128)%i8)
+  : I8.mul.avec.overflow (-16) 8 = (0%bit \product (-128)%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_multiplication_minimum_by_minus_one
-  : I8.mul.with'.overflow (-128) (-1) = (1%bit \product (-128)%i8)
+  : I8.mul.avec.overflow (-128) (-1) = (1%bit \product (-128)%i8)
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i8_overflow_multiplication_specification
   : forall (x : I8) (y : I8),
-      (\pi_1 (I8.mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (I8.mul.avec.overflow x y)) = 0%bit
       <-> ((-10000000) <= I8.convert.into.bin.signed x * I8.convert.into.bin.signed y
           /\ I8.convert.into.bin.signed x * I8.convert.into.bin.signed y <= 1111111)%b
   := I8.Law.overflow.multiplication.specification.
 
 Example coding_machine_all_delivers_i8_overflow_multiplication_exactness
   : forall (x : I8) (y : I8),
-      (\pi_1 (I8.mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (I8.mul.avec.overflow x y)) = 0%bit
       -> I8.convert.into.bin.signed (x * y)%i8
         = (I8.convert.into.bin.signed x * I8.convert.into.bin.signed y)%b
   := I8.Law.overflow.multiplication.exactness.
 
 Example coding_machine_all_delivers_i8_overflow_multiplication_monotonicity
   : forall (x : I8) (y : I8) (z : I8),
-      (\pi_1 (I8.mul.with'.overflow x y)) = 0%bit
-      -> (\pi_1 (I8.mul.with'.overflow x z)) = 0%bit
+      (\pi_1 (I8.mul.avec.overflow x y)) = 0%bit
+      -> (\pi_1 (I8.mul.avec.overflow x z)) = 0%bit
       -> (0 < I8.convert.into.bin.signed x)%b -> (y < z -> x * y < x * z)%i8
   := I8.Law.overflow.multiplication.monotonicity.
 
@@ -1616,7 +1616,7 @@ Example coding_machine_all_delivers_i8_wrapping_multiplicativity
 
 Example coding_machine_all_delivers_i64_overflow_multiplication_exactness
   : forall (x : I64) (y : I64),
-      (\pi_1 (I64.mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (I64.mul.avec.overflow x y)) = 0%bit
       -> I64.convert.into.bin.signed (x * y)%i64
         = (I64.convert.into.bin.signed x * I64.convert.into.bin.signed y)%b
   := I64.Law.overflow.multiplication.exactness.
@@ -1666,7 +1666,7 @@ Example coding_machine_all_delivers_i8_wrapping_retraction
 
 Example coding_machine_all_delivers_i8_overflow_addition_specification
   : forall (x : I8) (y : I8),
-      (\pi_1 (I8.add.with'.overflow x y)) = 0%bit
+      (\pi_1 (I8.add.avec.overflow x y)) = 0%bit
       <-> ((-10000000) <= (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y)
           /\ (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y) <= 1111111)%b
   := I8.Law.overflow.addition.specification.
@@ -1810,7 +1810,7 @@ Example coding_machine_all_delivers_w16_bytes_injectivity
 Example coding_machine_all_delivers_w16_conversion_bytes_and
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
       Word.W16.convert.into.bytes e (x \and y)%w16
-      = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
+      = List.zip.avec Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
   := Word.W16.Law.conversion.bytes.and.
 
 (* Each width, and so each architecture's name for it, is a [Word.Width]. *)
@@ -1861,8 +1861,8 @@ Example coding_machine_all_delivers_u16_carry
   : forall (carry : Bit) (x : U16) (y : U16),
       (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
         = (U16.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U16.add.with'.carry carry x y))
-          + (\pi_2 (U16.add.with'.carry carry x y) : Nat0.Fast))%nat0_fast
+          * Bit.convert.into.nat0.fast (\pi_1 (U16.add.avec.carry carry x y))
+          + (\pi_2 (U16.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
   := U16.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u16_addition
@@ -1923,7 +1923,7 @@ Example coding_machine_all_computes_u16_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u16_carry_out
-  : (\pi_1 (U16.add.with'.carry 0 65535 1)) = 1%bit
+  : (\pi_1 (U16.add.avec.carry 0 65535 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u16_comparison
@@ -2019,7 +2019,7 @@ Example coding_machine_all_computes_i16_modulus
 
 Example coding_machine_all_delivers_i16_addition
   : forall (x : I16) (y : I16),
-      (\pi_1 (I16.add.with'.overflow x y)) = 0%bit ->
+      (\pi_1 (I16.add.avec.overflow x y)) = 0%bit ->
       I16.convert.into.bin.signed (x + y)%i16 = ((x : Bin.Signed) + (y : Bin.Signed))%b
   := I16.Law.conversion.addition.
 
@@ -2132,11 +2132,11 @@ Example coding_machine_all_computes_i16_wrap
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_overflow
-  : (\pi_1 (I16.add.with'.overflow 32767 1)) = 1%bit
+  : (\pi_1 (I16.add.avec.overflow 32767 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_no_overflow
-  : (\pi_1 (I16.add.with'.overflow 1000 (-500))) = 0%bit
+  : (\pi_1 (I16.add.avec.overflow 1000 (-500))) = 0%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_multiplication
@@ -2269,8 +2269,8 @@ Example coding_machine_all_delivers_u32_carry
   : forall (carry : Bit) (x : U32) (y : U32),
       (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
         = (U32.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U32.add.with'.carry carry x y))
-          + (\pi_2 (U32.add.with'.carry carry x y) : Nat0.Fast))%nat0_fast
+          * Bit.convert.into.nat0.fast (\pi_1 (U32.add.avec.carry carry x y))
+          + (\pi_2 (U32.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
   := U32.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u32_addition
@@ -2331,7 +2331,7 @@ Example coding_machine_all_computes_u32_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u32_carry_out
-  : (\pi_1 (U32.add.with'.carry 0 4294967295 1)) = 1%bit
+  : (\pi_1 (U32.add.avec.carry 0 4294967295 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u32_comparison
@@ -2429,7 +2429,7 @@ Example coding_machine_all_computes_i32_modulus
 
 Example coding_machine_all_delivers_i32_addition
   : forall (x : I32) (y : I32),
-      (\pi_1 (I32.add.with'.overflow x y)) = 0%bit ->
+      (\pi_1 (I32.add.avec.overflow x y)) = 0%bit ->
       I32.convert.into.bin.signed (x + y)%i32 = ((x : Bin.Signed) + (y : Bin.Signed))%b
   := I32.Law.conversion.addition.
 
@@ -2544,11 +2544,11 @@ Example coding_machine_all_computes_i32_wrap
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_overflow
-  : (\pi_1 (I32.add.with'.overflow 2147483647 1)) = 1%bit
+  : (\pi_1 (I32.add.avec.overflow 2147483647 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_no_overflow
-  : (\pi_1 (I32.add.with'.overflow 1000000 (-500000))) = 0%bit
+  : (\pi_1 (I32.add.avec.overflow 1000000 (-500000))) = 0%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_multiplication
@@ -2674,8 +2674,8 @@ Example coding_machine_all_delivers_u64_carry
   : forall (carry : Bit) (x : U64) (y : U64),
       (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
         = (U64.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U64.add.with'.carry carry x y))
-          + (\pi_2 (U64.add.with'.carry carry x y) : Nat0.Fast))%nat0_fast
+          * Bit.convert.into.nat0.fast (\pi_1 (U64.add.avec.carry carry x y))
+          + (\pi_2 (U64.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
   := U64.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u64_addition
@@ -2740,7 +2740,7 @@ Example coding_machine_all_computes_u64_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u64_carry_out
-  : (\pi_1 (U64.add.with'.carry 0 18446744073709551615 1)) = 1%bit
+  : (\pi_1 (U64.add.avec.carry 0 18446744073709551615 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u64_comparison
@@ -2839,7 +2839,7 @@ Example coding_machine_all_computes_i64_modulus
 
 Example coding_machine_all_delivers_i64_addition
   : forall (x : I64) (y : I64),
-      (\pi_1 (I64.add.with'.overflow x y)) = 0%bit ->
+      (\pi_1 (I64.add.avec.overflow x y)) = 0%bit ->
       I64.convert.into.bin.signed (x + y)%i64 = ((x : Bin.Signed) + (y : Bin.Signed))%b
   := I64.Law.conversion.addition.
 
@@ -2958,11 +2958,11 @@ Example coding_machine_all_computes_i64_wrap
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_overflow
-  : (\pi_1 (I64.add.with'.overflow 9223372036854775807 1)) = 1%bit
+  : (\pi_1 (I64.add.avec.overflow 9223372036854775807 1)) = 1%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_no_overflow
-  : (\pi_1 (I64.add.with'.overflow 1000000000000 (-500000000000))) = 0%bit
+  : (\pi_1 (I64.add.avec.overflow 1000000000000 (-500000000000))) = 0%bit
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_multiplication
