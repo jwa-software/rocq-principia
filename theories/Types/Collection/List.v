@@ -114,17 +114,6 @@ Open Scope principia_nat0_fast_scope.
 
 Module fold. (* List.fold *)
 
-(* [fold.right f z] replaces every [Cons] by [f] and the final [Nil] by [z],
- * working from the right: [Cons a (Cons b Nil)] becomes [f a (f b z)].
- *)
-(* List.fold.right *)
-(* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> \List[A] -> B] *)
-Fixpoint right {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l : \List[A]) : B :=
-  match l with
-  | []      => z
-  | a :: l' => f a (right f z l')
-  end.
-
 (* [fold.left f z] works from the left, the accumulator first: [Cons a (Cons
  * b Nil)] becomes [f (f z a) b].
  *)
@@ -135,6 +124,16 @@ Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \Li
   | []      => z
   | a :: l' => left f (f z a) l'
   end.
+
+(* [fold.right f z] replaces every [Cons] by [f] and the final [Nil] by [z],
+ * working from the right: [Cons a (Cons b Nil)] becomes [f a (f b z)]. One
+ * pass of [fold.left] reverses the list and a second folds it, without a
+ * stack that grows with the list.
+ *)
+(* List.fold.right *)
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> \List[A] -> B] *)
+Definition right := \fun {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l : \List[A]) .
+  left (\fun (b : B) (a : A) . f a b) z (left (\fun (r : \List[A]) (a : A) . a :: r) [] l).
 
 End fold. (* List.fold *)
 
@@ -491,12 +490,37 @@ Theorem catamorphism
                   l.
 Proof.
   intros A l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
-  leibniz
-    -> (length.unfolding &a &l'),
-    -> &IH
-    in |- *.
-  quod idem est.
+  lemma shift
+    : \forall (k : \Nat0.Fast) (m : \List[&A]),
+        fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) (\increment k) m
+        = \increment (fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) k m).
+  {
+    intros k m.
+    extro &k.
+    match &m with | | b m' by IH end per List.induction.
+    - intro k.
+      quod idem est.
+    - intro k.
+      ipso (&IH (\increment k)).
+  }
+  lemma swap
+    : \forall (k : \Nat0.Fast) (m : \List[&A]),
+        fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) k
+          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) m &l)
+        = fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n)
+            (fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) k m) &l.
+  {
+    match &l with | | a l' by IH end per List.induction.
+    - intros k m.
+      quod idem est.
+    - intros k m.
+      ipso
+        (trans (&IH &k (&a :: &m)),
+          (congru
+            (\fun (x : \Nat0.Fast) . fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) x &l'),
+            (&shift &k &m))).
+  }
+  ipso (symm (&swap Nat0.Fast.Zero [])).
 Qed.
 
 Module suffix. (* List.Law.length.suffix *)
@@ -1506,11 +1530,7 @@ Theorem catamorphism
       l1 ++ l2 = fold.right Cons l2 l1.
 Proof.
   intros A l1 l2.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  euclid (&a :: &l1') ++ &l2
-    = &a :: (&l1' ++ &l2)              per concatenation1.unfolding &a &l1' &l2
-    = &a :: fold.right Cons &l2 &l1'   per &IH
-    = fold.right Cons &l2 (&a :: &l1') per definitionem.
+  quod idem est.
 Qed.
 
 (* [r] is a suffix of [l] when [l] is [p ++ r] for some [p]. *)
@@ -1651,6 +1671,107 @@ Proof.
 Qed.
 
 End reversal1. (* List.Law.reversal *)
+
+Module folding. (* List.Law.folding *)
+
+Module left. (* List.Law.folding.left *)
+
+Module composition. (* List.Law.folding.left.composition *)
+
+Module over. (* List.Law.folding.left.composition.over *)
+
+(* List.Law.folding.left.composition.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l1 : \List[A])
+        (l2 : \List[A]),
+      fold.left f z (l1 ++ l2) = fold.left f (fold.left f z l1) l2.
+Proof.
+  intros A B f z l1 l2.
+  extro &z.
+  match &l1 with | | a l1' by IH end per List.induction.
+  - intro z.
+    quod idem est.
+  - intro z.
+    leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
+    ipso (&IH (&f &z &a)).
+Qed.
+
+End over. (* List.Law.folding.left.composition.over *)
+
+End composition. (* List.Law.folding.left.composition *)
+
+(* Folding from the left is folding the reversed list from the right, with
+ * the arguments of [f] swapped.
+ *)
+(* List.Law.folding.left.reversal *)
+Theorem reversal
+  : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \List[A]),
+      fold.left f z l = fold.right (\fun (a : A) (b : B) . f b a) z (reverse l).
+Proof.
+  intros A B f z l.
+  euclid fold.left &f &z &l
+    = fold.left &f &z (reverse (reverse &l))                         per reversal1.involution &l
+    = fold.right (\fun (a : &A) (b : &B) . &f b a) &z (reverse &l)   per definitionem.
+Qed.
+
+End left. (* List.Law.folding.left *)
+
+Module right. (* List.Law.folding.right *)
+
+(* List.Law.folding.right.emptiness *)
+Theorem emptiness
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B), fold.right f z [] = z.
+Proof.
+  intros A B f z.
+  quod idem est.
+Qed.
+
+(* Folding [a :: l] from the right applies [f] to [a] and the fold of [l]. *)
+(* List.Law.folding.right.unfolding *)
+Theorem unfolding
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (a : A) (l : \List[A]),
+      fold.right f z (a :: l) = f a (fold.right f z l).
+Proof.
+  intros A B f z a l.
+  euclid fold.right &f &z (&a :: &l)
+    = fold.left (\fun (b : &B) (c : &A) . &f c b) &z (reverse (&a :: &l))   per definitionem
+    = fold.left (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l ++ &a :: [])
+        per reversal1.unfolding &a &l
+    = fold.left (\fun (b : &B) (c : &A) . &f c b)
+        (fold.left (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l)) (&a :: [])
+        per folding.left.composition.over.concatenation
+              (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l) (&a :: [])
+    = &f &a (fold.right &f &z &l)                                           per definitionem.
+Qed.
+
+Module composition. (* List.Law.folding.right.composition *)
+
+Module over. (* List.Law.folding.right.composition.over *)
+
+(* List.Law.folding.right.composition.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l1 : \List[A])
+        (l2 : \List[A]),
+      fold.right f z (l1 ++ l2) = fold.right f (fold.right f z l2) l1.
+Proof.
+  intros A B f z l1 l2.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  euclid fold.right &f &z ((&a :: &l1') ++ &l2)
+    = fold.right &f &z (&a :: (&l1' ++ &l2))            per concatenation.unfolding &a &l1' &l2
+    = &f &a (fold.right &f &z (&l1' ++ &l2))
+        per folding.right.unfolding &f &z &a (&l1' ++ &l2)
+    = &f &a (fold.right &f (fold.right &f &z &l2) &l1') per &IH
+    = fold.right &f (fold.right &f &z &l2) (&a :: &l1')
+        per folding.right.unfolding &f (fold.right &f &z &l2) &a &l1'.
+Qed.
+
+End over. (* List.Law.folding.right.composition.over *)
+
+End composition. (* List.Law.folding.right.composition *)
+
+End right. (* List.Law.folding.right *)
+
+End folding. (* List.Law.folding *)
 
 Module filtering1. (* List.Law.filtering *)
 
@@ -2008,7 +2129,8 @@ Proof.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   leibniz
     -> (mapping1.unfolding &f &a &l'),
-    -> &IH
+    -> &IH,
+    -> (folding.right.unfolding (\fun (b : &A) (mapped : \List[&B]) . &f b :: mapped) [] &a &l')
     in |- *.
   quod idem est.
 Qed.
@@ -2429,88 +2551,6 @@ End binding2. (* List.Law.binding *)
 
 Module binding := binding1 <+ binding2. (* List.Law.binding *)
 
-Module folding. (* List.Law.folding *)
-
-Module right. (* List.Law.folding.right *)
-
-Module composition. (* List.Law.folding.right.composition *)
-
-Module over. (* List.Law.folding.right.composition.over *)
-
-(* List.Law.folding.right.composition.over.concatenation *)
-Theorem concatenation
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l1 : \List[A])
-        (l2 : \List[A]),
-      fold.right f z (l1 ++ l2) = fold.right f (fold.right f z l2) l1.
-Proof.
-  intros A B f z l1 l2.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  euclid fold.right &f &z ((&a :: &l1') ++ &l2)
-    = fold.right &f &z (&a :: (&l1' ++ &l2))            per concatenation.unfolding &a &l1' &l2
-    = &f &a (fold.right &f &z (&l1' ++ &l2))            per definitionem
-    = &f &a (fold.right &f (fold.right &f &z &l2) &l1') per &IH
-    = fold.right &f (fold.right &f &z &l2) (&a :: &l1') per definitionem.
-Qed.
-
-End over. (* List.Law.folding.right.composition.over *)
-
-End composition. (* List.Law.folding.right.composition *)
-
-End right. (* List.Law.folding.right *)
-
-Module left. (* List.Law.folding.left *)
-
-Module composition. (* List.Law.folding.left.composition *)
-
-Module over. (* List.Law.folding.left.composition.over *)
-
-(* List.Law.folding.left.composition.over.concatenation *)
-Theorem concatenation
-  : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l1 : \List[A])
-        (l2 : \List[A]),
-      fold.left f z (l1 ++ l2) = fold.left f (fold.left f z l1) l2.
-Proof.
-  intros A B f z l1 l2.
-  extro &z.
-  match &l1 with | | a l1' by IH end per List.induction.
-  - intro z.
-    quod idem est.
-  - intro z.
-    leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
-    ipso (&IH (&f &z &a)).
-Qed.
-
-End over. (* List.Law.folding.left.composition.over *)
-
-End composition. (* List.Law.folding.left.composition *)
-
-(* Folding from the left is folding the reversed list from the right, with
- * the arguments of [f] swapped.
- *)
-(* List.Law.folding.left.reversal *)
-Theorem reversal
-  : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \List[A]),
-      fold.left f z l = fold.right (\fun (a : A) (b : B) . f b a) z (reverse l).
-Proof.
-  intros A B f z l.
-  extro &z.
-  match &l with | | a l' by IH end per List.induction.
-  - intro z.
-    quod idem est.
-  - intro z.
-    leibniz (reversal1.unfolding &a &l') in |- *.
-    leibniz
-      (folding.right.composition.over.concatenation
-        (\fun (b : &A) (c : &B) . &f c b) &z (reverse &l') (&a :: []))
-      in |- *.
-    simpl.
-    ipso (&IH (&f &z &a)).
-Qed.
-
-End left. (* List.Law.folding.left *)
-
-End folding. (* List.Law.folding *)
-
 Module membership. (* List.Law.membership *)
 
 (* Nothing belongs to the empty list, so its membership is vacuously false. *)
@@ -2615,8 +2655,11 @@ Theorem catamorphism
       = fold.right (\fun (b : A) (rest : \Prop) . a = b \Disjunction rest) \Falsum l.
 Proof.
   intros A a l.
-  unfold (_ \in _), List_container in |- *.
+  apply \delta-reduction (_ \in _), List_container to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
+  leibniz (folding.right.unfolding (\fun (c : &A) (rest : \Prop) . &a = c \Disjunction rest) \Falsum &b &l') in |- *.
   simpl.
   leibniz IH in |- *.
   quod idem est.
@@ -2866,7 +2909,10 @@ Proof.
   match &l with | | b l' by IH end per List.induction; try? [quod idem est].
   leibniz
     -> (filtering1.unfolding &p &b &l'),
-    -> &IH
+    -> &IH,
+    -> (folding.right.unfolding
+          (\fun (a : &A) (rest : \List[&A]) . match &p a with | true => a :: rest | false => rest end)
+          [] &b &l')
     in |- *.
   quod idem est.
 Qed.
@@ -3172,6 +3218,7 @@ Theorem catamorphism
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz (folding.right.unfolding (\fun (b : &A) (rest : \Prop) . &P b \Conjunction rest) \Verum &a &l') in |- *.
   simpl.
   leibniz IH in |- *.
   quod idem est.
@@ -3337,6 +3384,7 @@ Theorem catamorphism
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz (folding.right.unfolding (\fun (b : &A) (rest : \Prop) . &P b \Disjunction rest) \Falsum &a &l') in |- *.
   simpl.
   leibniz IH in |- *.
   quod idem est.
@@ -4612,8 +4660,11 @@ Proof.
   apply \delta-reduction sum to |- *.
   apply \beta-reduction to |- *.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
-  simpl.
+  leibniz
+    -> (concatenation.unfolding &a &l1' &l2),
+    -> (folding.right.unfolding (\add) Nat0.Fast.Zero &a (&l1' ++ &l2)),
+    -> (folding.right.unfolding (\add) Nat0.Fast.Zero &a &l1')
+    in |- *.
   leibniz IH in |- *.
   ipso (Nat0.Fast.Law.addition.associativity
     a (fold.right (\add) Nat0.Fast.Zero l1')
@@ -4652,8 +4703,11 @@ Proof.
       quod idem est.
     }
     ipso facto.
-  - leibniz (concatenation.unfolding &a &l1' &l2) in |- *.
-    simpl.
+  - leibniz
+      -> (concatenation.unfolding &a &l1' &l2),
+      -> (folding.right.unfolding (\mul) 1 &a (&l1' ++ &l2)),
+      -> (folding.right.unfolding (\mul) 1 &a &l1')
+      in |- *.
     leibniz IH in |- *.
     leibniz (Nat0.Fast.Law.multiplication.associativity
               a (fold.right (\mul) 1 l1')
@@ -5921,7 +5975,10 @@ Lemma push_unfolding
         (sort.merge.push.by' ordering (List.merge.by' ordering l (d :: m')) s).
 Proof.
   intros A ordering l d m' s.
-  quod idem est.
+  let proof facto
+    := folding.right.unfolding (List.merge.by' &ordering) [] []
+        (sort.merge.push.by' &ordering (List.merge.by' &ordering &l (&d :: &m')) &s).
+  ipso facto.
 Qed.
 
 (* Merging the slots from the right takes the first slot last. *)
@@ -5933,7 +5990,7 @@ Lemma fold_merging
       = List.merge.by' ordering m (fold.right (List.merge.by' ordering) [] s).
 Proof.
   intros A ordering m s.
-  quod idem est.
+  ipso (folding.right.unfolding (List.merge.by' &ordering) [] &m &s).
 Qed.
 
 (* List.Law.sorting.merge.push.by'.membership *)
@@ -5951,6 +6008,10 @@ Proof.
   - intros l b.
     match &m with | | d m' end.
     + simpl.
+      leibniz
+        -> (fold_merging &ordering &l &s'),
+        -> (fold_merging &ordering [] &s')
+        in |- *.
       let proof facto := merging.by'.membership
         &ordering &l (fold.right (List.merge.by' &ordering) [] &s') &b.
       ipso facto.
@@ -5958,6 +6019,10 @@ Proof.
       let proof q := merging.by'.membership &ordering &l (&d :: &m') &b.
       let proof r := merging.by'.membership
                       &ordering (&d :: &m') (fold.right (List.merge.by' &ordering) [] &s') &b.
+      leibniz
+        -> (push_unfolding &ordering &l &d &m' &s'),
+        -> (fold_merging &ordering (&d :: &m') &s')
+        in |- *.
       divide et impera.
       * intro h.
         match (modus aequans &p, &h) with | k1 | k2 end.
@@ -5989,11 +6054,19 @@ Proof.
   match &s with | | m s' by IH end per List.induction.
   - intros l.
     simpl.
+    leibniz
+      -> (fold_merging &ordering &l []),
+      -> (folding.right.emptiness (List.merge.by' &ordering) [])
+      in |- *.
     leibniz (merging.by'.length &ordering &l []) in |- *.
     quod idem est.
   - intros l.
     match &m with | | d m' end.
     + simpl.
+      leibniz
+        -> (fold_merging &ordering &l &s'),
+        -> (fold_merging &ordering [] &s')
+        in |- *.
       leibniz (merging.by'.length
                 &ordering &l (fold.right (List.merge.by' &ordering) [] &s'))
         in |- *.
@@ -6025,11 +6098,19 @@ Proof.
   match &s with | | m s' by IH end per List.induction.
   - intros l.
     simpl.
+    leibniz
+      -> (fold_merging &ordering &l []),
+      -> (folding.right.emptiness (List.merge.by' &ordering) [])
+      in |- *.
     leibniz (merging.by'.count &ordering &p &l []) in |- *.
     quod idem est.
   - intros l.
     match &m with | | d m' end.
     + simpl.
+      leibniz
+        -> (fold_merging &ordering &l &s'),
+        -> (fold_merging &ordering [] &s')
+        in |- *.
       leibniz (merging.by'.count &ordering &p &l (fold.right (List.merge.by' &ordering) [] &s'))
         in |- *.
       quod idem est.
@@ -6094,16 +6175,19 @@ Theorem sortedness
       \forall (l : \List[A]), Sorted ordering (sort.merge.by' ordering l).
 Proof.
   intros A ordering total transitive l.
-  unfold sort.merge.by' in |- *.
+  apply \delta-reduction sort.merge.by' to |- *.
+  apply \beta-reduction to |- *.
   lemma runs
     : All (Sorted &ordering)
         (fold.right
           (\fun (a : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (a :: []) s) [] &l).
   {
     match &l with | | a l' by IH end per List.induction.
-    - simpl.
-      ipso \verum.
-    - simpl.
+    - ipso \verum.
+    - leibniz
+        (folding.right.unfolding
+          (\fun (b : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (b :: []) s) [] &a &l')
+        in |- *.
       lemma single : Sorted &ordering (&a :: []).
       {
         simpl.
@@ -6120,12 +6204,11 @@ Proof.
     intros s.
     match &s with | | m s' by IH end per List.induction.
     - intro all.
-      simpl.
       ipso \verum.
     - intro all.
       let proof all' := simpl &all.
       match &all' with | sm rest end.
-      simpl.
+      leibniz (folding.right.unfolding (List.merge.by' &ordering) [] &m &s') in |- *.
       ipso (merging.by'.sortedness &total &transitive &m _ &sm (&IH &rest)).
   }
   ipso (&collapse _ &runs).
@@ -6141,11 +6224,16 @@ Lemma membership
       a \in sort.merge.by' ordering l -> a \in l.
 Proof.
   intros A ordering a l.
-  unfold sort.merge.by' in |- *.
+  apply \delta-reduction sort.merge.by' to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | b l' by IH end per List.induction.
   - simpl.
     ut supra.
   - intro h.
+    leibniz
+      (folding.right.unfolding
+        (\fun (x : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (x :: []) s) [] &b &l')
+      in &h.
     match (modus aequans
             (sorting.merge.push.by'.membership &ordering
               (fold.right
@@ -6175,7 +6263,8 @@ Lemma membership
       a \in l -> a \in sort.merge.by' ordering l.
 Proof.
   intros A ordering a l.
-  unfold sort.merge.by' in |- *.
+  apply \delta-reduction sort.merge.by' to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | b l' by IH end per List.induction.
   - simpl.
     ut supra.
@@ -6204,6 +6293,10 @@ Proof.
           (\fun (x : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (x :: []) s) [] &l')
         (&b :: []) &a),
       &facto.
+    leibniz
+      (folding.right.unfolding
+        (\fun (x : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (x :: []) s) [] &b &l')
+      in |- *.
     ipso facto.
 Qed.
 
@@ -6228,6 +6321,10 @@ Lemma sort_unfolding
               l)).
 Proof.
   intros A ordering a l.
+  leibniz
+    (folding.right.unfolding
+      (\fun (x : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (x :: []) s) [] &a &l)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -7800,8 +7897,18 @@ Proof.
       quod idem est.
     - intros n.
       let proof h := &IH (\increment &n).
-      simpl.
-      leibniz (length.unfolding &u &l') in |- *.
+      let t
+        := (fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
+              match l with
+              | []      => []
+              | _ :: l' => n :: go l' (\increment n)
+              end)
+            &l' (\increment &n)
+        in &h |- *.
+      leibniz
+        -> (folding.right.unfolding (\add) 0 &n &t),
+        -> (length.unfolding &u &l')
+        in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       ipso (&arithmetic _ _ _ &h).
   }
@@ -9144,6 +9251,7 @@ Theorem catamorphism
 Proof.
   intros X A plus zero g l.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
+  leibniz (folding.right.unfolding (\fun (y : &X) (acc : &A) . &plus (&g y) acc) &zero &x &l') in |- *.
   simpl.
   leibniz &IH in |- *.
   quod idem est.
