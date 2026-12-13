@@ -397,7 +397,7 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction (&a :: &f) &r)) in |- *.
-  ipso (List.Law.concatenation.unfolding &a &f (List.reverse &r)).
+  ipso (List.Law.concatenation.case.recurrence &a &f (List.reverse &r)).
 Qed.
 
 End front. (* Queue.DE.Law.pushing.front *)
@@ -419,7 +419,7 @@ Proof.
   simpl.
   unfold List.append in |- *.
   leibniz
-    -> (List.Law.reversal.unfolding &a &r),
+    -> (List.Law.reversal.case.recurrence &a &r),
     -> (List.Law.concatenation.associativity &f (List.reverse &r) (&a :: []))
     in |- *.
   quod idem est.
@@ -481,7 +481,7 @@ Proof.
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f' &r)) in |- *.
-    ipso (congru List.pop, (List.Law.concatenation.unfolding &a &f' (List.reverse &r))).
+    ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &f' (List.reverse &r))).
 Qed.
 
 End front. (* Queue.DE.Law.popping.front *)
@@ -551,7 +551,7 @@ Proof.
     leibniz (List.Law.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
     let proof s
       : List.reverse (&a :: &r') = List.append &a (List.reverse &r')
-      := List.Law.reversal.unfolding &a &r'.
+      := List.Law.reversal.case.recurrence &a &r'.
     leibniz &s in |- *.
     leibniz
       (List.Law.reversal.antidistributivity.over.concatenation
@@ -559,7 +559,7 @@ Proof.
       in |- *.
     leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
     leibniz (List.Law.reversal.involution &r') in |- *.
-    ipso (congru List.pop, (List.Law.concatenation.unfolding &a &r' (List.reverse &f))).
+    ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &r' (List.reverse &f))).
 Qed.
 
 End rear. (* Queue.DE.Law.popping.rear *)
@@ -581,7 +581,7 @@ Proof.
   match &d with | f r end.
   match &f with | | a f' end.
   - quod idem est.
-  - ipso (congru List.head, (List.Law.concatenation.unfolding &a &f' (List.reverse &r))).
+  - ipso (congru List.head, (List.Law.concatenation.case.recurrence &a &f' (List.reverse &r))).
 Qed.
 
 End front. (* Queue.DE.Law.retrieval.front *)
@@ -621,7 +621,7 @@ Proof.
       := Identity.reflexivity _.
     let proof s
       : List.reverse (&a :: &r') = List.append &a (List.reverse &r')
-      := List.Law.reversal.unfolding &a &r'.
+      := List.Law.reversal.case.recurrence &a &r'.
     leibniz
       -> &e,
       -> &e',
@@ -634,7 +634,7 @@ Proof.
     leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
     ipso
       (congru List.head,
-        (List.Law.concatenation.unfolding &a (List.reverse (List.reverse &r')) (List.reverse &f))).
+        (List.Law.concatenation.case.recurrence &a (List.reverse (List.reverse &r')) (List.reverse &f))).
 Qed.
 
 End rear. (* Queue.DE.Law.retrieval.rear *)
@@ -792,7 +792,7 @@ Proof.
   simpl.
   unfold List.append in |- *.
   leibniz
-    -> (List.Law.reversal.unfolding &a &rear),
+    -> (List.Law.reversal.case.recurrence &a &rear),
     -> (List.Law.concatenation.associativity &front (List.reverse &rear) (&a :: []))
     in |- *.
   quod idem est.
@@ -831,7 +831,7 @@ Proof.
       := Identity.reflexivity _.
     leibniz &e in |- *.
     leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
-    ipso (congru List.pop, (List.Law.concatenation.unfolding &a &front' (List.reverse &rear))).
+    ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &front' (List.reverse &rear))).
 Qed.
 
 End popping. (* Queue.Law.popping *)
@@ -847,7 +847,7 @@ Proof.
   match &q with | front rear end.
   match &front with | | a front' end.
   - quod idem est.
-  - ipso (congru List.head, (List.Law.concatenation.unfolding &a &front' (List.reverse &rear))).
+  - ipso (congru List.head, (List.Law.concatenation.case.recurrence &a &front' (List.reverse &rear))).
 Qed.
 
 End retrieval. (* Queue.Law.retrieval *)

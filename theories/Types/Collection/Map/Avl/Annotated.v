@@ -1175,7 +1175,7 @@ Proof.
     - intro h.
       match &h with | hy hl end.
       unfold (_ \map _), List.List_functor in |- *.
-      leibniz (List.Law.mapping.unfolding (\fun (k : &K) . (k \product (&a k))) &y &l') in |- *.
+      leibniz (List.Law.mapping.case.recurrence (\fun (k : &K) . (k \product (&a k))) &y &l') in |- *.
       ipso (&hy \conj (&IH &hl)).
   }
   match &L with | | x L' by IH end per List.induction.
@@ -1184,7 +1184,7 @@ Proof.
   - intro s.
     match &s with | hx sL' end.
     unfold (_ \map _), List.List_functor in |- *.
-    leibniz (List.Law.mapping.unfolding (\fun (k : &K) . (k \product (&a k))) &x &L') in |- *.
+    leibniz (List.Law.mapping.case.recurrence (\fun (k : &K) . (k \product (&a k))) &x &L') in |- *.
     ipso ((&all &x &L' &hx) \conj (&IH &sL')).
 Qed.
 

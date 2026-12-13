@@ -1645,7 +1645,7 @@ Proof.
             end.
       {
         let proof u
-          := List.Law.folding.right.unfolding
+          := List.Law.folding.right.case.recurrence
               (\fun (q : Utf8.String \Product Json) (later : Option Json) .
                 match later with
                 | Some _ => later
@@ -1758,7 +1758,7 @@ Proof.
   - intro j.
     quod idem est.
   - intro j.
-    leibniz (List.Law.concatenation.unfolding &s &p' &q) in |- *.
+    leibniz (List.Law.concatenation.case.recurrence &s &p' &q) in |- *.
     simpl.
     match (child &s &j) with | | k end.
     + quod idem est.
@@ -1937,7 +1937,7 @@ Theorem unfolding
       fuel f (c :: l) = (\increment (\increment (fuel f l))).
 Proof.
   intros f c l.
-  ipso (List.Law.folding.right.unfolding _ _ _ _).
+  ipso (List.Law.folding.right.case.recurrence _ _ _ _).
 Qed.
 
 (* Json.Law.fuel.successor *)
@@ -1968,7 +1968,7 @@ Proof.
       : fuel &f ((&c :: &p') ++ &r)
         = (\increment (\increment (fuel &f (&p' ++ &r)))).
     {
-      leibniz (List.Law.concatenation.unfolding &c &p' &r) in |- *.
+      leibniz (List.Law.concatenation.case.recurrence &c &p' &r) in |- *.
       ipso (fuel.unfolding &f &c (&p' ++ &r)).
     }
     leibniz
@@ -2103,7 +2103,7 @@ Proof.
   intros c K k l e.
   leibniz
     -> &e,
-    -> (List.Law.concatenation.unfolding &c
+    -> (List.Law.concatenation.case.recurrence &c
           (Utf8.String.convert.into.list (Utf8.String.convert.from.dec &k)) &l)
     in |- *.
   quod idem est.
@@ -2118,7 +2118,7 @@ Lemma head_exposure
 Proof.
   intros x t l c e.
   leibniz &e in |- *.
-  ipso (List.Law.concatenation.unfolding &c &t &l).
+  ipso (List.Law.concatenation.case.recurrence &c &t &l).
 Qed.
 
 (* A text [t] of the one character [c], before [s] and [l], is [c] before the
@@ -2140,9 +2140,9 @@ Proof.
   leibniz
     -> &d,
     -> &e,
-    -> (List.Law.concatenation.unfolding &c [] (Utf8.String.convert.into.list &s))
+    -> (List.Law.concatenation.case.recurrence &c [] (Utf8.String.convert.into.list &s))
     in |- *.
-  ipso (List.Law.concatenation.unfolding &c (Utf8.String.convert.into.list &s) &l).
+  ipso (List.Law.concatenation.case.recurrence &c (Utf8.String.convert.into.list &s) &l).
 Qed.
 
 (* A reader that does not refuse hands back a suffix of what it was given,
@@ -2185,7 +2185,7 @@ Proof.
       * match (&IH &l' &r &e) with | introduction p e' end.
         exists (&c :: &p).
         leibniz?
-          (List.Law.concatenation.unfolding &c &p &r),
+          (List.Law.concatenation.case.recurrence &c &p &r),
           &e'
           in |- *.
         quod idem est.
@@ -2232,7 +2232,7 @@ Proof.
     intros c k.
     ipso
       (congru read.digits,
-        (List.Law.concatenation.unfolding c
+        (List.Law.concatenation.case.recurrence c
           (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)) &l)).
   }
   match &d with
@@ -2268,7 +2268,7 @@ Proof.
       simpl &IH |- *.
       match &IH with | introduction p e end.
       exists (&c :: &p).
-      ipso (trans (congru (List.Cons &c), &e), (symm (List.Law.concatenation.unfolding &c &p _))).
+      ipso (trans (congru (List.Cons &c), &e), (symm (List.Law.concatenation.case.recurrence &c &p _))).
 Qed.
 
 (* A reader that refuses no digits by a [z] that is no value and keeps what
@@ -2512,7 +2512,7 @@ Proof.
       | introduction p ep
       end.
       exists (&c :: &p).
-      ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.unfolding &c &p _))).
+      ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
     + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz (symm &er) in |- *.
@@ -2597,7 +2597,7 @@ Proof.
           :: (Utf8.String.convert.into.list
                 (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))
               ++ &l)
-      := List.Law.concatenation.unfolding "e"%utf8c
+      := List.Law.concatenation.case.recurrence "e"%utf8c
           (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))
           &l.
     leibniz &u in |- *.
@@ -2686,10 +2686,10 @@ Proof.
           ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
           ++ &l
         = "e"%utf8c :: (("-"%utf8c :: &x) ++ &l)
-      := List.Law.concatenation.unfolding "e"%utf8c ("-"%utf8c :: &x) &l.
+      := List.Law.concatenation.case.recurrence "e"%utf8c ("-"%utf8c :: &x) &l.
     leibniz
       -> &u,
-      -> (List.Law.concatenation.unfolding "-"%utf8c &x &l)
+      -> (List.Law.concatenation.case.recurrence "-"%utf8c &x &l)
       in |- *.
     quod idem est.
   }
@@ -2737,8 +2737,8 @@ Proof.
           end.
           exists (&c :: &s :: &p).
           leibniz
-            -> (List.Law.concatenation.unfolding &c (&s :: &p) &r),
-            -> (List.Law.concatenation.unfolding &s &p &r),
+            -> (List.Law.concatenation.case.recurrence &c (&s :: &p) &r),
+            -> (List.Law.concatenation.case.recurrence &s &p &r),
             -> &ep
             in |- *.
           quod idem est.
@@ -2753,8 +2753,8 @@ Proof.
             end.
             exists (&c :: &s :: &p).
             leibniz
-              -> (List.Law.concatenation.unfolding &c (&s :: &p) &r),
-              -> (List.Law.concatenation.unfolding &s &p &r),
+              -> (List.Law.concatenation.case.recurrence &c (&s :: &p) &r),
+              -> (List.Law.concatenation.case.recurrence &s &p &r),
               -> &ep
               in |- *.
             quod idem est.
@@ -2766,7 +2766,7 @@ Proof.
             | introduction p ep
             end.
             exists (&c :: &p).
-            ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.unfolding &c &p _))).
+            ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
     + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz (symm &er) in |- *.
@@ -2918,7 +2918,7 @@ Proof.
           ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
           ++ &r
         = "-"%utf8c :: (&t ++ &r)
-      := List.Law.concatenation.unfolding "-"%utf8c &t &r.
+      := List.Law.concatenation.case.recurrence "-"%utf8c &t &r.
     leibniz &u in |- *.
     quod idem est.
   }
@@ -3304,7 +3304,7 @@ Proof.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.number.unsigned.consumption &l' &z &r' &E) with | introduction p ep end.
         exists (&c :: &p).
-        leibniz (List.Law.concatenation.unfolding &c &p &r) in |- *.
+        leibniz (List.Law.concatenation.case.recurrence &c &p &r) in |- *.
         leibniz
           <- &er,
           <- &ep
@@ -3419,7 +3419,7 @@ Proof.
                 Utf8.String.empty &cs')
               (Utf8.String.convert.into.list """"%utf8 ++ &l))) in |- *.
       leibniz
-        (List.Law.folding.right.unfolding
+        (List.Law.folding.right.case.recurrence
           (\fun (b : Utf8) (rest : Utf8.String) . (escape b ++ rest)%utf8) Utf8.String.empty &c &cs')
         in |- *.
       quod idem est.
@@ -3583,8 +3583,8 @@ Proof.
           with | introduction p ep end.
           exists (&c0 :: &x :: &p).
           leibniz
-            -> (List.Law.concatenation.unfolding &c0 (&x :: &p) &r),
-            -> (List.Law.concatenation.unfolding &x &p &r),
+            -> (List.Law.concatenation.case.recurrence &c0 (&x :: &p) &r),
+            -> (List.Law.concatenation.case.recurrence &x &p &r),
             -> &ep
             in |- *.
           quod idem est.
@@ -3597,7 +3597,7 @@ Proof.
             &e)
         with | introduction p ep end.
         exists (&c0 :: &p).
-        ipso (trans (congru (List.Cons &c0), &ep), (symm (List.Law.concatenation.unfolding &c0 &p _))).
+        ipso (trans (congru (List.Cons &c0), &ep), (symm (List.Law.concatenation.case.recurrence &c0 &p _))).
 Qed.
 
 End consumption. (* Json.Law.reading.characters.consumption *)
@@ -3623,7 +3623,7 @@ Proof.
       + leibniz (List.Law.concatenation.left.identity &s) in &eq.
         leibniz (symm &eq) in &e.
         ex &e quodlibet.
-      + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &eq.
+      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
         ex &eq quodlibet.
     - intros s h cs r e.
       match &h with | introduction q eq end.
@@ -3631,7 +3631,7 @@ Proof.
       + leibniz (List.Law.concatenation.left.identity &s) in &eq.
         leibniz (symm &eq) in &e |- *.
         ipso (reading.characters.consumption.step &c0 &l0 &IH &cs &r &e).
-      + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &eq.
+      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
         match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &cs &r &e).
   }
@@ -3783,7 +3783,7 @@ Proof.
       + leibniz (List.Law.concatenation.left.identity &s) in &eq.
         leibniz (symm &eq) in &e.
         ex (refusal.reason &e) quodlibet.
-      + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &eq.
+      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
         ex &eq quodlibet.
     - intros s h r e.
       match &h with | introduction q eq end.
@@ -3791,7 +3791,7 @@ Proof.
       + leibniz (List.Law.concatenation.left.identity &s) in &eq.
         leibniz (symm &eq) in &e.
         ipso (reading.characters.inexhaustibility.step &c0 &l0 &IH &r &e).
-      + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &eq.
+      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
         match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &r &e).
   }
@@ -3865,7 +3865,7 @@ Proof.
         match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.characters.consumption &l' &cs &r' &E) with | introduction p ep end.
         exists (&c :: &p).
-        leibniz (List.Law.concatenation.unfolding &c &p &r) in |- *.
+        leibniz (List.Law.concatenation.case.recurrence &c &p &r) in |- *.
         leibniz
           <- &er,
           <- &ep
@@ -4146,7 +4146,7 @@ Proof.
       with
     | | c X' end |- H'.
     + let proof opened
-        := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H'.
+        := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H'.
       ex &opened quodlibet.
     + let proof H0 := &H'.
       simpl &H, &H'.
@@ -4283,7 +4283,7 @@ Proof.
       := symm
           (trans
             (symm
-              (List.Law.concatenation.unfolding _ _
+              (List.Law.concatenation.case.recurrence _ _
                 (":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ &R)))),
             (Identity.reflexivity
               (Utf8.String.convert.into.list (quote &n)
@@ -4389,7 +4389,7 @@ Proof.
       with
     | | c X'' end |- H'.
     + let proof opened
-        := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H'.
+        := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H'.
       ex &opened quodlibet.
     + let proof H0 := &H'.
       simpl &H, &H'.
@@ -5340,7 +5340,7 @@ Proof.
       leibniz
         -> &generated,
         -> (quotation.unfolding &s),
-        -> (List.Law.concatenation.unfolding """"%utf8c
+        -> (List.Law.concatenation.case.recurrence """"%utf8c
               (Utf8.String.convert.into.list
                   (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                     Utf8.String.empty (Utf8.String.convert.into.list &s))
@@ -5370,7 +5370,7 @@ Proof.
         with
       | | c X end |- H.
       * let proof opened
-          := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H.
+          := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H.
         ex &opened quodlibet.
       * let proof H0 := &H.
         simpl &H.
@@ -5410,7 +5410,7 @@ Proof.
         ++ &l)
       with | | c X end |- H.
       * let proof opened
-          := trans (symm (List.Law.concatenation.unfolding _ _ &l)), &H.
+          := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H.
         ex &opened quodlibet.
       * let proof H0 := &H.
         simpl &H.
@@ -5696,7 +5696,7 @@ Proof.
             -> (reading.members.unfolding (fuel &g []) [])
             in |- *.
           quod idem est.
-    + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &e.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       ex &e quodlibet.
   - intros s h.
     match &h with | introduction q e end.
@@ -5708,7 +5708,7 @@ Proof.
       * divide et impera.
         -- ipso (reading.value.invariance.elements &c0 &l0 &IH).
         -- ipso (reading.value.invariance.members &c0 &l0 &IH).
-    + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &e.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
@@ -6002,7 +6002,7 @@ Proof.
           intros f r e'.
           leibniz (reading.members.unfolding (fuel &f []) []) in &e'.
           ex (refusal.reason &e') quodlibet.
-    + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &e.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       ex &e quodlibet.
   - intros s h.
     match &h with | introduction q e end.
@@ -6014,7 +6014,7 @@ Proof.
       * divide et impera.
         -- ipso (reading.value.inexhaustibility.elements &c0 &l0 &IH).
         -- ipso (reading.value.inexhaustibility.members &c0 &l0 &IH).
-    + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &e.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
@@ -7024,7 +7024,7 @@ Proof.
             in |- *.
           leibniz (reading.members.unfolding (fuel &f []) []) in |- *.
           quod idem est.
-    + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &e.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       ex &e quodlibet.
   - intros s h.
     match &h with | introduction q e end.
@@ -7036,7 +7036,7 @@ Proof.
       * divide et impera.
         -- ipso (descent.agreement.elements &c0 &l0 &IH).
         -- ipso (descent.agreement.members &c0 &l0 &IH).
-    + leibniz (List.Law.concatenation.unfolding &x &q' &s) in &e.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.

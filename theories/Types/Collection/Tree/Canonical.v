@@ -569,7 +569,7 @@ Proof.
   lemma cons : \forall (a : &A) (m : \List[&A]), List.length (a :: m) = \increment (List.length m).
   {
     intros a m.
-    ipso (List.Law.length.unfolding &a &m).
+    ipso (List.Law.length.case.recurrence &a &m).
   }
   match &fuel with | | b (fuel' by IH) end per List.induction.
   - intros n l hf hl.
@@ -624,7 +624,7 @@ Proof.
               (Tree.Binary.convert.into.list &t) (&a :: Tree.Binary.convert.into.list &u) &rest'')
             in |- *.
           leibniz
-            (List.Law.concatenation.unfolding &a (Tree.Binary.convert.into.list &u) &rest'')
+            (List.Law.concatenation.case.recurrence &a (Tree.Binary.convert.into.list &u) &rest'')
             in |- *.
           leibniz &ur in |- *.
           ipso &tl.
@@ -652,7 +652,7 @@ Proof.
     simpl.
     disj (refl Nat0.Fast.Zero), _.
   - intros n l hf hl.
-    leibniz (List.Law.length.unfolding &b &fuel') in &hf.
+    leibniz (List.Law.length.case.recurrence &b &fuel') in &hf.
     match (zero_dichotomy &n) with | z | z end.
     + leibniz &z in |- *.
       simpl.
@@ -683,7 +683,7 @@ Proof.
       match &rest with | | a rest' end.
       * ex (increment_bottom &j &r) quodlibet.
       *
-        leibniz (List.Law.length.unfolding &a &rest') in &r.
+        leibniz (List.Law.length.case.recurrence &a &rest') in &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof high := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
@@ -726,7 +726,7 @@ Proof.
   match &rest with | | a rest' end.
   - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.
     ipso &tl.
-  - leibniz (List.Law.length.unfolding &a &rest') in &empty.
+  - leibniz (List.Law.length.case.recurrence &a &rest') in &empty.
     ex (increment_absence _ &empty) quodlibet.
 Qed.
 

@@ -91,7 +91,7 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     leibniz
-      -> (List.Law.length.unfolding &x &rest),
+      -> (List.Law.length.case.recurrence &x &rest),
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest))
       in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _
@@ -390,7 +390,7 @@ Proof.
       := List.Law.length.additivity.over.concatenation
           (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest.
     leibniz
-      -> (List.Law.length.unfolding &x &rest),
+      -> (List.Law.length.case.recurrence &x &rest),
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
       -> &additivity,
       -> (Nat0.Fast.Law.conversion.addition

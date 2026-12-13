@@ -406,7 +406,7 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - match (&k == &u) with | | end; quod idem est.
   - leibniz
-      (List.Law.filtering.unfolding (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
       in |- *.
     simpl.
     lemma n : (&k =/= (\pi_1 &q)) = \not (&k == (\pi_1 &q)).
@@ -1398,7 +1398,7 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.unfolding (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
       in |- *.
     simpl.
     lemma n : (&k =/= (\pi_1 &q)) = \not (&k == (\pi_1 &q)).

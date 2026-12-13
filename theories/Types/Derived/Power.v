@@ -182,7 +182,7 @@ Proof.
     match (Monoid.identity &x) with | _ r end.
     ipso &r.
   - simpl.
-    leibniz (List.Law.folding.right.unfolding &op &e &x (List.replicate.nat &a' &x)) in |- *.
+    leibniz (List.Law.folding.right.case.recurrence &op &e &x (List.replicate.nat &a' &x)) in |- *.
     leibniz &IH in |- *.
     quod idem est.
 Qed.

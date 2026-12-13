@@ -935,7 +935,7 @@ Proof.
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
     leibniz
-      (List.Law.concatenation.unfolding &c
+      (List.Law.concatenation.case.recurrence &c
         (List.concat
           (Tree.Binary.convert.into.list (convert.into.tree &lrl))
           (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr))))
@@ -948,13 +948,13 @@ Proof.
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
     leibniz
-      -> (List.Law.concatenation.unfolding &c
+      -> (List.Law.concatenation.case.recurrence &c
             (Tree.Binary.convert.into.list (convert.into.tree &lrl))
             (List.Cons &d
               (List.concat
                 (Tree.Binary.convert.into.list (convert.into.tree &lrr))
                 (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r)))))),
-      -> (List.Law.concatenation.unfolding &d
+      -> (List.Law.concatenation.case.recurrence &d
             (Tree.Binary.convert.into.list (convert.into.tree &lrr))
             (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
@@ -969,7 +969,7 @@ Proof.
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
     leibniz
-      (List.Law.concatenation.unfolding &c
+      (List.Law.concatenation.case.recurrence &c
         (Tree.Binary.convert.into.list (convert.into.tree &lr))
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
@@ -1420,13 +1420,13 @@ Proof.
         (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
       in |- *.
     leibniz
-      -> (List.Law.concatenation.unfolding &a
+      -> (List.Law.concatenation.case.recurrence &a
             (Tree.Binary.convert.into.list (convert.into.tree &rll))
             (List.Cons &d
               (List.concat
                 (Tree.Binary.convert.into.list (convert.into.tree &rlr))
                 (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr)))))),
-      -> (List.Law.concatenation.unfolding &d
+      -> (List.Law.concatenation.case.recurrence &d
             (Tree.Binary.convert.into.list (convert.into.tree &rlr))
             (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
       in |- *.
@@ -1441,7 +1441,7 @@ Proof.
         (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
       in |- *.
     leibniz
-      (List.Law.concatenation.unfolding &a
+      (List.Law.concatenation.case.recurrence &a
         (Tree.Binary.convert.into.list (convert.into.tree &rl))
         (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
       in |- *.

@@ -1054,7 +1054,7 @@ Proof.
         intro e.
         match &n with | | p end; ex &e quodlibet.
       }
-      leibniz (List.Law.length.unfolding &b &l) in &h.
+      leibniz (List.Law.length.case.recurrence &b &l) in &h.
       ex (&positive _ &h) quodlibet.
     + intro h.
       lemma first : &b \in (&b :: &l)%list.
@@ -1291,10 +1291,10 @@ Proof.
         ipso (&cv \conj (&e \conj (&cx \conj (\verum \conj \verum)))).
     + leibniz
         -> (List.Law.last.invariance &v &w &r''),
-        -> (List.Law.concatenation.unfolding &v (&w :: &r'')%list (&x :: [])%list),
-        -> (List.Law.concatenation.unfolding &w &r'' (&x :: [])%list)
+        -> (List.Law.concatenation.case.recurrence &v (&w :: &r'')%list (&x :: [])%list),
+        -> (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])%list)
         in |- *.
-      leibniz (List.Law.concatenation.unfolding &w &r'' (&x :: [])%list) in &IH.
+      leibniz (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])%list) in &IH.
       divide et impera.
       * intro h.
         match &h with | cv rest end.
@@ -1324,7 +1324,7 @@ Proof.
       ipso \verum.
     + intro h.
       ipso \verum.
-  - leibniz (List.Law.reversal.unfolding &x &l') in |- *.
+  - leibniz (List.Law.reversal.case.recurrence &x &l') in |- *.
     let proof b := walking.extension &g (List.reverse &l') &x.
     leibniz (walking.head &l') in &b.
     match &l' with | | y l'' end.

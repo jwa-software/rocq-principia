@@ -734,7 +734,7 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
-    leibniz (List.Law.mapping.unfolding (\not) &v &l') in |- *.
+    leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
     ipso &c.
 Qed.
 
@@ -756,7 +756,7 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
-    leibniz (List.Law.mapping.unfolding Kleene3.convert.from.bool &b &l') in |- *.
+    leibniz (List.Law.mapping.case.recurrence Kleene3.convert.from.bool &b &l') in |- *.
     ipso &c.
 Qed.
 
@@ -778,8 +778,8 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      -> (List.Law.mapping.unfolding &f &x &l'),
-      -> (List.Law.mapping.unfolding &g &x &l')
+      -> (List.Law.mapping.case.recurrence &f &x &l'),
+      -> (List.Law.mapping.case.recurrence &g &x &l')
       in |- *.
     ipso (information.monotonicity.and &a (&IH &b)).
 Qed.
@@ -877,7 +877,7 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
-    leibniz (List.Law.mapping.unfolding (\not) &v &l') in |- *.
+    leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
     ipso &c.
 Qed.
 
@@ -899,7 +899,7 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
-    leibniz (List.Law.mapping.unfolding Kleene3.convert.from.bool &b &l') in |- *.
+    leibniz (List.Law.mapping.case.recurrence Kleene3.convert.from.bool &b &l') in |- *.
     ipso &c.
 Qed.
 
@@ -921,8 +921,8 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      -> (List.Law.mapping.unfolding &f &x &l'),
-      -> (List.Law.mapping.unfolding &g &x &l')
+      -> (List.Law.mapping.case.recurrence &f &x &l'),
+      -> (List.Law.mapping.case.recurrence &g &x &l')
       in |- *.
     ipso (information.monotonicity.or &a (&IH &b)).
 Qed.

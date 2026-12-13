@@ -905,7 +905,7 @@ Proof.
           := trans &f,
               (trans
                 (congru (\fun (l : \List[\Integer]) . (l ++ &ws)%list),
-                  (List.Law.reversal.unfolding &a &us)),
+                  (List.Law.reversal.case.recurrence &a &us)),
                 (List.Law.concatenation.associativity (List.reverse &us) (&a :: [])%list &ws)).
         ipso facto.
       - let proof x1 := reversal.exchange _ _ _ &s &h &x.

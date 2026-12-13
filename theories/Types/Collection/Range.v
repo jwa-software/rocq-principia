@@ -629,7 +629,7 @@ Proof.
         ipso facto.
       }
       leibniz
-        (List.Law.folding.right.unfolding (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
+        (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
         in |- *.
       unfold List.Contains in |- *.
       ipso
@@ -874,7 +874,7 @@ Proof.
         ipso facto.
       }
       leibniz
-        (List.Law.folding.right.unfolding (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
+        (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
         in |- *.
       unfold List.Contains in |- *.
       ipso

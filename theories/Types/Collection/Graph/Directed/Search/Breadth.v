@@ -369,8 +369,8 @@ Proof.
   - intros n s h.
     ipso \verum.
   - intros n s h.
-    leibniz (List.Law.filtering.unfolding &q &x &l') in &h.
-    leibniz (List.Law.filtering.unfolding &q' &x &l') in |- *.
+    leibniz (List.Law.filtering.case.recurrence &q &x &l') in &h.
+    leibniz (List.Law.filtering.case.recurrence &q' &x &l') in |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
@@ -411,8 +411,8 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
   - intros n s c qy q'y h.
-    leibniz (List.Law.filtering.unfolding &q &x &l') in &h.
-    leibniz (List.Law.filtering.unfolding &q' &x &l') in |- *.
+    leibniz (List.Law.filtering.case.recurrence &q &x &l') in &h.
+    leibniz (List.Law.filtering.case.recurrence &q' &x &l') in |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
@@ -462,7 +462,7 @@ Proof.
   - intros k h.
     match &k with | | p end; ipso \verum.
   - intros k h.
-    leibniz (List.Law.concatenation.unfolding &y &a' (&x :: [])%list) in |- *.
+    leibniz (List.Law.concatenation.case.recurrence &y &a' (&x :: [])%list) in |- *.
     match &k with | | j end.
     + ex &h quodlibet.
     + match &j with | | j' end.
@@ -482,7 +482,7 @@ Proof.
   - intros n h.
     ipso \verum.
   - intros n h.
-    leibniz (List.Law.reversal.unfolding &x &l') in |- *.
+    leibniz (List.Law.reversal.case.recurrence &x &l') in |- *.
     match &n with | | m end.
     + ex &h quodlibet.
     + match &m with | | m' end.
@@ -1728,7 +1728,7 @@ Proof.
           ++ ex &hp quodlibet.
           ++
             leibniz (symm &dp) in |- *.
-            leibniz (List.Law.length.unfolding &x &p') in |- *.
+            leibniz (List.Law.length.case.recurrence &x &p') in |- *.
             quod idem est.
 Qed.
 
@@ -1768,7 +1768,7 @@ Proof.
           = \increment (Nat0.Fast.convert.into.nat0 &d).
       {
         leibniz (symm &dp) in |- *.
-        leibniz (List.Law.length.unfolding &x &p') in |- *.
+        leibniz (List.Law.length.case.recurrence &x &p') in |- *.
         ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &p')).
       }
       leibniz &step in &order.

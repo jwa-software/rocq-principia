@@ -357,7 +357,7 @@ Proof.
   intros K E R O V k l m h.
   match &l with | | q l' by IH end per List.induction.
   - ipso &h.
-  - leibniz (List.Law.concatenation.unfolding &q &l' &m) in |- *.
+  - leibniz (List.Law.concatenation.case.recurrence &q &l' &m) in |- *.
     simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + quod idem est.
@@ -383,7 +383,7 @@ Proof.
     modus aequans (Ordered.reflection (\pi_1 &q) &k), &qk |- qk'.
     modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &q)), &qk'
       |- c.
-    leibniz (List.Law.concatenation.unfolding &q &l' &m) in |- *.
+    leibniz (List.Law.concatenation.case.recurrence &q &l' &m) in |- *.
     simpl.
     leibniz &c in |- *.
     ipso (&IH &a').
@@ -2056,7 +2056,7 @@ Proof.
         ipso (Law1.list.search.lower &k _ &a).
     }
     leibniz
-      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) &q &l')
+      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) &q &l')
       in |- *.
     simpl.
     match (&p (\pi_1 &q) (\pi_2 &q)) with | | end |- t.
@@ -2265,14 +2265,14 @@ Proof.
   - simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + intro h.
-      ipso (List.Law.length.unfolding (&k \product &v) (&q :: &l')).
+      ipso (List.Law.length.case.recurrence (&k \product &v) (&q :: &l')).
     + intro h.
       ex &h quodlibet.
     + intro h.
       leibniz
-        -> (List.Law.length.unfolding &q (Map.Ordered.list.insert (&k \product &v) &l')),
+        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.insert (&k \product &v) &l')),
         -> (&IH &h),
-        -> (List.Law.length.unfolding &q &l')
+        -> (List.Law.length.case.recurrence &q &l')
         in |- *.
       quod idem est.
 Qed.
@@ -2297,9 +2297,9 @@ Proof.
       quod idem est.
     + intro h.
       leibniz
-        -> (List.Law.length.unfolding &q (Map.Ordered.list.insert (&k \product &v) &l')),
+        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.insert (&k \product &v) &l')),
         -> (&IH &h),
-        -> (List.Law.length.unfolding &q &l')
+        -> (List.Law.length.case.recurrence &q &l')
         in |- *.
       quod idem est.
 Qed.
@@ -2321,12 +2321,12 @@ Proof.
     + intro h.
       ex &h quodlibet.
     + intro h.
-      ipso (List.Law.length.unfolding &q &l').
+      ipso (List.Law.length.case.recurrence &q &l').
     + intro h.
       leibniz
-        -> (List.Law.length.unfolding &q (Map.Ordered.list.remove &k &l')),
+        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.remove &k &l')),
         -> (&IH &h),
-        -> (List.Law.length.unfolding &q &l')
+        -> (List.Law.length.case.recurrence &q &l')
         in |- *.
       quod idem est.
 Qed.
@@ -2351,9 +2351,9 @@ Proof.
       ex &h quodlibet.
     + intro h.
       leibniz
-        -> (List.Law.length.unfolding &q (Map.Ordered.list.remove &k &l')),
+        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.remove &k &l')),
         -> (&IH &h),
-        -> (List.Law.length.unfolding &q &l')
+        -> (List.Law.length.case.recurrence &q &l')
         in |- *.
       quod idem est.
 Qed.
@@ -3279,7 +3279,7 @@ Proof.
   - unfold (_ \map _) at 1 in |- *.
     unfold List.List_functor in |- *.
     leibniz
-      (List.Law.mapping.unfolding
+      (List.Law.mapping.case.recurrence
         (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
       in |- *.
     simpl.

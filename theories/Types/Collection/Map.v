@@ -258,7 +258,7 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
       in |- *.
     apply \beta-reduction to |- *.
     leibniz (negation &k (\pi_1 &q)) in |- *.
@@ -282,7 +282,7 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
       in |- *.
     simpl.
     leibniz (negation &k (\pi_1 &q)) in |- *.
@@ -373,7 +373,7 @@ Proof.
   - quod idem est.
   - ipso
       (trans
-        (congru (List.test.any &p), (List.Law.mapping.unfolding &g &a &l')),
+        (congru (List.test.any &p), (List.Law.mapping.case.recurrence &g &a &l')),
         (congru (\fun (b : \Bool) . (&p (&g &a)) \or b), &IH)).
 Qed.
 
@@ -395,7 +395,7 @@ Proof.
   - intro d.
     unfold (_ \map _), List.List_functor in |- *.
     leibniz
-      (List.Law.mapping.unfolding (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &a &l')
+      (List.Law.mapping.case.recurrence (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &a &l')
       in |- *.
     simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
@@ -807,7 +807,7 @@ Proof.
   - intro h.
     quod idem est.
   - leibniz
-      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
       in |- *.
     simpl.
     leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
@@ -868,7 +868,7 @@ Proof.
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
           in |- *.
         apply \beta-reduction to |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
@@ -877,14 +877,14 @@ Proof.
         ipso (untouched &k &l' &none).
       }
       leibniz &kept in |- *.
-      ipso (List.Law.length.unfolding &q &l').
+      ipso (List.Law.length.case.recurrence &q &l').
     + intro h.
       lemma kept : Map.list.remove &k (&q :: &l') = &q :: Map.list.remove &k &l'.
       {
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
           in |- *.
         apply \beta-reduction to |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
@@ -893,9 +893,9 @@ Proof.
       }
       leibniz
         -> &kept,
-        -> (List.Law.length.unfolding &q (Map.list.remove &k &l')),
+        -> (List.Law.length.case.recurrence &q (Map.list.remove &k &l')),
         -> (&IH &d' &h),
-        -> (List.Law.length.unfolding &q &l')
+        -> (List.Law.length.case.recurrence &q &l')
         in |- *.
       quod idem est.
 Qed.
@@ -1168,7 +1168,7 @@ Proof.
     ipso
       (trans
         (congru (\fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u),
-        (List.Law.length.unfolding (&k \product &v) (convert.into.list &m))).
+        (List.Law.length.case.recurrence (&k \product &v) (convert.into.list &m))).
   - ex &t quodlibet.
 Qed.
 
@@ -1191,7 +1191,7 @@ Proof.
   - ex &t quodlibet.
   - ipso
       (trans
-        (List.Law.length.unfolding (&k \product &v) (Map.list.remove &k (convert.into.list &m))),
+        (List.Law.length.case.recurrence (&k \product &v) (Map.list.remove &k (convert.into.list &m))),
         (dropped &k &w _ (conversion1.distinctness &m) &f)).
 Qed.
 
@@ -1535,7 +1535,7 @@ Proof.
   - intro m0.
     unfold (_ \map _), List.List_functor in |- *.
     leibniz
-      (List.Law.mapping.unfolding (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &q &l')
+      (List.Law.mapping.case.recurrence (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &q &l')
       in |- *.
     ipso (&IH (insert ((\pi_1 &q) \product (&g &q)) m0)).
 Qed.
@@ -2089,7 +2089,7 @@ Proof.
   - unfold (_ \map _) at 1 in |- *.
     unfold List.List_functor in |- *.
     leibniz
-      (List.Law.mapping.unfolding
+      (List.Law.mapping.case.recurrence
         (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
       in |- *.
     simpl.

@@ -333,8 +333,8 @@ Proof.
   - match &m with | | k end.
     + match &c with end.
     + match &k with | | k' end.
-      * ipso (trans (List.Law.length.unfolding &a (convert.into.list &x')), (congru (\increment), &IH)).
-      * ipso (trans (List.Law.length.unfolding &a (convert.into.list &x')), (congru (\increment), &IH)).
+      * ipso (trans (List.Law.length.case.recurrence &a (convert.into.list &x')), (congru (\increment), &IH)).
+      * ipso (trans (List.Law.length.case.recurrence &a (convert.into.list &x')), (congru (\increment), &IH)).
 Qed.
 
 (* List.Fixed.Law.conversion.list.injectivity *)
@@ -362,7 +362,7 @@ Proof.
   - simpl.
     leibniz (&IH &f) in |- *.
     unfold (_ \map _), List.List_functor in |- *.
-    leibniz (List.Law.mapping.unfolding &f &a (convert.into.list &x')) in |- *.
+    leibniz (List.Law.mapping.case.recurrence &f &a (convert.into.list &x')) in |- *.
     quod idem est.
 Qed.
 

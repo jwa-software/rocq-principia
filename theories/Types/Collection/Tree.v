@@ -537,7 +537,7 @@ Proof.
   apply \delta-reduction (\cardinality _), List.List_sized to &c.
   apply \beta-reduction to &c.
   apply \iota-reduction to &c.
-  let proof u := List.Law.length.unfolding &a (convert.into.list &r).
+  let proof u := List.Law.length.case.recurrence &a (convert.into.list &r).
   apply \delta-reduction (\cardinality _), List.List_sized to &u.
   apply \beta-reduction to &u.
   apply \iota-reduction to &u.
@@ -577,7 +577,7 @@ Proof.
   leibniz
     -> (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l)
           (&a :: convert.into.list &r)),
-    -> (List.Law.mapping.unfolding &f &a (convert.into.list &r))
+    -> (List.Law.mapping.case.recurrence &f &a (convert.into.list &r))
     in |- *.
   quod idem est.
 Qed.
@@ -599,7 +599,7 @@ Proof.
     (&a :: convert.into.list &r))
     in |- *.
   leibniz
-    -> (List.Law.reversal.unfolding &a (convert.into.list &r)),
+    -> (List.Law.reversal.case.recurrence &a (convert.into.list &r)),
     -> (List.Law.concatenation.associativity
       (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
     in |- *.

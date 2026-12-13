@@ -443,7 +443,7 @@ Proof.
   - intros x fuel c b.
     apply \delta-reduction others to |- *.
     apply \beta-reduction to |- *.
-    leibniz (List.Law.filtering.unfolding (\fun (v : &K) . \not (v == &s)) &x []%list) in |- *.
+    leibniz (List.Law.filtering.case.recurrence (\fun (v : &K) . \not (v == &s)) &x []%list) in |- *.
     apply \beta-reduction to |- *.
     match (&x == &s) with | true | false end |- q.
     + ipso \verum.
@@ -455,7 +455,7 @@ Proof.
     apply \delta-reduction others to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      (List.Law.filtering.unfolding (\fun (v : &K) . \not (v == &s)) &x (&y :: &l')%list)
+      (List.Law.filtering.case.recurrence (\fun (v : &K) . \not (v == &s)) &x (&y :: &l')%list)
       in |- *.
     apply \beta-reduction to |- *.
     match (&x == &s) with | true | false end |- q.
@@ -588,7 +588,7 @@ Proof.
   - intros l1 v l2.
     match &l1 with | | y l1' end.
     + quod est absurdum.
-    + leibniz (List.Law.concatenation.unfolding &y &l1' (&v :: &l2)%list) in |- *.
+    + leibniz (List.Law.concatenation.case.recurrence &y &l1' (&v :: &l2)%list) in |- *.
       quod est absurdum.
 Qed.
 
@@ -657,7 +657,7 @@ Proof.
   - intro e.
     let proof e'
       : (&s :: &rest)%list = (&y :: (&l1' ++ &v :: &l2))%list
-      := trans &e, (List.Law.concatenation.unfolding &y &l1' (&v :: &l2)%list).
+      := trans &e, (List.Law.concatenation.case.recurrence &y &l1' (&v :: &l2)%list).
     match (List.Law.cons.injectivity &e') with | _ rl end.
     ipso (&ordered &l1' &v &l2 &rl).
 Qed.
@@ -948,7 +948,7 @@ Proof.
         match &h' with | introduction r e end.
         exists (&y :: &q)%list, &r.
         leibniz &e in |- *.
-        ipso (List.Law.concatenation.unfolding &y &q (&a :: &r)%list).
+        ipso (List.Law.concatenation.case.recurrence &y &q (&a :: &r)%list).
   }
   lemma regroup
     : \forall (q : \List[&K]) (a : &K) (r : \List[&K]) (b : &K) (l2 : \List[&K]),
@@ -957,7 +957,7 @@ Proof.
     intros q a r b l2.
     leibniz
       -> (List.Law.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list),
-      -> (List.Law.concatenation.unfolding &a &r (&b :: &l2)%list)
+      -> (List.Law.concatenation.case.recurrence &a &r (&b :: &l2)%list)
       in |- *.
     quod idem est.
   }
@@ -1699,13 +1699,13 @@ Proof.
       {
         leibniz
           -> (List.Law.last.reversal (&y :: &l'')%list),
-          -> (List.Law.reversal.unfolding &y &l'')
+          -> (List.Law.reversal.case.recurrence &y &l'')
           in |- *.
         match (List.reverse &l'') with | | z m end.
         - exists &y.
           quod idem est.
         - exists &z.
-          ipso (congru List.head, (List.Law.concatenation.unfolding &z &m (&y :: [])%list)).
+          ipso (congru List.head, (List.Law.concatenation.case.recurrence &z &m (&y :: [])%list)).
       }
       match &final with | introduction v lv end.
       match (Graph.Directed.Law.walking.backward &g (&y :: &l'')%list &y &v &w
