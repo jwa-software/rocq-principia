@@ -8,8 +8,9 @@
 #
 #   make            run the whole check chain, as make check: clean, build,
 #                   fmt-check, test and revision-check against main; it stops
-#                   at the first step that fails and prints one line when all
-#                   of them pass (default target)
+#                   at the first step that fails and, when all of them pass,
+#                   prints the real and the user seconds of each step
+#                   (default target)
 #   make build      build every theory and the test suite
 #   make test       run the tests that execute: the extracted OCaml, and
 #                   rocqchk, which checks every compiled proof again and
@@ -33,17 +34,13 @@ OPAM_EXEC = opam exec --
 
 .PHONY: check build test fmt fmt-check clean opam deps revision-check
 
-# The first target, so the default one. The commands are not echoed, so a run
-# that passes prints only the last line; the output of a step that fails is
+# The first target, so the default one. scripts/check.sh runs the steps, each
+# dune command under `opam exec`, the tests split into rocqchk, the extraction
+# and the rest so that each is timed apart; the output of a step that fails is
 # shown as it comes. The revision check is made against main here; CI calls
 # each target by itself.
 check:
-	@$(OPAM_EXEC) dune clean
-	@$(OPAM_EXEC) dune build
-	@$(OPAM_EXEC) dune build @fmt
-	@$(OPAM_EXEC) dune test
-	@sh scripts/last-revision.sh main
-	@echo "make: clean, build, fmt-check, test and revision-check against main passed"
+	@sh scripts/check.sh main
 
 build:
 	$(OPAM_EXEC) dune build
