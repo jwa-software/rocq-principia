@@ -256,18 +256,21 @@ Instance List_container
   : \forall {A : \Universe}, Container \List[A] A :=
   \fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
 
-(* [filter p] keeps the elements [p] answers [true] on, in their order. *)
+(* [filter p] keeps the elements [p] answers [true] on, in their order: one
+ * pass of [fold.left] puts them in front of an accumulator, reversed, and a
+ * second pass reverses them back, without a stack that grows with the list.
+ *)
 (* List.filter *)
 (* [\forall {A : \Universe}, (A -> \Bool) -> \List[A] -> \List[A]] *)
-Fixpoint filter {A : \Universe} (p : A -> \Bool) (l : \List[A]) : \List[A] :=
-  match l with
-  | []      => []
-  | a :: l' =>
-      match p a with
-      | true  => a :: filter p l'
-      | false => filter p l'
-      end
-  end.
+Definition filter := \fun {A : \Universe} (p : A -> \Bool) (l : \List[A]) .
+  reverse
+    (fold.left
+      (\fun (r : \List[A]) (a : A) .
+        match p a with
+        | true  => a :: r
+        | false => r
+        end)
+      [] l).
 
 (* [All P] holds when every element satisfies [P], [Any P] when some
  * element does. Both recurse into [\Prop] as [Contains] does: [Nil] gives
@@ -1561,110 +1564,6 @@ End concatenation2. (* List.Law.concatenation *)
 
 Module concatenation := concatenation1 <+ concatenation2. (* List.Law.concatenation *)
 
-Module bounding. (* List.Law.bounding *)
-
-(* List.Law.bounding.length *)
-Theorem length
-  : \forall {A : \Universe} (l : \List[A]),
-        Bounded (Nat0.Fast.convert.into.nat0 (\cardinality l)) l.
-Proof.
-  intros A l.
-  match &l with | | x l' by IH end per List.induction.
-  - ipso \verum.
-  - lemma step
-      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
-        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
-    {
-      leibniz (length.unfolding &x &l') in |- *.
-      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
-    }
-    leibniz &step in |- *.
-    match (Nat0.Fast.convert.into.nat0 (\cardinality &l')) with | | p end |- e.
-    + ipso &IH.
-    + ipso &IH.
-Qed.
-
-(* List.Law.bounding.extension *)
-Theorem extension
-  : \forall {A : \Universe} (n : \Nat0) (l : \List[A]), Bounded n l -> Bounded (\increment n) l.
-Proof.
-  intros A n l.
-  extro &n.
-  match &l with | | x l' by IH end per List.induction.
-  - intros n h.
-    ipso \verum.
-  - intros n h.
-    match &n with | | p end.
-    + ex &h quodlibet.
-    + match &p with | | p' end.
-      * ipso (&IH Nat0.Zero &h).
-      * ipso (&IH (Nat0.Positive &p') &h).
-Qed.
-
-(* List.Law.bounding.filtering *)
-Theorem filtering
-  : \forall {A : \Universe} (p : A -> \Bool) (n : \Nat0) (l : \List[A]),
-      Bounded n l -> Bounded n (filter p l).
-Proof.
-  intros A p n l.
-  extro &n.
-  match &l with | | x l' by IH end per List.induction.
-  - intros n h.
-    ipso \verum.
-  - intros n h.
-    match &n with | | q end.
-    + ex &h quodlibet.
-    + unfold filter in |- *.
-      match (&p &x) with | | end |- e.
-      * match &q with | | q' end.
-        -- ipso (&IH Nat0.Zero &h).
-        -- ipso (&IH (Nat0.Positive &q') &h).
-      * match &q with | | q' end.
-        -- ipso (bounding.extension Nat0.Zero (filter &p &l') (&IH Nat0.Zero &h)).
-        --
-          ipso
-          (bounding.extension (Nat0.Positive &q') (filter &p &l')
-            (&IH (Nat0.Positive &q') &h)).
-Qed.
-
-(* List.Law.bounding.order *)
-Theorem order
-  : \forall {A : \Universe} (n : \Nat0) (l : \List[A]),
-      Bounded n l -> (Nat0.Fast.convert.into.nat0 (\cardinality l) <= n)%n0.
-Proof.
-  intros A n l.
-  extro &n.
-  match &l with | | x l' by IH end per List.induction.
-  - intros n h.
-    ipso (Nat0.Law.order.bottom &n).
-  - intros n h.
-    lemma step
-      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
-        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
-    {
-      leibniz (length.unfolding &x &l') in |- *.
-      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
-    }
-    leibniz &step in |- *.
-    match &n with | | m end.
-    + ex &h quodlibet.
-    + lemma climb
-        : \forall (a : \Nat0) (b : \Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
-      {
-        intros a b ab.
-        leibniz
-          -> (Nat0.Law.incrementation.specification &a),
-          -> (Nat0.Law.incrementation.specification &b)
-          in |- *.
-        ipso (Nat0.Law.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &ab).
-      }
-      match &m with | | m' end.
-      * ipso (&climb _ Nat0.Zero (&IH Nat0.Zero &h)).
-      * ipso (&climb _ (Nat0.Positive &m') (&IH (Nat0.Positive &m') &h)).
-Qed.
-
-End bounding. (* List.Law.bounding *)
-
 Module reversal1. (* List.Law.reversal *)
 
 (* List.Law.reversal.emptiness *)
@@ -1752,6 +1651,185 @@ Proof.
 Qed.
 
 End reversal1. (* List.Law.reversal *)
+
+Module filtering1. (* List.Law.filtering *)
+
+(* List.Law.filtering.emptiness *)
+Theorem emptiness : \forall {A : \Universe} (p : A -> \Bool), filter p [] = [].
+Proof.
+  intros A p.
+  quod idem est.
+Qed.
+
+(* Filtering onto [k] puts the elements kept, reversed, in front of [k]. *)
+(* List.Law.filtering.accumulation *)
+Theorem accumulation
+  : \forall {A : \Universe} (p : A -> \Bool) (k : \List[A]) (l : \List[A]),
+      fold.left
+        (\fun (r : \List[A]) (a : A) .
+          match p a with
+          | true  => a :: r
+          | false => r
+          end)
+        k l
+      = reverse (filter p l) ++ k.
+Proof.
+  intros A p k l.
+  extro &k.
+  match &l with | | a l' by IH end per List.induction.
+  - intro k.
+    quod idem est.
+  - intro k.
+    apply \delta-reduction filter to |- * at 1.
+    apply \beta-reduction to |- *.
+    simpl.
+    match (&p &a) with | | end.
+    + leibniz
+        -> (&IH (&a :: &k)),
+        -> (&IH (&a :: [])),
+        -> (reversal1.involution (reverse (filter &p &l') ++ (&a :: []))),
+        -> (concatenation.associativity (reverse (filter &p &l')) (&a :: []) &k)
+        in |- *.
+      quod idem est.
+    + leibniz
+        -> (&IH &k),
+        -> (&IH []),
+        -> (reversal1.involution (reverse (filter &p &l') ++ [])),
+        -> (concatenation.right.identity (reverse (filter &p &l')))
+        in |- *.
+      quod idem est.
+Qed.
+
+(* Filtering [a :: l] keeps [a] in front of the filtered [l] when [p] accepts
+ * it, and drops it otherwise.
+ *)
+(* List.Law.filtering.unfolding *)
+Theorem unfolding
+  : \forall {A : \Universe} (p : A -> \Bool) (a : A) (l : \List[A]),
+      filter p (a :: l)
+      = match p a with
+        | true  => a :: filter p l
+        | false => filter p l
+        end.
+Proof.
+  intros A p a l.
+  apply \delta-reduction filter to |- * at 1.
+  apply \beta-reduction to |- *.
+  simpl.
+  leibniz
+    -> (filtering1.accumulation &p (match &p &a with | true => &a :: [] | false => [] end) &l),
+    -> (reversal1.antidistributivity.over.concatenation (reverse (filter &p &l))
+          (match &p &a with | true => &a :: [] | false => [] end)),
+    -> (reversal1.involution (filter &p &l))
+    in |- *.
+  match (&p &a) with | | end; quod idem est.
+Qed.
+
+End filtering1. (* List.Law.filtering *)
+
+Module bounding. (* List.Law.bounding *)
+
+(* List.Law.bounding.length *)
+Theorem length
+  : \forall {A : \Universe} (l : \List[A]),
+        Bounded (Nat0.Fast.convert.into.nat0 (\cardinality l)) l.
+Proof.
+  intros A l.
+  match &l with | | x l' by IH end per List.induction.
+  - ipso \verum.
+  - lemma step
+      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
+        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
+    {
+      leibniz (length.unfolding &x &l') in |- *.
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
+    }
+    leibniz &step in |- *.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &l')) with | | p end |- e.
+    + ipso &IH.
+    + ipso &IH.
+Qed.
+
+(* List.Law.bounding.extension *)
+Theorem extension
+  : \forall {A : \Universe} (n : \Nat0) (l : \List[A]), Bounded n l -> Bounded (\increment n) l.
+Proof.
+  intros A n l.
+  extro &n.
+  match &l with | | x l' by IH end per List.induction.
+  - intros n h.
+    ipso \verum.
+  - intros n h.
+    match &n with | | p end.
+    + ex &h quodlibet.
+    + match &p with | | p' end.
+      * ipso (&IH Nat0.Zero &h).
+      * ipso (&IH (Nat0.Positive &p') &h).
+Qed.
+
+(* List.Law.bounding.filtering *)
+Theorem filtering
+  : \forall {A : \Universe} (p : A -> \Bool) (n : \Nat0) (l : \List[A]),
+      Bounded n l -> Bounded n (filter p l).
+Proof.
+  intros A p n l.
+  extro &n.
+  match &l with | | x l' by IH end per List.induction.
+  - intros n h.
+    ipso \verum.
+  - intros n h.
+    match &n with | | q end.
+    + ex &h quodlibet.
+    + leibniz (filtering1.unfolding &p &x &l') in |- *.
+      match (&p &x) with | | end |- e.
+      * match &q with | | q' end.
+        -- ipso (&IH Nat0.Zero &h).
+        -- ipso (&IH (Nat0.Positive &q') &h).
+      * match &q with | | q' end.
+        -- ipso (bounding.extension Nat0.Zero (filter &p &l') (&IH Nat0.Zero &h)).
+        --
+          ipso
+          (bounding.extension (Nat0.Positive &q') (filter &p &l')
+            (&IH (Nat0.Positive &q') &h)).
+Qed.
+
+(* List.Law.bounding.order *)
+Theorem order
+  : \forall {A : \Universe} (n : \Nat0) (l : \List[A]),
+      Bounded n l -> (Nat0.Fast.convert.into.nat0 (\cardinality l) <= n)%n0.
+Proof.
+  intros A n l.
+  extro &n.
+  match &l with | | x l' by IH end per List.induction.
+  - intros n h.
+    ipso (Nat0.Law.order.bottom &n).
+  - intros n h.
+    lemma step
+      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
+        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
+    {
+      leibniz (length.unfolding &x &l') in |- *.
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
+    }
+    leibniz &step in |- *.
+    match &n with | | m end.
+    + ex &h quodlibet.
+    + lemma climb
+        : \forall (a : \Nat0) (b : \Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
+      {
+        intros a b ab.
+        leibniz
+          -> (Nat0.Law.incrementation.specification &a),
+          -> (Nat0.Law.incrementation.specification &b)
+          in |- *.
+        ipso (Nat0.Law.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &ab).
+      }
+      match &m with | | m' end.
+      * ipso (&climb _ Nat0.Zero (&IH Nat0.Zero &h)).
+      * ipso (&climb _ (Nat0.Positive &m') (&IH (Nat0.Positive &m') &h)).
+Qed.
+
+End bounding. (* List.Law.bounding *)
 
 Module mapping1. (* List.Law.mapping *)
 
@@ -2741,7 +2819,7 @@ Qed.
 
 End appending. (* List.Law.appending *)
 
-Module filtering. (* List.Law.filtering *)
+Module filtering2. (* List.Law.filtering *)
 
 Module distributivity. (* List.Law.filtering.distributivity *)
 
@@ -2754,8 +2832,11 @@ Theorem concatenation
 Proof.
   intros A p l1 l2.
   match &l1 with | | b l1' by IH end per List.induction; try? [quod idem est].
-  leibniz (concatenation.unfolding &b &l1' &l2) in |- *.
-  simpl.
+  leibniz
+    -> (concatenation.unfolding &b &l1' &l2),
+    -> (filtering1.unfolding &p &b (&l1' ++ &l2)),
+    -> (filtering1.unfolding &p &b &l1')
+    in |- *.
   match (p b) with | | end.
   - leibniz
       -> (concatenation.unfolding &b (filter &p &l1') (filter &p &l2)),
@@ -2782,9 +2863,11 @@ Theorem catamorphism
                     l.
 Proof.
   intros A p l.
-  match l with | | b l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
+  match &l with | | b l' by IH end per List.induction; try? [quod idem est].
+  leibniz
+    -> (filtering1.unfolding &p &b &l'),
+    -> &IH
+    in |- *.
   quod idem est.
 Qed.
 
@@ -2797,9 +2880,11 @@ Lemma specification
 Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl.
+  - leibniz (filtering1.emptiness &p) in |- *.
+    simpl.
     quod est absurdum.
-  - simpl.
+  - leibniz (filtering1.unfolding &p &b &l') in |- *.
+    simpl.
     match (p b) with | | end |- pb.
     + simpl.
       intro h.
@@ -2835,7 +2920,8 @@ Proof.
     intro h.
     match h with | f _ end.
     ex f quodlibet.
-  - simpl.
+  - leibniz (filtering1.unfolding &p &b &l') in |- *.
+    simpl.
     intro h.
     match h with | h1 pa end.
     match h1 with | e | h' end.
@@ -2858,8 +2944,8 @@ Theorem specification
 Proof.
   intros A p a l.
   divide et impera.
-  - ipso (@filtering.forward.specification  A p a l).
-  - ipso (@filtering.backward.specification A p a l).
+  - ipso (@filtering2.forward.specification  A p a l).
+  - ipso (@filtering2.backward.specification A p a l).
 Qed.
 
 Module any. (* List.Law.filtering.any *)
@@ -2875,7 +2961,7 @@ Proof.
   - intro h.
     ipso &h.
   - let proof o := Bool.Law.or.truth.specification (&q &a) (test.any &q &l').
-    unfold filter in |- *.
+    leibniz (filtering1.unfolding &p &a &l') in |- *.
     match (&p &a) with | true | false end |- e.
     + unfold test.any in |- *.
       intro h.
@@ -2891,7 +2977,9 @@ Qed.
 End any. (* List.Law.filtering.any *)
 
 
-End filtering. (* List.Law.filtering *)
+End filtering2. (* List.Law.filtering *)
+
+Module filtering := filtering1 <+ filtering2. (* List.Law.filtering *)
 
 Module quantification. (* List.Law.quantification *)
 
@@ -3950,7 +4038,12 @@ Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
-  leibniz IH in |- *.
+  leibniz
+    -> &IH,
+    -> (filtering.unfolding &p &a &l'),
+    -> (filtering.unfolding (\fun (b : &A) . \not &p b) &a &l')
+    in |- *.
+  apply \beta-reduction to |- *.
   match (p a) with | | end |- pa; quod idem est.
 Qed.
 
@@ -4583,11 +4676,12 @@ Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
   simpl.
+  leibniz (filtering.unfolding &p &a &l') in |- *.
   match (p a) with | | end.
   - leibniz
-    -> (length.unfolding &a (filter &p &l')),
-    -> IH
-    in |- *.
+      -> (length.unfolding &a (filter &p &l')),
+      -> IH
+      in |- *.
     quod idem est.
   - ipso IH.
 Qed.
@@ -4877,7 +4971,7 @@ Proof.
   - intro s.
     simpl &s.
     match &s with | al sl end.
-    simpl.
+    leibniz (filtering.unfolding &p &a &l') in |- *.
     match (&p &a) with | | end.
     + simpl.
       lemma below : \forall (b : &A), b \in filter &p &l' -> &ordering &a b = true.
@@ -7330,8 +7424,10 @@ Proof.
     match (Bool.Law.dichotomy (&p &a)) with | e | e end.
     + lemma unfolding : filter &p (&a :: &l') = &a :: filter &p &l'.
       {
-        unfold filter in |- *.
-        leibniz &e in |- *.
+        leibniz
+          -> (filtering.unfolding &p &a &l'),
+          -> &e
+          in |- *.
         quod idem est.
       }
       leibniz &unfolding in |- *.
@@ -7358,8 +7454,10 @@ Proof.
       quod idem est.
     + lemma unfolding : filter &p (&a :: &l') = filter &p &l'.
       {
-        unfold filter in |- *.
-        leibniz &e in |- *.
+        leibniz
+          -> (filtering.unfolding &p &a &l'),
+          -> &e
+          in |- *.
         quod idem est.
       }
       leibniz &unfolding in |- *.
@@ -7385,7 +7483,7 @@ Proof.
   - let proof o
       := Bool.Law.or.truth.specification (&b == &a) (test.any (\fun (x : &A) . &b == x) &l').
     let proof r := Setoid.Decidable.reflection &b &a.
-    unfold filter in |- *.
+    leibniz (filtering.unfolding &p &a &l') in |- *.
     match (&p &a) with | true | false end |- e.
     + unfold test.any in |- *.
       let proof o'

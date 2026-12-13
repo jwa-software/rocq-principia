@@ -253,10 +253,14 @@ Theorem absence
       find k (remove k l) = None.
 Proof.
   intros K R D V k l.
-  unfold remove in |- *.
+  apply \delta-reduction remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    apply \beta-reduction to |- *.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + simpl.
@@ -273,10 +277,14 @@ Theorem independence
       \neg (R j k) -> find j (remove k l) = find j l.
 Proof.
   intros K R D V j k l jk.
-  unfold remove in |- *.
+  apply \delta-reduction remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    simpl.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
@@ -793,11 +801,15 @@ Lemma untouched
       Map.list.find k l = None -> Map.list.remove k l = l.
 Proof.
   intros K R D V k l.
-  unfold Map.list.remove in |- *.
+  apply \delta-reduction Map.list.remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    simpl.
     leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + intro h.
@@ -855,7 +867,10 @@ Proof.
       {
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
-        simpl.
+        leibniz
+          (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          in |- *.
+        apply \beta-reduction to |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         simpl.
@@ -868,7 +883,10 @@ Proof.
       {
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
-        simpl.
+        leibniz
+          (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          in |- *.
+        apply \beta-reduction to |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         quod idem est.

@@ -2055,6 +2055,9 @@ Proof.
         leibniz (symm &kq) in &a.
         ipso (Law1.list.search.lower &k _ &a).
     }
+    leibniz
+      (List.Law.filtering.unfolding (\fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) &q &l')
+      in |- *.
     simpl.
     match (&p (\pi_1 &q) (\pi_2 &q)) with | | end |- t.
     + simpl.
@@ -2062,7 +2065,10 @@ Proof.
       * quod idem est.
       * modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
         leibniz &kq in |- *.
-        unfold (_ \bind _), Option_monad in |- *.
+        apply \delta-reduction (_ \bind _), Option_monad to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
+        apply \beta-reduction to |- *.
         simpl.
         leibniz &t in |- *.
         quod idem est.
@@ -2072,7 +2078,10 @@ Proof.
       * modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
         leibniz (&below (_ \disj (Identity.reflexivity _))) in |- *.
         leibniz &kq in |- *.
-        unfold (_ \bind _), Option_monad in |- *.
+        apply \delta-reduction (_ \bind _), Option_monad to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
+        apply \beta-reduction to |- *.
         simpl.
         leibniz &t in |- *.
         quod idem est.

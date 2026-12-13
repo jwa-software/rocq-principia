@@ -369,7 +369,8 @@ Proof.
   - intros n s h.
     ipso \verum.
   - intros n s h.
-    unfold List.filter in &h |- *.
+    leibniz (List.Law.filtering.unfolding &q &x &l') in &h.
+    leibniz (List.Law.filtering.unfolding &q' &x &l') in |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
@@ -410,7 +411,8 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
   - intros n s c qy q'y h.
-    unfold List.filter in &h |- *.
+    leibniz (List.Law.filtering.unfolding &q &x &l') in &h.
+    leibniz (List.Law.filtering.unfolding &q' &x &l') in |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.

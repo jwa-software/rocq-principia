@@ -441,7 +441,10 @@ Proof.
   intros K E R O s l.
   match &l with | | y l' by IH end per List.induction.
   - intros x fuel c b.
-    unfold others, List.filter in |- *.
+    apply \delta-reduction others to |- *.
+    apply \beta-reduction to |- *.
+    leibniz (List.Law.filtering.unfolding (\fun (v : &K) . \not (v == &s)) &x []%list) in |- *.
+    apply \beta-reduction to |- *.
     match (&x == &s) with | true | false end |- q.
     + ipso \verum.
     + match &c with | same | z end.
@@ -449,7 +452,12 @@ Proof.
         ex (&other (symm &same)) quodlibet.
       * ex &z quodlibet.
   - intros x fuel c b.
-    unfold others, List.filter in |- *.
+    apply \delta-reduction others to |- *.
+    apply \beta-reduction to |- *.
+    leibniz
+      (List.Law.filtering.unfolding (\fun (v : &K) . \not (v == &s)) &x (&y :: &l')%list)
+      in |- *.
+    apply \beta-reduction to |- *.
     match (&x == &s) with | true | false end |- q.
     + ipso
         (List.Law.bounding.filtering

@@ -401,23 +401,29 @@ Lemma removal
           Nat0.Fast.Zero (k == u).
 Proof.
   intros A R D k u l.
-  unfold Map.list.remove in |- *.
+  apply \delta-reduction Map.list.remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - match (&k == &u) with | | end; quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.unfolding (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    simpl.
     lemma n : (&k =/= (\pi_1 &q)) = \not (&k == (\pi_1 &q)).
     {
       quod idem est.
     }
     leibniz &n in |- *.
     match (&k == (\pi_1 &q)) with | | end |- e.
-    + unfold (\not _) in |- *.
+    + apply \delta-reduction (\not _) to |- *.
+      apply \beta-reduction to |- *.
       simpl.
       let proof r := modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &e.
       leibniz (symm (Setoid.Decidable.Law.equality.respect &k (\pi_1 &q) &u &r)) in |- *.
       leibniz &IH in |- *.
       match (&k == &u) with | | end; quod idem est.
-    + unfold (\not _) in |- *.
+    + apply \delta-reduction (\not _) to |- *.
+      apply \beta-reduction to |- *.
       simpl.
       leibniz &IH in |- *.
       match (&k == &u) with | | end |- c; try? [quod idem est].
@@ -1387,10 +1393,14 @@ Proof.
       = (&b \add &a) \add &c   per Nat0.Fast.Law.addition.commutativity &a &b
       = &b \add (&a \add &c)   per Nat0.Fast.Law.addition.associativity &b &a &c.
   }
-  unfold Map.list.remove in |- *.
+  apply \delta-reduction Map.list.remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.unfolding (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    simpl.
     lemma n : (&k =/= (\pi_1 &q)) = \not (&k == (\pi_1 &q)).
     {
       quod idem est.
@@ -1400,10 +1410,12 @@ Proof.
       -> (Setoid.Decidable.Law.equality.symmetry (\pi_1 &q) &k)
       in |- *.
     match (&k == (\pi_1 &q)) with | | end.
-    + unfold (\not _) in |- *.
+    + apply \delta-reduction (\not _) to |- *.
+      apply \beta-reduction to |- *.
       simpl.
       ipso (&exchange _ _ _ _ &IH).
-    + unfold (\not _) in |- *.
+    + apply \delta-reduction (\not _) to |- *.
+      apply \beta-reduction to |- *.
       simpl.
       leibniz (symm &IH) in |- *.
       ipso (Nat0.Fast.Law.addition.associativity _ _ _).
