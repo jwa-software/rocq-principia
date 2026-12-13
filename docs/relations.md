@@ -132,6 +132,19 @@ The recursion runs on the proof of accessibility, so it reduces only where that 
 
 - **The gcds run on fuel instead.** `Nat0.gcd` and `Nat0.Fast.gcd` recurse on fuel, an argument that shrinks at every call, so `Nat0.gcd 12 18` reduces to `6`.
 
+### Well-founded recursion or fuel
+
+Both define a function whose calls do not go to a part of its argument. They differ in what the definition carries and in how fast it computes.
+
+| | Well-founded recursion | Fuel |
+|:---|:---|:---|
+| How it reads | `WF.recursion step x`: the step answers at `x` from the answers below `x` | an extra argument that shrinks at every call, beside the input |
+| What a call needs | a proof that the new argument is below the old | nothing: the fuel is one less |
+| When the fuel runs out | cannot happen | the function answers something, an error or a default, so a law has to say that the fuel given is enough (`Json.Law.conversion.utf8.string.inexhaustibility`) |
+| Its laws | `WF.Law.recursion.computation`, for a step that is extensional | each case of the function, by computation, and one law that more fuel gives the same answer |
+| Computing in Rocq | slow: a descent over a degenerate tree of a thousand nodes takes about two minutes | in proportion to the number of calls |
+| Running in OCaml | the proof is erased, and the function is a plain recursion | the same, with one more test at each call |
+
 ---
 
 ## Orders and lattices
