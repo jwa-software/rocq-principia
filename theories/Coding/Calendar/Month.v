@@ -44,17 +44,13 @@ Abbreviation Month := T.
 #[local]
 Open Scope principia_nat_fast_decimal_scope.
 
-Module months. (* Month.months *)
+Module year's. (* Month.year's *)
 
-Module in'. (* Month.months.in' *)
-
-(* Month.months.in'.year *)
+(* Month.year's.months *)
 (* [\Nat.Fast] *)
-Definition year : \Nat.Fast := 12.
+Definition months : \Nat.Fast := 12.
 
-End in'. (* Month.months.in' *)
-
-End months. (* Month.months *)
+End year's. (* Month.year's *)
 
 Module convert. (* Month.convert *)
 
