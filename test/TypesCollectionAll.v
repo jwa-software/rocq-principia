@@ -1074,6 +1074,137 @@ Example types_collection_all_delivers_list_folding_right_case_recurrence
       List.fold.right f z (a :: l)%list = f a (List.fold.right f z l)
   := @List.Law.folding.right.case.recurrence.
 
+Example types_collection_all_delivers_list_application_case_base
+  : forall (A : Type) (B : Type) (l : List A), List.ap (@List.Nil (A -> B)) l = []%list
+  := @List.Law.application.case.base.
+
+Example types_collection_all_delivers_list_application_case_recurrence
+  : forall (A : Type) (B : Type) (f : A -> B) (fs : List (A -> B)) (l : List A),
+      List.ap (f :: fs)%list l = (List.map f l ++ List.ap fs l)%list
+  := @List.Law.application.case.recurrence.
+
+Example types_collection_all_delivers_list_binding_case_base
+  : forall (A : Type) (B : Type) (f : A -> List B), List.bind []%list f = []%list
+  := @List.Law.binding.case.base.
+
+Example types_collection_all_delivers_list_binding_case_recurrence
+  : forall (A : Type) (B : Type) (a : A) (l : List A) (f : A -> List B),
+      List.bind (a :: l)%list f = (f a ++ List.bind l f)%list
+  := @List.Law.binding.case.recurrence.
+
+Example types_collection_all_delivers_list_partitioning_case_base
+  : forall (A : Type) (p : A -> Bool), List.partition p []%list = ([]%list \product []%list)
+  := @List.Law.partitioning.case.base.
+
+Example types_collection_all_delivers_list_partitioning_case_recurrence
+  : forall (A : Type) (p : A -> Bool) (a : A) (l : List A),
+      List.partition p (a :: l)%list
+      = match List.partition p l with
+        | (yes \product no) =>
+            match p a with
+            | true  => ((a :: yes)%list \product no)
+            | false => (yes \product (a :: no)%list)
+            end
+        end
+  := @List.Law.partitioning.case.recurrence.
+
+Example types_collection_all_delivers_list_counting_case_base
+  : forall (A : Type) (p : A -> Bool), List.count p []%list = Nat0.Fast.Zero
+  := @List.Law.counting.case.base.
+
+Example types_collection_all_delivers_list_counting_case_recurrence
+  : forall (A : Type) (p : A -> Bool) (a : A) (l : List A),
+      List.count p (a :: l)%list
+      = match p a with
+        | true  => \increment (List.count p l)
+        | false => List.count p l
+        end
+  := @List.Law.counting.case.recurrence.
+
+Example types_collection_all_delivers_list_counting_accumulator_generality
+  : forall (A : Type) (p : A -> Bool) (k : Nat0.Fast) (l : List A),
+      List.fold.left
+        (fun (k : Nat0.Fast) (a : A) .
+          match p a with
+          | true  => \increment k
+          | false => k
+          end)
+        k l
+      = (List.count p l + k)%nat0_fast
+  := @List.Law.counting.accumulator.generality.
+
+Example types_collection_all_delivers_list_sorting_insertion_by_case_base
+  : forall (A : Type) (ordering : A -> A -> Bool),
+      List.sort.insertion.by' ordering []%list = []%list
+  := @List.Law.sorting.insertion.by'.case.base.
+
+Example types_collection_all_delivers_list_sorting_insertion_by_case_recurrence
+  : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
+      List.sort.insertion.by' ordering (a :: l)%list
+      = List.insert.by' ordering a (List.sort.insertion.by' ordering l)
+  := @List.Law.sorting.insertion.by'.case.recurrence.
+
+Example types_collection_all_delivers_list_sorted_deduplication_case_base
+  : forall (A : Type) (E : Comparable A), List.sorted.deduplicate (@List.Nil A) = []%list
+  := @List.Law.sorted.deduplication.case.base.
+
+Example types_collection_all_delivers_list_sorted_deduplication_case_recurrence
+  : forall (A : Type) (E : Comparable A) (a : A) (l : List A),
+      List.sorted.deduplicate (a :: l)%list
+      = match l with
+        | List.Nil => (a :: [])%list
+        | List.Cons b _ =>
+            match a == b with
+            | true  => List.sorted.deduplicate l
+            | false => (a :: List.sorted.deduplicate l)%list
+            end
+        end
+  := @List.Law.sorted.deduplication.case.recurrence.
+
+Example types_collection_all_delivers_list_maximum_by_case_base
+  : forall (A : Type) (ordering : A -> A -> Bool), List.maximum.by' ordering []%list = None
+  := @List.Law.maximum.by'.case.base.
+
+Example types_collection_all_delivers_list_maximum_by_case_recurrence
+  : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
+      List.maximum.by' ordering (a :: l)%list
+      = match List.maximum.by' ordering l with
+        | None   => Some a
+        | Some m =>
+            match ordering a m with
+            | true  => Some m
+            | false => Some a
+            end
+        end
+  := @List.Law.maximum.by'.case.recurrence.
+
+Example types_collection_all_delivers_list_minimum_by_case_base
+  : forall (A : Type) (ordering : A -> A -> Bool), List.minimum.by' ordering []%list = None
+  := @List.Law.minimum.by'.case.base.
+
+Example types_collection_all_delivers_list_minimum_by_case_recurrence
+  : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
+      List.minimum.by' ordering (a :: l)%list
+      = match List.minimum.by' ordering l with
+        | None   => Some a
+        | Some m =>
+            match ordering a m with
+            | true  => Some a
+            | false => Some m
+            end
+        end
+  := @List.Law.minimum.by'.case.recurrence.
+
+Example types_collection_all_delivers_list_summation_case_base
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A),
+      List.summation plus zero g []%list = zero
+  := @List.Law.summation.case.base.
+
+Example types_collection_all_delivers_list_summation_case_recurrence
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (x : X) (l : List X),
+      List.summation plus zero g (x :: l)%list = plus (g x) (List.summation plus zero g l)
+  := @List.Law.summation.case.recurrence.
+
 Example types_collection_all_computes_list_plus_in_linear_passes
   : List.Plus.reverse (List.Plus.Cons 1%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 3%n0)))
       = List.Plus.Cons 3%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 1%n0))

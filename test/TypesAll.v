@@ -2031,6 +2031,42 @@ Example types_all_delivers_kleene3_strong_absorptivity
       /\ Kleene3.Strong.or v1 (Kleene3.Strong.and v1 v2) = v1
   := Absorptive.absorptivity.
 
+Example types_all_delivers_kleene3_strong_all_case_base
+  : Kleene3.Strong.all List.Nil = Kleene3.true
+  := Kleene3.Strong.Law.all.case.base.
+
+Example types_all_delivers_kleene3_strong_all_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Strong.all (List.Cons v l) = (v \and Kleene3.Strong.all l)%k3_strong
+  := Kleene3.Strong.Law.all.case.recurrence.
+
+Example types_all_delivers_kleene3_strong_any_case_base
+  : Kleene3.Strong.any List.Nil = Kleene3.false
+  := Kleene3.Strong.Law.any.case.base.
+
+Example types_all_delivers_kleene3_strong_any_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Strong.any (List.Cons v l) = (v \or Kleene3.Strong.any l)%k3_strong
+  := Kleene3.Strong.Law.any.case.recurrence.
+
+Example types_all_delivers_kleene3_weak_all_case_base
+  : Kleene3.Weak.all List.Nil = Kleene3.true
+  := Kleene3.Weak.Law.all.case.base.
+
+Example types_all_delivers_kleene3_weak_all_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Weak.all (List.Cons v l) = (v \and Kleene3.Weak.all l)%k3_weak
+  := Kleene3.Weak.Law.all.case.recurrence.
+
+Example types_all_delivers_kleene3_weak_any_case_base
+  : Kleene3.Weak.any List.Nil = Kleene3.false
+  := Kleene3.Weak.Law.any.case.base.
+
+Example types_all_delivers_kleene3_weak_any_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Weak.any (List.Cons v l) = (v \or Kleene3.Weak.any l)%k3_weak
+  := Kleene3.Weak.Law.any.case.recurrence.
+
 Example types_all_delivers_extended_min_abelian_monoid
   : Monoid.Abelian (Ordered.min (A := Extended Nat0)) +inf
   := _.
