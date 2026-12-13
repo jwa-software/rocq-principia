@@ -84,13 +84,13 @@ Example types_collection_all_delivers_list_plus_functor
 Example types_collection_all_delivers_list_plus_extrema
   : forall (A : Type) (ordering : A -> A -> Bool) (x : List+ A), A
   := fun (A : Type) (ordering : A -> A -> Bool) (x : List+ A) .
-      List.Plus.maximum.by' ordering [List.Plus.minimum.by' ordering x]%list_plus.
+      List.Plus.maximum.via ordering [List.Plus.minimum.via ordering x]%list_plus.
 
 Example types_collection_all_delivers_list_plus_conversion
   : forall (A : Type) (ordering : A -> A -> Bool) (x : List+ A),
-      List.maximum.by' ordering (List.Plus.convert.into.list x)
-      = Some (List.Plus.maximum.by' ordering x)
-  := @List.Plus.Law.conversion.maximum.by'.
+      List.maximum.via ordering (List.Plus.convert.into.list x)
+      = Some (List.Plus.maximum.via ordering x)
+  := @List.Plus.Law.conversion.maximum.via.
 
 Example types_collection_all_delivers_list_heterogeneous
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
@@ -236,7 +236,7 @@ Example types_collection_all_computes_list_nth
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_list_split_at
-  : List.split.at' 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
+  : List.split.index 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
     = ((7%n0 :: 8%n0 :: [])%list \product (9%n0 :: [])%list)
   := Identity.reflexivity _.
 
@@ -845,23 +845,23 @@ Example types_collection_all_delivers_list_sortedness_mapping
 
 Example types_collection_all_delivers_list_merge
   : forall (A : Type), (A -> A -> Bool) -> List A -> List A -> List A
-  := @List.merge.by'.
+  := @List.merge.via.
 
 Example types_collection_all_delivers_list_merging_membership
   : forall (A : Type) (ordering : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
-      b \in List.merge.by' ordering l1 l2
+      b \in List.merge.via ordering l1 l2
       <-> b \in l1 \/ b \in l2
-  := @List.Law.merging.by'.membership.
+  := @List.Law.merging.via.membership.
 
 Example types_collection_all_delivers_list_merging_length
   : forall (A : Type) (ordering : A -> A -> Bool) (l1 : List A) (l2 : List A),
-      List.length (List.merge.by' ordering l1 l2) = (List.length l1 + List.length l2)%nat0_fast
-  := @List.Law.merging.by'.length.
+      List.length (List.merge.via ordering l1 l2) = (List.length l1 + List.length l2)%nat0_fast
+  := @List.Law.merging.via.length.
 
 Example types_collection_all_delivers_list_merging_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
-      List.count p (List.merge.by' ordering l1 l2) = (List.count p l1 + List.count p l2)%nat0_fast
-  := @List.Law.merging.by'.count.
+      List.count p (List.merge.via ordering l1 l2) = (List.count p l1 + List.count p l2)%nat0_fast
+  := @List.Law.merging.via.count.
 
 Example types_collection_all_delivers_list_merging_sortedness
   : forall (A : Type) (ordering : A -> A -> Bool),
@@ -871,41 +871,41 @@ Example types_collection_all_delivers_list_merging_sortedness
       forall (l1 : List A) (l2 : List A),
         List.Sorted ordering l1
           -> List.Sorted ordering l2
-          -> List.Sorted ordering (List.merge.by' ordering l1 l2)
-  := @List.Law.merging.by'.sortedness.
+          -> List.Sorted ordering (List.merge.via ordering l1 l2)
+  := @List.Law.merging.via.sortedness.
 
 Example types_collection_all_delivers_list_sort_merge
   : forall (A : Type), (A -> A -> Bool) -> List A -> List A
-  := @List.sort.merge.by'.
+  := @List.sort.merge.via.
 
 Example types_collection_all_delivers_list_sort_merge_push
   : forall (A : Type), (A -> A -> Bool) -> List A -> List (List A) -> List (List A)
-  := @List.sort.merge.push.by'.
+  := @List.sort.merge.push.via.
 
 Example types_collection_all_delivers_list_sorting_merge_push_membership
   : forall (A : Type) (ordering : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
       b
-        \in List.fold.right (List.merge.by' ordering) List.Nil
-          (List.sort.merge.push.by' ordering l s)
+        \in List.fold.right (List.merge.via ordering) List.Nil
+          (List.sort.merge.push.via ordering l s)
       <-> b \in l
-          \/ b \in List.fold.right (List.merge.by' ordering) List.Nil s
-  := @List.Law.sorting.merge.push.by'.membership.
+          \/ b \in List.fold.right (List.merge.via ordering) List.Nil s
+  := @List.Law.sorting.merge.push.via.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_push_length
   : forall (A : Type) (ordering : A -> A -> Bool) (s : List (List A)) (l : List A),
       List.length
-        (List.fold.right (List.merge.by' ordering) List.Nil (List.sort.merge.push.by' ordering l s))
+        (List.fold.right (List.merge.via ordering) List.Nil (List.sort.merge.push.via ordering l s))
       = (List.length l
-        + List.length (List.fold.right (List.merge.by' ordering) List.Nil s))%nat0_fast
-  := @List.Law.sorting.merge.push.by'.length.
+        + List.length (List.fold.right (List.merge.via ordering) List.Nil s))%nat0_fast
+  := @List.Law.sorting.merge.push.via.length.
 
 Example types_collection_all_delivers_list_sorting_merge_push_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
       List.count p
-        (List.fold.right (List.merge.by' ordering) List.Nil (List.sort.merge.push.by' ordering l s))
+        (List.fold.right (List.merge.via ordering) List.Nil (List.sort.merge.push.via ordering l s))
       = (List.count p l
-        + List.count p (List.fold.right (List.merge.by' ordering) List.Nil s))%nat0_fast
-  := @List.Law.sorting.merge.push.by'.count.
+        + List.count p (List.fold.right (List.merge.via ordering) List.Nil s))%nat0_fast
+  := @List.Law.sorting.merge.push.via.count.
 
 Example types_collection_all_delivers_list_sorting_merge_push_sortedness
   : forall (A : Type) (ordering : A -> A -> Bool),
@@ -914,16 +914,16 @@ Example types_collection_all_delivers_list_sorting_merge_push_sortedness
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (s : List (List A)) (l : List A),
         List.Sorted ordering l -> List.All (List.Sorted ordering) s
-        -> List.All (List.Sorted ordering) (List.sort.merge.push.by' ordering l s)
-  := @List.Law.sorting.merge.push.by'.sortedness.
+        -> List.All (List.Sorted ordering) (List.sort.merge.push.via ordering l s)
+  := @List.Law.sorting.merge.push.via.sortedness.
 
 Example types_collection_all_delivers_list_sorting_merge_sortedness
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      forall (l : List A), List.Sorted ordering (List.sort.merge.by' ordering l)
-  := @List.Law.sorting.merge.by'.sortedness.
+      forall (l : List A), List.Sorted ordering (List.sort.merge.via ordering l)
+  := @List.Law.sorting.merge.via.sortedness.
 
 Example types_collection_all_computes_list_sort_by_the_instance
   : List.sort.merge (3%n0 :: 1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -947,38 +947,38 @@ Example types_collection_all_delivers_tree_heap_min_merging_order_by_the_instanc
 
 Example types_collection_all_delivers_list_sorting_merge_forward_preservation_membership
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
-      a \in List.sort.merge.by' ordering l -> a \in l
-  := @List.Law.sorting.merge.by'.forward.preservation.membership.
+      a \in List.sort.merge.via ordering l -> a \in l
+  := @List.Law.sorting.merge.via.forward.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_backward_preservation_membership
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
-      a \in l -> a \in List.sort.merge.by' ordering l
-  := @List.Law.sorting.merge.by'.backward.preservation.membership.
+      a \in l -> a \in List.sort.merge.via ordering l
+  := @List.Law.sorting.merge.via.backward.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_membership
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
-      a \in List.sort.merge.by' ordering l <-> a \in l
-  := @List.Law.sorting.merge.by'.preservation.membership.
+      a \in List.sort.merge.via ordering l <-> a \in l
+  := @List.Law.sorting.merge.via.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_length
   : forall (A : Type) (ordering : A -> A -> Bool) (l : List A),
-      List.length (List.sort.merge.by' ordering l) = List.length l
-  := @List.Law.sorting.merge.by'.preservation.length.
+      List.length (List.sort.merge.via ordering l) = List.length l
+  := @List.Law.sorting.merge.via.preservation.length.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (l : List A),
-      List.count p (List.sort.merge.by' ordering l) = List.count p l
-  := @List.Law.sorting.merge.by'.preservation.count.
+      List.count p (List.sort.merge.via ordering l) = List.count p l
+  := @List.Law.sorting.merge.via.preservation.count.
 
 Example types_collection_all_delivers_list_insertion_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
-      List.count p (List.insert.by' ordering a l) = List.count p (a :: l)%list
-  := @List.Law.insertion.by'.count.
+      List.count p (List.insert.via ordering a l) = List.count p (a :: l)%list
+  := @List.Law.insertion.via.count.
 
 Example types_collection_all_delivers_list_sorting_insertion_preservation_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (l : List A),
-      List.count p (List.sort.insertion.by' ordering l) = List.count p l
-  := @List.Law.sorting.insertion.by'.preservation.count.
+      List.count p (List.sort.insertion.via ordering l) = List.count p l
+  := @List.Law.sorting.insertion.via.preservation.count.
 
 Example types_collection_all_computes_list_sort_merge
   : List.sort.merge
@@ -993,7 +993,7 @@ Example types_collection_all_computes_list_fold_left
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_zip_with
-  : List.zip.with' Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
+  : List.zip.avec Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
     = (11%n0 :: 22%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1001,14 +1001,14 @@ Example types_collection_all_delivers_list_zipping_with_associativity
   : forall (A : Type) (f : A -> A -> A),
       (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
       forall (l : List A) (m : List A) (n : List A),
-        List.zip.with' f (List.zip.with' f l m) n = List.zip.with' f l (List.zip.with' f m n)
-  := @List.Law.zipping.with'.associativity.
+        List.zip.avec f (List.zip.avec f l m) n = List.zip.avec f l (List.zip.avec f m n)
+  := @List.Law.zipping.avec.associativity.
 
 Example types_collection_all_delivers_list_zipping_with_left_identity
   : forall (A : Type) (f : A -> A -> A) (g : A -> A),
       (forall (a : A), f (g a) a = a) ->
-      forall (l : List A), List.zip.with' f (List.map g l) l = l
-  := @List.Law.zipping.with'.left.identity.
+      forall (l : List A), List.zip.avec f (List.map g l) l = l
+  := @List.Law.zipping.avec.left.identity.
 
 Example types_collection_all_delivers_list_mapping_involution
   : forall (A : Type) (f : A -> A),
@@ -1155,7 +1155,7 @@ Example types_collection_all_delivers_list_conversion_iterator_fuel_sufficiency
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       (List.length (List.convert.from.iterator s) < fuel)%nat0_fast
-      -> Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None)
+      -> Iterator.fold.avec.fuel fuel f z s = ((Iterator.fold f z s) \product None)
   := @List.Law.conversion.iterator.fuel.sufficiency.
 
 Example types_collection_all_delivers_list_wf
@@ -1369,14 +1369,14 @@ Example types_collection_all_delivers_list_counting_accumulator_generality
 
 Example types_collection_all_delivers_list_sorting_insertion_by_case_base
   : forall (A : Type) (ordering : A -> A -> Bool),
-      List.sort.insertion.by' ordering []%list = []%list
-  := @List.Law.sorting.insertion.by'.case.base.
+      List.sort.insertion.via ordering []%list = []%list
+  := @List.Law.sorting.insertion.via.case.base.
 
 Example types_collection_all_delivers_list_sorting_insertion_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
-      List.sort.insertion.by' ordering (a :: l)%list
-      = List.insert.by' ordering a (List.sort.insertion.by' ordering l)
-  := @List.Law.sorting.insertion.by'.case.recurrence.
+      List.sort.insertion.via ordering (a :: l)%list
+      = List.insert.via ordering a (List.sort.insertion.via ordering l)
+  := @List.Law.sorting.insertion.via.case.recurrence.
 
 Example types_collection_all_delivers_list_sorted_deduplication_case_base
   : forall (A : Type) (E : Comparable A), List.sorted.deduplicate (@List.Nil A) = []%list
@@ -1396,13 +1396,13 @@ Example types_collection_all_delivers_list_sorted_deduplication_case_recurrence
   := @List.Law.sorted.deduplication.case.recurrence.
 
 Example types_collection_all_delivers_list_maximum_by_case_base
-  : forall (A : Type) (ordering : A -> A -> Bool), List.maximum.by' ordering []%list = None
-  := @List.Law.maximum.by'.case.base.
+  : forall (A : Type) (ordering : A -> A -> Bool), List.maximum.via ordering []%list = None
+  := @List.Law.maximum.via.case.base.
 
 Example types_collection_all_delivers_list_maximum_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
-      List.maximum.by' ordering (a :: l)%list
-      = match List.maximum.by' ordering l with
+      List.maximum.via ordering (a :: l)%list
+      = match List.maximum.via ordering l with
         | None   => Some a
         | Some m =>
             match ordering a m with
@@ -1410,16 +1410,16 @@ Example types_collection_all_delivers_list_maximum_by_case_recurrence
             | false => Some a
             end
         end
-  := @List.Law.maximum.by'.case.recurrence.
+  := @List.Law.maximum.via.case.recurrence.
 
 Example types_collection_all_delivers_list_minimum_by_case_base
-  : forall (A : Type) (ordering : A -> A -> Bool), List.minimum.by' ordering []%list = None
-  := @List.Law.minimum.by'.case.base.
+  : forall (A : Type) (ordering : A -> A -> Bool), List.minimum.via ordering []%list = None
+  := @List.Law.minimum.via.case.base.
 
 Example types_collection_all_delivers_list_minimum_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
-      List.minimum.by' ordering (a :: l)%list
-      = match List.minimum.by' ordering l with
+      List.minimum.via ordering (a :: l)%list
+      = match List.minimum.via ordering l with
         | None   => Some a
         | Some m =>
             match ordering a m with
@@ -1427,7 +1427,7 @@ Example types_collection_all_delivers_list_minimum_by_case_recurrence
             | false => Some m
             end
         end
-  := @List.Law.minimum.by'.case.recurrence.
+  := @List.Law.minimum.via.case.recurrence.
 
 Example types_collection_all_delivers_list_folding_map_case_base
   : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A),
@@ -1454,19 +1454,19 @@ Example types_collection_all_delivers_list_zipping_case_recurrence
 
 Example types_collection_all_delivers_list_zipping_with_case_base_left
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l2 : List B),
-      List.zip.with' f []%list l2 = []%list
-  := @List.Law.zipping.with'.case.base.left.
+      List.zip.avec f []%list l2 = []%list
+  := @List.Law.zipping.avec.case.base.left.
 
 Example types_collection_all_delivers_list_zipping_with_case_base_right
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l1 : List A),
-      List.zip.with' f l1 []%list = []%list
-  := @List.Law.zipping.with'.case.base.right.
+      List.zip.avec f l1 []%list = []%list
+  := @List.Law.zipping.avec.case.base.right.
 
 Example types_collection_all_delivers_list_zipping_with_case_recurrence
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (a : A) (b : B) (l1 : List A)
       (l2 : List B),
-      List.zip.with' f (a :: l1)%list (b :: l2)%list = (f a b :: List.zip.with' f l1 l2)%list
-  := @List.Law.zipping.with'.case.recurrence.
+      List.zip.avec f (a :: l1)%list (b :: l2)%list = (f a b :: List.zip.avec f l1 l2)%list
+  := @List.Law.zipping.avec.case.recurrence.
 
 Example types_collection_all_delivers_list_taking_case_base_left
   : forall (A : Type) (l : List A), List.take Nat0.Fast.Zero l = []%list
@@ -1497,50 +1497,50 @@ Example types_collection_all_delivers_list_replication_nat_case_recurrence
 
 Example types_collection_all_delivers_list_insertion_by_case_base
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A),
-      List.insert.by' ordering a []%list = (a :: [])%list
-  := @List.Law.insertion.by'.case.base.
+      List.insert.via ordering a []%list = (a :: [])%list
+  := @List.Law.insertion.via.case.base.
 
 Example types_collection_all_delivers_list_insertion_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      List.insert.by' ordering a (b :: l)%list
+      List.insert.via ordering a (b :: l)%list
       = match ordering a b with
         | true  => (a :: b :: l)%list
-        | false => (b :: List.insert.by' ordering a l)%list
+        | false => (b :: List.insert.via ordering a l)%list
         end
-  := @List.Law.insertion.by'.case.recurrence.
+  := @List.Law.insertion.via.case.recurrence.
 
 Example types_collection_all_delivers_list_merging_by_case_base_left
   : forall (A : Type) (ordering : A -> A -> Bool) (l2 : List A),
-      List.merge.by' ordering []%list l2 = l2
-  := @List.Law.merging.by'.case.base.left.
+      List.merge.via ordering []%list l2 = l2
+  := @List.Law.merging.via.case.base.left.
 
 Example types_collection_all_delivers_list_merging_by_case_base_right
   : forall (A : Type) (ordering : A -> A -> Bool) (l1 : List A),
-      List.merge.by' ordering l1 []%list = l1
-  := @List.Law.merging.by'.case.base.right.
+      List.merge.via ordering l1 []%list = l1
+  := @List.Law.merging.via.case.base.right.
 
 Example types_collection_all_delivers_list_merging_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (b : A) (l1 : List A) (l2 : List A),
-      List.merge.by' ordering (a :: l1)%list (b :: l2)%list
+      List.merge.via ordering (a :: l1)%list (b :: l2)%list
       = match ordering a b with
-        | true  => (a :: List.merge.by' ordering l1 (b :: l2))%list
-        | false => (b :: List.merge.by' ordering (a :: l1) l2)%list
+        | true  => (a :: List.merge.via ordering l1 (b :: l2))%list
+        | false => (b :: List.merge.via ordering (a :: l1) l2)%list
         end
-  := @List.Law.merging.by'.case.recurrence.
+  := @List.Law.merging.via.case.recurrence.
 
 Example types_collection_all_delivers_list_sorting_merge_push_by_case_base
   : forall (A : Type) (ordering : A -> A -> Bool) (l : List A),
-      List.sort.merge.push.by' ordering l []%list = (l :: [])%list
-  := @List.Law.sorting.merge.push.by'.case.base.
+      List.sort.merge.push.via ordering l []%list = (l :: [])%list
+  := @List.Law.sorting.merge.push.via.case.base.
 
 Example types_collection_all_delivers_list_sorting_merge_push_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (l : List A) (m : List A) (s : List (List A)),
-      List.sort.merge.push.by' ordering l (m :: s)%list
+      List.sort.merge.push.via ordering l (m :: s)%list
       = match m with
         | List.Nil => (l :: s)%list
-        | List.Cons _ _ => ([] :: List.sort.merge.push.by' ordering (List.merge.by' ordering l m) s)%list
+        | List.Cons _ _ => ([] :: List.sort.merge.push.via ordering (List.merge.via ordering l m) s)%list
         end
-  := @List.Law.sorting.merge.push.by'.case.recurrence.
+  := @List.Law.sorting.merge.push.via.case.recurrence.
 
 Example types_collection_all_delivers_list_sorted_insertion_case_base
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
@@ -1643,9 +1643,9 @@ Example types_collection_all_computes_list_plus_in_linear_passes
     /\ List.Plus.convert.into.list (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0))
       = (1%n0 :: 2%n0 :: [])%list
     /\ List.Plus.length (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0)) = 2%nat_fast_decimal
-    /\ List.Plus.maximum.by' Nat0.less_than
+    /\ List.Plus.maximum.via Nat0.less_than
          (List.Plus.Cons 2%n0 (List.Plus.Cons 5%n0 (List.Plus.Singleton 3%n0))) = 5%n0
-    /\ List.Plus.minimum.by' Nat0.less_than
+    /\ List.Plus.minimum.via Nat0.less_than
          (List.Plus.Cons 2%n0 (List.Plus.Cons 5%n0 (List.Plus.Singleton 3%n0))) = 2%n0
   := Conjunction.introduction (Identity.reflexivity _) (Conjunction.introduction (Identity.reflexivity _) (Conjunction.introduction (Identity.reflexivity _)
        (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)))).
@@ -2411,24 +2411,24 @@ Example types_collection_all_delivers_tree_heap_min_merging_preservation_order
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (h1 : Tree.Heap A) (h2 : Tree.Heap A),
-        Tree.Heap.Min.Ordered.by' ordering h1 -> Tree.Heap.Min.Ordered.by' ordering h2
-        -> Tree.Heap.Min.Ordered.by' ordering (Tree.Heap.Min.merge.by' ordering h1 h2)
-  := @Tree.Heap.Min.Law.merging.by'.preservation.order.
+        Tree.Heap.Min.Ordered.via ordering h1 -> Tree.Heap.Min.Ordered.via ordering h2
+        -> Tree.Heap.Min.Ordered.via ordering (Tree.Heap.Min.merge.via ordering h1 h2)
+  := @Tree.Heap.Min.Law.merging.via.preservation.order.
 
 Example types_collection_all_delivers_tree_heap_min_merging_preservation_rank
   : forall (A : Type) (ordering : A -> A -> Bool) (h1 : Tree.Heap A) (h2 : Tree.Heap A),
       Tree.Heap.Ranked h1
         -> Tree.Heap.Ranked h2
-        -> Tree.Heap.Ranked (Tree.Heap.Min.merge.by' ordering h1 h2)
-  := @Tree.Heap.Min.Law.merging.by'.preservation.rank.
+        -> Tree.Heap.Ranked (Tree.Heap.Min.merge.via ordering h1 h2)
+  := @Tree.Heap.Min.Law.merging.via.preservation.rank.
 
 Example types_collection_all_delivers_tree_heap_min_merging_counting
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (h1 : Tree.Heap A)
         (h2 : Tree.Heap A),
-      List.count p (Tree.Heap.convert.into.list (Tree.Heap.Min.merge.by' ordering h1 h2))
+      List.count p (Tree.Heap.convert.into.list (Tree.Heap.Min.merge.via ordering h1 h2))
       = (List.count p (Tree.Heap.convert.into.list h1)
           + List.count p (Tree.Heap.convert.into.list h2))%nat0_fast
-  := @Tree.Heap.Min.Law.merging.by'.counting.
+  := @Tree.Heap.Min.Law.merging.via.counting.
 
 Example types_collection_all_delivers_tree_heap_conversion_case_base
   : forall (A : Type), Tree.Heap.convert.into.list (@Tree.Heap.Leaf A) = []%list
@@ -2444,25 +2444,25 @@ Example types_collection_all_delivers_tree_heap_min_top_minimality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Min.Ordered.by' ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Min.Ordered.via ordering h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering m b = true) h
-  := @Tree.Heap.Min.Law.top.by'.minimality.
+  := @Tree.Heap.Min.Law.top.via.minimality.
 
 Example types_collection_all_delivers_tree_heap_min_popping_counting
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (h : Tree.Heap A) (a : A)
       (h' : Tree.Heap A),
-      Tree.Heap.Min.pop.by' ordering h = Some (a \product h')
+      Tree.Heap.Min.pop.via ordering h = Some (a \product h')
       -> List.count p (Tree.Heap.convert.into.list h)
         = List.count p (a :: Tree.Heap.convert.into.list h')%list
-  := @Tree.Heap.Min.Law.popping.by'.counting.
+  := @Tree.Heap.Min.Law.popping.via.counting.
 
 Example types_collection_all_delivers_tree_heap_max_top_maximality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Max.Ordered.by' ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Max.Ordered.via ordering h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering b m = true) h
-  := @Tree.Heap.Max.Law.top.by'.maximality.
+  := @Tree.Heap.Max.Law.top.via.maximality.
 
 Example types_collection_all_delivers_tree_heap_contains
   : forall (A : Type) (a : A) (h : Tree.Heap A),

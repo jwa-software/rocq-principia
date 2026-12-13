@@ -482,11 +482,11 @@ let () =
      && from_ordinal 2024 366 = Some (2024, Month.December, 31)
      && from_ordinal 2023 366 = None);
   check
-    "Date.weekday.of'.day.number"
-    (Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 0) = Weekday.Monday
-     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 719162) = Weekday.Thursday
-     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 146096) = Weekday.Sunday
-     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 739940) = Weekday.Saturday);
+    "Date.day's.weekday.number"
+    (Date.Coq_day's.Coq_weekday.number (bin0 0) = Weekday.Monday
+     && Date.Coq_day's.Coq_weekday.number (bin0 719162) = Weekday.Thursday
+     && Date.Coq_day's.Coq_weekday.number (bin0 146096) = Weekday.Sunday
+     && Date.Coq_day's.Coq_weekday.number (bin0 739940) = Weekday.Saturday);
   check
     "Date.days.before.year 2001"
     (int_of_bin0 (Date.Coq_days.Coq_before.year (bin 2001)) = 730485);
@@ -528,68 +528,68 @@ let () =
     (iso_week_date_round_trip 2024 Month.December 30 = Some (2024, Month.December, 30)
      && iso_week_date_round_trip 2021 Month.January 3 = Some (2021, Month.January, 3));
   check
-    "IsoWeekDate.weeks.in'.year"
-    (int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2015)) = 53
-     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2020)) = 53
-     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2024)) = 52
-     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2026)) = 53);
+    "IsoWeekDate.year's.weeks"
+    (int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2015)) = 53
+     && int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2020)) = 53
+     && int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2024)) = 52
+     && int_of_bin0 (IsoWeekDate.Coq_year's.weeks (bin 2026)) = 53);
   check
-    "I8.add.with'.overflow 100 27"
-    (i8_flagged (I8.Coq_add.Coq_with'.overflow (i8 100) (i8 27)) = (false, 127));
+    "I8.add.avec.overflow 100 27"
+    (i8_flagged (I8.Coq_add.Coq_avec.overflow (i8 100) (i8 27)) = (false, 127));
   check
-    "I8.add.with'.overflow 127 1"
-    (i8_flagged (I8.Coq_add.Coq_with'.overflow (i8 127) (i8 1)) = (true, -128));
+    "I8.add.avec.overflow 127 1"
+    (i8_flagged (I8.Coq_add.Coq_avec.overflow (i8 127) (i8 1)) = (true, -128));
   check
-    "I8.add.with'.overflow (-128) (-1)"
-    (i8_flagged (I8.Coq_add.Coq_with'.overflow (i8 (-128)) (i8 (-1))) = (true, 127));
+    "I8.add.avec.overflow (-128) (-1)"
+    (i8_flagged (I8.Coq_add.Coq_avec.overflow (i8 (-128)) (i8 (-1))) = (true, 127));
   check
-    "I8.sub.with'.overflow (-128) 1"
-    (i8_flagged (I8.Coq_sub.Coq_with'.overflow (i8 (-128)) (i8 1)) = (true, 127));
+    "I8.sub.avec.overflow (-128) 1"
+    (i8_flagged (I8.Coq_sub.Coq_avec.overflow (i8 (-128)) (i8 1)) = (true, 127));
   check
-    "I8.sub.with'.overflow 0 (-128)"
-    (i8_flagged (I8.Coq_sub.Coq_with'.overflow (i8 0) (i8 (-128))) = (true, -128));
+    "I8.sub.avec.overflow 0 (-128)"
+    (i8_flagged (I8.Coq_sub.Coq_avec.overflow (i8 0) (i8 (-128))) = (true, -128));
   check
     "I8.negate (-128)"
     (int_of_signed_bin (I8.Coq_convert.Coq_into.Coq_bin.signed (I8.negate (i8 (-128))))
      = -128);
   check
-    "U8.add.with'.carry 0 200 100"
-    (u8_flagged (U8.Coq_add.Coq_with'.carry Bit.Zero (u8 200) (u8 100)) = (true, 44));
+    "U8.add.avec.carry 0 200 100"
+    (u8_flagged (U8.Coq_add.Coq_avec.carry Bit.Zero (u8 200) (u8 100)) = (true, 44));
   check
-    "U8.sub.with'.borrow 0 3 5"
-    (u8_flagged (U8.Coq_sub.Coq_with'.borrow Bit.Zero (u8 3) (u8 5)) = (true, 254));
+    "U8.sub.avec.borrow 0 3 5"
+    (u8_flagged (U8.Coq_sub.Coq_avec.borrow Bit.Zero (u8 3) (u8 5)) = (true, 254));
   check
-    "U8.add.with'.carry 0 100 27"
-    (u8_flagged (U8.Coq_add.Coq_with'.carry Bit.Zero (u8 100) (u8 27)) = (false, 127));
+    "U8.add.avec.carry 0 100 27"
+    (u8_flagged (U8.Coq_add.Coq_avec.carry Bit.Zero (u8 100) (u8 27)) = (false, 127));
   check
-    "U8.mul.with'.overflow 16 16"
-    (u8_flagged (U8.Coq_mul.Coq_with'.overflow (u8 16) (u8 16)) = (true, 0));
+    "U8.mul.avec.overflow 16 16"
+    (u8_flagged (U8.Coq_mul.Coq_avec.overflow (u8 16) (u8 16)) = (true, 0));
   check
-    "U8.mul.with'.overflow 15 17"
-    (u8_flagged (U8.Coq_mul.Coq_with'.overflow (u8 15) (u8 17)) = (false, 255));
+    "U8.mul.avec.overflow 15 17"
+    (u8_flagged (U8.Coq_mul.Coq_avec.overflow (u8 15) (u8 17)) = (false, 255));
   check
-    "I8.mul.with'.overflow 16 8"
-    (i8_flagged (I8.Coq_mul.Coq_with'.overflow (i8 16) (i8 8)) = (true, -128));
+    "I8.mul.avec.overflow 16 8"
+    (i8_flagged (I8.Coq_mul.Coq_avec.overflow (i8 16) (i8 8)) = (true, -128));
   check
-    "I8.mul.with'.overflow (-16) 8"
-    (i8_flagged (I8.Coq_mul.Coq_with'.overflow (i8 (-16)) (i8 8)) = (false, -128));
+    "I8.mul.avec.overflow (-16) 8"
+    (i8_flagged (I8.Coq_mul.Coq_avec.overflow (i8 (-16)) (i8 8)) = (false, -128));
   (let flag, sum =
-     I64.Coq_add.Coq_with'.overflow
+     I64.Coq_add.Coq_avec.overflow
        (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive (ones 63)))
        (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
    in
    check
-     "I64.add.with'.overflow 9223372036854775807 1"
+     "I64.add.avec.overflow 9223372036854775807 1"
      (flag = Bit.One
       && I64.Coq_convert.Coq_into.Coq_bin.signed sum = Bin.Signed.Negative (power2 63)));
   let flag, sum =
-    I64.Coq_add.Coq_with'.overflow
+    I64.Coq_add.Coq_avec.overflow
       (I64.Coq_convert.Coq_from.Coq_bin.signed
          (Bin.Signed.Positive (Coq_Nat.Fast.AppendZero (ones 62))))
       (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
   in
   check
-    "I64.add.with'.overflow 9223372036854775806 1"
+    "I64.add.avec.overflow 9223372036854775806 1"
     (flag = Bit.Zero
      && I64.Coq_convert.Coq_into.Coq_bin.signed sum = Bin.Signed.Positive (ones 63))
 ;;

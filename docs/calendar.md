@@ -56,7 +56,7 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 - **Days after and before.** `Date.add.days x k` is the date `k` days after `x`. `Date.sub.days x k` is the date `k` days before it, and answers `None` before 0001-01-01. `Date.between.days x1 x2` is the signed number of days from one to the other.
 - **Months and years after.** `Date.add.months x k` and `Date.add.years x k` move the month or the year, and hold the day at the length of the month they land in: one month after January 31 is the last day of February.
 - **The Unix day.** `Date.convert.into.unix.day x` is the number of days from 1970-01-01 to `x`, negative before it, and `Date.convert.from.unix.day` goes back.
-- **The other operations**, `Date.month's.first.day`, `Date.day.of'.year`, etc., stand in the same file.
+- **The other operations**, `Date.month's.first.day`, `Date.year's.day`, etc., stand in the same file.
 - **What it does not say.** That adding months is associative. The day is held at each step, so two steps of one month differ from one step of two: from January 31, one month and then one more reach March 29 in a leap year, and two months at once reach March 31. Nor anything of a time zone.
 
 ---
@@ -64,7 +64,7 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 ## IsoWeekDate
 
 - **The problem.** ISO 8601 also names a day by a year, a week and a weekday. Week 1 is the week that holds January 4, so an ISO year starts on a Monday, which may fall in the last days of the year before; its first and last days belong to another year than the Gregorian date says.
-- **The type.** `IsoWeekDate.introduction y w d` takes the ISO year, the week, the weekday, and a proof that the year has a week `w`: an ISO year has 52 or 53 weeks, which `IsoWeekDate.weeks.in'.year` gives.
+- **The type.** `IsoWeekDate.introduction y w d` takes the ISO year, the week, the weekday, and a proof that the year has a week `w`: an ISO year has 52 or 53 weeks, which `IsoWeekDate.year's.weeks` gives.
 - **To and from a date.** `IsoWeekDate.convert.from.date` gives the week date of a `Date`, and `IsoWeekDate.convert.into.date` goes back: 2021-01-03 is the Sunday of week 53 of the ISO year 2020.
 - **The order** is the order of the dates the week dates stand for.
 
@@ -82,11 +82,11 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 
 - **`Time.make h m s ns` checks instead**, each part against its unit: `Time.make 13 61 30 5` is `None`, since no hour has a minute 61.
 - **The parts.** `Time.hour`, `Time.minute`, `Time.second` and `Time.nanosecond` read a time back. `Time.convert.into.nanoseconds x` is the whole count from midnight, and `Time.convert.from.nanoseconds` goes back.
-- **The lengths have names**, `Time.hours.in'.day`, `Time.nanoseconds.in'.second`, etc., and a bound is stated against them: `Time.hour x < Time.hours.in'.day`.
+- **The lengths have names**, `Time.day's.hours`, `Time.second's.nanoseconds`, etc., and a bound is stated against them: `Time.hour x < Time.day's.hours`.
 - **The order** is the order of the nanoseconds. `(x1 < x2)%time` and `<=` are written under the key `%time`.
 - **A moment.** A `Time.Unix` is the nanoseconds from 1970-01-01 00:00 to a moment, negative before it. `Time.Unix.day u` is its Unix day and `Time.Unix.time u` its time of day, and `Time.Unix.make d t` goes back. The day rounds down, so one nanosecond before 1970 is day `-1` at 23:59:59.999999999. `Date.convert.from.unix.day` gives the date of that day. Its order is written under the key `%unix`.
 - **What it does not say.** Nothing of a time zone or of a leap second: every day has the same length. Nor the sum of two times, which may leave the day.
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*

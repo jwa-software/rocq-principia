@@ -3872,7 +3872,7 @@ Definition compare := \fun (x : T) (y : T) .
 End numeric. (* IEEE754.Model.numeric *)
 
 (* The two modes round to nearest and differ only at a tie, a value
- * exactly halfway between two neighbours: ties.away rounds half away
+ * exactly halfway between two neighbors: ties.away rounds half away
  * from zero (Mandarin: 四捨五入), ties.even rounds half to even, also
  * called banker's rounding (Mandarin: 四捨六入五成雙).
  *
@@ -7522,7 +7522,7 @@ Qed.
 
 (* The result of any tie rule is no farther from the exact value than any
  * finite value, and as near only when it is that value or the value lies
- * halfway, the rule having decided, between the two neighbours at the
+ * halfway, the rule having decided, between the two neighbors at the
  * quantum, one of which the finite value then is.
  *)
 (* IEEE754.Model.Law.rounding.proximity *)

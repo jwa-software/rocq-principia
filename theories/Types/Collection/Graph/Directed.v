@@ -874,13 +874,13 @@ Proof.
     + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
       leibniz (&here &u (Menge.Ordered.remove &v &s) &m) in |- *.
-      lemma at' : successors &u (Graph.Directed.introduction &m) = &s.
+      lemma stored : successors &u (Graph.Directed.introduction &m) = &s.
       {
         unfold successors in |- *.
         leibniz &f in |- *.
         quod idem est.
       }
-      leibniz &at' in |- *.
+      leibniz &stored in |- *.
       let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.

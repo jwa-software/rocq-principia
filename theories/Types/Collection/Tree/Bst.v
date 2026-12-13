@@ -1871,8 +1871,8 @@ Proof.
           simpl &m.
           match &m with | mb | m' end.
           - apply \delta-reduction Closure.Reflexive to |- *.
-            let proof by' := Ordered.transitivity &b &x &y (&below &b &mb) (&above &y &my).
-            disj _, &by'.
+            let proof facto := Ordered.transitivity &b &x &y (&below &b &mb) (&above &y &my).
+            disj _, facto.
           - match &m' with | same | mr end.
             + apply \delta-reduction Closure.Reflexive to |- *.
               leibniz &same in |- *.

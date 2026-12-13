@@ -304,7 +304,7 @@ In the state `m : Nat0.Fast.T`, `x : Nat0`, `e : x = x`, with the goal `m = m`, 
 
 - `mutatis mutandis` moves an equation or a relation, also below `~`. It does not move a statement below `/\`, `->` or a quantifier. Take the statement apart first: on the goal `n = m /\ m = n`, `divide et impera; mutatis mutandis (Nat0.Fast -> Nat0) in |- *.` moves both goals.
 - A literal of `Nat.Fast`, `Nat0.Fast` or `Bin.Signed` moves one binary digit at a step, into one `Nat.append.bit` for each digit. A literal of 64 digits takes 64 steps.
-- A named constant does not move. `Time.nanoseconds.in'.day` stays below the conversion, as `Nat.Fast.convert.into.nat Time.nanoseconds.in'.day`.
+- A named constant does not move. `Time.day's.nanoseconds` stays below the conversion, as `Nat.Fast.convert.into.nat Time.day's.nanoseconds`.
 - `mutatis` and `mutandis` are keywords. No variable, hypothesis or definition can have one of these names.
 
 ---
@@ -315,4 +315,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*

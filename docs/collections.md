@@ -94,7 +94,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 
 - **The problem.** A program often needs only the element that comes first, again and again: the next job, the nearest vertex. Keeping everything sorted for that is more work than it takes.
 - **The type.** A heap keeps at its root the element that comes first. `Tree.Heap A` is a leftist heap: each node stores its rank, the length of its rightmost path, and the merge of two heaps walks down that path, which stays short.
-- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. Another order is given by `.by'`: `Tree.Heap.Min.push.by' ordering a h`.
+- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. Another order is given by `.via`: `Tree.Heap.Min.push.via ordering a h`.
 - **What it does not say.** That the other elements are in order: `Tree.Heap.convert.into.list` lists them as the tree holds them, which is not sorted.
 
 ---
@@ -181,4 +181,4 @@ A class lets one name serve every collection that has an instance of it:
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*

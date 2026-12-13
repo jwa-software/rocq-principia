@@ -517,12 +517,12 @@ End append. (* Signed.Model.append *)
 
 Module add. (* Signed.Model.add *)
 
-Module with'. (* Signed.Model.add.with' *)
+Module avec. (* Signed.Model.add.avec *)
 
 (* The carry out and the sum of [carried \add x \add y] read without a sign: the
  * carry is set when the sum of the numbers is not below the modulus.
  *)
-(* Signed.Model.add.with'.carry *)
+(* Signed.Model.add.avec.carry *)
 (* [Bit -> T -> T -> Bit \Product T] *)
 Definition carry := \fun (carried : Bit) (x : T) (y : T) .
   match x, y with
@@ -541,15 +541,15 @@ Definition carry := \fun (carried : Bit) (x : T) (y : T) .
  * have the same sign and the sum the other, the true sum lying outside the
  * range.
  *)
-(* Signed.Model.add.with'.overflow *)
+(* Signed.Model.add.avec.overflow *)
 (* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   let flag :=
     (\not ((bit.sign x) \xor (bit.sign y))) \and
-      ((bit.sign (\pi_2 (add.with'.carry 0 x y))) \xor (bit.sign x)) in
-  (flag \product \pi_2 (add.with'.carry 0 x y)).
+      ((bit.sign (\pi_2 (add.avec.carry 0 x y))) \xor (bit.sign x)) in
+  (flag \product \pi_2 (add.avec.carry 0 x y)).
 
-End with'. (* Signed.Model.add.with' *)
+End avec. (* Signed.Model.add.avec *)
 
 End add. (* Signed.Model.add *)
 
@@ -570,13 +570,13 @@ Instance T_add
 
 Module sub. (* Signed.Model.sub *)
 
-Module with'. (* Signed.Model.sub.with' *)
+Module avec. (* Signed.Model.sub.avec *)
 
 (* The borrow out and the difference of [x \sub y \sub borrowed] read without a
  * sign: the borrow is set when the number of [x] is below what is taken from
  * it, and the modulus is lent to [x] before the subtraction.
  *)
-(* Signed.Model.sub.with'.borrow *)
+(* Signed.Model.sub.avec.borrow *)
 (* [Bit -> T -> T -> Bit \Product T] *)
 Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
   match x, y with
@@ -598,15 +598,15 @@ Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
  * and [y] have different signs and the difference has the sign of [y], the
  * true difference lying outside the range.
  *)
-(* Signed.Model.sub.with'.overflow *)
+(* Signed.Model.sub.avec.overflow *)
 (* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   let flag :=
     ((bit.sign x) \xor (bit.sign y)) \and
-      ((bit.sign (\pi_2 (sub.with'.borrow 0 x y))) \xor (bit.sign x)) in
-  (flag \product \pi_2 (sub.with'.borrow 0 x y)).
+      ((bit.sign (\pi_2 (sub.avec.borrow 0 x y))) \xor (bit.sign x)) in
+  (flag \product \pi_2 (sub.avec.borrow 0 x y)).
 
-End with'. (* Signed.Model.sub.with' *)
+End avec. (* Signed.Model.sub.avec *)
 
 End sub. (* Signed.Model.sub *)
 
@@ -783,12 +783,12 @@ Add Printing Coercion convert.into.bin.signed.
 
 Module mul. (* Signed.Model.mul *)
 
-Module with'. (* Signed.Model.mul.with' *)
+Module avec. (* Signed.Model.mul.avec *)
 
 (* The flag and the wrapped product: the flag is set when the product of the
  * signed values lies outside the range, below [Min] or above [Max].
  *)
-(* Signed.Model.mul.with'.overflow *)
+(* Signed.Model.mul.avec.overflow *)
 (* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   (match
@@ -807,7 +807,7 @@ Definition overflow := \fun (x : T) (y : T) .
    end \product
     (x \mul y)).
 
-End with'. (* Signed.Model.mul.with' *)
+End avec. (* Signed.Model.mul.avec *)
 
 End mul. (* Signed.Model.mul *)
 
@@ -1023,8 +1023,8 @@ Qed.
 Theorem carry
   : \forall (carry : Bit) (x : T) (y : T),
       (Bit.convert.into.nat0.fast carry \add reinterpret.unsigned x \add reinterpret.unsigned y
-        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry carry x y))
-          \add reinterpret.unsigned (\pi_2 (add.with'.carry carry x y))).
+        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry carry x y))
+          \add reinterpret.unsigned (\pi_2 (add.avec.carry carry x y))).
 Proof.
   intros carry x y.
   match &x with | introduction a end.
@@ -1077,7 +1077,7 @@ Proof.
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (\pi_1
-          (add.with'.carry &carry (Model.introduction &a) (Model.introduction &b)))))
+          (add.avec.carry &carry (Model.introduction &a) (Model.introduction &b)))))
     in |- *.
   lemma read
     : \forall (n : \Nat0.Fast),
@@ -1095,9 +1095,9 @@ Theorem borrow
   : \forall (borrow : Bit) (x : T) (y : T),
       (reinterpret.unsigned x
         \add (modulus : \Nat0.Fast)
-          \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow x y))
+          \mul Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow borrow x y))
         = reinterpret.unsigned y \add Bit.convert.into.nat0.fast borrow
-          \add reinterpret.unsigned (\pi_2 (sub.with'.borrow borrow x y))).
+          \add reinterpret.unsigned (\pi_2 (sub.avec.borrow borrow x y))).
 Proof.
   intros borrow x y.
   match &x with | introduction a end.
@@ -1133,7 +1133,7 @@ Proof.
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (\pi_1
-          (sub.with'.borrow &borrow (Model.introduction &a) (Model.introduction &b))))),
+          (sub.avec.borrow &borrow (Model.introduction &a) (Model.introduction &b))))),
     -> (Nat0.Fast.Law.addition.commutativity
       (reinterpret.unsigned (Model.introduction &b)) (Bit.convert.into.nat0.fast &borrow))
     in |- *.
@@ -1172,14 +1172,14 @@ Theorem subtraction
         = reinterpret.unsigned x).
 Proof.
   intros x y.
-  lemma difference : &x \sub &y = (\pi_2 (sub.with'.borrow 0 &x &y)).
+  lemma difference : &x \sub &y = (\pi_2 (sub.avec.borrow 0 &x &y)).
   {
     match &x with | introduction a end.
     match &y with | introduction b end.
     quod idem est.
   }
   lemma witness
-    : (Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)) \mul (modulus : \Nat0.Fast)
+    : (Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 &x &y)) \mul (modulus : \Nat0.Fast)
         \add reinterpret.unsigned &x
         = reinterpret.unsigned (&x \sub &y) \add reinterpret.unsigned &y
       \Conjunction reinterpret.unsigned &x < modulus)%nat0_fast.
@@ -1188,11 +1188,11 @@ Proof.
     - leibniz
         -> &difference,
         -> (Nat0.Fast.Law.multiplication.commutativity
-          (Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)))
+          (Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 &x &y)))
           modulus),
         -> (Nat0.Fast.Law.addition.commutativity
           ((modulus : \Nat0.Fast)
-            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)))%nat0_fast
+            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 &x &y)))%nat0_fast
           (reinterpret.unsigned &x)),
         -> (reinterpretation.borrow 0 &x &y),
         -> (Nat0.Fast.Law.addition.commutativity
@@ -1204,7 +1204,7 @@ Proof.
         -> &left,
         -> (Nat0.Fast.Law.addition.commutativity
           (reinterpret.unsigned &y)
-          (reinterpret.unsigned (\pi_2 (sub.with'.borrow 0 &x &y))))
+          (reinterpret.unsigned (\pi_2 (sub.avec.borrow 0 &x &y))))
         in |- *.
       quod idem est.
     - ipso (reinterpretation.boundedness &x).
@@ -1661,13 +1661,13 @@ Qed.
 (* Signed.Model.Law.conversion.sign *)
 Lemma sign
   : \forall (x : T) (y : T),
-      (\pi_1 (add.with'.overflow x y)) = 0%bit ->
+      (\pi_1 (add.avec.overflow x y)) = 0%bit ->
       (Bit.convert.into.nat0.fast (bit.sign x) \add Bit.convert.into.nat0.fast (bit.sign y)
-        = Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 x y))
+        = Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry 0 x y))
           \add Bit.convert.into.nat0.fast (bit.sign (x \add y)))%nat0_fast.
 Proof.
   intros x y o.
-  lemma summed : (&x \add &y) = (\pi_2 (add.with'.carry 0 &x &y)).
+  lemma summed : (&x \add &y) = (\pi_2 (add.avec.carry 0 &x &y)).
   {
     match &x with | introduction a end.
     match &y with | introduction b end.
@@ -1683,15 +1683,15 @@ Proof.
   }
   let proof a
     : (reinterpret.unsigned &x \add reinterpret.unsigned &y
-        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 &x &y))
-          \add reinterpret.unsigned (\pi_2 (add.with'.carry 0 &x &y)))%nat0_fast
+        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry 0 &x &y))
+          \add reinterpret.unsigned (\pi_2 (add.avec.carry 0 &x &y)))%nat0_fast
     := reinterpretation.carry 0 &x &y.
   leibniz (symm &summed) in &a.
   let proof bx := reinterpretation.boundedness &x.
   let proof bz := reinterpretation.boundedness &y.
   let proof bs := reinterpretation.boundedness (&x \add &y).
   leibniz (symm Law1.half_doubling) in &bx, &bz, &bs.
-  match (\pi_1 (add.with'.carry 0 &x &y)) with | Zero | One end |- ec.
+  match (\pi_1 (add.avec.carry 0 &x &y)) with | Zero | One end |- ec.
   - let proof a0
       : (reinterpret.unsigned &x \add reinterpret.unsigned &y
           = reinterpret.unsigned (&x \add &y))%nat0_fast
@@ -1767,12 +1767,12 @@ Qed.
 (* Signed.Model.Law.conversion.addition *)
 Theorem addition
   : \forall (x : T) (y : T),
-      (\pi_1 (add.with'.overflow x y)) = 0%bit ->
+      (\pi_1 (add.avec.overflow x y)) = 0%bit ->
       convert.into.bin.signed (x \add y) = ((x : Bin.Signed) \add (y : Bin.Signed)).
 Proof.
   intros x y o.
   let proof t := conversion.sign &x &y &o.
-  lemma summed : (&x \add &y) = (\pi_2 (add.with'.carry 0 &x &y)).
+  lemma summed : (&x \add &y) = (\pi_2 (add.avec.carry 0 &x &y)).
   {
     match &x with | introduction a end.
     match &y with | introduction b end.
@@ -1780,8 +1780,8 @@ Proof.
   }
   let proof a
     : (reinterpret.unsigned &x \add reinterpret.unsigned &y
-        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 &x &y))
-          \add reinterpret.unsigned (\pi_2 (add.with'.carry 0 &x &y)))%nat0_fast
+        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry 0 &x &y))
+          \add reinterpret.unsigned (\pi_2 (add.avec.carry 0 &x &y)))%nat0_fast
     := reinterpretation.carry 0 &x &y.
   leibniz (symm &summed) in &a.
   lemma balance
@@ -1798,7 +1798,7 @@ Proof.
     with | signs _ end.
     match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             modulus
-            (Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 &x &y)))
+            (Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry 0 &x &y)))
             (Bit.convert.into.nat0.fast (bit.sign (&x \add &y))))
     with | carries _ end.
     leibniz?
@@ -1808,12 +1808,12 @@ Proof.
       (Nat0.Fast.Law.addition.associativity
         (reinterpret.unsigned (&x \add &y))
 ((modulus : \Nat0.Fast)
-          \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 &x &y)))%nat0_fast
+          \mul Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry 0 &x &y)))%nat0_fast
         ((modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (bit.sign (&x \add &y)))%nat0_fast),
       (Nat0.Fast.Law.addition.commutativity
         (reinterpret.unsigned (&x \add &y))
 ((modulus : \Nat0.Fast)
-          \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 &x &y)))%nat0_fast),
+          \mul Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry 0 &x &y)))%nat0_fast),
       &a
       in |- *.
     quod idem est.
@@ -2846,7 +2846,7 @@ Module addition. (* Signed.Model.Law.flag.addition *)
 (* Signed.Model.Law.flag.addition.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (add.with'.overflow x y))
+      (\pi_1 (add.avec.overflow x y))
       = (\not ((bit.sign x) \xor (bit.sign y))) \and
           ((bit.sign (x \add y)) \xor (bit.sign x)).
 Proof.
@@ -2863,7 +2863,7 @@ Module subtraction. (* Signed.Model.Law.flag.subtraction *)
 (* Signed.Model.Law.flag.subtraction.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (sub.with'.overflow x y))
+      (\pi_1 (sub.avec.overflow x y))
       = ((bit.sign x) \xor (bit.sign y)) \and ((bit.sign (x \sub y)) \xor (bit.sign x)).
 Proof.
   intros x y.
@@ -2879,7 +2879,7 @@ Module multiplication. (* Signed.Model.Law.flag.multiplication *)
 (* Signed.Model.Law.flag.multiplication.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      mul.with'.overflow x y
+      mul.avec.overflow x y
       = (match
         ((convert.into.bin.signed x \mul convert.into.bin.signed y)
           <=> (convert.into.bin.signed Min))
@@ -4141,7 +4141,7 @@ Module addition. (* Signed.Model.Law.overflow.addition *)
 (* Signed.Model.Law.overflow.addition.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (add.with'.overflow x y)) = 0%bit
+      (\pi_1 (add.avec.overflow x y)) = 0%bit
       \Biconditional (Bin.Signed.Negative half
         <= convert.into.bin.signed x \add convert.into.bin.signed y
           \Conjunction convert.into.bin.signed x \add convert.into.bin.signed y
@@ -4160,7 +4160,7 @@ Proof.
       leibniz (wrapping.summation &x &y) in |- *.
       ipso (wrapping.retraction (convert.into.bin.signed &x \add convert.into.bin.signed &y) &r).
     }
-    match ((\pi_1 (add.with'.overflow &x &y))) with | Zero | One end |- f.
+    match ((\pi_1 (add.avec.overflow &x &y))) with | Zero | One end |- f.
     + quod idem est.
     + leibniz (flag.addition.specification &x &y) in &f.
       let proof f
@@ -4209,7 +4209,7 @@ Qed.
 (* Signed.Model.Law.overflow.addition.wrapping *)
 Theorem wrapping
   : \forall (x : T) (y : T),
-      (\pi_1 (add.with'.overflow x y)) = 1%bit
+      (\pi_1 (add.avec.overflow x y)) = 1%bit
       -> convert.into.bin.signed (x \add y)
         = (convert.into.bin.signed x
           \add convert.into.bin.signed y
@@ -4348,8 +4348,8 @@ Qed.
 (* Signed.Model.Law.overflow.addition.monotonicity *)
 Theorem monotonicity
   : \forall (x : T) (y : T) (z : T),
-      (\pi_1 (add.with'.overflow x y)) = 0%bit
-      -> (\pi_1 (add.with'.overflow x z)) = 0%bit
+      (\pi_1 (add.avec.overflow x y)) = 0%bit
+      -> (\pi_1 (add.avec.overflow x z)) = 0%bit
       -> y < z -> x \add y < x \add z.
 Proof.
   intros x y z fy fz h.
@@ -4382,7 +4382,7 @@ Module subtraction. (* Signed.Model.Law.overflow.subtraction *)
 (* Signed.Model.Law.overflow.subtraction.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (sub.with'.overflow x y)) = 0%bit
+      (\pi_1 (sub.avec.overflow x y)) = 0%bit
       \Biconditional (Bin.Signed.Negative half
         <= convert.into.bin.signed x \sub convert.into.bin.signed y
           \Conjunction convert.into.bin.signed x \sub convert.into.bin.signed y
@@ -4751,7 +4751,7 @@ Proof.
       leibniz (wrapping.difference &x &y) in |- *.
       ipso (wrapping.retraction (convert.into.bin.signed &x \sub convert.into.bin.signed &y) &r).
     }
-    match ((\pi_1 (sub.with'.overflow &x &y))) with | Zero | One end |- f.
+    match ((\pi_1 (sub.avec.overflow &x &y))) with | Zero | One end |- f.
     + quod idem est.
     + leibniz (flag.subtraction.specification &x &y) in &f.
       let proof f
@@ -4816,7 +4816,7 @@ Qed.
 (* Signed.Model.Law.overflow.subtraction.exactness *)
 Theorem exactness
   : \forall (x : T) (y : T),
-      (\pi_1 (sub.with'.overflow x y)) = 0%bit
+      (\pi_1 (sub.avec.overflow x y)) = 0%bit
       -> convert.into.bin.signed (x \sub y)
         = (convert.into.bin.signed x \sub convert.into.bin.signed y).
 Proof.
@@ -4833,8 +4833,8 @@ Module left. (* Signed.Model.Law.overflow.subtraction.left *)
 (* Signed.Model.Law.overflow.subtraction.left.monotonicity *)
 Theorem monotonicity
   : \forall (x : T) (y : T) (z : T),
-      (\pi_1 (sub.with'.overflow y x)) = 0%bit
-      -> (\pi_1 (sub.with'.overflow z x)) = 0%bit
+      (\pi_1 (sub.avec.overflow y x)) = 0%bit
+      -> (\pi_1 (sub.avec.overflow z x)) = 0%bit
       -> y < z -> y \sub x < z \sub x.
 Proof.
   intros x y z fy fz h.
@@ -4860,8 +4860,8 @@ Module right. (* Signed.Model.Law.overflow.subtraction.right *)
 (* Signed.Model.Law.overflow.subtraction.right.antitonicity *)
 Theorem antitonicity
   : \forall (x : T) (y : T) (z : T),
-      (\pi_1 (sub.with'.overflow x z)) = 0%bit
-      -> (\pi_1 (sub.with'.overflow x y)) = 0%bit
+      (\pi_1 (sub.avec.overflow x z)) = 0%bit
+      -> (\pi_1 (sub.avec.overflow x y)) = 0%bit
       -> y < z -> x \sub z < x \sub y.
 Proof.
   intros x y z fz fy h.
@@ -4893,7 +4893,7 @@ Module multiplication. (* Signed.Model.Law.overflow.multiplication *)
 (* Signed.Model.Law.overflow.multiplication.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (mul.avec.overflow x y)) = 0%bit
       \Biconditional (Bin.Signed.Negative half
         <= convert.into.bin.signed x \mul convert.into.bin.signed y
           \Conjunction convert.into.bin.signed x \mul convert.into.bin.signed y
@@ -4967,7 +4967,7 @@ Qed.
 (* Signed.Model.Law.overflow.multiplication.exactness *)
 Theorem exactness
   : \forall (x : T) (y : T),
-      (\pi_1 (mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (mul.avec.overflow x y)) = 0%bit
       -> convert.into.bin.signed (x \mul y)
         = (convert.into.bin.signed x \mul convert.into.bin.signed y).
 Proof.
@@ -4994,8 +4994,8 @@ Qed.
 (* Signed.Model.Law.overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : \forall (x : T) (y : T) (z : T),
-      (\pi_1 (mul.with'.overflow x y)) = 0%bit
-      -> (\pi_1 (mul.with'.overflow x z)) = 0%bit
+      (\pi_1 (mul.avec.overflow x y)) = 0%bit
+      -> (\pi_1 (mul.avec.overflow x z)) = 0%bit
       -> (0 < convert.into.bin.signed x)%b -> y < z -> x \mul y < x \mul z.
 Proof.
   intros x y z fy fz hx h.

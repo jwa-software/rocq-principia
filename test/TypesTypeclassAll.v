@@ -183,10 +183,10 @@ Example types_typeclass_all_computes_iterator_fold
   := Identity.reflexivity _.
 
 Example types_typeclass_all_computes_iterator_fold_with_fuel
-  : Iterator.fold.with'.fuel (I := types_typeclass_all_countdown) 4%nat_fast_decimal
+  : Iterator.fold.avec.fuel (I := types_typeclass_all_countdown) 4%nat_fast_decimal
       Nat0.add 0%n0 3%n0
     = (6%n0 \product None)
-    /\ Iterator.fold.with'.fuel (I := types_typeclass_all_countdown) 2%nat_fast_decimal
+    /\ Iterator.fold.avec.fuel (I := types_typeclass_all_countdown) 2%nat_fast_decimal
         Nat0.add 0%n0 3%n0
         = (5%n0 \product (Some 1%n0))
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -217,7 +217,7 @@ Example types_typeclass_all_delivers_iterator_folding_fuel_resumption
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       Iterator.fold f z s
-      = match Iterator.fold.with'.fuel fuel f z s with
+      = match Iterator.fold.avec.fuel fuel f z s with
         | (z' \product None)      => z'
         | (z' \product (Some s')) => Iterator.fold f z' s'
         end

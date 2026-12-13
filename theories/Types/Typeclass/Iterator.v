@@ -55,14 +55,14 @@ Definition step
             (recurse s' (Exists.introduction a e))
       end (Identity.reflexivity (next s)).
 
-Module with'. (* Iterator.fold.with' *)
+Module avec. (* Iterator.fold.avec *)
 
 (* At most [bound] calls of [next], by recursion on the bits of [bound]: [Unity] makes one call,
  * [b :: 0] runs [b] twice, and [b :: 1] makes one call and then runs [b] twice. The answer is
  * [z' \product None] once [next] answers [None], and [z' \product (Some s')] when the calls
  * run out at [s'].
  *)
-(* Iterator.fold.with'.fuel *)
+(* Iterator.fold.avec.fuel *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
  *    \Nat.Fast -> (B -> A -> B) -> B -> S -> B \Product Option S]
  *)
@@ -90,7 +90,7 @@ Fixpoint fuel {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       end
   end.
 
-End with'. (* Iterator.fold.with' *)
+End avec. (* Iterator.fold.avec *)
 
 End fold. (* Iterator.fold *)
 
@@ -206,7 +206,7 @@ Theorem resumption
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (fuel : \Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       fold f z s
-    = match fold.with'.fuel fuel f z s with
+    = match fold.avec.fuel fuel f z s with
       | (z' \product None)      => z'
       | (z' \product (Some s')) => fold f z' s'
       end.
@@ -222,7 +222,7 @@ Proof.
   - intros z s.
     simpl.
     let proof h := &IH &z &s.
-    match (fold.with'.fuel &b &f &z &s) with | z' o end.
+    match (fold.avec.fuel &b &f &z &s) with | z' o end.
     match &o with | | s' end.
     + ipso &h.
     + leibniz &h in |- *.
@@ -234,7 +234,7 @@ Proof.
     + match &p with | a s1 end.
       leibniz (folding.case.recurrence &f &z &s &a &s1 &n) in |- *.
       let proof h := &IH (&f &z &a) &s1.
-      match (fold.with'.fuel &b &f (&f &z &a) &s1) with | z' o end.
+      match (fold.avec.fuel &b &f (&f &z &a) &s1) with | z' o end.
       match &o with | | s' end.
       * ipso &h.
       * leibniz &h in |- *.

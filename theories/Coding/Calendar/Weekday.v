@@ -39,17 +39,13 @@ Abbreviation Weekday := T.
 #[local]
 Open Scope principia_nat_fast_decimal_scope.
 
-Module days. (* Weekday.days *)
+Module week's. (* Weekday.week's *)
 
-Module in'. (* Weekday.days.in' *)
-
-(* Weekday.days.in'.week *)
+(* Weekday.week's.days *)
 (* [\Nat.Fast] *)
-Definition week : \Nat.Fast := 7.
+Definition days : \Nat.Fast := 7.
 
-End in'. (* Weekday.days.in' *)
-
-End days. (* Weekday.days *)
+End week's. (* Weekday.week's *)
 
 Module convert. (* Weekday.convert *)
 
