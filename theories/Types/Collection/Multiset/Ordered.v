@@ -748,10 +748,10 @@ Qed.
 
 End equality. (* Multiset.Ordered.Law.equality *)
 
-Module emptiness. (* Multiset.Ordered.Law.emptiness *)
+Module empty. (* Multiset.Ordered.Law.empty *)
 
-(* Multiset.Ordered.Law.emptiness.specification *)
-Theorem specification
+(* Multiset.Ordered.Law.empty.counting *)
+Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A), count u \empty = Nat0.Fast.Zero.
 Proof.
@@ -759,7 +759,16 @@ Proof.
   quod idem est.
 Qed.
 
-End emptiness. (* Multiset.Ordered.Law.emptiness *)
+(* Multiset.Ordered.Law.empty.size *)
+Theorem size
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, \cardinality ((\empty : T A)) = Nat0.Fast.Zero.
+Proof.
+  intros A E R O.
+  quod idem est.
+Qed.
+
+End empty. (* Multiset.Ordered.Law.empty *)
 
 Module singleton. (* Multiset.Ordered.Law.singleton *)
 
@@ -1104,7 +1113,7 @@ Proof.
       := congru (count &a), &k.
     leibniz
       -> (difference.specification &x &y &a),
-      -> (emptiness.specification &a)
+      -> (empty.counting &a)
       in &e.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
@@ -1114,7 +1123,7 @@ Proof.
       intro a.
       leibniz
         -> (difference.specification &x &y &a),
-        -> (emptiness.specification &a)
+        -> (empty.counting &a)
         in |- *.
       let proof h := &l &a.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
@@ -1171,7 +1180,7 @@ Proof.
   intros A E R O x.
   unfold Included in |- *.
   intro a.
-  leibniz (emptiness.specification &a) in |- *.
+  leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
@@ -1251,15 +1260,6 @@ Qed.
 End filtering. (* Multiset.Ordered.Law.filtering *)
 
 Module size. (* Multiset.Ordered.Law.size *)
-
-(* Multiset.Ordered.Law.size.emptiness *)
-Theorem emptiness
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, \cardinality ((\empty : T A)) = Nat0.Fast.Zero.
-Proof.
-  intros A E R O.
-  quod idem est.
-Qed.
 
 (* Multiset.Ordered.Law.size.additivity *)
 Theorem additivity
@@ -1374,7 +1374,7 @@ Proof.
   unfold convert.from.list in |- *.
   leibniz
     -> (conversion.from.accumulator.generality &u &l \empty),
-    -> (emptiness.specification &u)
+    -> (empty.counting &u)
     in |- *.
   match
     (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) : Conjunction with

@@ -306,14 +306,28 @@ Instance Menge_iterable
 
 Module Law. (* Menge.Law *)
 
-(* Menge.Law.emptiness *)
-Theorem emptiness
+Module empty. (* Menge.Law.empty *)
+
+(* Menge.Law.empty.membership *)
+Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A),
       test.member a \empty = false.
 Proof.
   intros A R D a.
   quod idem est.
 Qed.
+
+Module conversion. (* Menge.Law.empty.conversion *)
+
+(* Menge.Law.empty.conversion.bool *)
+Theorem bool : convert.into.bool (empty : T \Unit) = false.
+Proof.
+  quod idem est.
+Qed.
+
+End conversion. (* Menge.Law.empty.conversion *)
+
+End empty. (* Menge.Law.empty *)
 
 Module membership. (* Menge.Law.membership *)
 
@@ -748,7 +762,7 @@ Proof.
   intros A R D s.
   unfold Included in |- *.
   intros a c.
-  leibniz (emptiness &a) in &c.
+  leibniz (empty.membership &a) in &c.
   ex &c quodlibet.
 Qed.
 
@@ -888,12 +902,6 @@ Theorem section : \forall (s : T \Unit), convert.from.bool (convert.into.bool s)
 Proof.
   intro s.
   match (exhaustion &s) with | e | e end; leibniz &e in |- *; quod idem est.
-Qed.
-
-(* Menge.Law.conversion.bool.emptiness *)
-Theorem emptiness : convert.into.bool (empty : T \Unit) = false.
-Proof.
-  quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.union *)

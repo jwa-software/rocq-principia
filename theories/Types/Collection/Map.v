@@ -978,14 +978,18 @@ Qed.
 
 End search. (* Map.Law.search *)
 
-(* Map.Law.emptiness *)
-Theorem emptiness
+Module empty1. (* Map.Law.empty *)
+
+(* Map.Law.empty.search *)
+Theorem search
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe) (k : K),
       find k (\empty : T K V) = None.
 Proof.
   intros K R D V k.
   quod idem est.
 Qed.
+
+End empty1. (* Map.Law.empty *)
 
 Module membership. (* Map.Law.membership *)
 
@@ -1741,7 +1745,7 @@ Proof.
   unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k \empty &m) in |- *.
-  leibniz (emptiness &V &k) in |- *.
+  leibniz (empty1.search &V &k) in |- *.
   ipso (Option.Law.adjoining.left.identity &f _).
 Qed.
 
@@ -1759,7 +1763,7 @@ Proof.
   unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m \empty) in |- *.
-  leibniz (emptiness &V &k) in |- *.
+  leibniz (empty1.search &V &k) in |- *.
   ipso (Option.Law.adjoining.right.identity &f _).
 Qed.
 
@@ -1805,7 +1809,7 @@ Proof.
             | Some v2 => &f (\pi_2 x) v2
             end)
           &k \empty _ &h.
-    ipso (trans &facto, (emptiness &V &k)).
+    ipso (trans &facto, (empty1.search &V &k)).
   - match (Law1.list.search.provenance &k &a _ &found) with | introduction k' parts end.
     match &parts with | r c end.
     leibniz (search.respect &k &k' &m2 &r) in |- *.
@@ -1843,7 +1847,7 @@ Proof.
               | Some v2 => &f (\pi_2 x) v2
               end)
             &k \empty _ &h.
-      ipso (trans &facto, (emptiness &V &k)).
+      ipso (trans &facto, (empty1.search &V &k)).
     + lemma t
         : (\fun (x : &K \Product &V) .
             match find (\pi_1 x) &m2 with
@@ -1992,7 +1996,7 @@ Proof.
     unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k \empty &m) in |- *.
-    leibniz (emptiness &V &k) in |- *.
+    leibniz (empty1.search &V &k) in |- *.
     quod idem est.
   }
   lemma right : Equivalent (intersection &f &m \empty) \empty.
@@ -2000,7 +2004,7 @@ Proof.
     unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k &m \empty) in |- *.
-    leibniz (emptiness &V &k) in |- *.
+    leibniz (empty1.search &V &k) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
   conj &left, &right.
@@ -2260,7 +2264,7 @@ Proof.
     divide et impera.
     - intro t.
       match (modus aequans &i, &t) with | e | y end.
-      + leibniz (Menge.Law.emptiness &k) in &e.
+      + leibniz (Menge.Law.empty.membership &k) in &e.
         ex &e quodlibet.
       + match (modus aequans &b, (modus aequans &a, &y)) with | introduction k' parts end.
         match &parts with | c r end.
@@ -2284,19 +2288,6 @@ Proof.
 Qed.
 
 (* The empty map has no keys. *)
-(* Map.Law.keys.menge.emptiness *)
-Theorem emptiness
-  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
-      Menge.Equivalent (keys.menge (\empty : T K V)) \empty.
-Proof.
-  intros K R D V.
-  unfold Menge.Equivalent in |- *.
-  intro a.
-  leibniz (membership &a (\empty : T &K &V)) in |- *.
-  leibniz (Menge.Law.emptiness &a) in |- *.
-  quod idem est.
-Qed.
-
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
 (* Map.Law.keys.menge.union *)
 Theorem union
@@ -2344,6 +2335,29 @@ Qed.
 End menge. (* Map.Law.keys.menge *)
 
 End keys. (* Map.Law.keys *)
+
+Module empty2. (* Map.Law.empty *)
+
+Module keys. (* Map.Law.empty.keys *)
+
+(* Map.Law.empty.keys.menge *)
+Theorem menge
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
+      Menge.Equivalent (keys.menge (\empty : T K V)) \empty.
+Proof.
+  intros K R D V.
+  unfold Menge.Equivalent in |- *.
+  intro a.
+  leibniz (keys.menge.membership &a (\empty : T &K &V)) in |- *.
+  leibniz (Menge.Law.empty.membership &a) in |- *.
+  quod idem est.
+Qed.
+
+End keys. (* Map.Law.empty.keys *)
+
+End empty2. (* Map.Law.empty *)
+
+Module empty := empty1 <+ empty2. (* Map.Law.empty *)
 
 Module values. (* Map.Law.values *)
 

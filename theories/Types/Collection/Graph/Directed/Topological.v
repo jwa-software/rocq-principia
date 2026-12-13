@@ -277,7 +277,7 @@ Proof.
   unfold Graph.Directed.Edge, Graph.Directed.test.edge, Graph.Directed.successors in &h.
   match (Map.Ordered.find &u &m) with | | s end.
   - unfold Option.unwrap.or in &h.
-    leibniz (Menge.Ordered.Law.emptiness &v) in &h.
+    leibniz (Menge.Ordered.Law.empty.membership &v) in &h.
     ex &h quodlibet.
   - quod idem est.
 Qed.
@@ -488,9 +488,9 @@ Proof.
   match &l with | | x l' end; quod est absurdum.
 Qed.
 
-(* Graph.Directed.Topological.Law.arranging.finishing.emptiness *)
+(* Graph.Directed.Topological.Law.arranging.finishing.empty *)
 #[local]
-Lemma emptiness
+Lemma empty
   : \forall {K : \Universe} (l : \List[K]) (order : \List[K]),
       finish l = Some order -> l = List.Nil \Conjunction order = List.Nil.
 Proof.
@@ -627,9 +627,9 @@ End case. (* Graph.Directed.Topological.Law.arranging.stepping.case *)
 
 End stepping. (* Graph.Directed.Topological.Law.arranging.stepping *)
 
-(* Graph.Directed.Topological.Law.arranging.emptiness *)
+(* Graph.Directed.Topological.Law.arranging.empty *)
 #[local]
-Lemma emptiness
+Lemma empty
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K),
       (\forall (v : K), v \in @List.Nil K \Biconditional v \in @List.Nil K)
@@ -779,7 +779,7 @@ Proof.
         : Some (@List.Nil &K) = Some &order
         := &e.
       leibniz (symm (Option.Law.some.injectivity &e')) in |- *.
-      ipso (arranging.emptiness &g).
+      ipso (arranging.empty &g).
     + intro e.
       let proof e'
         : @None (\List[&K]) = Some &order
@@ -791,7 +791,7 @@ Proof.
       * intro e.
         leibniz (arranging.stepping.case.base &g (Nat0.Positive Nat.One)) in &e.
         leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
-        ipso (arranging.emptiness &g).
+        ipso (arranging.empty &g).
       * leibniz (arranging.stepping.case.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
@@ -803,10 +803,10 @@ Proof.
           ++
             intro e.
             leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
-            match (arranging.finishing.emptiness (others &s (&x :: &l')%list) &rest &r)
+            match (arranging.finishing.empty (others &s (&x :: &l')%list) &rest &r)
               with | none empty end.
             leibniz &empty in |- *.
-            match (arranging.emptiness &g) with | _ ordered end.
+            match (arranging.empty &g) with | _ ordered end.
             lemma covered
               : \forall (v : &K),
                   v \in @List.Nil &K
@@ -825,7 +825,7 @@ Proof.
       * intro e.
         leibniz (arranging.stepping.case.base &g (Nat0.Positive (Nat.Successor &q))) in &e.
         leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
-        ipso (arranging.emptiness &g).
+        ipso (arranging.empty &g).
       * leibniz (arranging.stepping.case.recurrence &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --

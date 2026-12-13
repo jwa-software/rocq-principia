@@ -2576,7 +2576,7 @@ Example types_collection_all_delivers_menge_ordered_membership_extensionality
 Example types_collection_all_delivers_menge_ordered_emptiness
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
       Menge.Ordered.test.member a (Menge.Ordered.empty) = false
-  := @Menge.Ordered.Law.emptiness.
+  := @Menge.Ordered.Law.empty.membership.
 
 Example types_collection_all_delivers_menge_ordered_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
@@ -3863,7 +3863,7 @@ Example types_collection_all_delivers_map_avl_order
 Example types_collection_all_delivers_map_avl_emptiness
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K),
       Map.Avl.find k (@Map.Avl.empty K E R O V) = None
-  := @Map.Avl.Law.emptiness.
+  := @Map.Avl.Law.empty.search.
 
 Example types_collection_all_delivers_map_avl_membership_projection
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)

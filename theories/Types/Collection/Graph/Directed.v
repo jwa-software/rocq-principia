@@ -432,20 +432,20 @@ Qed.
 
 End adjacency. (* Graph.Directed.Law.adjacency *)
 
-Module emptiness. (* Graph.Directed.Law.emptiness *)
+Module empty. (* Graph.Directed.Law.empty *)
 
-(* Graph.Directed.Law.emptiness.membership *)
+(* Graph.Directed.Law.empty.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K),
       test.member v \empty = false.
 Proof.
   intros K E R O v.
   unfold test.member, Map.Ordered.test.member, (\empty), Graph_Directed_emptiable, empty in |- *.
-  leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &v) in |- *.
+  leibniz (Map.Ordered.Law.empty.search (V := Menge.Ordered &K) &v) in |- *.
   quod idem est.
 Qed.
 
-(* Graph.Directed.Law.emptiness.adjacency *)
+(* Graph.Directed.Law.empty.adjacency *)
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (v : K),
@@ -453,23 +453,23 @@ Theorem adjacency
 Proof.
   intros K E R O u v.
   unfold test.edge, successors, (\empty), Graph_Directed_emptiable, empty in |- *.
-  leibniz (Map.Ordered.Law.emptiness (V := Menge.Ordered &K) &u) in |- *.
+  leibniz (Map.Ordered.Law.empty.search (V := Menge.Ordered &K) &u) in |- *.
   unfold Option.unwrap.or in |- *.
-  ipso (Menge.Ordered.Law.emptiness &v).
+  ipso (Menge.Ordered.Law.empty.membership &v).
 Qed.
 
-(* Graph.Directed.Law.emptiness.validity *)
+(* Graph.Directed.Law.empty.validity *)
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
       Valid ((\empty : T K)).
 Proof.
   intros K E R O u v h.
   unfold Edge in &h.
-  leibniz (emptiness.adjacency &u &v) in &h.
+  leibniz (empty.adjacency &u &v) in &h.
   ex &h quodlibet.
 Qed.
 
-End emptiness. (* Graph.Directed.Law.emptiness *)
+End empty. (* Graph.Directed.Law.empty *)
 
 Module insertion. (* Graph.Directed.Law.insertion *)
 
@@ -708,7 +708,7 @@ Proof.
     leibniz &same in |- *.
     leibniz (Map.Ordered.Law.removal.absence &v &m) in |- *.
     unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
-    leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
+    leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -719,7 +719,7 @@ Proof.
     leibniz (Map.Ordered.Law.removal.independence &x &v &m &different) in |- *.
     match (Map.Ordered.find &x &m) with | | s end.
     + unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
-      leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
+      leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
@@ -855,7 +855,7 @@ Proof.
         unfold successors in &h.
         leibniz &f in &h.
         unfold Option.unwrap.or in &h.
-        leibniz (Menge.Ordered.Law.emptiness &y) in &h.
+        leibniz (Menge.Ordered.Law.empty.membership &y) in &h.
         ex &h quodlibet.
     + intro h.
       match &h with | found _ end.
@@ -977,7 +977,7 @@ Proof.
       unfold successors in &h.
       match (Map.Ordered.find &u &inner) with | | s end.
       - unfold Option.unwrap.or in &h.
-        leibniz (Menge.Ordered.Law.emptiness &v) in &h.
+        leibniz (Menge.Ordered.Law.empty.membership &v) in &h.
         ex &h quodlibet.
       - quod idem est.
     }
@@ -1024,8 +1024,8 @@ Proof.
   ipso (symm (Map.Ordered.Law.keys.list.length &m)).
 Qed.
 
-(* Graph.Directed.Law.counting.vertices.emptiness *)
-Theorem emptiness
+(* Graph.Directed.Law.counting.vertices.empty *)
+Theorem empty
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K),
       \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
@@ -1139,7 +1139,7 @@ Proof.
   }
   unfold convert.from.list in |- *.
   let proof f := &folded &l \empty.
-  leibniz (emptiness.adjacency &x &y) in &f.
+  leibniz (empty.adjacency &x &y) in &f.
   divide et impera.
   - intro h.
     modus aequans &f, &h |- d.
@@ -1176,7 +1176,7 @@ Proof.
           (insertion.edge.validity (\pi_1 &p) (\pi_2 &p) &g0 &valid)).
   }
   unfold convert.from.list in |- *.
-  ipso (&folded &l \empty (emptiness.validity)).
+  ipso (&folded &l \empty (empty.validity)).
 Qed.
 
 End list. (* Graph.Directed.Law.conversion.list *)

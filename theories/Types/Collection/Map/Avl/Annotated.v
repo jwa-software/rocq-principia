@@ -296,19 +296,33 @@ End test. (* Map.Avl.Annotated.test *)
 
 Module Law2. (* Map.Avl.Annotated.Law *)
 
-Module annotation. (* Map.Avl.Annotated.Law.annotation *)
+Module empty. (* Map.Avl.Annotated.Law.empty *)
 
-(* Map.Avl.Annotated.Law.annotation.emptiness *)
-Theorem emptiness
+(* Map.Avl.Annotated.Law.empty.annotation *)
+Theorem annotation
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A) (k : K),
       annotation zero k \empty = zero.
 Proof.
   intros K E R O A zero k.
   unfold annotation in |- *.
-  leibniz (Map.Avl.Law.emptiness &A &k) in |- *.
+  leibniz (Map.Avl.Law.empty.search &A &k) in |- *.
   quod idem est.
 Qed.
+
+(* Map.Avl.Annotated.Law.empty.sum *)
+Theorem sum
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
+      (plus : A -> A -> A) (zero : A),
+      sum plus zero ((\empty : Map.Avl K _)) = zero.
+Proof.
+  intros K E R O A plus zero.
+  quod idem est.
+Qed.
+
+End empty. (* Map.Avl.Annotated.Law.empty *)
+
+Module annotation. (* Map.Avl.Annotated.Law.annotation *)
 
 (* Map.Avl.Annotated.Law.annotation.insertion *)
 Theorem insertion
@@ -401,7 +415,7 @@ Proof.
   intros K E R O A zero k a u.
   unfold singleton in |- *.
   leibniz (annotation.insertion &zero &k &a &u \empty) in |- *.
-  leibniz (annotation.emptiness &zero &u) in |- *.
+  leibniz (empty.annotation &zero &u) in |- *.
   quod idem est.
 Qed.
 
@@ -1490,16 +1504,6 @@ Proof.
   ipso facto.
 Qed.
 
-(* Map.Avl.Annotated.Law.sum.emptiness *)
-Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
-      (plus : A -> A -> A) (zero : A),
-      sum plus zero ((\empty : Map.Avl K _)) = zero.
-Proof.
-  intros K E R O A plus zero.
-  quod idem est.
-Qed.
-
 (* Map.Avl.Annotated.Law.sum.values *)
 Theorem values
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
@@ -2377,7 +2381,7 @@ Proof.
       (accumulation.specification (plus := &plus) &h (\right) &m
         \empty &u)
       in |- *.
-    leibniz (annotation.emptiness &zero &u) in |- *.
+    leibniz (empty.annotation &zero &u) in |- *.
     match
       (Monoid.identity (op := &plus)
         (List.fold.map &plus &zero
@@ -2773,7 +2777,7 @@ Proof.
           (Map.Avl.convert.into.list &m1).
   {
     let proof g := &general (Map.Avl.convert.into.list &m1) \empty.
-    leibniz (annotation.emptiness &zero &u) in &g.
+    leibniz (empty.annotation &zero &u) in &g.
     match
       (Monoid.identity (op := &plus)
         (List.fold.map &plus &zero
@@ -3112,7 +3116,7 @@ Proof.
           (List.filter (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
             (Map.Avl.convert.into.list &m))
           &none)
-        (Map.Avl.Law.emptiness &A &k).
+        (Map.Avl.Law.empty.search &A &k).
   ipso facto.
 Qed.
 

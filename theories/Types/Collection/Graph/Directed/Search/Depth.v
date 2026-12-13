@@ -1041,7 +1041,7 @@ Proof.
     : \forall (w : &K), Menge.Ordered.test.member w {} = true -> \Falsum.
   {
     intros w z.
-    leibniz (Menge.Ordered.Law.emptiness &w) in &z.
+    leibniz (Menge.Ordered.Law.empty.membership &w) in &z.
     ex &z quodlibet.
   }
   divide et impera.

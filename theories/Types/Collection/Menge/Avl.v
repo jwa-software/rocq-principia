@@ -429,17 +429,21 @@ Proof.
     ipso (modus aequans &r, &x).
 Qed.
 
-(* Menge.Avl.Law.emptiness *)
-Theorem emptiness
+Module empty. (* Menge.Avl.Law.empty *)
+
+(* Menge.Avl.Law.empty.membership *)
+Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
       a \notin (\empty : T _).
 Proof.
   intros A E R O a.
   intro c.
   let proof f := modus aequans (membership_retrieval &a \empty), &c.
-  leibniz (Map.Avl.Law.emptiness \Unit &a) in &f.
+  leibniz (Map.Avl.Law.empty.search \Unit &a) in &f.
   ex &f quodlibet.
 Qed.
+
+End empty. (* Menge.Avl.Law.empty *)
 
 Module membership. (* Menge.Avl.Law.membership *)
 
@@ -961,7 +965,7 @@ Proof.
   - intro c.
     modus aequans &i, &c |- d.
     match &d with | ce | cl end.
-    + let proof falso := emptiness &a &ce.
+    + let proof falso := empty.membership &a &ce.
       ex &falso quodlibet.
     + ipso &cl.
   - intro c.
@@ -1055,7 +1059,7 @@ Proof.
   intros A E R O s.
   unfold Included in |- *.
   intros a c.
-  let proof falso := emptiness &a &c.
+  let proof falso := empty.membership &a &c.
   ex &falso quodlibet.
 Qed.
 
