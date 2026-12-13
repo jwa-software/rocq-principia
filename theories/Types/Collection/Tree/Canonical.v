@@ -531,10 +531,12 @@ Qed.
 
 Module filling. (* Tree.Canonical.Law.filling *)
 
+Module case. (* Tree.Canonical.Law.filling.case *)
+
 (* [fill] one step unfolded, on a count other than [0] kept as it is. *)
-(* Tree.Canonical.Law.filling.unfolding *)
+(* Tree.Canonical.Law.filling.case.recurrence *)
 #[local]
-Lemma unfolding
+Lemma recurrence
   : \forall {A : \Universe} (b : A) (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A]),
       \neg (n = 0) ->
         fill (b :: fuel) n l
@@ -554,6 +556,8 @@ Proof.
   - ex (&z (refl Nat0.Fast.Zero)) quodlibet.
   - quod idem est.
 Qed.
+
+End case. (* Tree.Canonical.Law.filling.case *)
 
 (* Tree.Canonical.Law.filling.specification *)
 Theorem specification
@@ -582,7 +586,7 @@ Proof.
     + leibniz &z in |- *.
       simpl.
       conj (refl &l), (refl Nat0.Fast.Zero).
-    + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
+    + leibniz (filling.case.recurrence &b &fuel' &n &l &z) in |- *.
       let proof e := halving_partition &n &z.
       let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e |- *.
       let j := Nat0.Fast.halve &n in &e |- *.
@@ -657,7 +661,7 @@ Proof.
     + leibniz &z in |- *.
       simpl.
       disj (refl Nat0.Fast.Zero), _.
-    + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
+    + leibniz (filling.case.recurrence &b &fuel' &n &l &z) in |- *.
       let proof e := halving_partition &n &z.
       let proof kn := halving_predecessor &n.
       let proof jn := halving_boundedness &n.

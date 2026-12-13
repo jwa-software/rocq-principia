@@ -2597,8 +2597,10 @@ Qed.
 
 Module list. (* Map.Avl.Law.conversion.list *)
 
-(* Map.Avl.Law.conversion.list.emptiness *)
-Theorem emptiness
+Module case. (* Map.Avl.Law.conversion.list.case *)
+
+(* Map.Avl.Law.conversion.list.case.base *)
+Theorem base
   : \forall {K : \Universe} {E : Comparable K} (V : \Universe) {R : K -> K -> \Prop}
       {O : Ordered R},
       @convert.from.list K E R O V []%list = \empty.
@@ -2606,6 +2608,8 @@ Proof.
   intros K E V R O.
   quod idem est.
 Qed.
+
+End case. (* Map.Avl.Law.conversion.list.case *)
 
 (* The last pair of the list is inserted last. *)
 (* Map.Avl.Law.conversion.list.appending *)

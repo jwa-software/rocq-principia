@@ -620,9 +620,9 @@ Proof.
     ipso (&both _ (Identity.reflexivity _)).
 Qed.
 
-(* Graph.Directed.Search.Depth.Law.searching.unfolding *)
+(* Graph.Directed.Search.Depth.Law.searching.computation *)
 #[local]
-Lemma unfolding
+Lemma computation
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (p : (\List[K]) \Product (Menge.Ordered K)),
       search g p
@@ -633,22 +633,26 @@ Lemma unfolding
 Proof.
   intros K E R O g p.
   ipso
-    (WF.Law.recursion.unfolding
+    (WF.Law.recursion.computation
       (W := WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       (searching.extensionality &g) &p).
 Qed.
 
-(* Graph.Directed.Search.Depth.Law.searching.ending *)
+Module case. (* Graph.Directed.Search.Depth.Law.searching.case *)
+
+(* Graph.Directed.Search.Depth.Law.searching.case.base *)
 #[local]
-Lemma ending
+Lemma base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (s : Menge.Ordered K),
       search g (List.Nil \product s) = s.
 Proof.
   intros K E R O g s.
-  leibniz (searching.unfolding &g (List.Nil \product &s)) in |- *.
+  leibniz (searching.computation &g (List.Nil \product &s)) in |- *.
   quod idem est.
 Qed.
+
+End case. (* Graph.Directed.Search.Depth.Law.searching.case *)
 
 (* Graph.Directed.Search.Depth.Law.searching.skipping *)
 #[local]
@@ -660,7 +664,7 @@ Lemma skipping
       search g ((List.Cons x rest) \product s) = search g (rest \product s).
 Proof.
   intros K E R O g x rest s t.
-  leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
+  leibniz (searching.computation &g ((List.Cons &x &rest) \product &s)) in |- *.
   unfold explore in |- *.
   lemma convoy
     : \forall (b : \Bool) (q : Menge.Ordered.test.member &x &s = b),
@@ -698,7 +702,7 @@ Lemma visiting
             (Menge.Ordered.insert x s)).
 Proof.
   intros K E R O g x rest s f.
-  leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
+  leibniz (searching.computation &g ((List.Cons &x &rest) \product &s)) in |- *.
   unfold explore in |- *.
   lemma convoy
     : \forall (b : \Bool) (q : Menge.Ordered.test.member &x &s = b),
@@ -780,7 +784,7 @@ Proof.
     intros q IH visited listed v m.
     match &q with | introduction todo s end.
     match &todo with | | x rest end.
-    - leibniz (searching.ending &g &s) in &m.
+    - leibniz (searching.case.base &g &s) in &m.
       ipso (&visited &v &m).
     - lemma later : \forall (w : &K), w \in &rest -> Graph.Directed.Reachable &u w &g.
       {
@@ -898,7 +902,7 @@ Proof.
     match &q with | introduction todo s end.
     unfold \pi_1, \pi_2 in &closed |- *.
     match &todo with | | x rest end.
-    - leibniz (searching.ending &g &s) in |- *.
+    - leibniz (searching.case.base &g &s) in |- *.
       divide et impera.
       + ut supra.
       + divide et impera.

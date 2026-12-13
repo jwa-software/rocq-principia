@@ -1287,11 +1287,11 @@ Proof.
         (Graph.Directed.vertices &g) &w &n &sub &inw &qw &q'w &b).
 Qed.
 
-Module unfolding. (* Graph.Directed.Search.Breadth.Law.layering.unfolding *)
+Module case. (* Graph.Directed.Search.Breadth.Law.layering.case *)
 
-(* Graph.Directed.Search.Breadth.Law.layering.unfolding.emptiness *)
+(* Graph.Directed.Search.Breadth.Law.layering.case.base *)
 #[local]
-Lemma emptiness
+Lemma base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (p : \Nat) (T : Map.Avl K (\List[K])),
       layers g (Nat0.Positive p) List.Nil T = T.
@@ -1300,7 +1300,7 @@ Proof.
   match &p with | | p' end; quod idem est.
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.unfolding.last *)
+(* Graph.Directed.Search.Breadth.Law.layering.case.last *)
 #[local]
 Lemma last
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
@@ -1313,9 +1313,9 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.unfolding.next *)
+(* Graph.Directed.Search.Breadth.Law.layering.case.recurrence *)
 #[local]
-Lemma next
+Lemma recurrence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (p : \Nat) (q : \List[K])
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])),
@@ -1328,7 +1328,7 @@ Proof.
   quod idem est.
 Qed.
 
-End unfolding. (* Graph.Directed.Search.Breadth.Law.layering.unfolding *)
+End case. (* Graph.Directed.Search.Breadth.Law.layering.case *)
 
 (* What the layers from a sound start end with: sound, least, closed, and
  * holding every key of the start.
@@ -1353,7 +1353,7 @@ Proof.
   match &p with | | p' by IH end per Nat.induction.
   - intros F T j s l f near open fuel.
     match &F with | | q0 F' end.
-    + leibniz (layering.unfolding.emptiness &g Nat.One &T) in |- *.
+    + leibniz (layering.case.base &g Nat.One &T) in |- *.
       lemma closed : Closed &g &T.
       {
         unfold Closed in |- *.
@@ -1368,7 +1368,7 @@ Proof.
         (&s \conj
           (&l \conj
             (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
-    + leibniz (layering.unfolding.last &g &q0 &F' &T) in |- *.
+    + leibniz (layering.case.last &g &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
       let proof open' := layering.growth.openness &g (&q0 :: &F')%list &T &open.
@@ -1429,7 +1429,7 @@ Proof.
                   &h)))).
   - intros F T j s l f near open fuel.
     match &F with | | q0 F' end.
-    + leibniz (layering.unfolding.emptiness &g (Nat.Successor &p') &T) in |- *.
+    + leibniz (layering.case.base &g (Nat.Successor &p') &T) in |- *.
       lemma closed : Closed &g &T.
       {
         unfold Closed in |- *.
@@ -1444,7 +1444,7 @@ Proof.
         (&s \conj
           (&l \conj
             (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
-    + leibniz (layering.unfolding.next &g &p' &q0 &F' &T) in |- *.
+    + leibniz (layering.case.recurrence &g &p' &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
       let proof f' := layering.growth.front &g (&q0 :: &F')%list &T &j &f.

@@ -506,9 +506,11 @@ End finishing. (* Graph.Directed.Topological.Law.arranging.finishing *)
 
 Module stepping. (* Graph.Directed.Topological.Law.arranging.stepping *)
 
-(* Graph.Directed.Topological.Law.arranging.stepping.emptiness *)
+Module case. (* Graph.Directed.Topological.Law.arranging.stepping.case *)
+
+(* Graph.Directed.Topological.Law.arranging.stepping.case.base *)
 #[local]
-Lemma emptiness
+Lemma base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (fuel : \Nat0),
@@ -522,7 +524,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* Graph.Directed.Topological.Law.arranging.stepping.last *)
+(* Graph.Directed.Topological.Law.arranging.stepping.case.last *)
 #[local]
 Lemma last
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -543,9 +545,9 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.Topological.Law.arranging.stepping.next *)
+(* Graph.Directed.Topological.Law.arranging.stepping.case.recurrence *)
 #[local]
-Lemma next
+Lemma recurrence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (fuel : \Nat)
@@ -563,6 +565,8 @@ Proof.
   intros K E R O g fuel x l.
   quod idem est.
 Qed.
+
+End case. (* Graph.Directed.Topological.Law.arranging.stepping.case *)
 
 End stepping. (* Graph.Directed.Topological.Law.arranging.stepping *)
 
@@ -728,10 +732,10 @@ Proof.
     + intros l order.
       match &l with | | x l' end.
       * intro e.
-        leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in &e.
+        leibniz (arranging.stepping.case.base &g (Nat0.Positive Nat.One)) in &e.
         leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         ipso (arranging.emptiness &g).
-      * leibniz (arranging.stepping.last &g &x &l') in |- *.
+      * leibniz (arranging.stepping.case.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           quod est absurdum.
@@ -762,10 +766,10 @@ Proof.
     + intros l order.
       match &l with | | x l' end.
       * intro e.
-        leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in &e.
+        leibniz (arranging.stepping.case.base &g (Nat0.Positive (Nat.Successor &q))) in &e.
         leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         ipso (arranging.emptiness &g).
-      * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
+      * leibniz (arranging.stepping.case.recurrence &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           quod est absurdum.
@@ -880,9 +884,9 @@ Proof.
   - match &p with | | q by IH end per Nat.induction.
     + intros l a b.
       match &l with | | x l' end.
-      * leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in |- *.
+      * leibniz (arranging.stepping.case.base &g (Nat0.Positive Nat.One)) in |- *.
         quod est absurdum.
-      * leibniz (arranging.stepping.last &g &x &l') in |- *.
+      * leibniz (arranging.stepping.case.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           intro e.
@@ -900,9 +904,9 @@ Proof.
             quod est absurdum.
     + intros l a b.
       match &l with | | x l' end.
-      * leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in |- *.
+      * leibniz (arranging.stepping.case.base &g (Nat0.Positive (Nat.Successor &q))) in |- *.
         quod est absurdum.
-      * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
+      * leibniz (arranging.stepping.case.recurrence &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           intro e.

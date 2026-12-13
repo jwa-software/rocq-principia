@@ -2363,14 +2363,18 @@ Module conversion2. (* Map.Law.conversion *)
 
 Module list. (* Map.Law.conversion.list *)
 
-(* Map.Law.conversion.list.emptiness *)
-Theorem emptiness
+Module case. (* Map.Law.conversion.list.case *)
+
+(* Map.Law.conversion.list.case.base *)
+Theorem base
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
       @convert.from.list K R D V []%list = \empty.
 Proof.
   intros K R D V.
   quod idem est.
 Qed.
+
+End case. (* Map.Law.conversion.list.case *)
 
 (* Map.Law.conversion.list.appending *)
 Theorem appending

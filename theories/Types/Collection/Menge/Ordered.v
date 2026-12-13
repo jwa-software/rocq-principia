@@ -575,14 +575,18 @@ Qed.
 
 Module list. (* Menge.Ordered.Law.conversion.list *)
 
-(* Menge.Ordered.Law.conversion.list.emptiness *)
-Theorem emptiness
+Module case. (* Menge.Ordered.Law.conversion.list.case *)
+
+(* Menge.Ordered.Law.conversion.list.case.base *)
+Theorem base
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       @convert.from.list A E R O [] = \empty.
 Proof.
   intros A E R O.
   ipso (extensionality (convert.from.list []) \empty (refl ([] : \List[&A]))).
 Qed.
+
+End case. (* Menge.Ordered.Law.conversion.list.case *)
 
 (* Menge.Ordered.Law.conversion.list.membership *)
 Theorem membership

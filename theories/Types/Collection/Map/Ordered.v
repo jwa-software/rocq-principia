@@ -3623,8 +3623,10 @@ Module conversion2. (* Map.Ordered.Law.conversion *)
 
 Module list. (* Map.Ordered.Law.conversion.list *)
 
-(* Map.Ordered.Law.conversion.list.emptiness *)
-Theorem emptiness
+Module case. (* Map.Ordered.Law.conversion.list.case *)
+
+(* Map.Ordered.Law.conversion.list.case.base *)
+Theorem base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (V : \Universe) {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
       @convert.from.list K E R O V EV RV OV []%list = \empty.
@@ -3638,6 +3640,8 @@ Proof.
   }
   ipso (Law2.extensionality _ _ &same).
 Qed.
+
+End case. (* Map.Ordered.Law.conversion.list.case *)
 
 (* Map.Ordered.Law.conversion.list.appending *)
 Theorem appending

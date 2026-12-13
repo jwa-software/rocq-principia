@@ -1931,14 +1931,18 @@ End equality. (* Json.Law.equality *)
 
 Module fuel. (* Json.Law.fuel *)
 
-(* Json.Law.fuel.unfolding *)
-Theorem unfolding
+Module case. (* Json.Law.fuel.case *)
+
+(* Json.Law.fuel.case.recurrence *)
+Theorem recurrence
   : \forall (f : \Nat.Fast) (c : Utf8) (l : \List[Utf8]),
       fuel f (c :: l) = (\increment (\increment (fuel f l))).
 Proof.
   intros f c l.
   ipso (List.Law.folding.right.case.recurrence _ _ _ _).
 Qed.
+
+End case. (* Json.Law.fuel.case *)
 
 (* Json.Law.fuel.successor *)
 Theorem successor
@@ -1949,8 +1953,8 @@ Proof.
   match &l with | | c l' by IH end per List.induction.
   - quod idem est.
   - leibniz
-      -> (fuel.unfolding (\increment &f) &c &l'),
-      -> (fuel.unfolding &f &c &l'),
+      -> (fuel.case.recurrence (\increment &f) &c &l'),
+      -> (fuel.case.recurrence &f &c &l'),
       -> &IH
       in |- *.
     quod idem est.
@@ -1969,12 +1973,12 @@ Proof.
         = (\increment (\increment (fuel &f (&p' ++ &r)))).
     {
       leibniz (List.Law.concatenation.case.recurrence &c &p' &r) in |- *.
-      ipso (fuel.unfolding &f &c (&p' ++ &r)).
+      ipso (fuel.case.recurrence &f &c (&p' ++ &r)).
     }
     leibniz
       -> &step,
       -> &IH,
-      -> (fuel.unfolding &f &c &p')
+      -> (fuel.case.recurrence &f &c &p')
       in |- *.
     leibniz (fuel.successor (\increment (fuel &f &p')) &r) in |- *.
     leibniz (fuel.successor (fuel &f &p') &r) in |- *.
@@ -2071,8 +2075,8 @@ End fuel. (* Json.Law.fuel *)
 Module quotation. (* Json.Law.quotation *)
 
 (* The text of [quote s]: a quote, the characters of [s] escaped, and a quote. *)
-(* Json.Law.quotation.unfolding *)
-Theorem unfolding
+(* Json.Law.quotation.specification *)
+Theorem specification
   : \forall (s : Utf8.String),
       Utf8.String.convert.into.list (quote s)
       = """"%utf8c
@@ -4056,8 +4060,10 @@ End primitive. (* Json.Law.reading.primitive *)
 
 Module elements. (* Json.Law.reading.elements *)
 
-(* Json.Law.reading.elements.unfolding *)
-Lemma unfolding
+Module case. (* Json.Law.reading.elements.case *)
+
+(* Json.Law.reading.elements.case.recurrence *)
+Lemma recurrence
   : \forall (n : \Nat.Fast) (l : \List[Utf8]),
       read.elements (\increment n) l
       = match read.value n l with
@@ -4084,6 +4090,8 @@ Proof.
   leibniz (fuel.succession &n) in |- *.
   quod idem est.
 Qed.
+
+End case. (* Json.Law.reading.elements.case *)
 
 (* The elements of an array read back, given that each element is: [X] is
  * what follows the opening bracket of the array's text.
@@ -4131,7 +4139,7 @@ Proof.
     }
     leibniz &eX' in |- *.
     leibniz
-      (reading.elements.unfolding
+      (reading.elements.case.recurrence
         (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a) ++ "]"%utf8c :: &l))
         (Utf8.String.convert.into.list (generator.utf8.string &a) ++ "]"%utf8c :: &l))
       in |- *.
@@ -4168,7 +4176,7 @@ Proof.
       }
       leibniz &eXa in |- *.
       leibniz
-        (reading.elements.unfolding
+        (reading.elements.case.recurrence
           (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a) ++ ","%utf8c :: &X'))
           (Utf8.String.convert.into.list (generator.utf8.string &a) ++ ","%utf8c :: &X'))
         in |- *.
@@ -4179,7 +4187,7 @@ Proof.
       leibniz?
         (fuel.concatenation &f (Utf8.String.convert.into.list (generator.utf8.string &a))
           (","%utf8c :: &X')),
-        (fuel.unfolding (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a)))
+        (fuel.case.recurrence (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a)))
           ","%utf8c &X'),
         (fuel.successor (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a))) &X')
         in |- *.
@@ -4194,8 +4202,10 @@ End elements. (* Json.Law.reading.elements *)
 
 Module members. (* Json.Law.reading.members *)
 
-(* Json.Law.reading.members.unfolding *)
-Lemma unfolding
+Module case. (* Json.Law.reading.members.case *)
+
+(* Json.Law.reading.members.case.recurrence *)
+Lemma recurrence
   : \forall (n : \Nat.Fast) (l : \List[Utf8]),
       read.members (\increment n) l
       = match read.string (List.drop.while test.whitespace l) with
@@ -4239,6 +4249,8 @@ Proof.
   quod idem est.
 Qed.
 
+End case. (* Json.Law.reading.members.case *)
+
 (* One member read, its name and value as [quote] and [generator.utf8.string] write
  * them.
  *)
@@ -4268,7 +4280,7 @@ Lemma step
 Proof.
   intros n w N R h.
   leibniz
-    (reading.members.unfolding &N
+    (reading.members.case.recurrence &N
       (Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c
         :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ &R)))
     in |- *.
@@ -4366,7 +4378,7 @@ Proof.
         (fuel.concatenation &f (Utf8.String.convert.into.list (quote &n))
           (":"%utf8c
             :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l))),
-        (fuel.unfolding (fuel &f (Utf8.String.convert.into.list (quote &n))) ":"%utf8c
+        (fuel.case.recurrence (fuel &f (Utf8.String.convert.into.list (quote &n))) ":"%utf8c
           (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l)),
         (fuel.successor (fuel &f (Utf8.String.convert.into.list (quote &n)))
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l)),
@@ -4435,7 +4447,7 @@ Proof.
           (fuel.concatenation &f (Utf8.String.convert.into.list (quote &n))
             (":"%utf8c
               :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X''))),
-          (fuel.unfolding (fuel &f (Utf8.String.convert.into.list (quote &n))) ":"%utf8c
+          (fuel.case.recurrence (fuel &f (Utf8.String.convert.into.list (quote &n))) ":"%utf8c
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X'')),
           (fuel.successor (fuel &f (Utf8.String.convert.into.list (quote &n)))
               (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X'')),
@@ -4464,11 +4476,11 @@ Proof.
           -> (fuel.concatenation &f (Utf8.String.convert.into.list (quote &n))
             (":"%utf8c
               :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X''))),
-          -> (fuel.unfolding (fuel &f (Utf8.String.convert.into.list (quote &n))) ":"%utf8c
+          -> (fuel.case.recurrence (fuel &f (Utf8.String.convert.into.list (quote &n))) ":"%utf8c
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X'')),
           -> (fuel.concatenation (fuel &f (Utf8.String.convert.into.list (quote &n)))
             (Utf8.String.convert.into.list (generator.utf8.string &w)) (","%utf8c :: &X'')),
-          -> (fuel.unfolding
+          -> (fuel.case.recurrence
             (fuel (fuel &f (Utf8.String.convert.into.list (quote &n)))
               (Utf8.String.convert.into.list (generator.utf8.string &w)))
             ","%utf8c &X'')
@@ -4506,8 +4518,10 @@ End members. (* Json.Law.reading.members *)
 
 Module value. (* Json.Law.reading.value *)
 
-(* Json.Law.reading.value.unfolding *)
-Lemma unfolding
+Module case. (* Json.Law.reading.value.case *)
+
+(* Json.Law.reading.value.case.recurrence *)
+Lemma recurrence
   : \forall (n : \Nat.Fast) (l : \List[Utf8]),
       read.value (\increment n) l
       = match List.drop.while test.whitespace l with
@@ -4547,6 +4561,8 @@ Proof.
   leibniz (fuel.succession &n) in |- *.
   quod idem est.
 Qed.
+
+End case. (* Json.Law.reading.value.case *)
 
 (* The three readers of a fuel at once, as each calls the others. *)
 (* Json.Law.reading.value.consumption *)
@@ -4829,7 +4845,7 @@ Lemma array
 Proof.
   intros v Y n.
   leibniz
-    (reading.value.unfolding &n
+    (reading.value.case.recurrence &n
       (Utf8.OneByte 0x5b%byte \verum
         :: (Utf8.String.convert.into.list (generator.utf8.string &v) ++ &Y)))
     in |- *.
@@ -5056,7 +5072,7 @@ Lemma object
       = (Product.map.first Json.Object) \map (read.members n (""""%utf8c :: X)).
 Proof.
   intros n X.
-  leibniz (reading.value.unfolding &n (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: &X)) in |- *.
+  leibniz (reading.value.case.recurrence &n (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: &X)) in |- *.
   quod idem est.
 Qed.
 
@@ -5336,10 +5352,10 @@ Proof.
                   (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                     Utf8.String.empty (Utf8.String.convert.into.list &s))
                 ++ """"%utf8c :: [])
-        := quotation.unfolding &s.
+        := quotation.specification &s.
       leibniz
         -> &generated,
-        -> (quotation.unfolding &s),
+        -> (quotation.specification &s),
         -> (List.Law.concatenation.case.recurrence """"%utf8c
               (Utf8.String.convert.into.list
                   (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
@@ -5377,7 +5393,7 @@ Proof.
         let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
         match (List.Law.cons.injectivity &H1) with | ec eX end.
         leibniz (symm &ec) in &H0 |- *.
-        leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte \verum) &X) in |- *.
+        leibniz (fuel.case.recurrence &f (Utf8.OneByte 0x5b%byte \verum) &X) in |- *.
         let proof eA
           : \forsome (Y : \List[Utf8]),
               &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ Y
@@ -5425,7 +5441,7 @@ Proof.
         --
           match (List.Law.cons.injectivity &eX3) with | ex _ end.
           leibniz (symm &ex) in &H0 |- *.
-          leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte \verum) (""""%utf8c :: &X1)) in |- *.
+          leibniz (fuel.case.recurrence &f (Utf8.OneByte 0x7b%byte \verum) (""""%utf8c :: &X1)) in |- *.
           leibniz
             (reading.value.opening.object (\increment (fuel &f (""""%utf8c :: &X1)))%nat_fast &X1)
             in |- *.
@@ -5458,12 +5474,12 @@ Lemma value
 Proof.
   intros c0 l0 IH f g.
   leibniz
-    -> (fuel.unfolding &f &c0 &l0),
-    -> (fuel.unfolding &g &c0 &l0)
+    -> (fuel.case.recurrence &f &c0 &l0),
+    -> (fuel.case.recurrence &g &c0 &l0)
     in |- *.
   leibniz
-    -> (reading.value.unfolding (\increment (fuel &f &l0)) (&c0 :: &l0)),
-    -> (reading.value.unfolding (\increment (fuel &g &l0)) (&c0 :: &l0))
+    -> (reading.value.case.recurrence (\increment (fuel &f &l0)) (&c0 :: &l0)),
+    -> (reading.value.case.recurrence (\increment (fuel &g &l0)) (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r end.
@@ -5499,8 +5515,8 @@ Lemma elements
 Proof.
   intros c0 l0 IH f g.
   leibniz
-    -> (reading.elements.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)),
-    -> (reading.elements.unfolding (fuel &g (&c0 :: &l0)) (&c0 :: &l0))
+    -> (reading.elements.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)),
+    -> (reading.elements.case.recurrence (fuel &g (&c0 :: &l0)) (&c0 :: &l0))
     in |- *.
   leibniz (reading.value.invariance.value &c0 &l0 &IH &g &f) in |- *.
   match (read.value (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) with
@@ -5518,8 +5534,8 @@ Proof.
       match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
       match &EM with | E _ end.
       leibniz
-        -> (fuel.unfolding &f &c0 &l0),
-        -> (fuel.unfolding &g &c0 &l0),
+        -> (fuel.case.recurrence &f &c0 &l0),
+        -> (fuel.case.recurrence &g &c0 &l0),
         -> &e0
         in |- *.
       leibniz
@@ -5551,8 +5567,8 @@ Lemma members
 Proof.
   intros c0 l0 IH f g.
   leibniz
-    -> (reading.members.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)),
-    -> (reading.members.unfolding (fuel &g (&c0 :: &l0)) (&c0 :: &l0))
+    -> (reading.members.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)),
+    -> (reading.members.case.recurrence (fuel &g (&c0 :: &l0)) (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (read.string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | e end |- Es.
@@ -5571,8 +5587,8 @@ Proof.
       with | introduction q0 e0 end.
       match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
       leibniz
-        -> (fuel.unfolding &f &c0 &l0),
-        -> (fuel.unfolding &g &c0 &l0),
+        -> (fuel.case.recurrence &f &c0 &l0),
+        -> (fuel.case.recurrence &g &c0 &l0),
         -> &e0
         in |- *.
       leibniz
@@ -5618,9 +5634,9 @@ Proof.
                 (&d :: &r3))
             in |- *.
           leibniz
-            -> (fuel.unfolding (fuel (\increment (\increment (fuel &f &q0))) &q1)
+            -> (fuel.case.recurrence (fuel (\increment (\increment (fuel &f &q0))) &q1)
                 &d &r3),
-            -> (fuel.unfolding (fuel (\increment (\increment (fuel &g &q0))) &q1)
+            -> (fuel.case.recurrence (fuel (\increment (\increment (fuel &g &q0))) &q1)
                 &d &r3)
             in |- *.
           leibniz
@@ -5677,8 +5693,8 @@ Proof.
         --
           intros f g.
           leibniz
-            -> (reading.elements.unfolding (fuel &f []) []),
-            -> (reading.elements.unfolding (fuel &g []) [])
+            -> (reading.elements.case.recurrence (fuel &f []) []),
+            -> (reading.elements.case.recurrence (fuel &g []) [])
             in |- *.
           match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
           match (fuel.decomposition (fuel &g []) read.exhausted) with | introduction R' d' end.
@@ -5692,8 +5708,8 @@ Proof.
         --
           intros f g.
           leibniz
-            -> (reading.members.unfolding (fuel &f []) []),
-            -> (reading.members.unfolding (fuel &g []) [])
+            -> (reading.members.case.recurrence (fuel &f []) []),
+            -> (reading.members.case.recurrence (fuel &g []) [])
             in |- *.
           quod idem est.
     + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
@@ -5750,8 +5766,8 @@ Lemma value
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
-  leibniz (fuel.unfolding &f &c0 &l0) in &e.
-  leibniz (reading.value.unfolding (\increment (fuel &f &l0)) (&c0 :: &l0)) in &e.
+  leibniz (fuel.case.recurrence &f &c0 &l0) in &e.
+  leibniz (reading.value.case.recurrence (\increment (fuel &f &l0)) (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r0 end.
   - ex (refusal.reason &e) quodlibet.
@@ -5810,7 +5826,7 @@ Lemma elements
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
-  leibniz (reading.elements.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
+  leibniz (reading.elements.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
   match (read.value (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) with | q | g end |- Ev.
   - match &q with | v r0 end.
     match (reading.value.consumption (fuel &f (&c0 :: &l0))) with | CV _ end.
@@ -5826,7 +5842,7 @@ Proof.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
         match &EM with | E _ end.
         leibniz
-          -> (fuel.unfolding &f &c0 &l0),
+          -> (fuel.case.recurrence &f &c0 &l0),
           -> &e0
           in &e.
         leibniz (fuel.concatenation &f &q0 &r') in &e.
@@ -5866,7 +5882,7 @@ Lemma members
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
-  leibniz (reading.members.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
+  leibniz (reading.members.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (read.string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | g end |- Es.
   - match &q with | n r0 end.
@@ -5885,7 +5901,7 @@ Proof.
         with | introduction q0 e0 end.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
         leibniz
-          -> (fuel.unfolding &f &c0 &l0),
+          -> (fuel.case.recurrence &f &c0 &l0),
           -> &e0
           in &e.
         leibniz (fuel.concatenation &f &q0 &r') in &e.
@@ -5924,7 +5940,7 @@ Proof.
                   (&d :: &r3))
                 in &e.
               leibniz
-                (fuel.unfolding (fuel (\increment (\increment (fuel &f &q0))) &q1)
+                (fuel.case.recurrence (fuel (\increment (\increment (fuel &f &q0))) &q1)
                   &d &r3)
                 in &e.
               leibniz (symm (fuel.successor
@@ -5992,7 +6008,7 @@ Proof.
       * divide et impera.
         --
           intros f r e'.
-          leibniz (reading.elements.unfolding (fuel &f []) []) in &e'.
+          leibniz (reading.elements.case.recurrence (fuel &f []) []) in &e'.
           match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
           apply \delta-reduction read.value to &e'.
           apply \beta-reduction to &e'.
@@ -6000,7 +6016,7 @@ Proof.
           ex (refusal.reason &e') quodlibet.
         --
           intros f r e'.
-          leibniz (reading.members.unfolding (fuel &f []) []) in &e'.
+          leibniz (reading.members.case.recurrence (fuel &f []) []) in &e'.
           ex (refusal.reason &e') quodlibet.
     + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       ex &e quodlibet.
@@ -6634,9 +6650,9 @@ Lemma value
         = read.value (fuel f (c0 :: l0)) (c0 :: l0).
 Proof.
   intros c0 l0 IH a f.
-  leibniz (Accessible.Law.recursion.unfolding descend.step ((&c0 :: &l0) \coproduct _) &a) in |- *.
-  leibniz (fuel.unfolding &f &c0 &l0) in |- *.
-  leibniz (reading.value.unfolding (\increment (fuel &f &l0)) (&c0 :: &l0)) in |- *.
+  leibniz (Accessible.Law.recursion.computation descend.step ((&c0 :: &l0) \coproduct _) &a) in |- *.
+  leibniz (fuel.case.recurrence &f &c0 &l0) in |- *.
+  leibniz (reading.value.case.recurrence (\increment (fuel &f &l0)) (&c0 :: &l0)) in |- *.
   unfold descend.step at 1 in |- *.
   unfold descend.step.value in |- *.
   let w := reading.whitespace.consumption (&c0 :: &l0) in |- *.
@@ -6721,9 +6737,9 @@ Proof.
   intros c0 l0 IH a f.
   let proof V := descent.agreement.value &c0 &l0 &IH.
   leibniz
-    (Accessible.Law.recursion.unfolding descend.step (_ \coproduct ((&c0 :: &l0) \coproduct _)) &a)
+    (Accessible.Law.recursion.computation descend.step (_ \coproduct ((&c0 :: &l0) \coproduct _)) &a)
     in |- *.
-  leibniz (reading.elements.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
+  leibniz (reading.elements.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
   unfold descend.step at 1 in |- *.
   unfold descend.step.elements in |- *.
   leibniz (symm (&V (Accessible.descend &a (measure.elements.value (&c0 :: &l0))) &f)) in |- *.
@@ -6764,7 +6780,7 @@ Proof.
             = (\increment (fuel (\increment (fuel &f &q0)) &r'))%nat_fast.
         {
           leibniz
-            -> (fuel.unfolding &f &c0 &l0),
+            -> (fuel.case.recurrence &f &c0 &l0),
             -> &e0
             in |- *.
           leibniz (fuel.concatenation &f &q0 &r') in |- *.
@@ -6818,9 +6834,9 @@ Lemma members
 Proof.
   intros c0 l0 IH a f.
   leibniz
-    (Accessible.Law.recursion.unfolding descend.step (_ \coproduct (_ \coproduct (&c0 :: &l0))) &a)
+    (Accessible.Law.recursion.computation descend.step (_ \coproduct (_ \coproduct (&c0 :: &l0))) &a)
     in |- *.
-  leibniz (reading.members.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
+  leibniz (reading.members.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
   unfold descend.step at 1 in |- *.
   unfold descend.step.members in |- *.
   let w := reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) in |- *.
@@ -6855,7 +6871,7 @@ Proof.
             = fuel (\increment (\increment (fuel &f &q0))) &r'.
         {
           leibniz
-            -> (fuel.unfolding &f &c0 &l0),
+            -> (fuel.case.recurrence &f &c0 &l0),
             -> &e0
             in |- *.
           euclid \increment (\increment (fuel &f (&q0 ++ &r')))
@@ -6929,7 +6945,7 @@ Proof.
                     (&d :: &r'''))
                   in |- *.
                 leibniz
-                  (fuel.unfolding
+                  (fuel.case.recurrence
                     (fuel (\increment (\increment (fuel &f &q0))) &p3) &d &r''')
                   in |- *.
                 leibniz (symm (fuel.successor
@@ -6988,7 +7004,7 @@ Proof.
       leibniz (symm &e) in |- *.
       divide et impera.
       * intros a f.
-        leibniz (Accessible.Law.recursion.unfolding descend.step ([] \coproduct _) &a) in |- *.
+        leibniz (Accessible.Law.recursion.computation descend.step ([] \coproduct _) &a) in |- *.
         match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
         apply \delta-reduction read.value to |- *.
         apply \beta-reduction to |- *.
@@ -6998,7 +7014,7 @@ Proof.
         --
           intros a f.
           leibniz
-            (Accessible.Law.recursion.unfolding descend.step (_ \coproduct ([] \coproduct _)) &a)
+            (Accessible.Law.recursion.computation descend.step (_ \coproduct ([] \coproduct _)) &a)
             in |- *.
           apply \delta-reduction descend.step to |- * at 1.
           apply \beta-reduction to |- *.
@@ -7008,10 +7024,10 @@ Proof.
           apply \beta-reduction to |- *.
           apply \zeta-reduction to |- *.
           leibniz
-            (Accessible.Law.recursion.unfolding descend.step ([] \coproduct _)
+            (Accessible.Law.recursion.computation descend.step ([] \coproduct _)
               (Accessible.descend &a (measure.elements.value [])))
             in |- *.
-          leibniz (reading.elements.unfolding (fuel &f []) []) in |- *.
+          leibniz (reading.elements.case.recurrence (fuel &f []) []) in |- *.
           match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
           apply \delta-reduction read.value to |- *.
           apply \beta-reduction to |- *.
@@ -7020,9 +7036,9 @@ Proof.
         --
           intros a f.
           leibniz
-            (Accessible.Law.recursion.unfolding descend.step (_ \coproduct (_ \coproduct [])) &a)
+            (Accessible.Law.recursion.computation descend.step (_ \coproduct (_ \coproduct [])) &a)
             in |- *.
-          leibniz (reading.members.unfolding (fuel &f []) []) in |- *.
+          leibniz (reading.members.case.recurrence (fuel &f []) []) in |- *.
           quod idem est.
     + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
       ex &e quodlibet.

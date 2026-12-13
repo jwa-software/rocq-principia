@@ -87,8 +87,8 @@ Module Law. (* WF.Law *)
 
 Module recursion. (* WF.Law.recursion *)
 
-(* WF.Law.recursion.unfolding *)
-Theorem unfolding
+(* WF.Law.recursion.computation *)
+Theorem computation
   : \forall {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe} {W : WF R}
       {step : Induction.Step R P},
       Induction.Step.Extensional step ->
@@ -98,7 +98,7 @@ Theorem unfolding
 Proof.
   intros A R P W step extensional x.
   unfold recursion in |- *.
-  leibniz (Accessible.Law.recursion.unfolding step x (accessibility x)) in |- *.
+  leibniz (Accessible.Law.recursion.computation step x (accessibility x)) in |- *.
   lemma pointwise
     : \forall (y : &A) (r : &R y &x),
         Accessible.recursion &step y (Accessible.descend (accessibility &x) r)

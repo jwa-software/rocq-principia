@@ -1442,9 +1442,11 @@ Module conversion. (* Multiset.Avl.Law.conversion *)
 
 Module from. (* Multiset.Avl.Law.conversion.from *)
 
+Module accumulator. (* Multiset.Avl.Law.conversion.from.accumulator *)
+
 (* Inserting the elements of [l] into [x] adds their count to the count in [x]. *)
-(* Multiset.Avl.Law.conversion.from.accumulation *)
-Lemma accumulation
+(* Multiset.Avl.Law.conversion.from.accumulator.generality *)
+Lemma generality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : Avl A),
       count u (List.fold.left (\fun (y : Avl A) (a : A) . insert a y) x l)
@@ -1483,6 +1485,8 @@ Proof.
         (List.count (\fun (b : &A) . (b == &u)) &l')).
 Qed.
 
+End accumulator. (* Multiset.Avl.Law.conversion.from.accumulator *)
+
 (* Multiset.Avl.Law.conversion.from.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -1492,7 +1496,7 @@ Proof.
   intros A E R O l u.
   unfold convert.from.list in |- *.
   leibniz
-    -> (conversion.from.accumulation &u &l \empty),
+    -> (conversion.from.accumulator.generality &u &l \empty),
     -> (emptiness.specification &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) with

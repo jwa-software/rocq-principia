@@ -8599,7 +8599,7 @@ Proof.
   intros S A I s e.
   unfold convert.from.iterator in |- *.
   leibniz
-    -> (Iterator.Law.unfolding [] (\fun (a : &A) (l : \List[&A]) . a :: l) &s),
+    -> (Iterator.Law.computation [] (\fun (a : &A) (l : \List[&A]) . a :: l) &s),
     -> &e
     in |- *.
   quod idem est.
@@ -8614,7 +8614,7 @@ Proof.
   intros S A I s a s' e.
   unfold convert.from.iterator in |- *.
   leibniz
-    -> (Iterator.Law.unfolding [] (\fun (a : &A) (l : \List[&A]) . a :: l) &s),
+    -> (Iterator.Law.computation [] (\fun (a : &A) (l : \List[&A]) . a :: l) &s),
     -> &e
     in |- *.
   quod idem est.
@@ -8637,13 +8637,13 @@ Proof.
     intros x recurse y.
     match (Iterator.next &x) with | | p end |- e.
     - leibniz
-        -> (Iterator.Law.folding.exhaustion &f &y &x &e),
+        -> (Iterator.Law.folding.case.base &f &y &x &e),
         -> (conversion.iterator.exhaustion &x &e)
         in |- *.
       quod idem est.
     - match &p with | a x' end.
       leibniz
-        -> (Iterator.Law.folding.recurrence &f &y &x &a &x' &e),
+        -> (Iterator.Law.folding.case.recurrence &f &y &x &a &x' &e),
         -> (conversion.iterator.recurrence &x &a &x' &e)
         in |- *.
       simpl.
@@ -8822,7 +8822,7 @@ Proof.
     - intros y x hx.
       simpl.
       match (Iterator.next &x) with | | p end |- en.
-      + leibniz (Iterator.Law.folding.exhaustion &f &y &x &en) in |- *.
+      + leibniz (Iterator.Law.folding.case.base &f &y &x &en) in |- *.
         quod idem est.
       + match &p with | a x1 end.
         leibniz (&step &x &a &x1 &en) in &hx.
@@ -8859,7 +8859,7 @@ Proof.
     - intros y x hx.
       simpl.
       match (Iterator.next &x) with | | p end |- en.
-      + leibniz (Iterator.Law.folding.exhaustion &f &y &x &en) in |- *.
+      + leibniz (Iterator.Law.folding.case.base &f &y &x &en) in |- *.
         quod idem est.
       + match &p with | a x0 end.
         leibniz
@@ -8872,7 +8872,7 @@ Proof.
                 (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator &x0)))
                 ((Nat.Fast.convert.into.nat &b : \Nat0) \add (Nat.Fast.convert.into.nat &b : \Nat0))
                 &hx.
-        leibniz (Iterator.Law.folding.recurrence &f &y &x &a &x0 &en) in |- *.
+        leibniz (Iterator.Law.folding.case.recurrence &f &y &x &a &x0 &en) in |- *.
         match (Iterator.fold.with'.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
         let proof r := Iterator.Law.folding.fuel.resumption &b &f (&f &y &a) &x0.
         leibniz &e1 in &r.

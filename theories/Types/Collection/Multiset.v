@@ -717,11 +717,13 @@ End removal. (* Multiset.Law.removal *)
 
 Module union. (* Multiset.Law.union *)
 
+Module accumulator. (* Multiset.Law.union.accumulator *)
+
 (* Adding to [z] the occurrences of each element of [l] in turn adds, for each element, the
  * occurrences of the elements of [l] related to it.
  *)
-(* Multiset.Law.union.accumulation *)
-Lemma accumulation
+(* Multiset.Law.union.accumulator.generality *)
+Lemma generality
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A)
       (l : \List[A \Product Multiplicity]) (z : T A),
       count u
@@ -753,6 +755,8 @@ Proof.
     + quod idem est.
 Qed.
 
+End accumulator. (* Multiset.Law.union.accumulator *)
+
 (* Multiset.Law.union.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
@@ -761,7 +765,7 @@ Theorem specification
 Proof.
   intros A R D x y u.
   match &y : Multiset with | introduction l d end.
-  ipso (union.accumulation &u &l &x).
+  ipso (union.accumulator.generality &u &l &x).
 Qed.
 
 (* Multiset.Law.union.congruence *)
@@ -1590,12 +1594,14 @@ Proof.
     ipso facto.
 Qed.
 
+Module accumulator. (* Multiset.Law.size.accumulator *)
+
 (* Adding to [z] the occurrences of each element of [l] in turn adds their number to the
  * size.
  *)
-(* Multiset.Law.size.accumulation *)
+(* Multiset.Law.size.accumulator.generality *)
 #[local]
-Lemma accumulation
+Lemma generality
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}
       (l : \List[A \Product Multiplicity]) (z : T A),
       size
@@ -1622,6 +1628,8 @@ Proof.
     ipso (Nat0.Fast.Law.addition.associativity _ _ _).
 Qed.
 
+End accumulator. (* Multiset.Law.size.accumulator *)
+
 (* Multiset.Law.size.additivity *)
 Theorem additivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
@@ -1629,7 +1637,7 @@ Theorem additivity
 Proof.
   intros A R D x y.
   match &y : Multiset with | introduction l d end.
-  ipso (size.accumulation &l &x).
+  ipso (size.accumulator.generality &l &x).
 Qed.
 
 (* Multiset.Law.size.insertion *)
@@ -1668,9 +1676,11 @@ Module conversion. (* Multiset.Law.conversion *)
 
 Module from. (* Multiset.Law.conversion.from *)
 
+Module accumulator. (* Multiset.Law.conversion.from.accumulator *)
+
 (* Inserting the elements of [l] into [x] adds their count to the count in [x]. *)
-(* Multiset.Law.conversion.from.accumulation *)
-Lemma accumulation
+(* Multiset.Law.conversion.from.accumulator.generality *)
+Lemma generality
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A)
       (l : \List[A]) (x : T A),
       count u (List.fold.left (\fun (y : T A) (a : A) . insert a y) x l)
@@ -1710,6 +1720,8 @@ Proof.
         (List.count (\fun (b : &A) . (b == &u)) &l')).
 Qed.
 
+End accumulator. (* Multiset.Law.conversion.from.accumulator *)
+
 (* Multiset.Law.conversion.from.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A]) (u : A),
@@ -1718,7 +1730,7 @@ Proof.
   intros A R D l u.
   unfold convert.from.list in |- *.
   leibniz
-    -> (conversion.from.accumulation &u &l \empty),
+    -> (conversion.from.accumulator.generality &u &l \empty),
     -> (emptiness.specification &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l))
