@@ -1522,7 +1522,7 @@ Proof.
     := @Map.Avl.Annotated.Law.annotation.expansion &A &E &R &O \Nat0.Fast (\add) 0 _ &u
         (Map.Avl.map Nat0.Fast.Positive &m).
   let proof s
-    := List.Law.summation.mapping (\add) 0
+    := List.Law.folding.map.mapping (\add) 0
         (\fun (p : &A \Product \Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
         (Product.map.second Nat0.Fast.Positive) (Map.Avl.convert.into.list &m).
   leibniz
@@ -1556,7 +1556,7 @@ Proof.
       in |- *.
     leibniz &IH in |- *.
     leibniz (List.Law.counting.replication (\fun (b : &A) . (b == &u)) n &k) in |- *.
-    ipso (List.Law.summation.case.recurrence _ _ _ _ _).
+    ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
 Qed.
 
 End into. (* Multiset.Avl.Law.conversion.into *)

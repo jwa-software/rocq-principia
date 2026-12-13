@@ -105,13 +105,13 @@ Instance Kleene3_implies
 (* Kleene3.Strong.all *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition all := \fun (l : \List[Kleene3]) .
-  List.summation (\and) Kleene3.true (\fun (v : Kleene3) . v) l.
+  List.fold.map (\and) Kleene3.true (\fun (v : Kleene3) . v) l.
 
 (* The [\or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Strong.any *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition any := \fun (l : \List[Kleene3]) .
-  List.summation (\or) Kleene3.false (\fun (v : Kleene3) . v) l.
+  List.fold.map (\or) Kleene3.false (\fun (v : Kleene3) . v) l.
 
 Module Law. (* Kleene3.Strong.Law *)
 
@@ -823,7 +823,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), all (v :: l) = v \and all l.
 Proof.
   intros v l.
-  ipso (List.Law.summation.case.recurrence (\and) Kleene3.true (\fun (w : Kleene3) . w) &v &l).
+  ipso (List.Law.folding.map.case.recurrence (\and) Kleene3.true (\fun (w : Kleene3) . w) &v &l).
 Qed.
 
 End case. (* Kleene3.Strong.Law.all.case *)
@@ -897,7 +897,7 @@ Proof.
     := {| Monoid.semi_group
       := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
      ; Monoid.identity  := and.identity |}.
-  ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.all.distributivity.over *)
@@ -923,7 +923,7 @@ Proof.
     apply \delta-reduction any to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      (List.Law.summation.case.recurrence (\or) Kleene3.false (\fun (v : Kleene3) . v) (\not &v)
+      (List.Law.folding.map.case.recurrence (\or) Kleene3.false (\fun (v : Kleene3) . v) (\not &v)
         (List.map (\not) &l'))
       in |- *.
     ipso &c.
@@ -934,15 +934,15 @@ End De. (* Kleene3.Strong.Law.all.De *)
 (* Kleene3.Strong.Law.all.conversion *)
 Theorem conversion
   : \forall (l : \List[\Bool]),
-      Kleene3.convert.from.bool (List.summation (\and) Bool.true (\fun (b : \Bool) . b) l)
+      Kleene3.convert.from.bool (List.fold.map (\and) Bool.true (\fun (b : \Bool) . b) l)
       = all (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
-  - leibniz (List.Law.summation.case.recurrence (\and) Bool.true (\fun (b : \Bool) . b) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\fun (b : \Bool) . b) &b &l') in |- *.
     let proof c
-      := conversion.and &b (List.summation (\and) Bool.true (\fun (b : \Bool) . b) &l').
+      := conversion.and &b (List.fold.map (\and) Bool.true (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
     apply \delta-reduction (_ \map _), List.List_functor to |- *.
     apply \beta-reduction to |- *.
@@ -999,7 +999,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), any (v :: l) = v \or any l.
 Proof.
   intros v l.
-  ipso (List.Law.summation.case.recurrence (\or) Kleene3.false (\fun (w : Kleene3) . w) &v &l).
+  ipso (List.Law.folding.map.case.recurrence (\or) Kleene3.false (\fun (w : Kleene3) . w) &v &l).
 Qed.
 
 End case. (* Kleene3.Strong.Law.any.case *)
@@ -1073,7 +1073,7 @@ Proof.
     := {| Monoid.semi_group
       := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
      ; Monoid.identity  := or.identity |}.
-  ipso (List.Law.summation.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.any.distributivity.over *)
@@ -1105,15 +1105,15 @@ End De. (* Kleene3.Strong.Law.any.De *)
 (* Kleene3.Strong.Law.any.conversion *)
 Theorem conversion
   : \forall (l : \List[\Bool]),
-      Kleene3.convert.from.bool (List.summation (\or) Bool.false (\fun (b : \Bool) . b) l)
+      Kleene3.convert.from.bool (List.fold.map (\or) Bool.false (\fun (b : \Bool) . b) l)
       = any (Kleene3.convert.from.bool \map l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
-  - leibniz (List.Law.summation.case.recurrence (\or) Bool.false (\fun (b : \Bool) . b) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\fun (b : \Bool) . b) &b &l') in |- *.
     let proof c
-      := conversion.or &b (List.summation (\or) Bool.false (\fun (b : \Bool) . b) &l').
+      := conversion.or &b (List.fold.map (\or) Bool.false (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
     apply \delta-reduction (_ \map _), List.List_functor to |- *.
     apply \beta-reduction to |- *.

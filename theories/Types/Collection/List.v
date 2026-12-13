@@ -133,7 +133,18 @@ Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \Li
 (* List.fold.right *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> \List[A] -> B] *)
 Definition right := \fun {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l : \List[A]) .
-  left (\fun (b : B) (a : A) . f a b) z (left (\fun (r : \List[A]) (a : A) . a :: r) [] l).
+  fold.left (\fun (b : B) (a : A) . f a b) z (fold.left (\fun (r : \List[A]) (a : A) . a :: r) [] l).
+
+(* The elements [x] of [l], each read as [g x], combined in their order by
+ * [plus], with [zero] for the empty list; its laws ask the class the two must
+ * belong to.
+ *)
+(* List.fold.map *)
+(* [\forall {X : \Universe} {A : \Universe}, (A -> A -> A) -> A -> (X -> A) -> \List[X] -> A] *)
+Definition map
+  := \fun {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
+      (l : \List[X]) .
+  fold.right (\fun (x : X) (r : A) . plus (g x) r) zero l.
 
 End fold. (* List.fold *)
 
@@ -801,24 +812,30 @@ Definition replicate := \fun {A : \Universe} (n : \Nat0.Fast) (a : A) .
         p
   end.
 
-(* List.sum *)
-(* [\List[\Nat0.Fast] -> \Nat0.Fast] *)
-Definition sum := \fun (l : \List[\Nat0.Fast]) . fold.right (\add) Nat0.Fast.Zero l.
+Module sum. (* List.sum *)
 
-(* The sum of [g x] over the elements [x] of [l], in their order, under any
- * [plus] and [zero]; its laws ask the class the two must belong to.
- *)
-(* List.summation *)
-(* [\forall {X : \Universe} {A : \Universe}, (A -> A -> A) -> A -> (X -> A) -> \List[X] -> A] *)
-Definition summation
-  := \fun {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
-      (l : \List[X]) .
-  fold.right (\fun (x : X) (r : A) . plus (g x) r) zero l.
+Module nat0. (* List.sum.nat0 *)
 
-(* List.product *)
+(* List.sum.nat0.fast *)
 (* [\List[\Nat0.Fast] -> \Nat0.Fast] *)
-Definition product := \fun (l : \List[\Nat0.Fast]) .
+Definition fast := \fun (l : \List[\Nat0.Fast]) . fold.right (\add) Nat0.Fast.Zero l.
+
+End nat0. (* List.sum.nat0 *)
+
+End sum. (* List.sum *)
+
+Module product. (* List.product *)
+
+Module nat0. (* List.product.nat0 *)
+
+(* List.product.nat0.fast *)
+(* [\List[\Nat0.Fast] -> \Nat0.Fast] *)
+Definition fast := \fun (l : \List[\Nat0.Fast]) .
   fold.right (\mul) 1 l.
+
+End nat0. (* List.product.nat0 *)
+
+End product. (* List.product *)
 
 (* [count p l] is how many elements [p] answers [true] on. *)
 (* List.count *)
@@ -1704,7 +1721,7 @@ Qed.
 
 End reversal1. (* List.Law.reversal *)
 
-Module folding. (* List.Law.folding *)
+Module folding1. (* List.Law.folding *)
 
 Module left. (* List.Law.folding.left *)
 
@@ -1773,7 +1790,7 @@ Proof.
         per reversal1.case.recurrence &a &l
     = fold.left (\fun (b : &B) (c : &A) . &f c b)
         (fold.left (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l)) (&a :: [])
-        per folding.left.composition.over.concatenation
+        per folding1.left.composition.over.concatenation
               (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l) (&a :: [])
     = &f &a (fold.right &f &z &l)                                           per definitionem.
 Qed.
@@ -1795,10 +1812,10 @@ Proof.
   euclid fold.right &f &z ((&a :: &l1') ++ &l2)
     = fold.right &f &z (&a :: (&l1' ++ &l2))            per concatenation.case.recurrence &a &l1' &l2
     = &f &a (fold.right &f &z (&l1' ++ &l2))
-        per folding.right.case.recurrence &f &z &a (&l1' ++ &l2)
+        per folding1.right.case.recurrence &f &z &a (&l1' ++ &l2)
     = &f &a (fold.right &f (fold.right &f &z &l2) &l1') per &IH
     = fold.right &f (fold.right &f &z &l2) (&a :: &l1')
-        per folding.right.case.recurrence &f (fold.right &f &z &l2) &a &l1'.
+        per folding1.right.case.recurrence &f (fold.right &f &z &l2) &a &l1'.
 Qed.
 
 End over. (* List.Law.folding.right.composition.over *)
@@ -1807,7 +1824,7 @@ End composition. (* List.Law.folding.right.composition *)
 
 End right. (* List.Law.folding.right *)
 
-End folding. (* List.Law.folding *)
+End folding1. (* List.Law.folding *)
 
 Module filtering1. (* List.Law.filtering *)
 
@@ -2182,7 +2199,7 @@ Proof.
   leibniz
     -> (mapping1.case.recurrence &f &a &l'),
     -> &IH,
-    -> (folding.right.case.recurrence (\fun (b : &A) (mapped : \List[&B]) . &f b :: mapped) [] &a &l')
+    -> (folding1.right.case.recurrence (\fun (b : &A) (mapped : \List[&B]) . &f b :: mapped) [] &a &l')
     in |- *.
   quod idem est.
 Qed.
@@ -2300,7 +2317,7 @@ Theorem recurrence
       ap (f :: fs) l = map f l ++ ap fs l.
 Proof.
   intros A B f fs l.
-  ipso (folding.right.case.recurrence _ _ &f &fs).
+  ipso (folding1.right.case.recurrence _ _ &f &fs).
 Qed.
 
 End case. (* List.Law.application.case *)
@@ -2324,7 +2341,7 @@ Theorem recurrence
       bind (a :: l) f = f a ++ bind l f.
 Proof.
   intros A B a l f.
-  ipso (folding.right.case.recurrence _ _ &a &l).
+  ipso (folding1.right.case.recurrence _ _ &a &l).
 Qed.
 
 End case. (* List.Law.binding.case *)
@@ -2783,7 +2800,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
-  leibniz (folding.right.case.recurrence (\fun (c : &A) (rest : \Prop) . &a = c \Disjunction rest) \Falsum &b &l') in |- *.
+  leibniz (folding1.right.case.recurrence (\fun (c : &A) (rest : \Prop) . &a = c \Disjunction rest) \Falsum &b &l') in |- *.
   simpl.
   leibniz IH in |- *.
   quod idem est.
@@ -3034,7 +3051,7 @@ Proof.
   leibniz
     -> (filtering1.case.recurrence &p &b &l'),
     -> &IH,
-    -> (folding.right.case.recurrence
+    -> (folding1.right.case.recurrence
           (\fun (a : &A) (rest : \List[&A]) . match &p a with | true => a :: rest | false => rest end)
           [] &b &l')
     in |- *.
@@ -3342,7 +3359,7 @@ Theorem catamorphism
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  leibniz (folding.right.case.recurrence (\fun (b : &A) (rest : \Prop) . &P b \Conjunction rest) \Verum &a &l') in |- *.
+  leibniz (folding1.right.case.recurrence (\fun (b : &A) (rest : \Prop) . &P b \Conjunction rest) \Verum &a &l') in |- *.
   simpl.
   leibniz IH in |- *.
   quod idem est.
@@ -3508,7 +3525,7 @@ Theorem catamorphism
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  leibniz (folding.right.case.recurrence (\fun (b : &A) (rest : \Prop) . &P b \Disjunction rest) \Falsum &a &l') in |- *.
+  leibniz (folding1.right.case.recurrence (\fun (b : &A) (rest : \Prop) . &P b \Disjunction rest) \Falsum &a &l') in |- *.
   simpl.
   leibniz IH in |- *.
   quod idem est.
@@ -4223,7 +4240,7 @@ Theorem recurrence
         end.
 Proof.
   intros A p a l.
-  ipso (folding.right.case.recurrence _ _ &a &l).
+  ipso (folding1.right.case.recurrence _ _ &a &l).
 Qed.
 
 End case. (* List.Law.partitioning.case *)
@@ -4796,25 +4813,29 @@ Qed.
 
 End replication. (* List.Law.replication *)
 
-Module sum. (* List.Law.sum *)
+Module summation. (* List.Law.summation *)
 
-Module additivity. (* List.Law.sum.additivity *)
+Module nat0. (* List.Law.summation.nat0 *)
 
-Module over. (* List.Law.sum.additivity.over *)
+Module fast. (* List.Law.summation.nat0.fast *)
 
-(* List.Law.sum.additivity.over.concatenation *)
+Module additivity. (* List.Law.summation.nat0.fast.additivity *)
+
+Module over. (* List.Law.summation.nat0.fast.additivity.over *)
+
+(* List.Law.summation.nat0.fast.additivity.over.concatenation *)
 Theorem concatenation
   : \forall (l1 : \List[\Nat0.Fast]) (l2 : \List[\Nat0.Fast]),
-      sum (l1 ++ l2) = sum l1 \add sum l2.
+      sum.nat0.fast (l1 ++ l2) = sum.nat0.fast l1 \add sum.nat0.fast l2.
 Proof.
   intros l1 l2.
-  apply \delta-reduction sum to |- *.
+  apply \delta-reduction sum.nat0.fast to |- *.
   apply \beta-reduction to |- *.
   match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
   leibniz
     -> (concatenation.case.recurrence &a &l1' &l2),
-    -> (folding.right.case.recurrence (\add) Nat0.Fast.Zero &a (&l1' ++ &l2)),
-    -> (folding.right.case.recurrence (\add) Nat0.Fast.Zero &a &l1')
+    -> (folding1.right.case.recurrence (\add) Nat0.Fast.Zero &a (&l1' ++ &l2)),
+    -> (folding1.right.case.recurrence (\add) Nat0.Fast.Zero &a &l1')
     in |- *.
   leibniz IH in |- *.
   ipso (Nat0.Fast.Law.addition.associativity
@@ -4822,25 +4843,33 @@ Proof.
     (fold.right (\add) Nat0.Fast.Zero l2)).
 Qed.
 
-End over. (* List.Law.sum.additivity.over *)
+End over. (* List.Law.summation.nat0.fast.additivity.over *)
 
-End additivity. (* List.Law.sum.additivity *)
+End additivity. (* List.Law.summation.nat0.fast.additivity *)
 
-End sum. (* List.Law.sum *)
+End fast. (* List.Law.summation.nat0.fast *)
+
+End nat0. (* List.Law.summation.nat0 *)
+
+End summation. (* List.Law.summation *)
 
 Module product. (* List.Law.product *)
 
-Module multiplicativity. (* List.Law.product.multiplicativity *)
+Module nat0. (* List.Law.product.nat0 *)
 
-Module over. (* List.Law.product.multiplicativity.over *)
+Module fast. (* List.Law.product.nat0.fast *)
 
-(* List.Law.product.multiplicativity.over.concatenation *)
+Module multiplicativity. (* List.Law.product.nat0.fast.multiplicativity *)
+
+Module over. (* List.Law.product.nat0.fast.multiplicativity.over *)
+
+(* List.Law.product.nat0.fast.multiplicativity.over.concatenation *)
 Theorem concatenation
   : \forall (l1 : \List[\Nat0.Fast]) (l2 : \List[\Nat0.Fast]),
-      product (l1 ++ l2) = product l1 \mul product l2.
+      product.nat0.fast (l1 ++ l2) = product.nat0.fast l1 \mul product.nat0.fast l2.
 Proof.
   intros l1 l2.
-  apply \delta-reduction product to |- *.
+  apply \delta-reduction product.nat0.fast to |- *.
   apply \beta-reduction to |- *.
   match l1 with | | a l1' by IH end per List.induction.
   - leibniz (concatenation.left.identity l2) in |- *.
@@ -4856,8 +4885,8 @@ Proof.
     ipso facto.
   - leibniz
       -> (concatenation.case.recurrence &a &l1' &l2),
-      -> (folding.right.case.recurrence (\mul) 1 &a (&l1' ++ &l2)),
-      -> (folding.right.case.recurrence (\mul) 1 &a &l1')
+      -> (folding1.right.case.recurrence (\mul) 1 &a (&l1' ++ &l2)),
+      -> (folding1.right.case.recurrence (\mul) 1 &a &l1')
       in |- *.
     leibniz IH in |- *.
     leibniz (Nat0.Fast.Law.multiplication.associativity
@@ -4866,9 +4895,13 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* List.Law.product.multiplicativity.over *)
+End over. (* List.Law.product.nat0.fast.multiplicativity.over *)
 
-End multiplicativity. (* List.Law.product.multiplicativity *)
+End multiplicativity. (* List.Law.product.nat0.fast.multiplicativity *)
+
+End fast. (* List.Law.product.nat0.fast *)
+
+End nat0. (* List.Law.product.nat0 *)
 
 End product. (* List.Law.product *)
 
@@ -6103,7 +6136,7 @@ Theorem recurrence
       sort.insertion.by' ordering (a :: l) = insert.by' ordering a (sort.insertion.by' ordering l).
 Proof.
   intros A ordering a l.
-  ipso (folding.right.case.recurrence _ _ &a &l).
+  ipso (folding1.right.case.recurrence _ _ &a &l).
 Qed.
 
 End case. (* List.Law.sorting.insertion.by'.case *)
@@ -6295,7 +6328,7 @@ Lemma push_recurrence
 Proof.
   intros A ordering l d m' s.
   let proof facto
-    := folding.right.case.recurrence (List.merge.by' &ordering) [] []
+    := folding1.right.case.recurrence (List.merge.by' &ordering) [] []
         (sort.merge.push.by' &ordering (List.merge.by' &ordering &l (&d :: &m')) &s).
   ipso facto.
 Qed.
@@ -6309,7 +6342,7 @@ Lemma fold_merging
       = List.merge.by' ordering m (fold.right (List.merge.by' ordering) [] s).
 Proof.
   intros A ordering m s.
-  ipso (folding.right.case.recurrence (List.merge.by' &ordering) [] &m &s).
+  ipso (folding1.right.case.recurrence (List.merge.by' &ordering) [] &m &s).
 Qed.
 
 (* List.Law.sorting.merge.push.by'.membership *)
@@ -6375,7 +6408,7 @@ Proof.
     simpl.
     leibniz
       -> (fold_merging &ordering &l []),
-      -> (folding.right.case.base (List.merge.by' &ordering) [])
+      -> (folding1.right.case.base (List.merge.by' &ordering) [])
       in |- *.
     leibniz (merging.by'.length &ordering &l []) in |- *.
     quod idem est.
@@ -6419,7 +6452,7 @@ Proof.
     simpl.
     leibniz
       -> (fold_merging &ordering &l []),
-      -> (folding.right.case.base (List.merge.by' &ordering) [])
+      -> (folding1.right.case.base (List.merge.by' &ordering) [])
       in |- *.
     leibniz (merging.by'.count &ordering &p &l []) in |- *.
     quod idem est.
@@ -6504,7 +6537,7 @@ Proof.
     match &l with | | a l' by IH end per List.induction.
     - ipso \verum.
     - leibniz
-        (folding.right.case.recurrence
+        (folding1.right.case.recurrence
           (\fun (b : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (b :: []) s) [] &a &l')
         in |- *.
       lemma single : Sorted &ordering (&a :: []).
@@ -6527,7 +6560,7 @@ Proof.
     - intro all.
       let proof all' := simpl &all.
       match &all' with | sm rest end.
-      leibniz (folding.right.case.recurrence (List.merge.by' &ordering) [] &m &s') in |- *.
+      leibniz (folding1.right.case.recurrence (List.merge.by' &ordering) [] &m &s') in |- *.
       ipso (merging.by'.sortedness &total &transitive &m _ &sm (&IH &rest)).
   }
   ipso (&collapse _ &runs).
@@ -6550,7 +6583,7 @@ Proof.
     ut supra.
   - intro h.
     leibniz
-      (folding.right.case.recurrence
+      (folding1.right.case.recurrence
         (\fun (x : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (x :: []) s) [] &b &l')
       in &h.
     match (modus aequans
@@ -6613,7 +6646,7 @@ Proof.
         (&b :: []) &a),
       &facto.
     leibniz
-      (folding.right.case.recurrence
+      (folding1.right.case.recurrence
         (\fun (x : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (x :: []) s) [] &b &l')
       in |- *.
     ipso facto.
@@ -6641,7 +6674,7 @@ Lemma sort_recurrence
 Proof.
   intros A ordering a l.
   leibniz
-    (folding.right.case.recurrence
+    (folding1.right.case.recurrence
       (\fun (x : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (x :: []) s) [] &a &l)
     in |- *.
   quod idem est.
@@ -7637,7 +7670,7 @@ Lemma step
         end.
 Proof.
   intros A E b t.
-  ipso (folding.right.case.recurrence _ _ &b &t).
+  ipso (folding1.right.case.recurrence _ _ &b &t).
 Qed.
 
 (* The deduplication of a list that starts with [b] starts with [b]. *)
@@ -8277,14 +8310,14 @@ Module sum. (* List.Law.enumeration.sum *)
 
 Module closed. (* List.Law.enumeration.sum.closed *)
 
-(* [sum (range 0 n)] without walking the list: [n \mul (n \sub 1) / 2], with both
+(* [sum.nat0.fast (range 0 n)] without walking the list: [n \mul (n \sub 1) / 2], with both
  * sides multiplied by two since there is no division. It is stated from [0];
  * another start gives a different sum.
  *)
 (* List.Law.enumeration.sum.closed.form *)
 Theorem form
   : \forall (p : \Nat.Fast),
-      2%nat0_fast_decimal \mul sum (range 0 (\increment p : \Nat.Fast))
+      2%nat0_fast_decimal \mul sum.nat0.fast (range 0 (\increment p : \Nat.Fast))
       = (p : \Nat0.Fast) \mul ((\increment p : \Nat.Fast) : \Nat0.Fast).
 Proof.
   intros p.
@@ -8368,7 +8401,7 @@ Proof.
             &l' (\increment &n)
         in &h |- *.
       leibniz
-        -> (folding.right.case.recurrence (\add) 0 &n &t),
+        -> (folding1.right.case.recurrence (\add) 0 &n &t),
         -> (length.case.recurrence &u &l')
         in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
@@ -8419,7 +8452,7 @@ Proof.
   }
   let proof up := enumeration.ascent 0 (\increment &p : \Nat.Fast).
   leibniz &up in |- *.
-  apply \delta-reduction sum to |- *.
+  apply \delta-reduction sum.nat0.fast to |- *.
   apply \beta-reduction to |- *.
   leibniz &whole in |- *.
   let proof g := &gauss (replicate (\increment &p : \Nat.Fast) Unit.introduction) 0.
@@ -8743,7 +8776,7 @@ Theorem recurrence
         end.
 Proof.
   intros A ordering a l.
-  ipso (folding.right.case.recurrence _ _ &a &l).
+  ipso (folding1.right.case.recurrence _ _ &a &l).
 Qed.
 
 End case. (* List.Law.maximum.by'.case *)
@@ -8901,7 +8934,7 @@ Theorem recurrence
         end.
 Proof.
   intros A ordering a l.
-  ipso (folding.right.case.recurrence _ _ &a &l).
+  ipso (folding1.right.case.recurrence _ _ &a &l).
 Qed.
 
 End case. (* List.Law.minimum.by'.case *)
@@ -9466,36 +9499,38 @@ Qed.
 
 End equality. (* List.Law.equality *)
 
-Module summation. (* List.Law.summation *)
+Module folding2. (* List.Law.folding *)
 
-Module case. (* List.Law.summation.case *)
+Module map. (* List.Law.folding.map *)
 
-(* List.Law.summation.case.base *)
+Module case. (* List.Law.folding.map.case *)
+
+(* List.Law.folding.map.case.base *)
 Theorem base
   : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A),
-      summation plus zero g [] = zero.
+      fold.map plus zero g [] = zero.
 Proof.
   intros X A plus zero g.
   quod idem est.
 Qed.
 
-(* List.Law.summation.case.recurrence *)
+(* List.Law.folding.map.case.recurrence *)
 Theorem recurrence
   : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A) (x : X)
       (l : \List[X]),
-      summation plus zero g (x :: l) = plus (g x) (summation plus zero g l).
+      fold.map plus zero g (x :: l) = plus (g x) (fold.map plus zero g l).
 Proof.
   intros X A plus zero g x l.
-  ipso (folding.right.case.recurrence _ _ &x &l).
+  ipso (folding1.right.case.recurrence _ _ &x &l).
 Qed.
 
-End case. (* List.Law.summation.case *)
+End case. (* List.Law.folding.map.case *)
 
-(* List.Law.summation.folding *)
+(* List.Law.folding.map.folding *)
 Theorem folding
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (g : X -> A) (l : \List[X]) (a : A),
-      fold.left (\fun (acc : A) (x : X) . plus acc (g x)) a l = plus a (summation plus zero g l).
+      fold.left (\fun (acc : A) (x : X) . plus acc (g x)) a l = plus a (fold.map plus zero g l).
 Proof.
   intros X A plus zero M g l.
   match &l with | | x l' by IH end per List.induction.
@@ -9507,123 +9542,122 @@ Proof.
     simpl.
     leibniz
       -> (&IH (&plus &a (&g &x))),
-      -> (summation.case.recurrence &plus &zero &g &x &l')
+      -> (folding2.map.case.recurrence &plus &zero &g &x &l')
       in |- *.
-    ipso (Associative.associativity &a (&g &x) (summation &plus &zero &g &l')).
+    ipso (Associative.associativity &a (&g &x) (fold.map &plus &zero &g &l')).
 Qed.
 
-(* List.Law.summation.vanishing *)
+(* List.Law.folding.map.vanishing *)
 Theorem vanishing
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (l : \List[X]),
-      summation plus zero (\fun (_ : X) . zero) l = zero.
+      fold.map plus zero (\fun (_ : X) . zero) l = zero.
 Proof.
   intros X A plus zero M l.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
-  leibniz (summation.case.recurrence &plus &zero (\fun (_ : &X) . &zero) &x &l') in |- *.
+  leibniz (folding2.map.case.recurrence &plus &zero (\fun (_ : &X) . &zero) &x &l') in |- *.
   leibniz &IH in |- *.
   match (Monoid.identity &zero) with | z _ end.
   ipso &z.
 Qed.
 
-(* List.Law.summation.concatenation *)
+(* List.Law.folding.map.concatenation *)
 Theorem concatenation
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (g : X -> A) (l1 : \List[X]) (l2 : \List[X]),
-      summation plus zero g (l1 ++ l2)
-      = plus (summation plus zero g l1) (summation plus zero g l2).
+      fold.map plus zero g (l1 ++ l2)
+      = plus (fold.map plus zero g l1) (fold.map plus zero g l2).
 Proof.
   intros X A plus zero M g l1 l2.
   match &l1 with | | x l' by IH end per List.induction.
-  - match (Monoid.identity (summation &plus &zero &g &l2)) with | z _ end.
+  - match (Monoid.identity (fold.map &plus &zero &g &l2)) with | z _ end.
     ipso &z.
   - leibniz
       -> (concatenation.case.recurrence &x &l' &l2),
-      -> (summation.case.recurrence &plus &zero &g &x (&l' ++ &l2)),
-      -> (summation.case.recurrence &plus &zero &g &x &l')
+      -> (folding2.map.case.recurrence &plus &zero &g &x (&l' ++ &l2)),
+      -> (folding2.map.case.recurrence &plus &zero &g &x &l')
       in |- *.
     leibniz &IH in |- *.
     let proof facto
       := Associative.associativity
-          (&g &x) (summation &plus &zero &g &l') (summation &plus &zero &g &l2).
+          (&g &x) (fold.map &plus &zero &g &l') (fold.map &plus &zero &g &l2).
     ipso facto.
 Qed.
 
-(* List.Law.summation.additivity *)
+(* List.Law.folding.map.additivity *)
 Theorem additivity
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A}
         {M : Monoid.Abelian plus zero}
       (g1 : X -> A) (g2 : X -> A) (l : \List[X]),
-      summation plus zero (\fun (x : X) . plus (g1 x) (g2 x)) l
-      = plus (summation plus zero g1 l) (summation plus zero g2 l).
+      fold.map plus zero (\fun (x : X) . plus (g1 x) (g2 x)) l
+      = plus (fold.map plus zero g1 l) (fold.map plus zero g2 l).
 Proof.
   intros X A plus zero M g1 g2 l.
   match &l with | | x l' by IH end per List.induction.
   - match (Monoid.identity &zero) with | z _ end.
     ipso &z.
   - leibniz
-      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &plus (&g1 x) (&g2 x)) &x &l'),
-      -> (summation.case.recurrence &plus &zero &g1 &x &l'),
-      -> (summation.case.recurrence &plus &zero &g2 &x &l')
+      -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . &plus (&g1 x) (&g2 x)) &x &l'),
+      -> (folding2.map.case.recurrence &plus &zero &g1 &x &l'),
+      -> (folding2.map.case.recurrence &plus &zero &g2 &x &l')
       in |- *.
     leibniz &IH in |- *.
     let proof facto
       := Commutative.Law.interchange
-          (&g1 &x) (&g2 &x) (summation &plus &zero &g1 &l') (summation &plus &zero &g2 &l').
+          (&g1 &x) (&g2 &x) (fold.map &plus &zero &g1 &l') (fold.map &plus &zero &g2 &l').
     ipso facto.
 Qed.
 
-Module homogeneity. (* List.Law.summation.homogeneity *)
+Module homogeneity. (* List.Law.folding.map.homogeneity *)
 
-(* List.Law.summation.homogeneity.left *)
+(* List.Law.folding.map.homogeneity.left *)
 Theorem left
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A}
         {one : A}
       {S : Semi.Ring plus zero times one} (c : A) (g : X -> A) (l : \List[X]),
-      summation plus zero (\fun (x : X) . times c (g x)) l = times c (summation plus zero g l).
+      fold.map plus zero (\fun (x : X) . times c (g x)) l = times c (fold.map plus zero g l).
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - match (Annihilative.annihilativity &c) with | _ r end.
     ipso &r.
   - leibniz
-      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &times &c (&g x)) &x &l'),
-      -> (summation.case.recurrence &plus &zero &g &x &l')
+      -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . &times &c (&g x)) &x &l'),
+      -> (folding2.map.case.recurrence &plus &zero &g &x &l')
       in |- *.
     leibniz &IH in |- *.
-    match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
+    match (Distributive.distributivity &c (&g &x) (fold.map &plus &zero &g &l')) with | d _ end.
     ipso &d.
 Qed.
 
-(* List.Law.summation.homogeneity.right *)
+(* List.Law.folding.map.homogeneity.right *)
 Theorem right
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A}
         {one : A}
       {S : Semi.Ring plus zero times one} (c : A) (g : X -> A) (l : \List[X]),
-      summation plus zero (\fun (x : X) . times (g x) c) l = times (summation plus zero g l) c.
+      fold.map plus zero (\fun (x : X) . times (g x) c) l = times (fold.map plus zero g l) c.
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - match (Annihilative.annihilativity &c) with | a _ end.
     ipso &a.
   - leibniz
-      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &times (&g x) &c) &x &l'),
-      -> (summation.case.recurrence &plus &zero &g &x &l')
+      -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . &times (&g x) &c) &x &l'),
+      -> (folding2.map.case.recurrence &plus &zero &g &x &l')
       in |- *.
     leibniz &IH in |- *.
-    match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
+    match (Distributive.distributivity &c (&g &x) (fold.map &plus &zero &g &l')) with | _ d end.
     ipso &d.
 Qed.
 
-End homogeneity. (* List.Law.summation.homogeneity *)
+End homogeneity. (* List.Law.folding.map.homogeneity *)
 
-(* List.Law.summation.extensionality *)
+(* List.Law.folding.map.extensionality *)
 Theorem extensionality
-  : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g1 : X -> A)
-        (g2 : X -> A)
+  : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g1 : X -> A) (g2 : X -> A)
       (l : \List[X]),
       (\forall (x : X), x \in l -> g1 x = g2 x) ->
-      summation plus zero g1 l = summation plus zero g2 l.
+      fold.map plus zero g1 l = fold.map plus zero g2 l.
 Proof.
   intros X A plus zero g1 g2 l.
   match &l with | | x l' by IH end per List.induction.
@@ -9631,8 +9665,8 @@ Proof.
     quod idem est.
   - intro h.
     leibniz
-      -> (summation.case.recurrence &plus &zero &g1 &x &l'),
-      -> (summation.case.recurrence &plus &zero &g2 &x &l')
+      -> (folding2.map.case.recurrence &plus &zero &g1 &x &l'),
+      -> (folding2.map.case.recurrence &plus &zero &g2 &x &l')
       in |- *.
     lemma cx : &x \in (&x :: &l').
     {
@@ -9656,67 +9690,67 @@ Proof.
     quod idem est.
 Qed.
 
-(* List.Law.summation.interchange *)
+(* List.Law.folding.map.interchange *)
 Theorem interchange
   : \forall {X : \Universe} {Y : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A}
       {M : Monoid.Abelian plus zero} (f : X -> Y -> A) (l1 : \List[X]) (l2 : \List[Y]),
-      summation plus zero (\fun (x : X) . summation plus zero (\fun (y : Y) . f x y) l2) l1
-      = summation plus zero (\fun (y : Y) . summation plus zero (\fun (x : X) . f x y) l1) l2.
+      fold.map plus zero (\fun (x : X) . fold.map plus zero (\fun (y : Y) . f x y) l2) l1
+      = fold.map plus zero (\fun (y : Y) . fold.map plus zero (\fun (x : X) . f x y) l1) l2.
 Proof.
   intros X Y A plus zero M f l1 l2.
   match &l1 with | | x l' by IH end per List.induction.
-  - ipso (summation.vanishing &l2).
+  - ipso (folding2.map.vanishing &l2).
   - lemma inner
-      : summation &plus &zero
-          (\fun (y : &Y) . summation &plus &zero (\fun (x0 : &X) . &f x0 y) (&x :: &l')) &l2
-        = summation &plus &zero
-            (\fun (y : &Y) . &plus (&f &x y) (summation &plus &zero (\fun (x0 : &X) . &f x0 y) &l'))
+      : fold.map &plus &zero
+          (\fun (y : &Y) . fold.map &plus &zero (\fun (x0 : &X) . &f x0 y) (&x :: &l')) &l2
+        = fold.map &plus &zero
+            (\fun (y : &Y) . &plus (&f &x y) (fold.map &plus &zero (\fun (x0 : &X) . &f x0 y) &l'))
             &l2.
     { ipso
-        (summation.extensionality &plus &zero _ _ &l2
+        (folding2.map.extensionality &plus &zero _ _ &l2
           (\fun (y : &Y) (_ : y \in &l2) .
-            summation.case.recurrence &plus &zero (\fun (x0 : &X) . &f x0 y) &x &l')). }
+            folding2.map.case.recurrence &plus &zero (\fun (x0 : &X) . &f x0 y) &x &l')). }
     leibniz
       -> &inner,
-      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . summation &plus &zero (\fun (y : &Y) . &f x y) &l2) &x &l')
+      -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . fold.map &plus &zero (\fun (y : &Y) . &f x y) &l2) &x &l')
       in |- *.
     leibniz &IH in |- *.
     let proof facto
       := Identity.symmetry
-          (summation.additivity
+          (folding2.map.additivity
             (\fun (y : &Y) . &f &x y)
-            (\fun (y : &Y) . summation &plus &zero (\fun (x0 : &X) . &f x0 y) &l') &l2).
+            (\fun (y : &Y) . fold.map &plus &zero (\fun (x0 : &X) . &f x0 y) &l') &l2).
     ipso facto.
 Qed.
 
-(* List.Law.summation.homomorphism *)
+(* List.Law.folding.map.homomorphism *)
 Theorem homomorphism
   : \forall {X : \Universe} {A : \Universe} {B : \Universe} (plus : A -> A -> A) (zero : A)
       (plus' : B -> B -> B) (zero' : B) (f : A -> B) (g : X -> A) (l : \List[X]),
       (\forall (a : A) (b : A), f (plus a b) = plus' (f a) (f b)) \Conjunction f zero = zero' ->
-      f (summation plus zero g l) = summation plus' zero' (\fun (x : X) . f (g x)) l.
+      f (fold.map plus zero g l) = fold.map plus' zero' (\fun (x : X) . f (g x)) l.
 Proof.
   intros X A B plus zero plus' zero' f g l h.
   match &h with | hp hz end.
   match &l with | | x l' by IH end per List.induction.
   - ipso &hz.
   - leibniz
-      -> (summation.case.recurrence &plus &zero &g &x &l'),
-      -> (summation.case.recurrence &plus' &zero' (\fun (x : &X) . &f (&g x)) &x &l')
+      -> (folding2.map.case.recurrence &plus &zero &g &x &l'),
+      -> (folding2.map.case.recurrence &plus' &zero' (\fun (x : &X) . &f (&g x)) &x &l')
       in |- *.
     leibniz
-      -> (&hp (&g &x) (summation &plus &zero &g &l')),
+      -> (&hp (&g &x) (fold.map &plus &zero &g &l')),
       -> &IH
       in |- *.
     quod idem est.
 Qed.
 
-(* List.Law.summation.mapping *)
+(* List.Law.folding.map.mapping *)
 Theorem mapping
   : \forall {X : \Universe} {Y : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A)
         (g : Y -> A)
       (phi : X -> Y) (l : \List[X]),
-      summation plus zero g (phi \map l) = summation plus zero (\fun (x : X) . g (phi x)) l.
+      fold.map plus zero g (phi \map l) = fold.map plus zero (\fun (x : X) . g (phi x)) l.
 Proof.
   intros X Y A plus zero g phi l.
   apply \delta-reduction (_ \map _), List_functor to |- *.
@@ -9726,19 +9760,19 @@ Proof.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
   leibniz
     -> (mapping.case.recurrence &phi &x &l'),
-    -> (summation.case.recurrence &plus &zero &g (&phi &x) (map &phi &l')),
-    -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &g (&phi x)) &x &l')
+    -> (folding2.map.case.recurrence &plus &zero &g (&phi &x) (map &phi &l')),
+    -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . &g (&phi x)) &x &l')
     in |- *.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
 
-(* List.Law.summation.rejection *)
+(* List.Law.folding.map.rejection *)
 Theorem rejection
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (t : X -> \Bool) (g : X -> A) (l : \List[X]),
       (\forall (x : X), x \in l -> t x = false) ->
-      summation plus zero (\fun (x : X) . Support.iverson zero (g x) (t x)) l = zero.
+      fold.map plus zero (\fun (x : X) . Support.iverson zero (g x) (t x)) l = zero.
 Proof.
   intros X A plus zero M t g l h.
   lemma same
@@ -9751,16 +9785,16 @@ Proof.
   }
   let proof facto
     := Identity.transitivity
-        (summation.extensionality &plus &zero
+        (folding2.map.extensionality &plus &zero
           (\fun (x : &X) . Support.iverson &zero (&g x) (&t x)) (\fun (_ : &X) . &zero) &l &same)
-        (summation.vanishing &l).
+        (folding2.map.vanishing &l).
   ipso facto.
 Qed.
 
 (* Of a list sorted strictly by [key], [t] picks the one element whose key is
  * [u].
  *)
-(* List.Law.summation.selection *)
+(* List.Law.folding.map.selection *)
 Theorem selection
   : \forall {X : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -9768,7 +9802,7 @@ Theorem selection
       (\forall (x : X), t x = true \Biconditional key x = u) ->
       Sorted (\fun (x1 : X) (x2 : X) . ((key x1) \precedes (key x2))) l ->
       y \in l -> key y = u ->
-      summation plus zero (\fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
+      fold.map plus zero (\fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.
   intros X K E R O A plus zero M key u t g l y ht.
   match &l with | | x l' by IH end per List.induction.
@@ -9778,7 +9812,7 @@ Proof.
     match &s with | ax sl end.
     simpl &c.
     leibniz
-      (summation.case.recurrence &plus &zero (\fun (x : &X) . Support.iverson &zero (&g x) (&t x)) &x &l')
+      (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . Support.iverson &zero (&g x) (&t x)) &x &l')
       in |- *.
     apply \beta-reduction to |- *.
     match &c with | yx | yl end.
@@ -9800,7 +9834,7 @@ Proof.
           in &lz.
         ex (Ordered.irreflexivity &u &lz) quodlibet.
       }
-      leibniz (summation.rejection &t &g &l' &rest) in |- *.
+      leibniz (folding2.map.rejection &t &g &l' &rest) in |- *.
       match (Monoid.identity (&g &x)) with | _ r end.
       ipso &r.
     + let proof ay := quantification.all.forward.specification &ax &y &yl.
@@ -9824,46 +9858,66 @@ Proof.
       ipso &z.
 Qed.
 
-(* List.Law.summation.catamorphism *)
+(* List.Law.folding.map.catamorphism *)
 Theorem catamorphism
   : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
         (l : \List[X]),
-      summation plus zero g l
+      fold.map plus zero g l
       = fold.right (\fun (x : X) (acc : A) . plus (g x) acc) zero l.
 Proof.
   intros X A plus zero g l.
   quod idem est.
 Qed.
 
-(* [sum] and [product] are the summation of the elements themselves, under
- * the addition and under the multiplication of [Nat0.Fast], so the laws above
- * hold of both.
+(* [sum.nat0.fast] and [product.nat0.fast] are [fold.map] of the elements
+ * themselves, under the addition and under the multiplication of [Nat0.Fast],
+ * so the laws above hold of both.
  *)
-Module specialization. (* List.Law.summation.specialization *)
+Module specialization. (* List.Law.folding.map.specialization *)
 
-(* List.Law.summation.specialization.sum *)
-Theorem sum
+Module sum. (* List.Law.folding.map.specialization.sum *)
+
+Module nat0. (* List.Law.folding.map.specialization.sum.nat0 *)
+
+(* List.Law.folding.map.specialization.sum.nat0.fast *)
+Theorem fast
   : \forall (l : \List[\Nat0.Fast]),
-      summation (\add) Nat0.Fast.Zero (\fun (x : \Nat0.Fast) . x) l = List.sum l.
+      fold.map (\add) Nat0.Fast.Zero (\fun (x : \Nat0.Fast) . x) l = List.sum.nat0.fast l.
 Proof.
   intro l.
   let proof facto
-    := summation.catamorphism (\add) Nat0.Fast.Zero (\fun (x : \Nat0.Fast) . x) &l.
+    := folding2.map.catamorphism (\add) Nat0.Fast.Zero (\fun (x : \Nat0.Fast) . x) &l.
   ipso facto.
 Qed.
 
-(* List.Law.summation.specialization.product *)
-Theorem product
+End nat0. (* List.Law.folding.map.specialization.sum.nat0 *)
+
+End sum. (* List.Law.folding.map.specialization.sum *)
+
+Module product. (* List.Law.folding.map.specialization.product *)
+
+Module nat0. (* List.Law.folding.map.specialization.product.nat0 *)
+
+(* List.Law.folding.map.specialization.product.nat0.fast *)
+Theorem fast
   : \forall (l : \List[\Nat0.Fast]),
-      summation (\mul) 1 (\fun (x : \Nat0.Fast) . x) l = List.product l.
+      fold.map (\mul) 1 (\fun (x : \Nat0.Fast) . x) l = List.product.nat0.fast l.
 Proof.
   intro l.
-  ipso (summation.catamorphism (\mul) 1 (\fun (x : \Nat0.Fast) . x) &l).
+  ipso (folding2.map.catamorphism (\mul) 1 (\fun (x : \Nat0.Fast) . x) &l).
 Qed.
 
-End specialization. (* List.Law.summation.specialization *)
+End nat0. (* List.Law.folding.map.specialization.product.nat0 *)
 
-End summation. (* List.Law.summation *)
+End product. (* List.Law.folding.map.specialization.product *)
+
+End specialization. (* List.Law.folding.map.specialization *)
+
+End map. (* List.Law.folding.map *)
+
+End folding2. (* List.Law.folding *)
+
+Module folding := folding1 <+ folding2. (* List.Law.folding *)
 
 End Law4. (* List.Law *)
 Import Law4.
