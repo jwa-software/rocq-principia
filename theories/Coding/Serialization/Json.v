@@ -810,85 +810,86 @@ Definition number := \fun (l : \List[Utf8]) .
  *)
 (* Json.read.characters *)
 (* [\List[Utf8] -> Result (Error \Product \List[Utf8]) (\List[Utf8] \Product \List[Utf8])] *)
-Fixpoint characters (l : \List[Utf8])
-  : Result (Error \Product \List[Utf8]) (\List[Utf8] \Product \List[Utf8]) :=
-  let prepend := \fun (c : Utf8) (l' : \List[Utf8]) .
-    (Product.map.first (\fun (s : \List[Utf8]) . c :: s)) \map (characters l') in
-  let unit := \fun (u : \Nat0.Fast) (l' : \List[Utf8]) .
-    match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
-    | Some c => prepend c l'
-    | None   => Result.Error (Error.LoneSurrogate \product l)
-    end in
-  let pair := \fun (high : \Nat0.Fast) (l' : \List[Utf8]) .
-    match l' with
-    | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
-        match
-          (Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)
-        with
-        | false => Result.Error (Error.LoneSurrogate \product l)
-        | true  =>
-            match unescape.code.unit k3 k2 k1 k0 with
-            | None     => Result.Error (Error.LoneSurrogate \product l)
-            | Some low =>
-                match
-                  ((1101110000000000%nat0_fast \precedes_or_equal_to low)
-                  \and (low \precedes_or_equal_to 1101111111111111%nat0_fast))
-                with
-                | false => Result.Error (Error.LoneSurrogate \product l)
-                | true  =>
-                    unit
-                      (10000000000000000
-                        \add Nat0.Fast.sub.saturating high 1101100000000000 \mul 10000000000
-                        \add Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
-                      l''
-                end
-            end
-        end
-    | _ => Result.Error (Error.LoneSurrogate \product l)
-    end in
-  match l with
-  | []      => Result.Error (Error.UnexpectedEnd \product [])
-  | c :: l' =>
-      match Utf8.test.code.unit c 0x22%byte with
-      | true  => Result.Ok ([] \product l')
-      | false =>
-          match Utf8.test.code.unit c 0x5c%byte with
-          | false =>
-              match Utf8.test.c0.control c with
-              | true  => Result.Error (Error.ControlCharacter \product (c :: l'))
-              | false => prepend c l'
-              end
+Definition characters := \fun (l : \List[Utf8]) .
+  (fix go (m : \List[Utf8]) (r : \List[Utf8])
+      : Result (Error \Product \List[Utf8]) (\List[Utf8] \Product \List[Utf8]) :=
+    let prepend := \fun (c : Utf8) (l' : \List[Utf8]) . go l' (c :: r) in
+    let unit := \fun (u : \Nat0.Fast) (l' : \List[Utf8]) .
+      match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
+      | Some c => prepend c l'
+      | None   => Result.Error (Error.LoneSurrogate \product m)
+      end in
+    let pair := \fun (high : \Nat0.Fast) (l' : \List[Utf8]) .
+      match l' with
+      | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
+          match
+            (Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)
+          with
+          | false => Result.Error (Error.LoneSurrogate \product m)
           | true  =>
-              match l' with
-              | []       => Result.Error (Error.UnexpectedEnd \product [])
-              | e :: l'' =>
-                  match unescape e with
-                  | Some c' => prepend c' l''
-                  | None    =>
-                      match Utf8.test.code.unit e 0x75%byte with
-                      | false => Result.Error (Error.InvalidEscape \product (c :: l'))
-                      | true  =>
-                          match l'' with
-                          | h3 :: h2 :: h1 :: h0 :: l''' =>
-                              match unescape.code.unit h3 h2 h1 h0 with
-                              | None      => Result.Error (Error.InvalidEscape \product (c :: l'))
-                              | Some high =>
-                                  match
-                                    ((1101100000000000%nat0_fast \precedes_or_equal_to high)
-                                      \and (high \precedes_or_equal_to 1101101111111111%nat0_fast))
-                                  with
-                                  | false => unit high l'''
-                                  | true  => pair high l'''
-                                  end
-                              end
-                          | _ => Result.Error (Error.InvalidEscape \product (c :: l'))
-                          end
-                      end
+              match unescape.code.unit k3 k2 k1 k0 with
+              | None     => Result.Error (Error.LoneSurrogate \product m)
+              | Some low =>
+                  match
+                    ((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                    \and (low \precedes_or_equal_to 1101111111111111%nat0_fast))
+                  with
+                  | false => Result.Error (Error.LoneSurrogate \product m)
+                  | true  =>
+                      unit
+                        (10000000000000000
+                          \add Nat0.Fast.sub.saturating high 1101100000000000 \mul 10000000000
+                          \add Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
+                        l''
                   end
               end
           end
-      end
-  end.
+      | _ => Result.Error (Error.LoneSurrogate \product m)
+      end in
+    match m with
+    | []      => Result.Error (Error.UnexpectedEnd \product [])
+    | c :: l' =>
+        match Utf8.test.code.unit c 0x22%byte with
+        | true  => Result.Ok ((List.reverse r) \product l')
+        | false =>
+            match Utf8.test.code.unit c 0x5c%byte with
+            | false =>
+                match Utf8.test.c0.control c with
+                | true  => Result.Error (Error.ControlCharacter \product (c :: l'))
+                | false => prepend c l'
+                end
+            | true  =>
+                match l' with
+                | []       => Result.Error (Error.UnexpectedEnd \product [])
+                | e :: l'' =>
+                    match unescape e with
+                    | Some c' => prepend c' l''
+                    | None    =>
+                        match Utf8.test.code.unit e 0x75%byte with
+                        | false => Result.Error (Error.InvalidEscape \product (c :: l'))
+                        | true  =>
+                            match l'' with
+                            | h3 :: h2 :: h1 :: h0 :: l''' =>
+                                match unescape.code.unit h3 h2 h1 h0 with
+                                | None      => Result.Error (Error.InvalidEscape \product (c :: l'))
+                                | Some high =>
+                                    match
+                                      ((1101100000000000%nat0_fast \precedes_or_equal_to high)
+                                        \and (high \precedes_or_equal_to 1101101111111111%nat0_fast))
+                                    with
+                                    | false => unit high l'''
+                                    | true  => pair high l'''
+                                    end
+                                end
+                            | _ => Result.Error (Error.InvalidEscape \product (c :: l'))
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    l [].
 
 (* A string at the front of [l]: its opening quotation mark, then
  * [read.characters].
@@ -3466,6 +3467,352 @@ Qed.
 
 End number. (* Json.Law.reading.number *)
 
+Module characters1. (* Json.Law.reading.characters *)
+
+(* The loop of [read.characters] puts its accumulator, reversed, in front of the characters
+ * [read.characters] reads; stated for every suffix [s] of [l] at once, since the loop goes on
+ * past up to twelve elements at a time.
+ *)
+#[local]
+Lemma loop
+  : \forall (l : \List[Utf8]) (s : \List[Utf8]), (\forsome (q : \List[Utf8]), l = q ++ s) ->
+      \forall (r : \List[Utf8]),
+        (fix go (m : \List[Utf8]) (r : \List[Utf8])
+            : Result (Error \Product \List[Utf8]) (\List[Utf8] \Product \List[Utf8]) :=
+          let prepend := \fun (c : Utf8) (l' : \List[Utf8]) . go l' (c :: r) in
+          let unit := \fun (u : \Nat0.Fast) (l' : \List[Utf8]) .
+            match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
+            | Some c => prepend c l'
+            | None   => Result.Error (Error.LoneSurrogate \product m)
+            end in
+          let pair := \fun (high : \Nat0.Fast) (l' : \List[Utf8]) .
+            match l' with
+            | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
+                match
+                  (Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)
+                with
+                | false => Result.Error (Error.LoneSurrogate \product m)
+                | true  =>
+                    match unescape.code.unit k3 k2 k1 k0 with
+                    | None     => Result.Error (Error.LoneSurrogate \product m)
+                    | Some low =>
+                        match
+                          ((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                          \and (low \precedes_or_equal_to 1101111111111111%nat0_fast))
+                        with
+                        | false => Result.Error (Error.LoneSurrogate \product m)
+                        | true  =>
+                            unit
+                              (10000000000000000
+                                \add Nat0.Fast.sub.saturating high 1101100000000000 \mul 10000000000
+                                \add Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
+                              l''
+                        end
+                    end
+                end
+            | _ => Result.Error (Error.LoneSurrogate \product m)
+            end in
+          match m with
+          | []      => Result.Error (Error.UnexpectedEnd \product [])
+          | c :: l' =>
+              match Utf8.test.code.unit c 0x22%byte with
+              | true  => Result.Ok ((List.reverse r) \product l')
+              | false =>
+                  match Utf8.test.code.unit c 0x5c%byte with
+                  | false =>
+                      match Utf8.test.c0.control c with
+                      | true  => Result.Error (Error.ControlCharacter \product (c :: l'))
+                      | false => prepend c l'
+                      end
+                  | true  =>
+                      match l' with
+                      | []       => Result.Error (Error.UnexpectedEnd \product [])
+                      | e :: l'' =>
+                          match unescape e with
+                          | Some c' => prepend c' l''
+                          | None    =>
+                              match Utf8.test.code.unit e 0x75%byte with
+                              | false => Result.Error (Error.InvalidEscape \product (c :: l'))
+                              | true  =>
+                                  match l'' with
+                                  | h3 :: h2 :: h1 :: h0 :: l''' =>
+                                      match unescape.code.unit h3 h2 h1 h0 with
+                                      | None      => Result.Error (Error.InvalidEscape \product (c :: l'))
+                                      | Some high =>
+                                          match
+                                            ((1101100000000000%nat0_fast \precedes_or_equal_to high)
+                                              \and (high \precedes_or_equal_to 1101101111111111%nat0_fast))
+                                          with
+                                          | false => unit high l'''
+                                          | true  => pair high l'''
+                                          end
+                                      end
+                                  | _ => Result.Error (Error.InvalidEscape \product (c :: l'))
+                                  end
+                              end
+                          end
+                      end
+                  end
+              end
+          end)
+          s r
+        = (Product.map.first
+            (\fun (cs : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) cs r))
+            \map (read.characters s).
+Proof.
+  intro l.
+  match &l with | | c0 l0 by IH end per List.induction.
+  - intros s h r.
+    match &h with | introduction q eq end.
+    match &q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity &s) in &eq.
+      leibniz (symm &eq) in |- *.
+      quod idem est.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
+      ex &eq quodlibet.
+  - intros s h r.
+    match &h with | introduction q eq end.
+    match &q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity &s) in &eq.
+      leibniz (symm &eq) in |- *.
+      apply \zeta-reduction to &IH.
+      apply \beta-reduction to &IH.
+      apply \delta-reduction read.characters to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      apply \beta-reduction to |- *.
+      apply \zeta-reduction to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      match (Utf8.test.code.unit &c0 0x22%byte) with | | end; try? [quod idem est].
+      match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
+      * match &l0 with | | x l1 end; try? [quod idem est].
+        match (unescape &x) with | | c' end.
+        --
+          match (Utf8.test.code.unit &x 0x75%byte) with | | end; try? [quod idem est].
+          match &l1 with | | h3 l2 end; try? [quod idem est].
+          match &l2 with | | h2 l3 end; try? [quod idem est].
+          match &l3 with | | h1 l4 end; try? [quod idem est].
+          match &l4 with | | h0 l5 end; try? [quod idem est].
+          match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end; try? [quod idem est].
+          match
+            (((1101100000000000%nat0_fast \precedes_or_equal_to &high)
+              \and (&high \precedes_or_equal_to 1101101111111111%nat0_fast)))
+          with | | end.
+          ++
+            match &l5 with | | b l6 end; try? [quod idem est].
+            match &l6 with | | u l7 end; try? [quod idem est].
+            match &l7 with | | k3 l8 end; try? [quod idem est].
+            match &l8 with | | k2 l9 end; try? [quod idem est].
+            match &l9 with | | k1 l10 end; try? [quod idem est].
+            match &l10 with | | k0 l11 end; try? [quod idem est].
+            match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with
+            | |
+            end; try? [quod idem est].
+            match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end; try? [quod idem est].
+            match
+              (((1101110000000000%nat0_fast \precedes_or_equal_to &low)
+                \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
+            with | | end; try? [quod idem est].
+            match
+              (Utf8.convert.from.u32
+                (U32.convert.from.nat0.fast
+                  (10000000000000000
+                    \add Nat0.Fast.sub.saturating &high 1101100000000000 \mul 10000000000
+                    \add Nat0.Fast.sub.saturating &low 1101110000000000)%nat0_fast))
+            with | | c end; try? [quod idem est].
+            leibniz
+              -> (&IH &l11
+                (Exists.introduction
+                  (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                  (Identity.reflexivity _))
+                (&c :: &r)),
+              -> (&IH &l11
+                (Exists.introduction
+                  (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                  (Identity.reflexivity _))
+                (&c :: []))
+              in |- *.
+            match (read.characters &l11) with | p | e end; try? [quod idem est].
+            match &p with | cs rest end.
+            quod idem est.
+          ++
+            match (Utf8.convert.from.u32 (U32.convert.from.nat0.fast &high)) with | | c end;
+              try? [quod idem est].
+            leibniz
+              -> (&IH &l5
+                (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: []) (Identity.reflexivity _))
+                (&c :: &r)),
+              -> (&IH &l5
+                (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: []) (Identity.reflexivity _))
+                (&c :: []))
+              in |- *.
+            match (read.characters &l5) with | p | e end; try? [quod idem est].
+            match &p with | cs rest end.
+            quod idem est.
+        --
+          leibniz
+            -> (&IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) (&c' :: &r)),
+            -> (&IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) (&c' :: []))
+            in |- *.
+          match (read.characters &l1) with | p | e end; try? [quod idem est].
+          match &p with | cs rest end.
+          quod idem est.
+      * match (Utf8.test.c0.control &c0) with | | end; try? [quod idem est].
+        leibniz
+          -> (&IH &l0 (Exists.introduction [] (Identity.reflexivity _)) (&c0 :: &r)),
+          -> (&IH &l0 (Exists.introduction [] (Identity.reflexivity _)) (&c0 :: []))
+          in |- *.
+        match (read.characters &l0) with | p | e end; try? [quod idem est].
+        match &p with | cs rest end.
+        quod idem est.
+    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
+      match (List.Law.cons.injectivity &eq) with | _ et end.
+      ipso (&IH &s (Exists.introduction &q' &et) &r).
+Qed.
+
+Module case. (* Json.Law.reading.characters.case *)
+
+(* Json.Law.reading.characters.case.base *)
+Theorem base : read.characters [] = Result.Error (Error.UnexpectedEnd \product []).
+Proof.
+  quod idem est.
+Qed.
+
+(* Json.Law.reading.characters.case.recurrence *)
+Theorem recurrence
+  : \forall (c0 : Utf8) (l0 : \List[Utf8]),
+      read.characters (c0 :: l0)
+      = let prepend := \fun (c : Utf8) (l' : \List[Utf8]) .
+          (Product.map.first (\fun (s : \List[Utf8]) . c :: s)) \map (read.characters l') in
+        let unit := \fun (u : \Nat0.Fast) (l' : \List[Utf8]) .
+          match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
+          | Some c => prepend c l'
+          | None   => Result.Error (Error.LoneSurrogate \product (c0 :: l0))
+          end in
+        let pair := \fun (high : \Nat0.Fast) (l' : \List[Utf8]) .
+          match l' with
+          | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
+              match
+                (Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)
+              with
+              | false => Result.Error (Error.LoneSurrogate \product (c0 :: l0))
+              | true  =>
+                  match unescape.code.unit k3 k2 k1 k0 with
+                  | None     => Result.Error (Error.LoneSurrogate \product (c0 :: l0))
+                  | Some low =>
+                      match
+                        ((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                        \and (low \precedes_or_equal_to 1101111111111111%nat0_fast))
+                      with
+                      | false => Result.Error (Error.LoneSurrogate \product (c0 :: l0))
+                      | true  =>
+                          unit
+                            (10000000000000000
+                              \add Nat0.Fast.sub.saturating high 1101100000000000 \mul 10000000000
+                              \add Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
+                            l''
+                      end
+                  end
+              end
+          | _ => Result.Error (Error.LoneSurrogate \product (c0 :: l0))
+          end in
+        match Utf8.test.code.unit c0 0x22%byte with
+        | true  => Result.Ok ([] \product l0)
+        | false =>
+            match Utf8.test.code.unit c0 0x5c%byte with
+            | false =>
+                match Utf8.test.c0.control c0 with
+                | true  => Result.Error (Error.ControlCharacter \product (c0 :: l0))
+                | false => prepend c0 l0
+                end
+            | true  =>
+                match l0 with
+                | []       => Result.Error (Error.UnexpectedEnd \product [])
+                | e :: l'' =>
+                    match unescape e with
+                    | Some c' => prepend c' l''
+                    | None    =>
+                        match Utf8.test.code.unit e 0x75%byte with
+                        | false => Result.Error (Error.InvalidEscape \product (c0 :: l0))
+                        | true  =>
+                            match l'' with
+                            | h3 :: h2 :: h1 :: h0 :: l''' =>
+                                match unescape.code.unit h3 h2 h1 h0 with
+                                | None      => Result.Error (Error.InvalidEscape \product (c0 :: l0))
+                                | Some high =>
+                                    match
+                                      ((1101100000000000%nat0_fast \precedes_or_equal_to high)
+                                        \and (high \precedes_or_equal_to 1101101111111111%nat0_fast))
+                                    with
+                                    | false => unit high l'''
+                                    | true  => pair high l'''
+                                    end
+                                end
+                            | _ => Result.Error (Error.InvalidEscape \product (c0 :: l0))
+                            end
+                        end
+                    end
+                end
+            end
+        end.
+Proof.
+  intros c0 l0.
+  apply \delta-reduction read.characters to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \zeta-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (Utf8.test.code.unit &c0 0x22%byte) with | | end; try? [quod idem est].
+  match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
+  - match &l0 with | | x l1 end; try? [quod idem est].
+    match (unescape &x) with | | c' end.
+    + match (Utf8.test.code.unit &x 0x75%byte) with | | end; try? [quod idem est].
+      match &l1 with | | h3 l2 end; try? [quod idem est].
+      match &l2 with | | h2 l3 end; try? [quod idem est].
+      match &l3 with | | h1 l4 end; try? [quod idem est].
+      match &l4 with | | h0 l5 end; try? [quod idem est].
+      match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end; try? [quod idem est].
+      match
+        (((1101100000000000%nat0_fast \precedes_or_equal_to &high)
+          \and (&high \precedes_or_equal_to 1101101111111111%nat0_fast)))
+      with | | end.
+      * match &l5 with | | b l6 end; try? [quod idem est].
+        match &l6 with | | u l7 end; try? [quod idem est].
+        match &l7 with | | k3 l8 end; try? [quod idem est].
+        match &l8 with | | k2 l9 end; try? [quod idem est].
+        match &l9 with | | k1 l10 end; try? [quod idem est].
+        match &l10 with | | k0 l11 end; try? [quod idem est].
+        match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with
+        | |
+        end; try? [quod idem est].
+        match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end; try? [quod idem est].
+        match
+          (((1101110000000000%nat0_fast \precedes_or_equal_to &low)
+            \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
+        with | | end; try? [quod idem est].
+        match
+          (Utf8.convert.from.u32
+            (U32.convert.from.nat0.fast
+              (10000000000000000
+                \add Nat0.Fast.sub.saturating &high 1101100000000000 \mul 10000000000
+                \add Nat0.Fast.sub.saturating &low 1101110000000000)%nat0_fast))
+        with | | c end; try? [quod idem est].
+        ipso (reading.characters1.loop &l11 &l11 (Exists.introduction [] (Identity.reflexivity _)) (&c :: [])).
+      * match (Utf8.convert.from.u32 (U32.convert.from.nat0.fast &high)) with | | c end;
+          try? [quod idem est].
+        ipso (reading.characters1.loop &l5 &l5 (Exists.introduction [] (Identity.reflexivity _)) (&c :: [])).
+    + ipso (reading.characters1.loop &l1 &l1 (Exists.introduction [] (Identity.reflexivity _)) (&c' :: [])).
+  - match (Utf8.test.c0.control &c0) with | | end; try? [quod idem est].
+    ipso (reading.characters1.loop &l0 &l0 (Exists.introduction [] (Identity.reflexivity _)) (&c0 :: [])).
+Qed.
+
+End case. (* Json.Law.reading.characters.case *)
+
+End characters1. (* Json.Law.reading.characters *)
+
 Module character. (* Json.Law.reading.character *)
 
 (* [read.characters] reads back one character as [escape] writes it. A
@@ -3479,19 +3826,21 @@ Theorem inversion
       = (Product.map.first (\fun (s : \List[Utf8]) . c :: s)) \map (read.characters l).
 Proof.
   intros c l.
-  match &c with | x p | x y p | x y z p | x y z w p end; try? [quod idem est].
+  match &c with | x p | x y p | x y z p | x y z w p end;
+    try? [ipso (reading.characters1.loop &l &l (Exists.introduction [] (Identity.reflexivity _)) (_ :: []))].
   match &x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | | end.
   - match &p with end.
     match &b6 with | | end; match &b5 with | | end; match &b4 with | | end;
       match &b3 with | | end; match &b2 with | | end; match &b1 with | | end;
-      match &b0 with | | end; quod idem est.
+      match &b0 with | | end;
+      ipso (reading.characters1.loop &l &l (Exists.introduction [] (Identity.reflexivity _)) (_ :: [])).
   - ex &p quodlibet.
 Qed.
 
 End character. (* Json.Law.reading.character *)
 
-Module characters. (* Json.Law.reading.characters *)
+Module characters2. (* Json.Law.reading.characters *)
 
 (* [read.characters] reads back the characters [quote] writes, up to the
  * closing quotation mark.
@@ -3587,7 +3936,7 @@ Proof.
   intros o w m cs r h e.
   match &o with | | c end.
   - ex &e quodlibet.
-  - ipso (reading.characters.consumption.prepending &c &m &cs &r &h &e).
+  - ipso (reading.characters2.consumption.prepending &c &m &cs &r &h &e).
 Qed.
 
 (* Each way [read.characters] goes on reads on a suffix of [l0], so what it
@@ -3605,7 +3954,9 @@ Lemma step
         \forsome (p : \List[Utf8]), c0 :: l0 = p ++ r.
 Proof.
   intros c0 l0 IH cs r e.
-  simpl &e.
+  leibniz (reading.characters1.case.recurrence &c0 &l0) in &e.
+  apply \zeta-reduction to &e.
+  apply \beta-reduction to &e.
   match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
   - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists (&c0 :: []).
@@ -3653,7 +4004,7 @@ Proof.
                     \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
                 with | | end.
                 { match
-                    (reading.characters.consumption.decoding _ _ &l11 &cs &r
+                    (reading.characters2.consumption.decoding _ _ &l11 &cs &r
                       (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
                         &IH &l11
                           (Exists.introduction
@@ -3672,7 +4023,7 @@ Proof.
               ex &e quodlibet.
             **
               match
-              (reading.characters.consumption.decoding _ _ &l5 &cs &r
+              (reading.characters2.consumption.decoding _ _ &l5 &cs &r
                 (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
                   &IH &l5
                     (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: [])
@@ -3686,7 +4037,7 @@ Proof.
           ++ ex &e quodlibet.
         --
           match
-          (reading.characters.consumption.prepending &c' &l1 &cs &r
+          (reading.characters2.consumption.prepending &c' &l1 &cs &r
             (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
               &IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) cs' r')
             &e)
@@ -3701,7 +4052,7 @@ Proof.
     + match (Utf8.test.c0.control &c0) with | | end.
       * ex &e quodlibet.
       * match
-          (reading.characters.consumption.prepending &c0 &l0 &cs &r
+          (reading.characters2.consumption.prepending &c0 &l0 &cs &r
             (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
               &IH &l0 (Exists.introduction [] (Identity.reflexivity _)) cs' r')
             &e)
@@ -3740,7 +4091,7 @@ Proof.
       match &q with | | x q' end.
       + leibniz (List.Law.concatenation.left.identity &s) in &eq.
         leibniz (symm &eq) in &e |- *.
-        ipso (reading.characters.consumption.step &c0 &l0 &IH &cs &r &e).
+        ipso (reading.characters2.consumption.step &c0 &l0 &IH &cs &r &e).
       + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
         match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &cs &r &e).
@@ -3782,7 +4133,7 @@ Proof.
   intros o x m r h e.
   match &o with | | c end.
   - ex (refusal.reason &e) quodlibet.
-  - ipso (reading.characters.inexhaustibility.prepending &c &m &r &h &e).
+  - ipso (reading.characters2.inexhaustibility.prepending &c &m &r &h &e).
 Qed.
 
 (* Each way [read.characters] goes on reads on a suffix of [l0], so it never
@@ -3798,7 +4149,9 @@ Lemma step
         \neg (read.characters (c0 :: l0) = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH r e.
-  simpl &e.
+  leibniz (reading.characters1.case.recurrence &c0 &l0) in &e.
+  apply \zeta-reduction to &e.
+  apply \beta-reduction to &e.
   match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
   - ex &e quodlibet.
   - match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
@@ -3843,7 +4196,7 @@ Proof.
                     \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
                 with | | end.
                 { ipso
-                    (reading.characters.inexhaustibility.decoding _ _ &l11 &r
+                    (reading.characters2.inexhaustibility.decoding _ _ &l11 &r
                       (&IH &l11
                         (Exists.introduction
                           (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
@@ -3854,7 +4207,7 @@ Proof.
               ex (refusal.reason &e) quodlibet.
             **
               ipso
-              (reading.characters.inexhaustibility.decoding _ _ &l5 &r
+              (reading.characters2.inexhaustibility.decoding _ _ &l5 &r
                 (&IH &l5
                   (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: [])
                     (Identity.reflexivity _)))
@@ -3862,13 +4215,13 @@ Proof.
           ++ ex (refusal.reason &e) quodlibet.
         --
           ipso
-          (reading.characters.inexhaustibility.prepending &c' &l1 &r
+          (reading.characters2.inexhaustibility.prepending &c' &l1 &r
             (&IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)))
             &e).
     + match (Utf8.test.c0.control &c0) with | | end.
       * ex (refusal.reason &e) quodlibet.
       * ipso
-          (reading.characters.inexhaustibility.prepending &c0 &l0 &r
+          (reading.characters2.inexhaustibility.prepending &c0 &l0 &r
             (&IH &l0 (Exists.introduction [] (Identity.reflexivity _)))
             &e).
 Qed.
@@ -3900,7 +4253,7 @@ Proof.
       match &q with | | x q' end.
       + leibniz (List.Law.concatenation.left.identity &s) in &eq.
         leibniz (symm &eq) in &e.
-        ipso (reading.characters.inexhaustibility.step &c0 &l0 &IH &r &e).
+        ipso (reading.characters2.inexhaustibility.step &c0 &l0 &IH &r &e).
       + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
         match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &r &e).
@@ -3909,7 +4262,9 @@ Proof.
   ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &r &e).
 Qed.
 
-End characters. (* Json.Law.reading.characters *)
+End characters2. (* Json.Law.reading.characters *)
+
+Module characters := characters1 <+ characters2. (* Json.Law.reading.characters *)
 
 Module string. (* Json.Law.reading.string *)
 
