@@ -1014,6 +1014,35 @@ Example types_collection_all_delivers_list_mapping_accumulation
       = (List.reverse (List.map f l) ++ k)%list
   := @List.Law.mapping.accumulation.
 
+Example types_collection_all_computes_list_filter
+  : List.filter Nat0.test.even (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list = (2%n0 :: 4%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_filtering_emptiness
+  : forall (A : Type) (p : A -> Bool), List.filter p []%list = []%list
+  := @List.Law.filtering.emptiness.
+
+Example types_collection_all_delivers_list_filtering_unfolding
+  : forall (A : Type) (p : A -> Bool) (a : A) (l : List A),
+      List.filter p (a :: l)%list
+      = match p a with
+        | true  => (a :: List.filter p l)%list
+        | false => List.filter p l
+        end
+  := @List.Law.filtering.unfolding.
+
+Example types_collection_all_delivers_list_filtering_accumulation
+  : forall (A : Type) (p : A -> Bool) (k : List A) (l : List A),
+      List.fold.left
+        (fun (r : List A) (a : A) .
+          match p a with
+          | true  => (a :: r)%list
+          | false => r
+          end)
+        k l
+      = (List.reverse (List.filter p l) ++ k)%list
+  := @List.Law.filtering.accumulation.
+
 Example types_collection_all_delivers_list_counting_replication
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
       List.count p (List.replicate n a) = Support.iverson Nat0.Fast.Zero n (p a)
