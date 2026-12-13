@@ -1103,10 +1103,13 @@ Theorem concatenation
       convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
 Proof.
   intros A x y.
-  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  euclid convert.into.list ((&a :: &x') ++ &y)%list_plus
+    = (&a :: convert.into.list ((&x' ++ &y)%list_plus))%list per definitionem
+    = (&a :: List.concat (convert.into.list &x') (convert.into.list &y))%list per &IH
+    = List.concat (&a :: convert.into.list &x')%list (convert.into.list &y)
+        per List.Law.concatenation.unfolding &a (convert.into.list &x') (convert.into.list &y)
+    = List.concat (convert.into.list (&a :: &x')%list_plus) (convert.into.list &y) per definitionem.
 Qed.
 
 End over. (* List.Plus.Law.conversion.distributivity.over *)

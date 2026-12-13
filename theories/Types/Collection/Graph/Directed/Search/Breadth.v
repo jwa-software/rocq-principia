@@ -460,6 +460,7 @@ Proof.
   - intros k h.
     match &k with | | p end; ipso \verum.
   - intros k h.
+    leibniz (List.Law.concatenation.unfolding &y &a' (&x :: [])%list) in |- *.
     match &k with | | j end.
     + ex &h quodlibet.
     + match &j with | | j' end.

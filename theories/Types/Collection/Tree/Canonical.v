@@ -623,7 +623,9 @@ Proof.
             (List.Law.concatenation.associativity
               (Tree.Binary.convert.into.list &t) (&a :: Tree.Binary.convert.into.list &u) &rest'')
             in |- *.
-          simpl.
+          leibniz
+            (List.Law.concatenation.unfolding &a (Tree.Binary.convert.into.list &u) &rest'')
+            in |- *.
           leibniz &ur in |- *.
           ipso &tl.
         --

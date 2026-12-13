@@ -578,7 +578,10 @@ Proof.
     + intro h.
       ipso &h.
   - intros l1 v l2.
-    match &l1 with | | y l1' end; unfold List.concat in |- *; quod est absurdum.
+    match &l1 with | | y l1' end.
+    + quod est absurdum.
+    + leibniz (List.Law.concatenation.unfolding &y &l1' (&v :: &l2)%list) in |- *.
+      quod est absurdum.
 Qed.
 
 (* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
@@ -630,7 +633,8 @@ Lemma ordering
 Proof.
   intros K E R O g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
-  - unfold List.concat in |- *.
+  - apply \delta-reduction List.concat to |- *.
+    apply \beta-reduction to |- *.
     intro e.
     match (List.Law.cons.injectivity &e) with | sv rl end.
     leibniz (symm &sv) in |- *.
@@ -645,7 +649,7 @@ Proof.
   - intro e.
     let proof e'
       : (&s :: &rest)%list = (&y :: (&l1' ++ &v :: &l2))%list
-      := &e.
+      := trans &e, (List.Law.concatenation.unfolding &y &l1' (&v :: &l2)%list).
     match (List.Law.cons.injectivity &e') with | _ rl end.
     ipso (&ordered &l1' &v &l2 &rl).
 Qed.
@@ -936,14 +940,17 @@ Proof.
         match &h' with | introduction r e end.
         exists (&y :: &q)%list, &r.
         leibniz &e in |- *.
-        quod idem est.
+        ipso (List.Law.concatenation.unfolding &y &q (&a :: &r)%list).
   }
   lemma regroup
     : \forall (q : \List[&K]) (a : &K) (r : \List[&K]) (b : &K) (l2 : \List[&K]),
         ((q ++ a :: r) ++ b :: l2)%list = (q ++ a :: (r ++ b :: l2))%list.
   {
     intros q a r b l2.
-    leibniz (List.Law.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list) in |- *.
+    leibniz
+      -> (List.Law.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list),
+      -> (List.Law.concatenation.unfolding &a &r (&b :: &l2)%list)
+      in |- *.
     quod idem est.
   }
   lemma before
@@ -1000,7 +1007,8 @@ Proof.
               &order = (l1 ++ c :: l2)%list -> b \in l1) .
           &beyond a b c f IH)).
   }
-  unfold Graph.Directed.Acyclic in |- *.
+  apply \delta-reduction Graph.Directed.Acyclic to |- *.
+  apply \beta-reduction to |- *.
   intro v.
   intro t.
   lemma vertex : Graph.Directed.Contains &v &g.
@@ -1029,7 +1037,8 @@ Proof.
     ipso (&regroup &q &v &r &v &l2).
   }
   match (&ordered &q &v (&r ++ &v :: &l2)%list &whole) with | once _ end.
-  unfold (\neg _) in &once.
+  apply \delta-reduction (\neg _) to &once.
+  apply \beta-reduction to &once.
   ipso
     (&once
       (modus aequans (List.Law.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
@@ -1652,7 +1661,8 @@ Theorem maximality
         -> (\cardinality l' <= \cardinality l)%nat0_fast.
 Proof.
   intros K E R O g l l' e w.
-  unfold path.longest in &e.
+  apply \delta-reduction path.longest to &e.
+  apply \beta-reduction to &e.
   match (sort &g) with | | order end |- s.
   - let proof e'
       : @None (\List[&K]) = Some &l
@@ -1687,7 +1697,7 @@ Proof.
         - exists &y.
           quod idem est.
         - exists &z.
-          quod idem est.
+          ipso (congru List.head, (List.Law.concatenation.unfolding &z &m (&y :: [])%list)).
       }
       match &final with | introduction v lv end.
       match (Graph.Directed.Law.walking.backward &g (&y :: &l'')%list &y &v &w

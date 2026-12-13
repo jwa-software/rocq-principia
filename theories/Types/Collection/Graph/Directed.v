@@ -1289,7 +1289,12 @@ Proof.
         match &bv with | cv _ end.
         match &rest with | cx e end.
         ipso (&cv \conj (&e \conj (&cx \conj (\verum \conj \verum)))).
-    + leibniz (List.Law.last.invariance &v &w &r'') in |- *.
+    + leibniz
+        -> (List.Law.last.invariance &v &w &r''),
+        -> (List.Law.concatenation.unfolding &v (&w :: &r'')%list (&x :: [])%list),
+        -> (List.Law.concatenation.unfolding &w &r'' (&x :: [])%list)
+        in |- *.
+      leibniz (List.Law.concatenation.unfolding &w &r'' (&x :: [])%list) in &IH.
       divide et impera.
       * intro h.
         match &h with | cv rest end.

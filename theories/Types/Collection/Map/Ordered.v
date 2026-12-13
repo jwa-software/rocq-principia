@@ -357,7 +357,8 @@ Proof.
   intros K E R O V k l m h.
   match &l with | | q l' by IH end per List.induction.
   - ipso &h.
-  - simpl.
+  - leibniz (List.Law.concatenation.unfolding &q &l' &m) in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + quod idem est.
     + quod idem est.
@@ -382,6 +383,7 @@ Proof.
     modus aequans (Ordered.reflection (\pi_1 &q) &k), &qk |- qk'.
     modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &q)), &qk'
       |- c.
+    leibniz (List.Law.concatenation.unfolding &q &l' &m) in |- *.
     simpl.
     leibniz &c in |- *.
     ipso (&IH &a').

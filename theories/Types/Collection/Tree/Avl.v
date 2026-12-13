@@ -908,11 +908,13 @@ Lemma sequence
       = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
-  unfold rotate.right in |- *.
+  apply \delta-reduction rotate.right to |- *.
+  apply \beta-reduction to |- *.
   match &l with | Leaf | Node ll c lr hl end; try? [quod idem est].
   match ((height &lr) == (\increment (height &ll))) with | | end |- t.
   - match &lr with | Leaf | Node lrl d lrr hlr end; try? [quod idem est].
-    unfold node in |- *.
+    apply \delta-reduction node to |- *.
+    apply \beta-reduction to |- *.
     simpl.
     leibniz
       (List.Law.concatenation.associativity
@@ -932,20 +934,43 @@ Proof.
             (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))))
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
-    simpl.
+    leibniz
+      (List.Law.concatenation.unfolding &c
+        (List.concat
+          (Tree.Binary.convert.into.list (convert.into.tree &lrl))
+          (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr))))
+        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
+      in |- *.
     leibniz
       (List.Law.concatenation.associativity
         (Tree.Binary.convert.into.list (convert.into.tree &lrl))
         (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
+    leibniz
+      -> (List.Law.concatenation.unfolding &c
+            (Tree.Binary.convert.into.list (convert.into.tree &lrl))
+            (List.Cons &d
+              (List.concat
+                (Tree.Binary.convert.into.list (convert.into.tree &lrr))
+                (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r)))))),
+      -> (List.Law.concatenation.unfolding &d
+            (Tree.Binary.convert.into.list (convert.into.tree &lrr))
+            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
+      in |- *.
     quod idem est.
-  - unfold node in |- *.
+  - apply \delta-reduction node to |- *.
+    apply \beta-reduction to |- *.
     simpl.
     leibniz
       (List.Law.concatenation.associativity
         (Tree.Binary.convert.into.list (convert.into.tree &ll))
         (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lr)))
+        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
+      in |- *.
+    leibniz
+      (List.Law.concatenation.unfolding &c
+        (Tree.Binary.convert.into.list (convert.into.tree &lr))
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
       in |- *.
     quod idem est.
@@ -1371,11 +1396,13 @@ Lemma sequence
       = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
-  unfold rotate.left in |- *.
+  apply \delta-reduction rotate.left to |- *.
+  apply \beta-reduction to |- *.
   match &r with | Leaf | Node rl c rr hr end; try? [quod idem est].
   match ((height &rl) == (\increment (height &rr))) with | | end |- t.
   - match &rl with | Leaf | Node rll d rlr hrl end; try? [quod idem est].
-    unfold node in |- *.
+    apply \delta-reduction node to |- *.
+    apply \beta-reduction to |- *.
     simpl.
     leibniz
       (List.Law.concatenation.associativity
@@ -1392,13 +1419,30 @@ Proof.
         (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &rlr)))
         (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
       in |- *.
+    leibniz
+      -> (List.Law.concatenation.unfolding &a
+            (Tree.Binary.convert.into.list (convert.into.tree &rll))
+            (List.Cons &d
+              (List.concat
+                (Tree.Binary.convert.into.list (convert.into.tree &rlr))
+                (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr)))))),
+      -> (List.Law.concatenation.unfolding &d
+            (Tree.Binary.convert.into.list (convert.into.tree &rlr))
+            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
+      in |- *.
     quod idem est.
-  - unfold node in |- *.
+  - apply \delta-reduction node to |- *.
+    apply \beta-reduction to |- *.
     simpl.
     leibniz
       (List.Law.concatenation.associativity
         (Tree.Binary.convert.into.list (convert.into.tree &l))
         (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rl)))
+        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
+      in |- *.
+    leibniz
+      (List.Law.concatenation.unfolding &a
+        (Tree.Binary.convert.into.list (convert.into.tree &rl))
         (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
       in |- *.
     quod idem est.

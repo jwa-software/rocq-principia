@@ -397,7 +397,7 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction (&a :: &f) &r)) in |- *.
-  quod idem est.
+  ipso (List.Law.concatenation.unfolding &a &f (List.reverse &r)).
 Qed.
 
 End front. (* Queue.DE.Law.pushing.front *)
@@ -481,7 +481,7 @@ Proof.
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f' &r)) in |- *.
-    quod idem est.
+    ipso (congru List.pop, (List.Law.concatenation.unfolding &a &f' (List.reverse &r))).
 Qed.
 
 End front. (* Queue.DE.Law.popping.front *)
@@ -527,9 +527,10 @@ Proof.
         := Identity.reflexivity _.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
-      simpl.
-      leibniz (List.Law.reversal.involution &r) in |- *.
-      quod idem est.
+      euclid Some (&a \product List.reverse (convert.into.list (DE.introduction [] &r)))
+        = Some (&a \product List.reverse (List.reverse &r)) per definitionem
+        = Some (&a \product &r)                             per List.Law.reversal.involution &r
+        = List.pop (&a :: &r)                               per definitionem.
   - let proof g
       : (Product.map.second (\fun (d' : DE &A) . List.reverse (convert.into.list d')))
           \map (pop.rear (DE.introduction &f (&a :: &r')))
@@ -558,7 +559,7 @@ Proof.
       in |- *.
     leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
     leibniz (List.Law.reversal.involution &r') in |- *.
-    quod idem est.
+    ipso (congru List.pop, (List.Law.concatenation.unfolding &a &r' (List.reverse &f))).
 Qed.
 
 End rear. (* Queue.DE.Law.popping.rear *)
@@ -578,7 +579,9 @@ Theorem conversion
 Proof.
   intros A d.
   match &d with | f r end.
-  match &f with | | a f' end; quod idem est.
+  match &f with | | a f' end.
+  - quod idem est.
+  - ipso (congru List.head, (List.Law.concatenation.unfolding &a &f' (List.reverse &r))).
 Qed.
 
 End front. (* Queue.DE.Law.retrieval.front *)
@@ -591,7 +594,8 @@ Theorem conversion
 Proof.
   intros A d.
   match &d with | f r end.
-  unfold List.last in |- *.
+  apply \delta-reduction List.last to |- *.
+  apply \beta-reduction to |- *.
   match &r with | | a r' end.
   - let proof e
       : top.rear (DE.introduction &f []) = List.head (List.reverse &f)
@@ -628,7 +632,9 @@ Proof.
         &f (List.append &a (List.reverse &r')))
       in |- *.
     leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
-    quod idem est.
+    ipso
+      (congru List.head,
+        (List.Law.concatenation.unfolding &a (List.reverse (List.reverse &r')) (List.reverse &f))).
 Qed.
 
 End rear. (* Queue.DE.Law.retrieval.rear *)
@@ -806,12 +812,14 @@ Proof.
   match &q with | front rear end.
   match &front with | | a front' end.
   -
-    unfold (_ \map _) in |- *.
+    apply \delta-reduction (_ \map _) to |- *.
+    apply \beta-reduction to |- *.
     simpl.
     match (List.reverse &rear) with | | a front end.
     + quod idem est.
     + simpl.
-      unfold List.reverse in |- *.
+      apply \delta-reduction List.reverse to |- *.
+      apply \beta-reduction to |- *.
       simpl.
       leibniz (List.Law.concatenation.right.identity &front) in |- *.
       quod idem est.
@@ -823,7 +831,7 @@ Proof.
       := Identity.reflexivity _.
     leibniz &e in |- *.
     leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
-    quod idem est.
+    ipso (congru List.pop, (List.Law.concatenation.unfolding &a &front' (List.reverse &rear))).
 Qed.
 
 End popping. (* Queue.Law.popping *)
@@ -837,7 +845,9 @@ Theorem conversion
 Proof.
   intros A q.
   match &q with | front rear end.
-  match &front with | | a front' end; quod idem est.
+  match &front with | | a front' end.
+  - quod idem est.
+  - ipso (congru List.head, (List.Law.concatenation.unfolding &a &front' (List.reverse &rear))).
 Qed.
 
 End retrieval. (* Queue.Law.retrieval *)
