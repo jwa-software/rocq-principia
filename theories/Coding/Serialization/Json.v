@@ -509,19 +509,20 @@ Module utf8. (* Json.generator.utf8 *)
 
 (* The JSON text of [j], with no whitespace: an array's elements and an
  * object's members in their order, a number as its significand followed, when
- * the exponent is not zero, by [e] and the exponent.
+ * the exponent is not zero, by [e] and the exponent. The text is built from
+ * its end, so that each of its characters is written once.
  *)
 (* Json.generator.utf8.string *)
 (* [Json -> Utf8.String] *)
 Definition string := \fun (j : Json) .
-  (fix go (j : Json) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+  (fix go (j : Json) (acc : Utf8.String) (k : Utf8.String -> Utf8.String) : Utf8.String :=
     match j with
-    | Json.Null           => k "null"%utf8
+    | Json.Null           => k ("null" ++ acc)%utf8
     | Json.Boolean b      =>
-        k (match b with
-           | true  => "true"%utf8
-           | false => "false"%utf8
-           end)
+        k ((match b with
+            | true  => "true"%utf8
+            | false => "false"%utf8
+            end) ++ acc)%utf8
     | Json.Number m x     =>
         let signed := \fun (n : Bin.Signed) .
           match n with
@@ -530,41 +531,42 @@ Definition string := \fun (j : Json) .
           | Bin.Signed.Zero       => "0"%utf8
           | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
           end in
-        k (match x with
-           | Bin.Signed.Zero => signed m
-           | _               => (signed m ++ "e" ++ signed x)%utf8
-           end)
-    | Json.String s       => k (quote s)
-    | Json.Array []       => k "[]"%utf8
+        k ((match x with
+            | Bin.Signed.Zero => signed m
+            | _               => (signed m ++ "e" ++ signed x)%utf8
+            end) ++ acc)%utf8
+    | Json.String s       => k (quote s ++ acc)%utf8
+    | Json.Array []       => k ("[]" ++ acc)%utf8
     | Json.Array (a :: l) =>
-        go a (\fun (x : Utf8.String) .
-          (fix others (l : \List[Json]) (k : Utf8.String -> Utf8.String) : Utf8.String :=
-            match l with
-            | []      => k "]"%utf8
-            | b :: l' =>
-                go b (\fun (y : Utf8.String) .
-                  others l' (\fun (z : Utf8.String) . k ("," ++ y ++ z)%utf8))
-            end) l (\fun (z : Utf8.String) . k ("[" ++ x ++ z)%utf8))
-    | Json.Object []       => k "{}"%utf8
+        (fix others (l : \List[Json]) (acc : Utf8.String) (k : Utf8.String -> Utf8.String)
+          : Utf8.String :=
+          match l with
+          | []      => k acc
+          | b :: l' =>
+              others l' acc (\fun (t : Utf8.String) .
+                go b t (\fun (u : Utf8.String) . k ("," ++ u)%utf8))
+          end) l ("]" ++ acc)%utf8
+          (\fun (t : Utf8.String) . go a t (\fun (u : Utf8.String) . k ("[" ++ u)%utf8))
+    | Json.Object []       => k ("{}" ++ acc)%utf8
     | Json.Object (p :: l) =>
         match p with
         | n \product v =>
-            go v (\fun (x : Utf8.String) .
-              (fix others (l : \List[Utf8.String \Product Json]) (k : Utf8.String -> Utf8.String)
-                : Utf8.String :=
-                match l with
-                | []      => k "}"%utf8
-                | q :: l' =>
-                    match q with
-                    | n' \product v' =>
-                        go v' (\fun (y : Utf8.String) .
-                          others l' (\fun (z : Utf8.String) .
-                            k ("," ++ (quote n' ++ ":" ++ y) ++ z)%utf8))
-                    end
-                end) l (\fun (z : Utf8.String) . k ("{" ++ (quote n ++ ":" ++ x) ++ z)%utf8))
+            (fix others (l : \List[Utf8.String \Product Json]) (acc : Utf8.String)
+              (k : Utf8.String -> Utf8.String) : Utf8.String :=
+              match l with
+              | []      => k acc
+              | q :: l' =>
+                  match q with
+                  | n' \product v' =>
+                      others l' acc (\fun (t : Utf8.String) .
+                        go v' t (\fun (u : Utf8.String) . k ("," ++ quote n' ++ ":" ++ u)%utf8))
+                  end
+              end) l ("}" ++ acc)%utf8
+              (\fun (t : Utf8.String) .
+                go v t (\fun (u : Utf8.String) . k ("{" ++ quote n ++ ":" ++ u)%utf8))
         end
     end)
-    j (\fun (s : Utf8.String) . s).
+    j Utf8.String.empty (\fun (s : Utf8.String) . s).
 
 #[global]
 Arguments string : simpl never.
@@ -2844,63 +2846,145 @@ Module utf8. (* Json.Law.generation.utf8 *)
 
 Module string. (* Json.Law.generation.utf8.string *)
 
-(* The walk over an array's elements after the first hands its text to its continuation,
- * for any [g] that hands each element's text to its continuation.
+(* The empty text dropped from the end of [s]. *)
+#[local]
+Lemma cleared : \forall (s : Utf8.String), (s ++ Utf8.String.empty = s)%utf8.
+Proof.
+  intro s.
+  match (Utf8.String.Law.concatenation.identity &s) with | _ r end.
+  ipso &r.
+Qed.
+
+(* The empty text dropped from between [s] and [t]. *)
+#[local]
+Lemma emptied
+  : \forall (s : Utf8.String) (t : Utf8.String), ((s ++ Utf8.String.empty) ++ t = s ++ t)%utf8.
+Proof.
+  intros s t.
+  leibniz (generation.utf8.string.cleared &s) in |- *.
+  quod idem est.
+Qed.
+
+(* An element's text and what follows it, regrouped to the right. *)
+#[local]
+Lemma regroup_element
+  : \forall (c : Utf8.String) (b : Utf8.String) (s : Utf8.String) (t : Utf8.String),
+      ((c ++ (b ++ s)) ++ t = c ++ (b ++ (s ++ t)))%utf8.
+Proof.
+  intros c b s t.
+  leibniz
+    -> (Utf8.String.Law.concatenation.associativity &c (&b ++ &s)%utf8 &t),
+    -> (Utf8.String.Law.concatenation.associativity &b &s &t)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* A member's text and what follows it, regrouped to the right. *)
+#[local]
+Lemma regroup_member
+  : \forall (c : Utf8.String) (q : Utf8.String) (d : Utf8.String) (v : Utf8.String)
+      (s : Utf8.String) (t : Utf8.String),
+      ((c ++ ((q ++ (d ++ v)) ++ s)) ++ t = c ++ (q ++ (d ++ (v ++ (s ++ t)))))%utf8.
+Proof.
+  intros c q d v s t.
+  leibniz
+    -> (Utf8.String.Law.concatenation.associativity &c ((&q ++ (&d ++ &v)) ++ &s)%utf8 &t),
+    -> (Utf8.String.Law.concatenation.associativity (&q ++ (&d ++ &v))%utf8 &s &t),
+    -> (Utf8.String.Law.concatenation.associativity &q (&d ++ &v)%utf8 (&s ++ &t)%utf8),
+    -> (Utf8.String.Law.concatenation.associativity &d &v (&s ++ &t)%utf8)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* The empty text dropped from the end of an array's text. *)
+#[local]
+Lemma tail_element
+  : \forall (c : Utf8.String) (a : Utf8.String) (s : Utf8.String),
+      (c ++ (a ++ (s ++ Utf8.String.empty)) = c ++ (a ++ s))%utf8.
+Proof.
+  intros c a s.
+  leibniz (generation.utf8.string.cleared &s) in |- *.
+  quod idem est.
+Qed.
+
+(* The empty text dropped from the end of an object's text, its first member regrouped. *)
+#[local]
+Lemma tail_member
+  : \forall (c : Utf8.String) (q : Utf8.String) (d : Utf8.String) (v : Utf8.String)
+      (s : Utf8.String),
+      (c ++ (q ++ (d ++ (v ++ (s ++ Utf8.String.empty)))) = c ++ ((q ++ (d ++ v)) ++ s))%utf8.
+Proof.
+  intros c q d v s.
+  leibniz
+    -> (generation.utf8.string.cleared &s),
+    -> (Utf8.String.Law.concatenation.associativity &q (&d ++ &v)%utf8 &s),
+    -> (Utf8.String.Law.concatenation.associativity &d &v &s)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* The walk over an array's elements after the first puts their text before [acc] and
+ * hands it to its continuation, for any [g] that so puts each element's text.
  *)
 #[local]
 Lemma elements
-  : \forall (g : Json -> (Utf8.String -> Utf8.String) -> Utf8.String) (l : \List[Json]),
+  : \forall (g : Json -> Utf8.String -> (Utf8.String -> Utf8.String) -> Utf8.String)
+      (l : \List[Json]),
       List.All
         (\fun (b : Json) .
-          \forall (k : Utf8.String -> Utf8.String), g b k = k (generator.utf8.string b))
+          \forall (acc : Utf8.String) (k : Utf8.String -> Utf8.String),
+            g b acc k = k (generator.utf8.string b ++ acc)%utf8)
         l
-      -> \forall (k : Utf8.String -> Utf8.String),
-        (fix others (l : \List[Json]) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+      -> \forall (acc : Utf8.String) (k : Utf8.String -> Utf8.String),
+        (fix others (l : \List[Json]) (acc : Utf8.String) (k : Utf8.String -> Utf8.String)
+          : Utf8.String :=
           match l with
-          | []      => k "]"%utf8
+          | []      => k acc
           | b :: l' =>
-              g b (\fun (y : Utf8.String) .
-                others l' (\fun (z : Utf8.String) . k ("," ++ y ++ z)%utf8))
-          end) l k
+              others l' acc (\fun (t : Utf8.String) .
+                g b t (\fun (u : Utf8.String) . k ("," ++ u)%utf8))
+          end) l ("]" ++ acc)%utf8 k
         = k ((fix others (l : \List[Json]) : Utf8.String :=
                match l with
                | []      => "]"%utf8
                | b :: l' => ("," ++ generator.utf8.string b ++ others l')%utf8
-               end) l).
+               end) l
+             ++ acc)%utf8.
 Proof.
   intros g l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction;
-    intros all k.
+    intros all acc k.
   - quod idem est.
   - match &all with | at_b all' end.
-    ipso (trans (&at_b _), (&IH &all' _)).
+    ipso
+      (trans (trans (&IH &all' &acc _), (&at_b _ _)),
+        (congru &k, (symm (generation.utf8.string.regroup_element _ _ _ _)))).
 Qed.
 
-(* The walk over an object's members after the first hands its text to its
- * continuation, for any [g] that hands each value's text to its continuation.
+(* The walk over an object's members after the first puts their text before [acc] and
+ * hands it to its continuation, for any [g] that so puts each value's text.
  *)
 #[local]
 Lemma members
-  : \forall (g : Json -> (Utf8.String -> Utf8.String) -> Utf8.String)
+  : \forall (g : Json -> Utf8.String -> (Utf8.String -> Utf8.String) -> Utf8.String)
       (l : \List[Utf8.String \Product Json]),
       List.All
         (\fun (p : Utf8.String \Product Json) .
-          \forall (k : Utf8.String -> Utf8.String),
-            g (\pi_2 p) k = k (generator.utf8.string (\pi_2 p)))
+          \forall (acc : Utf8.String) (k : Utf8.String -> Utf8.String),
+            g (\pi_2 p) acc k = k (generator.utf8.string (\pi_2 p) ++ acc)%utf8)
         l
-      -> \forall (k : Utf8.String -> Utf8.String),
-        (fix others (l : \List[Utf8.String \Product Json]) (k : Utf8.String -> Utf8.String)
-          : Utf8.String :=
+      -> \forall (acc : Utf8.String) (k : Utf8.String -> Utf8.String),
+        (fix others (l : \List[Utf8.String \Product Json]) (acc : Utf8.String)
+          (k : Utf8.String -> Utf8.String) : Utf8.String :=
           match l with
-          | []      => k "}"%utf8
+          | []      => k acc
           | q :: l' =>
               match q with
               | n' \product v' =>
-                  g v' (\fun (y : Utf8.String) .
-                    others l' (\fun (z : Utf8.String) .
-                      k ("," ++ (quote n' ++ ":" ++ y) ++ z)%utf8))
+                  others l' acc (\fun (t : Utf8.String) .
+                    g v' t (\fun (u : Utf8.String) . k ("," ++ quote n' ++ ":" ++ u)%utf8))
               end
-          end) l k
+          end) l ("}" ++ acc)%utf8 k
         = k ((fix others (l : \List[Utf8.String \Product Json]) : Utf8.String :=
                match l with
                | []      => "}"%utf8
@@ -2910,29 +2994,34 @@ Lemma members
                      | n \product v => (quote n ++ ":" ++ generator.utf8.string v)%utf8
                      end ++
                      others l')%utf8
-               end) l).
+               end) l
+             ++ acc)%utf8.
 Proof.
   intros g l.
   match &l with | Nil | Cons q (l' by IH) end per List.induction;
-    intros all k.
+    intros all acc k.
   - quod idem est.
   - match &all with | at_q all' end.
     match &q with | introduction n v end.
-    ipso (trans (&at_q _), (&IH &all' _)).
+    ipso
+      (trans (trans (&IH &all' &acc _), (&at_q _ _)),
+        (congru &k, (symm (generation.utf8.string.regroup_member _ _ _ _ _ _)))).
 Qed.
 
-(* The loop of [generator.utf8.string] hands the text it gives to its continuation. *)
+(* The loop of [generator.utf8.string] puts the text of [j] before [acc] and hands it to
+ * its continuation.
+ *)
 #[local]
 Lemma loop
-  : \forall (j : Json) (k : Utf8.String -> Utf8.String),
-      (fix go (j : Json) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+  : \forall (j : Json) (acc : Utf8.String) (k : Utf8.String -> Utf8.String),
+      (fix go (j : Json) (acc : Utf8.String) (k : Utf8.String -> Utf8.String) : Utf8.String :=
         match j with
-        | Json.Null           => k "null"%utf8
+        | Json.Null           => k ("null" ++ acc)%utf8
         | Json.Boolean b      =>
-            k (match b with
-               | true  => "true"%utf8
-               | false => "false"%utf8
-               end)
+            k ((match b with
+                | true  => "true"%utf8
+                | false => "false"%utf8
+                end) ++ acc)%utf8
         | Json.Number m x     =>
             let signed := \fun (n : Bin.Signed) .
               match n with
@@ -2941,59 +3030,99 @@ Lemma loop
               | Bin.Signed.Zero       => "0"%utf8
               | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
               end in
-            k (match x with
-               | Bin.Signed.Zero => signed m
-               | _               => (signed m ++ "e" ++ signed x)%utf8
-               end)
-        | Json.String s       => k (quote s)
-        | Json.Array []       => k "[]"%utf8
+            k ((match x with
+                | Bin.Signed.Zero => signed m
+                | _               => (signed m ++ "e" ++ signed x)%utf8
+                end) ++ acc)%utf8
+        | Json.String s       => k (quote s ++ acc)%utf8
+        | Json.Array []       => k ("[]" ++ acc)%utf8
         | Json.Array (a :: l) =>
-            go a (\fun (x : Utf8.String) .
-              (fix others (l : \List[Json]) (k : Utf8.String -> Utf8.String) : Utf8.String :=
-                match l with
-                | []      => k "]"%utf8
-                | b :: l' =>
-                    go b (\fun (y : Utf8.String) .
-                      others l' (\fun (z : Utf8.String) . k ("," ++ y ++ z)%utf8))
-                end) l (\fun (z : Utf8.String) . k ("[" ++ x ++ z)%utf8))
-        | Json.Object []       => k "{}"%utf8
+            (fix others (l : \List[Json]) (acc : Utf8.String) (k : Utf8.String -> Utf8.String)
+              : Utf8.String :=
+              match l with
+              | []      => k acc
+              | b :: l' =>
+                  others l' acc (\fun (t : Utf8.String) .
+                    go b t (\fun (u : Utf8.String) . k ("," ++ u)%utf8))
+              end) l ("]" ++ acc)%utf8
+              (\fun (t : Utf8.String) . go a t (\fun (u : Utf8.String) . k ("[" ++ u)%utf8))
+        | Json.Object []       => k ("{}" ++ acc)%utf8
         | Json.Object (p :: l) =>
             match p with
             | n \product v =>
-                go v (\fun (x : Utf8.String) .
-                  (fix others (l : \List[Utf8.String \Product Json])
-                    (k : Utf8.String -> Utf8.String) : Utf8.String :=
-                    match l with
-                    | []      => k "}"%utf8
-                    | q :: l' =>
-                        match q with
-                        | n' \product v' =>
-                            go v' (\fun (y : Utf8.String) .
-                              others l' (\fun (z : Utf8.String) .
-                                k ("," ++ (quote n' ++ ":" ++ y) ++ z)%utf8))
-                        end
-                    end) l (\fun (z : Utf8.String) . k ("{" ++ (quote n ++ ":" ++ x) ++ z)%utf8))
+                (fix others (l : \List[Utf8.String \Product Json]) (acc : Utf8.String)
+                  (k : Utf8.String -> Utf8.String) : Utf8.String :=
+                  match l with
+                  | []      => k acc
+                  | q :: l' =>
+                      match q with
+                      | n' \product v' =>
+                          others l' acc (\fun (t : Utf8.String) .
+                            go v' t (\fun (u : Utf8.String) . k ("," ++ quote n' ++ ":" ++ u)%utf8))
+                      end
+                  end) l ("}" ++ acc)%utf8
+                  (\fun (t : Utf8.String) .
+                    go v t (\fun (u : Utf8.String) . k ("{" ++ quote n ++ ":" ++ u)%utf8))
             end
         end)
-        j k
-      = k (generator.utf8.string j).
+        j acc k
+      = k (generator.utf8.string j ++ acc)%utf8.
 Proof.
   intro j.
   match &j with
   | Null | Boolean b | Number m x | String s | Array l all | Object l all
   end per Json.induction;
-    intro k; try? [quod idem est].
+    intros acc k; try? [quod idem est].
+  - match &b with | | end; quod idem est.
+  - ipso (congru &k, (symm (generation.utf8.string.emptied _ _))).
+  - ipso (congru &k, (symm (generation.utf8.string.emptied _ _))).
   - match &l with | Nil | Cons a l' end; try? [quod idem est].
     match &all with | at_a all' end.
+    lemma text
+      : generator.utf8.string (Json.Array (&a :: &l'))
+        = ("[" ++ generator.utf8.string &a ++
+            (fix others (l : \List[Json]) : Utf8.String :=
+              match l with
+              | []      => "]"%utf8
+              | b :: l' => ("," ++ generator.utf8.string b ++ others l')%utf8
+              end) &l')%utf8.
+    {
+      ipso
+        (trans (trans (generation.utf8.string.elements _ &l' &all' _ _), (&at_a _ _)),
+          (generation.utf8.string.tail_element _ _ _)).
+    }
+    leibniz &text in |- *.
     ipso
-      (trans (trans (&at_a _), (generation.utf8.string.elements _ &l' &all' _)),
-        (symm (congru &k, (trans (&at_a _), (generation.utf8.string.elements _ &l' &all' _))))).
+      (trans (trans (generation.utf8.string.elements _ &l' &all' _ _), (&at_a _ _)),
+        (congru &k, (symm (generation.utf8.string.regroup_element _ _ _ _)))).
   - match &l with | Nil | Cons p l' end; try? [quod idem est].
     match &all with | at_p all' end.
     match &p with | introduction n v end.
+    lemma text
+      : generator.utf8.string (Json.Object ((&n \product &v) :: &l'))
+        = ("{" ++
+            (quote &n ++ ":" ++ generator.utf8.string &v)%utf8 ++
+            (fix others (l : \List[Utf8.String \Product Json]) : Utf8.String :=
+              match l with
+              | []      => "}"%utf8
+              | q :: l' =>
+                  ("," ++
+                    match q with
+                    | n \product v => (quote n ++ ":" ++ generator.utf8.string v)%utf8
+                    end ++
+                    others l')%utf8
+              end) &l')%utf8.
+    {
+      ipso
+        (trans (trans (generation.utf8.string.members _ &l' &all' _ _), (&at_p _ _)),
+          (generation.utf8.string.tail_member "{"%utf8 (quote &n) ":"%utf8
+            (generator.utf8.string &v) _)).
+    }
+    leibniz &text in |- *.
     ipso
-      (trans (trans (&at_p _), (generation.utf8.string.members _ &l' &all' _)),
-        (symm (congru &k, (trans (&at_p _), (generation.utf8.string.members _ &l' &all' _))))).
+      (trans (trans (generation.utf8.string.members _ &l' &all' _ _), (&at_p _ _)),
+        (congru &k, (symm (generation.utf8.string.regroup_member "{"%utf8 (quote &n) ":"%utf8
+          (generator.utf8.string &v) _ &acc)))).
 Qed.
 
 Module case. (* Json.Law.generation.utf8.string.case *)
@@ -3016,7 +3145,7 @@ Theorem boolean
         end.
 Proof.
   intro b.
-  quod idem est.
+  match &b with | | end; quod idem est.
 Qed.
 
 (* Json.Law.generation.utf8.string.case.base.number *)
@@ -3036,14 +3165,14 @@ Theorem number
         end.
 Proof.
   intros m x.
-  quod idem est.
+  ipso (generation.utf8.string.cleared _).
 Qed.
 
 (* Json.Law.generation.utf8.string.case.base.string *)
 Theorem string : \forall (s : Utf8.String), generator.utf8.string (Json.String s) = quote s.
 Proof.
   intro s.
-  quod idem est.
+  ipso (generation.utf8.string.cleared _).
 Qed.
 
 (* Json.Law.generation.utf8.string.case.base.array *)
@@ -3077,7 +3206,9 @@ Proof.
   let proof all
     := List.Law.quantification.all.backward.specification (l := &l)
         (\fun (b : Json) _ . generation.utf8.string.loop b).
-  ipso (trans (generation.utf8.string.loop &a _), (generation.utf8.string.elements _ &l &all _)).
+  ipso
+    (trans (trans (generation.utf8.string.elements _ &l &all _ _), (generation.utf8.string.loop &a _ _)),
+      (generation.utf8.string.tail_element _ _ _)).
 Qed.
 
 (* Json.Law.generation.utf8.string.case.recurrence.object *)
@@ -3101,7 +3232,9 @@ Proof.
   let proof all
     := List.Law.quantification.all.backward.specification (l := &l)
         (\fun (p : Utf8.String \Product Json) _ . generation.utf8.string.loop (\pi_2 p)).
-  ipso (trans (generation.utf8.string.loop &v _), (generation.utf8.string.members _ &l &all _)).
+  ipso
+    (trans (trans (generation.utf8.string.members _ &l &all _ _), (generation.utf8.string.loop &v _ _)),
+      (generation.utf8.string.tail_member "{"%utf8 (quote &n) ":"%utf8 (generator.utf8.string &v) _)).
 Qed.
 
 End recurrence. (* Json.Law.generation.utf8.string.case.recurrence *)
@@ -4110,6 +4243,7 @@ Proof.
                   ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
                 ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
         ipso
           (reading.number.composition
             ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
@@ -4128,6 +4262,7 @@ Proof.
                   ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
                 ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative &q)) in |- *.
         ipso
           (reading.number.composition
             "0"%utf8
@@ -4147,6 +4282,7 @@ Proof.
                   ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
                 ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
         ipso
           (reading.number.composition
             (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
@@ -4164,6 +4300,7 @@ Proof.
             ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
             ++ &l.
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) Bin.Signed.Zero) in |- *.
         quod idem est.
       }
       leibniz &text in |- *.
@@ -4174,6 +4311,7 @@ Proof.
             ++ &l
           = Utf8.String.convert.into.list "0"%utf8 ++ &l.
       {
+        leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero Bin.Signed.Zero) in |- *.
         quod idem est.
       }
       leibniz &text in |- *.
@@ -4186,6 +4324,7 @@ Proof.
             (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
             ++ &l.
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero) in |- *.
         quod idem est.
       }
       leibniz &text in |- *.
@@ -4236,6 +4375,7 @@ Proof.
                   ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8
                   ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
         ipso
           (reading.number.composition
             ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
@@ -4254,6 +4394,7 @@ Proof.
                   ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8
                   ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive &q)) in |- *.
         ipso
           (reading.number.composition
             "0"%utf8 ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 &l).
@@ -4271,6 +4412,7 @@ Proof.
                   ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8
                   ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
         ipso
           (reading.number.composition
             (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
@@ -6431,6 +6573,7 @@ Proof.
                 ++ Utf8.String.convert.into.list
                   ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8).
         {
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
           ipso
             (List.Law.concatenation.associativity ("-"%utf8c :: [])
               (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
@@ -6444,7 +6587,8 @@ Proof.
         let proof e
           := head_exposure
               (Utf8.String.convert.into.list (generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)))
-              _ &Y _ (refl _).
+              _ &Y _ 
+              (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) Bin.Signed.Zero)).
         leibniz &e in |- *.
         quod idem est.
       * lemma regroup
@@ -6455,6 +6599,7 @@ Proof.
                 ++ Utf8.String.convert.into.list
                   ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8).
         {
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
           ipso
             (List.Law.concatenation.associativity ("-"%utf8c :: [])
               (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
@@ -6469,7 +6614,8 @@ Proof.
         let proof e
           := head_exposure
               (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))))
-              _ &Y _ (refl _).
+              _ &Y _ 
+              (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative &q))).
         leibniz &e in |- *.
         quod idem est.
       * quod idem est.
@@ -6477,7 +6623,8 @@ Proof.
         let proof e
           := head_exposure
               (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))))
-              _ &Y _ (refl _).
+              _ &Y _ 
+              (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive &q))).
         leibniz &e in |- *.
         quod idem est.
     + let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
@@ -6490,6 +6637,7 @@ Proof.
               ++ ((Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
                     ++ &Y).
         {
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
           ipso (List.Law.concatenation.associativity
             (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
             (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
@@ -6532,7 +6680,8 @@ Proof.
               (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero))
               ++ &Y
             = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &Y
-          := Identity.reflexivity _.
+          := congru (\fun (s : Utf8.String) . Utf8.String.convert.into.list s ++ &Y),
+               (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero).
         leibniz &regroup in |- *.
         match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
         -- ex &positive quodlibet.
@@ -6572,6 +6721,7 @@ Proof.
               ++ ((Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
                     ++ &Y).
         {
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
           ipso (List.Law.concatenation.associativity
             (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
             (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
@@ -6611,7 +6761,8 @@ Proof.
           quod idem est.
   - let proof e
       := head_exposure (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)))
-          _ &Y _ (refl _).
+          _ &Y _ 
+          (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.string &s)).
     leibniz &e in |- *.
     quod idem est.
   - match &l with | | a l' end.
@@ -6684,6 +6835,7 @@ Proof.
           = "-"%utf8c :: (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
               ++ Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
         ipso
           (List.Law.concatenation.associativity ("-"%utf8c :: [])
             (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
@@ -6696,7 +6848,8 @@ Proof.
       let proof e
         := head_exposure
             (Utf8.String.convert.into.list (generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)))
-            _ &l _ (refl _).
+            _ &l _ 
+            (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) Bin.Signed.Zero)).
       leibniz &e in |- *.
       quod idem est.
     * lemma regroup
@@ -6705,6 +6858,7 @@ Proof.
           = "-"%utf8c :: (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
               ++ Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
         ipso
           (List.Law.concatenation.associativity ("-"%utf8c :: [])
             (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
@@ -6718,7 +6872,8 @@ Proof.
       let proof e
         := head_exposure
             (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))))
-            _ &l _ (refl _).
+            _ &l _ 
+            (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative &q))).
       leibniz &e in |- *.
       quod idem est.
     * quod idem est.
@@ -6726,7 +6881,8 @@ Proof.
       let proof e
         := head_exposure
             (Utf8.String.convert.into.list (generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))))
-            _ &l _ (refl _).
+            _ &l _ 
+            (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive &q))).
       leibniz &e in |- *.
       quod idem est.
   - let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
@@ -6739,6 +6895,7 @@ Proof.
             ++ ((Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
                   ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
         ipso (List.Law.concatenation.associativity
           (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
           (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8)
@@ -6781,7 +6938,8 @@ Proof.
             (generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero))
             ++ &l
           = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &l
-        := Identity.reflexivity _.
+        := congru (\fun (s : Utf8.String) . Utf8.String.convert.into.list s ++ &l),
+             (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero).
       leibniz &regroup in |- *.
       match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
       -- ex &positive quodlibet.
@@ -6821,6 +6979,7 @@ Proof.
             ++ ((Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
                   ++ &l).
       {
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
         ipso (List.Law.concatenation.associativity
           (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)))
           (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8)
@@ -6929,7 +7088,8 @@ Proof.
                   (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                     Utf8.String.empty (Utf8.String.convert.into.list &s))
                 ++ """"%utf8c :: [])
-        := quotation.specification &s.
+        := trans (congru Utf8.String.convert.into.list, (generation.utf8.string.case.base.string &s)),
+             (quotation.specification &s).
       leibniz
         -> &generated,
         -> (quotation.specification &s),
