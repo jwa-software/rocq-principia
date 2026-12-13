@@ -2059,10 +2059,10 @@ Example types_collection_all_computes_menge_ordered_convert_from_list_fold
         = 6%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_menge_ordered_conversion_list_emptiness
+Example types_collection_all_delivers_menge_ordered_conversion_list_case_base
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       @Menge.Ordered.convert.from.list A E R O []%list = Menge.Ordered.empty
-  := @Menge.Ordered.Law.conversion.list.emptiness.
+  := @Menge.Ordered.Law.conversion.list.case.base.
 
 Example types_collection_all_delivers_menge_ordered_conversion_list_appending
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
@@ -3350,11 +3350,11 @@ Example types_collection_all_computes_map_avl_convert_from_list
     = ((1%n0 \product false) :: (2%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_map_avl_conversion_list_emptiness
+Example types_collection_all_delivers_map_avl_conversion_list_case_base
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R),
       @Map.Avl.convert.from.list K E R O V []%list = Map.Avl.empty
-  := @Map.Avl.Law.conversion.list.emptiness.
+  := @Map.Avl.Law.conversion.list.case.base.
 
 Example types_collection_all_delivers_map_avl_conversion_list_appending
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)

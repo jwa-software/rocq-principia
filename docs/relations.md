@@ -119,7 +119,7 @@ Definition meeting_of_propositions
 - **The problem.** Rocq accepts a recursive function only when each call goes to a part of its argument. Euclid's algorithm goes from `(a, b)` to `(b, a \modulo b)`: the remainder is smaller than `b`, and is no part of it. "Smaller" has to be a reason to stop, and it is one exactly when no descent goes on for ever. From any `Nat0`, every descent `... < 2 < 5 < 9` ends at `0` or before; on `Integer`, `... < -3 < -2 < -1` never ends.
 - **The class.** `WF` stands for well-founded. `WF R`, read "`R` is well-founded", has one field, `WF.accessibility`: every `x` is `Accessible R x`. Here `R y x` reads "`y` is below `x`", and `x` is accessible when every `y` below it is, which a value with nothing below it is for free. The library declares it for `<` on the natural numbers, and for the order of magnitudes on the signed ones.
 - **In a definition.** `WF.recursion step x` builds a function from one step. The step, of type `Induction.Step R P`, answers at `x` from the answers below `x`: `\forall x, (\forall y, R y x -> P y) -> P x`. For Euclid's algorithm the step would answer `a` where `b` is `0`, and ask at `(b, a \modulo b)` otherwise.
-- **In a proof.** `WF.Law.recursion.unfolding` turns a recursion into one step and the recursion below it, for a step that is `Induction.Step.Extensional`: one that gives the same answer whenever the answers below are the same.
+- **In a proof.** `WF.Law.recursion.computation` turns a recursion into one step and the recursion below it, for a step that is `Induction.Step.Extensional`: one that gives the same answer whenever the answers below are the same.
 - **What it does not say.** That a recursion on it computes. That depends on how the proof of accessibility is written, as below.
 
 ### Carrying a relation along a function
@@ -144,4 +144,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*
