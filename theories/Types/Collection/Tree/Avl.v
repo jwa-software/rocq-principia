@@ -6198,9 +6198,9 @@ Proof.
           simpl &m.
           match &m with | mb | m' end.
           - unfold Closure.Reflexive in |- *.
-            let proof by'
+            let proof facto
               := Ordered.transitivity (&key &b) (&key &x) (&key &y) (&below &b &mb) (&above &y &my).
-            disj _, &by'.
+            disj _, facto.
           - match &m' with | same | mr end.
             + unfold Closure.Reflexive in |- *.
               leibniz &same in |- *.
