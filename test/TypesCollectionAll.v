@@ -1058,6 +1058,29 @@ Example types_collection_all_delivers_list_folding_right_unfolding
       List.fold.right f z (a :: l)%list = f a (List.fold.right f z l)
   := @List.Law.folding.right.unfolding.
 
+Example types_collection_all_computes_list_plus_in_linear_passes
+  : List.Plus.reverse (List.Plus.Cons 1%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 3%n0)))
+      = List.Plus.Cons 3%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 1%n0))
+    /\ List.Plus.convert.into.list (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0))
+      = (1%n0 :: 2%n0 :: [])%list
+    /\ List.Plus.length (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0)) = 2%nat_fast_decimal
+    /\ List.Plus.maximum.by' Nat0.less_than
+         (List.Plus.Cons 2%n0 (List.Plus.Cons 5%n0 (List.Plus.Singleton 3%n0))) = 5%n0
+    /\ List.Plus.minimum.by' Nat0.less_than
+         (List.Plus.Cons 2%n0 (List.Plus.Cons 5%n0 (List.Plus.Singleton 3%n0))) = 2%n0
+  := Conjunction.introduction (Identity.reflexivity _) (Conjunction.introduction (Identity.reflexivity _) (Conjunction.introduction (Identity.reflexivity _)
+       (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)))).
+
+Example types_collection_all_delivers_list_plus_unfolding_laws
+  : (forall (A : Type) (a : A) (x : List+ A) (y : List+ A),
+       List.Plus.concat (List.Plus.Cons a x) y = List.Plus.Cons a (List.Plus.concat x y))
+    /\ (forall (A : Type) (B : Type) (f : A -> B) (a : A) (x : List+ A),
+       List.Plus.map f (List.Plus.Cons a x) = List.Plus.Cons (f a) (List.Plus.map f x))
+    /\ (forall (A : Type) (a : A) (x : List+ A),
+       List.Plus.convert.into.list (List.Plus.Cons a x) = (a :: List.Plus.convert.into.list x)%list)
+  := Conjunction.introduction (@List.Plus.Law.concatenation.unfolding)
+       (Conjunction.introduction (@List.Plus.Law.mapping.unfolding) (@List.Plus.Law.conversion.unfolding)).
+
 Example types_collection_all_delivers_list_counting_replication
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
       List.count p (List.replicate n a) = Support.iverson Nat0.Fast.Zero n (p a)
