@@ -969,15 +969,19 @@ Example coding_all_delivers_json_fuel_concatenation
   := Json.Law.fuel.concatenation.
 
 Example coding_all_delivers_json_fuel_succession
-  : forall (f : Nat.Fast),
-      Json.read.iterate (\increment f)%nat_fast Json.read.exhausted
+  : forall (X : Type) (f : Nat.Fast),
+      Json.read.iterate (X := X) (\increment f)%nat_fast Json.read.exhausted
       = Json.read.step (Json.read.iterate f Json.read.exhausted)
   := Json.Law.fuel.succession.
 
 Example coding_all_delivers_json_fuel_decomposition
-  : forall (g : Nat.Fast) (R : Json.read.Readers),
-      forsome (R' : Json.read.Readers), Json.read.iterate g R = Json.read.step R'
+  : forall (X : Type) (g : Nat.Fast) (R : Json.Readers X),
+      forsome (R' : Json.Readers X), Json.read.iterate g R = Json.read.step R'
   := Json.Law.fuel.decomposition.
+
+Example coding_all_delivers_json_fuel_exhaustion_uniformity
+  : Json.read.Uniform (fun (X : Type) . @Json.read.exhausted X)
+  := Json.Law.fuel.exhaustion.uniformity.
 
 Example coding_all_delivers_json_reading_whitespace_consumption
   : forall (l : List Utf8),
@@ -1073,10 +1077,6 @@ Example coding_all_delivers_json_reading_value_sufficiency
       = Json.read.value (Json.fuel 1%nat_fast l) l
   := Json.Law.reading.value.sufficiency.
 
-Example coding_all_delivers_json_conversion_utf8_string_fast_section
-  : forall (v : Json), Json.convert.from.utf8.string.fast (Json.convert.into.utf8.string v) = Ok v
-  := Json.Law.conversion.utf8.string.fast.section.
-
 Example coding_all_delivers_json_reading_literal_inexhaustibility
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
       ~ (Json.read.literal w l = Error (Json.Error.OutOfFuel \product r))
@@ -1111,15 +1111,6 @@ Example coding_all_delivers_json_reading_primitive_inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (Json.read.primitive l = Error (Json.Error.OutOfFuel \product r))
   := Json.Law.reading.primitive.inexhaustibility.
-
-Example coding_all_delivers_json_conversion_utf8_string_fast_inexhaustibility
-  : forall (s : Utf8.String) (n : Nat0.Fast),
-      ~ (Json.convert.from.utf8.string.fast s = Error (Json.Error.OutOfFuel \product n))
-  := Json.Law.conversion.utf8.string.fast.inexhaustibility.
-
-Example coding_all_delivers_json_conversion_utf8_string_agreement
-  : forall (s : Utf8.String), Json.convert.from.utf8.string s = Json.convert.from.utf8.string.fast s
-  := Json.Law.conversion.utf8.string.agreement.
 
 Example coding_all_delivers_json_conversion_utf8_string_section
   : forall (v : Json), Json.convert.from.utf8.string (Json.convert.into.utf8.string v) = Ok v
@@ -1184,7 +1175,7 @@ Example coding_all_computes_json_read_string_of_an_invalid_escape
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_value_of_no_fuel
-  : Json.read.Readers.value Json.read.exhausted (Utf8.String.convert.into.list "1"%utf8)
+  : Json.Readers.value Json.read.exhausted (Utf8.String.convert.into.list "1"%utf8) (fun q . q)
     = Error (Json.Error.OutOfFuel \product (Utf8.String.convert.into.list "1"%utf8))
   := Identity.reflexivity _.
 
@@ -1346,26 +1337,11 @@ Example coding_all_computes_json_convert_from_utf8_string_of_a_raw_control_chara
     = Error (Json.Error.ControlCharacter \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_descend_value
-  : Json.descend.value (Utf8.String.convert.into.list "[1] x"%utf8)
+Example coding_all_computes_json_read_value
+  : Json.read.value 3%nat_fast_decimal (Utf8.String.convert.into.list "[1] x"%utf8)
     = Ok
         ((Json.Array (Json.Number 1%nat_fast_decimal 0%b :: [])%list) \product
           (Utf8.String.convert.into.list " x"%utf8))
-  := Identity.reflexivity _.
-
-Example coding_all_computes_json_convert_from_utf8_string_fast
-  : Json.convert.from.utf8.string.fast "{""a"":[null,true,15e-1,""b""]}"%utf8
-    = Ok coding_all_delivers_json
-  := Identity.reflexivity _.
-
-Example coding_all_computes_json_convert_from_utf8_string_fast_of_an_empty_text
-  : Json.convert.from.utf8.string.fast ""%utf8
-    = Error (Json.Error.UnexpectedEnd \product 0%nat0_fast_decimal)
-  := Identity.reflexivity _.
-
-Example coding_all_computes_json_convert_from_utf8_string_fast_of_a_trailing_comma_in_an_array
-  : Json.convert.from.utf8.string.fast "[1,]"%utf8
-    = Error (Json.Error.UnexpectedCharacter \product 3%nat0_fast_decimal)
   := Identity.reflexivity _.
 
 Example coding_all_computes_u8_hash

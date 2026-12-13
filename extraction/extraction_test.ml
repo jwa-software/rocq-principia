@@ -681,9 +681,7 @@ let () =
           = Some (Json.Boolean false)))
 ;;
 
-(* The checks of a reader of JSON text, each named after the reader [name];
-   [Json.convert.from.utf8.string] and [Json.convert.from.utf8.string.fast] answer
-   every text alike, so both pass the same ones. *)
+(* The checks of a reader of JSON text, each named after the reader [name]. *)
 let check_json_reader name read =
   let parsed s = read (utf8_string s) in
   let reads s v =
@@ -734,14 +732,16 @@ let check_json_reader name read =
     (name ^ ", 50 nested arrays")
     (match parsed (String.make 50 '[' ^ String.make 50 ']') with
      | Ok (Json.Array _) -> true
+     | _ -> false);
+  check
+    (name ^ ", 100000 nested arrays")
+    (match parsed (String.make 100000 '[' ^ String.make 100000 ']') with
+     | Ok (Json.Array _) -> true
      | _ -> false)
 ;;
 
 let () =
   check_json_reader
     "Json.convert.from.utf8.string"
-    Json.Coq_convert.Coq_from.Coq_utf8.string;
-  check_json_reader
-    "Json.convert.from.utf8.string.fast"
-    Json.Coq_convert.Coq_from.Coq_utf8.Coq_string.fast
+    Json.Coq_convert.Coq_from.Coq_utf8.string
 ;;
