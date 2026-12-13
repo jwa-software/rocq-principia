@@ -107,7 +107,7 @@ Example types_collection_all_delivers_list_heterogeneous_get
 Example types_collection_all_delivers_list_heterogeneous_concat
   : forall (types1 : List Type) (types2 : List Type),
       List.Heterogeneous types1 -> List.Heterogeneous types2
-      -> List.Heterogeneous (types1 ++ types2)%list
+      -> List.Heterogeneous (types1 ++ types2)%list_heterogeneous_types
   := @List.Heterogeneous.concat.
 
 Example types_collection_all_delivers_list_heterogeneous_conversion
@@ -128,7 +128,7 @@ Example types_collection_all_delivers_list_heterogeneous_splitting
 
 Example types_collection_all_delivers_list_heterogeneous_concatenation
   : forall (types1 : List Type) (types2 : List Type)
-      (z : List.Heterogeneous (types1 ++ types2)%list),
+      (z : List.Heterogeneous (types1 ++ types2)%list_heterogeneous_types),
       List.Heterogeneous.concat
         (\pi_1 (List.Heterogeneous.split z)) (\pi_2 (List.Heterogeneous.split z))
       = z
