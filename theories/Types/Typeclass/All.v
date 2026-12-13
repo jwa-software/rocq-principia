@@ -7,7 +7,8 @@
  * [Bifunctor] maps both parameters of a type that takes two;
  * [Container], [Emptiable], [Functor], [Monad] and [Sized] describe a container;
  * [Iterator] and [Iterable] walk through one; [Hash] reads a value into a
- * [Hasher], such as [Hasher.Polynomial], which gives its code.
+ * [Hasher], such as [Hasher.Polynomial], which gives its code; [Into] converts
+ * a value of one type to another.
  *)
 
 From Principia Require Export Core.All.
@@ -45,6 +46,7 @@ From Principia Require Export Types.Typeclass.Hasher.Polynomial.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.Octet.
 From Principia Require Export Types.Typeclass.Implies.
 From Principia Require Export Types.Typeclass.Increment.
+From Principia Require Export Types.Typeclass.Into.
 From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Modulo.
