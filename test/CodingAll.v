@@ -463,14 +463,14 @@ Example coding_all_delivers_json_member_projection
 
 Example coding_all_delivers_json_member_retrieval
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)) (v : Json),
-      Json.member name (Json.Object (List.append l (name \product v))) = Some v
+      Json.member name (Json.Object (List.append (name \product v) l)) = Some v
   := Json.Law.member.retrieval.
 
 Example coding_all_delivers_json_member_independence
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
       (p : Utf8.String \Product Json),
       ~ (name = \pi_1 p) ->
-      Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
+      Json.member name (Json.Object (List.append p l)) = Json.member name (Json.Object l)
   := Json.Law.member.independence.
 
 Example coding_all_computes_json_select
@@ -513,7 +513,7 @@ Example coding_all_delivers_json_selection_name
 
 Example coding_all_delivers_json_selection_index
   : forall (i : Nat0.Fast) (l : List Json),
-      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth l i
+      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth i l
   := Json.Law.selection.index.
 
 Example coding_all_delivers_json_test_null_of_null

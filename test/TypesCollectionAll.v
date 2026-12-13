@@ -100,8 +100,8 @@ Example types_collection_all_delivers_list_heterogeneous_convert_from_product
   := List.Heterogeneous.convert.from.product (Nat0.Zero \product true).
 
 Example types_collection_all_delivers_list_heterogeneous_get
-  : forall (types : List Type) (x : List.Heterogeneous types) (i : Nat0),
-      Option (List.Heterogeneous.Element types i)
+  : forall (types : List Type) (i : Nat0) (x : List.Heterogeneous types),
+      Option (List.Heterogeneous.Element i types)
   := @List.Heterogeneous.get.
 
 Example types_collection_all_delivers_list_heterogeneous_concat
@@ -117,7 +117,7 @@ Example types_collection_all_delivers_list_heterogeneous_conversion
 
 Example types_collection_all_delivers_list_heterogeneous_boundary
   : forall (types : List Type) (x : List.Heterogeneous types),
-      List.Heterogeneous.get x (Nat0.Fast.convert.into.nat0 (List.length types)) = None
+      List.Heterogeneous.get (Nat0.Fast.convert.into.nat0 (List.length types)) x = None
   := @List.Heterogeneous.Law.retrieval.boundary.
 
 Example types_collection_all_delivers_list_heterogeneous_splitting
@@ -176,7 +176,7 @@ Example types_collection_all_computes_list_fixed_tuple
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_fixed_get
-  : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0.Fast -> Option A
+  : forall (n : Nat0) (A : Type), Nat0.Fast -> List.Fixed n A -> Option A
   := @List.Fixed.get.
 
 Example types_collection_all_delivers_list_fixed_conversion
@@ -208,13 +208,13 @@ Example types_collection_all_delivers_list_fixed_functor
   := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Functor.map (fun (a : A) . a) x.
 
 Example types_collection_all_delivers_list_indexing_left
-  : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0.Fast),
-      (i < List.length l1)%nat0_fast -> List.nth (l1 ++ l2)%list i = List.nth l1 i
+  : forall (A : Type) (i : Nat0.Fast) (l1 : List A) (l2 : List A),
+      (i < List.length l1)%nat0_fast -> List.nth i (l1 ++ l2)%list = List.nth i l1
   := @List.Law.indexing.left.invariance.
 
 Example types_collection_all_delivers_list_indexing_right
-  : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0.Fast),
-      List.nth (l1 ++ l2)%list (List.length l1 + i)%nat0_fast = List.nth l2 i
+  : forall (A : Type) (i : Nat0.Fast) (l1 : List A) (l2 : List A),
+      List.nth (List.length l1 + i)%nat0_fast (l1 ++ l2)%list = List.nth i l2
   := @List.Law.indexing.right.translation.
 
 Example types_collection_all_delivers_list_taking_identity
@@ -230,8 +230,8 @@ Example types_collection_all_computes_list_length
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_nth
-  : List.nth (7%n0 :: 8%n0 :: 9%n0 :: [])%list 2%nat0_fast_decimal = Some 9%n0
-    /\ List.nth (7%n0 :: 8%n0 :: 9%n0 :: [])%list 3%nat0_fast_decimal = None
+  : List.nth 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list = Some 9%n0
+    /\ List.nth 3%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_list_split_at
@@ -970,13 +970,30 @@ Example types_collection_all_delivers_list_folding_left_reversal
       List.fold.left f z l = List.fold.right (fun (a : A) (b : B) . f b a) z (List.reverse l)
   := @List.Law.folding.left.reversal.
 
-Example types_collection_all_computes_list_reverse_fast
-  : List.reverse.fast (1%n0 :: 2%n0 :: 3%n0 :: [])%list = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
+Example types_collection_all_computes_list_reverse
+  : List.reverse (1%n0 :: 2%n0 :: 3%n0 :: [])%list = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_reversal_fast_specification
-  : forall (A : Type) (l : List A), List.reverse.fast l = List.reverse l
-  := @List.Law.reversal.fast.specification.
+Example types_collection_all_computes_list_prepend
+  : List.prepend 1%n0 (2%n0 :: 3%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_append
+  : List.append 3%n0 (1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_reversal_emptiness
+  : forall (A : Type), List.reverse (@List.Nil A) = []%list
+  := @List.Law.reversal.emptiness.
+
+Example types_collection_all_delivers_list_reversal_unfolding
+  : forall (A : Type) (a : A) (l : List A), List.reverse (a :: l)%list = (List.reverse l ++ a :: [])%list
+  := @List.Law.reversal.unfolding.
+
+Example types_collection_all_delivers_list_reversal_accumulation
+  : forall (A : Type) (k : List A) (l : List A),
+      List.fold.left (fun (r : List A) (a : A) . (a :: r)%list) k l = (List.reverse l ++ k)%list
+  := @List.Law.reversal.accumulation.
 
 Example types_collection_all_delivers_list_counting_replication
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
@@ -1964,7 +1981,7 @@ Example types_collection_all_delivers_menge_ordered_conversion_list_emptiness
 Example types_collection_all_delivers_menge_ordered_conversion_list_appending
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (l : List A) (a : A),
-      Menge.Ordered.convert.from.list (List.append l a)
+      Menge.Ordered.convert.from.list (List.append a l)
       = Menge.Ordered.insert a (Menge.Ordered.convert.from.list l)
   := @Menge.Ordered.Law.conversion.list.appending.
 
@@ -3256,14 +3273,14 @@ Example types_collection_all_delivers_map_avl_conversion_list_emptiness
 Example types_collection_all_delivers_map_avl_conversion_list_appending
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (l : List (Product K V)) (p : Product K V),
-      Map.Avl.convert.from.list (List.append l p)
+      Map.Avl.convert.from.list (List.append p l)
       = Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) (Map.Avl.convert.from.list l)
   := @Map.Avl.Law.conversion.list.appending.
 
 Example types_collection_all_delivers_map_avl_conversion_list_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (l : List (Product K V)) (k : K) (v : V),
-      Map.Avl.find k (Map.Avl.convert.from.list (List.append l (k \product v)))
+      Map.Avl.find k (Map.Avl.convert.from.list (List.append (k \product v) l))
       = Some v
   := @Map.Avl.Law.conversion.list.retrieval.
 
@@ -3271,7 +3288,7 @@ Example types_collection_all_delivers_map_avl_conversion_list_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (l : List (Product K V)) (p : Product K V) (j : K),
       ~ (j = \pi_1 p) ->
-      Map.Avl.find j (Map.Avl.convert.from.list (List.append l p))
+      Map.Avl.find j (Map.Avl.convert.from.list (List.append p l))
       = Map.Avl.find j (Map.Avl.convert.from.list l)
   := @Map.Avl.Law.conversion.list.independence.
 
@@ -5404,7 +5421,7 @@ Fail Example types_collection_all_refuses_map_ordered_function_values
 
 Example types_collection_all_delivers_map_ordered_conversion_list_appending
   : forall (l : List (Nat0 \Product Nat0)) (p : Nat0 \Product Nat0),
-      Map.Ordered.convert.from.list (List.append l p)
+      Map.Ordered.convert.from.list (List.append p l)
       = Map.Ordered.insert p (Map.Ordered.convert.from.list l)
   := Map.Ordered.Law.conversion.list.appending.
 

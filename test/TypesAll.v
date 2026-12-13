@@ -568,7 +568,7 @@ Example types_all_delivers_division
 
 Example types_all_delivers_nth
   : Option Bool
-  := List.nth (List.Cons true List.Nil) Nat0.Fast.Zero.
+  := List.nth Nat0.Fast.Zero (List.Cons true List.Nil).
 
 Example types_all_delivers_split_at
   : List Bool \Product List Bool
