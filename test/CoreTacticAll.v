@@ -1753,7 +1753,7 @@ Example core_tactic_all_delivers_match_per
       P Nat.One -> (forall (n : Nat), P n -> P (Nat.Successor n)) -> forall (n : Nat), P n.
 Proof.
   intros P base step n.
-  match &n with | | n' by IH end per Nat.induction.
+  match &n with | | n' by IH end by Nat.induction.
   - ipso &base.
   - ipso (&step &n' &IH).
 Qed.
@@ -1763,7 +1763,7 @@ Example core_tactic_all_delivers_match_per_named
       P Nat.One -> (forall (n : Nat), P n -> P (Nat.Successor n)) -> forall (n : Nat), P n.
 Proof.
   intros P base step n.
-  match &n with | One | Successor (n' by IH) end per Nat.induction.
+  match &n with | One | Successor (n' by IH) end by Nat.induction.
   - ipso &base.
   - ipso (&step &n' &IH).
 Qed.
@@ -1772,7 +1772,7 @@ Example core_tactic_all_delivers_match_per_dropping_the_hypothesis
   : forall (n : Nat), n = n.
 Proof.
   intro n.
-  match &n with | | n' by _ end per Nat.induction.
+  match &n with | | n' by _ end by Nat.induction.
   - quod idem est.
   - quod idem est.
 Qed.
@@ -1782,7 +1782,7 @@ Example core_tactic_all_delivers_match_per_for
       P Nat.One -> (forall (n : Nat), P n -> P (Nat.Successor n)) -> forall (n : Nat), P n.
 Proof.
   intros P base step n.
-  match &n with | | n' by IH end per Nat.induction for (fun (m : Nat) . &P m).
+  match &n with | | n' by IH end by Nat.induction for (fun (m : Nat) . &P m).
   - ipso &base.
   - ipso (&step &n' &IH).
 Qed.
@@ -1792,13 +1792,13 @@ Example core_tactic_all_delivers_match_per_refusing
 Proof.
   intro n.
   refuses "match: n' is recursive; name its induction hypothesis, n' by <IH>, or drop it, n' by _"
-    match &n with | | n' end per Nat.induction.
-  refuses "match: n' by names an induction hypothesis; add per <eliminator> after end"
+    match &n with | | n' end by Nat.induction.
+  refuses "match: n' by names an induction hypothesis; add by <eliminator> after end"
     match &n with | | n' by IH end.
   refuses "match: the motive applied to n is (n = 1%n), not the goal (n = n)"
-    match &n with | | n' by IH end per Nat.induction for (fun (m : Nat) . m = Nat.One).
+    match &n with | | n' by IH end by Nat.induction for (fun (m : Nat) . m = Nat.One).
   refuses "match: an induction takes no equation; drop |- e"
-    match &n with | | n' by IH end per Nat.induction |- e.
+    match &n with | | n' by IH end by Nat.induction |- e.
   quod idem est.
 Qed.
 
@@ -1807,7 +1807,7 @@ Example core_tactic_all_delivers_match_per_refusing_by_on_a_value
 Proof.
   intros A l.
   refuses "match: a is not recursive, so it has no induction hypothesis to name"
-    match &l with | | (a by IH) (l' by IH') end per List.induction.
+    match &l with | | (a by IH) (l' by IH') end by List.induction.
   quod idem est.
 Qed.
 
