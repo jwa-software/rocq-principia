@@ -426,6 +426,113 @@ Example types_collection_all_delivers_tree_binary_mirroring_involution
   : forall (A : Type) (t : Tree.Binary A), Tree.Binary.mirror (Tree.Binary.mirror t) = t
   := @Tree.Binary.Law.mirroring.involution.
 
+Example types_collection_all_delivers_tree_binary_size_case_base
+  : forall (A : Type), Tree.Binary.size (@Tree.Binary.Leaf A) = Nat0.Fast.Zero
+  := @Tree.Binary.Law.size.case.base.
+
+Example types_collection_all_delivers_tree_binary_size_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.size (Tree.Binary.Node l a r)
+      = Increment.increment (Tree.Binary.size l + Tree.Binary.size r)
+  := @Tree.Binary.Law.size.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_height_case_base
+  : forall (A : Type), Tree.Binary.height (@Tree.Binary.Leaf A) = Nat0.Fast.Zero
+  := @Tree.Binary.Law.height.case.base.
+
+Example types_collection_all_delivers_tree_binary_height_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.height (Tree.Binary.Node l a r)
+      = Increment.increment (Ordered.max (Tree.Binary.height l) (Tree.Binary.height r))
+  := @Tree.Binary.Law.height.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_mapping_case_base
+  : forall (A : Type) (B : Type) (f : A -> B), Tree.Binary.map f (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
+  := @Tree.Binary.Law.mapping.case.base.
+
+Example types_collection_all_delivers_tree_binary_mapping_case_recurrence
+  : forall (A : Type) (B : Type) (f : A -> B) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.map f (Tree.Binary.Node l a r)
+      = Tree.Binary.Node (Tree.Binary.map f l) (f a) (Tree.Binary.map f r)
+  := @Tree.Binary.Law.mapping.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_mirroring_case_base
+  : forall (A : Type), Tree.Binary.mirror (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
+  := @Tree.Binary.Law.mirroring.case.base.
+
+Example types_collection_all_delivers_tree_binary_mirroring_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.mirror (Tree.Binary.Node l a r)
+      = Tree.Binary.Node (Tree.Binary.mirror r) a (Tree.Binary.mirror l)
+  := @Tree.Binary.Law.mirroring.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_conversion_case_base
+  : forall (A : Type), Tree.Binary.convert.into.list (@Tree.Binary.Leaf A) = []%list
+  := @Tree.Binary.Law.conversion.case.base.
+
+Example types_collection_all_delivers_tree_binary_conversion_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.convert.into.list (Tree.Binary.Node l a r)
+      = (Tree.Binary.convert.into.list l ++ a :: Tree.Binary.convert.into.list r)%list
+  := @Tree.Binary.Law.conversion.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_quantification_all_case_base
+  : forall (A : Type) (p : A -> Bool), Tree.Binary.all p (@Tree.Binary.Leaf A) = true
+  := @Tree.Binary.Law.quantification.all.case.base.
+
+Example types_collection_all_delivers_tree_binary_quantification_all_case_recurrence
+  : forall (A : Type) (p : A -> Bool) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.all p (Tree.Binary.Node l a r)
+      = And.and (Tree.Binary.all p l) (And.and (p a) (Tree.Binary.all p r))
+  := @Tree.Binary.Law.quantification.all.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_membership_case_base
+  : forall (A : Type) (C : Comparable A) (a : A), Tree.Binary.test.member a (@Tree.Binary.Leaf A) = false
+  := @Tree.Binary.Law.membership.case.base.
+
+Example types_collection_all_delivers_tree_binary_membership_case_recurrence
+  : forall (A : Type) (C : Comparable A) (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
+      Tree.Binary.test.member a (Tree.Binary.Node l b r)
+      = Or.or (Tree.Binary.test.member a l) (Or.or (a == b) (Tree.Binary.test.member a r))
+  := @Tree.Binary.Law.membership.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_equality_case_base
+  : forall (A : Type) (tester : A -> A -> Bool),
+      Tree.Binary.equal_to tester (@Tree.Binary.Leaf A) Tree.Binary.Leaf = true
+  := @Tree.Binary.Law.equality.case.base.
+
+Example types_collection_all_delivers_tree_binary_equality_case_base_left
+  : forall (A : Type) (tester : A -> A -> Bool) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.equal_to tester Tree.Binary.Leaf (Tree.Binary.Node l a r) = false
+  := @Tree.Binary.Law.equality.case.base.left.
+
+Example types_collection_all_delivers_tree_binary_equality_case_base_right
+  : forall (A : Type) (tester : A -> A -> Bool) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Binary.equal_to tester (Tree.Binary.Node l a r) Tree.Binary.Leaf = false
+  := @Tree.Binary.Law.equality.case.base.right.
+
+Example types_collection_all_delivers_tree_binary_equality_case_recurrence
+  : forall (A : Type) (tester : A -> A -> Bool)
+      (l1 : Tree.Binary A) (a1 : A) (r1 : Tree.Binary A)
+      (l2 : Tree.Binary A) (a2 : A) (r2 : Tree.Binary A),
+      Tree.Binary.equal_to tester (Tree.Binary.Node l1 a1 r1) (Tree.Binary.Node l2 a2 r2)
+      = And.and (Tree.Binary.equal_to tester l1 l2)
+          (And.and (tester a1 a2) (Tree.Binary.equal_to tester r1 r2))
+  := @Tree.Binary.Law.equality.case.recurrence.
+
+Example types_collection_all_delivers_tree_binary_absorbing_case_base
+  : forall (A : Type) (S : Type) (Code : Type) (H : Hasher S Code) (absorber : A -> S -> S) (s : S),
+      Tree.Binary.hash.absorb absorber Tree.Binary.Leaf s = Hasher.absorb false s
+  := @Tree.Binary.Law.absorbing.case.base.
+
+Example types_collection_all_delivers_tree_binary_absorbing_case_recurrence
+  : forall (A : Type) (S : Type) (Code : Type) (H : Hasher S Code) (absorber : A -> S -> S)
+      (l : Tree.Binary A) (a : A) (r : Tree.Binary A) (s : S),
+      Tree.Binary.hash.absorb absorber (Tree.Binary.Node l a r) s
+      = Tree.Binary.hash.absorb absorber r
+          (absorber a (Tree.Binary.hash.absorb absorber l (Hasher.absorb true s)))
+  := @Tree.Binary.Law.absorbing.case.recurrence.
+
 Example types_collection_all_delivers_tree_binary_mirroring_preservation_size
   : forall (A : Type) (t : Tree.Binary A),
       Tree.Binary.size (Tree.Binary.mirror t) = Tree.Binary.size t
